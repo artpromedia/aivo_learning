@@ -1,0 +1,97 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-mh-balbharati-portal",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "Balbharati e-portal (ebalbharati.in) — portal 'Copyright Policy' page: 'Material featured on this portal may be reproduced free of charge in any format or media without requiring specific permission ... subject to the material being reproduced accurately and not being used in a derogatory manner or in a misleading context ... the source must be prominently acknowledged ... does not extend to any material ... identified as being the copyright of the third party' — NARROWED by the separate textboo",
+  "authority": {
+    "name": "Maharashtra State Bureau of Textbook Production and Curriculum Research (Balbharati)",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Maharashtra State Bureau of Textbook Production and Curriculum Research (Balbharati), Pune",
+  "jurisdictionPath": [
+    "IN",
+    "IN-MH"
+  ],
+  "language": "mr-IN",
+  "additionalLanguages": [
+    "en-IN",
+    "hi-IN"
+  ],
+  "sourceUrl": "https://ebalbharati.in/main/publichome.aspx",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:44:14Z",
+    "httpStatus": 200,
+    "finalUrl": "https://ebalbharati.in/main/publichome.aspx",
+    "contentSha256": "e1646ffd1b58d78c3f5b9287cce9230b26d5dc4000da215586afff34127079a4",
+    "contentLength": 36309,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-mh-balbharati-home",
+      "sha256": "e1646ffd1b58d78c3f5b9287cce9230b26d5dc4000da215586afff34127079a4"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Balbharati portal Copyright Policy (GIGW-style): free reproduction in any format with accurate reproduction and prominent source acknowledgement; third-party material excluded; commercial use and modification not addressed",
+    "url": "https://ebalbharati.in/main/copyright.html",
+    "snapshot": {
+      "sha256": "22fbcfb987f8c34482451d98d2f800785b732d71ee4997c4287f078b64179914",
+      "retrievedAtUtc": "2026-09-01T23:55:31Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-mh-balbharati-copyright",
+        "sha256": "22fbcfb987f8c34482451d98d2f800785b732d71ee4997c4287f078b64179914"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://ebalbharati.in/robots.txt",
+      "snapshotSha256": "3273fbc5b0b3f10fa0e78ac5de8c397606fae0068583b671c8c695f71f2446e4",
+      "note": "robots.txt answered HTTP 404 (12,579-byte error page); no API terms located"
+    },
+    "attributionText": "Source: Maharashtra State Bureau of Textbook Production and Curriculum Research (Balbharati), Pune — prominently acknowledged as required by the portal Copyright Policy"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Material identified as third-party copyright is excluded from the portal permission; not enumerated",
+      "status": "unresolved",
+      "scope": "all pages"
+    },
+    {
+      "description": "Textbook PDFs are governed by the narrower Licensing (Copyright) Policy (revised 2020-10-26) — licence required for any reproduction by non-authorised entities",
+      "status": "excluded",
+      "scope": "textbook downloads",
+      "licenceIdentifier": "custom-terms"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "au-nsw-nesa-nsw-curriculum",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "NSW Curriculum (curriculum.nsw.edu.au — NESA syllabuses K-12) — NESA Copyright (nsw.gov.au/education-and-training/nesa/copyright): Crown copyright; no reproduction, transmission or electronic storage without NESA's written permission; limited non-commercial licence only for NSW teachers and registered home-schooling parents",
+  "authority": {
+    "name": "NSW Education Standards Authority (NESA)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "State of New South Wales (NESA, Crown copyright); third-party photos/diagrams/quotations/cartoons/artworks",
+  "jurisdictionPath": [
+    "AU",
+    "AU-NSW"
+  ],
+  "language": "en-AU",
+  "sourceUrl": "https://curriculum.nsw.edu.au/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:08:35Z",
+    "httpStatus": 200,
+    "finalUrl": "https://curriculum.nsw.edu.au/",
+    "contentSha256": "b36e62e8203f09f207a6bc06ca24edb784f2079037e03b193010186553628fa4",
+    "contentLength": 1045748,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/nsw-curriculum-home",
+      "sha256": "b36e62e8203f09f207a6bc06ca24edb784f2079037e03b193010186553628fa4"
+    },
+    "etag": "\"8h6d9by20wm8tt\"",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "NESA Copyright: material may not be 'reproduced ... transmitted to any other person or stored electronically in any form without the written permission of NESA except as permitted by the Copyright Act 1968'; 'use the material for information purposes only",
+    "url": "https://www.nsw.gov.au/education-and-training/nesa/copyright",
+    "snapshot": {
+      "sha256": "1e726eafda022692f2da6a7a148e2d1ef5b783941c6875dc895c85feb8a886e2",
+      "retrievedAtUtc": "2026-09-01T23:12:08Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/nesa-copyright-real",
+        "sha256": "1e726eafda022692f2da6a7a148e2d1ef5b783941c6875dc895c85feb8a886e2"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://curriculum.nsw.edu.au/robots.txt",
+      "snapshotSha256": "35c2a7ca9c5f2abef5eb8bf93f8bdf5f81559f2e1e5a0a8c08e58c9fdb416286",
+      "note": "curriculum.nsw.edu.au/robots.txt: Allow: / ; Disallow: /*.docx$, /*.pdf$, /*.zip$ — HTML syllabus pages permitted, document downloads disallowed for crawlers."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Third-party copyright material (photos, diagrams, quotations, cartoons, artworks) inside syllabuses",
+      "status": "excluded",
+      "scope": "third-party elements"
+    },
+    {
+      "description": "nsw.gov.au CC BY 4.0 site licence explicitly does NOT cover NESA content ('NSW Education Standards Authority (NESA) content: see NESA copyright')",
+      "status": "excluded",
+      "scope": "wrapper licence"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

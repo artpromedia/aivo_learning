@@ -1,0 +1,150 @@
+{
+  "$comment": "CC-29 review fix: the served precision is BOUND to the plan's argv, item banks are PINNED in the plan, the GPU record is checked against the plan's gpuProfile, scorecards must name their receipt. Nothing here is a measurement.",
+  "candidatePrecisionRuns": [
+    {
+      "candidateSlug": "ministral-3-8b-base-2512",
+      "dtype": "bfloat16",
+      "evaluationTrack": "base_bakeoff",
+      "matrixDigest": "sha256:f7003c0574da34ce1feb5e11c7664a97f62cb0f0b3cd34d0bceae6f55967665a",
+      "precision": "bf16",
+      "quantization": null,
+      "servedWeightFormat": "bfloat16",
+      "servingArgvDigest": "sha256:9cc6b0f75a068f0bbcc56590e3894ba24a892d0b84b0ea43e1c5284e96f058bd"
+    },
+    {
+      "candidateSlug": "ministral-3-8b-instruct-2512",
+      "dtype": "bfloat16",
+      "evaluationTrack": "post_trained_suitability",
+      "matrixDigest": "sha256:f7003c0574da34ce1feb5e11c7664a97f62cb0f0b3cd34d0bceae6f55967665a",
+      "precision": "bf16",
+      "quantization": null,
+      "servedWeightFormat": "fp8:static",
+      "servingArgvDigest": "sha256:ffaf816b82f7bcebcf3ab8be1e94aab37f1faf7e4f085d3aeada803a723e420a"
+    },
+    {
+      "candidateSlug": "qwen3.5-9b",
+      "dtype": "bfloat16",
+      "evaluationTrack": "post_trained_suitability",
+      "matrixDigest": "sha256:f7003c0574da34ce1feb5e11c7664a97f62cb0f0b3cd34d0bceae6f55967665a",
+      "precision": "bf16",
+      "quantization": null,
+      "servedWeightFormat": "bfloat16",
+      "servingArgvDigest": "sha256:f2651b27499d6d0ed896a034e662c36ec46c7f7b48d14c3827753dbc8edbac38"
+    },
+    {
+      "candidateSlug": "qwen3.5-9b-base",
+      "dtype": "bfloat16",
+      "evaluationTrack": "base_bakeoff",
+      "matrixDigest": "sha256:f7003c0574da34ce1feb5e11c7664a97f62cb0f0b3cd34d0bceae6f55967665a",
+      "precision": "bf16",
+      "quantization": null,
+      "servedWeightFormat": "bfloat16",
+      "servingArgvDigest": "sha256:0f10a7b89e7b694ecac0146781e74d48fd133ffe5dd037328155138b52d53aa7"
+    }
+  ],
+  "capacityProbePrecisions": {
+    "bf16": {
+      "precision": "bf16",
+      "quantization": null
+    },
+    "nf4": {
+      "precision": "bf16",
+      "quantization": "nf4"
+    }
+  },
+  "capacityProbeRuns": [
+    {
+      "candidateSlug": "ministral-3-8b-base-2512",
+      "capacityProbe": "bf16",
+      "precision": "bf16",
+      "quantization": null,
+      "receiptRequired": false
+    },
+    {
+      "candidateSlug": "ministral-3-8b-base-2512",
+      "capacityProbe": "nf4",
+      "precision": "bf16",
+      "quantization": "nf4",
+      "receiptRequired": false
+    },
+    {
+      "candidateSlug": "ministral-3-8b-instruct-2512",
+      "capacityProbe": "bf16",
+      "precision": "bf16",
+      "quantization": null,
+      "receiptRequired": false
+    },
+    {
+      "candidateSlug": "qwen3.5-9b",
+      "capacityProbe": "bf16",
+      "precision": "bf16",
+      "quantization": null,
+      "receiptRequired": false
+    },
+    {
+      "candidateSlug": "qwen3.5-9b-base",
+      "capacityProbe": "bf16",
+      "precision": "bf16",
+      "quantization": null,
+      "receiptRequired": false
+    },
+    {
+      "candidateSlug": "qwen3.5-9b-base",
+      "capacityProbe": "nf4",
+      "precision": "bf16",
+      "quantization": "nf4",
+      "receiptRequired": false
+    }
+  ],
+  "enforcedAt": {
+    "plan": [
+      "suite:precisionVariants/capacityProbeVariants closed vocabularies",
+      "candidatePrecisionRuns[*].servingArgvDigest recomputed by verify (plan:run-serving-argv-mismatch)",
+      "itemBanks pins resolved against the evaluation registry at build (item-bank-pin[*] issues); READY requires them"
+    ],
+    "receipt": [
+      "precision-not-servable",
+      "precision-not-bound-to-served-runtime",
+      "executed-without:servingArgvDigest",
+      "gpuRecord:gpu-record-not-plan-profile"
+    ],
+    "run": [
+      "--serving-record must equal serving_spec(entry, precision) (serving-record-not-plan-argv / -for-other-run / -for-other-plan)",
+      "--items digest must be pinned under --item-bank-kind (item-bank-not-pinned-in-plan)",
+      "--gpu-record must match gpuProfile (gpu-record-not-plan-profile)",
+      "GET /v1/models must list the candidate at the plan's max_model_len (served-model-not-candidate / served-max-model-len-not-plan)"
+    ],
+    "selection": [
+      "receipt-serving-argv-not-plan",
+      "receipt-item-set-not-pinned-in-plan",
+      "item-set-not-identical:<track>",
+      "receipt-gpu-profile-not-plan",
+      "scorecard-not-bound-to-receipt"
+    ]
+  },
+  "gpuProfiles": {
+    "a100-pcie-80gb": {
+      "gpuNameContains": "A100",
+      "minGpuMemoryMiB": 80000
+    },
+    "rtx-6000-ada-48gb": {
+      "gpuNameContains": "RTX 6000 Ada",
+      "minGpuMemoryMiB": 48000
+    }
+  },
+  "itemBankPinIssues": [
+    "item-banks-not-pinned: the operator must pin the item bank(s) \u2014 kind, itemSetDigest, registryId \u2014 resolved from the evaluation registry"
+  ],
+  "itemBanks": [],
+  "removedFromServingRuns": {
+    "int8": "no in-flight int8 path that keeps the signed snapshot bytes; an int8 checkpoint is different bytes needing its own acquisition and ladder",
+    "nf4": "QLoRA training-time weight quantization \u2014 capacity probe only"
+  },
+  "residualHonestly": "the serving record proves what the plan approved and what the run script checked; /v1/models proves the endpoint served the candidate under its name at the plan's max_model_len; the launched process's argv is not read",
+  "servingPrecisions": {
+    "bf16": {
+      "dtype": "bfloat16",
+      "quantization": null
+    }
+  }
+}

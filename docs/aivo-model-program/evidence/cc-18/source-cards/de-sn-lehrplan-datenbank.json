@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-sn-lehrplan-datenbank",
+  "version": "lplandb-2026",
+  "level": "collection",
+  "title": "Sachsen — Lehrplan-Datenbank im Schulportal Sachsen (Landesamt für Schule und Bildung): Lehrpläne allgemeinbildende und berufsbildende Schulen (subject materials require Schulportal login)",
+  "authority": {
+    "name": "Sächsisches Staatsministerium für Kultus / Landesamt für Schule und Bildung (LaSuB, Schulportal Lehrplan-Datenbank)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Freistaat Sachsen — SMK / LaSuB; rights terms not stated",
+  "jurisdictionPath": [
+    "DE",
+    "DE-SN"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://www.schulportal.sachsen.de/lplandb/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:04Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.schulportal.sachsen.de/lplandb/",
+    "contentSha256": "8fe2dd6a9e9f6104206379447753f67903e39c086111cf92113dc2ee24975853",
+    "contentLength": 79621,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-sn-home",
+      "sha256": "8fe2dd6a9e9f6104206379447753f67903e39c086111cf92113dc2ee24975853"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Lehrplan-Datenbank Impressum (LaSuB) — publisher named; no licence or usage terms located",
+    "url": "https://www.schulportal.sachsen.de/lplandb/impressum.php",
+    "snapshot": {
+      "sha256": "3b80dc032ce3097979dc863c33887c80567e1d36430e0f0430e9f3981dd2d0f9",
+      "retrievedAtUtc": "2026-09-01T22:33:11Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-sn-impressum",
+        "sha256": "3b80dc032ce3097979dc863c33887c80567e1d36430e0f0430e9f3981dd2d0f9"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.schulportal.sachsen.de/robots.txt",
+      "note": "robots.txt: Disallow: / with Allow: /lplandb/ (and others) but Disallow: /portal/getFile.php — file downloads through getFile.php are not crawlable; login wall for fachspezifische Materialien.",
+      "snapshotSha256": "d673be305ba4a48b645a75c0a9ffb88df88330873dd01098675df39a5b31f03b"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

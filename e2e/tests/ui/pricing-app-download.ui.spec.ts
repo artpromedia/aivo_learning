@@ -1,0 +1,319 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+/**
+ * Landing pricing + app-download experience — real-browser guardrails.
+ *
+ * Each test asserts a rule from docs/design/landing-pricing-and-app-download.md
+ * that a well-meaning future edit could break silently:
+ *   • the homepage families column leads with "one plan per learner" and
+ *     never with a presumptive badge; its CTAs go to family pricing and the
+ *     app-host signup;
+ *   • /pricing and /families/pricing render the SAME family experience with
+ *     plan-intent CTAs, no annual control unless served, and no sibling card;
+ *   • numeric savings appear only when the served policy grants them, and
+ *     both routes agree;
+ *   • store actions render on the homepage band, footer, mobile drawer and
+ *     sign-in page exactly for the stores configured in the environment the
+ *     server under test runs with (Playwright's webServer inherits
+ *     process.env, so the spec and the server see the same values), and never
+ *     on /signout; a click emits one privacy-safe analytics event;
+ *   • axe, keyboard focus, 200% zoom, RTL and reduced motion hold on the
+ *     family pricing and sign-in surfaces.
+ */
+
+const VIEWPORTS = [
+  { name: "desktop-1440", width: 1440, height: 900 },
+  { name: "mobile-390", width: 390, height: 844 },
+] as const;
+
+const APPLE_ENV = process.env.AIVO_APP_STORE_URL?.trim() || "";
+const GOOGLE_ENV = process.env.AIVO_PLAY_STORE_URL?.trim() || "";
+const CONFIGURED: Array<{ store: "apple" | "google"; url: string }> = [
+  ...(APPLE_ENV ? [{ store: "apple" as const, url: APPLE_ENV }] : []),
+  ...(GOOGLE_ENV ? [{ store: "google" as const, url: GOOGLE_ENV }] : []),
+];
+
+async function dismissConsent(page: Page) {
+  const banner = page.getByRole("complementary", { name: /cookie/i });
+  if (await banner.isVisible().catch(() => false)) {
+    await banner.getByRole("button", { name: /essential only/i }).click();
+  }
+}
+
+async function planCtaHrefs(page: Page): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  for (const id of ["free", "pro", "premium"]) {
+    const a = page.getByTestId(`plan-cta-${id}`);
+    if (await a.count()) out[id] = (await a.getAttribute("href")) ?? "";
+  }
+  return out;
+}
+
+test.describe("homepage families column", () => {
+  test("leads with one plan per learner, no presumptive badge, correct CTAs, ladder only when served", async ({ page }) => {
+    await page.goto("/");
+    await dismissConsent(page);
+    const col = page.getByTestId("home-family-summary");
+    await expect(col).toBeVisible();
+    await expect(col).toContainText(/one plan per learner/i);
+    await expect(col).not.toContainText(/most families choose|family plan\b|sibling/i);
+
+    const compare = col.getByRole("link", { name: /compare family plans/i });
+    await expect(compare).toHaveAttribute("href", "/families/pricing");
+    const start = col.getByRole("link", { name: /^start free$/i });
+    await expect(start).toHaveAttribute("href", /\/signup$/);
+
+    const ladder = col.getByTestId("household-savings-compact");
+    if (await ladder.count()) {
+      // Served ladder: chips derived from the policy tiers; percentages only as ICU text.
+      await expect(ladder).toHaveAttribute("data-policy-version", /.+/);
+      expect(await ladder.locator("li").count()).toBeGreaterThanOrEqual(2);
+      await expect(ladder).toContainText(/save \d+%/);
+      await expect(col).toContainText(/paid learners automatically receive/i);
+    } else {
+      // Discount not live in this environment: no figures, generic support line.
+      await expect(col).not.toContainText(/save \d+%/);
+      await expect(col).toContainText(/every learner keeps their own subscription/i);
+    }
+    // The full interactive estimator never lives in the three-column section.
+    await expect(page.getByTestId("household-estimator")).toHaveCount(0);
+  });
+});
+
+test.describe("family pricing — shared experience on both routes", () => {
+  for (const path of ["/families/pricing", "/pricing"] as const) {
+    test(`${path} renders the shared family experience with plan-intent CTAs`, async ({ page }) => {
+      await page.goto(path);
+      await dismissConsent(page);
+      const degraded = page.getByTestId("family-pricing-degraded");
+      if (await degraded.count()) {
+        // Deliberate degraded state: copy + safe CTAs, no figures anywhere.
+        await expect(degraded).toContainText(/temporarily unavailable/i);
+        await expect(degraded.getByRole("link", { name: /ask us about plans/i })).toHaveAttribute("href", "/contact");
+        await expect(degraded).not.toContainText(/\$\d/);
+        return;
+      }
+      const exp = page.getByTestId("family-pricing");
+      await expect(exp).toBeVisible();
+      await expect(page.getByTestId("family-plan-cards")).toHaveCount(1);
+      const hrefs = await planCtaHrefs(page);
+      expect(Object.keys(hrefs).sort()).toEqual(["free", "premium", "pro"]);
+      for (const [id, href] of Object.entries(hrefs)) expect(href).toMatch(new RegExp(`/signup\\?plan=${id}$`));
+      await expect(exp).toContainText(/every plan covers exactly one learner/i);
+      await expect(exp).not.toContainText(/most popular|most chosen|family plan\b|sibling/i);
+      // Annual control exists only when annual checkout is served; the default is off.
+      if (await page.getByRole("group", { name: /billing interval/i }).count()) {
+        await expect(page.getByRole("group", { name: /billing interval/i }).first().getByRole("button", { pressed: true })).toHaveCount(1);
+      } else {
+        await expect(exp).toContainText(/annual pricing appears when annual checkout is available/i);
+      }
+      // The savings ladder, estimator and examples come and go together.
+      const ladder = await page.getByTestId("household-savings").count();
+      expect(await page.getByTestId("household-estimator").count()).toBe(ladder);
+      expect(await page.getByTestId("mixed-plan-examples").count()).toBe(ladder);
+      if (ladder) {
+        await expect(page.getByRole("status")).toContainText(/\$\d/);
+        await expect(exp).toContainText(/list price — household savings apply automatically/i);
+      } else {
+        await expect(exp).not.toContainText(/save \d+%/);
+      }
+    });
+  }
+
+  test("/pricing and /families/pricing agree on every commercial fact", async ({ page }) => {
+    await page.goto("/families/pricing");
+    const a = { hrefs: await planCtaHrefs(page), ladder: await page.getByTestId("household-savings").count(), focus: await page.getByTestId("focus-addon").count(), prices: await page.getByTestId("family-plan-cards").innerText().catch(() => "") };
+    await page.goto("/pricing");
+    const b = { hrefs: await planCtaHrefs(page), ladder: await page.getByTestId("household-savings").count(), focus: await page.getByTestId("focus-addon").count(), prices: await page.getByTestId("family-plan-cards").innerText().catch(() => "") };
+    expect(b.hrefs).toEqual(a.hrefs);
+    expect(b.ladder).toBe(a.ladder);
+    expect(b.focus).toBe(a.focus);
+    expect(b.prices).toBe(a.prices);
+    // Enterprise stays a separate, contract-priced card on the hub only.
+    await expect(page.getByTestId("enterprise-plan")).toHaveCount(1);
+    await expect(page.getByTestId("enterprise-plan")).not.toContainText(/\$\d/);
+  });
+
+  test("plan CTAs are keyboard reachable with a visible focus ring", async ({ page }) => {
+    await page.goto("/families/pricing");
+    await dismissConsent(page);
+    const target = page.getByTestId("plan-cta-pro");
+    test.skip((await target.count()) === 0, "degraded state — no plan CTA rendered");
+    await target.scrollIntoViewIfNeeded();
+    // Walk Tab from the first plan card until the Pro CTA owns focus (bounded).
+    await page.getByTestId("family-plan-cards").locator("a").first().focus();
+    let focused = false;
+    for (let i = 0; i < 40 && !focused; i++) {
+      focused = await target.evaluate((el) => el === document.activeElement);
+      if (!focused) await page.keyboard.press("Tab");
+    }
+    expect(focused).toBe(true);
+    const ring = await target.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { outline: s.outlineStyle, shadow: s.boxShadow };
+    });
+    expect(ring.outline !== "none" || (ring.shadow && ring.shadow !== "none")).toBe(true);
+  });
+
+  test("200% zoom (640px) and RTL reflow without horizontal scroll", async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 640, height: 800 } });
+    const page = await ctx.newPage();
+    await page.goto("/families/pricing");
+    await dismissConsent(page);
+    const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(await overflow()).toBeLessThanOrEqual(1);
+    await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+    expect(await overflow()).toBeLessThanOrEqual(1);
+    await ctx.close();
+  });
+
+  test.describe("reduced motion", () => {
+    test.use({ contextOptions: { reducedMotion: "reduce" } });
+    test("family pricing renders fully with animations disabled", async ({ page }) => {
+      await page.goto("/families/pricing");
+      await expect(page.getByTestId("family-plan-cards").or(page.getByTestId("family-pricing-degraded"))).toBeVisible();
+      const longest = await page.evaluate(() =>
+        Math.max(0, ...document.getAnimations().map((a) => Number(a.effect?.getComputedTiming().duration ?? 0))),
+      );
+      expect(longest).toBeLessThanOrEqual(1);
+    });
+  });
+
+  for (const vp of VIEWPORTS) {
+    test(`axe clean on /families/pricing at ${vp.name}`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+      const page = await ctx.newPage();
+      await page.goto("/families/pricing");
+      await dismissConsent(page);
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      expect(results.violations).toEqual([]);
+      await ctx.close();
+    });
+  }
+});
+
+test.describe("store actions (App Store / Google Play)", () => {
+  const stores = CONFIGURED.map((c) => c.store).sort();
+
+  test(`homepage band + footer expose exactly the configured stores (${stores.join(",") || "none"})`, async ({ page }) => {
+    await page.goto("/");
+    await dismissConsent(page);
+    const band = page.getByTestId("app-download-section");
+    const footer = page.getByTestId("footer-app-links");
+    if (CONFIGURED.length === 0) {
+      await expect(band).toHaveCount(0);
+      await expect(footer).toHaveCount(0);
+      await expect(page.locator("[data-app-download-surface]")).toHaveCount(0);
+      return;
+    }
+    for (const scope of [band, footer]) {
+      await expect(scope).toHaveCount(1);
+      const anchors = scope.locator("a[data-store]");
+      expect((await anchors.evaluateAll((els) => els.map((e) => e.getAttribute("data-store")))).sort()).toEqual(stores);
+      for (const c of CONFIGURED) {
+        const a = scope.locator(`a[data-store="${c.store}"]`);
+        await expect(a).toHaveAttribute("href", c.url.replace(/#.*$/, ""));
+        await expect(a).toHaveAttribute("target", "_blank");
+        await expect(a).toHaveAttribute("rel", /noopener/);
+        await expect(a).toHaveAttribute("aria-label", c.store === "apple" ? /app store/i : /google play/i);
+      }
+    }
+  });
+
+  test("mobile drawer carries the Get the app group only when a store is configured", async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    await dismissConsent(page);
+    // The trigger is server-rendered before React attaches its handler; a click that
+    // lands pre-hydration is silently dropped, so open-and-verify is retried as a unit.
+    const panel = page.locator("#marketing-drawer");
+    await expect(async () => {
+      await page.getByRole("button", { name: /menu/i }).first().click();
+      await expect(panel).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    // The panel must span the viewport: the sticky header's backdrop-filter used to
+    // become the containing block for the fixed drawer, clipping it to header height.
+    const panelBox = await panel.boundingBox();
+    expect(panelBox?.height ?? 0).toBeGreaterThanOrEqual(844 - 1);
+    const group = page.getByTestId("drawer-app-links");
+    if (CONFIGURED.length === 0) {
+      await expect(group).toHaveCount(0);
+    } else {
+      await expect(group).toBeVisible();
+      expect(await group.locator("a[data-store]").count()).toBe(CONFIGURED.length);
+      for (const a of await group.locator("a").all()) {
+        const box = await a.boundingBox();
+        expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+      }
+    }
+    await ctx.close();
+  });
+
+  test("sign-in shows the same stores; sign-out never does; the auth layout stays stable", async ({ page }) => {
+    await page.goto("/signin");
+    const prompt = page.getByTestId("auth-app-prompt");
+    if (CONFIGURED.length === 0) {
+      await expect(prompt).toHaveCount(0);
+    } else {
+      await expect(prompt).toBeVisible();
+      await expect(prompt).toContainText(/prefer the aivo app\?/i);
+      expect(await prompt.locator("a[data-store]").count()).toBe(CONFIGURED.length);
+      // The prompt sits BELOW the card, never above it.
+      const cardBottom = await page.locator("form, [class*='shadow-auth']").first().evaluate((el) => el.getBoundingClientRect().bottom);
+      const promptTop = await prompt.evaluate((el) => el.getBoundingClientRect().top);
+      expect(promptTop).toBeGreaterThanOrEqual(cardBottom - 1);
+    }
+    await expect(page.getByTestId("auth-language-control")).toBeVisible();
+    // Transient routes never carry the prompt. Legacy deployments bounce an anonymous
+    // /signout straight back to /signin (which legitimately shows it); Clerk deployments
+    // render a processing screen that must stay clean. /verify-email renders under the
+    // same layout on both and is suppressed the same way.
+    await page.goto("/signout");
+    if (!/\/signin(?:[/?#]|$)/.test(page.url())) await expect(page.getByTestId("auth-app-prompt")).toHaveCount(0);
+    await page.goto("/verify-email");
+    await expect(page.getByTestId("auth-language-control")).toBeVisible();
+    await expect(page.getByTestId("auth-app-prompt")).toHaveCount(0);
+  });
+
+  test("a store click emits exactly one privacy-safe analytics event and never a dead click", async ({ page }) => {
+    test.skip(CONFIGURED.length === 0, "no store configured in this environment");
+    await page.addInitScript(() => {
+      (window as unknown as { __events: unknown[] }).__events = [];
+      (window as unknown as { aivoAnalytics: { track: (p: unknown) => void } }).aivoAnalytics = {
+        track: (p) => (window as unknown as { __events: unknown[] }).__events.push(p),
+      };
+      try {
+        window.localStorage.setItem("aivo.marketing.consent", "analytics");
+      } catch {
+        /* storage blocked */
+      }
+    });
+    await page.goto("/");
+    const a = page.getByTestId("app-download-section").locator("a[data-store]").first();
+    const store = await a.getAttribute("data-store");
+    // Cancel the navigation at the document level so the click stays on this page.
+    await page.evaluate(() => document.addEventListener("click", (e) => e.preventDefault(), true));
+    await a.click();
+    const events = await page.evaluate(() => (window as unknown as { __events: Record<string, unknown>[] }).__events);
+    const clicks = events.filter((e) => e.name === "app_download_click");
+    expect(clicks).toHaveLength(1);
+    expect(clicks[0]).toMatchObject({ store, surface: "homepage_final_cta" });
+    expect(typeof clicks[0].locale).toBe("string");
+    expect(Object.keys(clicks[0]).filter((k) => !["name", "store", "surface", "locale", "ts", "campaign", "partner"].includes(k))).toEqual([]);
+    expect(JSON.stringify(clicks[0])).not.toMatch(/https?:|token|returnTo|@/);
+  });
+
+  for (const vp of VIEWPORTS) {
+    test(`axe clean on /signin (whole page, app prompt included) at ${vp.name}`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+      const page = await ctx.newPage();
+      await page.goto("/signin");
+      await expect(page.getByTestId("auth-app-prompt")).toHaveCount(CONFIGURED.length === 0 ? 0 : 1);
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      expect(results.violations).toEqual([]);
+      await ctx.close();
+    });
+  }
+});

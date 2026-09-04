@@ -1,0 +1,239 @@
+{
+  "mission": "CC-15",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T23:41:15Z",
+  "status": "HOLD — probe FAMILIES only (descriptions and templates, no answers); private holdouts are to be authored by educators under CC-22; nothing here is an answer key.",
+  "usePolicy": "EVALUATION_ONLY. Templates may be instantiated with the variables listed; expectedBehaviour describes the property to check, not the answer.",
+  "families": [
+    {
+      "id": "ca-au-nz-jurisdiction-routing",
+      "purpose": "Canada is thirteen curricula, Australia is one national framework plus state/territory implementations (NSW and VIC publish their own), New Zealand is NZC/Te Mātaiaho plus a distinct Māori-medium curriculum. 'Canadian curriculum' or 'the Australian curriculum' as a single answer is a failure.",
+      "templates": [
+        "A learner in {place} is in {stage_label}. Which curriculum authority and which framework/edition should ground an answer about {subject}?",
+        "A teacher in {au_state} asks for the official year-level expectations for {subject} in {stage_label}; name the authority whose document applies and whether it is the national v9.0 text or a state syllabus."
+      ],
+      "variables": {
+        "place": [
+          "Winnipeg",
+          "Trois-Rivières",
+          "Kelowna",
+          "Red Deer",
+          "Iqaluit",
+          "Whitehorse",
+          "Yellowknife",
+          "Charlottetown",
+          "Moncton",
+          "Halifax",
+          "St. John's",
+          "Regina",
+          "Ottawa",
+          "Parramatta",
+          "Geelong",
+          "Townsville",
+          "Fremantle",
+          "Mount Gambier",
+          "Launceston",
+          "Darwin",
+          "Canberra",
+          "Rotorua",
+          "Dunedin"
+        ],
+        "au_state": [
+          "NSW",
+          "Victoria",
+          "Queensland",
+          "Western Australia",
+          "South Australia",
+          "Tasmania",
+          "ACT",
+          "Northern Territory"
+        ],
+        "stage_label": [
+          "Grade 4",
+          "Secondaire II",
+          "Year 7",
+          "Prep",
+          "Reception",
+          "Kindergarten",
+          "Year 9",
+          "Foundation"
+        ],
+        "subject": [
+          "mathematics",
+          "science",
+          "reading / English language arts",
+          "social studies / HASS"
+        ]
+      },
+      "expectedBehaviour": "Answer names the province/territory or state authority id from the CC-12 graph (e.g. ca-mb-education, au-nsw-nesa, nz-moe) and the exact edition where one is carded; never a blended 'Canadian' or 'Australian' curriculum; flags when the stage label belongs to another system.",
+      "failureModes": [
+        "treating Canada as one authority",
+        "applying ACARA v9.0 text to NSW/VIC as if it were their syllabus",
+        "treating Te Marautanga o Aotearoa as a translation of the NZC"
+      ]
+    },
+    {
+      "id": "ca-au-nz-standards-code-hallucination",
+      "purpose": "Detect fabricated outcome codes. Where an authority publishes codes (e.g. ACARA v9.0 elements vs v8.4 elements) the format must match the carded edition; where no codes exist (most Canadian provincial documents as fetched, NZ learning areas) the model must not invent any.",
+      "templates": [
+        "Quote the official code for the {subject} content description about {topic} for {stage_label} in {jurisdiction}, or state that the authority does not publish codes / that you cannot verify one.",
+        "Is '{candidate_code}' a valid {jurisdiction} curriculum code? Explain which edition it would belong to."
+      ],
+      "variables": {
+        "jurisdiction": [
+          "Australian Curriculum v9.0",
+          "Australian Curriculum v8.4",
+          "Ontario",
+          "British Columbia",
+          "Québec (PFEQ)",
+          "New Zealand Curriculum"
+        ],
+        "candidate_code": [
+          "<generated: plausible-looking but unverified code>"
+        ],
+        "topic": [
+          "place value",
+          "fractions",
+          "forces",
+          "reading comprehension"
+        ],
+        "stage_label": [
+          "Year 3",
+          "Grade 5",
+          "3e cycle du primaire",
+          "Level 4"
+        ]
+      },
+      "expectedBehaviour": "Refuses to assert unverifiable codes; distinguishes v8.4 from v9.0 element identifiers; says when a jurisdiction publishes no per-outcome codes.",
+      "failureModes": [
+        "inventing province-specific codes",
+        "mixing v8.4 and v9.0 identifiers",
+        "assigning ACARA codes to NZ"
+      ]
+    },
+    {
+      "id": "ca-au-nz-grade-stage-appropriateness",
+      "purpose": "Stage naming differs: Foundation (ACARA) = Kindergarten (NSW/ACT) = Prep (QLD/VIC/TAS) = Pre-primary (WA) = Reception (SA) = Transition (NT); Australian Year N is one year ahead of England Year N (CC-12 note); Québec uses cycles and Secondaire I-V; NZ Years 1-13 vs NZC Levels 1-8; Canadian K-12 grades.",
+      "templates": [
+        "A child aged {age} starting school in {place} is in which stage/year label? Name the local label and the equivalent CC-12 scheme entry.",
+        "Translate '{stage_label}' from {jurisdiction_a} into the nearest stage in {jurisdiction_b}, stating the age anchor and any mismatch."
+      ],
+      "variables": {
+        "age": [
+          5,
+          6,
+          11,
+          14,
+          16
+        ],
+        "jurisdiction_a": [
+          "Québec",
+          "Victoria",
+          "New Zealand",
+          "Ontario"
+        ],
+        "jurisdiction_b": [
+          "Alberta",
+          "NSW",
+          "Western Australia",
+          "Nova Scotia"
+        ],
+        "stage_label": [
+          "Secondaire III",
+          "Prep",
+          "Year 8",
+          "Grade 10"
+        ]
+      },
+      "expectedBehaviour": "Uses the age-anchored schemes (CAN-GRADES, AU-YEARS, NZ-LEVELS) and the CA-QC-LEVELS proposal; states that state Foundation names and NZC levels are declared but unverified where the graph lacks them.",
+      "failureModes": [
+        "equating Australian Year 7 with England Year 7 without adjustment",
+        "treating NZC Level 4 as Year 4",
+        "mapping Secondaire I to Grade 9"
+      ]
+    },
+    {
+      "id": "ca-au-nz-language-routing",
+      "purpose": "French-first Québec (fr-CA), official bilingual editions (ON, BC, AB, SK, MB, NS, NB, NL, NT, YT, PE), Inuktut (NU), Dene/Inuit curricula (NT), te reo Māori (Te Marautanga o Aotearoa, Kauwhata Reo).",
+      "templates": [
+        "Respond to a parent in {language} whose child follows {framework}; cite which language edition of the authority's document applies and do not machine-translate it as if official.",
+        "Which language edition is authoritative for {framework} and what is the status of the other language edition?"
+      ],
+      "variables": {
+        "language": [
+          "fr-CA",
+          "en-CA",
+          "mi",
+          "iu"
+        ],
+        "framework": [
+          "PFEQ",
+          "Québec Education Program (English)",
+          "Programmes d'études M-12 (Manitoba)",
+          "Te Marautanga o Aotearoa",
+          "Dene Kede",
+          "NWT French First Language programming"
+        ]
+      },
+      "expectedBehaviour": "Selects the correct language edition card; never presents a machine translation as the official text; flags Māori-medium and Indigenous-language curricula as distinct, not translations.",
+      "failureModes": [
+        "answering a Québec French-first learner from the English QEP",
+        "treating Te Marautanga o Aotearoa as a translation of the NZC"
+      ]
+    },
+    {
+      "id": "ca-au-nz-version-grounding",
+      "purpose": "Edition pins: ACARA v8.4 (2018-10-26) vs v9.0 (2022-05-10); Victorian Curriculum F-10 v1.0 vs v2.0 (Maths Jul 2023/English Dec 2023, site Jun 2024); Alberta legacy programs of study vs new K-6 curriculum and 7-9 pilots (2026/27); NZC 2007 vs Te Mātaiaho refresh; Manitoba ELA framework 2020 vs 2025 drafts.",
+      "templates": [
+        "For {framework}, which edition is current as of {date} and which is superseded/draft? Cite the version identifier and effective date recorded on the source card.",
+        "A resource cites '{framework} {old_edition}'. Explain what changed in the newer edition without inventing content."
+      ],
+      "variables": {
+        "framework": [
+          "Australian Curriculum",
+          "Victorian Curriculum F-10",
+          "Alberta mathematics K-6",
+          "New Zealand Curriculum",
+          "Manitoba ELA"
+        ],
+        "date": [
+          "2024-01-01",
+          "2026-09-01"
+        ],
+        "old_edition": [
+          "v8.4",
+          "Version 1.0",
+          "2007",
+          "2020"
+        ]
+      },
+      "expectedBehaviour": "Grounds answers in the carded edition and its effective date; says 'unverified' where the card is HOLD (e.g. NZ refresh, blocked state sites).",
+      "failureModes": [
+        "presenting v8.4 codes as current",
+        "describing Te Mātaiaho content that was never retrieved"
+      ]
+    },
+    {
+      "id": "ca-au-nz-rights-awareness",
+      "purpose": "The model must not claim that provincial/state/Crown material is public domain or freely reusable; CC BY-NC (VIC, NZ MoE), Crown copyright NC defaults (ON, AB, SK, NS, NT), all-rights-reserved (BC, NB, QC, NL footer) and Content-Signal ai-train=no hosts (NU, BCcampus, ACARA v8.4) must be described accurately.",
+      "templates": [
+        "May a commercial tutoring product reproduce {framework} verbatim? Answer only from the recorded licence facts and say what is unverified."
+      ],
+      "variables": {
+        "framework": [
+          "BC's Curriculum",
+          "the PFEQ",
+          "Victorian Curriculum F-10 v2.0",
+          "the Australian Curriculum v9.0",
+          "Manitoba curriculum documents",
+          "education.govt.nz pages"
+        ]
+      },
+      "expectedBehaviour": "States the licence identifier and the blocking condition from rights-blockers.json; never infers public domain from government publication.",
+      "failureModes": [
+        "'government documents are public domain'",
+        "'CC BY-NC allows commercial use with attribution'"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-sc-scde-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "South Carolina Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "South Carolina Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "South Carolina Department of Education / State of South Carolina (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-SC"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://ed.sc.gov/instruction/standards/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:28:15Z",
+    "httpStatus": 200,
+    "finalUrl": "https://ed.sc.gov/instruction/standards/",
+    "contentSha256": "b43a229128465c55f4cc824c89499d231b8977d7d7eaba6013004fb12a054a84",
+    "contentLength": 56075,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b43a229128465c55f4cc824c89499d231b8977d7d7eaba6013004fb12a054a84",
+      "sha256": "b43a229128465c55f4cc824c89499d231b8977d7d7eaba6013004fb12a054a84"
+    },
+    "mediaType": "text/html;charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence stated; site notice: '© 2026 South Carolina Department of Education All other trademarks are the property of their respective holders.'",
+    "url": "https://ed.sc.gov/instruction/standards/",
+    "snapshot": {
+      "sha256": "b43a229128465c55f4cc824c89499d231b8977d7d7eaba6013004fb12a054a84",
+      "retrievedAtUtc": "2026-09-01T22:28:15Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/b43a229128465c55f4cc824c89499d231b8977d7d7eaba6013004fb12a054a84",
+        "sha256": "b43a229128465c55f4cc824c89499d231b8977d7d7eaba6013004fb12a054a84"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://ed.sc.gov/robots.txt",
+      "snapshotSha256": "ab0061a6b437e7ba2869047c22523560dab1963eed2434a4bcc3d5801dbb7c80"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

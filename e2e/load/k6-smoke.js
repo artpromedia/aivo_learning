@@ -16,8 +16,11 @@
  *   • http_req_duration  p95<800ms, p99<4000ms across all checks
  *   • health_latency     p95<1000ms — the liveness path must stay snappy
  *
- * CI baseline (ubuntu-latest, `next dev`, 5 VUs, 45s). First measured run
- * (2026-07-15): health avg 145ms / med 95ms / p90 207ms / p95 256ms / max
+ * CI baseline (ubuntu-latest, 5 VUs, 45s). This gate runs against `next start`:
+ * development-mode compilation and source transforms are not representative
+ * of the deployed service and must not be included in an application SLO.
+ * The original `next dev` baseline (2026-07-15): health avg 145ms / med 95ms /
+ * p90 207ms / p95 256ms / max
  * 1.1s → threshold 400ms (~1.5× measured p95). Re-measured 2026-07-30 after
  * the app grew (dev-mode route compilation inflates the tail on shared
  * runners): avg 189ms / med 128ms / p90 283ms / p95 402ms / max 1.3s — the

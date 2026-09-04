@@ -4,9 +4,9 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 312,
-        "apis": 251,
-        "controls": 650
+        "routes": 324,
+        "apis": 258,
+        "controls": 635
       },
       "platform-admin": {
         "routes": 56,
@@ -19,16 +19,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 81,
-        "registered": 81,
-        "controls": 311
+        "screens": 84,
+        "registered": 84,
+        "controls": 305
       }
     },
     "repo": {
-      "routes": 382,
-      "apis": 275,
-      "screens": 81,
-      "controls": 1502
+      "routes": 394,
+      "apis": 282,
+      "screens": 84,
+      "controls": 1481
     }
   },
   "apps": {
@@ -669,6 +669,20 @@
           ]
         },
         {
+          "route": "/admin/district/readiness",
+          "file": "apps/web/src/app/admin/district/readiness/page.tsx",
+          "persona": "district_admin",
+          "controls": [
+            {
+              "name": "getIntegrations",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/integrations",
+              "auditWired": false
+            }
+          ]
+        },
+        {
           "route": "/admin/district/schools",
           "file": "apps/web/src/app/admin/district/schools/page.tsx",
           "persona": "district_admin",
@@ -823,6 +837,12 @@
               "auditWired": null
             }
           ]
+        },
+        {
+          "route": "/admin/evidence",
+          "file": "apps/web/src/app/admin/evidence/page.tsx",
+          "persona": "org_admin",
+          "controls": []
         },
         {
           "route": "/admin/receipts/[operationId]",
@@ -1070,253 +1090,25 @@
           "route": "/admin/school/sped",
           "file": "apps/web/src/app/admin/school/sped/page.tsx",
           "persona": "school_admin",
-          "controls": [
-            {
-              "name": "escalateIepDeadline",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            },
-            {
-              "name": "getBaselinePolicyLocks",
-              "wire": "service",
-              "store": "services/assessment-svc",
-              "path": "/api/assessments/baseline-policy-locks${locksQs(opts)}",
-              "auditWired": null
-            },
-            {
-              "name": "getSchoolOverview",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            },
-            {
-              "name": "getSchoolTherapistCaseload",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            },
-            {
-              "name": "listSchoolTherapists",
-              "wire": "service",
-              "store": "services/identity-svc",
-              "path": "/api/school/therapists",
-              "auditWired": null
-            },
-            {
-              "name": "reassignCaseload",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/access/caseload/${encodeURIComponent(assignmentId)}/reassign",
-              "auditWired": null
-            },
-            {
-              "name": "requestPolicyException",
-              "wire": "service",
-              "store": "services/assessment-svc",
-              "path": "/api/assessments/baseline-policy-exceptions",
-              "auditWired": null
-            },
-            {
-              "name": "resendConsentRequest",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            }
-          ]
+          "controls": []
         },
         {
           "route": "/admin/school/sped/caseload",
           "file": "apps/web/src/app/admin/school/sped/caseload/page.tsx",
           "persona": "school_admin",
-          "controls": [
-            {
-              "name": "escalateIepDeadline",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            },
-            {
-              "name": "getBaselinePolicyLocks",
-              "wire": "service",
-              "store": "services/assessment-svc",
-              "path": "/api/assessments/baseline-policy-locks${locksQs(opts)}",
-              "auditWired": null
-            },
-            {
-              "name": "getSchoolOverview",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            },
-            {
-              "name": "getSchoolTherapistCaseload",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            },
-            {
-              "name": "listSchoolTherapists",
-              "wire": "service",
-              "store": "services/identity-svc",
-              "path": "/api/school/therapists",
-              "auditWired": null
-            },
-            {
-              "name": "reassignCaseload",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/access/caseload/${encodeURIComponent(assignmentId)}/reassign",
-              "auditWired": null
-            },
-            {
-              "name": "requestPolicyException",
-              "wire": "service",
-              "store": "services/assessment-svc",
-              "path": "/api/assessments/baseline-policy-exceptions",
-              "auditWired": null
-            },
-            {
-              "name": "resendConsentRequest",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            }
-          ]
+          "controls": []
         },
         {
           "route": "/admin/school/sped/interventions",
           "file": "apps/web/src/app/admin/school/sped/interventions/page.tsx",
           "persona": "school_admin",
-          "controls": [
-            {
-              "name": "escalateIepDeadline",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            },
-            {
-              "name": "getBaselinePolicyLocks",
-              "wire": "service",
-              "store": "services/assessment-svc",
-              "path": "/api/assessments/baseline-policy-locks${locksQs(opts)}",
-              "auditWired": null
-            },
-            {
-              "name": "getSchoolOverview",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            },
-            {
-              "name": "getSchoolTherapistCaseload",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            },
-            {
-              "name": "listSchoolTherapists",
-              "wire": "service",
-              "store": "services/identity-svc",
-              "path": "/api/school/therapists",
-              "auditWired": null
-            },
-            {
-              "name": "reassignCaseload",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/access/caseload/${encodeURIComponent(assignmentId)}/reassign",
-              "auditWired": null
-            },
-            {
-              "name": "requestPolicyException",
-              "wire": "service",
-              "store": "services/assessment-svc",
-              "path": "/api/assessments/baseline-policy-exceptions",
-              "auditWired": null
-            },
-            {
-              "name": "resendConsentRequest",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            }
-          ]
+          "controls": []
         },
         {
           "route": "/admin/school/sped/reviews",
           "file": "apps/web/src/app/admin/school/sped/reviews/page.tsx",
           "persona": "school_admin",
-          "controls": [
-            {
-              "name": "escalateIepDeadline",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            },
-            {
-              "name": "getBaselinePolicyLocks",
-              "wire": "service",
-              "store": "services/assessment-svc",
-              "path": "/api/assessments/baseline-policy-locks${locksQs(opts)}",
-              "auditWired": null
-            },
-            {
-              "name": "getSchoolOverview",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            },
-            {
-              "name": "getSchoolTherapistCaseload",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            },
-            {
-              "name": "listSchoolTherapists",
-              "wire": "service",
-              "store": "services/identity-svc",
-              "path": "/api/school/therapists",
-              "auditWired": null
-            },
-            {
-              "name": "reassignCaseload",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/access/caseload/${encodeURIComponent(assignmentId)}/reassign",
-              "auditWired": null
-            },
-            {
-              "name": "requestPolicyException",
-              "wire": "service",
-              "store": "services/assessment-svc",
-              "path": "/api/assessments/baseline-policy-exceptions",
-              "auditWired": null
-            },
-            {
-              "name": "resendConsentRequest",
-              "wire": "service",
-              "store": "services/admin-svc",
-              "path": null,
-              "auditWired": null
-            }
-          ]
+          "controls": []
         },
         {
           "route": "/admin/school/staff",
@@ -1450,16 +1242,17 @@
           "controls": []
         },
         {
-          "route": "/ar",
-          "file": "apps/web/src/app/(marketing)/ar/page.tsx",
-          "persona": "public",
-          "controls": []
-        },
-        {
           "route": "/assessment/[learnerId]",
           "file": "apps/web/src/app/assessment/[learnerId]/page.tsx",
           "persona": "any_authenticated",
           "controls": [
+            {
+              "name": "confirmAffiliation",
+              "wire": "service",
+              "store": "services/identity-svc",
+              "path": "/api/users/learners/${encodeURIComponent(learnerId)}/affiliation",
+              "auditWired": null
+            },
             {
               "name": "getOrCreateParentAssessment",
               "wire": "next-local",
@@ -1473,6 +1266,13 @@
               "store": "web-bff",
               "path": "/api/assessments/${encodeURIComponent(id)}/${encodeURIComponent(section)}",
               "auditWired": true
+            },
+            {
+              "name": "resolveAffiliation",
+              "wire": "service",
+              "store": "services/identity-svc",
+              "path": "/api/curriculum/affiliations/resolve",
+              "auditWired": null
             },
             {
               "name": "submitAssessment",
@@ -2586,7 +2386,15 @@
           "route": "/learner/calm",
           "file": "apps/web/src/app/learner/(app)/calm/page.tsx",
           "persona": "learner",
-          "controls": []
+          "controls": [
+            {
+              "name": "getLearner",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+              "auditWired": null
+            }
+          ]
         },
         {
           "route": "/learner/classwork",
@@ -2722,10 +2530,10 @@
           "persona": "learner",
           "controls": [
             {
-              "name": "getLearnerRewards",
+              "name": "getLearner",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/rewards",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
               "auditWired": null
             }
           ]
@@ -2734,33 +2542,18 @@
           "route": "/learner/settings",
           "file": "apps/web/src/app/learner/(app)/settings/page.tsx",
           "persona": "learner",
+          "controls": []
+        },
+        {
+          "route": "/learner/setup",
+          "file": "apps/web/src/app/learner/(app)/setup/page.tsx",
+          "persona": "learner",
           "controls": [
             {
-              "name": "connectAccount",
+              "name": "getLearner",
               "wire": "service",
-              "store": "services/identity-svc",
-              "path": "/api/auth/links/${encodeURIComponent(provider)}",
-              "auditWired": null
-            },
-            {
-              "name": "disconnectAccount",
-              "wire": "service",
-              "store": "services/identity-svc",
-              "path": "/api/auth/links/${encodeURIComponent(provider)}",
-              "auditWired": null
-            },
-            {
-              "name": "listAccountLinks",
-              "wire": "service",
-              "store": "services/identity-svc",
-              "path": "/api/auth/links",
-              "auditWired": null
-            },
-            {
-              "name": "updateProfile",
-              "wire": "service",
-              "store": "services/identity-svc",
-              "path": "/api/auth/profile",
+              "store": "services/family-svc",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
               "auditWired": null
             }
           ]
@@ -2957,6 +2750,20 @@
               "wire": "service",
               "store": "services/learning-svc",
               "path": "/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/submit",
+              "auditWired": null
+            }
+          ]
+        },
+        {
+          "route": "/learner/work",
+          "file": "apps/web/src/app/learner/(app)/work/page.tsx",
+          "persona": "learner",
+          "controls": [
+            {
+              "name": "getLearner",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
               "auditWired": null
             }
           ]
@@ -3376,6 +3183,13 @@
           "persona": "parent",
           "controls": [
             {
+              "name": "confirmAffiliation",
+              "wire": "service",
+              "store": "services/identity-svc",
+              "path": "/api/users/learners/${encodeURIComponent(learnerId)}/affiliation",
+              "auditWired": null
+            },
+            {
               "name": "getOrCreateParentAssessment",
               "wire": "next-local",
               "store": "web-bff",
@@ -3395,6 +3209,13 @@
               "store": "web-bff",
               "path": "/api/assessments/${encodeURIComponent(id)}/${encodeURIComponent(section)}",
               "auditWired": true
+            },
+            {
+              "name": "resolveAffiliation",
+              "wire": "service",
+              "store": "services/identity-svc",
+              "path": "/api/curriculum/affiliations/resolve",
+              "auditWired": null
             },
             {
               "name": "submitAssessment",
@@ -3660,6 +3481,27 @@
           "route": "/onboarding/plan",
           "file": "apps/web/src/app/onboarding/plan/page.tsx",
           "persona": "parent",
+          "controls": [
+            {
+              "name": "getHouseholdBillingCatalog",
+              "wire": "service",
+              "store": "services/billing-svc",
+              "path": "/api/billing/plans",
+              "auditWired": null
+            },
+            {
+              "name": "getLearnerPricePreview",
+              "wire": "service",
+              "store": "services/billing-svc",
+              "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/price-preview",
+              "auditWired": null
+            }
+          ]
+        },
+        {
+          "route": "/onboarding/setup",
+          "file": "apps/web/src/app/onboarding/setup/page.tsx",
+          "persona": "parent",
           "controls": []
         },
         {
@@ -3667,6 +3509,90 @@
           "file": "apps/web/src/app/parent/page.tsx",
           "persona": "parent",
           "controls": []
+        },
+        {
+          "route": "/parent/billing",
+          "file": "apps/web/src/app/parent/billing/page.tsx",
+          "persona": "parent",
+          "controls": [
+            {
+              "name": "cancelHouseholdLearnerSubscription",
+              "wire": "service",
+              "store": "services/billing-svc",
+              "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/cancel",
+              "auditWired": null
+            },
+            {
+              "name": "getHouseholdSummary",
+              "wire": "service",
+              "store": "services/billing-svc",
+              "path": "/api/billing/households/mine/summary",
+              "auditWired": null
+            },
+            {
+              "name": "getLearnerCancellationPreview",
+              "wire": "service",
+              "store": "services/billing-svc",
+              "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/cancellation-preview",
+              "auditWired": null
+            },
+            {
+              "name": "listLearnersForParent",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/parent/learners",
+              "auditWired": null
+            },
+            {
+              "name": "restoreHouseholdLearnerSubscription",
+              "wire": "service",
+              "store": "services/billing-svc",
+              "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/restore",
+              "auditWired": null
+            }
+          ]
+        },
+        {
+          "route": "/parent/billing/add-learner",
+          "file": "apps/web/src/app/parent/billing/add-learner/page.tsx",
+          "persona": "parent",
+          "controls": [
+            {
+              "name": "getHouseholdBillingCatalog",
+              "wire": "service",
+              "store": "services/billing-svc",
+              "path": "/api/billing/plans",
+              "auditWired": null
+            },
+            {
+              "name": "getHouseholdSummary",
+              "wire": "service",
+              "store": "services/billing-svc",
+              "path": "/api/billing/households/mine/summary",
+              "auditWired": null
+            },
+            {
+              "name": "getLearnerPricePreview",
+              "wire": "service",
+              "store": "services/billing-svc",
+              "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/price-preview",
+              "auditWired": null
+            },
+            {
+              "name": "listLearnersForParent",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/parent/learners",
+              "auditWired": null
+            },
+            {
+              "name": "startHouseholdLearnerCheckout",
+              "wire": "service",
+              "store": "services/billing-svc",
+              "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/checkout",
+              "auditWired": null
+            }
+          ]
         },
         {
           "route": "/parent/billing/success",
@@ -4231,6 +4157,13 @@
               "auditWired": null
             },
             {
+              "name": "getEducationContext",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/learners/${encodeURIComponent(learnerId)}/education-context",
+              "auditWired": null
+            },
+            {
               "name": "getLearner",
               "wire": "service",
               "store": "services/family-svc",
@@ -4307,6 +4240,18 @@
               "auditWired": null
             }
           ]
+        },
+        {
+          "route": "/parent/learners/[learnerId]/holiday",
+          "file": "apps/web/src/app/parent/learners/[learnerId]/holiday/page.tsx",
+          "persona": "parent",
+          "controls": []
+        },
+        {
+          "route": "/parent/learners/[learnerId]/holiday/assistant",
+          "file": "apps/web/src/app/parent/learners/[learnerId]/holiday/assistant/page.tsx",
+          "persona": "parent",
+          "controls": []
         },
         {
           "route": "/parent/learners/[learnerId]/homework",
@@ -5892,6 +5837,18 @@
           ]
         },
         {
+          "route": "/teacher/implementation",
+          "file": "apps/web/src/app/teacher/implementation/page.tsx",
+          "persona": "teacher",
+          "controls": []
+        },
+        {
+          "route": "/teacher/implementation/[learnerId]",
+          "file": "apps/web/src/app/teacher/implementation/[learnerId]/page.tsx",
+          "persona": "teacher",
+          "controls": []
+        },
+        {
           "route": "/teacher/learners/provision",
           "file": "apps/web/src/app/teacher/learners/provision/page.tsx",
           "persona": "teacher",
@@ -6275,6 +6232,18 @@
               "auditWired": null
             }
           ]
+        },
+        {
+          "route": "/teacher/syllabus/assistant",
+          "file": "apps/web/src/app/teacher/syllabus/assistant/page.tsx",
+          "persona": "teacher",
+          "controls": []
+        },
+        {
+          "route": "/teacher/will-teach",
+          "file": "apps/web/src/app/teacher/will-teach/page.tsx",
+          "persona": "teacher",
+          "controls": []
         },
         {
           "route": "/terms",
@@ -6698,6 +6667,13 @@
         {
           "route": "/api/assessments/[learnerId]/submit",
           "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/assessments/accessibility-preferences/[learnerId]",
+          "methods": [
+            "GET",
             "POST"
           ]
         },
@@ -7140,6 +7116,12 @@
         },
         {
           "route": "/api/e2e-fixtures/status",
+          "methods": [
+            "GET"
+          ]
+        },
+        {
+          "route": "/api/evidence",
           "methods": [
             "GET"
           ]
@@ -7634,7 +7616,19 @@
           ]
         },
         {
+          "route": "/api/learner-analytics",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
           "route": "/api/learner/lesson-runs/[learnerId]",
+          "methods": [
+            "GET"
+          ]
+        },
+        {
+          "route": "/api/learner/mission",
           "methods": [
             "GET"
           ]
@@ -7695,6 +7689,12 @@
         },
         {
           "route": "/api/lesson-shell/[sessionId]/pause",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/lesson-shell/[sessionId]/response-method",
           "methods": [
             "POST"
           ]
@@ -7934,6 +7934,19 @@
         {
           "route": "/api/progress/[learnerId]/trace/export",
           "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/public/locale-options",
+          "methods": [
+            "GET"
+          ]
+        },
+        {
+          "route": "/api/quiz-sessions/[quizId]",
+          "methods": [
+            "GET",
             "POST"
           ]
         },
@@ -13318,6 +13331,12 @@
           "registered": true,
           "controls": [
             {
+              "name": "getLearner",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/detail"
+            },
+            {
               "name": "logBreak",
               "wire": "service",
               "store": "services/engagement-svc",
@@ -13972,6 +13991,18 @@
           ]
         },
         {
+          "screen": "LearnerMyWork",
+          "file": "apps/mobile/src/screens/LearnerMyWork.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
+          "screen": "LearnerSetup",
+          "file": "apps/mobile/src/screens/LearnerSetup.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
           "screen": "LearnerSurfaces",
           "file": "apps/mobile/src/screens/LearnerSurfaces.tsx",
           "registered": true,
@@ -14062,38 +14093,7 @@
           "screen": "Onboarding",
           "file": "apps/mobile/src/screens/Onboarding.tsx",
           "registered": true,
-          "controls": [
-            {
-              "name": "approveBrainClone",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/brain/${encodeURIComponent(id)}/approve"
-            },
-            {
-              "name": "createLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/parent/learners"
-            },
-            {
-              "name": "getBrainProfile",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/brain"
-            },
-            {
-              "name": "grantConsent",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/compliance/consent"
-            },
-            {
-              "name": "setLearnerPin",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/pin"
-            }
-          ]
+          "controls": []
         },
         {
           "screen": "ParentBrain",
@@ -14762,20 +14762,7 @@
           "screen": "Rewards",
           "file": "apps/mobile/src/screens/Rewards.tsx",
           "registered": true,
-          "controls": [
-            {
-              "name": "getEngagementState",
-              "wire": "service",
-              "store": "services/engagement-svc",
-              "path": "/api/engagement/learners/${encodeURIComponent(id)}/state"
-            },
-            {
-              "name": "getLearnerRewards",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/rewards"
-            }
-          ]
+          "controls": []
         },
         {
           "screen": "RoleReports",
@@ -15126,6 +15113,12 @@
               "path": "/api/family/teacher/students"
             }
           ]
+        },
+        {
+          "screen": "TeacherImplementation",
+          "file": "apps/mobile/src/screens/TeacherImplementation.tsx",
+          "registered": true,
+          "controls": []
         },
         {
           "screen": "TeacherQuizzes",
@@ -15493,14 +15486,13 @@
         "/caregiver/settings",
         "/learner",
         "/learner/calm",
-        "/learner/classwork",
-        "/learner/homework",
         "/learner/quizzes",
         "/learner/rewards",
-        "/learner/settings",
+        "/learner/setup",
         "/learner/special-needs",
         "/learner/stages",
         "/learner/surfaces",
+        "/learner/work",
         "/parent/calendar",
         "/parent/focus",
         "/parent/home",

@@ -8,6 +8,7 @@ platform DB the tables are created by the Drizzle migration
 truth); ``Base.metadata.create_all(checkfirst=True)`` is therefore a no-op there and
 only does real work for standalone/test runs.
 """
+
 from __future__ import annotations
 
 import uuid
@@ -156,3 +157,32 @@ class MasteryObservation(Base):
     event_id: Mapped[str | None] = mapped_column(String, nullable=True, unique=True)
     model_version: Mapped[str | None] = mapped_column(String, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_utcnow)
+
+
+class MasteryObservationIntake(Base):
+    """Observation-batch inbox (CC-08, migration 0252): one row per adjudicated
+    completion batch — accepted, rejected (closed reason code) or duplicate.
+    ``observation_id`` is the batch idempotency key; ``evidence_hash`` binds
+    the body so a replay under the same id with different content is a
+    recorded tamper rejection, never a second count."""
+
+    __tablename__ = "mastery_observation_intake"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=_uuid)
+    tenant_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    learner_id: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    observation_id: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+    session_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    source_service: Mapped[str] = mapped_column(String, nullable=False)
+    source_surface: Mapped[str | None] = mapped_column(String, nullable=True)
+    contract_version: Mapped[str] = mapped_column(String, nullable=False)
+    content_version: Mapped[str | None] = mapped_column(String, nullable=True)
+    skill_graph_version: Mapped[str | None] = mapped_column(String, nullable=True)
+    evidence_hash: Mapped[str] = mapped_column(String, nullable=False)
+    item_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    status: Mapped[str] = mapped_column(String, nullable=False)
+    reason_code: Mapped[str | None] = mapped_column(String, nullable=True)
+    payload: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    result: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    received_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_utcnow)
+    adjudicated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

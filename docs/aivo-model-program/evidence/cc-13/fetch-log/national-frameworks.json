@@ -1,0 +1,601 @@
+{
+ "shard": "national-frameworks",
+ "count": 33,
+ "fetches": {
+  "nat-actfl-robots": {
+   "requestedUrl": "https://www.actfl.org/robots.txt",
+   "finalUrl": "https://www.actfl.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:21Z",
+   "contentSha256": "117c6f4d34b2d6b5133820d41977fdd4d4b44b29d37f285efdee3052db1f4a8e",
+   "contentLength": 256,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/117c6f4d34b2d6b5133820d41977fdd4d4b44b29d37f285efdee3052db1f4a8e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/117c6f4d34b2d6b5133820d41977fdd4d4b44b29d37f285efdee3052db1f4a8e"
+  },
+  "nat-actfl-standards": {
+   "requestedUrl": "https://www.actfl.org/educator-resources/world-readiness-standards-for-learning-languages",
+   "finalUrl": "https://www.actfl.org/educator-resources/world-readiness-standards-for-learning-languages",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:20Z",
+   "contentSha256": "9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041",
+   "contentLength": 94721,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:actfl-world-readiness-standards"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041"
+  },
+  "nat-advancecte-cctc": {
+   "requestedUrl": "https://careertech.org/cctc/",
+   "finalUrl": "https://careertech.org/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:18Z",
+   "lastModified": "Tue, 01 Sep 2026 00:47:37 GMT",
+   "contentSha256": "787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01",
+   "contentLength": 448190,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:advance-cte-career-clusters-cctc"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01"
+  },
+  "nat-advancecte-robots": {
+   "requestedUrl": "https://careertech.org/robots.txt",
+   "finalUrl": "https://careertech.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:18Z",
+   "contentSha256": "288dd49e598e16b6c5daa1fd84c546fc2a33f889b02acf7719e37cd78f040297",
+   "contentLength": 2213,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/288dd49e598e16b6c5daa1fd84c546fc2a33f889b02acf7719e37cd78f040297",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/288dd49e598e16b6c5daa1fd84c546fc2a33f889b02acf7719e37cd78f040297"
+  },
+  "nat-c3-framework": {
+   "requestedUrl": "https://www.socialstudies.org/standards/c3",
+   "finalUrl": "https://www.socialstudies.org/standards/c3",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:16Z",
+   "contentSha256": "89f4117624a7501c7242d749539a9bf75cef9c1f23c4fad71af642663c1b23a1",
+   "contentLength": 5491,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:ncss-c3-framework"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/89f4117624a7501c7242d749539a9bf75cef9c1f23c4fad71af642663c1b23a1",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/89f4117624a7501c7242d749539a9bf75cef9c1f23c4fad71af642663c1b23a1"
+  },
+  "nat-casel-framework": {
+   "requestedUrl": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+   "finalUrl": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:16Z",
+   "etag": "\"1be61-65a645e1123c3\"",
+   "lastModified": "Tue, 01 Sep 2026 04:29:41 GMT",
+   "contentSha256": "fd3759838725b20ff2aff2c5508bf428f75ff5d3bdc76e3cfd33656c8b7aee93",
+   "contentLength": 114273,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fd3759838725b20ff2aff2c5508bf428f75ff5d3bdc76e3cfd33656c8b7aee93",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fd3759838725b20ff2aff2c5508bf428f75ff5d3bdc76e3cfd33656c8b7aee93"
+  },
+  "nat-casel-robots": {
+   "requestedUrl": "https://casel.org/robots.txt",
+   "finalUrl": "https://casel.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:16Z",
+   "etag": "\"92-656dbe6f6ce34\"",
+   "lastModified": "Sat, 18 Jul 2026 05:25:33 GMT",
+   "contentSha256": "af7cf556c6af339443b265bdc0b20c451332c91a0d83b21c551ec211debbee4f",
+   "contentLength": 146,
+   "mediaType": "text/plain; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/af7cf556c6af339443b265bdc0b20c451332c91a0d83b21c551ec211debbee4f",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/af7cf556c6af339443b265bdc0b20c451332c91a0d83b21c551ec211debbee4f"
+  },
+  "nat-casel-terms": {
+   "requestedUrl": "https://casel.org/terms-of-use/",
+   "finalUrl": "https://casel.org/terms-of-use/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:16Z",
+   "etag": "\"1564a-65a20b1ac341e\"",
+   "lastModified": "Fri, 28 Aug 2026 19:45:26 GMT",
+   "contentSha256": "d9f47721e36f80f9da36aabd2df42ad36cb7b6890f05f86e86eccb1817cd3193",
+   "contentLength": 87626,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "only for your own personal, non-commercial use. Unless otherwise stated, the Service Contents may not be copied, reproduced, modified, published, uploaded, downloaded, posted, transmitted, or distributed in anyway without our prior written permission. Notwithstanding the previous sentence, you may download the Service Contents made available for download for your own personal, non-commercial use.",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:casel-sel-framework"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d9f47721e36f80f9da36aabd2df42ad36cb7b6890f05f86e86eccb1817cd3193",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d9f47721e36f80f9da36aabd2df42ad36cb7b6890f05f86e86eccb1817cd3193"
+  },
+  "nat-cee-resources": {
+   "requestedUrl": "https://www.councilforeconed.org/resources/",
+   "finalUrl": "https://www.councilforeconed.org/resources/",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:31:02Z",
+   "contentSha256": "2001690c0e9f68f68ac25cda3747aab4b3b0901a63158ad2ea8217b6e55ae2a0",
+   "contentLength": 114494,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2001690c0e9f68f68ac25cda3747aab4b3b0901a63158ad2ea8217b6e55ae2a0",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2001690c0e9f68f68ac25cda3747aab4b3b0901a63158ad2ea8217b6e55ae2a0",
+   "notes": [
+    "HTTP 404"
+   ]
+  },
+  "nat-cee-robots": {
+   "requestedUrl": "https://www.councilforeconed.org/robots.txt",
+   "finalUrl": "https://www.councilforeconed.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:18Z",
+   "contentSha256": "717d52937e84ce58442acd6960c169d7f551e0d70e3920f42e6cb571d39ba449",
+   "contentLength": 182,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/717d52937e84ce58442acd6960c169d7f551e0d70e3920f42e6cb571d39ba449",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/717d52937e84ce58442acd6960c169d7f551e0d70e3920f42e6cb571d39ba449"
+  },
+  "nat-cee-standards": {
+   "requestedUrl": "https://www.councilforeconed.org/resource/national-standards-for-financial-literacy/",
+   "finalUrl": "https://www.councilforeconed.org/policy-advocacy/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:17Z",
+   "lastModified": "Tue, 01 Sep 2026 19:20:40 GMT",
+   "contentSha256": "45bd80d66e2de7e4427b50f9fcaa627ff78d76062ea66b177ae6054bc2a53bdc",
+   "contentLength": 221756,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:cee-national-standards-financial-literacy"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/45bd80d66e2de7e4427b50f9fcaa627ff78d76062ea66b177ae6054bc2a53bdc",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/45bd80d66e2de7e4427b50f9fcaa627ff78d76062ea66b177ae6054bc2a53bdc"
+  },
+  "nat-cee-standards-2": {
+   "requestedUrl": "https://www.councilforeconed.org/national-standards-for-financial-literacy/",
+   "finalUrl": "https://www.councilforeconed.org/national-standards-for-financial-literacy/",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:31:02Z",
+   "contentSha256": "48d5ab48816eef39eec97fd05aaf4017349ecbea7a38dd748df8891b4f1d0229",
+   "contentLength": 114526,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/48d5ab48816eef39eec97fd05aaf4017349ecbea7a38dd748df8891b4f1d0229",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/48d5ab48816eef39eec97fd05aaf4017349ecbea7a38dd748df8891b4f1d0229",
+   "notes": [
+    "HTTP 404"
+   ]
+  },
+  "nat-csta-robots": {
+   "requestedUrl": "https://csteachers.org/robots.txt",
+   "finalUrl": "https://csteachers.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:15Z",
+   "etag": "W/\"64957478-b3\"",
+   "lastModified": "Fri, 23 Jun 2023 10:31:20 GMT",
+   "contentSha256": "99df813be5326a385ef8306d459aaf962f2b14f423c18002c7ec27309ac4c1c2",
+   "contentLength": 179,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/99df813be5326a385ef8306d459aaf962f2b14f423c18002c7ec27309ac4c1c2",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/99df813be5326a385ef8306d459aaf962f2b14f423c18002c7ec27309ac4c1c2"
+  },
+  "nat-csta-standards": {
+   "requestedUrl": "https://csteachers.org/k12standards/",
+   "finalUrl": "https://csteachers.org/pk12standards/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:14Z",
+   "lastModified": "Tue, 01 Sep 2026 22:25:04 GMT",
+   "contentSha256": "650b97c3cde72b7e0ef7117ca8586d2f3c635d146844b75fadf5dd81339a2e48",
+   "contentLength": 291831,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "free to download, print, share, and adapt the materials in whole or in part, as long as they provide proper attribution, use for non-commercial purposes, and share contributions or derivations under the same license. Contact [e-mail address redacted] for other licensing inquiries. Computer Science Teachers Association Join CSTA Events Accessibility Resources Contact Us Facebook Twitter Instagram D",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:csta-k12-cs-standards"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/650b97c3cde72b7e0ef7117ca8586d2f3c635d146844b75fadf5dd81339a2e48",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/650b97c3cde72b7e0ef7117ca8586d2f3c635d146844b75fadf5dd81339a2e48"
+  },
+  "nat-csta-standards-2": {
+   "requestedUrl": "https://csteachers.org/page/standards",
+   "finalUrl": "https://csteachers.org/glossary/standards-aligned/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:15Z",
+   "lastModified": "Tue, 01 Sep 2026 22:18:23 GMT",
+   "contentSha256": "a347aaa37c3ee8e4505a029b50d49a0a0c5dab79a89a97a8bae6364d01041d21",
+   "contentLength": 221180,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a347aaa37c3ee8e4505a029b50d49a0a0c5dab79a89a97a8bae6364d01041d21",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a347aaa37c3ee8e4505a029b50d49a0a0c5dab79a89a97a8bae6364d01041d21"
+  },
+  "nat-iste-robots": {
+   "requestedUrl": "https://iste.org/robots.txt",
+   "finalUrl": "https://iste.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:21Z",
+   "contentSha256": "dcb86a07c282e177bd6b355b845ff3671aeeadcff59cc632d65662c41ce78eb3",
+   "contentLength": 246,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/dcb86a07c282e177bd6b355b845ff3671aeeadcff59cc632d65662c41ce78eb3",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/dcb86a07c282e177bd6b355b845ff3671aeeadcff59cc632d65662c41ce78eb3"
+  },
+  "nat-iste-standards": {
+   "requestedUrl": "https://iste.org/standards",
+   "finalUrl": "https://iste.org/standards",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:21Z",
+   "etag": "\"6a969732-26445\"",
+   "lastModified": "Tue, 01 Sep 2026 09:13:22 GMT",
+   "contentSha256": "01a8391c521ecd288d2b9a47405d25da832113522d7f47428e423bfdc0d8db7a",
+   "contentLength": 156741,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:iste-standards"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/01a8391c521ecd288d2b9a47405d25da832113522d7f47428e423bfdc0d8db7a",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/01a8391c521ecd288d2b9a47405d25da832113522d7f47428e423bfdc0d8db7a"
+  },
+  "nat-jumpstart-robots": {
+   "requestedUrl": "https://www.jumpstart.org/robots.txt",
+   "finalUrl": "https://www.jumpstart.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:17Z",
+   "etag": "\"642c73f8-0\"",
+   "lastModified": "Tue, 04 Apr 2023 19:01:12 GMT",
+   "contentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "mediaType": "text/plain",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "nat-jumpstart-standards": {
+   "requestedUrl": "https://www.jumpstart.org/what-we-do/support-financial-education/standards/",
+   "finalUrl": "https://www.jumpstart.org/what-we-do/support-financial-education/standards/",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:17Z",
+   "contentSha256": "c84fc033bfcee90f1b3ac76d4ed4649d780e44f8fe9b0889a66a253b991659b4",
+   "contentLength": 286906,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:jumpstart-national-standards-personal-finance"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c84fc033bfcee90f1b3ac76d4ed4649d780e44f8fe9b0889a66a253b991659b4",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c84fc033bfcee90f1b3ac76d4ed4649d780e44f8fe9b0889a66a253b991659b4"
+  },
+  "nat-jumpstart-standards-2": {
+   "requestedUrl": "https://www.jumpstart.org/what-we-do/support-financial-education/standards-for-personal-financial-education/",
+   "finalUrl": "https://www.jumpstart.org/what-we-do/support-financial-education/standards-for-personal-financial-education/",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:31:01Z",
+   "contentSha256": "d70910bc7af606058bb85544687b6e0a0d1c024bc48b3e276ebb6299aa22668b",
+   "contentLength": 286906,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d70910bc7af606058bb85544687b6e0a0d1c024bc48b3e276ebb6299aa22668b",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d70910bc7af606058bb85544687b6e0a0d1c024bc48b3e276ebb6299aa22668b",
+   "notes": [
+    "HTTP 404"
+   ]
+  },
+  "nat-ncas-copyright": {
+   "requestedUrl": "https://www.nationalartsstandards.org/content/copyright-permissions",
+   "finalUrl": "https://www.nationalartsstandards.org/content/copyright-permissions",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:15Z",
+   "etag": "\"1788301636\"",
+   "lastModified": "Tue, 01 Sep 2026 22:27:16 GMT",
+   "contentSha256": "a2b03d9ffbc2ae99235053b8060c3c3cb545e039a14ec9536e98dd2539482410",
+   "contentLength": 22180,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-page-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a2b03d9ffbc2ae99235053b8060c3c3cb545e039a14ec9536e98dd2539482410",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a2b03d9ffbc2ae99235053b8060c3c3cb545e039a14ec9536e98dd2539482410",
+   "notes": [
+    "HTTP 404"
+   ]
+  },
+  "nat-ncas-home": {
+   "requestedUrl": "https://www.nationalartsstandards.org/",
+   "finalUrl": "https://www.nationalartsstandards.org/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:15Z",
+   "etag": "\"1788283122\"",
+   "lastModified": "Tue, 01 Sep 2026 17:18:42 GMT",
+   "contentSha256": "2041f2feb3773b104ffe26f7854a475812dc1c9d90022aab75dc7bdc7ae79e00",
+   "contentLength": 44180,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2041f2feb3773b104ffe26f7854a475812dc1c9d90022aab75dc7bdc7ae79e00",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2041f2feb3773b104ffe26f7854a475812dc1c9d90022aab75dc7bdc7ae79e00"
+  },
+  "nat-ncas-robots": {
+   "requestedUrl": "https://www.nationalartsstandards.org/robots.txt",
+   "finalUrl": "https://www.nationalartsstandards.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:15Z",
+   "etag": "\"6aa-5ff3b406046e3\"",
+   "lastModified": "Thu, 29 Jun 2023 02:13:51 GMT",
+   "contentSha256": "2a787f20489a257692bad5f16ae5ceb28876cd38d8d9cde9c84a2d3835e30bab",
+   "contentLength": 1706,
+   "mediaType": "text/plain; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2a787f20489a257692bad5f16ae5ceb28876cd38d8d9cde9c84a2d3835e30bab",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2a787f20489a257692bad5f16ae5ceb28876cd38d8d9cde9c84a2d3835e30bab"
+  },
+  "nat-ncas-standards-2": {
+   "requestedUrl": "https://www.nationalartsstandards.org/content/national-core-arts-standards",
+   "finalUrl": "https://www.nationalartsstandards.org/content/national-core-arts-standards",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:31:01Z",
+   "etag": "\"1788285288\"",
+   "lastModified": "Tue, 01 Sep 2026 17:54:48 GMT",
+   "contentSha256": "139d43d4a768ac20950ae85498539f48430f62e1e6987dc05e7dac1b68d0ad9e",
+   "contentLength": 23902,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:ncas-national-core-arts-standards"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/139d43d4a768ac20950ae85498539f48430f62e1e6987dc05e7dac1b68d0ad9e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/139d43d4a768ac20950ae85498539f48430f62e1e6987dc05e7dac1b68d0ad9e"
+  },
+  "nat-ncss-robots": {
+   "requestedUrl": "https://www.socialstudies.org/robots.txt",
+   "finalUrl": "https://www.socialstudies.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:16Z",
+   "lastModified": "Wed, 23 Jul 2025 06:49:51 GMT",
+   "contentSha256": "773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
+   "contentLength": 2027,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d"
+  },
+  "nat-nctm-standards": {
+   "requestedUrl": "https://www.nctm.org/Standards-and-Positions/Principles-and-Standards/",
+   "finalUrl": "https://www.nctm.org/Standards-and-Positions/Principles-and-Standards/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:21Z",
+   "contentSha256": "ae458f0f40aa9f3396db3876a118d6e81a59de43dc5623e95ca0d8bf2a502519",
+   "contentLength": 209970,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ae458f0f40aa9f3396db3876a118d6e81a59de43dc5623e95ca0d8bf2a502519",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ae458f0f40aa9f3396db3876a118d6e81a59de43dc5623e95ca0d8bf2a502519"
+  },
+  "nat-nhes-standards": {
+   "requestedUrl": "https://www.schoolhealtheducation.org/",
+   "finalUrl": "https://www.schoolhealtheducation.org/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:18Z",
+   "contentSha256": "3864e0568e7ab2627283fa1943b385dbd6b2d319f9fb35a4ac8f000c9f5efed0",
+   "contentLength": 117284,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:nhes-national-health-education-standards-3e"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3864e0568e7ab2627283fa1943b385dbd6b2d319f9fb35a4ac8f000c9f5efed0",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3864e0568e7ab2627283fa1943b385dbd6b2d319f9fb35a4ac8f000c9f5efed0"
+  },
+  "nat-shape-robots": {
+   "requestedUrl": "https://www.shapeamerica.org/robots.txt",
+   "finalUrl": "https://shapeamerica.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:16Z",
+   "lastModified": "Tue, 01 Sep 2026 21:49:44 GMT",
+   "contentSha256": "88aa70ca04f8310c9c11d76c54cf4732ea2ef9ac3a9036eeafd9c12f5db5961d",
+   "contentLength": 120,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/88aa70ca04f8310c9c11d76c54cf4732ea2ef9ac3a9036eeafd9c12f5db5961d",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/88aa70ca04f8310c9c11d76c54cf4732ea2ef9ac3a9036eeafd9c12f5db5961d"
+  },
+  "nat-shape-standards": {
+   "requestedUrl": "https://www.shapeamerica.org/standards/pe/",
+   "finalUrl": "https://shapeamerica.org/standards/pe/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:16Z",
+   "lastModified": "Tue, 01 Sep 2026 21:46:07 GMT",
+   "contentSha256": "8e135bc48a21d692ab9b419074be9c10b59d5d8130803aeac4f034ca42643f39",
+   "contentLength": 245500,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright © 2026 SHAPE America. All Rights Reserved. Privacy Policy Search for:",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:shape-america-pe-standards"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8e135bc48a21d692ab9b419074be9c10b59d5d8130803aeac4f034ca42643f39",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8e135bc48a21d692ab9b419074be9c10b59d5d8130803aeac4f034ca42643f39"
+  },
+  "nat-wida-eld": {
+   "requestedUrl": "https://wida.wisc.edu/teach/standards/eld",
+   "finalUrl": "https://wida.wisc.edu/teach/standards/eld",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:19Z",
+   "etag": "\"1788287345\"",
+   "lastModified": "Tue, 01 Sep 2026 18:29:05 GMT",
+   "contentSha256": "decb7efef16210644653227ebde5ab3c85805626be301bc0cafd79101fe1695c",
+   "contentLength": 90760,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:wida-eld-standards-framework-2020"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/decb7efef16210644653227ebde5ab3c85805626be301bc0cafd79101fe1695c",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/decb7efef16210644653227ebde5ab3c85805626be301bc0cafd79101fe1695c"
+  },
+  "nat-wida-robots": {
+   "requestedUrl": "https://wida.wisc.edu/robots.txt",
+   "finalUrl": "https://wida.wisc.edu/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:20Z",
+   "etag": "\"1788283428\"",
+   "lastModified": "Tue, 01 Sep 2026 17:23:48 GMT",
+   "contentSha256": "a96e0c229ea537f658a94a7e5623f17399742e2ee92039aabd4461a7b95d5a57",
+   "contentLength": 2117,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a96e0c229ea537f658a94a7e5623f17399742e2ee92039aabd4461a7b95d5a57",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a96e0c229ea537f658a94a7e5623f17399742e2ee92039aabd4461a7b95d5a57"
+  },
+  "nat-wida-terms": {
+   "requestedUrl": "https://wida.wisc.edu/terms-use",
+   "finalUrl": "https://wida.wisc.edu/terms-use",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:20Z",
+   "etag": "\"1788271172\"",
+   "lastModified": "Tue, 01 Sep 2026 13:59:32 GMT",
+   "contentSha256": "9d53038ba56bee48b8023b5c41f37c712be235b4b321c244438748d86496c7a6",
+   "contentLength": 60680,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "terms-page-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9d53038ba56bee48b8023b5c41f37c712be235b4b321c244438748d86496c7a6",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9d53038ba56bee48b8023b5c41f37c712be235b4b321c244438748d86496c7a6",
+   "notes": [
+    "HTTP 404"
+   ]
+  },
+  "nat-wida-terms-2": {
+   "requestedUrl": "https://wida.wisc.edu/about/terms-use",
+   "finalUrl": "https://wida.wisc.edu/about/terms-use",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:31:01Z",
+   "etag": "\"1788301862\"",
+   "lastModified": "Tue, 01 Sep 2026 22:31:02 GMT",
+   "contentSha256": "df7d23b53a49bb7f4922a1cd276c01b50cc9a26c75619cdab024ca46ef1bd42e",
+   "contentLength": 60879,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "terms-page-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/df7d23b53a49bb7f4922a1cd276c01b50cc9a26c75619cdab024ca46ef1bd42e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/df7d23b53a49bb7f4922a1cd276c01b50cc9a26c75619cdab024ca46ef1bd42e",
+   "notes": [
+    "HTTP 404"
+   ]
+  }
+ }
+}

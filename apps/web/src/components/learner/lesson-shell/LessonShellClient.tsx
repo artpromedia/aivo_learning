@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * LessonShellClient — the learner-facing Adaptive Lesson Shell (design
+ * LessonShellClient, the learner-facing Adaptive Lesson Shell (design
  * handoff specs/01/03/04). One shell, 14 tutor skins: identity arrives as
  * `TutorShellIdentity` tokens, structure never changes. All pedagogy comes
  * from the server via useLessonSession; this component only renders the
@@ -12,21 +12,21 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { AACScanRoot, AACTargetProvider, useAACTarget } from "@aivo/aac-bridge";
+import type { ResponseMethod } from "@aivo/lesson-shell";
 import { AacQuickBar, AnnounceOnce, StateBanner, type SessionChipState } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import { describeResponse } from "@/lib/tutor-stage/beatAdapter";
 import { useSpeech } from "@/lib/useSpeech";
 import { STAGE_MOTION } from "@aivo/brand";
 import { useLearnerAccessibilityProfile, useLearnerReadingPrefs } from "@/hooks/useLearnerReadingPrefs";
-import * as api from "@/lib/api";
-import { useResult } from "@/lib/api/useResult";
 import {
-  ageBandFromGradeBand,
   lessonShellPresentation,
-  SUPPORT_PROFILE_BY_LEVEL,
-  type LearnerSupportLevel,
+  type LearnerPresentationMode,
 } from "@/components/home/contract";
+import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { trackLearnerEvent } from "@/lib/learner-analytics";
+import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import { useStageSound } from "@/lib/lesson-shell/useStageSound";
 import { guardDecision } from "@/lib/focus/guard";
 import { useLearnerFocusSession } from "@/lib/focus/useLearnerFocusSession";
@@ -49,14 +49,45 @@ import { LessonStateScreen } from "./LessonStateScreen";
 import { PreSymbolicLesson } from "./PreSymbolicLesson";
 import { StepActivity } from "./StepActivity";
 import { StepVisualView } from "./StepVisualView";
+import { ResponseMethodSwitcher } from "./ResponseMethodSwitcher";
 import { ScratchpadOverlay } from "./ScratchpadOverlay";
 import { SupportTray } from "./SupportTray";
 import { TalkBar } from "./TalkBar";
 import { TutorPromptBubble } from "./TutorPromptBubble";
-import { WhyLessonChip } from "./WhyLessonChip";
+import { WhyLessonPanel } from "./WhyLessonPanel";
 import { WhyThisChip } from "./WhyThisChip";
 import { FOCUS_RING, highContrastIdentity, PRIMARY_CTA_STYLE, ringStyle, stepPromptText, stepReadAloudText, stepVisualsFirst, tutorInk, tutorOrFallback } from "./identity";
 import { ExplainerCard } from "./explainer/ExplainerCard";
+import {
+  LESSON_IDS,
+  deriveLessonShellUiState,
+  lessonStarted,
+  stepCounterAllowed,
+  type LessonSessionSnapshot,
+  type LessonShellUiState,
+} from "@aivo/ui-state-contracts";
+
+/**
+ * The learner's language, named in that language ("español", not "es"). Falls
+ * back to the raw tag rather than inventing a name when the runtime has no
+ * display names for it.
+ */
+export function languageName(locale: string): string {
+  try {
+    return new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? locale;
+  } catch {
+    return locale;
+  }
+}
+
+/** Retry-safe id for the one durable event this component sends directly. */
+function newClientEventId(): string {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return `evt-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
+  }
+}
 
 /**
  * Closed modality vocabulary → learner display-name key under
@@ -72,26 +103,52 @@ const MODALITY_NAME_KEYS = {
   reading: "modalityReading",
 } as const;
 
+/**
+ * Semantic state contract (design/e2e-state-contracts doc 02/09): one constant
+ * container (`lesson-shell-root` + data-state) and exactly ONE mounted state
+ * view (`lesson-root-<state>`) per render, whatever branch produced it. Both
+ * wrappers are `display: contents`, so the DOM gains the hooks without any
+ * layout change; the ids are invisible semantic anchors, never copy.
+ */
+function ShellStateRoot({ uiState, children }: { uiState: LessonShellUiState; children: React.ReactNode }) {
+  return (
+    <div data-testid={LESSON_IDS.root} data-state={uiState} className="contents">
+      {/* The surface's single write-only live region (doc 06). */}
+      <div id="lesson-live" data-testid={LESSON_IDS.live} role="status" aria-live="polite" className="sr-only" />
+      <div data-testid={`lesson-root-${uiState}`} className="contents">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export interface LessonShellClientProps {
   learnerId: string;
   tutorSlug: string;
   mode?: "lesson" | "homework";
   /**
-   * ADR-003 §1 — the renderer's one switch for speak steps: real microphone
+   * ADR-003 §1, the renderer's one switch for speak steps: real microphone
    * capture only when the org enabled `stageRealSpeechCapture` (consent flow
    * TBD). Off (default) renders the simulated recording; the tap-to-continue
    * fallback is permanent either way.
    */
   realSpeechCapture?: boolean;
+  /**
+   * Syllabus-sync S1 (whyLessonPanel flag): render the full server-assembled
+   * "Same goal, different path" panel. Off → legacy WhyLessonChip verbatim.
+   */
+  whyLessonPanel?: boolean;
+  /** Syllabus-sync WS11: launch this parent-approved holiday-plan item. */
+  holidayPlanItemId?: string;
 }
 
-export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realSpeechCapture = false }: LessonShellClientProps) {
+export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realSpeechCapture = false, whyLessonPanel = false, holidayPlanItemId }: LessonShellClientProps) {
   const t = useTranslations("learner.lesson");
   const router = useRouter();
   const speech = useSpeech();
   // captureConsent mirrors the mic switch (ADR-003 §1: org flag ∧ recorded
-  // consent) — the agent applier refuses capture-type surfaces without it.
-  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture });
+  // consent), the agent applier refuses capture-type surfaces without it.
+  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId });
 
   // AAC input (WS5): the learner's canonical accessibility prefs
   // (@aivo/accessibility-contract, persisted in assessment-svc) decide whether
@@ -100,16 +157,21 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   // auto-scan, 2-switch step-scan); other methods keep the plain tap targets.
   const a11yProfile = useLearnerAccessibilityProfile(learnerId);
   // Reading accommodations (dyslexia-friendly face/size/spacing, tint) stamp
-  // the shell root as --learner-* CSS vars — the canonical engine the IEP
+  // the shell root as --learner-* CSS vars, the canonical engine the IEP
   // console already uses, now live in the lesson itself (W2 §5.2).
   const readingVars = useLearnerReadingPrefs(learnerId);
   // Brain-driven render flags arrive with the prepared session; the shell
   // honors them alongside the canonical accessibility prefs (design §5:
-  // flags consumed by every surface — either source alone is sufficient).
+  // flags consumed by every surface, either source alone is sufficient).
   const rpFlags = view.renderProfile;
   const aacMethod = a11yProfile?.aacInputMethod ?? (rpFlags?.switchScan ? "switch_1" : "touch");
+  // Choosing "Switch access" in the response-method sheet arms the scanner for
+  // this session even when no adult set it up: adding a way to answer is
+  // always the learner's call (D1), and the profile stays untouched.
   const aacScanEnabled =
-    (!!a11yProfile?.aacEnabled && (aacMethod === "switch_1" || aacMethod === "switch_2")) || !!rpFlags?.switchScan;
+    (!!a11yProfile?.aacEnabled && (aacMethod === "switch_1" || aacMethod === "switch_2")) ||
+    !!rpFlags?.switchScan ||
+    view.responseMethod === "switch";
   const reducedMotion = !!a11yProfile?.reducedMotion || !!rpFlags?.reducedMotion;
 
   const tutor = highContrastIdentity(tutorOrFallback(view.tutor, tutorSlug), !!rpFlags?.highContrast);
@@ -137,28 +199,59 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   const [chatPrefill, setChatPrefill] = React.useState<string | null>(null);
 
   // AIVO Focus (board 1i): the SERVER's view of an active protected session
-  // for this learner. Absent data renders the shell exactly as before —
+  // for this learner. Absent data renders the shell exactly as before,
   // the chip and the guard only appear while a session is genuinely active,
   // and exit works again the moment policy releases the session.
   const focusSession = useLearnerFocusSession(learnerId);
   const [guardOpen, setGuardOpen] = React.useState(false);
 
-  // W2 presentation contract: support profile (functioningLevel) + age band
-  // drive the shell's composition — prompt length, stage UI, support-tray
-  // filtering — through the SHARED resolver, never per-screen rules.
-  const learnerRead = useResult(() => api.getLearner(learnerId), [learnerId]);
-  const supportLevel: LearnerSupportLevel =
-    learnerRead.status === "success" && learnerRead.data ? learnerRead.data.functioningLevel : 1;
+  // D0 presentation contract: the shared LearnerPresentationResolution drives
+  // the shell's composition, prompt length, stage UI and support-tray
+  // representation. A failed or pending profile read resolves to safe_unknown
+  // (every support on, low density), never to the least-supported level.
+  const presentationHandle = useLearnerPresentation(learnerId);
   const wideSupport = useMediaFlag("(min-width: 1024px)", true);
-  const shellPresentation = lessonShellPresentation(
-    SUPPORT_PROFILE_BY_LEVEL[supportLevel],
-    ageBandFromGradeBand(learnerRead.status === "success" ? learnerRead.data?.gradeBand : undefined),
-    { sideNavCapable: wideSupport, narrow: !wideSupport },
-  );
+  const livePresentation = presentationHandle.shellPresentation({
+    sideNavCapable: wideSupport,
+    narrow: !wideSupport,
+  });
+  // Presentation never swaps mid-task: once a step is active, the mode is
+  // latched for the rest of the session. Layout options (narrow/wide) stay
+  // live; recovery from safe_unknown applies on the next session.
+  const latchedMode = React.useRef<LearnerPresentationMode | null>(null);
+  if (view.status === "inStep" && latchedMode.current === null) {
+    latchedMode.current = livePresentation.mode;
+  }
+  const shellPresentation =
+    latchedMode.current !== null && latchedMode.current !== livePresentation.mode
+      ? lessonShellPresentation(latchedMode.current, presentationHandle.ageBand, {
+          sideNavCapable: wideSupport,
+          narrow: !wideSupport,
+        })
+      : livePresentation;
   const [supportOpen, setSupportOpen] = React.useState(false);
   const [scratchOpen, setScratchOpen] = React.useState(false);
+  // D1: the response-method sheet opens IN PLACE from the tray. The old
+  // "AAC & input" row pushed the learner to /learner/settings, which ended
+  // the lesson to change how they answer it.
+  const [methodOpen, setMethodOpen] = React.useState(false);
+  /**
+   * Methods an adult configured in the canonical accessibility profile. They
+   * are never hidden or disabled in the switcher: the learner can always add
+   * or switch for this session. The list exists so that MAKING that change
+   * permanent routes to the adult workflow instead of quietly rewriting a
+   * support someone else put in place.
+   */
+  const adultRequiredMethods = React.useMemo<ResponseMethod[]>(() => {
+    const required: ResponseMethod[] = [];
+    if (a11yProfile?.aacEnabled) required.push("aac");
+    if (a11yProfile?.aacInputMethod === "switch_1" || a11yProfile?.aacInputMethod === "switch_2") {
+      required.push("switch");
+    }
+    return required;
+  }, [a11yProfile?.aacEnabled, a11yProfile?.aacInputMethod]);
 
-  // ---- sound cues (SPECS §4) — optional by contract; muted runs fully playable
+  // ---- sound cues (SPECS §4), optional by contract; muted runs fully playable
   const sound = useStageSound();
   const prevPhaseRef = React.useRef(view.phase);
   React.useEffect(() => {
@@ -210,7 +303,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
 
   // Save the partial session, then leave. Resume is offered within 7 days.
   // While a protected Focus session is active, the exit paths (header back +
-  // break overlay "End & save") show the supportive guard card instead —
+  // break overlay "End & save") show the supportive guard card instead,
   // completion and session end release normally, and the guard drops the
   // moment the server session ends or its deadline passes.
   const handleExit = React.useCallback(async () => {
@@ -227,6 +320,27 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exiting, focusSession, router, view.exitAndSave]);
+
+  /**
+   * "Get help now" (board 2a/3g). Never gated: it does NOT run the focus
+   * guard, it does not ask why, and it does not wait on the network. The
+   * shell event goes through the DURABLE outbox so an offline tap is still a
+   * real, recorded request that flushes on reconnect, and the learner is put
+   * on the regulation surface that owns Get-my-adult. Nothing here claims a
+   * grown-up was reached: only the notify response can say that, and it says
+   * it there.
+   */
+  const handleEmergencyAssist = React.useCallback(() => {
+    setSupportOpen(false);
+    trackLearnerEvent("emergency_assist_used", { state: view.online ? "online" : "offline" });
+    if (view.sessionId) {
+      void sendLessonShellEventDurable(view.sessionId, {
+        eventType: "emergency_assist_used",
+        clientEventId: newClientEventId(),
+      }).catch(() => {});
+    }
+    router.push("/learner/calm");
+  }, [router, view.online, view.sessionId]);
 
   // Voice-unavailable is reported once per session, however many speak steps.
   const voiceFallbackSentRef = React.useRef(false);
@@ -246,7 +360,9 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   // top of the shell while navigator.onLine is false; the saved lesson keeps
   // playing and telemetry queues durably (flushed on reconnect by the hook).
   const offlineBanner = !view.online ? (
-    <div className="px-4 pt-3">
+    // Doc 02 "reconnecting": a strip over the live step, never a screen swap —
+    // the id marks the transport-loss banner the state contract asserts.
+    <div className="px-4 pt-3" data-testid={LESSON_IDS.reconnectBanner}>
       <StateBanner variant="offline" icon="📴">
         {t("offlineBanner")}
       </StateBanner>
@@ -260,9 +376,33 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     </div>
   ) : null;
 
+  // ------------------------------------------------------- semantic state
+  // ONE derivation (shared with the mobile shell via @aivo/ui-state-contracts)
+  // turns the hook's status/phase/kind soup into the surface's data-state.
+  const sessionSnapshot: LessonSessionSnapshot = {
+    status: view.status,
+    systemState:
+      view.status === "systemState" && view.systemState && view.systemState !== "ready" && view.systemState !== "resume"
+        ? view.systemState
+        : null,
+    stepKind: view.step?.kind ?? null,
+    phase: view.phase,
+    awaitingNext: view.awaitingNext,
+    onBreak: !!view.onBreak,
+    online: view.online,
+    errorCode: view.errorCode ?? null,
+  };
+  const uiState = deriveLessonShellUiState(sessionSnapshot);
+  const started = lessonStarted(sessionSnapshot);
+  // Invariant W1: the "Step x of y" counter may not exist in the DOM until the
+  // learner has started the lesson (welcome IS step 0 — it shows the roadmap
+  // with zero fill and no numerals).
+  const showStepCounter = stepCounterAllowed(started, uiState);
+
   // ---------------------------------------------------------------- states
   if (view.status === "loading") {
     return (
+      <ShellStateRoot uiState={uiState}>
       <div role="status" className="mx-auto max-w-md px-6 py-16 text-center">
         <img src="/assets/cloud-coach.png" alt="" aria-hidden className="mx-auto h-20 w-auto motion-safe:animate-floaty" />
         <h2 className="mt-4 font-heading text-xl font-bold text-ink">{t("states.loadingTitle", { tutor: tutor.name })}</h2>
@@ -277,6 +417,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           </div>
         </div>
       </div>
+      </ShellStateRoot>
     );
   }
 
@@ -286,78 +427,92 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     // stage, offline keeps the banner + the working lesson, never a gate.
     if (!view.online) {
       return (
+        <ShellStateRoot uiState={uiState}>
+          <LessonStateScreen
+            state="offline"
+            tutor={view.tutor}
+            tutorSlug={tutorSlug}
+            learnerId={learnerId}
+            context={view.stateContext}
+            onRetry={() => view.start()}
+          />
+        </ShellStateRoot>
+      );
+    }
+    return (
+      <ShellStateRoot uiState={uiState}>
+        <div className="mx-auto max-w-md px-4 py-16">
+          <ErrorState onRetry={() => view.start()} retryTestId={LESSON_IDS.gateRetry} />
+        </div>
+      </ShellStateRoot>
+    );
+  }
+
+  if (view.status === "systemState" && view.systemState && view.systemState !== "ready" && view.systemState !== "resume") {
+    return (
+      <ShellStateRoot uiState={uiState}>
         <LessonStateScreen
-          state="offline"
+          state={view.systemState}
           tutor={view.tutor}
           tutorSlug={tutorSlug}
           learnerId={learnerId}
           context={view.stateContext}
           onRetry={() => view.start()}
         />
-      );
-    }
-    return (
-      <div className="mx-auto max-w-md px-4 py-16">
-        <ErrorState onRetry={() => view.start()} />
-      </div>
-    );
-  }
-
-  if (view.status === "systemState" && view.systemState && view.systemState !== "ready" && view.systemState !== "resume") {
-    return (
-      <LessonStateScreen
-        state={view.systemState}
-        tutor={view.tutor}
-        tutorSlug={tutorSlug}
-        learnerId={learnerId}
-        context={view.stateContext}
-        onRetry={() => view.start()}
-      />
+      </ShellStateRoot>
     );
   }
 
   if (view.status === "resumeOffer") {
     if (!view.resume) {
+      // Invariant broken (a resume offer without the saved-session facts is a
+      // schema-invalid response): terminal by contract — restart is the way out.
       return (
-        <div className="mx-auto max-w-md px-4 py-16">
-          <ErrorState onRetry={() => view.start({ startFresh: true })} />
-        </div>
+        <ShellStateRoot uiState="error-terminal">
+          <div className="mx-auto max-w-md px-4 py-16">
+            <ErrorState onRetry={() => view.start({ startFresh: true })} retryTestId={LESSON_IDS.terminalRestart} />
+          </div>
+        </ShellStateRoot>
       );
     }
-    // The designed resume gate card (spec §2) — same strings, same start
+    // The designed resume gate card (spec §2), same strings, same start
     // flows (Keep going resumes the saved session, Start fresh replaces it).
     return (
-      <LessonStateScreen
-        state="resume"
-        tutor={view.tutor}
-        tutorSlug={tutorSlug}
-        learnerId={learnerId}
-        context={view.stateContext}
-        onRetry={() => view.start()}
-        resume={{ stepIndex: view.resume.stepIndex, lessonTitle: view.resume.lessonTitle }}
-        onResumeKeepGoing={() => {
-          setResumedFlash(true);
-          resumeStepRef.current = view.resume!.stepIndex;
-          view.start({ resumeSessionId: view.resume!.sessionId });
-        }}
-        onResumeStartFresh={() => view.start({ startFresh: true })}
-      />
+      <ShellStateRoot uiState={uiState}>
+        <LessonStateScreen
+          state="resume"
+          tutor={view.tutor}
+          tutorSlug={tutorSlug}
+          learnerId={learnerId}
+          context={view.stateContext}
+          onRetry={() => view.start()}
+          resume={{ stepIndex: view.resume.stepIndex, lessonTitle: view.resume.lessonTitle }}
+          onResumeKeepGoing={() => {
+            setResumedFlash(true);
+            resumeStepRef.current = view.resume!.stepIndex;
+            view.start({ resumeSessionId: view.resume!.sessionId });
+          }}
+          onResumeStartFresh={() => view.start({ startFresh: true })}
+        />
+      </ShellStateRoot>
     );
   }
 
   if (view.status === "saving") {
     return (
-      <div className="grid place-items-center px-4 py-24">
-        <Loading label={t("completeSaving")} />
-      </div>
+      <ShellStateRoot uiState={uiState}>
+        <div className="grid place-items-center px-4 py-24">
+          <Loading label={t("completeSaving")} />
+        </div>
+      </ShellStateRoot>
     );
   }
 
   if (view.status === "completeError") {
-    // The completion write failed — be honest instead of celebrating. Offline,
+    // The completion write failed, be honest instead of celebrating. Offline,
     // the banner explains why; the hook retries on its own when we're back.
     return (
-      <>
+      <ShellStateRoot uiState={uiState}>
         {offlineBanner}
         <div className="mx-auto max-w-md px-4 py-16">
           <ErrorState
@@ -365,21 +520,30 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
             body={t("completeErrorBody")}
             onRetry={view.retryCompletion}
             retryLabel={t("tryAgain")}
+            retryTestId={LESSON_IDS.errorRetry}
           />
         </div>
-      </>
+      </ShellStateRoot>
     );
   }
 
   if (view.status === "complete") {
     if (!view.summary) {
+      // A completion without its summary is a schema-invalid response —
+      // terminal by contract, never an optimistic celebration.
       return (
-        <div className="mx-auto max-w-md px-4 py-16">
-          <ErrorState onRetry={() => view.start()} />
-        </div>
+        <ShellStateRoot uiState="error-terminal">
+          <div className="mx-auto max-w-md px-4 py-16">
+            <ErrorState onRetry={() => view.start()} retryTestId={LESSON_IDS.terminalRestart} />
+          </div>
+        </ShellStateRoot>
       );
     }
-    return <CompleteOverlay summary={view.summary} tutor={tutor} />;
+    return (
+      <ShellStateRoot uiState={uiState}>
+        <CompleteOverlay summary={view.summary} tutor={tutor} />
+      </ShellStateRoot>
+    );
   }
 
   // ---------------------------------------------------------------- inStep
@@ -387,9 +551,11 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   const lesson = view.lesson;
   if (view.status !== "inStep" || !step || !lesson) {
     return (
-      <div className="mx-auto max-w-md px-4 py-16">
-        <ErrorState onRetry={() => view.start()} />
-      </div>
+      <ShellStateRoot uiState="error-terminal">
+        <div className="mx-auto max-w-md px-4 py-16">
+          <ErrorState onRetry={() => view.start()} retryTestId={LESSON_IDS.terminalRestart} />
+        </div>
+      </ShellStateRoot>
     );
   }
 
@@ -397,17 +563,19 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   // cause-and-effect screen (one tile + Help/Break; motion budget zero).
   if (shellPresentation.bespokePreSymbolic) {
     return (
-      <>
+      <ShellStateRoot uiState={uiState}>
         <PreSymbolicLesson
           tutor={tutor}
           speak={(text) => view.readAloud(text)}
           onTileEvent={(payload) => view.stageEvent("presym_cause_effect", payload)}
           onBreak={() => void view.startBreak()}
+          onSaveExit={() => void handleExit()}
+          onEmergencyAssist={handleEmergencyAssist}
         />
         {view.onBreak && (
           <BreakOverlay onResume={() => void view.endBreak()} onEndSave={() => void handleExit()} saving={exiting} />
         )}
-      </>
+      </ShellStateRoot>
     );
   }
 
@@ -416,7 +584,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   const promptText = stepPromptText(step, rp);
   const readText = stepReadAloudText(step, rp);
   // Pictures lead from the accommodation flag OR an applied visual
-  // re-presentation (agent switch_modality — spec §2). The swap is instant
+  // re-presentation (agent switch_modality, spec §2). The swap is instant
   // by design: no crossfade needed, reduced-motion-safe by construction.
   const visualsLead = stepVisualsFirst(step, rp);
   const minutesLeft =
@@ -433,6 +601,11 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
       : meterKind === "feeling"
         ? t("masteryFeeling")
         : t("mastery");
+  // Only a real server-reported fallback produces a line. No languageState,
+  // or a serve that matched what was asked for, renders nothing at all.
+  const languageFallbackLine = view.languageState?.fallbackApplied
+    ? t("languageFallback", { language: languageName(view.languageState.requestedLocale) })
+    : null;
   const revealClues = view.revealedHints.length > 0 || view.phase === "right" || view.phase === "support";
   const isSpeakStep = step.kind === "speak";
   // Stage steps carry their own prompt card, coach and feedback treatment.
@@ -440,6 +613,16 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   const readAloudWithSweep = (text: string) => {
     view.readAloud(text);
     startSweep(promptText.split(/\s+/).filter(Boolean).length);
+  };
+  /**
+   * "Say it again": replays THIS step, prompt first and then its read-aloud
+   * script when the two differ, as one utterance so the two never talk over
+   * each other. It repeats what is on screen; it never adds anything new.
+   */
+  const repeatStep = () => {
+    const parts = [promptText, readText].filter((part, i, all) => !!part && all.indexOf(part) === i);
+    if (parts.length === 0) return;
+    readAloudWithSweep(parts.join(". "));
   };
   // The show-me rung is only honest when the step has a determinable answer.
   const canShowMe =
@@ -489,20 +672,28 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           {t(`stages.${step.stage}`)}
         </span>
         {step.brainWhy && <WhyThisChip text={step.brainWhy} />}
-        {/* Curriculum transparency: reads the run's persisted provenance. */}
-        {view.sessionId && <WhyLessonChip sessionId={view.sessionId} learnerId={learnerId} />}
+        {/* Curriculum transparency: reads the run's persisted provenance.
+            whyLessonPanel on → full descriptor panel; off/no descriptor →
+            the legacy chip renders verbatim inside WhyLessonPanel. */}
+        {view.sessionId && (
+          <WhyLessonPanel sessionId={view.sessionId} learnerId={learnerId} enabled={whyLessonPanel} />
+        )}
         {step.isCheck && step.noHintPenalty && (
           <span className="rounded-pill border border-amber-200 bg-amber-50 px-3 py-1 text-[10.5px] font-extrabold text-amber-700">
             {t("noHintPenaltyBadge")}
           </span>
         )}
-        <span className="ml-auto text-[11.5px] font-extrabold text-muted">
-          {t("stepOf", { current: view.stepIndex + 1, total: lesson.steps.length })}
-        </span>
+        {/* Invariant W1: absent from the DOM (not hidden) until START_LESSON —
+            the welcome screen shows the roadmap with zero fill, no numerals. */}
+        {showStepCounter && (
+          <span data-testid={LESSON_IDS.stepCounter} className="ml-auto text-[11.5px] font-extrabold text-muted">
+            {t("stepOf", { current: view.stepIndex + 1, total: lesson.steps.length })}
+          </span>
+        )}
       </div>
 
       {/* Applied switch_modality (spec §2): one polite SR line per applied
-          re-presentation of this step — same idea, new way, named plainly.
+          re-presentation of this step, same idea, new way, named plainly.
           Keyed on step + modality so re-renders never re-announce. */}
       {step.presentation && (
         <AnnounceOnce
@@ -552,12 +743,15 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           speak={(text, opts) => view.readAloud(text, opts)}
           onLearnerEvent={view.stageEvent}
           explainerSlot={explainerSlot}
+          responseMethod={view.responseMethod}
         />
       </div>
 
-      {view.error && (
+      {/* The hook reports a CODE, never a string: transport prose is not
+          kid-facing copy and an English literal is not translatable. */}
+      {view.errorCode && (
         <p role="alert" className="mt-3 text-[12.5px] font-bold text-error">
-          {view.error}
+          {t(`session.error.${view.errorCode}`)}
         </p>
       )}
 
@@ -579,7 +773,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
       )}
 
       {/* Agent `say` surface (spec §2): the accepted utterance in FULL under
-          the "{tutor} says:" prefix — additive, polite, never focus-stealing.
+          the "{tutor} says:" prefix, additive, polite, never focus-stealing.
           Mounted for every step kind (stage steps included) so an applied
           say can never be silently dropped; welcome steps have no agent. */}
       {step.kind !== "welcome" && <AgentSayBubble text={view.agentSay} tutor={tutor} />}
@@ -605,6 +799,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     // activates the highlighted control, ArrowRight advances in 2-switch
     // step-scan (autoScan off so the highlight never drifts between presses).
     // With aacEnabled false the provider renders children untouched.
+    <ShellStateRoot uiState={uiState}>
     <AACTargetProvider
       enabled={aacScanEnabled}
       inputMethod={aacMethod}
@@ -646,7 +841,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         )}
 
         <div className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)_210px] lg:items-start lg:gap-6">
-          {/* W2 §4.3: the rail carries the roadmap ONLY — the prototype gives
+          {/* W2 §4.3: the rail carries the roadmap ONLY, the prototype gives
               roadmap, mastery and secondary controls unequal weight, and adult
               mastery metrics stay off learner surfaces (adult consoles keep
               them). Stage UI hides entirely for Non-Verbal profiles. */}
@@ -658,9 +853,27 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
 
           <main className="mx-auto mt-3 w-full max-w-[760px] lg:mt-0">
             {/* One polite status line for the MOST RECENT applied agent
-                action (spec §2) — shown ~4s, never a spinner, never set for
+                action (spec §2), shown ~4s, never a spinner, never set for
                 refused actions (the hook guarantees that). */}
             <AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />
+            {/* Honest language state (requirement 9): the server tells us the
+                locale it ASKED for and the one it actually served. When those
+                differ we say so plainly. We never label English content with
+                another language's name, and when the server says nothing
+                about language, neither does this. */}
+            {languageFallbackLine && (
+              <p
+                role="status"
+                className="mb-3 rounded-[16px] px-4 py-2.5 text-[13px] font-bold"
+                style={{
+                  background: "var(--state-degraded-bg)",
+                  color: "var(--state-degraded-fg)",
+                  border: "1.5px solid var(--state-degraded-fg)",
+                }}
+              >
+                {languageFallbackLine}
+              </p>
+            )}
             {mode === "homework" && (
               <div
                 className="mb-3 flex items-center gap-2.5 rounded-[16px] border px-4 py-2.5 text-[13px] font-extrabold"
@@ -670,7 +883,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
               </div>
             )}
             {/* Agent-presented surface (accepted present_surface, spec §2):
-                replaces the STEP AREA only — roadmap, support toolbar and
+                replaces the STEP AREA only, roadmap, support toolbar and
                 talk bar stay exactly where they are. "Back to my step"
                 returns to the same untouched step. */}
             {view.agentSurface ? (
@@ -699,7 +912,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
             {/* The composer belongs to a RUNNING lesson. Welcome steps have
                 no agent (AgentSayBubble above is gated the same way), and the
                 sticky bar must never pin over the Start-lesson CTAs when the
-                intake card outgrows the fold — axe target-size flags the
+                intake card outgrows the fold, axe target-size flags the
                 obscured buttons (the CI-only sage failure: taller font
                 metrics pushed the CTA row under the pinned bar). */}
             {step.kind !== "welcome" && (
@@ -718,8 +931,9 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         </div>
       </div>
 
-      {/* W2 §4.8 — AAC quick words for the Non-Verbal profile. */}
-      {shellPresentation.showAacStrip && (
+      {/* W2 §4.8 AAC quick words: for the Non-Verbal profile, and for any
+          learner who chose the AAC board as their way to answer (D1). */}
+      {(shellPresentation.showAacStrip || view.responseMethod === "aac") && (
         <div className="sticky bottom-0 z-30 px-3 pb-2">
           <AacQuickBar
             ariaLabel={t("aacAria")}
@@ -733,7 +947,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         </div>
       )}
 
-      {/* W2 §4.7 — the ONE consolidated Support control (FAB → panel/sheet). */}
+      {/* W2 §4.7, the ONE consolidated Support control (FAB → panel/sheet). */}
       <SupportTray
         tutor={tutor}
         presentation={shellPresentation}
@@ -757,11 +971,25 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           setSupportOpen(false);
           setScratchOpen(true);
         }}
+        onRepeat={() => repeatStep()}
         onAacInput={() => {
-          setSupportOpen(false);
-          router.push("/learner/settings");
+          // Stays IN the lesson: the sheet opens over the step instead of
+          // navigating to settings and abandoning the work in progress. The
+          // tray stays mounted underneath (inert while the sheet is modal) so
+          // closing the sheet puts focus back on the row that opened it.
+          setMethodOpen(true);
         }}
         onSaveExit={() => void handleExit()}
+        onEmergencyAssist={handleEmergencyAssist}
+      />
+
+      <ResponseMethodSwitcher
+        open={methodOpen}
+        onClose={() => setMethodOpen(false)}
+        current={view.responseMethod}
+        adultRequired={adultRequiredMethods}
+        notSaved={!view.responseMethodSaved}
+        onChoose={(method) => void view.setResponseMethod(method)}
       />
 
       {scratchOpen && view.sessionId && (
@@ -802,7 +1030,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
       )}
 
       {/* End-early confirm wires into the SAME exit flow the header uses
-          (handleExit → exitAndSave + navigation) — the learner is never
+          (handleExit → exitAndSave + navigation), the learner is never
           left on a stale stage after confirming. */}
       {view.agentEndEarlyOffer && !view.onBreak && (
         <EndEarlyDialog
@@ -814,7 +1042,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         />
       )}
 
-      {/* Supportive blocked-navigation card — every in-shell exit path funnels
+      {/* Supportive blocked-navigation card, every in-shell exit path funnels
           through handleExit, so this is the ONE card for all blocked targets. */}
       <GuardInterceptCard open={guardOpen} onKeepGoing={() => setGuardOpen(false)} />
 
@@ -845,6 +1073,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     </div>
       </AACScanRoot>
     </AACTargetProvider>
+    </ShellStateRoot>
   );
 }
 
@@ -870,6 +1099,7 @@ function ShellNextButton({
     <button
       ref={aac.ref}
       type="button"
+      data-testid={LESSON_IDS.next}
       onClick={onNext}
       data-aac-highlighted={aac.isHighlighted || undefined}
       className={cn(

@@ -129,6 +129,9 @@ def _learner(**over):
         "zip_code": "94110",
         "country": "US",
         "region": "CA",
+        # WS2 scope-membership: school/district tiers require a CONFIRMED
+        # affiliation — mere school_id presence is not affiliation.
+        "affiliation_status": "confirmed",
     }
     base.update(over)
     return base
@@ -183,6 +186,12 @@ def _assignment(**over):
         "authority_type": "school",
         "authority_ref": "sch-9",
         "assigned_by": "admin-1",
+        "tenant_id": "t1",
+        "version_tenant_id": "t1",
+        "source_tenant_id": "t1",
+        # WS2 eligibility: institutional sources require a dated human
+        # `verified` decision — the fixture is the verified happy path.
+        "verification_status": "verified",
     }
     base.update(over)
     return base
@@ -411,10 +420,12 @@ def test_revoked_teacher_relationship_immediately_stops_teacher_tier():
 # =====================================================================
 # Legacy weekly-focus compatibility fallback (curriculum_uploads)
 # =====================================================================
-def test_legacy_teacher_upload_fallback_filters_by_subject():
+def test_legacy_teacher_upload_fallback_filters_by_subject(monkeypatch):
     """Pre-alignment defect: the latest ACTIVE curriculum_uploads row drove
     every subject. The compatibility fallback must only match the requested
-    subject."""
+    subject. Runs in reconciliation-window mode — with the post-sunset
+    default the tier is off entirely and this assertion would be vacuous."""
+    monkeypatch.setenv("AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK", "on")
     db = FakeDB(
         learner=_learner(school_id=None, district_id=None, district_name=None),
         plan=_plan(),
@@ -425,7 +436,9 @@ def test_legacy_teacher_upload_fallback_filters_by_subject():
     assert ctx["curriculumSource"] != SRC_TEACHER_PLAN
 
 
-def test_legacy_teacher_upload_fallback_matches_subject():
+def test_legacy_teacher_upload_fallback_matches_subject(monkeypatch):
+    # Post-sunset the legacy tier is opt-in only (reconciliation window).
+    monkeypatch.setenv("AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK", "on")
     db = FakeDB(
         learner=_learner(school_id=None, district_id=None, district_name=None),
         plan=_plan(),
@@ -437,7 +450,24 @@ def test_legacy_teacher_upload_fallback_matches_subject():
     assert ctx["curriculumSourceId"] == "upload-math"
 
 
-def test_legacy_teacher_upload_fallback_respects_week_window():
+def test_legacy_teacher_upload_tier_is_gone_by_default_post_sunset():
+    # Env unset (the post-2026-06-30 default): the identical upload row can
+    # no longer become the teacher tier — the sunset removed it everywhere,
+    # not just at the write APIs.
+    db = FakeDB(
+        learner=_learner(school_id=None, district_id=None, district_name=None),
+        plan=_plan(),
+        current_week=_week(),
+        teacher_uploads=[{"id": "upload-math", "subject": "math", "week_start": None, "week_end": None}],
+    )
+    ctx = _resolve(db, subject="Mathematics")
+    assert ctx["curriculumSource"] != SRC_TEACHER_PLAN
+
+
+def test_legacy_teacher_upload_fallback_respects_week_window(monkeypatch):
+    # Opt-in mode: even inside the reconciliation window, only a CURRENT
+    # subject-matched upload wins — a stale week window never does.
+    monkeypatch.setenv("AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK", "on")
     stale = {
         "id": "upload-old",
         "subject": "math",

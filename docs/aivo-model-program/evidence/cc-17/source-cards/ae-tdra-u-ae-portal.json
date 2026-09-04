@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ae-tdra-u-ae-portal",
+  "version": "2025",
+  "level": "collection",
+  "title": "CONTEXT ONLY — UAE federal government portal u.ae (TDRA) Copyright page: 'Any unauthorised use, reproduction or printing of the information and materials contained in this website, is strictly prohibited'; no UAE federal open-data licence page located (u.ae/en/terms-and-conditions and the open-data path answered HTTP 404); not a curriculum source",
+  "authority": {
+    "name": "Telecommunications and Digital Government Regulatory Authority (TDRA), UAE",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Telecommunications and Digital Government Regulatory Authority (TDRA)",
+  "jurisdictionPath": [
+    "AE"
+  ],
+  "language": "en-AE",
+  "additionalLanguages": [
+    "ar-AE"
+  ],
+  "sourceUrl": "https://u.ae/en",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:58:23Z",
+    "httpStatus": 200,
+    "finalUrl": "https://u.ae/en",
+    "contentSha256": "865ae936678e456df8bc69743a0667a77738cacd6c47f3a47aac95ec4b5dbf3d",
+    "contentLength": 791387,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/ae-uae-home-r2",
+      "sha256": "865ae936678e456df8bc69743a0667a77738cacd6c47f3a47aac95ec4b5dbf3d"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "u.ae Copyright: 'TDRA reserves all copyright, trademark, patent, intellectual and other property rights ... Any unauthorised use, reproduction or printing ... is strictly prohibited.'",
+    "url": "https://u.ae/en/Footer/Copyright",
+    "snapshot": {
+      "sha256": "b916c3454e2fb1ae5ea093b7ab421c6f118cb8fa7f1bd59370f84e5b46368921",
+      "retrievedAtUtc": "2026-09-02T00:04:57Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/ae-uae-footer-copyright",
+        "sha256": "b916c3454e2fb1ae5ea093b7ab421c6f118cb8fa7f1bd59370f84e5b46368921"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "u.ae Terms and conditions retrieved (HTTP 200): usage rules only; no robots.txt fetched for u.ae; no API terms located"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_restricted",
+      "robots.unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

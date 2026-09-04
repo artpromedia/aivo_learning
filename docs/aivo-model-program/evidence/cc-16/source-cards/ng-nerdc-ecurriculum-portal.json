@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ng-nerdc-ecurriculum-portal",
+  "version": "2014-2025",
+  "level": "collection",
+  "title": "NERDC e-Curriculum Portal (nerdc.org.ng) — 'Nigeria's Official Digital Curriculum': subscription-gated, 'A Read-only Online view electronic distribution of Curriculum and Core Learning Resources to End Users of Teachers and Students'; 'Copyright © 2014–2025 NERDC. All Rights Reserved.'; /eCurriculum/ answered HTTP 500; 9-year BEC 'in use across the country since 2015'. Paid read-only access: no download/redistribution right is offered",
+  "authority": {
+    "name": "Nigerian Educational Research and Development Council (NERDC) — authority_id ng-nerdc",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Nigerian Educational Research and Development Council (NERDC); portal 'Powered by Sidmach Technologies'",
+  "jurisdictionPath": [
+    "NG"
+  ],
+  "language": "en-NG",
+  "additionalLanguages": [
+    "ha",
+    "ig",
+    "yo",
+    "ar",
+    "fr"
+  ],
+  "sourceUrl": "https://nerdc.org.ng/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:26Z",
+    "httpStatus": 200,
+    "finalUrl": "https://nerdc.org.ng/",
+    "contentSha256": "fc98363cf1ff0efb20131d246e26d2677f232afa95eb6db0d7fd2c7a4e0c57fb",
+    "contentLength": 36896,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/fc98363cf1ff0efb20131d246e26d2677f232afa95eb6db0d7fd2c7a4e0c57fb",
+      "sha256": "fc98363cf1ff0efb20131d246e26d2677f232afa95eb6db0d7fd2c7a4e0c57fb"
+    },
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Subscription read-only portal; 'Copyright © 2014–2025 NERDC. All Rights Reserved.'; no licence; subscription terms not retrievable (HTTP 500)",
+    "url": "https://nerdc.org.ng/",
+    "snapshot": {
+      "sha256": "fc98363cf1ff0efb20131d246e26d2677f232afa95eb6db0d7fd2c7a4e0c57fb",
+      "retrievedAtUtc": "2026-09-01T23:05:26Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/fc98363cf1ff0efb20131d246e26d2677f232afa95eb6db0d7fd2c7a4e0c57fb",
+        "sha256": "fc98363cf1ff0efb20131d246e26d2677f232afa95eb6db0d7fd2c7a4e0c57fb"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://nerdc.org.ng/robots.txt",
+      "snapshotSha256": "dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f",
+      "note": "nerdc.org.ng/robots.txt answered HTTP 404; the e-Curriculum portal is subscription/login gated (read-only online view) and /eCurriculum/ answered HTTP 500"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Portal software and any embedded lecture recordings/slides are supplied by third parties (Sidmach Technologies; contributing teachers) — ownership unresolved",
+      "scope": "portal media",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

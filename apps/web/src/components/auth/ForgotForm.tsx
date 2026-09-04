@@ -9,6 +9,7 @@ import { Button } from "@/components/primitives/Button";
 
 export function ForgotForm() {
   const t = useTranslations("auth.forgot");
+  const tEmail = useTranslations("auth.email");
   const [email, setEmail] = React.useState("");
   const [sent, setSent] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
@@ -66,10 +67,10 @@ export function ForgotForm() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email address"
+              placeholder={tEmail("placeholder")}
               leftIcon={<Mail className="size-[18px]" aria-hidden />}
             />
-            <p className="mb-5 mt-1.5 text-[13px] text-muted-faint">{t("emailHelp")}</p>
+            <p className="mb-5 mt-1.5 text-[13px] text-muted">{t("emailHelp")}</p>
             {err && (
               <p role="alert" className="mb-3 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13.5px] font-bold text-red-700">{err}</p>
             )}

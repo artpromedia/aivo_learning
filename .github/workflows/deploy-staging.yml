@@ -387,6 +387,32 @@ jobs:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
       DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
 
+  # ---------------------------------------------------------------------------
+  # Pre-deploy PENDING-MIGRATION gate. The schema-agnostic generalisation of
+  # the G5 gate above: rather than naming one migration, it proves the staging
+  # database's head is at or above EVERY journal entry in the release being
+  # deployed, BEFORE deploy-backend rolls services onto it.
+  #
+  # Deploy — Staging #683 is why this exists: 0243_learner_subject_programs was
+  # merged and deployed but never applied, so every `learners` read 500'd
+  # (drizzle selects every mapped column — one missing column fails the whole
+  # query) and journey-evidence went red with three failures that read like
+  # product defects. The pipeline had no way to notice. Read-only and fail
+  # closed: it NEVER applies migrations.
+  # ---------------------------------------------------------------------------
+  verify-migrations-current:
+    needs: resolve
+    if: ${{ needs.resolve.outputs.deployable == 'true' }}
+    uses: ./.github/workflows/reusable-db-migrate.yml
+    with:
+      environment: staging
+      action: validate # validated but unused — verify_pending owns this run
+      namespace: aivo-staging
+      verify_pending: true
+    secrets:
+      KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+      DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+
   publish-scorecard-secret:
     needs: [resolve, preflight, verify-certification]
     runs-on: ubuntu-latest
@@ -442,6 +468,12 @@ jobs:
       # certification while the AASA placeholder / empty fingerprints are served.
       apple_team_id: ${{ vars.NEXT_PUBLIC_APPLE_TEAM_ID || '' }}
       android_signing_fingerprints: ${{ vars.ANDROID_SIGNING_FINGERPRINTS || '' }}
+      # Store LISTING URLs for the web App Store / Google Play actions (PUBLIC
+      # values; Variables only — set them ONLY once the listing is live). Empty
+      # keeps that badge absent everywhere (fail closed); the deploy step
+      # validates the shape and the smoke gate probes the live listing.
+      app_store_url: ${{ vars.AIVO_APP_STORE_URL || '' }}
+      play_store_url: ${{ vars.AIVO_PLAY_STORE_URL || '' }}
     secrets:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
       NEXT_PUBLIC_APPLE_TEAM_ID: ${{ secrets.NEXT_PUBLIC_APPLE_TEAM_ID }}
@@ -761,8 +793,18 @@ jobs:
   # ---------------------------------------------------------------------------
   deploy-backend:
     # verify-identity-schema (G5) gates here: identity-svc must never roll
-    # onto a database missing the 0228 Clerk schema.
-    needs: [resolve, deploy, verify-certification, verify-identity-schema, publish-scorecard-secret]
+    # onto a database missing the 0228 Clerk schema. verify-migrations-current
+    # generalises that to the whole release: no service rolls onto a database
+    # with ANY pending migration (Deploy — Staging #683).
+    needs:
+      [
+        resolve,
+        deploy,
+        verify-certification,
+        verify-identity-schema,
+        verify-migrations-current,
+        publish-scorecard-secret,
+      ]
     uses: ./.github/workflows/reusable-helm-deploy.yml
     with:
       environment: staging

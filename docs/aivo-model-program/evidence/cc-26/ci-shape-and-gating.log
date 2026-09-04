@@ -1,0 +1,24 @@
+### CI Postgres-step shape
+$ PYTHONPATH=<scratchpad>/pydeps CURRICULUM_DATABASE_URL=… python -m pytest -q tests/test_authoring.py::test_postgres_store_roundtrip tests/test_crosswalks_pg.py tests/test_crosswalks_store.py
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+4 passed, 1 warning in 4.71s
+### test_crosswalks_pg.py re-run x2 on the SAME database (append-only, re-run safe)
+1 passed in 0.35s
+1 passed in 0.36s
+rows after: count|distinct generated_by = 10|5
+
+### gating proofs on tests/test_crosswalks_store.py
+(a) no psycopg, no DSN:
+SKIPPED [1] tests/test_crosswalks_store.py:446: psycopg is not importable — the Postgres driver path was NOT executed (recorded HOLD; see evidence/cc-26/verification.md)
+1 passed, 1 skipped in 3.27s
+(b) CI=true, no DSN, no psycopg:
+SKIPPED [1] tests/test_crosswalks_store.py:446: psycopg is not importable — the Postgres driver path was NOT executed (recorded HOLD; see evidence/cc-26/verification.md)
+1 passed, 1 skipped in 3.25s
+(c) CURRICULUM_DATABASE_URL set, no psycopg (must FAIL, not skip):
+>               pytest.fail(f"{reason}; the environment declares Postgres available")
+E               Failed: psycopg is not importable — the Postgres driver path was NOT executed; the environment declares Postgres available
+1 failed, 1 passed in 3.35s
+(d) AIVO_TEST_PG_ADMIN_URL unreachable + DSN set (must ERROR, not skip):
+>           pytest.fail(f"{reason}; the environment declares Postgres available")
+E           Failed: psql and a reachable PostgreSQL (AIVO_TEST_PG_ADMIN_URL) are required; the environment declares Postgres available
+2 errors in 0.15s

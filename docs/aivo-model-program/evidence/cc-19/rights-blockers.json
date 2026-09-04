@@ -1,0 +1,813 @@
+{
+  "mission": "CC-19",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-02T01:34:30Z",
+  "note": "Every entry is a blocker to TRAINING use on the evidence retrieved. 'exactGrantNeeded' is what a rights reviewer must obtain; 'contactChannelType' names a channel TYPE only (no addresses, no personal data). Nothing here is a decision.",
+  "blockers": {
+    "br-mec-bncc-2018-consolidada": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.disallows",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "Host robots.txt content signal 'ai-train=no' (express reservation); no licence statement in the document; official-act status under Art. 8 IV unconfirmed; embedded third-party assets unaudited.",
+      "exactGrantNeeded": "Written licence from MEC (rights holder) expressly covering: (a) reproduction of the BNCC text for machine-learning training of commercial models, (b) commercial use, (c) creation of derivatives (model weights, paraphrases), (d) attribution wording, (e) term/expiry; OR a written MEC statement that the BNCC text is an 'ato oficial' under Lei 9.610/1998 Art. 8 IV together with an explicit withdrawal/exception of the robots.txt 'ai-train=no' content signal for the AIVO retrieval. Site-wide CC BY-ND 3.0 on gov.br does NOT satisfy this (ND).",
+      "contactChannelType": "national-ministry legal/institutional channel (MEC — Secretaria de Educação Básica; ouvidoria/press office as routing); CONSED and UNDIME as co-partners of the edition",
+      "evidenceFetchKeys": [
+        "br-bncc-pdf-eief-get",
+        "br-cdnmec-robots",
+        "br-camara-l9610"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/br-mec.md → new evidence revision of the card with the grant reference → two-person human decision. Until then: REFERENCE_OR_RAG_ONLY at most (human decision), never a training manifest.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of the PDF on cdn.mec.gov.br (path not disallowed by robots.txt; host robots Content-Signal ai-train=no applies to training use)",
+      "updateCadence": "edition-based (per homologation act); file unchanged since 2019; no published revision schedule",
+      "cadenceEvidence": "Last-Modified Wed, 03 Apr 2019 22:39:26 GMT; ETag \"2ead10-585a7ed034380\"; PDF CreationDate 2018-12-13 / ModDate 2018-12-19 (measured); homologation acts UNRETRIEVED"
+    },
+    "br-mec-bncc-portal": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "robots.disallows",
+        "terms.no_effective_from"
+      ],
+      "blocker": "Portal HTML 403 (Cloudflare challenge) — terms unread; robots content signal ai-train=no.",
+      "exactGrantNeeded": "Written licence from MEC (rights holder) expressly covering: (a) reproduction of the BNCC text for machine-learning training of commercial models, (b) commercial use, (c) creation of derivatives (model weights, paraphrases), (d) attribution wording, (e) term/expiry; OR a written MEC statement that the BNCC text is an 'ato oficial' under Lei 9.610/1998 Art. 8 IV together with an explicit withdrawal/exception of the robots.txt 'ai-train=no' content signal for the AIVO retrieval. Site-wide CC BY-ND 3.0 on gov.br does NOT satisfy this (ND).",
+      "contactChannelType": "national-ministry legal/institutional channel",
+      "evidenceFetchKeys": [
+        "br-bncc-portal-home",
+        "br-bncc-portal-robots"
+      ],
+      "resolutionPath": "Operator with a browser retrieves the portal terms page and re-fetches under the same digests; otherwise outreach.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET — HTML 403 (Cloudflare JavaScript challenge); robots.txt retrieved",
+      "updateCadence": "UNKNOWN — not evidenced",
+      "cadenceEvidence": "portal HTML not readable through the proxy; no Last-Modified/ETag on the 403 response"
+    },
+    "br-mec-govbr-portal": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.no_derivatives",
+        "terms.no_effective_from"
+      ],
+      "blocker": "gov.br site-wide CC BY-ND 3.0 Unported (no derivatives) — the vocabulary lacks CC-BY-ND-3.0 so the card records custom-terms.",
+      "exactGrantNeeded": "A licence other than ND from MEC for the specific documents, or confirmation that the specific document is an 'ato oficial' (Art. 8 IV) rather than site content.",
+      "contactChannelType": "national-ministry legal/institutional channel",
+      "evidenceFetchKeys": [
+        "br-govbr-mec-home",
+        "br-govbr-termos",
+        "cc-by-nd-3.0-legalcode"
+      ],
+      "resolutionPath": "Reference/RAG only (human decision) unless a document-level licence is granted.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET, 200, robots-permitted (gov.br robots.txt retrieved)",
+      "updateCadence": "UNKNOWN — not evidenced (institutional news portal; no cadence statement)",
+      "cadenceEvidence": "br-govbr-mec-home served no Last-Modified/ETag"
+    },
+    "br-camara-lei-9610-1998": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "robots.unclear",
+        "third_party.excluded"
+      ],
+      "blocker": "robots/API terms UNCLEAR (rev. 3): Portal da Câmara terms cl. 22 ('pode coibir a participação de sistemas automatizados ou robôs … que tentem imitar pessoas') is unconfirmed as to identified, rate-limited retrieval of public statute pages, and the terms are undated and 'poderá ser alterado a qualquer momento' — automation encodes this as unclear → HOLD_RIGHTS_UNCLEAR; it does not pre-resolve the ambiguity. Copyright: none (official act, Lei 9.610 Art. 8 IV). cl. 29 source-citation condition recorded as attribution: required (obligation, not a blocker). Still open: scope of the 'publicação original' page vs. site chrome; entry-into-force date confirmation.",
+      "exactGrantNeeded": "No grant needed for the statute text. Needed before any TRAINING_CANDIDATE decision: (1) a rights-reviewer/legal determination — recorded as a NEW evidence revision of the card — that cl. 22 does not reach identified, rate-limited retrieval of public statute pages (or written confirmation from the Câmara); (2) legal sign-off that Art. 8 IV applies and that extraction excludes Câmara site material.",
+      "contactChannelType": "legal review; Câmara institutional channel (portal contact/ouvidoria type) only if the reviewer wants written confirmation of cl. 22",
+      "evidenceFetchKeys": [
+        "br-camara-l9610",
+        "br-camara-robots",
+        "br-camara-robots-rev3",
+        "br-camara-sobre-o-portal",
+        "br-camara-termos-de-uso"
+      ],
+      "resolutionPath": "New evidence revision resolving robots.unclear (cl. 22) → two-person review may then classify TRAINING_CANDIDATE; text-only extraction scoped to the statute container; fetcher consults robots.txt before the GET (raw_zone_download_blockers).",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET, 200, robots-permitted (/legin/ not disallowed); portal terms cl. 29 (source citation) and cl. 22 (bots imitating people) retrieved 2026-09-01T23:55:56Z; rev. 3: robots.txt re-verified byte-exact 2026-09-02T01:29:16Z (230 Disallow entries for User-Agent: *, none on /legin/); discovery UA recorded in fetch-log.json",
+      "updateCadence": "static — 'publicação original' page reproduces the act as published on 1998-02-19; amendments are separate acts (consolidated texts on planalto.gov.br UNRETRIEVED)",
+      "cadenceEvidence": "page type 'publicacaooriginal' in URL and heading (measured); no Last-Modified/ETag served"
+    },
+    "br-camara-lei-13415-2017": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "robots.unclear",
+        "third_party.excluded"
+      ],
+      "blocker": "robots/API terms UNCLEAR (rev. 3): Portal da Câmara terms cl. 22 ('pode coibir a participação de sistemas automatizados ou robôs … que tentem imitar pessoas') is unconfirmed as to identified, rate-limited retrieval of public statute pages, and the terms are undated and 'poderá ser alterado a qualquer momento' — automation encodes this as unclear → HOLD_RIGHTS_UNCLEAR; it does not pre-resolve the ambiguity. Copyright: none (official act, Lei 9.610 Art. 8 IV). cl. 29 source-citation condition recorded as attribution: required (obligation, not a blocker). Still open: scope of the 'publicação original' page vs. site chrome.",
+      "exactGrantNeeded": "No grant needed for the statute text. Needed before any TRAINING_CANDIDATE decision: (1) a rights-reviewer/legal determination — recorded as a NEW evidence revision of the card — that cl. 22 does not reach identified, rate-limited retrieval of public statute pages (or written confirmation from the Câmara); (2) legal sign-off that Art. 8 IV applies and that extraction excludes Câmara site material.",
+      "contactChannelType": "legal review; Câmara institutional channel (portal contact/ouvidoria type) only if the reviewer wants written confirmation of cl. 22",
+      "evidenceFetchKeys": [
+        "br-camara-l13415-guess",
+        "br-camara-robots",
+        "br-camara-robots-rev3",
+        "br-camara-sobre-o-portal",
+        "br-camara-termos-de-uso"
+      ],
+      "resolutionPath": "New evidence revision resolving robots.unclear (cl. 22) → two-person review may then classify TRAINING_CANDIDATE; text-only extraction scoped to the statute container; fetcher consults robots.txt before the GET (raw_zone_download_blockers).",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET, 200, robots-permitted (/legin/ not disallowed); portal terms cl. 29 and cl. 22 retrieved 2026-09-01T23:55:56Z; rev. 3: robots.txt re-verified byte-exact 2026-09-02T01:29:16Z (230 Disallow entries for User-Agent: *, none on /legin/); discovery UA recorded in fetch-log.json",
+      "updateCadence": "static — 'publicação original' page reproduces the act as published on 2017-02-16; later amended by Lei 14.945/2024 (separate act, UNRETRIEVED)",
+      "cadenceEvidence": "page type 'publicacaooriginal' in URL and heading (measured); no Last-Modified/ETag served"
+    },
+    "br-mec-dominio-publico": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from"
+      ],
+      "blocker": "Portal terms unretrievable (Cloudflare challenge on every path incl. robots.txt).",
+      "exactGrantNeeded": "Portal terms of use confirming redistribution/training use of hosted public-domain files, or per-item PD evidence obtained elsewhere.",
+      "contactChannelType": "national-ministry institutional channel",
+      "evidenceFetchKeys": [
+        "br-dominiopublico-home",
+        "br-dominiopublico-missao",
+        "br-dominiopublico-robots"
+      ],
+      "resolutionPath": "Browser retrieval of the terms by an operator; per-item PD evidence via author death dates (Art. 41).",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET — 403 (Cloudflare challenge) on home, Missão and robots.txt",
+      "updateCadence": "UNKNOWN — not evidenced",
+      "cadenceEvidence": "no readable response"
+    },
+    "br-sp-seduc-curriculo-paulista": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "blocker": "No licence or reproduction statement on the site or in the PDF; rights owner is the state government (co-organised with UNDIME-SP).",
+      "exactGrantNeeded": "Written licence from SEDUC-SP (and UNDIME-SP where it holds rights) covering training, commercial use, derivatives and attribution; or a statement that the Currículo Paulista is an official act of the state.",
+      "contactChannelType": "state-education-agency legal channel (SEDUC-SP / EFAPE)",
+      "evidenceFetchKeys": [
+        "br-sp-curriculo-paulista",
+        "br-sp-efape-robots"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/br-sp-seduc.md.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET, 200, robots-permitted (efape robots.txt retrieved); WordPress site",
+      "updateCadence": "UNKNOWN — not evidenced (dynamic page; Last-Modified equals fetch time)",
+      "cadenceEvidence": "Last-Modified Tue, 01 Sep 2026 21:52:46 GMT; ETag \"74124b56056b7c93aec3a7144160fbd1\""
+    },
+    "br-sp-seduc-curriculo-paulista-em-2020": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "As parent, plus unaudited figures/quotations.",
+      "exactGrantNeeded": "As parent, plus third-party asset audit.",
+      "contactChannelType": "state-education-agency legal channel",
+      "evidenceFetchKeys": [
+        "br-sp-paulista-em-pdf-get"
+      ],
+      "resolutionPath": "As parent.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of the PDF, 200, robots-permitted",
+      "updateCadence": "edition-based — 1ª edição (2020, ISBN 978-65-89101-02-4); file unchanged since 2023-02-06; no revision schedule published",
+      "cadenceEvidence": "Last-Modified Mon, 06 Feb 2023 20:55:17 GMT; ETag \"63e16935-22a025\"; PDF metadata 2023-02-03 (measured)"
+    },
+    "br-mg-see-curriculo-referencia": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from"
+      ],
+      "blocker": "HTTP 403 Forbidden — nothing retrievable.",
+      "exactGrantNeeded": "Access to the site and a written licence from SEE-MG.",
+      "contactChannelType": "state-education-agency legal channel (SEE-MG)",
+      "evidenceFetchKeys": [
+        "br-mg-curriculo-referencia"
+      ],
+      "resolutionPath": "Operator retrieval from a non-proxied network; then outreach.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET — 403 Forbidden (Apache)",
+      "updateCadence": "UNKNOWN — not evidenced",
+      "cadenceEvidence": "303-byte 403 body only"
+    },
+    "wmf-pt-wikibooks": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.share_alike",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "CC BY-SA 4.0 text is permissive, but: media are separately licensed (unresolved), termsEffectiveFrom for the ToU/licence version not evidenced, share-alike obligation on derivatives must be accepted by the program.",
+      "exactGrantNeeded": "No third-party grant needed. Needed: (1) program decision on accepting CC BY-SA share-alike/attribution obligations for model outputs/manifests, (2) text-only extraction from dumps with media excluded by file id, (3) ToU effective date evidence.",
+      "contactChannelType": "none (licence is public); Wikimedia Foundation legal only for questions",
+      "evidenceFetchKeys": [
+        "br-ptwikibooks-home",
+        "wmf-terms-of-use",
+        "wmf-dumps-legal",
+        "cc-by-sa-4.0-legalcode"
+      ],
+      "resolutionPath": "Item-level cards per book with media exclusions; then human decision.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of /wiki/ pages (permitted for generic agents by Wikimedia robots.txt); bulk access must use dumps.wikimedia.org (legal.html retrieved)",
+      "updateCadence": "continuous (community edits); periodic dumps — dump schedule not measured (UNVERIFIED)",
+      "cadenceEvidence": "Página principal Last-Modified Thu, 27 Aug 2026 23:28:08 GMT"
+    },
+    "wmf-pt-wikibooks-matematica-elementar": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.share_alike",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "As collection (media unresolved).",
+      "exactGrantNeeded": "As collection.",
+      "contactChannelType": "none",
+      "evidenceFetchKeys": [
+        "br-ptwikibooks-matematica-elementar"
+      ],
+      "resolutionPath": "As collection.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of the /wiki/ page (robots-permitted); bulk via dumps",
+      "updateCadence": "continuous (community edits)",
+      "cadenceEvidence": "Last-Modified Tue, 18 Aug 2026 22:37:23 GMT"
+    },
+    "wmf-pt-wikisource-dom-casmurro-1899": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "third_party.unresolved"
+      ],
+      "blocker": "Text is public domain in Brazil (author d. 1908); unresolved: whether the CC BY-SA transcription layer (editorial notes, formatting) attaches share-alike to the extracted text. termsEffectiveFrom 1979-01-01 is COMPUTED (Art. 41 + the death year 1908 shown on the retrieved page) and is labelled as such on the card (rev. 3) — a reviewer must confirm the computation.",
+      "exactGrantNeeded": "Legal determination that the extracted plain text (without contributor annotations) is the PD work; no grant needed for the PD text.",
+      "contactChannelType": "none (legal review)",
+      "evidenceFetchKeys": [
+        "br-ptwikisource-domcasmurro",
+        "br-ptwikisource-autor-machado",
+        "br-camara-l9610"
+      ],
+      "resolutionPath": "Extract plain text; exclude wiki apparatus; new evidence revision; human decision.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of the /wiki/ page (robots-permitted); bulk via dumps",
+      "updateCadence": "continuous edits to the transcription of a fixed 1899 reference edition",
+      "cadenceEvidence": "Last-Modified Thu, 27 Aug 2026 17:34:09 GMT"
+    },
+    "pglaf-portuguese-language-collection": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "Works are PD in the USA only; per-work Brazilian PD status unestablished; PG trademark licence applies to PG editions; automated access only via the harvest endpoint/mirror.",
+      "exactGrantNeeded": "Per work: author death year evidence (Art. 41, life+70); stripping of PG headers/trademark references; use of the sanctioned harvest/mirror method.",
+      "contactChannelType": "none (licence is public)",
+      "evidenceFetchKeys": [
+        "pg-lang-pt",
+        "pg-license",
+        "pg-robot-access-retry"
+      ],
+      "resolutionPath": "Item cards per work with PD evidence; then human decision.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of the browse page, 200; bulk access only via the sanctioned harvest endpoint or mirrors (pg-robot-access retrieved)",
+      "updateCadence": "continuous — new eBooks are added on an ongoing basis (dynamic listing)",
+      "cadenceEvidence": "Last-Modified Tue, 01 Sep 2026 21:50:16 GMT (within the fetch window)"
+    },
+    "pglaf-ebook-55752-dom-casmurro": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from"
+      ],
+      "blocker": "PG trademark licence; attribution/trademark handling depends on stripping PG references.",
+      "exactGrantNeeded": "Confirmation that the corpus copy strips all PG references (licence permits unrestricted use then); BR PD already evidenced (d. 1908).",
+      "contactChannelType": "none",
+      "evidenceFetchKeys": [
+        "pg-ebook-55752-retry",
+        "pg-license"
+      ],
+      "resolutionPath": "Strip headers; new evidence revision of the stripped text digest; human decision.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of the bibliographic record page, 200; PG 'robot access' rules retrieved (bulk only via the sanctioned harvest endpoint or mirrors)",
+      "updateCadence": "per-eBook revisions — 'Release Date Oct 15, 2017', 'Last Update Oct 23, 2024' (measured on the record page)",
+      "cadenceEvidence": "record-page text (measured); no Last-Modified served"
+    },
+    "mx-sep-gobmx-site": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "blocker": "gob.mx terms: information 'pública a menos que se indique lo contrario'; reproduction requires citing location/date; no training or commercial grant; third-party rights reserved.",
+      "exactGrantNeeded": "Written licence from SEP covering training, commercial use, derivatives, attribution; or an explicit SEP statement designating specific documents as 'textos administrativos' under LFDA Art. 14 VIII.",
+      "contactChannelType": "national-ministry legal channel (SEP — Unidad de Asuntos Jurídicos y Transparencia routing)",
+      "evidenceFetchKeys": [
+        "mx-gobmx-sep",
+        "mx-gobmx-terminos"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/mx-sep.md.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET, 200, robots-permitted (gob.mx robots.txt retrieved)",
+      "updateCadence": "UNKNOWN — not evidenced (institutional portal)",
+      "cadenceEvidence": "weak ETag W/\"ea2518edbf7ad0a4fba4bc2ff8f3b963\"; no Last-Modified"
+    },
+    "mx-sep-nem-plataforma": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from"
+      ],
+      "blocker": "'Todos los derechos reservados' footer; robots.txt not retrieved.",
+      "exactGrantNeeded": "As mx-sep-gobmx-site, plus robots retrieval.",
+      "contactChannelType": "national-ministry legal channel",
+      "evidenceFetchKeys": [
+        "mx-nem-portal-home"
+      ],
+      "resolutionPath": "Outreach; robots fetch.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET, 200 (aviso page fetched; robots.txt of this host not fetched)",
+      "updateCadence": "UNKNOWN — not evidenced",
+      "cadenceEvidence": "no Last-Modified/ETag; footer '© 2026 ... Todos los derechos reservados'"
+    },
+    "mx-sep-nem-primaria-plan-2022": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from"
+      ],
+      "blocker": "As parent.",
+      "exactGrantNeeded": "As parent.",
+      "contactChannelType": "national-ministry legal channel",
+      "evidenceFetchKeys": [
+        "mx-nem-primaria-plan-2022"
+      ],
+      "resolutionPath": "As parent.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET, 200",
+      "updateCadence": "UNKNOWN — not evidenced (Plan 2022 index page)",
+      "cadenceEvidence": "no Last-Modified/ETag served"
+    },
+    "mx-sep-nem-telesecundaria-plan-2022": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from"
+      ],
+      "blocker": "As parent.",
+      "exactGrantNeeded": "As parent.",
+      "contactChannelType": "national-ministry legal channel",
+      "evidenceFetchKeys": [
+        "mx-nem-telesecundaria-plan-2022"
+      ],
+      "resolutionPath": "As parent.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET, 200",
+      "updateCadence": "UNKNOWN — not evidenced (Plan 2022 index page)",
+      "cadenceEvidence": "no Last-Modified/ETag served"
+    },
+    "mx-dof-acuerdo-14-08-22-plan-de-estudio-2022": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "robots.disallows",
+        "third_party.excluded"
+      ],
+      "blocker": "DOF robots.txt disallows automated retrieval of nota_detalle pages (retrieval-channel blocker → automation suggests REJECTED for this retrieval path). The Acuerdo text itself is an administrative text (LFDA Art. 14 VIII); whether the Plan/Programas ANEXO (the curriculum) is also an unprotected administrative text is an open legal question.",
+      "exactGrantNeeded": "(1) A robots-permitted official channel for the same text: the DOF anexo PDF paths (/2022/SEP/*.pdf, /2023/SEP/*.pdf — not disallowed) or DOF's official copy service; (2) legal determination on the anexo's status under LFDA Art. 14 VIII; failing (2), a written SEP licence covering training/commercial use of the Plan and Programas.",
+      "contactChannelType": "official gazette (DOF) services for retrieval; SEP legal channel for the anexo question",
+      "evidenceFetchKeys": [
+        "mx-diputados-lfda-get",
+        "mx-dof-anexo-140822-head",
+        "mx-dof-nowww-acuerdo-140822",
+        "mx-dof-nowww-robots"
+      ],
+      "resolutionPath": "Fetch the anexo PDF through the permitted path under CC-23 (75 MB), card it as a new document with its own digest, obtain the legal determination, then human decision. Rev. 3: the edition facts on the card (DOF date, codigo, entry-into-force/transitional articles) were read from the robots-disallowed GET and must be re-evidenced through the permitted channel in the same new evidence revision before any grant; the CC-23/24 fetcher must consult robots.txt before every GET.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of nota_detalle.php — path DISALLOWED by dof.gob.mx robots.txt (User-agent: *); one discovery GET issued after robots.txt was read, not repeated, not usable for acquisition; anexo PDF path /2022/SEP/ robots-permitted (HEAD only, 75,192,464 B)",
+      "updateCadence": "static — gazette publication of 19/08/2022 is immutable; curriculum changes arrive as new Acuerdos",
+      "cadenceEvidence": "anexo Last-Modified Fri, 19 Aug 2022 16:08:52 GMT; ETag \"660195-47b5890-5e69a50698d00\"; nota page served no Last-Modified/ETag"
+    },
+    "mx-dof-acuerdo-08-08-23-programas-sinteticos-fases-2-6": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "robots.disallows",
+        "third_party.excluded"
+      ],
+      "blocker": "DOF robots.txt disallows automated retrieval of nota_detalle pages (retrieval-channel blocker → automation suggests REJECTED for this retrieval path). The Acuerdo text itself is an administrative text (LFDA Art. 14 VIII); whether the Plan/Programas ANEXO (the curriculum) is also an unprotected administrative text is an open legal question.",
+      "exactGrantNeeded": "(1) A robots-permitted official channel for the same text: the DOF anexo PDF paths (/2022/SEP/*.pdf, /2023/SEP/*.pdf — not disallowed) or DOF's official copy service; (2) legal determination on the anexo's status under LFDA Art. 14 VIII; failing (2), a written SEP licence covering training/commercial use of the Plan and Programas.",
+      "contactChannelType": "official gazette (DOF) services; SEP legal channel",
+      "evidenceFetchKeys": [
+        "mx-dof-acuerdo-080823",
+        "mx-dof-anexo-080823-head",
+        "mx-dof-nowww-robots"
+      ],
+      "resolutionPath": "As above (anexo 44 MB). Rev. 3: the edition facts on the card (DOF date, codigo, entry-into-force/transitional articles) were read from the robots-disallowed GET and must be re-evidenced through the permitted channel in the same new evidence revision before any grant; the CC-23/24 fetcher must consult robots.txt before every GET.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of nota_detalle.php — path DISALLOWED by dof.gob.mx robots.txt (User-agent: *); one discovery GET issued after robots.txt was read, not repeated, not usable for acquisition; anexo PDF path /2023/SEP/ robots-permitted (HEAD only, 44,145,427 B)",
+      "updateCadence": "static — gazette publication of 15/08/2023 is immutable; curriculum changes arrive as new Acuerdos",
+      "cadenceEvidence": "anexo Last-Modified Tue, 15 Aug 2023 23:54:44 GMT; ETag \"e000a-2a19b13-602fee7319900\"; nota page served no Last-Modified/ETag"
+    },
+    "mx-diputados-lfda-texto-vigente": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "third_party.unresolved"
+      ],
+      "blocker": "Editorial apparatus of the Cámara compilation (reform annotations, headers) may be protected (Art. 14 VIII second clause).",
+      "exactGrantNeeded": "Legal sign-off delimiting statute text vs. apparatus; text-only extraction of the statute.",
+      "contactChannelType": "none required (legal review only)",
+      "evidenceFetchKeys": [
+        "mx-diputados-lfda-get"
+      ],
+      "resolutionPath": "Delimit; new evidence revision; human decision.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of the PDF, 200, robots-permitted (diputados.gob.mx robots.txt retrieved)",
+      "updateCadence": "per DOF reform — consolidated 'texto vigente' re-issued after each reform (última reforma DOF 14-05-2026, measured in the PDF)",
+      "cadenceEvidence": "Last-Modified Tue, 19 May 2026 00:39:14 GMT; ETag \"ec98a-65220e8893080\""
+    },
+    "mx-diputados-lge-texto-vigente": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "third_party.unresolved"
+      ],
+      "blocker": "As LFDA.",
+      "exactGrantNeeded": "As LFDA.",
+      "contactChannelType": "none required (legal review only)",
+      "evidenceFetchKeys": [
+        "mx-diputados-lge-get"
+      ],
+      "resolutionPath": "As LFDA.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of the PDF, 200, robots-permitted",
+      "updateCadence": "per DOF reform — consolidated 'texto vigente' re-issued after each reform (última reforma DOF 15-01-2026, measured in the PDF)",
+      "cadenceEvidence": "Last-Modified Mon, 26 Jan 2026 21:30:29 GMT; ETag \"102a73-6495137496740\""
+    },
+    "mx-sep-educacion-basica-site": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "blocker": "No licence statement; SEP-hosted 2025 Plan/Programas PDFs (33-71 MB each) unfetched; edition status of '2025' files unverified.",
+      "exactGrantNeeded": "Written SEP licence (as above) plus SEP confirmation of the 2025 files' status (new edition vs. reprint) and their DOF publication reference.",
+      "contactChannelType": "national-ministry legal channel",
+      "evidenceFetchKeys": [
+        "mx-sep-educacionbasica",
+        "mx-sep-plan2025-pdf-head"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/mx-sep.md; then CC-23 fetch of the PDFs (rate-limited) as new document cards.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET, 200, robots-permitted (robots.txt retrieved); WordPress site",
+      "updateCadence": "UNKNOWN — not evidenced for the site; the hosted 2025 PDFs were all uploaded on 2025-10-15 (single event)",
+      "cadenceEvidence": "seven HEAD responses Last-Modified Wed, 15 Oct 2025 19:37:14-27 GMT; site page served no Last-Modified/ETag"
+    },
+    "mx-sep-programas-sinteticos-2025-index": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "blocker": "As parent.",
+      "exactGrantNeeded": "As parent.",
+      "contactChannelType": "national-ministry legal channel",
+      "evidenceFetchKeys": [
+        "mx-sep-programas-sinteticos",
+        "mx-sep-ps-fase1-2025-head",
+        "mx-sep-ps-fase2-2025-head",
+        "mx-sep-ps-fase3-2025-head",
+        "mx-sep-ps-fase4-2025-head",
+        "mx-sep-ps-fase5-2025-head",
+        "mx-sep-ps-fase6-2025-head"
+      ],
+      "resolutionPath": "As parent.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET, 200, robots-permitted; linked PDFs HEAD only (33-71 MB each)",
+      "updateCadence": "edition-based (UNVERIFIED) — all linked PDFs uploaded 2025-10-15; whether SEP re-issues yearly is not evidenced",
+      "cadenceEvidence": "HEAD Last-Modified Wed, 15 Oct 2025 19:37:14-27 GMT; ETags \"68eff7ea-…\" to \"68eff7f7-…\""
+    },
+    "mx-conaliteg-libros-de-texto-gratuitos": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "No licence statement on the site; textbooks carry D.R. notices (unread — image pages) and extensive third-party illustrations/texts.",
+      "exactGrantNeeded": "Written licence from SEP/CONALITEG covering training and commercial use of the textbook text AND an item-level rights audit of third-party material; textbooks remain REFERENCE at most until then.",
+      "contactChannelType": "national-ministry legal channel (SEP/CONALITEG)",
+      "evidenceFetchKeys": [
+        "mx-conaliteg-libros-home",
+        "mx-conaliteg-primaria"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/mx-conaliteg.md.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET, 200, robots-permitted (libros.conaliteg.gob.mx robots.txt retrieved)",
+      "updateCadence": "annual — catalogue re-issued per school year ('Catálogo de libros ciclo escolar 2026 - 2027'; books produced 'en cada ciclo escolar' — measured on the home page)",
+      "cadenceEvidence": "home-page text (measured); Last-Modified Mon, 31 Aug 2026 04:14:57 GMT; ETag \"7f4d-65a500b804e4e\""
+    },
+    "mx-conaliteg-primaria-ciclo-2026-2027": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "As parent.",
+      "exactGrantNeeded": "As parent.",
+      "contactChannelType": "national-ministry legal channel",
+      "evidenceFetchKeys": [
+        "mx-conaliteg-primaria"
+      ],
+      "resolutionPath": "As parent.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET, 200, robots-permitted",
+      "updateCadence": "annual — page labelled 'Ciclo Escolar 2026 - 2027' (measured)",
+      "cadenceEvidence": "page text (measured); Last-Modified Thu, 27 Aug 2026 18:18:12 GMT; ETag \"a0f1-65a0b5bd7601b\""
+    },
+    "mx-sep-dgb-site": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from"
+      ],
+      "blocker": "HTTP 403 (Cloudflare block).",
+      "exactGrantNeeded": "Access + SEP licence; MCCEMS acuerdo reference.",
+      "contactChannelType": "national-ministry legal channel",
+      "evidenceFetchKeys": [
+        "mx-dgb-home"
+      ],
+      "resolutionPath": "Operator retrieval from a non-proxied network; outreach.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET — 403 (Cloudflare block)",
+      "updateCadence": "UNKNOWN — not evidenced",
+      "cadenceEvidence": "5,484-byte 403 body only"
+    },
+    "wmf-es-wikibooks": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.share_alike",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "As wmf-pt-wikibooks.",
+      "exactGrantNeeded": "As wmf-pt-wikibooks.",
+      "contactChannelType": "none",
+      "evidenceFetchKeys": [
+        "mx-eswikibooks-home",
+        "wmf-terms-of-use",
+        "wmf-dumps-legal"
+      ],
+      "resolutionPath": "As wmf-pt-wikibooks.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of /wiki/ pages (permitted for generic agents by Wikimedia robots.txt); bulk access must use dumps.wikimedia.org (legal.html retrieved)",
+      "updateCadence": "continuous (community edits); periodic dumps — dump schedule not measured (UNVERIFIED)",
+      "cadenceEvidence": "Portada Last-Modified Thu, 27 Aug 2026 23:27:41 GMT"
+    },
+    "wmf-es-wikibooks-algebra": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.share_alike",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "As collection.",
+      "exactGrantNeeded": "As collection.",
+      "contactChannelType": "none",
+      "evidenceFetchKeys": [
+        "mx-eswikibooks-algebra"
+      ],
+      "resolutionPath": "As collection.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of the /wiki/ page (robots-permitted); bulk via dumps",
+      "updateCadence": "continuous (community edits)",
+      "cadenceEvidence": "Last-Modified Thu, 20 Aug 2026 13:09:50 GMT"
+    },
+    "wmf-es-wikisource-amado-nervo": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.share_alike",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "Wrapper (author page) text is CC BY-SA 4.0 contributor text (Wikimedia ToU §7): share-alike + attribution obligations; ToU effective date not evidenced (terms.no_effective_from). The listed works are public domain in Mexico (author d. 1919 → LFDA Art. 29, life+100) but are not yet carded per work; translations excluded; media unresolved.",
+      "exactGrantNeeded": "No grant for the public-domain works — per-work root page_or_item cards with the death-date evidence, legal confirmation of the LFDA Art. 29 computation and of the plain-text extraction scope (PD text vs. CC BY-SA transcription/editorial layer); program acceptance of CC BY-SA obligations for any contributor text retained.",
+      "contactChannelType": "none (legal review)",
+      "evidenceFetchKeys": [
+        "cc-by-sa-4.0-legalcode",
+        "mx-diputados-lfda-get",
+        "mx-eswikisource-autor-nervo",
+        "wmf-dumps-legal",
+        "wmf-terms-of-use"
+      ],
+      "resolutionPath": "Enumerate works (wave 2, NOT_APPROVED); emit per-work page_or_item cards with licence 'public-domain'; human decision per work.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of the /wiki/ author page (robots-permitted); bulk via dumps",
+      "updateCadence": "continuous (community edits to the index and transcriptions)",
+      "cadenceEvidence": "Last-Modified Thu, 27 Aug 2026 15:29:35 GMT"
+    },
+    "wmf-es-wikisource-manuel-gutierrez-najera": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.share_alike",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "Wrapper (author page) text is CC BY-SA 4.0 contributor text (Wikimedia ToU §7): share-alike + attribution obligations; ToU effective date not evidenced (terms.no_effective_from). The listed works are public domain in Mexico (author d. 1895 → LFDA Art. 29, life+100) but are not yet carded per work; translations excluded; media unresolved.",
+      "exactGrantNeeded": "No grant for the public-domain works — per-work root page_or_item cards with the death-date evidence, legal confirmation of the LFDA Art. 29 computation and of the plain-text extraction scope (PD text vs. CC BY-SA transcription/editorial layer); program acceptance of CC BY-SA obligations for any contributor text retained.",
+      "contactChannelType": "none (legal review)",
+      "evidenceFetchKeys": [
+        "cc-by-sa-4.0-legalcode",
+        "mx-eswikisource-autor-najera",
+        "wmf-dumps-legal",
+        "wmf-terms-of-use"
+      ],
+      "resolutionPath": "Enumerate works (wave 2, NOT_APPROVED); emit per-work page_or_item cards with licence 'public-domain'; human decision per work.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of the /wiki/ author page (robots-permitted); bulk via dumps",
+      "updateCadence": "continuous (community edits to the index and transcriptions)",
+      "cadenceEvidence": "Last-Modified Tue, 18 Aug 2026 22:34:52 GMT"
+    },
+    "pglaf-spanish-language-collection": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "As the Portuguese collection; Mexican PD requires author death before 1926 (as of 2026) under life+100.",
+      "exactGrantNeeded": "Per-work author death evidence; PG reference stripping; harvest method.",
+      "contactChannelType": "none",
+      "evidenceFetchKeys": [
+        "pg-lang-es",
+        "pg-license",
+        "pg-robot-access-retry"
+      ],
+      "resolutionPath": "Item cards per work.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of the browse page, 200; bulk access only via the sanctioned harvest endpoint or mirrors (pg-robot-access retrieved)",
+      "updateCadence": "continuous — new eBooks are added on an ongoing basis (dynamic listing)",
+      "cadenceEvidence": "Last-Modified Tue, 01 Sep 2026 21:50:11 GMT (within the fetch window)"
+    },
+    "es-cervantes-virtual": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "robots.disallows",
+        "terms.no_effective_from"
+      ],
+      "blocker": "robots.txt content signal ai-train=no and explicit disallow of AI crawlers; aviso legal 404.",
+      "exactGrantNeeded": "Written licence from the Fundación covering training use; otherwise REJECTED for training (reference use signalled as allowed).",
+      "contactChannelType": "nonprofit-organisation legal channel",
+      "evidenceFetchKeys": [
+        "es-cervantesvirtual-robots",
+        "es-cervantesvirtual-avisolegal"
+      ],
+      "resolutionPath": "Quarantined; not in any acquisition wave.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET — aviso legal 404; robots.txt retrieved (Content-Signal ai-train=no)",
+      "updateCadence": "UNKNOWN — not evidenced",
+      "cadenceEvidence": "no readable terms page"
+    },
+    "LEAD-br-cne-resolucoes-cne-cp-2-2017-and-4-2018": {
+      "suggestedClassification": "n/a (lead, no card)",
+      "issues": [],
+      "blocker": "Official copies UNRETRIEVED (portal.mec.gov.br CONNECT tunnel 502 through the proxy).",
+      "exactGrantNeeded": "None for the resolutions themselves if they are official acts (Art. 8 IV); retrieval evidence needed first.",
+      "contactChannelType": "national-ministry institutional channel (CNE secretariat)",
+      "evidenceFetchKeys": [
+        "br-mec-rcp002-17",
+        "br-mec-rcp004-18"
+      ],
+      "resolutionPath": "Operator retrieval from a non-proxied network; card as documents.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "UNRETRIEVED — portal.mec.gov.br CONNECT 502 through the proxy",
+      "updateCadence": "UNKNOWN — not evidenced (official act: static once published; date UNVERIFIED)",
+      "cadenceEvidence": "no response"
+    },
+    "LEAD-mx-dof-acuerdo-12-10-17-aprendizajes-clave": {
+      "suggestedClassification": "n/a (lead, no card)",
+      "issues": [],
+      "blocker": "Nota exceeds the 5 MB single-page cap; DOF robots disallow nota_detalle; SEP legacy host unreachable.",
+      "exactGrantNeeded": "Robots-permitted official channel; legal determination on annex status.",
+      "contactChannelType": "official gazette services; SEP legal channel",
+      "evidenceFetchKeys": [
+        "mx-dof-list-20171011",
+        "mx-dof-acuerdo-121017-s2"
+      ],
+      "resolutionPath": "CC-23 fetch through a permitted channel with a higher, approved size cap.",
+      "humanDecisionStatus": "pending",
+      "accessMethod": "HTTPS GET of nota_detalle.php (robots-disallowed path): codigo 5500966 aborted at the 5 MB cap (curl exit 63, 22:36:40Z); an earlier guessed codigo 5501189 (22:30:05Z) resolved to an unrelated nota (CONVOCATORIA 007/17); not retried further",
+      "updateCadence": "static — gazette publication of 11/10/2017 (four sections: codigos 5500966/5500968/5500970/5500972, measured in the DOF index)",
+      "cadenceEvidence": "DOF index page text (measured); nota bytes discarded at the cap (no digest)"
+    }
+  },
+  "revision": 3,
+  "revisionNote": "Revision 3: the two Câmara statute cards are HOLD_RIGHTS_UNCLEAR (robots.unclear — portal terms cl. 22 encoded as unclear instead of does_not_apply; licence snapshot moved to the portal terms page 7482653f…); DOF entries state that edition facts from the robots-disallowed GET must be re-evidenced; Dom Casmurro computed date labelled. Revision 2: every entry carries accessMethod / updateCadence / cadenceEvidence (mirrored from br-mx-coverage.csv; 'UNKNOWN — not evidenced' where nothing was observed); Wikisource author-page wrappers relabelled CC BY-SA 4.0; Câmara portal terms added; DOF provenance wording corrected."
+}

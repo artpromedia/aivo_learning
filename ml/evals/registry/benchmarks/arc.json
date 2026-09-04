@@ -1,0 +1,49 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "arc",
+  "displayName": "AI2 Reasoning Challenge (ARC)",
+  "exactVersion": "ARC v1 (2018): ARC-Easy 5,197 + ARC-Challenge 2,590 questions (HF allenai/ai2_arc)",
+  "publisher": "Allen Institute for AI",
+  "sourceCardId": "bench-arc",
+  "sourceCardVersion": "ARC v1 (2018): ARC-Easy 5,197 + ARC-Challenge 2,590 questions (HF allenai/ai2_arc)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/arc.json",
+  "licenceIdentifier": "CC-BY-SA-4.0",
+  "itemLevelRights": {
+    "evaluationUse": "permitted",
+    "redistribution": "permitted",
+    "commercialUse": "permitted",
+    "privacy": "none",
+    "citation": "required"
+  },
+  "citation": "Clark et al. 2018, Think you have Solved Question Answering? Try ARC (arXiv:1803.05457)",
+  "categories": [
+    "science",
+    "reasoning"
+  ],
+  "gradeBands": [
+    "3-5",
+    "6-8",
+    "9-12"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/arc/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "sourceFamilyMatch": "exact",
+  "sourceFamilyAliases": [
+    "ai2-arc",
+    "ai2_arc",
+    "arc-challenge",
+    "arc-easy",
+    "allenai-ai2-arc"
+  ],
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "EVALUATION_ONLY",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "ShareAlike obligation carried forward; evaluation use permitted with attribution."
+}

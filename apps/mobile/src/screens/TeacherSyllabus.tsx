@@ -8,11 +8,14 @@ import type {
   CurriculumVersionSummary,
   CurriculumVersionUnit,
 } from "@mobile/shared";
+import { useRouteCommand, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { ConflictPanel, DataState, EmptyState, FieldError } from "@mobile/components/StateKit";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { Card, GradientButton } from "@mobile/components/ui";
+import { WillTeachSection } from "@mobile/components/WillTeachSection";
+import { TeacherAssistantSection } from "@mobile/components/TeacherAssistantSection";
 
 /**
  * TEACHER GEN-ED Curriculum workspace (ADR 0013) — mobile parity with web
@@ -29,7 +32,8 @@ import { Card, GradientButton } from "@mobile/components/ui";
  * teacher.curriculum.* catalog keys the web page uses.
  */
 
-type Section = "requests" | "mine" | "published";
+type Section = "requests" | "mine" | "published" | "willteach";
+const SECTION_IDS: readonly Section[] = ["requests", "mine", "published", "willteach"];
 
 const SUBJECT_OPTIONS = ["math", "reading", "science", "social_studies", "ela", "other"] as const;
 const EDITABLE_VERSION_STATUSES: ReadonlySet<string> = new Set(["DRAFT", "PARSING", "NEEDS_REVIEW", "APPROVED"]);
@@ -123,8 +127,28 @@ export function TeacherSyllabus() {
   const t = useTranslations("teacher.curriculum");
   const tc = useTranslations("common");
   const tm = useTranslations("mobile.pages.teacherSyllabus");
+  const tw = useTranslations("teacher.willTeach");
 
-  const [section, setSection] = React.useState<Section>("requests");
+  // Deterministic subview entry (ADR 0021): web /teacher/will-teach maps to
+  // subview "willteach" — the ADDRESS seeds the initial segment, the
+  // consumed-once COMMAND re-applies it on a fresh delivery; after that the
+  // teacher tabs freely.
+  const intent = useRouteIntent("syllabus");
+  const requestedSectionOf = (i: typeof intent): Section | null =>
+    i?.subview && (SECTION_IDS as readonly string[]).includes(i.subview)
+      ? (i.subview as Section)
+      : // Web /teacher/syllabus/assistant lands on the default section — the
+        // inline assistant entry renders above the tabs on every section.
+        i?.subview === "assistant"
+        ? "requests"
+        : null;
+  const [section, setSection] = React.useState<Section>(requestedSectionOf(intent) ?? "requests");
+  const command = useRouteCommand("syllabus");
+  React.useEffect(() => {
+    const requested = requestedSectionOf(command);
+    if (requested) setSection(requested);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- requestedSectionOf is render-stable
+  }, [command]);
   const [reviewId, setReviewId] = React.useState<string | null>(null);
   const [banner, setBanner] = React.useState<{ text: string; warn?: boolean } | null>(null);
 
@@ -343,6 +367,12 @@ export function TeacherSyllabus() {
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("subtitle")}</Text>
 
+      {/* Planning assistant (WS14): collapsed opt-in entry; a 409
+          feature_disabled answer renders its labeled disabled state. */}
+      <View style={{ marginTop: 10 }}>
+        <TeacherAssistantSection />
+      </View>
+
       {banner ? (
         <View style={[s.banner, banner.warn && s.bannerWarn]} accessibilityLiveRegion="polite">
           <Text style={[s.bannerText, banner.warn && s.bannerWarnText]}>{banner.text}</Text>
@@ -355,6 +385,7 @@ export function TeacherSyllabus() {
           ["requests", t("tabs.requests")],
           ["mine", t("tabs.mine")],
           ["published", t("tabs.published")],
+          ["willteach", tw("navLink")],
         ] as [Section, string][]).map(([id, label]) => (
           <Pressable
             key={id}
@@ -610,6 +641,9 @@ export function TeacherSyllabus() {
           </DataState>
         </View>
       ) : null}
+
+      {/* ---------------- will-teach preview (syllabus-sync S3) -------- */}
+      {section === "willteach" ? <WillTeachSection /> : null}
 
       {/* ---------------- published ---------------- */}
       {section === "published" ? (

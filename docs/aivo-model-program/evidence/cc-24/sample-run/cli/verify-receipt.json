@@ -1,0 +1,8 @@
+{
+  "command": "verify-receipt",
+  "issues": [],
+  "outcome": "completed",
+  "receiptDigest": "sha256:9c1681518b2f2b88da0cbaeedc3c661ca97d6be53dc1d0edba17a18ec38175fd",
+  "runId": "acqrun-e341e20a96d32198",
+  "verification": "valid"
+}

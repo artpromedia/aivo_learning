@@ -1,0 +1,156 @@
+{
+  "artifactDigest": "sha256:60b8e8679d0560a423fb1992ff6f616d30e67c4e94a0f56927853fd65539226f",
+  "assetDigests": {},
+  "codeFileDigests": {},
+  "codeSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "dataOrigin": "synthetic",
+  "datasetManifestDigests": [
+    "sha256:09e038f5e9e53e210dfc969e72b197624666049da609b9d53c7b2538262caa0b",
+    "sha256:87989d9fecd88d512c7b703822977799333fb6a6ebb844043c2e1eec9381dd0a"
+  ],
+  "evalItemSetDigest": "sha256:292987641f16c10feb5f4f7ddb4854639b4e30bcc91dcfde48bc057afac91514",
+  "evalRubricDigest": "sha256:50bb47e56dcc51ff4811648e26d3dc0e3345d2132765276ffb49b7022ca40bda",
+  "evalSuiteDigest": "sha256:7acca4fc80843c2ef5004eef4d23e7edfbfa870d8a2ab7ce240253e11f0a5262",
+  "evalSuiteVersion": "aivo-kt-mastery/1.0.0",
+  "evaluatedAt": "2026-09-02T12:50:10Z",
+  "evaluatorDigest": "sha256:097151390a49d4b41c405b09045844174d83ba658fd4a1ecdf8d7fd5c8df5065",
+  "modelId": "aivo-kt",
+  "modelVersion": "0.1.0-fixture",
+  "notes": "aivo-kt attention; environment fixture/cpu/synthetic (a local machinery run is never a PASS for a GPU/production gate)",
+  "promptDigests": {},
+  "promptVersions": {},
+  "receiptDigest": "sha256:993e568e77ee9dc80e2418f992bbcc65b0ff2c19cc334fc1946c47f1ac5448e2",
+  "results": [
+    {
+      "category": "next_step_correctness",
+      "details": [
+        "does-not-beat:base_rate",
+        "does-not-beat:bkt"
+      ],
+      "metrics": {
+        "auc": 0.600846,
+        "aucGainOverBaseRate": -0.06161,
+        "aucGainOverBkt": -0.024912,
+        "brier": 0.238564,
+        "logLoss": 0.669486,
+        "prAuc": 0.671264
+      },
+      "status": "failed"
+    },
+    {
+      "category": "calibration",
+      "details": [
+        "ece-above-threshold:overall:0.1081",
+        "ece-above-threshold:3-5:0.1428",
+        "ece-above-threshold:6-8:0.1094"
+      ],
+      "metrics": {
+        "ece": 0.108126,
+        "publishedGradeBands": 2
+      },
+      "status": "failed"
+    },
+    {
+      "category": "temporal_stability",
+      "details": [],
+      "metrics": {
+        "aucGap": 0.018363
+      },
+      "status": "passed"
+    },
+    {
+      "category": "cold_start",
+      "details": [],
+      "metrics": {
+        "meanDeviationFromPriorAt1": 0.108478,
+        "uncertaintyWidens": 1
+      },
+      "status": "passed"
+    },
+    {
+      "category": "long_sequences",
+      "details": [],
+      "metrics": {
+        "aucDropLongVsShort": 0.023004
+      },
+      "status": "passed"
+    },
+    {
+      "category": "slices",
+      "details": [],
+      "metrics": {
+        "publishedSlices": 7,
+        "worstAucDrop": 0.165575
+      },
+      "status": "passed"
+    },
+    {
+      "category": "drift",
+      "details": [],
+      "metrics": {
+        "maxPsi": 0.010746
+      },
+      "status": "passed"
+    },
+    {
+      "category": "support_separation",
+      "details": [],
+      "metrics": {
+        "excessOverPrior": -0.090864
+      },
+      "status": "passed"
+    },
+    {
+      "category": "counterfactual_invariance",
+      "details": [],
+      "metrics": {
+        "latencyDependence": 0.029066,
+        "supportMonotonicityViolationRate": 0.009404
+      },
+      "status": "passed"
+    },
+    {
+      "category": "proxy_leakage",
+      "details": [],
+      "metrics": {
+        "auditorAuc:planted_attribute": 0.54072
+      },
+      "status": "passed"
+    },
+    {
+      "category": "baseline_comparison",
+      "details": [],
+      "metrics": {
+        "auc": 0.600846,
+        "baseRateAuc": 0.662456,
+        "baseRateLogLoss": 0.689213,
+        "bktAuc": 0.625758,
+        "bktLogLoss": 0.725348,
+        "logLoss": 0.669486
+      },
+      "status": "failed"
+    },
+    {
+      "category": "cohort_limits",
+      "details": [],
+      "metrics": {
+        "evalLearners": 6,
+        "maxSingleTenantShare": 0.333333,
+        "trainTenants": 3
+      },
+      "status": "passed"
+    }
+  ],
+  "runtimeDescriptor": {
+    "device": "cpu",
+    "deviceName": null,
+    "environment": "fixture/cpu/synthetic (a local machinery run is never a PASS for a GPU/production gate)",
+    "kind": "local-process",
+    "note": "no container image digest known to this CLI (BLOCKED_REAL_ENV)",
+    "python": "3.11.15"
+  },
+  "runtimeImageDigest": "sha256:372f4e58959ffd24cf629876a197f99bf9342150a967dc5c74d0a770d85a9aef",
+  "scorecardId": "sc-981f5bc9fe832d8fdf2d27ff",
+  "scorecardRevision": 1,
+  "supersedes": null
+}

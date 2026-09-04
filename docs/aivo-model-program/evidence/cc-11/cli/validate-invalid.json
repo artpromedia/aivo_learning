@@ -1,0 +1,24 @@
+{
+  "cards": [
+    {
+      "file": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cli/invalid/invalid-missing-evidence.json",
+      "issues": [
+        "$.retrievalEvidence:required",
+        "$.licence.identifier:not-in-enum:'WTFPL' (allowed: CC0-1.0, CC-BY-3.0, CC-BY-3.0-US, CC-BY-4.0, CC-BY-SA-3.0, CC-BY-SA-4.0, CC-BY-NC-3.0, CC-BY-NC-4.0, CC-BY-NC-SA-3.0, CC-BY-NC-SA-4.0, CC-BY-ND-4.0, CC-BY-NC-ND-4.0, OGL-UK-3.0, OGL-Canada-2.0, GFDL-1.3, Apache-2.0, MIT, BSD-3-Clause, public-domain, custom-terms, aivo-owner-attestation, commercial-grant, rights-not-established, unknown)",
+        "$.automation.issues[0]:not-in-enum:'made.up.code' (allowed: evidence.retrieval_missing, evidence.licence_snapshot_missing, evidence.http_not_ok, licence.identifier_unresolved, licence.ambiguous, licence.rights_not_established, licence.model_training_prohibited, licence.model_training_unclear, licence.noncommercial, licence.commercial_unclear, licence.redistribution_prohibited, licence.redistribution_unclear, licence.no_derivatives, licence.share_alike, licence.trademark_restricted, licence.trademark_unclear, licence.attribution_required, terms.expired, terms.not_yet_effective, terms.no_effective_from, third_party.unresolved, third_party.excluded, privacy.child_data_present, privacy.child_data_possible, privacy.personal_data_present, privacy.personal_data_possible, robots.disallows, robots.unclear, hierarchy.parent_missing, hierarchy.parent_narrower, hierarchy.parent_revoked)",
+        "$.decisions[0].signature:required",
+        "$.decisions[0].cardDigest:does-not-match:^sha256:[0-9a-f]{64}$",
+        "review.reviewer:email-forbidden (use an opaque id)",
+        "decisions[0].classification:required-for-classify"
+      ],
+      "outcome": "invalid"
+    }
+  ],
+  "command": "validate",
+  "nowIso": "2026-09-01T00:00:00Z",
+  "schema": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/curriculum-source-contract/schemas/TrainingSourceCard.schema.json",
+  "summary": {
+    "failed": 1,
+    "ok": 0
+  }
+}

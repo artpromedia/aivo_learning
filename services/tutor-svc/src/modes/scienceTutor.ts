@@ -40,24 +40,25 @@ export const scienceTutor: TutorDefinition = defineTutor({
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
   // covers it — machine-checked by `pnpm curriculum:coverage`.
-  // The NGSS item bank currently clears that bar at K, 3, 5, and 8 only;
-  // every other band is honestly "scaffold" until authored
-  // (docs/quality/tutor-k12-coverage-gap-plan.md).
+  // The NGSS bank cleared K/3/5/8 at the audited SHA; the K-12 program
+  // authored the remaining bands (gate-verified before this flip). PRE_K
+  // stays scaffold on the 0.1.0-draft foundations graph. Provenance +
+  // ratification posture: docs/quality/tutor-k12-completion-program.md.
   coverageMatrix: {
     PRE_K: "scaffold",
     K: "authored",
-    "1": "scaffold",
-    "2": "scaffold",
+    "1": "authored",
+    "2": "authored",
     "3": "authored",
-    "4": "scaffold",
+    "4": "authored",
     "5": "authored",
-    "6": "scaffold",
-    "7": "scaffold",
+    "6": "authored",
+    "7": "authored",
     "8": "authored",
-    "9": "scaffold",
-    "10": "scaffold",
-    "11": "scaffold",
-    "12": "scaffold",
+    "9": "authored",
+    "10": "authored",
+    "11": "authored",
+    "12": "authored",
   },
   // Wave E (S8): agent loop instruments + per-level action policy.
   toolset: ["get_learner_snapshot", "get_skill_position", "get_curriculum_context", "evaluate_science_answer", "file_evidence", "propose_recommendation"],

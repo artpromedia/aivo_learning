@@ -1,0 +1,1116 @@
+{
+ "shard": "federal",
+ "count": 62,
+ "fetches": {
+  "fed-cdc-materials": {
+   "requestedUrl": "https://www.cdc.gov/other/agencymaterials.html",
+   "finalUrl": "https://www.cdc.gov/other/agencymaterials.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:10Z",
+   "contentSha256": "4238d8179e7c53a2dbb82d10751d2b272be5aa2bf7c9ccc455333ab0674b6a8b",
+   "contentLength": 80260,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Most of the information on the CDC and ATSDR websites is not subject to copyright, is in the public domain, and may be freely used or reproduced without obtaining copyright permission. There are, however, a few exceptions. A federal government website may have a mix of public domain and copyright-protected materials. First, some resources, as well as images, on the CDC and ATSDR websites are restr",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:cdc-health-education-materials"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4238d8179e7c53a2dbb82d10751d2b272be5aa2bf7c9ccc455333ab0674b6a8b",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4238d8179e7c53a2dbb82d10751d2b272be5aa2bf7c9ccc455333ab0674b6a8b"
+  },
+  "fed-cdc-robots": {
+   "requestedUrl": "https://www.cdc.gov/robots.txt",
+   "finalUrl": "https://www.cdc.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:10Z",
+   "etag": "\"435467fce7c4db1:0\"",
+   "lastModified": "Wed, 14 May 2025 15:50:58 GMT",
+   "contentSha256": "2837016c20845bf0f86ecfad68dbb4d37993338ee4584abd502087da48ea5ca7",
+   "contentLength": 1699,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2837016c20845bf0f86ecfad68dbb4d37993338ee4584abd502087da48ea5ca7",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2837016c20845bf0f86ecfad68dbb4d37993338ee4584abd502087da48ea5ca7"
+  },
+  "fed-census-policies": {
+   "requestedUrl": "https://www.census.gov/about/policies.html",
+   "finalUrl": "https://www.census.gov/about/policies.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:14Z",
+   "contentSha256": "5e67200634c798be4b20e668e015603774d0ceed62c958169b8a591f19d70893",
+   "contentLength": 331997,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "terms-page"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/5e67200634c798be4b20e668e015603774d0ceed62c958169b8a591f19d70893",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/5e67200634c798be4b20e668e015603774d0ceed62c958169b8a591f19d70893"
+  },
+  "fed-census-sis": {
+   "requestedUrl": "https://www.census.gov/programs-surveys/sis.html",
+   "finalUrl": "https://www.census.gov/programs-surveys/sis.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:14Z",
+   "contentSha256": "f8cd4aadf93eefbe32ecb68bba54620b0f5b9e49f389966d1bea1e4a5e744017",
+   "contentLength": 308711,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:census-statistics-in-schools"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f8cd4aadf93eefbe32ecb68bba54620b0f5b9e49f389966d1bea1e4a5e744017",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f8cd4aadf93eefbe32ecb68bba54620b0f5b9e49f389966d1bea1e4a5e744017"
+  },
+  "fed-copyright-gov-circ1": {
+   "requestedUrl": "https://www.copyright.gov/circs/circ01.pdf",
+   "finalUrl": "https://www.copyright.gov/circs/circ01.pdf",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:14Z",
+   "etag": "\"1b2da-5ef13b9c74104\"",
+   "lastModified": "Mon, 05 Dec 2022 12:21:23 GMT",
+   "contentSha256": "a37450360b4b440cb10ccfd9ce37cb92ea8193884c5700948df942aa1c62920f",
+   "contentLength": 111322,
+   "mediaType": "application/pdf",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a37450360b4b440cb10ccfd9ce37cb92ea8193884c5700948df942aa1c62920f",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a37450360b4b440cb10ccfd9ce37cb92ea8193884c5700948df942aa1c62920f",
+   "notes": [
+    "fetched for context; no card (403 or no K-12 instructional corpus identified)"
+   ]
+  },
+  "fed-ed-copyright-notice": {
+   "requestedUrl": "https://www.ed.gov/about/ed-overview/ed-notices/copyright-status-notice",
+   "finalUrl": "https://www.ed.gov/about/ed-overview/ed-notices/copyright-status-notice",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:03Z",
+   "etag": "\"1788301624\"",
+   "lastModified": "Tue, 01 Sep 2026 22:27:04 GMT",
+   "contentSha256": "cc098d8f15c10b1b6f148f98d6f330800c87dd504f124647da9437afaf97e975",
+   "contentLength": 74374,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-page-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/cc098d8f15c10b1b6f148f98d6f330800c87dd504f124647da9437afaf97e975",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/cc098d8f15c10b1b6f148f98d6f330800c87dd504f124647da9437afaf97e975",
+   "notes": [
+    "HTTP 404 (old URL)"
+   ]
+  },
+  "fed-ed-copyright-www2": {
+   "requestedUrl": "https://www2.ed.gov/notices/copyright/index.html",
+   "finalUrl": "https://www.ed.gov/about/ed-overview/required-notices/website-policies/copyright-status-notice",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:29:05Z",
+   "etag": "\"1788301472\"",
+   "lastModified": "Tue, 01 Sep 2026 22:24:32 GMT",
+   "contentSha256": "59cd3faf61cf104303c25d2fe2ad897178437dfa09b35570be062d8964a99bf4",
+   "contentLength": 81182,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Unless specifically stated otherwise, all information on the U.S. Department of Education's (ED's) website at www.ed.gov is in the public domain, and may be reproduced, published or otherwise used without ED's permission. This statement does not pertain to information at web sites other than www.ed.gov, whether funded by ED or not. Some photographs in www.ed.gov's major banners and navigation head",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-ed-gov-website-content"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/59cd3faf61cf104303c25d2fe2ad897178437dfa09b35570be062d8964a99bf4",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/59cd3faf61cf104303c25d2fe2ad897178437dfa09b35570be062d8964a99bf4"
+  },
+  "fed-ed-notices": {
+   "requestedUrl": "https://www.ed.gov/notices",
+   "finalUrl": "https://www.ed.gov/notices",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:04Z",
+   "etag": "\"1788301625\"",
+   "lastModified": "Tue, 01 Sep 2026 22:27:05 GMT",
+   "contentSha256": "26b1d70e2c521725c4c63e4fde3aa3ce6a746ec89229da8fb2c668c3a7c902a1",
+   "contentLength": 74376,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-page-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/26b1d70e2c521725c4c63e4fde3aa3ce6a746ec89229da8fb2c668c3a7c902a1",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/26b1d70e2c521725c4c63e4fde3aa3ce6a746ec89229da8fb2c668c3a7c902a1",
+   "notes": [
+    "HTTP 404"
+   ]
+  },
+  "fed-ed-notices-2": {
+   "requestedUrl": "https://www.ed.gov/about/ed-overview/ed-notices",
+   "finalUrl": "https://www.ed.gov/about/ed-overview/ed-notices",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:29:05Z",
+   "etag": "\"1788301746\"",
+   "lastModified": "Tue, 01 Sep 2026 22:29:06 GMT",
+   "contentSha256": "cc098d8f15c10b1b6f148f98d6f330800c87dd504f124647da9437afaf97e975",
+   "contentLength": 74374,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-page-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/cc098d8f15c10b1b6f148f98d6f330800c87dd504f124647da9437afaf97e975",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/cc098d8f15c10b1b6f148f98d6f330800c87dd504f124647da9437afaf97e975",
+   "notes": [
+    "HTTP 404"
+   ]
+  },
+  "fed-ed-robots": {
+   "requestedUrl": "https://www.ed.gov/robots.txt",
+   "finalUrl": "https://www.ed.gov/sites/ed/files/robots.txt",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:05Z",
+   "etag": "\"1788299714\"",
+   "lastModified": "Tue, 01 Sep 2026 21:55:14 GMT",
+   "contentSha256": "fbcae90a2f80559c010f4dacc92b0dae76dd39885096e48bf6d517a5ff3ef65e",
+   "contentLength": 200,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fbcae90a2f80559c010f4dacc92b0dae76dd39885096e48bf6d517a5ff3ef65e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fbcae90a2f80559c010f4dacc92b0dae76dd39885096e48bf6d517a5ff3ef65e"
+  },
+  "fed-energy-policies": {
+   "requestedUrl": "https://www.energy.gov/web-policies",
+   "finalUrl": "https://www.energy.gov/web-policies",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:12Z",
+   "etag": "W/\"1788261855:dtagent10341260622154106Gjdi\"",
+   "lastModified": "Tue, 01 Sep 2026 11:24:14 GMT",
+   "contentSha256": "7e1ba332ad691377c9871b005402551610ff06f21cffdf448ef788f250efed8f",
+   "contentLength": 132754,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Government information at DOE websites is in the public domain. Public domain information may be freely distributed and copied, but it is requested that in any subsequent use the Department of Energy be given appropriate acknowledgement. When using DOE websites, you may encounter documents, illustrations, photographs or other information resources contributed or licensed by private individuals, co",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:doe-energy-gov-education"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7e1ba332ad691377c9871b005402551610ff06f21cffdf448ef788f250efed8f",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7e1ba332ad691377c9871b005402551610ff06f21cffdf448ef788f250efed8f"
+  },
+  "fed-energy-robots": {
+   "requestedUrl": "https://www.energy.gov/robots.txt",
+   "finalUrl": "https://www.energy.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:12Z",
+   "lastModified": "Thu, 20 Aug 2026 16:05:51 GMT",
+   "contentSha256": "8e8cb58d810473a52cce903be5ffb73d948eef981bbd101cffbf8dc2c02fcf4e",
+   "contentLength": 2141,
+   "mediaType": "text/plain; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8e8cb58d810473a52cce903be5ffb73d948eef981bbd101cffbf8dc2c02fcf4e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8e8cb58d810473a52cce903be5ffb73d948eef981bbd101cffbf8dc2c02fcf4e"
+  },
+  "fed-epa-policies": {
+   "requestedUrl": "https://www.epa.gov/web-policies-and-procedures",
+   "finalUrl": "https://www.epa.gov/web-policies-and-procedures",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:11Z",
+   "etag": "\"1788299149\"",
+   "lastModified": "Tue, 01 Sep 2026 21:45:49 GMT",
+   "contentSha256": "bd2821ec5d57c50e9fa90cdb5e90cc905f3444b9b597bd6f1a1a55565e9dfea9",
+   "contentLength": 53158,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "terms-page"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/bd2821ec5d57c50e9fa90cdb5e90cc905f3444b9b597bd6f1a1a55565e9dfea9",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/bd2821ec5d57c50e9fa90cdb5e90cc905f3444b9b597bd6f1a1a55565e9dfea9",
+   "notes": [
+    "no copyright section in extracted text"
+   ]
+  },
+  "fed-epa-robots": {
+   "requestedUrl": "https://www.epa.gov/robots.txt",
+   "finalUrl": "https://www.epa.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:11Z",
+   "etag": "\"6a7f3f79-7f3\"",
+   "lastModified": "Fri, 14 Aug 2026 16:16:57 GMT",
+   "contentSha256": "48c441ffe97205c15534e9827d603504d44aeef04ab57e0f6772fdbd9bf49db5",
+   "contentLength": 2035,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/48c441ffe97205c15534e9827d603504d44aeef04ab57e0f6772fdbd9bf49db5",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/48c441ffe97205c15534e9827d603504d44aeef04ab57e0f6772fdbd9bf49db5"
+  },
+  "fed-epa-students": {
+   "requestedUrl": "https://www.epa.gov/students",
+   "finalUrl": "https://www.epa.gov/students",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:11Z",
+   "etag": "\"1788298013\"",
+   "lastModified": "Tue, 01 Sep 2026 21:26:53 GMT",
+   "contentSha256": "b6ab800cffd14579ab116aa91831801fc9a49e9af133a2f7cbf28f99907df07b",
+   "contentLength": 82909,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:epa-students-resources"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b6ab800cffd14579ab116aa91831801fc9a49e9af133a2f7cbf28f99907df07b",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b6ab800cffd14579ab116aa91831801fc9a49e9af133a2f7cbf28f99907df07b"
+  },
+  "fed-fema-ready-kids": {
+   "requestedUrl": "https://www.ready.gov/kids",
+   "finalUrl": "https://www.ready.gov/kids",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:14Z",
+   "contentSha256": "56e96588e151de5cc24d1b5be15544c90d8041431aebe0cbd4e1b34443394411",
+   "contentLength": 371,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/56e96588e151de5cc24d1b5be15544c90d8041431aebe0cbd4e1b34443394411",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/56e96588e151de5cc24d1b5be15544c90d8041431aebe0cbd4e1b34443394411",
+   "notes": [
+    "fetched for context; no card (403 or no K-12 instructional corpus identified)"
+   ]
+  },
+  "fed-frb-education": {
+   "requestedUrl": "https://www.federalreserveeducation.org/",
+   "finalUrl": "https://www.federalreserveeducation.org/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:13Z",
+   "contentSha256": "0cadd7ae9dc8ec1ca57f824e51309ec73bce268917b50bbb6d88574b95fd796e",
+   "contentLength": 75194,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:federal-reserve-education"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/0cadd7ae9dc8ec1ca57f824e51309ec73bce268917b50bbb6d88574b95fd796e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/0cadd7ae9dc8ec1ca57f824e51309ec73bce268917b50bbb6d88574b95fd796e"
+  },
+  "fed-frb-terms": {
+   "requestedUrl": "https://www.federalreserve.gov/aboutthefed/terms-of-use.htm",
+   "finalUrl": "https://www.federalreserve.gov/aboutthefed/terms-of-use.htm",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:13Z",
+   "contentSha256": "c0b47531770d444d38a19e786a28e647f27a8a611c7cd5a38aeebcb5b77f62d5",
+   "contentLength": 82134,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "terms-page-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c0b47531770d444d38a19e786a28e647f27a8a611c7cd5a38aeebcb5b77f62d5",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c0b47531770d444d38a19e786a28e647f27a8a611c7cd5a38aeebcb5b77f62d5",
+   "notes": [
+    "HTTP 404"
+   ]
+  },
+  "fed-govinfo-policies": {
+   "requestedUrl": "https://www.govinfo.gov/about/policies",
+   "finalUrl": "https://www.govinfo.gov/about/policies",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:13Z",
+   "lastModified": "Fri, 28 Aug 2026 16:58:34 GMT",
+   "contentSha256": "5189ea6f00ac5b788b6937d6024e9f5924ed958305e31afc7d94f7e4bc40c0a9",
+   "contentLength": 64162,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "The intent of the section is to place in the public domain all work of the United States Government, which is defined in 17 U.S.C. § 101 as work prepared by an officer or employee of the United States Government as part of the person's official duties. By virtue of the foregoing, public documents can generally be reprinted without legal restriction. However, Government publications may contain cop",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:govinfo-us-government-publications"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/5189ea6f00ac5b788b6937d6024e9f5924ed958305e31afc7d94f7e4bc40c0a9",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/5189ea6f00ac5b788b6937d6024e9f5924ed958305e31afc7d94f7e4bc40c0a9"
+  },
+  "fed-govinfo-robots": {
+   "requestedUrl": "https://www.govinfo.gov/robots.txt",
+   "finalUrl": "https://www.govinfo.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:13Z",
+   "lastModified": "Fri, 28 Aug 2026 16:58:30 GMT",
+   "contentSha256": "628d45022bceabd6fb36b85c8b63425f01baba5cef77eb982469e763a074f66a",
+   "contentLength": 4695,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots",
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/628d45022bceabd6fb36b85c8b63425f01baba5cef77eb982469e763a074f66a",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/628d45022bceabd6fb36b85c8b63425f01baba5cef77eb982469e763a074f66a",
+   "notes": [
+    "fetched for context; no card (403 or no K-12 instructional corpus identified)"
+   ]
+  },
+  "fed-loc-legal": {
+   "requestedUrl": "https://www.loc.gov/legal/",
+   "finalUrl": "https://www.loc.gov/legal/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:07Z",
+   "etag": "\"95e111c659b556fdd16b120a173a85f6\"",
+   "contentSha256": "4048d51115eedbb7e9369f2372ae98d30cb9189f0bddc9585c1005f070598893",
+   "contentLength": 44248,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "we generally do not own the rights to materials in our collections. You should determine for yourself whether or not an item is protected by copyright or in the public domain, and then satisfy any copyright or use restrictions when publishing or distributing materials from our collections. Transmission or reproduction of protected items beyond what is allowed by fair use or other exemptions requir",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:loc-teacher-resources"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4048d51115eedbb7e9369f2372ae98d30cb9189f0bddc9585c1005f070598893",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4048d51115eedbb7e9369f2372ae98d30cb9189f0bddc9585c1005f070598893"
+  },
+  "fed-loc-robots": {
+   "requestedUrl": "https://www.loc.gov/robots.txt",
+   "finalUrl": "https://www.loc.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:07Z",
+   "etag": "\"dc656234a8d90dd91e6d671e6fac0bfb\"",
+   "contentSha256": "994f1660f526307cafb387d72d060c4691731bc3dea614961dc3e0cc2a5c9121",
+   "contentLength": 482,
+   "mediaType": "text/plain; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/994f1660f526307cafb387d72d060c4691731bc3dea614961dc3e0cc2a5c9121",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/994f1660f526307cafb387d72d060c4691731bc3dea614961dc3e0cc2a5c9121"
+  },
+  "fed-loc-teachers": {
+   "requestedUrl": "https://www.loc.gov/programs/teachers/",
+   "finalUrl": "https://www.loc.gov/programs/teachers/",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:07Z",
+   "contentSha256": "d5ff700475e6c2adead3c63f75165768a54e1ec70005e7aaf4a9bf9caf6978a8",
+   "contentLength": 5626,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d5ff700475e6c2adead3c63f75165768a54e1ec70005e7aaf4a9bf9caf6978a8",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d5ff700475e6c2adead3c63f75165768a54e1ec70005e7aaf4a9bf9caf6978a8",
+   "notes": [
+    "HTTP 403"
+   ]
+  },
+  "fed-loc-teachers-ua": {
+   "requestedUrl": "https://www.loc.gov/programs/teachers/",
+   "finalUrl": "https://www.loc.gov/programs/teachers/",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:29:04Z",
+   "contentSha256": "dd60de6638fcff3c3bbc6848152a9f89e6f5e6dbed5db58dc5649ed0b0593300",
+   "contentLength": 5712,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/dd60de6638fcff3c3bbc6848152a9f89e6f5e6dbed5db58dc5649ed0b0593300",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/dd60de6638fcff3c3bbc6848152a9f89e6f5e6dbed5db58dc5649ed0b0593300",
+   "notes": [
+    "HTTP 403"
+   ]
+  },
+  "fed-nara-docsteach": {
+   "requestedUrl": "https://www.docsteach.org/",
+   "finalUrl": "https://docsteach.org/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:09Z",
+   "lastModified": "Tue, 01 Sep 2026 07:36:59 GMT",
+   "contentSha256": "c7f7d71c51f44da97e516bdf5c8b4720518129cbd01e050ec9196fb53610b285",
+   "contentLength": 166086,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Teaching activities on this site have received the CC0 Public Domain Dedication ; authors have waived all copyright and related rights to the extent possible under the law. See our legal and privacy page for full terms and conditions. Search Search Primary Sources Educational Activities Popular Topics Teaching Tools Activity Tool Instructions Guides and Resources Sign In Register Primary Sources E",
+   "roles": [
+    "retrieval:nara-docsteach-activities"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c7f7d71c51f44da97e516bdf5c8b4720518129cbd01e050ec9196fb53610b285",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c7f7d71c51f44da97e516bdf5c8b4720518129cbd01e050ec9196fb53610b285"
+  },
+  "fed-nara-privacy": {
+   "requestedUrl": "https://www.archives.gov/global-pages/privacy.html",
+   "finalUrl": "https://www.archives.gov/global-pages/privacy.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:09Z",
+   "etag": "W/\"1788213494-0-gzip\"",
+   "lastModified": "Mon, 31 Aug 2026 21:58:14 GMT",
+   "contentSha256": "bb875ed82af099e2569f2fc0ec3538974a45b8b215a22deb3be8a27c59e666df",
+   "contentLength": 57081,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Works of the U.S. Government that have been produced by the National Archives and Records Administration are in the public domain and may be copied and distributed without permission. These works are available for worldwide use and reuse under the terms of the Creative Commons CC0 1.0 Universal license. However, not all materials appearing on this website are in the public domain. Some materials,",
+   "roles": [
+    "retrieval:nara-website-and-catalog"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/bb875ed82af099e2569f2fc0ec3538974a45b8b215a22deb3be8a27c59e666df",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/bb875ed82af099e2569f2fc0ec3538974a45b8b215a22deb3be8a27c59e666df"
+  },
+  "fed-nara-robots": {
+   "requestedUrl": "https://www.archives.gov/robots.txt",
+   "finalUrl": "https://www.archives.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:09Z",
+   "etag": "W/\"418-628f19f4f88b8-gzip\"",
+   "lastModified": "Tue, 10 Dec 2024 22:01:25 GMT",
+   "contentSha256": "52241387bc893b04f252896af26960be1e6c72573b7e473e35a5712dd9e862c8",
+   "contentLength": 1048,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/52241387bc893b04f252896af26960be1e6c72573b7e473e35a5712dd9e862c8",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/52241387bc893b04f252896af26960be1e6c72573b7e473e35a5712dd9e862c8"
+  },
+  "fed-nasa-learning": {
+   "requestedUrl": "https://www.nasa.gov/learning-resources/",
+   "finalUrl": "https://www.nasa.gov/learning-resources/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:06Z",
+   "contentSha256": "6ebf90780b0ad97d636e17ecb2acbc016277ccd3f0fb28c8d7fe53b26cd962de",
+   "contentLength": 358309,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/6ebf90780b0ad97d636e17ecb2acbc016277ccd3f0fb28c8d7fe53b26cd962de",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6ebf90780b0ad97d636e17ecb2acbc016277ccd3f0fb28c8d7fe53b26cd962de"
+  },
+  "fed-nasa-media-guidelines": {
+   "requestedUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+   "finalUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:06Z",
+   "contentSha256": "e45b06a40efe7717fff51a110302a78cc6ab38886ff09299c3b525b1a52326a6",
+   "contentLength": 313769,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "generally are not subject to copyright in the United States. You may use this material for educational or informational purposes, including photo collections, textbooks, public exhibits, computer graphical simulations and Internet Web pages. This general permission extends to personal Web pages. News outlets, schools, and text-book authors may use NASA content without needing explicit permission,",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:nasa-learning-resources"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e45b06a40efe7717fff51a110302a78cc6ab38886ff09299c3b525b1a52326a6",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e45b06a40efe7717fff51a110302a78cc6ab38886ff09299c3b525b1a52326a6"
+  },
+  "fed-nasa-robots": {
+   "requestedUrl": "https://www.nasa.gov/robots.txt",
+   "finalUrl": "https://www.nasa.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:06Z",
+   "contentSha256": "44d72c5ad1a94bb45f25caaba917c39b39b383af3a121b59a5a7e46fbe3ccb05",
+   "contentLength": 69,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/44d72c5ad1a94bb45f25caaba917c39b39b383af3a121b59a5a7e46fbe3ccb05",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/44d72c5ad1a94bb45f25caaba917c39b39b383af3a121b59a5a7e46fbe3ccb05"
+  },
+  "fed-nces-home": {
+   "requestedUrl": "https://nces.ed.gov/",
+   "finalUrl": "https://nces.ed.gov/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:05Z",
+   "etag": "W/\"1788299713-gzip\"",
+   "lastModified": "Tue, 01 Sep 2026 21:55:13 GMT",
+   "contentSha256": "b6238f139872ff7d7164edd1b6c806bf41c2249d989335b0c9015ea7fc342c03",
+   "contentLength": 84605,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:us-nces-statistics"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b6238f139872ff7d7164edd1b6c806bf41c2249d989335b0c9015ea7fc342c03",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b6238f139872ff7d7164edd1b6c806bf41c2249d989335b0c9015ea7fc342c03"
+  },
+  "fed-nea-edsitement": {
+   "requestedUrl": "https://edsitement.neh.gov/",
+   "finalUrl": "https://www.neh.gov/project/edsitement",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:14Z",
+   "etag": "\"1787865952\"",
+   "lastModified": "Thu, 27 Aug 2026 21:25:52 GMT",
+   "contentSha256": "7ec71f4912497cd9ad3a2bee3d6597d19da88d1b06597eb5ae9e3d7e19b60fb6",
+   "contentLength": 41104,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:neh-edsitement"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7ec71f4912497cd9ad3a2bee3d6597d19da88d1b06597eb5ae9e3d7e19b60fb6",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7ec71f4912497cd9ad3a2bee3d6597d19da88d1b06597eb5ae9e3d7e19b60fb6"
+  },
+  "fed-nih-policies": {
+   "requestedUrl": "https://www.nih.gov/web-policies-notices",
+   "finalUrl": "https://www.nih.gov/web-policies-notices",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:10Z",
+   "contentSha256": "cd972c06a543e3857d3ab10f056be6803babb4a646c19274c9ee40f8ee32e02e",
+   "contentLength": 5481,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/cd972c06a543e3857d3ab10f056be6803babb4a646c19274c9ee40f8ee32e02e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/cd972c06a543e3857d3ab10f056be6803babb4a646c19274c9ee40f8ee32e02e",
+   "notes": [
+    "fetched for context; no card (403 or no K-12 instructional corpus identified)"
+   ]
+  },
+  "fed-nih-robots": {
+   "requestedUrl": "https://www.nih.gov/robots.txt",
+   "finalUrl": "https://www.nih.gov/robots.txt",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:11Z",
+   "contentSha256": "b9ecc8c1787162ddc7ba1ac01dc522804074d5bb5fca9c1040b94bd0e7ea831a",
+   "contentLength": 4543,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b9ecc8c1787162ddc7ba1ac01dc522804074d5bb5fca9c1040b94bd0e7ea831a",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b9ecc8c1787162ddc7ba1ac01dc522804074d5bb5fca9c1040b94bd0e7ea831a",
+   "notes": [
+    "fetched for context; no card (403 or no K-12 instructional corpus identified)"
+   ]
+  },
+  "fed-nist-copyright": {
+   "requestedUrl": "https://www.nist.gov/oism/copyrights",
+   "finalUrl": "https://www.nist.gov/copyrights-disclaimers",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:13Z",
+   "lastModified": "Tue, 01 Sep 2026 22:01:51 GMT",
+   "contentSha256": "e61618fac06773b9073aa69af585424e56c3af55cb6a3dc84a31bbb2166e406e",
+   "contentLength": 77924,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:nist-educational-resources"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e61618fac06773b9073aa69af585424e56c3af55cb6a3dc84a31bbb2166e406e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e61618fac06773b9073aa69af585424e56c3af55cb6a3dc84a31bbb2166e406e"
+  },
+  "fed-nist-robots": {
+   "requestedUrl": "https://www.nist.gov/robots.txt",
+   "finalUrl": "https://www.nist.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:13Z",
+   "lastModified": "Wed, 22 Jul 2026 11:23:15 GMT",
+   "contentSha256": "0fed8806709b6ff2716921723b5077d1c19d152f760db983af60988cae0031dd",
+   "contentLength": 2425,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/0fed8806709b6ff2716921723b5077d1c19d152f760db983af60988cae0031dd",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/0fed8806709b6ff2716921723b5077d1c19d152f760db983af60988cae0031dd"
+  },
+  "fed-noaa-disclaimer": {
+   "requestedUrl": "https://www.noaa.gov/disclaimer",
+   "finalUrl": "https://www.noaa.gov/disclaimer",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:30:59Z",
+   "etag": "\"1788301811\"",
+   "lastModified": "Tue, 01 Sep 2026 22:30:11 GMT",
+   "contentSha256": "683da81de95d575c6d146874d4a0fb1bbfbb74d83f0927e4403620a996c93e26",
+   "contentLength": 49564,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:noaa-education-resources"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/683da81de95d575c6d146874d4a0fb1bbfbb74d83f0927e4403620a996c93e26",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/683da81de95d575c6d146874d4a0fb1bbfbb74d83f0927e4403620a996c93e26"
+  },
+  "fed-noaa-education": {
+   "requestedUrl": "https://www.noaa.gov/education",
+   "finalUrl": "https://www.noaa.gov/education",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:07Z",
+   "contentSha256": "7da6bc4c97f9677043b8037b357ac8dbe857f788dcfd738085a36be35bceb9e6",
+   "contentLength": 919,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7da6bc4c97f9677043b8037b357ac8dbe857f788dcfd738085a36be35bceb9e6",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7da6bc4c97f9677043b8037b357ac8dbe857f788dcfd738085a36be35bceb9e6",
+   "notes": [
+    "HTTP 403/404"
+   ]
+  },
+  "fed-noaa-legal": {
+   "requestedUrl": "https://www.noaa.gov/information-technology/privacy-and-legal",
+   "finalUrl": "https://www.noaa.gov/information-technology/privacy-and-legal",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:07Z",
+   "contentSha256": "600f1ecfddd12ff7f738261885bba05a65a1ae6629e4363c0424b611fe4ab0d7",
+   "contentLength": 919,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/600f1ecfddd12ff7f738261885bba05a65a1ae6629e4363c0424b611fe4ab0d7",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/600f1ecfddd12ff7f738261885bba05a65a1ae6629e4363c0424b611fe4ab0d7",
+   "notes": [
+    "HTTP 403/404"
+   ]
+  },
+  "fed-noaa-legal-2": {
+   "requestedUrl": "https://www.noaa.gov/information-technology/privacy-policy",
+   "finalUrl": "https://www.noaa.gov/information-technology/privacy-policy",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:31:00Z",
+   "etag": "\"1788301860\"",
+   "lastModified": "Tue, 01 Sep 2026 22:31:00 GMT",
+   "contentSha256": "33a0b91dee90606649004eab8b9d854c1bb1c1ce6f4e2a5ac6358af47521fe48",
+   "contentLength": 49622,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/33a0b91dee90606649004eab8b9d854c1bb1c1ce6f4e2a5ac6358af47521fe48",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/33a0b91dee90606649004eab8b9d854c1bb1c1ce6f4e2a5ac6358af47521fe48",
+   "notes": [
+    "HTTP 403/404"
+   ]
+  },
+  "fed-noaa-legal-ua": {
+   "requestedUrl": "https://www.noaa.gov/information-technology/privacy-and-legal",
+   "finalUrl": "https://www.noaa.gov/information-technology/privacy-and-legal",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:29:03Z",
+   "etag": "\"1788301744\"",
+   "lastModified": "Tue, 01 Sep 2026 22:29:04 GMT",
+   "contentSha256": "b80cf9796699a563dbc1dbd5380a07adf3a4942ac7ab3a38756f2b2cd01c9fab",
+   "contentLength": 49637,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b80cf9796699a563dbc1dbd5380a07adf3a4942ac7ab3a38756f2b2cd01c9fab",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b80cf9796699a563dbc1dbd5380a07adf3a4942ac7ab3a38756f2b2cd01c9fab",
+   "notes": [
+    "HTTP 403/404"
+   ]
+  },
+  "fed-noaa-robots": {
+   "requestedUrl": "https://www.noaa.gov/robots.txt",
+   "finalUrl": "https://www.noaa.gov/robots.txt",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:07Z",
+   "contentSha256": "d682dc72d96459fce3d24398ea5f6c5e60c8b0a98994aa75fb1c9ded1f36aa07",
+   "contentLength": 919,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d682dc72d96459fce3d24398ea5f6c5e60c8b0a98994aa75fb1c9ded1f36aa07",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d682dc72d96459fce3d24398ea5f6c5e60c8b0a98994aa75fb1c9ded1f36aa07"
+  },
+  "fed-noaa-robots-ua": {
+   "requestedUrl": "https://www.noaa.gov/robots.txt",
+   "finalUrl": "https://www.noaa.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:29:04Z",
+   "etag": "\"916-64cd8122a138f\"",
+   "lastModified": "Thu, 12 Mar 2026 18:39:21 GMT",
+   "contentSha256": "af12890ccf1bde874ad7620207972e38f1ae39a53fabdfdce002e2589247e6e6",
+   "contentLength": 2326,
+   "mediaType": "text/plain; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/af12890ccf1bde874ad7620207972e38f1ae39a53fabdfdce002e2589247e6e6",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/af12890ccf1bde874ad7620207972e38f1ae39a53fabdfdce002e2589247e6e6"
+  },
+  "fed-nps-disclaimer": {
+   "requestedUrl": "https://www.nps.gov/aboutus/disclaimer.htm",
+   "finalUrl": "https://www.nps.gov/aboutus/disclaimer.htm",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:08Z",
+   "contentSha256": "3f332d17bb0dfb2f48be3825ad5ba4a0b6af2bde2c82e4f37c39e006566aa6a4",
+   "contentLength": 38285,
+   "mediaType": "text/html;charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "material created by the National Park Service and presented on this website, unless otherwise indicated, is generally considered in the public domain. It may be distributed or copied as permitted by applicable law. When material produced by the National Park Service, including (but not limited to) information, documents, comments, photos, graphics and other images, films, music, and other audiovis",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:nps-education-materials"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3f332d17bb0dfb2f48be3825ad5ba4a0b6af2bde2c82e4f37c39e006566aa6a4",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3f332d17bb0dfb2f48be3825ad5ba4a0b6af2bde2c82e4f37c39e006566aa6a4"
+  },
+  "fed-nps-robots": {
+   "requestedUrl": "https://www.nps.gov/robots.txt",
+   "finalUrl": "https://www.nps.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:08Z",
+   "etag": "\"8dfeb825319fdb1:0\"",
+   "lastModified": "Thu, 27 Mar 2025 15:58:57 GMT",
+   "contentSha256": "7fdf9eb41209068c7a8663b838beb34efcf30f31dd709b1643c724554b4e2a8c",
+   "contentLength": 178,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7fdf9eb41209068c7a8663b838beb34efcf30f31dd709b1643c724554b4e2a8c",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7fdf9eb41209068c7a8663b838beb34efcf30f31dd709b1643c724554b4e2a8c"
+  },
+  "fed-nps-teachers": {
+   "requestedUrl": "https://www.nps.gov/teachers/index.htm",
+   "finalUrl": "https://www.nps.gov/teachers/index.htm",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:08Z",
+   "contentSha256": "dbaf04214030917e6070b35aeaf3567be5d3088d90e7ab09a7c75d722011ed3f",
+   "contentLength": 110474,
+   "mediaType": "text/html;charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/dbaf04214030917e6070b35aeaf3567be5d3088d90e7ab09a7c75d722011ed3f",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/dbaf04214030917e6070b35aeaf3567be5d3088d90e7ab09a7c75d722011ed3f"
+  },
+  "fed-nsf-policies": {
+   "requestedUrl": "https://www.nsf.gov/policies",
+   "finalUrl": "https://www.nsf.gov/policies",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:12Z",
+   "etag": "\"1788297897\"",
+   "lastModified": "Tue, 01 Sep 2026 21:24:57 GMT",
+   "contentSha256": "29393b67c94ea30915dfe63f5ffb1760bc780fe5128cc4755fba939b9a0207fb",
+   "contentLength": 66166,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/29393b67c94ea30915dfe63f5ffb1760bc780fe5128cc4755fba939b9a0207fb",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/29393b67c94ea30915dfe63f5ffb1760bc780fe5128cc4755fba939b9a0207fb",
+   "notes": [
+    "fetched for context; no card (403 or no K-12 instructional corpus identified)"
+   ]
+  },
+  "fed-nsf-robots": {
+   "requestedUrl": "https://www.nsf.gov/robots.txt",
+   "finalUrl": "https://www.nsf.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:12Z",
+   "etag": "\"1788299234\"",
+   "lastModified": "Tue, 01 Sep 2026 21:47:14 GMT",
+   "contentSha256": "88878d4072212c49d433a5d92ca48dc48709f99794d32de9bb7ff65347a1701e",
+   "contentLength": 2803,
+   "mediaType": "text/plain; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/88878d4072212c49d433a5d92ca48dc48709f99794d32de9bb7ff65347a1701e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/88878d4072212c49d433a5d92ca48dc48709f99794d32de9bb7ff65347a1701e",
+   "notes": [
+    "fetched for context; no card (403 or no K-12 instructional corpus identified)"
+   ]
+  },
+  "fed-si-openaccess": {
+   "requestedUrl": "https://www.si.edu/openaccess",
+   "finalUrl": "https://www.si.edu/openaccess",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:09Z",
+   "contentSha256": "fdbc63994b4e27d35e4caf4b886788de4b6e396ddc8c7ce563e2f4923297ebc9",
+   "contentLength": 46477,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fdbc63994b4e27d35e4caf4b886788de4b6e396ddc8c7ce563e2f4923297ebc9",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fdbc63994b4e27d35e4caf4b886788de4b6e396ddc8c7ce563e2f4923297ebc9",
+   "notes": [
+    "HTTP 403"
+   ]
+  },
+  "fed-si-openaccess-ua": {
+   "requestedUrl": "https://www.si.edu/openaccess",
+   "finalUrl": "https://www.si.edu/openaccess",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:29:04Z",
+   "contentSha256": "458fbaad847f285bf9ce8e042d914e4f5a52bd1846de9c3a84fabb54d3bf31c7",
+   "contentLength": 46584,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/458fbaad847f285bf9ce8e042d914e4f5a52bd1846de9c3a84fabb54d3bf31c7",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/458fbaad847f285bf9ce8e042d914e4f5a52bd1846de9c3a84fabb54d3bf31c7",
+   "notes": [
+    "HTTP 403"
+   ]
+  },
+  "fed-si-robots": {
+   "requestedUrl": "https://www.si.edu/robots.txt",
+   "finalUrl": "https://www.si.edu/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:10Z",
+   "contentSha256": "5b0838a681529c175af82922e0733edc3f369c61bdbf83536981d2560f5fab87",
+   "contentLength": 3863,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/5b0838a681529c175af82922e0733edc3f369c61bdbf83536981d2560f5fab87",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/5b0838a681529c175af82922e0733edc3f369c61bdbf83536981d2560f5fab87"
+  },
+  "fed-si-terms": {
+   "requestedUrl": "https://www.si.edu/termsofuse",
+   "finalUrl": "https://www.si.edu/termsofuse",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:09Z",
+   "contentSha256": "6d3bd67988266475c31e319dbb58f5ad7ba4186d908ec1a285e93501d2d8b6d9",
+   "contentLength": 46477,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:smithsonian-learning-lab"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/6d3bd67988266475c31e319dbb58f5ad7ba4186d908ec1a285e93501d2d8b6d9",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6d3bd67988266475c31e319dbb58f5ad7ba4186d908ec1a285e93501d2d8b6d9"
+  },
+  "fed-si-terms-ua": {
+   "requestedUrl": "https://www.si.edu/termsofuse",
+   "finalUrl": "https://www.si.edu/termsofuse",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:29:04Z",
+   "contentSha256": "d6285f2b561e16962011fd2d3a452f6f8935373cd24daede6478283940e4f93d",
+   "contentLength": 46584,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d6285f2b561e16962011fd2d3a452f6f8935373cd24daede6478283940e4f93d",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d6285f2b561e16962011fd2d3a452f6f8935373cd24daede6478283940e4f93d",
+   "notes": [
+    "HTTP 403"
+   ]
+  },
+  "fed-usagov-copyright": {
+   "requestedUrl": "https://www.usa.gov/government-copyright",
+   "finalUrl": "https://www.usa.gov/government-copyright",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:03Z",
+   "etag": "\"e6e1918f28489491e191fae59ea3473c\"",
+   "lastModified": "Tue, 01 Sep 2026 19:17:48 GMT",
+   "contentSha256": "34bd58fff459ea7f4013cd5095b36eebb7fa6f95af8a3dff0ae72c8da557a3b9",
+   "contentLength": 40675,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Text, images, and logos you see on federal websites may be subject to copyright or other restrictions. Learn the rules before using materials from government websites. Find U.S. government materials you can use The Library of Congress (LOC) has a special collection of federal government materials th",
+   "roles": [
+    "legal-basis"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/34bd58fff459ea7f4013cd5095b36eebb7fa6f95af8a3dff0ae72c8da557a3b9",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/34bd58fff459ea7f4013cd5095b36eebb7fa6f95af8a3dff0ae72c8da557a3b9"
+  },
+  "fed-uscode-17-105": {
+   "requestedUrl": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title17-section105&num=0&edition=prelim",
+   "finalUrl": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title17-section105&num=0&edition=prelim",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:03Z",
+   "contentSha256": "134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37",
+   "contentLength": 163366,
+   "mediaType": "text/html;charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright protection under this title is not available for any work of the United States Government, but the United States Government is not precluded from receiving and holding copyrights transferred to it by assignment, bequest, or otherwise. (b) Copyright Protection of Certain Works .-Subject to",
+   "roles": [
+    "legal-basis",
+    "licence-snapshot"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37"
+  },
+  "fed-usda-policies": {
+   "requestedUrl": "https://www.usda.gov/policies-and-links",
+   "finalUrl": "https://www.usda.gov/policies-and-links",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:14Z",
+   "contentSha256": "fddf5654351e96e0644a4eff2550b87a75523a85ace4c012b5c5f4ac7e8ea279",
+   "contentLength": 392,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fddf5654351e96e0644a4eff2550b87a75523a85ace4c012b5c5f4ac7e8ea279",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fddf5654351e96e0644a4eff2550b87a75523a85ace4c012b5c5f4ac7e8ea279",
+   "notes": [
+    "fetched for context; no card (403 or no K-12 instructional corpus identified)"
+   ]
+  },
+  "fed-usgs-copyright": {
+   "requestedUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+   "finalUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:27:07Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "fed-usgs-copyright-2": {
+   "requestedUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+   "finalUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:31:00Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "fed-usgs-copyright-ua": {
+   "requestedUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+   "finalUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:29:05Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "fed-usgs-education": {
+   "requestedUrl": "https://www.usgs.gov/educational-resources",
+   "finalUrl": "https://www.usgs.gov/educational-resources",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:27:08Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "fed-usgs-robots": {
+   "requestedUrl": "https://www.usgs.gov/robots.txt",
+   "finalUrl": "https://www.usgs.gov/robots.txt",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:27:08Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "fed-usgs-robots-ua": {
+   "requestedUrl": "https://www.usgs.gov/robots.txt",
+   "finalUrl": "https://www.usgs.gov/robots.txt",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:29:05Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  }
+ }
+}

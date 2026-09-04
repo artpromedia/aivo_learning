@@ -20,6 +20,8 @@ for the web E2E compose stack):
 | learning-svc | `POST /api/__test__/lesson-session`| one CONTENT_READY lesson session (`lesson_run.beta_not_started`); pass `tenantId` for a freshly created learner (nothing to infer a tenant from) |
 | web          | `POST /api/__test__/learner-readiness` | the GENUINE setup-completion evidence `resolveSetupState()` reads (final delta gap A): direction `ready` transactionally upserts a SUBMITTED parent `learner_assessments` row (satisfying the product's own completeness trio) + a `learner_baselines` row; direction `setup_needed` removes both. Never a status override — the response's `status` is re-derived server-side, and the controller re-reads the ordinary roster before trusting anything. Audited (`e2e_fixture_learner_readiness`). |
 | web          | `POST /api/__test__/pro-entitlement` | the WEB-LOCAL twin of the canonical Pro assignment (the web subjects fallback route's `PLAN_NOT_PRO` 409 gate reads it). Audited (`e2e_fixture_pro_entitlement`). |
+| family-svc   | `POST /api/__test__/e2e-learner-remove` | NAMESPACE-GUARDED removal of ONE E2E-managed learner, so the roster can be converged to the contract EXACTLY (an unexpected learner, or a duplicate of a canonical alias). **The caller is never trusted:** the marker is pinned SERVER-SIDE (`E2E_LEARNER_NAME_MARKER`, default `E2E`) — a caller that passes a different one gets `409 marker_mismatch` and nothing is deleted, so the caller cannot widen the namespace. Against that pinned marker the route re-derives the learner's stored name and answers `409 not_in_e2e_namespace` unless the name's LAST token matches, plus `409 name_mismatch` when the caller's `expectedName` disagrees with the stored one (a stale roster read). Removal is a bounded transaction — the dependents family-svc's own fixture routes create (plan assignment, teacher link, quiz submissions + responses), then the learner row; anything else still referencing the learner makes it fail, and the route reports `removed:false` with the cause rather than cascading into data it does not own. Idempotent (an absent learner answers `removed:true`), audited (`E2E_FIXTURE_LEARNER_REMOVED`). |
+| family-svc   | `POST /api/__test__/fixture-lease` | The single shared authority behind the EXCLUSIVE mutable-identity leases (`e2e_fixture_leases`, migration `0244`). `{"op":"read"}` returns the record + version; `{"op":"cas"}` writes ONLY if the row is still at the version the caller read (including `expectedVersion: null` meaning "I expect the slot to be empty", which loses when a row is present) — `INSERT ... ON CONFLICT DO NOTHING` for a free slot, `UPDATE ... WHERE resource = $1 AND version = $2` for a renewal/takeover, `DELETE ... WHERE version = $2` for a release. One statement, so two lanes racing for the same identity cannot both win. Expiry, stale takeover, re-entrancy and cross-tenant refusal are decided by the caller (`scripts/ops/fixture-lease.mts`, unit-tested against these exact semantics); the route's job is the atomicity and only that. |
 | all six      | `GET /api/__test__/status`         | diagnostics only (mobile E2E delta gap G): mutates nothing, answers `200 {ok, service, testMode, fixtureAuth, sha}` on a valid `x-fixture-auth` header and `401 {"error":"fixture-auth"}` on a mismatch — a deliberate, NARROW exception to the 404 indistinguishability below so `scripts/e2e/fixture-route-diagnose.mjs` can tell "release not deployed" / "TEST_MODE off" / "token mismatch" / "available" apart BEFORE convergence. Registered only under the test-mode gate + non-production, same as every other route, so production still answers 404. |
 
 The staging fixture controller (`scripts/ops/staging-fixture-controller.mts`,
@@ -132,3 +134,14 @@ the compose stack today.
 - A dark or failing fixture route must surface as an honest per-alias
   failure (`fixture-auth:` / `staging-test-mode:` classes from the
   controller), never as a silent pass or a masked green.
+- `e2e-learner-remove` is the ONLY route that deletes anything, and its
+  namespace guard is server-side and non-negotiable: the marker comes from the
+  deployment (`E2E_LEARNER_NAME_MARKER`), not the request, and the stored name
+  is re-derived here. It never removes a learner on the caller's say-so.
+  Widening the marker test (a `contains` instead of a last-token match, or
+  taking the marker from the body again) would put real family data inside the
+  blast radius — do not.
+- `fixture-lease` must stay a pure compare-and-set. Any "force" or
+  "steal the lease" affordance would defeat the exclusivity two parallel lanes
+  depend on; a wedged lease is meant to be recovered by its EXPIRY, which every
+  acquisition already honors.

@@ -1,0 +1,4 @@
+{
+  "outcome": "usage-error",
+  "reason": "request.now is not honoured: the release clock is the system clock; a replay or dev run must pass --clock-override <iso> (or AIVO_RELEASE_CLOCK_OVERRIDE), which is recorded as clockSource=override in the signed manifest and receipt"
+}

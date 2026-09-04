@@ -1,0 +1,38 @@
+{
+  "args": [
+    "rollback-plan",
+    "--current-artifact",
+    "<redacted-path>/b-bundle",
+    "--previous-artifact",
+    "<redacted-path>/a-bundle"
+  ],
+  "exit": 0,
+  "expectedExit": 0,
+  "name": "26-rollback-plan",
+  "ok": true,
+  "output": {
+    "cli": "train_policy/1.0.0",
+    "modelId": "aivo-policy",
+    "plan": {
+      "from": {
+        "artifactDigest": "sha256:c5e59b6ad16def2aefe525b75acd887afa4516f141826ec0e1e105c629222f57",
+        "modelVersion": "aivo-policy-ranker/2.0.0+6958cfa1bcdb"
+      },
+      "kind": "aivo-policy-rollback-plan/1",
+      "note": "shadow-only: no learner delivery changes; only the shadow log's rankerVersion changes",
+      "servedDecisionsAffected": 0,
+      "shadowExportSha256": "64b6c85c91df4d0091cbbd11980d493417cfc06ec43f8339ad29a85313fce7c0",
+      "steps": [
+        "set AIVO_POLICY_RANKER_ARTIFACT_PATH=<previous bundle>/shadow-export.json on learning-svc (the seam re-verifies the payload sha256 on every load)",
+        "or set AIVO_POLICY_RANKER=off to fall back to the documented heuristic prior",
+        "the deterministic planner is unaffected either way \u2014 it never consulted the ranker"
+      ],
+      "to": {
+        "artifactDigest": "sha256:a18702d9360cae603f6232a3de519d27d9aaed1e04c25d341af28068640673f0",
+        "modelVersion": "aivo-policy-ranker/2.0.0+392f81b8ffcb"
+      }
+    },
+    "status": "ROLLBACK_PLAN"
+  },
+  "stderrTail": ""
+}

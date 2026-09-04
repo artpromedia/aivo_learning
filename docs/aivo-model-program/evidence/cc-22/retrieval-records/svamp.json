@@ -1,0 +1,12 @@
+{
+  "contentLength": 1068,
+  "contentSha256": "07ce3a34de7a865345634f9278bc26ddcacc2d0defd348c28e3f4603448b9ba4",
+  "etag": "\"440a3a3e17ce5d17c13f6d10adf91a622b25c7b14b14abf9274ebd6ec3e807fc\"",
+  "finalUrl": "https://raw.githubusercontent.com/arkilpatel/SVAMP/main/LICENSE",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:57Z",
+  "url": "https://raw.githubusercontent.com/arkilpatel/SVAMP/main/LICENSE"
+}

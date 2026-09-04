@@ -9,12 +9,14 @@ learner ZIP code to the curriculum API, the catalogue resolves it to a
 home district, and only content packs assigned to that district are
 eligible to be served.
 """
+
 from __future__ import annotations
 
 import json
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import date
 from functools import lru_cache
 from importlib import resources
 from typing import Protocol
@@ -29,6 +31,8 @@ from curriculum_svc.grade_schemes import (
     scheme_for_country,
 )
 from curriculum_svc.jurisdiction import (
+    AUTHORITY_PIN_SCOPES,
+    AuthorityPin,
     JurisdictionNotSeededError,
     MalformedJurisdictionError,
     ResolvedJurisdiction,
@@ -161,6 +165,12 @@ class ContentPack:
     # pairs — "school"/"class"/"learner". A pack with overlay bindings is
     # served to those scopes IN ADDITION to its district list.
     overlays: tuple[tuple[str, str], ...] = ()
+    # CC-12: the exact authority EDITION this pack's standards were taken
+    # from (``curriculum_authorities.json`` versionId), when the source
+    # declares one. None = unattributed; coverage then falls back to the
+    # owning authority's sole edition or reports the version as null. Never
+    # guessed from the framework code.
+    authority_version_id: str | None = None
 
 
 class Catalogue:
@@ -173,6 +183,7 @@ class Catalogue:
         districts: Iterable[District] = (),
         curriculum_version: str = "",
         misconceptions: Iterable[Misconception] = (),
+        authority_pins: Iterable[AuthorityPin] = (),
     ):
         # GL-A4-1: the graph-content version every consumer pins
         # (VersionPins.curriculumVersion). Computed at snapshot compile time
@@ -183,10 +194,31 @@ class Catalogue:
         self._districts: dict[str, District] = {d.id: d for d in districts}
         # GL-A4-4: the misconception vocabulary, by id.
         self._misconceptions: dict[str, Misconception] = {m.id: m for m in misconceptions}
+        # CC-12: explicit school / district / homeschool-learner authority
+        # pins. The bundled snapshot carries none; the mutable stores do.
+        self._authority_pins: tuple[AuthorityPin, ...] = tuple(authority_pins)
         self._district_by_zip: dict[str, District] = {}
         for district in districts:
             for zip_code in district.zip_codes:
                 self._district_by_zip[zip_code] = district
+
+    # ── Authority pins (CC-12) ────────────────────────────────────────
+
+    def authority_pins(
+        self, scope_type: str | None = None, scope_id: str | None = None
+    ) -> list[AuthorityPin]:
+        """Explicit authority pins, optionally filtered by scope. Sorted for
+        deterministic responses. Effective-date filtering is the resolver's
+        job (it knows ``as_of``)."""
+        out = [
+            p
+            for p in self._authority_pins
+            if (scope_type is None or p.scope_type == scope_type)
+            and (scope_id is None or p.scope_id == scope_id)
+        ]
+        return sorted(
+            out, key=lambda p: (p.scope_type, p.scope_id, p.effective_from or "", p.authority_id)
+        )
 
     # ── District resolution ──────────────────────────────────────────
 
@@ -281,9 +313,7 @@ class Catalogue:
             grade_band_scheme=framework.grade_band_scheme,
         )
 
-    def _resolve_us_district(
-        self, district_id: str | None, postal_code: str | None
-    ) -> District:
+    def _resolve_us_district(self, district_id: str | None, postal_code: str | None) -> District:
         if district_id:
             district = self.get_district(district_id)
             if district is None:
@@ -306,12 +336,20 @@ class Catalogue:
     def _resolve_intl_district(
         self, country: str, region: str | None, district_id: str | None
     ) -> District:
+        """LEGACY district-scope lookup. Names a district only when the
+        caller's evidence identifies exactly one: an explicit ``district_id``,
+        or a country/region bucket containing a single district. A bare
+        country code that is a LOSSY legacy alias (``GB`` = four nations,
+        ``AE`` = federal + emirates + school frameworks, …) never selects a
+        district, and a bucket with several districts never yields its first
+        member — nothing is inferred (CC-12). The HTTP routes no longer use
+        this path; they resolve through ``AuthorityResolver``."""
+        from curriculum_svc.authority_graph import get_graph
+
         candidates = self.list_districts(country=country, region=region)
+        scope = country + (f"-{region}" if region else "")
         if not candidates:
-            scope = country + (f"-{region}" if region else "")
-            raise JurisdictionNotSeededError(
-                f"no curriculum seeded for {scope}"
-            )
+            raise JurisdictionNotSeededError(f"no curriculum seeded for {scope}")
         if district_id:
             match = next((d for d in candidates if d.id == district_id), None)
             if match is None:
@@ -319,6 +357,19 @@ class Catalogue:
                     f"district '{district_id}' is not seeded for {country}"
                 )
             return match
+        alias = get_graph().alias(country)
+        if alias is not None and alias.lossy and not region:
+            raise JurisdictionNotSeededError(
+                f"'{country}' is a legacy alias that collapsed several authorities "
+                f"({alias.loss_reason}); a region or districtId is required — no district "
+                "is inferred from a bare country code"
+            )
+        if len(candidates) > 1:
+            raise JurisdictionNotSeededError(
+                f"{scope} has {len(candidates)} seeded districts "
+                f"({', '.join(d.id for d in candidates)}); a districtId is required — "
+                "none is inferred"
+            )
         return candidates[0]
 
     # ── Lookups ──────────────────────────────────────────────────────
@@ -436,11 +487,7 @@ class Catalogue:
         return self._misconceptions.get(misconception_id)
 
     def list_misconceptions(self, subject: str | None = None) -> list[Misconception]:
-        out = [
-            m
-            for m in self._misconceptions.values()
-            if subject is None or m.subject == subject
-        ]
+        out = [m for m in self._misconceptions.values() if subject is None or m.subject == subject]
         return sorted(out, key=lambda m: m.id)
 
     def misconceptions_for_skill(self, skill_id: str) -> list[Misconception]:
@@ -523,8 +570,7 @@ def _parse_snapshot(raw: dict) -> Catalogue:
     # District → country, so a pack (and through it, a skill) can be
     # resolved under the scheme that actually governs it.
     country_by_district = {
-        d["id"]: normalize_country(d.get("country", "US")) or "US"
-        for d in raw.get("districts", [])
+        d["id"]: normalize_country(d.get("country", "US")) or "US" for d in raw.get("districts", [])
     }
 
     def _pack_country(p: dict) -> str | None:
@@ -610,16 +656,87 @@ def _parse_snapshot(raw: dict) -> Catalogue:
                 # sentinel, not a binding list — it reads as no bindings here.
                 for o in (p.get("overlays") or [])
             ),
+            authority_version_id=p.get("authorityVersionId") or None,
         )
         for p in raw.get("contentPacks", [])
     ]
+    pins = [parse_authority_pin(row) for row in raw.get("authorityPins", [])]
     return Catalogue(
         skills,
         packs,
         districts,
         curriculum_version=raw.get("curriculumVersion", ""),
         misconceptions=misconceptions,
+        authority_pins=pins,
     )
+
+
+def parse_authority_pin(row: dict) -> AuthorityPin:
+    """Build an :class:`AuthorityPin` from its wire/raw shape, fail-closed on
+    an unknown scope type or a missing authority id."""
+    scope_type = str(row.get("scopeType", "")).strip()
+    if scope_type not in AUTHORITY_PIN_SCOPES:
+        raise ValueError(
+            f"authority pin scopeType must be one of {AUTHORITY_PIN_SCOPES}, got '{scope_type}'"
+        )
+    scope_id = str(row.get("scopeId", "")).strip()
+    authority_id = str(row.get("authorityId", "")).strip()
+    if not scope_id or not authority_id:
+        raise ValueError("authority pin requires non-empty scopeId and authorityId")
+    return AuthorityPin(
+        scope_type=scope_type,
+        scope_id=scope_id,
+        authority_id=authority_id,
+        authority_version_id=row.get("authorityVersionId") or None,
+        effective_from=row.get("effectiveFrom") or None,
+        effective_to=row.get("effectiveTo") or None,
+        assigned_by=row.get("assignedBy") or None,
+        evidence_ref=row.get("evidenceRef") or None,
+    )
+
+
+def authority_pin_id(pin: AuthorityPin) -> str:
+    """Derived pin identity ``<scopeType>:<scopeId>:<authorityId>:<effectiveFrom|''>``.
+    ``scopeId`` may itself contain ``:`` (namespaced learner/school ids);
+    :func:`parse_authority_pin_id` recovers it because the outer segments
+    (scope type, authority slug, ISO date) can never contain a colon."""
+    return f"{pin.scope_type}:{pin.scope_id}:{pin.authority_id}:{pin.effective_from or ''}"
+
+
+def parse_authority_pin_id(pin_id: str) -> tuple[str, str, str, str | None]:
+    """Inverse of :func:`authority_pin_id`. Returns
+    ``(scope_type, scope_id, authority_id, effective_from | None)`` or raises
+    ``ValueError`` for an id that is not a pin id (fail closed — a delete
+    must never match the wrong row)."""
+    head, sep, rest = pin_id.partition(":")
+    if not sep or head not in AUTHORITY_PIN_SCOPES:
+        raise ValueError(f"'{pin_id}' is not an authority pin id (unknown scope type)")
+    parts = rest.rsplit(":", 2)
+    if len(parts) != 3:
+        raise ValueError(f"'{pin_id}' is not an authority pin id (expected 4 segments)")
+    scope_id, authority_id, effective_from = parts
+    if not scope_id or not authority_id or ":" in authority_id:
+        raise ValueError(f"'{pin_id}' is not an authority pin id (empty segment)")
+    if effective_from:
+        try:
+            date.fromisoformat(effective_from)
+        except ValueError as exc:
+            raise ValueError(f"'{pin_id}': effectiveFrom segment is not an ISO date") from exc
+    return head, scope_id, authority_id, effective_from or None
+
+
+def authority_pin_to_dict(pin: AuthorityPin) -> dict:
+    return {
+        "id": authority_pin_id(pin),
+        "scopeType": pin.scope_type,
+        "scopeId": pin.scope_id,
+        "authorityId": pin.authority_id,
+        "authorityVersionId": pin.authority_version_id,
+        "effectiveFrom": pin.effective_from,
+        "effectiveTo": pin.effective_to,
+        "assignedBy": pin.assigned_by,
+        "evidenceRef": pin.evidence_ref,
+    }
 
 
 @lru_cache(maxsize=1)

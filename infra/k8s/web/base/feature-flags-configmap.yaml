@@ -1,24 +1,24 @@
 # Feature flags for the CI-built web frontends. web-learner envFroms this map,
-# so these are the values resolveEnterpriseFlags() sees at request time — the
+# so these are the values resolveEnterpriseFlags() sees at request time. The
 # Helm values files and the enterprise configmap never reach these pods (they
 # deploy from infra/k8s/web via reusable-deploy.yml, not the aivo-service
 # chart).
 #
-# ENTERPRISE FLAGS READ BY THE WEB SERVER (P0 — deployment reachability).
+# ENTERPRISE FLAGS READ BY THE WEB SERVER (P0: deployment reachability).
 # apps/web resolves enterprise flags through @aivo/feature-flags
 # (resolveEnterpriseFlags / districtEnterpriseModeEnabled), which reads
 # process.env INSIDE THE WEB POD. Any enterprise flag a web server component
-# reads must therefore be present in THIS map — the map web-learner envFroms.
+# reads must therefore be present in THIS map, the map web-learner envFroms.
 # It is not enough for it to be in infra/k8s/base/enterprise (aivo-enterprise-flags):
 # that ConfigMap is mounted only by the Helm-deployed backend services and is
 # never visible to a web pod, so a flag that lives only there resolves to its
 # code default (false) in production.
 #
 # This bit us twice at once, both silently:
-#   • AIVO_FEATURE_ADAPTIVE_BASELINE_V2 — /api/onboarding/baseline-config
+#   • AIVO_FEATURE_ADAPTIVE_BASELINE_V2: /api/onboarding/baseline-config
 #     reported adaptive:false in production, so onboarding never advertised the
 #     server-authoritative adaptive baseline.
-#   • AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE — /admin/district rendered its
+#   • AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE: /admin/district rendered its
 #     "not enabled for this deployment" wall in production even though the
 #     district workflows are shipped and enabled platform-wide.
 #
@@ -36,15 +36,15 @@ data:
   # The web pods mirror identity-svc's AUTH_PROVIDER switch (provider-mode.ts):
   # server routing reads AUTH_PROVIDER, the root layout's Clerk gate reads
   # NEXT_PUBLIC_AUTH_PROVIDER (server-side, so this map IS its runtime source).
-  # Declared "legacy" here only as the fail-safe BASE default — BOTH the
+  # Declared "legacy" here only as the fail-safe BASE default. BOTH the
   # staging and production overlays patch these to "dual" (cutover steps 3
   # and 5, executed; fifth red-team round: no environment ships this base
-  # value today). Any typo parses as legacy — the fail-safe direction.
+  # value today). Any typo parses as legacy, the fail-safe direction.
   AUTH_PROVIDER: "legacy"
   NEXT_PUBLIC_AUTH_PROVIDER: "legacy"
   # SMS sign-in surface (phone method row + /signin/phone). OFF until the
   # Clerk instance has phone identification + SMS delivery configured per
-  # docs/auth/clerk-sms-operations.md — offering a phone flow the instance
+  # docs/auth/clerk-sms-operations.md. Offering a phone flow the instance
   # rejects strands users on an error they can't fix. Mirrors the identity
   # chart's CLERK_SMS_ENABLED; keep the two in lockstep per environment.
   CLERK_SMS_ENABLED: "false"
@@ -60,14 +60,14 @@ data:
   #
   # The gate is now structural, not just this flag (AIVO-P1-14): capture also
   # requires a per-learner speech_capture consent scope
-  # (hasSpeechCaptureConsent), which no UI grants yet — so even flipping this
+  # (hasSpeechCaptureConsent), which no UI grants yet, so even flipping this
   # to "true" cannot record a child without a guardian's explicit,
   # speech-specific consent. With capture off, SpeakPanel renders the HONEST
   # practice mode (say it out loud + tap attestation); the former simulated
-  # recording — a mic that "recorded" on a setTimeout while capturing
-  # nothing — is removed.
+  # recording (a mic that "recorded" on a setTimeout while capturing
+  # nothing) is removed.
   AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE: "false"
-  # ── AIVO Focus (add-on) rollout controls — docs/focus/rollout.md ──────────
+  # ── AIVO Focus (add-on) rollout controls · docs/focus/rollout.md ─────────
   # The web BFF owns the Focus device/session/policy domain, so ALL Focus
   # flags are web-read and must live in THIS map (web pods never see
   # aivo-enterprise-flags). Declared explicitly even while dark so each OFF
@@ -82,17 +82,17 @@ data:
   AIVO_FEATURE_FOCUS_ANDROID_PINNING: "false"
   # Managed Android (Device Owner lock task) tier: OFF until rollout step 4.
   AIVO_FEATURE_FOCUS_MANAGED_ANDROID: "false"
-  # Focus session protocol v2 acceptance — KILL SWITCH, not a rollout gate:
+  # Focus session protocol v2 acceptance. KILL SWITCH, not a rollout gate:
   # v2 is the shipped protocol, so this ships "true" (adaptiveBaselineV2
   # lesson: a missing entry must not silently force v1-only). Flip to
   # "false" ONLY as the documented v2→v1 rollback; in-flight v2 sessions
   # settle via their idempotent terminal path.
   AIVO_FEATURE_FOCUS_SESSION_V2_PROTOCOL: "true"
   # Incident control (not pre-declared here): setting AIVO_KILL_FOCUS=1 on
-  # the web deployment kills the whole Focus family at once — blocks NEW
+  # the web deployment kills the whole Focus family at once, blocks NEW
   # session starts, never strands active sessions (docs/focus/rollout.md
   # §rollback). Per-flag kills: AIVO_KILL_FOCUS_<SUFFIX> of each var above.
-  # ── Classroom Sync (ADR 0016) — mirrors aivo-enterprise-flags ────────────
+  # ── Classroom Sync (ADR 0016) · mirrors aivo-enterprise-flags ───────────
   # Dark launch: OFF until the rollout order in
   # docs/integrations/classroom-sync-operations.md is executed. Declared
   # explicitly so each OFF is an auditable decision, not an absence.
@@ -100,25 +100,46 @@ data:
   AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS: "false"
   AIVO_FEATURE_CLASSROOM_SYNC_FOCUS: "false"
   AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS: "false"
-  # ── Personalized Lesson Explainer (ADR 0017) — mirrors enterprise flags ──
+  # ── Syllabus Sync + Holiday Learning (design handoff S0–S6) ──────────────
+  # curriculumTargetV2 is a KILL SWITCH (default TRUE: the canonical
+  # instructional target IS the shipped Lesson Shell path); the surface
+  # flags dark-launch per docs/curriculum-sync-holiday-learning/rollout.md.
+  AIVO_FEATURE_CURRICULUM_TARGET_V2: "true"
+  AIVO_FEATURE_WHY_LESSON_PANEL: "false"
+  AIVO_FEATURE_HOLIDAY_PLANS: "false"
+  AIVO_FEATURE_DISTRICT_READINESS_CENTER: "false"
+  AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW: "false"
+  # Planning Assistant program (dark launch; kill switches derive as
+  # AIVO_KILL_<NAME> and are honored by the base resolver).
+  AIVO_FEATURE_PLANNING_ASSISTANT: "false"
+  AIVO_FEATURE_SYLLABUS_ASSISTANT: "false"
+  AIVO_FEATURE_HOLIDAY_LEARNING_ASSISTANT: "false"
+  # ── Personalized Lesson Explainer (ADR 0017) · mirrors enterprise flags ─
   # OFF: the prepare response carries no explainer descriptor and the ready
   # stage renders exactly as before. Kill: AIVO_KILL_LESSON_EXPLAINERS=1.
   AIVO_FEATURE_LESSON_EXPLAINERS: "false"
   AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS: "false"
-  # ── Lesson serve posture (read-only reporting) — mirrors enterprise flags ─
+  # Storyboard explainer pilot gate. Enablement is an OR with
+  # AIVO_FEATURE_LESSON_EXPLAINERS above, so flipping this alone opens the
+  # pilot cohort without moving the GA flag; both kills still win
+  # (AIVO_KILL_LESSON_EXPLAINERS, AIVO_KILL_LESSON_EXPLAINER_STORYBOARD_PILOT).
+  # Declared explicitly at "false" so the closed pilot is an auditable
+  # decision, not an absence. Mirrors aivo-enterprise-flags.
+  AIVO_FEATURE_LESSON_EXPLAINER_STORYBOARD_PILOT: "false"
+  # ── Lesson serve posture (read-only reporting) · mirrors enterprise flags
   # The district content-certification card and the school serve-posture grid
   # resolve the effective lesson serve mode in the WEB pod, so this
   # back-compat kill switch must be visible here or those surfaces would
   # report a posture that differs from the one learning-svc actually enforces.
   # Read semantics (resolveServeMode): ABSENT means "kill switch not engaged";
   # an explicitly falsy value ENGAGES it and forces authored_only. It never
-  # enables generation by itself — AIVO_LESSON_SCRIPT_MODE is the enablement
+  # enables generation by itself: AIVO_LESSON_SCRIPT_MODE is the enablement
   # mechanism, and it is certification-gated at boot. Value mirrors
   # infra/k8s/base/enterprise/feature-flags-configmap.yaml ("false" =
   # engaged platform-wide); keep the two in lockstep.
   AIVO_FEATURE_GENERATED_LESSONS: "false"
   # ── Staging fixture-control routes on the WEB surface (mobile E2E final
-  # delta, gaps A/C — docs/ops/staging-fixture-routes.md) ───────────────────
+  # delta, gaps A/C · docs/ops/staging-fixture-routes.md) ──────────────────
   # Registers /api/__test__/{status,learner-readiness,pro-entitlement} in the
   # web pod. Triple-gated in code (apps/web/src/server/core/fixture-gate.ts):
   # WEB_TEST_MODE=1 AND AIVO_DEPLOY_ENV != "production" AND the x-fixture-auth
@@ -127,14 +148,14 @@ data:
   # Dockerfile pins NODE_ENV=production in every environment (the Next.js
   # runtime requires it), so NODE_ENV cannot distinguish staging from
   # production here the way it does for the Helm-deployed services.
-  # BASE DEFAULTS ARE FAIL-CLOSED: flag off, deploy env "production" — only
+  # BASE DEFAULTS ARE FAIL-CLOSED: flag off, deploy env "production". Only
   # the staging overlay flips them; the production overlay re-pins both.
   WEB_TEST_MODE: "0"
   AIVO_DEPLOY_ENV: "production"
   # ── District IEP replacement platform cutover (docs/iep-platform/
   # DATA_MIGRATION_PLAN.md §Pipeline step 7) ────────────────────────────────
   # This is the env-default LAYER ONLY (kill > per-tenant district_settings
-  # override > this default — src/server/services/iep/cutover.ts). Cutover is
+  # override > this default; src/server/services/iep/cutover.ts). Cutover is
   # ALWAYS operated per tenant via the identity-svc admin flag console, never
   # by editing this value; it stays "false" so a deployment that somehow
   # never applies a tenant override defaults every tenant to the legacy

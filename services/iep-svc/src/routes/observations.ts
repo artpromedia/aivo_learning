@@ -17,6 +17,7 @@ import { EVENTS } from "@aivo/events";
 import type { IepGoal, IepGoalMeasurementPlan } from "@aivo/iep-contracts";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
+import { authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { ingestEvidence, type EvidenceInput } from "../lib/evidence-ingestion.js";
@@ -39,10 +40,9 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
       const claims = req.auth!;
       const body = req.body as ObservationBody;
 
-      const access = await requireStaffOnLearner(db, claims, body.learnerId, "iep_observation_create", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow || !access.learner) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "observation.create", { learnerId: body.learnerId });
+      if (!access) return;
+      if (!access.learner) return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: "IEP_CAPABILITY_REQUIRED" });
 
       const result = await ingestEvidence(db, {
         ...body,
@@ -124,10 +124,8 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
         .where(and(eq(spedGoalObservations.id, id), eq(spedGoalObservations.tenantId, claims.tenantId ?? "")));
       if (!obs) return reply.status(404).send({ error: "Not found" });
 
-      const access = await requireStaffOnLearner(db, claims, obs.learnerId, "iep_observation_exclude", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "observation.exclude", { learnerId: obs.learnerId, planId: obs.planId ?? undefined });
+      if (!access) return;
 
       const [updated] = await db
         .update(spedGoalObservations)
@@ -169,10 +167,13 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
         .where(and(eq(spedGoalObservations.id, id), eq(spedGoalObservations.tenantId, claims.tenantId ?? "")));
       if (!original) return reply.status(404).send({ error: "Not found" });
 
-      const access = await requireStaffOnLearner(db, claims, original.learnerId, "iep_observation_correct", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "observation.correct", { learnerId: original.learnerId, planId: original.planId ?? undefined });
+      if (!access) return;
+      // Corrections are the observer's own, or the case manager's — a
+      // colleague on the same roster never rewrites someone else's evidence.
+      if (original.observerId !== claims.sub && !access.relationships.includes("case_manager")) {
+        return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: "IEP_CAPABILITY_REQUIRED" });
+      }
 
       // The original is preserved untouched except for the supersession
       // pointer; a correction NEVER overwrites.
@@ -252,10 +253,8 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
         .where(and(eq(spedGoalObservations.id, id), eq(spedGoalObservations.tenantId, claims.tenantId ?? "")));
       if (!obs) return reply.status(404).send({ error: "Not found" });
 
-      const access = await requireStaffOnLearner(db, claims, obs.learnerId, "iep_observation_assign_goal", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "evidence.link", { learnerId: obs.learnerId, planId: obs.planId ?? undefined });
+      if (!access) return;
 
       if (obs.goalId) {
         return reply.status(409).send({ error: "Observation is already linked to a goal.", code: "already_linked" });

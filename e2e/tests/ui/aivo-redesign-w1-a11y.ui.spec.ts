@@ -103,7 +103,17 @@ test("keyboard reaches the mission CTA with a visible focus ring", async ({ brow
     await page.keyboard.press("Tab");
     inMission = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
-      return Boolean(el && el.closest('section[aria-label]') && el.tagName === "A");
+      // A mission/home section is a landmark region labelled EITHER way WCAG
+      // allows: aria-label (a literal string) or aria-labelledby (a reference
+      // to the visible heading). The redesigned MissionCard and AlsoTodayList
+      // use aria-labelledby so the accessible name IS the on-screen heading and
+      // cannot drift from it; accept both so this walk locates the CTA by its
+      // labelled region, not by one specific attribute spelling.
+      return Boolean(
+        el &&
+          el.closest("section[aria-label], section[aria-labelledby]") &&
+          el.tagName === "A",
+      );
     });
   }
   expect(inMission, "a mission-section link is keyboard reachable").toBe(true);

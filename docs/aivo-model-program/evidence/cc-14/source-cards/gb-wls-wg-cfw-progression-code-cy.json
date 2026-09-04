@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "gb-wls-wg-cfw-progression-code-cy",
+  "version": "2021-11-15",
+  "level": "document",
+  "title": "Cwricwlwm i Gymru: y Cod Cynnydd (Cod statudol; tudalen llyw.cymru, cyhoeddwyd gyntaf 15 Tachwedd 2021; PDF heb ei adalw; Cymraeg — distinct language edition)",
+  "authority": {
+    "name": "Welsh Government (Curriculum for Wales)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Crown copyright — Welsh Government (Hawlfraint y Goron — Llywodraeth Cymru)",
+  "jurisdictionPath": [
+    "GB",
+    "GB-WLS"
+  ],
+  "language": "cy",
+  "sourceUrl": "https://www.llyw.cymru/cwricwlwm-i-gymru-y-cod-cynnydd",
+  "assetUrl": "https://www.llyw.cymru/cwricwlwm-i-gymru-y-cod-cynnydd",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:34:23Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.llyw.cymru/cwricwlwm-i-gymru-y-cod-cynnydd",
+    "contentSha256": "274065ae84e3b372b9aa398e06a473d0b7ee7ad86f991a0f748ec3701e767b30",
+    "contentLength": 23000,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/llywcymru-progression-code",
+      "sha256": "274065ae84e3b372b9aa398e06a473d0b7ee7ad86f991a0f748ec3701e767b30"
+    },
+    "etag": "\"1788302064\"",
+    "lastModified": "Tue, 01 Sep 2026 22:34:24 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence-cymraeg/version/3/",
+    "snapshot": {
+      "sha256": "560a10a74e03fd241f233fefb87e401152dec410df27cfa5a1c5f44779cce464",
+      "retrievedAtUtc": "2026-09-01T22:39:35Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ogl3-cy",
+        "sha256": "560a10a74e03fd241f233fefb87e401152dec410df27cfa5a1c5f44779cce464"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Yn cynnwys gwybodaeth sector cyhoeddus a drwyddedir o dan y Drwydded Llywodraeth Agored f3.0. / Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.gov.wales/robots.txt",
+      "snapshotSha256": "15accedec0b1f6a48a857c97868bb6c9f75cd43de72e7bd3b140a465f14a3f1a",
+      "note": "llyw.cymru copyright statement licenses website information under the Open Government Licence (Cymraeg v3 link). Retrieval evidence is the HTML page; the Welsh PDF attachment was not retrieved. termsEffectiveFrom omitted (was 2021-11-15, a page/edition date): the llyw.cymru publication page carries no OGL footer (site copyright statement is a separate, undated page); the PDF was not retrieved. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced. Retrieval digest: contentSha256 is the raw digest of the bytes recorded on 2026-09-01; the raw digest is NOT reproducible across fetches (re-fetch llywcymru-progression-code-refetch-r3 on 2026-09-02: HTTP 200, 22999 bytes (recorded 23000), different raw sha256; normalised-text-v1 digest identical (1531 UTF-8 bytes)) — the verification key is the normalised-text-v1 digest dd0b101f3d61a3395088f2b74b2d90997cdd7cffe9d5bbf223374ab84d670bd8 (retrieval-log.json derivedTextSnapshot; pending object aivo-evidence://blocked-real-env/cc-14/llywcymru-progression-code-text)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "OGL v3 exemptions carried at item level: departmental/public-sector logos, crests and the Royal Arms; third-party rights the Information Provider is not authorised to license; trade marks and design rights; personal data (OGL v3 'Exemptions').",
+      "scope": "all pages/attachments: logos, crests, third-party-marked material",
+      "status": "excluded"
+    },
+    {
+      "description": "Welsh Progression Code PDF not retrieved; in-document notice not verified",
+      "scope": "attachment",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

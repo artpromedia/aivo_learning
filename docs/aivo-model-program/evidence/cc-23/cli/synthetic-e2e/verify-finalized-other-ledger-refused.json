@@ -1,0 +1,31 @@
+{
+  "command": "verify",
+  "computedDigest": "sha256:b6622f2b6824046c03661426b91b2cddc2598e779711f56dc28615d536c35db9",
+  "envelopePinMatchesExpected": true,
+  "envelopePinnedDigest": "sha256:b6622f2b6824046c03661426b91b2cddc2598e779711f56dc28615d536c35db9",
+  "envelopeStatus": "APPROVED",
+  "expectedDigest": "sha256:b6622f2b6824046c03661426b91b2cddc2598e779711f56dc28615d536c35db9",
+  "issues": [
+    "ledger:digest-mismatch:sha256:e27f895c27a1b2015bf95f4364b1199b51d352ad2c421060b6fff951b05cd197!=sha256:87a922423084f1922f639efd528f064eedd17024d5a9824b99fb9e7a04d4635d"
+  ],
+  "keyringPresent": true,
+  "ledger": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-23/source-decision-ledger.json",
+  "ledgerBound": false,
+  "ledgerDigest": "sha256:e27f895c27a1b2015bf95f4364b1199b51d352ad2c421060b6fff951b05cd197",
+  "ledgerIssues": [
+    "ledger:digest-mismatch:sha256:e27f895c27a1b2015bf95f4364b1199b51d352ad2c421060b6fff951b05cd197!=sha256:87a922423084f1922f639efd528f064eedd17024d5a9824b99fb9e7a04d4635d"
+  ],
+  "ledgerSource": "--ledger",
+  "pinSource": "out-of-band:--expected-digest",
+  "plan": "out/final.json",
+  "planId": "acq-plan-first-wave-2026-09-01",
+  "planLedgerDigest": "sha256:87a922423084f1922f639efd528f064eedd17024d5a9824b99fb9e7a04d4635d",
+  "requiredRoles": [
+    "legal-compliance",
+    "platform-admin",
+    "curriculum",
+    "ml-data"
+  ],
+  "requiredRolesSource": "union(envelope.requiredApprovalRoles, ledger.reviewerRoles.requiredForThisPlan)",
+  "verdict": "REFUSED"
+}

@@ -31,11 +31,16 @@ export const schoolCalendars = pgTable(
     tenantId: uuid("tenant_id")
       .references(() => tenants.id)
       .notNull(),
-    // Calendars are learner-scoped in Phase 2 (a parent/teacher sets the term +
-    // break dates for a learner). A district-shared calendar is a later phase.
-    learnerId: uuid("learner_id")
-      .references(() => learners.id, { onDelete: "cascade" })
-      .notNull(),
+    /**
+     * Hierarchical scopes (0241, syllabus-sync WS8): DISTRICT | SCHOOL |
+     * CLASSROOM | LEARNER. Effective-calendar resolution walks precedence
+     * LEARNER > CLASSROOM > SCHOOL > DISTRICT. scope_id is text because
+     * district ids are varchar while school/classroom/learner ids are uuids.
+     */
+    scopeType: varchar("scope_type", { length: 16 }).notNull().default("LEARNER"),
+    scopeId: varchar("scope_id", { length: 100 }).notNull(),
+    // Required when scope_type='LEARNER' (DB CHECK); NULL for wider scopes.
+    learnerId: uuid("learner_id").references(() => learners.id, { onDelete: "cascade" }),
     districtId: uuid("district_id"),
     name: varchar("name", { length: 255 }),
     academicYear: varchar("academic_year", { length: 16 }),
@@ -43,7 +48,10 @@ export const schoolCalendars = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("school_calendars_learner_id_idx").on(t.learnerId)],
+  (t) => [
+    index("school_calendars_learner_id_idx").on(t.learnerId),
+    index("school_calendars_scope_idx").on(t.scopeType, t.scopeId),
+  ],
 );
 
 export const schoolCalendarTerms = pgTable(
@@ -107,6 +115,20 @@ export const learnerPacingPlans = pgTable(
     /** The raw scope-&-sequence the plan was exploded from (audit/regenerate). */
     sourceScopeSequence: jsonb("source_scope_sequence").default({}),
     pacingRationale: text("pacing_rationale"),
+    /**
+     * Publication→pacing pins (0241, syllabus-sync WS9): the published
+     * curriculum assignment/version this plan's week map was paced against.
+     * The idempotent curriculum-event worker re-pins on publish and flags
+     * rebase_state ('in_sync' | 'rebase_required' | 'detached') when the
+     * pinned assignment is superseded or ended — the divergence is surfaced
+     * on every pacing read, never silent. Lesson targets are unaffected:
+     * they re-resolve live through the canonical resolver each session.
+     */
+    curriculumAssignmentId: uuid("curriculum_assignment_id"),
+    curriculumVersionId: uuid("curriculum_version_id"),
+    curriculumAuthority: varchar("curriculum_authority", { length: 24 }),
+    curriculumSyncedAt: timestamp("curriculum_synced_at", { withTimezone: true }),
+    rebaseState: varchar("rebase_state", { length: 16 }).notNull().default("in_sync"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -114,7 +136,30 @@ export const learnerPacingPlans = pgTable(
     index("learner_pacing_plans_learner_id_idx").on(t.learnerId),
     index("learner_pacing_plans_subject_idx").on(t.subject),
     index("learner_pacing_plans_status_idx").on(t.status),
+    index("learner_pacing_plans_curriculum_assignment_idx").on(t.curriculumAssignmentId),
   ],
+);
+
+/**
+ * Exactly-once bookkeeping for the pacing curriculum-event worker (0241,
+ * WS9): one row per processed outbox delivery, keyed by the producer's
+ * idempotency key. A replayed delivery finds its row and answers 200
+ * without re-applying — the outcome blob records what the first
+ * application did.
+ */
+export const pacingCurriculumEventLog = pgTable(
+  "pacing_curriculum_event_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    idempotencyKey: varchar("idempotency_key", { length: 160 }).notNull().unique("pacing_curriculum_event_log_key_uq"),
+    eventType: varchar("event_type", { length: 64 }).notNull(),
+    aggregateId: varchar("aggregate_id", { length: 64 }),
+    tenantId: uuid("tenant_id"),
+    payload: jsonb("payload").notNull().default({}),
+    outcome: jsonb("outcome").notNull().default({}),
+    processedAt: timestamp("processed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("pacing_curriculum_event_log_aggregate_idx").on(t.aggregateId)],
 );
 
 export const learnerPacingWeeks = pgTable(

@@ -259,7 +259,7 @@ export async function GtmSubPage({
             <CtaRow audience={audience} surface={surface} />
           </div>
           {hero.note ? (
-            <p className={`mt-4 font-body text-[13px] ${dark ? "text-glass-fg-faint" : "text-muted"}`}>
+            <p className={`mt-4 font-body text-[13px] ${dark ? "text-glass-fg-faint" : "text-muted-strong"}`}>
               {hero.note}
             </p>
           ) : null}

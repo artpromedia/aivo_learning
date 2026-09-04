@@ -1,0 +1,29 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/run_bakeoff_items.py",
+    "--served-model-name",
+    "qwen3.5-9b-base",
+    "--endpoint",
+    "http://127.0.0.1:9",
+    "--out",
+    "<scratch>/never-written.json",
+    "--plan",
+    "docs/aivo-model-program/evidence/cc-29/bakeoff-plan.json",
+    "--expected-plan-digest",
+    "sha256:75b88ece5a6ae2acc4a3b8c107dfd05fadd67ee5275fa37954b40d6a8cea805c",
+    "--candidate",
+    "qwen3.5-9b-base",
+    "--precision",
+    "bf16"
+  ],
+  "exitCode": 2,
+  "note": "the committed plan is unsigned and BLOCKED_REAL_ENV; refused before any request",
+  "result": {
+    "issues": [
+      "plan-unsigned"
+    ],
+    "outcome": "refused"
+  },
+  "stderr": ""
+}

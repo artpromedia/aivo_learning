@@ -6,6 +6,7 @@ standards against the learner's jurisdiction-approved packs and returns
 ``matched`` / ``unmatched`` / ``suggestions``. Off-curriculum items are
 flagged for review — never silently accepted.
 """
+
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -13,7 +14,7 @@ from pydantic import BaseModel, Field
 
 from curriculum_svc.auth import Principal, require_service_or_user
 from curriculum_svc.catalogue import get_catalogue
-from curriculum_svc.routes.jurisdictions import resolve_jurisdiction_or_http
+from curriculum_svc.routes.lookup import LookupResolutionOut, resolve_lookup_scope
 from curriculum_svc.validation import validate_topics_and_standards
 
 router = APIRouter()
@@ -51,7 +52,13 @@ class SuggestionOut(BaseModel):
 
 class ValidateResponse(BaseModel):
     jurisdictionDistrictId: str
+    # The framework family code the district's served packs carry (the
+    # resolved authority's legacy code), or "" when the resolution is
+    # explicitly unresolved — never a country alias.
     frameworkCode: str
+    # CC-12: exact authority pins or an explicit unresolved result, exactly
+    # as on /lookup.
+    resolution: LookupResolutionOut | None = None
     matched: list[MatchedOut]
     unmatched: list[UnmatchedOut]
     suggestions: list[SuggestionOut]
@@ -69,34 +76,43 @@ def validate_syllabus(
             detail="Provide at least one of `topics` or `standards` to validate.",
         )
 
-    # Resolve the jurisdiction. Backward compatible with US callers that
-    # pass only a zipCode/districtId (no country) — that implies US.
-    postal = request.postalCode or request.zipCode
-    effective_country = request.country
-    if not effective_country:
-        if postal or request.districtId:
-            effective_country = "US"
-        else:
-            raise HTTPException(
-                status_code=400,
-                detail="Provide `country` (with region/postalCode) or a US `zipCode`.",
-            )
-    resolved = resolve_jurisdiction_or_http(
-        effective_country, request.region, postal, request.districtId
+    # Resolve the jurisdiction through the authority resolver (CC-12) —
+    # the same district-scope derivation as /lookup. A bare zipCode /
+    # districtId (no country) stays a US call by convention; a bare lossy
+    # country code names no district and is an explicit unresolved answer.
+    scope = resolve_lookup_scope(
+        country=request.country,
+        region=request.region,
+        zip_code=request.zipCode,
+        postal_code=request.postalCode,
+        district_id=request.districtId,
+        grade_band=request.gradeBand,
+        subject=request.subject,
     )
+    if scope.district is None:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "message": "the authority resolved but no district curriculum scope is seeded "
+                "for it; a syllabus can only be validated against served packs",
+                "resolution": scope.resolution.model_dump(),
+            },
+        )
 
     cat = get_catalogue()
     approved_skills = cat.list_skills(
         subject=request.subject,
         grade_band=request.gradeBand,
-        district_id=resolved.district_id,
+        district_id=scope.district.id,
     )
 
     result = validate_topics_and_standards(approved_skills, request.topics, request.standards)
 
+    pins = scope.resolution.authority
     return ValidateResponse(
-        jurisdictionDistrictId=resolved.district_id,
-        frameworkCode=resolved.framework_code,
+        jurisdictionDistrictId=scope.district.id,
+        frameworkCode=(pins.legacyFrameworkCode or pins.frameworkFamilyId or "") if pins else "",
+        resolution=scope.resolution,
         matched=[MatchedOut(kind=m.kind, input=m.input, skillId=m.skillId) for m in result.matched],
         unmatched=[
             UnmatchedOut(kind=u.kind, input=u.input, reason=u.reason) for u in result.unmatched

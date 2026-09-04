@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "book-dash",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Book Dash (bookdash.org, South Africa) — free African picture books; home page: 'Our open-licensed books are used in early development and parenting programmes around the world' — licence identifier not stated on the retrieved page (per-book licence page to be read); rights not established for this fetch",
+  "authority": {
+    "name": "Book Dash",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Book Dash and volunteer creators (open licence, identifier UNVERIFIED)",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en",
+  "sourceUrl": "https://bookdash.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:08Z",
+    "httpStatus": 200,
+    "finalUrl": "https://bookdash.org/",
+    "contentSha256": "d349e6d18bcc5a266d85d1cfccf6020fa8b14749f59c115c08af99156d0c5b73",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/d349e6d18bcc5a266d85d1cfccf6020fa8b14749f59c115c08af99156d0c5b73",
+      "sha256": "d349e6d18bcc5a266d85d1cfccf6020fa8b14749f59c115c08af99156d0c5b73"
+    },
+    "contentLength": 186360,
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "url": "https://bookdash.org/",
+    "snapshot": {
+      "sha256": "d349e6d18bcc5a266d85d1cfccf6020fa8b14749f59c115c08af99156d0c5b73",
+      "retrievedAtUtc": "2026-09-01T23:09:08Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/d349e6d18bcc5a266d85d1cfccf6020fa8b14749f59c115c08af99156d0c5b73",
+        "sha256": "d349e6d18bcc5a266d85d1cfccf6020fa8b14749f59c115c08af99156d0c5b73"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://bookdash.org/robots.txt",
+      "snapshotSha256": "a858880bf834b52b0844f930867cf3401d18f7dec3095979325149b6485b0c8f",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; bookdash.org robots.txt retrieved"
+    },
+    "name": "'open-licensed' stated without identifier on the home page"
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "possible",
+    "note": "picture books for young children; creator names"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Illustrations are separate works; per-book licence unknown",
+      "status": "unresolved",
+      "scope": "per book"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "privacy.child_data_possible",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

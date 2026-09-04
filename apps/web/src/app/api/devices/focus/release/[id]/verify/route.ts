@@ -15,6 +15,8 @@ const Body = z.object({
   /** Platform truth: did the NATIVE release verify (lock task ended / shields
    *  dropped)? False marks the command failed for retry — never a claim. */
   releaseVerified: z.boolean(),
+  /** Tri-state evidence behind the verdict (optional; older builds omit it). */
+  releaseEvidence: z.enum(["released", "held", "unknown"]).optional(),
   detail: z.string().max(240).optional(),
 });
 
@@ -43,6 +45,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
     const result = await verifyRelease(db, device, id, {
       releaseVerified: parsed.data.releaseVerified,
+      releaseEvidence: parsed.data.releaseEvidence,
       detail: parsed.data.detail,
     });
     if ("error" in result) {

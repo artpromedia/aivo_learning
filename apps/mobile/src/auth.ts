@@ -423,6 +423,20 @@ async function storeRefreshToken(token: unknown): Promise<void> {
  * never boots into a dead session that would silently fail every write.
  * Returns the stored user, or null.
  */
+/**
+ * One-shot flag (doc 04 secure-persistence-cleared): the last restoreSession
+ * found UNREADABLE persisted state (a SecureStore read threw, or the stored
+ * user payload failed to parse) — as opposed to nothing persisted. The UI
+ * says so once on sign-in ("we reset your saved sign-in"); nothing else is
+ * deleted proactively, and the flag clears on read.
+ */
+let persistenceClearedFlag = false;
+export function consumePersistenceCleared(): boolean {
+  const v = persistenceClearedFlag;
+  persistenceClearedFlag = false;
+  return v;
+}
+
 export async function restoreSession(): Promise<AuthUser | null> {
   try {
     const [tok, refreshTok, userJson, provider] = await Promise.all([
@@ -450,6 +464,9 @@ export async function restoreSession(): Promise<AuthUser | null> {
     activeRole = storedActive && available.includes(storedActive) ? storedActive : user.role;
     return user;
   } catch {
+    // Treat-as-absent, say so once (doc 04): a corrupt read is a signed-out
+    // launch with an honest note — never a crash, never a retry loop.
+    persistenceClearedFlag = true;
     return null;
   }
 }

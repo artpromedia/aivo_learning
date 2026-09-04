@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "za-dbe-caps-fp-english-home-language",
+  "version": "2011-file-2015-01-27",
+  "level": "document",
+  "parentSourceId": "za-dbe-caps-foundation-phase",
+  "parentVersion": "ncs-caps-2012",
+  "title": "CAPS English Home Language Grades R–3 (Foundation Phase) — PDF 'CAPS English HL GRADES R-3 FS.pdf' (HEAD only: 2,007,018 bytes, application/pdf, Last-Modified 2015-01-27, reached via LinkClick.aspx?fileticket=D86-onzL9kg%3d 302 redirect); bytes NOT retrieved; text-layer/OCR quality unmeasured",
+  "authority": {
+    "name": "South Africa Department of Basic Education (DBE) — authority_id za-dbe",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Department of Basic Education, Republic of South Africa",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en-ZA",
+  "sourceUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/CAPSFoundation/tabid/571/Default.aspx",
+  "assetUrl": "https://www.education.gov.za/Portals/0/CD/National%20Curriculum%20Statements%20and%20Vocational/CAPS%20English%20HL%20GRADES%20R-3%20FS.pdf?ver=2015-01-27-154201-167",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:32Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/CAPSFoundation/tabid/571/Default.aspx",
+    "contentSha256": "cf82357498a96f9cc37016b3800fdf72066963f35d7c175d37bb9cf93c2ac035",
+    "contentLength": 106873,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/cf82357498a96f9cc37016b3800fdf72066963f35d7c175d37bb9cf93c2ac035",
+      "sha256": "cf82357498a96f9cc37016b3800fdf72066963f35d7c175d37bb9cf93c2ac035"
+    },
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "DBE website Terms Of Use: 'All contents … are: Copyright: Department of Basic Education 2026 and/or its suppliers. All rights reserved.' 'Any rights not expressly granted herein are reserved.' No open licence; state copyright (Copyright Act 98 of 1978 s.5",
+    "url": "https://www.education.gov.za/terms.aspx",
+    "snapshot": {
+      "sha256": "8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+      "retrievedAtUtc": "2026-09-01T23:05:30Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+        "sha256": "8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.education.gov.za/robots.txt",
+      "snapshotSha256": "48eb17bc91de9df8f94be7112eb4736d30016f101bb2596f3b0b288810f531f1",
+      "note": "education.gov.za/robots.txt answered HTTP 404 (IIS detailed error page); no robots file published; only single-page fetches were made"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

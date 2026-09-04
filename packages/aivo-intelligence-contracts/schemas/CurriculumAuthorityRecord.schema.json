@@ -1,0 +1,274 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.5.0/CurriculumAuthorityRecord.schema.json",
+  "contractVersion": "1.5.0",
+  "$ref": "#/definitions/CurriculumAuthorityRecord",
+  "definitions": {
+    "CurriculumAuthorityRecord": {
+      "type": "object",
+      "properties": {
+        "authorityId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authorityType": {
+          "type": "string",
+          "enum": [
+            "national",
+            "federal_context",
+            "constituent_nation",
+            "state",
+            "province",
+            "territory",
+            "land",
+            "emirate",
+            "board",
+            "district",
+            "consortium",
+            "coordination",
+            "regulator",
+            "school_framework",
+            "homeschool",
+            "platform"
+          ]
+        },
+        "jurisdictionPath": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}(-[A-Z0-9]{1,3})?$"
+          },
+          "maxItems": 2
+        },
+        "parentAuthorityId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CurriculumAuthorityRecord/properties/authorityId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "frameworkFamilyId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "frameworkFamilyName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "legacyFrameworkCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2
+          },
+          "minItems": 1
+        },
+        "gradeSchemeId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subjects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        "subjectsEvidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "editions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "versionId": {
+                "type": "string",
+                "minLength": 3
+              },
+              "authorityId": {
+                "$ref": "#/definitions/CurriculumAuthorityRecord/properties/authorityId"
+              },
+              "edition": {
+                "type": "string",
+                "minLength": 1
+              },
+              "effectiveFrom": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "effectiveTo": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/CurriculumAuthorityRecord/properties/editions/items/properties/effectiveFrom/anyOf/0"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "supersedesVersionId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "supersededByVersionId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "languages": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "minItems": 1
+              },
+              "gradeSchemeId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "subjects": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/CurriculumAuthorityRecord/properties/subjects/items"
+                }
+              },
+              "sourceCardIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "evidence": {
+                "type": "string"
+              },
+              "recordDigest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "versionId",
+              "authorityId",
+              "edition",
+              "effectiveFrom",
+              "effectiveTo",
+              "supersedesVersionId",
+              "supersededByVersionId",
+              "languages",
+              "gradeSchemeId",
+              "subjects",
+              "sourceCardIds",
+              "evidence",
+              "recordDigest"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "syncSourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sourceCardIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "selectable": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "authorityId",
+        "displayName",
+        "authorityType",
+        "jurisdictionPath",
+        "parentAuthorityId",
+        "frameworkFamilyId",
+        "frameworkFamilyName",
+        "legacyFrameworkCode",
+        "languages",
+        "gradeSchemeId",
+        "subjects",
+        "subjectsEvidence",
+        "editions",
+        "syncSourceIds",
+        "sourceCardIds",
+        "selectable",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$comment": "subjects and subjectsEvidence must agree (CC-12; mirrors schema.ts refinement): an empty subject list carries exactly \"not_evidenced\"; a non-empty list names its evidence.",
+          "if": {
+            "properties": {
+              "subjects": {
+                "maxItems": 0
+              }
+            },
+            "required": [
+              "subjects"
+            ]
+          },
+          "then": {
+            "properties": {
+              "subjectsEvidence": {
+                "const": "not_evidenced"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "subjectsEvidence": {
+                "not": {
+                  "const": "not_evidenced"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

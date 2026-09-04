@@ -58,6 +58,10 @@ import {
 
 export interface DomainToolContext {
   learnerId: string;
+  /** CC-07 follow-up: the session's verified tenant, forwarded as
+   *  `x-tenant-id` to speech-eval-svc so its ai-svc-governed ASR call is
+   *  budget-attributed. Absent → the peer refuses hosted egress. */
+  tenantId?: string;
   observation: LessonObservation;
   /** Compact brain context (DAPE profile, grade band, language profile).
    *  Access-profile-aware tools read facts from here and refuse honestly
@@ -278,6 +282,7 @@ async function scorePronunciation(
   const speechHeaders = internalServiceHeaders({
     serviceName: "tutor-svc",
     audience: "speech-eval-svc",
+    tenantId: ctx.tenantId,
   });
   delete speechHeaders["content-type"];
   const res = await doFetch(`${urls(deps).speech}/api/speech-eval/evaluate`, {

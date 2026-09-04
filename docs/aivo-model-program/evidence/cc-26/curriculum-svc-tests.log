@@ -1,0 +1,29 @@
+### shape 1: unmodified toolchain, no psycopg, no CURRICULUM_DATABASE_URL (infra-free python-validate shape)
+$ cd services/curriculum-svc && python -m pytest -q -rs
+........................................................................ [ 56%]
+........................................................................ [ 67%]
+.............................................................s.......... [ 78%]
+...s.................................................................... [ 89%]
+..................................................................       [100%]
+=============================== warnings summary ===============================
+../../../../../usr/local/lib/python3.11/dist-packages/fastapi/testclient.py:1
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_authoring.py:235: CURRICULUM_DATABASE_URL not set — Postgres integration test skipped
+SKIPPED [1] tests/test_crosswalks_pg.py:111: CURRICULUM_DATABASE_URL not set — Postgres integration test skipped
+SKIPPED [1] tests/test_crosswalks_store.py:446: psycopg is not importable — the Postgres driver path was NOT executed (recorded HOLD; see evidence/cc-26/verification.md)
+639 passed, 3 skipped, 1 warning in 23.73s
+
+### shape 2: PYTHONPATH=<scratchpad>/pydeps (psycopg 3.3.5) + CURRICULUM_DATABASE_URL=postgres://…/aivo_cc26_pgdriver_r3 (0067/0209/0210/0211/0251/0254 applied)
+$ cd services/curriculum-svc && PYTHONPATH=<scratchpad>/pydeps CURRICULUM_DATABASE_URL=postgres://…/aivo_cc26_pgdriver_r3 python -m pytest -q -rs
+........................................................................ [ 11%]
+........................................................................ [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 44%]
+........................................................................ [ 56%]
+........................................................................ [ 67%]
+........................................................................ [ 78%]
+........................................................................ [ 89%]
+..................................................................       [100%]
+=============================== warnings summary ===============================
+../../../../../usr/local/lib/python3.11/dist-packages/fastapi/testclient.py:1
+642 passed, 1 warning in 25.19s

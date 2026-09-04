@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<framework authority="fx-standards-authority" edition="2024">
+  <title>Fixture Mathematics Standards, 2024 edition</title>
+  <standard code="FX.M.K.CC" gradeLevel="K" subject="Mathematics" strand="Counting and Cardinality" effectiveFrom="2024-09-01">
+    <statement>Counting and Cardinality</statement>
+    <standard code="FX.M.K.CC.1" gradeLevel="K" subject="Mathematics" strand="Counting and Cardinality" effectiveFrom="2024-09-01">
+      <statement>Count to 20 by ones and by tens.</statement>
+      <related>
+        <ref code="OTHER.K.CC.A.1" authority="fx-other-authority" relation="official-crosswalk"/>
+      </related>
+    </standard>
+    <standard code="FX.M.K.CC.2" gradeLevel="K" subject="Mathematics" strand="Counting and Cardinality" effectiveFrom="2024-09-01">
+      <statement>Count forward from a given number within the known sequence.</statement>
+      <notes>Instead of having to begin at 1.</notes>
+    </standard>
+  </standard>
+  <standard code="FX.M.1.NF" gradeLevel="1" subject="Mathematics" strand="Number" effectiveFrom="2024-09-01">
+    <statement>Number and Fractions</statement>
+    <standard code="FX.M.1.NF.1" gradeLevel="1" subject="Mathematics" strand="Number" effectiveFrom="2024-09-01" effectiveUntil="2029-08-31">
+      <statement>Recognise, find and name a half as one of two equal parts of an object, shape or quantity.</statement>
+    </standard>
+    <standard code="FX.M.1.NF.2" subject="Mathematics" strand="Number" effectiveFrom="2024-09-01">
+      <statement>Recognise, find and name a quarter as one of four equal parts of an object, shape or quantity.</statement>
+    </standard>
+  </standard>
+</framework>

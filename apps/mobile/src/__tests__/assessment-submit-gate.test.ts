@@ -72,9 +72,10 @@ test("(a) advance() saves a section and steps forward — it never submits and n
   assert.ok(!advance.includes("submitAssessment"), "advance must not submit");
   assert.ok(!advance.includes("onComplete"), "advance must not complete the flow");
   // After the last section, advance lands on the REVIEW step (step + 1 ===
-  // REVIEW_STEP === TOTAL) — there is no branch that skips review.
+  // reviewStep === stepKeys.length; the parent flow's education-context step
+  // is included in stepKeys) — there is no branch that skips review.
   assert.match(advance, /setStep\(step \+ 1\)/);
-  assert.match(formSrc, /const REVIEW_STEP = TOTAL/);
+  assert.match(formSrc, /const reviewStep = stepKeys\.length/);
 });
 
 test("(a) onComplete is only reachable from the submitted panel's CTA", () => {
@@ -387,6 +388,7 @@ test("review step lists sections with answered counts and per-section jump links
   const review = between(formSrc, "if (isReview)", "// ── Section questionnaire");
   assert.match(review, /SECTIONS\.map\(\(sec, i\)/);
   assert.match(review, /answeredCount\(sec\)/);
-  assert.match(review, /onPress=\{\(\) => setStep\(i\)\}/, "jump link edits that section");
+  // Jump links honor the education-context offset in the parent flow.
+  assert.match(review, /onPress=\{\(\) => setStep\(hasEdu \? i \+ 1 : i\)\}/, "jump link edits that section");
   assert.match(review, /reviewAnswered/);
 });

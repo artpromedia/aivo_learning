@@ -129,7 +129,7 @@ describe("SpecialNeedsExperience — SLP honesty gate", () => {
     await goToSlpTab();
 
     expect(findButton("My turn")).toBeUndefined();
-    expect(text()).toContain("Practice mode — no scoring");
+    expect(text()).toContain("Practice mode: no scoring");
     expect(text()).toContain("nothing here is being scored");
     // The "recorded for your therapist" privacy line implies real recording — must not show when nothing is recorded.
     expect(text()).not.toContain("Recorded only for your therapist");
@@ -145,7 +145,7 @@ describe("SpecialNeedsExperience — SLP honesty gate", () => {
     await render(<SpecialNeedsExperience learnerId="liam" />);
     await goToSlpTab();
 
-    expect(text()).not.toContain("Practice mode — no scoring");
+    expect(text()).not.toContain("Practice mode: no scoring");
     const tryButton = findButton("My turn");
     expect(tryButton).toBeTruthy();
     expect(text()).toContain("Great job!");

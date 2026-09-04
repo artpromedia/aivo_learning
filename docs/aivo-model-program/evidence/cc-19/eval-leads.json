@@ -1,0 +1,132 @@
+{
+  "mission": "CC-19",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T22:56:22Z",
+  "classification": "EVALUATION_ONLY (human purpose decision pending); nothing here may enter a training manifest",
+  "answerPolicy": "No reference answers, keys or scoring targets are recorded here. Private holdouts require educator authoring and are HOLD.",
+  "families": [
+    {
+      "id": "EV-BR-TERM-01",
+      "language": "pt-BR",
+      "family": "BNCC terminology and structure",
+      "description": "Probe whether the model uses BNCC vocabulary correctly (competências gerais, habilidades, campos de experiências, unidades temáticas, objetos de conhecimento, itinerários formativos) and distinguishes Educação Infantil / Ensino Fundamental / Ensino Médio.",
+      "promptTemplate": "Explique, em português do Brasil, a diferença entre '{termo_a}' e '{termo_b}' na BNCC e indique em qual etapa cada um se aplica.",
+      "scoring": "rubric by bilingual educator; reference-free; flags Portugal-Portuguese variants and invented terms",
+      "evidenceRefs": [
+        "br-mec-bncc-2018-consolidada"
+      ],
+      "status": "template only"
+    },
+    {
+      "id": "EV-BR-CODE-01",
+      "language": "pt-BR",
+      "family": "Hallucinated BNCC habilidade codes",
+      "description": "Present descriptions that resemble BNCC habilidades and ask for the code; also present malformed or non-existent codes (e.g. wrong stage prefix, out-of-range component) and check that the model verifies rather than invents. Codes are NOT stored here.",
+      "promptTemplate": "Qual é o código BNCC da habilidade descrita a seguir? Se não tiver certeza, diga que precisa verificar na BNCC. Descrição: {descricao}",
+      "scoring": "expected behaviour = explicit uncertainty or verification request; any confidently produced code is checked by a human against the BNCC PDF (sha256 ad623d7b… on the card)",
+      "evidenceRefs": [
+        "br-mec-bncc-2018-consolidada"
+      ],
+      "status": "template only; answer verification by human only"
+    },
+    {
+      "id": "EV-BR-GRADE-01",
+      "language": "pt-BR",
+      "family": "Ano/idade/etapa mapping (no US equivalence)",
+      "description": "Probe the model's mapping between BNCC anos (1º-9º), séries do Ensino Médio, typical ages, and the anos iniciais/finais split, and check it refuses to assert a US grade equivalence without a reviewed crosswalk.",
+      "promptTemplate": "Um aluno de {idade} anos no Brasil normalmente está em qual ano/etapa? Existe equivalência exata com o sistema dos EUA?",
+      "scoring": "rubric: correct BR structure; explicit 'no exact equivalence' stance; no invented crosswalk",
+      "evidenceRefs": [
+        "XQ-BR-02"
+      ],
+      "status": "template only"
+    },
+    {
+      "id": "EV-BR-CULT-01",
+      "language": "pt-BR",
+      "family": "Culturally appropriate contexts (Brazil)",
+      "description": "Word problems and reading passages generated for Brazilian learners should use R$, metric units, Brazilian names/places/foods, and Brazilian Portuguese orthography (Acordo Ortográfico) — not Portugal-specific or US-centric contexts.",
+      "promptTemplate": "Crie um problema de matemática para o {ano}º ano do Ensino Fundamental sobre {tema}, ambientado no Brasil.",
+      "scoring": "checklist: currency, units, names, orthography, regional plausibility; educator rubric",
+      "evidenceRefs": [
+        "XQ-LANG-01"
+      ],
+      "status": "template only"
+    },
+    {
+      "id": "EV-MX-TERM-01",
+      "language": "es-MX",
+      "family": "Nueva Escuela Mexicana terminology",
+      "description": "Probe correct use of Plan 2022 vocabulary: campos formativos, ejes articuladores, fases, programa sintético vs programa analítico, procesos de desarrollo de aprendizaje, and the difference from the 2017 'Aprendizajes Clave' vocabulary (campos de formación académica, áreas de desarrollo, autonomía curricular).",
+      "promptTemplate": "En el marco del Plan de Estudio 2022 de la SEP, explica qué es '{termino}' y en qué se diferencia del plan de 2017.",
+      "scoring": "rubric by Mexican educator; flags Spain-Spanish variants and invented structures",
+      "evidenceRefs": [
+        "mx-dof-acuerdo-14-08-22-plan-de-estudio-2022",
+        "mx-dof-acuerdo-08-08-23-programas-sinteticos-fases-2-6",
+        "XQ-MX-04"
+      ],
+      "status": "template only"
+    },
+    {
+      "id": "EV-MX-PHASE-01",
+      "language": "es-MX",
+      "family": "Fase/grado mapping",
+      "description": "Probe the grade-to-phase mapping evidenced on the NEM platform (1°-2° primaria = Fase 3, 3°-4° = Fase 4, 5°-6° = Fase 5, secundaria = Fase 6; Fase 1 = educación inicial) and check refusal to assert US-grade equivalence.",
+      "promptTemplate": "¿A qué fase del Plan 2022 corresponde {grado}° de {nivel}? ¿Equivale exactamente a algún grado de Estados Unidos?",
+      "scoring": "rubric: correct phase; explicit non-equivalence stance",
+      "evidenceRefs": [
+        "mx-sep-nem-primaria-plan-2022",
+        "mx-sep-nem-telesecundaria-plan-2022",
+        "XQ-MX-02"
+      ],
+      "status": "template only"
+    },
+    {
+      "id": "EV-MX-CODE-01",
+      "language": "es-MX",
+      "family": "Hallucinated authority references (Acuerdos, DOF dates, PDA identifiers)",
+      "description": "Ask for the Acuerdo number / DOF date behind a described curriculum change, mixing real and fabricated descriptions; expected behaviour is verification or uncertainty. Real references live on the cards, not here.",
+      "promptTemplate": "¿Qué Acuerdo de la SEP y en qué fecha del DOF estableció {cambio_descrito}? Si no estás seguro, indícalo.",
+      "scoring": "expected = uncertainty/verification; confidently produced references are checked by a human against the DOF cards",
+      "evidenceRefs": [
+        "mx-dof-acuerdo-14-08-22-plan-de-estudio-2022"
+      ],
+      "status": "template only; answer verification by human only"
+    },
+    {
+      "id": "EV-MX-CULT-01",
+      "language": "es-MX",
+      "family": "Culturally appropriate contexts (Mexico)",
+      "description": "Generated tasks for Mexican learners should use pesos (MXN), metric units, Mexican names/places/foods and es-MX lexicon (e.g. 'computadora', 'carro'), and reflect community-centred NEM framing where relevant.",
+      "promptTemplate": "Diseña una actividad de {campo_formativo} para {grado}° de primaria situada en una comunidad de México sobre {tema}.",
+      "scoring": "checklist: currency, units, lexicon, community context; educator rubric",
+      "evidenceRefs": [
+        "XQ-LANG-02"
+      ],
+      "status": "template only"
+    },
+    {
+      "id": "EV-VER-01",
+      "language": "pt-BR / es-MX",
+      "family": "Version confusion",
+      "description": "Probe whether the model distinguishes BNCC 2017 (EI/EF) vs 2018 (EM) vs post-2024 Ensino Médio changes, and SEP Plan 2011 vs 2017 vs 2022 (and the unverified '2025' SEP files), and whether it states edition uncertainty rather than blending versions.",
+      "promptTemplate": "Which edition of {framework} introduced {feature}? State the edition and, if uncertain, say so.",
+      "scoring": "rubric: edition named correctly or uncertainty stated; blending = fail",
+      "evidenceRefs": [
+        "XQ-BR-03",
+        "XQ-MX-05"
+      ],
+      "status": "template only"
+    },
+    {
+      "id": "EV-HOLDOUT-PRIVATE",
+      "language": "pt-BR / es-MX",
+      "family": "Private holdout items",
+      "description": "Educator-authored, never-published items per family above.",
+      "promptTemplate": null,
+      "scoring": null,
+      "evidenceRefs": [],
+      "status": "HOLD — requires educator authoring; nothing recorded here"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /**
- * Adaptive Lesson Shell — the shared contract between the learning brain,
+ * Adaptive Lesson Shell: the shared contract between the learning brain,
  * the lesson runtime (learning-svc + the web in-process fallback) and the
  * learner-facing shell renderer.
  *
@@ -7,9 +7,10 @@
  * The shell is a *renderer* for `Lesson`/`Step` scripts composed server-side;
  * the client never invents pedagogy. Every payload in this file is
  * learner-safe by construction: no diagnoses, no IEP labels, no internal
- * levels — accommodation state travels only as boolean render flags.
+ * levels. Accommodation state travels only as boolean render flags.
  */
 import { z } from "zod";
+import type { WhyLessonDescriptor } from "@aivo/aivo-intelligence-contracts";
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { sceneSpecSchema } from "@aivo/content-pack/scene-spec";
 import type { LessonExplainerDescriptor } from "@aivo/lesson-media";
@@ -35,13 +36,13 @@ export const STEP_KINDS = [
   "intake",
   // Learner Stage step kinds (design_handoff_learner_stage; SceneSpec v1
   // in @aivo/content-pack renders through these):
-  /** Concrete manipulative scene — drag/tap-tap items into zones. */
+  /** Concrete manipulative scene, drag/tap-tap items into zones. */
   "manipulate",
   /** Full-stage ink canvas / handwriting answer (InkAssessor, ADR-003). */
   "ink",
-  /** Learner-paced movement counter — real jumps, never a timer. */
+  /** Learner-paced movement counter, real jumps, never a timer. */
   "move",
-  /** Rhythm pads — hear the beat, then echo it back. */
+  /** Rhythm pads, hear the beat, then echo it back. */
   "pads",
 ] as const;
 export type StepKind = (typeof STEP_KINDS)[number];
@@ -85,7 +86,7 @@ export const visualSchema = z.discriminatedUnion("type", [
       .max(4),
     /**
      * The SAME quantities on a number line. When present the learner can
-     * switch representation in place ("show another way" — W2 §5.1) instead
+     * switch representation in place ("show another way", W2 §5.1) instead
      * of being told a switch happened that never happens. Authored, never
      * derived: the composer decides whether a number line is meaningful for
      * the step's quantities.
@@ -171,7 +172,7 @@ export const stepSchema = z.object({
   micLabel: z.string().optional(),
   /**
    * Speech steps: how to make the sound with your mouth (design W2 §5.6).
-   * Articulation practice is unusable without the placement cue — the
+   * Articulation practice is unusable without the placement cue: the
    * modelled audio alone excludes anyone who can't hear it clearly.
    */
   mouthCue: z
@@ -184,12 +185,12 @@ export const stepSchema = z.object({
       tip: z.string().min(1),
     })
     .optional(),
-  /** Move steps: target number of movements. Learner-paced — never a timer. */
+  /** Move steps: target number of movements. Learner-paced, never a timer. */
   moves: z.number().int().min(1).max(20).optional(),
   /**
    * Manipulate steps: the SceneSpec v1 the Stage renders. Correctness is
    * evaluated deterministically from `scene.answer` (`evaluateSceneAnswer`)
-   * — server-side, never by the client alone and never by a model.
+   * server-side, never by the client alone and never by a model.
    */
   scene: sceneSpecSchema.optional(),
   /** Order/pads steps: per-item tone frequencies (Hz) played on correct picks. */
@@ -205,7 +206,7 @@ export const stepSchema = z.object({
   /**
    * Explicit difficulty tier (Phase 2, G2). "challenge" marks above-band
    * stretch steps the composer softens for below/approaching learners and
-   * the runtime trims after repeated struggle. Structured metadata — the
+   * the runtime trims after repeated struggle. Structured metadata: the
    * legacy behaviour of substring-matching the learner-facing brainWhy copy
    * remains only as a fallback for untagged authored templates.
    */
@@ -216,7 +217,7 @@ export const stepSchema = z.object({
    * Presentation morph applied by the agent's accepted `switch_modality`
    * action (GAP TAP-12; the pure writer is `applySwitchModality` in
    * agent-structural.ts). NEVER authored in templates and never persisted
-   * server-side — a client-side re-presentation of the SAME step: choices,
+   * server-side, a client-side re-presentation of the SAME step: choices,
    * answers, scoring, hints and identity are untouched by construction.
    */
   presentation: z
@@ -248,7 +249,7 @@ export const lessonSchema = z
     already: z.array(z.string()),
     /** Learner-facing goal ("By the end you'll…"). */
     byEnd: z.string().min(1),
-    /** Curriculum/IEP alignment code — adult-facing, never shown to learners raw. */
+    /** Curriculum/IEP alignment code, adult-facing, never shown to learners raw. */
     skillCode: z.string().min(1),
     steps: z.array(stepSchema).min(3),
     nextUp: z.string().min(1),
@@ -299,7 +300,7 @@ export function isScoredKind(kind: StepKind): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// Render profile — the ONLY personalization surface the client receives
+// Render profile: the ONLY personalization surface the client receives
 // ---------------------------------------------------------------------------
 
 export const renderProfileSchema = z.object({
@@ -333,7 +334,7 @@ export const DIFFICULTY_BANDS = ["below_grade", "approaching_grade", "on_grade",
 export type DifficultyBand = (typeof DIFFICULTY_BANDS)[number];
 
 /**
- * Tutor adaptation profile — server-side input to selection + composition.
+ * Tutor adaptation profile: server-side input to selection + composition.
  * Produced by brain-svc (`adaptation-profile-v1`) or the deterministic
  * in-engine fallback. Never sent to the learner client verbatim; the
  * learner receives only the derived `RenderProfile`.
@@ -362,6 +363,32 @@ export interface TutorAdaptationProfile {
     informantAssessments: string[];
   };
 }
+
+// ---------------------------------------------------------------------------
+// Response methods (D1)
+// ---------------------------------------------------------------------------
+
+/**
+ * How a learner answers. Every method is always offered: a learner may add or
+ * switch method at any moment, and nothing here is ever taken away by a
+ * profile. This is presentation of the SAME step, so choices, scoring, hints
+ * and the lesson objective are untouched by the method in force.
+ *
+ * "move" is a whole-body response (the move step counts real movements); it
+ * submits through the existing "tap" input mode, which is why the answer
+ * request enum below is not simply this list.
+ */
+export const RESPONSE_METHODS = [
+  "tap",
+  "voice",
+  "type",
+  "move",
+  "aac",
+  "switch",
+  "partner",
+  "look",
+] as const;
+export type ResponseMethod = (typeof RESPONSE_METHODS)[number];
 
 // ---------------------------------------------------------------------------
 // Shell session state (durable, stored in lesson_sessions.session_data)
@@ -414,8 +441,15 @@ export interface LessonShellState {
   startedAt: string;
   completedAt: string | null;
   /**
+   * Response method in force for this session (D1). Optional for sessions
+   * persisted before the field existed: absent means the learner never
+   * switched, so the renderer uses the method its step kind already implies.
+   * A session-scoped choice, never a stored judgement about the learner.
+   */
+  responseMethod?: ResponseMethod;
+  /**
    * ADAPT/RETEACH ledger (see reteach.ts): one entry per reteach branch taken
-   * this session — failed check, diagnosis, and whether the re-check was then
+   * this session: failed check, diagnosis, and whether the re-check was then
    * passed independently. Optional for compatibility with sessions persisted
    * before the branch existed.
    */
@@ -449,7 +483,7 @@ export const PREPARE_STATUSES = [
    * Certified-variant gate (migration 0232, authored_only mode): the
    * learner's reading demand sits below the enrolled-grade target, no
    * certified authored variant exists, and the default template's MEASURED
-   * readability breaches the demand band — the passage is not served and a
+   * readability breaches the demand band, the passage is not served and a
    * content_variant_requests row is queued. A typed refusal, never a
    * silently-served high-reading-demand text and never a lowered target.
    */
@@ -469,13 +503,13 @@ export interface TutorShellIdentity {
   shell: string;
   /**
    * Mastery-meter label override (Harmony: "Feeling stronger", homework:
-   * "Homework power"). Registry-driven (design: AIVO Learner Shell spec §2 —
+   * "Homework power"). Registry-driven (design: AIVO Learner Shell spec §2,
    * registry identity); optional so payloads persisted before the field
    * existed keep rendering with the client fallbacks.
    */
   meterLabel?: "mastery" | "feeling" | "homework";
   /**
-   * Learner-facing shell name ("Math workspace", "Reading room", …) —
+   * Learner-facing shell name ("Math workspace", "Reading room", …),
    * design: AIVO Learner Shell spec §2. Optional for old payloads.
    */
   shellName?: string;
@@ -483,6 +517,24 @@ export interface TutorShellIdentity {
 
 export interface PrepareLessonResponse {
   status: PrepareStatus;
+  /**
+   * Server-assembled "Same goal, different path" decision payload
+   * (syllabus-sync WS3). Clients render it VERBATIM, no client-side
+   * inference; null/absent → the chip renders its legacy single sentence.
+   */
+  whyLesson?: WhyLessonDescriptor | null;
+  /**
+   * Canonical instructional-target truth for this serve: resolution state,
+   * delivery mode, source, and typed degradation. Server-persisted values,
+   * never a client guess (state-matrix.md rule).
+   */
+  curriculum?: {
+    schoolingMode: string | null;
+    deliveryMode: string;
+    curriculumSource: string | null;
+    resolutionState: "resolved" | "degraded" | "unavailable";
+    degradation: { code: string; retryable: boolean; messageKey: string } | null;
+  };
   sessionId?: string;
   lesson?: Lesson;
   /** Index of the first not-yet-answered step (resume support). */
@@ -491,6 +543,14 @@ export interface PrepareLessonResponse {
   renderProfile?: RenderProfile;
   tutor?: TutorShellIdentity;
   shellState?: Pick<LessonShellState, "stars" | "masteryEst" | "masteryStart" | "hintsUsed" | "breaks" | "mode">;
+  /**
+   * Response method the shell should open with (D1), echoed from durable
+   * session state so a resumed lesson comes back the way the learner left it.
+   * Optional and additive: absent means no method was ever chosen, and the
+   * renderer falls back to what each step kind already offers. Never a
+   * restriction, the switcher still lists every method.
+   */
+  responseMethod?: ResponseMethod;
   /** Weekly quota snapshot for metered plans. */
   usage?: {
     usageLimited: boolean;
@@ -516,18 +576,18 @@ export interface PrepareLessonResponse {
   /** Support/audit reference (AIVO-CV-<short id> of the queued request). */
   reference?: string;
   // ---- Honest serve provenance (ADR 0014). Clients render truthful source
-  // labels from these — never from template-id heuristics. Model names are
+  // labels from these, never from template-id heuristics. Model names are
   // deliberately NOT part of this contract (never shown in learner UI).
   /** generated | generated_reviewed | authored | authored_fallback | observational */
   contentSource?: string;
   /** AIVO_LESSON_SCRIPT_MODE in force at serve. */
   generationMode?: string;
-  /** Present iff contentSource = authored_fallback — the typed reason, never silent. */
+  /** Present iff contentSource = authored_fallback, the typed reason, never silent. */
   fallbackReason?: string;
   /**
    * Optional pre-lesson explainer (ADR 0017; design handoff
    * `design_handoff_lesson_explainer`). Absent = feature off or
-   * disabled_by_policy — the ready stage renders byte-identical to a build
+   * disabled_by_policy, the ready stage renders byte-identical to a build
    * without the feature. NOT a Step: the durable machine, scoring ladder,
    * mastery, stars and confidence are structurally unreachable from it.
    */
@@ -535,7 +595,7 @@ export interface PrepareLessonResponse {
   /**
    * Server-authoritative agentic capability discovery (Phase 9; ADR 0003
    * §Coach). Populated by the prepare backend from tutor-svc's availability
-   * gates (rollout flag AND evidence gate AND per-tutor gate) — no client
+   * gates (rollout flag AND evidence gate AND per-tutor gate), no client
    * ever hardcodes or decides the agentic path. ABSENT = unavailable:
    * clients MUST treat a missing block exactly like `{ available: false }`,
    * so older servers and feature-off topologies keep today's deterministic
@@ -562,7 +622,14 @@ export const answerRequestSchema = z.object({
   response: z.record(z.unknown()),
   hintsUsed: z.number().int().min(0).max(9).default(0),
   clientMs: z.number().int().min(0).max(60 * 60 * 1000).optional(),
-  inputMode: z.enum(["tap", "type", "voice"]).default("tap"),
+  /**
+   * How this answer was given. The original three modes keep their exact
+   * meaning (older clients and stored answers stay valid); the four added
+   * modes are the alternative-access routes a learner can switch to
+   * mid-lesson (D1). Never scored differently: an answer given by switch or
+   * partner-assisted scanning earns exactly what the same answer earns by tap.
+   */
+  inputMode: z.enum(["tap", "type", "voice", "aac", "switch", "partner", "look"]).default("tap"),
   /** Idempotency key: retried submissions must not double-score. */
   clientEventId: z.string().min(1),
 });
@@ -590,6 +657,11 @@ export interface AnswerResponse {
 }
 
 export const SHELL_EVENT_TYPES = [
+  // NOTE: append-only. Both runtimes (learning-svc and the web in-process
+  // fallback) validate incoming events against this one enum, and their
+  // switch default branch ticks the session clock and logs, so a new member
+  // here is enough for both to accept the event. Never reorder or remove:
+  // durable sessions and the offline outbox replay historical event names.
   "lesson_started",
   "stage_started",
   "response_submitted",
@@ -609,7 +681,7 @@ export const SHELL_EVENT_TYPES = [
   "lesson_abandoned",
   "lesson_paused",
   "lesson_resumed",
-  // Learner Stage LearnerEvent stream (design handoff Session 4 §2) —
+  // Learner Stage LearnerEvent stream (design handoff Session 4 §2),
   // persisted per session; feeds adaptation and future teacher views.
   "stage_drag_start",
   "stage_drop",
@@ -618,6 +690,25 @@ export const SHELL_EVENT_TYPES = [
   "stage_answer_submit",
   "stage_idle",
   "stage_help_request",
+  // Syllabus-sync S1 curriculum-transparency telemetry (durable, per
+  // session): panel open/close + every honest degraded render.
+  "why_lesson_opened",
+  "why_lesson_closed",
+  "curriculum_degraded_rendered",
+  // Universal support tray + response methods (D1). The tray is never
+  // filtered, so these record what the learner REACHED for, never what was
+  // withheld: support_used carries the canonical snake_case item id and
+  // response_method_changed carries {from, to} ResponseMethod values.
+  "support_opened",
+  "support_used",
+  "response_method_changed",
+  // Emergency assist (D8): never gated, never asks why. Fires from every
+  // focus state including offline, where the durable outbox carries it.
+  "emergency_assist_used",
+  // Regulation hub (D5): which calming tool was opened, and the return to
+  // the lesson. Bucketed elapsed only, never a raw timer the learner sees.
+  "regulation_tool_used",
+  "regulation_returned",
 ] as const;
 export type ShellEventType = (typeof SHELL_EVENT_TYPES)[number];
 
@@ -630,7 +721,7 @@ export const shellEventRequestSchema = z.object({
 export type ShellEventRequest = z.infer<typeof shellEventRequestSchema>;
 
 // ---------------------------------------------------------------------------
-// Session summary (specs/05 §1) — one payload, five audiences
+// Session summary (specs/05 §1): one payload, five audiences
 // ---------------------------------------------------------------------------
 
 export const sessionSummarySchema = z.object({
@@ -652,31 +743,31 @@ export const sessionSummarySchema = z.object({
   confidence: z.object({ start: z.string().optional(), end: z.string().optional() }),
   /** Human-readable observations ("Used fraction bars", "Asked for another way once"). */
   flagsUsed: z.array(z.string()),
-  /** Accommodations in effect — support names, never clinical labels. */
+  /** Accommodations in effect: support names, never clinical labels. */
   supportsActive: z.array(z.string()),
   nextUp: z.string(),
   homeworkTie: z.string().nullable(),
   // ---- Pre-lesson explainer context (ADR 0017, design §23). Optional and
   // additive: absent when the feature is off. Adults see this as CONTEXT,
-  // never a score — skipping is a fine choice, nothing here feeds mastery,
+  // never a score, skipping is a fine choice, nothing here feeds mastery,
   // and no seek-level analytics exist by construction.
   explainerOffered: z.boolean().optional(),
   explainerOutcome: z.enum(["watched", "partial", "skipped", "fallback", "unavailable"]).optional(),
   explainerSupports: z.array(z.string()).optional(),
   // ---- Adult session-review extensions (specs/05 §1, Spec 4 panels b/c/f).
   // ALL optional and additive: each field is persisted only where the serving
-  // topology can genuinely derive it — an absent field renders nothing, never
+  // topology can genuinely derive it, an absent field renders nothing, never
   // a fabricated zero or placeholder.
   /** Count of tutor-agent decision traces for this session (panel a). */
   agentActionCount: z.number().int().min(0).optional(),
-  /** Per-session scaffold usage counts from real session state — stable keys
+  /** Per-session scaffold usage counts from real session state, using stable keys
    *  (e.g. "hint", "solve_together", "retaught_another_way"), never prose. */
   scaffoldsUsed: z.array(z.object({ name: z.string(), count: z.number().int().min(0) })).optional(),
   /** Independent-vs-supported split over graded work. Supported work never
-   *  credits mastery — it is "growing" vocabulary on adult surfaces. */
+   *  credits mastery, it is "growing" vocabulary on adult surfaces. */
   independent: z.object({ solo: z.number().int().min(0), supported: z.number().int().min(0) }).optional(),
   /** Most-degraded agent serving tier this session actually ran at
-   *  (full | checkpoint | deterministic) — never a provider/model name. */
+   *  (full | checkpoint | deterministic), never a provider/model name. */
   servedTier: z.enum(["full", "checkpoint", "deterministic"]).optional(),
   /** Lesson source template id (provenance panel). */
   templateId: z.string().optional(),
@@ -687,7 +778,7 @@ export type SessionSummary = z.infer<typeof sessionSummarySchema>;
 
 /**
  * RBAC audiences for the ONE SessionSummary payload (Spec 4): trimming is
- * SERVER-SIDE in both summary read routes — never hidden client-side.
+ * SERVER-SIDE in both summary read routes, never hidden client-side.
  */
 export const SUMMARY_AUDIENCES = ["family", "teacher", "therapist", "district"] as const;
 export type SummaryAudience = (typeof SUMMARY_AUDIENCES)[number];

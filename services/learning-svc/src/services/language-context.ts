@@ -33,28 +33,18 @@
  */
 import { eq } from "drizzle-orm";
 import { languageProfiles, organizationLanguagePolicies } from "@aivo/db";
+import { SUPPORTED_LOCALES } from "@aivo/i18n-contract";
 
 export const INSTRUCTIONAL_LANGUAGE_MATRIX_VERSION = "instructional-language-matrix/1";
 
 /**
- * The platform's known locale set — mirrors `@aivo/i18n-contract`'s
- * `SUPPORTED_LOCALES` (10 locales: chrome/UI ships all of them via
- * next-intl, per CURRENT_STATE_AUDIT.md §9). A locale outside this set is
- * not merely "not certified for instruction" — the platform has never
- * heard of it at all.
+ * The platform's known locale set — `@aivo/i18n-contract`'s
+ * `SUPPORTED_LOCALES`, the ONE locale registry (chrome/UI ships all of
+ * them via next-intl, per CURRENT_STATE_AUDIT.md §9). A locale outside
+ * this set is not merely "not certified for instruction" — the platform
+ * has never heard of it at all.
  */
-export const KNOWN_PLATFORM_LOCALES: ReadonlySet<string> = new Set([
-  "en",
-  "es",
-  "fr",
-  "de",
-  "pt",
-  "zh",
-  "ja",
-  "ko",
-  "ar",
-  "hi",
-]);
+export const KNOWN_PLATFORM_LOCALES: ReadonlySet<string> = new Set(SUPPORTED_LOCALES);
 
 export const DEFAULT_INSTRUCTION_LOCALE = "en";
 

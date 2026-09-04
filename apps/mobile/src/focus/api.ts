@@ -69,7 +69,7 @@ function url(apiBase: string, path: string): string {
 async function devicePost<T>(
   deps: FocusApiDeps,
   path: string,
-  body: unknown,
+  body: Record<string, unknown>,
 ): Promise<FocusApiResult<T>> {
   const creds = deps.credentials();
   if (!creds) return { ok: false, transient: false, status: 0 };
@@ -82,7 +82,14 @@ async function devicePost<T>(
         "content-type": "application/json",
         authorization: `Bearer ${creds.enrollToken}`,
       },
-      body: JSON.stringify(body),
+      // Every device route requires `deviceId` in the body alongside the
+      // bearer token (authenticateDevice matches the pair). The contract
+      // envelopes deliberately do not carry it — identity is transport-level
+      // — so it is injected HERE, once, for every authenticated call. This
+      // was a P0: without it the server answered 400 VALIDATION, the outbox
+      // retried a permanently-rejected op into the dead-letter queue, and
+      // the terminal carrying the real releaseVerified value was destroyed.
+      body: JSON.stringify({ ...body, deviceId: creds.deviceId }),
     });
     status = res.status;
     json = await res.json().catch(() => null);
@@ -127,11 +134,11 @@ export interface FocusDeviceApi {
 
 export function createFocusDeviceApi(deps: FocusApiDeps): FocusDeviceApi {
   return {
-    sync: (req) => devicePost<FocusSyncResponse>(deps, FOCUS_ROUTES.sync, req),
+    sync: (req) => devicePost<FocusSyncResponse>(deps, FOCUS_ROUTES.sync, { ...req }),
     startSession: (req) =>
-      devicePost<FocusSessionStartResponse>(deps, FOCUS_ROUTES.sessionStart, req),
+      devicePost<FocusSessionStartResponse>(deps, FOCUS_ROUTES.sessionStart, { ...req }),
     terminalSession: (req) =>
-      devicePost<FocusSessionTerminalResponse>(deps, FOCUS_ROUTES.sessionTerminal, req),
+      devicePost<FocusSessionTerminalResponse>(deps, FOCUS_ROUTES.sessionTerminal, { ...req }),
     verifyRecovery: (deviceId, token, clientOperationId) =>
       devicePost<{ verified: boolean }>(deps, FOCUS_ROUTES.recoveryVerify, {
         deviceId,

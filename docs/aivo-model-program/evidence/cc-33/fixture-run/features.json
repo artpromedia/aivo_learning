@@ -1,0 +1,74 @@
+{
+  "candidateKeys": [
+    "eligible",
+    "features",
+    "gradeBand",
+    "reasonCodes",
+    "skillId",
+    "viaFallback"
+  ],
+  "computedAt": "decision-time",
+  "denylistCategories": [
+    "demographic",
+    "disability",
+    "diagnosis",
+    "iep_504",
+    "protected_trait",
+    "school_district_shortcut",
+    "precise_geography",
+    "free_text",
+    "post_outcome",
+    "identifier"
+  ],
+  "digest": "sha256:dca3bba8f811796b6d1bda10451eccc918b28a00311c59f3d80b7c745dec5e3e",
+  "features": [
+    {
+      "computedAt": "decision-time",
+      "description": "has_unresolved_barrier: 1 when an access barrier is open on this skill (deprioritises; never an ability signal; binary by contract \u2014 a count is a disability proxy)",
+      "hi": 1.0,
+      "kind": "binary",
+      "lo": 0.0,
+      "name": "barriers"
+    },
+    {
+      "computedAt": "decision-time",
+      "description": "1 when eligibility came from the nearest-band fallback pass",
+      "hi": 1.0,
+      "kind": "binary",
+      "lo": 0.0,
+      "name": "fallback"
+    },
+    {
+      "computedAt": "decision-time",
+      "description": "4\u00b7p\u00b7(1-p) over decision-time mastery p; 0 when mastery is unmeasured",
+      "hi": 1.0,
+      "kind": "continuous",
+      "lo": 0.0,
+      "name": "informativeness"
+    },
+    {
+      "computedAt": "decision-time",
+      "description": "decision-time P(skill mastered) from governed learner state; 0 when unmeasured",
+      "hi": 1.0,
+      "kind": "continuous",
+      "lo": 0.0,
+      "name": "mastery"
+    },
+    {
+      "computedAt": "decision-time",
+      "description": "1 when the skill was served in the recent window",
+      "hi": 1.0,
+      "kind": "binary",
+      "lo": 0.0,
+      "name": "recency"
+    }
+  ],
+  "order": [
+    "barriers",
+    "fallback",
+    "informativeness",
+    "mastery",
+    "recency"
+  ],
+  "schemaVersion": "aivo-policy-features/2.0.0"
+}

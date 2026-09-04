@@ -45,12 +45,9 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
   DB_ROOT,
-  REPO_ROOT,
   bookkeepingCount,
-  createAdapter,
   diffSnapshots,
   firstDumpDifference,
-  loadJournal,
   migrateWithDrizzle,
   applyJournalRange,
   pgDumpSchema,
@@ -144,6 +141,7 @@ async function main() {
   if (skipped.length) {
     for (const s of skipped) log(`  (skipped ${s.table}: ${s.reason})`);
   }
+  const windowTags = plan.windowTags;
   const fixtures = sys.fixtures();
   const baselineSnap = await snapshotSchema(adapter);
   const baselineDump = args.pglite || !url ? null : pgDumpSchema(url);
@@ -170,7 +168,7 @@ async function main() {
   };
   /** table -> { delta, tag, corroborate } for tags inside this run's window. */
   const declaredDeltas = {};
-  for (const tag of plan.newTags) {
+  for (const tag of windowTags) {
     for (const [tbl, decl] of Object.entries(DECLARED_SEEDED_DELTAS[tag] ?? {})) {
       const rows = await adapter.query(decl.probe);
       const delta = Number(rows?.[0]?.n ?? 0);
@@ -224,8 +222,6 @@ async function main() {
   if (args.system === "packages-db") checkSchemaDrift();
 
   // ---- (d) rollback the window through the reviewed down files --------------
-  const { entries } = loadJournal(sys.journalDir);
-  const windowTags = entries.slice(plan.baseline).map((e) => e.tag);
   let executedDownTags = [];
   if (args.pglite) {
     // Local dry-run: same reviewed down files, generic runner (real-runner
@@ -326,6 +322,7 @@ async function main() {
           baseline: plan.baseline,
           rollbackWindow: plan.window,
           newMigrations: plan.newTags,
+          windowMigrations: plan.windowTags,
           exercisedDownMigrations: executedDownTags,
           seededRows: seeded,
           skippedFixtureTables: skipped,

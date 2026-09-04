@@ -1,12 +1,12 @@
 /**
- * Personalized Lesson Explainer — native renderer (ADR 0017; design
+ * Personalized Lesson Explainer, native renderer (ADR 0017; design
  * §8–§9 phone/tablet, §14 states, §22 approved copy).
  *
  * Same behavioural contract as the web ExplainerCard, on the canonical
  * runtime: the server owns the storyboard + ledger (via the shared
  * useLessonSession slice); this file only renders one honest presentation
  * per state. Narration is expo-speech through @mobile/speak (the platform
- * TTS path — no media dependency, no autoplay: audio starts only from the
+ * TTS path, no media dependency, no autoplay: audio starts only from the
  * Watch tap). Captions default on. "Start lesson" stays OUTSIDE the card
  * (the WelcomeCard actions below it), so the lesson is always one action
  * away in every state. Switch scanning reaches every control via
@@ -111,15 +111,13 @@ export function ExplainerCardNative(props: ExplainerCardNativeProps) {
   }
 
   // ---- playing ----------------------------------------------------------
+  // The persistent one-tap skip lives INSIDE the player chrome (board 2g):
+  // moved there, not duplicated here, so it is visible in every player state
+  // and reports the state it was actually pressed in.
   if (view === "playing") {
     return (
       <View style={[s.card, { backgroundColor: tutor.tint, borderColor: tutor.border }]}>
         <ExplainerPlayerNative {...props} script={script} />
-        <ScanTarget onActivate={() => onSkip("playing")} label={t("skip")}>
-          <Pressable accessibilityRole="button" onPress={() => onSkip("playing")} style={s.skipInline}>
-            <Text style={s.skipInlineText}>{t("skip")}</Text>
-          </Pressable>
-        </ScanTarget>
       </View>
     );
   }
@@ -209,7 +207,7 @@ export function ExplainerCardNative(props: ExplainerCardNativeProps) {
 // Player
 // ---------------------------------------------------------------------------
 
-/** OS reduce-motion signal — wins even when the profile pref is unset. */
+/** OS reduce-motion signal: wins even when the profile pref is unset. */
 function useOsReducedMotion(): boolean {
   const [reduced, setReduced] = React.useState(false);
   React.useEffect(() => {
@@ -233,6 +231,7 @@ function ExplainerPlayerNative({
   reducedMotion: reducedMotionPref,
   tablet,
   onComplete,
+  onSkip,
   onEvent,
 }: ExplainerCardNativeProps & { script: ExplainerScript }) {
   const t = useTranslations("learner.lesson.explainer");
@@ -336,9 +335,42 @@ function ExplainerPlayerNative({
   const stageHeight = Math.round((stageWidth * 9) / 16);
   const progressPct = total > 0 ? Math.min(100, (playheadMs / total) * 100) : 0;
 
+  // Global start of each scene, for the scene-chip strip's exact seeks.
+  const sceneStarts = React.useMemo(() => {
+    let offset = 0;
+    return script.scenes.map((entry) => {
+      const start = offset;
+      offset += entry.durationMs;
+      return start;
+    });
+  }, [script]);
+
+  // The state skip reports is the state the player was ACTUALLY in.
+  const skipNow = React.useCallback(() => {
+    onSkip(playing && !done ? "playing" : "paused");
+  }, [onSkip, playing, done]);
+
   return (
     <View accessibilityLabel={t("a11yPlayer", { tutor: tutor.name })}>
-      {/* ---- dark stage (16:9 contain — essential visuals never crop) ---- */}
+      {/* ---- persistent skip: in the chrome, always visible, one tap ----- */}
+      <View style={s.playerHead}>
+        <ScanTarget onActivate={skipNow} label={t("skipToLesson")}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={skipNow}
+            testID="explainer-skip-persistent"
+            style={s.skipPersistent}
+          >
+            <Text style={[s.skipPersistentText, { color: tutor.color }]}>{t("skipToLesson")} →</Text>
+          </Pressable>
+        </ScanTarget>
+        {reducedMotion ? (
+          <Text style={s.rmChip} testID="explainer-reduced-motion-chip">
+            {t("reducedMotionOn")}
+          </Text>
+        ) : null}
+      </View>
+      {/* ---- dark stage (16:9 contain, essential visuals never crop) ---- */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={playing ? t("pause") : t("play")}
@@ -439,9 +471,39 @@ function ExplainerPlayerNative({
         </ScanTarget>
       </View>
 
-      <View style={s.metaRow} accessibilityLiveRegion="polite">
-        <Text style={s.metaScene}>{t("sceneOf", { current: scene.index + 1, total: script.scenes.length, label: scene.label })}</Text>
+      {/* Scene indicator: the polite announcement is the scene line ALONE (a
+          real state change); the per-second countdown is plain text beside it
+          so a screen reader is never fed a ticking clock. */}
+      <View style={s.metaRow}>
+        <Text style={s.metaScene} accessibilityLiveRegion="polite">
+          {t("sceneOf", { current: scene.index + 1, total: script.scenes.length, label: scene.label })}
+        </Text>
         <Text style={s.metaRemaining}>{t("remaining", { seconds: remaining })}</Text>
+      </View>
+
+      {/* Scene chips: one per scene, current one marked, each an exact seek. */}
+      <View style={s.sceneStrip} accessibilityLabel={t("sceneStrip")}>
+        {script.scenes.map((entry, i) => {
+          const active = i === scene.index;
+          return (
+            <ScanTarget key={entry.id} onActivate={() => seekTo(sceneStarts[i])} label={t("sceneNumber", { n: i + 1 })}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                onPress={() => seekTo(sceneStarts[i])}
+                testID={`explainer-scene-chip-${i + 1}`}
+                style={[
+                  s.sceneStripBtn,
+                  active && { borderColor: tutor.color, backgroundColor: tutor.tint },
+                ]}
+              >
+                <Text style={[s.sceneStripBtnText, active && { color: tutor.color }]}>
+                  {t("sceneNumber", { n: i + 1 })} · {entry.label}
+                </Text>
+              </Pressable>
+            </ScanTarget>
+          );
+        })}
       </View>
 
       <ScanTarget onActivate={() => setTranscriptOpen((o) => !o)} label={t("transcript")}>
@@ -467,10 +529,10 @@ function ExplainerPlayerNative({
 }
 
 // ---------------------------------------------------------------------------
-// Scenes (typed deterministic visuals — text/math never left to pixels)
+// Scenes (typed deterministic visuals: text/math never left to pixels)
 // ---------------------------------------------------------------------------
 
-function SceneViewNative({
+export function SceneViewNative({
   scene,
   localMs,
   reducedMotion,
@@ -484,7 +546,13 @@ function SceneViewNative({
   tutorColor: string;
 }) {
   const beats = scene.cues.filter((c) => localMs >= c.atMs).length;
-  const shown = (index: number) => (reducedMotion ? beats > 0 : beats > index);
+  // Reduced motion is a CUT, not a collapse: reveals stay keyed to the same
+  // narration beats in both motion modes, so the reduced variant is the same
+  // content on the same rhythm. Staged groups clamp their reveal step to the
+  // last narration beat, so a group with more items than cues never leaves
+  // the extras invisible forever.
+  const lastBeat = Math.max(0, scene.cues.length - 1);
+  const shown = (index: number) => beats > Math.min(index, lastBeat);
   const visual = scene.visual;
 
   return (
@@ -566,7 +634,9 @@ function SceneViewNative({
       {visual?.type === "codeTrace" && shown(0) ? (
         <View style={s.codeWrap}>
           {visual.blocks.map((block, i) => (
-            <View key={`${block}-${i}`} style={[s.codeBlock, beats > i && !reducedMotion && { borderColor: EXPLAINER.accent }]}>
+            // A color change is not motion: the reached-block highlight stays
+            // under reduced motion instead of silently losing the trace.
+            <View key={`${block}-${i}`} style={[s.codeBlock, beats > Math.min(i, lastBeat) && { borderColor: EXPLAINER.accent }]}>
               <Text style={s.codeText}>{i + 1}  {block}</Text>
             </View>
           ))}
@@ -617,18 +687,26 @@ function TranscriptBlockList({
 }) {
   return (
     <View style={s.transcriptList}>
-      {transcript.map((block) => (
-        <View
-          key={block.sceneId}
-          style={[s.transcriptBlock, block.sceneId === activeSceneId && { borderLeftColor: tutorColor, borderLeftWidth: 3 }]}
-          accessibilityLabel={`${block.label}. ${block.text}`}
-        >
-          <Text style={[s.transcriptLabel, { color: tutorColor }]}>
-            {fmtClock(block.startMs)} · {block.label}
-          </Text>
-          <Text style={s.transcriptText}>{block.text}</Text>
-        </View>
-      ))}
+      {transcript.map((block) => {
+        const active = block.sceneId === activeSceneId;
+        return (
+          <View
+            key={block.sceneId}
+            testID={active ? "explainer-transcript-active" : "explainer-transcript-line"}
+            style={[s.transcriptBlock, active && { borderLeftColor: tutorColor, borderLeftWidth: 3 }]}
+            accessible
+            accessibilityLabel={`${block.label}. ${block.text}`}
+            // The line under the playhead is marked for assistive tech, the
+            // native equivalent of the web rail's aria-current.
+            accessibilityState={{ selected: active }}
+          >
+            <Text style={[s.transcriptLabel, { color: tutorColor }]}>
+              {fmtClock(block.startMs)} · {block.label}
+            </Text>
+            <Text style={s.transcriptText}>{block.text}</Text>
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -665,8 +743,13 @@ const s = StyleSheet.create({
   failedLine: { fontFamily: FONT.body, fontSize: 13.5, color: C.ink, fontWeight: "700", marginBottom: 8 },
   ghostBtn: { minHeight: 48, borderWidth: 1, borderRadius: RADIUS.md, backgroundColor: C.card, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 8, alignSelf: "flex-start" },
   ghostBtnText: { fontWeight: "800", fontSize: 13 },
-  skipInline: { minHeight: 48, justifyContent: "center", alignSelf: "flex-start", paddingHorizontal: 6, marginTop: 6 },
-  skipInlineText: { fontWeight: "800", fontSize: 13, color: C.muted },
+  playerHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8, flexWrap: "wrap" },
+  skipPersistent: { minHeight: 48, justifyContent: "center", borderWidth: 1, borderColor: C.border, borderRadius: 999, backgroundColor: C.card, paddingHorizontal: 14 },
+  skipPersistentText: { fontWeight: "800", fontSize: 13.5 },
+  rmChip: { fontSize: 11.5, fontWeight: "800", color: C.muted, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, overflow: "hidden" },
+  sceneStrip: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
+  sceneStripBtn: { minHeight: 44, justifyContent: "center", borderWidth: 1, borderColor: C.border, borderRadius: 999, backgroundColor: C.card, paddingHorizontal: 12 },
+  sceneStripBtnText: { fontWeight: "800", fontSize: 12, color: C.muted },
   completedHead: { flexDirection: "row", alignItems: "center", gap: 10 },
   completedEmoji: { fontSize: 26 },
   completedLine: { flex: 1, fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 16, color: C.ink },
@@ -716,8 +799,9 @@ const s = StyleSheet.create({
   pausedText: { color: "#fff", fontWeight: "800", fontSize: 14, backgroundColor: "rgba(10,8,20,0.75)", borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8, overflow: "hidden" },
   captionWrap: { position: "absolute", left: 0, right: 0, bottom: "6%", alignItems: "center", paddingHorizontal: 12 },
   captionScrim: { borderRadius: 6, paddingHorizontal: 10, paddingVertical: 5, maxWidth: "92%" },
-  captionText: { color: "#fff", fontSize: 15, fontWeight: "700", textAlign: "center", lineHeight: 20 },
-  captionTextLarge: { fontSize: 18, lineHeight: 24 },
+  // Captions never render below the 15px floor (board 2g); large text steps up.
+  captionText: { color: "#fff", fontSize: 16, fontWeight: "700", textAlign: "center", lineHeight: 21 },
+  captionTextLarge: { fontSize: 19, lineHeight: 25 },
 
   controlsRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 },
   playBtn: { width: 48, height: 48, borderRadius: 999, alignItems: "center", justifyContent: "center" },

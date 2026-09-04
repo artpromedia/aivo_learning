@@ -1,0 +1,18 @@
+{
+  "approvedAtUtc": "2026-09-02T04:57:27Z",
+  "approver": "u-legal-a",
+  "kind": "legal_rights",
+  "rationale": "Reviewed the licence snapshot.",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:e914aa6dbdcf014a6e22f989a6284f0640d3ff62b8d78548ac044860db20b43d",
+    "signature": "100f728a57c703c9b0806994815a3d73a5ecc72e5a9755b11b1bde650d37e6fc",
+    "signedAt": "2026-09-02T04:57:27Z",
+    "signer": "u-legal-a"
+  },
+  "snapshotDigest": "sha256:aaec9dafaf4e51270546d38a850a7267985f6829fad53c20d06bcd5a5750ea84",
+  "snapshotId": "raw-224878d67081aed8f9fe03bd3e71f5a6",
+  "sourceCardId": "gb-dfe-nc-2014",
+  "sourceCardVersion": "2014-09-01"
+}

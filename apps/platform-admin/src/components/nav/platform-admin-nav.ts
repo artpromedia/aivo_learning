@@ -16,130 +16,137 @@ import {
  * (the old two-groups-share-`settings` React-key/NAV_ICONS collision is gone:
  * Integrations health now carries its own `integrations` navKey, and account
  * Settings moved out of the sidebar into the topbar operator menu).
+ *
+ * i18n (unified language system, wave 6): the registry holds IDENTIFIERS only.
+ * Display labels live in the message catalogs — `shell.nav.groups.<groupKey>`
+ * and `shell.nav.items.<navKey>` — and are resolved at the server boundary
+ * (PlatformShell) via {@link localizeNavGroups}, so ids are what code compares
+ * and translated labels are what operators read. Never translate a value that
+ * is compared.
  */
 export interface PlatformNavItem {
   navKey: string;
-  label: string;
   href: string;
   icon: LucideIcon;
 }
 export interface PlatformNavGroup {
-  label: string;
+  /** Stable id → catalog key `shell.nav.groups.<groupKey>`. Never displayed raw. */
+  groupKey: string;
   items: PlatformNavItem[];
 }
 
 export const PLATFORM_NAV: PlatformNavGroup[] = [
   {
-    label: "Command Center",
+    groupKey: "commandCenter",
     items: [
-      { navKey: "overview", label: "Overview", href: "/platform", icon: LayoutDashboard },
-      { navKey: "system-health", label: "System health", href: "/platform/system-health", icon: Activity },
+      { navKey: "overview", href: "/platform", icon: LayoutDashboard },
+      { navKey: "system-health", href: "/platform/system-health", icon: Activity },
       // Public status page operations (WS5): status-page-svc's component /
       // incident / maintenance store — what families see on the status page.
-      { navKey: "status-page", label: "Status page", href: "/platform/status", icon: Megaphone },
-      { navKey: "jobs", label: "Background jobs", href: "/platform/jobs", icon: ListChecks },
+      { navKey: "status-page", href: "/platform/status", icon: Megaphone },
+      { navKey: "jobs", href: "/platform/jobs", icon: ListChecks },
     ],
   },
   {
     // Intelligence Operations (design handoff): operational control over the
     // content-and-model pipeline — source sync → review → publication →
     // rights → datasets → campaigns → evals → deployments → policy → alerts.
-    label: "Intelligence Operations",
+    groupKey: "intelligence",
     items: [
-      { navKey: "intel-overview", label: "Overview", href: "/platform/intel", icon: Radar },
-      { navKey: "intel-sources", label: "Curriculum Sources", href: "/platform/intel/sources", icon: Library },
-      { navKey: "intel-sync", label: "Sync Runs", href: "/platform/intel/sync", icon: RefreshCcw },
-      { navKey: "intel-review", label: "Curriculum Review", href: "/platform/intel/review", icon: GitCompare },
+      { navKey: "intel-overview", href: "/platform/intel", icon: Radar },
+      { navKey: "intel-sources", href: "/platform/intel/sources", icon: Library },
+      { navKey: "intel-sync", href: "/platform/intel/sync", icon: RefreshCcw },
+      { navKey: "intel-review", href: "/platform/intel/review", icon: GitCompare },
       // "Coverage" was a permanent 404 in the sidebar of all seven platform
       // roles — /platform/intel/coverage has no route file. Either the
       // console exists or the item does not (admin-estate finding 12); the
       // destination-parity suite now enforces the choice. Jurisdiction
       // coverage is read on the intel overview and drills into Sources.
-      { navKey: "intel-licenses", label: "Licenses", href: "/platform/intel/licenses", icon: Scale },
-      { navKey: "intel-datasets", label: "Training Data", href: "/platform/intel/datasets", icon: Database },
-      { navKey: "intel-campaigns", label: "Training Campaigns", href: "/platform/intel/campaigns", icon: FlaskConical },
-      { navKey: "intel-evals", label: "Evaluations", href: "/platform/intel/evals", icon: ShieldCheck },
-      { navKey: "intel-deployments", label: "Deployments", href: "/platform/intel/deployments", icon: Ship },
-      { navKey: "intel-policy", label: "Adaptive Policy", href: "/platform/intel/policy", icon: Route },
-      { navKey: "intel-alerts", label: "Alerts & Audit", href: "/platform/intel/alerts", icon: BellRing },
+      { navKey: "intel-licenses", href: "/platform/intel/licenses", icon: Scale },
+      { navKey: "intel-datasets", href: "/platform/intel/datasets", icon: Database },
+      { navKey: "intel-campaigns", href: "/platform/intel/campaigns", icon: FlaskConical },
+      { navKey: "intel-evals", href: "/platform/intel/evals", icon: ShieldCheck },
+      { navKey: "intel-deployments", href: "/platform/intel/deployments", icon: Ship },
+      { navKey: "intel-policy", href: "/platform/intel/policy", icon: Route },
+      { navKey: "intel-alerts", href: "/platform/intel/alerts", icon: BellRing },
     ],
   },
   {
-    label: "Customers & Revenue",
+    groupKey: "customers",
     items: [
-      { navKey: "tenants", label: "Tenants & districts", href: "/platform/tenants", icon: Building2 },
-      { navKey: "provision", label: "Provision", href: "/platform/provision", icon: Wand2 },
-      { navKey: "pilots", label: "Pilots", href: "/platform/pilots", icon: Rocket },
-      { navKey: "seats", label: "Seat enforcement", href: "/platform/seats", icon: Armchair },
-      { navKey: "billing", label: "Global billing", href: "/platform/billing", icon: CreditCard },
-      { navKey: "subscriptions", label: "Subscriptions", href: "/platform/subscriptions", icon: ReceiptText },
-      { navKey: "coupons", label: "Coupons & promotions", href: "/platform/coupons", icon: TicketPercent },
-      { navKey: "padwaitlist", label: "AIVO Pad waitlist", href: "/platform/pad-waitlist", icon: Tablet },
-      { navKey: "collaboration-limits", label: "Collaboration limits", href: "/platform/collaboration-limits", icon: SlidersHorizontal },
+      { navKey: "tenants", href: "/platform/tenants", icon: Building2 },
+      { navKey: "provision", href: "/platform/provision", icon: Wand2 },
+      { navKey: "pilots", href: "/platform/pilots", icon: Rocket },
+      { navKey: "seats", href: "/platform/seats", icon: Armchair },
+      { navKey: "billing", href: "/platform/billing", icon: CreditCard },
+      { navKey: "subscriptions", href: "/platform/subscriptions", icon: ReceiptText },
+      { navKey: "coupons", href: "/platform/coupons", icon: TicketPercent },
+      { navKey: "padwaitlist", href: "/platform/pad-waitlist", icon: Tablet },
+      { navKey: "collaboration-limits", href: "/platform/collaboration-limits", icon: SlidersHorizontal },
     ],
   },
   {
-    label: "Learning & Content",
+    groupKey: "learning",
     items: [
-      { navKey: "learners", label: "Learners", href: "/platform/learners", icon: GraduationCap },
-      { navKey: "content", label: "Global content", href: "/platform/content", icon: BookOpen },
-      { navKey: "curriculum-mappings", label: "Curriculum mappings", href: "/platform/curriculum-mappings", icon: MapPinned },
+      { navKey: "learners", href: "/platform/learners", icon: GraduationCap },
+      { navKey: "content", href: "/platform/content", icon: BookOpen },
+      { navKey: "curriculum-mappings", href: "/platform/curriculum-mappings", icon: MapPinned },
       // Curriculum alignment ops: ingestion parse queues, cross-tenant
       // coverage/fallback aggregates, stale sources, low-confidence drafts.
-      { navKey: "curriculum-ops", label: "Curriculum ops", href: "/platform/curriculum-ops", icon: BookOpenCheck },
+      { navKey: "curriculum-ops", href: "/platform/curriculum-ops", icon: BookOpenCheck },
       // ADR 0014 (board 1i): readiness/sync/generation operational health —
       // source-mode counters, outbox backlog, certification scorecards.
-      { navKey: "generation-health", label: "Baseline & Generation health", href: "/platform/generation-health", icon: Gauge },
+      { navKey: "generation-health", href: "/platform/generation-health", icon: Gauge },
     ],
   },
   {
-    label: "Platform Operations",
+    groupKey: "operations",
     items: [
       // Full notification feed (D-04): every operator's own read/dismiss state
       // over the platform signal feed; the topbar bell's "View all" target.
-      { navKey: "notifications", label: "Notifications", href: "/platform/notifications", icon: BellRing },
-      { navKey: "feature-flags", label: "Feature flags", href: "/platform/feature-flags", icon: Flag },
+      { navKey: "notifications", href: "/platform/notifications", icon: BellRing },
+      { navKey: "feature-flags", href: "/platform/feature-flags", icon: Flag },
       // Versioned configuration changes (draft → validate → diff → justify →
       // step-up → apply/schedule → receipt), split out of Settings so that
       // changing how the platform behaves is never a plain form save.
-      { navKey: "platform-config", label: "Platform configuration", href: "/platform/config", icon: SlidersHorizontal },
-      { navKey: "emails", label: "Email delivery", href: "/platform/emails", icon: Mail },
+      { navKey: "platform-config", href: "/platform/config", icon: SlidersHorizontal },
+      { navKey: "emails", href: "/platform/emails", icon: Mail },
       // AIVO Focus operational health (Phase 19): sessions/failure queues,
       // entitlement + store-reconciliation visibility, step-up-gated
       // cross-tenant release. PII-safe: opaque ids only at platform scope.
-      { navKey: "focus-ops", label: "Focus Ops", href: "/platform/focus-ops", icon: LockKeyhole },
+      { navKey: "focus-ops", href: "/platform/focus-ops", icon: LockKeyhole },
       // Classroom Sync fleet health (design A1, ADR 0044) — its own navKey
       // (command-center spec §3): unique React keys, its own icon, and a
       // doc-03 matrix row (read for every family, matching the de-facto
       // behavior it had while riding the `settings` key).
-      { navKey: "integrations", label: "Integrations health", href: "/platform/integrations", icon: Cable },
+      { navKey: "integrations", href: "/platform/integrations", icon: Cable },
     ],
   },
   {
-    label: "Trust & Governance",
+    groupKey: "trust",
     items: [
-      { navKey: "security", label: "Security ops", href: "/platform/security", icon: ShieldAlert },
-      { navKey: "ai-governance", label: "AI governance", href: "/platform/ai-governance", icon: BrainCircuit },
+      { navKey: "security", href: "/platform/security", icon: ShieldAlert },
+      { navKey: "ai-governance", href: "/platform/ai-governance", icon: BrainCircuit },
       // Tutor Agent Operations (design program Phase 5): the 14-tutor
       // readiness matrix over tutor-svc's REAL agent-ops API — per-tutor
       // pause/resume/kill/restore, sanitised decision traces. Renders only
       // instrumented signals; missing ones say "not yet instrumented".
-      { navKey: "tutor-ops", label: "Tutor operations", href: "/platform/tutor-ops", icon: Bot },
-      { navKey: "model-readiness", label: "Model readiness", href: "/platform/model-readiness", icon: Layers },
-      { navKey: "compliance", label: "Compliance", href: "/platform/compliance", icon: ClipboardCheck },
-      { navKey: "audit", label: "Global audit", href: "/platform/audit", icon: ScrollText },
-      { navKey: "impersonation", label: "Impersonation", href: "/platform/impersonation", icon: UserCog },
+      { navKey: "tutor-ops", href: "/platform/tutor-ops", icon: Bot },
+      { navKey: "model-readiness", href: "/platform/model-readiness", icon: Layers },
+      { navKey: "compliance", href: "/platform/compliance", icon: ClipboardCheck },
+      { navKey: "audit", href: "/platform/audit", icon: ScrollText },
+      { navKey: "impersonation", href: "/platform/impersonation", icon: UserCog },
       // The export job queue. Every sensitive extract in the control plane is
       // an asynchronous, policy-checked, audited job that lands here — there is
       // no synchronous "download everything" button anywhere.
-      { navKey: "exports", label: "Exports", href: "/platform/exports", icon: FileDown },
+      { navKey: "exports", href: "/platform/exports", icon: FileDown },
     ],
   },
   {
-    label: "Administration",
+    groupKey: "administration",
     items: [
-      { navKey: "access", label: "Access & roles", href: "/platform/access", icon: KeyRound },
-      { navKey: "support", label: "Support", href: "/platform/support", icon: LifeBuoy },
+      { navKey: "access", href: "/platform/access", icon: KeyRound },
+      { navKey: "support", href: "/platform/support", icon: LifeBuoy },
     ],
   },
 ];
@@ -152,20 +159,40 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
  */
 export const OPERATOR_MENU_ITEM = {
   navKey: "settings",
-  label: "Settings & integrations",
   href: "/platform/settings",
   icon: Settings2,
 } as const;
 
-/** A serialisable nav item (no icon) for crossing the server→client boundary. */
+/** A serialisable nav item (no icon; label already TRANSLATED at the server
+ *  boundary) for crossing the server→client boundary. */
 export interface SerializableNavItem {
   navKey: string;
   label: string;
   href: string;
 }
 export interface SerializableNavGroup {
+  /** Stable id (compared, e.g. collapse persistence) — never displayed. */
+  groupKey: string;
+  /** Translated display label. */
   label: string;
   items: SerializableNavItem[];
+}
+
+/** Minimal translate signature — next-intl's `t` (server or client) satisfies it. */
+export type NavTranslator = (key: string) => string;
+
+/**
+ * Resolve display labels for role-filtered nav groups from the `shell` catalog
+ * namespace. Ids stay ids (`groupKey`/`navKey` are compared downstream); the
+ * translated label is attached as data, so client chrome renders it without
+ * ever re-deriving copy from an identifier.
+ */
+export function localizeNavGroups(groups: PlatformNavGroup[], t: NavTranslator): SerializableNavGroup[] {
+  return groups.map((g) => ({
+    groupKey: g.groupKey,
+    label: t(`nav.groups.${g.groupKey}`),
+    items: g.items.map((it) => ({ navKey: it.navKey, label: t(`nav.items.${it.navKey}`), href: it.href })),
+  }));
 }
 
 /**
@@ -204,8 +231,9 @@ export type CreateIntent = keyof typeof CREATE_INTENTS;
 
 /** Quick-action launcher entries for the command palette, each tied to a console. */
 export interface PaletteAction {
+  /** Stable id → catalog key `shell.palette.actions.<actionKey>`. */
+  actionKey: string;
   navKey: string;
-  label: string;
   href: string;
   /** Requires manage access on the console to appear. */
   manage?: boolean;
@@ -213,9 +241,9 @@ export interface PaletteAction {
 export const PALETTE_ACTIONS: PaletteAction[] = [
   // Org provisioning is the guided wizard (atomic tenant + seats + first-admin
   // invite).
-  { navKey: "provision", label: "Provision organization", href: "/platform/provision", manage: true },
-  { navKey: "access", label: "Invite operator", href: "/platform/access?new=operator", manage: true },
-  { navKey: "security", label: "Open security incident", href: "/platform/security?new=incident", manage: true },
-  { navKey: "settings", label: "Generate API key", href: "/platform/settings?new=key" },
-  { navKey: "padwaitlist", label: "Review Pad deposits", href: "/platform/pad-waitlist?tab=Deposits" },
+  { actionKey: "provision", navKey: "provision", href: "/platform/provision", manage: true },
+  { actionKey: "inviteOperator", navKey: "access", href: "/platform/access?new=operator", manage: true },
+  { actionKey: "openIncident", navKey: "security", href: "/platform/security?new=incident", manage: true },
+  { actionKey: "generateKey", navKey: "settings", href: "/platform/settings?new=key" },
+  { actionKey: "reviewPadDeposits", navKey: "padwaitlist", href: "/platform/pad-waitlist?tab=Deposits" },
 ];

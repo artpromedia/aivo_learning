@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-cbse-academic-curriculum-2025-26",
+  "version": "2025-26",
+  "level": "collection",
+  "title": "CBSE Academic Unit — 'Curriculum for the Academic Year 2025-26' (cbseacademic.nic.in/curriculum_2026.html): Secondary Curriculum (IX-X) and Senior Secondary (XI-XII) subject PDFs under /web_material/CurriculumMain26/; superseded for 2026-27; No terms-of-use or copyright policy page located on cbse.gov.in or cbseacademic.nic.in (footer '© 2025 CBSE Academic Unit' only; robots.txt HTTP 404 on both hosts)",
+  "authority": {
+    "name": "Central Board of Secondary Education (CBSE)",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "Central Board of Secondary Education",
+  "jurisdictionPath": [
+    "IN"
+  ],
+  "language": "en-IN",
+  "additionalLanguages": [
+    "hi-IN"
+  ],
+  "sourceUrl": "https://cbseacademic.nic.in/curriculum_2026.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:43:54Z",
+    "httpStatus": 200,
+    "finalUrl": "https://cbseacademic.nic.in/curriculum_2026.html",
+    "contentSha256": "67d3197d1b57e05d531b8412418768326553be6dc6a7f3a269e0f031a4bac3fc",
+    "contentLength": 30249,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-cbse-academic-curriculum-2026",
+      "sha256": "67d3197d1b57e05d531b8412418768326553be6dc6a7f3a269e0f031a4bac3fc"
+    },
+    "etag": "\"27683598fcb4db1:0\"",
+    "lastModified": "Thu, 24 Apr 2025 09:38:11 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms-of-use or copyright policy page located on cbse.gov.in or cbseacademic.nic.in (footer '© 2025 CBSE Academic Unit' only; robots.txt HTTP 404 on both hosts)",
+    "url": "https://cbseacademic.nic.in/curriculum_2026.html",
+    "snapshot": {
+      "sha256": "67d3197d1b57e05d531b8412418768326553be6dc6a7f3a269e0f031a4bac3fc",
+      "retrievedAtUtc": "2026-09-01T23:43:54Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-cbse-academic-curriculum-2026",
+        "sha256": "67d3197d1b57e05d531b8412418768326553be6dc6a7f3a269e0f031a4bac3fc"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://cbseacademic.nic.in/robots.txt",
+      "snapshotSha256": "8c5e162cc4ad0b203061fcf8dc1edd08d46a3455bf0c544d2459818f0c3799d6",
+      "note": "robots.txt HTTP 404"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Per-subject syllabus PDFs (e.g. Curriculum_Sec_2025-26.pdf, English_LL_2025-26.pdf) not retrieved; in-document notices unverified",
+      "status": "unresolved",
+      "scope": "web_material/CurriculumMain26/"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

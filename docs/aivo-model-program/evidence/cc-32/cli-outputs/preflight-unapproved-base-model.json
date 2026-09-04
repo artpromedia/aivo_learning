@@ -1,0 +1,71 @@
+{
+  "env": {
+    "AIVO_TRAINING_RECEIPT_KEY_V1": "<synthetic test key, present>"
+  },
+  "exitCode": 1,
+  "invocation": "python ml/scripts/train_kt.py preflight --release <redacted-path>/release/releases/aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0 --store local:<redacted-path>/release/store --base-model hub/kt-base",
+  "output": {
+    "checks": [
+      {
+        "check": "signing-key",
+        "detail": "AIVO_TRAINING_RECEIPT_KEY_V<N> present",
+        "status": "PASS"
+      },
+      {
+        "check": "release-store",
+        "detail": "local store opened",
+        "status": "PASS"
+      },
+      {
+        "check": "release-family",
+        "detail": "family=aivo_kt_event_sequences",
+        "status": "PASS"
+      },
+      {
+        "check": "release-purpose",
+        "detail": "purpose=kt_policy_research",
+        "status": "PASS"
+      },
+      {
+        "check": "release-verified",
+        "detail": "receipt signature, shards, indexes and artifacts verified",
+        "status": "PASS"
+      },
+      {
+        "check": "release-approved",
+        "detail": "legal_rights + educational_data approvals verified",
+        "status": "PASS"
+      },
+      {
+        "check": "release-lineage-clean",
+        "detail": "no deleted-records / revoked-source flag on the release",
+        "status": "PASS"
+      },
+      {
+        "check": "base-model-approved",
+        "detail": "hub/kt-base is NOT on APPROVED_BASE_MODELS (empty)",
+        "status": "HOLD"
+      },
+      {
+        "check": "accelerator",
+        "detail": "CPU target: fixture / machinery run only",
+        "status": "PASS"
+      },
+      {
+        "check": "bkt-comparator",
+        "detail": "mastery-svc BKT imported by path",
+        "status": "PASS"
+      }
+    ],
+    "cli": "train_kt/1.1.0",
+    "modelId": "aivo-kt",
+    "note": "READY means the machinery can run here; a CPU run is never a PASS for a GPU/production gate",
+    "recordCount": 48,
+    "releaseId": "aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0",
+    "releaseManifestDigest": "sha256:87989d9fecd88d512c7b703822977799333fb6a6ebb844043c2e1eec9381dd0a",
+    "shadowKillSwitch": "off",
+    "status": "HOLD",
+    "target": "cpu"
+  },
+  "stderrTail": ""
+}

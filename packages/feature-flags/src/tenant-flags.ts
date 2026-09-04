@@ -19,6 +19,7 @@
 import {
   ENTERPRISE_FLAG_ENV_VARS,
   FOCUS_FLAG_KEYS,
+  enterpriseKillSwitchEnvVar,
   isFocusGloballyKilled,
   resolveEnterpriseFlags,
   readBooleanFromSource,
@@ -45,7 +46,9 @@ export interface TenantFlagResolver {
 }
 
 export function killSwitchEnvVar(key: EnterpriseFlagKey): string {
-  return `AIVO_KILL_${ENTERPRISE_FLAG_ENV_VARS[key].replace(/^AIVO_FEATURE_/, "")}`;
+  // One derivation, owned by the base resolver (which now applies the kill
+  // layer itself so bare resolveEnterpriseFlags callers honor it too).
+  return enterpriseKillSwitchEnvVar(key);
 }
 
 export function isValidFlagKey(key: string): key is EnterpriseFlagKey {

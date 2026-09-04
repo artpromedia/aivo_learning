@@ -1,0 +1,223 @@
+# Secure model intake — repository-local gates (Prompt 02).
+#
+# Everything in this workflow runs WITHOUT GPUs, network model downloads,
+# or credentials: acquisition-policy tests over synthetic fixtures, the
+# offline synthetic dry-run training smoke, scorecard/suite schema
+# validation, and receipt verification. GPU qualification lives in
+# model-intake-gpu-qualification.yml, which reports BLOCKED_REAL_ENV when
+# the required runner/secrets are absent — never a silent skip.
+name: model-intake
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ml/**"
+      - ".github/workflows/model-intake.yml"
+  pull_request:
+    paths:
+      - "ml/**"
+      - ".github/workflows/model-intake.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  acquisition-policy-tests:
+    name: Acquisition policy + dataset release gates (synthetic, no network)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ml/requirements-dev.txt
+      - name: Install test toolchain (no torch needed for the gates)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ml/requirements-dev.txt
+      - name: Acquisition + release-gate + governance suites
+        run: |
+          ( cd ml && python -m pytest -q \
+              tests/test_acquisition.py \
+              tests/test_release_gates.py \
+              tests/test_bakeoff_training_promotion.py \
+              tests/test_bakeoff_candidate_registry.py \
+              tests/test_bakeoff_ladder.py \
+              tests/test_bakeoff_offline_load.py \
+              tests/test_bakeoff_plan.py )
+
+  offline-training-smoke:
+    name: Offline synthetic training smoke (dry run, no GPU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AIVO_TRAINING_RECEIPT_KEY_V1: ci-smoke-signing-key-not-a-secret
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ml/requirements-dev.txt
+      - name: Install test toolchain
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ml/requirements-dev.txt
+      - name: Acquire a synthetic local repo end-to-end, verify offline, dry-run train
+        run: |
+          set -euo pipefail
+          python - <<'PYEOF'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, "ml/src")
+          from safetensors.numpy import save_file
+          import numpy as np
+
+          rev = "a" * 40
+          repo = Path("/tmp/aivo-smoke/repos/Acme/Tiny") / rev
+          repo.mkdir(parents=True)
+          (repo / "config.json").write_text(json.dumps({"model_type": "tiny", "hidden_size": 8}))
+          (repo / "tokenizer_config.json").write_text(json.dumps({"tokenizer_class": "PreTrainedTokenizerFast"}))
+          (repo / "tokenizer.json").write_text(json.dumps({"version": "1.0"}))
+          (repo / "README.md").write_text("# synthetic smoke model\n")
+          (repo / "LICENSE.txt").write_text("synthetic license text\n")
+          (repo / "NOTICE.txt").write_text("synthetic notice\n")
+          save_file({"w": np.zeros((2, 2), dtype=np.float32)}, str(repo / "model.safetensors"))
+
+          from aivo_ml.acquisition import AcquisitionPolicy, LocalDirProvider, acquire, verify_cache
+          snapshot, receipt = acquire(
+              {"candidateId": "cand-smoke", "provider": "huggingface", "modelRef": "hf:Acme/Tiny"},
+              LocalDirProvider(Path("/tmp/aivo-smoke/repos")),
+              AcquisitionPolicy(),
+              Path("/tmp/aivo-smoke/cache"),
+              revision=rev,
+          )
+          assert snapshot["approvalState"] == "metadata_unverified"
+          assert receipt.validate() == []
+          snap_dir = Path("/tmp/aivo-smoke/cache/models/huggingface/Acme/Tiny") / rev
+          assert verify_cache(snap_dir) == [], "offline re-verification failed"
+          Path("/tmp/aivo-smoke/snapshot.json").write_text(json.dumps(snapshot, indent=2))
+          print("acquisition smoke OK:", snapshot["snapshotId"])
+          PYEOF
+          python ml/scripts/acquire_base_model.py verify \
+            --cache-dir "/tmp/aivo-smoke/cache/models/huggingface/Acme/Tiny/$(python -c 'print("a"*40)')"
+      - name: Dry-run QLoRA plan (the DEFAULT mode) refuses nothing silently
+        run: |
+          set -euo pipefail
+          python - <<'PYEOF'
+          import sys
+          sys.path.insert(0, "ml/src")
+          from aivo_ml.acquisition.receipts import sign_document
+          from aivo_ml.training.qlora import QLoRAConfig, run_qlora
+
+          receipt_payload = {
+              "datasetName": "aivo-ali-sft-pedagogy", "datasetVersion": "smoke",
+              "releasedAt": "2026-08-28T00:00:00Z", "outcome": "released", "issues": [],
+              "artifactDigests": {}, "datasetManifestDigest": "sha256:" + "d" * 64,
+          }
+          receipt_payload["signature"] = sign_document(receipt_payload, "ci-smoke")
+          config = QLoRAConfig(
+              adapter_name="aivo-ali-pedagogy-v0.1",
+              architecture_family="qwen3_5",
+              base_snapshot_dir="/tmp/aivo-smoke/snapshot",
+              base_weights_digest="sha256:" + "b" * 64,
+              base_approval_state="metadata_unverified",
+              dataset_manifest_digest="sha256:" + "d" * 64,
+              dataset_receipt=receipt_payload,
+          )
+          plan = run_qlora(config)  # dry run is the default
+          assert plan["status"] == "dry_run", plan["status"]
+          assert plan["signature"] is not None
+          # A REAL run from this same config must refuse (no approval, no authority).
+          refused = run_qlora(config, dry_run=False, release_authority=False)
+          assert refused["status"] == "refused"
+          print("dry-run training smoke OK")
+          PYEOF
+
+  scorecard-schema-validation:
+    name: Suite + scorecard + config schema validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate suite manifest, bake-off configs, candidate specs, SFT/DPO configs
+        run: |
+          set -euo pipefail
+          python - <<'PYEOF'
+          import json, re, sys
+          from pathlib import Path
+          sys.path.insert(0, "ml/src")
+          from aivo_ml.evals.aivo_ali import AIVO_ALI_SUITE_VERSION, all_categories, load_suite
+          from aivo_ml.training.qlora import validate_adapter_name
+
+          manifest = load_suite()
+          # Exact by design: the count is a drift tripwire, so a taxonomy change
+          # must be a deliberate edit here. 62 == aivo-ali-eval/1.1.0, which added
+          # the vision half of the suite to the 57 of 1.0.0.
+          assert len(all_categories(manifest)) == 62, "category taxonomy drifted"
+          for path in Path("ml/configs/bakeoff").glob("*.json"):
+              config = json.loads(path.read_text())
+              assert config["suiteVersion"] == AIVO_ALI_SUITE_VERSION, path
+              spec = Path(config["candidateSpec"])
+              assert spec.is_file(), f"missing candidate spec: {spec}"
+              candidate = json.loads(spec.read_text())
+              # The intake contract (676978fd): the INPUT revision is pinned in the
+              # committed spec — full 40-hex, with recorded provenance — so the
+              # acquisition fetches exactly the reviewed bytes. What a committed
+              # spec must NEVER carry is acquisition OUTPUT: snapshot identity or
+              # digests, which only the real acquisition may capture.
+              assert re.fullmatch(r"[0-9a-f]{40}", candidate.get("revision") or ""), \
+                  f"{spec}: revision must be a pinned full 40-hex commit sha"
+              assert candidate.get("revisionProvenance"), \
+                  f"{spec}: a pinned revision requires recorded provenance"
+              captured = candidate.get("capturedFromSnapshot") or {}
+              for field in ("snapshotId", "weightsDigest", "licenseTextDigest"):
+                  assert not captured.get(field), \
+                      f"{spec}: committed {field} would fake an acquisition"
+              assert candidate["approvalState"] == "metadata_unverified", spec
+          for path in Path("ml/configs/sft").glob("*.json"):
+              raw = json.loads(path.read_text())
+              assert validate_adapter_name(raw["adapterName"]) == [], path
+              assert raw["outputs"]["format"] == "safetensors-only", path
+              assert raw["outputs"]["mergeIntoBase"] is False, path
+          for path in Path("ml/configs/dpo").glob("*.json"):
+              raw = json.loads(path.read_text())
+              assert raw["outputs"]["separateReceipt"] is True, path
+              assert all(v is False for v in raw["preconditions"].values()), \
+                  f"{path}: DPO preconditions must not be pre-asserted in the repo"
+          print("schema validation OK")
+          PYEOF
+
+  receipt-verification:
+    name: Receipt + signature verification suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ml/requirements-dev.txt
+      - name: Install test toolchain
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ml/requirements-dev.txt
+      - name: Training + acquisition receipt suites
+        run: |
+          ( cd ml && python -m pytest -q tests/test_receipts.py \
+              tests/test_acquisition.py -k "receipt or sign or credential" )

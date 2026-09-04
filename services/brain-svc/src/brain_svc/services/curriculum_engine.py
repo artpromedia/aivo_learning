@@ -44,6 +44,7 @@ def _catalogue_subject(subject: str) -> str:
     s = (subject or "").strip().lower()
     return _CATALOGUE_SUBJECT.get(s, s)
 
+
 SCOPE_SEQUENCE_SYSTEM = """You are AIVO's Scope & Sequence Generator — an expert in building personalized learning progressions aligned to educational standards.
 
 Given a learner's current mastery levels, curriculum framework, and grade level, generate a term-by-term scope and sequence that:
@@ -80,9 +81,8 @@ async def extract_curriculum_standards(
         district_id=district_id,
     )
     allowed = sorted(valid_codes) if valid_codes else []
-    allowed_block = (
-        "Authoritative catalogue codes (use ONLY these): "
-        + (", ".join(allowed) if allowed else "(none available)")
+    allowed_block = "Authoritative catalogue codes (use ONLY these): " + (
+        ", ".join(allowed) if allowed else "(none available)"
     )
 
     user_prompt = f"""Scaffold the authoritative curriculum standards for this learner context:
@@ -92,10 +92,10 @@ Standards Code: {standards_code}
 Subject: {subject}
 Grade Level: {grade_level}
 Functioning Level: {functioning_level}
-{f'State: {state}' if state else ''}
-{f'District: {district_id}' if district_id else ''}
-{f'Country: {country}' if country else ''}
-{f'Region: {region}' if region else ''}
+{f"State: {state}" if state else ""}
+{f"District: {district_id}" if district_id else ""}
+{f"Country: {country}" if country else ""}
+{f"Region: {region}" if region else ""}
 
 {allowed_block}
 
@@ -143,7 +143,7 @@ Respond with JSON:
         )
         data = _parse_llm_json(result, "standards")
     except Exception as e:
-        logger.error(f"Curriculum extraction failed: {e}")
+        logger.error("Curriculum extraction failed: %s", type(e).__name__)
         return {"error": str(e), "framework": framework, "subject": subject}
 
     return _validate_standards(data, valid_codes)
@@ -158,7 +158,9 @@ def _validate_standards(data: dict, valid_codes: set[str] | None) -> dict:
     if not isinstance(data, dict) or not isinstance(data.get("standards"), list):
         return data
     if valid_codes is None:
-        rejected = [{"code": s.get("code"), "reason": "catalogue_unavailable"} for s in data["standards"]]
+        rejected = [
+            {"code": s.get("code"), "reason": "catalogue_unavailable"} for s in data["standards"]
+        ]
         data["standards"] = []
         data["validation"] = {"catalogue_available": False, "rejected": rejected}
         return data
@@ -225,7 +227,7 @@ Respond with JSON:
         )
         return _parse_llm_json(result, "scope_sequence")
     except Exception as e:
-        logger.error(f"Scope & sequence generation failed: {e}")
+        logger.error("Scope & sequence generation failed: %s", type(e).__name__)
         return {"error": str(e), "subject": subject}
 
 
@@ -270,7 +272,7 @@ Respond with a JSON array of topic objects:
             return parsed
         return parsed.get("topics", [])
     except Exception as e:
-        logger.error(f"Topic sequence generation failed: {e}")
+        logger.error("Topic sequence generation failed: %s", type(e).__name__)
         return []
 
 
@@ -283,5 +285,5 @@ def _parse_llm_json(result: dict, context: str):
             content = content.split("```")[1].split("```")[0]
         return json.loads(content.strip())
     except (json.JSONDecodeError, IndexError) as e:
-        logger.warning(f"Failed to parse LLM JSON for {context}: {e}")
+        logger.warning("Failed to parse LLM JSON for %s: %s", context, type(e).__name__)
         return {"raw_response": result["content"], "parse_error": str(e)}

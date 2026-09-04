@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "cee-national-standards-financial-literacy",
+  "version": "page-attempt-2026-09-01",
+  "level": "collection",
+  "title": "Council for Economic Education National Standards for Financial Literacy / Economics — resource URLs redirected to policy-advocacy or answered HTTP 404; '©2026 by Council for Economic Education. All rights reserved.'",
+  "authority": {
+    "name": "Council for Economic Education",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Council for Economic Education",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.councilforeconed.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:17Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.councilforeconed.org/policy-advocacy/",
+    "contentSha256": "45bd80d66e2de7e4427b50f9fcaa627ff78d76062ea66b177ae6054bc2a53bdc",
+    "contentLength": 221756,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/45bd80d66e2de7e4427b50f9fcaa627ff78d76062ea66b177ae6054bc2a53bdc",
+      "sha256": "45bd80d66e2de7e4427b50f9fcaa627ff78d76062ea66b177ae6054bc2a53bdc"
+    },
+    "lastModified": "Tue, 01 Sep 2026 19:20:40 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "©2026 by Council for Economic Education. All rights reserved. — standards page not located",
+    "url": "https://www.councilforeconed.org/policy-advocacy/",
+    "snapshot": {
+      "sha256": "45bd80d66e2de7e4427b50f9fcaa627ff78d76062ea66b177ae6054bc2a53bdc",
+      "retrievedAtUtc": "2026-09-01T22:27:17Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/45bd80d66e2de7e4427b50f9fcaa627ff78d76062ea66b177ae6054bc2a53bdc",
+        "sha256": "45bd80d66e2de7e4427b50f9fcaa627ff78d76062ea66b177ae6054bc2a53bdc"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.councilforeconed.org/robots.txt",
+      "snapshotSha256": "717d52937e84ce58442acd6960c169d7f551e0d70e3920f42e6cb571d39ba449"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

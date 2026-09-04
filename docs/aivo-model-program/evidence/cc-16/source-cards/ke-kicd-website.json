@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ke-kicd-website",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Kenya Institute of Curriculum Development (kicd.ac.ke) — CBC materials (curriculum designs PP1–Grade 12, SNE designs, approved course materials 'Orange Book'), curriculum reform (BECF, National Curriculum Policy), Kenya Education Cloud; footer '© 2026 Kenya Institute of Curriculum Development. All Rights Reserved'; FAQ offers purchase of materials from the KICD bookshop; no open licence",
+  "authority": {
+    "name": "Kenya Institute of Curriculum Development (KICD) — authority_id ke-kicd",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Kenya Institute of Curriculum Development (KICD)",
+  "jurisdictionPath": [
+    "KE"
+  ],
+  "language": "en-KE",
+  "additionalLanguages": [
+    "sw-KE"
+  ],
+  "sourceUrl": "https://kicd.ac.ke/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:04:09Z",
+    "httpStatus": 200,
+    "finalUrl": "https://kicd.ac.ke/",
+    "contentSha256": "acf36fde4f3c11ce580e84eab96ed6cee597c0bc94496069700f2f03b8b42cdb",
+    "contentLength": 67145,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/acf36fde4f3c11ce580e84eab96ed6cee597c0bc94496069700f2f03b8b42cdb",
+      "sha256": "acf36fde4f3c11ce580e84eab96ed6cee597c0bc94496069700f2f03b8b42cdb"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence stated — footer '© 2026 Kenya Institute of Curriculum Development. All Rights Reserved'; KICD Act No. 4 of 2013; Kenya Copyright Act 2001 protects government works; explicit written grant required",
+    "url": "https://kicd.ac.ke/",
+    "snapshot": {
+      "sha256": "acf36fde4f3c11ce580e84eab96ed6cee597c0bc94496069700f2f03b8b42cdb",
+      "retrievedAtUtc": "2026-09-01T23:04:09Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/acf36fde4f3c11ce580e84eab96ed6cee597c0bc94496069700f2f03b8b42cdb",
+        "sha256": "acf36fde4f3c11ce580e84eab96ed6cee597c0bc94496069700f2f03b8b42cdb"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://kicd.ac.ke/robots.txt",
+      "snapshotSha256": "78040c57c6fcb0dc941c3f0a33871654a165f29f7ef0051a5b4d114971fd186e",
+      "note": "kicd.ac.ke/robots.txt: 'User-agent: * / Disallow: /wp-admin/ / Allow: /wp-admin/admin-ajax.php'; curriculum-design PDFs are embedded from drive.google.com (Google Drive terms govern any download)"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

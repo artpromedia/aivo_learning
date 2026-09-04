@@ -1,0 +1,16 @@
+# The reviewer's probes A (rights widening via scope link), B (tampered reuse) and D (answer-key
+# abbreviations) re-run against the final pipeline by cc25_fix3_evidence.py (synthetic cards,
+# test key, no mocks). Probe C (ancestor narrowing) was already correct and is covered by
+# test_training_channel_only_ever_carries_decided_training_candidates.
+PROBE A (two REJECTED custom-terms text descendants, one matched scope): trainingEligible=False excludedSourceIds=[]
+  issue: descendant-card-ineligible-and-unlocatable:fx-two-rhyme@2026-01:ambiguous-licenceIdentifier-link:custom-terms:descendants:2:matched-scopes:1: no assetUrl matches an asset reference and no matched thirdPartyExclusions scope names it (sourceId) or links to it one-to-one by licenceIdentifier; a text descendant may be any paragraph, so every channel is withheld for the whole object
+  issue: descendant-card-ineligible-and-unlocatable:fx-two-song@2026-01:ambiguous-licenceIdentifier-link:custom-terms:descendants:2:matched-scopes:1: no assetUrl matches an asset reference and no matched thirdPartyExclusions scope names it (sourceId) or links to it one-to-one by licenceIdentifier; a text descendant may be any paragraph, so every channel is withheld for the whole object
+  counts: training=0 referenceText=0 quarantine=3
+  training texts: []
+  reference texts: []
+PROBE B (tampered output + rewritten receipt digest): REFUSED derived-version-exists-with-invalid-signature; derived-version-exists-with-invalid-signature
+  RIVER still in the tampered file (nothing rewritten): True
+PROBE D (abbreviated answer / teacher markers): training texts:
+    Adding two numbers means putting two groups together and counting the 
+    Q1. Three apples and one more apple. How many apples are there?
+  exclusions: [["assessment_or_answer_key", "answer-marker-in-text:Ans:"], ["assessment_or_answer_key", "answer-marker-in-text:Key:"], ["assessment_or_answer_key", "answer-marker-in-text:Solution:"], ["teacher_only", "teacher-only-marker:For teachers:"], ["teacher_only", "teacher-only-marker:Teacher's answer"]]

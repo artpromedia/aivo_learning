@@ -9,10 +9,12 @@ Usage in a FastAPI main.py:
     from observability_middleware import add_observability
     add_observability(app, service_name="ai-svc")
 """
+
 from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 import uuid
 from collections import defaultdict
@@ -22,7 +24,41 @@ from fastapi import FastAPI, Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.types import ASGIApp
 
+from .log_redaction import RedactingFilter, install_log_redaction
+
 SENSITIVE_KEY_RE_PARTS = ["token", "key", "secret", "password", "credential", "auth"]
+
+# CC-10: metric labels and request logs must never carry a stable
+# identifier. The label is the MATCHED ROUTE TEMPLATE whenever the router
+# matched one (``/api/ai/speech-buddy/sessions/:session_id/turn`` — a closed
+# vocabulary by construction); only an unmatched path (404s, probes) falls
+# back to ``normalize_path_label``, which replaces identifier-shaped
+# segments (UUIDs, long hex, numeric, opaque tokens) by ``:id``. The opaque
+# token branch requires a digit or an uppercase letter so hyphenated route
+# words (``generate-discovery-chapter``, ``evaluation-evidence-summary``)
+# are never mistaken for ids.
+_ID_SEGMENT_RE = re.compile(
+    r"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+    r"|[0-9a-fA-F]{16,}"
+    r"|\d+"
+    r"|(?=[A-Za-z0-9_-]*[0-9A-Z])[A-Za-z0-9_-]{24,})$"
+)
+_ROUTE_PARAM_RE = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)(?::[^}]*)?\}")
+
+
+def normalize_path_label(path: str) -> str:
+    """Collapse identifier-shaped segments so a path is a route template."""
+    parts = path.split("/")
+    return "/".join(":id" if part and _ID_SEGMENT_RE.match(part) else part for part in parts)
+
+
+def route_label(request: Request) -> str:
+    """The matched route's template (``{param}`` → ``:param``), or the
+    normalized raw path when no route matched."""
+    template = getattr(request.scope.get("route"), "path", None)
+    if isinstance(template, str) and template:
+        return _ROUTE_PARAM_RE.sub(lambda m: ":" + m.group(1), template)
+    return normalize_path_label(request.url.path)
 
 
 def _sanitize(data: object, depth: int = 0) -> object:
@@ -31,7 +67,9 @@ def _sanitize(data: object, depth: int = 0) -> object:
     if isinstance(data, list):
         return [_sanitize(v, depth + 1) for v in data]
     return {
-        k: "[REDACTED]" if any(p in k.lower() for p in SENSITIVE_KEY_RE_PARTS) else _sanitize(v, depth + 1)
+        k: "[REDACTED]"
+        if any(p in k.lower() for p in SENSITIVE_KEY_RE_PARTS)
+        else _sanitize(v, depth + 1)
         for k, v in data.items()
     }
 
@@ -60,6 +98,10 @@ def create_json_logger(service: str) -> logging.Logger:
     if not logger.handlers:
         handler = logging.StreamHandler()
         handler.setFormatter(JsonFormatter(service))
+        # Belt and braces: the process-wide record hook (install_log_redaction)
+        # already redacts at creation; the handler filter covers records
+        # created before the hook was installed.
+        handler.addFilter(RedactingFilter("aivo-log-redaction"))
         logger.addHandler(handler)
     logger.setLevel(logging.DEBUG)
     return logger
@@ -94,6 +136,7 @@ def export_metrics() -> str:
 
 # ── Middleware ───────────────────────────────────────────────────────────────
 
+
 class ObservabilityMiddleware(BaseHTTPMiddleware):
     def __init__(self, app: ASGIApp, service: str) -> None:
         super().__init__(app)
@@ -107,7 +150,9 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
         response = await call_next(request)
 
         duration_ms = round((time.monotonic() - start) * 1000, 2)
-        path = request.url.path
+        # Route template, never the raw path: a learner/session id in a URL
+        # segment must not become a log field or a metric label (CC-10).
+        path = route_label(request)
         method = request.method
         status = response.status_code
 
@@ -122,14 +167,23 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
             },
         )
         inc_counter("http_requests_total", {"method": method, "path": path, "status": str(status)})
-        record_histogram("http_request_duration_seconds", duration_ms / 1000, {"method": method, "path": path})
+        record_histogram(
+            "http_request_duration_seconds", duration_ms / 1000, {"method": method, "path": path}
+        )
 
         response.headers["x-request-id"] = request_id
         return response
 
 
 def add_observability(app: FastAPI, service_name: str) -> None:
-    """Add structured request logging and /metrics endpoint to a FastAPI app."""
+    """Add structured request logging and /metrics endpoint to a FastAPI app.
+
+    Also installs the process-wide log redaction hook (CC-10): every
+    LogRecord created afterwards — any logger, any handler — has raw
+    prompts/concepts/transcripts/payloads and stable learner/tenant/session
+    identifiers replaced by digests and one-way pseudonyms.
+    """
+    install_log_redaction()
     app.add_middleware(ObservabilityMiddleware, service=service_name)
 
     @app.get("/metrics", include_in_schema=False)

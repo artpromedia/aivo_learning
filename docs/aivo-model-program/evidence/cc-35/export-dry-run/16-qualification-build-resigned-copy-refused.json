@@ -1,0 +1,48 @@
+{
+  "bundleDigest": null,
+  "bundleDir": null,
+  "command": "build",
+  "exportReceipt": {
+    "artifactDigest": null,
+    "blocked": [],
+    "builder": {
+      "id": "ml/scripts/export_bundle.py",
+      "version": "1"
+    },
+    "bundleDigest": null,
+    "bundleDir": null,
+    "codeSha": "e0803bb93e7351adee808c3a1db3a6d5076fd19a",
+    "containerDigest": "not-recorded:bare-host-run",
+    "finishedAt": "2026-09-02T20:49:01Z",
+    "invocationId": "ee35dd206bcc41989293800991f0ddd7",
+    "issues": [
+      "scorecard-not-passing:FAIL",
+      "scorecard-mode-not-qualification:toy-harness-proof"
+    ],
+    "kind": "bundle-export-receipt/1",
+    "mode": "qualification",
+    "outcome": "refused",
+    "proofLimitations": [],
+    "receiptDigest": null,
+    "registrableStages": [],
+    "runDir": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/candidate-resigned",
+    "scorecardDigest": null,
+    "signature": {
+      "alg": "hmac-sha256",
+      "keyVersion": 1,
+      "payloadSha256": "sha256:1674ebcb651b7a2f9da68ef839aadfadc284d31510e0dcc0847984d213c2848a",
+      "signature": "f69f1503233a061c13f281b5232e86c9bf24a647cc55b51909dacc6512249a70",
+      "signedAt": "2026-09-02T20:49:01Z",
+      "signer": "ml/scripts/export_bundle.py"
+    },
+    "startedAt": "2026-09-02T20:49:01Z"
+  },
+  "issues": [
+    "scorecard-not-passing:FAIL",
+    "scorecard-mode-not-qualification:toy-harness-proof"
+  ],
+  "outcome": "refused",
+  "proofLimitations": [],
+  "registrableStages": null,
+  "signingKeyHeld": true
+}

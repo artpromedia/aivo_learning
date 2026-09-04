@@ -59,6 +59,13 @@ export async function POST(req: Request) {
           { status: 400 },
         );
       }
+      if (msg === "forbidden_family") {
+        // The caller guards no learners. Hidden UI is not the enforcement — this is.
+        return NextResponse.json(
+          { status: "error", code: "LANGUAGE_PREFERENCE_FORBIDDEN", hint: "Caller has no guarded learners" },
+          { status: 403 },
+        );
+      }
       throw e;
     }
 

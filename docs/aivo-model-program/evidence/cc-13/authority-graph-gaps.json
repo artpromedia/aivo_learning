@@ -1,0 +1,197 @@
+{
+ "generatedAtUtc": "2026-09-02T01:41:05Z",
+ "graphVersion": "cag-f75e67554498d8f4",
+ "note": "Authorities/publishers CC-13 needed that the CC-12 graph does not register. Proposed ids follow the graph's slug convention; nothing here is asserted into the graph.",
+ "gaps": [
+  {
+   "proposedAuthorityId": "us-ngss",
+   "displayName": "Next Generation Science Standards (NGSS Lead States)",
+   "jurisdictionPath": [
+    "US"
+   ],
+   "authorityType": "consortium",
+   "parentAuthorityId": "us-ed",
+   "frameworkFamilyId": "us-ngss",
+   "version": {
+    "edition": "2013-04",
+    "effectiveFrom": "2013-04-01",
+    "evidence": "registered_only — nextgenscience.org unreachable (Imperva challenge); pack matrix SRC-010"
+   },
+   "languages": [
+    "en-US"
+   ],
+   "usedByCards": [
+    "us-ngss-2013"
+   ]
+  },
+  {
+   "proposedAuthorityId": "us-pr-de",
+   "displayName": "Puerto Rico Department of Education (Departamento de Educación)",
+   "jurisdictionPath": [
+    "US",
+    "US-PR"
+   ],
+   "authorityType": "territory",
+   "parentAuthorityId": "us-ed",
+   "version": {
+    "edition": "unspecified",
+    "evidence": "not discovered — territories are absent from the CC-12 graph, so CC-13 enumerated none"
+   },
+   "languages": [
+    "es-PR",
+    "en-US"
+   ],
+   "usedByCards": []
+  },
+  {
+   "proposedAuthorityId": "us-gu-gdoe",
+   "displayName": "Guam Department of Education",
+   "jurisdictionPath": [
+    "US",
+    "US-GU"
+   ],
+   "authorityType": "territory",
+   "parentAuthorityId": "us-ed",
+   "version": {
+    "edition": "unspecified",
+    "evidence": "not discovered"
+   },
+   "languages": [
+    "en-US"
+   ],
+   "usedByCards": []
+  },
+  {
+   "proposedAuthorityId": "us-vi-vide",
+   "displayName": "U.S. Virgin Islands Department of Education",
+   "jurisdictionPath": [
+    "US",
+    "US-VI"
+   ],
+   "authorityType": "territory",
+   "parentAuthorityId": "us-ed",
+   "version": {
+    "edition": "unspecified",
+    "evidence": "not discovered"
+   },
+   "languages": [
+    "en-US"
+   ],
+   "usedByCards": []
+  },
+  {
+   "proposedAuthorityId": "us-as-asdoe",
+   "displayName": "American Samoa Department of Education",
+   "jurisdictionPath": [
+    "US",
+    "US-AS"
+   ],
+   "authorityType": "territory",
+   "parentAuthorityId": "us-ed",
+   "version": {
+    "edition": "unspecified",
+    "evidence": "not discovered"
+   },
+   "languages": [
+    "en-US",
+    "sm"
+   ],
+   "usedByCards": []
+  },
+  {
+   "proposedAuthorityId": "us-mp-pss",
+   "displayName": "CNMI Public School System",
+   "jurisdictionPath": [
+    "US",
+    "US-MP"
+   ],
+   "authorityType": "territory",
+   "parentAuthorityId": "us-ed",
+   "version": {
+    "edition": "unspecified",
+    "evidence": "not discovered"
+   },
+   "languages": [
+    "en-US"
+   ],
+   "usedByCards": []
+  },
+  {
+   "proposedAuthorityId": "us-dodea",
+   "displayName": "Department of Defense Education Activity",
+   "jurisdictionPath": [
+    "US"
+   ],
+   "authorityType": "district",
+   "parentAuthorityId": "us-ed",
+   "version": {
+    "edition": "unspecified",
+    "evidence": "not discovered"
+   },
+   "languages": [
+    "en-US"
+   ],
+   "usedByCards": []
+  }
+ ],
+ "scopeGaps": [
+  {
+   "id": "official-translated-editions",
+   "promptScopeLine": "English and officially supplied translated versions",
+   "status": "HOLD — officially supplied translated editions were NOT enumerated in this wave; no translation card was issued; every card is the English edition",
+   "evidenceCaptured": [
+    {
+     "authorityId": "us-la-ldoe",
+     "language": "es",
+     "what": "official 'K-12 Louisiana Student Standards for ELA (Spanish Translation)' and '... Math (Spanish Translation)' PDFs linked on the fetched LDOE standards page (fetch key st-la-standards); HEAD 200, 737,136 B and 929,293 B, Last-Modified 2024-07-20 (fetch-log headOnlyAssets); bytes not retrieved; not carded",
+     "nextStep": "card each PDF as a document under the LA portal card with its own fingerprint; same state grant as the English edition"
+    },
+    {
+     "authorityId": "us-ca-cde",
+     "language": "es",
+     "what": "the fetched CDE standards page (st-ca-standards) lists Spanish PDFs named parent_overview_{ela,math,science}_{band}_es.pdf (parent overviews, CloudFront-hosted) and 'Desarrollo de inglés (Spanish)' eldspan.pdf (HEAD 404 on 2026-09-02) — NOT full translated editions of the standards; the earlier CSV note 'Spanish-language ELA standards PDFs' was an overstatement and is corrected",
+     "nextStep": "locate the CDE-published Spanish editions (if any) by human browsing; otherwise rely on SDCOE 'Common Core en Español'"
+    },
+    {
+     "authorityId": "us-ccss",
+     "language": "es",
+     "what": "San Diego County Office of Education 'Common Core en Español' (tr-ccss-espanol-sdcoe, HTTP 200): 'The CCSSO and the CDE are involved only in granting permission to translate the standards into Spanish'; translation managed by SDCOE (a county office, not the standards authority); the site's 'Public License' page was not fetched",
+     "nextStep": "fetch the SDCOE public licence; card as an independent wrapper under us-ccss-2010 (the CCSS Public License and robots ai-train=no still govern the underlying statements)"
+    },
+    {
+     "authorityId": "us-tx-tea",
+     "language": "es",
+     "what": "TEA ELAR subject page (tr-tx-tea-elar, HTTP 200): 'Spanish language arts and reading TEKS, Adopted 2017' — a distinct Spanish-language standard (SLAR), not a translation; '© Copyright 2026 Texas Education Agency. All Rights Reserved.'",
+     "nextStep": "card SLAR TEKS as its own (authority, source, edition, language=es) card once the TEKS pages are retrievable (TX TEKS URLs answered 404 on 2026-09-01)"
+    },
+    {
+     "authorityId": "illustrative-mathematics (publisher, not an authority)",
+     "language": "es",
+     "what": "IM K-5 first edition offers 'English with Spanish Prompts' (im-kh-k5-teacher); IM 6-8 'Spanish translation of the B assessments' © 2020 CC BY 4.0 (im-kh-68-teacher) — assessments are excluded from training by policy",
+     "nextStep": "separate (source, edition, language=es) cards if the IM first-edition HOLD is lifted"
+    },
+    {
+     "authorityId": "casel / wida (national frameworks)",
+     "language": "es",
+     "what": "CASEL framework 'available in English and Spanish' (nat-casel-framework; CASEL terms are personal non-commercial → REJECTED either way); WIDA 'Marco DALE' is a separate Spanish language-development standard, not a translation (nat-wida-eld)",
+     "nextStep": "none for training (REJECTED/HOLD parents)"
+    }
+   ],
+   "notEnumerated": "every other authority/subject (coverage CSV column official_translation_evidence = NOT_ENUMERATED); New York (nysed.gov) — publisher of Spanish translations of its learning standards per common knowledge — is UNRETRIEVED (TLS) and therefore unverified; NGSS Spanish materials unverified (captcha); Puerto Rico (Spanish-first) is not in the CC-12 graph (gap us-pr-de)",
+   "rule": "a translation is a separate (authority, source, edition, language) card; it inherits nothing from the English card's rights and needs its own retrieval evidence, licence snapshot and translator-rights determination (translations are derivative works — the translator/commissioning body may hold separate rights)"
+  }
+ ],
+ "publishersNotAuthorities": [
+  "Illustrative Mathematics",
+  "Open Up Resources",
+  "Project Gutenberg Literary Archive Foundation",
+  "CK-12",
+  "Core Knowledge Foundation",
+  "Fishtank Learning",
+  "OpenStax",
+  "PhET",
+  "OpenSciEd",
+  "federal agencies (NASA, NPS, CDC, DOE, NARA, LOC, GPO, NIST, EPA, NOAA, NEH, Census, ED/NCES)",
+  "national associations (CSTA, NCCAS, SHAPE, NCSS, CASEL, Jump$tart, CEE, Advance CTE, NCSHE, WIDA, ACTFL, ISTE)"
+ ]
+}

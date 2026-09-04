@@ -1,0 +1,969 @@
+"""
+Deterministic authority resolver (CC-12).
+
+Answers "which authority, which edition, which language, which grade scheme
+governs this learner's curriculum?" with EXACT pins — or an explicit
+``unresolved`` result that says why and what a human must select. Nothing
+here is ever inferred from a ZIP code or a country when the evidence is
+lacking.
+
+Evidence tiers, in precedence order for an in-school learner::
+
+    school pin  >  district (pin, or the district's served framework)
+                >  parent / homeschool selection  >  jurisdiction default
+
+* A **school pin** or **district pin** is an explicit
+  :class:`~curriculum_svc.jurisdiction.AuthorityPin` row.
+* A **district** without a pin is still evidence: the catalogue binds
+  approved packs to it, and those packs name ONE framework family — the
+  family's owning authority is what that district serves. Two families
+  served to one district is ambiguity, not a choice, and fails closed.
+* A **parent / homeschool selection** is an explicit ``authority_id`` in the
+  request, or a ``learner_homeschool`` pin.
+* A **jurisdiction default** exists only where the graph declares exactly
+  one governing authority for the resolved country/subdivision (Nigeria →
+  NERDC; England → DfE). Countries where standards are set sub-nationally
+  (US, GB, CA, AU, DE, IN, AE) have NO country default: without a
+  subdivision or an assignment the answer is ``selection_required`` with
+  the candidates listed.
+
+A homeschool learner never inherits a school or district pin — those tiers
+are skipped, and without a selection the result is
+``homeschool_selection_required``.
+
+Evidence from two tiers that name authorities in different countries is a
+``conflicting_assignment`` and fails closed; a lower tier overridden by a
+higher one in the same country is reported in ``overridden`` so the choice
+is auditable.
+
+Version pins: an explicit ``authority_version_id`` (a learner's historical
+pin) resolves to that edition row regardless of what is current; otherwise
+the single edition effective on ``as_of`` is chosen. Two effective editions
+is a table defect (``edition_ambiguous``), never a coin toss.
+
+Language pins: the requested language must be one the edition is published
+in (``language_unavailable`` otherwise). With no language requested, an
+edition published in exactly one language pins it; an edition published in
+several is ``language_selection_required`` — list order is not evidence of
+a learner's language of instruction, so nothing is defaulted.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field
+from datetime import date
+from typing import Any
+
+from curriculum_svc.authority_graph import (
+    Authority,
+    AuthorityEdition,
+    AuthorityGraph,
+    authority_to_dict,
+    get_graph,
+)
+from curriculum_svc.catalogue import Catalogue, District
+from curriculum_svc.frameworks import normalize_country
+from curriculum_svc.grade_schemes import (
+    BandLabelNotRecognizedError,
+    SchemeNotMappedError,
+    get_scheme,
+    is_scheme_mapped,
+)
+from curriculum_svc.jurisdiction import AuthorityPin
+
+RESOLUTION_STATUSES: tuple[str, ...] = ("resolved", "unresolved")
+
+EVIDENCE_KINDS: tuple[str, ...] = (
+    "pinned_version",
+    "school_pin",
+    "district_pin",
+    "district_catalogue",
+    "parent_selection",
+    "learner_pin",
+    "jurisdiction_default",
+    "national_default",
+)
+
+UNRESOLVED_REASONS: tuple[str, ...] = (
+    "country_missing",
+    "country_unknown",
+    "subdivision_unknown",
+    "selection_required",
+    "homeschool_selection_required",
+    "postal_code_malformed",
+    "postal_code_not_mapped",
+    "district_unknown",
+    "district_multiple_frameworks",
+    "authority_unknown",
+    "authority_not_selectable",
+    "conflicting_assignment",
+    "pinned_version_unknown",
+    "no_edition_effective",
+    "edition_ambiguous",
+    "language_unavailable",
+    "language_selection_required",
+    "grade_scheme_unmapped",
+    "grade_band_unrecognized",
+)
+
+SCHOOLING_MODES: tuple[str, ...] = ("in_school", "homeschool", "hybrid", "not_in_school")
+
+CoverageFn = Callable[..., dict[str, Any]]
+
+
+@dataclass(frozen=True)
+class ResolveRequest:
+    country: str | None = None
+    region: str | None = None
+    subdivision: str | None = None
+    postal_code: str | None = None
+    district_id: str | None = None
+    school_id: str | None = None
+    learner_id: str | None = None
+    #: Explicit parent / homeschool selection.
+    authority_id: str | None = None
+    #: Historical pin — resolves this exact edition row.
+    authority_version_id: str | None = None
+    schooling_mode: str | None = None
+    as_of: date | None = None
+    grade_band: str | None = None
+    language: str | None = None
+    subject: str | None = None
+
+
+@dataclass(frozen=True)
+class _Evidence:
+    tier: str  # evidence kind
+    authority: Authority
+    version_id: str | None = None
+    district: District | None = None
+    detail: str = ""
+
+
+@dataclass
+class _Jurisdiction:
+    country: str | None = None
+    subdivision: str | None = None
+    district: District | None = None
+    alias_lossy: bool = False
+    warnings: list[str] = field(default_factory=list)
+
+    @property
+    def path(self) -> tuple[str, ...]:
+        if self.country is None:
+            return ()
+        return (self.country, self.subdivision) if self.subdivision else (self.country,)
+
+
+def _candidate(a: Authority, coverage_state: str | None = None) -> dict[str, Any]:
+    return {
+        "authorityId": a.authority_id,
+        "displayName": a.display_name,
+        "authorityType": a.authority_type,
+        "jurisdictionPath": list(a.jurisdiction_path),
+        "frameworkFamilyId": a.framework_family_id,
+        "selectable": a.selectable,
+        "coverageState": coverage_state or "registered",
+    }
+
+
+def _jurisdiction_dict(graph: AuthorityGraph, j: _Jurisdiction) -> dict[str, Any] | None:
+    if j.country is None:
+        return None
+    default_id: str | None = None
+    subdivision_name: str | None = None
+    if j.subdivision and (sub := graph.subdivision(j.subdivision)) is not None:
+        default_id = sub.default_authority_id
+        subdivision_name = sub.name
+    elif (c := graph.country(j.country)) is not None:
+        default_id = c.default_authority_id
+    return {
+        "country": j.country,
+        "subdivision": j.subdivision,
+        # Display name of the ISO-3166-2 subdivision ("Minnesota"). The
+        # legacy top-level `region` field keeps the CODE ("MN") consumers
+        # persist as a state; the name lives only here.
+        "subdivisionName": subdivision_name,
+        "path": list(j.path),
+        "jurisdictionDefaultAuthorityId": default_id,
+        "districtId": j.district.id if j.district else None,
+        "districtName": j.district.name if j.district else None,
+    }
+
+
+class AuthorityResolver:
+    """Pure resolution over a graph + catalogue + explicit pins. Injected
+    dependencies keep it unit-testable with synthetic graphs."""
+
+    def __init__(
+        self,
+        graph: AuthorityGraph | None = None,
+        catalogue: Catalogue | None = None,
+        pins: Iterable[AuthorityPin] = (),
+        coverage_fn: CoverageFn | None = None,
+        today: date | None = None,
+    ) -> None:
+        self.graph = graph or get_graph()
+        self.catalogue = catalogue
+        self.pins = tuple(pins)
+        self.coverage_fn = coverage_fn
+        self.today = today or date.today()
+
+    # ── public ────────────────────────────────────────────────────────
+
+    def resolve(self, req: ResolveRequest) -> dict[str, Any]:
+        as_of = req.as_of or self.today
+        considered: list[dict[str, Any]] = []
+
+        if req.schooling_mode is not None and req.schooling_mode not in SCHOOLING_MODES:
+            return self._unresolved(
+                "selection_required",
+                [],
+                considered,
+                None,
+                f"unknown schooling mode '{req.schooling_mode}'",
+                selection_required=True,
+            )
+
+        # 0. Historical pin — exact edition row, independent of what is current.
+        if req.authority_version_id:
+            edition = self.graph.get_version(req.authority_version_id)
+            if edition is None:
+                return self._unresolved(
+                    "pinned_version_unknown",
+                    [],
+                    considered,
+                    None,
+                    f"no edition '{req.authority_version_id}' exists in the graph",
+                    selection_required=False,
+                )
+            authority = self.graph.authority(edition.authority_id)
+            jurisdiction, err = self._jurisdiction(req, considered)
+            if err is not None and err["reason"] not in ("country_missing",):
+                return err
+            jurisdiction = jurisdiction or _Jurisdiction()
+            if (
+                jurisdiction.country
+                and authority.country
+                and authority.country != jurisdiction.country
+            ):
+                jurisdiction.warnings.append(
+                    f"pinned edition belongs to {authority.country}; request said {jurisdiction.country}"
+                )
+            return self._finalize(
+                req, authority, edition, "pinned_version", jurisdiction, considered, [], as_of
+            )
+
+        # 1. Jurisdiction from country / subdivision / region / ZIP / district.
+        jurisdiction, err = self._jurisdiction(req, considered)
+        if err is not None and not (
+            req.school_id or req.district_id or req.authority_id or req.learner_id
+        ):
+            return err
+        jurisdiction = jurisdiction or _Jurisdiction()
+
+        # 2. Collect evidence tiers. Any tier may fail closed on its own
+        #    (conflicting pins, unknown district, unmapped ZIP, …).
+        school = self._pin_evidence(
+            "school_pin", self._pins_for("school", req.school_id, as_of), considered
+        )
+        if isinstance(school, dict):
+            return school
+        district = self._district_evidence(req, jurisdiction, as_of, considered)
+        if isinstance(district, dict):
+            return district
+        selection = self._selection_evidence(req, as_of, considered)
+        if isinstance(selection, dict):
+            return selection
+        default = self._default_evidence(jurisdiction, considered)
+
+        homeschool = req.schooling_mode == "homeschool"
+        tiers: list[_Evidence] = []
+        overridden: list[dict[str, Any]] = []
+        if homeschool:
+            for e in (school, district):
+                if e is not None:
+                    overridden.append(
+                        {
+                            "tier": e.tier,
+                            "authorityId": e.authority.authority_id,
+                            "why": "homeschool learners never inherit school/district curriculum",
+                        }
+                    )
+            tiers = [e for e in (selection,) if e is not None]
+        else:
+            tiers = [e for e in (school, district, selection, default) if e is not None]
+
+        if err is not None and not tiers:
+            return err
+
+        if not tiers:
+            cands = self._jurisdiction_candidates(jurisdiction) + self._framework_choices(
+                jurisdiction
+            )
+            if homeschool:
+                return self._unresolved(
+                    "homeschool_selection_required",
+                    cands,
+                    considered,
+                    jurisdiction,
+                    "a homeschool learner needs an explicit framework selection; nothing is "
+                    "inherited from a school, district, ZIP code or country",
+                    selection_required=True,
+                )
+            return self._unresolved(
+                "selection_required",
+                cands,
+                considered,
+                jurisdiction,
+                self._selection_reason(jurisdiction),
+                selection_required=True,
+            )
+
+        # 3. Cross-tier consistency: different countries fail closed.
+        chosen = tiers[0]
+        for other in tiers[1:]:
+            if _countries_conflict(chosen.authority, other.authority):
+                return self._unresolved(
+                    "conflicting_assignment",
+                    [chosen.authority, other.authority],
+                    considered,
+                    jurisdiction,
+                    f"{chosen.tier} names {chosen.authority.authority_id} "
+                    f"({chosen.authority.country or 'international'}) but {other.tier} names "
+                    f"{other.authority.authority_id} ({other.authority.country or 'international'})",
+                    selection_required=True,
+                )
+            if other.authority.authority_id != chosen.authority.authority_id:
+                overridden.append(
+                    {
+                        "tier": other.tier,
+                        "authorityId": other.authority.authority_id,
+                        "why": f"lower precedence than {chosen.tier}",
+                    }
+                )
+        if (
+            jurisdiction.country
+            and chosen.authority.country
+            and chosen.authority.country != jurisdiction.country
+            and chosen.tier != "district_catalogue"
+        ):
+            return self._unresolved(
+                "conflicting_assignment",
+                [chosen.authority],
+                considered,
+                jurisdiction,
+                f"{chosen.tier} names {chosen.authority.authority_id} in "
+                f"{chosen.authority.country} but the request's jurisdiction is {jurisdiction.country}",
+                selection_required=True,
+            )
+        if chosen.district is not None and jurisdiction.district is None:
+            jurisdiction.district = chosen.district
+
+        # 4. Edition.
+        if chosen.version_id:
+            edition = self.graph.get_version(chosen.version_id)
+            if edition is None:
+                return self._unresolved(
+                    "pinned_version_unknown",
+                    [chosen.authority],
+                    considered,
+                    jurisdiction,
+                    f"{chosen.tier} pins unknown edition '{chosen.version_id}'",
+                    selection_required=False,
+                )
+        else:
+            edition, reason = self._edition_for(chosen.authority, as_of)
+            if edition is None:
+                return self._unresolved(
+                    reason or "no_edition_effective",
+                    [chosen.authority],
+                    considered,
+                    jurisdiction,
+                    f"{chosen.authority.authority_id} has no single edition effective on {as_of.isoformat()}",
+                    selection_required=False,
+                )
+        return self._finalize(
+            req, chosen.authority, edition, chosen.tier, jurisdiction, considered, overridden, as_of
+        )
+
+    # ── evidence collection ───────────────────────────────────────────
+
+    def _jurisdiction(
+        self, req: ResolveRequest, considered: list[dict[str, Any]]
+    ) -> tuple[_Jurisdiction | None, dict[str, Any] | None]:
+        j = _Jurisdiction()
+        raw = normalize_country(req.country)
+        if not raw:
+            if req.postal_code and not req.district_id:
+                # A bare ZIP is a US lookup by convention — the ZIP is NEVER used to
+                # pick an authority; it may only name a catalogue district.
+                raw = "US"
+            else:
+                return None, self._unresolved(
+                    "country_missing",
+                    [],
+                    considered,
+                    None,
+                    "no country, district or assignment was supplied",
+                    selection_required=True,
+                )
+        alias = self.graph.alias(raw)
+        iso = alias.iso_country if alias else raw
+        if alias is not None and alias.lossy:
+            j.alias_lossy = True
+            j.warnings.append(
+                f"'{alias.alias}' is a legacy alias that collapsed several authorities: {alias.loss_reason}"
+            )
+        country = self.graph.country(iso)
+        if country is None:
+            return None, self._unresolved(
+                "country_unknown",
+                [],
+                considered,
+                None,
+                f"no curriculum authority is registered for country '{raw}'",
+                selection_required=False,
+            )
+        j.country = country.code
+
+        sub_code = (req.subdivision or "").strip().upper()
+        if sub_code:
+            sub = self.graph.subdivision(sub_code)
+            if sub is None or sub.country != country.code:
+                return None, self._unresolved(
+                    "subdivision_unknown",
+                    list(self.graph.authorities_in_country(country.code)),
+                    considered,
+                    j,
+                    f"'{req.subdivision}' is not a registered subdivision of {country.code}",
+                    selection_required=True,
+                )
+            j.subdivision = sub.code
+        elif req.region:
+            sub = self.graph.subdivision_for_region(country.code, req.region)
+            if sub is not None:
+                j.subdivision = sub.code
+            elif country.default_authority_id is None:
+                return None, self._unresolved(
+                    "subdivision_unknown",
+                    list(self.graph.authorities_in_country(country.code)),
+                    considered,
+                    j,
+                    f"region '{req.region}' is not a registered subdivision of {country.code}; "
+                    "it cannot select an authority",
+                    selection_required=True,
+                )
+            else:
+                j.warnings.append(
+                    f"region '{req.region}' is not a registered subdivision of {country.code}; "
+                    "the national default applies regardless"
+                )
+        return j, None
+
+    def _pins_for(self, scope_type: str, scope_id: str | None, as_of: date) -> list[AuthorityPin]:
+        if not scope_id:
+            return []
+        on = as_of.isoformat()
+        return sorted(
+            (
+                p
+                for p in self.pins
+                if p.scope_type == scope_type and p.scope_id == scope_id and p.is_effective_on(on)
+            ),
+            key=lambda p: (p.effective_from or "", p.authority_id),
+        )
+
+    def _pin_evidence(
+        self, tier: str, pins: list[AuthorityPin], considered: list[dict[str, Any]]
+    ) -> _Evidence | dict[str, Any] | None:
+        if not pins:
+            return None
+        if len({p.authority_id for p in pins}) > 1:
+            cands = [a for a in (self.graph.get_authority(p.authority_id) for p in pins) if a]
+            return self._unresolved(
+                "conflicting_assignment",
+                cands,
+                considered,
+                None,
+                f"{tier}: {len(pins)} effective pins name different authorities",
+                selection_required=True,
+            )
+        if len({p.authority_version_id for p in pins}) > 1:
+            # Same authority, different edition pins (or one exact edition
+            # and one "whatever is current") both effective today: an
+            # ambiguity to report, never resolved by picking the newest.
+            versions = sorted(p.authority_version_id or "(current edition)" for p in pins)
+            cands = [a for a in (self.graph.get_authority(p.authority_id) for p in pins) if a]
+            return self._unresolved(
+                "conflicting_assignment",
+                cands,
+                considered,
+                None,
+                f"{tier}: {len(pins)} effective pins name {pins[0].authority_id} with different "
+                f"editions {versions}; close one pin (effectiveTo) or remove it",
+                selection_required=True,
+            )
+        pin = pins[-1]
+        authority = self.graph.get_authority(pin.authority_id)
+        if authority is None:
+            return self._unresolved(
+                "authority_unknown",
+                [],
+                considered,
+                None,
+                f"{tier} names unknown authority '{pin.authority_id}'",
+                selection_required=True,
+            )
+        considered.append(
+            {"tier": tier, "authorityId": authority.authority_id, "scopeId": pin.scope_id}
+        )
+        return _Evidence(tier, authority, pin.authority_version_id, detail=pin.evidence_ref or "")
+
+    def _district_evidence(
+        self, req: ResolveRequest, j: _Jurisdiction, as_of: date, considered: list[dict[str, Any]]
+    ) -> _Evidence | dict[str, Any] | None:
+        district: District | None = None
+        if self.catalogue is not None:
+            if req.district_id:
+                district = self.catalogue.get_district(req.district_id)
+                if district is None:
+                    return self._unresolved(
+                        "district_unknown",
+                        [],
+                        considered,
+                        j,
+                        f"no district '{req.district_id}' exists in the catalogue",
+                        selection_required=True,
+                    )
+            elif req.postal_code and (j.country in (None, "US")):
+                try:
+                    zip5 = Catalogue.normalize_zip_code(req.postal_code)
+                except ValueError as exc:
+                    return self._unresolved(
+                        "postal_code_malformed",
+                        [],
+                        considered,
+                        j,
+                        str(exc),
+                        selection_required=True,
+                    )
+                district = self.catalogue.resolve_district_by_zip(zip5)
+                if district is None:
+                    # NEVER infer a state or authority from an unmapped ZIP.
+                    return self._unresolved(
+                        "postal_code_not_mapped",
+                        [],
+                        considered,
+                        j,
+                        f"ZIP {zip5} is not mapped to any catalogue district; no authority is inferred "
+                        "from a postal code",
+                        selection_required=True,
+                    )
+        if district is not None:
+            j.district = district
+            if j.country is None:
+                j.country = district.country
+            if j.subdivision is None:
+                sub = self.graph.subdivision_for_region(
+                    district.country, district.region or district.state
+                )
+                if sub is not None:
+                    j.subdivision = sub.code
+            if district.country != j.country:
+                return self._unresolved(
+                    "conflicting_assignment",
+                    [],
+                    considered,
+                    j,
+                    f"district '{district.id}' is in {district.country} but the request said {j.country}",
+                    selection_required=True,
+                )
+        pinned = self._pin_evidence(
+            "district_pin",
+            self._pins_for("district", district.id if district else req.district_id, as_of),
+            considered,
+        )
+        if isinstance(pinned, dict):
+            return pinned
+        if pinned is not None:
+            return _Evidence(
+                pinned.tier, pinned.authority, pinned.version_id, district, pinned.detail
+            )
+        if district is None or self.catalogue is None:
+            return None
+        families: dict[str, int] = {}
+        for pack in self.catalogue.list_packs(district_id=district.id):
+            if pack.scope == "aivo_global":
+                continue
+            fam = self.graph.family_for_legacy_code(pack.framework_code)
+            if fam is None:
+                continue
+            families[fam.family_id] = families.get(fam.family_id, 0) + 1
+        if not families:
+            considered.append(
+                {"tier": "district_catalogue", "districtId": district.id, "frameworks": []}
+            )
+            return None
+        if len(families) > 1:
+            cands = [
+                self.graph.authority(self.graph.families[f].owner_authority_id)
+                for f in sorted(families)
+            ]
+            return self._unresolved(
+                "district_multiple_frameworks",
+                cands,
+                considered,
+                j,
+                f"district '{district.id}' serves {len(families)} framework families; a school or "
+                "learner assignment must choose",
+                selection_required=True,
+            )
+        family = self.graph.families[next(iter(families))]
+        authority = self.graph.authority(family.owner_authority_id)
+        considered.append(
+            {
+                "tier": "district_catalogue",
+                "districtId": district.id,
+                "frameworks": [family.family_id],
+                "authorityId": authority.authority_id,
+            }
+        )
+        return _Evidence(
+            "district_catalogue", authority, None, district, f"packs:{family.family_id}"
+        )
+
+    def _selection_evidence(
+        self, req: ResolveRequest, as_of: date, considered: list[dict[str, Any]]
+    ) -> _Evidence | dict[str, Any] | None:
+        if req.authority_id:
+            authority = self.graph.get_authority(req.authority_id)
+            if authority is None:
+                return self._unresolved(
+                    "authority_unknown",
+                    [],
+                    considered,
+                    None,
+                    f"no authority '{req.authority_id}' exists in the graph",
+                    selection_required=True,
+                )
+            if not authority.selectable:
+                return self._unresolved(
+                    "authority_not_selectable",
+                    list(self.graph.children(authority.authority_id)),
+                    considered,
+                    None,
+                    f"'{authority.authority_id}' ({authority.authority_type}) is not a curriculum "
+                    f"authority that can be selected: {authority.notes}",
+                    selection_required=True,
+                )
+            considered.append({"tier": "parent_selection", "authorityId": authority.authority_id})
+            return _Evidence("parent_selection", authority)
+        pinned = self._pin_evidence(
+            "learner_pin", self._pins_for("learner_homeschool", req.learner_id, as_of), considered
+        )
+        return pinned
+
+    def _default_evidence(
+        self, j: _Jurisdiction, considered: list[dict[str, Any]]
+    ) -> _Evidence | None:
+        if j.country is None:
+            return None
+        tier: str
+        default_id: str | None
+        if j.subdivision:
+            sub = self.graph.subdivision(j.subdivision)
+            if sub is None or not sub.default_authority_id:
+                return None
+            tier, default_id = "jurisdiction_default", sub.default_authority_id
+        else:
+            country = self.graph.country(j.country)
+            if country is None or not country.default_authority_id:
+                return None
+            tier, default_id = "national_default", country.default_authority_id
+        a = self.graph.authority(default_id)
+        considered.append({"tier": tier, "path": list(j.path), "authorityId": a.authority_id})
+        district = self._default_district(j, a)
+        return _Evidence(tier, a, None, district)
+
+    def _default_district(self, j: _Jurisdiction, default: Authority) -> District | None:
+        """The catalogue's district scope for a jurisdiction default, if ONE
+        exists and what it serves agrees with the default.
+
+        A district found by region is a catalogue scope bucket, not learner
+        evidence, so it may only be attached where it cannot change the
+        answer: exactly one district inside the resolved jurisdiction
+        (its path equals the jurisdiction's, or — for a NATIONAL default,
+        which governs every subdivision alike — lies under it), serving
+        either nothing or the default authority's own framework family.
+        Anything else (two districts, a district serving another framework)
+        is left unattached rather than guessed. The AUTHORITY is never
+        affected by this: it was already fixed by the jurisdiction default.
+        """
+        if j.district is not None:
+            return j.district
+        if self.catalogue is None or j.country is None:
+            return None
+        matches: list[District] = []
+        for d in self.catalogue.list_districts(country=j.country):
+            sub = self.graph.subdivision_for_region(d.country, d.region or d.state)
+            path = (d.country, sub.code) if sub else (d.country,)
+            if path[: len(j.path)] != j.path:
+                continue
+            if (
+                path != j.path
+                and sub is not None
+                and sub.default_authority_id not in (None, default.authority_id)
+            ):
+                # A district under a subdivision whose OWN default differs
+                # from the national default is not this default's scope.
+                continue
+            matches.append(d)
+        if len(matches) != 1:
+            return None
+        district = matches[0]
+        for pack in self.catalogue.list_packs(district_id=district.id):
+            if pack.scope == "aivo_global":
+                continue
+            fam = self.graph.family_for_legacy_code(pack.framework_code)
+            if fam is not None and fam.owner_authority_id != default.authority_id:
+                return None
+        j.district = district
+        return district
+
+    def _jurisdiction_candidates(self, j: _Jurisdiction) -> list[Authority]:
+        if j.country is None:
+            return []
+        if j.subdivision:
+            at_path = [a for a in self.graph.authorities_at_path(j.path) if a.selectable]
+            national = [
+                a
+                for a in self.graph.authorities_in_country(j.country)
+                if len(a.jurisdiction_path) == 1
+            ]
+            seen: set[str] = set()
+            out: list[Authority] = []
+            for a in at_path + national:
+                if a.authority_id not in seen:
+                    seen.add(a.authority_id)
+                    out.append(a)
+            return out
+        return list(self.graph.authorities_in_country(j.country))
+
+    def _framework_choices(self, j: _Jurisdiction) -> list[Authority]:
+        """School-framework choices a learner in ``j`` may select: the
+        international publishers (no jurisdiction) plus the school-framework
+        rows registered for the SAME country. Another country's framework
+        choices are never offered."""
+        return [
+            a
+            for a in self.graph.school_frameworks()
+            if not a.jurisdiction_path or a.country == j.country
+        ]
+
+    def _selection_reason(self, j: _Jurisdiction) -> str:
+        if j.country is None:
+            return "no jurisdiction evidence"
+        country = self.graph.country(j.country)
+        if j.subdivision:
+            return (
+                f"{j.subdivision} has no single governing authority; a school, district or "
+                "parent selection is required"
+            )
+        reason = country.selection_required_reason if country else None
+        return reason or f"{j.country} requires an explicit authority selection"
+
+    # ── finalisation ──────────────────────────────────────────────────
+
+    def _edition_for(
+        self, authority: Authority, as_of: date
+    ) -> tuple[AuthorityEdition | None, str | None]:
+        return self.graph.edition_effective_on(authority, as_of)
+
+    def _finalize(
+        self,
+        req: ResolveRequest,
+        authority: Authority,
+        edition: AuthorityEdition,
+        evidence: str,
+        j: _Jurisdiction,
+        considered: list[dict[str, Any]],
+        overridden: list[dict[str, Any]],
+        as_of: date,
+    ) -> dict[str, Any]:
+        # Language pin: exact, or explicitly unresolved. Never the first of
+        # several — list order is not evidence of a learner's language of
+        # instruction (an English-medium and an Irish-medium school in
+        # Ireland follow the same edition in different languages).
+        languages = edition.languages or authority.languages
+        if req.language:
+            wanted = req.language.strip()
+            if wanted not in languages:
+                return self._unresolved(
+                    "language_unavailable",
+                    [authority],
+                    considered,
+                    j,
+                    f"edition {edition.version_id} is published in {list(languages)}, not '{wanted}'",
+                    selection_required=False,
+                    available_languages=list(languages),
+                )
+            language = wanted
+        elif len(languages) == 1:
+            language = languages[0]
+        else:
+            return self._unresolved(
+                "language_selection_required",
+                [authority],
+                considered,
+                j,
+                f"edition {edition.version_id} is published in {list(languages)}; the learner's "
+                "language of instruction must be selected — none is defaulted",
+                selection_required=True,
+                available_languages=list(languages),
+            )
+
+        # Grade pin.
+        scheme_id = edition.grade_scheme_id or authority.grade_scheme_id
+        mapped = is_scheme_mapped(scheme_id)
+        grade_pin: dict[str, Any] | None = None
+        bands: tuple[str, ...] | None = None
+        if req.grade_band:
+            if not mapped:
+                return self._unresolved(
+                    "grade_scheme_unmapped",
+                    [authority],
+                    considered,
+                    j,
+                    f"grade scheme '{scheme_id}' has no authored band table; '{req.grade_band}' "
+                    "cannot be pinned",
+                    selection_required=False,
+                )
+            try:
+                entry = get_scheme(scheme_id).resolve(req.grade_band)
+            except (BandLabelNotRecognizedError, SchemeNotMappedError) as exc:
+                return self._unresolved(
+                    "grade_band_unrecognized",
+                    [authority],
+                    considered,
+                    j,
+                    str(exc),
+                    selection_required=False,
+                )
+            bands = entry.bands
+            grade_pin = {
+                "requestedLabel": req.grade_band,
+                "nativeLabel": entry.label,
+                "normalizedBands": list(entry.bands),
+                "entryAge": entry.entry_age,
+                "exitAge": entry.exit_age,
+            }
+
+        # Coverage is derived for the authority that OWNS the framework family:
+        # a school-framework choice (British curriculum in a UAE school) has
+        # the coverage of the family it delegates to, never its own.
+        coverage_authority_id = authority.authority_id
+        if authority.authority_type == "school_framework" and authority.framework_family_id:
+            family = self.graph.families.get(authority.framework_family_id)
+            if family is not None:
+                coverage_authority_id = family.owner_authority_id
+        coverage: dict[str, Any] | None = None
+        if self.coverage_fn is not None:
+            coverage = self.coverage_fn(
+                coverage_authority_id,
+                version_id=edition.version_id
+                if edition.authority_id == coverage_authority_id
+                else None,
+                subject=req.subject,
+                grade_bands=bands,
+                language=None,
+            )
+
+        return {
+            "status": "resolved",
+            "evidence": evidence,
+            "authorityId": authority.authority_id,
+            "coverageAuthorityId": coverage_authority_id,
+            "authorityDisplayName": authority.display_name,
+            "authorityType": authority.authority_type,
+            "jurisdictionPath": list(authority.jurisdiction_path),
+            "frameworkFamilyId": authority.framework_family_id,
+            "legacyFrameworkCode": authority.legacy_framework_code,
+            "authorityVersionId": edition.version_id,
+            "edition": edition.edition,
+            "editionEffectiveFrom": edition.effective_from.isoformat()
+            if edition.effective_from
+            else None,
+            "editionEffectiveTo": edition.effective_to.isoformat()
+            if edition.effective_to
+            else None,
+            "editionSupersededByVersionId": edition.superseded_by_version_id,
+            "editionEvidence": edition.evidence,
+            "language": language,
+            "availableLanguages": list(languages),
+            "gradeScheme": {"schemeId": scheme_id, "mapped": mapped},
+            "gradePin": grade_pin,
+            "asOf": as_of.isoformat(),
+            "resolvedJurisdiction": _jurisdiction_dict(self.graph, j),
+            "districtId": j.district.id if j.district else None,
+            "districtName": j.district.name if j.district else None,
+            "coverage": coverage,
+            "overridden": overridden,
+            "evidenceConsidered": considered,
+            "warnings": list(j.warnings),
+            "graphVersion": self.graph.graph_version,
+        }
+
+    def _unresolved(
+        self,
+        reason: str,
+        candidates: Iterable[Authority],
+        considered: list[dict[str, Any]],
+        j: _Jurisdiction | None,
+        message: str,
+        *,
+        selection_required: bool,
+        available_languages: list[str] | None = None,
+    ) -> dict[str, Any]:
+        seen: set[str] = set()
+        cands: list[dict[str, Any]] = []
+        for a in candidates:
+            if a.authority_id in seen:
+                continue
+            seen.add(a.authority_id)
+            state = None
+            if self.coverage_fn is not None:
+                try:
+                    state = self.coverage_fn(a.authority_id).get("state")
+                except (LookupError, ValueError):
+                    # Coverage on a candidate is advisory; the candidate list
+                    # must still be complete when a cell cannot be derived.
+                    state = None
+            cands.append(_candidate(a, state))
+        return {
+            "status": "unresolved",
+            "reason": reason,
+            "selectionRequired": selection_required,
+            "candidates": cands,
+            "message": message,
+            # Non-empty only for language reasons: the languages the pinned
+            # edition is published in, so the selection can be made.
+            "availableLanguages": list(available_languages or []),
+            "resolvedJurisdiction": _jurisdiction_dict(self.graph, j) if j else None,
+            "evidenceConsidered": considered,
+            "warnings": list(j.warnings) if j else [],
+            "graphVersion": self.graph.graph_version,
+        }
+
+
+def _countries_conflict(a: Authority, b: Authority) -> bool:
+    """Two authorities conflict when both are national-scoped and disagree
+    on the country. International publishers (empty path) never conflict."""
+    if not a.jurisdiction_path or not b.jurisdiction_path:
+        return False
+    return a.country != b.country
+
+
+def authority_record(authority_id: str, graph: AuthorityGraph | None = None) -> dict[str, Any]:
+    return authority_to_dict((graph or get_graph()).authority(authority_id))

@@ -60,6 +60,11 @@ jobs:
             "feat(iep-svc,db): wave-3 integration follow-ups — transitions table, rights transfer, linked notices, unlinked observations, pack seeding + legal gate, saga re-trigger, evidence tools, exports"
             "Land the remaining design-program items: structural agent actions, adult review reads/RBAC, mobile agent UI, 8 domain patterns, tutor-ops lifecycle backend"
             "feat(data-rights+debt): licensed corpus acquisition, de-id extractor, PII/secrets scanners, TAP-15 gate parity, TAP-12 renderers"
+            # Model-program red-team session branch (87 validated commits);
+            # three subjects used comma-joined scopes before this PR ran the gate.
+            "feat(privacy,supply-chain): tenant-derived media authorization, tenant-scoped media cache, log redaction, streaming weight validation and startup tamper refusal, no-large-weights gate (cc-10 privacy/weights)"
+            "feat(platform-admin,ai-svc): console proxy workload identity for model-serving; curriculum grounding forwards district/school/language pins; mapping preview shows resolved authority or explicit unresolved reason (cc-05/cc-12 follow-ups)"
+            "fix(contracts,db): commit a consistent snapshot of the shared contract and db packages so pnpm install (prepare/tsc) succeeds again; journal migrations 0248–0254"
           )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0

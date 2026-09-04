@@ -75,6 +75,11 @@ export function FocusCenterView({
   const deviceRows = devices.status === "success" ? (devices.data ?? []) : [];
   const active = sessions.status === "success" ? (sessions.data?.active ?? []) : [];
   const history = sessions.status === "success" ? (sessions.data?.history ?? []) : [];
+  // Settled-but-unverified sessions keep their release/recovery rails: a
+  // device that may still be holding the learner is exactly what the rails
+  // exist for, and it stopped being "active" BY settling unverified.
+  const stranded = history.filter((row) => row.recoveryRequired === true);
+  const railSessions = [...active, ...stranded];
   const hasPadDevice = deviceRows.some((d) => d.managementMode === "aivo_pad" || d.entitlementSource === "device_included");
 
   return (
@@ -117,7 +122,7 @@ export function FocusCenterView({
           <FocusActiveSessionPanel
             learnerId={learnerId}
             learnerName={learnerName}
-            sessions={active}
+            sessions={railSessions}
             devices={deviceRows}
             onChanged={reloadDeviceState}
           />

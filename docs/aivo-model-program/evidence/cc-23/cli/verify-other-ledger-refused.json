@@ -1,0 +1,44 @@
+{
+  "command": "verify",
+  "computedDigest": "sha256:7eb97f8baa35c6e94be4e609afc632183dcb6115522a0901f0671aa614cc313a",
+  "envelopePinMatchesExpected": null,
+  "envelopePinnedDigest": null,
+  "envelopeStatus": "NOT_APPROVED",
+  "expectedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "issues": [
+    "envelope:status-NOT_APPROVED",
+    "ledger:digest-mismatch:sha256:40b6fde2b72d370bc936fc776816cd0f8780ab2057df4a880f29f989f7b15da3!=sha256:e27f895c27a1b2015bf95f4364b1199b51d352ad2c421060b6fff951b05cd197",
+    "cc24:plan-invalid:approvals:training-acquisition-needs-2-distinct-rights-reviewers:0",
+    "cc24:plan-invalid:approvals:empty",
+    "cc24:plan-digest-mismatch:sha256:7eb97f8baa35c6e94be4e609afc632183dcb6115522a0901f0671aa614cc313a!=sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "cc24:plan-unsigned: an unsigned plan is not a plan",
+    "policy:training-acquisition-needs-2-distinct-rights-reviewers:0",
+    "policy:routed-role-unsigned:legal-compliance",
+    "policy:routed-role-unsigned:platform-admin",
+    "policy:routed-role-unsigned:curriculum",
+    "policy:routed-role-unsigned:privacy",
+    "policy:routed-role-unsigned:ml-data",
+    "policy:approvals:empty"
+  ],
+  "keyringPresent": false,
+  "ledger": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc23-previous-bundle/source-decision-ledger.json",
+  "ledgerBound": false,
+  "ledgerDigest": "sha256:40b6fde2b72d370bc936fc776816cd0f8780ab2057df4a880f29f989f7b15da3",
+  "ledgerIssues": [
+    "ledger:digest-mismatch:sha256:40b6fde2b72d370bc936fc776816cd0f8780ab2057df4a880f29f989f7b15da3!=sha256:e27f895c27a1b2015bf95f4364b1199b51d352ad2c421060b6fff951b05cd197"
+  ],
+  "ledgerSource": "--ledger",
+  "pinSource": "out-of-band:--expected-digest",
+  "plan": "docs/aivo-model-program/evidence/cc-23/approved-acquisition-plan.json",
+  "planId": "acq-plan-first-wave-2026-09-02",
+  "planLedgerDigest": "sha256:e27f895c27a1b2015bf95f4364b1199b51d352ad2c421060b6fff951b05cd197",
+  "requiredRoles": [
+    "legal-compliance",
+    "platform-admin",
+    "curriculum",
+    "privacy",
+    "ml-data"
+  ],
+  "requiredRolesSource": "union(envelope.requiredApprovalRoles, ledger.reviewerRoles.requiredForThisPlan)",
+  "verdict": "REFUSED"
+}

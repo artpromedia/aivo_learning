@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ae-ad-adek-portal",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "Abu Dhabi Department of Education and Knowledge (ADEK) portal — adek.gov.ae/en; footer delegates Copyright / Terms to tamm.abudhabi pages that are JavaScript-rendered (retrieved HTTP 200 but no legible text); regulator, publishes no curriculum",
+  "authority": {
+    "name": "Abu Dhabi Department of Education and Knowledge",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Abu Dhabi Department of Education and Knowledge / Government of Abu Dhabi (TAMM)",
+  "jurisdictionPath": [
+    "AE",
+    "AE-AZ"
+  ],
+  "language": "en-AE",
+  "additionalLanguages": [
+    "ar-AE"
+  ],
+  "sourceUrl": "https://www.adek.gov.ae/en",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:49:17Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.adek.gov.ae/en",
+    "contentSha256": "32baf5ea61f6fe32e92780a1a0932000f9c37eb86ef5a07eb799c7bc162e2052",
+    "contentLength": 147000,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/ae-adek-home",
+      "sha256": "32baf5ea61f6fe32e92780a1a0932000f9c37eb86ef5a07eb799c7bc162e2052"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "TAMM copyright page (tamm.abudhabi/en/copyright) retrieved HTTP 200 but JavaScript-rendered — no operative text available to curl; no ADEK-specific licence located",
+    "url": "https://www.tamm.abudhabi/en/copyright",
+    "snapshot": {
+      "sha256": "6622d0399a4340cca4ea96e274346aff81c242aa775b9ff433f7bebbe388649f",
+      "retrievedAtUtc": "2026-09-02T00:01:14Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/ae-adek-tamm-copyright",
+        "sha256": "6622d0399a4340cca4ea96e274346aff81c242aa775b9ff433f7bebbe388649f"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.adek.gov.ae/robots.txt",
+      "snapshotSha256": "cce0df2225e8d10e394850c8d213f0e58b9ffce8f0e1f6ef08311bab0be3e118",
+      "note": "robots.txt: 'User-agent: * / Disallow: /sitecore' (retrieved HTTP 200) — public pages not disallowed; no API terms located"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Private-school framework choice (British / American / Indian-CBSE / IB / other) is school-level; ADEK pages describe regulation only — no curriculum content to card",
+      "status": "excluded",
+      "scope": "Education-System/Private-Schools"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

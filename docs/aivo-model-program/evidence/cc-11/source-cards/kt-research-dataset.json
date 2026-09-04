@@ -1,0 +1,75 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "kt-research-logs-2019",
+  "version": "2019-v1",
+  "level": "collection",
+  "title": "De-identified learner interaction logs (research release)",
+  "authority": {
+    "name": "Research institution (fixture)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Fixture Rights Owner (synthetic)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://fixture.example.invalid/collection",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/kt-logs",
+    "etag": "\"fx-kt-logs\"",
+    "contentSha256": "b6836a348e714e0c6b3f45ef60337f508a35b003d750b09485fba774a4836efc",
+    "contentLength": 4096,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/kt-logs",
+      "sha256": "fde3ecee6b777dd14cddf0ed916a7a8460569ab06a8900e272457e22d95670b0"
+    }
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": {
+      "sha256": "91c3d69d9583a64f682004b678f21af9ba72e3d8c59fd194d75db051e4a1a0d5",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/cc-by-4-kt",
+        "sha256": "38bbb88e8638d826342f3b101b0b8376078556a9a09652904f0d8b9e77b25eb4"
+      }
+    },
+    "termsEffectiveFrom": "2019-06-01",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc"
+    }
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "none",
+    "note": "Pseudonymous learner ids; no free text"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-21",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "privacy.child_data_possible"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

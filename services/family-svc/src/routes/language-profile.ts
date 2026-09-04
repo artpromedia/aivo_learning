@@ -548,10 +548,18 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       if (!scopes) {
         return reply.status(400).send({ code: "LOCALE_UNSUPPORTED", hint: "Unknown cascade scope" });
       }
+      const repo = makeRepo(claims);
+      // Guardianship is enforced HERE, not by the shape of the result: a caller who guards
+      // no learners gets a refusal, never an empty 200 a client could mistake for a
+      // permitted-but-quiet state. Same gate as apply, so preview cannot promise what
+      // apply would refuse. Hidden UI (the capability flag) is a courtesy, not enforcement.
+      if ((await repo.listForFamily(claims.sub)).length === 0) {
+        return reply.status(403).send({ code: "LANGUAGE_PREFERENCE_FORBIDDEN" });
+      }
       // Read-only by construction — the parent may toggle override checkboxes and
       // re-preview as often as they like without anything being written.
       return previewCascade(
-        makeRepo(claims),
+        repo,
         claims.sub,
         locale,
         scopes,
@@ -613,6 +621,10 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       }
 
       const repo = makeRepo(claims);
+      // Same guardianship gate as preview: zero guarded learners → forbidden, not a no-op.
+      if ((await repo.listForFamily(claims.sub)).length === 0) {
+        return reply.status(403).send({ code: "LANGUAGE_PREFERENCE_FORBIDDEN" });
+      }
       const actor = cascadeActor(claims);
       const result = await applyCascade({
         db,

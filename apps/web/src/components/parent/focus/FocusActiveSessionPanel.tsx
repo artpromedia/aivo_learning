@@ -146,6 +146,10 @@ function ActiveSessionRow({
 
   const deadline = new Date(session.localDeadline).getTime();
   const minutesLeft = Math.max(0, Math.ceil((deadline - now) / 60_000));
+  // A settled-but-unverified row (recoveryRequired) rides this panel because
+  // its rails are exactly what the adult needs; its header says "needs an
+  // adult", never a countdown for a session that already ended.
+  const strandedRow = session.state === "settled" && session.recoveryRequired === true;
   const claimKey = tierClaimKey(session.verifiedCapability);
   const mayClaimLock = claimKey === "claim.deviceLocked";
   const degraded =
@@ -169,9 +173,15 @@ function ActiveSessionRow({
           <span className="text-sm font-extrabold text-ink">{t(claimKey)}</span>
           <span className="rounded-pill bg-surface px-2 py-0.5 text-[11px] font-extrabold text-muted-strong">{tierLabel}</span>
         </div>
-        <span role="status" className="inline-flex items-center gap-1.5 rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">
-          <Timer className="size-3.5" aria-hidden /> {t("timeLeft", { minutes: minutesLeft })}
-        </span>
+        {strandedRow ? (
+          <span role="status" className="inline-flex items-center gap-1.5 rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-800">
+            <Timer className="size-3.5" aria-hidden /> {tAll("parent.focus.history.outcome.recovery")}
+          </span>
+        ) : (
+          <span role="status" className="inline-flex items-center gap-1.5 rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">
+            <Timer className="size-3.5" aria-hidden /> {t("timeLeft", { minutes: minutesLeft })}
+          </span>
+        )}
       </div>
       <p className="mt-1.5 text-[12.5px] text-muted">
         {t("meta", {

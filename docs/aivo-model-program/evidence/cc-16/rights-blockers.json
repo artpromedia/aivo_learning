@@ -1,0 +1,721 @@
+{
+ "generatedAtUtc": "2026-09-01T23:33:45Z",
+ "note": "One entry per card (all 57 are non-TRAINING_CANDIDATE) plus the sources that could not be carded. 'recommendedHumanClassification' is CC-16's suggestion for the reviewers; it is NOT a decision and never widens what the card evidence supports. No public PDF from Nigeria, South Africa or Kenya is presumed trainable.",
+ "summary": {
+  "cards": 57,
+  "HOLD_RIGHTS_UNCLEAR": 50,
+  "REJECTED": 7,
+  "TRAINING_CANDIDATE": 0
+ },
+ "blockers": {
+  "ng-nerdc-website": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY at most (curriculum sync) until NERDC grants training rights in writing; the e-Curriculum/LMIS portals are read-only/subscription — REJECTED for scraping",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from; third_party.excluded",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for NERDC: the New Revised BEC (Primary 1–6, JSS 1–3, 2025) and SSEC (SS 1–3, 2025) documents, the prior 9-Year BEC, the One Year Pre-Primary Curriculum, the Nigerian-language (Hausa/Igbo/Yoruba), Arabic and French curricula, and the Revised 9-Year BEC Implementation Strategy; plus an access route other than the paid read-only e-Curriculum portal",
+   "authorityContactChannelType": "NERDC — Office of the Executive Secretary / Curriculum Development Centre general enquiry channel (info@ mailbox and switchboard listed on nerdc.gov.ng contact page; no personal contact recorded)",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ng-nerdc-revised-bec-2025-index": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY at most (curriculum sync) until NERDC grants training rights in writing; the e-Curriculum/LMIS portals are read-only/subscription — REJECTED for scraping",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for NERDC: the New Revised BEC (Primary 1–6, JSS 1–3, 2025) and SSEC (SS 1–3, 2025) documents, the prior 9-Year BEC, the One Year Pre-Primary Curriculum, the Nigerian-language (Hausa/Igbo/Yoruba), Arabic and French curricula, and the Revised 9-Year BEC Implementation Strategy; plus an access route other than the paid read-only e-Curriculum portal",
+   "authorityContactChannelType": "NERDC — Office of the Executive Secretary / Curriculum Development Centre general enquiry channel (info@ mailbox and switchboard listed on nerdc.gov.ng contact page; no personal contact recorded)",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ng-nerdc-revised-ssec-2025-index": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY at most (curriculum sync) until NERDC grants training rights in writing; the e-Curriculum/LMIS portals are read-only/subscription — REJECTED for scraping",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for NERDC: the New Revised BEC (Primary 1–6, JSS 1–3, 2025) and SSEC (SS 1–3, 2025) documents, the prior 9-Year BEC, the One Year Pre-Primary Curriculum, the Nigerian-language (Hausa/Igbo/Yoruba), Arabic and French curricula, and the Revised 9-Year BEC Implementation Strategy; plus an access route other than the paid read-only e-Curriculum portal",
+   "authorityContactChannelType": "NERDC — Office of the Executive Secretary / Curriculum Development Centre general enquiry channel (info@ mailbox and switchboard listed on nerdc.gov.ng contact page; no personal contact recorded)",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ng-nerdc-curriculum-offerings-2025": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY at most (curriculum sync) until NERDC grants training rights in writing; the e-Curriculum/LMIS portals are read-only/subscription — REJECTED for scraping",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for NERDC: the New Revised BEC (Primary 1–6, JSS 1–3, 2025) and SSEC (SS 1–3, 2025) documents, the prior 9-Year BEC, the One Year Pre-Primary Curriculum, the Nigerian-language (Hausa/Igbo/Yoruba), Arabic and French curricula, and the Revised 9-Year BEC Implementation Strategy; plus an access route other than the paid read-only e-Curriculum portal",
+   "authorityContactChannelType": "NERDC — Office of the Executive Secretary / Curriculum Development Centre general enquiry channel (info@ mailbox and switchboard listed on nerdc.gov.ng contact page; no personal contact recorded)",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ng-nerdc-press-release-new-fg-curriculum-2025": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY at most (curriculum sync) until NERDC grants training rights in writing; the e-Curriculum/LMIS portals are read-only/subscription — REJECTED for scraping",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; privacy.personal_data_possible; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for NERDC: the New Revised BEC (Primary 1–6, JSS 1–3, 2025) and SSEC (SS 1–3, 2025) documents, the prior 9-Year BEC, the One Year Pre-Primary Curriculum, the Nigerian-language (Hausa/Igbo/Yoruba), Arabic and French curricula, and the Revised 9-Year BEC Implementation Strategy; plus an access route other than the paid read-only e-Curriculum portal",
+   "authorityContactChannelType": "NERDC — Office of the Executive Secretary / Curriculum Development Centre general enquiry channel (info@ mailbox and switchboard listed on nerdc.gov.ng contact page; no personal contact recorded)",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ng-nerdc-revised-9-year-bec-implementation-strategy": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY at most (curriculum sync) until NERDC grants training rights in writing; the e-Curriculum/LMIS portals are read-only/subscription — REJECTED for scraping",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; privacy.personal_data_possible; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for NERDC: the New Revised BEC (Primary 1–6, JSS 1–3, 2025) and SSEC (SS 1–3, 2025) documents, the prior 9-Year BEC, the One Year Pre-Primary Curriculum, the Nigerian-language (Hausa/Igbo/Yoruba), Arabic and French curricula, and the Revised 9-Year BEC Implementation Strategy; plus an access route other than the paid read-only e-Curriculum portal",
+   "authorityContactChannelType": "NERDC — Office of the Executive Secretary / Curriculum Development Centre general enquiry channel (info@ mailbox and switchboard listed on nerdc.gov.ng contact page; no personal contact recorded)",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ng-nerdc-9-year-bec-jss1-3-subject-curricula": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY at most (curriculum sync) until NERDC grants training rights in writing; the e-Curriculum/LMIS portals are read-only/subscription — REJECTED for scraping",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for NERDC: the New Revised BEC (Primary 1–6, JSS 1–3, 2025) and SSEC (SS 1–3, 2025) documents, the prior 9-Year BEC, the One Year Pre-Primary Curriculum, the Nigerian-language (Hausa/Igbo/Yoruba), Arabic and French curricula, and the Revised 9-Year BEC Implementation Strategy; plus an access route other than the paid read-only e-Curriculum portal",
+   "authorityContactChannelType": "NERDC — Office of the Executive Secretary / Curriculum Development Centre general enquiry channel (info@ mailbox and switchboard listed on nerdc.gov.ng contact page; no personal contact recorded)",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ng-nerdc-publications-index": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY at most (curriculum sync) until NERDC grants training rights in writing; the e-Curriculum/LMIS portals are read-only/subscription — REJECTED for scraping",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for NERDC: the New Revised BEC (Primary 1–6, JSS 1–3, 2025) and SSEC (SS 1–3, 2025) documents, the prior 9-Year BEC, the One Year Pre-Primary Curriculum, the Nigerian-language (Hausa/Igbo/Yoruba), Arabic and French curricula, and the Revised 9-Year BEC Implementation Strategy; plus an access route other than the paid read-only e-Curriculum portal",
+   "authorityContactChannelType": "NERDC — Office of the Executive Secretary / Curriculum Development Centre general enquiry channel (info@ mailbox and switchboard listed on nerdc.gov.ng contact page; no personal contact recorded)",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ng-nerdc-lmis-curriculum-portal": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY at most (curriculum sync) until NERDC grants training rights in writing; the e-Curriculum/LMIS portals are read-only/subscription — REJECTED for scraping",
+   "blocker": "evidence.http_not_ok; licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for NERDC: the New Revised BEC (Primary 1–6, JSS 1–3, 2025) and SSEC (SS 1–3, 2025) documents, the prior 9-Year BEC, the One Year Pre-Primary Curriculum, the Nigerian-language (Hausa/Igbo/Yoruba), Arabic and French curricula, and the Revised 9-Year BEC Implementation Strategy; plus an access route other than the paid read-only e-Curriculum portal",
+   "authorityContactChannelType": "NERDC — Office of the Executive Secretary / Curriculum Development Centre general enquiry channel (info@ mailbox and switchboard listed on nerdc.gov.ng contact page; no personal contact recorded)",
+   "retrievalStatus": 403,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ng-nerdc-ecurriculum-portal": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY at most (curriculum sync) until NERDC grants training rights in writing; the e-Curriculum/LMIS portals are read-only/subscription — REJECTED for scraping",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from; third_party.unresolved",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for NERDC: the New Revised BEC (Primary 1–6, JSS 1–3, 2025) and SSEC (SS 1–3, 2025) documents, the prior 9-Year BEC, the One Year Pre-Primary Curriculum, the Nigerian-language (Hausa/Igbo/Yoruba), Arabic and French curricula, and the Revised 9-Year BEC Implementation Strategy; plus an access route other than the paid read-only e-Curriculum portal",
+   "authorityContactChannelType": "NERDC — Office of the Executive Secretary / Curriculum Development Centre general enquiry channel (info@ mailbox and switchboard listed on nerdc.gov.ng contact page; no personal contact recorded)",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ng-fme-website-and-policies": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (policy context, not curriculum) — no training value; no outreach priority",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy",
+   "authorityContactChannelType": "Federal Ministry of Education general info mailbox/switchboard (education.gov.ng footer)",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ng-ubec-website": {
+   "suggestedClassification": "REJECTED",
+   "recommendedHumanClassification": "REJECTED for crawling/training (robots Content-Signal ai-train=no + AI-crawler Disallow); REFERENCE only via delivered copies under a written grant",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; robots.disallows; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; plus an explicit exception to the robots Content-Signal or delivery of files out-of-band",
+   "authorityContactChannelType": "UBEC 'Contact Us' form / general mailbox (ubec.gov.ng)",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "applies",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ng-waec-nigeria-website": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "REJECTED for training (examination body; papers/answer keys/syllabi are exam material); EVALUATION_ONLY probes may be authored by educators from public syllabus STRUCTURE only, never from papers",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Not recommended. If syllabi are wanted for reference, a written licence naming the WASSCE/SSCE syllabus editions",
+   "authorityContactChannelType": "WAEC Nigeria National Office contact page",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ng-neco-website": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "REJECTED for training (examination body; papers/answer keys/syllabi are exam material); EVALUATION_ONLY probes may be authored by educators from public syllabus STRUCTURE only, never from papers",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; robots.unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Not recommended. If syllabi are wanted for reference, a written licence naming the WASSCE/SSCE syllabus editions",
+   "authorityContactChannelType": "NECO — not retrievable (JS shell)",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "unclear",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-website-terms-of-use": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync/standards grounding) until DBE grants training rights in writing; TRAINING_CANDIDATE only for CAPS policy text after the grant and after 'its suppliers' content is separated",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from; third_party.unresolved",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for DBE: CAPS Grades R–12 for every subject and all 11 official languages (+ SASL), the 2020/2024/2025 amendments and errata, the NCF Birth to Four, Rainbow Workbooks, Graded Readers, Digital Content; confirmation of which items are DBE-owned versus 'its suppliers'",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-caps-ncs-grades-r-12": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync/standards grounding) until DBE grants training rights in writing; TRAINING_CANDIDATE only for CAPS policy text after the grant and after 'its suppliers' content is separated",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for DBE: CAPS Grades R–12 for every subject and all 11 official languages (+ SASL), the 2020/2024/2025 amendments and errata, the NCF Birth to Four, Rainbow Workbooks, Graded Readers, Digital Content; confirmation of which items are DBE-owned versus 'its suppliers'",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-caps-foundation-phase": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync/standards grounding) until DBE grants training rights in writing; TRAINING_CANDIDATE only for CAPS policy text after the grant and after 'its suppliers' content is separated",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for DBE: CAPS Grades R–12 for every subject and all 11 official languages (+ SASL), the 2020/2024/2025 amendments and errata, the NCF Birth to Four, Rainbow Workbooks, Graded Readers, Digital Content; confirmation of which items are DBE-owned versus 'its suppliers'",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-caps-intermediate-phase": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync/standards grounding) until DBE grants training rights in writing; TRAINING_CANDIDATE only for CAPS policy text after the grant and after 'its suppliers' content is separated",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for DBE: CAPS Grades R–12 for every subject and all 11 official languages (+ SASL), the 2020/2024/2025 amendments and errata, the NCF Birth to Four, Rainbow Workbooks, Graded Readers, Digital Content; confirmation of which items are DBE-owned versus 'its suppliers'",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-caps-senior-phase": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync/standards grounding) until DBE grants training rights in writing; TRAINING_CANDIDATE only for CAPS policy text after the grant and after 'its suppliers' content is separated",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for DBE: CAPS Grades R–12 for every subject and all 11 official languages (+ SASL), the 2020/2024/2025 amendments and errata, the NCF Birth to Four, Rainbow Workbooks, Graded Readers, Digital Content; confirmation of which items are DBE-owned versus 'its suppliers'",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-caps-fet-phase": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync/standards grounding) until DBE grants training rights in writing; TRAINING_CANDIDATE only for CAPS policy text after the grant and after 'its suppliers' content is separated",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for DBE: CAPS Grades R–12 for every subject and all 11 official languages (+ SASL), the 2020/2024/2025 amendments and errata, the NCF Birth to Four, Rainbow Workbooks, Graded Readers, Digital Content; confirmation of which items are DBE-owned versus 'its suppliers'",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-caps-fp-english-home-language": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync/standards grounding) until DBE grants training rights in writing; TRAINING_CANDIDATE only for CAPS policy text after the grant and after 'its suppliers' content is separated",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for DBE: CAPS Grades R–12 for every subject and all 11 official languages (+ SASL), the 2020/2024/2025 amendments and errata, the NCF Birth to Four, Rainbow Workbooks, Graded Readers, Digital Content; confirmation of which items are DBE-owned versus 'its suppliers'",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-caps-fp-coding-and-robotics-2025": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync/standards grounding) until DBE grants training rights in writing; TRAINING_CANDIDATE only for CAPS policy text after the grant and after 'its suppliers' content is separated",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for DBE: CAPS Grades R–12 for every subject and all 11 official languages (+ SASL), the 2020/2024/2025 amendments and errata, the NCF Birth to Four, Rainbow Workbooks, Graded Readers, Digital Content; confirmation of which items are DBE-owned versus 'its suppliers'",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-national-circulars": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync/standards grounding) until DBE grants training rights in writing; TRAINING_CANDIDATE only for CAPS policy text after the grant and after 'its suppliers' content is separated",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for DBE: CAPS Grades R–12 for every subject and all 11 official languages (+ SASL), the 2020/2024/2025 amendments and errata, the NCF Birth to Four, Rainbow Workbooks, Graded Readers, Digital Content; confirmation of which items are DBE-owned versus 'its suppliers'",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-rainbow-workbooks": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync/standards grounding) until DBE grants training rights in writing; TRAINING_CANDIDATE only for CAPS policy text after the grant and after 'its suppliers' content is separated",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from; third_party.unresolved",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for DBE: CAPS Grades R–12 for every subject and all 11 official languages (+ SASL), the 2020/2024/2025 amendments and errata, the NCF Birth to Four, Rainbow Workbooks, Graded Readers, Digital Content; confirmation of which items are DBE-owned versus 'its suppliers'",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-mind-the-gap-study-guides": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "REJECTED for training (answer-key style guides; copyrighted set works quoted) — REFERENCE_OR_RAG_ONLY at most under DBE grant with literature guides excluded",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; DBE cannot license the third-party set works — those stay excluded",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-digital-content-ltsm": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync/standards grounding) until DBE grants training rights in writing; TRAINING_CANDIDATE only for CAPS policy text after the grant and after 'its suppliers' content is separated",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from; third_party.unresolved",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for DBE: CAPS Grades R–12 for every subject and all 11 official languages (+ SASL), the 2020/2024/2025 amendments and errata, the NCF Birth to Four, Rainbow Workbooks, Graded Readers, Digital Content; confirmation of which items are DBE-owned versus 'its suppliers'",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-graded-readers-big-books-hl": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync/standards grounding) until DBE grants training rights in writing; TRAINING_CANDIDATE only for CAPS policy text after the grant and after 'its suppliers' content is separated",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from; third_party.unresolved",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for DBE: CAPS Grades R–12 for every subject and all 11 official languages (+ SASL), the 2020/2024/2025 amendments and errata, the NCF Birth to Four, Rainbow Workbooks, Graded Readers, Digital Content; confirmation of which items are DBE-owned versus 'its suppliers'",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-ncf-birth-to-four": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync/standards grounding) until DBE grants training rights in writing; TRAINING_CANDIDATE only for CAPS policy text after the grant and after 'its suppliers' content is separated",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for DBE: CAPS Grades R–12 for every subject and all 11 official languages (+ SASL), the 2020/2024/2025 amendments and errata, the NCF Birth to Four, Rainbow Workbooks, Graded Readers, Digital Content; confirmation of which items are DBE-owned versus 'its suppliers'",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-nsc-past-examination-papers": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "REJECTED for adaptation/training (exam papers + memoranda/answer keys; third-party passages); REFERENCE only under DBE grant",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "exactGrantNeeded": "Not sought for training",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-dbe-siyavula-ltsm-endorsement-page": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync/standards grounding) until DBE grants training rights in writing; TRAINING_CANDIDATE only for CAPS policy text after the grant and after 'its suppliers' content is separated",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for DBE: CAPS Grades R–12 for every subject and all 11 official languages (+ SASL), the 2020/2024/2025 amendments and errata, the NCF Birth to Four, Rainbow Workbooks, Graded Readers, Digital Content; confirmation of which items are DBE-owned versus 'its suppliers'",
+   "authorityContactChannelType": "DBE Call Centre / general mailbox and the Curriculum branch (education.gov.za footer: callcentre@ mailbox, switchboard); PAIA/copyright permissions via the Department's legal services",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "za-umalusi-website": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "REJECTED for training (regulator; no curriculum content); no outreach",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "None",
+   "authorityContactChannelType": "Umalusi general info mailbox (footer)",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "siyavula-website-terms-and-conditions": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR — wrapper/site-terms record; never a training source itself (item licence governs)",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_restricted; terms.no_effective_from; third_party.excluded",
+   "exactGrantNeeded": "None (wrapper); see the three family cards",
+   "authorityContactChannelType": "Siyavula 'Contact us' / info@ mailbox named in the T&C ('If You want permission to copy the material You should write to' the info mailbox); Siyavula Foundation for rights-holder succession",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "siyavula-open-textbooks-catalogue-za": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR — wrapper/site-terms record; never a training source itself (item licence governs)",
+   "blocker": "licence.ambiguous; licence.attribution_required; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_restricted; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "exactGrantNeeded": "None (wrapper); see the three family cards",
+   "authorityContactChannelType": "Siyavula 'Contact us' / info@ mailbox named in the T&C ('If You want permission to copy the material You should write to' the info mailbox); Siyavula Foundation for rights-holder succession",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "siyavula-unbranded-cc-by-3-editions": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → TRAINING_CANDIDATE only for a NEW evidence version consisting of a text-only, mark-stripped, image-excluded derived edition (content digest + per-image attribution list reviewed), after Siyavula confirms in writing that CC BY 3.0 applies to the current files and that the rights-holder succession (Siyavula Education → Foundation/EdTech Enterprises) is settled; Afrikaans CC-BY ePUB must be fingerprinted first (ETag identical to the English CC-BY-ND file)",
+   "blocker": "licence.attribution_required; licence.trademark_restricted; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "exactGrantNeeded": "Written confirmation from Siyavula (current rights holder) that the unbranded CC BY 3.0 Unported editions listed on /read on 2026-09-01 may be used for commercial model training and derived weights under CC BY 3.0 with attribution 'Siyavula'/'From siyavula.com'; confirmation that stripping marks/logos satisfies the T&C; the per-book image attribution lists (or a statement that all images are CC BY-compatible); optional: an unbranded text/ePUB drop with content digests",
+   "authorityContactChannelType": "Siyavula 'Contact us' / info@ mailbox named in the T&C ('If You want permission to copy the material You should write to' the info mailbox); Siyavula Foundation for rights-holder succession",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "CC-BY-3.0",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "siyavula-maths-gr10-unbranded-cc-by-epub-en": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → TRAINING_CANDIDATE only for a NEW evidence version consisting of a text-only, mark-stripped, image-excluded derived edition (content digest + per-image attribution list reviewed), after Siyavula confirms in writing that CC BY 3.0 applies to the current files and that the rights-holder succession (Siyavula Education → Foundation/EdTech Enterprises) is settled; Afrikaans CC-BY ePUB must be fingerprinted first (ETag identical to the English CC-BY-ND file)",
+   "blocker": "licence.attribution_required; licence.trademark_restricted; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "exactGrantNeeded": "Written confirmation from Siyavula (current rights holder) that the unbranded CC BY 3.0 Unported editions listed on /read on 2026-09-01 may be used for commercial model training and derived weights under CC BY 3.0 with attribution 'Siyavula'/'From siyavula.com'; confirmation that stripping marks/logos satisfies the T&C; the per-book image attribution lists (or a statement that all images are CC BY-compatible); optional: an unbranded text/ePUB drop with content digests",
+   "authorityContactChannelType": "Siyavula 'Contact us' / info@ mailbox named in the T&C ('If You want permission to copy the material You should write to' the info mailbox); Siyavula Foundation for rights-holder succession",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "CC-BY-3.0",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "siyavula-maths-gr10-unbranded-cc-by-epub-af": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → TRAINING_CANDIDATE only for a NEW evidence version consisting of a text-only, mark-stripped, image-excluded derived edition (content digest + per-image attribution list reviewed), after Siyavula confirms in writing that CC BY 3.0 applies to the current files and that the rights-holder succession (Siyavula Education → Foundation/EdTech Enterprises) is settled; Afrikaans CC-BY ePUB must be fingerprinted first (ETag identical to the English CC-BY-ND file)",
+   "blocker": "licence.attribution_required; licence.trademark_restricted; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "exactGrantNeeded": "Written confirmation from Siyavula (current rights holder) that the unbranded CC BY 3.0 Unported editions listed on /read on 2026-09-01 may be used for commercial model training and derived weights under CC BY 3.0 with attribution 'Siyavula'/'From siyavula.com'; confirmation that stripping marks/logos satisfies the T&C; the per-book image attribution lists (or a statement that all images are CC BY-compatible); optional: an unbranded text/ePUB drop with content digests",
+   "authorityContactChannelType": "Siyavula 'Contact us' / info@ mailbox named in the T&C ('If You want permission to copy the material You should write to' the info mailbox); Siyavula Foundation for rights-holder succession",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "CC-BY-3.0",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "siyavula-physical-sciences-gr10-unbranded-cc-by-epub-en": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → TRAINING_CANDIDATE only for a NEW evidence version consisting of a text-only, mark-stripped, image-excluded derived edition (content digest + per-image attribution list reviewed), after Siyavula confirms in writing that CC BY 3.0 applies to the current files and that the rights-holder succession (Siyavula Education → Foundation/EdTech Enterprises) is settled; Afrikaans CC-BY ePUB must be fingerprinted first (ETag identical to the English CC-BY-ND file)",
+   "blocker": "licence.attribution_required; licence.trademark_restricted; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "exactGrantNeeded": "Written confirmation from Siyavula (current rights holder) that the unbranded CC BY 3.0 Unported editions listed on /read on 2026-09-01 may be used for commercial model training and derived weights under CC BY 3.0 with attribution 'Siyavula'/'From siyavula.com'; confirmation that stripping marks/logos satisfies the T&C; the per-book image attribution lists (or a statement that all images are CC BY-compatible); optional: an unbranded text/ePUB drop with content digests",
+   "authorityContactChannelType": "Siyavula 'Contact us' / info@ mailbox named in the T&C ('If You want permission to copy the material You should write to' the info mailbox); Siyavula Foundation for rights-holder succession",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "CC-BY-3.0",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "siyavula-maths-gr12-unbranded-cc-by-epub-en": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → TRAINING_CANDIDATE only for a NEW evidence version consisting of a text-only, mark-stripped, image-excluded derived edition (content digest + per-image attribution list reviewed), after Siyavula confirms in writing that CC BY 3.0 applies to the current files and that the rights-holder succession (Siyavula Education → Foundation/EdTech Enterprises) is settled; Afrikaans CC-BY ePUB must be fingerprinted first (ETag identical to the English CC-BY-ND file)",
+   "blocker": "licence.attribution_required; licence.trademark_restricted; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "exactGrantNeeded": "Written confirmation from Siyavula (current rights holder) that the unbranded CC BY 3.0 Unported editions listed on /read on 2026-09-01 may be used for commercial model training and derived weights under CC BY 3.0 with attribution 'Siyavula'/'From siyavula.com'; confirmation that stripping marks/logos satisfies the T&C; the per-book image attribution lists (or a statement that all images are CC BY-compatible); optional: an unbranded text/ePUB drop with content digests",
+   "authorityContactChannelType": "Siyavula 'Contact us' / info@ mailbox named in the T&C ('If You want permission to copy the material You should write to' the info mailbox); Siyavula Foundation for rights-holder succession",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "CC-BY-3.0",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "siyavula-maths-gr10-read-online-html-en": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → TRAINING_CANDIDATE only for a NEW evidence version consisting of a text-only, mark-stripped, image-excluded derived edition (content digest + per-image attribution list reviewed), after Siyavula confirms in writing that CC BY 3.0 applies to the current files and that the rights-holder succession (Siyavula Education → Foundation/EdTech Enterprises) is settled; Afrikaans CC-BY ePUB must be fingerprinted first (ETag identical to the English CC-BY-ND file)",
+   "blocker": "licence.attribution_required; licence.trademark_restricted; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "exactGrantNeeded": "Written confirmation from Siyavula (current rights holder) that the unbranded CC BY 3.0 Unported editions listed on /read on 2026-09-01 may be used for commercial model training and derived weights under CC BY 3.0 with attribution 'Siyavula'/'From siyavula.com'; confirmation that stripping marks/logos satisfies the T&C; the per-book image attribution lists (or a statement that all images are CC BY-compatible); optional: an unbranded text/ePUB drop with content digests",
+   "authorityContactChannelType": "Siyavula 'Contact us' / info@ mailbox named in the T&C ('If You want permission to copy the material You should write to' the info mailbox); Siyavula Foundation for rights-holder succession",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "CC-BY-3.0",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "siyavula-branded-cc-by-nd-3-editions": {
+   "suggestedClassification": "REJECTED",
+   "recommendedHumanClassification": "REJECTED for adaptation/training data (CC BY-ND 3.0: no derivatives; sponsor/DBE marks embedded); REFERENCE_OR_RAG_ONLY at most for unchanged display with attribution — never mixed with the unbranded family",
+   "blocker": "licence.attribution_required; licence.identifier_unresolved; licence.model_training_unclear; licence.no_derivatives; licence.trademark_restricted; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "exactGrantNeeded": "None sought for training. If Grades 7–9 Mathematics (ND-only) are wanted, request from Siyavula an unbranded CC BY edition or a separate written adaptation grant naming those files",
+   "authorityContactChannelType": "Siyavula 'Contact us' / info@ mailbox named in the T&C ('If You want permission to copy the material You should write to' the info mailbox); Siyavula Foundation for rights-holder succession",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "siyavula-maths-gr10-branded-pdf-en-v11": {
+   "suggestedClassification": "REJECTED",
+   "recommendedHumanClassification": "REJECTED for adaptation/training data (CC BY-ND 3.0: no derivatives; sponsor/DBE marks embedded); REFERENCE_OR_RAG_ONLY at most for unchanged display with attribution — never mixed with the unbranded family",
+   "blocker": "licence.attribution_required; licence.identifier_unresolved; licence.model_training_unclear; licence.no_derivatives; licence.trademark_restricted; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "exactGrantNeeded": "None sought for training. If Grades 7–9 Mathematics (ND-only) are wanted, request from Siyavula an unbranded CC BY edition or a separate written adaptation grant naming those files",
+   "authorityContactChannelType": "Siyavula 'Contact us' / info@ mailbox named in the T&C ('If You want permission to copy the material You should write to' the info mailbox); Siyavula Foundation for rights-holder succession",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "siyavula-maths-gr10-branded-cc-by-nd-epub-en": {
+   "suggestedClassification": "REJECTED",
+   "recommendedHumanClassification": "REJECTED for adaptation/training data (CC BY-ND 3.0: no derivatives; sponsor/DBE marks embedded); REFERENCE_OR_RAG_ONLY at most for unchanged display with attribution — never mixed with the unbranded family",
+   "blocker": "licence.attribution_required; licence.identifier_unresolved; licence.model_training_unclear; licence.no_derivatives; licence.trademark_restricted; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "exactGrantNeeded": "None sought for training. If Grades 7–9 Mathematics (ND-only) are wanted, request from Siyavula an unbranded CC BY edition or a separate written adaptation grant naming those files",
+   "authorityContactChannelType": "Siyavula 'Contact us' / info@ mailbox named in the T&C ('If You want permission to copy the material You should write to' the info mailbox); Siyavula Foundation for rights-holder succession",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "siyavula-maths-gr7a-branded-pdf-en": {
+   "suggestedClassification": "REJECTED",
+   "recommendedHumanClassification": "REJECTED for adaptation/training data (CC BY-ND 3.0: no derivatives; sponsor/DBE marks embedded); REFERENCE_OR_RAG_ONLY at most for unchanged display with attribution — never mixed with the unbranded family",
+   "blocker": "licence.attribution_required; licence.identifier_unresolved; licence.model_training_unclear; licence.no_derivatives; licence.trademark_restricted; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "exactGrantNeeded": "None sought for training. If Grades 7–9 Mathematics (ND-only) are wanted, request from Siyavula an unbranded CC BY edition or a separate written adaptation grant naming those files",
+   "authorityContactChannelType": "Siyavula 'Contact us' / info@ mailbox named in the T&C ('If You want permission to copy the material You should write to' the info mailbox); Siyavula Foundation for rights-holder succession",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "siyavula-maths-gr7a-branded-pdf-af": {
+   "suggestedClassification": "REJECTED",
+   "recommendedHumanClassification": "REJECTED for adaptation/training data (CC BY-ND 3.0: no derivatives; sponsor/DBE marks embedded); REFERENCE_OR_RAG_ONLY at most for unchanged display with attribution — never mixed with the unbranded family",
+   "blocker": "licence.attribution_required; licence.identifier_unresolved; licence.model_training_unclear; licence.no_derivatives; licence.trademark_restricted; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "exactGrantNeeded": "None sought for training. If Grades 7–9 Mathematics (ND-only) are wanted, request from Siyavula an unbranded CC BY edition or a separate written adaptation grant naming those files",
+   "authorityContactChannelType": "Siyavula 'Contact us' / info@ mailbox named in the T&C ('If You want permission to copy the material You should write to' the info mailbox); Siyavula Foundation for rights-holder succession",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "siyavula-it-cat-closed-mtn": {
+   "suggestedClassification": "REJECTED",
+   "recommendedHumanClassification": "REJECTED (closed copyright, third-party rights holder MTN); no AIVO use",
+   "blocker": "licence.ambiguous; licence.identifier_unresolved; licence.model_training_prohibited; licence.no_derivatives; licence.noncommercial; licence.redistribution_prohibited; licence.trademark_restricted; terms.no_effective_from; third_party.excluded",
+   "exactGrantNeeded": "Separate written licence from MTN and Siyavula covering the IT/CAT books — not recommended (CAPS CAT/IT also amended 2024)",
+   "authorityContactChannelType": "Siyavula 'Contact us' / info@ mailbox named in the T&C ('If You want permission to copy the material You should write to' the info mailbox); Siyavula Foundation for rights-holder succession; MTN (rights holder per Siyavula) — channel not discovered",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "custom-terms",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "african-storybook-saide": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → TRAINING_CANDIDATE only for an 'ASb approved' subset whose per-story licences are read (CC BY only, NC-flagged stories excluded by id) and contributor attribution captured; REFERENCE_OR_RAG_ONLY otherwise; strong AIVO synthetic-seed reference for multilingual early reading (Kiswahili, Yoruba, Hausa, Igbo, isiZulu, isiXhosa, Sesotho …)",
+   "blocker": "licence.attribution_required; licence.commercial_unclear; licence.model_training_unclear; licence.trademark_unclear; privacy.personal_data_possible; terms.no_effective_from; third_party.unresolved",
+   "exactGrantNeeded": "Written confirmation from Saide of the per-story licence field (CC BY 4.0 vs NC-restricted) and an export/API or bulk file of ASb-approved stories with licence + attribution metadata; confirmation that commercial model training is within CC BY 4.0 for the CC BY stories; trademark position on the 'African Storybook' name",
+   "authorityContactChannelType": "African Storybook (Saide) general mailbox named on the site footer/terms",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "CC-BY-4.0",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ke-kicd-website": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync) until KICD grants training rights in writing; curriculum designs are Google-Drive hosted — no automated download without KICD-delivered files",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for KICD: the BECF (2017/2019), National Curriculum Policy (2017, 2019), CBC curriculum designs PP1–Grade 9 (all learning areas incl. Kiswahili, Indigenous Languages, Arabic/French/German/Mandarin), Senior School designs Grades 10–12 (all pathways), SNE designs; delivery as files (not Google Drive previews); Kiswahili-language versions where they exist",
+   "authorityContactChannelType": "KICD general enquiry mailbox/switchboard (info@ listed on kicd.ac.ke) and the KICD Publishing & Production / bookshop channel; Kenya Education Cloud help-and-support",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ke-kicd-basic-education-curriculum-framework-2019": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync) until KICD grants training rights in writing; curriculum designs are Google-Drive hosted — no automated download without KICD-delivered files",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for KICD: the BECF (2017/2019), National Curriculum Policy (2017, 2019), CBC curriculum designs PP1–Grade 9 (all learning areas incl. Kiswahili, Indigenous Languages, Arabic/French/German/Mandarin), Senior School designs Grades 10–12 (all pathways), SNE designs; delivery as files (not Google Drive previews); Kiswahili-language versions where they exist",
+   "authorityContactChannelType": "KICD general enquiry mailbox/switchboard (info@ listed on kicd.ac.ke) and the KICD Publishing & Production / bookshop channel; Kenya Education Cloud help-and-support",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ke-kicd-national-curriculum-policy-2019": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync) until KICD grants training rights in writing; curriculum designs are Google-Drive hosted — no automated download without KICD-delivered files",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for KICD: the BECF (2017/2019), National Curriculum Policy (2017, 2019), CBC curriculum designs PP1–Grade 9 (all learning areas incl. Kiswahili, Indigenous Languages, Arabic/French/German/Mandarin), Senior School designs Grades 10–12 (all pathways), SNE designs; delivery as files (not Google Drive previews); Kiswahili-language versions where they exist",
+   "authorityContactChannelType": "KICD general enquiry mailbox/switchboard (info@ listed on kicd.ac.ke) and the KICD Publishing & Production / bookshop channel; Kenya Education Cloud help-and-support",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ke-kicd-national-curriculum-policy-2017": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync) until KICD grants training rights in writing; curriculum designs are Google-Drive hosted — no automated download without KICD-delivered files",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for KICD: the BECF (2017/2019), National Curriculum Policy (2017, 2019), CBC curriculum designs PP1–Grade 9 (all learning areas incl. Kiswahili, Indigenous Languages, Arabic/French/German/Mandarin), Senior School designs Grades 10–12 (all pathways), SNE designs; delivery as files (not Google Drive previews); Kiswahili-language versions where they exist",
+   "authorityContactChannelType": "KICD general enquiry mailbox/switchboard (info@ listed on kicd.ac.ke) and the KICD Publishing & Production / bookshop channel; Kenya Education Cloud help-and-support",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ke-kicd-cbc-curriculum-designs-index": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync) until KICD grants training rights in writing; curriculum designs are Google-Drive hosted — no automated download without KICD-delivered files",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from; third_party.unresolved",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for KICD: the BECF (2017/2019), National Curriculum Policy (2017, 2019), CBC curriculum designs PP1–Grade 9 (all learning areas incl. Kiswahili, Indigenous Languages, Arabic/French/German/Mandarin), Senior School designs Grades 10–12 (all pathways), SNE designs; delivery as files (not Google Drive previews); Kiswahili-language versions where they exist",
+   "authorityContactChannelType": "KICD general enquiry mailbox/switchboard (info@ listed on kicd.ac.ke) and the KICD Publishing & Production / bookshop channel; Kenya Education Cloud help-and-support",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ke-kicd-cbc-designs-grade-4": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync) until KICD grants training rights in writing; curriculum designs are Google-Drive hosted — no automated download without KICD-delivered files",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from; third_party.unresolved",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for KICD: the BECF (2017/2019), National Curriculum Policy (2017, 2019), CBC curriculum designs PP1–Grade 9 (all learning areas incl. Kiswahili, Indigenous Languages, Arabic/French/German/Mandarin), Senior School designs Grades 10–12 (all pathways), SNE designs; delivery as files (not Google Drive previews); Kiswahili-language versions where they exist",
+   "authorityContactChannelType": "KICD general enquiry mailbox/switchboard (info@ listed on kicd.ac.ke) and the KICD Publishing & Production / bookshop channel; Kenya Education Cloud help-and-support",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ke-kicd-cbc-designs-grade-10-senior-school": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync) until KICD grants training rights in writing; curriculum designs are Google-Drive hosted — no automated download without KICD-delivered files",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from; third_party.unresolved",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for KICD: the BECF (2017/2019), National Curriculum Policy (2017, 2019), CBC curriculum designs PP1–Grade 9 (all learning areas incl. Kiswahili, Indigenous Languages, Arabic/French/German/Mandarin), Senior School designs Grades 10–12 (all pathways), SNE designs; delivery as files (not Google Drive previews); Kiswahili-language versions where they exist",
+   "authorityContactChannelType": "KICD general enquiry mailbox/switchboard (info@ listed on kicd.ac.ke) and the KICD Publishing & Production / bookshop channel; Kenya Education Cloud help-and-support",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ke-kicd-cbc-designs-grade-11-senior-school": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (curriculum sync) until KICD grants training rights in writing; curriculum designs are Google-Drive hosted — no automated download without KICD-delivered files",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from; third_party.unresolved",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; specifically for KICD: the BECF (2017/2019), National Curriculum Policy (2017, 2019), CBC curriculum designs PP1–Grade 9 (all learning areas incl. Kiswahili, Indigenous Languages, Arabic/French/German/Mandarin), Senior School designs Grades 10–12 (all pathways), SNE designs; delivery as files (not Google Drive previews); Kiswahili-language versions where they exist",
+   "authorityContactChannelType": "KICD general enquiry mailbox/switchboard (info@ listed on kicd.ac.ke) and the KICD Publishing & Production / bookshop channel; Kenya Education Cloud help-and-support",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ke-kicd-approved-course-materials-orange-book": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "REJECTED for training (lists of commercial publisher textbooks; the books themselves are commercial); the list PDFs are REFERENCE metadata only",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from; third_party.excluded",
+   "exactGrantNeeded": "None for the textbooks (commercial publishers); KICD grant for the list documents only if needed",
+   "authorityContactChannelType": "KICD general enquiry mailbox/switchboard (info@ listed on kicd.ac.ke) and the KICD Publishing & Production / bookshop channel; Kenya Education Cloud help-and-support",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ke-kec-kenya-education-cloud": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "REJECTED for scraping (login-gated Moodle; publisher-contributed content); REFERENCE only via KICD-delivered copies under a written grant",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from; third_party.unresolved",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy; KEC: identification of KICD-owned versus publisher-contributed content; the OER portal's licence (oer.kec.ac.ke — TLS expired at fetch)",
+   "authorityContactChannelType": "KICD general enquiry mailbox/switchboard (info@ listed on kicd.ac.ke) and the KICD Publishing & Production / bookshop channel; Kenya Education Cloud help-and-support",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  },
+  "ke-moe-website": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "recommendedHumanClassification": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY (policy context); no training value",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; terms.no_effective_from",
+   "exactGrantNeeded": "Written licence from the authority (or a national open-government/open-data licence expressly covering these curriculum documents) that names: commercial model training; creation and retention of derived model weights; evaluation use; storage/retention period and deletion on revocation; attribution wording; revocation notice and effect on trained models; governing law; the exact editions/versions and languages covered; and permission for a low-rate identified fetcher or delivery of an official bulk copy",
+   "authorityContactChannelType": "Ministry of Education Kenya general info mailbox (education.go.ke)",
+   "retrievalStatus": 200,
+   "licenceIdentifier": "rights-not-established",
+   "robotsOrApiTerms": "does_not_apply",
+   "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
+  }
+ },
+ "uncardedSources": {
+  "za-thunderbolt-kids": {
+   "urls": [
+    "https://www.thunderboltkids.co.za/",
+    "https://thunderboltkids.co.za/"
+   ],
+   "reason": "curl 60: SSL: no alternative certificate subject name matches target host name (both hosts) — no bytes; no card; DBE Siyavula page names it as the Gr 4–6 NST source"
+  },
+  "za-mstworkbooks": {
+   "urls": [
+    "https://www.mstworkbooks.co.za/index.html",
+    "https://siyavula.github.io/gr7-9-websites/index.html"
+   ],
+   "reason": "both redirect to https://mstworkbooks.co.za/index.html which answers HTTP 404 (32,270 bytes error page) — Gr 7–9 MST workbooks no longer hosted there"
+  },
+  "za-wced-eportal": {
+   "urls": [
+    "https://wcedeportal.co.za/"
+   ],
+   "reason": "redirects to wcedeportal.westerncape.gov.za/home → HTTP 403 (5,582 bytes); provincial portal not carded"
+  },
+  "ke-oer-portal": {
+   "urls": [
+    "https://oer.kec.ac.ke/",
+    "https://oer.kec.ac.ke/robots.txt"
+   ],
+   "reason": "curl 60: SSL certificate problem: certificate has expired — no bytes; KICD's own OER portal could not be rights-checked"
+  },
+  "ke-knec": {
+   "urls": [
+    "https://www.knec.ac.ke/"
+   ],
+   "reason": "curl 60: unable to get local issuer certificate — no bytes; examination council not carded (exam papers would be REJECTED for training regardless)"
+  },
+  "ng-lagos-state-moe": {
+   "urls": [
+    "https://education.lagosstate.gov.ng/"
+   ],
+   "reason": "301 to http:// (non-TLS) placeholder page 'Your new web server is ready to use' (2,588 bytes) — no content; schema forbids http finalUrl; no card; state-level curriculum adaptation UNVERIFIED"
+  },
+  "ng-nerdc-national-language-policy": {
+   "urls": [
+    "https://nerdc.gov.ng/content_manager/pdf_files/national_language_policy.pdf"
+   ],
+   "reason": "HTTP 200 but exceeds the 5 MB discovery cap (curl 63) — size unmeasured; language-policy context not extracted"
+  },
+  "ng-nerdc-assessment-manual": {
+   "urls": [
+    "https://nerdc.gov.ng/content_manager/pdf_files/assessment_manual.pdf"
+   ],
+   "reason": "HTTP 200 but exceeds the 5 MB discovery cap (curl 63)"
+  },
+  "ng-nerdc-ecurriculum": {
+   "urls": [
+    "https://nerdc.org.ng/eCurriculum/",
+    "https://nerdc.org.ng/eCurriculum/subjects"
+   ],
+   "reason": "HTTP 500 (Internal server error, 1,208 bytes) — subscription portal content not reachable"
+  },
+  "ng-nerdc-lmis": {
+   "urls": [
+    "https://lmis.nerdcportals.com.ng/jss_1",
+    "https://lmis.nerdcportals.com.ng/sss_1"
+   ],
+   "reason": "HTTP 403 with an HTML subject-offering table in the body; documents behind 'Click to View' not accessible"
+  },
+  "storyweaver-pratham": {
+   "urls": [
+    "https://storyweaver.org.in/",
+    "https://storyweaver.org.in/terms_and_conditions"
+   ],
+   "reason": "HTTP 403 (bot challenge, 5.5 KB) — multilingual CC BY storybook platform (Kiswahili/Yoruba/Hausa/Igbo) not rights-checked; no card"
+  },
+  "za-dbe-caps-first-attempts": {
+   "urls": [
+    "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS).aspx",
+    "…/CAPSFET/tabid/570/Default.aspx"
+   ],
+   "reason": "curl 35 'Recv failure: Connection reset by peer' on first attempt; both succeeded on retry (za-dbe-caps-paren, za-dbe-caps-fet2)"
+  }
+ },
+ "schemaGap": "CC-BY-ND-3.0 (Siyavula branded editions) is not in the TrainingSourceCard licence identifier enum (only CC-BY-ND-4.0); recorded as custom-terms with the exact licence named in licence.name and noDerivatives=applies — reported to the orchestrator/CC-11 owner"
+}

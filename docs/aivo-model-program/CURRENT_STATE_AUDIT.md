@@ -1,5 +1,15 @@
 # AIVO Model Program — Current State Audit
 
+> **STALE SNAPSHOT — pinned at an old base.** This document was verified
+> against `2d6779f` and is retained as a dated snapshot. Several statements
+> below are now false at `main` HEAD: the receipt gate IS wired
+> (`packages/db/drizzle/0215_binding_receipt_gate.sql`,
+> `routes/deployments.py`), and a TOY CPU artifact now exists
+> (`ml/artifacts/aivo-educore-v0.1.0/`). For the current, machine-checked
+> state see
+> [`MODEL_PROGRAM_TRUTH.json`](./MODEL_PROGRAM_TRUTH.json) and
+> [`REDTEAM_READINESS_AUDIT.md`](./REDTEAM_READINESS_AUDIT.md).
+
 - **Audited base:** `2d6779f1a07f58be52f8748c617fc2eede5392ad`
   (head of `claude/global-curriculum-authority-sync-fs5s27`, CI-green).
 - **Dependency note (flagged, not hidden):** the program brief says to begin

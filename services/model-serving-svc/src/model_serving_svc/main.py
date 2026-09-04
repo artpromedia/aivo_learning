@@ -7,13 +7,44 @@ Until a real deployment binding AND runtime exist for a model, every invoke
 answers the truthful UnavailableStateEnvelope — no mock inference exists in
 this codebase.
 """
+
 from __future__ import annotations
 
+import logging
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from model_serving_svc.routes import deployments, invoke, model_program, readiness
+from model_serving_svc.routes import (
+    dataset_releases,
+    deployments,
+    invoke,
+    model_program,
+    readiness,
+    shadow_evaluation,
+    source_cards,
+)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Fail closed at boot (P0): in production, an unsafe model-plane
+    configuration — a hosted endpoint on the self-hosted plane, an unpinned
+    revision, remote code, dynamic LoRA, or a per-learner adapter — stops the
+    process rather than serving in a compromised posture. Outside production
+    the same violations are logged as warnings. Only the ENVIRONMENT is
+    checked here (registry bindings are checked by the preflight CLI /
+    readiness surface, since the DB may not be reachable at import)."""
+    from model_serving_svc.config_validator import assert_production_safe, is_production
+
+    violations = assert_production_safe()  # raises in production on any violation
+    if violations and not is_production():
+        logger = logging.getLogger("model-serving-svc.config_validator")
+        for v in violations:
+            logger.warning("model-plane config violation [%s]: %s %s", v.code, v.message, v.detail)
+    yield
+
 
 app = FastAPI(
     title="AIVO Model Serving Gateway",
@@ -21,26 +52,42 @@ app = FastAPI(
     description="The one authenticated internal gateway for self-hosted AIVO model inference. "
     "Serves only from registered, contract-validated deployment bindings; honest unavailable "
     "states otherwise.",
+    lifespan=lifespan,
 )
 
 app.include_router(deployments.router, prefix="/api/model-serving", tags=["deployments"])
 app.include_router(invoke.router, prefix="/api/model-serving", tags=["inference"])
 app.include_router(readiness.router, prefix="/api/model-serving", tags=["readiness"])
 app.include_router(model_program.router, prefix="/api/model-serving", tags=["model-program"])
+app.include_router(source_cards.router, prefix="/api/model-serving", tags=["model-program"])
+app.include_router(dataset_releases.router, prefix="/api/model-serving", tags=["model-program"])
+# CC-35: shadow evaluation — declare / compare / inspect / stop. The compare
+# route is the ONLY shadow-traffic entry and answers receipts, never outputs.
+app.include_router(shadow_evaluation.router, prefix="/api/model-serving", tags=["shadow"])
 
 
 def _health_payload() -> dict:
+    from model_serving_svc import kill_switch
     from model_serving_svc.db import get_engine
+    from model_serving_svc.workload_identity import auth_mode, get_state
 
+    kill = kill_switch.snapshot()
     return {
         "status": "ok",
         "service": "model-serving-svc",
         "registryConfigured": get_engine() is not None,
-        "killSwitch": [
-            m.strip()
-            for m in os.environ.get("AIVO_MODEL_KILL_SWITCH", "").split(",")
-            if m.strip()
-        ],
+        # Both kill-switch levers (env + runtime), see kill_switch.py.
+        "killSwitch": kill["engagedModels"],
+        "authMode": auth_mode(dict(os.environ)),
+        # Where cross-replica state lives (CC-05). `process-local` means the
+        # runtime kill switch and single-use replay tracking are per process —
+        # honest for a local run, refused in production at boot.
+        "sharedState": {
+            "replayStore": get_state().replay.kind,
+            "killSwitchStore": kill["store"],
+            "killSwitchStoreStatus": kill["storeStatus"],
+            "replicaLocal": kill["replicaLocal"],
+        },
     }
 
 

@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "gb-sct-es-cfe-eos-numeracy-maths-gd",
+  "version": "2010-08-18",
+  "level": "document",
+  "parentSourceId": "gb-sct-es-cfe-eos",
+  "parentVersion": "2017-01-01.rev2026-04-27",
+  "title": "Àireamhachd agus Matamataig — Eòlasan agus Builean (Numeracy and mathematics E&Os, Gaelic; PDF, 19 pages, created 2010-08-18; served 2026-04-27)",
+  "authority": {
+    "name": "Education Scotland (Scottish Government executive agency)",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Crown copyright — Education Scotland (website terms: '© Crown copyright 2022'); some photographs/videos are third-party copyright",
+  "jurisdictionPath": [
+    "GB",
+    "GB-SCT"
+  ],
+  "language": "gd",
+  "sourceUrl": "https://education.gov.scot/curriculum-for-excellence/experiences-and-outcomes/",
+  "assetUrl": "https://education.gov.scot/media/upfjgglb/numeracy-maths-eo-gaelic.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:33:35Z",
+    "httpStatus": 200,
+    "finalUrl": "https://education.gov.scot/media/upfjgglb/numeracy-maths-eo-gaelic.pdf",
+    "contentSha256": "5a9beacbf57418277c2b766dd7b6504df6453977207d160896a5018253815bf0",
+    "contentLength": 333202,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/es-eos-numeracy-gd-pdf",
+      "sha256": "5a9beacbf57418277c2b766dd7b6504df6453977207d160896a5018253815bf0"
+    },
+    "etag": "\"1dcd623750c0512\"",
+    "lastModified": "Mon, 27 Apr 2026 08:54:29 GMT",
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "snapshot": {
+      "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5",
+      "retrievedAtUtc": "2026-09-01T22:24:48Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ogl3",
+        "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://education.gov.scot/robots.txt",
+      "note": "Site-wide terms of use (education.gov.scot/terms-of-use, sha256 e86870ea1aa60536f1781fa8d3bea70d84485e44aa085a649b4d4d256a3b3293): 'The material contained within the Education Scotland website is © Crown copyright 2022. You may use and re-use the information featured on this website (not including logos) free of charge in any format or medium, under the terms of the Open Government Licence.' The linked licence is OGL v3. The PDF itself carries NO copyright or licence notice in its text (pypdf full-text search, 19 pages; PDF author 'LTS'/'Catriona Murray', created 2009/2010) — item-level training permission is therefore recorded as unclear until Education Scotland confirms the document is Crown copyright licensed under OGL v3. Gaelic edition is a distinct language record; it must not be replaced by a machine translation of the English edition. termsEffectiveFrom omitted (was 2017-01-01, a page/edition date): the PDF carries no licence notice; the site terms of use say only '© Crown copyright 2022' (year); 2017-01-01 was the index page's publication date, not a terms date. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1.1",
+    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_unclear",
+      "robots.unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -6,7 +6,8 @@ import { SkipLink } from "@/components/shell/Topbar";
 import { MegaMenu } from "./MegaMenu";
 import { MobileNavDrawer } from "./MobileNavDrawer";
 import { HeaderCtas } from "./HeaderCtas";
-import { flag } from "@/lib/marketing/flags";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { resolveAppStoreLinks } from "@/lib/app-stores";
 
 /**
  * Global marketing header.
@@ -23,7 +24,11 @@ import { flag } from "@/lib/marketing/flags";
  */
 export async function SiteHeader({ compact = false }: { compact?: boolean }) {
   const t = await getTranslations("marketing.nav");
-  const arPublished = flag("locale.ar.published");
+  // Verified store links for the drawer's "Get the app" group — resolved
+  // server-side (env is never read by the client drawer) and passed down as
+  // serializable props; an empty list means the group is simply absent. The
+  // desktop header deliberately carries no store badges (footer + homepage do).
+  const storeLinks = resolveAppStoreLinks();
 
   return (
     <header className="sticky top-0 z-40 border-b border-subtle bg-header-surface backdrop-blur-lg">
@@ -47,17 +52,19 @@ export async function SiteHeader({ compact = false }: { compact?: boolean }) {
         <MegaMenu />
 
         <div className="ms-auto flex items-center gap-2 sm:gap-3">
-          {arPublished ? (
-            <Link
-              href="/ar"
-              lang="ar"
-              className="rounded-pill border border-default bg-card px-2.5 py-1.5 font-body text-xs font-extrabold text-muted-strong transition hover:text-primary"
-            >
-              AR
-            </Link>
-          ) : null}
+          {/* The shared, contract-driven switcher replaces the bespoke Arabic-only pill:
+              every published locale, native names, no flags — same rows as every other
+              surface. Hidden below md where the drawer carries the same control. */}
+          {/* From lg, where the header has room beside the mega menu and CTAs (measured: at
+              768 the Arabic header has zero slack — any added control overflows). Below md
+              the drawer carries the same picker; in the md band the footer control does
+              (the mission's rule: a footer control exactly where the header/drawer pair is
+              not persistently discoverable). */}
+          <div className="hidden lg:block">
+            <LanguageSwitcher variant="light" />
+          </div>
           <HeaderCtas />
-          <MobileNavDrawer arPublished={arPublished} />
+          <MobileNavDrawer storeLinks={storeLinks} />
         </div>
       </div>
     </header>

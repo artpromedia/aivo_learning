@@ -32,7 +32,10 @@ import {
   learnerTeachers,
   learners,
   parentNotifications,
+  publishCurriculumVersion,
+  endCurriculumAssignments,
 } from "@aivo/db";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { authenticateRequest, isUuid } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
@@ -50,6 +53,7 @@ import {
   downloadCurriculumDocumentSchema,
   getCurriculumVersionSchema,
   listAssignableCurriculumLearnersSchema,
+  teacherWillTeachSchema,
   listCurriculumDocumentsSchema,
   listCurriculumVersionsSchema,
   parseCurriculumDocumentSchema,
@@ -827,129 +831,92 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       typeof body.effectiveTo === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.effectiveTo)
         ? body.effectiveTo
         : null;
-    const scheduled = effectiveFrom > today;
-    const now = new Date();
 
-    // Supersede: end this teacher's previous active assignments for the same
-    // (scope, subject) and mark orphaned published versions SUPERSEDED.
-    // Historical run provenance keeps pointing at the old version forever.
-    const scopeIds = [...learnerIds, ...(classroomId ? [classroomId] : [])];
-    const priorAssignments = await db
-      .select()
-      .from(curriculumAssignments)
-      .where(
-        and(
-          inArray(curriculumAssignments.scopeId, scopeIds),
-          eq(curriculumAssignments.subject, version.subject),
-          inArray(curriculumAssignments.status, ["active", "scheduled"]),
-        ),
-      );
-    const supersededVersionIds = new Set<string>();
-    for (const prior of priorAssignments) {
-      if (prior.curriculumVersionId === versionId) continue;
-      if (prior.assignedBy !== claims.sub) continue; // never end another authority's assignment
-      await db
-        .update(curriculumAssignments)
-        .set({
-          status: "ended",
-          effectiveTo: effectiveFrom,
-          endedBy: claims.sub,
-          endedReason: "superseded_by_new_version",
-          updatedAt: now,
-        })
-        .where(eq(curriculumAssignments.id, prior.id));
-      supersededVersionIds.add(prior.curriculumVersionId);
-    }
-
-    await db
-      .update(curriculumVersions)
-      .set({
-        status: "PUBLISHED",
-        publishedAt: now,
-        publishedBy: claims.sub,
-        approvedAt: version.approvedAt ?? now,
-        approvedBy: version.approvedBy ?? claims.sub,
-        effectiveFrom,
-        effectiveTo,
-        changeSummary: body.changeSummary ? String(body.changeSummary).slice(0, 2000) : version.changeSummary,
-        supersedesVersionId:
-          version.supersedesVersionId ?? (supersededVersionIds.size === 1 ? [...supersededVersionIds][0] : null),
-        updatedAt: now,
-      })
-      .where(eq(curriculumVersions.id, versionId));
-
-    const created: string[] = [];
-    for (const learnerId of learnerIds) {
-      const [asg] = await db
-        .insert(curriculumAssignments)
-        .values({
-          curriculumVersionId: versionId,
-          tenantId: version.tenantId,
-          scopeType: "LEARNER",
-          scopeId: learnerId,
-          subject: version.subject,
-          gradeLevel: version.gradeLevel,
-          effectiveFrom,
-          effectiveTo,
-          status: scheduled ? "scheduled" : "active",
-          assignedBy: claims.sub,
-          reason: "teacher_publish",
-        })
-        .returning({ id: curriculumAssignments.id });
-      created.push(asg.id);
-    }
-    if (classroomId) {
-      const [asg] = await db
-        .insert(curriculumAssignments)
-        .values({
-          curriculumVersionId: versionId,
-          tenantId: version.tenantId,
-          scopeType: "CLASSROOM",
-          scopeId: classroomId,
-          subject: version.subject,
-          gradeLevel: version.gradeLevel,
-          effectiveFrom,
-          effectiveTo,
-          status: scheduled ? "scheduled" : "active",
-          assignedBy: claims.sub,
-          reason: "teacher_publish",
-        })
-        .returning({ id: curriculumAssignments.id });
-      created.push(asg.id);
-    }
-
-    // Mark fully-replaced published versions SUPERSEDED (only those with no
-    // remaining active/scheduled assignments).
-    for (const oldVersionId of supersededVersionIds) {
-      const remaining = await db
-        .select({ id: curriculumAssignments.id })
-        .from(curriculumAssignments)
-        .where(
-          and(
-            eq(curriculumAssignments.curriculumVersionId, oldVersionId),
-            inArray(curriculumAssignments.status, ["active", "scheduled"]),
-          ),
-        );
-      if (remaining.length === 0) {
-        await db
-          .update(curriculumVersions)
-          .set({ status: "SUPERSEDED", updatedAt: now })
-          .where(and(eq(curriculumVersions.id, oldVersionId), eq(curriculumVersions.status, "PUBLISHED")));
-        await emitFamilyAudit({
-          db,
-          request,
-          eventType: "CURRICULUM_VERSION_SUPERSEDED",
-          tenantId: version.tenantId,
-          learnerId: "",
-          resourceId: oldVersionId,
-          details: { supersededBy: versionId },
-          actor: { userId: claims.sub, role: claims.role },
-        });
+    // ATOMIC publication (syllabus-sync WS5): supersede + publish + assign +
+    // linked-request closure + outbox events + audit chain commit together in
+    // ONE transaction, serialized by per-(scope, subject) advisory locks. A
+    // replayed request (Idempotency-Key header, or the deterministic default)
+    // returns the assignments the first request created — never duplicates.
+    const scopes = [
+      ...learnerIds.map((id) => ({ scopeType: "LEARNER" as const, scopeId: id })),
+      ...(classroomId ? [{ scopeType: "CLASSROOM" as const, scopeId: classroomId }] : []),
+    ];
+    const headerIdemKey = request.headers["idempotency-key"];
+    const idempotencyKey =
+      typeof headerIdemKey === "string" && headerIdemKey.trim()
+        ? `teacher-publish|${claims.sub}|${headerIdemKey.trim()}`.slice(0, 120)
+        : `teacher-publish|${versionId}|${effectiveFrom}`;
+    const outcome = await publishCurriculumVersion(db, {
+      versionId,
+      actorId: claims.sub,
+      actorRole: claims.role ?? "TEACHER",
+      tenantId: version.tenantId ?? claims.tenantId ?? null,
+      scopes,
+      effectiveFrom,
+      effectiveTo,
+      gradeLevel: version.gradeLevel,
+      changeSummary: body.changeSummary ?? null,
+      authorityLevel: "teacher",
+      reason: "teacher_publish",
+      idempotencyKey,
+      publishableStatuses: PUBLISHABLE_STATUSES,
+      acceptUnverifiedStandards: body.acceptUnverifiedStandards === true,
+      separationOfDuty: { require: false },
+      closeRequestsFor: learnerIds.length > 0 ? { teacherUserId: claims.sub, learnerIds } : null,
+      requestContext: {
+        ip:
+          (request.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() ||
+          request.ip ||
+          null,
+        userAgent: (request.headers["user-agent"] as string | undefined) ?? null,
+      },
+      sourceService: "family-svc",
+    });
+    if (!outcome.ok) {
+      switch (outcome.code) {
+        case "version_not_found":
+          return reply.code(404).send({ error: "Version not found" });
+        case "already_published":
+          return reply.code(409).send({ error: "Version is already published" });
+        case "not_publishable":
+          return reply.code(409).send({ error: outcome.message });
+        case "no_units":
+          return reply.code(422).send({ error: "A version with no units cannot teach" });
+        case "invalid_standards":
+          return reply.code(422).send({
+            error: "Invalid standard codes block publication — fix or remove them.",
+            code: "invalid_standards",
+            invalidCodes: outcome.invalidCodes ?? [],
+          });
+        case "unverified_standards":
+          return reply.code(422).send({
+            error:
+              "Some standard codes are not yet verified against the catalogue. Validate them, or acknowledge publishing without verified-standards claims.",
+            code: "unverified_standards",
+            pendingCodes: outcome.pendingCodes ?? [],
+          });
+        default:
+          return reply.code(400).send({ error: outcome.message });
       }
     }
+    const scheduled = outcome.scheduled;
+    const now = new Date();
+    const created = outcome.assignmentIds;
+    for (const oldVersionId of outcome.supersededVersionIds) {
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "CURRICULUM_VERSION_SUPERSEDED",
+        tenantId: version.tenantId,
+        learnerId: "",
+        resourceId: oldVersionId,
+        details: { supersededBy: versionId },
+        actor: { userId: claims.sub, role: claims.role },
+      });
+    }
 
-    // Close the loop on linked requests + notify parents (in-app; the
-    // durable email rides the parent-notification digest rail).
+    // Notify parents of closed requests (ASYNC after the committed state
+    // change — WS5 rule 17; the durable email rides the outbox rail).
     const linked = await db
       .select()
       .from(curriculumRequests)
@@ -957,24 +924,12 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
         and(
           eq(curriculumRequests.teacherUserId, claims.sub),
           eq(curriculumRequests.subject, version.subject),
-          inArray(curriculumRequests.status, ["ACCEPTED", "IN_PROGRESS", "NEEDS_REVIEW"]),
+          eq(curriculumRequests.status, "PUBLISHED"),
+          eq(curriculumRequests.linkedVersionId, versionId),
           inArray(curriculumRequests.learnerId, learnerIds.length ? learnerIds : ["00000000-0000-0000-0000-000000000000"]),
         ),
       );
     for (const reqRow of linked) {
-      const events = Array.isArray(reqRow.statusEvents) ? reqRow.statusEvents : [];
-      await db
-        .update(curriculumRequests)
-        .set({
-          status: "PUBLISHED",
-          linkedVersionId: versionId,
-          statusEvents: [
-            ...events,
-            { at: now.toISOString(), from: reqRow.status, to: "PUBLISHED", actorId: claims.sub },
-          ],
-          updatedAt: now,
-        })
-        .where(eq(curriculumRequests.id, reqRow.id));
       try {
         await db.insert(parentNotifications).values({
           parentId: reqRow.parentId,
@@ -1014,35 +969,9 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       }
     }
 
-    await emitFamilyAudit({
-      db,
-      request,
-      eventType: "CURRICULUM_VERSION_PUBLISHED",
-      tenantId: version.tenantId,
-      learnerId: learnerIds[0] ?? "",
-      resourceId: versionId,
-      details: {
-        learnerCount: learnerIds.length,
-        classroomId,
-        effectiveFrom,
-        scheduled,
-        assignmentIds: created,
-        unverifiedStandardsAccepted: pending.length > 0,
-      },
-      actor: { userId: claims.sub, role: claims.role },
-    });
-    for (const asgId of created) {
-      await emitFamilyAudit({
-        db,
-        request,
-        eventType: "CURRICULUM_ASSIGNMENT_CREATED",
-        tenantId: version.tenantId,
-        learnerId: "",
-        resourceId: asgId,
-        details: { versionId, effectiveFrom, scheduled },
-        actor: { userId: claims.sub, role: claims.role },
-      });
-    }
+    // The tamper-evident CURRICULUM_VERSION_PUBLISHED audit row (with
+    // assignment ids, scopes, and idempotency key) is written INSIDE the
+    // publication transaction by publishCurriculumVersion — no re-emit here.
 
     return reply.code(200).send({
       published: true,
@@ -1064,26 +993,25 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     if (!["PUBLISHED", "NEEDS_REVIEW", "APPROVED", "DRAFT"].includes(version.status)) {
       return reply.code(409).send({ error: `Cannot archive a ${version.status} version` });
     }
-    const now = new Date();
-    await db
-      .update(curriculumAssignments)
-      .set({
-        status: "ended",
-        effectiveTo: now.toISOString().slice(0, 10),
-        endedBy: claims.sub,
-        endedReason: "version_archived",
-        updatedAt: now,
-      })
-      .where(
-        and(
-          eq(curriculumAssignments.curriculumVersionId, versionId),
-          inArray(curriculumAssignments.status, ["active", "scheduled"]),
-        ),
-      );
-    await db
-      .update(curriculumVersions)
-      .set({ status: "ARCHIVED", updatedAt: now })
-      .where(eq(curriculumVersions.id, versionId));
+    // Atomic end + archive (shared WS5 primitive): assignment ends, the
+    // ARCHIVED transition, per-assignment outbox events, and the audit
+    // chain commit together.
+    await endCurriculumAssignments(db, {
+      actorId: claims.sub,
+      actorRole: claims.role ?? "TEACHER",
+      tenantId: version.tenantId ?? claims.tenantId ?? null,
+      versionId,
+      endedReason: "version_archived",
+      archiveVersion: true,
+      sourceService: "family-svc",
+      requestContext: {
+        ip:
+          (request.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() ||
+          request.ip ||
+          null,
+        userAgent: (request.headers["user-agent"] as string | undefined) ?? null,
+      },
+    });
     await emitFamilyAudit({
       db,
       request,
@@ -1120,5 +1048,98 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       .from(classrooms)
       .where(eq(classrooms.teacherId, claims.sub));
     return { learners: out, classrooms: rooms };
+  });
+
+  /**
+   * Teacher will-teach preview (syllabus-sync S3): what each of this
+   * teacher's learners will actually be taught for a subject, resolved
+   * through the SAME canonical brain-svc resolver every lesson uses — no
+   * separate preview logic, so the preview can never disagree with the
+   * runtime. Partial failures are reported per learner, never papered
+   * over with fabricated rows.
+   */
+  app.get("/api/teacher/will-teach", { schema: teacherWillTeachSchema }, async (request, reply) => {
+    // Surface flag (kill switch AIVO_KILL_TEACHER_WILL_TEACH_PREVIEW works
+    // server-side for every client at once).
+    if (!resolveEnterpriseFlags(process.env as Record<string, string | undefined>).teacherWillTeachPreview) {
+      return reply.code(409).send({ error: "feature_disabled", feature: "teacherWillTeachPreview" });
+    }
+    const claims = await requireTeacher(request, reply);
+    if (!claims) return;
+    const { subject, on } = request.query as { subject: string; on?: string };
+
+    const rels = await db
+      .select({ learnerId: learnerTeachers.learnerId })
+      .from(learnerTeachers)
+      .where(and(eq(learnerTeachers.teacherUserId, claims.sub), eq(learnerTeachers.status, "ACCEPTED")));
+    const learnerIds: string[] = [
+      ...new Set<string>(rels.map((r: { learnerId: string }) => String(r.learnerId))),
+    ].slice(0, 40);
+
+    const brainBase = process.env.BRAIN_SVC_URL || "http://localhost:8010";
+    const serviceToken = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
+    const rows: Array<Record<string, unknown>> = [];
+    const failures: Array<{ learnerId: string; error: string }> = [];
+
+    // Small-batch concurrency: the roster is capped at 40, resolver reads
+    // are cheap, and one slow learner must not serialize the whole preview.
+    const CONCURRENCY = 5;
+    const queue: string[] = [...learnerIds];
+    async function worker() {
+      for (;;) {
+        const learnerId = queue.shift();
+        if (!learnerId) return;
+        const [learner] = await db
+          .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel })
+          .from(learners)
+          .where(eq(learners.id, learnerId));
+        if (!learner) continue;
+        try {
+          const params = new URLSearchParams({ subject });
+          if (on) params.set("on", on);
+          const res = await fetch(
+            `${brainBase}/api/brain/${encodeURIComponent(learnerId)}/curriculum-context?${params}`,
+            {
+              headers: { "x-service-token": serviceToken },
+              signal: AbortSignal.timeout(4000),
+            },
+          );
+          if (!res.ok) throw new Error(`resolver answered ${res.status}`);
+          const ctx = (await res.json()) as Record<string, unknown>;
+          const activeUnit = (ctx.activeUnit ?? null) as Record<string, unknown> | null;
+          const objectives = Array.isArray(ctx.objectiveDetails) ? ctx.objectiveDetails : [];
+          rows.push({
+            learner,
+            resolution: {
+              deliveryMode: ctx.deliveryMode ?? null,
+              curriculumSource: ctx.curriculumSource ?? null,
+              sourceStatus: ctx.sourceStatus ?? null,
+              curriculumVersionId: ctx.curriculumVersionId ?? null,
+              framework: ctx.framework ?? null,
+              unitTitle: activeUnit ? ((activeUnit.title as string | null) ?? null) : null,
+              objectiveTexts: objectives
+                .slice(0, 3)
+                .map((o: Record<string, unknown>) => String(o.text ?? o.objectiveText ?? ""))
+                .filter(Boolean),
+              degradationReason: ctx.degradationReason ?? null,
+              resolutionState: ctx.resolutionState ?? (ctx.degradationReason ? "degraded" : "resolved"),
+            },
+          });
+        } catch (err) {
+          failures.push({ learnerId, error: err instanceof Error ? err.message : String(err) });
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, learnerIds.length) }, worker));
+    rows.sort((a, b) =>
+      String((a.learner as { name: string }).name).localeCompare(String((b.learner as { name: string }).name)),
+    );
+    return {
+      subject,
+      on: on ?? new Date().toISOString().slice(0, 10),
+      generatedAt: new Date().toISOString(),
+      rows,
+      failures,
+    };
   });
 }

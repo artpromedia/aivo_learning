@@ -1,6 +1,6 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
-import { homeworkAssignments, homeworkSessions, tutorSubscriptions, learners } from "@aivo/db";
+import { homeworkAssignments, homeworkSessions, learners } from "@aivo/db";
 import { verifyJWT, JWTPayload } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { getActiveCurriculumFocus } from "./curriculum.js";
@@ -8,7 +8,11 @@ import { emitTutorAudit } from "../lib/audit.js";
 import { fetchBrainContext, getFunctioningLevel, brainIdentityFrom } from "../lib/brain.js";
 import {
   fetchCurriculumContext,
+  fetchExternalInstructionalFocus,
+  selectExternalFocusEntry,
+  externalFocusProvenance,
   isAuthoritativeCurriculumContext,
+  legacyUploadsFallbackEnabled,
   toCurriculumFocus,
   curriculumProvenanceColumns,
 } from "../lib/curriculum-context.js";
@@ -284,20 +288,6 @@ async function verifyLearnerOwnership(
   return learner.parentId === authUser.sub || learner.userId === authUser.sub;
 }
 
-async function checkSubscription(db: any, userId: string, sku: string): Promise<boolean> {
-  const subs = await db
-    .select()
-    .from(tutorSubscriptions)
-    .where(
-      and(
-        eq(tutorSubscriptions.userId, userId),
-        eq(tutorSubscriptions.tutorSku, sku),
-        eq(tutorSubscriptions.status, "active"),
-      ),
-    );
-  return subs.length > 0;
-}
-
 async function writeMasteryUpdate(
   learnerId: string,
   subject: string,
@@ -330,14 +320,6 @@ async function writeMasteryUpdate(
   }
 }
 
-async function getParentIdForLearner(db: any, learnerId: string): Promise<string | null> {
-  const [learner] = await db
-    .select({ parentId: learners.parentId })
-    .from(learners)
-    .where(eq(learners.id, learnerId));
-  return learner?.parentId || null;
-}
-
 export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
   app.post(
     "/api/tutors/homework/upload",
@@ -356,6 +338,15 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(403).send({ error: "You do not have access to this learner" });
       }
 
+      // CC-07 follow-up: the learner's authoritative tenant (learners.tenant_id)
+      // rides with every ai-svc hosted call so OCR + adaptation spend is
+      // budget-checked and charged; ai-svc refuses an image OCR without it.
+      const [uploadTenantRow] = await db
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, learnerId));
+      const uploadTenantId: string | null = uploadTenantRow?.tenantId ?? null;
+
       try {
         const ocrRes = await fetch(`${AI_SVC_URL}/api/ai/homework/ocr`, {
           method: "POST",
@@ -364,6 +355,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             image_base64: imageBase64 || null,
             text_input: textInput || null,
             mime_type: mimeType || "image/jpeg",
+            tenant_id: uploadTenantId,
           }),
         });
 
@@ -376,18 +368,30 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         const detectedSubject = ocrData.detected_subject?.subject || "OTHER";
         const requiredSku = SUBJECT_TO_SKU[detectedSubject];
 
-        const parentId = await getParentIdForLearner(db, learnerId);
-        const subscriptionOwner = parentId || authUser.sub;
-
-        if (requiredSku) {
-          const hasSub = await checkSubscription(db, subscriptionOwner, requiredSku);
-          if (!hasSub) {
+        // Canonical per-learner entitlement gate (same policy as session
+        // start): the learner's EFFECTIVE plan decides — per-learner
+        // assignment → tenant subscription → Free — not the legacy per-SKU
+        // add-on table, which locked out entitled Free/Pro/Premium learners
+        // that never bought a standalone tutor add-on. Service callers
+        // bypass, matching the chat/agent/session paths.
+        if (authUser.role !== "service" && requiredSku && isTutorSku(requiredSku)) {
+          const [learnerTenantRow] = await db
+            .select({ tenantId: learners.tenantId })
+            .from(learners)
+            .where(eq(learners.id, learnerId));
+          const gate = await checkLearnerSessionAccess({
+            db,
+            learnerId,
+            tenantId: learnerTenantRow?.tenantId ?? null,
+            tutorKey: getTutorKeyForTutorSku(requiredSku),
+          });
+          if (gate && !gate.access.allowed) {
             return reply.code(403).send({
-              error: "Subscription required",
+              ...sessionDenialPayload(gate.access),
+              // Locked-state fields the homework clients key on (web + mobile).
               locked: true,
               requiredSku,
               detectedSubject,
-              message: `You need a ${detectedSubject.toLowerCase()} tutor subscription to get help with this homework.`,
             });
           }
         }
@@ -405,6 +409,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
                 extracted_problems: ocrData.problems,
                 brain_context: brainContext,
                 subject: detectedSubject.toLowerCase(),
+                tenant_id: uploadTenantId,
               }),
             });
 
@@ -603,6 +608,22 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         HOMEWORK_SUBJECT_TO_FOCUS[(assignment.detectedSubject || "OTHER").toUpperCase()] ||
         (assignment.subject || "other").toLowerCase();
       const curriculumContext = await fetchCurriculumContext(learnerId, startFocusSubject);
+      const provenanceColumns = curriculumProvenanceColumns(curriculumContext);
+      // WS4 overlay parity: when the resolver context is authoritative, an
+      // APPROVED external classwork item is noted in the session provenance
+      // (it may PRIORITIZE practice; it never replaces the published
+      // objective, so the curriculum columns stay resolver truth).
+      if (isAuthoritativeCurriculumContext(curriculumContext)) {
+        const externalFocusEntry = selectExternalFocusEntry(
+          await fetchExternalInstructionalFocus(learnerId, startFocusSubject),
+        );
+        if (externalFocusEntry) {
+          provenanceColumns.curriculumProvenance = {
+            ...provenanceColumns.curriculumProvenance,
+            externalFocus: externalFocusProvenance(externalFocusEntry),
+          };
+        }
+      }
       const [session] = await db
         .insert(homeworkSessions)
         .values({
@@ -610,7 +631,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           learnerId,
           tutorSku,
           ...brainIdentity,
-          ...curriculumProvenanceColumns(curriculumContext),
+          ...provenanceColumns,
           messages: [],
         })
         .returning();
@@ -790,14 +811,22 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         HOMEWORK_SUBJECT_TO_FOCUS[(assignment?.detectedSubject || "OTHER").toUpperCase()] ||
         (assignment?.subject || "other").toLowerCase();
       // GEN-ED Phase 7: resolver-first; the legacy curriculum_uploads read is
-      // only the fallback when the resolver is unreachable or degraded.
+      // only the fallback when the resolver is unreachable or degraded — and
+      // only while the WS4 legacy-fallback flag is still on.
       const curriculumContext = await fetchCurriculumContext(session.learnerId, focusSubject);
       if (isAuthoritativeCurriculumContext(curriculumContext)) {
         (brainContext as any).curriculum_focus = toCurriculumFocus(curriculumContext);
-      } else {
+      } else if (legacyUploadsFallbackEnabled()) {
         try {
           const focus = await getActiveCurriculumFocus(db, session.learnerId, focusSubject);
-          if (focus) (brainContext as any).curriculum_focus = focus;
+          if (focus) {
+            (brainContext as any).curriculum_focus = focus;
+            logger.info("tutor_legacy_curriculum_focus_used", {
+              learnerId: session.learnerId,
+              subject: focusSubject,
+              surface: "homework_message",
+            });
+          }
         } catch (err) {
           logger.error("Failed to load curriculum focus for homework (non-blocking)", {
             err: String(err),

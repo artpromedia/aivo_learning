@@ -37,3 +37,36 @@ export const UNAVAILABLE_BODY: Record<string, string> = {
   offline: "offlineBody",
   server_error: "serverErrorBody",
 };
+
+/**
+ * What the probe outcome means for the PERSISTED invite hold (run
+ * 33147208992 repair). The pending-invite lifecycle is separate from
+ * navigation restoration: a token whose fate is decided must not reappear as
+ * a gate on the next launch just because the Keychain outlives the process.
+ *
+ *   • retain     — the token still has a live path forward: a valid identity
+ *                  invite awaiting acceptance, a collaboration token held
+ *                  through sign-in (P2), or a transient failure (offline /
+ *                  server error / rate limit) the user may retry after a
+ *                  relaunch.
+ *   • clear_hold — terminal: malformed, unknown, expired, consumed or
+ *                  revoked. The persisted copy is deleted the moment the
+ *                  probe names the outcome; the in-memory token survives only
+ *                  for the currently rendered gate (retry / request-new /
+ *                  dismissal), and dismissal drops that too. Never a global
+ *                  SecureStore wipe — exactly one record is removed.
+ */
+export type InviteHoldDisposition = "retain" | "clear_hold";
+
+export function inviteHoldDisposition(reason: string): InviteHoldDisposition {
+  switch (reason) {
+    case "identity_valid":
+    case "collaboration":
+    case "offline":
+    case "server_error":
+    case "rate_limited":
+      return "retain";
+    default:
+      return "clear_hold"; // invalid | unknown | expired | consumed | revoked
+  }
+}

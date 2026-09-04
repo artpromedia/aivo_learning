@@ -1,0 +1,6 @@
+{
+  "issues": [
+    "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/a9b248591e287f400c0c048dc6f2a33bc075093a3bc983958ba93270bc8cf99d/train-00000.jsonl:corrupt:released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/a9b248591e287f400c0c048dc6f2a33bc075093a3bc983958ba93270bc8cf99d/train-00000.jsonl:digest-mismatch-on-read"
+  ],
+  "outcome": "refused"
+}

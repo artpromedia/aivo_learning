@@ -1,0 +1,178 @@
+# Model cache + the ONE controlled synchronizer (Prompt 03, WS4).
+#
+# Artifact-storage posture:
+#   * the AUTHORITATIVE artifacts live in the approved object store
+#     (versioned, retained, server-side encrypted, content-addressed,
+#     immutable manifests, signed receipts, access-logged) — this PVC is a
+#     SERVING CACHE, reconstructable at any time;
+#   * exactly ONE writer: the cache-sync CronJob below. Inference replicas
+#     mount the same volume READ-ONLY (see inference-replicas.yaml);
+#   * every sync re-verifies hashes from bytes and freezes the entry
+#     read-only; a mismatch leaves NO partial entry, so a corrupt cache
+#     blocks readiness rather than serving bad weights;
+#   * no automatic cross-region replication: one sync targets one region's
+#     volume, explicitly.
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aivo-model-cache
+  namespace: aivo-model-serving
+spec:
+  accessModes: [ReadOnlyMany, ReadWriteOnce]
+  resources:
+    requests:
+      storage: 400Gi
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: aivo-model-cache-sync
+  namespace: aivo-model-serving
+  labels:
+    app.kubernetes.io/name: aivo-model-cache-sync
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: aivo-model-cache-sync
+  namespace: aivo-model-serving
+  labels:
+    app.kubernetes.io/name: aivo-model-cache-sync
+spec:
+  # On demand in practice (`kubectl create job --from=cronjob/...`); the
+  # schedule is a safety re-verification, not a content-changing sync.
+  schedule: "17 4 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: aivo-model-cache-sync
+        spec:
+          restartPolicy: Never
+          serviceAccountName: aivo-model-cache-sync
+          # The synchronizer talks to the object store, never to the Kubernetes
+          # API: no service-account token in the Pod (CC-10 render check).
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: sync
+              image: ghcr.io/artpromedia/aivo-ali-inference@sha256:0000000000000000000000000000000000000000000000000000000000000000
+              command: [python3, /opt/aivo/infra/runpod/scripts/sync_model_cache.py, sync]
+              args:
+                - --snapshot=$(AIVO_SNAPSHOT_PATH)
+                - --cache-volume=/models
+                - --expected-digest=$(AIVO_MODEL_SNAPSHOT_DIGEST)
+                - --region=$(AIVO_REGION)
+                # The object store is the in-cluster MinIO the NetworkPolicy
+                # allows (aivo-model-object-store ConfigMap below). Without an
+                # explicit --endpoint-url boto3 defaults to the PUBLIC AWS S3
+                # endpoint, which aivo-model-cache-sync-egress denies — every
+                # sync would fail closed. The render gate resolves these two
+                # $(VAR)s and refuses a host/port the policy does not allow.
+                - --bucket=$(AIVO_MODEL_OBJECT_STORE_BUCKET)
+                - --endpoint-url=$(AIVO_MODEL_OBJECT_STORE_ENDPOINT)
+              env:
+                - name: AIVO_SNAPSHOT_PATH
+                  valueFrom: { configMapKeyRef: { name: aivo-ali-binding-a, key: snapshotPath } }
+                - name: AIVO_MODEL_SNAPSHOT_DIGEST
+                  valueFrom: { configMapKeyRef: { name: aivo-ali-binding-a, key: modelSnapshotDigest } }
+                - name: AIVO_REGION
+                  valueFrom: { configMapKeyRef: { name: aivo-ali-binding-a, key: region } }
+                - name: AIVO_MODEL_OBJECT_STORE_ENDPOINT
+                  valueFrom: { configMapKeyRef: { name: aivo-model-object-store, key: endpoint } }
+                - name: AIVO_MODEL_OBJECT_STORE_BUCKET
+                  valueFrom: { configMapKeyRef: { name: aivo-model-object-store, key: bucket } }
+                # SERVING-read identity — never the training principal.
+                - name: AIVO_MODEL_OBJECT_STORE_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef: { name: aivo-model-object-store-serving, key: accessKeyId }
+                - name: AIVO_MODEL_OBJECT_STORE_SECRET_KEY
+                  valueFrom:
+                    secretKeyRef: { name: aivo-model-object-store-serving, key: secretAccessKey }
+                - name: AIVO_TRAINING_RECEIPT_KEY_V1
+                  valueFrom: { secretKeyRef: { name: aivo-model-signing, key: receiptKeyV1 } }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+              # Bounded so a cache sync can never starve co-scheduled inference:
+              # this job streams and hashes snapshot bytes, it does not infer.
+              resources:
+                requests: { cpu: "200m", memory: 256Mi }
+                limits: { cpu: "2", memory: 1Gi }
+              volumeMounts:
+                # The ONLY writable mount of this volume in the cluster.
+                - { name: model-cache, mountPath: /models }
+                - { name: tmp, mountPath: /tmp }
+          volumes:
+            - name: model-cache
+              persistentVolumeClaim: { claimName: aivo-model-cache }
+            - { name: tmp, emptyDir: {} }
+---
+# Object-store endpoint contract for the synchronizer (CC-09). The CronJob's
+# --endpoint-url / --bucket come from HERE and must name the in-cluster MinIO
+# Service that networkpolicy.yaml allows (namespace `minio`, pods `app=minio`,
+# API :9000 — infra/terraform/modules/object-storage `s3_endpoint_url`; bucket
+# per object-storage-policy.json). scripts/ci/check-network-policy-render.mjs
+# (NETPOL-SYNC-ENDPOINT-MISMATCH) resolves the value through the CronJob env
+# on the RENDERED overlay and refuses a host outside `<svc>.<ns>.svc(.cluster
+# .local)` in an allowed namespace, or a port the policy does not open, and
+# requires the live cache-sync conformance probe to list the same host:port.
+# An external object store would need BOTH a new endpoint here AND a reviewed
+# ipBlock overlay patch — which this plane refuses (NETPOL-IPBLOCK).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-model-object-store
+  namespace: aivo-model-serving
+  labels:
+    app.kubernetes.io/part-of: aivo-model-plane
+data:
+  endpoint: "http://minio.minio.svc.cluster.local:9000"
+  bucket: "aivo-model-artifacts"
+---
+# Binding configmaps: the digest-pinned identity each replica serves.
+# Values are PLACEHOLDERS until a real acquired snapshot and built image
+# exist; the runtime refuses to become ready on a mismatch.
+#   modelSnapshotDigest = the snapshot document's weightsDigest
+#   manifestDigest      = the snapshot document's fileManifestDigest (CC-10:
+#                         --manifest-digest of the startup gate; the all-zero
+#                         digest is the repo's UNRESOLVED marker and fails the
+#                         gate with manifest-digest-mismatch — BLOCKED, never
+#                         served — until a real acquired snapshot is bound)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-ali-binding-a
+  namespace: aivo-model-serving
+data:
+  deploymentId: "dep-aivo-educore-PLACEHOLDER-shadow"
+  imageDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  modelSnapshotDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  manifestDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  snapshotPath: "snapshots/aivo-educore/PLACEHOLDER"
+  region: "us"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-ali-binding-b
+  namespace: aivo-model-serving
+data:
+  deploymentId: "dep-aivo-educore-PLACEHOLDER-shadow"
+  imageDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  modelSnapshotDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  manifestDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  snapshotPath: "snapshots/aivo-educore/PLACEHOLDER"
+  region: "us"

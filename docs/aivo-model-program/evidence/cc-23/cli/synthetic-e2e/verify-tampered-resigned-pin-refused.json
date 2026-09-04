@@ -1,0 +1,39 @@
+{
+  "command": "verify",
+  "computedDigest": "sha256:1907b04f3f26568b45865401e4793ffc6b20933307069d31fb7a52f64abb1bee",
+  "envelopePinMatchesExpected": false,
+  "envelopePinnedDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "envelopeStatus": "APPROVED",
+  "expectedDigest": "sha256:b6622f2b6824046c03661426b91b2cddc2598e779711f56dc28615d536c35db9",
+  "issues": [
+    "cc24:plan-digest-mismatch:sha256:1907b04f3f26568b45865401e4793ffc6b20933307069d31fb7a52f64abb1bee!=sha256:b6622f2b6824046c03661426b91b2cddc2598e779711f56dc28615d536c35db9",
+    "cc24:plan-signature:payload-digest-mismatch",
+    "cc24:plan-signature:signature-mismatch",
+    "cc24:approvals[0]:entries-digest-mismatch (entries changed after approval)",
+    "cc24:approvals[1]:entries-digest-mismatch (entries changed after approval)",
+    "cc24:approvals[2]:entries-digest-mismatch (entries changed after approval)",
+    "cc24:approvals[3]:entries-digest-mismatch (entries changed after approval)",
+    "policy:approvals[0]:entries-digest-mismatch (approval is for other entries)",
+    "policy:approvals[1]:entries-digest-mismatch (approval is for other entries)",
+    "policy:approvals[2]:entries-digest-mismatch (approval is for other entries)",
+    "policy:approvals[3]:entries-digest-mismatch (approval is for other entries)"
+  ],
+  "keyringPresent": true,
+  "ledger": "out/source-decision-ledger.json",
+  "ledgerBound": true,
+  "ledgerDigest": "sha256:87a922423084f1922f639efd528f064eedd17024d5a9824b99fb9e7a04d4635d",
+  "ledgerIssues": [],
+  "ledgerSource": "default: source-decision-ledger.json next to the plan",
+  "pinSource": "out-of-band:--expected-digest",
+  "plan": "out/tampered.json",
+  "planId": "acq-plan-first-wave-2026-09-01",
+  "planLedgerDigest": "sha256:87a922423084f1922f639efd528f064eedd17024d5a9824b99fb9e7a04d4635d",
+  "requiredRoles": [
+    "legal-compliance",
+    "platform-admin",
+    "curriculum",
+    "ml-data"
+  ],
+  "requiredRolesSource": "union(envelope.requiredApprovalRoles, ledger.reviewerRoles.requiredForThisPlan)",
+  "verdict": "REFUSED"
+}

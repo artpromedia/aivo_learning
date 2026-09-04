@@ -7,11 +7,16 @@
  * Requires DATABASE_URL (CI's Postgres job provides it; skipped otherwise).
  *
  * Pinned guarantees:
- *   - delivery_level_change writes learners.curriculum_alignment AND the
- *     latest brain_states row AND appends a learner_adaptive_profiles
- *     revision + outbox events, atomically;
- *   - accommodation_add lands in brain_states.active_accommodations and the
- *     governed profile revision (no fake success);
+ *   - delivery_level_change writes learners.curriculum_alignment AND appends
+ *     a learner_adaptive_profiles revision + outbox events atomically, and
+ *     (CC-08) sends the brain_states effect to brain-svc as a typed owner
+ *     command in the SAME transaction — brain_states itself is never
+ *     written by this service;
+ *   - accommodation_add lands in the governed profile revision and in the
+ *     brain command as a DELTA (`list_add`), never as the full list this
+ *     transaction read — so two approvals against the same stale row both
+ *     survive at the owner (lost-update proof), and the receipt's
+ *     brainEffect is `pending`, not green, until the owner adjudicates;
  *   - EVERY type either applies durably or returns FAILED — the historic
  *     default-success arm is gone (unsupported payloads fail);
  *   - a failure mid-saga leaves NO partial writes (transaction rollback);
@@ -136,18 +141,47 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
     if (!outcome.ok) return;
     expect(outcome.receipt.profileVersionCreated).toBeGreaterThanOrEqual(1);
     expect(outcome.receipt.rowsTouched).toContain("learners.curriculum_alignment");
-    expect(outcome.receipt.rowsTouched).toContain("brain_states");
-    expect(outcome.receipt.outboxEventIds.length).toBeGreaterThanOrEqual(2);
+    expect(outcome.receipt.rowsTouched).toContain("brain_state_commands");
+    expect(outcome.receipt.rowsTouched).not.toContain("brain_states");
+    expect(outcome.receipt.outboxEventIds.length).toBeGreaterThanOrEqual(3);
 
     const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
     expect((learner.curriculumAlignment as Record<string, unknown>).delivery_level).toBe("3");
+    // CC-08: brain_states is OWNED by brain-svc — this service did not touch it.
     const [brain] = await db
       .select()
       .from(brainStates)
       .where(eq(brainStates.learnerId, learnerId));
-    expect(
-      (brain.functioningLevelProfile as Record<string, unknown>).deliveryLevel,
-    ).toBe("3");
+    expect((brain.functioningLevelProfile as Record<string, unknown>).deliveryLevel).toBe("2");
+    expect(brain.stateSeq).toBe(0);
+    // …the patch went to the owner's inbox as a typed command, same tx.
+    const commands = await db
+      .select()
+      .from(adaptiveEventOutbox)
+      .where(eq(adaptiveEventOutbox.idempotencyKey, `brain-cmd:recommendation-effect:${r.id}`));
+    expect(commands.length).toBe(1);
+    expect(commands[0].audience).toBe("brain-svc");
+    expect(commands[0].targetPath).toBe("/api/brain/inbox/commands");
+    const envelope = commands[0].payload as {
+      commandType: string;
+      payload: { effects: Array<Record<string, any>> };
+    };
+    expect(envelope.commandType).toBe("brain.recommendation_effect.apply");
+    // DELTAS only: the subject-less placement travels as two merge effects.
+    expect(envelope.payload).not.toHaveProperty("patch");
+    expect(envelope.payload.effects).toEqual([
+      { kind: "merge", field: "functioningLevelProfile", patch: { deliveryLevel: "3" } },
+      expect.objectContaining({
+        kind: "merge",
+        field: "curriculumAlignment",
+        patch: expect.objectContaining({ delivery_level: "3", delivery_level_recommendation_id: r.id }),
+      }),
+    ]);
+    // The receipt is NOT green for the brain effect until the owner adjudicates.
+    expect((outcome.receipt.details as any).brainEffect).toMatchObject({
+      status: "pending",
+      commandKey: `brain-cmd:recommendation-effect:${r.id}`,
+    });
     const [profile] = await db
       .select()
       .from(learnerAdaptiveProfiles)
@@ -163,7 +197,7 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
     expect(outbox.some((o) => o.eventType === "profile.version.created")).toBe(true);
   });
 
-  it("accommodation_add lands durably in brain_states + a new profile revision", async () => {
+  it("accommodation_add lands in the profile revision + the brain command as a DELTA (never a direct brain write)", async () => {
     const r = rec(learnerId, tenantId, "accommodation_add", "read_aloud");
     const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
     expect(outcome.ok).toBe(true);
@@ -171,7 +205,17 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
       .select()
       .from(brainStates)
       .where(eq(brainStates.learnerId, learnerId));
-    expect(brain.activeAccommodations as string[]).toContain("read_aloud");
+    expect(brain.activeAccommodations as string[]).not.toContain("read_aloud");
+    const [command] = await db
+      .select()
+      .from(adaptiveEventOutbox)
+      .where(eq(adaptiveEventOutbox.idempotencyKey, `brain-cmd:recommendation-effect:${r.id}`));
+    const envelope = command.payload as { payload: { effects: unknown[] } };
+    expect(envelope.payload.effects).toEqual([
+      { kind: "list_add", field: "activeAccommodations", token: "read_aloud" },
+    ]);
+    // Never the full list computed from this transaction's read of the row.
+    expect(JSON.stringify(envelope.payload)).not.toContain('"extra_time"');
     const [profile] = await db
       .select()
       .from(learnerAdaptiveProfiles)
@@ -180,6 +224,28 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
       .limit(1);
     const accommodations = profile.accommodations as Array<{ token: string }>;
     expect(accommodations.some((a) => a.token === "read_aloud")).toBe(true);
+  });
+
+  it("two accommodation approvals against the SAME stale brain row both travel as independent deltas", async () => {
+    // Both applies read brain_states as ['extra_time', …]; a full-list patch
+    // from either would erase the other at the owner. Deltas cannot.
+    const a = rec(learnerId, tenantId, "accommodation_add", "large_print");
+    const b = rec(learnerId, tenantId, "accommodation_add", "frequent_breaks");
+    expect((await persistAppliedRecommendation(db, log, a, ACTOR)).ok).toBe(true);
+    expect((await persistAppliedRecommendation(db, log, b, ACTOR)).ok).toBe(true);
+    const rows = await db
+      .select()
+      .from(adaptiveEventOutbox)
+      .where(eq(adaptiveEventOutbox.learnerId, learnerId));
+    const effectsOf = (id: string) =>
+      (rows.find((c) => c.idempotencyKey === `brain-cmd:recommendation-effect:${id}`)!.payload as {
+        payload: { effects: unknown[] };
+      }).payload.effects;
+    expect(effectsOf(a.id)).toEqual([{ kind: "list_add", field: "activeAccommodations", token: "large_print" }]);
+    expect(effectsOf(b.id)).toEqual([{ kind: "list_add", field: "activeAccommodations", token: "frequent_breaks" }]);
+    // brain_states untouched by this service; the owner folds both.
+    const [brain] = await db.select().from(brainStates).where(eq(brainStates.learnerId, learnerId));
+    expect(brain.stateSeq).toBe(0);
   });
 
   it("prefers the amended value over the proposed one", async () => {
@@ -228,12 +294,25 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
     });
     const outcome = await persistAppliedRecommendation(db, log, good, ACTOR);
     expect(outcome.ok).toBe(true);
+    // The clamped nudge is PROPOSED to brain-svc as a DELTA (bounded there
+    // too, and applied in the row's own scale); no level is computed here
+    // from a stale read and the projection is not written by this service.
+    const [command] = await db
+      .select()
+      .from(adaptiveEventOutbox)
+      .where(eq(adaptiveEventOutbox.idempotencyKey, `brain-cmd:recommendation-effect:${good.id}`));
+    const envelope = command.payload as { payload: { effects: Array<Record<string, unknown>> } };
+    expect(envelope.payload.effects).toEqual([{ kind: "mastery_nudge", subjectKey: "math", delta: -0.1 }]);
+    expect(JSON.stringify(envelope.payload)).not.toContain("masteryLevels");
+    if (outcome.ok) {
+      expect(outcome.receipt.details?.delta).toBe(-0.1);
+      expect(outcome.receipt.details).not.toHaveProperty("newLevel");
+    }
     const [brain] = await db
       .select()
       .from(brainStates)
       .where(eq(brainStates.learnerId, learnerId));
-    const levels = brain.masteryLevels as Record<string, number>;
-    expect(levels.math).toBeCloseTo(0.4, 5); // 0.5 - 0.1 (clamped), not -0.5
+    expect((brain.masteryLevels as Record<string, number>).math).toBeCloseTo(0.5, 5);
   });
 
   it("teacher_review_request's durable effect is the notification task", async () => {
@@ -280,16 +359,52 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
         ).toBeGreaterThan(0);
       }
     }
+    // Every brain-affecting type produced exactly one owner command whose
+    // effects[] carry DELTAS the owner folds onto its current row — never a
+    // column value computed from the row as it stood here.
+    const commands = await db
+      .select()
+      .from(adaptiveEventOutbox)
+      .where(eq(adaptiveEventOutbox.learnerId, learnerId));
+    const effectsFor = (type: ProfileRecommendation["type"]) => {
+      const row = commands.find(
+        (c) =>
+          c.eventType === "owner.command" &&
+          (c.payload as { payload: { recommendationType: string } }).payload.recommendationType === type,
+      );
+      expect(row, `owner command for ${type}`).toBeDefined();
+      const payload = (row!.payload as { payload: { effects: Array<Record<string, any>>; patch?: unknown } }).payload;
+      expect(payload.patch, `${type} must not send a full-column patch`).toBeUndefined();
+      return payload.effects;
+    };
+    expect(effectsFor("accommodation_remove")).toEqual([
+      { kind: "list_remove", field: "activeAccommodations", token: "extra_time" },
+    ]);
+    expect(effectsFor("functioning_level_change")).toEqual([
+      { kind: "merge", field: "functioningLevelProfile", patch: { functioningLevel: "SUPPORTED" } },
+    ]);
+    expect(effectsFor("preferred_surface_change")).toEqual([
+      { kind: "list_add", field: "functioningLevelProfile", path: "preferredSurfaces", token: "scratchpad" },
+    ]);
+    expect(effectsFor("self_regulation_support_add")).toEqual([
+      { kind: "list_add", field: "functioningLevelProfile", path: "regulationSupports", token: "breathing_breaks" },
+    ]);
+    expect(effectsFor("sensory_setting_change")).toEqual([
+      { kind: "merge", field: "sensoryProfile", patch: { reducedMotion: true } },
+    ]);
+    expect(effectsFor("tutor_strategy_change")).toEqual([
+      { kind: "merge", field: "functioningLevelProfile", patch: { tutorStrategy: { strategy: "interest_led" } } },
+    ]);
+    expect(effectsFor("language_support_change")).toEqual([
+      { kind: "merge", field: "functioningLevelProfile", patch: { languageSupports: { glossary: "simplified" } } },
+    ]);
+    // And brain_states itself is untouched by this service.
     const [brain] = await db
       .select()
       .from(brainStates)
       .where(eq(brainStates.learnerId, learnerId));
-    expect(brain.activeAccommodations as string[]).not.toContain("extra_time");
-    const flp = brain.functioningLevelProfile as Record<string, unknown>;
-    expect(flp.functioningLevel).toBe("SUPPORTED");
-    expect((flp.preferredSurfaces as string[]) ?? []).toContain("scratchpad");
-    expect((flp.regulationSupports as string[]) ?? []).toContain("breathing_breaks");
-    expect((brain.sensoryProfile as Record<string, unknown>).reducedMotion).toBe(true);
+    expect(brain.stateSeq).toBe(0);
+    expect(brain.activeAccommodations as string[]).toContain("extra_time");
   });
 
   it("rejects an apply against a stale base profile version", async () => {

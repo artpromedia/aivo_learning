@@ -1,0 +1,72 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "fx-standards-authority",
+  "version": "2024-09-01",
+  "level": "collection",
+  "title": "Fixture Mathematics Standards, 2024 edition (synthetic)",
+  "authority": {
+    "name": "Fixture Standards Authority (synthetic)",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Fixture Rights Owner (synthetic)",
+  "jurisdictionPath": [
+    "ZZ"
+  ],
+  "language": "en",
+  "sourceUrl": "https://fixture.example.invalid/fx-standards-authority",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/fx-standards-authority",
+    "contentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "contentLength": 0,
+    "mediaType": "application/json",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/fx-standards-authority",
+      "sha256": "73bc0a4d9a72d36eb70bc4237703d7dd7a7661f7f7deb894be2dec1d12893b79"
+    }
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "snapshot": {
+      "sha256": "d5985e5ac120e5ce982f76da3962c2598c88f91b2c82fdb801459714d5b0fa54",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/ogl-uk-3.0",
+        "sha256": "3b7856215d896dc4fcf0141d2e478b635b3e7ae6c64a53f5a10da0e6cb5827e0"
+      }
+    },
+    "termsEffectiveFrom": "2024-09-01",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0 (synthetic fixture).",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "15707e95f443c79e8f98b8905f18ca579653d798bba8fcc2a073e9d425b6fc48"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-25-fixture-builder/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-25-fixture-builder",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": [
+      "licence.attribution_required"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

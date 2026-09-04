@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "name": "pii",
+    "version": "1.1.0"
+  },
+  "excludedDirectPatterns": [
+    "dob-date"
+  ],
+  "headingsWithHits": 0,
+  "hitsByPattern": {
+    "email": 2,
+    "phone-us": 2
+  },
+  "removedSpansWithHits": 1,
+  "rule": "any hit withholds the unit from every channel (the unit is redacted); a hit in a removed boilerplate span redacts the span's bytes from the ledger (digest kept); a hit in a section heading masks the heading; indirect patterns additionally open a review-queue row",
+  "unitsWithHits": 1
+}

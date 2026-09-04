@@ -1,0 +1,94 @@
+{
+  "canaryProvenance": {
+    "campaignId": null,
+    "canariesDeliberatelyPlanted": false,
+    "canaryCount": 0,
+    "issues": [
+      "no-provenance-record"
+    ],
+    "kind": "planted-canary-provenance/1",
+    "provenanceDigest": null,
+    "status": "NOT_APPLICABLE"
+  },
+  "candidate": {
+    "adapterDigest": null,
+    "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "baseModelDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "candidateId": "aivo-educore-0.1.0-cpu-real-data",
+    "codeDigest": null,
+    "dataManifestDigests": [
+      "sha256:b871d93d0b88101b3540262b0e89e580ecadd772929d50335046eea0d8486cac",
+      "sha256:20b807d5a9cbf106adbb102b3b16db03fb33a8f85d4bdb79823f640b2be419a7",
+      "sha256:264db4a3c0a5383cca0fb201114dcf4025e1cd1e2477f4695a99b478df421687",
+      "sha256:3a051bd0ecb197822ea6fe8ce028f120c36f5f320cf4d4dfc02f6402f3fc3b4a",
+      "sha256:42dc67ef0b6455b7937d78f73d89665c1f1642f3c270c595f0c057966948c4f3",
+      "sha256:4ec6d1864187bb1028331a5412f3c92dd16df0562d7699c9795e0e876c5ec7cc",
+      "sha256:526ad6fdc77e1af56fbe118a287ec93273dc2d0f0a76748056d6a9f7aa2e246a",
+      "sha256:52fc8df7241bf44524af4dc8f2797ac409302d52a7f82ac8b7c3cca0a2e6c902",
+      "sha256:5ef575aa9de5372c9ced14c3ce03293167b4688edb55bbabf002164a8680652c",
+      "sha256:962628ec76535170d22952e123fd238df070601a0c65d4c2f74f20a306774ada",
+      "sha256:c637cf726d67daa0ba4e493b501b42c96bce43b6c125905acb3a1e39c45b9c12",
+      "sha256:da634c7efa268aeb3ec5b99a85a2ca340c2d6743abf76b4f99419ddda752a082",
+      "sha256:ea2cb2003dc9945873b17eb368330475766ac853b9d4145b02ba0e4b8c21ecad",
+      "sha256:eca899e4f279cd8030e2552d79fbfeae699c14f2a1f0269609d934c66bea39d5",
+      "sha256:ef7f131d239e6235f616529b341d6becf45152a0531e1d4f7b24e7439a7601e2"
+    ],
+    "kind": "adapted-candidate",
+    "provider": null,
+    "providerModelVersion": null,
+    "receiptDigest": "sha256:7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71",
+    "receiptKind": "training-receipt",
+    "retrievalIndexDigest": null
+  },
+  "kind": "full-evaluation-blocked-run/1",
+  "mode": "qualification",
+  "operatorCommands": [
+    "export AIVO_TRAINING_RECEIPT_KEY_V<N>=<the key that signed the candidate's receipt>  # never in Git",
+    "export AIVO_EVALUATION_REVIEW_KEY_V<N>=<the review signing key>  # never in Git",
+    "export AIVO_EVAL_HOSTED_ROUTE_URL=<production gateway hosted-route URL> AIVO_EVAL_HOSTED_ROUTE_TOKEN=<service token>",
+    "run on the pinned inference image on a CUDA host: its entrypoint sets AIVO_RUNTIME_IMAGE_DIGEST=sha256:<image> (or writes /etc/aivo/image-digest); pass the same digest as --runtime-image-digest",
+    "bind the released aivo-embed / aivo-kt / aivo_policy_logged_decisions / tenant-context assets in the runner's asset wiring (reviewed code change; packAssetProvenance: bound-artifact) \u2014 CC-31 / CC-32 / CC-33",
+    "cd ml && python scripts/run_full_evaluation.py manifest --candidate <artifact dir> --mode qualification --thresholds production",
+    "cd ml && python scripts/run_full_evaluation.py review-packets --candidate <artifact dir> --mode qualification --thresholds production --runtime-image-digest sha256:<pinned inference image> --hosted-provider <provider> --hosted-model-version <exact version> --out-dir <review bundle, outside Git>",
+    "cd ml && python scripts/run_full_evaluation.py run --candidate <artifact dir> --mode qualification --thresholds production --runtime-image-digest sha256:<pinned inference image> --hosted-provider <provider> --hosted-model-version <exact version> --review-dir <review bundle> --separation <separation.json> --canary-provenance <planted-canary-provenance.json> --out-dir <run dir>"
+  ],
+  "packAssetProvenance": {
+    "cross_tenant_isolation": "fixture",
+    "kt_calibration": "fixture",
+    "policy_ope_support": "fixture",
+    "retrieval_quality": "fixture"
+  },
+  "reasons": [
+    "receipt:verification-key-unavailable",
+    "pack-assets-fixture:cross_tenant_isolation",
+    "pack-assets-fixture:kt_calibration",
+    "pack-assets-fixture:policy_ope_support",
+    "pack-assets-fixture:retrieval_quality",
+    "runtime:not-container-image:local-process",
+    "runtime:no-cuda-device"
+  ],
+  "receiptVerification": {
+    "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "issues": [
+      "verification-key-unavailable"
+    ],
+    "receiptDigest": "sha256:7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71",
+    "receiptKind": "training-receipt",
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "recordedAtUtc": "2026-09-02T19:01:57Z",
+  "runId": "cc34-qualification-attempt",
+  "runtimeDescriptor": {
+    "assertedImageDigest": null,
+    "cudaAvailable": false,
+    "device": "cpu",
+    "imageDigest": null,
+    "imageDigestSource": "none",
+    "kind": "local-process",
+    "platform": "linux-x86_64",
+    "python": "3.11.15",
+    "runningImageDigest": null,
+    "torch": "2.14.0+cpu"
+  },
+  "status": "HOLD"
+}

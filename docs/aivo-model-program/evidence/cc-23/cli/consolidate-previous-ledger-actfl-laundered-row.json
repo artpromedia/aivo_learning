@@ -1,0 +1,61 @@
+{
+  "conflicts": [
+    "conflict-343d2f33d7dd9e26"
+  ],
+  "decisionStatus": "PENDING_HUMAN_REVIEW",
+  "firstWave": {
+    "entryId": null,
+    "included": false,
+    "reason": "option-not-served-by-corpus-downloader:hold"
+  },
+  "inputs.chainMode": "previous-ledger",
+  "inputs.previousLedger": {
+    "heldSources": 530,
+    "ledgerDigest": "sha256:e27f895c27a1b2015bf95f4364b1199b51d352ad2c421060b6fff951b05cd197",
+    "path": "docs/aivo-model-program/evidence/cc-23/source-decision-ledger.json",
+    "rows": 588,
+    "sha256": "sha256:7a6e9463bc320bee4803b934ac18a4c381fa71c9986f0a7e3edc6fc7d0a2c4cb"
+  },
+  "previouslyHeldAs": null,
+  "proposedDecision": {
+    "alternativeNarrowerOptions": [],
+    "automationSuggestion": "TRAINING_CANDIDATE",
+    "basis": "automation PROPOSAL from the card evidence, the discovery mission's recommendation, recorded conflicts, retry links to held sources and the CC-22 identity screen — never a decision",
+    "cardClassification": "HOLD_RIGHTS_UNCLEAR",
+    "exactVersion": "site-snapshot-2026-09-01",
+    "fetchable": false,
+    "grantCeiling": null,
+    "label": "HOLD — rights unclear; nothing may be fetched",
+    "modelFamilies": [],
+    "narrowedFrom": [
+      {
+        "by": "conflict:conflict-343d2f33d7dd9e26",
+        "from": "TRAINING_CANDIDATE",
+        "kind": "retry-of-held-source",
+        "to": "HOLD_RIGHTS_UNCLEAR"
+      }
+    ],
+    "option": "hold",
+    "permittedUses": [],
+    "planPurpose": null,
+    "refusedUses": [
+      "every-download-and-use-until-a-new-evidence-revision-is-reviewed"
+    ]
+  },
+  "retryOf": [
+    {
+      "caps": true,
+      "classification": "HOLD_RIGHTS_UNCLEAR",
+      "fingerprintKinds": [
+        "authority-version",
+        "authority-title"
+      ],
+      "holder": "actfl-world-readiness-standards@site-snapshot-2026-09-01",
+      "origin": "previous-ledger",
+      "strength": "soft"
+    }
+  ],
+  "sourceId": "actfl-standards-laundered-attempt",
+  "title": "ACTFL World-Readiness Standards for Learning Languages — 'Copyright © 2026 ACTFL'; no reuse licence",
+  "version": "site-snapshot-2026-09-01"
+}

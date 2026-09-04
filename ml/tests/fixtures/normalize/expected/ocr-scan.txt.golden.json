@@ -1,0 +1,115 @@
+{
+  "$comment": "Golden parser + boilerplate output for a CC-25 fixture. Regenerate ONLY with a reviewed parser/boilerplate change: python ml/tests/fixtures/normalize/build_fixtures.py (test_normalize_parsers / test_normalize_boilerplate pin it).",
+  "rawSha256": "edcef88f4e4f888331721f676eb2a2ae21ff6a99afdf301f97089715f44ed3d2",
+  "parserName": "text",
+  "mediaType": "text/plain",
+  "title": "FIXTURE CURRICULUM GUIDE — SCANNED COPY",
+  "pageCount": null,
+  "beforeTextSha256": "f4b67ea2d7d41344f18eb59ed361bb5da610a9f183fcb7982045a2a5a391ed8d",
+  "blocks": [
+    {
+      "kind": "heading",
+      "level": 1,
+      "page": null,
+      "itemPath": "line:1-1",
+      "charStart": 0,
+      "charEnd": 39,
+      "text": "FIXTURE CURRICULUM GUIDE — SCANNED COPY",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:3-3",
+      "charStart": 41,
+      "charEnd": 70,
+      "text": "Un1t 3: Fract1ons and shar1ng",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:5-6",
+      "charStart": 72,
+      "charEnd": 214,
+      "text": "Pup1ls sh0uld be taught to rec0gnise, find and name a half as 0ne of tw0\nequal parts of an 0bject, shape or quant1ty, and t0 rec0rd it as 1/2.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:8-10",
+      "charStart": 216,
+      "charEnd": 314,
+      "text": "|||| ~~~ ,,, ;;; ^^^ '''' |||| ~~~ ,,, ;;;\nl l l l l l l l l l l l l l l l\n� � � � � � � � � � � �",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:12-13",
+      "charStart": 316,
+      "charEnd": 462,
+      "text": "Pupils should be taught to recognise, find and name a quarter as one of\nfour equal parts of an object, shape or quantity, and to record it as 1/4.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:15-15",
+      "charStart": 464,
+      "charEnd": 503,
+      "text": "--- --- --- --- --- --- --- --- --- ---",
+      "attrs": {}
+    }
+  ],
+  "structuredRecords": [],
+  "assetRefs": [],
+  "ocrNeeds": [],
+  "warnings": [],
+  "boilerplate": {
+    "cardLicence": "CC-BY-4.0",
+    "afterTextSha256": "2cf0c71da073a7a601e463a333b8e7584040dc4d4f741a6dc515bef624220de2",
+    "keptBlocks": 4,
+    "removals": [
+      {
+        "kind": "ocr_noise",
+        "page": null,
+        "itemPath": "line:8-10",
+        "charStart": 216,
+        "charEnd": 259,
+        "removedSha256": "5f7057cb3b6eda9216f983f792a6155c2dc89956c5b7b9c970d5165207b97ce7"
+      },
+      {
+        "kind": "ocr_noise",
+        "page": null,
+        "itemPath": "line:8-10",
+        "charStart": 259,
+        "charEnd": 291,
+        "removedSha256": "c1c85d5dc12a8fce23323053939ddc3a19ba164abff67816a009b9ce042f3482"
+      },
+      {
+        "kind": "ocr_noise",
+        "page": null,
+        "itemPath": "line:8-10",
+        "charStart": 291,
+        "charEnd": 314,
+        "removedSha256": "3b522facb4fa9b5b10f815c29cae98b2f38c3f7966866240ca74b8bc83d001f9"
+      },
+      {
+        "kind": "ocr_noise",
+        "page": null,
+        "itemPath": "line:15-15",
+        "charStart": 464,
+        "charEnd": 503,
+        "removedSha256": "5dfeb7a7258e468617cf8158fbc63b408c43c03b47f2ed4b0ac21df1fb611f28"
+      }
+    ],
+    "restores": true
+  }
+}

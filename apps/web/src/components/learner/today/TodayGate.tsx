@@ -24,7 +24,16 @@ import { HomeSkeleton } from "@/components/home";
 import { LearnerHomeV2 } from "@/components/learner/LearnerHomeV2";
 import { TodayScreen } from "./TodayScreen";
 
-export function TodayGate({ userId, name }: { userId: string; name: string }) {
+export function TodayGate({
+  userId,
+  name,
+  holidayPlans = false,
+}: {
+  userId: string;
+  name: string;
+  /** syllabus-sync S5 flag, forwarded untouched to the fallback home. */
+  holidayPlans?: boolean;
+}) {
   const th = useTranslations("home.common");
   const [envelope, setEnvelope] = useState<SourceEnvelope<TodayPlanVM> | null>(null);
 
@@ -51,7 +60,7 @@ export function TodayGate({ userId, name }: { userId: string; name: string }) {
   if (!planIsServable) {
     // Honest fallback: the existing real-state home (its own loading/error/
     // empty handling included). No banner needed — nothing was promised.
-    return <LearnerHomeV2 userId={userId} name={name} />;
+    return <LearnerHomeV2 userId={userId} name={name} holidayPlans={holidayPlans} />;
   }
 
   return (

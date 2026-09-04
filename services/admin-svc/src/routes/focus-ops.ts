@@ -30,7 +30,7 @@
  */
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import { and, count, eq, gte, lt, sql } from "drizzle-orm";
+import { or, and, count, eq, gte, lt, sql } from "drizzle-orm";
 import { adminAuditLog, appendAudit, focusAddonSubscriptions } from "@aivo/db";
 import { Permission, verifyJWT } from "@aivo/security";
 import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
@@ -71,7 +71,19 @@ export function sessionTabWhere(tab: string | undefined, now: Date) {
     case "Beyond deadline":
       return and(eq(webFocusSessions.state, "active"), lt(webFocusSessions.localDeadline, now));
     case "Stranded":
-      return and(eq(webFocusSessions.state, "active"), lt(webFocusSessions.localDeadline, stranded));
+      // Two ways a device is stranded: an ACTIVE session well past its local
+      // deadline (the device never reported at all), and a SETTLED session
+      // whose native release the device could not verify (release_verified
+      // false, or null on a native-capability row) — the recovery queue.
+      // Quarantine does not clear it; only verified evidence does.
+      return or(
+        and(eq(webFocusSessions.state, "active"), lt(webFocusSessions.localDeadline, stranded)),
+        and(
+          eq(webFocusSessions.state, "settled"),
+          sql`${webFocusSessions.releaseVerified} is distinct from true`,
+          sql`coalesce(${webFocusSessions.verifiedCapability}, 'in_app_focus_only') not in ('in_app_focus_only', 'unavailable')`,
+        ),
+      );
     case "Settled":
       return eq(webFocusSessions.state, "settled");
     case "Active":

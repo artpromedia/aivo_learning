@@ -1,0 +1,61 @@
+{
+  "bundleDigest": "sha256:bdc9270d8f1a3cd79e6533379b9bb2be0d90afbde6aa541ac033c22d6c3e821d",
+  "bundleDir": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/proof-nokey",
+  "command": "build",
+  "exportReceipt": {
+    "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "blocked": [
+      "bundle-unsigned: no AIVO_TRAINING_RECEIPT_KEY_V<N> on this host"
+    ],
+    "builder": {
+      "id": "ml/scripts/export_bundle.py",
+      "version": "1"
+    },
+    "bundleDigest": "sha256:bdc9270d8f1a3cd79e6533379b9bb2be0d90afbde6aa541ac033c22d6c3e821d",
+    "bundleDir": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/proof-nokey",
+    "codeSha": "e0803bb93e7351adee808c3a1db3a6d5076fd19a",
+    "containerDigest": "not-recorded:bare-host-run",
+    "finishedAt": "2026-09-02T20:48:56Z",
+    "invocationId": "21777b96ab304692886d6529665592b3",
+    "issues": [],
+    "kind": "bundle-export-receipt/1",
+    "mode": "engineering-proof",
+    "outcome": "completed",
+    "proofLimitations": [
+      "receipt:verification-key-unavailable",
+      "scorecard-FAIL: the candidate is not qualified",
+      "attribution-bundle-missing",
+      "versions-missing:promptVersions",
+      "versions-missing:schemaVersions",
+      "versions-missing:toolVersions",
+      "vulnerability-scan:BLOCKED_REAL_ENV",
+      "provenance-unsigned"
+    ],
+    "receiptDigest": "sha256:7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71",
+    "registrableStages": [
+      "offline"
+    ],
+    "runDir": "artifacts/aivo-educore-v0.1.0",
+    "scorecardDigest": "sha256:d21f43638f32bb7c8d03aca24662a72b1e9bb83c77e86ea173ff9f96d91e2166",
+    "signature": null,
+    "signatureStatus": "BLOCKED_REAL_ENV",
+    "startedAt": "2026-09-02T20:48:54Z"
+  },
+  "issues": [],
+  "operatorCommand": "export AIVO_TRAINING_RECEIPT_KEY_V<N>=\u2026 on the export host and re-run `python ml/scripts/export_bundle.py build \u2026` so the receipt verifies and the bundle is signed",
+  "outcome": "completed",
+  "proofLimitations": [
+    "receipt:verification-key-unavailable",
+    "scorecard-FAIL: the candidate is not qualified",
+    "attribution-bundle-missing",
+    "versions-missing:promptVersions",
+    "versions-missing:schemaVersions",
+    "versions-missing:toolVersions",
+    "vulnerability-scan:BLOCKED_REAL_ENV",
+    "provenance-unsigned"
+  ],
+  "registrableStages": [
+    "offline"
+  ],
+  "signingKeyHeld": false
+}

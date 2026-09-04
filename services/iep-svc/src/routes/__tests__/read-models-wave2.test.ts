@@ -2,9 +2,9 @@ process.env.NODE_ENV = "test";
 
 import { beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { schoolAdminAssignments, spedGoalObservations, spedGoals, spedIepPlans, spedMeasurementPlans, users } from "@aivo/db";
+import { schoolAdminAssignments, schools, spedGoalObservations, spedGoals, spedIepPlans, spedMeasurementPlans, users } from "@aivo/db";
 import { signJWT } from "@aivo/security";
-import { setupTestStack, seedIdentity, createDraftPlanAndVersion, type TestStack } from "./helpers.js";
+import { setupTestStack, seedIdentity, createDraftPlanAndVersion, createDraftVersion, type TestStack } from "./helpers.js";
 
 let stack: TestStack | null = null;
 let skipReason = "";
@@ -175,12 +175,40 @@ describe("school sped queues read model", () => {
     const { app, db } = stack;
     const identity = await seedIdentity(db);
 
-    const spedLeadToken = await signJWT({ sub: crypto.randomUUID(), tenantId: identity.tenantId, role: "SPED_LEAD" }, "30m");
+    // A bare SPED_LEAD role claim with no school_admin_assignments row is
+    // denied even for aggregate counts (red-team P0-04) …
+    const unassignedToken = await signJWT({ sub: crypto.randomUUID(), tenantId: identity.tenantId, role: "SPED_LEAD" }, "30m");
+    const unassigned = await app.inject({
+      method: "GET",
+      url: `/api/iep/schools/${identity.schoolId}/sped/queues`,
+      headers: { authorization: `Bearer ${unassignedToken}` },
+    });
+    expect(unassigned.statusCode).toBe(403);
 
+    // … and so is a same-tenant lead assigned to ANOTHER campus editing the URL.
+    const other = await seedIdentity(db, { bootstrap: false });
+    await db.update(users).set({ tenantId: identity.tenantId }).where(eq(users.id, other.spedLead.id));
+    await db.update(schools).set({ tenantId: identity.tenantId }).where(eq(schools.id, other.schoolId));
+    await db.update(schoolAdminAssignments).set({ tenantId: identity.tenantId }).where(eq(schoolAdminAssignments.userId, other.spedLead.id));
+    const wrongCampusToken = await signJWT({ sub: other.spedLead.id, tenantId: identity.tenantId, role: "SPED_LEAD" }, "30m");
+    const wrongCampus = await app.inject({
+      method: "GET",
+      url: `/api/iep/schools/${identity.schoolId}/sped/queues`,
+      headers: { authorization: `Bearer ${wrongCampusToken}` },
+    });
+    expect(wrongCampus.statusCode).toBe(403);
+    const ownCampus = await app.inject({
+      method: "GET",
+      url: `/api/iep/schools/${other.schoolId}/sped/queues`,
+      headers: { authorization: `Bearer ${wrongCampusToken}` },
+    });
+    expect(ownCampus.statusCode, ownCampus.body).toBe(200);
+
+    // The seeded lead holds a live assignment on this campus.
     const res = await app.inject({
       method: "GET",
       url: `/api/iep/schools/${identity.schoolId}/sped/queues`,
-      headers: { authorization: `Bearer ${spedLeadToken}` },
+      headers: { authorization: `Bearer ${identity.spedLead.token}` },
     });
     expect(res.statusCode, res.body).toBe(200);
     const queues = res.json() as { key: string; count: number | null; unavailableReason?: string }[];
@@ -220,13 +248,6 @@ describe("staff caseload-actions read model", () => {
 
     // Roster the case manager onto the plan's sped_team_memberships (the
     // membership the caseload/caseload-actions routes key off).
-    const membership = await app.inject({
-      method: "POST",
-      url: `/api/iep/plans/${planId}/team`,
-      headers: { authorization: `Bearer ${identity.caseManager.token}` },
-      payload: { personId: identity.caseManager.id, role: "case_manager", relationshipBasis: "assigned case manager" },
-    });
-    expect(membership.statusCode, membership.body).toBe(201);
 
     // A pending consent.
     const consentRes = await app.inject({
@@ -292,13 +313,6 @@ describe("learner display names in staff-scoped read models", () => {
     const identity = await seedIdentity(db);
     const { planId } = await createDraftPlanAndVersion(app, identity.caseManager.token, identity.learnerId);
 
-    const membership = await app.inject({
-      method: "POST",
-      url: `/api/iep/plans/${planId}/team`,
-      headers: { authorization: `Bearer ${identity.caseManager.token}` },
-      payload: { personId: identity.caseManager.id, role: "case_manager", relationshipBasis: "assigned case manager" },
-    });
-    expect(membership.statusCode, membership.body).toBe(201);
 
     const caseloadRes = await app.inject({
       method: "GET",
@@ -389,15 +403,10 @@ describe("school-wide SPED caseload enumeration", () => {
     if (!stack) return ctx.skip(skipReason);
     const { app, db } = stack;
     const identity = await seedIdentity(db);
-    const { planId } = await createDraftPlanAndVersion(app, identity.caseManager.token, identity.learnerId);
-
-    const membership = await app.inject({
-      method: "POST",
-      url: `/api/iep/plans/${planId}/team`,
-      headers: { authorization: `Bearer ${identity.caseManager.token}` },
-      payload: { personId: identity.caseManager.id, role: "case_manager", relationshipBasis: "assigned case manager" },
-    });
-    expect(membership.statusCode, membership.body).toBe(201);
+    // The bootstrap head IS the plan; the case manager (rostered by the
+    // school admin) drafts its first version.
+    const planId = identity.planId!;
+    await createDraftVersion(app, identity.caseManager.token, planId);
 
     const consentRes = await app.inject({
       method: "POST",
@@ -454,7 +463,13 @@ describe("school-wide SPED caseload enumeration", () => {
     if (!stack) return ctx.skip(skipReason);
     const { app, db } = stack;
     const identity = await seedIdentity(db);
-    await createDraftPlanAndVersion(app, identity.caseManager.token, identity.learnerId);
+    await createDraftVersion(app, identity.caseManager.token, identity.planId!);
+    // Every bootstrapped learner has a case manager — revoke it through the
+    // real roster route (SPED lead authority) to produce the gap.
+    const current = await app.inject({ method: "GET", url: `/api/iep/learners/${identity.learnerId}/case-manager`, headers: { authorization: `Bearer ${identity.spedLead.token}` } });
+    expect(current.statusCode, current.body).toBe(200);
+    const revoked = await app.inject({ method: "PATCH", url: `/api/iep/team/${current.json().current.id}`, headers: { authorization: `Bearer ${identity.spedLead.token}` }, payload: { state: "revoked" } });
+    expect(revoked.statusCode, revoked.body).toBe(200);
 
     const [spedLeadUser] = await db
       .insert(users)

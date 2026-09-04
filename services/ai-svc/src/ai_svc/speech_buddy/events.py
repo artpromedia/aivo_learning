@@ -15,6 +15,7 @@ Event ids are normalized via the constants in that package; we duplicate
 the strings here so this module stays import-safe in pytest with no JS
 dependencies.
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -29,17 +30,43 @@ from typing import Any
 
 import httpx
 
+from ..log_redaction import content_digest, hash_stable_id, redact_correlation_id
 from .types import AgeBand, SafetyFlag
 
 logger = logging.getLogger("ai-svc.speech_buddy.events")
 
+#: CC-10: the ONLY payload fields a log line may carry — closed,
+#: low-cardinality, content-free (skill/quest ids are curriculum
+#: identifiers, not learner content). Everything else is represented by
+#: the payload digest + size; ids by one-way pseudonyms.
+LOGGABLE_PAYLOAD_FIELDS: frozenset[str] = frozenset(
+    {
+        "ageBand",
+        "locale",
+        "severity",
+        "category",
+        "endedReason",
+        "speaker",
+        "turnIndex",
+        "turnCount",
+        "durationSeconds",
+        "safetyFlagCount",
+        "skill",
+        "weight",
+        "quest",
+        "questAssigned",
+        "targetedSkills",
+        "skillEvidenceTotals",
+    }
+)
+
 # Mirror of @aivo/events EVENTS for Speech Buddy.
-EVT_SESSION_STARTED   = "speech_buddy.session.started"
-EVT_SESSION_ENDED     = "speech_buddy.session.ended"
-EVT_TURN_RECORDED     = "speech_buddy.turn.recorded"
-EVT_SKILL_EVIDENCE    = "speech_buddy.skill.evidence"
-EVT_SAFETY_FLAG       = "speech_buddy.safety.flag.raised"
-EVT_QUEST_ASSIGNED    = "speech_buddy.quest.assigned"
+EVT_SESSION_STARTED = "speech_buddy.session.started"
+EVT_SESSION_ENDED = "speech_buddy.session.ended"
+EVT_TURN_RECORDED = "speech_buddy.turn.recorded"
+EVT_SKILL_EVIDENCE = "speech_buddy.skill.evidence"
+EVT_SAFETY_FLAG = "speech_buddy.safety.flag.raised"
+EVT_QUEST_ASSIGNED = "speech_buddy.quest.assigned"
 
 
 def hash_learner_id(learner_id: str) -> str:
@@ -91,11 +118,31 @@ class EventEmitter:
 
     def _emit(self, event_type: str, payload: dict[str, Any]) -> None:
         self.emitted.append((event_type, payload))
-        logger.info("speech_buddy.event", extra={"event": event_type, "payload": payload})
-        # Durably enqueue for the event bus. The structured log line above
-        # remains for tail+forward agents; `flush_events()` drains the outbox
-        # to NATS so the event reaches the mastery/scoring pipeline.
+        # CC-10 (P2-LEARNER-PAYLOAD-IN-LOGS): the log line carries the event
+        # type, a payload digest + size, one-way pseudonyms for session /
+        # learner / correlation ids, and the closed allowlist of
+        # low-cardinality fields — never the payload itself. The durable
+        # outbox below (not a log) carries the full event to the bus.
+        logger.info("speech_buddy.event", extra=self._log_fields(event_type, payload))
         self._enqueue_event(event_type, payload)
+
+    @staticmethod
+    def _log_fields(event_type: str, payload: dict[str, Any]) -> dict[str, Any]:
+        canonical = json.dumps(payload, sort_keys=True, default=str)
+        fields: dict[str, Any] = {
+            "event": event_type,
+            "payload_sha256": content_digest(canonical),
+            "payload_bytes": len(canonical.encode("utf-8")),
+            "session_scope": hash_stable_id(payload.get("sessionId")),
+        }
+        if "learnerId" in payload:
+            fields["learner_scope"] = hash_stable_id(payload.get("learnerId"))
+        if "correlationId" in payload:
+            fields["correlation"] = redact_correlation_id(payload.get("correlationId"))
+        for key in LOGGABLE_PAYLOAD_FIELDS:
+            if key in payload:
+                fields[key] = payload[key]
+        return fields
 
     def _enqueue_event(self, event_type: str, payload: dict[str, Any]) -> None:
         """Write one event to the durable outbox (one JSON file per event).
@@ -150,7 +197,10 @@ class EventEmitter:
                     f.unlink(missing_ok=True)
                     delivered += 1
                 except Exception:
-                    logger.exception("speech_buddy.event.publish_failed", extra={"file": str(f)})
+                    logger.exception(
+                        "speech_buddy.event.publish_failed",
+                        extra={"file": content_digest(f.name), "pending_count": len(files)},
+                    )
                     break  # stop on first failure; preserve order for retry
             await nc.flush()
         except Exception:
@@ -163,48 +213,84 @@ class EventEmitter:
 
     # -- public emitters ------------------------------------------------------
 
-    def session_started(self, *, session_id: str, age_band: AgeBand, locale: str, targeted_skills: tuple[str, ...]) -> None:
-        self._emit(EVT_SESSION_STARTED, {
-            "sessionId": session_id,
-            "ageBand": age_band,
-            "locale": locale,
-            "targetedSkills": list(targeted_skills),
-        })
+    def session_started(
+        self, *, session_id: str, age_band: AgeBand, locale: str, targeted_skills: tuple[str, ...]
+    ) -> None:
+        self._emit(
+            EVT_SESSION_STARTED,
+            {
+                "sessionId": session_id,
+                "ageBand": age_band,
+                "locale": locale,
+                "targetedSkills": list(targeted_skills),
+            },
+        )
 
-    def session_ended(self, *, session_id: str, duration_seconds: int, turn_count: int, skill_evidence_totals: dict[str, float], quest_assigned: str | None, ended_reason: str) -> None:
-        self._emit(EVT_SESSION_ENDED, {
-            "sessionId": session_id,
-            "durationSeconds": duration_seconds,
-            "turnCount": turn_count,
-            "skillEvidenceTotals": skill_evidence_totals,
-            "questAssigned": quest_assigned,
-            "endedReason": ended_reason,
-        })
+    def session_ended(
+        self,
+        *,
+        session_id: str,
+        duration_seconds: int,
+        turn_count: int,
+        skill_evidence_totals: dict[str, float],
+        quest_assigned: str | None,
+        ended_reason: str,
+    ) -> None:
+        self._emit(
+            EVT_SESSION_ENDED,
+            {
+                "sessionId": session_id,
+                "durationSeconds": duration_seconds,
+                "turnCount": turn_count,
+                "skillEvidenceTotals": skill_evidence_totals,
+                "questAssigned": quest_assigned,
+                "endedReason": ended_reason,
+            },
+        )
 
-    def turn_recorded(self, *, session_id: str, turn_index: int, correlation_id: str, speaker: str, safety_flag_count: int) -> None:
-        self._emit(EVT_TURN_RECORDED, {
-            "sessionId": session_id,
-            "turnIndex": turn_index,
-            "correlationId": correlation_id,
-            "speaker": speaker,
-            "safetyFlagCount": safety_flag_count,
-        })
+    def turn_recorded(
+        self,
+        *,
+        session_id: str,
+        turn_index: int,
+        correlation_id: str,
+        speaker: str,
+        safety_flag_count: int,
+    ) -> None:
+        self._emit(
+            EVT_TURN_RECORDED,
+            {
+                "sessionId": session_id,
+                "turnIndex": turn_index,
+                "correlationId": correlation_id,
+                "speaker": speaker,
+                "safetyFlagCount": safety_flag_count,
+            },
+        )
 
-    def skill_evidence(self, *, session_id: str, learner_id_hash: str, age_band: AgeBand, skill: str, weight: float) -> None:
-        self._emit(EVT_SKILL_EVIDENCE, {
-            "sessionId": session_id,
-            "learnerId": learner_id_hash,
-            "ageBand": age_band,
-            "skill": skill,
-            "weight": weight,
-        })
+    def skill_evidence(
+        self, *, session_id: str, learner_id_hash: str, age_band: AgeBand, skill: str, weight: float
+    ) -> None:
+        self._emit(
+            EVT_SKILL_EVIDENCE,
+            {
+                "sessionId": session_id,
+                "learnerId": learner_id_hash,
+                "ageBand": age_band,
+                "skill": skill,
+                "weight": weight,
+            },
+        )
 
     def quest_assigned(self, *, session_id: str, quest: str, skill: str) -> None:
-        self._emit(EVT_QUEST_ASSIGNED, {
-            "sessionId": session_id,
-            "quest": quest,
-            "skill": skill,
-        })
+        self._emit(
+            EVT_QUEST_ASSIGNED,
+            {
+                "sessionId": session_id,
+                "quest": quest,
+                "skill": skill,
+            },
+        )
 
     async def safety_flag(
         self,
@@ -232,7 +318,9 @@ class EventEmitter:
         # always pages the on-call safety moderator for hard flags.
         if guardian_email is None and self._resolve_guardian is not None and learner_id:
             try:
-                guardian_email = await self._resolve_guardian(learner_id=learner_id, tenant_id=tenant_id)
+                guardian_email = await self._resolve_guardian(
+                    learner_id=learner_id, tenant_id=tenant_id
+                )
             except Exception:
                 logger.exception("speech_buddy.safety.guardian_lookup_failed")
         if self._http is None:
@@ -258,24 +346,40 @@ class EventEmitter:
                 timeout=2.0,
             )
             if r.status_code >= 500:
-                logger.error("speech_buddy.safety.comms_5xx_queueing", extra={"status": r.status_code})
+                logger.error(
+                    "speech_buddy.safety.comms_5xx_queueing", extra={"status": r.status_code}
+                )
                 self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
         except Exception:
             logger.exception("speech_buddy.safety.comms_dispatch_failed")
             self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
 
-    def _queue_unsent_hard_flag(self, flag: SafetyFlag, age_band: AgeBand, learner_id_hash: str) -> None:
+    def _queue_unsent_hard_flag(
+        self, flag: SafetyFlag, age_band: AgeBand, learner_id_hash: str
+    ) -> None:
         """Last-resort durable queue for hard flags that did NOT reach comms-svc.
         An ops cron sweeps the directory and retries. We never silently drop."""
         try:
-            qdir = pathlib.Path(os.environ.get("SPEECH_BUDDY_SAFETY_QUEUE_DIR", ".data/speech-buddy/safety-queue"))
+            qdir = pathlib.Path(
+                os.environ.get("SPEECH_BUDDY_SAFETY_QUEUE_DIR", ".data/speech-buddy/safety-queue")
+            )
             qdir.mkdir(parents=True, exist_ok=True)
-            (qdir / f"{flag.correlation_id}.json").write_text(json.dumps({
-                "category": flag.category, "severity": flag.severity,
-                "correlationId": flag.correlation_id, "ageBand": age_band,
-                "raisedAt": flag.raised_at, "learnerIdHash": learner_id_hash,
-            }))
-            logger.error("speech_buddy.safety.hard_flag_queued_locally", extra={"correlationId": flag.correlation_id})
+            (qdir / f"{flag.correlation_id}.json").write_text(
+                json.dumps(
+                    {
+                        "category": flag.category,
+                        "severity": flag.severity,
+                        "correlationId": flag.correlation_id,
+                        "ageBand": age_band,
+                        "raisedAt": flag.raised_at,
+                        "learnerIdHash": learner_id_hash,
+                    }
+                )
+            )
+            logger.error(
+                "speech_buddy.safety.hard_flag_queued_locally",
+                extra={"correlation": redact_correlation_id(flag.correlation_id)},
+            )
         except Exception:
             logger.exception("speech_buddy.safety.local_queue_write_failed")
 

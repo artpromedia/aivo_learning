@@ -1,0 +1,199 @@
+/**
+ * Learner-runtime holiday-plan surface (syllabus-sync WS11):
+ *
+ *   GET  /api/learning/learners/:learnerId/holiday-today   — today's card
+ *   POST /api/learning/holiday-plans/:planId/items/:itemId/start
+ *   POST /api/learning/holiday-plans/:planId/items/:itemId/complete
+ *   POST /api/learning/holiday-plans/:planId/items/:itemId/skip
+ *
+ * These ride the SAME transactional, idempotent domain helper the parent
+ * surface uses (markHolidayPlanItem in @aivo/db) — a learner mark and a
+ * parent mark are the same durable progress event, never two truths. The
+ * activity itself launches through the canonical Lesson Shell (prepare with
+ * holidayPlanItemId); item `start` here is the pre-launch marker the holiday
+ * card fires, and the shell's complete path auto-completes the item so no
+ * celebration renders before the completion write commits.
+ */
+import { FastifyInstance } from "fastify";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { and, asc, eq, inArray } from "drizzle-orm";
+import {
+  appendAudit,
+  auditEvents,
+  holidayLearningPlanItems,
+  holidayLearningPlans,
+  markHolidayPlanItem,
+} from "@aivo/db";
+import { requireLearnerAccess } from "../lib/tenant.js";
+
+const LOOSE = { type: "object", additionalProperties: true } as const;
+
+const SUBJECT_TO_TUTOR: Record<string, string> = {
+  math: "nova",
+  reading: "sage",
+  writing: "sage",
+  science: "spark",
+  "social-studies": "chrono",
+  social_studies: "chrono",
+};
+
+function tutorForSubject(subject: string): string | null {
+  return SUBJECT_TO_TUTOR[subject.trim().toLowerCase()] ?? null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function registerHolidayItemRoutes(app: FastifyInstance, db: any) {
+  /** Today's holiday-plan card: the ACTIVE plan's items for today (or the
+   *  earliest unfinished day), server truth only. Absent plan → {plan:null}
+   *  — the surface is absent, never a dead button. */
+  app.get("/api/learning/learners/:learnerId/holiday-today", {
+    schema: {
+      tags: ["HolidayLearning"],
+      operationId: "getHolidayToday",
+      summary: "Today's holiday-plan activities for the learner home card",
+      response: { 200: LOOSE, 403: LOOSE, 404: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { learnerId } = request.params as { learnerId: string };
+    // holidayPlans flag off → the card is simply absent (plan:null) — the
+    // learner home stays calm; never an error, never a dead button.
+    if (!resolveEnterpriseFlags(process.env as Record<string, string | undefined>).holidayPlans) {
+      return { learnerId, plan: null };
+    }
+    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    if (!access) return;
+    const [plan] = await db
+      .select()
+      .from(holidayLearningPlans)
+      .where(
+        and(
+          eq(holidayLearningPlans.learnerId, learnerId),
+          inArray(holidayLearningPlans.status, ["ACTIVE", "PAUSED"]),
+        ),
+      )
+      .limit(1);
+    if (!plan) return { learnerId, plan: null };
+    const today = new Date().toISOString().slice(0, 10);
+    const items = await db
+      .select()
+      .from(holidayLearningPlanItems)
+      .where(eq(holidayLearningPlanItems.planId, plan.id))
+      .orderBy(asc(holidayLearningPlanItems.plannedDate), asc(holidayLearningPlanItems.orderIndex));
+    const dates = [...new Set(items.map((i: any) => String(i.plannedDate)))].sort();
+    const todayItems = items.filter((i: any) => String(i.plannedDate) === today);
+    const planDay = dates.indexOf(today) + 1;
+    return {
+      learnerId,
+      plan: {
+        id: plan.id,
+        status: plan.status,
+        version: plan.planVersion,
+        startDate: plan.startDate,
+        endDate: plan.endDate,
+        planDay: planDay > 0 ? planDay : null,
+        planLength: dates.length,
+      },
+      today: todayItems.map((i: any) => ({
+        id: i.id,
+        subject: i.subject,
+        tutorSlug: tutorForSubject(String(i.subject)),
+        activityType: i.activityType,
+        minutes: i.minutes,
+        status: i.status,
+        objectiveText:
+          typeof (i.adaptationPlan as Record<string, unknown> | null)?.objectiveText === "string"
+            ? String((i.adaptationPlan as Record<string, unknown>).objectiveText)
+            : null,
+        optional: i.requiredOrOptional === "optional",
+      })),
+    };
+  });
+
+  const markRoute = (action: "start" | "complete" | "skip") =>
+    app.post(`/api/learning/holiday-plans/:planId/items/:itemId/${action}`, {
+      schema: {
+        tags: ["HolidayLearning"],
+        operationId: `holidayItem${action[0].toUpperCase()}${action.slice(1)}`,
+        summary: `Mark a holiday-plan item ${action}ed (idempotent, learner runtime)`,
+        body: LOOSE,
+        response: { 200: LOOSE, 400: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE },
+      },
+    }, async (request, reply) => {
+      const { planId, itemId } = request.params as { planId: string; itemId: string };
+      if (!resolveEnterpriseFlags(process.env as Record<string, string | undefined>).holidayPlans) {
+        return reply.code(409).send({ error: "feature_disabled", feature: "holidayPlans" });
+      }
+      const [plan] = await db
+        .select()
+        .from(holidayLearningPlans)
+        .where(eq(holidayLearningPlans.id, planId));
+      if (!plan) return reply.code(404).send({ error: "Plan not found" });
+      const access = await requireLearnerAccess(request, reply, db, plan.learnerId);
+      if (!access) return;
+      const body = (request.body ?? {}) as { idempotencyKey?: unknown; sessionId?: unknown };
+      const idempotencyKey = (
+        typeof body.idempotencyKey === "string" && body.idempotencyKey.trim()
+          ? body.idempotencyKey.trim()
+          : `holiday-${action}|${itemId}${typeof body.sessionId === "string" ? `|${body.sessionId}` : ""}`
+      ).slice(0, 160);
+      const outcome = await markHolidayPlanItem(db, {
+        itemId,
+        planId,
+        learnerId: plan.learnerId,
+        tenantId: plan.tenantId ?? null,
+        action,
+        movedToDate: null,
+        idempotencyKey,
+        actorKind: "learner",
+      });
+      if (!outcome.ok) {
+        const status =
+          outcome.code === "plan_not_found" || outcome.code === "item_not_found" ? 404 : 409;
+        return reply.code(status).send({ error: outcome.message, code: outcome.code });
+      }
+      if (!outcome.replay) {
+        // Hash-chained audit row for the durable mark (replays are no-ops —
+        // the original mark already carries the trail). Audit failure must
+        // not break the learner flow; the progress event IS the durable
+        // record and committed transactionally inside markHolidayPlanItem.
+        const auth = (request as any).auth ?? {};
+        try {
+          await appendAudit(db, "audit_events", auditEvents, {
+            tenantId: plan.tenantId ?? null,
+            userId: typeof auth.sub === "string" && auth.sub !== "service" ? auth.sub : null,
+            onBehalfOfId: null,
+            eventType: "HOLIDAY_PLAN_ITEM_MARKED",
+            resourceType: "holiday_plan_item",
+            resourceId: itemId,
+            details: {
+              learnerId: plan.learnerId,
+              planId,
+              action,
+              itemStatus: outcome.itemStatus,
+              callerRole: auth.role ?? null,
+              actorKind: "learner",
+            },
+            ipAddress:
+              (request.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() ||
+              request.ip ||
+              null,
+            userAgent: request.headers["user-agent"] ?? null,
+          });
+        } catch (err) {
+          request.log.warn(
+            { itemId, action, err: (err as Error).message },
+            "holiday item mark audit append failed",
+          );
+        }
+      }
+      return {
+        marked: true,
+        itemId: outcome.itemId,
+        itemStatus: outcome.itemStatus,
+        replay: outcome.replay,
+      };
+    });
+  markRoute("start");
+  markRoute("complete");
+  markRoute("skip");
+}

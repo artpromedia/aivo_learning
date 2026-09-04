@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-kl-scert-textbooks-2024",
+  "version": "2024",
+  "level": "document",
+  "parentSourceId": "in-kl-scert-portal",
+  "parentVersion": "2026-09-01",
+  "title": "SCERT Kerala 'Textbook 2024' menu page (scert.kerala.gov.in/textbook-2024-menu/) — links to Samagra (KITE) textbook pages and the SCERT textbook archive (login-gated); textbook PDFs themselves not retrieved (Samagra is a JavaScript application)",
+  "authority": {
+    "name": "State Council of Educational Research and Training (SCERT) Kerala",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "State Council of Educational Research and Training, Kerala",
+  "jurisdictionPath": [
+    "IN",
+    "IN-KL"
+  ],
+  "language": "ml-IN",
+  "sourceUrl": "https://scert.kerala.gov.in/textbook-2024-menu/",
+  "assetUrl": "https://scert.kerala.gov.in/textbook-2024-menu/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-02T00:01:36Z",
+    "httpStatus": 200,
+    "finalUrl": "https://scert.kerala.gov.in/textbook-2024-menu/",
+    "contentSha256": "ce9a3b30178066aeddb5a44372330bbc5734eee234351468c3bfe0b57ec21d88",
+    "contentLength": 48618,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-kl-scert-textbook-menu",
+      "sha256": "ce9a3b30178066aeddb5a44372330bbc5734eee234351468c3bfe0b57ec21d88"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms located on the menu page; in-book notices unverified",
+    "url": "https://scert.kerala.gov.in/",
+    "snapshot": {
+      "sha256": "60eede2d2f3593ddff74206f3143212983c8e54d31ed844ee9d5f9ddf0c98cd1",
+      "retrievedAtUtc": "2026-09-01T23:45:36Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-kl-scert-home",
+        "sha256": "60eede2d2f3593ddff74206f3143212983c8e54d31ed844ee9d5f9ddf0c98cd1"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://scert.kerala.gov.in/robots.txt",
+      "snapshotSha256": "16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95",
+      "note": "robots.txt allows all; textbooksarchives.scert.kerala.gov.in is login-gated"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Textbook PDFs hosted on samagra.kite.kerala.gov.in (KITE) — host terms and in-book notices not retrieved",
+      "status": "unresolved",
+      "scope": "samagra.kite.kerala.gov.in/#/textbook/page/"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

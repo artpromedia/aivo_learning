@@ -1,0 +1,4 @@
+{
+  "outcome": "BLOCKED_REAL_ENV",
+  "reason": "no AIVO_TRAINING_RECEIPT_KEY_V<N> in the environment; a release receipt is never emitted unsigned (pass --allow-unsigned for a dev run)"
+}

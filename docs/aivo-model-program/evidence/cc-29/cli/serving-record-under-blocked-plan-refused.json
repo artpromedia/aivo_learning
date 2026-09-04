@@ -1,0 +1,27 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/bakeoff_plan.py",
+    "serving-record",
+    "--plan",
+    "docs/aivo-model-program/evidence/cc-29/bakeoff-plan.json",
+    "--expected-digest",
+    "sha256:75b88ece5a6ae2acc4a3b8c107dfd05fadd67ee5275fa37954b40d6a8cea805c",
+    "--candidate",
+    "qwen3.5-9b-base",
+    "--precision",
+    "bf16",
+    "--out",
+    "<scratch>/never-written.json"
+  ],
+  "exitCode": 2,
+  "note": "a serving record is never written for a plan that cannot back a live run",
+  "result": {
+    "command": "serving-record",
+    "issues": [
+      "plan-unsigned"
+    ],
+    "outcome": "refused"
+  },
+  "stderr": ""
+}

@@ -71,6 +71,11 @@ export const webFocusSessions = pgTable("focus_sessions", {
   outcome: text("outcome"),
   releaseReason: text("release_reason"),
   settledAt: timestamp("settled_at", { withTimezone: true }),
+  /** Device-verified release truth (0056). NULL = pre-column / no terminal. */
+  releaseVerified: boolean("release_verified"),
+  releaseEvidence: text("release_evidence"),
+  releaseAttempts: integer("release_attempts"),
+  quarantined: boolean("quarantined"),
 });
 
 // ── Partial mirror: apps/web `focus_release_commands` ───────────────────────

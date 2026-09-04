@@ -1,0 +1,86 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-nt-ece-curriculum-k12-fr",
+  "version": "page-2026-09-01",
+  "level": "collection",
+  "title": "TNO — Programmes d'études M-12 (ece.gov.nt.ca/fr/services/curriculum-k-12, français)",
+  "authority": {
+    "name": "Northwest Territories Department of Education, Culture and Employment",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Gouvernement des Territoires du Nord-Ouest (droit d'auteur de la Couronne)",
+  "jurisdictionPath": [
+    "CA",
+    "CA-NT"
+  ],
+  "language": "fr-CA",
+  "sourceUrl": "https://www.ece.gov.nt.ca/fr/services/curriculum-k-12",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:16:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.ece.gov.nt.ca/fr/services/curriculum-k-12",
+    "contentSha256": "6006adc5eddc2d4e46e141af573a2547c8f59b5840e01f252b0ede27c62ac4ac",
+    "contentLength": 35353,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/nt-curriculum-fr",
+      "sha256": "6006adc5eddc2d4e46e141af573a2547c8f59b5840e01f252b0ede27c62ac4ac"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Government of the Northwest Territories Terms of Use §2 (Last modified April 5, 2023): 'Material may not be used or reproduced for commercial purposes without the prior written consent ... If it is reproduced or redistributed for non-commercial purposes, ",
+    "url": "https://www.gov.nt.ca/en/terms",
+    "snapshot": {
+      "sha256": "fc7cdf4c070f6bdcd4f13ea1e8da679fa7e191b73e05d29f60167d7fff0a2991",
+      "retrievedAtUtc": "2026-09-01T23:07:06Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/nt-terms",
+        "sha256": "fc7cdf4c070f6bdcd4f13ea1e8da679fa7e191b73e05d29f60167d7fff0a2991"
+      }
+    },
+    "termsEffectiveFrom": "2023-04-05",
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.ece.gov.nt.ca/robots.txt",
+      "snapshotSha256": "bcb9b4bbec14e84c0e3ad90eb68f908b59d1e791b425a98cc802184de08b54f3",
+      "note": "ece.gov.nt.ca/robots.txt: Crawl-delay 10; standard Drupal disallows; /en/services/jk-12-school-curriculum is not disallowed."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Programmes en français langue première et immersion non cartographiés individuellement",
+      "status": "unresolved",
+      "scope": "documents"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_restricted",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

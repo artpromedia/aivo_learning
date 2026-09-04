@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "openstax-k12-textbooks",
+  "version": "site-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "OpenStax (Rice University) high-school and introductory textbooks — every page (tos, licensing, subjects, book details) is a client-rendered application shell (12,343 bytes, no text); licence (historically CC BY 4.0 with brand restrictions) UNVERIFIED at fetch",
+  "authority": {
+    "name": "OpenStax, Rice University",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Rice University (OpenStax) and per-book contributors",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://openstax.org/tos",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:22Z",
+    "httpStatus": 200,
+    "finalUrl": "https://openstax.org/tos",
+    "contentSha256": "9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
+    "contentLength": 12343,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
+      "sha256": "9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd"
+    },
+    "etag": "\"ba52469bd53ef08c43e6ab9371c66411\"",
+    "lastModified": "Mon, 31 Aug 2026 07:21:54 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Terms of Use UNRETRIEVED as text (JavaScript shell); the CMS API endpoint answered HTTP 400",
+    "url": "https://openstax.org/tos",
+    "snapshot": {
+      "sha256": "9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
+      "retrievedAtUtc": "2026-09-01T22:27:22Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
+        "sha256": "9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt names AI crawlers (GPTBot) with their own rules; the operator's intent for model-training retrieval must be reviewed before any crawl",
+      "url": "https://openstax.org/robots.txt",
+      "snapshotSha256": "254f55cf69abe88ba64e4e7c9308c44fd7b6627d70f77165594cdbee2d3c4068"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "OpenStax/Rice marks and third-party figures excluded pending per-book review",
+      "scope": "marks / figures",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -15,7 +15,7 @@ import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildCertification, readJournals } from "../generate-e2e-certification.mjs";
-import { verifyOne, verifySet } from "../verify-e2e-certification.mjs";
+import { classifyCertFailures, defaultLoadSelection, verifyOne, verifySet } from "../verify-e2e-certification.mjs";
 
 const SHA = "a".repeat(40);
 
@@ -166,4 +166,77 @@ test("verifySet: duplicate manifests for one platform are ambiguous evidence →
   const res = await verifySet({ dir, sha: SHA, requirePlatforms: ["android"] });
   assert.equal(res.certified, false);
   assert.ok(res.problems.some((p) => p.includes("duplicate manifest")));
+});
+
+// ── Count identities + failure classes (incident 2026-08-28) ────────────────
+
+test("verifyOne: EVERY count must match the flow records — a doctored failed/notExecuted/missing count is caught", () => {
+  const doctoredFailed = greenCert();
+  doctoredFailed.counts = { ...doctoredFailed.counts, failed: 1 }; // records say 0
+  assert.ok(verifyOne(doctoredFailed, { sha: SHA }).some((p) => p.includes("counts disagree")));
+
+  const doctoredNotExecuted = greenCert();
+  doctoredNotExecuted.counts = { ...doctoredNotExecuted.counts, notExecuted: 2 };
+  assert.ok(verifyOne(doctoredNotExecuted, { sha: SHA }).some((p) => p.includes("counts disagree")));
+
+  const doctoredMissing = greenCert();
+  doctoredMissing.counts = { ...doctoredMissing.counts, missing: 1 };
+  assert.ok(verifyOne(doctoredMissing, { sha: SHA }).some((p) => p.includes("counts disagree")));
+});
+
+test("verifyOne: zero EXECUTED flows never verifies, even with a nonempty plan (provisioning died before any test)", () => {
+  const cert = buildCertification({
+    journalEntries: [], // small-iphone lane, run 33147208992: no journal, nothing executed
+    plannedFlows: ["a.yaml", "b.yaml"],
+    meta: META,
+  });
+  cert.journeyCoverage = {};
+  const problems = verifyOne(cert, { sha: SHA });
+  assert.ok(problems.some((p) => p.includes("zero flows executed")));
+});
+
+test("verifyOne: flow accounting identity — planned == executed + notExecuted + missing", () => {
+  const broken = greenCert();
+  broken.flows = [...broken.flows, { flow: "ghost.yaml", status: "unknowable", classification: null }];
+  const problems = verifyOne(broken, { sha: SHA });
+  assert.ok(problems.some((p) => p.includes("flow accounting broken")));
+});
+
+test("classifyCertFailures: product / infra / plan classes derived from the records", () => {
+  assert.deepEqual(classifyCertFailures(greenCert()), []);
+
+  const product = greenCert();
+  product.flows[0] = { ...product.flows[0], status: "failed", classification: "product-failure" };
+  assert.deepEqual(classifyCertFailures(product), ["product_test_failure"]);
+
+  const infra = greenCert();
+  infra.flows[0] = { ...infra.flows[0], status: "failed", classification: "infrastructure" };
+  assert.deepEqual(classifyCertFailures(infra), ["infra_failure"]);
+
+  const plan = greenCert();
+  plan.flows[1] = { ...plan.flows[1], status: "not-executed", classification: "not-executed" };
+  assert.deepEqual(classifyCertFailures(plan), ["test_plan_failure"]);
+
+  const nothingRan = greenCert();
+  nothingRan.flows = nothingRan.flows.map((f) => ({ ...f, status: "missing", classification: "missing" }));
+  assert.deepEqual(classifyCertFailures(nothingRan), ["test_plan_failure"]);
+
+  const mixed = greenCert();
+  mixed.flows[0] = { ...mixed.flows[0], status: "failed", classification: "infrastructure" };
+  mixed.flows[1] = { ...mixed.flows[1], status: "failed", classification: "product-failure" };
+  assert.deepEqual(classifyCertFailures(mixed), ["infra_failure", "product_test_failure"]);
+});
+
+test("defaultLoadSelection returns the suite's FLOW NAMES, not the manifest envelope keys", async () => {
+  // Run 33587934938: the CLI's inline loader took Object.keys of the whole
+  // manifest() envelope, so the "required flows" were suite/platform/flows/
+  // required and a fully green certification could never verify. Pin the
+  // contract against the real manifest module.
+  const flows = await defaultLoadSelection("smoke", "android");
+  assert.ok(flows.length > 0, "smoke/android selects at least one flow");
+  assert.ok(flows.every((f) => f.endsWith(".yaml")), `flow names expected, got: ${flows.join(", ")}`);
+  assert.ok(flows.includes("learner-lesson-complete.yaml"), "smoke must include learner-lesson-complete.yaml");
+  for (const envelopeKey of ["suite", "platform", "flows", "required"]) {
+    assert.ok(!flows.includes(envelopeKey), `envelope key '${envelopeKey}' must not appear as a flow`);
+  }
 });

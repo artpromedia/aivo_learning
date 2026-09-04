@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "openstax-biology-ap-courses",
+  "version": "cms-2026-09-01",
+  "level": "document",
+  "title": "OpenStax — NEGATIVE CONTROL — Biology for AP Courses (CMS: Creative Commons Attribution-NonCommercial-ShareAlike License 4.0); per-book licence read from the OpenStax CMS API record (title-level verification requested by the mission)",
+  "authority": {
+    "name": "OpenStax (Rice University)",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Rice University / OpenStax (CC-BY-NC-SA-4.0 per CMS license_name)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://openstax.org/",
+  "assetUrl": "https://openstax.org/details/books/biology-ap-courses",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:06Z",
+    "httpStatus": 200,
+    "finalUrl": "https://openstax.org/apps/cms/api/v2/pages/?type=books.Book&fields=title,license_name,license_version,license_url,slug&limit=100",
+    "contentSha256": "d54de70e75290e9c5a93968782aa3f31118bba88c67867aff018602782b3dc6d",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/d54de70e75290e9c5a93968782aa3f31118bba88c67867aff018602782b3dc6d",
+      "sha256": "d54de70e75290e9c5a93968782aa3f31118bba88c67867aff018602782b3dc6d"
+    },
+    "contentLength": 69278,
+    "mediaType": "application/json"
+  },
+  "licence": {
+    "identifier": "CC-BY-NC-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd",
+      "retrievedAtUtc": "2026-09-01T23:09:04Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd",
+        "sha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://openstax.org/robots.txt",
+      "snapshotSha256": "254f55cf69abe88ba64e4e7c9308c44fd7b6627d70f77165594cdbee2d3c4068",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; openstax.org robots.txt retrieved; the details page is a JavaScript shell (12,343 bytes) — licence read from the CMS API"
+    },
+    "name": "CC-BY-NC-SA-4.0 per CMS license_name/license_version for this title",
+    "attributionText": "OpenStax Biology for AP Courses, Rice University, CC-BY-NC-SA-4.0. Access for free at https://openstax.org/details/books/biology-ap-courses"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "OpenStax books embed third-party figures/photographs under their own licences and carry OpenStax/Rice trademarks; per-book attribution sections must be parsed and third-party assets excluded by id",
+      "status": "unresolved",
+      "scope": "figures, photographs, marks"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.share_alike",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "parentSourceId": "openstax-cc-by-nc-sa-4-titles",
+  "parentVersion": "cms-2026-09-01"
+}

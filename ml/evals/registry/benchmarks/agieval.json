@@ -1,0 +1,40 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "agieval",
+  "displayName": "AGIEval",
+  "exactVersion": "ruixiangcui/AGIEval@main (20 tasks; 8,062 questions)",
+  "publisher": "Microsoft",
+  "sourceCardId": "bench-agieval",
+  "sourceCardVersion": "ruixiangcui/AGIEval@main (20 tasks; 8,062 questions)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/agieval.json",
+  "licenceIdentifier": "MIT",
+  "itemLevelRights": {
+    "evaluationUse": "unclear",
+    "redistribution": "unclear",
+    "commercialUse": "unclear",
+    "privacy": "none",
+    "citation": "recommended"
+  },
+  "citation": "Zhong et al. 2023, AGIEval (arXiv:2304.06364)",
+  "categories": [
+    "reasoning",
+    "factuality"
+  ],
+  "gradeBands": [
+    "9-12"
+  ],
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/agieval/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Exam-board item rights unresolved."
+}

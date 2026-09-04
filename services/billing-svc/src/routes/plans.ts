@@ -30,6 +30,7 @@ import {
   isPurchaseOrigin,
   isSelfServePlan,
   isTutorSku,
+  listAmountCentsForPlan,
   normalizeStoredPlan,
   getDisplayPrice,
   ADDON_CATALOG as CANONICAL_ADDONS,
@@ -53,6 +54,7 @@ import {
   StripeNotConfiguredError,
 } from "../lib/stripe.js";
 import { enqueueFreeActivated } from "../lib/subscription-emails.js";
+import { resolveHouseholdPolicy } from "../lib/household-billing.js";
 import { checkoutSessionsCreated, portalSessionsCreated } from "../lib/metrics.js";
 import { emitBillingAudit } from "../lib/audit.js";
 import { createLogger } from "@aivo/observability";
@@ -208,30 +210,47 @@ function toTutorSubRecords(rows: any[]): TutorSubscriptionRecord[] {
 // source of truth) — never hardcode an amount here. The response stays
 // backward-compatible (id, name, price, interval, priceLabel, features)
 // and adds amountCents + per-learner selection metadata.
-const PLAN_FEATURES: Record<PlanId, string[]> = {
+// The trial line is DERIVED from the catalog's trialDays +
+// requiresPaymentMethodForTrial so the served prose can never disagree with
+// the terms Stripe Checkout is created from (the previous literal advertised a
+// 30-day card-required trial against a 14-day no-card catalog).
+function trialFeature(id: PlanId): string | null {
+  const def = CANONICAL_PLANS[id];
+  if (def.trialDays <= 0) return null;
+  return def.requiresPaymentMethodForTrial
+    ? `${def.trialDays}-day free trial (card required, not charged until the trial ends)`
+    : `${def.trialDays}-day free trial (no card required)`;
+}
+
+const BASE_PLAN_FEATURES: Record<PlanId, string[]> = {
   free: [
     "English Language Arts and Mathematics",
-    "60 pooled instructional minutes per learner per week",
+    `${CANONICAL_PLANS.free.weeklyInstructionMinutes ?? 0} pooled instructional minutes per learner per week`,
     "Same personalization, accessibility, and curriculum as paid plans",
   ],
   pro: [
     "Unlimited English Language Arts and Mathematics",
-    "Two additional subjects you choose per learner",
+    `${CANONICAL_PLANS.pro.selectableSubjectLimit === 2 ? "Two" : String(CANONICAL_PLANS.pro.selectableSubjectLimit)} additional subjects you choose per learner`,
     "Every tutor serving your included subjects",
-    "30-day free trial (card required, not charged until the trial ends)",
   ],
   premium: [
     "Unlimited access to all supported subjects",
-    "All 14 AI tutors, including Speech and SEL",
-    "30-day free trial (card required, not charged until the trial ends)",
+    `All ${CANONICAL_PLANS.premium.includedTutors.length} AI tutors, including Speech and SEL`,
   ],
   enterprise: [
     "Contract-defined school and district access",
-    "All 14 tutors by default; custom tutor/subject packages available",
+    `All ${CANONICAL_PLANS.enterprise.includedTutors.length} tutors by default; custom tutor/subject packages available`,
     "Seat-based or learner-based billing",
     "Schools invite parents and provision children",
   ],
 };
+
+const PLAN_FEATURES: Record<PlanId, string[]> = Object.fromEntries(
+  ALL_PLAN_IDS.map((id) => {
+    const trial = trialFeature(id);
+    return [id, trial ? [...BASE_PLAN_FEATURES[id], trial] : BASE_PLAN_FEATURES[id]];
+  }),
+) as Record<PlanId, string[]>;
 
 const PLAN_CATALOG = ALL_PLAN_IDS.map((id) => {
   const def = CANONICAL_PLANS[id];
@@ -241,6 +260,12 @@ const PLAN_CATALOG = ALL_PLAN_IDS.map((id) => {
     version: def.version,
     price: def.amountCents == null ? 0 : def.amountCents / 100,
     amountCents: def.amountCents,
+    // Annual per-learner list served as catalog data so no client embeds
+    // the annual pricing rule — computed by the ONE canonical helper.
+    annualAmountCents:
+      (def.id === "pro" || def.id === "premium") && def.amountCents != null && def.amountCents > 0
+        ? listAmountCentsForPlan(def.id, "annual")
+        : null,
     currency: def.currency,
     interval: def.billingInterval ?? "none",
     priceLabel: getDisplayPrice(id),
@@ -310,7 +335,25 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
   // are defined here in code; the Stripe Price IDs they map to live in
   // env vars (see lib/stripe.ts).
   app.get("/api/billing/plans", { schema: listPlansSchema }, async () => {
-    return { plans: PLAN_CATALOG, addons: ADDON_CATALOG };
+    // The household additional-learner discount ladder ships as SERVED
+    // configuration so no frontend, email, or mobile client ever embeds the
+    // percentages. Preview-only for clients: real positions/prices are
+    // always computed server-side (price-preview + household summary).
+    // Resolved through the SAME rollout flag actual pricing honors — the
+    // pricing page must never advertise a ladder checkout won't grant.
+    const householdPolicy = resolveHouseholdPolicy();
+    return {
+      plans: PLAN_CATALOG,
+      addons: ADDON_CATALOG,
+      householdDiscountPolicy: {
+        version: householdPolicy.version,
+        tiers: householdPolicy.tiers.map((t) => ({
+          paidLearnerPositionFrom: t.paidLearnerPositionFrom,
+          paidLearnerPositionTo: t.paidLearnerPositionTo,
+          percentageOff: t.percentageOff,
+        })),
+      },
+    };
   });
 
   app.get(
@@ -509,6 +552,19 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         });
       }
       const selfServePlan = body.planId;
+      // P0 guard — one checkout, one learner. Subscriptions are strictly per
+      // learner: a quantity greater than one would charge for several
+      // learners while the resulting entitlement reconciles to only the one
+      // learner in `learnerId`. The legacy `learnerCount` field is accepted
+      // solely as the literal 1 (older clients send it); anything else is
+      // rejected, and it is NEVER forwarded to the provider as a quantity.
+      if (body.learnerCount !== undefined && body.learnerCount !== 1) {
+        return reply.code(400).send({
+          error:
+            "learnerCount is not supported: subscriptions are per learner. " +
+            "Start one checkout per learner (each additional learner gets the household discount).",
+        });
+      }
       // Per-learner subscription terms must be explicitly accepted before we
       // start a paid (trialing) subscription — the parent agrees to the
       // per-learner monthly price once the 30-day trial ends.
@@ -533,7 +589,6 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           selectedSubjects: body.selectedSubjects ?? [],
           successUrl: body.successUrl,
           cancelUrl: body.cancelUrl,
-          learnerCount: body.learnerCount,
           // Durable auto-conversion consent: the accepted terms travel on
           // the subscription metadata and the webhook persists them.
           termsAcceptedAt: new Date(),
@@ -556,7 +611,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           resourceId: session.id,
           details: {
             plan: body.planId,
-            learnerCount: body.learnerCount ?? 1,
+            learnerId: body.learnerId ?? null,
             termsAccepted: true,
             couponCode: body.couponCode ?? null,
           },

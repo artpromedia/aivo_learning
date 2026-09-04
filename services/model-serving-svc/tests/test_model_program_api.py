@@ -6,6 +6,7 @@ reports → two-person approval → base-model registry → campaign draft →
 approval → runner claim/suspend/resume → SIGNED-receipt completion →
 qualification → the registered gate refusing without a deployment binding.
 """
+
 import json
 import os
 import uuid
@@ -23,6 +24,9 @@ RUNNER = {"x-runner-token": "runner-token"}
 
 STEWARD = "11111111-1111-4111-8111-111111111111"
 APPROVER = "22222222-2222-4222-8222-222222222222"
+# F20: qualification is a second, independent human decision — neither the
+# campaign's author nor its training approver may qualify it.
+QUALIFIER = "33333333-3333-4333-8333-333333333333"
 
 TABLES = [
     "training_campaign_events",
@@ -57,7 +61,11 @@ def db():
         url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
     engine = create_engine(url)
     with engine.begin() as conn:
-        for user_id, name in ((STEWARD, "Data Steward"), (APPROVER, "Second Approver")):
+        for user_id, name in (
+            (STEWARD, "Data Steward"),
+            (APPROVER, "Second Approver"),
+            (QUALIFIER, "Independent Qualifier"),
+        ):
             conn.execute(
                 text(
                     """INSERT INTO users (id, name, role) VALUES
@@ -633,21 +641,24 @@ def test_full_campaign_lifecycle_with_signed_receipt(client, db):
 
     # A structurally-empty scorecard cannot qualify anything.
     res = _transition(
-        client, campaign_id, "qualified", actor=APPROVER,
+        client,
+        campaign_id,
+        "qualified",
+        actor=APPROVER,
         scorecard={"scorecardId": "sc-1", "dataOrigin": "synthetic"},
     )
     assert res.status_code == 409
 
     # A perfect scorecard for a DIFFERENT artifact qualifies nothing here.
     wrong = _passing_scorecard(
-        artifact, receipt_digest, manifest_digest,
+        artifact,
+        receipt_digest,
+        manifest_digest,
         override_artifact_digest="sha256:" + "f" * 64,
     )
     res = _transition(client, campaign_id, "qualified", actor=APPROVER, scorecard=wrong)
     assert res.status_code == 409
-    assert any(
-        "binding-mismatch:artifactDigest" in i for i in res.json()["detail"]["issues"]
-    )
+    assert any("binding-mismatch:artifactDigest" in i for i in res.json()["detail"]["issues"])
 
     # A scorecard with an unpassed category is refused.
     unpassed = _passing_scorecard(
@@ -657,10 +668,20 @@ def test_full_campaign_lifecycle_with_signed_receipt(client, db):
     assert res.status_code == 409
     assert any("category-not-run" in i for i in res.json()["detail"]["issues"])
 
-    res = _transition(
-        client, campaign_id, "qualified", actor=APPROVER,
-        scorecard=_passing_scorecard(artifact, receipt_digest, manifest_digest),
-    )
+    # F20 two-person rule on qualification: with a PASSING document in hand,
+    # neither the author (STEWARD) nor the training approver (APPROVER) may
+    # qualify — the campaign stays at `evaluating` until a third person does.
+    good = _passing_scorecard(artifact, receipt_digest, manifest_digest)
+    for insider in (STEWARD, APPROVER):
+        res = _transition(client, campaign_id, "qualified", actor=insider, scorecard=good)
+        assert res.status_code == 409, res.text
+        assert (
+            "two-person-rule:qualifier-must-differ-from-author-and-approver"
+            in res.json()["detail"]["issues"]
+        )
+        detail = client.get(f"/api/model-serving/model-program/campaigns/{campaign_id}").json()
+        assert detail["campaign"]["status"] == "evaluating"
+    res = _transition(client, campaign_id, "qualified", actor=QUALIFIER, scorecard=good)
     assert res.status_code == 200, res.text
 
     # REGISTERED requires an actual deployment binding at offline.
@@ -668,6 +689,16 @@ def test_full_campaign_lifecycle_with_signed_receipt(client, db):
     assert res.status_code == 409
     assert any("no-deployment-binding" in i for i in res.json()["detail"]["issues"])
 
+    # A well-formed (0248 scorecard_keys_ck) offline binding whose receipt
+    # evidence is missing — the honest `unverified_legacy` shape.
+    legacy_scorecard = {
+        "scorecardId": "sc-1",
+        "modelId": "aivo-educore",
+        "modelVersion": "0.1.0-mptest",
+        "evaluatedAt": "2026-07-01T00:00:00Z",
+        "dataOrigin": "real",
+        "datasetManifestIds": [manifest_digest],
+    }
     with db.begin() as conn:
         conn.execute(
             text(
@@ -679,7 +710,7 @@ def test_full_campaign_lifecycle_with_signed_receipt(client, db):
                            'model-serving-svc:/v1/aivo-educore/invoke', now(), false,
                            'unverified_legacy')"""
             ),
-            {"digest": artifact, "scorecard": json.dumps({"scorecardId": "sc-1"})},
+            {"digest": artifact, "scorecard": json.dumps(legacy_scorecard)},
         )
     assert _transition(client, campaign_id, "registered", actor=APPROVER).status_code == 200
 
@@ -690,6 +721,9 @@ def test_full_campaign_lifecycle_with_signed_receipt(client, db):
     assert ("draft", "approved") in transitions
     assert ("evaluating", "qualified") in transitions
     assert ("qualified", "registered") in transitions
+    # The audit trail names the third person — the refused attempts left none.
+    qualified_events = [e for e in events if e["to_status"] == "qualified"]
+    assert [e["actor"] for e in qualified_events] == [f"user:{QUALIFIER}"]
 
 
 def test_runner_failure_and_attempt_cap(client):

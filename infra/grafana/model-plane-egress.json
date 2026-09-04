@@ -1,0 +1,155 @@
+{
+  "$$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/http_api/dashboard.md",
+  "title": "AIVO Model Plane — Egress & NetworkPolicy",
+  "uid": "aivo-model-plane-egress",
+  "tags": ["aivo", "model-plane", "security", "cc-09", "cc-10"],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "description": "Detective view of the no-hosted-egress invariant for the self-hosted model plane. Preventive controls: egress.py denylist (application half) + NetworkPolicy set (network half). Alerts: infra/prometheus/model-plane-egress-alerts.yaml. Runbook: docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md §9. Hubble panels require Cilium with --hubble-metrics drop/flow (sourceContext=pod, destinationContext=identity); they render empty on a CNI without per-drop metrics — that emptiness is a documented gap, never a green signal.",
+  "templating": {
+    "list": [
+      {
+        "name": "plane_ns",
+        "label": "Model-plane namespace",
+        "type": "custom",
+        "query": "aivo-model-serving,aivo-model-serving-staging",
+        "current": { "text": "aivo-model-serving", "value": "aivo-model-serving" },
+        "options": [
+          { "text": "aivo-model-serving", "value": "aivo-model-serving", "selected": true },
+          { "text": "aivo-model-serving-staging", "value": "aivo-model-serving-staging", "selected": false }
+        ]
+      },
+      {
+        "name": "gateway_ns",
+        "label": "Gateway namespace",
+        "type": "custom",
+        "query": "aivo-prod,aivo-staging",
+        "current": { "text": "aivo-prod", "value": "aivo-prod" },
+        "options": [
+          { "text": "aivo-prod", "value": "aivo-prod", "selected": true },
+          { "text": "aivo-staging", "value": "aivo-staging", "selected": false }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Gateway egress denials (5m)",
+      "description": "aivo_egress_denials_total — egress.py refused a runtime URL (hosted-provider denylist or off-allowlist). Any value > 0 pages (ModelServingHostedProviderEgressDenied). HOLD: model-serving-svc DECLARES this family (observability.py METRIC_FAMILIES) but does not increment it and serves no /metrics yet, so this panel is EMPTY by construction until the owner action lands (evidence/cc-10/verification-infra-egress.md). An empty panel is a recorded gap, never a green signal.",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sum(increase(aivo_egress_denials_total[5m]))", "refId": "A" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "default-deny-all present ($plane_ns)",
+      "description": "kube_networkpolicy_created for the plane's default-deny policy. 0 while replicas exist pages (ModelPlaneDefaultDenyPolicyMissing).",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "targets": [{ "expr": "sum(kube_networkpolicy_created{namespace=\"$plane_ns\", networkpolicy=\"default-deny-all\"} > bool 0) or vector(0)", "refId": "A" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none" },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{ "type": "value", "options": { "0": { "text": "MISSING" }, "1": { "text": "present" } } }],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Gateway NetworkPolicy present ($gateway_ns)",
+      "description": "kube_networkpolicy_created for NetworkPolicy/model-serving-svc rendered by the Helm release. 0 while the Deployment exists pages (ModelGatewayNetworkPolicyMissing).",
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "targets": [{ "expr": "sum(kube_networkpolicy_created{namespace=\"$gateway_ns\", networkpolicy=\"model-serving-svc\"} > bool 0) or vector(0)", "refId": "A" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none" },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{ "type": "value", "options": { "0": { "text": "MISSING" }, "1": { "text": "present" } } }],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Conformance jobs — last run ($plane_ns)",
+      "description": "kube_job_status_succeeded / failed for netpol-conformance-* (infra/k8s/model-serving/conformance/). A failed job is a FAIL of the live allow/deny gate.",
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "targets": [
+        { "expr": "sum by (job_name) (kube_job_status_succeeded{namespace=\"$plane_ns\", job_name=~\"netpol-conformance-.*\"})", "refId": "A", "legendFormat": "{{job_name}} succeeded" },
+        { "expr": "sum by (job_name) (kube_job_status_failed{namespace=\"$plane_ns\", job_name=~\"netpol-conformance-.*\"})", "refId": "B", "legendFormat": "{{job_name}} FAILED" }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "none" }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "NetworkPolicy drops by source pod (Hubble)",
+      "description": "hubble_drop_total{reason=POLICY_DENIED} from model-plane and gateway pods. Any sustained rate pages (ModelPlaneNetworkPolicyDrop / ModelGatewayNetworkPolicyDrop).",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+      "targets": [
+        { "expr": "sum by (source) (rate(hubble_drop_total{reason=\"POLICY_DENIED\", source=~\"$plane_ns/.*\"}[5m]))", "refId": "A", "legendFormat": "{{source}}" },
+        { "expr": "sum by (source) (rate(hubble_drop_total{reason=\"POLICY_DENIED\", source=~\"$gateway_ns/model-serving-svc-.*\"}[5m]))", "refId": "B", "legendFormat": "{{source}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "pps", "custom": { "drawStyle": "line", "fillOpacity": 10 } }, "overrides": [] }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "FORWARDED flows to reserved:world (must be zero)",
+      "description": "hubble_flows_processed_total{verdict=FORWARDED, destination=reserved:world} from the plane or gateway. Neither has an ipBlock allowance: any value means the network half failed OPEN (ModelPlaneUnexpectedWorldEgress pages).",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+      "targets": [
+        { "expr": "sum by (source) (rate(hubble_flows_processed_total{verdict=\"FORWARDED\", type=\"Trace\", destination=\"reserved:world\", source=~\"$plane_ns/.*\"}[5m]))", "refId": "A", "legendFormat": "{{source}}" },
+        { "expr": "sum by (source) (rate(hubble_flows_processed_total{verdict=\"FORWARDED\", type=\"Trace\", destination=\"reserved:world\", source=~\"$gateway_ns/model-serving-svc-.*\"}[5m]))", "refId": "B", "legendFormat": "{{source}}" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "custom": { "drawStyle": "line", "fillOpacity": 20 },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 0.001 }] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Gateway egress denials rate (application half)",
+      "description": "rate(aivo_egress_denials_total[5m]) by model_id / outcome — the closed label vocabulary of observability.py (no tenant/learner labels exist by contract). HOLD: the family is declared but not yet exported by the gateway; empty until model-serving-svc ships the exporter (ModelServingEgressDenialMetricAbsent fires meanwhile).",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 13 },
+      "targets": [{ "expr": "sum by (model_id, outcome) (rate(aivo_egress_denials_total[5m]))", "refId": "A", "legendFormat": "{{model_id}} {{outcome}}" }],
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "NetworkPolicies in scope (kube-state-metrics)",
+      "description": "Every NetworkPolicy in the plane and gateway namespaces with its ingress/egress rule counts. Expected: default-deny-all (0/0), aivo-ali-inference-ingress, aivo-ali-inference-egress, aivo-model-cache-sync-egress; gateway: model-serving-svc (+ -netpol-conformance).",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 13 },
+      "targets": [
+        { "expr": "kube_networkpolicy_spec_ingress_rules{namespace=~\"$plane_ns|$gateway_ns\"}", "refId": "A", "format": "table", "instant": true },
+        { "expr": "kube_networkpolicy_spec_egress_rules{namespace=~\"$plane_ns|$gateway_ns\"}", "refId": "B", "format": "table", "instant": true }
+      ],
+      "transformations": [
+        { "id": "merge", "options": {} },
+        { "id": "organize", "options": { "excludeByName": { "Time": true, "__name__": true, "job": true, "instance": true } } }
+      ]
+    }
+  ]
+}

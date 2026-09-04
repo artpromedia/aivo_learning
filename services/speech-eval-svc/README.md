@@ -3,7 +3,7 @@
 Lightweight Fastify service that evaluates learner voice recordings:
 ASR transcript + pronunciation/fluency scores.
 
-## Endpoints
+## Endpoint
 
 ```
 POST /api/speech-eval/evaluate
@@ -15,17 +15,7 @@ Fields:
   language    — BCP-47 code, e.g. "en-US" or "es-MX"
 ```
 
-```
-GET /api/speech-eval/capabilities
-```
-Reports the active `mode` (`live`/`mock`), the bound ASR provider identity,
-per-language capability state (`live | degraded | unavailable | unsupported`
-— closed union), the scoring-method identity/version/grade, and the audio
-retention posture. Everything in this response is derived from real
-config/bindings; nothing is fabricated. Use this to detect degraded/mock
-state instead of guessing from a single request's `degraded` flag.
-
-### `/evaluate` response
+### Response
 
 ```json
 {
@@ -35,46 +25,39 @@ state instead of guessing from a single request's `degraded` flag.
     "fluency": 78,
     "perWord": [{ "word": "sunday", "score": 85 }, ...]
   },
-  "degraded": false,
-  "state": "live",
-  "language": "en-US",
-  "provenance": {
-    "provider": "openai-whisper",
-    "model": "whisper-1",
-    "asrConfidence": 0.91,
-    "scoringMethod": {
-      "id": "token-set-coverage-heuristic",
-      "version": "1.0.0",
-      "grade": "degraded",
-      "description": "..."
-    }
-  }
+  "degraded": true,
+  "language": "en-US"
 }
 ```
 
-`state` is one of:
+`degraded: true` is returned whenever mock scores are used (see below).
 
-| state | meaning |
-| --- | --- |
-| `live` | A real ASR transcript was scored (via the coarse token-set heuristic — see `scoringMethod.grade`, always `"degraded"` today; no phoneme-level scoring exists yet). |
-| `degraded` | Explicit dev/test mock scores (`SPEECH_EVAL_MODE=mock`). Never served in production. |
-| `not-enough-evidence` | A real ASR transcript came back, but its own confidence was below `SPEECH_EVAL_MIN_ASR_CONFIDENCE` (default 0.4) — `scores.pronunciation`/`fluency` are `null`, never a fabricated low score. |
-| `unavailable` | No usable ASR result (missing/failed provider, or mock reached in production by mistake) — HTTP 503, never a fabricated score. |
+## Feature flag
 
-`degraded: true` is kept for existing callers and is set on both `degraded`
-and `not-enough-evidence` states (i.e. "do not treat this number as a
-trustworthy measurement").
+| `SPEECH_EVAL_MODE` | Behaviour                                                                                                                              |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `mock` (default)   | Returns deterministic mock scores with `degraded: true`. No Whisper or cloud ASR required. Use this until real hosting is provisioned. |
+| `live`             | Transcribes through the configured ASR provider (below) and scores against `targetText`; refuses (503, no fabricated scores) when it is unavailable. |
 
-## Mode
+## ASR provider (live mode)
 
-| `SPEECH_EVAL_MODE` | Behaviour |
-| --- | --- |
-| unset / anything other than `live` or `mock` | **Never mock.** Attempts the live path; if no `ASR_PROVIDER` is configured this fails closed with a 503 `unavailable` response — it does not silently fabricate scores. |
-| `mock` | Explicit opt-in only. Returns deterministic mock scores with `degraded: true`, `state: "degraded"`. Forbidden in production and staging (`boot-env.ts`, `index.ts` `start()`, and the route's own defense-in-depth 503 all enforce this). |
-| `live` | Selects a real ASR provider via `ASR_PROVIDER` (`openai` → Whisper, `azure` → Azure Speech) and scores the transcript with the token-set heuristic (`scoreAgainstTarget`). Required in production. |
+Learner audio never leaves this service toward a hosted vendor directly.
+The only transcription backend is ai-svc's governed route
+(`POST /api/ai/transcribe`), reached over the shared internal-service
+credential; ai-svc applies self-hosted-first routing policy, the per-tenant
+budget ledger and a routing receipt (modality / provider / model / tenant /
+byte counts — never the audio).
 
-Mock scoring is an **explicit opt-in**, never a default — see
-`src/services/mode.ts`.
+| Variable            | Meaning                                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `ASR_PROVIDER`      | `ai-svc` (the only live provider). Unset → `NullProvider` (503). `openai` / `azure` are retired and resolve to `NullProvider` with reason `direct_hosted_asr_removed_use_ai_svc`. |
+| `AI_SVC_URL`        | ai-svc base URL (defaults to `http://localhost:3004` outside production).                            |
+| `INTERNAL_AI_TOKEN` | The `X-Internal-Auth` shared secret (dev fallback outside production; required in production).      |
+
+The tenant charged for the call is the caller's verified JWT `tenantId`, or
+the `x-tenant-id` a peer service sends with its `x-service-token`. Without a
+tenant the provider refuses (`tenant_required`) — no egress is ever
+attributed to an invented tenant.
 
 ## Development
 

@@ -1,0 +1,33 @@
+{
+  "$comment": "Migration 0250 proven on a throwaway PostgreSQL 16 database (aivo_cc11_mig): full journal (0000..0247, includes 0214) -> 0250 up -> 0250 down -> 0250 up; schema-only pg_dump snapshots compared after removing SQL comments, blank lines and pg_dump 16's per-run random \\restrict/\\unrestrict guard lines (the committed migration-cycle.sh does this normalisation itself, so running it verbatim reproduces these digests). Re-run 2026-09-01 after the second independent-review fix round (card-facts immutability trigger, parent-resolution + ancestor recursion in the live rule, edition-exact descendant walk).",
+  "database": "aivo_cc11_mig",
+  "postgres": "16.13",
+  "script": "docs/aivo-model-program/evidence/cc-11/migration-cycle.sh (run verbatim: `bash docs/aivo-model-program/evidence/cc-11/migration-cycle.sh`; OUT overrides the snapshot directory)",
+  "snapshots": {
+    "S0_before_0250": "sha256:94afb13656e35b94cce8778a388a02d48fc3f593bf358d5ef47ec561cd92adb6",
+    "S1_after_up": "sha256:d73c6ddeca935915ac6f16ad42faad296e0c436687e937eb58bf92fdd9f83b9b",
+    "S2_after_down": "sha256:94afb13656e35b94cce8778a388a02d48fc3f593bf358d5ef47ec561cd92adb6",
+    "S3_after_up_again": "sha256:d73c6ddeca935915ac6f16ad42faad296e0c436687e937eb58bf92fdd9f83b9b"
+  },
+  "checks": {
+    "down_removes_exactly_what_up_added (S0==S2)": "PASS",
+    "up_after_down_repeats (S1==S3)": "PASS"
+  },
+  "objectsAdded": [
+    "training_source_cards (+6 CHECK constraints, identity uq, current partial uq, 2 indexes, self-referential superseded_by FK)",
+    "training_source_cards_facts_immutable() + BEFORE UPDATE trigger (card facts immutable in place; only derived registry columns writable)",
+    "training_source_card_decisions (+3 CHECK constraints, event uq, card idx)",
+    "training_source_card_decisions_append_only() + BEFORE UPDATE OR DELETE trigger",
+    "training_campaigns.contains_revoked_source",
+    "training_source_card_ineligibility(uuid, timestamptz, integer DEFAULT 0) \u2014 live eligibility (revocation, parent resolved: parent-missing/parent-ambiguous, terms window, unexpired digest-bound decisions, two distinct authorized reviewers, ancestors recursively: ancestor:<id>:<reason>)",
+    "training_source_card_manifest_gate() + BEFORE INSERT trigger on training_dataset_manifest_sources (card binding: provenance.url / licenseSnapshot.textSha256 / provenance.contentSha256; live chain check; edition-exact descendant check)"
+  ],
+  "journalEntryRequested": {
+    "idx": 248,
+    "version": "7",
+    "when": 1788000200016,
+    "tag": "0250_training_source_cards",
+    "breakpoints": true
+  },
+  "normalisation": "grep -v '^--' | grep -v '^$' | grep -Ev '^\\\\(un)?restrict '"
+}

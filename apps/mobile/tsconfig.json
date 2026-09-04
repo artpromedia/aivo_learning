@@ -21,8 +21,17 @@
       "@aivo/i18n-contract": [
         "../../packages/i18n-contract/src/index"
       ],
+      "@aivo/i18n-contract/resolver": [
+        "../../packages/i18n-contract/src/resolver"
+      ],
+      "@aivo/aivo-intelligence-contracts": [
+        "../../packages/aivo-intelligence-contracts/src/index"
+      ],
       "@aivo/security/password-policy-shared": [
         "../../packages/security/src/password-policy-shared"
+      ],
+      "@aivo/learner-ui/presentation": [
+        "../../packages/learner-ui/src/presentation/safeUnknown"
       ],
       "@aivo/scratch-pad": [
         "../../packages/scratch-pad/src/index"
@@ -56,6 +65,9 @@
       ],
       "@aivo/state-contract": [
         "../../packages/state-contract/src/index"
+      ],
+      "@aivo/ui-state-contracts": [
+        "../../packages/ui-state-contracts/src/index"
       ],
       "@aivo/iep-contracts": [
         "../../packages/iep-contracts/src/index"

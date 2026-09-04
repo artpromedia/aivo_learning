@@ -1,0 +1,69 @@
+{
+  "cards": [
+    {
+      "file": "docs/aivo-model-program/evidence/cc-23/cli/check-retry-input-actfl-second-attempt.json",
+      "issues": [
+        "retry-of-held-source:evidence:actfl-world-readiness-standards@site-snapshot-2026-09-01:HOLD_RIGHTS_UNCLEAR",
+        "retry-of-held-source:content:actfl-world-readiness-standards@site-snapshot-2026-09-01:HOLD_RIGHTS_UNCLEAR",
+        "possible-retry-of-held-source:authority-version:actfl-world-readiness-standards@site-snapshot-2026-09-01:HOLD_RIGHTS_UNCLEAR",
+        "possible-retry-of-held-source:authority-title:actfl-world-readiness-standards@site-snapshot-2026-09-01:HOLD_RIGHTS_UNCLEAR",
+        "possible-retry-of-held-source:host-title:actfl-world-readiness-standards@site-snapshot-2026-09-01:HOLD_RIGHTS_UNCLEAR"
+      ],
+      "matches": [
+        {
+          "classification": "HOLD_RIGHTS_UNCLEAR",
+          "fingerprintKind": "evidence",
+          "holder": "actfl-world-readiness-standards@site-snapshot-2026-09-01",
+          "strength": "hard"
+        },
+        {
+          "classification": "HOLD_RIGHTS_UNCLEAR",
+          "fingerprintKind": "content",
+          "holder": "actfl-world-readiness-standards@site-snapshot-2026-09-01",
+          "strength": "hard"
+        },
+        {
+          "classification": "HOLD_RIGHTS_UNCLEAR",
+          "fingerprintKind": "authority-version",
+          "holder": "actfl-world-readiness-standards@site-snapshot-2026-09-01",
+          "strength": "soft"
+        },
+        {
+          "classification": "HOLD_RIGHTS_UNCLEAR",
+          "fingerprintKind": "authority-title",
+          "holder": "actfl-world-readiness-standards@site-snapshot-2026-09-01",
+          "strength": "soft"
+        },
+        {
+          "classification": "HOLD_RIGHTS_UNCLEAR",
+          "fingerprintKind": "host-title",
+          "holder": "actfl-world-readiness-standards@site-snapshot-2026-09-01",
+          "strength": "soft"
+        }
+      ],
+      "outcome": "refused",
+      "relativesExcluded": [],
+      "sourceId": "actfl-standards-second-attempt",
+      "version": "site-snapshot-2026-09-01"
+    }
+  ],
+  "command": "check-retry",
+  "fingerprintKinds": {
+    "hard": [
+      "evidence",
+      "content",
+      "asset"
+    ],
+    "soft": [
+      "authority-version",
+      "authority-title",
+      "host-title"
+    ]
+  },
+  "heldSources": 530,
+  "indexBasis": "fingerprints recomputed from the registry's cards",
+  "summary": {
+    "ok": 0,
+    "refused": 1
+  }
+}

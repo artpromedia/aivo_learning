@@ -8,7 +8,11 @@ import type { Config } from "tailwindcss";
  * and stays visually identical to the marketing site shown in the screenshot.
  */
 const config: Config = {
-  content: ["./src/**/*.{ts,tsx,mdx}"],
+  content: [
+    "./src/**/*.{ts,tsx,mdx}",
+    // Shared language picker ships TS source; its classes must be seen by the scanner.
+    "../../packages/language-picker/src/**/*.{ts,tsx}",
+  ],
   theme: {
     extend: {
       colors: {

@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import path from "node:path";
 import { OTP_JOURNEY_TEST_TIMEOUT_MS } from "./utils/otp-budget";
+import { e2eDbDataDir } from "./utils/db-namespace";
 
 /**
  * Black-box E2E config — three projects (WS6/WS7):
@@ -20,9 +21,10 @@ import { OTP_JOURNEY_TEST_TIMEOUT_MS } from "./utils/otp-budget";
  *
  * `webServer` boots apps/web from the repo root — UNLESS E2E_BASE_URL points the run at an
  * external deployment. The default is `next dev`; override with E2E_WEB_CMD (e.g. a prebuilt
- * `next start`). A dedicated PGLITE_DATA_DIR keeps the E2E database isolated from a developer's
- * local `.aivo-data`; the server auto-migrates + seeds the demo tenant on first request, so the
- * seeded roster (liam, maya, …) is available.
+ * `next start`). The PGlite data directory is resolved by `utils/db-namespace.ts`, which HONOURS
+ * an explicit PGLITE_DATA_DIR or E2E_DB_NAMESPACE instead of pinning every invocation to one
+ * fixed path; the server auto-migrates + seeds the demo tenant on first request, so the seeded
+ * roster (liam, maya, …) is available in whichever namespace the invocation was given.
  */
 const PORT = Number(process.env.E2E_PORT ?? 3000);
 const EXTERNAL_BASE = process.env.E2E_BASE_URL; // deployed target — no local server
@@ -46,6 +48,9 @@ const browserLaunch = chromiumExecutable
 
 export default defineConfig({
   testDir: "./tests",
+  // Writes the per-invocation state manifest (run id/attempt, SHA, PGlite namespace) before
+  // any test runs — evidence that survives every outcome. See global-setup.ts.
+  globalSetup: "./global-setup.ts",
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -88,6 +93,23 @@ export default defineConfig({
     {
       name: "ui-chromium",
       testMatch: /tests[\\/]ui[\\/].*\.ui\.spec\.ts/,
+      // The learner-redesign a11y matrix and the PIN sign-in journey are the
+      // suite's two heaviest single-server loads: between them one dev server
+      // pays first-compiles for every learner route family PLUS
+      // /signin/learner (~6k modules). File-granular sharding sorts both into
+      // the same tail shard, and that one server degraded to 45–93s responses
+      // until the VM was reclaimed mid-run — main run 33381643353 and branch
+      // run 33388509234 both died there ("The runner has received a shutdown
+      // signal", exit 143). E2E_UI_ISOLATE_HEAVY=1 (set ONLY by e2e.yml's
+      // sharded UI steps) excludes the two files from the shard split; the
+      // same workflow runs each file as its own named blocking invocation on
+      // a FRESH dev server — exactly the load model the sign-in spec's 300s
+      // cold-compile budget was sized for. Unset (local dev, the district
+      // certification step, staging lanes, e2e:* scripts) nothing changes:
+      // the full suite is collected.
+      testIgnore: process.env.E2E_UI_ISOLATE_HEAVY
+        ? [/learner-redesign-a11y\.ui\.spec\.ts$/, /learner-signin-journey\.ui\.spec\.ts$/]
+        : [],
       use: {
         ...devices["Desktop Chrome"],
         // UI specs drive forms/navigation — the JSON default would corrupt
@@ -183,7 +205,14 @@ export default defineConfig({
           // pins below always win for test isolation.
           ...(process.env as Record<string, string>),
           PORT: String(PORT),
-          PGLITE_DATA_DIR: path.join(__dirname, ".aivo-e2e-data"),
+          // Resolved, never hard-pinned. Every sequential Playwright invocation used to be
+          // handed the SAME directory, so a row one shard wrote was still there when a later
+          // shard signed in as the same user — `language-picker` set the seeded teacher to
+          // Spanish and `teacher-parity`, six shards later, asserted English against pages the
+          // account-language tier had already switched. e2eDbDataDir() honours an explicit
+          // PGLITE_DATA_DIR, then E2E_DB_NAMESPACE, then the stable local default. See
+          // utils/db-namespace.ts and docs/e2e/teacher-locale-contamination-reproduction.md.
+          PGLITE_DATA_DIR: e2eDbDataDir(),
           // Next dev restarts itself near the heap cap ("approaching the used
           // memory threshold") — mid-restart requests killed learner journeys
           // with ERR_EMPTY_RESPONSE (run #1852). Give the dev server headroom.

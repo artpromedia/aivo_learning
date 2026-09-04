@@ -1,0 +1,18 @@
+{
+  "approvedAtUtc": "2026-09-02T04:57:27Z",
+  "approver": "u-admin-c",
+  "kind": "educational_data",
+  "rationale": "Reviewed the educational content.",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:71bb417595920d1c0426184cd22c854dcb5c193199e4e8e1489cbe2f61672d80",
+    "signature": "d4d235e7f37cd70119e540ec63336c67ed312deb8a3a8abaaac42dbb1ed91ab6",
+    "signedAt": "2026-09-02T04:57:27Z",
+    "signer": "u-admin-c"
+  },
+  "snapshotDigest": "sha256:aaec9dafaf4e51270546d38a850a7267985f6829fad53c20d06bcd5a5750ea84",
+  "snapshotId": "raw-224878d67081aed8f9fe03bd3e71f5a6",
+  "sourceCardId": "gb-dfe-nc-2014",
+  "sourceCardVersion": "2014-09-01"
+}

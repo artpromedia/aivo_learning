@@ -1,7 +1,7 @@
-// @aivo/learner-ui — shared learner-facing UI patterns.
-// Design: AIVO Design Program Spec 3 §2 — the truthful unavailable state and
-// the canonical reduced-motion hook (Phase 2 foundation slice) — and Spec 3
-// §1 — the eight domain-surface patterns (Phase 2 pattern library), each with
+// @aivo/learner-ui: shared learner-facing UI patterns.
+// Design: AIVO Design Program Spec 3 §2, the truthful unavailable state and
+// the canonical reduced-motion hook (Phase 2 foundation slice), and Spec 3
+// §1, the eight domain-surface patterns (Phase 2 pattern library), each with
 // full keyboard operation, a switch-scan registration seam, reduced-motion
 // support, and a truthful unavailable state composing UnavailableCard.
 
@@ -23,7 +23,7 @@ export type { RegisterScanTarget, ScanTargetMeta } from "./scanTarget.js";
 export { useSelectThenPlace } from "./useSelectThenPlace.js";
 export type { UseSelectThenPlaceResult } from "./useSelectThenPlace.js";
 
-// Pattern 1 — canvas + ink.
+// Pattern 1: canvas + ink.
 export { CanvasInk } from "./CanvasInk.js";
 export type {
   CanvasInkLabels,
@@ -36,7 +36,7 @@ export type {
   InkStroke,
 } from "./CanvasInk.js";
 
-// Pattern 2 — manipulative + drop zone.
+// Pattern 2: manipulative + drop zone.
 export { ManipulativeDropZone } from "./ManipulativeDropZone.js";
 export type {
   ManipulativeDropZoneLabels,
@@ -45,7 +45,7 @@ export type {
   ManipulativeTarget,
 } from "./ManipulativeDropZone.js";
 
-// Pattern 3 — sequence / timeline.
+// Pattern 3: sequence / timeline.
 export { SequenceTimeline } from "./SequenceTimeline.js";
 export type {
   SequenceItem,
@@ -54,7 +54,7 @@ export type {
   SequenceTimelineStatus,
 } from "./SequenceTimeline.js";
 
-// Pattern 4 — evidence board.
+// Pattern 4: evidence board.
 export { EvidenceBoard } from "./EvidenceBoard.js";
 export type {
   EvidenceBoardLabels,
@@ -64,7 +64,7 @@ export type {
   EvidenceSlotDef,
 } from "./EvidenceBoard.js";
 
-// Pattern 5 — recording + consent.
+// Pattern 5: recording + consent.
 export { RecordingConsent } from "./RecordingConsent.js";
 export type {
   RecordingCapture,
@@ -73,7 +73,7 @@ export type {
   RecordingConsentState,
 } from "./RecordingConsent.js";
 
-// Pattern 6 — playback + non-audio twin.
+// Pattern 6: playback + non-audio twin.
 export { PlaybackNonAudioTwin } from "./PlaybackNonAudioTwin.js";
 export type {
   PlaybackAudioStatus,
@@ -82,7 +82,7 @@ export type {
   PlaybackNonAudioTwinProps,
 } from "./PlaybackNonAudioTwin.js";
 
-// Pattern 7 — code / calc runner.
+// Pattern 7: code / calc runner.
 export { CodeCalcRunner } from "./CodeCalcRunner.js";
 export type {
   CodeCalcRunnerLabels,
@@ -94,7 +94,7 @@ export type {
   RunnerStepResult,
 } from "./CodeCalcRunner.js";
 
-// Pattern 8 — upload + privacy.
+// Pattern 8: upload + privacy.
 export { UploadPrivacy } from "./UploadPrivacy.js";
 export type {
   UploadPreviewData,
@@ -116,6 +116,13 @@ export { AacQuickBar } from "./AacQuickBar.js";
 export type { AacQuickBarItem, AacQuickBarProps } from "./AacQuickBar.js";
 export { HintLadder } from "./HintLadder.js";
 export type { HintLadderProps } from "./HintLadder.js";
+
+// Learner presentation resolution (redesign slice D0). Re-exported so root
+// consumers of "@aivo/learner-ui" get it too, but the module itself stays
+// zero-dependency and React-free: React Native imports it directly through
+// the "@aivo/learner-ui/presentation" subpath, which never touches this
+// index and so never pulls the web-only components above into the RN bundle.
+export * from "./presentation/safeUnknown.js";
 
 // Pattern 9 (choice board) intentionally NOT re-implemented here: the app's
 // ChoiceGrid already carries switch-scan support wired to the real AAC

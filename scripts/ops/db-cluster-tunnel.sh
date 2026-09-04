@@ -21,19 +21,28 @@
 #
 # Required env: NAMESPACE, GITHUB_RUN_ID; `up` also needs DATABASE_URL and
 # GITHUB_ENV. Optional: LOCAL_PORT (default 6432), RELAY_POD (default
-# db-relay-<run id>).
+# db-relay-<run id>-<attempt>-<random> — UNIQUE PER JOB: two jobs in one run
+# each tunnel concurrently (verify-identity-schema + verify-migrations-current
+# since d4b4dbf1), and a shared name meant each job's `up` deleted the other's
+# live pod — Deploy — Staging #692 died ECONNREFUSED mid-query on BOTH gates.
+# `up` exports the chosen name via GITHUB_ENV so diagnose/down in later steps
+# of the SAME job address the right pod).
 set -euo pipefail
 
 MODE="${1:?usage: db-cluster-tunnel.sh up|diagnose|down}"
 NAMESPACE="${NAMESPACE:?NAMESPACE is required}"
 LOCAL_PORT="${LOCAL_PORT:-6432}"
-RELAY_POD="${RELAY_POD:-db-relay-${GITHUB_RUN_ID:?GITHUB_RUN_ID is required}}"
+RELAY_POD="${RELAY_POD:-db-relay-${GITHUB_RUN_ID:?GITHUB_RUN_ID is required}-${GITHUB_RUN_ATTEMPT:-1}-${RANDOM}${RANDOM}}"
 RELAY_IMAGE="alpine/socat:1.8.0.0"
 
 case "${MODE}" in
   up)
     : "${DATABASE_URL:?DATABASE_URL is required}"
     : "${GITHUB_ENV:?GITHUB_ENV is required}"
+    # Export the (randomized) pod name FIRST: if `up` dies after creating the
+    # pod, the always() diagnose/down steps must address THIS name, not
+    # re-derive a fresh random one and orphan the real pod.
+    echo "RELAY_POD=${RELAY_POD}" >> "${GITHUB_ENV}"
 
     # Validate the secret parses as a postgres URL and extract its endpoint.
     # The most common corruption is pasting the base64-encoded secret without
@@ -58,10 +67,18 @@ print(f"{u.hostname} {u.port or 5432}")
     DB_PORT="${ENDPOINT#* }"
     echo "::add-mask::${DB_HOST}"
 
-    kubectl -n "${NAMESPACE}" delete pod "${RELAY_POD}" --ignore-not-found --wait=true >/dev/null
+    # Unique names make same-name deletion unnecessary; instead, garbage-
+    # collect RELAY PODS THAT ARE DONE (a crashed job never runs `down`).
+    # Running pods are never touched — they may be another job's live tunnel.
+    kubectl -n "${NAMESPACE}" delete pod \
+      -l app.kubernetes.io/name=db-relay,app.kubernetes.io/managed-by=github-actions \
+      --field-selector=status.phase!=Running --ignore-not-found >/dev/null 2>&1 || true
+    # activeDeadlineSeconds bounds an orphan: if teardown never runs, the
+    # relay stops accepting traffic after 2h and becomes GC-able above.
     kubectl -n "${NAMESPACE}" run "${RELAY_POD}" \
       --image="${RELAY_IMAGE}" --restart=Never \
       --labels=app.kubernetes.io/name=db-relay,app.kubernetes.io/managed-by=github-actions \
+      --overrides='{"spec":{"activeDeadlineSeconds":7200}}' \
       -- -dd "TCP-LISTEN:5432,fork,reuseaddr" "TCP:${DB_HOST}:${DB_PORT}"
     if ! kubectl -n "${NAMESPACE}" wait --for=condition=Ready "pod/${RELAY_POD}" --timeout=120s; then
       echo "::error title=Relay pod not ready::${RELAY_POD} in '${NAMESPACE}' never became Ready (scheduling or image-pull failure — see describe output above)."
@@ -107,10 +124,7 @@ if u.username:
 print(urlunsplit((u.scheme, netloc, u.path, u.query, u.fragment)))
 ')"
     echo "::add-mask::${TUNNELED_URL}"
-    {
-      echo "DATABASE_URL=${TUNNELED_URL}"
-      echo "RELAY_POD=${RELAY_POD}"
-    } >> "${GITHUB_ENV}"
+    echo "DATABASE_URL=${TUNNELED_URL}" >> "${GITHUB_ENV}"
     echo "tunnel ready: 127.0.0.1:${LOCAL_PORT} -> ${RELAY_POD} -> database endpoint (postgres handshake verified)"
     ;;
 

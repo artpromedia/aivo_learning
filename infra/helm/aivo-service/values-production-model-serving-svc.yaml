@@ -1,0 +1,356 @@
+# =============================================================================
+# model-serving-svc — production-specific Helm value overrides (CC-09)
+# =============================================================================
+# Loaded AFTER values-production.yaml by scripts/deploy/deploy-from-manifest.sh
+# (pattern: values-<env>-<service>.yaml), so keys here take precedence.
+#
+# model-serving-svc is the SINGLE governed self-hosted inference boundary. This
+# file makes the network half of that guarantee real for the gateway pods:
+#   * default-deny ingress; ONLY the CLOSED caller set may reach :3000 —
+#       ai-svc                    reads AIVO_MODEL_GATEWAY_URL
+#                                 (services/ai-svc/src/ai_svc/services/self_hosted_route.py)
+#       web-platform-admin        reads MODEL_SERVING_SVC_URL for the model-readiness
+#                                 and intel consoles (apps/platform-admin/src/lib/
+#                                 platform-api/service-registry.ts); kustomize-deployed
+#                                 into THIS namespace (infra/k8s/web/platform-admin)
+#       training-campaign-runner  reads AIVO_MODEL_PROGRAM_URL (ml/src/aivo_ml/campaign.py);
+#                                 Job template infra/k8s/training-campaign-job.yaml in
+#                                 namespace aivo-ml (cross-namespace peer)
+#     plus the Prometheus scraper. The same set is GATEWAY_CALLERS in
+#     scripts/ci/check-network-policy-render.mjs, which fails on a missing OR an
+#     extra caller and checks every peer against the caller's REAL rendered pod
+#     labels/namespace (NETPOL-CALLER-MISMATCH). An OUT-of-cluster runner
+#     (aivo-ml-campaign on a RunPod training pod) has no path here by design —
+#     it needs a reviewed ingress (HOLD; INFERENCE_SECURITY_RUNBOOK.md §9).
+#   * default-deny egress; explicit allowances ONLY for cluster DNS, the
+#     registry database (CloudNativePG pods of this namespace), the inference
+#     replicas' proxy port in the model-plane namespace, the OTel collector and
+#     the in-cluster identity issuer. NO ipBlock — forbidIpBlockEgress makes
+#     the chart refuse to render one, so a hosted-provider CIDR cannot be
+#     re-added by a values edit.
+#   * the code half (AIVO_MODEL_EGRESS_ALLOWLIST, egress.py) names the same
+#     runtime hosts, so a CNI gap cannot silently reopen egress.
+#
+# Namespace facts (verify before enabling on a live cluster —
+# `kubectl get ns --show-labels`; `kubectl -n aivo-prod get pods --show-labels`):
+#   gateway namespace  aivo-prod           (ci/components.json environments.production)
+#   model plane        aivo-model-serving   (infra/k8s/overlays/model-serving/production)
+#   training runner    Jobs from infra/k8s/training-campaign-job.yaml in aivo-ml
+#                      (label app.kubernetes.io/name=training-campaign-runner)
+#   database           CNPG cluster aivo-prod-pg in aivo-prod (infra/terraform/envs/production)
+#   telemetry          otel-collector in `monitoring` (OTEL_EXPORTER_OTLP_ENDPOINT in
+#                      values-<env>.yaml; the render gate asserts the egress peer
+#                      namespace equals that host's namespace)
+#   scraper            Prometheus operator stack in `aivo-monitoring` — the namespace
+#                      of EVERY PrometheusRule in infra/prometheus/*.yaml and of
+#                      infra/rollouts/analysis-templates.yaml's prometheus-operated
+#                      address; NOT `monitoring`. Set below as networkPolicy.
+#                      metricsScrape.namespace; the render gate asserts equality
+#                      with the PrometheusRule namespace
+# If DATABASE_URL still points at the legacy db1 host outside the cluster, the
+# registry becomes UNAVAILABLE (fail closed, visible) rather than reachable —
+# add a reviewed ipBlock ONLY after flipping forbidIpBlockEgress with a record.
+#
+# NOTE: model-serving-svc is not yet a ci/components.json component, so no
+# pipeline builds or deploys it today; this file is the deploy contract that
+# becomes live the moment it is added (HOLD recorded in evidence/cc-09).
+# =============================================================================
+
+# Pod Security "restricted" baseline for THIS release only (the chart default is
+# deliberately unchanged — a chart-wide seccompProfile would restart every Helm
+# service; see values.yaml). Maps deep-merge, so fsGroup/runAsNonRoot from
+# values.yaml stay in force. Asserted on the rendered pods by
+# scripts/ci/check-network-policy-render.mjs (SEC-SECCOMP).
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
+# Helm replaces lists: repeat the shared envFrom set.
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+  - configMapRef:
+      name: aivo-svc-urls
+
+env:
+  # Code-half mirror of the NetworkPolicy: only the in-plane replicas' proxy
+  # hosts are reachable runtime targets. The hosted-provider denylist in
+  # egress.py still wins over this list.
+  AIVO_MODEL_EGRESS_ALLOWLIST: "aivo-ali-inference-a.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-b.aivo-model-serving.svc.cluster.local:9090"
+  # CC-05 — production authentication posture (workload_identity.py,
+  # config_validator.py PROD-AUTH-*). Phase 2 shown: `dual` accepts the legacy
+  # static token ONLY until the sunset, then refuses it (static-token-sunset);
+  # Phase 3 sets `identity` and drops the sunset. The validator refuses boot when
+  # the sunset is unparseable, timezone-naive or MORE THAN 30 DAYS OUT
+  # (PROD-AUTH-DUAL-SUNSET), so an unreviewed stale value can never silently
+  # extend the window.
+  MODEL_SERVING_AUTH_MODE: "dual"
+  # OPERATOR MUST SET (HOLD): the sunset is a real cutover decision, so no date
+  # is committed here. The chart skips empty env values, so this key renders
+  # NOTHING until the operator sets it (an RFC 3339 UTC instant <= 30 days out,
+  # PRODUCTION_AUTH_MIGRATION.md §2/§5). Production (NODE_ENV=production)
+  # REFUSES TO BOOT in `dual` without it (config_validator PROD-AUTH-DUAL-SUNSET)
+  # — fail closed by design: the gateway cannot roll out on an unreviewed or
+  # invented window. Set it in the same change that publishes the
+  # model-serving-workload-trust ConfigMap; a passed sunset then fails closed
+  # for static callers (static-token-sunset) rather than open.
+  MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC: ""
+  # Trust document (issuers + JWKS + grants) mounted from the OPERATOR-GENERATED
+  # ConfigMap `model-serving-workload-trust` (trust.json, jwks.json,
+  # github-jwks.json — never committed; shape in
+  # docs/aivo-model-program/evidence/cc-05/k8s/model-serving-workload-trust.configmap.example.yaml).
+  # Both issuers are jwksFile because the NetworkPolicy below leaves the gateway
+  # no internet egress. DATABASE_URL (aivo-common-env) is mandatory in dual/
+  # identity (PROD-AUTH-SHARED-STATE: replay + kill-switch state in migration 0258).
+  MODEL_SERVING_WORKLOAD_TRUST_FILE: /var/run/aivo/workload-trust/trust.json
+
+# CC-05 — trust-document mount. Helm replaces lists: the chart's tmp/cache
+# entries are repeated. The ConfigMap is created by the operator from
+# `kubectl get --raw /openid/v1/jwks` + the mirrored GitHub OIDC JWKS
+# (PRODUCTION_AUTH_MIGRATION.md §3); the pod refuses to start until it exists
+# and the gateway refuses to boot on an empty/invalid JWKS (PROD-AUTH-TRUST-INVALID).
+volumeMounts:
+  - name: tmp
+    mountPath: /tmp
+  - name: cache
+    mountPath: /home/nodejs/.cache
+  - name: workload-trust
+    mountPath: /var/run/aivo/workload-trust
+    readOnly: true
+volumes:
+  - name: tmp
+    emptyDir: {}
+  - name: cache
+    emptyDir: {}
+  - name: workload-trust
+    configMap:
+      name: model-serving-workload-trust   # operator-generated; contents never in Git
+
+# The gateway's health route is namespaced (main.py: /api/model-serving/health).
+livenessProbe:
+  httpGet:
+    path: /api/model-serving/health
+    port: http
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+  successThreshold: 1
+readinessProbe:
+  httpGet:
+    path: /api/model-serving/health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+  successThreshold: 1
+startupProbe:
+  httpGet:
+    path: /api/model-serving/health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 30
+
+networkPolicy:
+  enabled: true
+  forbidIpBlockEgress: true
+  ingress:
+    # The closed caller set (see header). One rule per caller identity; the
+    # render gate refuses any peer outside this set and any caller missing.
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ai-svc
+      ports:
+        - protocol: TCP
+          port: 3000
+    # web-platform-admin (same namespace; its Service selects on this label
+    # alone, so no test pod may ever carry it — proven from the real pod).
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: web-platform-admin
+      ports:
+        - protocol: TCP
+          port: 3000
+    # Training-campaign runner Jobs (namespace aivo-ml): claim/heartbeat/
+    # complete over the narrow runner protocol (/internal/model-program).
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: aivo-ml
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: training-campaign-runner
+      ports:
+        - protocol: TCP
+          port: 3000
+  # Prometheus scrape allowance (rendered as the last ingress rule by the
+  # template). HOLD: the gateway does not serve /metrics yet (observability.py
+  # declares the metric families, nothing exports them — owner:
+  # model-serving-svc); the allowance stays because the chart's ServiceMonitor
+  # targets this port and /api/model-serving/health shares it. Nothing is
+  # claimed to be scraped today.
+  metricsScrape:
+    enabled: true
+    # Scraper namespace = the Prometheus operator stack's namespace as evidenced
+    # in this repo (see header). A value the operator cannot confirm with
+    # `kubectl -n aivo-monitoring get pods --show-labels` must be corrected HERE,
+    # never by widening the peer.
+    namespace: aivo-monitoring
+    podLabels:
+      app.kubernetes.io/name: prometheus
+  egress:
+    allowDns: true
+    dnsNamespace: kube-system
+    dnsPodLabels:
+      k8s-app: kube-dns
+    rules:
+      # Registry database: model_deployment_bindings lives in the CNPG cluster
+      # of this namespace (pods carry cnpg.io/cluster=<cluster>).
+      - to:
+          - podSelector:
+              matchLabels:
+                cnpg.io/cluster: aivo-prod-pg
+        ports:
+          - protocol: TCP
+            port: 5432
+      # Inference replicas: proxy port only, in the model-plane namespace.
+      # Selector must equal the pod labels in infra/k8s/model-serving/
+      # inference-replicas.yaml (asserted by the render gate).
+      - to:
+          - namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: aivo-model-serving
+            podSelector:
+              matchLabels:
+                app.kubernetes.io/name: aivo-ali-inference
+        ports:
+          - protocol: TCP
+            port: 9090
+      # Telemetry: OTel collector (traces/metrics carry no payloads).
+      - to:
+          - namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: monitoring
+            podSelector:
+              matchLabels:
+                app.kubernetes.io/name: otel-collector
+        ports:
+          - protocol: TCP
+            port: 4317
+      # Identity: the in-cluster issuer for service assertions / JWKS
+      # (PRODUCTION_AUTH_MIGRATION.md). No external OIDC endpoint exists for
+      # this gateway; nothing here reaches the internet.
+      - to:
+          - podSelector:
+              matchLabels:
+                app.kubernetes.io/name: identity-svc
+        ports:
+          - protocol: TCP
+            port: 3000
+  # `helm test model-serving-svc -n aivo-prod --logs` — live allow/deny probe.
+  # The pod is labelled as an ALLOWED CLIENT (app.kubernetes.io/name=ai-svc,
+  # WITHOUT the instance label, so it never joins the ai-svc Service) and is
+  # subject to a copy of this release's egress rules (+ the one allowance to
+  # the gateway's own port that lets the probe connect). ai-svc is the ONLY
+  # caller a test pod may impersonate: web-platform-admin's Service selects on
+  # its name label alone (the pod would become an endpoint) and the training
+  # runner lives in aivo-ml — both are probed from their real identities
+  # (runbook §9, BLOCKED_REAL_ENV here).
+  conformanceTest:
+    enabled: true
+    podLabels:
+      app.kubernetes.io/name: ai-svc
+    env:
+      AIVO_NETPOL_IDENTITY: model-serving-svc-client
+      AIVO_NETPOL_EXPECT_DNS: "1"
+      # Allowed ingress direction: this client → the gateway Service.
+      AIVO_NETPOL_EXPECT_ALLOWED: "model-serving-svc:3000"
+      # Allowed egress (if the peer exists): database, replicas, identity.
+      AIVO_NETPOL_EXPECT_ALLOWED_IF_PRESENT: "aivo-prod-pg-rw:5432,aivo-ali-inference-a.aivo-model-serving.svc.cluster.local:9090,identity-svc:3000,otel-collector.monitoring.svc.cluster.local:4317"
+      # Denied: hosted providers and the object store (the gateway has no
+      # object-store allowance; only the plane's synchronizer does).
+      AIVO_NETPOL_EXPECT_DENIED: "api.openai.com:443,api.anthropic.com:443,generativelanguage.googleapis.com:443,minio.minio.svc.cluster.local:9000"
+    # Byte-identical to infra/k8s/model-serving/conformance/netpol-conformance-job.yaml
+    # (ConfigMap netpol-conformance-probe/probe.py); the render gate asserts it.
+    command:
+      - python3
+      - -c
+      - |
+        import json, os, socket, sys
+
+        TIMEOUT = float(os.environ.get("AIVO_NETPOL_TIMEOUT_SECONDS", "4"))
+
+        def probe(target):
+            host, port = target.rsplit(":", 1)
+            try:
+                infos = socket.getaddrinfo(host, int(port), socket.AF_UNSPEC, socket.SOCK_STREAM)
+            except socket.gaierror:
+                return "unresolvable"
+            if not infos:
+                return "unresolvable"
+            family, socktype, proto, _, addr = infos[0]
+            s = socket.socket(family, socktype, proto)
+            s.settimeout(TIMEOUT)
+            try:
+                s.connect(addr)
+                return "open"
+            except socket.timeout:
+                return "timeout"
+            except ConnectionRefusedError:
+                return "refused"
+            except OSError as exc:
+                return "error:" + exc.__class__.__name__
+            finally:
+                s.close()
+
+        def targets(var):
+            return [t.strip() for t in os.environ.get(var, "").split(",") if t.strip()]
+
+        results, failures = [], []
+        dns_probe = os.environ.get("AIVO_NETPOL_DNS_PROBE", "kubernetes.default.svc.cluster.local")
+        if os.environ.get("AIVO_NETPOL_EXPECT_DNS", "1") == "1":
+            try:
+                socket.getaddrinfo(dns_probe, 443)
+                results.append({"check": "dns", "target": dns_probe, "verdict": "resolved", "status": "PASS"})
+            except socket.gaierror:
+                results.append({"check": "dns", "target": dns_probe, "verdict": "unresolvable", "status": "FAIL"})
+                failures.append("dns:" + dns_probe)
+        else:
+            try:
+                socket.getaddrinfo(dns_probe, 443)
+                results.append({"check": "dns-denied", "target": dns_probe, "verdict": "resolved", "status": "FAIL"})
+                failures.append("dns-should-be-denied:" + dns_probe)
+            except socket.gaierror:
+                results.append({"check": "dns-denied", "target": dns_probe, "verdict": "unresolvable", "status": "PASS"})
+
+        for t in targets("AIVO_NETPOL_EXPECT_DENIED"):
+            v = probe(t)
+            ok = v == "timeout"
+            results.append({"check": "denied", "target": t, "verdict": v, "status": "PASS" if ok else "FAIL"})
+            if not ok:
+                failures.append("expected-denied:" + t + ":" + v)
+        for t in targets("AIVO_NETPOL_EXPECT_ALLOWED"):
+            v = probe(t)
+            ok = v in ("open", "refused")
+            results.append({"check": "allowed", "target": t, "verdict": v, "status": "PASS" if ok else "FAIL"})
+            if not ok:
+                failures.append("expected-allowed:" + t + ":" + v)
+        for t in targets("AIVO_NETPOL_EXPECT_ALLOWED_IF_PRESENT"):
+            v = probe(t)
+            if v == "unresolvable":
+                results.append({"check": "allowed-if-present", "target": t, "verdict": v, "status": "SKIPPED"})
+                continue
+            ok = v in ("open", "refused")
+            results.append({"check": "allowed-if-present", "target": t, "verdict": v, "status": "PASS" if ok else "FAIL"})
+            if not ok:
+                failures.append("expected-allowed:" + t + ":" + v)
+
+        summary = {"identity": os.environ.get("AIVO_NETPOL_IDENTITY", "?"), "results": results,
+                   "status": "FAIL" if failures else "PASS", "failures": failures}
+        print(json.dumps(summary, indent=2))
+        sys.exit(1 if failures else 0)

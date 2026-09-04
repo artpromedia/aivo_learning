@@ -11,6 +11,7 @@ inserts longer mid-sentence pauses. It is opt-in per-session — the child
 toggle lives in the UI task. The orchestrator passes ``slow_talk=True``
 when the planner detects the child is struggling with a turn.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -19,15 +20,21 @@ import os
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
+from ..services.media_gateway import MediaOutput, run_governed_media_call
 from .types import AgeBand
 
 logger = logging.getLogger("ai-svc.speech_buddy.tts")
 
+#: CC-07 follow-up: ``LitellmTTS`` egresses buddy text to a hosted provider,
+#: so it runs through ``services/media_gateway.run_governed_media_call``
+#: (tenant required, budget checked/charged, receipt emitted).
+SPEECH_BUDDY_TTS_PURPOSE = "speech-buddy-tts"
+
 VoicePreset = Literal["buddy-gentle", "buddy-warm", "buddy-friendly", "buddy-steady"]
 
 VOICE_PRESETS: dict[AgeBand, VoicePreset] = {
-    "3-5":   "buddy-gentle",
-    "6-9":   "buddy-warm",
+    "3-5": "buddy-gentle",
+    "6-9": "buddy-warm",
     "10-12": "buddy-friendly",
     "13-15": "buddy-steady",
 }
@@ -56,6 +63,7 @@ class TTSAdapter(Protocol):
         age_band: AgeBand,
         slow_talk: bool = False,
         locale: str = "en",
+        tenant_id: str | None = None,
     ) -> TTSResult: ...
 
 
@@ -75,6 +83,7 @@ class MockTTS:
         age_band: AgeBand,
         slow_talk: bool = False,
         locale: str = "en",
+        tenant_id: str | None = None,
     ) -> TTSResult:
         voice = VOICE_PRESETS[age_band]
         wpm = SLOW_TALK_WPM if slow_talk else DEFAULT_WPM
@@ -109,6 +118,7 @@ class LitellmTTS:
         age_band: AgeBand,
         slow_talk: bool = False,
         locale: str = "en",
+        tenant_id: str | None = None,
     ) -> TTSResult:
         try:
             import litellm
@@ -116,21 +126,40 @@ class LitellmTTS:
             raise RuntimeError("litellm not available for LitellmTTS") from exc
         voice = VOICE_PRESETS[age_band]
         # OpenAI voices: alloy / echo / fable / onyx / nova / shimmer
-        openai_voice_map = {"buddy-warm": "shimmer", "buddy-friendly": "nova", "buddy-steady": "echo"}
+        openai_voice_map = {
+            "buddy-gentle": "shimmer",
+            "buddy-warm": "shimmer",
+            "buddy-friendly": "nova",
+            "buddy-steady": "echo",
+        }
         speed = 0.85 if slow_talk else 1.0
-        resp = await litellm.aspeech(
-            model=self.name,
-            input=text,
-            voice=openai_voice_map[voice],
-            speed=speed,
+
+        async def _attempt(model: str) -> MediaOutput:
+            resp = await litellm.aspeech(
+                model=model,
+                input=text,
+                voice=openai_voice_map[voice],
+                speed=speed,
+            )
+            audio = getattr(resp, "content", None) or b""
+            return MediaOutput(audio_bytes=bytes(audio))
+
+        # Tenant required, budget checked/charged, receipt emitted — or a
+        # typed refusal / MediaEgressFailed propagates to the orchestrator.
+        result = await run_governed_media_call(
+            modality="speech",
+            tenant_id=tenant_id,
+            purpose=SPEECH_BUDDY_TTS_PURPOSE,
+            models=(self.name,),
+            attempt=_attempt,
+            input_chars=len(text),
         )
-        audio = getattr(resp, "content", None) or b""
         return TTSResult(
-            audio_bytes=audio,
+            audio_bytes=result.output.audio_bytes or b"",
             mime_type="audio/mpeg",
             voice=voice,
             wpm=SLOW_TALK_WPM if slow_talk else DEFAULT_WPM,
-            model=self.name,
+            model=result.model,
         )
 
 
@@ -148,6 +177,7 @@ def get_default_tts() -> TTSAdapter:
 __all__ = [
     "DEFAULT_WPM",
     "SLOW_TALK_WPM",
+    "SPEECH_BUDDY_TTS_PURPOSE",
     "VOICE_PRESETS",
     "LitellmTTS",
     "MockTTS",

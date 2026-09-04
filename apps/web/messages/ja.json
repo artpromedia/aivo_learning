@@ -160,7 +160,8 @@
       "emptyHelp": "「日本語」のように、その言語自身の名称で検索してみてください。",
       "retry": "再試行",
       "announceChanged": "言語が {locale} になりました。メニューとボタンを更新しました。",
-      "announceFailed": "変更を保存できませんでした。言語は {locale} のままです。"
+      "announceFailed": "変更を保存できませんでした。言語は {locale} のままです。",
+      "footerPublic": "このサイトの言語を変更します。"
     },
     "status": {
       "certified": "認定済み",
@@ -169,7 +170,10 @@
       "lessonsOnlyDescription": "メニュー・レッスン・メッセージに対応しています。テストは認定済みの言語のままです。",
       "beingAdded": "準備中",
       "beingAddedDescription": "この言語はまだ準備中です。",
-      "unavailableForOrg": "お子さまの学校ではまだ利用できません"
+      "unavailableForOrg": "お子さまの学校ではまだ利用できません",
+      "notReleased": "未リリース",
+      "accountRestricted": "このアカウントでは利用できません",
+      "tempUnavailable": "一時的に利用できません"
     },
     "prefs": {
       "title": "言語と地域",
@@ -288,7 +292,22 @@
       "title": "再起動して {locale} への切り替えを完了します",
       "body": "{locale} は右から左に書く言語のため、全体を並べ替えるにはアプリの再起動が必要です。作業中の場所は保存されます。",
       "action": "今すぐ再起動",
-      "later": "後で"
+      "later": "後で",
+      "bodyToRtl": "{locale}は右から左に読みます。レイアウトを反転するため、Aivoの再起動が必要です。",
+      "bodyToLtr": "{locale}は左から右に読みます。レイアウトを反転するため、Aivoの再起動が必要です。",
+      "now": "今すぐ再起動",
+      "laterNote": "新しい言語は有効です。レイアウトは次回の再起動時に反転します。",
+      "dev": "このビルドでは自動再起動を利用できません — Aivoを閉じて開き直してください。"
+    },
+    "auth": {
+      "keep": "サインイン後も{locale}を維持します。"
+    },
+    "learnerPicker": {
+      "title": "わたしの言語",
+      "pick": "ことばをえらんでね",
+      "locked": "おとなの人が決めました",
+      "schoolLocked": "学校が決めました",
+      "current": "{locale}を使っています"
     }
   },
   "auth": {
@@ -328,7 +347,7 @@
       "trust": "AIVOは全国の学区から信頼され、家庭のデータを安全に守っています。"
     },
     "profile": {
-      "title": "プロフィールを選んでね",
+      "title": "きょう学ぶのはだれかな？",
       "subtitle": "アバターを選んで、PIN を入力してね。",
       "enterPin": "PIN を入力してね",
       "signin": "サインイン",
@@ -337,9 +356,20 @@
       "encourageBody": "あせらなくて大丈夫。きみの学びと成長をここで応援しているよ。",
       "clear": "消す",
       "badPin": "そのPINは使用できませんでした。もう一度お試しください。",
-      "lockedTryLater": "試行回数が多すぎます。少し待ってからもう一度お試しください。",
-      "unavailable": "今はサインインできません。しばらくしてからもう一度お試しください。",
-      "addProfileNote": "新しいプロフィールはおとなが設定します。「プロフィールを追加」は先に保護者のサインインに進みます。"
+      "lockedTryLater": "サインインを少しの間おやすみしているよ。少ししたらまた試すか、おとなの人に聞いてね。",
+      "unavailable": "いまはサインインできないよ。きみの PIN のせいじゃないよ。少ししてからやってみてね。",
+      "addProfileNote": "新しいプロフィールはおとなが設定します。「プロフィールを追加」は先に保護者のサインインに進みます。",
+      "padLabel": "数字キー",
+      "deleteDigit": "さいごの数字を消す",
+      "pinProgress": "{total} 個中 {count} 個入力したよ",
+      "pinIncomplete": "数字を {total} 個ぜんぶ入れてから、サインインを押してね。",
+      "pickFirst": "まず、だれが学ぶかをえらんでね。",
+      "helpLine": "PIN をわすれたら、おとなの人に聞いてね。ヘルプはいつでも使えるよ。",
+      "help": {
+        "title": "おとなの人に助けてもらう？",
+        "body": "おとなの人が新しい PIN を作れるよ。何もなくならないし、きみの学習はぶじだよ。",
+        "cta": "おとなの人はここからサインイン"
+      }
     },
     "admin": {
       "badge": "管理者",
@@ -832,11 +862,11 @@
     "learner": {
       "who": "今日はだれが学ぶのかな？",
       "pinPrompt": "PIN を入力してスタートしよう。",
-      "wrong": "PIN が合わなかったよ。もう一度やってみよう — きっとできるよ！",
-      "locked": "ちょっとひと休みしよう。今は回数が多すぎたみたい — 助けがほしいときは大人に聞いてね。",
+      "wrong": "その PIN は合わなかったみたい。もういちどやってみよう、きみならできるよ。",
+      "locked": "ちょっとひと休みしよう。サインインはいまお休み中だから、助けがほしいときはおとなの人に聞いてね。",
       "adultOnly": "大人専用",
-      "exitBody": "この操作で端末を保護者や先生に返します。学習者の進み具合は保存されています。",
-      "exitCta": "大人用サインインに切り替える",
+      "exitBody": "学習者のセッションを終了して、大人用サインインに戻ります。学習者の作業はその場で保存されています。",
+      "exitCta": "学習者セッションを終了",
       "exitBack": "学習に戻る",
       "brandAlt": "Aivo Learning のロゴ",
       "unaffected": "学習者はそのまま学習を続けられます。PIN でのサインインは、この件の影響を受けません。"
@@ -869,6 +899,10 @@
       "refCopied": "参照番号をコピーしました",
       "primary": "もう一度試す",
       "status": "システム状況を確認"
+    },
+    "appPrompt": {
+      "title": "AIVO アプリのほうがよいですか？",
+      "subtitle": "iPhone・iPad・Android で続けられます。"
     }
   },
   "onboarding": {
@@ -1386,7 +1420,15 @@
       "canceledNotice": "決済がキャンセルされました——カードへの請求はありません。準備ができたらプランを選んでください。",
       "trialNoCard": "今はカード不要です。トライアル終了時に続けるかどうかを選べます。",
       "trialBillingNoCard": "トライアルが{date}に終了した後、お支払い方法を追加しない限り請求は発生しません。",
-      "consentLabelNoCard": "無料トライアルが今開始されること、{date}以降も続けるためにお支払い方法を追加しない限り請求が発生しないことを理解しました。"
+      "consentLabelNoCard": "無料トライアルが今開始されること、{date}以降も続けるためにお支払い方法を追加しない限り請求が発生しないことを理解しました。",
+      "summaryTitle": "ご注文内容",
+      "summaryPlanLine": "{name} — {plan}・月払い",
+      "summaryYourLearner": "お子さま",
+      "summaryDiscountLabel": "追加学習者割引",
+      "summaryFirstPaidNote": "— 有料学習者 {position}",
+      "summaryDiscountAuto": "ご家庭内の順位に応じて自動適用",
+      "summaryTotalLabel": "ご家庭の毎月の合計",
+      "ladderBody": "{name} は 1 人の学習者・1 つのサブスクリプションです。あとから学習者を追加すると、それぞれ自分のプラン料金から自動的にさらにお得になります："
     },
     "school": {
       "title": "{name}さんはどちらの学校に通っていますか？",
@@ -1468,7 +1510,21 @@
       "statusVersion": "ソースのバージョン: {version}",
       "statusCheckFailed": "現在カリキュラムの接続を確認できません。「カリキュラム」タブからいつでも確認できます。",
       "statusActionsHint": "「カリキュラム」タブから、学区カリキュラムのリクエスト、先生の招待、年間指導計画のアップロードができます。",
-      "statusContinue": "続ける"
+      "statusContinue": "続ける",
+      "context": {
+        "legend": "学習コンテキスト",
+        "frameworkLabel": "カリキュラム枠組み",
+        "rhythmLabel": "年間リズム",
+        "effectiveLabel": "この変更はいつから有効ですか?",
+        "effectiveHint": "任意。過去の記録は元のコンテキストを保持します — 履歴が書き換えられることはありません。",
+        "none": "なし/わからない",
+        "subjectsLegend": "各教科は誰が主導しますか?",
+        "subjectsHint": "ハイブリッドの分担 — 学校主導か家庭主導か。カリキュラムビルダーはこれを読み取り、再度たずねません。",
+        "subjectsProgress": "{total}教科中{mapped}教科を設定済み",
+        "subjectSchool": "学校",
+        "subjectHome": "家庭",
+        "subjectsRequired": "ハイブリッドの取り決めを確認するには、少なくとも1教科を設定してください。"
+      }
     },
     "officialRecord": {
       "title": "公式記録を追加する",
@@ -1486,7 +1542,10 @@
       "onFileGeneric": "公式記録から確認済みの項目が根拠として登録されています。",
       "onFileNote": "この根拠は{name}さんの学習プロファイルに反映されます。それだけで配置が変わることはありません——配置は測定に基づいたままです。",
       "addAnother": "別の書類を追加する",
-      "inReviewNote": "以前アップロードした書類がまだ情報の確認待ちです。もう一度選択して今すぐ詳細を確認するか、スキップして後で完了してください。"
+      "inReviewNote": "以前アップロードした書類が、まだ項目の判断をお待ちしています。この手順ではその確認をまだ再開できません。書類をもう一度アップロードしてここで判断するか、スキップして後で戻ってください。",
+      "receiptEvidence": "{inserted} 件を新しい根拠として記録 · {superseded} 件を更新 · {replayed} 件は登録済み · {rejected} 件は却下。",
+      "importedBadge": "取り込んだ支援書類",
+      "notLegalIep": "この取り込んだ書類は、AIVO が作成した法的な IEP ではありません。法的な計画は学校の書類のみです。AIVO は承認された項目を学習の根拠として使います。"
     }
   },
   "learner": {
@@ -1523,7 +1582,30 @@
         "pickTutor": "先生をえらぼう",
         "pickTutorBody": "いっしょに学びたい先生をえらんで、新しいクエストをはじめよう。",
         "pickTutorCta": "先生に会ってみる",
-        "orDifferentTutor": "べつの先生をえらぶ"
+        "orDifferentTutor": "べつの先生をえらぶ",
+        "kickerContinue": "{tutor}と続ける",
+        "kickerStart": "{tutor}と始める",
+        "kickerHomework": "まずは宿題から",
+        "kickerPick": "はじめよう",
+        "startTitle": "新しいことを始めよう",
+        "homeworkTitle": "宿題が待っているよ。",
+        "homeworkCta": "宿題を開く",
+        "stepOf": "ステップ {step} / {total}",
+        "savedAtStep": "ステップ {step} で保存したよ。",
+        "whyThis": "どうしてこれ？",
+        "dueToday": "きょうまで",
+        "dueTomorrow": "あしたまで",
+        "dueOn": "{date} まで",
+        "duePast": "{date} まででした。まだ取り組めるよ。",
+        "readyOffline": "オフラインでもできるよ",
+        "needsInternet": "インターネットが必要だよ",
+        "why": {
+          "resumeSaved": "ステップ {step} / {total} で保存したからだよ。",
+          "dueSoon": "しめ切りが近いからだよ。",
+          "classGoal": "クラスでいま取り組んでいることだからだよ。",
+          "nextSkill": "きみの次のステップだからだよ。",
+          "pickTutor": "いっしょに学ぶ相手をえらんで始めよう。"
+        }
       },
       "homework": {
         "waiting": "しゅくだいが{count, plural, other {#つ}}まっているよ"
@@ -1539,7 +1621,7 @@
         "rewardsStars": "{stars} ⭐ ゲット"
       },
       "errorTitle": "おっと！ クエストが見つからなかったよ",
-      "errorBody": "だいじょうぶ — たまにあることだよ。もういちどやってみよう。",
+      "errorBody": "だいじょうぶ、たまにあることだよ。もういちどやってみよう。",
       "errorRetry": "もういちどやってみる",
       "errorHelp": "おとなの人にきく",
       "greetingMorning": "おはよう、{name}",
@@ -1547,7 +1629,7 @@
       "greetingBack": "おかえり、{name}",
       "greetingHi": "こんにちは、{name}",
       "subDefault": "今週もいい調子だね。",
-      "subOffline": "オフラインで学習中 — ぜんぶちゃんとカウントされるよ。",
+      "subOffline": "オフラインで学習中、ぜんぶちゃんとカウントされるよ。",
       "subEmpty": "いつでも始められるよ。あせらなくて大丈夫。",
       "subBack": "前回の続きから始めよう。",
       "offlineBanner": "オフラインです。学習はこの端末に保存され、あとで同期されます。",
@@ -1556,7 +1638,7 @@
       "missionKickerNew": "次のおすすめ",
       "savedChip": "前回の場所を保存済み",
       "stageMeterAria": "全{total}ステージ中{current}番目、{stage}",
-      "stageMeterLabel": "{stage} — 全{total}ステージ中{current}番目",
+      "stageMeterLabel": "{stage} · 全{total}ステージ中{current}番目",
       "ctaContinue": "{tutor}と続ける",
       "ctaResume": "レッスンを再開",
       "ctaGo": "すすむ",
@@ -1597,7 +1679,24 @@
       "presymThen": "つぎ",
       "presymPlay": "{tutor}とあそぶ",
       "presymHelp": "たすけて",
-      "presymBreak": "きゅうけい"
+      "presymBreak": "きゅうけい",
+      "subOneThing": "きょう始める「ひとつ」はこれだよ。",
+      "offline": {
+        "banner": "オフラインだよ。きみの学習はこの端末にちゃんとあるよ。",
+        "willSync": "オンラインにもどったら同期するよ。"
+      },
+      "stale": {
+        "asOf": "{when} 時点の情報だよ。"
+      },
+      "alsoToday": {
+        "title": "きょうはほかにも",
+        "open": "開く",
+        "homeworkTitle": "宿題：{subject}",
+        "dueToday": "きょうまで",
+        "dueTomorrow": "あしたまで",
+        "dueOn": "{date} まで",
+        "duePast": "{date} まででした。まだ取り組めるよ。"
+      }
     },
     "stages": {
       "back": "ホーム",
@@ -1676,6 +1775,7 @@
       "metaRecent": "{when}に{name}に会ったよ",
       "lockedNotInPlan": "{name}はまだきみのプランに入っていません",
       "lockedExpansion": "{name}との{subject}は拡張パックの内容です。アカウントの大人がオンにできます。お願いしてみる？",
+      "lockRaceBanner": "更新されました：{name} を使うにはプランの変更が必要になりました。",
       "askGrownupCta": "大人にお願いする",
       "backToTutors": "チューター一覧に戻る",
       "lockSending": "メッセージを送信中…",
@@ -1786,7 +1886,165 @@
       "out": "はいて…",
       "startBreathing": "いきをはじめる",
       "subtitle": "ここでいつでもひと休みできるよ。",
-      "title": "おちつくじかんをとろう"
+      "title": "おちつくじかんをとろう",
+      "return": "じゅんびができたらでいいよ、あわてなくて大丈夫。",
+      "done": "おわったよ",
+      "hub": {
+        "title": "おちつきスペース",
+        "home": "ホーム",
+        "subtitle": "必要なものを使ってね。",
+        "subtitleSaved": "レッスンは保存してあるよ。必要なものを使ってね。",
+        "toolsAria": "おちつきツール",
+        "lowStimOn": "低刺激モード オン",
+        "lowStimOff": "低刺激モード オフ",
+        "returnLesson": "レッスンにもどる",
+        "returnHome": "ホームにもどる",
+        "offline": "オフラインだよ。ここのツールはぜんぶ使えるよ。"
+      },
+      "tools": {
+        "breathe": {
+          "label": "呼吸",
+          "sub": "すって、はいて、止めないよ"
+        },
+        "quietTimer": {
+          "label": "静かなタイマー",
+          "sub": "やわらかい光とすごす"
+        },
+        "grounding": {
+          "label": "まわりを見る",
+          "sub": "見えるものを5つさがす"
+        },
+        "move": {
+          "label": "動く",
+          "sub": "ぶるぶるっとほぐす"
+        },
+        "stretch": {
+          "label": "ストレッチ",
+          "sub": "ゆっくり、らくに"
+        },
+        "calmAudio": {
+          "label": "おちつく音",
+          "sub": "雨、波、ハミング"
+        },
+        "lowStim": {
+          "label": "低刺激モード",
+          "sub": "ぜんぶ暗めにするよ"
+        },
+        "aacNeed": {
+          "label": "〜がほしい…",
+          "sub": "シンボルで教えてね"
+        },
+        "getMyAdult": {
+          "label": "おとなの人をよぶ",
+          "sub": "すぐにメッセージするよ"
+        }
+      },
+      "breathe": {
+        "title": "呼吸",
+        "in": "すって",
+        "out": "はいて",
+        "line": "すって…はいて。それだけでいいよ。",
+        "noTimer": "タイマーはないよ。好きなだけいてね。",
+        "steppedNote": "動きを少なくしているから、円は少しずつ変わるよ。",
+        "voiceOn": "いっしょに声を出すよ",
+        "voiceOff": "音なし"
+      },
+      "quietTimer": {
+        "title": "静かなタイマー",
+        "body": "好きなだけ、光といっしょにすごしてね。",
+        "noCount": "何も数えていないよ。ここのことは何も記録されないよ。",
+        "stillNote": "動きを少なくしているから、光はじっとしているよ。"
+      },
+      "grounding": {
+        "title": "まわりを見る",
+        "s1": "見えるものを5つさがしてね。",
+        "s2": "さわれるものを4つさがしてね。",
+        "s3": "聞こえるものを3つさがしてね。",
+        "s4": "においがするものを2つさがしてね。",
+        "s5": "ゆっくり1回、呼吸してね。"
+      },
+      "move": {
+        "title": "動く",
+        "s1": "手をぶるぶるっとふってね。",
+        "s2": "かたを後ろに回してね。",
+        "s3": "その場で足ぶみするか、足でトントンしてね。",
+        "s4": "できるだけ高く手をのばしてね。",
+        "s5": "もういちど、ぜんぶぶるぶるっとふってね。"
+      },
+      "stretch": {
+        "title": "ストレッチ",
+        "s1": "両手をゆっくり、らくに上げてね。",
+        "s2": "頭をかた方にたおして、次は反対にたおしてね。",
+        "s3": "かたを後ろに2回、回してね。",
+        "s4": "うでをだらんと下ろして、休ませてね。"
+      },
+      "steps": {
+        "back": "もどる",
+        "next": "つぎへ",
+        "noRush": "やりたい分だけでいいよ。とちゅうでやめても大丈夫。"
+      },
+      "sounds": {
+        "title": "おちつく音",
+        "pickAria": "音をえらぶ",
+        "play": "音を鳴らす",
+        "stop": "音を止める",
+        "playingNow": "音が流れているよ。",
+        "silent": "音は流れていないよ。",
+        "noAudio": "この端末ではここで音を出せないよ。絵がリズムを見せてくれるよ。",
+        "rain": {
+          "label": "雨",
+          "caption": "やわらかく、いっていの雨。かみなりはないよ。"
+        },
+        "waves": {
+          "label": "波",
+          "caption": "ゆっくり寄せて、また引いていく波。"
+        },
+        "hum": {
+          "label": "ハミング",
+          "caption": "低くてあたたかい、ずっと同じハミング。"
+        }
+      },
+      "lowStim": {
+        "title": "低刺激モード",
+        "body": "おちつきスペースを暗めにして、動きを止めるよ。",
+        "on": "低刺激モード オン",
+        "off": "低刺激モード オフ",
+        "scope": "変わるのはおちつきスペースだけだよ。ぜんぶの画面を変えたいときは「わたしの学習設定」へ。"
+      },
+      "aac": {
+        "title": "〜がほしい…",
+        "groupAria": "お願いできること",
+        "chosen": "{need}がほしいです。",
+        "footer": "「おとなの人をよぶ」は、いつでもすぐに信頼できるおとなにメッセージするよ。設定に関係なく動くよ。",
+        "needs": {
+          "aBreak": "きゅうけい",
+          "help": "助け",
+          "bathroom": "トイレ",
+          "water": "お水",
+          "quiet": "静かにしたい",
+          "feelBad": "気分がよくない",
+          "getMyAdult": "おとなの人をよぶ",
+          "imOkay": "もう大丈夫"
+        }
+      },
+      "adult": {
+        "title": "おとなの人をよぶ",
+        "body": "信頼できるおとなにすぐメッセージするよ。理由は言わなくていいよ。",
+        "button": "おとなの人にメッセージする",
+        "tryAgain": "もういちどやってみる",
+        "sending": "メッセージを送っているよ。",
+        "sent": "おとなの人にメッセージが届いたよ。",
+        "sentSub": "きみのところに来てくれるよ。",
+        "queuedOffline": "オフラインだよ。オンラインにもどったら送るよ。",
+        "queuedWaiting": "まだ送れていないよ。送れるまでやり続けるよ。",
+        "queuedNotSeen": "まだだれも見ていないよ。いますぐ必要なら、近くのおとなの人に伝えてね。",
+        "noAdult": "きみのアカウントには、まだおとなの人が設定されていないよ。",
+        "noAdultSub": "近くのおとなの人に伝えるか、先生に聞いてね。",
+        "failed": "これは送れなかったよ。",
+        "failedSub": "「もういちどやってみる」を押すか、近くのおとなの人に伝えてね。",
+        "pending": "{count, plural, other {#件のメッセージが送信を待っているよ。}}",
+        "alwaysWorks": "このボタンは、オンラインでもオフラインでもいつでも使えるよ。"
+      }
     },
     "rewards": {
       "back": "ホーム",
@@ -1886,7 +2144,49 @@
       "sending": "そうしんちゅう…",
       "submitQuiz": "クイズをそうしん  →",
       "answerPlaceholder": "きみのこたえ",
-      "submitError": "うまくいかなかったみたい。もう一度やってみよう。"
+      "submitError": "あれ、うまくいかなかったみたい。もういちどやってみよう。",
+      "runner": {
+        "backToList": "クイズ一覧にもどる",
+        "unavailableTitle": "このクイズはいま開けないよ",
+        "unavailableBody": "少ししてからもういちど試すか、クイズ一覧にもどってね。",
+        "questionOf": "問題 {n} / {total}",
+        "progressLabel": "このクイズの問題",
+        "noTimeLimit": "時間せいげんなし",
+        "noTimeLimitNote": "タイマーはないよ。好きなだけ時間をかけてね。",
+        "breakCta": "きゅうけい",
+        "breakTitle": "きゅうけい中",
+        "breakBody": "クイズはここで待っているよ。じゅんびができたらもどってきてね。",
+        "breakBack": "もどる準備ができたよ",
+        "finishLater": "あとで終わらせる",
+        "finishLaterTitle": "あとの分を保存したよ",
+        "finishLaterBody": "答えとマークは保存されているよ。いつでもこのクイズの続きができるよ。",
+        "finishLaterUnsaved": "答えはこの画面だけにあるよ。このタブを開いたままにするか、もういちど保存してみてね。",
+        "saveRetry": "もういちど保存する",
+        "resumed": "おかえり！答えはそのまま残っているよ。",
+        "readAloud": "この問題を読んで",
+        "flag": "あとでもどってくる",
+        "unflag": "マークを外す",
+        "flagged": "あとでもどるマークつき",
+        "flagAnnounced": "問題 {n} に、あとでもどるマークをつけたよ。",
+        "unflagAnnounced": "問題 {n} のマークを外したよ。",
+        "prev": "もどる",
+        "next": "つぎへ",
+        "reviewCta": "終わる前に見なおす",
+        "reviewTitle": "終わる前に",
+        "reviewBody": "「終わる」をえらぶまで、何も送られないよ。",
+        "reviewAnswered": "{count, plural, other {答えた問題 #問}}",
+        "reviewUnanswered": "{count, plural, other {まだ答えていない問題 #問}}",
+        "reviewFlagged": "{count, plural, other {マークをつけた問題 #問}}",
+        "reviewGoBack": "続きをやる",
+        "goToQuestion": "問題 {n} へ行く",
+        "resultTitle": "きみのスコア",
+        "resultPoints": "{max} 点中 {score} 点",
+        "answerYourAnswer": "きみの答え",
+        "trueLabel": "○ 正しい",
+        "falseLabel": "× ちがう",
+        "savedNote": "進むたびに保存しているよ。",
+        "notSavedNote": "まだ保存できていないよ。答えはこの画面だけにあるよ。"
+      }
     },
     "lesson": {
       "stages": {
@@ -2031,7 +2331,7 @@
         "voiceCta": "タップと入力でつづける",
         "baselineSub": "かんたんなウォームアップで、{tutor}がどこからはじめるかわかるよ。成績はつかないよ — きみのことを知りたいだけ。",
         "entitlementTitle": "このチューターがきみを待っているよ",
-        "entitlementSub": "おとなのひとに、ファミリープランで{tutor}を使えるようにしてもらってね。",
+        "entitlementSub": "おとなのひとに、きみのプランで{tutor}を使えるようにしてもらってね。",
         "weeklyLimitTitle": "今週のまなびをぜんぶやりきったね！",
         "weeklyLimitSub": "休んでいるあいだも、きみの脳は育っているよ。",
         "emptyCurriculumTitle": "きみのレッスンをいま計画しているよ",
@@ -2298,7 +2598,7 @@
         "keyWords": "大切なことば",
         "sceneOf": "シーン {current}/{total} · {label}",
         "remaining": "あと {seconds} 秒",
-        "pausedLine": "一時停止中 — ゆっくりどうぞ",
+        "pausedLine": "いったんストップ、ゆっくりでいいよ",
         "completedLine": "準備はできたよ。いっしょにやってみよう！",
         "watchAgain": "もう一度見る",
         "settledLine": "プレビューはいつでも見られます",
@@ -2308,7 +2608,7 @@
         "readPreview": "プレビューを読む",
         "soundToggle": "サウンド",
         "reportLink": "プレビューに問題がありますか？",
-        "reportBody": "レッスンはそのまま続きます — プレビューを直すための情報です。",
+        "reportBody": "レッスンはそのまま続くよ。これはプレビューを直すために使うだけだよ。",
         "reportSend": "送信",
         "reportCancel": "キャンセル",
         "reportThanks": "ありがとう！レッスンは続きます。",
@@ -2322,7 +2622,18 @@
         "a11ySeek": "{duration}中{position}；シーン {current}、{label}",
         "contentLanguageNote": "このプレビューは英語です",
         "fullscreen": "全画面",
-        "exitFullscreen": "全画面を終了"
+        "exitFullscreen": "全画面を終了",
+        "skipToLesson": "レッスンにとぶ",
+        "optionalIntro": "見なくてもいい紹介 · レッスンにはカウントされないよ",
+        "sceneCount": "シーン {current} / {total}",
+        "sceneNumber": "シーン {n}",
+        "sceneStrip": "このプレビューのシーン",
+        "captionsOffChip": "字幕 オフ",
+        "reducedMotionOn": "動き少なめ オン",
+        "transcriptHeading": "文字おこし",
+        "transcriptLine": "{n} · {text}",
+        "readTranscriptAloud": "文字おこしを読み上げる",
+        "stopTranscriptAloud": "読み上げを止める"
       },
       "stagePlan": {
         "ready": "ごあいさつ + きもちチェック",
@@ -2359,7 +2670,12 @@
         "resumed": "▶ 再開",
         "complete": "🎉 できた！",
         "resumedBanner": "おかえり！さっきのつづきからだよ。",
-        "reconnectingBanner": "再接続中… きみの作業は安全だよ。何もなくならないよ。"
+        "reconnectingBanner": "再接続中… きみの作業は安全だよ。何もなくならないよ。",
+        "error": {
+          "prepare": "このレッスンを開けませんでした。もういちどやってみてね。",
+          "save": "このレッスンはまだ保存できていません。もういちどやってみてね。",
+          "answer": "これは保存できませんでした。もういちどやってみてね。"
+        }
       },
       "feedbackOkTitle": "じぶんで考えて解けたね！",
       "feedbackRetryTitle": "よく考えたね — あと少し",
@@ -2388,13 +2704,31 @@
         "saveExitSub": "あとでつづきから",
         "hintHeader": "ヒント {n}／{total}",
         "nextHint": "つぎのヒント",
-        "reviewWithTutor": "じぶんの答えを{tutor}とふりかえる"
+        "reviewWithTutor": "じぶんの答えを{tutor}とふりかえる",
+        "repeat": "もういちど言って",
+        "repeatSub": "このステップをもういちど聞く"
       },
       "presym": {
         "hearIt": "聞いてみる",
         "tapFor": "タップで{word}",
         "help": "たすけて",
-        "break": "休けい"
+        "break": "休けい",
+        "tiles": {
+          "nova": "もっと！",
+          "sage": "おはなし",
+          "spark": "パシャン",
+          "chrono": "チクタク",
+          "pixel": "ピッ",
+          "echo": "おと",
+          "harmony": "ぽかぽか",
+          "atlas": "せかい",
+          "cadence": "ドン",
+          "vigor": "ゴー",
+          "lingua": "Hola",
+          "forge": "まわす",
+          "compass": "つぎ",
+          "muse": "いろ"
+        }
       },
       "myLesson": "じぶんのレッスン",
       "aacAria": "すぐ使えることば",
@@ -2431,7 +2765,52 @@
         "howToStep4": "このページを再読み込みして、もういちどマイクを押してください。",
         "howToNote": "AIVO が自分でオンにすることはできません — ブラウザは、人が操作したときだけマイクをオンにできます。"
       },
-      "hearWord": "「{word}」を聞く"
+      "hearWord": "「{word}」を聞く",
+      "languageFallback": "このレッスンはいまは英語です。きみの言語は {language} に設定されています。",
+      "responseMethod": {
+        "title": "どうやって答えたい？",
+        "intro": "すきな方法をえらんでね。いつでも変えられるよ。",
+        "close": "閉じる",
+        "current": "いま使っているよ",
+        "notSaved": "このレッスンではいま使っています。次回の分は保存できませんでした。",
+        "adultSetUp": "おとなの人が {method} をきみのために設定したよ。",
+        "adultNote": "いまはすきな方法で答えて大丈夫だよ。",
+        "adultChange": "変えたいときはおとなの人にたのんでね",
+        "methods": {
+          "tap": {
+            "label": "タップでえらぶ",
+            "sub": "大きなボタン。タップかスキャンでえらべるよ。"
+          },
+          "voice": {
+            "label": "声で言う",
+            "sub": "答えを声に出して言ってね。"
+          },
+          "type": {
+            "label": "文字を打つ",
+            "sub": "キーボードで答えを打ってね。"
+          },
+          "move": {
+            "label": "動かす",
+            "sub": "動かすピースがあるステップでは、ドラッグ＆ドロップで答えられるよ。"
+          },
+          "aac": {
+            "label": "AAC ボード",
+            "sub": "シンボルで答えるよ。よく使うことばは画面に出たままだよ。"
+          },
+          "switch": {
+            "label": "スイッチで操作",
+            "sub": "1つか2つのスイッチで、順番にえらんでいけるよ。"
+          },
+          "partner": {
+            "label": "パートナーと",
+            "sub": "パートナーが選択肢を読んで、きみが合図するよ。答えの重みは同じだよ。"
+          },
+          "look": {
+            "label": "見る・えらぶ",
+            "sub": "大きなまと。どんなえらび方でもちゃんとカウントされるよ。"
+          }
+        }
+      }
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",
@@ -2516,13 +2895,72 @@
       "supports": "私のサポート",
       "settings": "設定",
       "classwork": "わたしの課題",
-      "ariaLabel": "学習者ナビゲーション"
+      "ariaLabel": "学習者ナビゲーション",
+      "work": "わたしの学習",
+      "setup": "わたしの設定"
     },
     "whyLesson": {
       "chip": "なんでこのレッスン？",
       "classPlan": "きみのクラスは今{unit}に取り組んでいるよ——このレッスンがその力になるよ！🎯",
       "standards": "これは{grade}年生が学ぶ内容にぴったり——きみならできる！🌟",
-      "fallback": "今のきみにちょうどいい内容だよ——その調子！🚀"
+      "fallback": "今のきみにちょうどいい内容だよ——その調子！🚀",
+      "close": "閉じる",
+      "goalHeading": "クラスで学んでいること",
+      "pathHeading": "AIVO はこうやって取り組みやすくしました",
+      "goalUnchanged": "AIVO はきみの学び方に合わせて見せ方を変えました。学習のゴールは同じままです。",
+      "staleTitle": "この計画は少し古いかもしれません。",
+      "staleBody": "学校が再接続したらすぐに AIVO が更新します。下のゴールは最後に保存されたクラスのゴールです。",
+      "offlineTitle": "オフラインです。",
+      "offlineBody": "このレッスンは計画から端末に保存されています。やったことはすべて保存され、あとで送信されます。",
+      "askTeacher": "レッスンをクラスに合わせたいときは、先生にクラスの計画をお願いしてみましょう。",
+      "askParent": "おうちの人にクラスの計画をつないでもらいましょう。",
+      "assignment": {
+        "heading": "クラスの課題から",
+        "due": "締め切り：{date}",
+        "note": "ここでの練習は提出になりません。準備ができたら {provider} から提出しましょう。"
+      },
+      "holiday": {
+        "heading": "休みの計画",
+        "title": "{breakName}の計画 · {length}日中{day}日目",
+        "approved": "おうちの人がこの計画を承認しました · 今日は少し練習したら終わり！"
+      },
+      "degraded": {
+        "generic": {
+          "title": "いまはクラスの計画を確認できません。",
+          "body": "このレッスンは最後に保存された計画からです。AIVO がまたすぐ確認します。"
+        },
+        "no_authoritative_curriculum_source": {
+          "title": "クラスの計画が見つかりませんでした",
+          "body": "AIVO が学年に合わせてこの練習を選びました。これも立派な学びです！"
+        },
+        "learner_not_found": {
+          "title": "計画を確認できませんでした",
+          "body": "AIVO があなたのためにこの練習を選びました。これも立派な学びです！"
+        },
+        "no_catalogue_units_for_grade": {
+          "title": "学年の計画はまだ読み込まれていません",
+          "body": "AIVO がいまの力に合う練習を選びました。"
+        },
+        "no_next_grade_catalogue_units": {
+          "title": "次の学年のプレビューはまだ準備中です",
+          "body": "AIVO が力をキープできる練習を選びました。"
+        },
+        "resolver_unavailable": {
+          "title": "いまはクラスの計画を確認できません。",
+          "body": "このレッスンは最後に保存された計画からです。AIVO がまたすぐ確認します。"
+        },
+        "feature_disabled": {
+          "title": "クラス計画の確認はいまオフです",
+          "body": "AIVO がこれまでの学びをもとにこの練習を選びました。"
+        }
+      },
+      "contextHeading": {
+        "in_school": "きみのクラスが取り組んでいるのは",
+        "homeschool": "おうちの学習プランの一部 — 家族がつくったプランだよ",
+        "hybrid_school_subject": "学校のプログラムから",
+        "hybrid_home_subject": "おうちの学習プランから",
+        "independent": "きみの学習ゴールから選ばれました"
+      }
     },
     "waiting": {
       "title": "おとなの人が、きみの学びのぼうけんを準備しているよ！",
@@ -2534,7 +2972,9 @@
       "chip": {
         "on": "フォーカス ON 🎯",
         "minutesLeft": "残り {minutes} 分",
-        "a11y": "フォーカス ON、{tier}、残り {minutes} 分"
+        "a11y": "フォーカス ON、{tier}、残り {minutes} 分",
+        "a11yState": "フォーカス、{state}",
+        "a11yStateTime": "フォーカス、{state}、残り {minutes} 分"
       },
       "guard": {
         "title": "一つずつやろう 🎯",
@@ -2543,7 +2983,91 @@
         "askAdult": "大人に聞く",
         "askAdultHint": "近くの大人が終わらせるのを手伝ってくれたり、大人の AIVO アプリからフォーカスを終了できたりします。"
       },
-      "degraded": "フォーカスのおたすけ機能はオフになったけど、レッスンはまだ守られているよ。"
+      "degraded": "フォーカスはおやすみ中だよ。この端末が保護をオフにしたよ。きみの学習はぶじだよ。",
+      "emergency": "いますぐ助けをよぶ",
+      "scope": {
+        "tab": "フォーカス オン、このタブだけ",
+        "appPinned": "フォーカス オン、このアプリを固定中",
+        "managedDevice": "フォーカス オン、この端末はフォーカス用に設定ずみ",
+        "detail": {
+          "tab": "AIVO はこのタブをきみの学習に向けておくよ。ほかは何も変わらないよ。",
+          "appPinned": "このアプリは画面に固定されていて、前に出たままだよ。ほかは何も変わらないよ。",
+          "managedDevice": "おとなの人がこの端末をフォーカス用に設定したから、きみの学習に向いたままだよ。"
+        }
+      },
+      "state": {
+        "engaged": "フォーカス オン",
+        "break": "きゅうけい中",
+        "released": "終わったよ",
+        "degraded": "フォーカスおやすみ中",
+        "recovery": "おとなの人が必要",
+        "quarantine": "この端末では使えないよ",
+        "offlineExpiry": "フォーカスまもなく終了",
+        "adultRelease": "おとなの人が終了したよ"
+      },
+      "card": {
+        "break": {
+          "title": "きゅうけい中だよ",
+          "body": "きゅうけいのあいだもフォーカスは続いているよ。レッスンの場所は保存してあるよ。"
+        },
+        "released": {
+          "title": "フォーカスが終わったよ",
+          "body": "このフォーカスセッションは終わったよ。AIVO の中を自由に動けるよ。"
+        },
+        "degraded": {
+          "title": "フォーカスはおやすみ中だよ",
+          "keepGoing": "そのまま続けて大丈夫。きみの学習は保存されているよ。"
+        },
+        "recovery": {
+          "title": "フォーカスをもういちど始めるにはおとなの人が必要だよ",
+          "body": "この端末ではフォーカスをもういちど始められなかったよ。きみの学習は保存されていて、何もなくなっていないよ。"
+        },
+        "quarantine": {
+          "title": "この端末ではいまフォーカスを使えないよ",
+          "body": "べつの端末で学習を続けるか、おとなの人に助けてもらってね。きみの学習は保存されているよ。"
+        },
+        "offlineExpiry": {
+          "title": "フォーカスは予定の時間に終わったよ",
+          "body": "この端末が確認できなかったから、フォーカスは決めてあった時間に終わったよ。時間が増えることはなかったよ。"
+        },
+        "adultRelease": {
+          "title": "おとなの人がこのフォーカスを終わらせたよ",
+          "body": "AIVO の中を自由に動けるよ。"
+        },
+        "unknown": {
+          "title": "フォーカスの状態を確認できなかったよ",
+          "body": "そのまま続けて大丈夫。ヘルプはいつでもここにあるよ。"
+        },
+        "startedAt": "{time} に始まったよ。",
+        "endedAt": "{time} に終わったよ。",
+        "endedBy": "{who}が終わらせたよ。",
+        "endedByAt": "{time} に{who}が終わらせたよ。",
+        "adultCanRestart": "おとなの人は自分の AIVO アプリからフォーカスをまた始められるよ。",
+        "backToLesson": "レッスンにもどる",
+        "goHome": "ホームへ行く",
+        "close": "閉じる"
+      },
+      "reason": {
+        "capability_not_verified": "この端末はフォーカスを保てるかどうかを確認できなかったよ。",
+        "capability_downgraded": "この端末は保護の一部をオフにしたよ。"
+      },
+      "by": {
+        "parent": "おうちのおとなの人",
+        "caregiver": "きみを助けてくれるおとなの人",
+        "teacher": "きみの先生",
+        "district_admin": "学校の人",
+        "platform_support": "AIVO サポートの人"
+      },
+      "assist": {
+        "hint": "理由は言わなくていいよ。",
+        "sending": "メッセージを送っているよ。",
+        "sent": "おとなの人にメッセージが届いたよ。",
+        "queuedOffline": "オフラインだよ。オンラインにもどったら送るよ。",
+        "queuedNotSeen": "まだ送れていないよ。だれも見ていないよ。",
+        "noAdult": "きみのアカウントには、まだおとなの人が設定されていないよ。",
+        "failed": "これは送れなかったよ。もういちどやってみてね。",
+        "tryAgain": "もういちどやってみる"
+      }
     },
     "classwork": {
       "title": "わたしの課題",
@@ -2557,13 +3081,13 @@
       "notConnectedBody": "学校が教室を接続すると、課題がここに表示されます。",
       "emptyTitle": "いまは何もありません 🎈",
       "emptyBody": "学校からの新しい課題がここに表示されます。",
-      "trustNote": "AIVOは練習のおてつだい — 提出はGoogle Classroomでします。",
+      "trustNote": "AIVO は練習を手伝うよ。提出はいつもどおり Google Classroom でしてね。",
       "untitled": "課題",
-      "removedAtSource": "先生が削除しました — 何も失われません",
+      "removedAtSource": "先生が取り下げたよ、なくなったものはないよ",
       "checkInSource": "{provider} で確認",
       "back": "わたしの課題にもどる",
       "points": "{points} 点",
-      "noSourceStatus": "AIVOには提出状況が見えません — {provider} で確認してね。",
+      "noSourceStatus": "AIVO からは提出の状態が見えないよ。{provider} で確認してね。",
       "attachments": "添付ファイル",
       "practiceCta": "AIVOで練習する",
       "practiceStarting": "練習を準備中…",
@@ -2571,9 +3095,410 @@
       "openIn": "{provider} で開く",
       "linkBrokenTitle": "リンクを開けませんでした",
       "linkBrokenBody": "課題は一覧から開けます。",
-      "wasDueStillOpen": "{day} 期限 — まだ提出できます",
+      "wasDueStillOpen": "{day} まででした、まだ取り組めるよ",
       "dueOn": "{day} 提出",
       "restrictedAttachment": "{provider} の添付ファイル"
+    },
+    "holiday": {
+      "cardTitle": "今日の休みの計画",
+      "cardTitleWithDay": "休みの計画 · {length}日中{day}日目",
+      "progress": "{total}個中{done}個完了",
+      "itemMeta": "約{minutes}分",
+      "optional": "やってもいい",
+      "done": "できた",
+      "start": "はじめる",
+      "subjects": {
+        "math": "さんすうの練習",
+        "reading": "読みの練習",
+        "writing": "書きの練習",
+        "science": "理科の練習",
+        "social-studies": "社会",
+        "social_studies": "社会"
+      }
+    },
+    "work": {
+      "title": "わたしの学習",
+      "subtitle": "クラスとチューターからのやることが、ぜんぶここにあるよ。",
+      "tabsLabel": "学習のしぼりこみ",
+      "tabToday": "きょう",
+      "tabUpcoming": "これから",
+      "tabNeedsLook": "みてほしいもの",
+      "tabDone": "おわった",
+      "listLabel": "このリストの学習",
+      "emptyTitle": "いまはここには何もないよ",
+      "emptyBody": "クラスとチューターからの学習がここに出てくるよ。",
+      "emptyDoneTitle": "おわったものはまだないよ",
+      "emptyDoneBody": "おわった学習がここに出てくるよ。",
+      "trustNote": "練習はここで。提出はクラスのやり方でしてね。",
+      "addHomework": "宿題を追加",
+      "openQuizzes": "クイズをぜんぶ見る",
+      "aivoLabel": "AIVO から",
+      "aivoShort": "A",
+      "homeworkTitle": "宿題：{subject}",
+      "homeworkTitleGeneric": "宿題",
+      "homeworkContext": "チューターから",
+      "quizContext": "クイズ",
+      "state": {
+        "ready": "始められるよ",
+        "started": "始めたところ",
+        "done": "おわった",
+        "new": "新しい"
+      },
+      "response": {
+        "label": "答え方",
+        "sayIt": "声で言う",
+        "listening": "聞いているよ…",
+        "readToMe": "読んで",
+        "repeat": "もういちど言って",
+        "micDenied": "このサイトではマイクがオフになっています。かわりに文字で答えられるよ。"
+      },
+      "dueToday": "きょうまで",
+      "dueTomorrow": "あしたまで",
+      "dueOn": "{date} まで",
+      "duePast": "{date} まででした。まだ取り組めるよ。",
+      "removedAtSource": "先生が取り下げたよ、なくなったものはないよ",
+      "untitled": "クラスの課題",
+      "notConnectedTitle": "学校のクラスルームはまだつながっていないよ",
+      "notConnectedBody": "学校がクラスルームをつなげると、その課題もここに出てくるよ。",
+      "classworkUnavailable": "クラスの課題はいま読み込めませんでした。ほかはぜんぶここにあるよ。",
+      "homeworkUnavailable": "チューターの宿題はいま読み込めませんでした。ほかはぜんぶここにあるよ。",
+      "quizzesUnavailable": "クイズはいま読み込めませんでした。ほかはぜんぶここにあるよ。"
+    },
+    "brandLogoAlt": "AIVO Learning",
+    "safeUnknown": {
+      "banner": "きょうはサポートがぜんぶオンだよ。おとなの人がいつでも設定を変えられるよ。",
+      "supportsAria": "きみのサポート",
+      "supports": {
+        "break": "きゅうけいする",
+        "readAloud": "読み上げ",
+        "iNeed": "〜がほしい…",
+        "saveExit": "保存して終了"
+      }
+    },
+    "discovery": {
+      "seeAll": "{count}人のチューターをぜんぶ見る",
+      "catalogTitle": "チームぜんいん",
+      "catalogNote": "{count, plural, other {チューター#人}} · どの教科もいつでも使えるよ",
+      "tier": {
+        "core": "コア",
+        "expansion": "ひろがり"
+      },
+      "preview": "プレビュー",
+      "previewAria": "{name}をプレビュー",
+      "themeChip": "例にはきみの「すき」を使うよ：{interest}",
+      "why": {
+        "label": "理由：",
+        "readyRun": "これはもう始められるよ。",
+        "interest": {
+          "caregiver_pick": "例には {interest} を使うよ。おとなの人が追加してくれたよ。",
+          "self_pick": "例には {interest} を使うよ。きみがえらんだものだよ。",
+          "iep_signal": "例には {interest} を使うよ。きみの学習プランに入っているよ。",
+          "engagement": "例には {interest} を使うよ。ずっと取り組んできたものだよ。",
+          "system_default": "例には {interest} を使うよ。最初のおすすめだから、変えられるよ。"
+        }
+      },
+      "interest": {
+        "trigger": "このおすすめのえらび方",
+        "dialogTitle": "{interest} のえらび方",
+        "close": "閉じる",
+        "shapesExamples": "変わるのは例だけだよ。",
+        "source": {
+          "caregiver_pick": "おとなの人がこの「すき」を追加したよ。",
+          "self_pick": "きみがこの「すき」をえらんだよ。",
+          "iep_signal": "この「すき」はきみの学習プランから来たよ。",
+          "engagement": "きみがずっと取り組んできた「すき」だよ。",
+          "system_default": "これは最初のおすすめだよ。"
+        },
+        "use": "この「すき」を使う",
+        "onNow": "いまオン",
+        "notToday": "きょうはやめておく",
+        "somethingDifferent": "べつのものにする",
+        "stop": "この「すき」を使うのをやめる",
+        "goalNote": "クラスの目標は変わらないよ。変わるのは例だけだよ。",
+        "saving": "えらんだものを保存中",
+        "savedUse": "{interest} をオンにしたよ。",
+        "savedNotToday": "{interest} はきょうはお休みだよ。",
+        "savedSwap": "{interest} はお休みだよ。次のものが用意できたよ。",
+        "savedStop": "{interest} をオフにしたよ。",
+        "stillOff": "{interest} はオフのままだよ。おとなの人がまたオンにできるよ。",
+        "failed": "保存できなかったから、何も変わっていないよ。もういちどやってみてね。"
+      }
+    },
+    "preview": {
+      "samplesTitle": "いっしょにできそうな3つのこと",
+      "honesty": "プレビューは自由に見て大丈夫。回数にはカウントされないよ。",
+      "samples": {
+        "math_workspace": {
+          "a": "数直線でジャンプ",
+          "b": "メモ帳で考えてみる",
+          "c": "合うものをえらぶ"
+        },
+        "reading_room": {
+          "a": "短いお話を読む",
+          "b": "新しいことばに出会う",
+          "c": "何があったか話す"
+        },
+        "discovery_lab": {
+          "a": "絵をじっくり見る",
+          "b": "次に何が起こるか言う",
+          "c": "気づいたことを分ける"
+        },
+        "time_machine": {
+          "a": "むかしの場所に行ってみる",
+          "b": "できごとを順番にならべる",
+          "c": "何が変わったか言う"
+        },
+        "code_studio": {
+          "a": "手順を順番にならべる",
+          "b": "パターンを見つける",
+          "c": "こわれたステップをさがす"
+        },
+        "voice_room": {
+          "a": "いっしょに言ってみる",
+          "b": "聞いてから、やってみる",
+          "c": "短いお話をする"
+        },
+        "calm_corner": {
+          "a": "気持ちに名前をつける",
+          "b": "落ち着く呼吸をひとつ",
+          "c": "助けのたのみ方を練習する"
+        },
+        "explorer_deck": {
+          "a": "地図で見つける",
+          "b": "ルートをたどる",
+          "c": "2つの場所をくらべる"
+        },
+        "music_studio": {
+          "a": "手びょうしでリズム",
+          "b": "パッドをタップ、読まなくて大丈夫",
+          "c": "聞いて合わせるゲーム"
+        },
+        "movement_mat": {
+          "a": "数に合わせて動く",
+          "b": "ストレッチできゅうけい",
+          "c": "バランスにちょうせん"
+        },
+        "language_cafe": {
+          "a": "あいさつをおぼえる",
+          "b": "聞いてから、言ってみる",
+          "c": "ことばと絵を合わせる"
+        },
+        "maker_bench": {
+          "a": "設計図から作る",
+          "b": "はかって、たしかめる",
+          "c": "ぐらぐらを直す"
+        },
+        "planning_desk": {
+          "a": "次の一歩を計画する",
+          "b": "短いチェックリストを作る",
+          "c": "大きな仕事を小分けにする"
+        },
+        "art_studio": {
+          "a": "色まぜをためす",
+          "b": "形からスケッチする",
+          "c": "作ったものについて話す"
+        }
+      }
+    },
+    "setup": {
+      "title": "わたしの学習設定",
+      "subtitle": "どの端末でも、レッスンの見え方・聞こえ方・聞き取り方をここで決めるよ。",
+      "loading": "設定を用意しているよ。",
+      "readFailed": "設定をいま開けませんでした。保存したえらびはちゃんと残っているよ。",
+      "retry": "もういちどやってみる",
+      "saved": "保存したよ。",
+      "waitingToSave": "保存待ちだよ。オンラインにもどったら保存されるよ。",
+      "saveFailed": "この変更は保存できなかったよ。もういちどやってみてね。",
+      "needsAdult": "これはおとなの人のOKが必要だよ。",
+      "notYours": "これはここでは変えられないものだよ。",
+      "floor": {
+        "title": "いつでもここに",
+        "chip": "オフにできないよ",
+        "body": "これはみんなのために、いつでもオンのままだよ。",
+        "items": {
+          "help": "ヘルプ",
+          "break": "きゅうけい",
+          "readAloud": "読み上げ",
+          "repeat": "もういちど",
+          "showDifferently": "べつの見せ方",
+          "scratchpad": "メモ帳",
+          "aacInput": "AAC",
+          "saveExit": "保存して終了",
+          "emergencyHelp": "きんきゅうヘルプ"
+        }
+      },
+      "prefs": {
+        "title": "わたしのこのみ",
+        "body": "いつでも変えられて、すぐに反映されるよ。",
+        "on": "オン",
+        "off": "オフ",
+        "pending": "保存待ち",
+        "adultSet": "おとなの人がオンにしたよ",
+        "rows": {
+          "largeText": {
+            "label": "文字を大きく、ゆったり",
+            "sub": "大きな文字と広めのすきま"
+          },
+          "dyslexiaFriendlyFont": {
+            "label": "読みやすい文字",
+            "sub": "読みやすい形のフォント"
+          },
+          "readAloud": {
+            "label": "読み上げてほしい",
+            "sub": "ことばを声で聞けるよ"
+          },
+          "captionsAlwaysOn": {
+            "label": "動画に字幕",
+            "sub": "いつでも表示するよ"
+          },
+          "visualSupports": {
+            "label": "絵がさき",
+            "sub": "ことばの前に絵で見せてね"
+          },
+          "audioFirst": {
+            "label": "音がさき",
+            "sub": "文字ではなく音から始めるよ"
+          },
+          "shorterSteps": {
+            "label": "短いステップ",
+            "sub": "小さく分けて、ひとつずつ"
+          },
+          "extraWaitTime": {
+            "label": "待ち時間を長く",
+            "sub": "次に進むまでの時間をゆっくりに"
+          },
+          "breakReminders": {
+            "label": "きゅうけいのお知らせ",
+            "sub": "ひと休みの合図だよ"
+          },
+          "extraHints": {
+            "label": "ヒント多め",
+            "sub": "ヒントは増えるけど、答えは言わないよ"
+          },
+          "reducedMotion": {
+            "label": "動きを少なく",
+            "sub": "画面が動かず、じっとしているよ"
+          },
+          "highContrast": {
+            "label": "コントラスト強め",
+            "sub": "色とふちをくっきりと"
+          },
+          "calmAudioCues": {
+            "label": "やさしい音",
+            "sub": "おちつきスペースの静かな合図"
+          },
+          "hapticsEnabled": {
+            "label": "ブルッと合図",
+            "sub": "何かあったとき、小さくふるえるよ"
+          },
+          "quietCelebration": {
+            "label": "静かなおいわい",
+            "sub": "できたことはシンプルな一行で知らせるよ"
+          },
+          "keyboardOptimized": {
+            "label": "キーボードで答える",
+            "sub": "タイピングとTabキー向けの作りだよ"
+          },
+          "aacEnabled": {
+            "label": "シンボルで答える",
+            "sub": "きみのボードやスイッチを使ってね"
+          }
+        },
+        "aacMethod": {
+          "label": "ボードの使い方",
+          "sub": "きみに合う方法をえらんでね",
+          "options": {
+            "touch": "タッチ",
+            "switch_1": "スイッチ1つ",
+            "switch_2": "スイッチ2つ",
+            "partner_assisted": "パートナーと",
+            "eye_gaze": "目で",
+            "head_pointer": "ヘッドポインター"
+          }
+        },
+        "scanDelay": {
+          "label": "スキャンの速さ",
+          "sub": "それぞれの選択肢が待ってくれる時間",
+          "value": "{seconds} 秒",
+          "min": "はやめ",
+          "max": "ゆっくり"
+        }
+      },
+      "session": {
+        "title": "きょうだけ",
+        "chip": "夜にはもどるよ",
+        "body": "このセッションだけのクイック切りかえだよ。",
+        "onState": "きょうはオン",
+        "offState": "オフ",
+        "items": {
+          "quietCelebration": "音を少なく",
+          "reducedMotion": "動きを少なく",
+          "extraWaitTime": "ゆっくりペース",
+          "aacEnabled": "シンボルで答える"
+        }
+      },
+      "adult": {
+        "title": "おとなの人といっしょに",
+        "body": "変えるのに、まずおとなの人のOKが必要なものもあるよ。",
+        "empty": "いまはおとなの人を待っているものはないよ。",
+        "askedWithName": "{name} にお願いしたよ · {when} から待っているよ",
+        "askedNoName": "おとなの人のOKを待っているよ · {when} にお願いしたよ",
+        "askedNoDate": "おとなの人のOKを待っているよ",
+        "turnOff": "「{support}」をオフにする",
+        "cancel": "お願いを取り消す",
+        "cancelAria": "{support} のお願いを取り消す",
+        "ask": "おとなの人にお願いする",
+        "askAria": "{support} についておとなの人にお願いする",
+        "adultSetBody": "おとなの人が設定したよ · 変えたいときはおとなの人に聞いてね",
+        "askFailed": "お願いが届かなかったよ。もういちどやってみてね。",
+        "cancelFailed": "そのお願いをいま取り消せませんでした。"
+      }
+    },
+    "recognition": {
+      "back": "ホーム",
+      "title": "わたしのできた！",
+      "titleScholar": "あゆみ",
+      "loading": "きみの「できた！」を用意しているよ…",
+      "errorTitle": "「できた！」をいま開けませんでした",
+      "errorBody": "きみの「できた！」はぶじだよ。少ししてからもういちどやってみてね。",
+      "listLabel": "きみの「できた！」",
+      "empty": "学ぶうちに「できた！」がここに出てくるよ。",
+      "celebrationsOn": "おいわい オン",
+      "celebrationsQuiet": "静かなおいわい オン",
+      "quietHint": "静かモードは、紙ふぶきと動きと音をオフにするよ。「できた！」はちゃんと残るよ。",
+      "quietSaved": "静かなおいわいをオンにしたよ。",
+      "celebrationsSaved": "おいわいをオンにしたよ。",
+      "saveFailed": "保存できなかったよ。もういちどやってみてね。",
+      "privacy": "見られるのはきみときみのおとなの人だけ。ランキングはぜったいにないよ。",
+      "optional": "このページは使わなくてもいいよ。「わたしの学習設定」でオフにできるよ。",
+      "manage": "設定する",
+      "completeQuiet": "レッスンがおわったよ。",
+      "kind": {
+        "effort": "がんばり続けた",
+        "revision": "もっとよくした",
+        "self_advocacy": "必要なことを伝えた",
+        "support_use": "ツールを使えた",
+        "persistence": "あきらめなかった",
+        "independence": "自分でやりきった",
+        "mastery": "新しいことをおぼえた",
+        "personal_goal": "きみの目標"
+      },
+      "kindPlain": {
+        "effort": "努力",
+        "revision": "見直し",
+        "self_advocacy": "自分から伝える力",
+        "support_use": "サポートの活用",
+        "persistence": "ねばり強さ",
+        "independence": "自分の力で",
+        "mastery": "習得",
+        "personal_goal": "自分の目標"
+      },
+      "evidence": {
+        "badge_first_lesson": "はじめてのレッスンをおえたよ",
+        "badge_lessons_10": "レッスンを10個おえたよ",
+        "badge_lessons_25": "レッスンを25個おえたよ",
+        "milestone_lesson_completed": "レッスンをひとつおえたよ"
+      }
     },
     "today": {
       "greeting": "おはようございます、{name}さん",
@@ -2913,7 +3838,7 @@
         "body": "レッスンが{name}さんに合わせて変わるまで、あと2ステップです。記録はまだありません — ベースライン診断から始まります。",
         "stepAccount": "ご家族のアカウントを作成する",
         "stepLearner": "{name}さんを追加する",
-        "stepBaseline": "15分のベースライン診断を一緒に受ける",
+        "stepBaseline": "ベースライン診断を一緒に受ける",
         "stepBaselineWhy": "遊びながら出発点を見つける活動です — いつでも中断できます",
         "startBaseline": "ベースライン診断を始める",
         "stepAssessment": "保護者アンケートを完了しましょう",
@@ -4438,7 +5363,7 @@
       "requestAgain": "もう一度リクエスト",
       "cancelRequest": "リクエストを取り消す",
       "resendRequest": "再送信",
-      "changeSchool": "学校または所在地を変更",
+      "changeSchool": "学習コンテキストを更新",
       "history": "カリキュラム履歴",
       "affiliationHistory": "学校の変更履歴",
       "upcoming": "{date} に開始予定",
@@ -4486,6 +5411,11 @@
         "jurisdictional_curriculum": "州の学習基準",
         "homeschool_framework": "お選びいただいたフレームワーク",
         "grade_level_fallback": "学年相当のベースライン"
+      },
+      "contextSetup": {
+        "title": "学習コンテキストの設定を完了",
+        "body": "不足している項目だけをおたずねします — 確認済みの内容を再度たずねることはありません。未設定:{facts}。",
+        "cta": "今すぐ完了する"
       }
     },
     "readiness": {
@@ -4984,7 +5914,8 @@
           "completed": "完了",
           "released": "大人が解除",
           "overridden": "大人が解除",
-          "expired": "時間満了"
+          "expired": "時間満了",
+          "recovery": "ロック解除の完了には大人が必要です"
         }
       },
       "privacy": {
@@ -5075,9 +6006,438 @@
         "science": "理科",
         "socialStudies": "社会"
       }
+    },
+    "holiday": {
+      "tabLabel": "休みの計画",
+      "title": "休み中の学び",
+      "loading": "計画を読み込み中…",
+      "disabledTitle": "休みの計画は有効になっていません",
+      "disabledBody": "お子さんの学校または学区では、休み中の学習計画がまだ有効になっていません。",
+      "subjects": {
+        "math": "算数",
+        "reading": "読み",
+        "writing": "書き",
+        "science": "理科"
+      },
+      "focus": {
+        "review": "学期の復習",
+        "maintain": "力をキープするだけ",
+        "prepare": "次の単元の準備",
+        "balanced": "バランス型"
+      },
+      "empty": {
+        "noCalendarTitle": "学校カレンダーがまだありません",
+        "noCalendarBody": "まず学校カレンダー（学期と休み）を設定してください。その後 AIVO が休みの計画を提案できます。",
+        "noBreakTitle": "近い休みはありません",
+        "noBreakBody": "次の学校の休みが近づいたら、ここで軽い学習を計画できます。"
+      },
+      "offer": {
+        "heading": "{breakName}が近づいています — {start}〜{end}",
+        "body": "軽い学習計画はいかがですか？日数と分数を選ぶと、AIVO がキープしておきたい内容を提案します。お子さんが見る前に、すべてあなたが承認します。",
+        "sourceLine": "学校カレンダーから検出",
+        "plan": "{breakName}を計画する"
+      },
+      "wizard": {
+        "timeHeading": "時間はあなたが決める",
+        "timeSub": "ご家庭に合う日数と分数を選んでください。計画を承認するまで何も配信されません。",
+        "daysLabel": "できる日",
+        "weekdays": "平日",
+        "weekends": "週末",
+        "minutesLabel": "1日の最大分数",
+        "minutesValue": "{minutes}分",
+        "lessMinutes": "分を減らす",
+        "moreMinutes": "分を増やす",
+        "minutesNote": "AIVO は年齢に合った上限まで計画し、残りは任意のおまけにします。休みには退屈する余白があるほうがうまくいきます。",
+        "subjectsLabel": "教科",
+        "subjectsNote": "外した教科は、クラスで必要な場合を除き計画に入りません。",
+        "focusLabel": "重点",
+        "seePlan": "AIVO の計画を見る →",
+        "previewing": "計画を作成中…"
+      },
+      "previewFailedTitle": "いまは計画を作成できません",
+      "previewFailedBody": "推薦サービスが応答しませんでした。休みの選択と設定は保存済みで、やり直しは不要です。少ししてからもう一度お試しください。",
+      "preview": {
+        "heading": "{breakName}の AIVO の計画",
+        "totals": "{minutes}分 · 学習日{activeDays}日 · 休み/オフライン{restDays}日",
+        "workloadWarning": "この年齢の休みに私たちがすすめる量を超えています。AIVO はすすめの上限まで計画し、残りは任意のおまけにしました。",
+        "builtFrom": "この計画のもとになったもの",
+        "looksGood": "これでいい →",
+        "saving": "保存中…"
+      },
+      "day": {
+        "rest": "😴 休みの日",
+        "offline": "✈ オフラインの日",
+        "minutes": "{minutes}分",
+        "activityMeta": "{subject} · {type} · {minutes}分",
+        "optional": "任意",
+        "nothingPlanned": "予定はありません。休むことも計画のうちです。"
+      },
+      "itemStatus": {
+        "completed": "完了",
+        "skipped": "スキップ",
+        "moved": "移動済み",
+        "missed": "未実施",
+        "planned": "予定"
+      },
+      "plan": {
+        "heading": "{breakName}の計画",
+        "range": "{start}〜{end} · v{version}",
+        "pausedTitle": "一時停止中 — お子さんには何も配信されません。",
+        "pausedBody": "お子さんには「計画はお休み中」という穏やかなメッセージが表示されます。再開は今日からで、逃した日はたまりません。",
+        "todayHeading": "今日",
+        "todayRest": "今日の予定はありません。休むことも計画のうちです。",
+        "learnerNote": "お子さんは自分のホーム画面から始めます。大きなボタンひとつの穏やかな「今日」カードです。ここで完了にすると両方のビューが同期します。",
+        "wholeBreak": "休み全体",
+        "markDone": "✓ 完了にする",
+        "skip": "今日はスキップ",
+        "approve": "計画を承認",
+        "activate": "計画を開始",
+        "pause": "⏸ 計画を一時停止",
+        "resume": "▶ 計画を再開",
+        "replan": "↻ 残りの日を組み直す",
+        "end": "計画を終了",
+        "endConfirmTitle": "計画を早めに終了しますか？",
+        "endConfirmBody": "お子さんにはすぐに毎日のカードが表示されなくなります。やったことはすべて残り、休み明けのまとめも届きます。この計画は再開できませんが、休みの間なら新しい計画を作れます。",
+        "endConfirm": "計画を終了",
+        "endCancel": "続ける",
+        "replanConfirmTitle": "残りの日を組み直しますか？",
+        "replanConfirmBody": "終わった日はそのまま残ります。AIVO は補強が必要な内容だけで残りの日を組み直します。",
+        "replanConfirm": "組み直す"
+      },
+      "summary": {
+        "heading": "{breakName} — ふりかえり",
+        "activities": "アクティビティ",
+        "activitiesValue": "{total}個中{done}個",
+        "skippedNote": "{skipped}個スキップ — 健全な休みです",
+        "time": "時間",
+        "timeValue": "{minutes}分",
+        "backToClass": "学校再開",
+        "strongerNote": "私たちは「強くなった」と言い、「習得した」とは言いません。習得は先生が授業で確認します。"
+      },
+      "draftSavedToast": "計画の下書きを保存しました。準備ができたら承認してください。",
+      "draftFailedToast": "計画の下書きを保存できませんでした。",
+      "approvedToast": "計画を承認しました。",
+      "activatedToast": "計画を開始しました。",
+      "pausedToast": "計画を一時停止しました。何も配信されません。",
+      "resumedToast": "計画を今日から再開しました。",
+      "replannedToast": "残りの日を組み直しました。",
+      "endedToast": "計画を終了しました。まとめは引き続き見られます。",
+      "markedDoneToast": "完了にしました。",
+      "markedSkippedToast": "スキップしました。休みなので気にしないで。",
+      "actionFailedToast": "保存できませんでした。もう一度お試しください。",
+      "mobileWebNote": "日ごとの編集と組み直しはウェブのダッシュボードで行えます。",
+      "assistantEntryCta": "AIVO と計画する",
+      "period": {
+        "heading": "何を計画しますか?",
+        "helper": "ホリデープランナーは一般化されました:どんな期間・どんなコンテキストでも — 学校休暇は選択肢のひとつにすぎません。",
+        "types": {
+          "school_break": "学校休暇",
+          "family_break": "家族休暇",
+          "homeschool_term": "ホームスクール学期",
+          "year_round_cycle": "通年サイクル",
+          "travel_period": "旅行期間",
+          "weekly_routine": "週間ルーティン",
+          "summer_preparation": "夏の準備",
+          "custom_range": "カスタム期間",
+          "rest_period": "休息期間"
+        },
+        "noSchoolBreak": "カレンダーに今後の学校休暇はありません — 家族が定義する期間はいつでも利用できます。",
+        "startLabel": "開始",
+        "endLabel": "終了",
+        "nameLabel": "名前(任意)",
+        "continue": "続ける",
+        "cancel": "キャンセル",
+        "creating": "保存中…",
+        "createFailed": "この期間を保存できませんでした。何も変更されていません — もう一度お試しください。",
+        "goalHeading": "この期間で何を達成しますか?",
+        "goals": {
+          "rest_only": "休息のみ",
+          "maintain_routine": "ルーティン維持",
+          "review": "復習",
+          "catch_up": "遅れを取り戻す",
+          "prepare_next_unit": "次の単元の準備",
+          "prepare_next_grade": "次学年の準備",
+          "complete_required_work": "必須課題を完了",
+          "balanced": "バランス型",
+          "project_enrichment": "プロジェクトと発展学習",
+          "custom": "カスタム"
+        },
+        "restNote": "「休息のみ」を選ぶと活動ゼロのプランになります — 守られた休息期間は立派な成果であり、失敗ではありません。",
+        "restCreate": "休息プランを作成",
+        "planFamilyCta": "家族の期間を計画"
+      }
+    },
+    "holidayAssistant": {
+      "disabledTitle": "休暇プランアシスタントは無効です",
+      "disabledBody": "休暇プランは引き続きご自身で作成・管理できます。",
+      "loading": "計画セッションを開始しています…",
+      "modelDownComposer": "アシスタントは利用できません — プランは安全で、すべてのボタンが使えます。",
+      "stages": {
+        "break": "休暇",
+        "availability": "空き時間",
+        "priorities": "優先事項",
+        "plan": "提案プラン",
+        "edits": "調整",
+        "approval": "承認"
+      },
+      "apply": {
+        "stale": "この提案の作成後にプランが変更されました。AIVO に再作成を依頼してください。",
+        "failed": "変更は適用されませんでした。"
+      },
+      "context": {
+        "plan": "プラン",
+        "planExists": "保存済みのプランがあります",
+        "openPlan": "休暇プランを開く",
+        "noPlan": "まだプランはありません — AIVO が一緒に作成します。",
+        "proposals": "提案",
+        "noProposals": "保留中の提案はありません。",
+        "proposalSummary": "プラン修正提案",
+        "approvalElsewhere": "承認と有効化はプランページであなたが行います — チャットでは決して行われません。",
+        "diff": {
+          "moved": "移動",
+          "removed": "削除",
+          "restDays": "休息日"
+        }
+      }
+    },
+    "journey": {
+      "roles": {
+        "parent": "保護者",
+        "teacher": "先生",
+        "caregiver": "ケアする方",
+        "therapist": "セラピスト",
+        "learner": "学習者",
+        "school": "学校の決定権者",
+        "disciplines": {
+          "speech": "言語聴覚",
+          "occupational": "作業療法",
+          "physical": "理学療法",
+          "behavioral": "行動支援",
+          "counseling": "カウンセリング",
+          "other": "その他"
+        }
+      },
+      "status": {
+        "complete": "完了",
+        "progress": "進行中",
+        "waiting": "ほかの方を待っています",
+        "decision": "あなたの判断が必要",
+        "blocked": "ブロック中",
+        "required": "必須",
+        "optional": "任意",
+        "failure": "うまくいきませんでした",
+        "waived": "免除済み",
+        "expired": "期限切れ"
+      },
+      "effort": {
+        "short": "短いタスク",
+        "longer": "長めのタスク"
+      },
+      "confidence": {
+        "high": "確度が高い",
+        "early_signal": "初期のサイン",
+        "needs_more_evidence": "根拠がもっと必要",
+        "check_wording": "表現をご確認ください"
+      },
+      "stepper": {
+        "label": "セットアップの段階",
+        "states": {
+          "done": "完了",
+          "active": "進行中",
+          "visited": "未確認",
+          "todo": "未着手"
+        }
+      },
+      "stages": {
+        "addLearner": "お子さんを追加",
+        "parentAssessment": "あなたのアンケート",
+        "contributors": "サポートチーム",
+        "officialRecord": "書類",
+        "baseline": "ベースライン",
+        "profileReview": "プロフィールの確認",
+        "brainApproval": "確認して承認",
+        "generic": "セットアップの手順"
+      },
+      "progress": {
+        "aria": "セットアップのタスクは {total} 件中 {complete} 件完了",
+        "label": "{total} 件中 {complete} 件完了"
+      },
+      "gate": {
+        "lockedTitle": "{name} さんのベースライン — 必須項目があと {count, plural, other {# 件}}",
+        "unlockRule": "必須リストが片づいた瞬間にベースラインが解除されます。リマインドを送ることも、必須をはずすこともできます。何を必須にするかはあなたが決めます。",
+        "seeWhatsLeft": "残りを見る",
+        "readyTitle": "{name} さんはベースラインを始められます",
+        "readyBody": "任意の情報はいつでも歓迎です。いま始めても、あとから届いて大丈夫です。",
+        "handOff": "{name} さんに渡す"
+      },
+      "privacy": {
+        "title": "AIVO がこれをうかがう理由",
+        "commitments": {
+          "supports": "あなたの回答は、支援と見せ方を決めます（読み上げ、ペース、小分け、例示など）。",
+          "placement": "学習レベルを決めるのは、{name} さん自身のベースラインの回答です。大人の回答が能力を決めることはありません。",
+          "audience": "これを見るのは {name} さんのサポートチームだけです。{name} さんが大人の回答を見ることはありません。"
+        },
+        "readMore": "データに関するお約束を読む"
+      },
+      "saved": {
+        "message": "保存しました。セットアップ画面からいつでも再開できます。この設問にそのまま戻します。",
+        "view": "見る"
+      },
+      "sync": {
+        "title": "一部の更新がまだ AIVO に届いていません",
+        "body": "回答はこの端末に保存されています。失われるものはありません。バックグラウンドで送信を続けます。",
+        "retry": "今すぐ再試行"
+      },
+      "receipt": {
+        "line": "受付番号 {receiptId} · {submittedAt}",
+        "canonical": "これが正式な控えです。確認いただいた内容がそのままプロフィールに反映されます。"
+      },
+      "checklist": {
+        "collapse": "隠す",
+        "expand": "表示",
+        "moreActions": "{task} のその他の操作",
+        "groups": {
+          "required": {
+            "title": "{name} さんのベースライン前に必須のこと",
+            "definition": "必須とは、{name} さんのベースラインがこれを待つという意味です。何を必須にするかはあなたが選べます。以下はすべて変更できます。"
+          },
+          "optional": {
+            "title": "任意 — 視点が増えるほど良いスタートに",
+            "definition": "あなただけでも十分です。必須リストが終われば {name} さんは始められます。これらはベースラインのあとを含め、いつ届いても構いません。"
+          },
+          "complete": {
+            "title": "完了",
+            "definition": "完了して反映済みです。ここで誰かを待つことはありません。"
+          }
+        },
+        "items": {
+          "learnerDetails": "お子さんの情報",
+          "yourAssessment": "あなたのアンケート",
+          "yourParentAssessment": "保護者アンケート（あなた）",
+          "careTeam": "サポートチーム",
+          "supportRecord": "支援に関する書類",
+          "reviewSupportRecord": "支援に関する書類を確認する",
+          "baseline": "ベースライン",
+          "profileReview": "プロフィールの確認",
+          "brainApproval": "確認して承認",
+          "parentAssessment": "保護者アンケート",
+          "teacherAssessment": "先生のアンケート",
+          "caregiverAssessment": "ケアする方のアンケート",
+          "therapistAssessment": "セラピストのアンケート",
+          "contributorAssessment": "協力者のアンケート",
+          "generic": "セットアップのタスク"
+        },
+        "itemsOwned": {
+          "learnerDetails": "{name} さんの情報",
+          "yourAssessment": "あなたのアンケート",
+          "yourParentAssessment": "保護者アンケート（あなた）",
+          "careTeam": "サポートチーム",
+          "supportRecord": "{name} さんの支援に関する書類",
+          "reviewSupportRecord": "{name} さんの支援書類を確認する",
+          "baseline": "{name} さんのベースライン",
+          "profileReview": "{name} さんのプロフィール確認",
+          "brainApproval": "確認して承認",
+          "parentAssessment": "{name} さんについての保護者アンケート",
+          "teacherAssessment": "{name} さんについての先生のアンケート",
+          "caregiverAssessment": "{name} さんについてのケアする方のアンケート",
+          "therapistAssessment": "{name} さんについてのセラピストのアンケート",
+          "contributorAssessment": "{name} さんについてのアンケート",
+          "generic": "{name} さんのセットアップのタスク"
+        },
+        "statusLines": {
+          "submitted": "送信され、反映されました",
+          "waived": "免除済み — ベースラインはこれを待ちません",
+          "syncFailed": "送信できませんでした。回答はこの端末に安全に保存されています。もう一度お試しください。",
+          "inviteExpired": "招待の期限が切れました。新しく送るか、必須からはずしてください。",
+          "inProgress": "進行中",
+          "policyBlocked": "学校または教育委員会が設定した要件です。",
+          "accessPaused": "アクセスが一時停止中です。誰が戻せるか、アカウント管理者にご確認ください。",
+          "accessRevoked": "アクセスが解除されました。ほかの方を招待するか、必須からはずしてください。",
+          "declined": "辞退されました。必須からはずすか、ほかの方にお願いしてください。",
+          "notRequirementGrade": "受け取りましたが、まだこの要件を満たしていません。",
+          "needsDecision": "あなたの判断が必要",
+          "confirming": "送信済み · 受領を確認中",
+          "notInvited": "まだ招待していません",
+          "acceptedNotStarted": "承諾済み · 未着手",
+          "waitingOnPerson": "お待ちしています — 招待は送信済みです",
+          "claimsAwaitingReview": "承認・修正・却下をお待ちしている項目があります",
+          "done": "完了",
+          "notStarted": "未着手"
+        },
+        "actions": {
+          "resume": "再開",
+          "start": "始める",
+          "invite": "招待",
+          "remind": "リマインドを送る",
+          "resend": "再送",
+          "review": "確認",
+          "make_required": "必須にする",
+          "remove_requirement": "必須からはずす",
+          "waive": "必須からはずす",
+          "replace": "別の方に変更",
+          "revoke": "招待を取り消す",
+          "view": "見る",
+          "edit": "編集"
+        }
+      },
+      "invite": {
+        "states": {
+          "not_invited": "未招待",
+          "sending": "送信中…",
+          "sent": "送信済み",
+          "delivery_failed": "メールが届きませんでした",
+          "accepted": "承諾済み",
+          "accepted_not_started": "承諾済み · 未着手",
+          "in_progress": "進行中",
+          "submitted_confirming": "送信済み · 確認中",
+          "complete": "完了",
+          "declined": "辞退",
+          "expired": "期限切れ",
+          "revoked": "取り消し済み",
+          "suspended": "アクセス一時停止",
+          "seat_limit": "空き枠がありません",
+          "duplicate": "すでにチームにいます"
+        },
+        "actions": {
+          "invite": "招待",
+          "resend": "再送",
+          "remind": "リマインドを送る",
+          "edit_email": "メールアドレスを修正",
+          "copy_link": "招待リンクをコピー",
+          "fresh_invite": "新しい招待を送る",
+          "replace": "別の方に変更",
+          "revoke": "招待を取り消す",
+          "waive": "必須からはずす",
+          "make_required": "必須にする",
+          "remove_requirement": "必須からはずす",
+          "free_seat": "枠を空ける",
+          "add_seats": "枠を追加",
+          "change_role": "役割を変更する",
+          "use_another_email": "別のメールアドレスを使う",
+          "contact_admin": "誰が戻せるか",
+          "view_summary": "要約を見る"
+        }
+      },
+      "states": {
+        "loading": "{name} さんのセットアップ一覧を読み込んでいます",
+        "emptyTitle": "お子さんのことを教えてください",
+        "emptyBody": "お子さんについてのいくつかの質問から、すべてが始まります。コーヒー一杯ほどの時間で、いつでも中断できます。",
+        "emptyCta": "お子さんを追加",
+        "unavailableTitle": "いまセットアップ一覧を読み込めません",
+        "unavailableBody": "失われるものはありません。進捗は AIVO で安全に保管されています。原因はこちら側にあります。",
+        "retry": "もう一度試す"
+      },
+      "setupTitle": "{name} さんのセットアップ",
+      "genericLearner": "お子さん",
+      "openFullList": "一覧をすべて開く"
     }
   },
   "teacher": {
+    "states": {
+      "deniedTitle": "このエリアは別のロール用です",
+      "deniedBody": "お使いのアカウントにはこのエリアへのアクセス権がありません。誤りと思われる場合は、学校のAIVO管理者にお問い合わせください。",
+      "deniedCta": "ホームに戻る"
+    },
     "nav": {
       "home": "ホーム",
       "students": "生徒",
@@ -5722,6 +7082,93 @@
         "pin": "ピン留め",
         "unpin": "ピン解除"
       }
+    },
+    "willTeach": {
+      "title": "授業内容プレビュー",
+      "subtitle": "一人ひとりの生徒が実際に学ぶ内容 — レッスンと同じエンジンで解決されるため、このプレビューが実行時と食い違うことはありません。",
+      "navLink": "授業内容プレビュー",
+      "loading": "生徒を解決中…",
+      "disabledTitle": "授業内容プレビューは有効になっていません",
+      "disabledBody": "このデプロイでは teacherWillTeachPreview フラグがオフです。",
+      "subjectLabel": "教科",
+      "subjects": {
+        "math": "算数",
+        "reading": "読み",
+        "writing": "書き",
+        "science": "理科"
+      },
+      "gradeLabel": "{grade}年生",
+      "emptyTitle": "生徒はまだいません",
+      "emptyBody": "ご家庭が教師接続を承認すると、生徒がここに表示されます。",
+      "degradedLine": "劣化：{reason} — この生徒は誠実なフォールバックから学んでおり、推測ではありません。",
+      "failuresHeading": "{count}名の生徒をいま解決できませんでした"
+    },
+    "assistant": {
+      "entryCta": "AIVO と作成",
+      "disabledTitle": "シラバスアシスタントは無効です",
+      "disabledBody": "これまで通りカリキュラムをアップロード・貼り付け・作成できます — 手動ツールはすべて利用可能です。",
+      "loading": "アシスタントセッションを開始しています…",
+      "sourceIsData": "アップロードされた文書の内容は教材としてのみ扱われ、AIVO への指示にはなりません。",
+      "modelDownComposer": "アシスタントは利用できません — 下書きは安全で、ワークスペースは引き続き使えます。",
+      "sessionClosedComposer": "このセッションは終了しています。ワークスペースから新しく始めてください。",
+      "stages": {
+        "source": "ソース",
+        "understood": "AIVO の理解",
+        "questions": "質問",
+        "proposal": "提案",
+        "standards": "スタンダード",
+        "review": "レビューと公開"
+      },
+      "apply": {
+        "stale": "この提案の作成後に下書きが変更されました。現在の下書きを確認し、AIVO に再修正を依頼してください。",
+        "failed": "変更は適用されませんでした。"
+      },
+      "context": {
+        "draft": "下書き",
+        "draftExists": "実際の下書きバージョンがあります",
+        "openWorkspace": "ワークスペースを開く",
+        "noDraft": "まだ下書きはありません — AIVO が一緒に作成します。",
+        "proposals": "提案",
+        "noProposals": "保留中の提案はありません。",
+        "proposalSummary": "修正提案（{type}）",
+        "neverPublishes": "AIVO は決して公開しません。公開はワークスペースであなたが行います。"
+      },
+      "workbench": {
+        "source": {
+          "title": "ソースの根拠",
+          "loading": "ソースを読み込み中…",
+          "unavailable": "ソースの根拠は現在利用できません。",
+          "noSource": "このセッションにはソース文書が添付されていません。",
+          "noText": "まだテキストは抽出されていません。",
+          "truncated": "長いソースのため冒頭のみ表示しています。",
+          "injectionNotice": "この文書で指示のような箇所が {count} 件検出されました。教材としてのみ扱われ、AIVO への指示にはなりません。",
+          "steps": {
+            "malwareScanStatus": "スキャン",
+            "extractionStatus": "抽出",
+            "parseStatus": "解析"
+          }
+        },
+        "pacing": {
+          "title": "進度プレビュー",
+          "locked": "ロック済み単元",
+          "noConflicts": "最新のシミュレーションにカレンダー競合はありません。"
+        }
+      },
+      "ownership": {
+        "ownedBy": "所有者",
+        "proposedBy": "提案者",
+        "approvedBy": "承認者",
+        "appliesTo": "適用先",
+        "effective": "発効",
+        "you": "あなた(教師)",
+        "aivoDraft": "AIVO ドラフト({count})",
+        "none": "まだありません",
+        "pendingYou": "あなた — 保留中",
+        "applied": "あなた — 適用済み",
+        "currentDraft": "このシラバス案",
+        "notYet": "まだドラフトなし",
+        "onApproval": "承認時"
+      }
     }
   },
   "marketing": {
@@ -5872,11 +7319,6 @@
       "body": "お子さま一人ひとりの素晴らしい個性のために作られた、穏やかな学習環境の喜びを。",
       "cta": "14日間の無料トライアルを始める",
       "subtext": "無料で始める——クレジットカード不要"
-    },
-    "appDownload": {
-      "label": "AIVOモバイルアプリを入手",
-      "appStore": "App Storeでダウンロード",
-      "playStore": "Google Playで手に入れよう"
     },
     "safeSpace": {
       "title": "安心して成長できる場所",
@@ -6250,7 +7692,7 @@
     "pricing": {
       "meta": {
         "title": "AIVO の料金——Free・Pro・Premium・Enterprise プラン",
-        "description": "シンプルな AIVO の料金:2人のチューターと週60分の学習で無料スタート——カードは一切不要。AIVO Pro は学習者1人あたり月額 $39.99、Premium は月額 $59.99 で、どちらもカード登録不要の14日間無料トライアル付き。学校・教育委員会には Enterprise のカスタムプランをご用意。",
+        "description": "シンプルな AIVO の料金:{freeTutors}人のチューターと週{minutes}分の学習で無料スタート——カードは一切不要。AIVO Pro は学習者1人あたり月額 {proPrice}、Premium は月額 {premiumPrice} で、どちらもカード登録不要の{days}日間無料トライアル付き。学校・教育委員会には Enterprise のカスタムプランをご用意。",
         "keywords": "AIVO 料金, 特別支援教育ソフトの料金, 学習アプリの費用, 無料プラン, AIVO Pro, AIVO Premium, 学校・教育委員会向け料金"
       },
       "breadcrumb": "料金",
@@ -6259,107 +7701,19 @@
       "hero": {
         "eyebrow": "料金",
         "title": "ご家庭にも学校にもシンプルなプラン",
-        "sub": "Free なら今すぐ無料で——カードは一切不要です。有料プランには、カード登録不要の14日間無料トライアルが付きます。変更・解約はいつでも可能です。"
+        "sub": "Free なら今すぐ無料で——カードは一切不要です。有料プランには、カード登録不要の{days}日間無料トライアルが付きます。変更・解約はいつでも可能です。"
       },
       "answer": {
         "eyebrow": "要点",
         "q": "AIVO の料金はいくらですか?",
-        "a": "AIVO Freeは永久に0ドル：2人のチューター — Sage（読み書き）とNova（算数）— と週60分の共有学習時間を、クレジットカード登録なしで利用できます。AIVO Proは学習者1人あたり月額39.99ドルで、コアの読み書き＋算数が無制限、さらに選べる2教科が加わります。AIVO Premiumは学習者1人あたり月額59.99ドルで、全16教科と全14のAIチューターが使えます。どのプランも学習者単位です：学習者一人ひとりが自分のサブスクリプションを持ち、学習者は何人でも追加できます。ProとPremiumは、カード登録不要の14日間無料トライアルから始まります。トライアル終了時に、支払い方法を追加して継続するかどうかをご自身で選べます。学校・学区にはカスタムのEnterprise料金をご用意しています。",
+        "a": "AIVO Freeは永久に{freePrice}：{freeTutors}人のチューター — Sage（読み書き）とNova（算数）— と週{minutes}分の共有学習時間を、クレジットカード登録なしで利用できます。AIVO Proは学習者1人あたり月額{proPrice}で、コアの読み書き＋算数が無制限、さらに選べる{proSelectable}教科が加わります。AIVO Premiumは学習者1人あたり月額{premiumPrice}で、全{subjects}教科と全{tutors}のAIチューターが使えます。どのプランも学習者単位です：学習者一人ひとりが自分のサブスクリプションを持ち、学習者は何人でも追加できます。ProとPremiumは、カード登録不要の{days}日間無料トライアルから始まります。トライアル終了時に、支払い方法を追加して継続するかどうかをご自身で選べます。学校・学区にはカスタムのEnterprise料金をご用意しています。",
         "facts": [
-          "Free:2人のチューター(Sage と Nova)、週60分——カードは一切不要",
-          "Pro:$39.99/学習者/月——読み書きと算数・数学が無制限、さらに選べる2教科",
-          "Premium:$59.99/学習者/月——全16教科、14人の AI チューターすべて",
-          "有料プランは14日間の無料トライアル——カード登録不要",
+          "Free:{freeTutors}人のチューター(Sage と Nova)、週{minutes}分——カードは一切不要",
+          "Pro:{proPrice}/学習者/月——読み書きと算数・数学が無制限、さらに選べる{proSelectable}教科",
+          "Premium:{premiumPrice}/学習者/月——全{subjects}教科、{tutors}人の AI チューターすべて",
+          "有料プランは{days}日間の無料トライアル——カード登録不要",
           "Enterprise:学校・教育委員会向けのカスタム料金"
         ]
-      },
-      "popular": "いちばん人気",
-      "tiers": [
-        {
-          "name": "AIVO Free",
-          "plan": "free",
-          "for": "無料で始める",
-          "price": "$0",
-          "per": "",
-          "features": [
-            "学習者プロフィール 1人分",
-            "2人のチューター:Sage(読み書き)と Nova(算数・数学)",
-            "週60分の学習時間(共有)",
-            "進捗ダッシュボード",
-            "クレジットカードは一切不要"
-          ],
-          "cta": "Free で始める",
-          "featured": false
-        },
-        {
-          "name": "AIVO Pro",
-          "plan": "pro",
-          "for": "集中して伸ばしたい方に",
-          "price": "$39.99",
-          "per": "/学習者/月",
-          "features": [
-            "学習者は何人でも追加可能——学習者ごとに課金",
-            "読み書きと算数・数学が無制限",
-            "選べる追加2教科",
-            "14日間の無料トライアル——カード登録不要",
-            "いつでも解約可能"
-          ],
-          "cta": "14日間の無料トライアルを開始",
-          "featured": true
-        },
-        {
-          "name": "AIVO Premium",
-          "plan": "premium",
-          "for": "すべてを解放",
-          "price": "$59.99",
-          "per": "/学習者/月",
-          "features": [
-            "学習者は何人でも追加可能——学習者ごとに課金",
-            "全16教科——14人の AI チューターすべて",
-            "スピーチと社会性・情動学習(SEL)も含む",
-            "14日間の無料トライアル——カード登録不要",
-            "いつでも解約可能"
-          ],
-          "cta": "14日間の無料トライアルを開始",
-          "featured": false
-        },
-        {
-          "name": "AIVO Enterprise",
-          "for": "学校・教育委員会向け",
-          "price": "カスタム",
-          "per": "",
-          "features": [
-            "契約に基づく学習者シート",
-            "SIS 連携と SSO",
-            "教育委員会・学校の管理機能",
-            "コンプライアンスとレポート",
-            "専任のカスタマーサクセス担当"
-          ],
-          "cta": "営業に問い合わせる",
-          "featured": false,
-          "contact": true
-        }
-      ],
-      "addon": {
-        "id": "focus",
-        "eyebrow": "オプションのアドオン",
-        "name": "AIVO Focus",
-        "tagline": "気が散らない AIVO 学習",
-        "description": "AIVO のレッスン・宿題・クイズに集中し続けられるよう、やさしくサポートするフォーカスモードです。各デバイスでできることを正直にお伝えし、罰として使うものではありません。",
-        "price": "$9.99",
-        "per": "/学習者/月",
-        "statements": [
-          "料金は学習者ごと——Focus は学習者ひとりずつの独立したサブスクリプションです",
-          "Free・Pro・Premium で利用できます",
-          "学習内容は一切変わりません——チューター・教科・利用時間の増減なし",
-          "1つのサブスクリプションで、学習者にリンクされた個人デバイスをカバー",
-          "AIVO Pad には Pad 上の Focus が含まれます——追加購入は不要",
-          "Enterprise：学校・学区の契約に含まれる場合に利用できます",
-          "無料トライアルはありません——Focus はすぐに始まります",
-          "いつでも解約可能——基本プランとは独立しています"
-        ],
-        "cta": "AIVO Focus を追加",
-        "learnMore": "AIVO Focus について詳しく"
       },
       "includes": {
         "title": "すべてのプランに含まれるもの",
@@ -6378,12 +7732,12 @@
         "sub": "気になる実務的な詳細を、先にお答えします。",
         "items": [
           {
-            "q": "14日間の無料トライアルはどのような仕組みですか?",
-            "a": "AIVO Pro と AIVO Premium には、カード登録不要の14日間無料トライアルが付いています。トライアル終了時には、支払い方法を追加して継続するかどうかをご自身で選びます——何かが自動的に有料プランへ移行することはありません。Free プランにカードは一切不要です。"
+            "q": "{days}日間の無料トライアルはどのような仕組みですか?",
+            "a": "AIVO Pro と AIVO Premium には、カード登録不要の{days}日間無料トライアルが付いています。トライアル終了時には、支払い方法を追加して継続するかどうかをご自身で選びます——何かが自動的に有料プランへ移行することはありません。Free プランにカードは一切不要です。"
           },
           {
             "q": "クレジットカードは必要ですか?",
-            "a": "Free には不要です——AIVO Free にカードは一切必要ありません。有料プランの14日間無料トライアルにもカードは不要です。トライアル終了時に、継続する場合にのみ支払い方法を追加します。それまでの間は、いつでも「設定 → 請求」から解約できます。"
+            "a": "Free には不要です——AIVO Free にカードは一切必要ありません。有料プランの{days}日間無料トライアルにもカードは不要です。トライアル終了時に、継続する場合にのみ支払い方法を追加します。それまでの間は、いつでも「設定 → 請求」から解約できます。"
           },
           {
             "q": "プランの変更や解約はできますか?",
@@ -6403,14 +7757,50 @@
           }
         ]
       },
-      "disclaimer": "有料プランは14日間の無料トライアル付き——カード登録不要。Free プランにもカードは不要です。",
+      "disclaimer": "有料プランは{days}日間の無料トライアル付き——カード登録不要。Free プランにもカードは不要です。",
       "finalCta": {
         "title": "お子さまに合うプランを見つけましょう",
-        "body": "数分で Free から無料スタート——カード不要——、または Pro / Premium を14日間無料でお試しください。学校・教育委員会の方はチームまでご相談ください。",
+        "body": "数分で Free から無料スタート——カード不要——、または Pro / Premium を{days}日間無料でお試しください。学校・教育委員会の方はチームまでご相談ください。",
         "primary": "無料で始める",
         "primaryHref": "/signup?plan=free",
         "secondary": "チームに相談する",
         "secondaryHref": "/contact"
+      },
+      "household": {
+        "eyebrow": "ご家庭割引",
+        "title": "学習者を追加するほどお得に",
+        "body": "お子さま一人ひとりに、選んだプランの個別の学習者サブスクリプションが作られます。追加学習者割引は、その学習者自身のプラン料金に自動的に適用されます。",
+        "priceOnlyNote": "割引で変わるのは料金だけです。各学習者のプラン、チューター、サポートはそのまま維持されます。",
+        "fullPrice": "通常料金",
+        "save": "{percent}%お得",
+        "positionRow": "学習者 {position}",
+        "estimatorTitle": "ご家庭の合計を見積もる",
+        "estimatorSub": "学習者ごとにプランを選択 — 割引は順番に応じて自動適用されます。",
+        "monthly": "月払い",
+        "annual": "年払い",
+        "learnerLabel": "学習者 {index}",
+        "addLearner": "+ 別の学習者を追加",
+        "removeLearner": "学習者 {index} を削除",
+        "positionPill": "有料学習者 {position}",
+        "positionNote": "有料学習者の順位 {position}。有料学習者の追加や解約で順位は変わることがあります。",
+        "noDiscount": "通常価格",
+        "percentOff": "{percent}%オフ",
+        "totalLabelMonthly": "ご家庭の毎月の合計",
+        "totalLabelAnnual": "ご家庭の年間の合計",
+        "savingsLabel": "ご家庭の割引額",
+        "perMonth": "/月",
+        "perYear": "/年",
+        "totalAria": "ご家庭の合計（{interval}）は {total}。ご家庭の割引額は {savings} です。",
+        "rowAria": "{label}、{plan} の個別学習者サブスクリプション。有料学習者 {position}。通常価格 {list}。追加学習者割引 {percent}%、マイナス {amount}。実額 {net}。",
+        "previewNote": "見積もりの料金はプレビューです。各学習者の正確な料金はチェックアウト時に確定します。",
+        "examplesTitle": "ご家庭の例",
+        "exampleTwoPro": "{plan} の学習者2人",
+        "exampleMixed": "{planA} + {planB}",
+        "examplesNote": "例の合計は、現在のカタログとポリシーに基づき、有料化した順に計算しています。各学習者の正確な料金はお支払い時に確定します。",
+        "familyTotal": "ご家庭の合計",
+        "saves": "{amount} お得",
+        "annualRule": "年払いには {months}か月分の無料が含まれます",
+        "intervalAria": "請求サイクル"
       }
     },
     "tutorsPage": {
@@ -9685,7 +11075,6 @@
         "title": "3つの経路、誠実な価格設定",
         "families": {
           "label": "ご家庭 · 学習者ごと",
-          "mostChosen": "多くのご家庭が選択",
           "degraded": "プランの詳細を読み込んでいます。現在のプランと条件については料金ページをご覧ください。",
           "trial": "{days}日間の無料トライアル · カード登録不要で開始 · いつでもキャンセル可能",
           "annualPending": "月額料金を表示しています。年間チェックアウトが完全に対応した際に年間料金が表示されます。",
@@ -9693,7 +11082,14 @@
             "free": "{tutors}名のチューター · 週{minutes}分のアクティブ時間 · 保護者アカウント1つ",
             "pro": "読み書き＋算数、さらに選べる{selectable}科目 · 時間無制限 · {seats}名のケアチーム",
             "premium": "{tutors}名すべてのチューター、言語療法やSELを含む全科目 · より大きなケアチーム"
-          }
+          },
+          "heading": "学習者ひとりに1つのプラン。家族が増えるほどお得に。",
+          "headingNoDiscount": "学習者ひとりに1つのプラン。学習者は何人でも追加できます。",
+          "support": "学習者ごとに Free・Pro・Premium を選べます。有料の学習者には、有料学習者としての順位に応じて、より大きな家族割引が自動的に適用されます。",
+          "supportNoDiscount": "学習者ごとに Free・Pro・Premium を選べます。学習者一人ひとりが自分のサブスクリプション、チューター、学習の進捗を保持します。",
+          "listPriceTag": "定価 · /学習者/月",
+          "ladderTitle": "家族割引は自動適用",
+          "ctaCompare": "ファミリープランを比較"
         },
         "institutions": {
           "label": "教育機関 · エビデンス優先",
@@ -10316,7 +11712,7 @@
       "familyPricing": {
         "meta": {
           "title": "ご家庭向け料金 | Aivo Learning",
-          "description": "無料で始め、価値を感じたときにアップグレード。正直な条件のAivoファミリープラン：価格や試用の詳細はライブのプランカタログから直接表示されます。"
+          "description": "無料で始め、価値を感じたときにアップグレード。学習者ひとりに1つのプラン、正直な条件：価格、トライアルの詳細、家族割引はライブのプランカタログから直接表示されます。"
         },
         "breadcrumb": "ご家庭向け料金",
         "hero": {
@@ -10325,51 +11721,13 @@
           "lede": "すべてのご家庭が無料プランから始め、お支払いのお話をする前に実際のセッションを体験できます。以下の価格はライブのプランカタログから取得したもので、マーケティング用の文言ではありません。",
           "note": "月額プラン。いつでもキャンセルできます。"
         },
-        "degraded": "プランの詳細を一時的に表示できません。あなたのアカウントに問題はありません。今カタログを読み取れなかっただけで、誤った金額を表示するよりは何も表示しない方がよいと考えています。",
-        "degradedCta": "プランについてお問い合わせください",
-        "mostChosen": "最も選ばれています",
-        "tryFree": "{name}を{days}日間無料でお試しください",
-        "startOn": "{name}で始める",
-        "cardRequired": "試用の開始にはカードが必要です。いつでもキャンセルできます。",
-        "noCardRequired": "カードは不要です。",
-        "sibling": {
-          "title": "きょうだい割引",
-          "body": "お申込み時に承認されたきょうだい割引をご利用いただけます。正確な条件は、プロモーション元から直接、お申込みの画面に記載されます。"
-        },
         "scholarship": {
           "title": "ニーズに応じたご利用支援",
           "body": "資金支援によるご利用プログラムの申請を受け付けています。決定は公表されたスケジュールに従い、申請が無料プランに影響することは一切ありません。"
         },
-        "catalogNote": "料金と体験の条件は、プランカタログのバージョン{version}に基づいて表示されます。このページと決済画面の内容が食い違う場合は、決済画面が正しい情報です。",
         "close": {
           "title": "すべてのご家庭がここから始めます",
           "body": "無料で、実際の学習者プロフィールと実際のセッションが使えます。アップグレードは、効果を実感してから決めてください。"
-        },
-        "plans": {
-          "free": {
-            "points": [
-              "主要教科での適応型セッション",
-              "Aivo適応型ラーナープロファイルのすべての機能",
-              "わかりやすい言葉での進捗サマリー",
-              "サポートする大人へのチーム招待"
-            ]
-          },
-          "pro": {
-            "points": [
-              "毎週の学習時間がさらに充実",
-              "お好きな科目を追加",
-              "目標に沿ったIEP練習と記録",
-              "エクスポート機能付きの詳細レポート"
-            ]
-          },
-          "premium": {
-            "points": [
-              "Aivoの学習時間をフルにご利用いただけます",
-              "すべての教科とすべてのチューター",
-              "コラボレーション用シートの全セット",
-              "優先サポート"
-            ]
-          }
         },
         "sections": [
           {
@@ -11336,6 +12694,88 @@
         ],
         "sections": []
       }
+    },
+    "familyPricing": {
+      "plans": {
+        "free": {
+          "for": "無料で始める",
+          "points": [
+            "主要教科での適応型セッション",
+            "Aivo適応型ラーナープロファイルのすべての機能",
+            "わかりやすい言葉での進捗サマリー",
+            "サポートする大人へのチーム招待"
+          ]
+        },
+        "pro": {
+          "for": "集中して伸ばしたい方に",
+          "points": [
+            "毎週の学習時間がさらに充実",
+            "お好きな科目を追加",
+            "目標に沿ったIEP練習と記録",
+            "エクスポート機能付きの詳細レポート"
+          ]
+        },
+        "premium": {
+          "for": "すべてを解放",
+          "points": [
+            "Aivoの学習時間をフルにご利用いただけます",
+            "すべての教科とすべてのチューター",
+            "コラボレーション用シートの全セット",
+            "優先サポート"
+          ]
+        }
+      },
+      "tryFree": "{name}を{days}日間無料でお試しください",
+      "startOn": "{name}で始める",
+      "cardRequired": "試用の開始にはカードが必要です。いつでもキャンセルできます。",
+      "noCardRequired": "カードは不要です。",
+      "degraded": "プランの詳細を一時的に表示できません。あなたのアカウントに問題はありません。今カタログを読み取れなかっただけで、誤った金額を表示するよりは何も表示しない方がよいと考えています。",
+      "degradedCta": "プランについてお問い合わせください",
+      "catalogNote": "料金と体験の条件は、プランカタログのバージョン{version}に基づいて表示されます。このページと決済画面の内容が食い違う場合は、決済画面が正しい情報です。",
+      "focus": {
+        "eyebrow": "オプションのアドオン",
+        "tagline": "気が散らない AIVO 学習",
+        "description": "AIVO のレッスン・宿題・クイズに集中し続けられるよう、やさしくサポートするフォーカスモードです。各デバイスでできることを正直にお伝えし、罰として使うものではありません。",
+        "statements": [
+          "料金は学習者ごと——Focus は学習者ひとりずつの独立したサブスクリプションです",
+          "Free・Pro・Premium で利用できます",
+          "学習内容は一切変わりません——チューター・教科・利用時間の増減なし",
+          "1つのサブスクリプションで、学習者にリンクされた個人デバイスをカバー",
+          "AIVO Pad には Pad 上の Focus が含まれます——追加購入は不要",
+          "Enterprise：学校・学区の契約に含まれる場合に利用できます",
+          "無料トライアルはありません——Focus はすぐに始まります",
+          "いつでも解約可能——基本プランとは独立しています"
+        ],
+        "cta": "AIVO Focus を追加",
+        "learnMore": "AIVO Focus について詳しく"
+      },
+      "enterprise": {
+        "for": "学校・教育委員会向け",
+        "priceLabel": "カスタム",
+        "features": [
+          "契約に基づく学習者シート",
+          "SIS 連携と SSO",
+          "教育委員会・学校の管理機能",
+          "コンプライアンスとレポート",
+          "専任のカスタマーサクセス担当"
+        ],
+        "cta": "営業に問い合わせる"
+      },
+      "degradedRetry": "もう一度試す",
+      "perLearnerNote": "各プランは学習者1人のみを対象とします。学習者は何人でも追加でき、それぞれが自分のプラン、チューター、進捗、パーソナライズ設定を保持します。",
+      "listNote": "定価 — 家族割引は自動的に適用されます",
+      "perUnitMonth": "/学習者/月",
+      "perUnitYear": "/学習者/年",
+      "annualPending": "月額料金を表示しています。年払いが利用可能になると年額料金が表示されます。"
+    },
+    "appDownload": {
+      "prompt": "アプリのほうがよいですか？iOS または Android で続けられます。",
+      "appStoreShort": "App Store",
+      "playStoreShort": "Google Play",
+      "appStoreAria": "Apple App Store で AIVO Learning をダウンロード",
+      "playStoreAria": "Google Play で AIVO Learning を入手",
+      "footerHeading": "アプリを入手",
+      "drawerHeading": "アプリを入手"
     }
   },
   "team": {
@@ -12772,6 +14212,7 @@
     "nav": {
       "activity": "アクティビティログ",
       "analytics": "分析",
+      "evidence": "エビデンス",
       "billing": "請求",
       "blog": "ブログ",
       "brain": "AIVO Brain",
@@ -14497,6 +15938,82 @@
       "savedAnnounce": "ビュー「{label}」を保存しました",
       "deletedAnnounce": "ビュー「{label}」を削除しました",
       "errorGeneric": "問題が発生しました。もう一度お試しください。"
+    },
+    "readiness": {
+      "title": "レディネスセンター",
+      "subtitle": "クラス同期のサーバー計算による事実：何が接続され、何がマッピングされ、何が古く、何が生徒のクラス準拠レッスンを妨げているか。",
+      "loading": "準備状況を確認中…",
+      "disabledTitle": "レディネスセンターは有効になっていません",
+      "disabledBody": "このデプロイでは districtReadinessCenter フラグがオフです。",
+      "noConnections": "指導プロバイダーの接続はまだありません。",
+      "goToIntegrations": "連携を設定 →",
+      "checklistHeading": "レディネスチェックリスト",
+      "overall": "{total}項目中{ready}項目が準備完了",
+      "generatedAt": "{time} に確認",
+      "columns": {
+        "check": "チェック",
+        "state": "状態",
+        "detail": "サーバー詳細"
+      },
+      "checks": {
+        "provider_auth": "プロバイダー認可",
+        "capabilities": "機能",
+        "course_mappings": "コースのマッピング",
+        "calendar": "学事カレンダー",
+        "curriculum_published": "公開済みカリキュラム",
+        "sync_freshness": "同期の新しさ",
+        "review_backlog": "教師のレビュー滞留",
+        "resolver_health": "リゾルバーの状態",
+        "queue_outbox": "イベントキュー",
+        "rollout": "ロールアウトフラグ",
+        "kill_switch": "キルスイッチ",
+        "program_flags": "プログラム機能フラグ"
+      },
+      "openConsole": "コンソールを開く",
+      "retryFailed": "失敗した同期を再実行",
+      "retrying": "再実行中…",
+      "retryToast": "失敗した{retried}件のリソースを再実行し、{skipped}件をスキップしました。",
+      "retryFailedToast": "再実行を開始できませんでした。もう一度お試しください。",
+      "reconnectHint": "再接続（OAuth）— 連携コンソールで",
+      "convergence": {
+        "heading": "コースの収束",
+        "emptyTitle": "マッピング済みのコースはまだありません",
+        "emptyBody": "連携コンソールでコースのマッピングを確認してください。コースがマッピングされると収束行が表示されます。",
+        "course": "コース",
+        "mapping": "マッピング",
+        "published": "公開",
+        "reviews": "アラインメント",
+        "lastDiff": "直近の収束差分",
+        "publishedYes": "公開済み ✓",
+        "draftPending": "下書きがレビュー待ち",
+        "reviewCounts": "承認{approved} · 補足{supplemental} · 未レビュー{unreviewed}"
+      },
+      "import": {
+        "heading": "学校カレンダーをインポート",
+        "subtitle": "学区のICSまたはCSVエクスポートをアップロードしてください。サーバーが解析し、公開される内容(および理由付きでスキップされた項目)を正確に表示したうえで、手入力と同じカレンダー基盤を通じて公開します。",
+        "district": "学区",
+        "noDistricts": "学区の識別子がまだ登録されていません。先にカリキュラムを公開するか、学区付きで学習者を登録してください。",
+        "name": "カレンダー名",
+        "namePlaceholder": "例: 学区カレンダー 2026–27",
+        "academicYear": "学年度",
+        "fileLabel": "カレンダーファイル(.ics または .csv)",
+        "preview": "プレビュー",
+        "previewing": "解析中…",
+        "publish": "カレンダーを公開",
+        "publishing": "公開中…",
+        "previewSummary": "{format}: 学期 {terms} 件 · 休暇 {breaks} 件 · スキップ {skipped} 件",
+        "previewFailedToast": "ファイルを解析できませんでした",
+        "publishedToast": "カレンダーを公開しました — {flagged} 件のペーシング計画に再調整フラグを設定",
+        "publishFailedToast": "カレンダーの公開に失敗しました",
+        "colName": "名前",
+        "colKind": "種類",
+        "colStart": "開始",
+        "colEnd": "終了",
+        "kindTerm": "学期",
+        "termFallback": "学期 {number}",
+        "breakFallback": "休暇",
+        "skippedHeading": "スキップされた項目(休校ではないもの)"
+      }
     }
   },
   "mobile": {
@@ -14539,7 +16056,8 @@
       "brain": "メインブレイン",
       "badgeLabel": "{label}、新着 {count} 件",
       "classroomSync": "クラス",
-      "classwork": "課題"
+      "classwork": "課題",
+      "work": "わたしの学習"
     },
     "actions": {
       "close": "閉じる",
@@ -15998,6 +17516,7 @@
         "confirmingGooglePlay": "Google Play と確認中…",
         "confirmingAivo": "AIVO と確認中…",
         "storePriceLoading": "ストア価格を読み込み中…",
+        "storePriceUnavailable": "ストア価格を取得できません",
         "introOffer": "初回オファー: {price}",
         "verifyFailedTokenKept": "まだ AIVO で購入を確認できていません。Google Play での支払いは安全です。確認は自動的に再試行されます。",
         "noPreviousPurchasesGoogle": "この Google アカウントに過去の購入は見つかりませんでした。",
@@ -16192,7 +17711,7 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "カリキュラム",
         "curriculumConnectHint": "ウェブ版の AIVO から学校を接続してください——設定が完了すると、このタブは自動的に更新されます。",
-        "curriculumChangeSchoolHint": "学校または所在地の変更は、ウェブ版の AIVO をご利用ください。",
+        "curriculumChangeSchoolHint": "学習コンテキスト(就学形態・学校・教科の担い手)の更新は、Web 版 AIVO をご利用ください。",
         "tabHomework": "宿題",
         "tabGradebook": "成績表",
         "editProfile": "プロフィールを編集",
@@ -16384,7 +17903,9 @@
         "tapToStart": "自分の顔をタップして学習を始めよう！",
         "noProfiles": "まず大人にこの端末でサインインしてもらってください。そうすると、あなたのプロフィールがここに表示されます。",
         "secureBold": "AIVO による安全なサインイン。",
-        "secureRest": " あなたの情報は暗号化され、常に保護されています。"
+        "secureRest": " あなたの情報は暗号化され、常に保護されています。",
+        "persistenceCleared": "この端末に保存されていたサインイン情報をリセットしました。アカウントは安全です。もう一度サインインしてください。",
+        "signingOut": "サインアウトしています…"
       },
       "specialNeeds": {
         "saveError": "そのサポートの試行を保存できませんでした。",
@@ -16678,7 +18199,8 @@
           "webHint": "書類をアップロードして内容を確認するには、ウェブ版のAIVOを開き、オンボーディング → 公式記録 に進んでください。確認が完了すると、この画面が更新されます。",
           "continue": "続ける",
           "skip": "持っていない／今はスキップ"
-        }
+        },
+        "continueToPlan": "プラン選択に進む"
       },
       "homework": {
         "genericError": "うーん、うまくいきませんでした。もう一度試してみましょう。",
@@ -16805,6 +18327,9 @@
         "pendingInvitation": "保留中の招待",
         "accepting": "承認しています…",
         "acceptCta": "承認して評価を行う",
+        "acceptedTitle": "参加しました！🎉",
+        "acceptedSub": "{role}としてのアクセスの設定が完了しました。すぐに始められます。",
+        "acceptedCta": "続ける",
         "declining": "辞退しています…",
         "declineCta": "招待を辞退する",
         "note": "招待した家族があなたのアクセスを管理し、いつでも変更または削除できます。あなたが見られるのは家族が共有した内容のみです。",
@@ -17497,6 +19022,9 @@
       "teacher": "教師",
       "therapist": "セラピスト"
     },
+    "roleSwitcher": {
+      "title": "役割を切り替える"
+    },
     "scenario": {
       "empty": "空",
       "error": "エラー",
@@ -17620,7 +19148,26 @@
         "off": "オフ",
         "signOut": "サインアウト",
         "menu": "メニュー",
-        "supportLevelA11y": "サポートレベル {level}"
+        "supportLevelA11y": "サポートレベル {level}",
+        "setupLink": "わたしの学習設定",
+        "setupLinkSub": "サポートとレッスンの見た目をえらぼう。",
+        "tierName": {
+          "early": "やわらかな草原",
+          "middle": "学びのツリーハウス",
+          "high": "集中スタジオ"
+        },
+        "tierBand": {
+          "early": "K〜5年",
+          "middle": "6〜8年",
+          "high": "9〜12年"
+        },
+        "helps": {
+          "myOwn": "サポートは自分でえらぶ",
+          "aLittle": "少しのサポートがオン",
+          "some": "いくつかのサポートがオン",
+          "aLot": "たくさんのサポートがオン",
+          "every": "すべてのサポートがオン"
+        }
       },
       "roleBits": {
         "generated": "{date} に作成",
@@ -17705,7 +19252,14 @@
       "learnerMeta": {
         "age": "{age}歳",
         "ageUnknown": "年齢未設定",
-        "streak": "{streak}日連続"
+        "streak": "{streak}日連続",
+        "grade": {
+          "range": "{from}〜{to}年生",
+          "single": "{grade}年生",
+          "kindergarten": "幼稚園",
+          "kToTwo": "K〜2年生",
+          "preK": "プレK"
+        }
       }
     },
     "recovery": {
@@ -18716,7 +20270,8 @@
       "openIep": "IEPを開く",
       "reviewIn": "あと{n}日でレビュー",
       "subtitle": "生徒の生きたIEP — AIVOが現在のレベルと目標を最新に保ちます。",
-      "title": "IEPケースロード"
+      "title": "IEPケースロード",
+      "implementationCta": "実施インボックス"
     },
     "exportPdf": "IEPをエクスポート（PDF）",
     "goals": {
@@ -18779,10 +20334,13 @@
         "accepted": "{count}件承認済み",
         "create": "ドラフトIEPを作成",
         "pending": "{count}件をレビュー",
-        "rejected": "{count}件却下済み"
+        "rejected": "{count}件却下済み",
+        "finishBlocked": "{count, plural, other {あと # 件、判断が必要です}}",
+        "finishNoAccepted": "この書類を追加する前に、少なくとも 1 件を承認してください。"
       },
       "source": {
-        "title": "元の文書"
+        "title": "元の文書",
+        "unavailable": "抽出したテキストはこの画面には表示されません。下の各項目が、AIVO が書類の中で見つけた内容を引用しています。"
       },
       "step": {
         "created": "ドラフト作成済み",
@@ -19105,6 +20663,7 @@
       "recoDecline": "断る",
       "recoDecided": "ご判断を記録しました。",
       "noIep": "この学習者の IEP はまだ登録されていません。草案が確認できる状態になり次第お知らせします。",
+      "noIepTitle": "{name} · IEPはまだありません",
       "pickLearner": "学習者を選んでください"
     },
     "caregiverAdvisory": {
@@ -19229,7 +20788,18 @@
           "evidenceGaps": "エビデンスの不足"
         },
         "caseManagerAssigned": "割り当て済み",
-        "openLink": "開く"
+        "openLink": "開く",
+        "assignCta": "ケースマネージャーを割り当て",
+        "caseManagerUnassigned": "ケースマネージャーが必要",
+        "unassignedHeading": "担当一覧 — ケースマネージャーが必要",
+        "unassignedIntro": "計画は登録済みだが有効なケースマネージャーがいない学習者。割り当てると計画固有の権限が作成され、割り当てられた人に通知されます。",
+        "unassignedCount": "未割り当ての学習者 {count, plural, other {# 人}}",
+        "tabsLabel": "ワークスペースのセクション",
+        "tabs": {
+          "overview": "概要",
+          "deadlines": "期限",
+          "caseload": "担当一覧"
+        }
       },
       "providerWorkspace": {
         "title": "提供者ワークスペース",
@@ -19284,6 +20854,45 @@
         "errorBootTitle": "サービスワークスペースを読み込めませんでした",
         "errorUnreachable": "標準化IEPシステムに接続できませんでした。",
         "errorLogGeneric": "このセッションを記録できませんでした。"
+      },
+      "receipt": {
+        "id": "受領証",
+        "authority": "権限の根拠: {basis}"
+      },
+      "gate": {
+        "checksHeading": "準備状況の確認",
+        "checkPassed": "通過",
+        "blockersHeading": "{count, plural, other {# 件の項目}}が有効化を妨げています",
+        "openSection": "{section}を開く →",
+        "sections": {
+          "accommodations": "配慮事項",
+          "services": "サービス",
+          "goals": "目標",
+          "other": "該当するセクション"
+        }
+      },
+      "assignCaseManager": {
+        "title": "最初のケースマネージャーを割り当て · {name}",
+        "titleReassign": "ケースマネージャーを再割り当て · {name}",
+        "intro": "スタッフの一人をこの学習者の計画のケースマネージャーに指名します。あなたの恒久的な学校割り当てがこれを承認し、あなたの氏名とともに記録されます。",
+        "person": "ケースマネージャー",
+        "loadingCandidates": "この学校のスタッフを読み込み中…",
+        "noCandidates": "この学校で利用可能なスタッフ ID がありません",
+        "choose": "スタッフを選択",
+        "caseloadCount": "担当件数 {count}",
+        "effectiveDate": "発効日",
+        "reason": "理由 · 任意",
+        "note": "計画固有の case_manager 権限を作成 · 割り当てられた人に通知 · 監査用受領証を発行。再割り当ては置き換えであり、消去はしません。",
+        "reassignNote": "再割り当てにより、発効日から現在の担当者が置き換えられます — その記録が消去されることはありません。",
+        "personRequired": "誰をケースマネージャーにするか選択してください。",
+        "confirm": "割り当てを確定",
+        "working": "割り当て中…",
+        "cancel": "キャンセル",
+        "failed": "割り当てが完了しませんでした。何も変更されていません。",
+        "success": "ケースマネージャーを割り当てました。",
+        "successCreatedPlan": "ケースマネージャーを割り当てました — この学習者の計画ヘッドを作成しました。",
+        "receiptLabel": "記録済み",
+        "done": "完了"
       }
     },
     "livingCanonical": {
@@ -19581,9 +21190,26 @@
         "blockedByGates": "有効化はブロックされました — 上記のゲートは試行のたびに再評価され、すべて通過する必要があります。",
         "activateFailed": "有効化の呼び出しが完了しませんでした。",
         "activating": "有効化しています…",
-        "activateCta": "バージョン {version} を有効化（発効日を設定します）",
+        "activateCta": "バージョン {version} を有効化",
         "activateCtaNoVersion": "有効化（発効日を設定します）",
-        "activated": "バージョン {version} は有効です — IEPサービスにより記録されました。"
+        "activated": "バージョン {version} は有効です — IEPサービスにより記録されました。",
+        "blockedHeading": "有効化はまだ利用できません — {count, plural, other {# 件の準備確認}}が未完了です。サーバーがこれらを強制します。以下の各項目を解決すると有効化できるようになります。",
+        "reviewCta": "バージョン {version} の有効化を確認する",
+        "reviewHeading": "バージョン {version} を有効化しますか?",
+        "review": {
+          "version": "バージョン",
+          "hash": "コンテンツハッシュ",
+          "effective": "有効期間",
+          "delivers": "配信先",
+          "deliversUnavailable": "責務の件数は有効化まで確認できません",
+          "deliversCount": "スタッフへ{count, plural, other {# 件の責務}}",
+          "replaces": "置き換え",
+          "replacesActive": "現在有効なバージョン — 履歴になります",
+          "replacesNone": "なし — これが最初の有効バージョンです"
+        },
+        "confirmCopy": "バージョン {version}({hash8})を {startDate} から有効化します。これが運用上の法的文書となり、スタッフへ {count} 件の責務を配信します。この操作はあなたの氏名と権限の根拠とともに記録されます。",
+        "goBack": "戻る",
+        "receiptLabel": "有効化済み · {count, plural, other {# 件の責務}}を配信"
       },
       "compare": {
         "loading": "バージョンを読み込んでいます…",
@@ -19963,7 +21589,9 @@
         "fullCaseloadNote": "作成と文書のインポートができます。",
         "deniedTitle": "このホームは教師用です",
         "deniedBody": "教師ホームには、教師本人のクラス名簿とIEPロールが表示されます。閲覧するには教師アカウントでサインインするか、ご自身のロールのホームをご利用ください。",
-        "deniedAction": "自分のホームへ"
+        "deniedAction": "自分のホームへ",
+        "implementationLink": "実施インボックスを開く",
+        "implementationNote": "有効バージョンの責務、受領確認、観察の記録に。"
       },
       "provider": {
         "title": "提供者ホーム",
@@ -19995,6 +21623,161 @@
         "deniedTitle": "このホームはサービス提供者用です",
         "deniedBody": "提供者ホームには、提供者本人の処方サービス、セッション記録、振替台帳が表示されます。閲覧するには担当の提供者としてサインインするか、ご自身のロールのホームをご利用ください。",
         "deniedAction": "自分のホームへ"
+      }
+    },
+    "implement": {
+      "inbox": {
+        "title": "実施",
+        "subtitle": "担当クラスで有効な計画を持つ{active, plural, other {# 人の学習者}} · 名簿上 {roster} 人",
+        "loadErrorTitle": "実施インボックスを読み込めませんでした",
+        "kpi": {
+          "needsAcknowledgment": "受領確認が必要",
+          "assignedMeasures": "あなたが記録する測定",
+          "upcomingMeetings": "今後の会議",
+          "openBlockers": "未解決の障害"
+        },
+        "queueTitle": "優先インボックス",
+        "queueSubtitle": "新規・変更された責務が先、次に回答済みの障害、その後に会議 — すべて有効な法的バージョンに基づきます。",
+        "noRosterTitle": "名簿にまだ学習者がいません",
+        "noRosterBody": "学習者が担当クラスに登録されると、有効な IEP の責務がここに表示されます。",
+        "noActiveTitle": "担当クラスに有効な IEP バージョンがありません",
+        "noActiveBody": "名簿上の学習者に現在有効な IEP バージョンはありません。下書きはここには表示されません。",
+        "allClearTitle": "対応が必要なものはありません",
+        "allClearBody": "すべての責務は受領確認済みで、未解決の障害も今後の会議もありません。",
+        "item": {
+          "acknowledge": {
+            "title": "{count, plural, other {# 件の新しい責務}} · {name}",
+            "detail": "バージョン {version} · {date} に配信",
+            "pill": "受領確認",
+            "cta": "確認して受領する"
+          },
+          "blocker": {
+            "openTitle": "あなたの障害報告は未解決です · {name}",
+            "answeredTitle": "あなたの障害報告に回答がありました · {name}",
+            "receipt": "受領証 {id}",
+            "openPill": "ケースマネージャー待ち",
+            "answeredPill": "要確認",
+            "cta": "回答を確認"
+          },
+          "meeting": {
+            "title": "IEP 会議 · {name}",
+            "detail": "{type} · {date} · あなたが参加",
+            "pill": "会議"
+          }
+        },
+        "learnersTitle": "あなたの学習者",
+        "learnersSubtitle": "有効なバージョン、発効日、担当クラスの文脈のみ — 下書きや内部メモはありません。",
+        "learnerCard": {
+          "version": "バージョン {version} · {date} から有効",
+          "summary": "担当クラスの{accommodations, plural, other {# 件の配慮事項}} · あなたが記録する{measures, plural, other {# 件の測定}}",
+          "open": "開く →"
+        }
+      },
+      "learner": {
+        "revokedTitle": "この学習者の計画にはもうアクセスできません",
+        "revokedBody": "名簿上の関係が終了したか、閲覧していた内容が新しいバージョンに置き換えられました。アクセスが再び付与されるまで何も表示されません。",
+        "backToInbox": "実施インボックスに戻る",
+        "loadErrorTitle": "この学習者の実施ビューを読み込めませんでした",
+        "noActiveTitle": "有効なバージョンがありません",
+        "noActiveBody": "この学習者には現在有効な IEP バージョンがありません。下書きや審議内容はここには表示されません。チームがバージョンを発効させると責務が届きます。",
+        "versionLine": "有効バージョン {version} · {date} から発効",
+        "caseManager": "ケースマネージャー: {name}",
+        "accommodationsHeading": "担当クラスでの配慮事項",
+        "noAccommodationsTitle": "担当クラスの文脈に配慮事項はありません",
+        "noAccommodationsBody": "有効なバージョンには、あなたの環境向けの配慮事項が記載されていません。",
+        "acknowledgedOn": "{date} に受領確認済み",
+        "awaitingAck": "あなたの受領確認待ち",
+        "frequency": "頻度",
+        "settings": "場所",
+        "contexts": "場面",
+        "measuresHeading": "あなたの測定",
+        "noMeasuresTitle": "あなたが記録する測定はありません",
+        "noMeasuresBody": "ケースマネージャーがあなたに割り当てた測定のみここに表示されます。",
+        "measureMeta": "{cadence} · 測定計画 v{version} · 単位: {unit}",
+        "measureNoPlan": "この目標にはまだ測定計画がありません",
+        "lastByMe": "最新: {date} に {value}(あなた)",
+        "corrected": "訂正済み",
+        "noneByMe": "あなたが記録した観察はまだありません",
+        "blockerHeading": "実施できないことがありますか?",
+        "blockerIntro": "理由、緊急度、影響するクラス、暫定的な対応 → ケースマネージャーに通知され、受領証が発行されます。書面の計画は引き続き有効です。",
+        "blockerNoDuties": "このバージョンで報告対象となるあなたの責務はありません。",
+        "blockerState": {
+          "open": "障害は未解決 · ケースマネージャー待ち",
+          "responded": "ケースマネージャーが回答しました",
+          "resolved": "障害は解決済み"
+        },
+        "acknowledge": {
+          "heading": "{count, plural, other {# 件の責務}}があなたの受領確認を待っています",
+          "headingDone": "責務の受領確認済み",
+          "statement": "これはあなたがこれらの責務を受け取り、読んだことを確認するものです。署名、同意、遵守の約束ではありません。",
+          "cta": "受領を確認する",
+          "working": "送信中…",
+          "receiptLabel": "受領済み",
+          "failed": "受領確認が完了しませんでした。何も記録されていません。"
+        },
+        "observation": {
+          "cta": "観察を記録",
+          "receiptLabel": "記録済み",
+          "formLabel": "観察を記録",
+          "date": "日付",
+          "time": "時刻",
+          "setting": "環境",
+          "settings": {
+            "classroom": "教室",
+            "small_group": "少人数グループ",
+            "testing": "テスト",
+            "other": "その他"
+          },
+          "value": "値 — {unit}",
+          "notes": "メモ · 任意",
+          "invalidValue": "値には数値を入力してください。",
+          "notSent": "サービスが確認しませんでした",
+          "draftOnDevice": "この端末に下書きとして保存しました — まだ送信されていません({reason})。準備ができたら再試行してください。何も失われません。",
+          "save": "観察を保存",
+          "sending": "送信中…",
+          "retry": "再試行",
+          "cancel": "キャンセル",
+          "correctionsNote": "入力を間違えましたか? 訂正は記録に追加されます — 何も消去されません。"
+        },
+        "blocker": {
+          "trigger": "これは実施できません",
+          "formLabel": "実施上の障害を報告",
+          "which": "対象の責務",
+          "reasonCode": "理由",
+          "reasons": {
+            "scheduling": "スケジュール",
+            "staffing": "人員",
+            "materials": "教材",
+            "training": "研修",
+            "conflict": "他のニーズとの競合",
+            "safety": "安全",
+            "other": "その他"
+          },
+          "urgency": "緊急度",
+          "urgencies": {
+            "today": "今日",
+            "this_week": "今週",
+            "next_review": "次回の見直しまで"
+          },
+          "context": "影響するクラスまたは環境",
+          "contexts": {
+            "classroom": "教室",
+            "testing": "テスト",
+            "transition": "移行",
+            "related_service": "関連サービス",
+            "other": "その他"
+          },
+          "reason": "妨げになっていること",
+          "reasonRequired": "ケースマネージャーが対応できるよう、妨げになっていることを記入してください。",
+          "mitigation": "暫定的な対応 · 任意",
+          "submit": "ケースマネージャーに通知",
+          "sending": "送信中…",
+          "cancel": "キャンセル",
+          "failed": "報告が完了しませんでした。何も記録されていません。",
+          "confirmationNamed": "ケースマネージャーの {name} に通知しました。可能な範囲で現在の書面の計画を引き続き実施してください — この報告で計画が停止することはありません。",
+          "receiptLabel": "報告済み"
+        },
+        "contentHash": "SHA-256 ハッシュ · {hash}"
       }
     }
   },
@@ -20071,7 +21854,7 @@
       },
       "due": {
         "on": "{day} 提出",
-        "past": "{day} 期限 — まだ提出できます"
+        "past": "{day} まででした、まだ取り組めるよ"
       },
       "source": {
         "ASSIGNED": "割り当て済み",
@@ -20711,7 +22494,8 @@
       "coachDefault": "ご自身で見たことだけを回答してください。",
       "continueCta": "次へ",
       "syncFailedBlockedBody": "ケアチームの記録との同期をまだ確認できていません。今すぐ再試行するか、後ほどお戻りください — 回答は安全に保存されています。",
-      "retrySync": "同期を再試行"
+      "retrySync": "同期を再試行",
+      "contextProjectionFailed": "学習コンテキストをご家族のプロフィールに保存できなかったため、送信されませんでした。もう一度お試しください。"
     },
     "review": {
       "headerTitle": "{name}さんの学習プロフィール",
@@ -20801,6 +22585,13 @@
             "eyebrow": "アクセスプロフィール",
             "title": "{name}さんがいちばん答えやすい方法。",
             "sub": "どの回答方法も完全な回答です。"
+          },
+          "educationContext": {
+            "eyebrow": "学習コンテキスト",
+            "title": "{name}の学びの場について。",
+            "sub": "これが{name}のプランの土台になります:カリキュラムを決める人、学年のリズム、学校とのつながり。確認するのはあなたです — Aivo が推測することはありません。",
+            "info": "カリキュラムハブからいつでも更新できます — アセスメントをやり直す必要はありません。",
+            "coach": "今の状況で答えてください。状況が変わりつつあるなら、「まだわからない」も正直な答えで、何も固定されません。"
           }
         },
         "caregiver": {
@@ -20975,6 +22766,36 @@
             "method": {
               "label": "回答方法",
               "stem": "{name}さんがいちばん楽に質問に答えられる方法は？"
+            }
+          },
+          "educationContext": {
+            "EDU-MODE": {
+              "label": "就学形態",
+              "stem": "{name}は今どのように学んでいますか?"
+            },
+            "EDU-YEAR": {
+              "label": "学年度",
+              "stem": "どの学年度についてですか?"
+            },
+            "EDU-RHYTHM": {
+              "label": "年間リズム",
+              "stem": "{name}の学習年はどんなリズムですか?"
+            },
+            "EDU-FRAME": {
+              "label": "カリキュラム枠組み(任意)",
+              "stem": "特定のカリキュラム枠組みに沿っていますか?"
+            },
+            "EDU-SCHOOL": {
+              "label": "学校とのつながり",
+              "stem": "{name}はどの学校・学区とつながっていますか?"
+            },
+            "EDU-SUBJECTS": {
+              "label": "教科の担い手",
+              "stem": "各教科は学校と家庭のどちらが主導しますか?"
+            },
+            "EDU-CONFIRM": {
+              "label": "確認",
+              "stem": "これは現在の状況に合っていますか?"
             }
           }
         },
@@ -21262,7 +23083,37 @@
         "visual_supports": "視覚支援",
         "reduced_choices": "選択肢を減らす",
         "aac_always_available": "AACを常に利用可能に",
-        "sensory_breaks": "感覚休憩"
+        "sensory_breaks": "感覚休憩",
+        "in_school": "学校に在籍",
+        "homeschool": "ホームスクール",
+        "hybrid": "学校と家庭の併用",
+        "not_in_school": "現在は就学していない",
+        "unknown": "まだわからない",
+        "traditional_year": "従来型の学年",
+        "year_round": "通年制",
+        "semesters": "2学期制",
+        "trimesters": "3学期制",
+        "quarters": "4学期制",
+        "custom_cycles": "独自のサイクル",
+        "rolling": "ローリング — 固定学期なし",
+        "us_common_core": "コモンコア(米国)",
+        "state_standards": "州の基準",
+        "uk_national_curriculum": "英国ナショナルカリキュラム",
+        "ib": "国際バカロレア(IB)",
+        "classical": "クラシカル教育",
+        "charlotte_mason": "シャーロット・メイソン",
+        "montessori": "モンテッソーリ",
+        "unit_studies": "ユニットスタディ",
+        "eclectic": "折衷式 — 組み合わせ",
+        "confirm_accurate": "はい — 正確であることを確認します",
+        "math": "算数・数学",
+        "reading": "読解",
+        "writing": "作文",
+        "science": "理科",
+        "social_studies": "社会",
+        "arts": "芸術",
+        "world_languages": "外国語",
+        "physical_education": "体育"
       },
       "settings": {
         "home": "家庭",
@@ -21299,6 +23150,18 @@
         "steps": "一つずつの手助けがあれば",
         "physical": "身体的なサポートがあれば"
       }
+    },
+    "educationSection": {
+      "schoolUnsure": "わからない — いったんスキップ",
+      "schoolNaNote": "この選択に学校とのつながりは不要です。Aivo が学校関連の質問をすることはなく、ここで学校準拠をうたうこともありません。",
+      "subjectsHint": "各教科の担い手をタップしてください。提供者やプログラムは後でカリキュラムハブで調整できます — 再度たずねられることはありません。",
+      "subjectsProgress": "{total}教科中{mapped}教科を設定済み",
+      "subjectSchool": "学校",
+      "subjectHome": "家庭",
+      "confirmLabel": "これが現在の状況を反映していることを確認します。",
+      "notReady": "まだ確認する準備ができていません",
+      "confirmHint": "確認すると、Aivo はこのコンテキストに基づいて計画できます。まだなら、確認するまで「未確認」と明示されます — 推測はしません。",
+      "needsAnswer": "回答が必要です"
     }
   },
   "nav": {
@@ -21363,6 +23226,37 @@
     },
     "restricted": {
       "body": "この部分は共有されていません。"
+    },
+    "curriculum": {
+      "READY_SCHOOL_SYNC": "クラスの計画と同期済み",
+      "READY_LMS_FOCUS": "クラス課題を優先",
+      "READY_PUBLISHED_CURRICULUM": "公開済み",
+      "HOLIDAY_PREP": "休み — 復習モード",
+      "SUMMER_BRIDGE": "サマーブリッジ",
+      "STALE": "古くなっています",
+      "PENDING_REVIEW": "レビュー待ち",
+      "SCHEDULED": "予約済み",
+      "EXPIRED": "期限切れ",
+      "NO_AUTHORITATIVE_SOURCE": "クラスの計画がありません",
+      "RESOLVER_UNAVAILABLE": "計画の確認ができません",
+      "CALENDAR_MISSING": "カレンダーがありません",
+      "FEATURE_DISABLED": "無効です",
+      "PERMISSION_DENIED": "アクセス権がありません",
+      "PARTIAL_FAILURE": "一部のみ読み込み",
+      "MAPPING_CONFLICT": "マッピングの競合",
+      "SOURCE_DISPUTED": "ソースに異議あり",
+      "SOURCE_REVOKED": "ソースが取り消されました",
+      "SYNCING": "同期中",
+      "IDLE": "最新です",
+      "ERROR": "同期エラー",
+      "REAUTH_NEEDED": "再接続が必要",
+      "HOLIDAY_PLAN_DRAFT": "下書き",
+      "HOLIDAY_PLAN_APPROVED": "承認済み",
+      "HOLIDAY_PLAN_ACTIVE": "実施中",
+      "HOLIDAY_PLAN_PAUSED": "一時停止中",
+      "HOLIDAY_PLAN_ENDED": "終了",
+      "OFFLINE_WITH_CACHED_PLAN": "オフライン — 計画を保存済み",
+      "OFFLINE_WITH_UNSYNCED_CHANGE": "オフライン — あとで送信"
     },
     "data": {
       "live": "最新",
@@ -22167,6 +24061,133 @@
       "pace_slow": "ゆっくり着実に",
       "pace_steady": "ちょうどよい中間のペース",
       "pace_fast": "テンポよく — どんどん進もう"
+    }
+  },
+  "provenance": {
+    "learner": {
+      "schoolPlan": "学校の計画から",
+      "standards": "学年の基準に合わせています",
+      "homeschool": "ホームスクールの計画から",
+      "gradeLevel": "学年に合わせて選びました",
+      "gradeLevelWithGrade": "学年に合わせて選びました · {grade}年生",
+      "holidayPlan": "休みの計画から",
+      "summerBridge": "来年の計画から"
+    },
+    "freshness": {
+      "today": "今日確認済み",
+      "daysAgo": "{days, plural, other {# 日前に確認}}",
+      "staleDaysAgo": "{days, plural, other {最終確認は # 日前}}"
+    },
+    "staff": {
+      "published": "{date} に公開"
+    }
+  },
+  "assistant": {
+    "shared": {
+      "authority": {
+        "ai": "AI の提案",
+        "verified": "システム検証済み",
+        "human": "あなたの決定",
+        "inferred": "要確認",
+        "missing": "未入力",
+        "conflict": "競合"
+      },
+      "receipt": {
+        "saved": "保存済み",
+        "version": "バージョン {version}",
+        "changes": "{count} 件の変更",
+        "view": "表示"
+      },
+      "fallback": {
+        "MODEL_UNAVAILABLE": {
+          "title": "アシスタントは現在利用できません",
+          "body": "セッションと下書きは安全です。すべて手動で引き続き使えます。"
+        },
+        "SERVICE_UNAVAILABLE": {
+          "title": "計画サービスに接続できませんでした",
+          "body": "何も失われていません。再試行するか、手動で続けてください。"
+        },
+        "SESSION_EXPIRED": {
+          "title": "このアシスタントセッションは期限切れです",
+          "body": "保存済みの下書きはそのままです。新しいセッションを始めるか、手動で続けてください。"
+        },
+        "FEATURE_DISABLED": {
+          "title": "アシスタントは無効です",
+          "body": "手動のワークフローは完全に利用できます。"
+        },
+        "retry": "再試行",
+        "manual": "手動で続ける"
+      },
+      "shell": {
+        "teacherTitle": "AIVO シラバスビルダー",
+        "parentTitle": "AIVO 休暇学習プランナー",
+        "context": "詳細",
+        "exit": "終了"
+      },
+      "conversation": {
+        "history": "会話履歴",
+        "thinking": "AIVO が処理中…",
+        "inputLabel": "アシスタントへのメッセージ",
+        "placeholder": "回答やリクエストを入力…",
+        "send": "送信"
+      },
+      "question": {
+        "change": "変更",
+        "answer": "回答"
+      },
+      "actionCard": {
+        "missingReceipt": "この変更にはサーバーの受領記録がないため、保存は確認されていません。"
+      },
+      "facts": {
+        "title": "タイトル",
+        "subject": "教科",
+        "grade_range": "学年",
+        "academic_year": "学年度",
+        "term_count": "学期数",
+        "units": "単元",
+        "objectives": "学習目標",
+        "standards": "スタンダード",
+        "pacing_dates": "進度日程",
+        "school_calendar": "学校カレンダー"
+      },
+      "proposal": {
+        "title": "提案された変更",
+        "apply": "この変更を適用",
+        "applying": "適用中…",
+        "discard": "破棄",
+        "nothingUntilApply": "適用するまで何も変わりません。"
+      },
+      "actions": {
+        "missingInfo": "まだ必要な情報",
+        "sourceSummary": "AIVO の理解",
+        "proposal": "提案",
+        "workloadWarning": "負荷の警告",
+        "update": "更新",
+        "present_standard_validation": "スタンダード確認",
+        "present_pacing_preview": "進度プレビュー",
+        "present_teaching_preview": "AIVO が教える内容",
+        "present_learning_priorities": "学習の優先事項",
+        "present_break": "検証済みの休暇",
+        "present_active_plan_summary": "計画の進捗",
+        "present_ready_for_review": "レビュー待ち",
+        "present_ready_for_approval": "承認待ち"
+      },
+      "educationContext": {
+        "title": "学習コンテキスト",
+        "incomplete": "まだ完全には確認されていません — アシスタントは確認済みの情報のみを使い、再度たずねることはありません。未確定:{facts}。",
+        "editorCta": "学習コンテキストを更新",
+        "facts": {
+          "schooling_mode": "就学形態",
+          "affiliation": "学校とのつながり",
+          "subject_sources": "教科の担い手",
+          "academic_year": "学年度",
+          "curriculum_framework": "カリキュラム枠組み",
+          "schedule_rhythm": "年間リズム"
+        }
+      },
+      "ownership": {
+        "title": "オーナーシップ"
+      }
     }
   },
   "teacherAdaptive": {

@@ -143,7 +143,13 @@ describe("POST /api/subject-brain/misconceptions/evidence", () => {
   });
 
   it("503s when no repository is configured (no DATABASE_URL, none injected)", async () => {
+    // The runner's shell may carry a DATABASE_URL (e.g. a local Postgres
+    // used by other suites); this case is specifically about the UNBOUND
+    // posture, so clear it for the app under test.
+    const priorDatabaseUrl = process.env.DATABASE_URL;
+    delete process.env.DATABASE_URL;
     const app = await buildApp({});
+    if (priorDatabaseUrl !== undefined) process.env.DATABASE_URL = priorDatabaseUrl;
     const res = await app.inject({
       method: "POST",
       url: "/api/subject-brain/misconceptions/evidence",

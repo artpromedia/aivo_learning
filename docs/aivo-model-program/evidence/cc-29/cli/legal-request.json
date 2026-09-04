@@ -1,0 +1,52 @@
+{
+  "exitCode": 0,
+  "result": {
+    "command": "legal-request",
+    "decisionsRecorded": 0,
+    "requests": {
+      "ministral-3-8b-base-2512": {
+        "decision": null,
+        "openFindings": [
+          "no-standalone-license-file-in-snapshot: the licence role was satisfied by the frozen model card's front-matter declaration; review basis is the canonical SPDX text plus the frozen card",
+          "no-NOTICE-file-upstream: \u00a74(d) does not attach unless one appears",
+          "model-card-front-matter-carries-extra_gated_description: a privacy-policy reference without gating \u2014 confirm no click-through terms apply",
+          "ladder-reviewers-not-distinct: the existing legal rung was signed by the security reviewer; a DISTINCT legal reviewer must sign for license_reviewed to stand",
+          "ladder-signatures-unverifiable-here: BLOCKED_REAL_ENV (no program key in this environment)"
+        ],
+        "path": "docs/aivo-model-program/evidence/cc-29/legal-review-requests/ministral-3-8b-base-2512.legal-review-request.json",
+        "requestDigest": "sha256:da638bb7c8bd90fd579ea2ff3d190c4905ac59ebe4d92de61917cd92ef164520"
+      },
+      "ministral-3-8b-instruct-2512": {
+        "decision": null,
+        "openFindings": [
+          "no-frozen-snapshot: legal review must run over the FROZEN licence text",
+          "no-NOTICE-file-upstream: \u00a74(d) does not attach unless one appears",
+          "model-card-front-matter-carries-extra_gated_description: a privacy-policy reference without gating \u2014 confirm no click-through terms apply",
+          "upstream-weights-are-quantized:fp8: the redistributed form of any derived weights is itself a Derivative Work of a quantized Work"
+        ],
+        "path": "docs/aivo-model-program/evidence/cc-29/legal-review-requests/ministral-3-8b-instruct-2512.legal-review-request.json",
+        "requestDigest": "sha256:44c472734ab734f8c754db45cb17fec2abaf891f3ff12f7bddf762c9048b7328"
+      },
+      "qwen3.5-9b": {
+        "decision": null,
+        "openFindings": [
+          "no-frozen-snapshot: legal review must run over the FROZEN licence text",
+          "no-NOTICE-file-upstream: \u00a74(d) does not attach unless one appears"
+        ],
+        "path": "docs/aivo-model-program/evidence/cc-29/legal-review-requests/qwen3.5-9b.legal-review-request.json",
+        "requestDigest": "sha256:4f8a896b3bef970b4831cede0fceac55d1e868ccd417f9e3473174074ce1353b"
+      },
+      "qwen3.5-9b-base": {
+        "decision": null,
+        "openFindings": [
+          "no-NOTICE-file-upstream: \u00a74(d) does not attach unless one appears",
+          "ladder-reviewers-not-distinct: the existing legal rung was signed by the security reviewer; a DISTINCT legal reviewer must sign for license_reviewed to stand",
+          "ladder-signatures-unverifiable-here: BLOCKED_REAL_ENV (no program key in this environment)"
+        ],
+        "path": "docs/aivo-model-program/evidence/cc-29/legal-review-requests/qwen3.5-9b-base.legal-review-request.json",
+        "requestDigest": "sha256:4174b945cb8d9aff3ac68cce3bc331fdac623d38418858d206b3f9c45a62625c"
+      }
+    }
+  },
+  "stderr": ""
+}

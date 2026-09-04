@@ -1,0 +1,1 @@
+BLOCKED_REAL_ENV: no AIVO_TRAINING_RECEIPT_KEY_V<N> in the environment. An approval is a signature; export the key in YOUR shell and re-run. Nothing was written.

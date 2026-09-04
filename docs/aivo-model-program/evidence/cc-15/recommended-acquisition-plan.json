@@ -1,0 +1,150 @@
+{
+  "mission": "CC-15",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-02T00:41:55Z",
+  "status": "NOT_APPROVED — requires CC-23 human approval",
+  "governingGates": [
+    "CC-11 raw-zone download gate: nothing may be fetched into the raw zone before a complete card AND a signed two-person decision exist (TRAINING_SOURCE_CARD.md §6).",
+    "Collections enter a manifest only when every known descendant is eligible or listed in excludedSourceIds; HOLD/REJECTED descendants must be excluded by id.",
+    "robots.txt / Content-Signal directives are respected: /download and *.pdf on australiancurriculum.edu.au and every host publishing 'ai-train=no' are never crawled; such content is obtained only through an agreed channel.",
+    "All byte/item figures below are ESTIMATES unless labelled measured (retrieved byte length)."
+  ],
+  "firstWave": {
+    "scope": "Australia only — Tasmania DECYP curriculum page as a single CC BY 4.0 server-rendered document (measured 125,386 bytes). Nothing from ACARA, Canada or New Zealand enters wave 1: no other card is TRAINING_CANDIDATE.",
+    "priority": "P0",
+    "items": [
+      {
+        "sourceId": "au-tas-decyp-curriculum",
+        "state": "TRAINING_CANDIDATE (suggestion) — awaiting two-person decision; termsEffectiveFrom is the observed terms-page dateModified (reviewers must confirm)",
+        "language": "en-AU",
+        "gradeBand": "Birth – Year 12 (framework description)",
+        "domain": "cross-curricular",
+        "bytesMeasured": 125386,
+        "note": "single server-rendered page (measured 125,386 bytes; ~13.6 KB text); the only images are Tasmanian Government logos (excluded); linked EYLF/TASC/ACARA documents are separate rights owners and are excluded"
+      }
+    ],
+    "balance": {
+      "gradeBands": "Birth – Year 12 framework description only (one page) — no grade-band balance achievable in wave 1",
+      "domains": "cross-curricular framework description only — no domain balance achievable in wave 1",
+      "languages": "en-AU only (no fr-CA / mi source is a candidate)"
+    },
+    "rateLimits": {
+      "decyp.tas.gov.au": "single page, single request; stop on any 403/429"
+    },
+    "stopConditions": [
+      "any HTTP 403/429 or challenge page",
+      "any change of the Copyright and Disclaimer page digest (new evidence revision → review re-opens)",
+      "any element found with an Excluded-Material indication or a third-party credit not already excluded by id",
+      "raw-zone gate refusal",
+      "cumulative bytes > 1 MB (single page ceiling)"
+    ]
+  },
+  "laterWaves": [
+    {
+      "wave": 2,
+      "scope": "ACARA Australian Curriculum Version 9.0 F-10 (CC BY 4.0) — ONLY after (a) an item-level third-party/Excluded-Materials list or the MRAC RDF/JSON-LD files are obtained through an ACARA channel and (b) rendered curriculum content is retrieved as a new evidence revision so contentSha256 identifies curriculum text; then two-person review. Starting with Mathematics and English F-10, then Science and HASS.",
+      "priority": "P0 once unblocked",
+      "cards": [
+        "au-acara-australian-curriculum-v9-0",
+        "au-acara-v9-0-mathematics-foundation-year"
+      ],
+      "items": [
+        {
+          "sourceId": "au-acara-australian-curriculum-v9-0",
+          "state": "HOLD_RIGHTS_UNCLEAR (suggestion) — inline third-party markers unobserved on client-rendered pages; item-level list required",
+          "language": "en-AU",
+          "gradeBand": "Foundation – Year 10",
+          "domain": "all learning areas (phase 1: mathematics, English)",
+          "itemsEstimate": {
+            "value": 800,
+            "unit": "F-10 learning-area/year-level pages",
+            "basis": "ESTIMATE: 8 learning areas × ~11 year levels × sub-strands/subjects (e.g. Technologies, The Arts, HASS, Languages have several subjects); not measured — the SPA renders content client-side, so counts must be taken from MRAC/downloads once obtained through the ACARA channel"
+          },
+          "bytesEstimate": {
+            "value": 45000000,
+            "unit": "bytes of HTML as served",
+            "basis": "ESTIMATE: ~800 pages × ~55 KB (measured: the Mathematics Foundation page was 52,480 bytes as served) — content text after stripping will be far smaller"
+          },
+          "measured": {
+            "homePageBytes": 82485,
+            "mathematicsFoundationPageBytes": 52480,
+            "copyrightPageBytes": 102816
+          },
+          "acquisitionRoute": "HTML pages only (robots allows /content/acara-curriculum/au/en/); preferred route is the MRAC RDF/JSON-LD files or the Excel/Word downloads obtained from ACARA under a recorded agreement (Scootle host and /download are not crawlable)",
+          "exclusionsToApplyById": [
+            "au-acara-v9-0-downloads (REJECTED for crawl)",
+            "au-acara-machine-readable-australian-curriculum-v9-0 (HOLD)",
+            "every element indicated as third-party",
+            "photographs/videos/teacher-support resources (Excluded Materials)",
+            "National Literacy Learning Progressions (CC BY-NC 4.0)"
+          ]
+        },
+        {
+          "sourceId": "au-acara-v9-0-mathematics-foundation-year",
+          "state": "HOLD_RIGHTS_UNCLEAR (suggestion) — retrieved bytes are a client-rendered shell (0 'AC9' codes); contentSha256 does not identify curriculum text",
+          "language": "en-AU",
+          "gradeBand": "Foundation",
+          "domain": "mathematics",
+          "bytesMeasured": 52480,
+          "note": "first document; content descriptions are rendered client-side — extraction must use MRAC/downloads or a headless render approved by legal"
+        }
+      ],
+      "balance": {
+        "gradeBands": "F-10 evenly across year levels; no senior-secondary",
+        "domains": "mathematics and English first, then science, HASS, technologies, the arts, HPE, languages",
+        "languages": "en-AU"
+      },
+      "rateLimits": {
+        "australiancurriculum.edu.au": "≤ 1 request / 2 s, single worker, honour Crawl-delay if declared (none declared), stop on any 403/429"
+      },
+      "stopConditions": [
+        "any HTTP 403/429 or challenge page",
+        "any change of the copyright page digest (new evidence revision → review re-opens)",
+        "any element found without a clear ACARA/third-party marker",
+        "raw-zone gate refusal",
+        "cumulative bytes > 60 MB (estimate ceiling)"
+      ]
+    },
+    {
+      "wave": 3,
+      "scope": "Manitoba (OpenMB) and Alberta open.alberta.ca OGL-Alberta publications — after CC-11 adds/maps the identifiers and the King's Printers confirm coverage of curriculum documents and generative-model training",
+      "priority": "P1",
+      "cards": [
+        "ca-mb-education-curriculum-en",
+        "ca-mb-education-curriculum-fr",
+        "ca-ab-education-open-government-publications-ogla"
+      ],
+      "estimate": {
+        "value": 250,
+        "unit": "publications",
+        "basis": "ESTIMATE from the open.alberta.ca facet count (252 OGL-Alberta results) — Manitoba count not measured"
+      }
+    },
+    {
+      "wave": 4,
+      "scope": "Kauwhata Reo (CC BY 3.0 NZ) Māori-medium resources and NZQA CC BY materials — after effective-date evidence, allowlist decision for CC-BY-3.0, item-level attribution review and native-speaker curriculum review",
+      "priority": "P1 (language balance: mi)",
+      "cards": [
+        "nz-moe-kauwhata-reo",
+        "nz-nzqa-ncea-materials"
+      ]
+    },
+    {
+      "wave": 5,
+      "scope": "Blocked authorities after outreach (QC, BC, ON, NS, NB, NL, NT, NU, YT, PE; NSW, VIC, QLD, WA, SA, ACT, NT; NZ Tāhūrangi/TKI) — only as commercial-grant evidence versions",
+      "priority": "P2",
+      "cards": "see rights-blockers.json"
+    }
+  ],
+  "explicitlyExcludedFromEveryWave": [
+    "ca-tvo-learn",
+    "ca-openschoolbc-resources",
+    "ca-bccampus-open-collection (until obtained through an agreed channel)",
+    "au-acara-australian-curriculum-v8-4 (crawl forbidden by Content-Signal)",
+    "au-vic-vcaa-* (CC BY-NC)",
+    "au-nsw-nesa-nsw-curriculum",
+    "au-sa-sace-board-publications",
+    "nz-moe-education-govt-nz (CC BY-NC)"
+  ],
+  "reviewFixNote": "Review fix 2026-09-02: ACARA Version 9.0 was removed from wave 1 because its cards fell to HOLD_RIGHTS_UNCLEAR (third-party markers unobservable in the retrieved client-rendered shells); wave 1 is now the Tasmania DECYP page only — a pipeline proof, not a balanced training corpus. Status unchanged: NOT_APPROVED — requires CC-23 human approval."
+}

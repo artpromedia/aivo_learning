@@ -376,8 +376,43 @@
     {
       "idx": 53,
       "version": "7",
+      "when": 1787616200000,
+      "tag": "0053_learner_analytics",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1787616300000,
+      "tag": "0054_quiz_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1787616400000,
+      "tag": "0055_learner_accessibility_prefs",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1787616500000,
+      "tag": "0056_focus_release_verification",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1787616600000,
+      "tag": "0057_learner_analytics_cohorts",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
       "when": 1787820984901,
-      "tag": "0053_adaptive_plan",
+      "tag": "0058_adaptive_plan",
       "breakpoints": true
     }
   ]

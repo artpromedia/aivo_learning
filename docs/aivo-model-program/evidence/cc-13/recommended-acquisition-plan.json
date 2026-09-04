@@ -1,0 +1,273 @@
+{
+ "status": "NOT_APPROVED — requires CC-23 human approval",
+ "generatedAtUtc": "2026-09-02T01:41:05Z",
+ "scope": "bounded first wave; discovery estimates only; no bytes fetched beyond single-page terms/landing evidence, one 2.69 MB CCSS ELA PDF and — fix pass 2026-09-02 — one single-file fetch per Project Gutenberg item (30 canonical UTF-8 text files, 14,993,651 B in total, to establish content fingerprints; retained only in the discovery scratchpad, NOT committed, NOT a corpus download)",
+ "estimationBasis": {
+  "gutenberg": "raw bytes MEASURED on 2026-09-02: the 30 canonical UTF-8 text files sum to 14,993,651 B (per-item contentLength on each pg-ebook card; largest 1388843 B). Stripped-payload bytes remain an ESTIMATE: raw minus the PG header/footer boilerplate (≈ 18–20 KB per file) ≈ 14,423,651 B (±5%)",
+  "im_first_edition": "IM K–12 first edition at im.kendallhunt.com: sample teacher lesson pages measured at 49,722 B (K-5), 250,815 B (6–8, includes unit navigation) and 65,447 B (HS) of HTML; assuming ~180 lessons per grade band × 3 bands × ~60 KB text after HTML stripping ≈ 30–40 MB of text (order-of-magnitude estimate, not measured)",
+  "ccss": "corestandards.org PDFs HEAD-checked: ELA 1,663,111 B + Math 1,242,082 B (ADA editions 2,691,685 B + 666,113 B); vendored CSP JSON in-repo: 14 files ≈ 1.5 MB (ela-grade-1.json 100,797 B …) — REFERENCE ONLY, not training bytes",
+  "federal": "not estimated — item-level review must precede any count",
+  "states": "not estimated — nothing licensed; standards PDFs are typically 0.5–5 MB per subject (order of magnitude from the CCSS PDFs), REFERENCE ONLY"
+ },
+ "waves": [
+  {
+   "priority": "P0",
+   "name": "Project Gutenberg public-domain K-12 literature and science (30 carded items)",
+   "cards": [
+    "pg-ebook-1",
+    "pg-ebook-11",
+    "pg-ebook-113",
+    "pg-ebook-12",
+    "pg-ebook-120",
+    "pg-ebook-1228",
+    "pg-ebook-1257",
+    "pg-ebook-1342",
+    "pg-ebook-1400",
+    "pg-ebook-14474",
+    "pg-ebook-16",
+    "pg-ebook-1661",
+    "pg-ebook-1952",
+    "pg-ebook-19942",
+    "pg-ebook-205",
+    "pg-ebook-21",
+    "pg-ebook-215",
+    "pg-ebook-236",
+    "pg-ebook-2591",
+    "pg-ebook-2701",
+    "pg-ebook-2781",
+    "pg-ebook-289",
+    "pg-ebook-45",
+    "pg-ebook-5",
+    "pg-ebook-514",
+    "pg-ebook-55",
+    "pg-ebook-74",
+    "pg-ebook-76",
+    "pg-ebook-84",
+    "pg-ebook-98"
+   ],
+   "collectionCard": "pg-public-domain-k12-literature",
+   "estimatedItems": 30,
+   "estimatedBytes": 14993651,
+   "estimateLabel": "MEASURED raw bytes (30 text files fetched once on 2026-09-02, basis: estimationBasis.gutenberg); stripped-payload bytes ESTIMATE ≈ 14,423,651 B",
+   "bindingRule": "Each pg-ebook card pins version = pg-<id>-text-<bibrec 'Last Update'> and contentSha256 = sha256 of assetUrl (https://www.gutenberg.org/cache/epub/<id>/pg<id>.txt, raw, PG boilerplate included). Before any manifest binding the acquisition MUST (1) re-read the bibrec 'Last Update' and compare it with the card version, (2) compare the fetched bytes' sha256 with retrievalEvidence.contentSha256; ANY difference = a new card revision (new version / new evidence digest) and a re-opened two-person review — never a manifest bound to the old card. The manifest's provenance.url = assetUrl and provenance.contentSha256 = the RAW digest; the stripped-payload digest is recorded separately in the acquisition ledger (the DB manifest gate binds to the card's raw digest).",
+   "gradeBandBalance": {
+    "K-5": "reading-ease 5th–6th grade items: Alice (11), Looking-Glass (12), Peter Pan (16), Aesop (21), Anne of Green Gables (45), Oz (55), Secret Garden (113), Jungle Book (236), Just So Stories (2781), Grimms' (2591), Yellow Wallpaper (1952 — content review for grade placement)",
+    "6-8": "Tom Sawyer (74), Huck Finn (76 — content/sensitivity review), Treasure Island (120), Wind in the Willows (289), Little Women (514), Call of the Wild (215), Three Musketeers (1257), Sherlock Holmes (1661), Great Expectations (1400), Tale of Two Cities (98), Moby Dick (2701), Candide (19942 — HS)",
+    "9-12": "Pride and Prejudice (1342), Frankenstein (84), Walden/Civil Disobedience (205), Origin of Species (1228), Chemical History of a Candle (14474), Declaration of Independence (1), U.S. Constitution (5)"
+   },
+   "domainBalance": {
+    "reading": 26,
+    "writing": 26,
+    "science": 2,
+    "social-studies": 3,
+    "speech": 0,
+    "math": 0,
+    "note": "PG wave covers reading/writing (+ science #1228/#14474, civics #1/#5); it does not cover math, coding, arts, music, PE, SEL, world-languages or executive-function — those domains stay unbalanced until licensed sources exist"
+   },
+   "languageBalance": {
+    "en": 30,
+    "other": 0
+   },
+   "acquisitionMethod": "Fetch exactly assetUrl (https://www.gutenberg.org/cache/epub/<id>/pg<id>.txt — the URL ml/scripts/acquire_licensed_corpus.py already uses and the URL whose bytes the card fingerprints) as ≤ 30 single-file GETs, one pass, ≤ 1 request / 3 s, identified User-Agent — the same profile used for the discovery fingerprints (PG's documented harvester profile is wget -w 2). If PG's operator asks for the harvester/mirror path instead, use it and verify that the mirror bytes match the carded sha256 before binding (a differing digest is a new card revision). Then strip PG header/footer boilerplate (strip_pg_boilerplate) and keep the raw sha256 + the stripped header text + the bibrec sha256 as attribution evidence; verify each item's 'Rights' in pg_catalog.csv (public domain, CC0 catalog data) before ingest",
+   "rateLimit": "≤ 1 request / 3 s, single worker, ≤ 30 files total, one pass",
+   "stopConditions": [
+    "any item whose bibrec/catalog rights field is not 'Public domain in the USA'",
+    "HTTP 403/429 or an IP block notice",
+    "sha256 of a fetched text differs from the card's retrievalEvidence.contentSha256, or the bibrec 'Last Update' differs from the card version (new card revision → re-review; no manifest binding)",
+    "PG boilerplate markers not found (item skipped, per the existing acquisition script)",
+    "total bytes > 25 MB"
+   ],
+   "prerequisites": [
+    "CC-23 human approval",
+    "two-person TRAINING_CANDIDATE decision on pg-public-domain-k12-literature AND each item card",
+    "pg-licence-trademark-boilerplate listed in excludedSourceIds",
+    "raw-zone download gate wired (CC-23/24)"
+   ]
+  },
+  {
+   "priority": "P1",
+   "name": "Illustrative Mathematics first edition (CC BY 4.0) — K-5 / 6-8 / 9-12 lesson text only",
+   "cards": [
+    "im-k12-math-first-edition",
+    "im-k5-math-first-edition",
+    "im-68-math-first-edition",
+    "im-912-math-first-edition"
+   ],
+   "estimatedItems": "≈ 540 lessons (ESTIMATE: ~180 lessons × 3 bands)",
+   "estimatedBytes": 35000000,
+   "estimateLabel": "ESTIMATE (basis: estimationBasis.im_first_edition)",
+   "gradeBandBalance": {
+    "K-5": "IM K–5 Math (© 2021)",
+    "6-8": "IM 6–8 Math (© 2017–2019 OUR / 2019 IM)",
+    "9-12": "IM Algebra 1, Geometry, Algebra 2 (© 2019)"
+   },
+   "domainBalance": {
+    "math": "all"
+   },
+   "languageBalance": {
+    "en": "all lessons",
+    "es": "Spanish 'B' assessment translations (6–8) only — assessments are excluded from training by policy"
+   },
+   "acquisitionMethod": "HTML lesson pages from im.kendallhunt.com (robots.txt is comment-only: confirm with Kendall Hunt/IM before crawling); strip IM/Kendall Hunt marks, logos, images and image-attribution sections; exclude assessments/cool-downs and answer keys; keep per-page sha256 + licence footer text as attribution evidence",
+   "rateLimit": "≤ 1 request / 3 s, single worker, ≤ 600 pages",
+   "stopConditions": [
+    "licence footer text on any page differs from the carded CC BY 4.0 notice",
+    "a page identifies itself as IM v.360 or CC BY-NC",
+    "HTTP 403/429",
+    "IM/Kendall Hunt objects to automated access",
+    "total bytes > 60 MB"
+   ],
+   "prerequisites": [
+    "CC-23 human approval",
+    "HOLD lifted by a two-person decision after legal confirms CC BY 4.0 model-training coverage and trademark stripping",
+    "im-trademarks-and-logo and im-first-edition-embedded-images listed in excludedSourceIds",
+    "IM/Kendall Hunt written confirmation of automated-access policy (robots.txt is silent)"
+   ]
+  },
+  {
+   "priority": "P2",
+   "name": "U.S. federal §105 works — item-level review wave (NASA, NPS, CDC, DOE, NARA/DocsTeach activities, ED)",
+   "cards": [
+    "nasa-learning-resources",
+    "nps-education-materials",
+    "cdc-health-education-materials",
+    "doe-energy-gov-education",
+    "nara-docsteach-activities",
+    "nara-website-and-catalog",
+    "us-ed-gov-website-content",
+    "govinfo-us-government-publications"
+   ],
+   "estimatedItems": "not estimated (item review first)",
+   "estimatedBytes": null,
+   "estimateLabel": "NOT ESTIMATED — no item enumeration performed",
+   "gradeBandBalance": "to be determined per item (NASA/NPS/CDC K-12 pages span K-12)",
+   "domainBalance": {
+    "science": "NASA, NPS, DOE, NOAA(HOLD)",
+    "social-studies": "NARA/DocsTeach, LOC(HOLD), govinfo civics",
+    "physical-education/life": "CDC health",
+    "engineering": "NASA/DOE"
+   },
+   "languageBalance": {
+    "en": "primary",
+    "es": "some agencies publish Spanish pages (not enumerated)"
+   },
+   "acquisitionMethod": "per-item: fetch one page → confirm agency authorship (no contractor/grantee byline), strip insignia/logos/third-party images → item card → decision; never bulk-crawl",
+   "rateLimit": "≤ 1 request / 5 s per host; ≤ 200 pages per agency in the first wave",
+   "stopConditions": [
+    "page credits a contractor, grantee, university or partner",
+    "third-party copyright notice on the page",
+    "robots.txt or agency policy forbids automated access",
+    "insignia/trademark cannot be separated from the text"
+   ],
+   "prerequisites": [
+    "CC-23 human approval",
+    "item cards with two-person decisions",
+    "agency web-policy re-check on the day of fetch"
+   ]
+  },
+  {
+   "priority": "REFERENCE_ONLY (no training bytes)",
+   "name": "Standards for jurisdiction grounding / RAG: CCSS (vendored, in-repo), state portals, NGSS",
+   "cards": [
+    "us-ccss-2010",
+    "us-ccss-csp-api-2010",
+    "us-ak-deed-standards-portal",
+    "us-al-alsde-standards-portal",
+    "us-az-ade-standards-portal",
+    "us-ca-cde-standards-portal",
+    "us-co-cde-standards-portal",
+    "us-ct-csde-standards-portal",
+    "us-dc-osse-standards-portal",
+    "us-de-ddoe-standards-portal",
+    "us-fl-fdoe-standards-portal",
+    "us-ga-gadoe-standards-portal",
+    "us-hi-hidoe-standards-portal",
+    "us-ia-doe-standards-portal",
+    "us-id-sde-standards-portal",
+    "us-il-isbe-standards-portal",
+    "us-in-idoe-standards-portal",
+    "us-ky-kde-standards-portal",
+    "us-la-ldoe-standards-portal",
+    "us-ma-dese-standards-portal",
+    "us-md-msde-standards-portal",
+    "us-me-doe-standards-portal",
+    "us-mi-mde-standards-portal",
+    "us-mn-mde-standards-portal",
+    "us-mo-dese-standards-portal",
+    "us-ms-mde-standards-portal",
+    "us-mt-opi-standards-portal",
+    "us-nc-ncdpi-standards-portal",
+    "us-nd-dpi-standards-portal",
+    "us-ne-nde-standards-portal",
+    "us-nh-doe-standards-portal",
+    "us-nj-njdoe-standards-portal",
+    "us-nm-ped-standards-portal",
+    "us-nv-nde-standards-portal",
+    "us-oh-ode-standards-portal",
+    "us-ok-osde-standards-portal",
+    "us-or-ode-standards-portal",
+    "us-pa-pde-standards-portal",
+    "us-ri-ride-standards-portal",
+    "us-sc-scde-standards-portal",
+    "us-sd-doe-standards-portal",
+    "us-tn-tdoe-standards-portal",
+    "us-tx-tea-standards-portal",
+    "us-ut-usbe-standards-portal",
+    "us-va-vdoe-standards-portal",
+    "us-vt-aoe-standards-portal",
+    "us-wa-ospi-standards-portal",
+    "us-wi-dpi-standards-portal",
+    "us-wv-wvde-standards-portal",
+    "us-wy-wde-standards-portal",
+    "us-ngss-2013"
+   ],
+   "estimatedItems": "51 state/DC portals + 2 consortia",
+   "estimatedBytes": null,
+   "estimateLabel": "NOT ESTIMATED — reference/RAG use governed by the curriculum-sync rights model, not the training manifest",
+   "acquisitionMethod": "curriculum-sync connectors (CC-12 graph editions; CSP API for CCSS) — no training ingestion",
+   "stopConditions": [
+    "any attempt to register these sources as training sources without a state/consortium grant"
+   ],
+   "prerequisites": [
+    "none for reference use beyond existing sync governance; training use requires authority-outreach grants"
+   ]
+  }
+ ],
+ "excludedFromEveryWave": [
+  "advance-cte-career-clusters-cctc",
+  "casel-sel-framework",
+  "ck12-flexbooks",
+  "core-knowledge-ckla-ckhg",
+  "csta-k12-cs-standards",
+  "fishtank-learning-curriculum",
+  "im-trademarks-and-logo",
+  "im-v360-tk12-math",
+  "mit-ocw",
+  "pg-licence-trademark-boilerplate",
+  "smithsonian-learning-lab",
+  "us-ccss-2010-ela-ada-pdf",
+  "us-ccss-2010",
+  "us-de-ddoe-standards-portal",
+  "us-md-msde-standards-portal",
+  "us-mn-mde-standards-portal",
+  "us-vt-aoe-standards-portal"
+ ],
+ "sixteenDomainCoverageAfterFirstWave": {
+  "art": "NOT COVERED — no rights-clear source discovered; gap",
+  "coding": "NOT COVERED — no rights-clear source discovered; gap",
+  "engineering": "NOT COVERED — no rights-clear source discovered; gap",
+  "executive-function": "NOT COVERED — no rights-clear source discovered; gap",
+  "geography": "NOT COVERED — no rights-clear source discovered; gap",
+  "life": "NOT COVERED — no rights-clear source discovered; gap",
+  "math": "covered (IM, pending HOLD lift)",
+  "music": "NOT COVERED — no rights-clear source discovered; gap",
+  "physical-education": "NOT COVERED — no rights-clear source discovered; gap",
+  "reading": "covered (PG literature)",
+  "science": "partial (2 PG science works; federal wave pending item review)",
+  "social": "NOT COVERED — no rights-clear source discovered; gap",
+  "social-studies": "partial (PG civics documents; federal wave pending)",
+  "speech": "NOT COVERED — no rights-clear source discovered; gap",
+  "world-languages": "NOT COVERED — no rights-clear source discovered; gap",
+  "writing": "covered (PG literature)"
+ }
+}

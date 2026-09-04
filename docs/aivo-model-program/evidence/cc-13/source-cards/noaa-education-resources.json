@@ -1,0 +1,81 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "noaa-education-resources",
+  "version": "disclaimer-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "NOAA education resources — /education and /information-technology/privacy-and-legal answered HTTP 403/404; /disclaimer retrieved with no copyright statement in its text",
+  "authority": {
+    "name": "National Oceanic and Atmospheric Administration",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "U.S. Government work (17 U.S.C. §105) presumed; not stated on retrieved pages",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.noaa.gov/disclaimer",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:59Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.noaa.gov/disclaimer",
+    "contentSha256": "683da81de95d575c6d146874d4a0fb1bbfbb74d83f0927e4403620a996c93e26",
+    "contentLength": 49564,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/683da81de95d575c6d146874d4a0fb1bbfbb74d83f0927e4403620a996c93e26",
+      "sha256": "683da81de95d575c6d146874d4a0fb1bbfbb74d83f0927e4403620a996c93e26"
+    },
+    "etag": "\"1788301811\"",
+    "lastModified": "Tue, 01 Sep 2026 22:30:11 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "17 U.S.C. §105 (statutory basis); NOAA-specific notice UNRETRIEVED",
+    "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title17-section105&num=0&edition=prelim",
+    "snapshot": {
+      "sha256": "134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37",
+      "retrievedAtUtc": "2026-09-01T22:27:03Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37",
+        "sha256": "134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.noaa.gov/robots.txt",
+      "snapshotSha256": "af12890ccf1bde874ad7620207972e38f1ae39a53fabdfdce002e2589247e6e6"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "NOAA lesson plans, images, videos (many produced with partners) — contractor/grantee-authored works, licensed third-party text/images, agency seals/insignia (trademark-protected) and any assessment items require item-level determination before any item enters a manifest",
+      "scope": "item level",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.model_training_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

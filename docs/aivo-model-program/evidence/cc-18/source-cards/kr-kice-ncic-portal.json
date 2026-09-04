@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "kr-kice-ncic-portal",
+  "version": "ncic-policy-2026",
+  "level": "collection",
+  "title": "NCIC 국가교육과정정보센터 (National Curriculum Information Center, operated by KICE) — canonical host of 2015/2022 개정 교육과정 documents and English translations (crawling forbidden; KOGL Type 2 non-commercial policy)",
+  "authority": {
+    "name": "한국교육과정평가원 (KICE — Korea Institute for Curriculum and Evaluation)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "KICE (portal works, KOGL 제2유형) / 교육부 (curriculum notices — rights follow the MOE mark)",
+  "jurisdictionPath": [
+    "KR"
+  ],
+  "language": "ko-KR",
+  "sourceUrl": "https://ncic.re.kr/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:26:30Z",
+    "httpStatus": 200,
+    "finalUrl": "https://ncic.re.kr/",
+    "contentSha256": "980fa47647b5a3a1025b52c31fd4eee84b3484d95190e7a20b0ff227f7617c6b",
+    "contentLength": 89705,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/kr-ncic-home",
+      "sha256": "980fa47647b5a3a1025b52c31fd4eee84b3484d95190e7a20b0ff227f7617c6b"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "NCIC 저작권 정책 — KICE-owned works released under 공공누리(KOGL) 제2유형 (attribution + non-commercial); un-marked material requires prior consultation",
+    "url": "https://ncic.re.kr/mbr/policy.do",
+    "snapshot": {
+      "sha256": "38057729fb578e9bfa2178fa8e120b61773eef5d6a1eb005e3e128ead4f9ca66",
+      "retrievedAtUtc": "2026-09-01T22:29:26Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/kr-ncic-policy",
+        "sha256": "38057729fb578e9bfa2178fa8e120b61773eef5d6a1eb005e3e128ead4f9ca66"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "url": "https://ncic.re.kr/robots.txt",
+      "note": "robots.txt allows only Googlebot/Yeti/Daumoa/bingbot; 'User-agent: * Disallow: /'. Only the home page and the single copyright-policy page were fetched; no crawling.",
+      "snapshotSha256": "c421f1f056bc8445aacc632ddf59b74f0ac4201fde9845857d4553cc99526621"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "General portal page (news items, staff contact details, photographs) — the curriculum documents themselves carry no personal data."
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "MOE-authored curriculum notices hosted on NCIC are MOE works; their KOGL type is set by MOE, not by the NCIC KOGL-Type-2 policy. English translations on NCIC (2015 curriculum) are KICE derivative works — provenance and type unverified (English index URL returned 404; robots forbids crawling).",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.noncommercial",
+      "licence.redistribution_unclear",
+      "privacy.personal_data_possible",
+      "robots.disallows",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

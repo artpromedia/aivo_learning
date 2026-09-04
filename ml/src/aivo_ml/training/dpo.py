@@ -7,6 +7,7 @@ reference while lowering the rejected one's, so the policy cannot drift
 arbitrarily far from what supervised training established. Every exit
 writes a receipt; only a finished plan writes `completed`.
 """
+
 from __future__ import annotations
 
 import copy
@@ -19,6 +20,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
+from aivo_ml.checkpoints import load_payload, save_payload
 from aivo_ml.receipts import TrainingInputs, TrainingReceipt, TrainingRun
 from aivo_ml.tokenizer.bpe import BpeTokenizer
 from aivo_ml.training.config import TrainingConfig, learning_rate_at, require_valid
@@ -86,8 +88,13 @@ def dpo(
     model_version: str = "0.0.0-dev",
     init_from: str | Path | None = None,
     beta: float = 0.1,
+    init_from_digest: str | None = None,
 ) -> DpoResult:
-    """Run preference post-training; never raises on a training failure."""
+    """Run preference post-training; never raises on a training failure.
+
+    ``init_from`` goes through the shared digest-verified, weights-only
+    loader; ``init_from_digest`` is the SFT receipt's ``artifactDigest``
+    when the caller holds it."""
     require_valid(config)
     if beta <= 0:
         raise ValueError("beta must be positive")
@@ -128,7 +135,7 @@ def dpo(
 
         policy = build_model(config.model)
         if init_from is not None:
-            payload = torch.load(Path(init_from), map_location="cpu", weights_only=False)
+            payload = load_payload(Path(init_from), init_from_digest)
             policy.load_state_dict(payload["model"])
         # The reference is the STARTING policy, frozen.
         reference = copy.deepcopy(policy)
@@ -180,26 +187,36 @@ def dpo(
             run.steps_completed = step + 1
             run.tokens_seen += int(chosen_tensor.numel() + rejected_tensor.numel())
             if step % config.log_every == 0 or step == config.max_steps - 1:
-                logger.info(json.dumps({
-                    "event": "dpo-step", "step": step,
-                    "loss": round(loss_value, 6), "margin": round(margin_value, 6),
-                }))
+                logger.info(
+                    json.dumps(
+                        {
+                            "event": "dpo-step",
+                            "step": step,
+                            "loss": round(loss_value, 6),
+                            "margin": round(margin_value, 6),
+                        }
+                    )
+                )
 
         run.final_loss = loss_value
         result.final_loss = loss_value
         result.final_margin = margin_value
         artifact = out_dir / "model.pt"
-        torch.save({"config": config.model.__dict__, "model": policy.state_dict()}, artifact)
+        save_payload(artifact, {"config": config.model.__dict__, "model": policy.state_dict()})
         receipt.artifact_digest = artifact_digest(artifact)
         result.artifact_path = artifact
         run.finished_at = _now()
         run.status = "completed"
-        logger.info(json.dumps({
-            "event": "dpo-completed",
-            "steps": run.steps_completed,
-            "seconds": round(time.monotonic() - started, 3),
-            "finalLoss": loss_value,
-        }))
+        logger.info(
+            json.dumps(
+                {
+                    "event": "dpo-completed",
+                    "steps": run.steps_completed,
+                    "seconds": round(time.monotonic() - started, 3),
+                    "finalLoss": loss_value,
+                }
+            )
+        )
     except KeyboardInterrupt:
         run.status = "aborted"
         run.failure_reason = "interrupted"

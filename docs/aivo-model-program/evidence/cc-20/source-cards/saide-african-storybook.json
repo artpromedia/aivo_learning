@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "saide-african-storybook",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "African Storybook (africanstorybook.org, Saide, Johannesburg) — open picture storybooks 'in the languages of Africa' (language selector lists >200 languages incl. Amharic, Chichewa, Hausa, Alur); footer '© 2015-2026 Saide - Creative Commons Licence CC-BY-4.0'; Terms of Use: stories are openly licensed, users may read, download, copy, adapt and translate but must acknowledge writers, illustrators and translators; per-story licence/attribution to be captured per story",
+  "authority": {
+    "name": "Saide (South African Institute for Distance Education) — African Storybook initiative",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Story writers, illustrators and translators (CC BY 4.0 per site footer/terms); Saide",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en",
+  "additionalLanguages": [
+    "sw",
+    "ha",
+    "am",
+    "ny",
+    "fr",
+    "pt"
+  ],
+  "sourceUrl": "https://www.africanstorybook.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:08Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.africanstorybook.org/",
+    "contentSha256": "e4d0f4983b5990a290a0c8c9c4396cc6e833f57978b4eb6a7ed3880799ae2d77",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/e4d0f4983b5990a290a0c8c9c4396cc6e833f57978b4eb6a7ed3880799ae2d77",
+      "sha256": "e4d0f4983b5990a290a0c8c9c4396cc6e833f57978b4eb6a7ed3880799ae2d77"
+    },
+    "contentLength": 56647,
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "retrievedAtUtc": "2026-09-01T23:09:04Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+        "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.africanstorybook.org/robots.txt",
+      "snapshotSha256": "fd89345af6aca5dab85f2aa6a830e270a362b1fa6b5f19607ddd773a081ed651",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; africanstorybook.org robots.txt retrieved; Reader/Maker apps and terms.php loaded by script"
+    },
+    "name": "CC BY 4.0 (site footer; Terms and Conditions of Use retrieved: open licence, attribution to writers/illustrators/translators required)",
+    "attributionText": "Story title, by <writer>, illustrated by <illustrator>, translated by <translator>; African Storybook (africanstorybook.org), CC BY 4.0."
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "possible",
+    "note": "community-published stories; registered contributors must be 18+ per terms, but stories may name real children"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Illustrations are separate works by named illustrators (CC BY per terms) — text-only slice or per-illustration attribution; per-story licence variants must be read from each story record",
+      "status": "unresolved",
+      "scope": "per story / illustration"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "privacy.child_data_possible",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

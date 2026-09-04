@@ -1,0 +1,84 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "au-esa-scootle",
+  "version": "unretrieved-2026-09-01",
+  "level": "collection",
+  "title": "Scootle (scootle.edu.au) — ESA-run national digital-resource aggregator for the Australian Curriculum — NOT retrieved (HTTP 403 Cloudflare challenge on / and /ec/p/terms with both User-Agents); ESA's own site terms: material 'may not be used without express permission'; item licences vary",
+  "authority": {
+    "name": "Education Services Australia (ESA)",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Education Services Australia and third-party resource owners (item-level)",
+  "jurisdictionPath": [
+    "AU"
+  ],
+  "language": "en-AU",
+  "sourceUrl": "https://www.scootle.edu.au/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:08:43Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.scootle.edu.au/",
+    "contentSha256": "0f224f6d1889304a68dcb75637b84891152d1a2c840ac878bab2f5b884be8317",
+    "contentLength": 5408,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/scootle-home",
+      "sha256": "0f224f6d1889304a68dcb75637b84891152d1a2c840ac878bab2f5b884be8317"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Scootle terms not retrieved; esa.edu.au Terms of use: 'Unless otherwise indicated the material ... is owned by or licensed to Education Services Australia Limited (ESA) ... and may not be used without express permission'",
+    "url": "https://www.esa.edu.au/terms-of-use",
+    "snapshot": {
+      "sha256": "553fa41aced2332129e7a6151f5169bdbde25023a5465ffd6c934c02e20debfe",
+      "retrievedAtUtc": "2026-09-01T23:15:11Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/esa-terms",
+        "sha256": "553fa41aced2332129e7a6151f5169bdbde25023a5465ffd6c934c02e20debfe"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "scootle.edu.au robots.txt not retrievable (host challenge)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Every Scootle item has its own licence and owner; none carded",
+      "status": "unresolved",
+      "scope": "all items"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

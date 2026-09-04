@@ -12,6 +12,7 @@ These tests assert the whole chain: the bundled table matches the one
 row, band queries reach international content, and the compiler REFUSES to
 emit a row it cannot route.
 """
+
 import json
 import subprocess
 import sys
@@ -62,12 +63,11 @@ def test_bundled_table_matches_the_scoring_package_artifact():
     # The service must resolve bands against the same table the snapshot was
     # compiled with, or a query and its content disagree about what "K" means.
     bundled = (
-        _REPO_ROOT
-        / "services/curriculum-svc/src/curriculum_svc/data/grade_band_schemes.json"
+        _REPO_ROOT / "services/curriculum-svc/src/curriculum_svc/data/grade_band_schemes.json"
     ).read_text(encoding="utf-8")
-    source = (
-        _REPO_ROOT / "packages/scoring/data/grade-band-schemes.json"
-    ).read_text(encoding="utf-8")
+    source = (_REPO_ROOT / "packages/scoring/data/grade-band-schemes.json").read_text(
+        encoding="utf-8"
+    )
     assert bundled == source
 
 
@@ -290,11 +290,16 @@ def client():
 
 
 def test_resolve_publishes_the_jurisdictions_band_vocabulary(client):
+    # CC-12: a bare "GB" is four curricula, not one — the England scheme is
+    # published only once England is actually the resolved jurisdiction.
     res = client.get(
-        "/api/curriculum/jurisdictions/resolve", headers=SERVICE, params={"country": "GB"}
+        "/api/curriculum/jurisdictions/resolve",
+        headers=SERVICE,
+        params={"country": "GB", "region": "England"},
     )
     assert res.status_code == 200, res.text
     body = res.json()
+    assert body["authority"]["authorityId"] == "gb-eng-dfe"
     assert body["gradeBandScheme"] == "GB-KS"
     labels = {b["label"]: b for b in body["gradeBands"]}
     # A client can now learn that GB says "Year 1" and what it means.

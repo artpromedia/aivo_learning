@@ -11,3 +11,10 @@ self-hosted-runner:
     # disk, 32+ cores. workflow_dispatch-only jobs; no such runner needs to
     # exist for PR CI, which runs the ubuntu-latest validation jobs.
     - aosp-build
+    # CUDA GPU runner for the model-intake qualification suite
+    # (model-intake-gpu-qualification.yml gpu-qualification job): real GPUs
+    # for the capacity probe + allocation verification. The job is gated on
+    # its preflight, which fails closed unless repo variable
+    # AIVO_GPU_RUNNER_AVAILABLE=true and AIVO_TRAINING_RECEIPT_KEY_V1 are
+    # both present — so no such runner needs to exist for ordinary CI.
+    - gpu

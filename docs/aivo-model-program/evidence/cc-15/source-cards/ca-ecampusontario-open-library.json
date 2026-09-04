@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-ecampusontario-open-library",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "eCampusOntario Open Library (openlibrary.ecampusontario.ca) — post-secondary OER aggregator; site licence CC BY-SA 4.0 'except where otherwise noted'; items carry their own licences incl. the Ontario Commons License and Ontario Commons License – No Derivatives (custom); low K-12 fit",
+  "authority": {
+    "name": "eCampusOntario",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Item authors/institutions (item-level; varies); eCampusOntario for site content",
+  "jurisdictionPath": [
+    "CA",
+    "CA-ON"
+  ],
+  "language": "en-CA",
+  "additionalLanguages": [
+    "fr-CA"
+  ],
+  "sourceUrl": "https://openlibrary.ecampusontario.ca/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:12:14Z",
+    "httpStatus": 200,
+    "finalUrl": "https://openlibrary.ecampusontario.ca/",
+    "contentSha256": "442b0d94bde0bb4bb82e99a74f219f90062dda05f014b77a55dae0540b6fd056",
+    "contentLength": 90665,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/ecampusontario-home",
+      "sha256": "442b0d94bde0bb4bb82e99a74f219f90062dda05f014b77a55dae0540b6fd056"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-4.0",
+    "name": "eCampusOntario Licensing page: 'Except where otherwise noted, the content on this site is licensed under a Creative Commons Attribution Sharealike International 4.0'; Ontario Commons License / OCL-No Derivatives govern many library items",
+    "url": "https://ecampusontario.ca/licensing/",
+    "snapshot": {
+      "sha256": "bad39b8b0cde3cc51d80bf3e925c15ad91c967a31aebbcfb13ea18bcf4d9d9b8",
+      "retrievedAtUtc": "2026-09-01T23:16:01Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/ecampusontario-licensing",
+        "sha256": "bad39b8b0cde3cc51d80bf3e925c15ad91c967a31aebbcfb13ea18bcf4d9d9b8"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Licensed under CC BY-SA 4.0 by eCampusOntario except where otherwise noted.",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://openlibrary.ecampusontario.ca/robots.txt",
+      "snapshotSha256": "9588b1e1f105f7d320efd558fe220a8c774172fbba247a0939dba70a593874ba",
+      "note": "openlibrary.ecampusontario.ca/robots.txt disallows only /wp-content/plugins/, /wp-admin/, readme files."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Items under the Ontario Commons License (custom) and OCL-No Derivatives (custom, ND) — each item requires its own card; embedded media unverified",
+      "status": "unresolved",
+      "scope": "all items"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_unclear",
+      "licence.share_alike",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

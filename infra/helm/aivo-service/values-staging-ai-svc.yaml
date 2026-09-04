@@ -33,6 +33,11 @@ envFrom:
 # the actual bucket name differs.
 env:
   SPEECH_BUDDY_TRANSCRIPT_BUCKET: "aivo-staging-speech-buddy-transcripts"
+  # CC-05 — workload identity for the model-serving gateway. ai-svc reads the
+  # projected service-account token at this path (self_hosted_route.py) and
+  # sends it as the bearer assertion; audience = the ONE scope this caller
+  # needs (model-serving:invoke). The volume is declared below.
+  AIVO_WORKLOAD_TOKEN_FILE: /var/run/secrets/aivo/workload-identity/model-serving-invoke
   # AGENT MODEL TIERS: none pinned here on purpose. The decision tier follows
   # ai-svc's own default chain (agent/tiering.py MODEL_TIERS), which is
   # Anthropic-primary with Gemini behind it:
@@ -63,3 +68,33 @@ env:
 agentScorecard:
   enabled: true
   secretName: agent-eval-scorecard
+
+# CC-05 — projected service-account token for the model-serving gateway
+# (docs/aivo-model-program/PRODUCTION_AUTH_MIGRATION.md; render-validated in
+# docs/aivo-model-program/evidence/cc-05/k8s/render-validation.md). Audience is
+# the single scope this caller holds (model-serving:invoke), 10-minute lifetime,
+# mounted read-only. Subject = system:serviceaccount:<namespace>:ai-svc (the
+# chart's ServiceAccount) — the operator grants that subject `invoke` in the
+# gateway's trust document (model-serving-workload-trust ConfigMap).
+# Helm replaces lists, so the chart's tmp/cache entries are repeated here.
+volumeMounts:
+  - name: tmp
+    mountPath: /tmp
+  - name: cache
+    mountPath: /home/nodejs/.cache
+  - name: aivo-workload-identity
+    mountPath: /var/run/secrets/aivo/workload-identity
+    readOnly: true
+volumes:
+  - name: tmp
+    emptyDir: {}
+  - name: cache
+    emptyDir: {}
+  - name: aivo-workload-identity
+    projected:
+      defaultMode: 288 # 0o440 — decimal so every YAML parser (1.1 and 1.2) agrees
+      sources:
+        - serviceAccountToken:
+            audience: model-serving:invoke
+            expirationSeconds: 600
+            path: model-serving-invoke

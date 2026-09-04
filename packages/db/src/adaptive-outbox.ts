@@ -72,6 +72,91 @@ export async function enqueueAdaptiveEvent(
   return rows.length > 0 ? { enqueued: true, id: rows[0].id } : { enqueued: false };
 }
 
+/* ----------------------- Owner command envelopes (CC-08) ----------------- */
+
+/**
+ * Typed command to an OWNING service (brain-svc command inbox, mastery-svc
+ * observation intake). This is the only sanctioned way for a non-owner to
+ * request a mutation of canonical Brain/mastery state: the command travels
+ * as an outbox row in the producer's transaction and the owner adjudicates
+ * it (idempotent on `idempotencyKey`, replayed in `observedAt` order).
+ */
+export interface OwnerCommandTarget {
+  /** Delivery audience — the owning service. */
+  audience: "brain-svc" | "mastery-svc";
+  /** Owner intake path (e.g. "/api/brain/inbox/commands"). */
+  targetPath: string;
+}
+
+export const OWNER_COMMAND_TARGETS = {
+  brainStateCommands: { audience: "brain-svc", targetPath: "/api/brain/inbox/commands" },
+  masteryObservationIntake: {
+    audience: "mastery-svc",
+    targetPath: "/api/mastery/observations/intake",
+  },
+} as const satisfies Record<string, OwnerCommandTarget>;
+
+export interface EnqueueOwnerCommandInput {
+  target: OwnerCommandTarget;
+  /** Closed command vocabulary (mirrored in @aivo/aivo-intelligence-contracts). */
+  commandType: string;
+  tenantId: string;
+  learnerId: string;
+  sourceService: string;
+  /** Causation anchor: session id, recommendation id, … */
+  sourceEventId?: string;
+  /** When the evidence was observed — the owner's replay ordering key. */
+  observedAt: Date;
+  /** Optional optimistic pin on the owner's monotonic state sequence. */
+  expectedStateSeq?: number;
+  payload: Record<string, unknown>;
+  /** Stable idempotency key; duplicate enqueues and deliveries are no-ops. */
+  idempotencyKey: string;
+  correlationId?: string;
+  maxAttempts?: number;
+}
+
+/** Outbox event type carried by every owner command row. */
+export const OWNER_COMMAND_EVENT_TYPE = "owner.command" as const;
+
+/**
+ * Enqueue a typed owner command (same tx as the producer's own state
+ * change). The wire body IS the BrainStateCommand / observation envelope
+ * the owner validates; nothing here writes the owner's tables.
+ */
+export async function enqueueOwnerCommand(
+  dbLike: OutboxDbLike,
+  input: EnqueueOwnerCommandInput,
+): Promise<{ enqueued: boolean; id?: string; idempotencyKey: string }> {
+  const envelope = {
+    commandType: input.commandType,
+    idempotencyKey: input.idempotencyKey,
+    tenantId: input.tenantId,
+    learnerId: input.learnerId,
+    sourceService: input.sourceService,
+    ...(input.sourceEventId ? { sourceEventId: input.sourceEventId } : {}),
+    observedAt: input.observedAt.toISOString(),
+    ...(input.expectedStateSeq !== undefined ? { expectedStateSeq: input.expectedStateSeq } : {}),
+    payload: input.payload,
+  };
+  const result = await enqueueAdaptiveEvent(dbLike, {
+    tenantId: input.tenantId,
+    learnerId: input.learnerId,
+    eventType: OWNER_COMMAND_EVENT_TYPE,
+    aggregateType: input.commandType,
+    aggregateId: input.sourceEventId,
+    payload: envelope,
+    sourceService: input.sourceService,
+    audience: input.target.audience,
+    targetPath: input.target.targetPath,
+    correlationId: input.correlationId,
+    causationId: input.sourceEventId,
+    idempotencyKey: input.idempotencyKey,
+    maxAttempts: input.maxAttempts,
+  });
+  return { ...result, idempotencyKey: input.idempotencyKey };
+}
+
 export interface OutboxDeliveryRow {
   id: string;
   tenantId: string | null;

@@ -29,6 +29,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  char,
   date,
   index,
   integer,
@@ -39,6 +40,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  varchar,
 } from "drizzle-orm/pg-core";
 
 /** Classification vocabulary for learner × subject × skill monitor states. */
@@ -356,9 +358,27 @@ export const MODEL_SCORECARD_STAGES = [
 export type ModelScorecardStage = (typeof MODEL_SCORECARD_STAGES)[number];
 
 /**
+ * Migration 0249 (CC-10) vocabularies — mirrors of the database CHECKs
+ * `model_scorecards_verification_state_ck` / `model_scorecards_data_origin_ck`.
+ * `verified` rows are written ONLY by the promotion authority
+ * (model-serving-svc binding registration) with every evidence pin filled;
+ * every row that predates the authority is `unverified_legacy` — named,
+ * visible, and refused by every decision reader.
+ */
+export const MODEL_SCORECARD_VERIFICATION_STATES = ["verified", "unverified_legacy"] as const;
+export type ModelScorecardVerificationState =
+  (typeof MODEL_SCORECARD_VERIFICATION_STATES)[number];
+export const MODEL_SCORECARD_DATA_ORIGINS = ["real", "synthetic", "mixed"] as const;
+export type ModelScorecardDataOrigin = (typeof MODEL_SCORECARD_DATA_ORIGINS)[number];
+
+/**
  * Versioned evaluation scorecards. A model/rule flag may be enabled in a
  * stage only when a `passed` scorecard exists for the EXACT model version +
  * artifact digest + config hash in that stage (Phase 13 promotion gates).
+ * Since migration 0249 a decision reader must ALSO require
+ * `verificationState = 'verified'` and `dataOrigin = 'real'`: the table is
+ * the verified-scorecard ledger of the promotion authority, never a second
+ * authority, and a `passed` row alone proves nothing.
  */
 export const modelScorecards = pgTable(
   "model_scorecards",
@@ -384,9 +404,34 @@ export const modelScorecards = pgTable(
     approvedAt: timestamp("approved_at"),
     notes: text("notes"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
+    // ── Migration 0249 (CC-10): evaluation data origin, evidence pins and an
+    // explicit verification state. Column names, types and defaults mirror
+    // drizzle/0249_model_scorecards_data_origin.sql exactly.
+    /** 'real' | 'synthetic' | 'mixed' | null (model_scorecards_data_origin_ck). */
+    dataOrigin: text("data_origin"),
+    /** Unique per stage (model_scorecards_scorecard_id_stage_uq). */
+    scorecardId: text("scorecard_id"),
+    scorecardDigest: char("scorecard_digest", { length: 71 }),
+    /** Non-empty JSON array of `sha256:<hex>` manifest digests. */
+    datasetManifestDigests: jsonb("dataset_manifest_digests"),
+    evalSuiteVersion: text("eval_suite_version"),
+    evalSuiteDigest: char("eval_suite_digest", { length: 71 }),
+    receiptDigest: char("receipt_digest", { length: 71 }),
+    codeSha: char("code_sha", { length: 40 }),
+    runtimeImageDigest: char("runtime_image_digest", { length: 71 }),
+    /** 'verified' | 'unverified_legacy'; a verified row carries every pin. */
+    verificationState: varchar("verification_state", { length: 20 })
+      .notNull()
+      .default("unverified_legacy"),
+    verifiedAt: timestamp("verified_at"),
+    verifiedBy: text("verified_by"),
   },
   (t) => [
     index("idx_model_scorecards_lookup").on(t.modelId, t.modelVersion, t.stage, t.evaluatedAt),
+    index("idx_model_scorecards_verification").on(t.verificationState, t.stage, t.passed),
+    uniqueIndex("model_scorecards_scorecard_id_stage_uq")
+      .on(t.scorecardId, t.stage)
+      .where(sql`${t.scorecardId} IS NOT NULL`),
   ],
 );
 

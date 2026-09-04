@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-08-23.1
+revision: r2026-09-01.1
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -37,6 +37,173 @@ leases:
   # token ~55m after mint and honestly hit auth-invite-unavailable-expired.
   inviteTtlMinutes: 90
 
+# ─────────────────────────────────────────────────────────────────────────────
+# CANONICAL CONTRACT — the EXACT state every lane starts from
+# ─────────────────────────────────────────────────────────────────────────────
+# The `aliases:` prose below says what each identity MEANS; this block says
+# exactly WHAT MUST BE TRUE, in machine-readable form, so convergence can be an
+# EXACT equality check instead of a subset check. Everything the controller
+# treats as E2E-managed lives inside `namespace:`; everything else is
+# `allowedToVary` and is NEVER deleted, repaired, or counted.
+canonical:
+  # The E2E-managed namespace. A learner is E2E-managed iff its stored display
+  # name ends with the marker token (roster wires split the stored name, so the
+  # marker reads back as lastName). Nothing outside this namespace is ever
+  # mutated or removed — a human's real learner on the fixture parent is
+  # untouchable by construction (see `allowedToVary`).
+  namespace:
+    learnerNameMarker: E2E
+    # Derived-account local-part tags (parent+<tag>@domain). Accounts are never
+    # deleted by any verb — the tags exist so the manifest can report which
+    # identities are E2E-managed without ever printing an address.
+    accountTags: [e2e-foreign, e2e-collab, e2e-teacher, e2e-caregiver, e2e-therapist]
+
+  # EXACT roster: these aliases, these names, these grade bands, this
+  # onboarding state — no more, no fewer, each exactly once, under the
+  # canonical parent. `rosterCount` is the exact number of E2E-managed learners
+  # that may exist on parent.primary after convergence.
+  roster:
+    rosterCount: 3
+    learners:
+      - alias: learner.alpha
+        name: Alpha E2E
+        gradeBand: g35
+        onboarding: complete
+      - alias: learner.beta
+        name: Beta E2E
+        gradeBand: k2
+        onboarding: complete
+      - alias: learner.setup_incomplete
+        name: Setup E2E
+        gradeBand: k2
+        onboarding: setup_needed
+  # The foreign-tenant family carries exactly one E2E-managed learner of its
+  # own; it is counted and converged against ITS OWN tenant, never merged into
+  # the primary roster.
+  foreignRoster:
+    rosterCount: 1
+    learners:
+      - alias: learner.foreign
+        name: Foreign E2E
+        gradeBand: g35
+        onboarding: any
+
+  # EXACT caregiver grants on learner.alpha: exactly one ACCEPTED caregiver
+  # grant, held by caregiver.primary, carrying every required permission key
+  # and NOT carrying the withheld one. A second ACCEPTED caregiver grant for
+  # the same holder is a DUPLICATE and is repaired (the extras are revoked).
+  grants:
+    learner: learner.alpha
+    relationship: caregiver
+    status: ACCEPTED
+    grantCount: 1
+    requiredPermissions: [caregiver.dashboard.view]
+    withheldSection: reports
+
+  # Subscription / entitlement state for learner.alpha.
+  entitlement:
+    subject: learner.alpha
+    planId: pro
+    chargeable: false
+    catalogPlanIds: [free, pro, premium]
+
+  # MUTABLE subject selection — the one piece of state a device flow rewrites.
+  # `selectedSubjectIds: []` is an EXACT set, not a floor: convergence writes
+  # the exact set whenever the live selection differs, so the Pro
+  # subject-selection flow always begins with `targetUnselected` true on every
+  # platform, in every shard, on every rerun (an Android run that saved a
+  # selection can never be inherited by iOS).
+  subjectSelection:
+    subject: learner.alpha
+    selectedSubjectIds: []
+    targetUnselected: true
+    resetBefore: [parent-pro-subject-selection]
+
+  # The EXACT lesson tutor the learner lesson journeys drive. Under the
+  # canonical contract (pro plan, empty subject selection) the core tutors are
+  # the unlocked set on every entitlement surface, so the contract pins the
+  # deterministic first core tutor. The manifest publishes it as
+  # MAESTRO_LESSON_TUTOR_SLUG; the flows tap tutors-card-<slug> (never a broad
+  # "Meet .*" first-match), and the semantic health gate proves the slug is
+  # UNLOCKED through the SAME learner-facing entitlement endpoint the mobile
+  # client renders from (tutor-svc GET /api/tutors/entitlements/:learnerId) —
+  # the read that failed silent-locked on iOS run 33433327407.
+  lessonTutor:
+    slug: nova
+    learner: learner.alpha
+
+  # Expected role memberships — the exact role each seeded identity must hold.
+  roleMemberships:
+    parent.primary: PARENT
+    caregiver.primary: CAREGIVER
+    teacher.primary: TEACHER
+    therapist.primary: THERAPIST
+
+  # parent.primary's stored interface language. Every copy assertion in the
+  # device suites is English, and the app re-applies the SERVER-stored
+  # uiLocale on every sign-in (language-signin-reconciliation) — the row
+  # cannot be deleted through any UI or API by design. A language flow that
+  # dies between committing العربية and restoring English therefore poisons
+  # every later English assert on this account, across runs, forever (run
+  # 33321090261: 30 flows across all five shards failed on «مرحبًا بعودتك»).
+  # Converge/preflight heal the row back to this locale; the language flows
+  # stay free to switch and restore within a run.
+  accountLanguage:
+    uiLocale: en
+
+  # Records the contract INTENTIONALLY allows to vary. The controller never
+  # counts, repairs, or removes any of these — they are the safety boundary
+  # around the E2E namespace.
+  allowedToVary:
+    - learners whose display name does NOT end in the E2E marker (real
+      staging/human data on the fixture parent) — never counted, never deleted
+    - any learner under a tenant other than parent.primary's, except the single
+      canonical foreign learner in its own tenant
+    - plan CATALOG copy (the staging "AIVO " display prefix) — identity is by
+      plan id only
+    - the ELIGIBLE subject catalogue (billing-svc may add subjects); only the
+      SELECTED set is contractual
+    - content ids (quiz/homework/lesson-session/brain-state ids change on every
+      re-arm by design — the contract is their STATE, not their identity)
+    - consumed/expired invitations, which every renew rotates
+    - audit rows, which are append-only
+
+# ─────────────────────────────────────────────────────────────────────────────
+# LEASING — exclusive, expiring ownership of the mutable fixture identities
+# ─────────────────────────────────────────────────────────────────────────────
+# Serial job ordering prevented concurrent WRITES but never reconverged state
+# between consumers, so an Android mutation was inherited by iOS. Every lane
+# that runs a MUTABLE flow now acquires an exclusive lease over the mutable
+# identity, reconverges it, and releases the lease — acquisition is atomic, so
+# two lanes can never hold the same identity even when they run in parallel.
+mutableLeases:
+  # The leasable resources — the FULL set of staging fixture state device
+  # flows mutate or consume, matching the journey-group `mutates` domains
+  # (apps/mobile/scripts/e2e-journey-groups.mjs) plus the legacy
+  # subjects:learner.alpha resource. Converging verbs CYCLE all of them
+  # (held only across their writes); a lane preflight HOLDS exactly the
+  # subset its shard's flows touch (--lease-resources) for the whole device
+  # window, so a concurrent run — another PR, the nightly, a manual
+  # provision — can neither reset nor consume state a live lane depends on.
+  # This is the interim lease-pool control (option B); the target state is
+  # per-run isolated identities (docs/mobile-app/28-fixture-lease-authority.md).
+  resources:
+    - subjects:learner.alpha
+    - parent.billing
+    - tenant.entitlements
+    - learner.alpha.progress
+    - lesson_run.beta
+    - parent.school-affiliation
+    - parent.roster
+    - parent.language-preferences
+  # Must outlast a full device shard window (per-flow budget 55m + overhead):
+  # a lease that expires mid-shard would invite a stale takeover UNDER a live
+  # flow. An abandoned lease still self-heals through staleTakeover.
+  ttlMinutes: 75
+  # A lease older than its expiry is STALE and may be taken over by another
+  # lane: an interrupted run must never wedge the plane forever.
+  staleTakeover: true
+
 aliases:
   parent.primary:
     kind: account
@@ -45,6 +212,8 @@ aliases:
       - authenticated parent exists (register 409 tolerated → verified sign-in)
       - guards exactly the two learners below through the canonical family service
       - no unexpected MFA arming (an MFA-armed seed hangs every password flow)
+      - stored interface language equals canonical.accountLanguage.uiLocale
+        (self-scoped product route; heals residue from an interrupted language flow)
     verify:
       - POST /api/auth/token succeeds with the stored credentials (native transport)
       - GET users/me resolves the session
@@ -139,6 +308,32 @@ aliases:
     verify:
       - run status is not-started and addressed to learner.beta
       - eligible for the PIN handoff journey
+
+  brain.approved:
+    kind: content
+    subject: learner.alpha
+    converge:
+      - an APPROVED brain_states row exists for learner.alpha AND learner.beta
+        (the lesson-shell prepare gate answers missing_brain without one —
+        mobile E2E run 237)
+      - idempotent - an already-approved latest row is reused, never duplicated
+    verify:
+      - the latest brain_states row per learner reports approved/amended
+
+  baseline.completed:
+    kind: content
+    subject: learner.alpha
+    converge:
+      - a learner_profiles row exists for learner.alpha AND learner.beta — the
+        CANONICAL adaptive-baseline artifact the lesson-shell prepare gate
+        reads (baseline_required without it — android shard-3 run
+        33412259339); the web learner-readiness evidence only satisfies the
+        web mirror's fallback store, never this gate
+      - idempotent - an existing profile row is reused, never duplicated
+        (never for learner.setup_incomplete, whose pre-baseline state is the
+        fixture)
+    verify:
+      - baseline_completed_at reads non-null per ready learner
 
   invite.identity_new_account:
     kind: token

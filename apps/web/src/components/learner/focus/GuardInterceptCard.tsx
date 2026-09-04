@@ -1,13 +1,13 @@
 "use client";
 
 /**
- * GuardInterceptCard — the ONE supportive blocked-navigation card (design
+ * GuardInterceptCard: the ONE supportive blocked-navigation card (design
  * board 1i, all 11 blocked targets funnel here). Copy is deliberately warm
  * and non-punitive: "Let's finish or ask an adult before leaving this
  * activity." with Keep going / Ask an adult actions.
  *
  * A11y (docs/09): dialog semantics, focus moves to the heading then Keep
- * going; ESC keeps the session (same as Keep going — leaving is never the
+ * going; ESC keeps the session (same as Keep going: leaving is never the
  * accidental default); targets ≥ 48px; async status via the polite live
  * region only when the adult-help hint reveals.
  */

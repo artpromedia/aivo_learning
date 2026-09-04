@@ -1,0 +1,103 @@
+{
+  "args": [
+    "preflight",
+    "--release",
+    "<redacted-path>/release/releases/aivo_policy_logged_decisions/fx-policy-logged-decisions/1.0.0",
+    "--store",
+    "local:<redacted-path>/release/store",
+    "--reward-config",
+    "<redacted-path>/reward-approved.json",
+    "--target",
+    "gpu"
+  ],
+  "exit": 2,
+  "expectedExit": 2,
+  "name": "04-preflight-gpu-blocked",
+  "ok": true,
+  "output": {
+    "checks": [
+      {
+        "check": "signing-key",
+        "detail": "AIVO_TRAINING_RECEIPT_KEY_V<N> present",
+        "status": "PASS"
+      },
+      {
+        "check": "release-store",
+        "detail": "local store opened",
+        "status": "PASS"
+      },
+      {
+        "check": "release-family",
+        "detail": "family=aivo_policy_logged_decisions",
+        "status": "PASS"
+      },
+      {
+        "check": "release-purpose",
+        "detail": "purpose=kt_policy_research",
+        "status": "PASS"
+      },
+      {
+        "check": "release-verified",
+        "detail": "receipt signature, shards, indexes and artifacts verified",
+        "status": "PASS"
+      },
+      {
+        "check": "release-approved",
+        "detail": "legal_rights + educational_data approvals verified",
+        "status": "PASS"
+      },
+      {
+        "check": "release-lineage-clean",
+        "detail": "no deleted-records / revoked-source flag on the release",
+        "status": "PASS"
+      },
+      {
+        "check": "contract-rows",
+        "detail": "240 rows satisfy the \u00a74 contract",
+        "status": "PASS"
+      },
+      {
+        "check": "data-origin-real",
+        "detail": "log data origin is synthetic: a fixture / machinery run \u2014 the overall preflight verdict is HOLD; never a PASS for a real-environment gate",
+        "status": "HOLD"
+      },
+      {
+        "check": "exploration-present",
+        "detail": "behaviour propensities below 1.0 exist: IPS/SNIPS/DR admissible",
+        "status": "PASS"
+      },
+      {
+        "check": "reward-config-valid",
+        "detail": "aivo-policy-reward/fixture-approved-1 (sha256:ed650a47a477)",
+        "status": "PASS"
+      },
+      {
+        "check": "reward-config-approved",
+        "detail": "approval=APPROVED by fx-learning-science-approver (fixture://approval/not-a-real-approval)",
+        "status": "PASS"
+      },
+      {
+        "check": "accelerator",
+        "detail": "no GPU in this environment",
+        "status": "BLOCKED_REAL_ENV"
+      }
+    ],
+    "cli": "train_policy/1.0.0",
+    "dataOrigin": "synthetic",
+    "exploration": {
+      "dataOrigin": "synthetic",
+      "events": 240,
+      "opeAdmissible": 240,
+      "sharePropensityOne": 0.0
+    },
+    "killSwitch": "on",
+    "modelId": "aivo-policy",
+    "note": "PASS here means every preflight check passed in THIS environment on a REAL-origin log; a synthetic or mixed log is HOLD (data-origin-real) and a CPU run is never a PASS for a GPU/production gate; the deterministic planner stays the only decision-maker",
+    "recordCount": 240,
+    "releaseId": "aivo_policy_logged_decisions/fx-policy-logged-decisions/1.0.0",
+    "releaseManifestDigest": "sha256:c15c653492330da9efb7e0f5ced2135c205b59d6aeb02dec862348d31190ded8",
+    "status": "BLOCKED_REAL_ENV",
+    "target": "gpu"
+  },
+  "stderrTail": ""
+}

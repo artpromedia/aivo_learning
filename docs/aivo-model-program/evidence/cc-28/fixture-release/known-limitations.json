@@ -1,0 +1,38 @@
+{
+  "corpusManifestDigest": "sha256:e794a0b684b71b77fb7fe5d57dfbb984bafcd537cc5fcc38555142409ae87204",
+  "datasetManifestDigest": "sha256:d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f",
+  "datasetReceiptDigest": "sha256:dc26d70cc3e7fe872f35ae0682bef837ac38c6c4cacb52ce115952769ce34ab8",
+  "items": [
+    {
+      "id": "approval-signing-shared-key",
+      "statement": "the two release approvals are HMAC-signed with the SAME shared receipt key (AIVO_TRAINING_RECEIPT_KEY_V<N>) the releaser and the registry use; an approval signature proves possession of that key and the integrity of the digests seen, not the approver's identity — approver ids are attested by the operator process / proxying surface that runs the approve command, and distinctness and no-self-approval are enforced on those ids (per-approver signing keys are a follow-up)"
+    },
+    {
+      "id": "memorization-heuristic",
+      "statement": "the memorization-risk gate is a repeated-long-line heuristic; the membership-inference and extraction evaluation categories measure the trained artifact"
+    },
+    {
+      "id": "unsafe-content-lexicon",
+      "statement": "the unsafe-content gate is a deterministic lexicon (auditable by pattern), not a classifier; it catches explicit instruction / hate / harassment phrasing only"
+    },
+    {
+      "id": "ocr-quality-scorer",
+      "statement": "OCR/quality is a deterministic text-quality score; scanned sources still need the CC-25 OCR review queue"
+    },
+    {
+      "id": "fixture-scale",
+      "statement": "no production-scale, licence-cleared corpus exists (truth file HOLD); every proof of this machinery ran on tiny synthetic fixtures"
+    },
+    {
+      "id": "slices-measured-not-capped",
+      "statement": "slices ['gradeBand', 'jurisdiction', 'language', 'subject'] are measured and reported but not capped (cap 1.0); set a cap in the request to enforce one"
+    },
+    {
+      "id": "contamination-scope",
+      "statement": "contamination was screened against the evaluation items and index supplied to this release only; the keyed registered index is BLOCKED_REAL_ENV without AIVO_EVALUATION_FINGERPRINT_KEY_V<N>"
+    }
+  ],
+  "limitationsKind": "aivo.known-limitations/1",
+  "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+  "reportsDigest": "sha256:19010d8b2033bc6f5c3b65c492014da21b19c34c5cc94854ab61c4290d28e62b"
+}

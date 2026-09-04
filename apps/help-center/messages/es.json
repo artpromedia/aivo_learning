@@ -12,7 +12,8 @@
       "articles": "artículos",
       "backToHome": "Volver al inicio de ayuda",
       "contactSupport": "Contactar con soporte",
-      "signIn": "Iniciar sesión"
+      "signIn": "Iniciar sesión",
+      "breadcrumb": "Ruta de navegación"
     },
     "nav": {
       "home": "Inicio de ayuda",
@@ -27,7 +28,11 @@
       "signIn": "Iniciar sesión",
       "contact": "Contactar con soporte",
       "homeAria": "Inicio del Centro de ayuda de AIVO",
-      "primaryAria": "Principal"
+      "primaryAria": "Principal",
+      "openMenu": "Abrir el menú",
+      "closeMenu": "Cerrar el menú",
+      "menu": "Menú",
+      "mobileNavAria": "Ayuda"
     },
     "search": {
       "label": "Buscar en el centro de ayuda",
@@ -268,6 +273,205 @@
       "title": "No encontramos esa página",
       "body": "Puede que la página se haya movido o que el enlace esté desactualizado. Prueba a buscar o explora una categoría.",
       "browse": "Explorar categorías populares"
+    }
+  },
+  "language": {
+    "switcher": {
+      "triggerLabel": "Idioma: {locale}",
+      "title": "Idioma",
+      "searchPlaceholder": "Buscar idiomas",
+      "count": "{count} idiomas",
+      "current": "Actual",
+      "footer": "Cambia el idioma de este sitio.",
+      "emptyTitle": "Sin resultados para «{query}»",
+      "emptyHelp": "Prueba con el nombre del idioma en su propia lengua: Español, 中文, العربية.",
+      "announceChanged": "El idioma de la interfaz ahora es {locale}."
+    },
+    "status": {
+      "certified": "Certificado",
+      "lessonsOnly": "Solo lecciones",
+      "beingAdded": "En preparación",
+      "notReleased": "Aún no publicado",
+      "unavailableForOrg": "No habilitado por tu escuela",
+      "accountRestricted": "No disponible en esta cuenta",
+      "tempUnavailable": "No disponible temporalmente"
+    }
+  },
+  "admin": {
+    "meta": {
+      "title": "Administración del Centro de ayuda"
+    },
+    "access": {
+      "title": "Se requiere autorización",
+      "body": "La administración del centro de ayuda está limitada a administradores de la plataforma, editores de contenido de soporte y editores de contenido de marketing.",
+      "signedInNoAccess": "Sesión iniciada como {role}: este rol no tiene acceso a la gestión de contenido.",
+      "signIn": "Iniciar sesión"
+    },
+    "chrome": {
+      "brand": "Administración de ayuda",
+      "navAria": "Administración",
+      "dashboard": "Panel",
+      "articles": "Artículos",
+      "reports": "Informes",
+      "requests": "Solicitudes",
+      "newDraft": "Nuevo borrador",
+      "viewSite": "Ver el sitio"
+    },
+    "errors": {
+      "sessionExpired": "Tu sesión caducó. Inicia sesión de nuevo.",
+      "notAllowed": "No permitido: no tienes {permission}.",
+      "generic": "Algo salió mal.",
+      "draftNotFound": "Borrador no encontrado.",
+      "archivedLocked": "Los artículos archivados no se pueden editar; restaura primero una versión.",
+      "submitOnlyDraft": "Solo los borradores se pueden enviar a revisión.",
+      "approveOnlyInReview": "Solo se pueden aprobar artículos en revisión.",
+      "alreadyPublished": "Este artículo ya está publicado.",
+      "publishNeedsApproval": "Envía a revisión y aprueba antes de publicar.",
+      "versionNotFound": "Versión no encontrada."
+    },
+    "status": {
+      "draft": "Borrador",
+      "inReview": "En revisión",
+      "published": "Publicado",
+      "archived": "Archivado"
+    },
+    "dashboard": {
+      "title": "Panel",
+      "subtitle": "Catálogo publicado, borradores editoriales y salud del contenido de un vistazo.",
+      "publishedCatalog": "Catálogo publicado",
+      "publishedArticles": "Artículos publicados",
+      "feedbackEntries": "Entradas de comentarios",
+      "noResultSearches": "Búsquedas sin resultados",
+      "supportRequests": "Solicitudes de soporte",
+      "editorialDrafts": "Borradores editoriales",
+      "publishedDrafts": "Publicados (borradores)",
+      "contentHealth": "Salud del contenido",
+      "viewReports": "Ver informes",
+      "healthPass": "Todas las comprobaciones de integridad del contenido pasan.",
+      "healthIssues": "{count, plural, one {# problema de integridad del contenido por revisar.} other {# problemas de integridad del contenido por revisar.}}"
+    },
+    "articles": {
+      "title": "Artículos",
+      "summary": "{count, plural, one {# elemento} other {# elementos}}. El catálogo semilla publicado es de solo lectura aquí; los borradores editoriales son totalmente editables.",
+      "search": "Buscar",
+      "searchPlaceholder": "Título o slug",
+      "statusLabel": "Estado",
+      "categoryLabel": "Categoría",
+      "all": "Todos",
+      "filter": "Filtrar",
+      "reset": "Restablecer",
+      "colTitle": "Título",
+      "colCategory": "Categoría",
+      "colStatus": "Estado",
+      "colSource": "Origen",
+      "sourceCatalog": "Catálogo",
+      "sourceDraft": "Borrador",
+      "manage": "Gestionar",
+      "view": "Ver"
+    },
+    "newDraft": {
+      "title": "Nuevo borrador",
+      "intro": "Crea un artículo en borrador. Comienza como <strong>borrador</strong> y pasa por revisión antes de poder publicarse.",
+      "fieldTitle": "Título",
+      "fieldSlug": "Identificador (slug)",
+      "slugPlaceholder": "minúsculas-con-guiones",
+      "fieldSummary": "Resumen",
+      "fieldCategory": "Categoría",
+      "audiences": "Audiencias",
+      "fieldBody": "Cuerpo",
+      "bodyPlaceholder": "Cuerpo del artículo. Admite los mismos enlaces en línea que el catálogo: [etiqueta](article:slug).",
+      "submit": "Crear borrador"
+    },
+    "draft": {
+      "back": "← Artículos",
+      "msgCreated": "Borrador creado.",
+      "msgSubmit": "Enviado a revisión.",
+      "msgApprove": "Aprobado.",
+      "msgPublish": "Publicado. Índice de búsqueda invalidado.",
+      "msgArchive": "Archivado.",
+      "msgRestored": "Se restauró una versión anterior como nuevo borrador.",
+      "msgDone": "Hecho.",
+      "submit": "Enviar a revisión",
+      "approve": "Aprobar",
+      "publish": "Publicar",
+      "archive": "Archivar",
+      "restore": "Restaurar",
+      "publisherNote": "Tu rol puede editar y revisar pero no publicar: un publicador (Marketing o administración de la plataforma) completa la publicación.",
+      "versionHistory": "Historial de versiones",
+      "colVersion": "v",
+      "colAction": "Acción",
+      "colStatus": "Estado",
+      "colBy": "Por",
+      "actionCreated": "Creado",
+      "actionUpdated": "Actualizado",
+      "actionSubmitted": "Enviado a revisión",
+      "actionApproved": "Aprobado",
+      "actionPublished": "Publicado",
+      "actionArchived": "Archivado",
+      "actionRestored": "Restaurado desde v{version}"
+    },
+    "reports": {
+      "title": "Informes",
+      "subtitle": "Integridad del contenido, comentarios de lectores, brechas de búsqueda y redirecciones.",
+      "contentIntegrity": "Integridad del contenido",
+      "brokenLinks": "Enlaces internos rotos",
+      "brokenLinksEmpty": "No hay enlaces rotos.",
+      "stale": "Fecha de revisión vencida",
+      "staleEmpty": "No hay artículos obsoletos.",
+      "reviewBy": "revisar antes del {date}",
+      "missingOwners": "Sin responsable",
+      "missingOwnersEmpty": "Cada artículo tiene un responsable.",
+      "draftsPublic": "Borradores expuestos públicamente",
+      "draftsPublicEmpty": "Ningún borrador es público.",
+      "emptyCategories": "Categorías vacías",
+      "emptyCategoriesEmpty": "Cada categoría tiene contenido.",
+      "unresolvedPopular": "Preguntas populares sin resolver",
+      "unresolvedPopularEmpty": "Todas las preguntas populares resuelven.",
+      "readerFeedback": "Comentarios de lectores",
+      "total": "Total",
+      "helpful": "Útil",
+      "notHelpful": "No útil",
+      "noResultTitle": "Informe de búsquedas sin resultados",
+      "noResultEmpty": "Aún no se han registrado búsquedas sin resultados.",
+      "redirects": "Redirecciones",
+      "colFrom": "Desde",
+      "colTo": "Hacia",
+      "colType": "Tipo"
+    },
+    "requests": {
+      "accessDenied": "El triaje de solicitudes de soporte está limitado a administradores de la plataforma y personal de soporte.",
+      "title": "Solicitudes de soporte",
+      "intro": "{count, plural, one {Última # solicitud.} other {Últimas # solicitudes.}} Las descargas de adjuntos solo están disponibles tras un veredicto limpio de malware: los archivos en cuarentena, fallidos e infectados muestran solo su estado.",
+      "empty": "Aún no hay solicitudes de soporte.",
+      "colRequest": "Solicitud",
+      "colSubject": "Asunto",
+      "colFrom": "De",
+      "colStatus": "Estado",
+      "colAttachments": "Adjuntos",
+      "scanClean": "Limpio",
+      "scanInfected": "Infectado",
+      "scanInfectedTip": "Se detectó malware: el archivo almacenado fue destruido. No existe descarga.",
+      "scanFailed": "Análisis fallido",
+      "scanFailedTip": "El análisis de malware no pudo completarse tras varios intentos. El archivo permanece en cuarentena: sin descarga.",
+      "scanPending": "Análisis pendiente",
+      "scanPendingTip": "A la espera del veredicto del análisis de malware. El archivo permanece en cuarentena: sin descarga hasta que resulte limpio.",
+      "ticket": "Ticket {id}",
+      "received": "Recibida",
+      "none": "Ninguno",
+      "download": "Descargar"
+    },
+    "audiences": {
+      "public": "Todos",
+      "learner": "Estudiantes",
+      "parent": "Padres",
+      "caregiver": "Cuidadores",
+      "teacher": "Docentes",
+      "therapist": "Terapeutas",
+      "school_admin": "Administración escolar",
+      "sped_lead": "Responsables de educación especial",
+      "district_admin": "Administración del distrito",
+      "platform_admin": "Administradores de la plataforma",
+      "support": "Soporte"
     }
   }
 }

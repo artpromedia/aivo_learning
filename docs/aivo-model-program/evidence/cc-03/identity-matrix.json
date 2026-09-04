@@ -1,0 +1,299 @@
+{
+  "$comment": "CC-03: the four workload principals x nine immutable object classes, generated from infra/runpod/aivo_runpod/config.py (identity_matrix()). ml/tests/test_runpod_qualification.py::test_identity_matrix_evidence_matches_the_code fails if this drifts from the code.",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T21:11:42Z",
+  "identityMatrix": {
+    "accessMatrix": {
+      "aivo-deploy-control": {
+        "adapters": "none",
+        "base-snapshots": "none",
+        "checkpoints": "none",
+        "export-bundles": "none",
+        "raw-sources": "none",
+        "receipts": "none",
+        "released-shards": "none",
+        "rollback-targets": "none",
+        "scorecards": "none"
+      },
+      "aivo-model-inference-ro": {
+        "adapters": "ro",
+        "base-snapshots": "ro",
+        "checkpoints": "none",
+        "export-bundles": "ro",
+        "raw-sources": "none",
+        "receipts": "ro",
+        "released-shards": "none",
+        "rollback-targets": "ro",
+        "scorecards": "ro"
+      },
+      "aivo-model-training-rw": {
+        "adapters": "rw",
+        "base-snapshots": "rw",
+        "checkpoints": "rw",
+        "export-bundles": "rw",
+        "raw-sources": "rw",
+        "receipts": "rw",
+        "released-shards": "rw",
+        "rollback-targets": "rw",
+        "scorecards": "rw"
+      },
+      "aivo-receipt-signing": {
+        "adapters": "none",
+        "base-snapshots": "none",
+        "checkpoints": "none",
+        "export-bundles": "none",
+        "raw-sources": "none",
+        "receipts": "none",
+        "released-shards": "none",
+        "rollback-targets": "none",
+        "scorecards": "none"
+      }
+    },
+    "invariants": [
+      "training and serving never share a principal",
+      "training and serving never share a principal-bound or signing secret",
+      "the serving principal has no write access to any object class",
+      "the deployment-control principal is never granted to a Pod and has no object access",
+      "every object key is content-addressed and write-once; mutable segments are refused"
+    ],
+    "objectClasses": {
+      "adapters": {
+        "classId": "adapters",
+        "digestParam": "sha256",
+        "pattern": "^adapters/(?P<adapter_name>[A-Za-z0-9][A-Za-z0-9._-]*)/(?P<sha256>[0-9a-f]{64})/(?P<filename>[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*)$",
+        "prefix": "adapters/",
+        "readers": [
+          "aivo-model-training-rw",
+          "aivo-model-inference-ro"
+        ],
+        "template": "adapters/{adapter_name}/{sha256}/{filename}",
+        "writeOnce": true,
+        "writers": [
+          "aivo-model-training-rw"
+        ]
+      },
+      "base-snapshots": {
+        "classId": "base-snapshots",
+        "digestParam": "revision",
+        "pattern": "^snapshots/(?P<model_id>[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*)/(?P<revision>[0-9a-f]{40}|[0-9a-f]{64})/(?P<filename>[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*)$",
+        "prefix": "snapshots/",
+        "readers": [
+          "aivo-model-training-rw",
+          "aivo-model-inference-ro"
+        ],
+        "template": "snapshots/{model_id}/{revision}/{filename}",
+        "writeOnce": true,
+        "writers": [
+          "aivo-model-training-rw"
+        ]
+      },
+      "checkpoints": {
+        "classId": "checkpoints",
+        "digestParam": "sha256",
+        "pattern": "^checkpoints/(?P<campaign_id>[A-Za-z0-9][A-Za-z0-9._-]*)/(?P<run_id>[A-Za-z0-9][A-Za-z0-9._-]*)/step-(?P<step>\\d+)/(?P<sha256>[0-9a-f]{64})/(?P<filename>[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*)$",
+        "prefix": "checkpoints/",
+        "readers": [
+          "aivo-model-training-rw"
+        ],
+        "template": "checkpoints/{campaign_id}/{run_id}/step-{step}/{sha256}/{filename}",
+        "writeOnce": true,
+        "writers": [
+          "aivo-model-training-rw"
+        ]
+      },
+      "export-bundles": {
+        "classId": "export-bundles",
+        "digestParam": "sha256",
+        "pattern": "^export-bundles/(?P<model_id>[A-Za-z0-9][A-Za-z0-9._-]*)/(?P<version>[A-Za-z0-9][A-Za-z0-9._-]*)/(?P<sha256>[0-9a-f]{64})/(?P<filename>[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*)$",
+        "prefix": "export-bundles/",
+        "readers": [
+          "aivo-model-training-rw",
+          "aivo-model-inference-ro"
+        ],
+        "template": "export-bundles/{model_id}/{version}/{sha256}/{filename}",
+        "writeOnce": true,
+        "writers": [
+          "aivo-model-training-rw"
+        ]
+      },
+      "raw-sources": {
+        "classId": "raw-sources",
+        "digestParam": "sha256",
+        "pattern": "^raw-sources/(?P<source_id>[A-Za-z0-9][A-Za-z0-9._-]*)/(?P<sha256>[0-9a-f]{64})/(?P<filename>[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*)$",
+        "prefix": "raw-sources/",
+        "readers": [
+          "aivo-model-training-rw"
+        ],
+        "template": "raw-sources/{source_id}/{sha256}/{filename}",
+        "writeOnce": true,
+        "writers": [
+          "aivo-model-training-rw"
+        ]
+      },
+      "receipts": {
+        "classId": "receipts",
+        "digestParam": "sha256",
+        "pattern": "^receipts/(?P<kind>[A-Za-z0-9][A-Za-z0-9._-]*)/(?P<sha256>[0-9a-f]{64})\\.json$",
+        "prefix": "receipts/",
+        "readers": [
+          "aivo-model-training-rw",
+          "aivo-model-inference-ro"
+        ],
+        "template": "receipts/{kind}/{sha256}.json",
+        "writeOnce": true,
+        "writers": [
+          "aivo-model-training-rw"
+        ]
+      },
+      "released-shards": {
+        "classId": "released-shards",
+        "digestParam": "sha256",
+        "pattern": "^released-shards/(?P<dataset>[A-Za-z0-9][A-Za-z0-9._-]*)/(?P<manifest_sha256>[0-9a-f]{64})/(?P<sha256>[0-9a-f]{64})/(?P<filename>[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*)$",
+        "prefix": "released-shards/",
+        "readers": [
+          "aivo-model-training-rw"
+        ],
+        "template": "released-shards/{dataset}/{manifest_sha256}/{sha256}/{filename}",
+        "writeOnce": true,
+        "writers": [
+          "aivo-model-training-rw"
+        ]
+      },
+      "rollback-targets": {
+        "classId": "rollback-targets",
+        "digestParam": "sha256",
+        "pattern": "^rollback-targets/(?P<deployment>[A-Za-z0-9][A-Za-z0-9._-]*)/(?P<sha256>[0-9a-f]{64})\\.json$",
+        "prefix": "rollback-targets/",
+        "readers": [
+          "aivo-model-training-rw",
+          "aivo-model-inference-ro"
+        ],
+        "template": "rollback-targets/{deployment}/{sha256}.json",
+        "writeOnce": true,
+        "writers": [
+          "aivo-model-training-rw"
+        ]
+      },
+      "scorecards": {
+        "classId": "scorecards",
+        "digestParam": "sha256",
+        "pattern": "^scorecards/(?P<scorecard_id>[A-Za-z0-9][A-Za-z0-9._-]*)/(?P<sha256>[0-9a-f]{64})\\.json$",
+        "prefix": "scorecards/",
+        "readers": [
+          "aivo-model-training-rw",
+          "aivo-model-inference-ro"
+        ],
+        "template": "scorecards/{scorecard_id}/{sha256}.json",
+        "writeOnce": true,
+        "writers": [
+          "aivo-model-training-rw"
+        ]
+      }
+    },
+    "principals": {
+      "aivo-deploy-control": {
+        "controlPlane": true,
+        "grantableToWorkloads": [],
+        "objectAccess": {
+          "adapters": "none",
+          "base-snapshots": "none",
+          "checkpoints": "none",
+          "export-bundles": "none",
+          "raw-sources": "none",
+          "receipts": "none",
+          "released-shards": "none",
+          "rollback-targets": "none",
+          "scorecards": "none"
+        },
+        "principalId": "aivo-deploy-control",
+        "purpose": "RunPod control-plane identity (AIVO_RUNPOD_API_KEY): plan/create/inspect/drain/terminate. Operator/CI only \u2014 never inside a Pod (a Pod holding it could create Pods). No object-store access.",
+        "secretNames": [
+          "AIVO_RUNPOD_API_KEY"
+        ],
+        "signsReceipts": false
+      },
+      "aivo-model-inference-ro": {
+        "controlPlane": false,
+        "grantableToWorkloads": [
+          "inference"
+        ],
+        "objectAccess": {
+          "adapters": "ro",
+          "base-snapshots": "ro",
+          "checkpoints": "none",
+          "export-bundles": "ro",
+          "raw-sources": "none",
+          "receipts": "ro",
+          "released-shards": "none",
+          "rollback-targets": "ro",
+          "scorecards": "ro"
+        },
+        "principalId": "aivo-model-inference-ro",
+        "purpose": "Serving-side identity (the ONE cache synchronizer and the inference replicas): READ-ONLY on released model artifacts; can never write a model or data bucket. Its serving receipt key signs replica-local evidence only.",
+        "secretNames": [
+          "AIVO_MODEL_OBJECT_STORE_ACCESS_KEY",
+          "AIVO_MODEL_OBJECT_STORE_SECRET_KEY",
+          "AIVO_RUNTIME_PROXY_TOKEN",
+          "AIVO_SERVICE_ASSERTION_KEY_V*",
+          "AIVO_CACHE_SALT_SECRET",
+          "AIVO_SERVING_RECEIPT_KEY_V*"
+        ],
+        "signsReceipts": true
+      },
+      "aivo-model-training-rw": {
+        "controlPlane": false,
+        "grantableToWorkloads": [
+          "training"
+        ],
+        "objectAccess": {
+          "adapters": "rw",
+          "base-snapshots": "rw",
+          "checkpoints": "rw",
+          "export-bundles": "rw",
+          "raw-sources": "rw",
+          "receipts": "rw",
+          "released-shards": "rw",
+          "rollback-targets": "rw",
+          "scorecards": "rw"
+        },
+        "principalId": "aivo-model-training-rw",
+        "purpose": "Training Pod identity: reads released shards and base snapshots, writes checkpoints, adapters, export bundles, receipts, scorecards and rollback-target records (write-once, content-addressed).",
+        "secretNames": [
+          "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
+          "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
+          "HF_TOKEN"
+        ],
+        "signsReceipts": false
+      },
+      "aivo-receipt-signing": {
+        "controlPlane": false,
+        "grantableToWorkloads": [
+          "training"
+        ],
+        "objectAccess": {
+          "adapters": "none",
+          "base-snapshots": "none",
+          "checkpoints": "none",
+          "export-bundles": "none",
+          "raw-sources": "none",
+          "receipts": "none",
+          "released-shards": "none",
+          "rollback-targets": "none",
+          "scorecards": "none"
+        },
+        "principalId": "aivo-receipt-signing",
+        "purpose": "Holds the training-receipt MAC keyring (AIVO_TRAINING_RECEIPT_KEY_V<N>). Signs training, dry-run, smoke-campaign, lifecycle and qualification receipts. Granted to the training workload and the operator host only; never to serving.",
+        "secretNames": [
+          "AIVO_TRAINING_RECEIPT_KEY_V*"
+        ],
+        "signsReceipts": true
+      }
+    },
+    "workloadPrincipal": {
+      "inference": "aivo-model-inference-ro",
+      "training": "aivo-model-training-rw"
+    }
+  },
+  "kind": "runpod-identity-matrix",
+  "regenerate": "python3 -c \"import sys,json; sys.path.insert(0,'infra/runpod'); from aivo_runpod.config import identity_matrix; print(json.dumps(identity_matrix(), indent=2, sort_keys=True))\""
+}

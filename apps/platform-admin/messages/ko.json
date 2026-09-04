@@ -1,0 +1,302 @@
+{
+  "language": {
+    "switcher": {
+      "triggerLabel": "언어: {locale}",
+      "title": "언어",
+      "searchPlaceholder": "언어 검색",
+      "count": "{count}개 언어",
+      "current": "현재",
+      "footerAdmin": "이 브라우저에서 컨트롤 플레인의 언어를 변경합니다.",
+      "emptyTitle": "‘{query}’에 대한 결과가 없습니다",
+      "emptyHelp": "해당 언어의 이름으로 검색해 보세요 — Español, 中文, العربية.",
+      "announceChanged": "인터페이스 언어가 {locale}(으)로 변경되었습니다.",
+      "announceFailed": "언어 변경이 저장되지 않았습니다. 여전히 {locale}입니다."
+    },
+    "status": {
+      "certified": "인증됨",
+      "lessonsOnly": "수업만",
+      "beingAdded": "준비 중",
+      "unavailableForOrg": "학교에서 사용 설정하지 않음",
+      "notReleased": "아직 출시되지 않음",
+      "accountRestricted": "이 계정에서 사용할 수 없음",
+      "tempUnavailable": "일시적으로 사용할 수 없음"
+    }
+  },
+  "auth": {
+    "banner": "승인된 AIVO 플랫폼 직원 전용 · 접근은 모니터링 및 감사됩니다",
+    "signIn": {
+      "title": "로그인",
+      "subtitle": "AIVO 직원 계정으로 컨트롤 플레인에 접근하세요.",
+      "sso": "AIVO SSO로 계속",
+      "orEmail": "또는 이메일로",
+      "emailLabel": "업무용 이메일",
+      "emailPlaceholder": "you@aivolearning.com",
+      "passwordLabel": "비밀번호",
+      "togglePassword": "비밀번호 표시 전환",
+      "submit": "로그인",
+      "submitting": "로그인 중…",
+      "legal": "접근은 승인된 AIVO 플랫폼 직원으로 제한되며 모니터링됩니다. 이 시스템은 내부 전용입니다. 무단 접근은 금지되며 법적 조치의 대상이 될 수 있습니다.",
+      "notAuthorized": "이 계정은 컨트롤 플레인에 대한 권한이 없습니다."
+    },
+    "brand": {
+      "name": "AIVO 플랫폼",
+      "tagline": "내부 컨트롤 플레인",
+      "headline": "모든 학습자를 뒷받침하는 운영 계층.",
+      "value": "감사가 적용된 하나의 컨트롤 플레인에서 테넌트를 프로비저닝하고, AI 지출을 관리하며, AIVO 플랫폼의 모든 학습자를 보호하세요.",
+      "assurance1Title": "SSO + MFA 필수",
+      "assurance1Desc": "모든 운영자는 필수 2단계 인증과 함께 AIVO SSO로 인증합니다.",
+      "assurance2Title": "민감한 작업에는 추가 인증",
+      "assurance2Desc": "정지, 환불, 대리 접속에는 새로운 재인증이 필요합니다.",
+      "assurance3Title": "모든 작업 감사",
+      "assurance3Desc": "모든 플랫폼 서비스에 걸친 해시 체인 감사 기록."
+    },
+    "mfa": {
+      "back": "뒤로",
+      "headingPasskey": "패스키로 확인",
+      "headingCode": "2단계 인증",
+      "introPasskey": "이 계정에 등록된 패스키로 본인임을 확인하세요.",
+      "introTotp": "인증 앱의 6자리 코드를 입력하세요.",
+      "introTotpFor": "<strong>{email}</strong>에 대해 인증 앱의 6자리 코드를 입력하세요.",
+      "introEmail": "이메일로 보내드린 6자리 코드를 입력하세요.",
+      "introEmailFor": "<strong>{email}</strong>(으)로 이메일로 보내드린 6자리 코드를 입력하세요.",
+      "verify": "확인",
+      "verifying": "확인 중…",
+      "passkeyContinue": "패스키로 계속",
+      "passkeyWaiting": "패스키를 기다리는 중…",
+      "recoveryNote": "복구 코드는 일회용입니다. 2단계 인증을 설정할 때 받았습니다.",
+      "useRecovery": "복구 코드 사용",
+      "useRecoveryButton": "복구 코드로 확인",
+      "backToPasskey": "패스키로 돌아가기",
+      "backToCode": "코드 입력으로 돌아가기",
+      "resendIn": "{seconds}초 후 코드 재전송",
+      "resendPrompt": "코드를 받지 못하셨나요? 재전송",
+      "errorVerification": "확인에 실패했습니다.",
+      "errorSixDigits": "여섯 자리를 모두 입력하세요.",
+      "errorRecoveryLength": "복구 코드를 전부 입력하세요.",
+      "errorPasskeyStart": "패스키 확인을 시작할 수 없습니다.",
+      "errorPasskeyFailed": "패스키 확인에 실패했습니다.",
+      "errorPasskeyIncomplete": "패스키 확인이 완료되지 않았습니다. 다시 시도하거나 복구 코드를 사용하세요.",
+      "digit": "{index}번째 숫자",
+      "errorChallengeExpired": "로그인 세션이 만료되었습니다. 다시 로그인하세요.",
+      "errorRoleNotAuthorized": "이 계정은 플랫폼 제어 영역에 대한 권한이 없습니다."
+    },
+    "stepUp": {
+      "title": "본인 확인이 필요합니다",
+      "subtitle": "민감한 작업이므로 새로운 추가 인증이 필요합니다.",
+      "signedIn": "로그인됨",
+      "elevating": "다음 작업을 위해 접근 권한을 상승합니다: <action></action>. 이 승인은 5분 후 만료되며 감사 로그에 기록됩니다.",
+      "verifyPasskey": "패스키로 확인",
+      "orCode": "또는 코드로",
+      "totpButton": "인증 앱 코드",
+      "emailButton": "이메일로 코드 받기",
+      "recoveryButton": "복구 코드 사용",
+      "recoveryHelp": "일회용 복구 코드 중 하나를 입력하세요. 코드는 사용 시 소멸됩니다.",
+      "recoveryPlaceholder": "예: F3K9-Q7ZP-XW24",
+      "recoveryAria": "복구 코드",
+      "verifyRecovery": "복구 코드 확인",
+      "back": "다른 방법으로 돌아가기",
+      "emailSent": "6자리 코드를 <dest></dest>(으)로 보냈습니다.",
+      "emailFallbackDest": "귀하의 이메일",
+      "totpHelp": "인증 앱의 6자리 코드를 입력하세요.",
+      "resend": "코드 재전송",
+      "cancel": "취소",
+      "errorVerificationFailed": "확인에 실패했습니다. 다시 시도하세요.",
+      "errorPasskeyStart": "패스키 인증을 시작할 수 없습니다.",
+      "errorPasskeyNotEnrolled": "이 계정에 등록된 패스키가 없습니다 — 아래의 코드를 사용하세요.",
+      "errorPasskeyCancelled": "패스키 요청이 취소되었습니다.",
+      "errorPasskeyNotRegistered": "이 패스키는 귀하의 계정에 등록되어 있지 않습니다.",
+      "errorPasskeyFailed": "패스키 확인에 실패했습니다. 다시 시도하세요.",
+      "errorUsePasskey": "이 계정은 패스키로 확인합니다 — 위의 패스키 버튼을 사용하세요.",
+      "errorChallengeStart": "확인 요청을 시작할 수 없습니다. 다시 시도하세요.",
+      "noticeEmailInstead": "등록된 인증 앱이 없어 대신 이메일로 코드를 보냈습니다."
+    }
+  },
+  "shell": {
+    "meta": {
+      "description": "내부 컨트롤 플레인."
+    },
+    "banner": {
+      "label": "AIVO 내부 컨트롤 플레인",
+      "body": "승인된 플랫폼 직원 전용. 작업은 감사 로그에 기록됩니다.",
+      "frameworks": "SOC 2 · FERPA · COPPA"
+    },
+    "env": {
+      "production": "프로덕션",
+      "staging": "스테이징",
+      "sandbox": "샌드박스"
+    },
+    "breadcrumbRoot": "컨트롤 플레인",
+    "topbar": {
+      "jump": "콘솔 또는 작업으로 이동",
+      "jumpTitle": "콘솔 또는 작업으로 이동 (⌘K)",
+      "stepUpChip": "추가 인증 · {minutes}분",
+      "stepUpValid": "추가 인증이 유효합니다"
+    },
+    "operator": {
+      "menuLabel": "운영자 메뉴 — {name}",
+      "menuAria": "운영자",
+      "signOut": "로그아웃"
+    },
+    "sidebar": {
+      "brand": "AIVO 플랫폼",
+      "tagline": "내부 컨트롤 플레인",
+      "workspace": "{team} 워크스페이스"
+    },
+    "drawer": {
+      "menu": "메뉴",
+      "navLabel": "탐색",
+      "close": "탐색 닫기"
+    },
+    "palette": {
+      "dialogLabel": "명령 팔레트",
+      "searchPlaceholder": "콘솔 및 작업 검색…",
+      "searchLabel": "콘솔 및 작업 검색",
+      "results": "{count, plural, other {#개 결과}}",
+      "noMatches": "일치하는 항목이 없습니다.",
+      "kind": {
+        "goto": "이동",
+        "action": "작업"
+      },
+      "actions": {
+        "provision": "조직 프로비저닝",
+        "inviteOperator": "운영자 초대",
+        "openIncident": "보안 인시던트 생성",
+        "generateKey": "API 키 생성",
+        "reviewPadDeposits": "Pad 예약금 검토"
+      }
+    },
+    "nav": {
+      "groups": {
+        "commandCenter": "커맨드 센터",
+        "intelligence": "인텔리전스 운영",
+        "customers": "고객 및 수익",
+        "learning": "학습 및 콘텐츠",
+        "operations": "플랫폼 운영",
+        "trust": "신뢰 및 거버넌스",
+        "administration": "관리"
+      },
+      "items": {
+        "overview": "개요",
+        "system-health": "시스템 상태",
+        "status-page": "상태 페이지",
+        "jobs": "백그라운드 작업",
+        "intel-overview": "개요",
+        "intel-sources": "커리큘럼 소스",
+        "intel-sync": "동기화 실행",
+        "intel-review": "커리큘럼 검토",
+        "intel-licenses": "라이선스",
+        "intel-datasets": "학습 데이터",
+        "intel-campaigns": "학습 캠페인",
+        "intel-evals": "평가",
+        "intel-deployments": "배포",
+        "intel-policy": "적응형 정책",
+        "intel-alerts": "알림 및 감사",
+        "tenants": "테넌트 및 교육구",
+        "provision": "프로비저닝",
+        "pilots": "파일럿",
+        "seats": "시트 적용",
+        "billing": "전체 결제",
+        "subscriptions": "구독",
+        "coupons": "쿠폰 및 프로모션",
+        "padwaitlist": "AIVO Pad 대기자 명단",
+        "collaboration-limits": "협업 한도",
+        "learners": "학습자",
+        "content": "전체 콘텐츠",
+        "curriculum-mappings": "커리큘럼 매핑",
+        "curriculum-ops": "커리큘럼 운영",
+        "generation-health": "기준선 및 생성 상태",
+        "notifications": "알림",
+        "feature-flags": "기능 플래그",
+        "platform-config": "플랫폼 구성",
+        "emails": "이메일 발송",
+        "focus-ops": "Focus 운영",
+        "integrations": "연동 상태",
+        "security": "보안 운영",
+        "ai-governance": "AI 거버넌스",
+        "tutor-ops": "튜터 운영",
+        "model-readiness": "모델 준비 상태",
+        "compliance": "컴플라이언스",
+        "audit": "전체 감사",
+        "impersonation": "대리 접속",
+        "exports": "내보내기",
+        "access": "액세스 및 역할",
+        "support": "지원",
+        "settings": "설정 및 연동"
+      }
+    },
+    "notifications": {
+      "bell": "알림, 읽지 않음 {count}개",
+      "close": "알림 닫기",
+      "title": "알림",
+      "markAll": "모두 읽음으로 표시",
+      "markingAll": "표시 중…",
+      "markAllFailed": "모두 읽음으로 표시하지 못했습니다 — 변경된 항목이 없습니다.",
+      "retry": "다시 시도",
+      "unavailableTitle": "지금은 알림을 불러올 수 없습니다",
+      "unavailableBody": "피드를 사용할 수 없습니다 — 받은 알림이 없는 것이 아닙니다.",
+      "emptyTitle": "모두 확인했습니다",
+      "emptyBody": "새로운 플랫폼 신호가 여기에 표시됩니다.",
+      "loadMore": "더 불러오기",
+      "loading": "불러오는 중…",
+      "viewAll": "모든 알림 보기",
+      "settings": "알림 설정",
+      "tone": {
+        "danger": "심각",
+        "warn": "경고",
+        "info": "정보",
+        "ok": "정상"
+      },
+      "rowUnread": "{tone}, 읽지 않음 — {title}",
+      "markReadLabel": "읽음으로 표시 — {title}",
+      "markUnreadLabel": "읽지 않음으로 표시 — {title}",
+      "dismissLabel": "지우기 — {title}",
+      "markReadShort": "읽음으로 표시",
+      "markUnreadShort": "읽지 않음으로 표시",
+      "dismissShort": "지우기",
+      "announceRead": "읽음으로 표시됨",
+      "announceUnread": "읽지 않음으로 표시됨",
+      "announceDismissed": "알림을 지웠습니다",
+      "announceAllRead": "모든 알림을 읽음으로 표시했습니다",
+      "announceUpdateFailed": "업데이트하지 못했습니다 — 되돌렸습니다",
+      "announceDismissFailed": "지우지 못했습니다 — 되돌렸습니다",
+      "announceAllReadFailed": "모두 읽음으로 표시하지 못했습니다 — 되돌렸습니다",
+      "announceLoadMoreFailed": "알림을 더 불러오지 못했습니다",
+      "rowFailed": "업데이트하지 못했습니다 — 되돌렸습니다."
+    }
+  },
+  "settings": {
+    "pageTitle": "설정 및 연동",
+    "pageSubtitle": "운영자 프로필, 세션, 키, 웹훅, 연동 및 알림.",
+    "tabs": {
+      "profile": "프로필",
+      "sessions": "세션",
+      "keys": "API 키",
+      "webhooks": "웹훅",
+      "integrations": "연동",
+      "notifications": "알림"
+    },
+    "profile": {
+      "title": "운영자 프로필",
+      "note": "이름과 이메일은 SSO ID 공급자가 관리하며 여기서는 읽기 전용입니다.",
+      "name": "이름",
+      "email": "이메일",
+      "role": "플랫폼 역할"
+    },
+    "language": {
+      "title": "인터페이스 언어",
+      "help": "표시되는 메뉴, 버튼, 페이지.",
+      "deviceNote": "이 기기의 이 브라우저에 적용됩니다."
+    }
+  },
+  "errors": {
+    "fieldsRequired": "이메일과 비밀번호가 필요합니다.",
+    "notAuthorized": "이 계정은 플랫폼 컨트롤 플레인에 대한 권한이 없습니다.",
+    "invalidCredentials": "자격 증명이 올바르지 않습니다.",
+    "unavailable": "로그인을 일시적으로 사용할 수 없습니다.",
+    "signInFailed": "로그인에 실패했습니다.",
+    "notFound": "찾을 수 없음",
+    "deniedTitle": "접근 거부됨",
+    "deniedSubtitle": "이 영역에 대한 권한이 없습니다.",
+    "deniedBody": "회원님의 플랫폼 역할에는 이 리소스에 필요한 권한이 포함되어 있지 않습니다. 오류라고 생각되면 리소스와 역할 정보를 가지고 플랫폼 보안팀에 문의하세요."
+  }
+}

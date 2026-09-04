@@ -19,6 +19,18 @@ tags:
     timeout: 20000
 - tapOn:
     id: "auth-learner-mode"
+# One guarded re-tap before the hard wait: the same iOS swallowed-press race
+# learner-sign-in.yaml documents (runs 33672565116, 33775948432) — a press
+# landing mid-transition never registers and the flow burns its whole wait on
+# the Clerk screen. Still seeing the Clerk start screen means the press was
+# lost; re-tap is a no-op once navigation is underway.
+- runFlow:
+    when:
+      visible:
+        id: "auth-clerk-start-screen"
+    commands:
+      - tapOn:
+          id: "auth-learner-mode"
 # The learner picker — no Clerk screen may survive the switch.
 - extendedWaitUntil:
     visible: "Choose your profile"

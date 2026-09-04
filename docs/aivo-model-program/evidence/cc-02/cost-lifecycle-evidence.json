@@ -1,0 +1,95 @@
+{
+  "at": "2026-09-01T22:56:11Z",
+  "billingExportSchema": {
+    "forbidden": "any Pod id / IP / port / endpoint / credential (the export is refused)",
+    "kind": "runpod-billing-export",
+    "numericUsd": [
+      "hourlyPodCostUsd",
+      "hourlyStorageCostUsd",
+      "networkEgressCostUsd",
+      "checkpointTransferCostUsd",
+      "failedRetriedRunCostUsd",
+      "totalSmokeCampaignCostUsd"
+    ],
+    "observedBooleans": [
+      "budgetAlertObserved",
+      "hardStopObserved",
+      "idleShutdownObserved",
+      "finalArtifactSyncBeforeTerminationObserved"
+    ],
+    "required": [
+      "periodStartUtc",
+      "periodEndUtc",
+      "source"
+    ],
+    "smokeReceiptMetrics": [
+      "startupModelLoadSeconds",
+      "idleVsTrainingUtilization{idlePercent,trainingPercent}",
+      "tokensExamplesStepsPerSecond"
+    ]
+  },
+  "billingExportState": "not supplied (--billing-export)",
+  "ceilingChecks": {
+    "costCeilingUsdPerHour": 2.5,
+    "hourlyRateMatchesControlPlane": null,
+    "hourlyRateWithinCeiling": null,
+    "maxTotalSpendUsd": 60.0,
+    "totalWithinMaxSpend": null
+  },
+  "checklistSection": "\u00a710",
+  "command": "python3 infra/runpod/scripts/qualification_steps.py cost --config infra/runpod/deployments/aivo-ali-training-a100.json --evidence-dir docs/aivo-model-program/evidence/cc-02 --out docs/aivo-model-program/evidence/cc-02/cost-lifecycle-evidence.json --billing-export <runpod-billing-export.json>",
+  "detail": "13 of 13 cost/lifecycle measurements absent: hourlyPodCostUsd,hourlyStorageCostUsd,networkEgressCostUsd,startupModelLoadSeconds,idleVsTrainingUtilization,tokensExamplesStepsPerSecond,checkpointTransferCostUsd,failedRetriedRunCostUsd,totalSmokeCampaignCostUsd,budgetAlertObserved,hardStopObserved,idleShutdownObserved,finalArtifactSyncBeforeTerminationObserved (billing export not supplied (--billing-export); smoke metrics absent); the template ceiling is not a measurement",
+  "hostRole": "local-rehearsal",
+  "issues": [],
+  "kind": "runpod-qualification-step",
+  "measured": {
+    "budgetAlertObserved": null,
+    "checkpointTransferCostUsd": null,
+    "failedRetriedRunCostUsd": null,
+    "finalArtifactSyncBeforeTerminationObserved": null,
+    "hardStopObserved": null,
+    "hourlyPodCostUsd": null,
+    "hourlyStorageCostUsd": null,
+    "idleShutdownObserved": null,
+    "idleVsTrainingUtilization": null,
+    "networkEgressCostUsd": null,
+    "startupModelLoadSeconds": null,
+    "tokensExamplesStepsPerSecond": null,
+    "totalSmokeCampaignCostUsd": null
+  },
+  "missing": [
+    "hourlyPodCostUsd",
+    "hourlyStorageCostUsd",
+    "networkEgressCostUsd",
+    "startupModelLoadSeconds",
+    "idleVsTrainingUtilization",
+    "tokensExamplesStepsPerSecond",
+    "checkpointTransferCostUsd",
+    "failedRetriedRunCostUsd",
+    "totalSmokeCampaignCostUsd",
+    "budgetAlertObserved",
+    "hardStopObserved",
+    "idleShutdownObserved",
+    "finalArtifactSyncBeforeTerminationObserved"
+  ],
+  "note": "production inference hardware is never selected from training-Pod economics (CC-36 cost-per-successful-interaction)",
+  "rule": "PASS only when all 13 measurements are present, the hourly rate is within the template ceiling and equals the control plane's, the total is within maxTotalSpendUsd and every control (alert, hard stop, idle shutdown, final sync) was observed",
+  "signature": null,
+  "sources": {
+    "billingExport": null,
+    "controlPlane": null,
+    "smokeReceipt": null
+  },
+  "status": "BLOCKED_REAL_ENV",
+  "step": "cost",
+  "templateCeiling": {
+    "costCeilingUsdPerHour": 2.5,
+    "spendControls": {
+      "hardStopAtCeiling": true,
+      "idleShutdownMinutes": 30,
+      "maxRunHours": 24.0,
+      "maxTotalSpendUsd": 60.0
+    }
+  },
+  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured"
+}

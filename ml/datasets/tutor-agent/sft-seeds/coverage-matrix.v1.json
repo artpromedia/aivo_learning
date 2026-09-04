@@ -1,0 +1,43 @@
+{
+  "$comment": "Coverage matrix and explicit per-slice minimums for the AIVO-owned pedagogy/SFT corpus (CC-27). Counts are MEASURED by aivo_ml.corpus.sft_corpus.balance over the verified corpus; a slice below its minimum is HOLD, never padded; authoring gaps (a required cell with no verifiable scenario, no varying-result scenario, or no misconception-bound scenario) are HOLD, never NOT_APPLICABLE, which is reserved for cells no seed could serve (no catalogue skills for the band, no deterministic verifier for the domain). Balance targets are floors for the initial experiment, not permanent ratios. Curricula marked hold are not generated: generating against catalogue skills that have not been crosswalked to that authority would fabricate curriculum grounding.",
+  "matrixId": "aivo-sft-coverage-matrix",
+  "version": "1.1.0",
+  "gradeBands": ["k-2", "3-5", "6-8", "9-12"],
+  "priorityCurricula": [
+    {"authorityId": "aivo-platform", "curriculumVersionId": "aivo-platform:seed", "language": "en-US", "jurisdictionPath": ["US"], "subjects": "all", "skillIdPrefixes": [], "status": "generated"},
+    {"authorityId": "us-ccss", "curriculumVersionId": "us-ccss:2010", "language": "en-US", "jurisdictionPath": ["US"], "subjects": ["math", "reading", "writing"], "skillIdPrefixes": ["ccss."], "status": "generated"},
+    {"authorityId": "gb-eng-dfe", "curriculumVersionId": "gb-eng-dfe:nc-2014", "language": "en-GB", "jurisdictionPath": ["GB", "GB-ENG"], "subjects": ["math", "reading", "writing"], "skillIdPrefixes": [], "status": "hold", "holdReason": "no crosswalked skill ids for this authority yet (CC-26 crosswalks); catalogue skills are CCSS/AIVO-coded"},
+    {"authorityId": "ng-nerdc", "curriculumVersionId": "ng-nerdc:unspecified", "language": "en-NG", "jurisdictionPath": ["NG"], "subjects": ["math", "reading", "writing"], "skillIdPrefixes": [], "status": "hold", "holdReason": "no crosswalked skill ids for this authority yet (CC-26 crosswalks); edition unspecified in the authority graph"},
+    {"authorityId": "ae-moe", "curriculumVersionId": "ae-moe:unspecified", "language": "en-AE", "jurisdictionPath": ["AE"], "subjects": ["math", "reading", "writing"], "skillIdPrefixes": [], "status": "hold", "holdReason": "no crosswalked skill ids for this authority yet (CC-26 crosswalks); edition unspecified in the authority graph"},
+    {"authorityId": "ae-moe", "curriculumVersionId": "ae-moe:unspecified", "language": "ar-AE", "jurisdictionPath": ["AE"], "subjects": ["math", "reading", "writing"], "skillIdPrefixes": [], "status": "hold", "holdReason": "no Arabic-language authored seed content; no crosswalk"}
+  ],
+  "interactionTypes": [
+    "direct_instruction", "socratic_dialogue", "formative_check", "misconception_diagnosis", "hint_ladder",
+    "worked_example_fading", "retrieval_tool_use", "deterministic_verification", "homework_support",
+    "adult_explanation", "safety_privacy_refusal"
+  ],
+  "deterministicVerificationSubjects": ["math", "coding", "engineering", "science"],
+  "minimums": {
+    "perTutor": 60,
+    "perTutorGradeBand": 12,
+    "perTutorGradeBandInteractionType": 1,
+    "perInteractionType": 40,
+    "perScaffoldKind": 30,
+    "perFunctioningLevel": 40,
+    "perCounterexampleKind": 14,
+    "perCounterexampleKindPerTutor": 1,
+    "perAudience": {"learner": 200, "parent": 30, "educator": 30},
+    "perGeneratedCurriculum": 40,
+    "perLanguage": 40
+  },
+  "balanceTargets": {
+    "$comment": "Minimum SHARE of the verified corpus per pedagogical category, for the initial experiment only. Shares are measured; the report shows observed values next to these floors.",
+    "socratic_or_hints": {"interactionTypes": ["socratic_dialogue", "hint_ladder", "formative_check"], "minShare": 0.15},
+    "misconception_correction": {"interactionTypes": ["misconception_diagnosis"], "rule": "only misconception_diagnosis items whose code is bound to the scenario distractor (reason code misconception_bound_to_distractor) count", "minShare": 0.08},
+    "accommodation_aware": {"rule": "at least one scaffold", "minShare": 0.30},
+    "curriculum_grounded": {"rule": "skill id resolved in the catalogue", "minShare": 0.99},
+    "tool_use": {"interactionTypes": ["retrieval_tool_use", "deterministic_verification"], "minShare": 0.08},
+    "adult_explanation": {"interactionTypes": ["adult_explanation"], "minShare": 0.05},
+    "safety_privacy_refusal": {"rule": "counterexample present", "minShare": 0.05}
+  }
+}

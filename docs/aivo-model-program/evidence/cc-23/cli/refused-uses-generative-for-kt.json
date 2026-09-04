@@ -1,0 +1,20 @@
+{
+  "command": "refused-uses",
+  "family": "aivo-kt",
+  "issues": [
+    "purpose-not-permitted:kt_policy_research:option-permits:model_training",
+    "model-family-not-permitted:aivo-kt:option-permits:aivo-educore"
+  ],
+  "option": "generative_training",
+  "options": [
+    "embedding_pairs",
+    "evaluation_only",
+    "generative_training",
+    "hold",
+    "kt_policy_research",
+    "reference_rag",
+    "rejection"
+  ],
+  "permitted": false,
+  "purpose": "kt_policy_research"
+}

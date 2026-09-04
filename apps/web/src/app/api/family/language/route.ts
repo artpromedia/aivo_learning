@@ -46,6 +46,9 @@ export async function POST(req: Request) {
       const msg = e instanceof Error ? e.message : "error";
       if (msg === "unsupported_language") return fail("VALIDATION", "Unsupported language", 400);
       if (msg === "forbidden") return fail("FORBIDDEN", "Not permitted for this learner", 403);
+      // Family-wide write from a caller who guards no learners: forbidden, not a no-op.
+      if (msg === "forbidden_family")
+        return fail("LANGUAGE_PREFERENCE_FORBIDDEN", "Caller has no guarded learners", 403);
       throw e;
     }
   });

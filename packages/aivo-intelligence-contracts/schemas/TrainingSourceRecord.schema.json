@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.4.0/TrainingSourceRecord.schema.json",
-  "contractVersion": "1.4.0",
+  "$id": "https://contracts.aivolearning.com/1.5.0/TrainingSourceRecord.schema.json",
+  "contractVersion": "1.5.0",
   "$ref": "#/definitions/TrainingSourceRecord",
   "definitions": {
     "TrainingSourceRecord": {
@@ -42,6 +42,43 @@
           "minLength": 1
         },
         "tombstoned": {
+          "type": "boolean"
+        },
+        "sourceCardId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._:-]{2,63}$"
+        },
+        "sourceCardVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sourceCardDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "sourceCardState": {
+          "type": "string",
+          "enum": [
+            "awaiting_review",
+            "pending_second_approval",
+            "decided",
+            "superseded",
+            "revoked"
+          ]
+        },
+        "sourceCardClassification": {
+          "type": "string",
+          "enum": [
+            "TRAINING_CANDIDATE",
+            "REFERENCE_OR_RAG_ONLY",
+            "KT_POLICY_RESEARCH_CANDIDATE",
+            "EVALUATION_ONLY",
+            "HOLD_RIGHTS_UNCLEAR",
+            "REJECTED"
+          ]
+        },
+        "trainingEligible": {
           "type": "boolean"
         }
       },

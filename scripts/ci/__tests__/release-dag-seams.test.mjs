@@ -62,9 +62,14 @@ test("YAML validity: all edited workflows parse", () => {
     "deploy-staging.yml",
     "deploy-production.yml",
   ]) {
-    const res = spawnSync(PYTHON, ["-c", "import sys,yaml;yaml.safe_load(open(sys.argv[1]))", WF(name)], {
-      encoding: "utf8",
-    });
+    // encoding is explicit: these workflows contain em-dashes, and Python on
+    // Windows defaults open() to cp1252, which fails on them (CI's UTF-8
+    // locale hid this).
+    const res = spawnSync(
+      PYTHON,
+      ["-c", "import sys,yaml;yaml.safe_load(open(sys.argv[1],encoding='utf-8'))", WF(name)],
+      { encoding: "utf8" },
+    );
     assert.equal(res.status, 0, `${name} is not valid YAML: ${res.stderr}`);
   }
 });
@@ -285,4 +290,55 @@ for (const [name, src] of [
     const block = src.split(/\n {2}verify-certification:\n/)[1].split(/\n {2}[a-z][a-z-]*:\n/)[0];
     assert.ok(!/^\s*continue-on-error:/m.test(block));
   });
+
+  // ── Pending-migration gate (Deploy — Staging #683) ────────────────────────
+  // 0243_learner_subject_programs was merged and deployed but never applied,
+  // so every `learners` read 500'd and journey-evidence went red with three
+  // failures that read like product defects. These seams keep the gate wired.
+  test(`${name}: a pending-migration gate exists and is read-only`, () => {
+    assert.match(src, /\n {2}verify-migrations-current:\n/, "verify-migrations-current job must exist");
+    const block = src.split(/\n {2}verify-migrations-current:\n/)[1].split(/\n {2}[a-z][a-z-]*:\n/)[0];
+    assert.match(block, /uses: \.\/\.github\/workflows\/reusable-db-migrate\.yml/);
+    assert.match(block, /verify_pending: true/, "the gate must run in the read-only verify_pending mode");
+    assert.ok(!/action: migrate/.test(block), "the gate must never apply migrations");
+    assert.ok(!/^\s*continue-on-error:/m.test(block), "the gate must fail closed");
+  });
+
+  test(`${name}: backend deploy waits on the pending-migration gate`, () => {
+    const backendNeeds = src.match(/\n {2}deploy-backend:\n(?:.*\n)*?\s+needs:\s*\n?\s*\[([^\]]*)\]/)?.[1] ?? "";
+    assert.ok(
+      backendNeeds.includes("verify-migrations-current"),
+      `deploy-backend needs [${backendNeeds.trim()}] must include verify-migrations-current — otherwise services can roll onto a database missing their columns`,
+    );
+  });
 }
+
+// ── reusable-db-migrate.yml: the gate's read-only contract ──────────────────
+
+test("reusable-db-migrate: verify_pending is a declared, default-false input", () => {
+  const src = readWorkflow("reusable-db-migrate.yml");
+  assert.match(src, /\n {6}verify_pending:\n(?:.*\n)*?\s+default: false/);
+});
+
+test("reusable-db-migrate: verify_pending runs --expect-clean and applies nothing", () => {
+  const src = readWorkflow("reusable-db-migrate.yml");
+  const step = src.split(/- name: Verify no pending migrations[^\n]*\n/)[1]?.split(/\n {6}- name: /)[0] ?? "";
+  assert.ok(step, "the verify_pending gate step must exist");
+  assert.match(step, /backfill-drizzle-journal\.mjs --expect-clean/);
+  assert.match(step, /if: \$\{\{ inputs\.verify_pending \}\}/);
+  assert.ok(!/--apply/.test(step), "the gate must never pass --apply");
+  assert.ok(!/db:migrate/.test(step), "the gate must never invoke the migrator");
+});
+
+test("reusable-db-migrate: the mutating steps are excluded from verify_pending", () => {
+  const src = readWorkflow("reusable-db-migrate.yml");
+  for (const stepName of ["Run migration preflight", "Backfill the drizzle journal"]) {
+    const idx = src.indexOf(`- name: ${stepName}`);
+    if (idx === -1) continue; // step renamed elsewhere; the gate seam above still holds
+    const cond = src.slice(idx, idx + 400).match(/if: (\$\{\{[^\n]*\}\})/)?.[1] ?? "";
+    assert.ok(
+      cond.includes("!inputs.verify_pending"),
+      `"${stepName}" must not run in the read-only verify_pending mode (condition: ${cond})`,
+    );
+  }
+});

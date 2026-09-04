@@ -1,0 +1,10 @@
+{
+  "issues": [
+    "approval-required: no signed approval document supplied",
+    "sustained-shadow-missing: no completed shadow campaign evidence \u2014 a canary never starts without sustained shadow (SHADOW_CANARY_RUNBOOK.md \u00a79)"
+  ],
+  "kind": "cc36-canary-start-refusal",
+  "note": "the guarded canary refuses to start in this environment: no signed approval, no sustained shadow evidence, no keyring \u2014 every issue blocks",
+  "started": false,
+  "state": "declared"
+}

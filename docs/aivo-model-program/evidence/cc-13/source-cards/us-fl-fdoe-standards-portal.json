@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-fl-fdoe-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Florida Department of Education — official K-12 academic standards portal (UNRETRIEVED: HTTP 403); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Florida Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Florida Department of Education / State of Florida (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-FL"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.fldoe.org/academics/standards/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:46Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.fldoe.org/academics/standards/",
+    "contentSha256": "cd98b826f42feb0d4b13212279c1f9a5e3c84dce618404ac8294d8439402cfa1",
+    "contentLength": 395,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/cd98b826f42feb0d4b13212279c1f9a5e3c84dce618404ac8294d8439402cfa1",
+      "sha256": "cd98b826f42feb0d4b13212279c1f9a5e3c84dce618404ac8294d8439402cfa1"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Standards page UNRETRIEVED (HTTP 403); no terms located",
+    "url": "https://www.fldoe.org/academics/standards/",
+    "snapshot": {
+      "sha256": "cd98b826f42feb0d4b13212279c1f9a5e3c84dce618404ac8294d8439402cfa1",
+      "retrievedAtUtc": "2026-09-01T22:27:46Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/cd98b826f42feb0d4b13212279c1f9a5e3c84dce618404ac8294d8439402cfa1",
+        "sha256": "cd98b826f42feb0d4b13212279c1f9a5e3c84dce618404ac8294d8439402cfa1"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt request returned HTTP 403 (381 bytes); crawl permissions unverified",
+      "url": "https://www.fldoe.org/robots.txt",
+      "snapshotSha256": "7bc184a54fd0a3317719523da95dccfed2692496b17616aa2414520c31e6ae39"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

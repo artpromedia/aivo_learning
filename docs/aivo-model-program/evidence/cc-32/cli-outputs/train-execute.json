@@ -1,0 +1,54 @@
+{
+  "env": {
+    "AIVO_TRAINING_RECEIPT_KEY_V1": "<synthetic test key, present>"
+  },
+  "exitCode": 0,
+  "invocation": "python ml/scripts/train_kt.py train --release <redacted-path>/release/releases/aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0 --store local:<redacted-path>/release/store --out <redacted-path>/run --cutoff 2026-06-15 --min-learners-per-tenant 2 --execute --epochs 8 --data-origin synthetic",
+  "output": {
+    "cli": "train_kt/1.1.0",
+    "device": "cpu",
+    "environment": "fixture/cpu/synthetic (a local machinery run is never a PASS for a GPU/production gate)",
+    "modelId": "aivo-kt",
+    "runDir": "<redacted-path>/run",
+    "runs": {
+      "attention": {
+        "artifactDigest": "sha256:60b8e8679d0560a423fb1992ff6f616d30e67c4e94a0f56927853fd65539226f",
+        "cost": {
+          "basis": "unavailable: no hourly rate supplied (RunPod Pod pricing is BLOCKED_REAL_ENV here)",
+          "usd": null,
+          "wallSeconds": 7.699
+        },
+        "device": "cpu",
+        "deviceName": null,
+        "environment": "fixture/cpu/synthetic (a local machinery run is never a PASS for a GPU/production gate)",
+        "failureReason": null,
+        "finalTrainLoss": 0.532351,
+        "receiptSigned": true,
+        "status": "completed",
+        "stepsCompleted": 144,
+        "temperature": 3.005907,
+        "wallSeconds": 7.699
+      },
+      "baseline_logistic": {
+        "artifactDigest": "sha256:a471e8fc719c4245516bfd46ac656a5a866b671f1f5e7c3025361903b1e26db3",
+        "cost": {
+          "basis": "unavailable: no hourly rate supplied (RunPod Pod pricing is BLOCKED_REAL_ENV here)",
+          "usd": null,
+          "wallSeconds": 0.288
+        },
+        "device": "cpu",
+        "deviceName": null,
+        "environment": "fixture/cpu/synthetic (a local machinery run is never a PASS for a GPU/production gate)",
+        "failureReason": null,
+        "finalTrainLoss": 0.620415,
+        "receiptSigned": true,
+        "status": "completed",
+        "stepsCompleted": 144,
+        "temperature": 0.574929,
+        "wallSeconds": 0.288
+      }
+    },
+    "status": "TRAINED"
+  },
+  "stderrTail": ""
+}

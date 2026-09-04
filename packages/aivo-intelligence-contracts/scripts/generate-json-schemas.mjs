@@ -27,17 +27,23 @@ if (!existsSync(distSchema)) {
 
 const { CONTRACT_SCHEMAS } = await import(distSchema);
 const { CONTRACT_VERSION } = await import(join(pkgRoot, "dist", "version.js"));
+const { applyCrossFieldRefinements } = await import(join(pkgRoot, "dist", "json-schema-refinements.js"));
 
 const checkMode = process.argv.includes("--check");
 mkdirSync(outDir, { recursive: true });
 
 let stale = 0;
 for (const [name, schema] of Object.entries(CONTRACT_SCHEMAS)) {
-  const json = zodToJsonSchema(schema, {
+  // Cross-field refinements (.refine rules) are attached by the shared
+  // src/json-schema-refinements.ts — the same code src/artifacts.test.ts uses.
+  const json = applyCrossFieldRefinements(
     name,
-    target: "jsonSchema7",
-    errorMessages: false,
-  });
+    zodToJsonSchema(schema, {
+      name,
+      target: "jsonSchema7",
+      errorMessages: false,
+    }),
+  );
   const artifact = {
     $id: `https://contracts.aivolearning.com/${CONTRACT_VERSION}/${name}.schema.json`,
     contractVersion: CONTRACT_VERSION,

@@ -1,0 +1,48 @@
+CONTROL 1: deterministic decision row accepted
+INSERT 0 1
+DEFECT 1: learned-ranker-active selection method (expect ERROR)
+psql:<redacted-path>/planted.sql:7: ERROR:  learned ranker cannot be the active selection method (shadow-only: learned-ranker-active)
+CONTEXT:  PL/pgSQL function adaptive_decision_shadow_only_guard() line 5 at RAISE
+DEFECT 2: aivo-policy as planner version (expect ERROR)
+psql:<redacted-path>/planted.sql:10: ERROR:  aivo-policy cannot be recorded as the planner or sequencer of a decision
+CONTEXT:  PL/pgSQL function adaptive_decision_shadow_only_guard() line 9 at RAISE
+DEFECT 3: update an existing decision to learned-ranker-active (expect ERROR)
+psql:<redacted-path>/planted.sql:12: ERROR:  learned ranker cannot be the active selection method (shadow-only: learned-ranker-active)
+CONTEXT:  PL/pgSQL function adaptive_decision_shadow_only_guard() line 5 at RAISE
+DEFECT 4: aivo-policy as the selecting policy of an outcome (expect ERROR)
+psql:<redacted-path>/planted.sql:15: ERROR:  aivo-policy cannot be recorded as the selecting policy of an outcome
+CONTEXT:  PL/pgSQL function adaptive_decision_shadow_only_guard() line 14 at RAISE
+CONTROL 2: deterministic outcome accepted
+INSERT 0 1
+CONTROL 3: aivo-policy action ranking row accepted
+INSERT 0 1
+DEFECT 5: aivo-policy row with estimate_kind mastery_estimate (expect ERROR)
+psql:<redacted-path>/planted.sql:24: ERROR:  new row for relation "shadow_model_estimates" violates check constraint "shadow_model_estimates_policy_kind_ck"
+DETAIL:  Failing row contains (5da3442e-5d75-4f84-a22e-0ecb10254250, 32460fcd-068b-4516-8ce0-3184931470c7, fce5a144-d9f9-4b6d-a8ff-3500d776ecbc, skill-a, null, aivo-policy, v, null, sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..., null, aivo-policy-features/2.0.0, sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..., null, null, null, mastery_estimate, null, sha256:ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd..., 0, null, null, 2026-09-02 12:36:55.145296, 0.5, null, {}, shadow, deterministic, compared, {}, {}, [], estimated, 2026-09-02 12:36:55.145296, 2026-09-02 12:36:55.145296, null, null).
+DEFECT 6: aivo-policy row at a traffic stage (expect ERROR)
+psql:<redacted-path>/planted.sql:27: ERROR:  new row for relation "shadow_model_estimates" violates check constraint "shadow_model_estimates_stage_ck"
+DETAIL:  Failing row contains (0adcc5fd-69c6-49d9-9904-30aadc811569, 818207e7-da04-4183-8948-f870c6b69e80, c69bfe39-606a-487f-ae9c-f68421665515, skill-a, null, aivo-policy, v, null, sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..., null, aivo-policy-features/2.0.0, sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..., null, null, null, action_ranking, null, sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..., 0, null, null, 2026-09-02 12:36:55.14597, 0.5, null, {}, canary, deterministic, compared, {}, {}, [], estimated, 2026-09-02 12:36:55.14597, 2026-09-02 12:36:55.14597, null, null).
+DEFECT 7: served_by aivo-policy (expect ERROR)
+psql:<redacted-path>/planted.sql:30: ERROR:  new row for relation "shadow_model_estimates" violates check constraint "shadow_model_estimates_served_by_ck"
+DETAIL:  Failing row contains (00a273af-8f04-485f-889e-145b7f3df1cb, 18765f58-4948-41dc-9066-1463bc2c6d18, ed981096-561b-433b-bfcb-c97a77799627, skill-a, null, aivo-policy, v, null, sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..., null, aivo-policy-features/2.0.0, sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..., null, null, null, action_ranking, null, sha256:fffffffffffffffffffffffffffffffffffffffffffffffffffffffff..., 0, null, null, 2026-09-02 12:36:55.146468, 0.5, null, {}, shadow, aivo-policy, compared, {}, {}, [], estimated, 2026-09-02 12:36:55.146468, 2026-09-02 12:36:55.146468, null, null).
+DEFECT 8: learnerId key inside the comparison JSON (expect ERROR)
+psql:<redacted-path>/planted.sql:33: ERROR:  new row for relation "shadow_model_estimates" violates check constraint "shadow_model_estimates_content_guard_ck"
+DETAIL:  Failing row contains (87bc0496-789c-44f3-bc38-44c6153f2b02, 61cd884e-bb23-4371-bc95-c8afa5ae7fd1, fdbd7079-17f3-4955-a762-ae9194125830, skill-a, null, aivo-policy, v, null, sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..., null, aivo-policy-features/2.0.0, sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..., null, null, null, action_ranking, null, sha256:000000000000000000000000000000000000000000000000000000000..., 0, null, null, 2026-09-02 12:36:55.146845, 0.5, null, {}, shadow, deterministic, compared, {"learnerId": "u-1"}, {}, [], estimated, 2026-09-02 12:36:55.146845, 2026-09-02 12:36:55.146845, null, null).
+DEFECT 9: mutate an immutable column on the policy row (expect ERROR)
+psql:<redacted-path>/planted.sql:35: ERROR:  shadow_model_estimates is append-only: only withdrawn_at/withdrawn_reason may change
+CONTEXT:  PL/pgSQL function shadow_model_estimate_append_only() line 37 at RAISE
+CONTROL 4: withdraw the policy row (allowed)
+UPDATE 1
+DEFECT 10: shadow writer role cannot insert a decision (expect ERROR)
+SET
+psql:<redacted-path>/planted.sql:41: ERROR:  permission denied for table adaptive_next_action_decisions
+RESET
+CONTROL 5: rows present
+        c         | decisions | outcomes | policy_rows 
+------------------+-----------+----------+-------------
+ CONTROL 5 counts |         1 |        1 |           1
+(1 row)
+
+DELETE 1
+DELETE 1
+DELETE 1

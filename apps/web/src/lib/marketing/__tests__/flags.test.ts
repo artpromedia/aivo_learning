@@ -127,10 +127,13 @@ describe("registry completeness", () => {
   });
 
   it("keeps the registry at the documented size", () => {
-    // The spec table (§11a) lists 14 rows; `evidence.<item>.level` is the 14th
-    // and is resolved PER evidence item from the claims registry rather than as
-    // one static flag, so 13 static flags is correct. If a 14th static flag is
-    // added, update this number and the spec table together.
-    expect(Object.keys(FLAG_DEFAULTS)).toHaveLength(13);
+    // The spec table (§11a) lists 14 rows; `evidence.<item>.level` is resolved
+    // PER evidence item from the claims registry rather than as one static
+    // flag, and `pricing.sibling.state` was RETIRED (the household discount is
+    // served billing policy, never a marketing promotion gate), so 12 static
+    // flags is correct. If a static flag is added, update this number and the
+    // spec table together.
+    expect(Object.keys(FLAG_DEFAULTS)).toHaveLength(12);
+    expect(Object.keys(FLAG_DEFAULTS)).not.toContain("pricing.sibling.state");
   });
 });

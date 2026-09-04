@@ -1,0 +1,37 @@
+{
+  "$comment": "Cross-language parity of AivoTutorTrainingExample (CC-27): the Python twin generates the golden cases from its validator; the TypeScript suite (src/aivo-tutor-training-example.golden.test.ts) asserts validateAivoTutorTrainingExample and the Zod schema reach the same verdict per case; the Python suite (ml/tests/test_sft_corpus_contract.py) asserts the committed golden regenerates byte-identically and that the JSON Schema artifact (with draft-07 allOf/if/then refinements) refuses what the validator refuses.",
+  "cases": 49,
+  "codes": [
+    "aivo_model_at_hosted_provider",
+    "counterexample_supervises_rejected_text",
+    "curriculum_version_not_of_authority",
+    "deterministic_verification_unverified",
+    "homework_full_model_forbidden",
+    "identifier_key_present",
+    "invalid_digest",
+    "invalid_hint_level",
+    "missing_source_references",
+    "moderation_unpinned",
+    "nothing_supervised",
+    "pending_review_with_decision_fields",
+    "protected_trait_assertion",
+    "protected_trait_key_present",
+    "refusal_without_counterexample",
+    "review_unattributed",
+    "sampling_unpinned",
+    "source_card_grant_unpinned",
+    "subject_not_owned_by_tutor",
+    "teacher_on_template_generation",
+    "teacher_unpinned",
+    "tool_not_allowed",
+    "tool_verification_unevidenced",
+    "unknown_tool"
+  ],
+  "contractVersion": "1.0.0",
+  "jsonSchemaArtifact": "packages/aivo-intelligence-contracts/schemas/AivoTutorTrainingExample.schema.json (7 allOf refinements: teacher pins, hosted-AIVO refusal, attributable review, refusal counterexample, supervision target, source-card grant pin, homework hint ceiling); `generate-json-schemas.mjs --check`: in sync",
+  "protectedTraitKeyRegexFix": "race\\b \u2192 \\brace\\b|\\bracial in both twins; golden cases 'benign keys containing race as a substring are not protected traits' (trace, embrace_count \u2192 clean) and 'protected trait key race' (\u2192 protected_trait_key_present)",
+  "typescriptSuites": {
+    "src/aivo-tutor-training-example.golden.test.ts": "51 tests passed (49 cases + 2 structural)",
+    "src/aivo-tutor-training-example.test.ts": "23 tests passed"
+  }
+}

@@ -1,7 +1,21 @@
 process.env.NODE_ENV = "test";
 
 import { beforeAll, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { spedIepPlans, spedIepVersions } from "@aivo/db";
 import { setupTestStack, seedIdentity, createDraftPlanAndVersion, type TestStack } from "./helpers.js";
+
+/**
+ * Provider authority is bound to the plan's ACTIVE version (red-team P0-03):
+ * a prescription on a draft grants nothing. The full activation gate
+ * (meeting, consent, signatures, pack rules) is exercised in the real-infra
+ * e2e suite; here the version is pinned active as a fixture so the delivery
+ * routes' own behavior is what this file proves.
+ */
+async function pinVersionActive(db: TestStack["db"], planId: string, versionId: string, state: "active" | "superseded" = "active") {
+  await db.update(spedIepVersions).set({ state, activatedAt: new Date(), supersededAt: state === "superseded" ? new Date() : null }).where(eq(spedIepVersions.id, versionId));
+  await db.update(spedIepPlans).set({ activeVersionId: state === "active" ? versionId : null }).where(eq(spedIepPlans.id, planId));
+}
 
 let stack: TestStack | null = null;
 let skipReason = "";
@@ -39,8 +53,20 @@ describe("service-delivery routes", () => {
     if (!stack) return ctx.skip(skipReason);
     const { app, db } = stack;
     const identity = await seedIdentity(db);
-    const { versionId } = await createDraftPlanAndVersion(app, identity.caseManager.token, identity.learnerId);
+    const { planId, versionId } = await createDraftPlanAndVersion(app, identity.caseManager.token, identity.learnerId);
     const prescriptionId = await createPrescription(app, identity.caseManager.token, versionId, identity.provider.id);
+
+    // While the version is still a DRAFT the assigned provider has no
+    // current assignment — recording is refused with the generic code.
+    const draftAttempt = await app.inject({
+      method: "POST",
+      url: "/api/iep/service-deliveries",
+      headers: { authorization: `Bearer ${identity.provider.token}` },
+      payload: { servicePrescriptionId: prescriptionId, scheduledFor: new Date().toISOString(), outcome: "delivered", deliveredMinutes: 30, learnerAttended: true, providerAttended: true, sourceEventId: `test-delivery-draft-${crypto.randomUUID()}` },
+    });
+    expect(draftAttempt.statusCode).toBe(403);
+    expect(draftAttempt.json().code).toBe("IEP_CAPABILITY_REQUIRED");
+    await pinVersionActive(db, planId, versionId);
 
     const sourceEventId = `test-delivery-${crypto.randomUUID()}`;
     const first = await app.inject({
@@ -140,6 +166,16 @@ describe("service-delivery routes", () => {
     });
     expect(denied.statusCode).toBe(403);
 
+    // A classroom teacher on the roster is neither.
+    const teacherDenied = await app.inject({
+      method: "POST",
+      url: "/api/iep/service-deliveries",
+      headers: { authorization: `Bearer ${identity.teacher.token}` },
+      payload: { servicePrescriptionId: prescriptionId, scheduledFor: new Date().toISOString(), outcome: "delivered", deliveredMinutes: 30, learnerAttended: true, providerAttended: true, sourceEventId: `test-delivery-teacher-${crypto.randomUUID()}` },
+    });
+    expect(teacherDenied.statusCode).toBe(403);
+    expect(teacherDenied.json().code).toBe("IEP_CAPABILITY_REQUIRED");
+
     const listed = await app.inject({
       method: "GET",
       url: `/api/iep/learners/${identity.learnerId}/service-deliveries`,
@@ -150,5 +186,17 @@ describe("service-delivery routes", () => {
     expect(ids).toContain(deliveryId);
     expect(ids).toContain(cancelled.json().id);
     expect(ids).toContain(staffLogged.json().id);
+
+    // Superseding the version ends the provider's authority IMMEDIATELY
+    // (P0-03): the former provider can no longer record against it.
+    await pinVersionActive(db, planId, versionId, "superseded");
+    const formerProvider = await app.inject({
+      method: "POST",
+      url: "/api/iep/service-deliveries",
+      headers: { authorization: `Bearer ${identity.provider.token}` },
+      payload: { servicePrescriptionId: prescriptionId, scheduledFor: new Date().toISOString(), outcome: "delivered", deliveredMinutes: 30, learnerAttended: true, providerAttended: true, sourceEventId: `test-delivery-former-${crypto.randomUUID()}` },
+    });
+    expect(formerProvider.statusCode).toBe(403);
+    expect(formerProvider.json().code).toBe("IEP_CAPABILITY_REQUIRED");
   }, 30_000);
 });

@@ -11,8 +11,8 @@
  *   - `activateFreePlan()`  → POST /api/billing/free/activate {tenantId}
  *     (records the Free selection + triggers the welcome email).
  *   - `startSignupCheckout()` → POST /api/billing/checkout/session with
- *     termsAccepted:true → { checkoutUrl } (Stripe-hosted, 30-day trial,
- *     card collected, no immediate charge).
+ *     termsAccepted:true → { checkoutUrl } (Stripe-hosted; trial length and
+ *     card policy come from PLAN_CATALOG — never a constant here).
  *
  * All calls are same-origin fetches with credentials (the httpOnly
  * `aivo_session` cookie), mirroring how the rest of the client data layer

@@ -6,6 +6,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { LanguageLiveRegion } from "@aivo/language-picker";
 import { dirForLocale } from "@/i18n/config";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 
@@ -33,7 +34,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} dir={dir}>
       <body>
-        <NextIntlClientProvider locale={locale} messages={messages}>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          {/* Mounted ONCE at the root: the single live-region pair every language change
+              announces through — never once per switcher instance. */}
+          <LanguageLiveRegion>{children}</LanguageLiveRegion>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

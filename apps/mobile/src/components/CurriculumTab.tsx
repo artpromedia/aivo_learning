@@ -3,7 +3,10 @@ import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { CurriculumHub, CurriculumHubSubject, CurriculumRequest } from "@mobile/shared";
+import type { ResolvedEducationContextWire } from "@/lib/api";
 import { useData } from "@mobile/useData";
+import { HolidayPlanCard } from "@mobile/components/HolidayPlanCard";
+import { HolidayAssistantSection } from "@mobile/components/HolidayAssistantSection";
 import { useTranslations } from "@mobile/i18n";
 import { DataState, EmptyState, FieldError, RateLimited } from "@mobile/components/StateKit";
 import { Card, GradientButton } from "@mobile/components/ui";
@@ -89,6 +92,23 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
 
   const hub = useData<CurriculumHub | null>(() => api.getCurriculumHub(learnerId), [learnerId], null);
   const requests = useData<CurriculumRequest[]>(() => api.listCurriculumRequests(learnerId), [learnerId], []);
+  // CTX: the SAME canonical resolved-context read the web hub performs
+  // (family-svc education-context). Renders the finish-setup note when facts
+  // are missing; the editor itself is a web write flow (honest hint below).
+  const eduCtx = useData<ResolvedEducationContextWire | null>(
+    () => api.getEducationContext(learnerId),
+    [learnerId],
+    null,
+  );
+  const tEduFacts = useTranslations("assistant.shared.educationContext.facts");
+  const EDU_FACTS: ReadonlySet<string> = React.useMemo(
+    () =>
+      new Set([
+        "schooling_mode", "affiliation", "subject_sources",
+        "academic_year", "curriculum_framework", "schedule_rhythm",
+      ]),
+    [],
+  );
 
   const [banner, setBanner] = React.useState<{ text: string; warn?: boolean } | null>(null);
   const [rowBusy, setRowBusy] = React.useState<string | null>(null);
@@ -172,6 +192,12 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
 
         return (
           <View style={{ gap: 14 }}>
+            {/* Syllabus-sync S4/S5: the live holiday plan (absent when the
+                flag is off, no plan exists, or the read fails — calm hub). */}
+            <HolidayPlanCard learnerId={learnerId} />
+            {/* Planning assistant (WS14): collapsed opt-in entry; a 409
+                feature_disabled answer renders the labeled disabled state. */}
+            <HolidayAssistantSection learnerId={learnerId} />
             {banner ? (
               <View style={[s.banner, banner.warn && s.bannerWarn]} accessibilityLiveRegion="polite">
                 <Text style={[s.bannerText, banner.warn && s.bannerWarnText]}>{banner.text}</Text>
@@ -185,6 +211,26 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
               </View>
             ) : null}
             {readOnly ? <Text style={s.hint}>{t("readOnly", { name })}</Text> : null}
+
+            {/* ---- CTX finish-setup note (web context-setup-card parity):
+                    ONLY the missing facts, never a re-ask of confirmed ones.
+                    The canonical editor is a web write flow — the hint says
+                    so honestly instead of a dead CTA. ---- */}
+            {!readOnly && eduCtx.data && !eduCtx.data.complete ? (
+              <View style={[s.banner, s.bannerWarn]} accessibilityRole="text" testID="context-setup-card">
+                <Text style={[s.bannerText, s.bannerWarnText, { fontFamily: FONT.adultBold }]}>
+                  {t("contextSetup.title")}
+                </Text>
+                <Text style={[s.bannerText, s.bannerWarnText]}>
+                  {t("contextSetup.body", {
+                    facts: eduCtx.data.missing
+                      .map((f) => (EDU_FACTS.has(f) ? tEduFacts(f) : f.replace(/_/g, " ")))
+                      .join(", "),
+                  })}
+                </Text>
+                <Text style={s.hint}>{tm("curriculumChangeSchoolHint")}</Text>
+              </View>
+            ) : null}
 
             {/* ---- affiliation header ---- */}
             <Card>

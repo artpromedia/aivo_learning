@@ -43,7 +43,7 @@ describe("agent-status action vocabulary", () => {
       switch_modality: "Switching to a more helpful activity",
       insert_scaffold: "Getting a helper ready",
       offer_break: "Want a quick break?",
-      end_early: "Let's wrap up here — great work today",
+      end_early: "Let's wrap up here, great work today",
       present_surface: "Setting up your workspace",
       say: null,
     });

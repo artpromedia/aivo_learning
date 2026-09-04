@@ -1,0 +1,98 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "oak-national-academy-collection-2-post-2022",
+  "version": "2022-09-01",
+  "level": "collection",
+  "title": "Oak National Academy — Collection 2: lesson content published on/after 1 September 2022 (OGL v3.0 'except where otherwise stated'; Terms and Conditions updated 20 August 2026)",
+  "authority": {
+    "name": "Oak National Academy",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Oak National Academy Limited (company no. 14174888) and third-party rightsholders as marked in each resource",
+  "jurisdictionPath": [
+    "GB",
+    "GB-ENG"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://www.thenational.academy/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:24:57Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.thenational.academy/",
+    "contentSha256": "aa8c43eda0b1cb10354b753898ebb430bcbe44b7a929c09ab3dfe033b6186151",
+    "contentLength": 544044,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/oak-home",
+      "sha256": "aa8c43eda0b1cb10354b753898ebb430bcbe44b7a929c09ab3dfe033b6186151"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "snapshot": {
+      "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5",
+      "retrievedAtUtc": "2026-09-01T22:24:48Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ogl3",
+        "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "A [subject] lesson by Oak National Academy licensed under Open Government Licence (OGL); link: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.thenational.academy/robots.txt",
+      "snapshotSha256": "c3d6dce0ec49e88cd5603c79e3a57da8345ffbb9920e8f2aa49f1b7217932b65",
+      "note": "Operative statement (Oak T&Cs, updated 20 Aug 2026; page is dynamic markup — raw sha256 d91d8fa27d4533184ec8b5b00929ef9414eb937f9e16a039716ed693f8bcbeb2 on 2026-09-01, different raw digests at the same length on 2026-09-02; normalised verbatim-text digest 7bd0176fccc235d42e6577f0780bfcf086fd96c99255c181706ffab43b619a41 identical across three fetches, see retrieval-log.json derivedTextSnapshot): 'Lesson content published after 1st September 2022 … is made available to use under an Open Government Licence (OGL) v3.0, except where otherwise stated.' Some rightsholder-licensed lessons are sign-in gated and 'always available for teachers to use for non-commercial educational purposes in the UK'; for all other uses the marked licence or rightsholder governs. termsEffectiveFrom = 2022-09-01, the boundary the T&Cs themselves define for OGL-licensed content. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced. Retrieval digest: contentSha256 is the raw digest of the bytes recorded on 2026-09-01; the raw digest is NOT reproducible across fetches (demonstrated in review round 2 (same byte length, different raw sha256); normalised-text-v1 digest recorded from the bytes of 2026-09-01) — the verification key is the normalised-text-v1 digest ec1b2af5ef8ee6ba8b08e9e2e8e3b0d3ed67864467c9e8993cd4d940de35b775 (retrieval-log.json derivedTextSnapshot; pending object aivo-evidence://blocked-real-env/cc-14/oak-home-text)."
+    },
+    "termsEffectiveFrom": "2022-09-01"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Third-party assets (images, texts, audio/video) inside slide decks, worksheets and videos — marked in-resource by attribution statement 'as far as reasonably practicable'; not enumerated by Oak (non-exhaustive English-curriculum summary only). Each asset must be carded before use.",
+      "scope": "all lessons: slide decks, worksheets, videos, quizzes",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sign-in-gated lessons/resources licensed to Oak by rightsholders for UK non-commercial educational use only (T&Cs: 'only available for you to access if you create an account')",
+      "scope": "account-gated resources",
+      "status": "excluded"
+    },
+    {
+      "description": "KS4 units keyed to exam boards (AQA, Edexcel, OCR, Eduqas) — exam-board specification/assessment material is third-party; excluded pending per-unit review",
+      "scope": "programmes selecting an exam board (KS4 biology, chemistry, physics, combined science, computer science, English, French, geography, German, history, music, PE, RE, Spanish)",
+      "status": "unresolved"
+    },
+    {
+      "description": "Oak logo, brand imagery, illustrations, icons and colour palette embedded in resources (registered trade marks; 'Using the Oak brand' guide: logo only with permission)",
+      "scope": "brand assets in every resource",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.trademark_restricted",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

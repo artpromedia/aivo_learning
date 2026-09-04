@@ -1,0 +1,81 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "zum-klexikon-de",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Klexikon (klexikon.zum.de) — German-language children's encyclopaedia (ZUM Internet e.V.); site footer licence badge links to CC BY-SA 4.0 (deed.de); no licence effective date stated; robots.txt HTTP 404",
+  "authority": {
+    "name": "ZUM Internet e.V. (Klexikon community)",
+    "kind": "community_platform"
+  },
+  "rightsOwner": "Klexikon contributors (CC BY-SA 4.0 per footer badge); image rights vary",
+  "jurisdictionPath": [
+    "DE"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://klexikon.zum.de/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:03Z",
+    "httpStatus": 200,
+    "finalUrl": "https://klexikon.zum.de/wiki/Klexikon:Willkommen_im_Klexikon",
+    "contentSha256": "9d2e35e667a82a57b0324b3b202cf93a7562e40ca0d719d0b2b5af37c519e041",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/9d2e35e667a82a57b0324b3b202cf93a7562e40ca0d719d0b2b5af37c519e041",
+      "sha256": "9d2e35e667a82a57b0324b3b202cf93a7562e40ca0d719d0b2b5af37c519e041"
+    },
+    "contentLength": 32413,
+    "mediaType": "text/html; charset=UTF-8",
+    "lastModified": "Wed, 24 Jun 2026 17:51:27 GMT"
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAtUtc": "2026-09-01T23:09:03Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+        "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://klexikon.zum.de/robots.txt",
+      "note": "robots.txt HTTP 404 (RETRIEVED_NON_OK); robots.txt has no rule groups (empty or non-robots body); no robots.txt (404); MediaWiki site — api.php exposed (EditURI); rate limit to be agreed with the operator"
+    },
+    "name": "CC BY-SA 4.0 (footer licence badge; Impressum page retrieved without a licence statement)",
+    "attributionText": "Text from Klexikon (klexikon.zum.de) contributors, CC BY-SA 4.0."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Images on Klexikon pages come from Wikimedia Commons and other sources with their own licences; text-only slice excludes media by file id",
+      "status": "excluded",
+      "scope": "all media"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.share_alike",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

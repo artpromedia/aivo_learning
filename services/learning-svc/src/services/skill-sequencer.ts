@@ -77,6 +77,17 @@ export interface PickNextSkillInput {
   masteredSkillIds: ReadonlySet<string>;
   /** Recently-taught skills to rotate away from (soft constraint). */
   recentSkillIds?: ReadonlySet<string>;
+  /**
+   * Canonical-target focus (syllabus-sync WS3 rule D): skill ids the
+   * published objective maps onto (objective skillRefs). Eligible candidates
+   * matching by id or framework-ref code are preferred — the graph sequences
+   * WITHIN the class target instead of picking an unrelated generic next
+   * skill. No match → normal walk (the target itself is preserved upstream
+   * by resolveCurriculumTarget; the walk then only supplies the bridge).
+   */
+  focusSkillIds?: ReadonlySet<string>;
+  /** Validated standard codes of the canonical objective (same purpose). */
+  focusStandardCodes?: ReadonlySet<string>;
 }
 
 /** Version stamp persisted with every decision record. */
@@ -251,11 +262,25 @@ export function decideNextSkill(input: PickNextSkillInput): SkillSequencerDecisi
   }
 
   const recent = input.recentSkillIds ?? new Set<string>();
-  const firstNonRecent = candidates.find((s) => !recent.has(s.id));
-  const pick = firstNonRecent ?? candidates[0]!;
+  // Canonical-target focus: candidates mapped to the published objective
+  // (by skill id or framework-ref code) outrank the generic walk order.
+  const focusIds = input.focusSkillIds ?? new Set<string>();
+  const focusCodes = input.focusStandardCodes ?? new Set<string>();
+  const matchesFocus = (s: Skill) =>
+    focusIds.has(s.id) || (s.frameworkRefs ?? []).some((r) => focusCodes.has(r.code));
+  const hasFocus = focusIds.size > 0 || focusCodes.size > 0;
+  const focusCandidates = hasFocus ? candidates.filter(matchesFocus) : [];
+  const pool = focusCandidates.length > 0 ? focusCandidates : candidates;
+  const firstNonRecent = pool.find((s) => !recent.has(s.id));
+  const pick = firstNonRecent ?? pool[0]!;
   const selectionReasonCodes = [
+    ...(focusCandidates.length > 0
+      ? ["canonical-target-focus"]
+      : hasFocus
+        ? ["canonical-focus-unmatched"]
+        : []),
     usedNearestBandFallback ? "nearest-band-fallback" : "topological-order-first-eligible",
-    ...(firstNonRecent && firstNonRecent !== candidates[0] ? ["recency-rotated"] : []),
+    ...(firstNonRecent && firstNonRecent !== pool[0] ? ["recency-rotated"] : []),
     ...(firstNonRecent === undefined ? ["recency-unavoidable"] : []),
   ];
 

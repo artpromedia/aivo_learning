@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-bccampus-open-collection",
+  "version": "unretrieved-2026-09-01",
+  "level": "collection",
+  "title": "BCcampus Open Collection (collection.bccampus.ca; open.bccampus.ca) — NOT retrieved: HTTP 403 Cloudflare challenge; both hosts' robots.txt publish 'Content-Signal: search=yes,ai-train=no,use=reference'; item licences (typically CC BY, per original authors) UNVERIFIED; mostly post-secondary",
+  "authority": {
+    "name": "BCcampus",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Original authors (item-level; varies) — BCcampus is an aggregator",
+  "jurisdictionPath": [
+    "CA",
+    "CA-BC"
+  ],
+  "language": "en-CA",
+  "additionalLanguages": [
+    "fr-CA"
+  ],
+  "sourceUrl": "https://collection.bccampus.ca/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:03:45Z",
+    "httpStatus": 403,
+    "finalUrl": "https://collection.bccampus.ca/",
+    "contentSha256": "80a1da7d3861a8671fb6a8e7c2bbead1a0047b3a23a9784326c7fc6f92d9884a",
+    "contentLength": 5412,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/bccampus-collection",
+      "sha256": "80a1da7d3861a8671fb6a8e7c2bbead1a0047b3a23a9784326c7fc6f92d9884a"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Item-level licences not retrieved; host forbids AI-training collection via robots Content-Signal",
+    "url": "https://collection.bccampus.ca/",
+    "snapshot": {
+      "sha256": "80a1da7d3861a8671fb6a8e7c2bbead1a0047b3a23a9784326c7fc6f92d9884a",
+      "retrievedAtUtc": "2026-09-01T23:03:45Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/bccampus-collection",
+        "sha256": "80a1da7d3861a8671fb6a8e7c2bbead1a0047b3a23a9784326c7fc6f92d9884a"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "url": "https://collection.bccampus.ca/robots.txt",
+      "snapshotSha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101",
+      "note": "collection.bccampus.ca/robots.txt: 'Content-Signal: search=yes,ai-train=no,use=reference' for User-agent: * — AI-training collection by crawling is expressly not permitted; items would have to be obtained through an agreed channel with per-item licence evidence."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Every item (textbook) has its own author licence and embedded media; none carded",
+      "status": "unresolved",
+      "scope": "all items"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

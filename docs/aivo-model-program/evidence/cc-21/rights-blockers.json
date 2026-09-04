@@ -1,0 +1,536 @@
+{
+  "mission": "CC-21",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T23:31:33Z",
+  "note": "Every entry blocks TRAINING use on the retrieved evidence. 'exactGrantNeeded' is what a rights reviewer must obtain; 'contactChannelType' is a channel TYPE only (no addresses or personal data — contact e-mails present on some pages were deliberately not copied). Nothing here is a decision; suggestions come from the CC-11 Python twin and are reproduced by the CLI (cli/validate-strict.json).",
+  "invariant": "No learner-interaction source is eligible for aivo-educore or generative SFT: every card here is a learning-interaction dataset and every entry carries generativeTrainingEligibility = NEVER regardless of licence.",
+  "blockers": {
+    "aivo-kt-interaction-extract": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_prohibited",
+        "licence.rights_not_established",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "blocker": "No purpose grant recorded; no release or PII scan report exists; raw stores carry identifiers, precise timestamps and disability-proxy fields (input_mode, access_barrier, support/prompt level); canonical repo URL returned 403 through this session.",
+      "exactGrantNeeded": "An AIVO governance purpose grant (purpose_grant_ref) issued by Legal/Compliance + Platform Admin recording: tenant DPA clauses covering cross-tenant model training, the consent purpose 'cross-tenant-model-training' (or 'research') required per learner with verified parental consent under 13, the tenant opt-out mechanism (rai_optouts feature key), the retention window, and the PII scanner version; plus engineering prerequisites in KT_POLICY_DATA_CONTRACT.md §10 (propensity logging, outcome join by decision_id, policy_version pin).",
+      "contactChannelType": "internal — Legal/Compliance and Platform Admin rights reviewers (RIGHTS_REVIEWER_ROLES) through the governed source-card decision path",
+      "evidenceFetchKeys": [
+        "aivo-repo-api-adaptive-schema"
+      ],
+      "resolutionPath": "KT_POLICY_DATA_CONTRACT.md §10 operator/engineering actions (purpose grant, propensity logging, decision-id join, policy_version pin, extractor + PII scan) → produce a release → card the release → two-person KT_POLICY_RESEARCH_CANDIDATE decision.",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "aivo-policy-decision-outcome-extract": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_prohibited",
+        "licence.rights_not_established",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "blocker": "As KT, plus: adaptive_next_action_decisions has NO behaviour-propensity column (selectionMethod is hardcoded 'deterministic-scorer'); outcomes are joined by lesson_session_id to the latest decision (not by decision id); policy_version may be 'deterministic-scorer/unpinned'; candidates[] carries free-text titles.",
+      "exactGrantNeeded": "An AIVO governance purpose grant (purpose_grant_ref) issued by Legal/Compliance + Platform Admin recording: tenant DPA clauses covering cross-tenant model training, the consent purpose 'cross-tenant-model-training' (or 'research') required per learner with verified parental consent under 13, the tenant opt-out mechanism (rai_optouts feature key), the retention window, and the PII scanner version; plus engineering prerequisites in KT_POLICY_DATA_CONTRACT.md §10 (propensity logging, outcome join by decision_id, policy_version pin).",
+      "contactChannelType": "internal — Legal/Compliance and Platform Admin rights reviewers (RIGHTS_REVIEWER_ROLES) through the governed source-card decision path",
+      "evidenceFetchKeys": [
+        "aivo-repo-api-adaptive-schema"
+      ],
+      "resolutionPath": "KT_POLICY_DATA_CONTRACT.md §10 operator/engineering actions (purpose grant, propensity logging, decision-id join, policy_version pin, extractor + PII scan) → produce a release → card the release → two-person KT_POLICY_RESEARCH_CANDIDATE decision.",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "cmu-datashop-1198-junyi-math-practicing-log-to-2015-01": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.disallows"
+      ],
+      "blocker": "DataShop Terms of Use: research only, not commercial (hard blocker); no redistribution; login-gated metadata and citation.",
+      "exactGrantNeeded": "A written exception from Carnegie Mellon University / PSLC DataShop (and the data provider: Carnegie Learning for KDD Cup, Junyi Academy for dataset 1198, CMU OLI for dataset 507) to the DataShop Terms of Use clauses 'Data is for research purposes, not commercial purposes' and 'You will not distribute data', covering commercial model training/evaluation, plus the per-dataset additional terms and citation text (login-gated).",
+      "contactChannelType": "research-institution data-owner channel (PSLC DataShop 'contact us' route; dataset PI via DataShop)",
+      "evidenceFetchKeys": [
+        "datashop-junyi",
+        "datashop-terms",
+        "datashop-robots"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/cmu-pslc-datashop.md → written exception + per-dataset terms → new evidence revision; otherwise REJECTED stands.",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "cmu-datashop-507-oli-engineering-statics-fall-2011": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.personal_data_possible",
+        "robots.disallows"
+      ],
+      "blocker": "DataShop terms (hard blocker); adult university population — not K-12.",
+      "exactGrantNeeded": "A written exception from Carnegie Mellon University / PSLC DataShop (and the data provider: Carnegie Learning for KDD Cup, Junyi Academy for dataset 1198, CMU OLI for dataset 507) to the DataShop Terms of Use clauses 'Data is for research purposes, not commercial purposes' and 'You will not distribute data', covering commercial model training/evaluation, plus the per-dataset additional terms and citation text (login-gated).",
+      "contactChannelType": "research-institution data-owner channel (PSLC DataShop 'contact us' route; dataset PI via DataShop)",
+      "evidenceFetchKeys": [
+        "datashop-statics2011",
+        "datashop-terms",
+        "datashop-robots"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/cmu-pslc-datashop.md → written exception + per-dataset terms → new evidence revision; otherwise REJECTED stands.",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "cmu-datashop-kddcup-2010-algebra-i-2008-2009": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.disallows"
+      ],
+      "blocker": "As parent (DataShop terms).",
+      "exactGrantNeeded": "A written exception from Carnegie Mellon University / PSLC DataShop (and the data provider: Carnegie Learning for KDD Cup, Junyi Academy for dataset 1198, CMU OLI for dataset 507) to the DataShop Terms of Use clauses 'Data is for research purposes, not commercial purposes' and 'You will not distribute data', covering commercial model training/evaluation, plus the per-dataset additional terms and citation text (login-gated).",
+      "contactChannelType": "research-institution data-owner channel (PSLC DataShop 'contact us' route; dataset PI via DataShop)",
+      "evidenceFetchKeys": [
+        "kddcup-downloads",
+        "datashop-terms"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/cmu-pslc-datashop.md → written exception + per-dataset terms → new evidence revision; otherwise REJECTED stands.",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "cmu-datashop-kddcup-2010-bridge-to-algebra-2008-2009": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.disallows"
+      ],
+      "blocker": "As parent (DataShop terms).",
+      "exactGrantNeeded": "A written exception from Carnegie Mellon University / PSLC DataShop (and the data provider: Carnegie Learning for KDD Cup, Junyi Academy for dataset 1198, CMU OLI for dataset 507) to the DataShop Terms of Use clauses 'Data is for research purposes, not commercial purposes' and 'You will not distribute data', covering commercial model training/evaluation, plus the per-dataset additional terms and citation text (login-gated).",
+      "contactChannelType": "research-institution data-owner channel (PSLC DataShop 'contact us' route; dataset PI via DataShop)",
+      "evidenceFetchKeys": [
+        "kddcup-downloads",
+        "datashop-terms"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/cmu-pslc-datashop.md → written exception + per-dataset terms → new evidence revision; otherwise REJECTED stands.",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "cmu-datashop-kddcup-2010": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.disallows",
+        "third_party.excluded"
+      ],
+      "blocker": "DataShop Terms of Use: research only, not commercial (hard blocker); no redistribution; login-gated download; Carnegie Learning proprietary content underlies the logs.",
+      "exactGrantNeeded": "A written exception from Carnegie Mellon University / PSLC DataShop (and the data provider: Carnegie Learning for KDD Cup, Junyi Academy for dataset 1198, CMU OLI for dataset 507) to the DataShop Terms of Use clauses 'Data is for research purposes, not commercial purposes' and 'You will not distribute data', covering commercial model training/evaluation, plus the per-dataset additional terms and citation text (login-gated).",
+      "contactChannelType": "research-institution data-owner channel (PSLC DataShop 'contact us' route; dataset PI via DataShop)",
+      "evidenceFetchKeys": [
+        "kddcup-landing",
+        "kddcup-rules",
+        "kddcup-downloads",
+        "datashop-terms",
+        "datashop-robots"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/cmu-pslc-datashop.md → written exception + per-dataset terms → new evidence revision; otherwise REJECTED stands.",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "duolingo-hlr-2016-learning-traces-dataverse": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "privacy.child_data_possible",
+        "privacy.personal_data_possible",
+        "robots.unclear"
+      ],
+      "blocker": "CC BY-NC 4.0 (hard blocker); Unix timestamps; domain mismatch.",
+      "exactGrantNeeded": "A commercial licence from Duolingo, Inc. (CC BY-NC 4.0 excludes commercial use) — domain fit is NO except world-languages; not recommended for outreach.",
+      "contactChannelType": "commercial-publisher research channel (Duolingo Research)",
+      "evidenceFetchKeys": [
+        "dataverse-api-hlr",
+        "duolingo-hlr-readme",
+        "duolingo-hlr-dataverse",
+        "cc-by-nc-4-legalcode"
+      ],
+      "resolutionPath": "No outreach recommended (domain mismatch); REJECTED stands.",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "duolingo-slam-2018-dataverse": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "privacy.child_data_possible",
+        "privacy.personal_data_possible",
+        "robots.unclear"
+      ],
+      "blocker": "CC BY-NC 4.0 (hard blocker); learner-typed tokens = free text; language-learning domain.",
+      "exactGrantNeeded": "A commercial licence from Duolingo, Inc. (CC BY-NC 4.0 excludes commercial use) — domain fit is NO except world-languages; not recommended for outreach.",
+      "contactChannelType": "commercial-publisher research channel (Duolingo Research)",
+      "evidenceFetchKeys": [
+        "dataverse-api-slam",
+        "duolingo-slam",
+        "duolingo-sharedtask-robots",
+        "dataverse-robots",
+        "duolingo-slam-dataverse",
+        "cc-by-nc-4-legalcode"
+      ],
+      "resolutionPath": "No outreach recommended (domain mismatch); REJECTED stands.",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "eedi-kaggle-2024-mining-misconceptions-in-mathematics": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "privacy.child_data_possible",
+        "privacy.personal_data_possible",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "Kaggle rules page is a JavaScript shell — licence unread; expected free text (questions/misconceptions).",
+      "exactGrantNeeded": "The Kaggle competition rules/data licence for 'Eedi - Mining Misconceptions in Mathematics' (unread — JavaScript-rendered page) and a written Eedi licence for any use outside the competition.",
+      "contactChannelType": "commercial-publisher research partnerships channel (Eedi) / Kaggle competition host",
+      "evidenceFetchKeys": [
+        "eedi-kaggle-2024",
+        "eedi-kaggle-2024-rules",
+        "kaggle-robots"
+      ],
+      "resolutionPath": "Operator reads the Kaggle rules in a browser (record digest) → new evidence revision; outreach as for Eedi.",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "eedi-neurips-2020-education-challenge": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "Competition data terms not retrievable (eedi.com project page 404; CodaLab rules login-gated); rights not established; child data present.",
+      "exactGrantNeeded": "The NeurIPS 2020 Education Challenge data terms (CodaLab 'Rules, Terms and Conditions', login-gated) and/or a written licence from Eedi Ltd covering commercial KT/policy research use of student answer records and question metadata; confirmation of consent basis for school pupils (UK GDPR / school contracts) and of which learner metadata columns exist.",
+      "contactChannelType": "commercial-publisher research partnerships channel (Eedi) / competition organiser contact named on the MSR page (not copied)",
+      "evidenceFetchKeys": [
+        "eedi-msr-event",
+        "eedi-codalab",
+        "eedi-arxiv",
+        "eedi-neurips2020",
+        "eedi-robots",
+        "eedi-terms",
+        "eedi-privacy",
+        "codalab-robots",
+        "microsoft-robots"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/eedi.md → terms + licence → new evidence revision → decision.",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "junyi-academy-kaggle-2020-learning-activity": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.share_alike",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.unclear",
+        "terms.no_effective_from"
+      ],
+      "blocker": "CC BY-NC-SA 4.0 — NonCommercial (hard blocker) + ShareAlike; Kaggle account/terms gate; child data.",
+      "exactGrantNeeded": "A commercial licence from the Junyi Academy Foundation (CC BY-NC-SA 4.0 excludes commercial use and would attach share-alike to derivatives); consent basis for Taiwanese K-12 learners; contents of Info_UserData.",
+      "contactChannelType": "nonprofit-organization research partnerships channel (Junyi Academy Foundation)",
+      "evidenceFetchKeys": [
+        "junyi-kaggle",
+        "kaggle-robots",
+        "cc-by-nc-sa-4-legalcode",
+        "junyi-org"
+      ],
+      "resolutionPath": "Outreach to Junyi Academy Foundation only if Taiwan curriculum crosswalk is prioritised (CC-26); REJECTED stands meanwhile.",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "ou-oulad-2017-sci-data-4-170171": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "privacy.child_data_possible",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from"
+      ],
+      "blocker": "Privacy, not rights: CC BY 4.0 permits commercial use and adaptation, but studentInfo carries gender/region/deprivation/age-band/disability quasi-identifiers (k=5, average re-identification risk 0.05) and the population is adult higher education; no terms date; download endpoint redirects.",
+      "exactGrantNeeded": "Written confirmation from The Open University (rights holder) that (a) the CC BY 4.0 grant on the OULAD page is the operative licence for the ZIP as downloaded (b) the current canonical download URL and its MD5/sha256, (c) whether any registrant in the '0-35' age band was under 18 at registration, (d) any OU position on commercial machine-learning use beyond CC BY 4.0. Plus an AIVO privacy review approving a column allowlist that DROPS gender, region, highest_education, imd_band, age_band, disability before ingestion. Use remains methods research (higher education), never K-12 outcome validation.",
+      "contactChannelType": "research-institution data-owner / research-ethics channel (OU Analyse team, KMI) via the OU's institutional enquiry route",
+      "evidenceFetchKeys": [
+        "oulad-open-dataset-more",
+        "oulad-dataset-page",
+        "oulad-nature-paper",
+        "oulad-uci",
+        "uci-oulad-api",
+        "cc-by-4-legalcode",
+        "ouanalyse-robots",
+        "oulad-download-head"
+      ],
+      "resolutionPath": "Operator confirms download URL + digest from a non-proxied network; privacy review approves the column allowlist; new evidence revision; two-person KT_POLICY_RESEARCH_CANDIDATE decision scoped to methods research.",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "riiid-ednet-kt1-kt4": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "privacy.child_data_possible",
+        "privacy.personal_data_possible",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "blocker": "CC BY-NC 4.0 'for research purposes' — NonCommercial is a hard blocker; adult TOEIC domain mismatch; payment/refund events in KT4; millisecond timestamps.",
+      "exactGrantNeeded": "A separate commercial licence from Riiid Inc. covering EdNet KT1-KT4 for training/evaluation of commercial models (CC BY-NC 4.0 excludes it); evidence of the consent basis for Santa users and age screening; domain fit remains NO (adult TOEIC prep) — pursue only for methodology benchmarks.",
+      "contactChannelType": "commercial-publisher research/partnerships channel (Riiid research contact named in the README — not copied)",
+      "evidenceFetchKeys": [
+        "ednet-readme-raw",
+        "ednet-arxiv",
+        "ednet-github",
+        "ednet-license-raw",
+        "cc-by-nc-4-legalcode"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/riiid-ednet.md (low priority: domain mismatch) — otherwise REJECTED stands.",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "tal-ai4ed-xes3g5m-2023": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "Ambiguous licence (MIT for 'the Software' vs README 'agree to the license' for the data); question text/images/embeddings of unverified rights; third-grade children in China (PIPL).",
+      "exactGrantNeeded": "A written licence from TAL Education Group / ai4ed stating whether the MIT LICENSE covers the XES3G5M DATA (question text, images, embeddings) and permitting commercial KT research use; consent basis for third-grade learners in China (PIPL) and cross-border transfer terms.",
+      "contactChannelType": "commercial-publisher research channel (TAL ai4ed, GitHub issues)",
+      "evidenceFetchKeys": [
+        "xes3g5m-readme",
+        "xes3g5m-license",
+        "xes3g5m-github",
+        "raw-githubusercontent-robots"
+      ],
+      "resolutionPath": "Outreach via GitHub issue / TAL research channel → licence clarification → new evidence revision; item content excluded regardless.",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "wpi-assistments-2009-2010-skill-builder": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "blocker": "Custom IRB terms: purpose-bound, no redistribution, open-publication-of-algorithms clause, silent on commercial/model training; child data present; free-text answer_text; school/teacher identifiers.",
+      "exactGrantNeeded": "Written data-use agreement from WPI / The ASSISTments Foundation expressly covering: (a) use of the named release(s) to train and evaluate AIVO's commercial knowledge-tracing / policy models (the IRB terms are purpose-bound and silent on commercial use; E-TRIALS terms prohibit commercial use), (b) waiver or scoping of the 'data and algorithms will be made public' clause for model weights, (c) confirmation that no PII remains in answer_text/actions columns or a column drop list, (d) school-level identifier handling, (e) attribution wording, (f) revocation channel. Child data (FERPA) — parental-consent basis must be confirmed as covering this secondary commercial use.",
+      "contactChannelType": "research-institution data-request channel (ASSISTments / E-TRIALS data request route; WPI IRB) — channel type only",
+      "evidenceFetchKeys": [
+        "assistments-2009-skillbuilder",
+        "assistments-2009-updated",
+        "assistments-terms-of-use-data",
+        "assistments-data-home",
+        "sites-google-robots"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/wpi-assistments.md → data-use agreement → new evidence revision → two-person decision. Until then no download (raw-zone gate).",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "wpi-assistments-2012-2013-school-data-with-affect": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "blocker": "Same terms; adds raw 'actions' text, answer_text and inferred affect states (sensitive inferred attributes); question text withheld.",
+      "exactGrantNeeded": "Written data-use agreement from WPI / The ASSISTments Foundation expressly covering: (a) use of the named release(s) to train and evaluate AIVO's commercial knowledge-tracing / policy models (the IRB terms are purpose-bound and silent on commercial use; E-TRIALS terms prohibit commercial use), (b) waiver or scoping of the 'data and algorithms will be made public' clause for model weights, (c) confirmation that no PII remains in answer_text/actions columns or a column drop list, (d) school-level identifier handling, (e) attribution wording, (f) revocation channel. Child data (FERPA) — parental-consent basis must be confirmed as covering this secondary commercial use.",
+      "contactChannelType": "research-institution data-request channel (ASSISTments / E-TRIALS data request route; WPI IRB) — channel type only",
+      "evidenceFetchKeys": [
+        "assistments-2012-13",
+        "assistments-terms-of-use-data",
+        "assistments-data-home"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/wpi-assistments.md → data-use agreement → new evidence revision → two-person decision. Until then no download (raw-zone gate).",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "wpi-assistments-2015-skill-builder": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from"
+      ],
+      "blocker": "Same terms; feature dictionary not published on the page (contents unverified).",
+      "exactGrantNeeded": "Written data-use agreement from WPI / The ASSISTments Foundation expressly covering: (a) use of the named release(s) to train and evaluate AIVO's commercial knowledge-tracing / policy models (the IRB terms are purpose-bound and silent on commercial use; E-TRIALS terms prohibit commercial use), (b) waiver or scoping of the 'data and algorithms will be made public' clause for model weights, (c) confirmation that no PII remains in answer_text/actions columns or a column drop list, (d) school-level identifier handling, (e) attribution wording, (f) revocation channel. Child data (FERPA) — parental-consent basis must be confirmed as covering this secondary commercial use.",
+      "contactChannelType": "research-institution data-request channel (ASSISTments / E-TRIALS data request route; WPI IRB) — channel type only",
+      "evidenceFetchKeys": [
+        "assistments-2015",
+        "assistments-terms-of-use-data"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/wpi-assistments.md → data-use agreement → new evidence revision → two-person decision. Until then no download (raw-zone gate).",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "wpi-assistments-2017-data-mining-competition": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.disallows",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "Successor E-TRIALS terms prohibit commercial use (hard blocker); original TestBed terms page unretrieved (connection reset); form-gated access; longitudinal career labels are prohibited targeting inputs.",
+      "exactGrantNeeded": "Written data-use agreement from WPI / The ASSISTments Foundation expressly covering: (a) use of the named release(s) to train and evaluate AIVO's commercial knowledge-tracing / policy models (the IRB terms are purpose-bound and silent on commercial use; E-TRIALS terms prohibit commercial use), (b) waiver or scoping of the 'data and algorithms will be made public' clause for model weights, (c) confirmation that no PII remains in answer_text/actions columns or a column drop list, (d) school-level identifier handling, (e) attribution wording, (f) revocation channel. Child data (FERPA) — parental-consent basis must be confirmed as covering this secondary commercial use.",
+      "contactChannelType": "research-institution data-request channel (ASSISTments / E-TRIALS data request route; WPI IRB) — channel type only",
+      "evidenceFetchKeys": [
+        "assistments-2017-dm",
+        "etrials-terms",
+        "assistments-testbed-terms"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/wpi-assistments.md → data-use agreement → new evidence revision → two-person decision. Until then no download (raw-zone gate).",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    },
+    "wpi-etrials-public-data-sets-index": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "Index only; each descendant dataset needs its own card; ETP study files carry school-level race/ethnicity and free-lunch percentages.",
+      "exactGrantNeeded": "Written data-use agreement from WPI / The ASSISTments Foundation expressly covering: (a) use of the named release(s) to train and evaluate AIVO's commercial knowledge-tracing / policy models (the IRB terms are purpose-bound and silent on commercial use; E-TRIALS terms prohibit commercial use), (b) waiver or scoping of the 'data and algorithms will be made public' clause for model weights, (c) confirmation that no PII remains in answer_text/actions columns or a column drop list, (d) school-level identifier handling, (e) attribution wording, (f) revocation channel. Child data (FERPA) — parental-consent basis must be confirmed as covering this secondary commercial use.",
+      "contactChannelType": "research-institution data-request channel (ASSISTments / E-TRIALS data request route; WPI IRB) — channel type only",
+      "evidenceFetchKeys": [
+        "etrials-datasets",
+        "etrials-terms",
+        "etrials-etp-data",
+        "etrials-irb",
+        "etrials"
+      ],
+      "resolutionPath": "Outreach packet authority-outreach/wpi-assistments.md → data-use agreement → new evidence revision → two-person decision. Until then no download (raw-zone gate).",
+      "generativeTrainingEligibility": "NEVER — learner interaction data is barred from aivo-educore / generative SFT and aivo-embed pairs (DATA_RIGHTS_PLAN §2.5); the most a decision can grant is KT_POLICY_RESEARCH_CANDIDATE",
+      "humanDecisionStatus": "pending"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T23:40:34Z",
+  "scope": "cc-12 reviewed follow-up (implementer outside the original mission's file areas)",
+  "fileDigests": {
+    "services/ai-svc/src/ai_svc/services/curriculum_client.py": "sha256:dc052a19b1e6fef39a5b7433f96bb2e0ee67ab717fed19088c2d61705bed3e4b",
+    "services/ai-svc/src/ai_svc/routes/generate.py": "sha256:9e4d2b4ea22cdacdc32ef32454bf70f22e5eb699ea7eaa85ec8f163e46fcf0b8",
+    "services/ai-svc/tests/test_curriculum_grounding_pins.py": "sha256:db6b65a3e6ab15a49487eca5b36a64d65918370514dedd7f7a466b1650419a40",
+    "services/admin-svc/src/routes/curriculum-mappings.ts": "sha256:26f55905810e5e72e9300d14e0c1555b7550842d789b17f53e82327947cdad30",
+    "services/admin-svc/tests/curriculum-mappings.test.ts": "sha256:16346a6f81ca04c04bf9ae815af47991cc43ca4fd5067eab8092140f5ddd9969",
+    "apps/platform-admin/src/lib/platform-api/curriculum-preview.ts": "sha256:a1660aa6c475d402a02e9916b8acafefb7650b46bbd9a7693852f2ff31843312",
+    "apps/platform-admin/src/lib/platform-api/index.ts": "sha256:5e6a78d93491cab1510c2929508a23964debc4bdfc209195d305877b66c9e33f",
+    "apps/platform-admin/src/app/platform/curriculum-mappings/CurriculumMappingsClient.tsx": "sha256:97751806052ea736826f23c8997367c3dc0729929f3a095c5787293ec84fce1b",
+    "apps/platform-admin/src/lib/__tests__/curriculum-preview.test.ts": "sha256:e386f0cbca0b6ef758370310a620299f6c66f4f1cd7ebce146fd942a29c68688"
+  }
+}

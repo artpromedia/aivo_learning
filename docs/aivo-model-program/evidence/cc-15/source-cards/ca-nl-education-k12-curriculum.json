@@ -1,0 +1,94 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-nl-education-k12-curriculum",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Newfoundland and Labrador K-12 Curriculum (gov.nl.ca/education/k12/curriculum: English Program curriculum guides, French Immersion guides, Français langue première, curriculum support documents); page footer 'This page and all contents are copyright, Government of Newfoundland and Labrador, all rights reserved' vs site disclaimer granting public/NGO use",
+  "authority": {
+    "name": "Newfoundland and Labrador Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Government of Newfoundland and Labrador (Crown copyright)",
+  "jurisdictionPath": [
+    "CA",
+    "CA-NL"
+  ],
+  "language": "en-CA",
+  "additionalLanguages": [
+    "fr-CA"
+  ],
+  "sourceUrl": "https://www.gov.nl.ca/education/k12/curriculum/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:03:42Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.gov.nl.ca/education/k12/curriculum/",
+    "contentSha256": "84801af0fbe6e506225e4f64c1f66e82c8a212270521ae92e1ad1dd854694006",
+    "contentLength": 201469,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/nl-curriculum",
+      "sha256": "84801af0fbe6e506225e4f64c1f66e82c8a212270521ae92e1ad1dd854694006"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Conflicting notices: education page footer 'all rights reserved' vs gov.nl.ca Disclaimer/Copyright 'government hereby grants permission for the information of this web site to be used by the public and non-government organizations' (no commercial/modifica",
+    "url": "https://www.gov.nl.ca/disclaimer/",
+    "snapshot": {
+      "sha256": "5d4ed52895461644c2b084646a344bf4d110a30497b9fd850c3ed9f57a91c661",
+      "retrievedAtUtc": "2026-09-01T23:07:06Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/nl-disclaimer",
+        "sha256": "5d4ed52895461644c2b084646a344bf4d110a30497b9fd850c3ed9f57a91c661"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.gov.nl.ca/robots.txt",
+      "snapshotSha256": "95282750dbafd3ae2716e87e86c0160a96d7d322c4c5dea9da7db87993f9292b",
+      "note": "gov.nl.ca/robots.txt disallows /lrb/searchsys.html, */private/*, */protectedsite/* and similar; /education/k12/curriculum/ is not disallowed."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Multimedia (graphics, audio, visual) used with permission of third-party copyright holders — 'Reproduction of such materials is not permitted'",
+      "status": "excluded",
+      "scope": "multimedia"
+    },
+    {
+      "description": "Curriculum guide PDFs not individually carded; the k12 'Copyright Information' page addresses educators' fair dealing, not a licence",
+      "status": "unresolved",
+      "scope": "PDFs"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

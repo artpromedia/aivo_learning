@@ -1,7 +1,7 @@
 /**
  * Day-One Workstream 4 — migration up/down proof for
  * `learner_misconception_hypotheses` + companion evidence/event tables
- * (0239_learner_misconception_hypotheses).
+ * (0261_learner_misconception_hypotheses).
  *
  * Boots a real Postgres (testcontainer, or AIVO_TEST_DATABASE_URL when CI
  * provisions one), applies the FULL migration set (`src/migrate.ts`, the
@@ -78,7 +78,7 @@ afterAll(async () => {
   await stopContainer?.();
 });
 
-describe("0239_learner_misconception_hypotheses — schema + constraints", () => {
+describe("0261_learner_misconception_hypotheses — schema + constraints", () => {
   it("seeds the 3 math curriculum_misconceptions rows the topic-match wiring depends on", async (ctx) => {
     if (!db || !client) return ctx.skip(skipReason);
     const rows = await client!<{ id: string }[]>`
@@ -167,12 +167,12 @@ describe("0239_learner_misconception_hypotheses — schema + constraints", () =>
   });
 });
 
-describe("0239_learner_misconception_hypotheses — up/down round trip (real CLI runners)", () => {
+describe("0261_learner_misconception_hypotheses — up/down round trip (real CLI runners)", () => {
   it("db:migrate:down through 0239 drops the three tables; db:migrate restores them", async (ctx) => {
     if (!db || !client) return ctx.skip(skipReason);
 
     // Steps are computed from the journal so migrations landing AFTER 0239
-    // (e.g. 0240_learner_skill_memory) don't silently turn this into a
+    // (e.g. 0262_learner_skill_memory) don't silently turn this into a
     // round trip of the wrong migration.
     const journal = JSON.parse(
       readFileSync(
@@ -180,7 +180,7 @@ describe("0239_learner_misconception_hypotheses — up/down round trip (real CLI
         "utf8",
       ),
     ) as { entries: { tag: string }[] };
-    const idx = journal.entries.findIndex((e) => e.tag === "0239_learner_misconception_hypotheses");
+    const idx = journal.entries.findIndex((e) => e.tag === "0261_learner_misconception_hypotheses");
     expect(idx, "0239 must be journaled").toBeGreaterThanOrEqual(0);
     const steps = journal.entries.length - idx;
 

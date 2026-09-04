@@ -1,0 +1,84 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "mit-ocw",
+  "version": "terms-updated-2026-08-11",
+  "level": "collection",
+  "title": "MIT OpenCourseWare — CC BY-NC-SA 4.0; the terms permit AI training only under 'Mandatory Compliance Requirements' (attribution; outputs/models distributed under CC BY-NC-SA 4.0); NONCOMMERCIAL, higher-education content",
+  "authority": {
+    "name": "Massachusetts Institute of Technology (OpenCourseWare)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Massachusetts Institute of Technology",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:30Z",
+    "httpStatus": 200,
+    "finalUrl": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+    "contentSha256": "54d15902efc52c9be0f9354f2fae8026f79bdf7a79bafaa9cef66c588b7a91be",
+    "contentLength": 27702,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/54d15902efc52c9be0f9354f2fae8026f79bdf7a79bafaa9cef66c588b7a91be",
+      "sha256": "54d15902efc52c9be0f9354f2fae8026f79bdf7a79bafaa9cef66c588b7a91be"
+    },
+    "etag": "\"83e5be412a55cfdd00c051958e69bf56\"",
+    "lastModified": "Tue, 01 Sep 2026 20:16:43 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "CC-BY-NC-SA-4.0",
+    "name": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International — OCW Terms (Last Updated 08/11/2026) — AI-training clause requires attribution and share-alike distribution of models/outputs",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode",
+    "snapshot": {
+      "sha256": "b0eb998818431962b58eab36c2d8c475ab0300945be2af833492b5bc45895c27",
+      "retrievedAtUtc": "2026-09-01T22:28:42Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/b0eb998818431962b58eab36c2d8c475ab0300945be2af833492b5bc45895c27",
+        "sha256": "b0eb998818431962b58eab36c2d8c475ab0300945be2af833492b5bc45895c27"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "ocw.mit.edu robots.txt not fetched"
+    },
+    "termsEffectiveFrom": "2026-08-11"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "MIT names, seals and logos excluded; third-party materials as noted per course",
+      "scope": "marks / third-party",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.share_alike",
+      "licence.trademark_restricted",
+      "robots.unclear",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

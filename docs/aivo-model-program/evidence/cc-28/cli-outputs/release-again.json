@@ -1,0 +1,7 @@
+{
+  "issues": [
+    "release-already-exists:aivo_educore_sft/fx-aivo-educore-sft/1.0.0: a release version is immutable"
+  ],
+  "outcome": "refused",
+  "stage": "gates"
+}

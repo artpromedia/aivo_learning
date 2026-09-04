@@ -3,29 +3,24 @@
  * `routes/signatures.ts` (signer authority), `routes/recommendations.ts`
  * (decision/approval authority), and `lib/authz.ts`
  * (`resolveIepLearnerAccess`'s case_manager/team_member relationships) all
- * READ but that had no write path anywhere in the wave-1 route surface.
+ * READ.
  *
- * Authz note (creation): the obvious bar — case manager / SPED lead / school
- * admin — is unusable for the FIRST membership on a plan: nobody holds a
- * `case_manager` relationship until a `sped_team_memberships` row grants it,
- * so requiring that relationship to create the row would deadlock every
- * plan's very first roster entry. Creation therefore authorizes the same way
- * every other creation route in this service does — any staff relationship
- * on the learner (`requireStaffOnLearner`) — while revocation, a strictly
- * more sensitive action that never needs to bootstrap anything, keeps the
- * narrower bar (`routes/plans.ts`'s rights-transfer route sets the same
- * precedent: case_manager | sped_lead | school_admin | district_admin).
+ * Authz (`team.manage`, lib/iep-actions.ts): the plan's case manager, or a
+ * SPED lead / school admin holding a DURABLE assignment on the learner's
+ * school. The FIRST roster entry — the case manager — is not created here:
+ * `routes/case-manager.ts` (`team.bootstrap_case_manager`) is the one
+ * school-scoped path that names a case manager, so a roster teacher can
+ * never self-assign and "any staff" never rosters a team (red-team P0-01).
  */
 import { and, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { spedIepPlans, spedTeamMemberships, type Database } from "@aivo/db";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
+import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { createIepTeamMembershipSchema, listIepPlanTeamMembershipsSchema, updateIepTeamMembershipStateSchema } from "./schemas.js";
-
-const REVOKE_AUTHORITY = new Set(["case_manager", "sped_lead", "school_admin", "district_admin"]);
 
 interface CreateTeamMembershipBody {
   personId: string;
@@ -56,10 +51,19 @@ export function registerTeamRoutes(app: FastifyInstance, db: Database): void {
       const plan = await loadPlan(db, claims.tenantId ?? "", planId);
       if (!plan) return reply.status(404).send({ error: "Not found" });
 
-      const access = await requireStaffOnLearner(db, claims, plan.learnerId, "iep_team_membership_create", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "team.manage", { learnerId: plan.learnerId, planId });
+      if (!access) return;
+      // Case management is assigned ONLY through the school-scoped bootstrap
+      // route (`team.bootstrap_case_manager`, routes/case-manager.ts), which
+      // supersedes the prior holder, effective-dates the change, and emits
+      // the assignment event — never through a generic roster insert.
+      if (body.role === "case_manager") {
+        return reply.status(409).send({
+          error: "Case managers are assigned through the learner's case-manager route by a school administrator or SPED lead.",
+          code: "use_case_manager_assignment",
+          hint: `/api/iep/learners/${plan.learnerId}/case-manager`,
+        });
+      }
 
       const membership = await db.transaction(async (tx) => {
         const [row] = await tx
@@ -138,13 +142,8 @@ export function registerTeamRoutes(app: FastifyInstance, db: Database): void {
       const [membership] = await db.select().from(spedTeamMemberships).where(and(eq(spedTeamMemberships.id, id), eq(spedTeamMemberships.tenantId, claims.tenantId ?? "")));
       if (!membership) return reply.status(404).send({ error: "Not found" });
 
-      const access = await requireStaffOnLearner(db, claims, membership.learnerId, "iep_team_membership_update", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
-      if (!access.relationships.some((r) => REVOKE_AUTHORITY.has(r))) {
-        return reply.status(403).send({ error: "Changing team-membership state requires case-manager/SPED-lead/school-admin authority.", code: "no_roster_authority" });
-      }
+      const access = await authorizeIepAction(req, reply, db, "team.manage", { learnerId: membership.learnerId, planId: membership.planId });
+      if (!access) return;
       if (membership.state !== "active") {
         return reply.status(409).send({ error: `Membership is already "${membership.state}".`, code: "not_active" });
       }

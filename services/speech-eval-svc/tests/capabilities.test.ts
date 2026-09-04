@@ -50,13 +50,15 @@ test("capabilities: unset SPEECH_EVAL_MODE + no provider reports live mode, unbo
 });
 
 test("capabilities: a bound live provider reports degraded-grade language capability, never live-grade", async () => {
-  await withEnv({ SPEECH_EVAL_MODE: "live", ASR_PROVIDER: "openai", OPENAI_API_KEY: "test-key" }, async () => {
+  // ai-svc is the ONLY live binding (CC-07) — outside production the dev
+  // URL/token fallbacks bind it without further env.
+  await withEnv({ SPEECH_EVAL_MODE: "live", ASR_PROVIDER: "ai-svc" }, async () => {
     __resetAsrProvider();
     const app = await buildApp();
     const res = await app.inject({ method: "GET", url: "/api/speech-eval/capabilities" });
     const body = res.json();
     assert.equal(body.mode, "live");
-    assert.equal(body.provider.name, "openai-whisper");
+    assert.equal(body.provider.name, "ai-svc-transcribe");
     assert.equal(body.provider.bound, true);
     assert.equal(body.languages[0].state, "degraded");
     await app.close();

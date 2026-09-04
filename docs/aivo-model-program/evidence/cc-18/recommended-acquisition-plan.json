@@ -1,0 +1,238 @@
+{
+ "status": "NOT_APPROVED — requires CC-23 human approval",
+ "generatedAtUtc": "2026-09-01T22:57:47Z",
+ "preconditions": [
+  "No item in this plan may be downloaded into the governed raw zone until a signed two-person TRAINING_CANDIDATE (or an explicit reference-only) decision exists in the source-card registry and raw_zone_download_blockers() returns [] (TRAINING_SOURCE_CARD.md §6).",
+  "Every wave-1 item is currently HOLD_RIGHTS_UNCLEAR (or REJECTED): the wave is a bounded REVIEW + reference-ingestion candidate list, not a training set.",
+  "Source language is primary; MEXT provisional English translations are derivative records and are acquired only together with their Japanese source cards.",
+  "Estimates are labelled with their basis; 'measured' means the bytes were retrieved once during discovery and hashed (see fetch-ledger.json)."
+ ],
+ "globalRateLimits": {
+  "maxConcurrentConnectionsPerHost": 1,
+  "defaultDelaySeconds": 2,
+  "honourRobotsCrawlDelay": true,
+  "userAgent": "AIVO-rights-discovery/1.0 (declared, non-browser)",
+  "maxBytesPerObject": 5000000,
+  "retryPolicy": "no retry on 403/robots; 1 retry on transient TLS reset"
+ },
+ "stopConditions": [
+  "HTTP 403/429 or 3 consecutive 5xx from a host — stop the host, record UNRETRIEVED",
+  "robots.txt digest differs from the card's robotsOrApiTerms.snapshotSha256 — stop and re-card",
+  "licence page digest differs from licence.snapshot.sha256 — stop; new evidence revision required (review re-opens)",
+  "asset ETag/Last-Modified/Content-Length differs from the card's retrievalEvidence — stop; new revision",
+  "cumulative bytes exceed 2x the wave estimate — stop and re-plan",
+  "any personal data or answer keys detected in a fetched object — quarantine, do not shard"
+ ],
+ "waves": [
+  {
+   "wave": 1,
+   "purpose": "rights review + reference ingestion candidates (balanced across the four systems; source language first)",
+   "items": [
+    {
+     "source_id": "jp-mext-cos-2017-2018",
+     "descendants": [
+      "jp-mext-cos-2017-kindergarten-ja",
+      "jp-mext-cos-2017-lower-secondary-ja",
+      "jp-mext-cos-2018-upper-secondary-ja"
+     ],
+     "estimatedBytes": 27019604,
+     "basis": "measured: 278,241 + 4,693,611 + 3,707,108 (retrieved and hashed) + 5,838,238 + 9,882,328 (HEAD Content-Length; over the per-page cap, uncarded) + 2,620,078 (Content-Length header of partial transfers, uncarded)",
+     "estimatedPages": "approx. 1,500 PDF pages (estimate from measured byte sizes at ~5 KB/page for text PDFs; not counted)",
+     "rateLimit": "1 request / 2 s; 3 carded + 3 uncarded objects",
+     "priority": "P1",
+     "currentState": "HOLD_RIGHTS_UNCLEAR",
+     "requiredBeforeFetch": "MEXT written confirmation (authority-outreach/jp-mext.md) + registry decision; the three uncarded assets must first be carded from an operator fetch (new evidence revision) — the raw-zone gate needs a complete card per object",
+     "uncardedAssets": [
+      {
+       "coverageRow": "jp-mext-cos-2017-elementary-ja",
+       "url": "https://www.mext.go.jp/content/20230120-mxt_kyoiku02-100002604_01.pdf",
+       "contentLength": 5838238,
+       "basis": "HEAD Content-Length",
+       "state": "UNRETRIEVED — over the per-page fetch cap; must be carded (own digest) before any raw-zone fetch"
+      },
+      {
+       "coverageRow": "jp-mext-cos-2017-special-needs-kinder-elem-lower-ja",
+       "url": "https://www.mext.go.jp/content/20200407-mxt_tokubetu01-100002983_1.pdf",
+       "contentLength": 9882328,
+       "basis": "HEAD Content-Length",
+       "state": "UNRETRIEVED — over the per-page fetch cap; must be carded (own digest) before any raw-zone fetch"
+      },
+      {
+       "coverageRow": "jp-mext-cos-2019-special-needs-upper-secondary-ja",
+       "url": "https://www.mext.go.jp/content/20200619-mxt_tokubetu01-100002983_1.pdf",
+       "contentLength": 2620078,
+       "basis": "Content-Length header of three partial transfers (bytes discarded)",
+       "state": "UNRETRIEVED — bounded transfers timed out; must be carded (own digest) before any raw-zone fetch"
+      }
+     ]
+    },
+    {
+     "source_id": "jp-mext-cos-2017-elementary-en-provisional",
+     "descendants": [
+      "jp-mext-cos-2017-lower-secondary-en-provisional",
+      "jp-mext-cos-2018-upper-secondary-en-provisional"
+     ],
+     "estimatedBytes": 4500000,
+     "basis": "3 PDFs measured (852,355 B) + 17 further PDFs whose size labels on the landing pages sum to roughly 3.6 MB (labels, not measured)",
+     "estimatedPages": "approx. 300",
+     "rateLimit": "1 request / 2 s; 20 objects",
+     "priority": "P2",
+     "currentState": "HOLD_RIGHTS_UNCLEAR (derivative; translation review required)",
+     "requiredBeforeFetch": "same as Japanese parents; provenance link to the ja-JP card mandatory"
+    },
+    {
+     "source_id": "kr-moe-national-curriculum-2022-rev",
+     "descendants": [],
+     "estimatedBytes": 60000000,
+     "basis": "LOW-CONFIDENCE estimate: ~40 총론/각론 documents x ~1.5 MB (HWP/PDF) from prior knowledge of the 2022 revision document set; nothing measured (canonical host not crawlable)",
+     "estimatedPages": "approx. 3,000",
+     "rateLimit": "no automated fetch permitted until an authorized channel (MOE export, law.go.kr Open API or NCIC licence) is confirmed",
+     "priority": "P1",
+     "currentState": "REJECTED by automation for AUTOMATED retrieval (canonical host NCIC robots 'Disallow: /'); rights HOLD — per-document KOGL type unknown; re-card from an authorized channel before any fetch",
+     "requiredBeforeFetch": "per-document KOGL type (제1유형/AI유형) or MOE written permission (authority-outreach/kr-moe.md)"
+    },
+    {
+     "source_id": "de-by-lehrplanplus-grundschule-mathematik-4",
+     "descendants": [],
+     "estimatedBytes": 240000000,
+     "basis": "one Fachlehrplan page measured at 159,389 B; approx. 1,500 Fachlehrplan pages across school types x subjects x Jahrgangsstufen (prior-knowledge estimate); usable text roughly 10% of raw HTML",
+     "estimatedPages": "approx. 1,500 HTML pages",
+     "rateLimit": "Crawl-delay 5 s (robots) => >= 2.1 h for the full set; /*/inhalt/ and /pdf/ paths excluded",
+     "priority": "P1",
+     "currentState": "HOLD_RIGHTS_UNCLEAR (strongest German lead: Lehrplan texts declared not copyright-protected by ISB)",
+     "requiredBeforeFetch": "ISB confirmation on bulk extraction / § 87a UrhG + registry decision (authority-outreach/de-by-isb.md)"
+    },
+    {
+     "source_id": "de-nw-lehrplannavigator",
+     "descendants": [
+      "de-nw-lehrplan-primarstufe-mathematik"
+     ],
+     "estimatedBytes": 170000000,
+     "basis": "one Lehrplan page measured at 279,917 B; approx. 600 Lehrplan/Kernlehrplan pages (prior-knowledge estimate)",
+     "estimatedPages": "approx. 600 HTML pages",
+     "rateLimit": "1 request / 2 s",
+     "priority": "P1",
+     "currentState": "HOLD_RIGHTS_UNCLEAR",
+     "requiredBeforeFetch": "QUA-LiS/MSB written permission (authority-outreach/de-nw-qualis.md)"
+    },
+    {
+     "source_id": "de-bw-bildungsplaene-2016-portal",
+     "descendants": [],
+     "estimatedBytes": 32000000,
+     "basis": "home page measured at 40,027 B; approx. 800 plan pages x ~40 KB (prior-knowledge estimate); PDF assets excluded (robots)",
+     "estimatedPages": "approx. 800 HTML pages",
+     "rateLimit": "Crawl-Delay 2 s (robots); HTML only",
+     "priority": "P1",
+     "currentState": "HOLD_RIGHTS_UNCLEAR",
+     "requiredBeforeFetch": "ZSL/KM written terms (authority-outreach/de-bw-zsl.md)"
+    },
+    {
+     "source_id": "de-ni-cuvo-kerncurricula",
+     "descendants": [],
+     "estimatedBytes": 300000000,
+     "basis": "LOW-CONFIDENCE: approx. 300 Kerncurriculum PDFs x ~1 MB (prior-knowledge estimate; database not enumerated)",
+     "estimatedPages": "approx. 15,000",
+     "rateLimit": "1 request / 2 s",
+     "priority": "P1",
+     "currentState": "HOLD_RIGHTS_UNCLEAR",
+     "requiredBeforeFetch": "MK/NLQ written terms (authority-outreach/de-laender-generic.md)"
+    },
+    {
+     "source_id": "fr-men-eduscol-programmes",
+     "descendants": [
+      "fr-men-programme-cycle-1-2021",
+      "fr-men-programmes-cycle-2-2020",
+      "fr-men-programmes-cycle-3-2020",
+      "fr-men-programmes-cycle-4-2020",
+      "fr-men-programmes-lycee-gt-2019",
+      "fr-men-programmes-lycee-pro-2019"
+     ],
+     "estimatedBytes": 25000000,
+     "basis": "LOW-CONFIDENCE: approx. 60 programme PDFs x ~400 KB (prior-knowledge estimate); nothing measured (hosts 403)",
+     "estimatedPages": "approx. 2,500",
+     "rateLimit": "NO automated fetch: hosts block this agent; operator browser retrieval + outreach only",
+     "priority": "P1",
+     "currentState": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED)",
+     "requiredBeforeFetch": "mentions légales retrieved by operator; ministry confirmation of Licence Ouverte applicability (authority-outreach/fr-men.md)"
+    }
+   ],
+   "balance": {
+    "JP": 2,
+    "KR": 1,
+    "DE": 4,
+    "FR": 1,
+    "note": "Germany carries 4 items because 4 priority Länder are needed to cover a comparable learner share; each Land is a separate authority/record."
+   },
+   "totalEstimatedBytes": 846017198,
+   "totalBasis": "sum of the item estimates above (mixed measured/low-confidence); the KR/NI/FR figures dominate and are unmeasured"
+  },
+  {
+   "wave": 2,
+   "purpose": "second-tier Länder and superseded/derivative editions for evaluation routing",
+   "items": [
+    {
+     "source_id": "de-be-rahmenlehrplan-1-10",
+     "note": "one LISUM outreach covers de-bb-rahmenlehrplan-1-10 as well",
+     "currentState": "HOLD_RIGHTS_UNCLEAR"
+    },
+    {
+     "source_id": "de-hh-bildungsplaene",
+     "currentState": "HOLD_RIGHTS_UNCLEAR"
+    },
+    {
+     "source_id": "de-mv-rahmenplaene",
+     "currentState": "HOLD_RIGHTS_UNCLEAR"
+    },
+    {
+     "source_id": "de-rp-lehrplaene",
+     "currentState": "HOLD_RIGHTS_UNCLEAR"
+    },
+    {
+     "source_id": "de-sn-lehrplan-datenbank",
+     "currentState": "HOLD_RIGHTS_UNCLEAR"
+    },
+    {
+     "source_id": "jp-mext-cos-2008-2009-en-provisional",
+     "currentState": "HOLD_RIGHTS_UNCLEAR",
+     "note": "superseded edition — evaluation routing only"
+    },
+    {
+     "source_id": "kr-moleg-law-curriculum-general-rule",
+     "currentState": "HOLD_RIGHTS_UNCLEAR",
+     "note": "law.go.kr Open API route after legal review"
+    }
+   ]
+  },
+  {
+   "wave": "excluded",
+   "purpose": "REJECTED by automation or unretrievable — outreach only, no acquisition",
+   "items": [
+    "de-kmk-bildungsstandards (+6 documents)",
+    "de-by-lehrplanplus-portal (bulk portal; Lehrplan texts handled by the root document card)",
+    "de-hb-lis-bildungsplaene (CC BY-NC-ND)",
+    "de-he-kerncurricula (no-derivatives)",
+    "de-st-lisa-lehrplaene (consent-only)",
+    "de-st-bildungsserver-grundschule-grundsatzband-2026 (CC BY-NC-ND 4.0 per the bildung-lsa.de medium record — REJECTED, reference-only pending a separate grant; revision 4)",
+    "de-sh-iqsh-fachanforderungen (commercial prohibited)",
+    "de-sl-lehrplaene (403)",
+    "de-th-lehrplaene (403)",
+    "kr-kice-ncic-portal (robots + KOGL type 2)",
+    "jp-nier-erid-cos-database (robots + non-commercial)",
+    "de-iqb-bildungsstandards-portal (assessment items; rights not established)",
+    "fr-men-bulletin-officiel (403)"
+   ]
+  }
+ ],
+ "priorityLaender": {
+  "wave1": [
+   "DE-NW",
+   "DE-BY",
+   "DE-BW",
+   "DE-NI"
+  ],
+  "rationale": "The four most populous Länder together carry roughly half of German pupils (prior knowledge, not measured here); their portals were retrievable and expose structured HTML (NW, BY, BW) or a document database (NI); Bayern additionally publishes the only explicit statement that Lehrplan texts are not copyright-protected. HE would rank fifth but its Impressum forbids changes (no-derivatives) and it is REJECTED by automation; BE/BB share one Rahmenlehrplan and are wave 2 with a single LISUM outreach.",
+  "notSeeded": "No Land is seeded. Every Land card is HOLD_RIGHTS_UNCLEAR or REJECTED; SL and TH could not be retrieved at all."
+ },
+ "revisedAtUtc": "2026-09-02T04:30:12Z",
+ "revisionNote": "2026-09-02 reviewer fixes: over-cap / timed-out MEXT PDFs are uncarded gap rows (uncardedAssets), not descendants; KR collection cards now evidence the revision on the NCIC home page and carry NCIC's robots posture. 2026-09-02 third reviewer pass (revision 4): de-st-bildungsserver-grundschule-grundsatzband-2026 moved from wave 2 to 'excluded' — its per-medium licence record binds the PDF to CC BY-NC-ND 4.0 (non-commercial, no derivatives)."
+}

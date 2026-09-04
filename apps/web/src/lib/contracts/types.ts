@@ -554,10 +554,28 @@ export interface LessonStageSession {
   curriculumSource?: string | null;
   curriculumProvenance?: Record<string, unknown> | null;
   stagePlan: { beats: TutorStageBeat[] };
+  /**
+   * CC-08: server-issued digest of the beats served (`cv1:<sha256>`); echoed
+   * on completion so a payload built against other content is refused.
+   */
+  contentVersion?: string | null;
+  /** Published curriculum version the session was created against (or null). */
+  curriculumVersionId?: string | null;
   /** Durable beat cursor — lets a resumed session continue where the learner left off. */
   beatProgress?: BeatProgress | null;
   /** Weekly-quota reservation opened by session-create (Free plan only). */
   usage?: StageSessionUsage | null;
+}
+
+/** CC-08: the server's verdict on submitted observations (never a mastery value). */
+export interface CompletionObservationReceipt {
+  contractVersion: string;
+  attemptId: string;
+  accepted: boolean;
+  replay: boolean;
+  verifiedItems: number;
+  unverifiableItems: number;
+  clientDisagreements: number;
 }
 export interface BeatAdvanceInput {
   learnerId: ID;

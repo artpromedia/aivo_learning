@@ -1,0 +1,82 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "wida-eld-standards-framework-2020",
+  "version": "2020-edition-site-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "WIDA English Language Development Standards Framework, 2020 Edition — '© 2026 Board of Regents of the University of Wisconsin System'; terms-of-use pages HTTP 404",
+  "authority": {
+    "name": "WIDA (Wisconsin Center for Education Research, University of Wisconsin–Madison)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Board of Regents of the University of Wisconsin System",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://wida.wisc.edu/teach/standards/eld",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:19Z",
+    "httpStatus": 200,
+    "finalUrl": "https://wida.wisc.edu/teach/standards/eld",
+    "contentSha256": "decb7efef16210644653227ebde5ab3c85805626be301bc0cafd79101fe1695c",
+    "contentLength": 90760,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/decb7efef16210644653227ebde5ab3c85805626be301bc0cafd79101fe1695c",
+      "sha256": "decb7efef16210644653227ebde5ab3c85805626be301bc0cafd79101fe1695c"
+    },
+    "etag": "\"1788287345\"",
+    "lastModified": "Tue, 01 Sep 2026 18:29:05 GMT",
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "© 2026 Board of Regents of the University of Wisconsin System — no licence; terms pages HTTP 404",
+    "url": "https://wida.wisc.edu/teach/standards/eld",
+    "snapshot": {
+      "sha256": "decb7efef16210644653227ebde5ab3c85805626be301bc0cafd79101fe1695c",
+      "retrievedAtUtc": "2026-09-01T22:27:19Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/decb7efef16210644653227ebde5ab3c85805626be301bc0cafd79101fe1695c",
+        "sha256": "decb7efef16210644653227ebde5ab3c85805626be301bc0cafd79101fe1695c"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://wida.wisc.edu/robots.txt",
+      "snapshotSha256": "a96e0c229ea537f658a94a7e5623f17399742e2ee92039aabd4461a7b95d5a57"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "additionalLanguages": [
+    "es"
+  ]
+}

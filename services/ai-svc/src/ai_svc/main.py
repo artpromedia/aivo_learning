@@ -8,6 +8,7 @@ from .certification.verify import verify_agentic_boot
 from .error_envelopes import install_error_envelope_handlers
 from .routes.baseline_images import router as baseline_images_router
 from .routes.baseline_presentation import router as baseline_presentation_router
+from .routes.brain_generate import router as brain_generate_router
 from .routes.budget_admin import router as budget_admin_router
 from .routes.curriculum import router as curriculum_router
 from .routes.generate import router as generate_router
@@ -15,6 +16,7 @@ from .routes.health import root_router as health_root_router, router as health_r
 from .routes.homework import router as homework_router
 from .routes.iep_agent import router as iep_agent_router
 from .routes.multimodal import router as multimodal_router
+from .routes.planning_assistant import router as planning_assistant_router
 from .routes.speech_buddy import router as speech_buddy_router
 from .routes.speech_buddy_dsar import router as speech_buddy_dsar_router
 from .routes.term_syllabus import router as term_syllabus_router
@@ -124,7 +126,9 @@ verify_agentic_boot()
 app.include_router(health_router)
 app.include_router(health_root_router)
 app.include_router(generate_router)
+app.include_router(brain_generate_router)
 app.include_router(tutor_agent_router)
+app.include_router(planning_assistant_router)
 app.include_router(iep_agent_router)
 app.include_router(homework_router)
 app.include_router(transcribe_router)

@@ -20,7 +20,10 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MESSAGES = join(ROOT, "apps/web/messages");
-const LOCALES = ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"];
+// The canonical registry's JSON mirror — never a re-declared list.
+const LOCALES = JSON.parse(
+  readFileSync(join(ROOT, "packages/i18n-contract/locales.json"), "utf8"),
+).supportedLocales;
 
 const dir = process.argv[2];
 if (!dir) {

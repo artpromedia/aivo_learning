@@ -35,10 +35,12 @@ export const mathTutor: TutorDefinition = defineTutor({
   defaultContentPackRefs: ["math-k-fall-2026", "math-1-fall-2026", "math-2-fall-2026"],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
-  // covers it — machine-checked by `pnpm curriculum:coverage`. Math items
-  // exist K-8; PRE_K rides on a 0.1.0-draft foundations graph and 9-12 has
-  // no item-bank content yet, so those bands are honestly "scaffold" until
-  // authored (docs/quality/tutor-k12-coverage-gap-plan.md).
+  // covers it — machine-checked by `pnpm curriculum:coverage`. K-8 rides
+  // the standing item bank; 9-12 was completed by the K-12 program
+  // (3 HS items per band on the reviewed ccss-math-9-12 graph, gate-
+  // verified before this flip). PRE_K stays scaffold on the 0.1.0-draft
+  // foundations graph. Provenance + operator-ratification posture:
+  // docs/quality/tutor-k12-completion-program.md.
   coverageMatrix: {
     PRE_K: "scaffold",
     K: "authored",
@@ -50,10 +52,10 @@ export const mathTutor: TutorDefinition = defineTutor({
     "6": "authored",
     "7": "authored",
     "8": "authored",
-    "9": "scaffold",
-    "10": "scaffold",
-    "11": "scaffold",
-    "12": "scaffold",
+    "9": "authored",
+    "10": "authored",
+    "11": "authored",
+    "12": "authored",
   },
   // Wave E (S8): agent loop instruments + per-level action policy.
   // S11: onboarded pilots carry the bounded write tools (evidence ledger

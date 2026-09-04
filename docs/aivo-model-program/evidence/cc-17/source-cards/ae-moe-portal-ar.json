@@ -1,0 +1,86 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ae-moe-portal-ar",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "UAE Ministry of Education public portal (Arabic) — moe.gov.ae/Ar; Arabic root retrieved (Ar/Pages/Home.aspx answered HTTP 404); No terms-of-use, copyright or open-data page located on moe.gov.ae (En/Pages/TermsOfUse.aspx and En/OpenData/Pages/default.aspx answered HTTP 404; robots.txt HTTP 404); no curriculum standards or textbook documents are published on the public portal pages retrieved",
+  "authority": {
+    "name": "United Arab Emirates Ministry of Education",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "United Arab Emirates Ministry of Education (Federal Government of the UAE)",
+  "jurisdictionPath": [
+    "AE"
+  ],
+  "language": "ar-AE",
+  "sourceUrl": "https://www.moe.gov.ae/Ar",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:54:53Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.moe.gov.ae/Ar",
+    "contentSha256": "d741cce83d80543afa5b7c825c9f53aac22556e29e0156ebe0aecfad5e2f9076",
+    "contentLength": 30732,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/ae-moe-ar-root",
+      "sha256": "d741cce83d80543afa5b7c825c9f53aac22556e29e0156ebe0aecfad5e2f9076"
+    },
+    "lastModified": "Tue, 01 Sep 2026 23:54:55 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms-of-use, copyright or open-data page located on moe.gov.ae (En/Pages/TermsOfUse.aspx and En/OpenData/Pages/default.aspx answered HTTP 404; robots.txt HTTP 404); no curriculum standards or textbook documents are published on the public portal pages",
+    "url": "https://www.moe.gov.ae/Ar",
+    "snapshot": {
+      "sha256": "d741cce83d80543afa5b7c825c9f53aac22556e29e0156ebe0aecfad5e2f9076",
+      "retrievedAtUtc": "2026-09-01T23:54:53Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/ae-moe-ar-root",
+        "sha256": "d741cce83d80543afa5b7c825c9f53aac22556e29e0156ebe0aecfad5e2f9076"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.moe.gov.ae/robots.txt",
+      "snapshotSha256": "6758dd079dda40e99295c7a2125ef2936fbdfc448f9c8a032f6c1c6f73ada98d",
+      "note": "robots.txt answered HTTP 404 (no crawl directives published); no API or download terms located"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Portal embeds federal-government and third-party assets whose rights were not enumerated",
+      "status": "unresolved",
+      "scope": "all pages"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

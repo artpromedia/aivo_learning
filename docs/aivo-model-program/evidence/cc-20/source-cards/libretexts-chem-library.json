@@ -1,0 +1,84 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "libretexts-chem-library",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Chemistry LibreTexts (chem.libretexts.org) — Bookshelves root 'shared under a not declared license' with tag licenseversion:40; LibreTexts licences are set PER PAGE (footer 'This page titled ... is shared under a ... license'); the Common Pile libretexts family keeps only pages stating PD/CC BY/CC BY-SA/GFDL; higher-education chemistry (AP/IB overlap); a per-page licence export is the only admissible route",
+  "authority": {
+    "name": "LibreTexts",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "LibreTexts and contributing authors (per-page licences)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://chem.libretexts.org/Bookshelves",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:05Z",
+    "httpStatus": 200,
+    "finalUrl": "https://chem.libretexts.org/Bookshelves",
+    "contentSha256": "82791731f745181cc9961821aa52bdbf0853d790ffea59640c93d8f1d283e1b0",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/82791731f745181cc9961821aa52bdbf0853d790ffea59640c93d8f1d283e1b0",
+      "sha256": "82791731f745181cc9961821aa52bdbf0853d790ffea59640c93d8f1d283e1b0"
+    },
+    "contentLength": 128991,
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "url": "https://chem.libretexts.org/Bookshelves",
+    "snapshot": {
+      "sha256": "82791731f745181cc9961821aa52bdbf0853d790ffea59640c93d8f1d283e1b0",
+      "retrievedAtUtc": "2026-09-01T23:09:05Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/82791731f745181cc9961821aa52bdbf0853d790ffea59640c93d8f1d283e1b0",
+        "sha256": "82791731f745181cc9961821aa52bdbf0853d790ffea59640c93d8f1d283e1b0"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://chem.libretexts.org/robots.txt",
+      "snapshotSha256": "8b279dee44bde05e1174f11e42b3dbfa33a1d3ace97bc0cfcbc8638a76a88276",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; chem.libretexts.org robots.txt retrieved"
+    },
+    "name": "'not declared license' at the shelf level; per-page licences (CC BY, CC BY-SA, CC BY-NC-SA, CK-12) must be read per page"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Per-page licence variance within one book; embedded third-party figures; ADAPT question banks (assessment items) excluded",
+      "status": "unresolved",
+      "scope": "per page"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

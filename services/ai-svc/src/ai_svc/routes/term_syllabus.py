@@ -6,6 +6,7 @@ full-term syllabus (per subject) and returns an ordered scope-&-sequence
 the brain-svc pacing engine consumes. Unlike the weekly parser this does
 not truncate: large documents are chunked on unit boundaries.
 """
+
 from __future__ import annotations
 
 import logging
@@ -19,9 +20,7 @@ from ..services.term_syllabus_parser import parse_term_syllabus
 logger = logging.getLogger("ai-svc.term_syllabus")
 
 _INTERNAL_TOKEN = os.environ.get("INTERNAL_AI_TOKEN") or (
-    "dev-tutor-svc-internal"
-    if os.environ.get("NODE_ENV", "development") != "production"
-    else None
+    "dev-tutor-svc-internal" if os.environ.get("NODE_ENV", "development") != "production" else None
 )
 if _INTERNAL_TOKEN is None:
     raise RuntimeError("INTERNAL_AI_TOKEN must be set in production (shared with tutor-svc).")
@@ -34,6 +33,10 @@ class ParseTermRequest(BaseModel):
     subject: str | None = Field(default=None, max_length=64)
     term_count: int = Field(default=1, ge=1, le=4)
     use_llm: bool = True
+    # CC-07 follow-up: the tenant the calling service verified for the
+    # uploader. The LLM path is only taken with a tenant to charge; without
+    # one the deterministic parser answers and the response says so.
+    tenant_id: str | None = Field(default=None, max_length=128)
 
 
 class TermUnit(BaseModel):
@@ -57,6 +60,11 @@ class ParseTermResponse(BaseModel):
     total_terms: int = 0
     unit_count: int = 0
     terms: list[TermBlock] = []
+    # Which parser produced the units ("llm" | "heuristic") and, when the
+    # LLM path was requested but not taken, why (e.g.
+    # "tenant-budget-required").
+    parser: str = "heuristic"
+    llm_skipped_reason: str | None = None
 
 
 @router.post("/parse-term", response_model=ParseTermResponse)
@@ -72,6 +80,7 @@ async def parse_term(
         subject=request.subject,
         term_count=request.term_count,
         use_llm=request.use_llm,
+        tenant_id=request.tenant_id,
     )
     terms = scope.get("terms", [])
     unit_count = sum(len(t.get("units", [])) for t in terms)
@@ -83,4 +92,6 @@ async def parse_term(
         total_terms=scope.get("total_terms", len(terms)),
         unit_count=unit_count,
         terms=terms,
+        parser=str(scope.get("parser") or "heuristic"),
+        llm_skipped_reason=scope.get("llm_skipped_reason"),
     )

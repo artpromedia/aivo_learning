@@ -1,0 +1,696 @@
+{
+  "comparison": {
+    "baselines": {
+      "linear": {
+        "clearedByCiLower": false,
+        "dr": 0.18621892,
+        "proposedCiLowerMinusBaseline": -0.03838775,
+        "proposedMinusBaseline": 0.00028244,
+        "status": "valid"
+      },
+      "logistic": {
+        "clearedByCiLower": false,
+        "dr": 0.19050106,
+        "proposedCiLowerMinusBaseline": -0.0426699,
+        "proposedMinusBaseline": -0.0039997,
+        "status": "valid"
+      },
+      "pairwise": {
+        "clearedByCiLower": false,
+        "dr": 0.18407472,
+        "proposedCiLowerMinusBaseline": -0.03624356,
+        "proposedMinusBaseline": 0.00242664,
+        "status": "valid"
+      }
+    },
+    "bestBaseline": "logistic",
+    "measurableValue": false,
+    "minBaselineMargin": 0.01,
+    "proposed": "mlp",
+    "proposedDr": 0.18650136,
+    "proposedDrCiLo": 0.14783117,
+    "proposedOpeStatus": "valid",
+    "recommendedModel": "logistic",
+    "rule": "dr-ci-lower-vs-every-baseline-dr-point"
+  },
+  "datasetReleaseId": "aivo_policy_logged_decisions/fx-policy-logged-decisions/1.0.0",
+  "evalEvents": 48,
+  "kind": "aivo-policy-evaluation/1",
+  "leakageProbe": {
+    "correlations": {
+      "barriers": -0.33026,
+      "fallback": 0.046645,
+      "informativeness": 0.826389,
+      "mastery": 0.394973,
+      "recency": -0.036866
+    },
+    "events": 182,
+    "flagged": [],
+    "threshold": 0.98
+  },
+  "metricsVersion": "aivo-policy-metrics/1.0.0",
+  "models": {
+    "linear": {
+      "agreement": {
+        "events": 48,
+        "meanNormalisedRankOfPlannerChoice": 0.510417,
+        "top1Agreement": 0.3125,
+        "top1Disagreement": 0.6875
+      },
+      "calibration": {
+        "bins": [
+          {
+            "bin": 3,
+            "meanConfidence": 0.332285,
+            "n": 48,
+            "positiveRate": 0.770833
+          }
+        ],
+        "ece": 0.438549,
+        "events": 48
+      },
+      "compliance": {
+        "checked": 48,
+        "sample": [],
+        "violations": 0
+      },
+      "coverage": {
+        "coverage": 1.0,
+        "distinctLoggedActions": 3,
+        "distinctPolicyTop1": 3,
+        "meanMassOnEligible": 1.0
+      },
+      "name": "linear",
+      "ope": {
+        "behaviourValue": 0.16187422,
+        "config": {
+          "bootstrapSamples": 200,
+          "ciLevel": 0.95,
+          "clip": 10.0,
+          "maxUnsupportedMass": 0.5,
+          "method": "aivo-policy-ope/1.0.0",
+          "minEss": 10.0,
+          "minEssFraction": 0.05,
+          "minLoggedActionSupport": 0.5,
+          "seed": 7,
+          "supportFloor": 1e-06
+        },
+        "estimates": {
+          "dm": {
+            "ciHi": 0.17210082,
+            "ciLo": 0.13176562,
+            "clippedShare": 0.0,
+            "estimator": "dm",
+            "n": 48,
+            "status": "measured",
+            "value": 0.1522707
+          },
+          "dr": {
+            "ciHi": 0.22002923,
+            "ciLo": 0.14762539,
+            "clippedShare": 0.0,
+            "estimator": "dr",
+            "n": 48,
+            "status": "measured",
+            "value": 0.18621892
+          },
+          "ips": {
+            "ciHi": 0.36061508,
+            "ciLo": 0.11443621,
+            "clippedShare": 0.0,
+            "estimator": "ips",
+            "n": 48,
+            "status": "measured",
+            "value": 0.23424665
+          },
+          "snips": {
+            "ciHi": 0.26110564,
+            "ciLo": 0.11701513,
+            "clippedShare": 0.0,
+            "estimator": "snips",
+            "n": 48,
+            "status": "measured",
+            "value": 0.2044372
+          }
+        },
+        "policy": "linear",
+        "reasons": [],
+        "status": "valid",
+        "support": {
+          "clip": 10.0,
+          "clippedRows": 0,
+          "deterministicRows": 0,
+          "ess": 21.57852333,
+          "essFraction": 0.44955257,
+          "loggedActionSupport": 1.0,
+          "maxRawWeight": 3.59806791,
+          "meanMinRatio": 0.56100485,
+          "propensityMax": 0.8,
+          "propensityMean": 0.625,
+          "propensityMin": 0.1,
+          "rowsAdmissible": 48,
+          "rowsDescriptiveOnly": 0,
+          "rowsTotal": 48,
+          "sharePropensityOne": 0.0,
+          "unsupportedMass": null
+        }
+      },
+      "slices": {
+        "kFloor": 5,
+        "publishedSlices": 1,
+        "slices": {
+          "subjectGradeBand": {
+            "math|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "math|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            }
+          },
+          "tenant": {
+            "tn-04": {
+              "behaviourValue": 0.161874,
+              "delta": -0.009604,
+              "dmValue": 0.152271,
+              "events": 48,
+              "learners": 12,
+              "suppressed": false
+            }
+          }
+        },
+        "suppressedSlices": 4,
+        "worstDelta": -0.009604
+      }
+    },
+    "logistic": {
+      "agreement": {
+        "events": 48,
+        "meanNormalisedRankOfPlannerChoice": 0.541667,
+        "top1Agreement": 0.3125,
+        "top1Disagreement": 0.6875
+      },
+      "calibration": {
+        "bins": [
+          {
+            "bin": 2,
+            "meanConfidence": 0.281504,
+            "n": 9,
+            "positiveRate": 0.222222
+          },
+          {
+            "bin": 3,
+            "meanConfidence": 0.334997,
+            "n": 39,
+            "positiveRate": 0.897436
+          }
+        ],
+        "ece": 0.468097,
+        "events": 48
+      },
+      "compliance": {
+        "checked": 48,
+        "sample": [],
+        "violations": 0
+      },
+      "coverage": {
+        "coverage": 1.0,
+        "distinctLoggedActions": 3,
+        "distinctPolicyTop1": 3,
+        "meanMassOnEligible": 1.0
+      },
+      "name": "logistic",
+      "ope": {
+        "behaviourValue": 0.16187422,
+        "config": {
+          "bootstrapSamples": 200,
+          "ciLevel": 0.95,
+          "clip": 10.0,
+          "maxUnsupportedMass": 0.5,
+          "method": "aivo-policy-ope/1.0.0",
+          "minEss": 10.0,
+          "minEssFraction": 0.05,
+          "minLoggedActionSupport": 0.5,
+          "seed": 7,
+          "supportFloor": 1e-06
+        },
+        "estimates": {
+          "dm": {
+            "ciHi": 0.17535795,
+            "ciLo": 0.13515898,
+            "clippedShare": 0.0,
+            "estimator": "dm",
+            "n": 48,
+            "status": "measured",
+            "value": 0.15619307
+          },
+          "dr": {
+            "ciHi": 0.22384349,
+            "ciLo": 0.1526801,
+            "clippedShare": 0.0,
+            "estimator": "dr",
+            "n": 48,
+            "status": "measured",
+            "value": 0.19050106
+          },
+          "ips": {
+            "ciHi": 0.3739083,
+            "ciLo": 0.11885715,
+            "clippedShare": 0.0,
+            "estimator": "ips",
+            "n": 48,
+            "status": "measured",
+            "value": 0.24190893
+          },
+          "snips": {
+            "ciHi": 0.26489769,
+            "ciLo": 0.12356912,
+            "clippedShare": 0.0,
+            "estimator": "snips",
+            "n": 48,
+            "status": "measured",
+            "value": 0.21072821
+          }
+        },
+        "policy": "logistic",
+        "reasons": [],
+        "status": "valid",
+        "support": {
+          "clip": 10.0,
+          "clippedRows": 0,
+          "deterministicRows": 0,
+          "ess": 20.98876997,
+          "essFraction": 0.43726604,
+          "loggedActionSupport": 1.0,
+          "maxRawWeight": 3.88819382,
+          "meanMinRatio": 0.55024316,
+          "propensityMax": 0.8,
+          "propensityMean": 0.625,
+          "propensityMin": 0.1,
+          "rowsAdmissible": 48,
+          "rowsDescriptiveOnly": 0,
+          "rowsTotal": 48,
+          "sharePropensityOne": 0.0,
+          "unsupportedMass": null
+        }
+      },
+      "slices": {
+        "kFloor": 5,
+        "publishedSlices": 1,
+        "slices": {
+          "subjectGradeBand": {
+            "math|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "math|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            }
+          },
+          "tenant": {
+            "tn-04": {
+              "behaviourValue": 0.161874,
+              "delta": -0.005681,
+              "dmValue": 0.156193,
+              "events": 48,
+              "learners": 12,
+              "suppressed": false
+            }
+          }
+        },
+        "suppressedSlices": 4,
+        "worstDelta": -0.005681
+      }
+    },
+    "mlp": {
+      "agreement": {
+        "events": 48,
+        "meanNormalisedRankOfPlannerChoice": 0.677083,
+        "top1Agreement": 0.1875,
+        "top1Disagreement": 0.8125
+      },
+      "calibration": {
+        "bins": [
+          {
+            "bin": 2,
+            "meanConfidence": 0.273436,
+            "n": 15,
+            "positiveRate": 0.666667
+          },
+          {
+            "bin": 3,
+            "meanConfidence": 0.337472,
+            "n": 32,
+            "positiveRate": 0.84375
+          },
+          {
+            "bin": 4,
+            "meanConfidence": 0.403675,
+            "n": 1,
+            "positiveRate": 0.0
+          }
+        ],
+        "ece": 0.468813,
+        "events": 48
+      },
+      "compliance": {
+        "checked": 48,
+        "sample": [],
+        "violations": 0
+      },
+      "coverage": {
+        "coverage": 1.0,
+        "distinctLoggedActions": 3,
+        "distinctPolicyTop1": 3,
+        "meanMassOnEligible": 1.0
+      },
+      "name": "mlp",
+      "ope": {
+        "behaviourValue": 0.16187422,
+        "config": {
+          "bootstrapSamples": 200,
+          "ciLevel": 0.95,
+          "clip": 10.0,
+          "maxUnsupportedMass": 0.5,
+          "method": "aivo-policy-ope/1.0.0",
+          "minEss": 10.0,
+          "minEssFraction": 0.05,
+          "minLoggedActionSupport": 0.5,
+          "seed": 7,
+          "supportFloor": 1e-06
+        },
+        "estimates": {
+          "dm": {
+            "ciHi": 0.17303714,
+            "ciLo": 0.13213015,
+            "clippedShare": 0.0,
+            "estimator": "dm",
+            "n": 48,
+            "status": "measured",
+            "value": 0.15392638
+          },
+          "dr": {
+            "ciHi": 0.22355498,
+            "ciLo": 0.14783117,
+            "clippedShare": 0.0,
+            "estimator": "dr",
+            "n": 48,
+            "status": "measured",
+            "value": 0.18650136
+          },
+          "ips": {
+            "ciHi": 0.37189455,
+            "ciLo": 0.11271803,
+            "clippedShare": 0.0,
+            "estimator": "ips",
+            "n": 48,
+            "status": "measured",
+            "value": 0.2393216
+          },
+          "snips": {
+            "ciHi": 0.26432605,
+            "ciLo": 0.11217678,
+            "clippedShare": 0.0,
+            "estimator": "snips",
+            "n": 48,
+            "status": "measured",
+            "value": 0.2034693
+          }
+        },
+        "policy": "mlp",
+        "reasons": [],
+        "status": "valid",
+        "support": {
+          "clip": 10.0,
+          "clippedRows": 0,
+          "deterministicRows": 0,
+          "ess": 20.16495136,
+          "essFraction": 0.42010315,
+          "loggedActionSupport": 1.0,
+          "maxRawWeight": 4.03675004,
+          "meanMinRatio": 0.53745599,
+          "propensityMax": 0.8,
+          "propensityMean": 0.625,
+          "propensityMin": 0.1,
+          "rowsAdmissible": 48,
+          "rowsDescriptiveOnly": 0,
+          "rowsTotal": 48,
+          "sharePropensityOne": 0.0,
+          "unsupportedMass": null
+        }
+      },
+      "slices": {
+        "kFloor": 5,
+        "publishedSlices": 1,
+        "slices": {
+          "subjectGradeBand": {
+            "math|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "math|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            }
+          },
+          "tenant": {
+            "tn-04": {
+              "behaviourValue": 0.161874,
+              "delta": -0.007948,
+              "dmValue": 0.153926,
+              "events": 48,
+              "learners": 12,
+              "suppressed": false
+            }
+          }
+        },
+        "suppressedSlices": 4,
+        "worstDelta": -0.007948
+      }
+    },
+    "pairwise": {
+      "agreement": {
+        "events": 48,
+        "meanNormalisedRankOfPlannerChoice": 0.40625,
+        "top1Agreement": 0.395833,
+        "top1Disagreement": 0.604167
+      },
+      "calibration": {
+        "bins": [
+          {
+            "bin": 3,
+            "meanConfidence": 0.334232,
+            "n": 48,
+            "positiveRate": 0.770833
+          }
+        ],
+        "ece": 0.436601,
+        "events": 48
+      },
+      "compliance": {
+        "checked": 48,
+        "sample": [],
+        "violations": 0
+      },
+      "coverage": {
+        "coverage": 1.0,
+        "distinctLoggedActions": 3,
+        "distinctPolicyTop1": 3,
+        "meanMassOnEligible": 1.0
+      },
+      "name": "pairwise",
+      "ope": {
+        "behaviourValue": 0.16187422,
+        "config": {
+          "bootstrapSamples": 200,
+          "ciLevel": 0.95,
+          "clip": 10.0,
+          "maxUnsupportedMass": 0.5,
+          "method": "aivo-policy-ope/1.0.0",
+          "minEss": 10.0,
+          "minEssFraction": 0.05,
+          "minLoggedActionSupport": 0.5,
+          "seed": 7,
+          "supportFloor": 1e-06
+        },
+        "estimates": {
+          "dm": {
+            "ciHi": 0.16973762,
+            "ciLo": 0.12863061,
+            "clippedShare": 0.0,
+            "estimator": "dm",
+            "n": 48,
+            "status": "measured",
+            "value": 0.14969048
+          },
+          "dr": {
+            "ciHi": 0.21858128,
+            "ciLo": 0.14398361,
+            "clippedShare": 0.0,
+            "estimator": "dr",
+            "n": 48,
+            "status": "measured",
+            "value": 0.18407472
+          },
+          "ips": {
+            "ciHi": 0.35186228,
+            "ciLo": 0.1119528,
+            "clippedShare": 0.0,
+            "estimator": "ips",
+            "n": 48,
+            "status": "measured",
+            "value": 0.23036397
+          },
+          "snips": {
+            "ciHi": 0.25959737,
+            "ciLo": 0.11397804,
+            "clippedShare": 0.0,
+            "estimator": "snips",
+            "n": 48,
+            "status": "measured",
+            "value": 0.20116505
+          }
+        },
+        "policy": "pairwise",
+        "reasons": [],
+        "status": "valid",
+        "support": {
+          "clip": 10.0,
+          "clippedRows": 0,
+          "deterministicRows": 0,
+          "ess": 21.73781564,
+          "essFraction": 0.45287116,
+          "loggedActionSupport": 1.0,
+          "maxRawWeight": 3.3936163,
+          "meanMinRatio": 0.56388136,
+          "propensityMax": 0.8,
+          "propensityMean": 0.625,
+          "propensityMin": 0.1,
+          "rowsAdmissible": 48,
+          "rowsDescriptiveOnly": 0,
+          "rowsTotal": 48,
+          "sharePropensityOne": 0.0,
+          "unsupportedMass": null
+        }
+      },
+      "slices": {
+        "kFloor": 5,
+        "publishedSlices": 1,
+        "slices": {
+          "subjectGradeBand": {
+            "math|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "math|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            }
+          },
+          "tenant": {
+            "tn-04": {
+              "behaviourValue": 0.161874,
+              "delta": -0.012184,
+              "dmValue": 0.14969,
+              "events": 48,
+              "learners": 12,
+              "suppressed": false
+            }
+          }
+        },
+        "suppressedSlices": 4,
+        "worstDelta": -0.012184
+      }
+    }
+  },
+  "opeConfig": {
+    "bootstrapSamples": 200,
+    "ciLevel": 0.95,
+    "clip": 10.0,
+    "maxUnsupportedMass": 0.5,
+    "method": "aivo-policy-ope/1.0.0",
+    "minEss": 10.0,
+    "minEssFraction": 0.05,
+    "minLoggedActionSupport": 0.5,
+    "seed": 7,
+    "supportFloor": 1e-06
+  },
+  "proposed": "mlp",
+  "rewardConfigApproval": "SYNTHETIC_TEST",
+  "split": {
+    "cutoffDecidedAt": "2026-07-01T03:12:00Z",
+    "evalDigest": "sha256:31fd805f324e3e69e07a408132ef37780c0a84584353ff518b32c083b136fb38",
+    "evalEvents": 48,
+    "evalLearners": 12,
+    "gapDropped": 0,
+    "gapSeconds": 0.0,
+    "leakageDropped": 0,
+    "outcomeClosureDropped": 10,
+    "tenantDisjoint": false,
+    "tenantLeakageDropped": 0,
+    "trainDigest": "sha256:2d4a335a0751b52fae7e660b512a17f01f90bd4ea4e6683db8e473f3aeb923fd",
+    "trainEvents": 182,
+    "trainLearners": 46
+  },
+  "thresholds": {
+    "calibrationBins": 10,
+    "kFloor": 5,
+    "maxConstraintViolations": 0,
+    "maxDisagreement": 0.7,
+    "maxEce": 0.15,
+    "maxSliceRegression": 0.05,
+    "minActionCoverage": 0.5,
+    "minBaselineMargin": 0.01,
+    "minCiLowerUplift": 0.0
+  }
+}

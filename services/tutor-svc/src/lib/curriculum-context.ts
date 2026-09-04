@@ -16,12 +16,31 @@
  */
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
+const INTEGRATION_SVC_URL = process.env.INTEGRATION_SVC_URL ?? "http://localhost:3068";
 
 function serviceToken(): string {
   return (
     process.env.INTERNAL_SERVICE_TOKEN ||
     (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token")
   );
+}
+
+/**
+ * Syllabus-sync WS4/WS7: the CLIENT-SIDE legacy `curriculum_uploads`
+ * fallback is retired by the same flag that gates the resolver's own
+ * internal legacy tier (AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK), so one
+ * env var ends the double-bookkeeping everywhere at once.
+ *
+ * The 2026-06-30 sunset has passed: the default is now OFF. A tenant still
+ * mid-reconciliation (curriculum-legacy-reconcile.mjs `--report` →
+ * `--migrate`) opts back in EXPLICITLY with `=on` for the remainder of its
+ * migration window — silence means the legacy tier is gone.
+ */
+export function legacyUploadsFallbackEnabled(): boolean {
+  const raw = process.env.AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK;
+  if (raw === undefined) return false;
+  const v = String(raw).trim().toLowerCase();
+  return v === "true" || v === "1" || v === "on" || v === "yes";
 }
 
 const asStr = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
@@ -56,9 +75,11 @@ export async function fetchCurriculumContext(
 
 /**
  * An authoritative context is one the resolver actually resolved — not its
- * own grade-level last resort and not a resolver-unavailable degradation.
- * Non-authoritative contexts keep the legacy upload read as the prompt
- * source (unchanged behavior), though their provenance is still persisted.
+ * own grade-level last resort, not a resolver-unavailable degradation, and
+ * not an `unavailable` resolution state (curriculum-resolver/2's typed
+ * failure). Non-authoritative contexts keep the legacy upload read as the
+ * prompt source (unchanged behavior), though their provenance is still
+ * persisted.
  */
 export function isAuthoritativeCurriculumContext(
   context: Record<string, unknown> | null,
@@ -66,6 +87,7 @@ export function isAuthoritativeCurriculumContext(
   if (!context) return false;
   if (context.curriculumSource === "grade_level_fallback") return false;
   if (context.degradationReason === "resolver_unavailable") return false;
+  if (context.resolutionState === "unavailable") return false;
   return true;
 }
 
@@ -130,6 +152,10 @@ export interface CurriculumProvenanceColumns {
  * 0182). Always returns a writable object: when the resolver was unreachable
  * the row still records a clearly-marked degraded provenance, matching
  * learning-svc's lesson-run convention.
+ *
+ * curriculum-resolver/2 reconciliation fields (resolutionHash,
+ * resolverVersion) are folded into the provenance blob when the resolver
+ * supplied them — additive only, existing keys are untouched.
  */
 export function curriculumProvenanceColumns(
   context: Record<string, unknown> | null,
@@ -144,11 +170,105 @@ export function curriculumProvenanceColumns(
     };
   }
   const prov = (context.provenance as Record<string, unknown> | undefined) ?? {};
+  const resolverVersion = asStr(context.resolverVersion);
+  const resolutionHash = asStr(context.resolutionHash);
   return {
     curriculumSource: asStr(context.curriculumSource),
-    curriculumProvenance: prov,
+    curriculumProvenance: {
+      ...prov,
+      ...(resolverVersion ? { resolverVersion } : {}),
+      ...(resolutionHash ? { resolutionHash } : {}),
+    },
     curriculumVersionId: asStr(context.curriculumVersionId) ?? asStr(prov.curriculumVersionId),
     curriculumUnitId: asStr(prov.unitId),
     curriculumObjectiveIds: asStrArray(prov.objectiveIds),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// External-focus overlay (syllabus-sync WS4 parity with learning-svc's
+// instructional-target plane: same learner/subject/time → same target
+// regardless of entry point).
+// ---------------------------------------------------------------------------
+
+export interface ExternalFocusEntry {
+  id: string;
+  sourceType: string;
+  priority: number;
+  priorityReason: string;
+  state: string;
+  dueAt: string | null;
+  item: { id: string; title: string; itemKind: string; alternateUrl: string | null } | null;
+  provenance: Record<string, unknown>;
+}
+
+export interface ExternalInstructionalFocus {
+  focusEnabled: boolean;
+  entries: ExternalFocusEntry[];
+}
+
+/**
+ * Approved external classwork overlay from integration-svc. Null = overlay
+ * absent (no service identity, feature dark, or integration unreachable) —
+ * resolver truth stands; this call can never invent authority. Mirrors
+ * learning-svc's fetchExternalInstructionalFocus semantics exactly.
+ */
+export async function fetchExternalInstructionalFocus(
+  learnerId: string,
+  subject: string,
+): Promise<ExternalInstructionalFocus | null> {
+  const token = process.env.INTERNAL_SERVICE_TOKEN;
+  if (!token) return null; // No service identity → no overlay, never a guess.
+  try {
+    const res = await fetch(
+      `${INTEGRATION_SVC_URL}/api/internal/classroom-sync/learners/${encodeURIComponent(learnerId)}/instructional-focus?subject=${encodeURIComponent(subject)}`,
+      { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(2_500) },
+    );
+    // 404/503 = integration-svc absent or dark — a normal degraded state;
+    // any non-2xx means the overlay is simply absent.
+    if (res.ok) return (await res.json()) as ExternalInstructionalFocus;
+  } catch {
+    // Timeout/unreachable: overlay silently absent; resolver truth stands.
+  }
+  return null;
+}
+
+/**
+ * Pick the external-focus entry that may PRIORITIZE the immediate practice
+ * target — same deterministic policy as learning-svc's decision plane:
+ *  - only when the tenant's focus feature is on (focusEnabled — server truth
+ *    from integration-svc, never a client claim);
+ *  - never a supplemental item (tutor surfaces never request supplemental
+ *    practice);
+ *  - the entry must carry a real titled item (tombstoned items have none).
+ */
+export function selectExternalFocusEntry(
+  focus: ExternalInstructionalFocus | null,
+): ExternalFocusEntry | null {
+  if (!focus?.focusEnabled) return null;
+  return (
+    focus.entries.find((entry) => {
+      if (entry.provenance?.supplemental === true) return false;
+      return typeof entry.item?.title === "string" && entry.item.title.length > 0;
+    }) ?? null
+  );
+}
+
+/**
+ * The externalFocus provenance stamp for a session row — the WS4 shape the
+ * adult "why this lesson" surfaces read. Approved classwork PRIORITIZES
+ * practice; it never replaces the published objective, so this rides inside
+ * the provenance blob and never rewrites the curriculum columns.
+ */
+export function externalFocusProvenance(entry: ExternalFocusEntry): Record<string, unknown> {
+  const prov = entry.provenance ?? {};
+  return {
+    queueEntryId: entry.id,
+    itemId: entry.item?.id ?? null,
+    itemTitle: entry.item?.title ?? null,
+    provider: asStr(prov.provider),
+    dueAt: entry.dueAt,
+    reviewStatus: asStr(prov.reviewStatus),
+    selectionReason: entry.priorityReason,
   };
 }

@@ -1,0 +1,64 @@
+{
+  "kind": "cc36-benchmark-plan",
+  "note": "templates are refused by deploy.py plan until digests are pinned; no invented digest, price or measurement appears anywhere",
+  "profiles": [
+    {
+      "blockedBy": [
+        "no RunPod credential",
+        "no built inference image digest",
+        "no acquired model snapshot digest",
+        "no object-store credential",
+        "no GPU in this environment"
+      ],
+      "gpuProfile": "rtx-6000-ada-48gb",
+      "operatorCommands": [
+        "python3 infra/runpod/scripts/deploy.py plan --config infra/runpod/deployments/benchmarks/aivo-ali-bench-rtx6000ada.json",
+        "python3 infra/runpod/scripts/deploy.py create --config infra/runpod/deployments/benchmarks/aivo-ali-bench-rtx6000ada.json",
+        "python3 infra/runpod/scripts/sync_model_cache.py sync --snapshot snapshots/aivo-educore/<rev> --cache-volume /models --expected-digest sha256:<pinned> --region us",
+        "run the full matrix against the Pod gateway with real evaluators (CAPACITY_QUALIFICATION.md \u00a78.4)",
+        "export the RunPod billing record for the Pod lifetime (cost evidence), then terminate the Pod"
+      ],
+      "status": "BLOCKED_REAL_ENV",
+      "template": "infra/runpod/deployments/benchmarks/aivo-ali-bench-rtx6000ada.json"
+    },
+    {
+      "blockedBy": [
+        "no RunPod credential",
+        "no built inference image digest",
+        "no acquired model snapshot digest",
+        "no object-store credential",
+        "no GPU in this environment"
+      ],
+      "gpuProfile": "l40s-48gb",
+      "operatorCommands": [
+        "python3 infra/runpod/scripts/deploy.py plan --config infra/runpod/deployments/benchmarks/aivo-ali-bench-l40s.json",
+        "python3 infra/runpod/scripts/deploy.py create --config infra/runpod/deployments/benchmarks/aivo-ali-bench-l40s.json",
+        "python3 infra/runpod/scripts/sync_model_cache.py sync --snapshot snapshots/aivo-educore/<rev> --cache-volume /models --expected-digest sha256:<pinned> --region us",
+        "run the full matrix against the Pod gateway with real evaluators (CAPACITY_QUALIFICATION.md \u00a78.4)",
+        "export the RunPod billing record for the Pod lifetime (cost evidence), then terminate the Pod"
+      ],
+      "status": "BLOCKED_REAL_ENV",
+      "template": "infra/runpod/deployments/benchmarks/aivo-ali-bench-l40s.json"
+    },
+    {
+      "blockedBy": [
+        "no RunPod credential",
+        "no built inference image digest",
+        "no acquired model snapshot digest",
+        "no object-store credential",
+        "no GPU in this environment"
+      ],
+      "gpuProfile": "a100-pcie-80gb",
+      "operatorCommands": [
+        "python3 infra/runpod/scripts/deploy.py plan --config infra/runpod/deployments/benchmarks/aivo-ali-bench-a100-80gb.json",
+        "python3 infra/runpod/scripts/deploy.py create --config infra/runpod/deployments/benchmarks/aivo-ali-bench-a100-80gb.json",
+        "python3 infra/runpod/scripts/sync_model_cache.py sync --snapshot snapshots/aivo-educore/<rev> --cache-volume /models --expected-digest sha256:<pinned> --region us",
+        "run the full matrix against the Pod gateway with real evaluators (CAPACITY_QUALIFICATION.md \u00a78.4)",
+        "export the RunPod billing record for the Pod lifetime (cost evidence), then terminate the Pod"
+      ],
+      "status": "BLOCKED_REAL_ENV",
+      "template": "infra/runpod/deployments/benchmarks/aivo-ali-bench-a100-80gb.json"
+    }
+  ],
+  "status": "BLOCKED_REAL_ENV"
+}

@@ -1,0 +1,43 @@
+{
+  "args": [
+    "shadow-replay",
+    "--artifact",
+    "<redacted-path>/a-bundle",
+    "--release",
+    "<redacted-path>/release/releases/aivo_policy_logged_decisions/fx-policy-logged-decisions/1.0.0",
+    "--store",
+    "local:<redacted-path>/release/store",
+    "--limit",
+    "240",
+    "--out",
+    "<redacted-path>/replay.json"
+  ],
+  "exit": 0,
+  "expectedExit": 0,
+  "name": "29-shadow-replay",
+  "ok": true,
+  "output": {
+    "agreementRate": 0.166667,
+    "artifactDigest": "sha256:a18702d9360cae603f6232a3de519d27d9aaed1e04c25d341af28068640673f0",
+    "byOutcome": {
+      "ranked": 240
+    },
+    "byReasonCode": {
+      "agrees-with-planner": 40,
+      "disagrees-with-planner": 200
+    },
+    "cli": "train_policy/1.0.0",
+    "decisions": 240,
+    "executes": false,
+    "killSwitch": "on",
+    "modelId": "aivo-policy",
+    "note": "counterfactual comparison only; no learner delivery was or can be changed",
+    "ranked": 240,
+    "records": 240,
+    "replayDigest": "sha256:d0ab3440ac143195aa5107975ca013a3652e3c31ceb84c2a6939e7c74340b905",
+    "servedBy": "deterministic",
+    "shadowExportSha256": "64b6c85c91df4d0091cbbd11980d493417cfc06ec43f8339ad29a85313fce7c0",
+    "status": "REPLAYED"
+  },
+  "stderrTail": ""
+}

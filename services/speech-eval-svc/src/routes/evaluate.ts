@@ -276,9 +276,12 @@ export function registerEvaluateRoute(app: FastifyInstance) {
         return reply.send(result);
       }
 
-      // ── Live path (Sprint F — completion plan) ─────────────────────────────
-      // Selects an ASR provider via env (ASR_PROVIDER=openai|azure).
-      // Missing or unavailable providers fail closed without fabricated scores.
+      // ── Live path (Sprint F — completion plan; CC-07 follow-up) ───────────
+      // ASR_PROVIDER=ai-svc routes the audio through ai-svc's governed
+      // transcription (tenant budget + routing receipt); the direct hosted
+      // providers are retired. Missing or unavailable providers fail closed
+      // without fabricated scores. The tenant is the caller's verified claim
+      // (JWT) or the x-tenant-id a peer asserted under the service token.
       const provider = getAsrProvider();
       const audioBuf = (audioPart as { _buf?: Buffer })._buf ?? Buffer.alloc(0);
       const asrResult = await provider.transcribe({
@@ -286,6 +289,7 @@ export function registerEvaluateRoute(app: FastifyInstance) {
         mimetype: audioPart.mimetype || "application/octet-stream",
         filename: audioPart.filename,
         language,
+        tenantId: auth.tenantId ?? "",
       });
 
       if (asrResult.status === "ok") {

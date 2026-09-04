@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "au-sa-sace-board-publications",
+  "version": "policy-page-2026-09-01",
+  "level": "collection",
+  "title": "SACE Board of South Australia — SACE subject outlines and publications (sace.sa.edu.au) — Copyright page: written permission required to reproduce; royalties may apply (Copyright and Royalty Policy); SA Government statement grants non-commercial private/organisational use only, 'No licence to publish, communicate, modify, commercialise or alter this material is granted'",
+  "authority": {
+    "name": "SACE Board of South Australia",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "SACE Board of South Australia / Government of South Australia",
+  "jurisdictionPath": [
+    "AU",
+    "AU-SA"
+  ],
+  "language": "en-AU",
+  "sourceUrl": "https://www.sace.sa.edu.au/copyright",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:08:40Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.sace.sa.edu.au/copyright",
+    "contentSha256": "d382376a4917ec25c874b0c42bf544d3bf1958f5a09330d1f30a31dd2c3fafb9",
+    "contentLength": 189053,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/sace-copyright",
+      "sha256": "d382376a4917ec25c874b0c42bf544d3bf1958f5a09330d1f30a31dd2c3fafb9"
+    },
+    "etag": "\"9706ab07\"",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "SACE Board Copyright: 'Written permission is required if you wish to reproduce its material'; SA Government Copyright Policy: licence 'for private use or use within your organisation, for non-commercial purposes only. No licence to publish, communicate, m",
+    "url": "https://www.sace.sa.edu.au/copyright",
+    "snapshot": {
+      "sha256": "d382376a4917ec25c874b0c42bf544d3bf1958f5a09330d1f30a31dd2c3fafb9",
+      "retrievedAtUtc": "2026-09-01T23:08:40Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/sace-copyright",
+        "sha256": "d382376a4917ec25c874b0c42bf544d3bf1958f5a09330d1f30a31dd2c3fafb9"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "sace.sa.edu.au robots.txt not fetched; the copyright page was reachable (HTTP 200)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Material provided by other SA government agencies and non-government organisations (their copyright)",
+      "status": "excluded",
+      "scope": "third-party"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

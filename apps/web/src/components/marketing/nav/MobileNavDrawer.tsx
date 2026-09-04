@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -8,6 +9,10 @@ import { useTranslations } from "next-intl";
 import { Menu, X } from "lucide-react";
 import { NAV, isActive } from "./nav-model";
 import { appHostUrl } from "@/lib/marketing-links";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import type { StoreLink } from "@/lib/app-store-links";
+import { MobileNavAppLink } from "@/components/marketing/app-download/MobileNavAppLink";
+import { appDownloadLabels } from "@/components/marketing/app-download/labels";
 
 /**
  * Mobile navigation drawer.
@@ -23,10 +28,15 @@ import { appHostUrl } from "@/lib/marketing-links";
  *
  * The full hierarchy is present — GTM requires login, start free, discovery
  * call, contextual partner action, and language selection all reachable here.
+ *
+ * `storeLinks` are the server-verified App Store / Google Play listings
+ * (SiteHeader resolves them); the "Get the app" group renders between the
+ * CTA stack and the language section and is absent when the list is empty.
  */
-export function MobileNavDrawer({ arPublished }: { arPublished: boolean }) {
+export function MobileNavDrawer({ storeLinks = [] }: { storeLinks?: readonly StoreLink[] }) {
   const t = useTranslations("marketing.nav");
   const tc = useTranslations("marketing.cta");
+  const ta = useTranslations("marketing.appDownload");
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
@@ -65,6 +75,10 @@ export function MobileNavDrawer({ arPublished }: { arPublished: boolean }) {
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // A nested control (the language listbox) that already handled this Escape marks it
+        // defaultPrevented; stopPropagation alone cannot shield a same-node document
+        // listener from React's delegated handler, so this guard is the containment.
+        if (e.defaultPrevented) return;
         e.preventDefault();
         close();
         return;
@@ -106,106 +120,104 @@ export function MobileNavDrawer({ arPublished }: { arPublished: boolean }) {
         <Menu className="size-5" aria-hidden />
       </button>
 
-      {open ? (
-        <div className="fixed inset-0 z-[60] md:hidden">
-          {/* Scrim: click-to-close is a convenience, Escape is the contract. */}
-          <div className="absolute inset-0 bg-glass-scrim" onClick={close} aria-hidden />
-          <div
-            id="marketing-drawer"
-            ref={panelRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("primaryLabel")}
-            className="absolute end-0 top-0 flex h-full w-drawer flex-col overflow-y-auto bg-card p-5 shadow-2xl"
-          >
-            <div className="mb-4 flex items-center justify-between">
-              <Image src="/assets/aivo-logo-purple.png" alt="Aivo Learning" width={96} height={24} className="h-6 w-auto" />
-              <button
-                type="button"
-                onClick={close}
-                aria-label={t("closeMenu")}
-                className="hit-target grid size-11 place-items-center rounded-xl border border-default bg-card text-muted-strong"
+      {/* Portaled to <body>: the sticky header's backdrop-filter makes it the containing
+          block for fixed descendants, which clipped the drawer to the header's height. */}
+      {open
+        ? createPortal(
+            <div className="fixed inset-0 z-[60] md:hidden">
+              {/* Scrim: click-to-close is a convenience, Escape is the contract. */}
+              <div className="absolute inset-0 bg-glass-scrim" onClick={close} aria-hidden />
+              <div
+                id="marketing-drawer"
+                ref={panelRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={t("primaryLabel")}
+                className="absolute end-0 top-0 flex h-full w-drawer flex-col overflow-y-auto bg-card p-5 shadow-2xl"
               >
-                <X className="size-5" aria-hidden />
-              </button>
-            </div>
-
-            <nav aria-label={t("primaryLabel")} className="flex-1">
-              {NAV.map((group) => (
-                <div key={group.id} className="mb-3.5">
-                  <h2 className="mb-1.5 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted-faint">
-                    {t(`groups.${group.key}`)}
-                  </h2>
-                  <ul className="flex flex-col">
-                    {group.items.map((item) => {
-                      const current = isActive(item.href, pathname);
-                      return (
-                        <li key={item.href}>
-                          <Link
-                            href={item.href}
-                            aria-current={current ? "page" : undefined}
-                            className={`hit-target flex items-center gap-2 rounded-lg px-2.5 py-2.5 font-body text-[15px] font-bold ${
-                              current ? "bg-violet-50 text-primary-dark" : "text-ink"
-                            }`}
-                          >
-                            <span>{t(`items.${item.key}`)}</span>
-                            {item.note ? (
-                              <span className="whitespace-nowrap rounded-pill border border-amber-200 bg-amber-50 px-1.5 py-px text-[10px] font-extrabold text-amber-700">
-                                {t(`notes.${item.note}`)}
-                              </span>
-                            ) : null}
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </nav>
-
-            <div className="flex flex-col gap-2.5 border-t border-subtle pt-3.5">
-              <a
-                href={appHostUrl("/signup")}
-                className="hit-target inline-flex min-h-12 items-center justify-center rounded-pill bg-gradient-primary-br px-5 font-body text-[15px] font-bold text-ink-inverse"
-              >
-                {tc("startFree")}
-              </a>
-              <Link
-                href="/institutions/discovery"
-                className="hit-target inline-flex min-h-12 items-center justify-center rounded-pill border-[1.5px] border-default px-5 font-body text-[15px] font-bold text-ink"
-              >
-                {tc("bookDiscoveryCall")}
-              </Link>
-              <Link href="/partners/foundations" className="hit-target py-2 text-center font-body text-sm font-bold text-primary">
-                {tc("explorePartnership")}
-              </Link>
-              <a href={appHostUrl("/signin")} className="hit-target py-2 text-center font-body text-sm font-bold text-muted-strong">
-                {tc("logIn")}
-              </a>
-            </div>
-
-            <div className="mt-3 border-t border-subtle pt-3.5">
-              <h2 className="mb-2 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted-faint">
-                {t("language")}
-              </h2>
-              <div className="flex gap-2">
-                <span className="hit-target inline-flex flex-1 items-center justify-center rounded-xl border-2 border-primary bg-violet-50 px-3 py-2.5 font-body text-sm font-extrabold text-primary-dark">
-                  English
-                </span>
-                {arPublished ? (
-                  <Link
-                    href="/ar"
-                    lang="ar"
-                    className="hit-target inline-flex flex-1 items-center justify-center rounded-xl border border-default px-3 py-2.5 font-body text-sm font-extrabold text-muted-strong"
+                <div className="mb-4 flex items-center justify-between">
+                  <Image src="/assets/aivo-logo-purple.png" alt="Aivo Learning" width={96} height={24} className="h-6 w-auto" />
+                  <button
+                    type="button"
+                    onClick={close}
+                    aria-label={t("closeMenu")}
+                    className="hit-target grid size-11 place-items-center rounded-xl border border-default bg-card text-muted-strong"
                   >
-                    العربية
+                    <X className="size-5" aria-hidden />
+                  </button>
+                </div>
+
+                <nav aria-label={t("primaryLabel")} className="flex-1">
+                  {NAV.map((group) => (
+                    <div key={group.id} className="mb-3.5">
+                      <h2 className="mb-1.5 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted-faint">
+                        {t(`groups.${group.key}`)}
+                      </h2>
+                      <ul className="flex flex-col">
+                        {group.items.map((item) => {
+                          const current = isActive(item.href, pathname);
+                          return (
+                            <li key={item.href}>
+                              <Link
+                                href={item.href}
+                                aria-current={current ? "page" : undefined}
+                                className={`hit-target flex items-center gap-2 rounded-lg px-2.5 py-2.5 font-body text-[15px] font-bold ${
+                                  current ? "bg-violet-50 text-primary-dark" : "text-ink"
+                                }`}
+                              >
+                                <span>{t(`items.${item.key}`)}</span>
+                                {item.note ? (
+                                  <span className="whitespace-nowrap rounded-pill border border-amber-200 bg-amber-50 px-1.5 py-px text-[10px] font-extrabold text-amber-700">
+                                    {t(`notes.${item.note}`)}
+                                  </span>
+                                ) : null}
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </nav>
+
+                <div className="flex flex-col gap-2.5 border-t border-subtle pt-3.5">
+                  <a
+                    href={appHostUrl("/signup")}
+                    className="hit-target inline-flex min-h-12 items-center justify-center rounded-pill bg-gradient-primary-br px-5 font-body text-[15px] font-bold text-ink-inverse"
+                  >
+                    {tc("startFree")}
+                  </a>
+                  <Link
+                    href="/institutions/discovery"
+                    className="hit-target inline-flex min-h-12 items-center justify-center rounded-pill border-[1.5px] border-default px-5 font-body text-[15px] font-bold text-ink"
+                  >
+                    {tc("bookDiscoveryCall")}
                   </Link>
-                ) : null}
+                  <Link href="/partners/foundations" className="hit-target py-2 text-center font-body text-sm font-bold text-primary">
+                    {tc("explorePartnership")}
+                  </Link>
+                  <a href={appHostUrl("/signin")} className="hit-target py-2 text-center font-body text-sm font-bold text-muted-strong">
+                    {tc("logIn")}
+                  </a>
+                </div>
+
+                <MobileNavAppLink links={storeLinks} heading={ta("drawerHeading")} labels={appDownloadLabels(ta)} />
+
+                <div className="mt-3 border-t border-subtle pt-3.5">
+                  <h2 className="mb-2 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted-faint">
+                    {t("language")}
+                  </h2>
+                  {/* The shared, contract-driven switcher replaces the hand-coded English/العربية
+                      pair: all published locales, native names, and the same keyboard and
+                      screen-reader contract as every other surface. It renders inside the
+                      drawer's focus trap; its own Escape handling closes only the listbox. */}
+                  <LanguageSwitcher variant="light" panel="fitHost" />
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
-      ) : null}
+            </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }

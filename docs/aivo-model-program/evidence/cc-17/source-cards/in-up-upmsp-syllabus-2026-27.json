@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-up-upmsp-syllabus-2026-27",
+  "version": "2026-27",
+  "level": "collection",
+  "title": "UP Board syllabus page (upmsp.edu.in/Board_Syllabus.aspx) — 294 syllabus PDF links (Classes 9-12 incl. trade/vocational); robots.txt (HTTP 200) carries Cloudflare Content-Signal 'search=yes,ai-train=no,use=reference' and 'User-agent: ClaudeBot / Disallow: /' (also GPTBot, CCBot, Google-Extended, ...)",
+  "authority": {
+    "name": "Uttar Pradesh Madhyamik Shiksha Parishad (UP Board)",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "Uttar Pradesh Madhyamik Shiksha Parishad",
+  "jurisdictionPath": [
+    "IN",
+    "IN-UP"
+  ],
+  "language": "hi-IN",
+  "sourceUrl": "https://upmsp.edu.in/Board_Syllabus.aspx",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-02T00:01:49Z",
+    "httpStatus": 200,
+    "finalUrl": "https://upmsp.edu.in/Board_Syllabus.aspx",
+    "contentSha256": "a9de6757e3a625662a31db353b941a2058e7262358de958b128ae64e0960e6e3",
+    "contentLength": 221419,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-up-upmsp-syllabus",
+      "sha256": "a9de6757e3a625662a31db353b941a2058e7262358de958b128ae64e0960e6e3"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms located; AI training reserved via robots Content-Signal",
+    "url": "https://upmsp.edu.in/robots.txt",
+    "snapshot": {
+      "sha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101",
+      "retrievedAtUtc": "2026-09-01T23:45:54Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-up-upmsp-robots",
+        "sha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "prohibited",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "url": "https://upmsp.edu.in/robots.txt",
+      "snapshotSha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101",
+      "note": "robots.txt (HTTP 200) carries Cloudflare Content-Signal 'search=yes,ai-train=no,use=reference' and 'User-agent: ClaudeBot / Disallow: /' (also GPTBot, CCBot, Google-Extended, ...)"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_prohibited",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

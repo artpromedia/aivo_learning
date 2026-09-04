@@ -1,0 +1,89 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-open-government-licence-2.0",
+  "version": "ogl-canada-page-2026-09-01",
+  "level": "collection",
+  "title": "Government of Canada information released under the Open Government Licence - Canada (OGL-Canada-2.0): worldwide, royalty-free, perpetual, non-exclusive licence including commercial purposes; excludes personal information, third-party rights and official symbols; curriculum content is provincial (CC-15/CC-16 scope) — this card records the federal licence framework only",
+  "authority": {
+    "name": "Government of Canada (Treasury Board Secretariat — open.canada.ca)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "His Majesty the King in Right of Canada (Crown copyright) for federal information; provinces separately",
+  "jurisdictionPath": [
+    "CA"
+  ],
+  "language": "en-CA",
+  "additionalLanguages": [
+    "fr-CA"
+  ],
+  "sourceUrl": "https://open.canada.ca/en/open-government-licence-canada",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:04Z",
+    "httpStatus": 200,
+    "finalUrl": "https://open.canada.ca/en/open-government-licence-canada",
+    "contentSha256": "d7648d6d694d66a0891502f85c3383f9263d5e541b47e14fbf33450974af158f",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/d7648d6d694d66a0891502f85c3383f9263d5e541b47e14fbf33450974af158f",
+      "sha256": "d7648d6d694d66a0891502f85c3383f9263d5e541b47e14fbf33450974af158f"
+    },
+    "contentLength": 23079,
+    "mediaType": "text/html; charset=utf-8",
+    "etag": "\"1787859065\"",
+    "lastModified": "Thu, 27 Aug 2026 19:31:05 GMT"
+  },
+  "licence": {
+    "identifier": "OGL-Canada-2.0",
+    "url": "https://open.canada.ca/en/open-government-licence-canada",
+    "snapshot": {
+      "sha256": "d7648d6d694d66a0891502f85c3383f9263d5e541b47e14fbf33450974af158f",
+      "retrievedAtUtc": "2026-09-01T23:09:04Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/d7648d6d694d66a0891502f85c3383f9263d5e541b47e14fbf33450974af158f",
+        "sha256": "d7648d6d694d66a0891502f85c3383f9263d5e541b47e14fbf33450974af158f"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://open.canada.ca/robots.txt",
+      "snapshotSha256": "4790aba35e5672c471288c7f66005ba2a2387c51d89dd9c94d9a491f943ba2eb",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; open.canada.ca robots.txt retrieved"
+    },
+    "name": "Open Government Licence - Canada (version 2.0 page retrieved)",
+    "attributionText": "Contains information licensed under the Open Government Licence – Canada."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "personal information is excluded from the licence"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Personal information, third-party rights, official symbols/emblems and information not expressly released under the OGL are excluded",
+      "status": "unresolved",
+      "scope": "per dataset/document"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_unclear",
+      "licence.trademark_restricted",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,44 @@
+{
+  "args": [
+    "package",
+    "--run",
+    "<redacted-path>/b",
+    "--evaluation",
+    "<redacted-path>/b-eval",
+    "--out",
+    "<redacted-path>/b-bundle",
+    "--planner-version",
+    "adaptive-lesson-planner/1.4.0"
+  ],
+  "exit": 0,
+  "expectedExit": 0,
+  "name": "25-package-fixture-v2",
+  "ok": true,
+  "output": {
+    "artifactDigest": "sha256:c5e59b6ad16def2aefe525b75acd887afa4516f141826ec0e1e105c629222f57",
+    "bundleDir": "<redacted-path>/b-bundle",
+    "cli": "train_policy/1.0.0",
+    "featureSchemaVersion": "aivo-policy-features/2.0.0",
+    "modelId": "aivo-policy",
+    "modelVersion": "aivo-policy-ranker/2.0.0+6958cfa1bcdb",
+    "modelsDigest": "sha256:6958cfa1bcdb6216a4ee860dfd3814827f70aeb44c8936f63e0564cbcdd92fae",
+    "plannerVersions": [
+      "adaptive-lesson-planner/1.4.0"
+    ],
+    "qualification": {
+      "blockers": [
+        "category-failed:baseline_comparison",
+        "category-failed:calibration",
+        "category-failed:ope_uplift",
+        "category-failed:reward_objective",
+        "log-data-origin-not-real:synthetic",
+        "runtime-not-container-image:local-process"
+      ],
+      "verdict": "HOLD"
+    },
+    "shadowExportSha256": "d8f9f9826c963599e87f412e1ea8fdab6d00ff7c6ac01c011377deef92900744",
+    "stageCeiling": "shadow",
+    "status": "PACKAGED"
+  },
+  "stderrTail": ""
+}

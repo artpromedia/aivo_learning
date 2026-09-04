@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "hf-fineweb-edu",
+  "version": "readme-2026-09-01",
+  "level": "collection",
+  "title": "NEGATIVE CONTROL — FineWeb-Edu (HuggingFaceFW/fineweb-edu): Common Crawl pages scored 'educational' by a Llama-3-70B-trained classifier; released under ODC-By 1.0 (packaging) 'also subject to CommonCrawl's Terms of Use'; item licences unknown; benchmark-driven filtering (MMLU/ARC/OpenBookQA) raises contamination concern; only e-mail/IP anonymisation in the FineWeb pipeline",
+  "authority": {
+    "name": "Hugging Face Hub dataset maintainers (hf)",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "Web page authors/publishers (unknown per item); wrapper licensor holds database rights only",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:10Z",
+    "httpStatus": 200,
+    "finalUrl": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/raw/main/README.md",
+    "contentSha256": "a0cc8998a20499432b28b6575f3046b714938eb8e11b8d59a1d25ddf3716061e",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/a0cc8998a20499432b28b6575f3046b714938eb8e11b8d59a1d25ddf3716061e",
+      "sha256": "a0cc8998a20499432b28b6575f3046b714938eb8e11b8d59a1d25ddf3716061e"
+    },
+    "contentLength": 26354,
+    "mediaType": "text/plain; charset=utf-8",
+    "etag": "\"16e64d907529c7f742578a2fee4b72039d64211d\""
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "url": "https://opendatacommons.org/licenses/by/1-0/",
+    "snapshot": {
+      "sha256": "7d7e622bbb4b5f21b1c5cb2dd7ce8b1b747ee2c3ab9fc8309c19082e12d13b2d",
+      "retrievedAtUtc": "2026-09-01T23:09:04Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/7d7e622bbb4b5f21b1c5cb2dd7ce8b1b747ee2c3ab9fc8309c19082e12d13b2d",
+        "sha256": "7d7e622bbb4b5f21b1c5cb2dd7ce8b1b747ee2c3ab9fc8309c19082e12d13b2d"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://huggingface.co/robots.txt",
+      "snapshotSha256": "045c12bc2b5f1820752a5c149d2c96030ecfb8f32c42dd034cead715be277193",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; huggingface.co robots.txt retrieved"
+    },
+    "name": "ODC-By 1.0 wrapper (not in the card vocabulary) + Common Crawl ToU; page content rights unknown"
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "present",
+    "note": "web-scraped text: names, contact details, forum posts; FineWeb pipeline anonymises only e-mail and public IP addresses"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Every page is a third-party work; the ODC-By wrapper covers the database, not the content",
+      "status": "unresolved",
+      "scope": "all items"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "privacy.child_data_possible",
+      "privacy.personal_data_present",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

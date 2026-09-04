@@ -1,0 +1,77 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-nw-lehrplannavigator",
+  "version": "lehrplannavigator-2026",
+  "level": "collection",
+  "title": "Nordrhein-Westfalen — Lehrplannavigator (QUA-LiS NRW): Richtlinien und Lehrpläne Primarstufe (NEU), Kernlehrpläne Sek I (Gymnasium G9 ab SJ 2019/2020; HS/RS/GE/SK rolling since 2020/21), Sek II, Weiterbildungskolleg, sonderpädagogische Förderung",
+  "authority": {
+    "name": "Ministerium für Schule und Bildung Nordrhein-Westfalen / QUA-LiS NRW (Lehrplannavigator)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Land Nordrhein-Westfalen — MSB / QUA-LiS NRW",
+  "jurisdictionPath": [
+    "DE",
+    "DE-NW"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://lehrplannavigator.nrw.de/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:59Z",
+    "httpStatus": 200,
+    "finalUrl": "https://lehrplannavigator.nrw.de/",
+    "contentSha256": "9ccbeb168dda1e1f763b1c32285be20710591414b0c2468d8f0e715150305faa",
+    "contentLength": 285239,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-nw-home",
+      "sha256": "9ccbeb168dda1e1f763b1c32285be20710591414b0c2468d8f0e715150305faa"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "QUA-LiS NRW Impressum – Urheberrechtshinweis: content generally protected; use beyond UrhG limits or beyond an applicable per-work Creative Commons licence requires written permission",
+    "url": "https://lehrplannavigator.nrw.de/impressum",
+    "snapshot": {
+      "sha256": "1d52ce6d2b69688489a9447fc792f27d5ae4f449d16de56b7e9e3ab9473dde8e",
+      "retrievedAtUtc": "2026-09-01T22:33:08Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-nw-impressum",
+        "sha256": "1d52ce6d2b69688489a9447fc792f27d5ae4f449d16de56b7e9e3ab9473dde8e"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://lehrplannavigator.nrw.de/robots.txt",
+      "note": "Drupal default robots (asset/admin paths); content allowed.",
+      "snapshotSha256": "17f7b0b22f4a02e7b9d4b252bf47b78870c738d7f35dcfdb043b02470e347603"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,28 @@
+{
+  "candidates": {
+    "attention": {
+      "auc": 0.600846,
+      "ece": 0.108126,
+      "logLoss": 0.669486,
+      "meetsThresholds": false,
+      "unmetCategories": [
+        "next_step_correctness",
+        "calibration",
+        "baseline_comparison"
+      ]
+    },
+    "baseline_logistic": {
+      "auc": 0.741322,
+      "ece": 0.060703,
+      "logLoss": 0.604941,
+      "meetsThresholds": true,
+      "unmetCategories": []
+    }
+  },
+  "reasons": [
+    "baseline-meets-thresholds"
+  ],
+  "rule": "attention only with AUC \u2265 baseline + min_attention_auc_gain, log loss \u2264 baseline and every category passed; else the calibrated baseline when it passes; else HOLD",
+  "selected": "baseline_logistic",
+  "status": "PASS"
+}

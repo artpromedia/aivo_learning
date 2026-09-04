@@ -14,12 +14,29 @@
  *      focus for the prompt but its REAL provenance is still persisted;
  *   5. the per-message refresh is resolver-first too;
  *   6. homework_sessions persist the same provenance columns at creation.
+ *
+ * Syllabus-sync WS4 additions:
+ *   7. AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK=false suppresses the
+ *      client-side legacy upload fallback (same flag as the resolver's
+ *      internal legacy tier);
+ *   8. a curriculum-resolver/2 `resolutionState: "unavailable"` context is
+ *      never authoritative;
+ *   9. resolutionHash + resolverVersion ride inside the persisted
+ *      curriculumProvenance blob (additive);
+ *  10. an eligible external-focus overlay entry is stamped into the session
+ *      provenance as `externalFocus` and noted in the prompt summary — it
+ *      never rewrites the published objective.
  */
 process.env.NODE_ENV = "test";
 process.env.BRAIN_SVC_URL = "http://brain.test.invalid";
 process.env.AI_SVC_URL = "http://ai.test.invalid";
+process.env.INTEGRATION_SVC_URL = "http://integration.test.invalid";
 process.env.INTERNAL_SERVICE_TOKEN = "test-internal-token";
 process.env.AIVO_ALLOW_UNGATED_TUTORS = "true";
+// Post-sunset the legacy curriculum_uploads fallback defaults OFF; this
+// suite pins the reconciliation-window (=on) behavior for the legacy prompt
+// fallback, plus one default-off suppression case that clears the var.
+process.env.AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK = "on";
 
 import { describe, it, before, afterEach } from "node:test";
 import assert from "node:assert/strict";
@@ -110,6 +127,78 @@ const RESOLVED_CONTEXT = {
     degradationReason: null,
   },
   degradationReason: null,
+};
+
+// curriculum-resolver/2 shape: the same resolved context plus the typed
+// resolution fields (state, retryability, reconciliation hash + version).
+const RESOLVED_CONTEXT_V2 = {
+  ...RESOLVED_CONTEXT,
+  resolutionState: "resolved",
+  retryable: false,
+  timezone: "America/Los_Angeles",
+  resolverVersion: "curriculum-resolver/2",
+  resolutionHash: "sha256:" + "ab".repeat(32),
+};
+
+// curriculum-resolver/2 typed failure: the payload LOOKS source-backed but
+// the resolver says it could not actually resolve — never authoritative.
+const UNAVAILABLE_CONTEXT = {
+  ...RESOLVED_CONTEXT,
+  resolutionState: "unavailable",
+  retryable: true,
+  degradationReason: "resolver_error",
+};
+
+// Integration-svc external-focus overlay: the first entry is supplemental
+// (ineligible), the second is the APPROVED classwork item that may
+// PRIORITIZE practice.
+const FOCUS_QUEUE_ENTRY_ID = "66666666-6666-4666-8666-666666666666";
+const FOCUS_ITEM_ID = "77777777-7777-4777-8777-777777777777";
+const EXTERNAL_FOCUS_RESPONSE = {
+  focusEnabled: true,
+  entries: [
+    {
+      id: "88888888-8888-4888-8888-888888888888",
+      sourceType: "external_classwork",
+      priority: 90,
+      priorityReason: "SUPPLEMENTAL",
+      state: "READY",
+      dueAt: null,
+      item: {
+        id: "99999999-9999-4999-8999-999999999999",
+        title: "Optional enrichment packet",
+        itemKind: "ASSIGNMENT",
+        alternateUrl: null,
+      },
+      provenance: { provider: "google_classroom", reviewStatus: "APPROVED", supplemental: true },
+    },
+    {
+      id: FOCUS_QUEUE_ENTRY_ID,
+      sourceType: "external_classwork",
+      priority: 100,
+      priorityReason: "DUE_SOON",
+      state: "READY",
+      dueAt: "2026-08-28T15:00:00.000Z",
+      item: {
+        id: FOCUS_ITEM_ID,
+        title: "Fractions worksheet #4",
+        itemKind: "ASSIGNMENT",
+        alternateUrl: "https://classroom.google.com/item/4",
+      },
+      provenance: { provider: "google_classroom", reviewStatus: "APPROVED", supplemental: false },
+    },
+  ],
+};
+
+// The exact externalFocus provenance stamp the WS4 shape requires.
+const EXPECTED_EXTERNAL_FOCUS = {
+  queueEntryId: FOCUS_QUEUE_ENTRY_ID,
+  itemId: FOCUS_ITEM_ID,
+  itemTitle: "Fractions worksheet #4",
+  provider: "google_classroom",
+  dueAt: "2026-08-28T15:00:00.000Z",
+  reviewStatus: "APPROVED",
+  selectionReason: "DUE_SOON",
 };
 
 // The resolver's own last resort — NOT authoritative, but still real
@@ -250,6 +339,7 @@ function makeDb(tables: {
 let registerChatRoutes: (app: FastifyInstance, db: any) => void;
 let registerHomeworkRoutes: (app: FastifyInstance, db: any) => void;
 let dbSchema: typeof import("@aivo/db");
+let curriculumContextLib: typeof import("../src/lib/curriculum-context.js");
 let signJWT: (payload: object, expiresIn?: string) => Promise<string>;
 
 before(async () => {
@@ -258,6 +348,7 @@ before(async () => {
   dbSchema = await import("@aivo/db");
   ({ registerChatRoutes } = await import("../src/routes/chat.js"));
   ({ registerHomeworkRoutes } = await import("../src/routes/homework.js"));
+  curriculumContextLib = await import("../src/lib/curriculum-context.js");
   ({ signJWT } = await import("@aivo/security"));
 });
 
@@ -405,6 +496,28 @@ describe("tutor session start — resolver-first curriculum focus", () => {
     // But the resolver DID answer — its real provenance is stored verbatim.
     assert.equal(row.curriculumSource, "grade_level_fallback");
     assert.deepEqual(row.curriculumProvenance, DEGRADED_CONTEXT.provenance);
+  });
+
+  it("post-sunset default (env unset): the legacy upload never reaches the prompt", async () => {
+    delete process.env.AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK;
+    try {
+      installFetchStub((url) => {
+        if (url.includes("/curriculum-context")) return new Error("ECONNREFUSED");
+        return jsonResponse({});
+      });
+      const captured: Captured = { inserts: [] };
+      assert.equal(await startTutorSession(captured), 200);
+
+      const row = tutorSessionInsert(captured);
+      assert.ok(row, "tutor_sessions insert captured");
+      // The legacy tier is gone: no fabricated focus, and the degradation
+      // is still recorded honestly on the session row.
+      assert.equal((row.brainContext as any).curriculum_focus, undefined);
+      assert.equal(row.curriculumSource, "grade_level_fallback");
+      assert.deepEqual(row.curriculumProvenance, { degradationReason: "resolver_unavailable" });
+    } finally {
+      process.env.AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK = "on";
+    }
   });
 });
 

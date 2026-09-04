@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import { Button } from "@/components/primitives/Button";
 import { StepperRow, type Step } from "@/components/onboarding/Stepper";
 import { PlanCard, formatMonthlyPrice } from "@/components/onboarding/PlanCard";
+import { FirstPurchaseOrderSummary } from "@/components/onboarding/FirstPurchaseOrderSummary";
 import {
   activateFreePlan,
   clearSignupPlan,
@@ -152,8 +153,12 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
   };
 
   const steps: Step[] = [
+    // The parent account is provable here: the onboarding layout admits only an
+    // authenticated parent. The learner is NOT — this page is reachable by URL
+    // without one — so a missing learnerId reads `visited`, not a ✓ for work
+    // nothing confirms.
     { label: t("steps.aboutYou"), state: "done" },
-    { label: t("steps.addLearner"), state: "done" },
+    { label: t("steps.addLearner"), state: learnerId ? "done" : "visited" },
     { label: t("steps.plan"), state: phase === "freeDone" ? "done" : "active", num: "3" },
     { label: t("steps.assessment"), state: phase === "freeDone" ? "active" : "todo", num: "4" },
     { label: t("steps.ready"), state: "todo", num: "5" },
@@ -321,6 +326,19 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                         {tp("trialCancel")}
                       </li>
                     </ul>
+
+                    {/* Order summary with the additional-learner discount row
+                        (rendered even at position 1 / 0%, never hidden) and
+                        the served household ladder — no quantity stepper
+                        exists: this checkout is for ONE named learner. */}
+                    {(selectedPlan.id === "pro" || selectedPlan.id === "premium") && (
+                      <FirstPurchaseOrderSummary
+                        learnerId={learnerId}
+                        learnerName={learnerName}
+                        planId={selectedPlan.id}
+                        planName={selectedPlan.name}
+                      />
+                    )}
 
                     <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-default bg-white px-4 py-3">
                       <input

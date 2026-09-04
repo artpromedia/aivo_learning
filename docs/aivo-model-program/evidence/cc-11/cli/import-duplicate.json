@@ -1,0 +1,43 @@
+{
+  "cards": [
+    {
+      "evidenceDigest": "sha256:05b516ff867fbc41aa939332a4d283195786efa7025a0df325a04d7e8876328c",
+      "file": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cli/valid/gb-nc-2014-collection.json",
+      "issues": [],
+      "outcome": "duplicate",
+      "revision": 1,
+      "sourceId": "gb-dfe-nc-2014",
+      "supersededEvidenceDigest": null,
+      "version": "2014-09-01"
+    },
+    {
+      "evidenceDigest": "sha256:e257782911f6db9dbe91b63e015c3804263003e8941e579f2b4be5296acfaf39",
+      "file": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cli/valid/gb-nc-2014-maths-ks1.json",
+      "issues": [],
+      "outcome": "duplicate",
+      "revision": 1,
+      "sourceId": "gb-dfe-nc-2014-maths-ks1",
+      "supersededEvidenceDigest": null,
+      "version": "2014-09-01"
+    },
+    {
+      "evidenceDigest": "sha256:e6cc80f81c0295764631d862d8f343d4ceb221de09f2af293a653b72e84273be",
+      "file": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cli/valid/oak-pre-2022-lesson.json",
+      "issues": [],
+      "outcome": "duplicate",
+      "revision": 1,
+      "sourceId": "oak-pre-2022-lesson-y4-fractions",
+      "supersededEvidenceDigest": null,
+      "version": "2021-03-15"
+    }
+  ],
+  "command": "import",
+  "nowIso": "2026-09-01T00:00:00Z",
+  "registry": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cli/registry.json",
+  "registryDigest": "sha256:e7f8e21cf2df159e2d841fb5aecb926687f7305e26aaf6300df15bbb4a547092",
+  "schema": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/curriculum-source-contract/schemas/TrainingSourceCard.schema.json",
+  "summary": {
+    "failed": 0,
+    "ok": 3
+  }
+}

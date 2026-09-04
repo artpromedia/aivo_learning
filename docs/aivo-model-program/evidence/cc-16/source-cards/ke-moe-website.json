@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ke-moe-website",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Ministry of Education, Kenya (education.go.ke) — policies, circulars, Grade 10 senior-school placement notices; '© Copyright 2023 . Ministry of Education. All Rights Reserved.'; robots allows all; Google-Translate widget offers Swahili/Igbo/Yoruba/Somali UI translations (machine translations — not official Kiswahili documents)",
+  "authority": {
+    "name": "Ministry of Education, Kenya (proposed authority_id ke-moe)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Ministry of Education, Republic of Kenya",
+  "jurisdictionPath": [
+    "KE"
+  ],
+  "language": "en-KE",
+  "additionalLanguages": [
+    "sw-KE"
+  ],
+  "sourceUrl": "https://www.education.go.ke/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:06:09Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.education.go.ke/",
+    "contentSha256": "cfac1772178402403afe2c45ef6b484c183f982254c31d71e77af57c19cfde22",
+    "contentLength": 107504,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/cfac1772178402403afe2c45ef6b484c183f982254c31d71e77af57c19cfde22",
+      "sha256": "cfac1772178402403afe2c45ef6b484c183f982254c31d71e77af57c19cfde22"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence stated — 'All Rights Reserved'",
+    "url": "https://www.education.go.ke/",
+    "snapshot": {
+      "sha256": "cfac1772178402403afe2c45ef6b484c183f982254c31d71e77af57c19cfde22",
+      "retrievedAtUtc": "2026-09-01T23:06:09Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/cfac1772178402403afe2c45ef6b484c183f982254c31d71e77af57c19cfde22",
+        "sha256": "cfac1772178402403afe2c45ef6b484c183f982254c31d71e77af57c19cfde22"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.education.go.ke/robots.txt",
+      "snapshotSha256": "b7cb3ca489a751fa24400693dc23128b893cbcec39bc04a09ca9e8adb07866a1",
+      "note": "education.go.ke/robots.txt: 'User-agent: * / Disallow:' (empty)"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

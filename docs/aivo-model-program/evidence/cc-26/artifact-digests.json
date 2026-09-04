@@ -1,0 +1,89 @@
+{
+ "$comment": "CC-26 evidence anchors (review-fix round 2). fileDigests cover every file this mission created or modified (shared files — schema.ts, fixtures.ts, index.ts, json-schema-refinements.ts, packages/db/src/schema/index.ts — carry other missions' concurrent edits too; digests are over the bytes at mission end). goldenDigest is the committed crosswalk golden scenario (regenerated this round: +1 recorded refusal 'dispute_self_concurrence', impact analyses carry pinsMutated/downstreamPinOwner); migration digests are the forward/down SQL proven in migration-cycle.json (changed this round: chain-link row trigger). crossMissionDependencies lists files this mission's gates depend on but does not own.",
+ "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+ "generatedAtUtc": "2026-09-02T00:10:39Z",
+ "overall": "HOLD",
+ "overallReason": "all four acceptance criteria proven at code level by real commands; end-to-end, no learner-facing mapping can be approved through the API until identity-svc issues the curriculum_expert seat (no such role exists today). The 0254 journal entry and CC-09's schema-generator change are already committed at HEAD debeb0e (verified)",
+ "goldenRecords": 35,
+ "goldenRefusals": [
+  "differences_unassessed",
+  "dispute_self_concurrence",
+  "reviewer_is_generator",
+  "reviewer_role_not_authorized",
+  "stale_record_reviewed_in_place",
+  "translation_unverified"
+ ],
+ "goldenGraphVersions": [
+  "cag-crosswalkgold00",
+  "cag-crosswalkgold01"
+ ],
+ "goldenDigest": "sha256:8c3a64e29d2b95e9f760cff579a3caf85cc4ec79637f2a0eeb89e6f2af0e677b",
+ "migrationForwardDigest": "sha256:f2c5c729c8c387507b32a304b8506906a82da44df0440821b1518df940e4a8e8",
+ "migrationDownDigest": "sha256:5bb1ae1660ba27518441ce70269509608662d755f465cfceef8c6f72708f123e",
+ "migrationCycle": {
+  "overall": "PASS",
+  "steps": 39,
+  "forwardDigestMatches": true,
+  "downDigestMatches": true
+ },
+ "jsonSchemaArtifactDigest": "sha256:a8783decb6c3bd1adb26bc0bb55b84a232ab48bbe0b468902bf63fe8ce32fac5",
+ "algorithmVersion": "lexical-structural/1.0.0",
+ "approvedEmbeddingModels": [],
+ "disputeResolutionQuorum": 2,
+ "reviewFixRound2": {
+  "P1 dispute self-resolution": "fixed — DISPUTE_RESOLUTION_QUORUM distinct reviewers; review() refuses self-concurrence; validate_record / Zod / JSON-Schema (partial) refuse a self-concurred band",
+  "P2 cross-lineage successor on the store API": "fixed — _assert_chain_link on both backends (lineage + version+1) and the curriculum_crosswalks_chain_link BEFORE INSERT row trigger in 0254",
+  "P2 invalidate downstream pins scope": "disclosed — pinsMutated:false + downstreamPinOwner on every impact analysis; CC-12 write-back recorded as an orchestrator action",
+  "P2 overall status": "reported as HOLD (criteria PASS at code level; end-to-end review path HOLD on the curriculum_expert seat)"
+ },
+ "postgresDriverPath": {
+  "status": "PASS",
+  "driver": "psycopg 3.3.5 (pure-Python build, system libpq 16.13), installed into the session scratchpad only and put on PYTHONPATH; NOT installed into the shared toolchain",
+  "tests": [
+   "tests/test_crosswalks_store.py::test_postgres_store_driver_path_on_a_throwaway_db",
+   "tests/test_crosswalks_pg.py::test_postgres_crosswalk_store_roundtrip"
+  ],
+  "fullSuiteWithDsn": "642 passed, 0 skipped",
+  "fullSuiteInfraFree": "639 passed, 3 skipped (each skip names its gate)"
+ },
+ "crossMissionDependencies": {
+  "packages/aivo-intelligence-contracts/scripts/generate-json-schemas.mjs": "CC-09 — applies applyCrossFieldRefinements; required for CurriculumCrosswalkRecord.schema.json's allOf — SATISFIED: committed at HEAD debeb0e",
+  "packages/aivo-intelligence-contracts/src/artifacts.test.ts": "CC-09 — same refinement path — SATISFIED: committed at HEAD debeb0e",
+  "packages/db/drizzle/meta/_journal.json": "orchestrator — 0254 journal entry SATISFIED: present at HEAD debeb0e (store.reload() still refuses a database without curriculum_crosswalks by name)"
+ },
+ "fileDigests": {
+  "services/curriculum-svc/src/curriculum_svc/crosswalks.py": "sha256:09121aeb761de8ddb356aa03a8fd7f389a0cc565f754d8a6aeb51f89309d8e3f",
+  "services/curriculum-svc/src/curriculum_svc/crosswalk_candidates.py": "sha256:d9a10c6f5d3702b244176ff91cd62aedf79a082d9e8799937408a3ebb87e2dc5",
+  "services/curriculum-svc/src/curriculum_svc/crosswalk_golden.py": "sha256:daab88f0343274dc4acfc79e8f192bb9175da77b467cb889caf87a090dd1024b",
+  "services/curriculum-svc/src/curriculum_svc/routes/crosswalks.py": "sha256:3bf29dfde141360b6022092b3bca258d7d5e2881181017d067798072c03ed15d",
+  "services/curriculum-svc/src/curriculum_svc/data/crosswalk_golden_cases.json": "sha256:8c3a64e29d2b95e9f760cff579a3caf85cc4ec79637f2a0eeb89e6f2af0e677b",
+  "services/curriculum-svc/src/curriculum_svc/store.py": "sha256:87cb682c5a786f9552d2d876db104111f8bb6e4ee05278631d807a06a7569597",
+  "services/curriculum-svc/src/curriculum_svc/main.py": "sha256:3c023d3f2226b63cca441a5337d66e3aa4ed6cd18e791b7cdec4cb43bb0167fb",
+  "services/curriculum-svc/tests/test_crosswalks.py": "sha256:d662888d84a315c588590cf7a22110df8f92e54b2393349b5785d164a688e3ae",
+  "services/curriculum-svc/tests/test_crosswalks_routes.py": "sha256:8348a70a1ee38b38c3ca0c044925c43377efa400d7fb419db224225def9d3370",
+  "services/curriculum-svc/tests/test_crosswalks_golden.py": "sha256:5c30e2e257cb6e2e375420b1ccdee82aaed90fdad50f84be2abb1b44e4ccfea5",
+  "services/curriculum-svc/tests/test_crosswalks_store.py": "sha256:08f68f8773876dc70e36ba09399657b3a77a0ff70830355e5f0d5b10844d7068",
+  "services/curriculum-svc/tests/test_crosswalks_pg.py": "sha256:77d763a7c32f1a58f04a802681f65206cf0d089953e72d514c5bd5b70561a956",
+  "packages/aivo-intelligence-contracts/src/curriculum-crosswalk.ts": "sha256:86a22050b23f43404e23f3723bfacb338ea653454d26ed008d91a0f741432a9a",
+  "packages/aivo-intelligence-contracts/src/curriculum-crosswalk-schema.ts": "sha256:0481f73d410640df0047f2e204a9469f561fda36dafaa7cb074b9562cc5f4648",
+  "packages/aivo-intelligence-contracts/src/curriculum-crosswalk-fixture.ts": "sha256:6d58bd71ec199e80ce99b32e4e70316f1a25a08eb26176f22ead521b622d8a55",
+  "packages/aivo-intelligence-contracts/src/curriculum-crosswalk.test.ts": "sha256:02a6019d0632502b71a785eaae07b8b233545734403a8e727a45a6a7ab41e858",
+  "packages/aivo-intelligence-contracts/src/schema.ts": "sha256:2c014986c54625f820d430435cae96ae331d4b051ef38c2210037e39726b88c2",
+  "packages/aivo-intelligence-contracts/src/index.ts": "sha256:bf490bdadba690a2f1a416e939564524ec346b22ce8391f8096434d752db7cbd",
+  "packages/aivo-intelligence-contracts/src/fixtures.ts": "sha256:f7eb199d24a877397d227b037fd8f55ed9e4d054d4811562f38f99f962a371e3",
+  "packages/aivo-intelligence-contracts/src/json-schema-refinements.ts": "sha256:eb2661b25f3f5880e60540bfc37b4cacd7fe1a7eb17e55d2249e4ec60e05a1ae",
+  "packages/aivo-intelligence-contracts/schemas/CurriculumCrosswalkRecord.schema.json": "sha256:a8783decb6c3bd1adb26bc0bb55b84a232ab48bbe0b468902bf63fe8ce32fac5",
+  "packages/db/drizzle/0254_curriculum_crosswalks.sql": "sha256:f2c5c729c8c387507b32a304b8506906a82da44df0440821b1518df940e4a8e8",
+  "packages/db/drizzle/down/0254_curriculum_crosswalks.down.sql": "sha256:5bb1ae1660ba27518441ce70269509608662d755f465cfceef8c6f72708f123e",
+  "packages/db/src/schema/curriculum-crosswalks.ts": "sha256:a8a4f20b248c721def41dbdcd783af60856da54c76c9dd91c58ea50434cc7d01",
+  "packages/db/src/schema/index.ts": "sha256:19f72507fba31967fd77cd96897555af13c0df9d1ca1f06245108c5f1e490c7e",
+  "docs/curriculum-global-sync/CROSSWALKS.md": "sha256:fd741a09bfd11f82966a2473a9015ef38757578c5471af35529befd86c9e3573",
+  "docs/aivo-model-program/evidence/cc-26/verification.md": "sha256:4263565c5d9e788ef6f908f121360b93c8c3e8b32c45c95f1dd3f0b81ee5c664",
+  "docs/aivo-model-program/evidence/cc-26/alignment-audit.json": "sha256:6c19e0b76f6d555dd87fa80653f57d29eeba410f194f180ef07b9739f01cab2b",
+  "docs/aivo-model-program/evidence/cc-26/migration-cycle.json": "sha256:87e6685289868da212e44f5810f7d6ecb653007fd3ec5289bc49e693c0b5ed38",
+  "docs/aivo-model-program/evidence/cc-26/curriculum-svc-tests.log": "sha256:74192cc1c15578692c0297539abbd85a37471d39e7a60be8333028e4326fcc7b",
+  "docs/aivo-model-program/evidence/cc-26/crosswalk-suites.log": "sha256:c7359ba7527f609056fb65685a0b9b5a47ab6460f968c26d9fff3135c26c5765",
+  "docs/aivo-model-program/evidence/cc-26/ci-shape-and-gating.log": "sha256:facf6b8e68f99b3597df7a05f47be4dc79bca06b34dea21dcf8c89ebf3e54b8a",
+  "docs/aivo-model-program/evidence/cc-26/contracts-and-db-gates.log": "sha256:7183b46e99ee69f8070b463829b0f93e32e502840634c2936e3a6386f31a3e15"
+ }
+}

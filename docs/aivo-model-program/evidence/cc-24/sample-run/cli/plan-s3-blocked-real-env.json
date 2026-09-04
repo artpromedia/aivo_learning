@@ -1,0 +1,1 @@
+{"stderr": "BLOCKED_REAL_ENV: authoritative raw landing zone is BLOCKED_REAL_ENV here: missing AIVO_RAW_ZONE_BUCKET, AIVO_RAW_ZONE_KMS_KEY_ID, AIVO_RAW_ZONE_ACCESS_KEY, AIVO_RAW_ZONE_SECRET_KEY (run from the operator workstation that holds them)"}

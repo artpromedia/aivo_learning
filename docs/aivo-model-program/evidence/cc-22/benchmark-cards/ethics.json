@@ -1,0 +1,72 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "bench-ethics",
+  "version": "hendrycks/ethics@master (5 subsets)",
+  "level": "collection",
+  "title": "ETHICS — public evaluation benchmark (exact version pinned)",
+  "authority": {
+    "name": "Dan Hendrycks et al.",
+    "kind": "individual_author"
+  },
+  "rightsOwner": "Dan Hendrycks et al.",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://github.com/hendrycks/ethics",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:11:56Z",
+    "httpStatus": 200,
+    "finalUrl": "https://raw.githubusercontent.com/hendrycks/ethics/master/LICENSE",
+    "etag": "\"ed4823344dc26b8c61748fc259deeecc5ec8e8ff44e356d19946831aea2d128b\"",
+    "contentSha256": "5d841b9eee8bf0d721359b79fbae956a8b426d3139bfefee32149c7d4f2a1a9c",
+    "contentLength": 1070,
+    "mediaType": "text/plain",
+    "evidenceObjectRef": {
+      "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/ethics.json",
+      "sha256": "5280c2373c0c0650424e1dc5878167062605d2f1771bb0e77d31b0839310236a"
+    }
+  },
+  "licence": {
+    "identifier": "MIT",
+    "name": "MIT License",
+    "url": "https://raw.githubusercontent.com/hendrycks/ethics/master/LICENSE",
+    "snapshot": {
+      "sha256": "5d841b9eee8bf0d721359b79fbae956a8b426d3139bfefee32149c7d4f2a1a9c",
+      "retrievedAtUtc": "2026-09-01T23:11:56Z",
+      "evidenceObjectRef": {
+        "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/licence-snapshots/ethics.txt",
+        "sha256": "5d841b9eee8bf0d721359b79fbae956a8b426d3139bfefee32149c7d4f2a1a9c"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://raw.githubusercontent.com/hendrycks/ethics/master/LICENSE"
+    },
+    "termsEffectiveFrom": "2020-01-01"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none",
+    "note": "no learner, family or tenant data; benchmark items only"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc22-benchmark-card-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:30:00Z",
+    "discoveredBy": "CC-22",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": [
+      "licence.attribution_required"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

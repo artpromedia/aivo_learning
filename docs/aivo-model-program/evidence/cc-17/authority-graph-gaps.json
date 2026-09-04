@@ -1,0 +1,318 @@
+{
+ "mission": "CC-17",
+ "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+ "graphVersionRead": "cag-f75e67554498d8f4",
+ "rule": "Nothing here edits the CC-12 artifact; these are proposals for the graph owner, each backed by fetch keys in retrieval-log.json.",
+ "proposedAuthorities": [
+  {
+   "proposedId": "sa-etec",
+   "displayName": "Education and Training Evaluation Commission (ETEC), Saudi Arabia",
+   "authorityType": "national",
+   "jurisdictionPath": [
+    "SA"
+   ],
+   "parentAuthorityId": null,
+   "frameworkFamilyId": "sa-moe-curriculum",
+   "languages": [
+    "ar-SA",
+    "en-SA"
+   ],
+   "version": "unspecified",
+   "reason": "ETEC publishes the national curriculum standards and national assessments (NAFS) distinct from the MoE; needed to attribute standards documents and for the P0 outreach packet.",
+   "evidence": [
+    "sa-etec-home",
+    "sa-etec-robots"
+   ],
+   "retrieval": "UNRETRIEVED (connection reset)"
+  },
+  {
+   "proposedId": "in-dl-doe",
+   "displayName": "Directorate of Education, Government of NCT of Delhi",
+   "authorityType": "state",
+   "jurisdictionPath": [
+    "IN",
+    "IN-DL"
+   ],
+   "parentAuthorityId": "in-cbse",
+   "frameworkFamilyId": "in-cbse-curriculum",
+   "languages": [
+    "en-IN",
+    "hi-IN",
+    "ur-IN",
+    "pa-IN"
+   ],
+   "version": "unspecified",
+   "reason": "The prompt lists Delhi as a priority state; the graph has no IN-DL subdivision and no Delhi authority. Delhi government schools are CBSE-affiliated and use NCERT textbooks, so the framework family delegates to CBSE.",
+   "evidence": [
+    "in-dl-edudel-home",
+    "in-dl-edudel-disclaimer"
+   ],
+   "alsoProposeSubdivision": {
+    "code": "IN-DL",
+    "country": "IN",
+    "name": "Delhi",
+    "aliases": [
+     "DL",
+     "Delhi",
+     "NCT of Delhi"
+    ],
+    "defaultAuthorityId": null
+   }
+  },
+  {
+   "proposedId": "in-mh-balbharati",
+   "displayName": "Maharashtra State Bureau of Textbook Production and Curriculum Research (Balbharati)",
+   "authorityType": "state",
+   "jurisdictionPath": [
+    "IN",
+    "IN-MH"
+   ],
+   "parentAuthorityId": "in-mh-msbshse",
+   "frameworkFamilyId": "in-mh-state-board",
+   "languages": [
+    "mr-IN",
+    "en-IN",
+    "hi-IN",
+    "ur-IN",
+    "gu-IN",
+    "kn-IN",
+    "te-IN",
+    "sd-IN"
+   ],
+   "version": "licensing policy revised 2020-10-26",
+   "reason": "Rights owner and publisher of Maharashtra Std I-XII textbooks with its own licensing regime; distinct from the examination board.",
+   "evidence": [
+    "in-mh-balbharati-home",
+    "in-mh-balbharati-copyright",
+    "in-mh-balbharati-services-copyright"
+   ]
+  },
+  {
+   "proposedId": "sg-seab",
+   "displayName": "Singapore Examinations and Assessment Board",
+   "authorityType": "board",
+   "jurisdictionPath": [
+    "SG"
+   ],
+   "parentAuthorityId": "sg-moe",
+   "frameworkFamilyId": "sg-moe-syllabus",
+   "languages": [
+    "en-SG"
+   ],
+   "version": "unspecified",
+   "reason": "Examination board co-owning Singapore-Cambridge syllabuses; needed so exam materials can be excluded by authority.",
+   "evidence": [
+    "sg-seab-home",
+    "sg-seab-terms2",
+    "sg-seab-robots"
+   ]
+  },
+  {
+   "proposedId": "in-kl-kite",
+   "displayName": "KITE — Kerala Infrastructure and Technology for Education (Samagra portal host)",
+   "authorityType": "state",
+   "jurisdictionPath": [
+    "IN",
+    "IN-KL"
+   ],
+   "parentAuthorityId": "in-kl-scert",
+   "frameworkFamilyId": "in-kl-state-board",
+   "languages": [
+    "ml-IN",
+    "en-IN"
+   ],
+   "version": "unspecified",
+   "reason": "Optional: hosts SCERT Kerala textbooks; attribution of the hosting terms.",
+   "evidence": [
+    "in-kl-samagra-home",
+    "in-kl-scert-textbook-menu"
+   ]
+  }
+ ],
+ "contextRecordsNotAuthorities": [
+  {
+   "id": "qa-npc-open-data",
+   "note": "Qatar National Planning Council open-data platform — dataset licence context only (card qa-npc-open-data-platform-licence)"
+  },
+  {
+   "id": "sg-govtech-ogp",
+   "note": "data.gov.sg / Open Government Products — Singapore Open Data Licence v1.0 context only"
+  },
+  {
+   "id": "ae-tdra",
+   "note": "u.ae federal portal (TDRA) copyright context only"
+  }
+ ],
+ "proposedEditions": [
+  {
+   "versionId": "in-cbse:2026-27",
+   "effectiveFrom": "2026-04-01",
+   "effectiveTo": "2027-03-31",
+   "languages": [
+    "en-IN",
+    "hi-IN"
+   ],
+   "sourceCardIds": [
+    "in-cbse-academic-curriculum-2026-27",
+    "in-cbse-ctai-curriculum-classes-3-8-2026-27"
+   ],
+   "evidence": [
+    "in-cbse-academic-curriculum-2027"
+   ]
+  },
+  {
+   "versionId": "in-cbse:2025-26",
+   "effectiveFrom": "2025-04-01",
+   "effectiveTo": "2026-03-31",
+   "languages": [
+    "en-IN",
+    "hi-IN"
+   ],
+   "sourceCardIds": [
+    "in-cbse-academic-curriculum-2025-26"
+   ],
+   "evidence": [
+    "in-cbse-academic-curriculum-2026"
+   ]
+  },
+  {
+   "versionId": "in-ncert:textbooks-reprint-2026-27",
+   "effectiveFrom": "2026-04-01",
+   "effectiveTo": null,
+   "languages": [
+    "en-IN",
+    "hi-IN",
+    "ur-IN"
+   ],
+   "sourceCardIds": [
+    "in-ncert-textbooks-2026-27",
+    "in-ncert-class10-mathematics-en-reprint-2026-27",
+    "in-ncert-class10-ganit-hi-reprint-2026-27"
+   ],
+   "evidence": [
+    "in-ncert-class10-maths-en-prelims",
+    "in-ncert-class10-maths-hi-prelims"
+   ]
+  },
+  {
+   "versionId": "sa-moe:study-plan-1442h-phase1",
+   "effectiveFrom": "1442H S2 (≈2021-01)",
+   "effectiveTo": "1443H (≈2021-08) — superseded per the document",
+   "languages": [
+    "ar-SA"
+   ],
+   "sourceCardIds": [
+    "sa-moe-study-plans-1442h-phase1"
+   ],
+   "evidence": [
+    "sa-moe-general-plan-pdf"
+   ]
+  },
+  {
+   "versionId": "sg-moe:primary-science-2023",
+   "effectiveFrom": "2023-01-01",
+   "effectiveTo": null,
+   "languages": [
+    "en-SG"
+   ],
+   "sourceCardIds": [
+    "sg-moe-primary-science-syllabus-2023"
+   ],
+   "evidence": [
+    "sg-moe-cms-primary-science-2023"
+   ]
+  },
+  {
+   "versionId": "in-up-upmsp:2026-27",
+   "effectiveFrom": "2026-04-01",
+   "effectiveTo": "2027-03-31",
+   "languages": [
+    "hi-IN"
+   ],
+   "sourceCardIds": [
+    "in-up-upmsp-syllabus-2026-27"
+   ],
+   "evidence": [
+    "in-up-upmsp-syllabus",
+    "in-up-upmsp-syllabus-class11-general-foundation-pdf"
+   ]
+  },
+  {
+   "versionId": "in-rj-rbse:exam-2027",
+   "effectiveFrom": "2026-04-01",
+   "effectiveTo": "2027-03-31",
+   "languages": [
+    "hi-IN"
+   ],
+   "sourceCardIds": [
+    "in-rj-rbse-syllabus-2027"
+   ],
+   "evidence": [
+    "in-rj-rbse-syllabus-page"
+   ]
+  },
+  {
+   "versionId": "ph-deped:matatag-2024",
+   "effectiveFrom": "2024-07 (UNVERIFIED — page HTTP 403)",
+   "effectiveTo": null,
+   "languages": [
+    "en-PH",
+    "fil"
+   ],
+   "sourceCardIds": [
+    "ph-deped-matatag-curriculum"
+   ],
+   "evidence": [
+    "ph-deped-matatag"
+   ],
+   "note": "register only after retrieval; the DepEd Order number is not asserted"
+  }
+ ],
+ "gradeSchemeEvidence": {
+  "SA-GRADES": {
+   "stages": [
+    "ابتدائي (primary) grades 1-6 — lower 1-3 / upper 4-6",
+    "متوسط (intermediate) grades 1-3",
+    "ثانوي (secondary) grades 1-3 — not in the retrieved document"
+   ],
+   "evidence": [
+    "sa-moe-general-plan-pdf"
+   ],
+   "note": "weekly period totals per stage appear in the 1442H plan (25/28 primary, 29 intermediate under distance learning)"
+  },
+  "QA-GRADES": {
+   "stages": [],
+   "evidence": [],
+   "note": "no Qatar page retrievable — no evidence"
+  },
+  "SG-PRIMARY": {
+   "stages": [
+    "Primary 1-6 (Standard/Foundation subjects from P5)",
+    "Secondary 1-4/5 (Express / Normal (Academic) / Normal (Technical); Full Subject-Based Banding)",
+    "Pre-University JC1-2 / MI 1-3 (A-Level)"
+   ],
+   "evidence": [
+    "sg-moe-primary-syllabus",
+    "sg-moe-secondary-courses",
+    "sg-moe-alevel-syllabuses",
+    "sg-moe-cms-primary-science-2023"
+   ]
+  },
+  "PH-K12": {
+   "stages": [
+    "Kindergarten",
+    "Grades 1-6",
+    "Grades 7-10",
+    "Grades 11-12 (Senior High School)"
+   ],
+   "evidence": [
+    "ph-deped-lrmds"
+   ],
+   "note": "LRMDS lists Grade 11 activity sheets; DepEd pages themselves unretrieved"
+  }
+ },
+ "schemaFindingsForCC11": [
+  "authority.kind has no 'regulator' value — KHDA/ADEK/SPEA are carded as state_education_agency",
+  "transport-level retrieval failures (no HTTP status) cannot be represented in retrievalEvidence (httpStatus min 100) — such sources are recorded only in the coverage CSV and rights-blockers.json"
+ ]
+}

@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-ns-eecd-mathematics-pathways-2021-pdf",
+  "version": "2021-redirect-notice-2025-12",
+  "level": "document",
+  "parentSourceId": "ca-ns-eecd-curriculum-english-programs",
+  "parentVersion": "site-2025-10-08",
+  "title": "Nova Scotia — 'Mathematics Pathways (2021)' PDF (1 page, 39,942 bytes): the file now only says the resource was updated December 2025 and points to Mathematics%20Pathways.pdf; no in-document copyright notice",
+  "authority": {
+    "name": "Nova Scotia Department of Education and Early Childhood Development",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Province of Nova Scotia (Crown copyright)",
+  "jurisdictionPath": [
+    "CA",
+    "CA-NS"
+  ],
+  "language": "en-CA",
+  "sourceUrl": "https://curriculum.novascotia.ca/sites/default/files/documents/resource-files/Mathematics%20Pathways%20(2021)_ENG.pdf",
+  "assetUrl": "https://curriculum.novascotia.ca/sites/default/files/documents/resource-files/Mathematics%20Pathways%20(2021)_ENG.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:15:14Z",
+    "httpStatus": 200,
+    "finalUrl": "https://curriculum.novascotia.ca/sites/default/files/documents/resource-files/Mathematics%20Pathways%20(2021)_ENG.pdf",
+    "contentSha256": "0441f1183e98f174809a9dd5cb294f96f387d6d9bcdf01f7aa1d0f265746f678",
+    "contentLength": 39942,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/ns-math-pathways-pdf",
+      "sha256": "0441f1183e98f174809a9dd5cb294f96f387d6d9bcdf01f7aa1d0f265746f678"
+    },
+    "etag": "\"9c06-6459ac274db04\"",
+    "lastModified": "Wed, 10 Dec 2025 15:34:09 GMT",
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Crown copyright — Government of Nova Scotia (linked from the curriculum site footer): non-commercial reproduction without modification; 'must not be reproduced for commercial purposes unless a license for the reproduction is obtained'",
+    "url": "https://www.novascotia.ca/copyright",
+    "snapshot": {
+      "sha256": "d0f1760b9a000d94ce80da0246b5f86a0fe1fe7c627fa2862bad489605e8b90f",
+      "retrievedAtUtc": "2026-09-01T23:03:41Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/ns-copyright",
+        "sha256": "d0f1760b9a000d94ce80da0246b5f86a0fe1fe7c627fa2862bad489605e8b90f"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://curriculum.novascotia.ca/robots.txt",
+      "snapshotSha256": "3200f655bd0e859a4fb1a7237cc64d4cec38824f6f5ee914c37d0b9de0f9c554",
+      "note": "curriculum.novascotia.ca/robots.txt: standard Drupal disallows (/admin/, /search/, /user/...); curriculum pages and /sites/default/files PDFs are not disallowed."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Replacement document (Mathematics Pathways.pdf, December 2025) not fetched",
+      "status": "unresolved",
+      "scope": "successor PDF"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

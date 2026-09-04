@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "census-statistics-in-schools",
+  "version": "site-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "U.S. Census Bureau Statistics in Schools — program page and census.gov policies page retrieved; no copyright statement captured in text",
+  "authority": {
+    "name": "U.S. Census Bureau",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "U.S. Government work (17 U.S.C. §105) presumed",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.census.gov/programs-surveys/sis.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:14Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.census.gov/programs-surveys/sis.html",
+    "contentSha256": "f8cd4aadf93eefbe32ecb68bba54620b0f5b9e49f389966d1bea1e4a5e744017",
+    "contentLength": 308711,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f8cd4aadf93eefbe32ecb68bba54620b0f5b9e49f389966d1bea1e4a5e744017",
+      "sha256": "f8cd4aadf93eefbe32ecb68bba54620b0f5b9e49f389966d1bea1e4a5e744017"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "17 U.S.C. §105 (statutory basis); Census-specific notice not captured",
+    "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title17-section105&num=0&edition=prelim",
+    "snapshot": {
+      "sha256": "134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37",
+      "retrievedAtUtc": "2026-09-01T22:27:03Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37",
+        "sha256": "134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "census.gov robots.txt not fetched"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "SIS activities, data visualizations — contractor/grantee-authored works, licensed third-party text/images, agency seals/insignia (trademark-protected) and any assessment items require item-level determination before any item enters a manifest",
+      "scope": "item level",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.model_training_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

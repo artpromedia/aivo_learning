@@ -1,0 +1,84 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "pglaf-ebook-17161",
+  "version": "pg-ebook-17161-release-2005-11-26",
+  "level": "page_or_item",
+  "title": "Project Gutenberg eBook #17161: Max und Moritz: Eine Bubengeschichte in sieben Streichen — Busch, Wilhelm, 1832-1908 (bibliographic record: 'Public domain in the USA.'; Category Text; language German; Reading ease score: 83.5 (6th grade); subject: Wit and humor); content note: 19th-century dark humour (cruelty/violence in a children's classic) — educator content review before any K-12 use",
+  "authority": {
+    "name": "Project Gutenberg Literary Archive Foundation",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Public domain: author died 1908 (bibliographic record), so the original text is out of copyright in the USA and in life+70 jurisdictions; PG packaging subject to the PG License",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "de",
+  "sourceUrl": "https://www.gutenberg.org/help/copyright.html",
+  "assetUrl": "https://www.gutenberg.org/cache/epub/17161/pg17161.txt",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-02T02:16:46Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.gutenberg.org/cache/epub/17161/pg17161.txt",
+    "contentSha256": "3a529dd732f8063aa009d900b76ceeb82697860a742c7483d313ed3c10c89a4d",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/3a529dd732f8063aa009d900b76ceeb82697860a742c7483d313ed3c10c89a4d",
+      "sha256": "3a529dd732f8063aa009d900b76ceeb82697860a742c7483d313ed3c10c89a4d"
+    },
+    "contentLength": 38156,
+    "mediaType": "text/plain; charset=utf-8",
+    "lastModified": "Fri, 07 Aug 2026 16:00:10 GMT"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "url": "https://www.gutenberg.org/policy/license.html",
+    "snapshot": {
+      "sha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+      "retrievedAtUtc": "2026-09-01T23:09:01Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+        "sha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.gutenberg.org/robots.txt",
+      "snapshotSha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; gutenberg.org robots.txt disallows only /ebooks/search for User-agent *; policy/terms_of_use.html and policy/robot_access.html state the website is for human users and that automated retrieval must use the /robot/harvest endpoint (wget -w 2, 2-second wait) or an rsync mirror; catalog data (pg_catalog.csv) is granted to the public domain; use of the Project Gutenberg name/trademark in redistributed ebooks requires verbatim copies and royalties for paid copies; R4 asset binding: retrievalEvidence + assetUrl = the plain-text asset pg17161.txt fetched once as a bounded validation sample (38,156 bytes raw incl. PG boilerplate, stripped at acquisition) — the digest the CC-11 manifest gate binds (provenance.contentSha256); bibliographic record (fetch key pg-ebook-17161, sha256 b35646fe6a51166b…) on file: Category Text, Release Date Nov 26, 2005, 'Public domain in the USA.'; the text header repeats 'Release date: …'; termsEffectiveFrom basis = that Release Date, the date PG began offering the item under the PG License with the recorded PD status (CC-13 convention; the licence page is undated); if the harvested file's sha256 differs at acquisition the card is re-issued before any decision"
+    },
+    "name": "PD per bibliographic record ('Public domain in the USA.'; author d. 1908); PG boilerplate/trademark excluded; snapshot = PG License page; termsEffectiveFrom = bibrec Release Date (CC-13 convention; licence page undated)",
+    "termsEffectiveFrom": "2005-11-26",
+    "attributionText": "Busch, Wilhelm, 1832-1908. Max und Moritz: Eine Bubengeschichte in sieben Streichen. Project Gutenberg eBook #17161 (public domain in the USA). PG boilerplate removed from the payload."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Project Gutenberg License text and trademark header/footer boilerplate (*** START/END OF THE PROJECT GUTENBERG EBOOK *** blocks and every reference to Project Gutenberg) is not public domain; it must be stripped from the training payload at fetch time (ml/scripts/acquire_licensed_corpus.py strip_pg_boilerplate) and retained only as attribution evidence (see CC-13 card pg-licence-trademark-boilerplate)",
+      "status": "excluded",
+      "scope": "header/footer per ebook",
+      "licenceIdentifier": "custom-terms"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T02:29:26Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": [
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "parentSourceId": "pglaf-public-domain-k12-items-de",
+  "parentVersion": "items-2026-09-01"
+}

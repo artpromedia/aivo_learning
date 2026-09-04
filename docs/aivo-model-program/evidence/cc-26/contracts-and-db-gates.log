@@ -1,0 +1,28 @@
+### contracts + db gates (review-fix round 2, final working tree)
+$ cd packages/aivo-intelligence-contracts && npx tsc && node scripts/generate-json-schemas.mjs && node scripts/generate-json-schemas.mjs --check
+tsc exit=0
+wrote schemas/CurriculumAuthorityResolution.schema.json (byte-identical)
+wrote schemas/AivoTutorTrainingExample.schema.json (byte-identical)
+wrote schemas/CurriculumCrosswalkRecord.schema.json (changed: new dispute-quorum allOf clause)
+JSON Schema artifacts are in sync with src/schema.ts.
+
+$ npx vitest run
+
+ Test Files  19 passed (19)
+      Tests  539 passed (539)
+   Start at  00:04:04
+   Duration  2.29s (transform 1.14s, setup 0ms, import 2.71s, tests 709ms, environment 2ms)
+
+
+$ npx vitest run src/curriculum-crosswalk.test.ts
+ Test Files  1 passed (1)
+      Tests  53 passed (53)
+
+$ npx tsc --noEmit
+exit=0
+
+$ cd packages/db && npx tsc --noEmit -p tsconfig.json
+exit=0
+
+$ repo gate scripts (node scripts/check-curriculum-state-claims.mjs [+ --self-test], check-platform-admin-no-fixtures, check-no-placeholder-exports, check-no-not-wired-exports, check-prod-gaps, check-fabricated-reads)
+all exit=0

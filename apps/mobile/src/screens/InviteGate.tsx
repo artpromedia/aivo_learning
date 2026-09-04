@@ -5,7 +5,8 @@ import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/the
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { previewInvite, requestNewInvite, type InvitePreview, type InviteReason } from "@mobile/auth";
-import { maskEmail, UNAVAILABLE_TITLE, UNAVAILABLE_BODY } from "@mobile/inviteGateModel";
+import { maskEmail, inviteHoldDisposition, UNAVAILABLE_TITLE, UNAVAILABLE_BODY } from "@mobile/inviteGateModel";
+import { clearPendingInviteToken } from "@mobile/pendingLink";
 import { apiUrl } from "@/lib/api/wire/base";
 
 export { maskEmail } from "@mobile/inviteGateModel";
@@ -46,6 +47,13 @@ export function InviteGate({
       onIdentityInvite(r.invite);
       return;
     }
+    // A terminal token (malformed/unknown/expired/consumed/revoked) must not
+    // reappear as a gate on the next launch: settle the PERSISTED hold the
+    // moment the outcome is named. The in-memory token stays for THIS gate
+    // only — request-new still needs it — and dismissal drops that too.
+    // Transient outcomes (offline/server error/rate limit) keep the hold so a
+    // relaunch can retry. Never a global wipe: exactly one record.
+    if (inviteHoldDisposition(r.reason) === "clear_hold") void clearPendingInviteToken();
     if (r.reason === "collaboration") {
       setState({ k: "signin", maskedEmail: null });
       return;
@@ -77,6 +85,12 @@ export function InviteGate({
           <View style={s.center} testID="auth-invite-gate-probing" accessibilityRole="summary" accessibilityLiveRegion="polite">
             <ActivityIndicator color={C.primary} />
             <Text style={s.body}>{t("probing")}</Text>
+            {/* Doc 04: the ONE universal back action exists in EVERY branch —
+                the probe may hang, and the learner must never be trapped
+                behind it. Same id, same dismissal semantics, always last. */}
+            <Pressable onPress={onBack} accessibilityRole="button" testID="auth-invite-back-to-sign-in" style={s.ghost}>
+              <Text style={s.ghostText}>{t("returnToSignIn")}</Text>
+            </Pressable>
           </View>
         ) : state.k === "identity" ? (
           // The caller swaps in WelcomeAccept on this callback; this is the one-frame
@@ -97,7 +111,7 @@ export function InviteGate({
                 <Text style={s.ctaText}>{t("signInCta")}</Text>
               </LinearGradient>
             </Pressable>
-            <Pressable onPress={onBack} accessibilityRole="button" style={s.ghost}>
+            <Pressable onPress={onBack} accessibilityRole="button" testID="auth-invite-back-to-sign-in" style={s.ghost}>
               <Text style={s.ghostText}>{t("returnToSignIn")}</Text>
             </Pressable>
             <View style={s.note}>
@@ -138,7 +152,7 @@ export function InviteGate({
               <Text style={s.error} accessibilityLiveRegion="assertive">{t("requestFailed")}</Text>
             ) : null}
 
-            <Pressable onPress={onBack} accessibilityRole="button" testID="auth-invite-gate-home" style={s.ghost}>
+            <Pressable onPress={onBack} accessibilityRole="button" testID="auth-invite-back-to-sign-in" style={s.ghost}>
               <Text style={s.ghostText}>{t("returnToSignIn")}</Text>
             </Pressable>
             <Pressable onPress={() => void Linking.openURL(apiUrl("/help/invitations")).catch(() => {})}

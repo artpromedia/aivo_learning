@@ -15,6 +15,8 @@
   "dependencies": {
     "@aivo/admin-contracts": "workspace:*",
     "@aivo/design-tokens": "workspace:*",
+    "@aivo/i18n-contract": "workspace:*",
+    "@aivo/language-picker": "workspace:*",
     "@aivo/overlay-kit": "workspace:*",
     "@aivo/security": "workspace:*",
     "@aivo/state-contract": "workspace:*",
@@ -22,6 +24,7 @@
     "jose": "^6.0.11",
     "lucide-react": "^0.469.0",
     "next": "^15.5.0",
+    "next-intl": "^3.26.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zod": "^3.25.76"

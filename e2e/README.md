@@ -33,6 +33,7 @@ npx playwright test --project=api           # HTTP suite (no browser binaries)
 npx playwright install chromium             # once, for the UI journeys
 npx playwright test --project=ui-chromium   # real-browser UI-login journeys
 npx playwright test                         # both hermetic projects
+npm run typecheck                           # tsc over specs/utils/configs (DOM lib + ESM resolution; CI gate)
 
 # exact-SHA journeys against a deployment (what deploy-staging.yml runs):
 E2E_BASE_URL=https://staging.aivolearning.com \
@@ -94,6 +95,24 @@ E2E_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --project=ui-chr
 The server auto-migrates + seeds the demo tenant (`tenant-demo`) on first request, so the seeded
 roster (`liam`, `maya`, …) is queryable. Auth cookies are minted in `utils/session.ts` to match the
 BFF's `aivo_session` format exactly.
+
+### Database isolation (PGlite namespaces)
+
+The BFF's PGlite data directory is resolved by `utils/db-namespace.ts`:
+
+- **Local default** (nothing set): `e2e/.aivo-e2e-data` — one warm database across runs, the
+  migrate+seed cost paid once. `rm -rf .aivo-e2e-data` resets it.
+- **`E2E_DB_NAMESPACE=<name>`**: an isolated database under `e2e/.aivo-e2e-runs/<name>`,
+  auto-migrated and seeded on first request. CI assigns one per Playwright invocation
+  (`<run_id>-<run_attempt>-<step-id>`), so no shard can inherit mutable rows from another —
+  the durable account-language row is the proven contamination case
+  (`docs/e2e/teacher-locale-contamination-reproduction.md`).
+- **`PGLITE_DATA_DIR=<path>`**: an exact directory, wins over both.
+
+State is server-side: closing a browser context does not reset a database row. A test that
+MUTATES durable per-user state (e.g. account language) must own a dedicated actor and/or
+restore through the canonical API — see `utils/locale-fixture.ts` for the language contract
+helpers and `tests/ui/locale-actor-isolation.ui.spec.ts` for the guarded invariant.
 
 ## Coverage
 

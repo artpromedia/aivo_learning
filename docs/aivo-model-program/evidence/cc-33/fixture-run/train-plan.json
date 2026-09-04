@@ -1,0 +1,43 @@
+{
+  "contract": {
+    "contractVersion": "kt-policy-data-contract/1.0.0",
+    "featureVersion": "aivo-policy-features/2.0.0",
+    "maxOutcomeWindowSeconds": 604800.0,
+    "minCandidates": 2,
+    "requireOutcomeWindow": true,
+    "requirePinnedVersions": true,
+    "requirePropensitySource": true
+  },
+  "dataOrigin": "synthetic",
+  "datasetDigest": "sha256:6a3886d0dc0710bf25cc3dd70d3d2d2cdf3905a11219aeb8cc40e0654b504e8f",
+  "datasetManifestDigest": "sha256:a46822e67f97e53415bfddb84a89064c055fead569073fc107b0a64eca125d97",
+  "execute": true,
+  "executePosture": "admissible",
+  "kind": "aivo.policy-train-plan/1",
+  "modelId": "aivo-policy",
+  "opeAdmissible": 240,
+  "plannedAt": "2026-09-02T12:37:54Z",
+  "releaseId": "aivo_policy_logged_decisions/fx-policy-logged-decisions/1.0.0",
+  "releaseManifestDigest": "sha256:c15c653492330da9efb7e0f5ced2135c205b59d6aeb02dec862348d31190ded8",
+  "rewardConfigApproval": "SYNTHETIC_TEST",
+  "rewardConfigDigest": "sha256:db42a6b936791f72023699dab30c838023009815b9c6793f6f97e0bf8d10f6a3",
+  "rewardConfigVersion": "aivo-policy-reward/fixture-1",
+  "sharePropensityOne": 0.0,
+  "splitDigest": "sha256:09c47af2e0c0bf72c079831333d1080fbf48e2b344d2b8b92f3dee2ff236c696",
+  "trainingConfig": {
+    "baselineTemperature": 1.0,
+    "clip": 10.0,
+    "entropy": 0.01,
+    "epochs": 40,
+    "evalFraction": 0.2,
+    "gapSeconds": 0.0,
+    "hidden": 8,
+    "l2": 0.001,
+    "learnerDisjoint": true,
+    "learningRate": 0.05,
+    "outcomeClosure": true,
+    "seed": 7,
+    "tenantDisjoint": false,
+    "trainer": "aivo-policy-trainer/2.0.0"
+  }
+}

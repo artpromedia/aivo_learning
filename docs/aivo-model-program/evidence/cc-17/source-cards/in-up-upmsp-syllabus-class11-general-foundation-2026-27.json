@@ -1,0 +1,84 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-up-upmsp-syllabus-class11-general-foundation-2026-27",
+  "version": "2026-27",
+  "level": "document",
+  "parentSourceId": "in-up-upmsp-syllabus-2026-27",
+  "parentVersion": "2026-27",
+  "title": "UP Board syllabus PDF — 'सामान्य आधारिक विषय, कक्षा 11 (व्यावसायिक वर्ग) — शैक्षिक सत्र 2026-27' (201-General-Foundation-subject-Class-11.pdf, 4 pages, 152,102 bytes, Last-Modified 2026-06-03; legacy Devanagari font; no in-document copyright notice found)",
+  "authority": {
+    "name": "Uttar Pradesh Madhyamik Shiksha Parishad (UP Board)",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "Uttar Pradesh Madhyamik Shiksha Parishad",
+  "jurisdictionPath": [
+    "IN",
+    "IN-UP"
+  ],
+  "language": "hi-IN",
+  "sourceUrl": "https://upmsp.edu.in/Board_Syllabus.aspx",
+  "assetUrl": "https://upmsp.edu.in/Downloads/Syllabus/Class-11-Trade/201-General-Foundation-subject-Class-11.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-02T00:06:22Z",
+    "httpStatus": 200,
+    "finalUrl": "https://upmsp.edu.in/Downloads/Syllabus/Class-11-Trade/201-General-Foundation-subject-Class-11.pdf",
+    "contentSha256": "af3048f4f851b6fc5c300b8c77b937acbff8d2ae898d25a40cfa65545b647361",
+    "contentLength": 152102,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-up-upmsp-syllabus-class11-general-foundation-pdf",
+      "sha256": "af3048f4f851b6fc5c300b8c77b937acbff8d2ae898d25a40cfa65545b647361"
+    },
+    "etag": "\"2d87fb9ef3dc1:0\"",
+    "lastModified": "Wed, 03 Jun 2026 04:04:13 GMT",
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No in-document notice; AI training reserved via robots Content-Signal",
+    "url": "https://upmsp.edu.in/robots.txt",
+    "snapshot": {
+      "sha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101",
+      "retrievedAtUtc": "2026-09-01T23:45:54Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-up-upmsp-robots",
+        "sha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "prohibited",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "url": "https://upmsp.edu.in/robots.txt",
+      "snapshotSha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101",
+      "note": "robots.txt (HTTP 200) carries Cloudflare Content-Signal 'search=yes,ai-train=no,use=reference' and 'User-agent: ClaudeBot / Disallow: /' (also GPTBot, CCBot, Google-Extended, ...)"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_prohibited",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

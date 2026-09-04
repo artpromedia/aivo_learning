@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "qa-npc-open-data-platform-licence",
+  "version": "2025",
+  "level": "collection",
+  "title": "CONTEXT ONLY — State of Qatar Open Data Platform (data.gov.qa, National Planning Council) 'Open Data License' page: 'based on the Creative Commons Attribution 4.0 International (CC BY 4.0) license, allowing users to access, download, analyze, modify, and reuse open data for both commercial and non-commercial purposes, provided that proper attribution ... is maintained'; full licence PDF on npc.qa not retrievable (TLS chain failure); applies to platform DATASETS only, not MoEHE curriculum documen",
+  "authority": {
+    "name": "National Planning Council (State of Qatar) — Open Data Platform",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "State of Qatar (publishing government entity per dataset)",
+  "jurisdictionPath": [
+    "QA"
+  ],
+  "language": "en-QA",
+  "additionalLanguages": [
+    "ar-QA"
+  ],
+  "sourceUrl": "https://www.data.gov.qa/pages/homepage/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:43:06Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.data.gov.qa/pages/homepage/",
+    "contentSha256": "21e665bb19608638ea9a24f51df5b2c2f0249343a92724e418f7b466332d7ae9",
+    "contentLength": 97317,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/qa-opendata-home",
+      "sha256": "21e665bb19608638ea9a24f51df5b2c2f0249343a92724e418f7b466332d7ae9"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Qatar Open Data License (national licence 'based on' CC BY 4.0 with additional 'responsibilities, limitations, and conditions' and 'exclusions' defined in a PDF not retrievable here)",
+    "url": "https://www.data.gov.qa/pages/license/annexes",
+    "snapshot": {
+      "sha256": "2969557f6b48e2038c273a3f4434b539a38179ad25bbc70323706d31c8dc6f01",
+      "retrievedAtUtc": "2026-09-01T23:55:11Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/qa-opendata-licence",
+        "sha256": "2969557f6b48e2038c273a3f4434b539a38179ad25bbc70323706d31c8dc6f01"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.data.gov.qa/pages/terms-of-use/",
+      "snapshotSha256": "2c259c937d2d35f95d87b1035744c42683a4b534366f1b908da2a8ae09e3718b",
+      "note": "Terms-of-use page retrieved HTTP 200 (Angular-rendered; operative text not legible to curl); no robots.txt fetched; platform API terms not located"
+    },
+    "attributionText": "Attribution to the data source as required by the Qatar Open Data License (exact wording in the licence PDF, not retrieved)"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Licence exclusions and limitations are defined only in the full licence PDF (npc.qa) which could not be retrieved; personal-data and third-party exclusions unknown",
+      "status": "unresolved",
+      "scope": "all datasets"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

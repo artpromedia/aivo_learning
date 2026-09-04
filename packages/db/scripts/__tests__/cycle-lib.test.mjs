@@ -29,6 +29,7 @@ test("resolveBaseline: explicit baseline pins the window exactly", () => {
   assert.equal(r.baseline, 3);
   assert.equal(r.window, 2);
   assert.deepEqual(r.newTags, ["0004", "0005"]);
+  assert.deepEqual(r.windowTags, ["0004", "0005"]);
 });
 
 test("resolveBaseline: explicit 0 rolls the whole chain", () => {
@@ -56,6 +57,8 @@ test("resolveBaseline: enforces the minimum window when no new migrations", () =
   });
   assert.equal(r.window, 4);
   assert.equal(r.baseline, 6);
+  assert.deepEqual(r.newTags, []);
+  assert.deepEqual(r.windowTags, ["m6", "m7", "m8", "m9"]);
 });
 
 test("resolveBaseline: window never exceeds the chain length", () => {

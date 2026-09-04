@@ -1,0 +1,1136 @@
+{
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T21:54:17Z",
+  "commands": [
+    "cd services/model-serving-svc && env -u DATABASE_URL python -m pytest -q tests/test_workload_identity.py tests/test_auth_negative_suite.py tests/test_shared_state_ddl.py --junitxml=<nodb.junit.xml>",
+    "cd services/model-serving-svc && DATABASE_URL=<local throwaway DB aivo_cc05_registry> python -m pytest -q tests/test_shared_state_db.py --junitxml=<db.junit.xml>"
+  ],
+  "harness": "no-DB suites: app booted with AIVO_ENV=production MODEL_SERVING_AUTH_MODE=identity, a mounted trust document + JWKS from a per-session fixture issuer (tests/workload_identity_testkit.py), DATABASE_URL set to a placeholder with the engine disabled (replay store and runtime kill switch PROCESS-LOCAL, disclosed on every audit line, /health and kill-switch responses); DB suite: two IdentityState/KillSwitchState instances sharing one real PostgreSQL 16 registry = two gateway replicas. No cluster, no real issuer.",
+  "totals": {
+    "tests": 135,
+    "passed": 135,
+    "failed": 0,
+    "skipped": 0
+  },
+  "missingExpectedTests": [],
+  "byCategory": {
+    "missing token": {
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_missing_and_malformed_authorization",
+        "test_missing_token_is_401"
+      ]
+    },
+    "static token in production after cutover": {
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_static_mode_cannot_even_boot_in_production",
+        "test_static_mode_is_refused_in_production_per_request",
+        "test_static_token_after_sunset_in_dual_mode_is_refused",
+        "test_static_token_is_refused_in_identity_mode",
+        "test_static_token_is_refused_in_production_after_cutover"
+      ]
+    },
+    "dual-mode acceptance during migration window": {
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_dual_mode_accepts_both_during_the_window_and_only_identity_after",
+        "test_dual_mode_accepts_static_and_identity_during_the_window",
+        "test_dual_mode_anonymous_reads_end_with_the_static_window",
+        "test_dual_mode_in_production_requires_a_sunset",
+        "test_dual_mode_in_production_without_a_sunset_refuses_static"
+      ]
+    },
+    "privilege escalation": {
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_campaign_runner_identity_is_narrow",
+        "test_deployment_identity_cannot_invoke_unless_separately_granted",
+        "test_privilege_escalation_invoke_identity_cannot_mint_its_way_up",
+        "test_privilege_escalation_invoke_identity_cannot_mutate",
+        "test_register_and_promote_are_distinct_scopes",
+        "test_rollback_and_kill_switch_scopes"
+      ]
+    },
+    "wrong audience / wrong scope": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_unknown_subject_is_refused",
+        "test_wrong_audience_is_refused",
+        "test_wrong_audience_is_refused_even_for_a_granted_subject"
+      ]
+    },
+    "confused deputy": {
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_confused_deputy_token_for_ai_svc_audience_is_refused",
+        "test_confused_deputy_token_for_another_service_is_refused"
+      ]
+    },
+    "expired": {
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_expired_token_is_refused",
+        "test_expired_token_is_refused_beyond_clock_skew"
+      ]
+    },
+    "not-yet-valid": {
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_not_yet_valid_token_is_refused",
+        "test_overlong_ttl_is_refused",
+        "test_token_issued_in_the_future_is_refused"
+      ]
+    },
+    "replay (same jti twice)": {
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_replay_cache_is_bounded_and_fails_closed",
+        "test_replay_same_jti_twice_is_refused_for_single_use_scopes",
+        "test_replay_same_jti_twice_on_a_single_use_operation",
+        "test_reusable_scope_token_is_accepted_repeatedly_within_its_lifetime",
+        "test_scope_policy_can_make_invoke_single_use",
+        "test_single_use_operation_without_jti_is_refused",
+        "test_single_use_scope_requires_a_jti"
+      ]
+    },
+    "replay inside the clock-skew grace (review P1)": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_registry_store_keeps_a_jti_until_the_skew_deadline_then_prunes",
+        "test_single_use_token_cannot_be_replayed_inside_the_clock_skew_grace"
+      ]
+    },
+    "replay across replicas \u2014 registry store on real PostgreSQL (review P1)": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_consumed_jti_is_refused_on_every_replica",
+        "test_http_single_use_token_consumed_by_the_app_is_refused_on_another_replica",
+        "test_process_local_replay_store_is_disclosed"
+      ]
+    },
+    "kill switch \u2014 every replica (review P1)": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_http_kill_switch_over_the_registry_reaches_a_second_replica",
+        "test_kill_switch_engaged_by_ops_identity_stops_inference",
+        "test_kill_switch_engaged_on_one_replica_stops_inference_on_every_replica"
+      ]
+    },
+    "shared-state fail-closed and disclosure": {
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_db_error_classification",
+        "test_forward_ddl_is_idempotent_and_down_drops_every_object",
+        "test_health_and_kill_switch_disclose_process_local_state",
+        "test_kill_switch_store_failure_is_disclosed_never_claimed",
+        "test_last_known_kill_switch_state_is_served_only_within_the_staleness_bound",
+        "test_migration_files_match_the_module_ddl",
+        "test_probe_without_a_registry_is_process_local_and_says_so",
+        "test_unavailable_store_refuses_single_use_operations",
+        "test_unprovisioned_kill_switch_store_keeps_the_env_lever_and_is_reported",
+        "test_unprovisioned_store_refuses_single_use_operations_and_is_reported"
+      ]
+    },
+    "unsigned / alg=none": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_hs256_key_confusion_with_the_public_key_is_refused",
+        "test_unsigned_alg_none_token_is_refused"
+      ]
+    },
+    "tampered signature / claims": {
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_critical_header_extension_and_wrong_typ_are_refused",
+        "test_malformed_tokens_are_refused",
+        "test_tampered_claims_are_refused",
+        "test_tampered_payload_and_signature_are_refused",
+        "test_tampered_signature_is_refused",
+        "test_testkit_signatures_verify_and_tampering_fails",
+        "test_token_signed_by_an_unpublished_key_is_refused",
+        "test_verifier_matches_openssl_known_answers"
+      ]
+    },
+    "rotation without downtime": {
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_es256_jwt_svid_shaped_token_is_accepted",
+        "test_jwks_fetch_failure_keeps_last_good_keys",
+        "test_key_rotation_overlap_then_retirement",
+        "test_rotation_without_downtime",
+        "test_unknown_kid_refresh_is_rate_limited"
+      ]
+    },
+    "JWKS refresh rate-limiting and event-loop safety (review P1)": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_initial_jwks_load_failure_is_rate_limited_and_fails_closed",
+        "test_periodic_refresh_with_the_issuer_down_is_rate_limited",
+        "test_scope_dependency_runs_in_the_threadpool"
+      ]
+    },
+    "revocation": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_grant_removal_takes_effect_without_restart",
+        "test_revocation_of_jti_subject_and_kid",
+        "test_revocation_takes_effect_without_restart"
+      ]
+    },
+    "unsigned headers never trusted": {
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_spoofed_identity_headers_are_ignored",
+        "test_unsigned_identity_headers_are_ignored"
+      ]
+    },
+    "read scope": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_read_routes_open_in_legacy_modes_but_scoped_in_identity_mode",
+        "test_read_routes_require_the_read_scope_in_identity_mode",
+        "test_read_routes_stay_open_in_legacy_modes"
+      ]
+    },
+    "secrets never in logs": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_audit_log_records_decisions_without_bearer_material",
+        "test_no_bearer_material_ever_reaches_the_logs",
+        "test_principal_audit_view_carries_no_secrets"
+      ]
+    },
+    "trust-document errors not disclosed to callers (review P2)": {
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_trust_document_problems_are_not_disclosed_to_the_caller"
+      ]
+    },
+    "other (positive paths, trust-document validation, preflight, modes)": {
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "missing": [],
+      "testNames": [
+        "test_cli_scopes_and_trust_check",
+        "test_es256_token_is_accepted",
+        "test_health_stays_open_and_reports_auth_mode",
+        "test_identity_mode_without_trust_is_closed_not_open",
+        "test_invoke_identity_passes_the_gate_for_inference",
+        "test_jwks_parsing_is_fail_closed",
+        "test_k8s_claim_block_must_agree_with_subject",
+        "test_missing_required_claims_are_refused",
+        "test_parse_sunset_requires_an_aware_timestamp",
+        "test_static_mode_outside_production_accepts_the_shared_token",
+        "test_static_mode_unset_credential_fails_closed",
+        "test_trust_check_reports_keys_and_posture",
+        "test_trust_document_validation_is_fail_closed",
+        "test_unknown_issuer_is_refused",
+        "test_unknown_mode_fails_closed",
+        "test_valid_k8s_projected_token_is_accepted_for_invoke"
+      ]
+    }
+  },
+  "results": [
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_missing_token_is_401[invoke-POST-/api/model-serving/v1/aivo-embed/invoke-body0]",
+      "status": "PASS",
+      "timeSeconds": 1.091
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_missing_token_is_401[shadow-POST-/api/model-serving/v1/aivo-embed/shadow-invoke-body1]",
+      "status": "PASS",
+      "timeSeconds": 0.011
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_missing_token_is_401[register-POST-/api/model-serving/internal/deployments-body2]",
+      "status": "PASS",
+      "timeSeconds": 0.012
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_missing_token_is_401[promote-POST-/api/model-serving/internal/deployments-body3]",
+      "status": "PASS",
+      "timeSeconds": 0.01
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_missing_token_is_401[rollback-POST-/api/model-serving/internal/deployments/dep_x/rollback-None]",
+      "status": "PASS",
+      "timeSeconds": 0.009
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_missing_token_is_401[kill-switch-POST-/api/model-serving/internal/kill-switch-body5]",
+      "status": "PASS",
+      "timeSeconds": 0.009
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_missing_token_is_401[program.govern-POST-/api/model-serving/internal/model-program/sources-body6]",
+      "status": "PASS",
+      "timeSeconds": 0.034
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_missing_token_is_401[campaign.run-POST-/api/model-serving/internal/model-program/campaigns/claim-body7]",
+      "status": "PASS",
+      "timeSeconds": 0.01
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_static_token_is_refused_in_production_after_cutover",
+      "status": "PASS",
+      "timeSeconds": 0.02
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_static_mode_cannot_even_boot_in_production",
+      "status": "PASS",
+      "timeSeconds": 0.011
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_static_token_after_sunset_in_dual_mode_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.039
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_dual_mode_accepts_static_and_identity_during_the_window",
+      "status": "PASS",
+      "timeSeconds": 0.042
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_dual_mode_in_production_without_a_sunset_refuses_static",
+      "status": "PASS",
+      "timeSeconds": 0.008
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_invoke_identity_passes_the_gate_for_inference",
+      "status": "PASS",
+      "timeSeconds": 0.041
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mutate[register-POST-/api/model-serving/internal/deployments-body0]",
+      "status": "PASS",
+      "timeSeconds": 0.036
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mutate[promote-POST-/api/model-serving/internal/deployments-body1]",
+      "status": "PASS",
+      "timeSeconds": 0.036
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mutate[rollback-POST-/api/model-serving/internal/deployments/dep_x/rollback-None]",
+      "status": "PASS",
+      "timeSeconds": 0.036
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mutate[kill-switch-POST-/api/model-serving/internal/kill-switch-body3]",
+      "status": "PASS",
+      "timeSeconds": 0.037
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mutate[program.govern-POST-/api/model-serving/internal/model-program/sources-body4]",
+      "status": "PASS",
+      "timeSeconds": 0.036
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mutate[campaign.run-POST-/api/model-serving/internal/model-program/campaigns/claim-body5]",
+      "status": "PASS",
+      "timeSeconds": 0.038
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_deployment_identity_cannot_invoke_unless_separately_granted",
+      "status": "PASS",
+      "timeSeconds": 0.07
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_register_and_promote_are_distinct_scopes",
+      "status": "PASS",
+      "timeSeconds": 0.132
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_rollback_and_kill_switch_scopes",
+      "status": "PASS",
+      "timeSeconds": 0.096
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_kill_switch_engaged_by_ops_identity_stops_inference",
+      "status": "PASS",
+      "timeSeconds": 0.163
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_campaign_runner_identity_is_narrow",
+      "status": "PASS",
+      "timeSeconds": 0.072
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_wrong_audience_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.067
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_confused_deputy_token_for_ai_svc_audience_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.069
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_expired_token_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.036
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_not_yet_valid_token_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.046
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_replay_same_jti_twice_on_a_single_use_operation",
+      "status": "PASS",
+      "timeSeconds": 0.089
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_single_use_token_cannot_be_replayed_inside_the_clock_skew_grace",
+      "status": "PASS",
+      "timeSeconds": 0.07
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_single_use_operation_without_jti_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.036
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_unsigned_alg_none_token_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.008
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_tampered_signature_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.035
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_tampered_claims_are_refused",
+      "status": "PASS",
+      "timeSeconds": 0.036
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_token_signed_by_an_unpublished_key_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.609
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_rotation_without_downtime",
+      "status": "PASS",
+      "timeSeconds": 1.014
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_es256_jwt_svid_shaped_token_is_accepted",
+      "status": "PASS",
+      "timeSeconds": 0.015
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_revocation_takes_effect_without_restart",
+      "status": "PASS",
+      "timeSeconds": 0.068
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_spoofed_identity_headers_are_ignored",
+      "status": "PASS",
+      "timeSeconds": 0.038
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_read_routes_require_the_read_scope_in_identity_mode",
+      "status": "PASS",
+      "timeSeconds": 0.254
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_read_routes_stay_open_in_legacy_modes",
+      "status": "PASS",
+      "timeSeconds": 0.01
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_dual_mode_anonymous_reads_end_with_the_static_window",
+      "status": "PASS",
+      "timeSeconds": 0.135
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_health_stays_open_and_reports_auth_mode",
+      "status": "PASS",
+      "timeSeconds": 0.007
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_health_and_kill_switch_disclose_process_local_state",
+      "status": "PASS",
+      "timeSeconds": 0.074
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_trust_document_problems_are_not_disclosed_to_the_caller",
+      "status": "PASS",
+      "timeSeconds": 0.035
+    },
+    {
+      "file": "tests/test_auth_negative_suite.py",
+      "test": "test_no_bearer_material_ever_reaches_the_logs",
+      "status": "PASS",
+      "timeSeconds": 0.099
+    },
+    {
+      "file": "tests/test_shared_state_ddl.py",
+      "test": "test_migration_files_match_the_module_ddl",
+      "status": "PASS",
+      "timeSeconds": 0.0
+    },
+    {
+      "file": "tests/test_shared_state_ddl.py",
+      "test": "test_forward_ddl_is_idempotent_and_down_drops_every_object",
+      "status": "PASS",
+      "timeSeconds": 0.0
+    },
+    {
+      "file": "tests/test_shared_state_ddl.py",
+      "test": "test_db_error_classification",
+      "status": "PASS",
+      "timeSeconds": 0.0
+    },
+    {
+      "file": "tests/test_shared_state_ddl.py",
+      "test": "test_probe_without_a_registry_is_process_local_and_says_so",
+      "status": "PASS",
+      "timeSeconds": 0.0
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_verifier_matches_openssl_known_answers",
+      "status": "PASS",
+      "timeSeconds": 0.212
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_testkit_signatures_verify_and_tampering_fails",
+      "status": "PASS",
+      "timeSeconds": 0.043
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_jwks_parsing_is_fail_closed",
+      "status": "PASS",
+      "timeSeconds": 0.001
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_valid_k8s_projected_token_is_accepted_for_invoke",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_es256_token_is_accepted",
+      "status": "PASS",
+      "timeSeconds": 0.007
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mutate[binding.register]",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mutate[promote]",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mutate[rollback]",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mutate[kill-switch]",
+      "status": "PASS",
+      "timeSeconds": 0.03
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mutate[program.govern]",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mint_its_way_up[binding.register]",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mint_its_way_up[promote]",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mint_its_way_up[rollback]",
+      "status": "PASS",
+      "timeSeconds": 0.04
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mint_its_way_up[kill-switch]",
+      "status": "PASS",
+      "timeSeconds": 0.147
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_privilege_escalation_invoke_identity_cannot_mint_its_way_up[program.govern]",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_deployment_identity_cannot_invoke_unless_separately_granted",
+      "status": "PASS",
+      "timeSeconds": 0.11
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_wrong_audience_is_refused_even_for_a_granted_subject",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_confused_deputy_token_for_another_service_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.083
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_unknown_subject_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_unknown_issuer_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.028
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_k8s_claim_block_must_agree_with_subject",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_expired_token_is_refused_beyond_clock_skew",
+      "status": "PASS",
+      "timeSeconds": 0.03
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_not_yet_valid_token_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_token_issued_in_the_future_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_overlong_ttl_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_missing_required_claims_are_refused[exp]",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_missing_required_claims_are_refused[iat]",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_missing_required_claims_are_refused[sub]",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_missing_required_claims_are_refused[aud]",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_replay_same_jti_twice_is_refused_for_single_use_scopes",
+      "status": "PASS",
+      "timeSeconds": 0.055
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_single_use_scope_requires_a_jti",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_reusable_scope_token_is_accepted_repeatedly_within_its_lifetime",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_scope_policy_can_make_invoke_single_use",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_single_use_token_cannot_be_replayed_inside_the_clock_skew_grace",
+      "status": "PASS",
+      "timeSeconds": 0.057
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_replay_cache_is_bounded_and_fails_closed",
+      "status": "PASS",
+      "timeSeconds": 0.0
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_process_local_replay_store_is_disclosed",
+      "status": "PASS",
+      "timeSeconds": 0.056
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_unsigned_alg_none_token_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.162
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_hs256_key_confusion_with_the_public_key_is_refused",
+      "status": "PASS",
+      "timeSeconds": 0.002
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_tampered_payload_and_signature_are_refused",
+      "status": "PASS",
+      "timeSeconds": 0.51
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_malformed_tokens_are_refused[]",
+      "status": "PASS",
+      "timeSeconds": 0.002
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_malformed_tokens_are_refused[abc]",
+      "status": "PASS",
+      "timeSeconds": 0.001
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_malformed_tokens_are_refused[a.b]",
+      "status": "PASS",
+      "timeSeconds": 0.001
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_malformed_tokens_are_refused[a.b.c.d]",
+      "status": "PASS",
+      "timeSeconds": 0.002
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_malformed_tokens_are_refused[!!!.###.$$$]",
+      "status": "PASS",
+      "timeSeconds": 0.001
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_malformed_tokens_are_refused[eyJhbGciOiJSUzI1NiJ9..sig]",
+      "status": "PASS",
+      "timeSeconds": 0.001
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_malformed_tokens_are_refused[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+      "status": "PASS",
+      "timeSeconds": 0.002
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_critical_header_extension_and_wrong_typ_are_refused",
+      "status": "PASS",
+      "timeSeconds": 0.08
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_key_rotation_overlap_then_retirement",
+      "status": "PASS",
+      "timeSeconds": 0.056
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_unknown_kid_refresh_is_rate_limited",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_jwks_fetch_failure_keeps_last_good_keys",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_periodic_refresh_with_the_issuer_down_is_rate_limited",
+      "status": "PASS",
+      "timeSeconds": 0.162
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_initial_jwks_load_failure_is_rate_limited_and_fails_closed",
+      "status": "PASS",
+      "timeSeconds": 0.03
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_scope_dependency_runs_in_the_threadpool",
+      "status": "PASS",
+      "timeSeconds": 0.0
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_revocation_of_jti_subject_and_kid",
+      "status": "PASS",
+      "timeSeconds": 0.115
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_grant_removal_takes_effect_without_restart",
+      "status": "PASS",
+      "timeSeconds": 0.056
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_unsigned_identity_headers_are_ignored",
+      "status": "PASS",
+      "timeSeconds": 0.056
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_static_mode_is_refused_in_production_per_request",
+      "status": "PASS",
+      "timeSeconds": 0.002
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_static_token_is_refused_in_identity_mode",
+      "status": "PASS",
+      "timeSeconds": 0.001
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_static_mode_outside_production_accepts_the_shared_token",
+      "status": "PASS",
+      "timeSeconds": 0.028
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_static_mode_unset_credential_fails_closed",
+      "status": "PASS",
+      "timeSeconds": 0.002
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_dual_mode_accepts_both_during_the_window_and_only_identity_after",
+      "status": "PASS",
+      "timeSeconds": 0.056
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_dual_mode_in_production_requires_a_sunset",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_unknown_mode_fails_closed",
+      "status": "PASS",
+      "timeSeconds": 0.028
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_identity_mode_without_trust_is_closed_not_open",
+      "status": "PASS",
+      "timeSeconds": 0.055
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_dual_mode_anonymous_reads_end_with_the_static_window",
+      "status": "PASS",
+      "timeSeconds": 0.046
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_trust_document_problems_are_not_disclosed_to_the_caller",
+      "status": "PASS",
+      "timeSeconds": 0.028
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_read_routes_open_in_legacy_modes_but_scoped_in_identity_mode",
+      "status": "PASS",
+      "timeSeconds": 0.055
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_missing_and_malformed_authorization",
+      "status": "PASS",
+      "timeSeconds": 0.002
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_trust_document_validation_is_fail_closed",
+      "status": "PASS",
+      "timeSeconds": 0.001
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_parse_sunset_requires_an_aware_timestamp",
+      "status": "PASS",
+      "timeSeconds": 0.0
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_audit_log_records_decisions_without_bearer_material",
+      "status": "PASS",
+      "timeSeconds": 0.056
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_principal_audit_view_carries_no_secrets",
+      "status": "PASS",
+      "timeSeconds": 0.029
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_trust_check_reports_keys_and_posture",
+      "status": "PASS",
+      "timeSeconds": 0.002
+    },
+    {
+      "file": "tests/test_workload_identity.py",
+      "test": "test_cli_scopes_and_trust_check",
+      "status": "PASS",
+      "timeSeconds": 0.003
+    },
+    {
+      "file": "tests/test_shared_state_db.py",
+      "test": "test_consumed_jti_is_refused_on_every_replica",
+      "status": "PASS",
+      "timeSeconds": 0.083
+    },
+    {
+      "file": "tests/test_shared_state_db.py",
+      "test": "test_registry_store_keeps_a_jti_until_the_skew_deadline_then_prunes",
+      "status": "PASS",
+      "timeSeconds": 0.006
+    },
+    {
+      "file": "tests/test_shared_state_db.py",
+      "test": "test_unprovisioned_store_refuses_single_use_operations_and_is_reported",
+      "status": "PASS",
+      "timeSeconds": 0.075
+    },
+    {
+      "file": "tests/test_shared_state_db.py",
+      "test": "test_unavailable_store_refuses_single_use_operations",
+      "status": "PASS",
+      "timeSeconds": 0.033
+    },
+    {
+      "file": "tests/test_shared_state_db.py",
+      "test": "test_kill_switch_engaged_on_one_replica_stops_inference_on_every_replica",
+      "status": "PASS",
+      "timeSeconds": 0.009
+    },
+    {
+      "file": "tests/test_shared_state_db.py",
+      "test": "test_kill_switch_store_failure_is_disclosed_never_claimed",
+      "status": "PASS",
+      "timeSeconds": 0.003
+    },
+    {
+      "file": "tests/test_shared_state_db.py",
+      "test": "test_last_known_kill_switch_state_is_served_only_within_the_staleness_bound",
+      "status": "PASS",
+      "timeSeconds": 0.004
+    },
+    {
+      "file": "tests/test_shared_state_db.py",
+      "test": "test_unprovisioned_kill_switch_store_keeps_the_env_lever_and_is_reported",
+      "status": "PASS",
+      "timeSeconds": 0.004
+    },
+    {
+      "file": "tests/test_shared_state_db.py",
+      "test": "test_http_kill_switch_over_the_registry_reaches_a_second_replica",
+      "status": "PASS",
+      "timeSeconds": 0.024
+    },
+    {
+      "file": "tests/test_shared_state_db.py",
+      "test": "test_http_single_use_token_consumed_by_the_app_is_refused_on_another_replica",
+      "status": "PASS",
+      "timeSeconds": 0.048
+    }
+  ]
+}

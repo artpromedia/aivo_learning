@@ -6,6 +6,8 @@ evidence that its artifact was actually trained — and legacy rows are
 explicitly `unverified_legacy`, visible, and barred from justifying
 promotions.
 """
+
+import json
 import os
 import uuid
 
@@ -100,9 +102,7 @@ def test_synthetic_corpus_stops_at_shadow(client):
     staging["receipt"] = signed_receipt_for(staging, data_origin="synthetic")
     res = _post(client, staging)
     assert res.status_code == 422
-    assert any(
-        "corpus-data-origin-not-real:synthetic" in i for i in res.json()["detail"]["issues"]
-    )
+    assert any("corpus-data-origin-not-real:synthetic" in i for i in res.json()["detail"]["issues"])
 
 
 def test_missing_verification_key_fails_closed(client, monkeypatch):
@@ -131,6 +131,17 @@ def test_unverified_legacy_rows_cannot_justify_promotion(client, db):
     climb on it (ADR 0018: no silent grandfathering)."""
     version = f"1.0.0-{uuid.uuid4().hex[:8]}"
     legacy_id = f"dep_legacy_{uuid.uuid4().hex[:8]}"
+    # The row satisfies every 0248 row-level invariant (a well-formed
+    # scorecard ref, no rollback pointer) — only its receipt evidence is
+    # missing, which is exactly what `unverified_legacy` names.
+    legacy_scorecard = {
+        "scorecardId": f"sc_legacy_{uuid.uuid4().hex[:8]}",
+        "modelId": "aivo-formative",
+        "modelVersion": version,
+        "evaluatedAt": "2026-07-01T00:00:00Z",
+        "dataOrigin": "real",
+        "datasetManifestIds": ["sha256:" + "a" * 64],
+    }
     with db.begin() as conn:
         conn.execute(
             text(
@@ -139,17 +150,21 @@ def test_unverified_legacy_rows_cannot_justify_promotion(client, db):
                      stage, scorecard, gateway_route, activated_at, active,
                      receipt_status)
                    VALUES (:did, 'aivo-formative', :mv, :digest, 'offline',
-                           '{}', 'model-serving-svc:/v1/aivo-formative/invoke',
+                           CAST(:scorecard AS jsonb),
+                           'model-serving-svc:/v1/aivo-formative/invoke',
                            now(), false, 'unverified_legacy')"""
             ),
-            {"did": legacy_id, "mv": version, "digest": "sha256:" + "b" * 64},
+            {
+                "did": legacy_id,
+                "mv": version,
+                "digest": "sha256:" + "b" * 64,
+                "scorecard": json.dumps(legacy_scorecard),
+            },
         )
     shadow = _binding(model_id="aivo-formative", stage="shadow", modelVersion=version)
     res = _post(client, shadow)
     assert res.status_code == 422
-    assert any(
-        "requires-prior-verified-offline" in i for i in res.json()["detail"]["issues"]
-    )
+    assert any("requires-prior-verified-offline" in i for i in res.json()["detail"]["issues"])
 
 
 def test_rollback_endpoint_swaps_active_bindings(client):
@@ -157,9 +172,9 @@ def test_rollback_endpoint_swaps_active_bindings(client):
 
     version = f"7.0.0-{uuid.uuid4().hex[:8]}"
     prod = _seed_production(client, model_id="aivo-embed", version=version)
-    listed = client.get(
-        "/api/model-serving/deployments", params={"modelId": "aivo-embed"}
-    ).json()["deployments"]
+    listed = client.get("/api/model-serving/deployments", params={"modelId": "aivo-embed"}).json()[
+        "deployments"
+    ]
     active_prod = next(
         d
         for d in listed
@@ -173,15 +188,17 @@ def test_rollback_endpoint_swaps_active_bindings(client):
         headers=TOKEN,
     )
     assert res.status_code == 409
-    assert any(
-        "rollback-target-mismatch" in i for i in res.json()["detail"]["issues"]
-    ), res.text
+    assert any("rollback-target-mismatch" in i for i in res.json()["detail"]["issues"]), res.text
     assert rollback_target  # the pointer itself existed
 
     # Register a SECOND production version pointing at the first: the
     # production→production rollback is the automated path.
-    second = _binding(model_id="aivo-embed", stage="production",
-                      modelVersion=version, deploymentId=f"dep_{uuid.uuid4().hex[:12]}")
+    second = _binding(
+        model_id="aivo-embed",
+        stage="production",
+        modelVersion=version,
+        deploymentId=f"dep_{uuid.uuid4().hex[:12]}",
+    )
     second["rollbackDeploymentId"] = prod["deploymentId"]
     assert _post(client, second).status_code == 200
     res = client.post(
@@ -202,7 +219,7 @@ def test_rollback_endpoint_swaps_active_bindings(client):
 
 def test_rollback_without_target_fails_closed(client):
     binding = _binding(stage="offline", modelVersion=f"1.0.0-{uuid.uuid4().hex[:8]}")
-    binding.pop("rollbackDeploymentId")
+    binding.pop("rollbackDeploymentId", None)  # a below-traffic binding names no target
     assert _post(client, binding).status_code == 200
     res = client.post(
         f"/api/model-serving/internal/deployments/{binding['deploymentId']}/rollback",

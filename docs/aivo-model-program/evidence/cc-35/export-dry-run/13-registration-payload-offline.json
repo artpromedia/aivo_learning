@@ -1,0 +1,128 @@
+{
+  "command": "registration",
+  "offlineGateEvidence": [
+    {
+      "bundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+      "detail": "vulnerability-scan:BLOCKED_REAL_ENV",
+      "gate": "bundle-verification-pre-upload",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "bundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+      "detail": "vulnerability-scan:BLOCKED_REAL_ENV",
+      "gate": "bundle-verification-post-sync",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "detail": "signature verified from bytes",
+      "gate": "bundle-signature",
+      "status": "PASS"
+    },
+    {
+      "detail": "fes-aivo-educore-0.1.0-cpu-real-data-cc34-toy-harness-proof",
+      "gate": "full-evaluation-scorecard",
+      "status": "FAIL"
+    },
+    {
+      "detail": "",
+      "gate": "vulnerability-scan",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "detail": "present",
+      "gate": "attribution-bundle",
+      "status": "PASS"
+    }
+  ],
+  "outcome": "PASS",
+  "payload": {
+    "activatedAt": "2026-09-02T20:00:00Z",
+    "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "bundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+    "deploymentId": "dep-aivo-educore-0.1.0-cpu-real-data-offline",
+    "exportMode": "engineering-proof",
+    "gatewayRoute": "model-serving-svc:/v1/aivo-educore/invoke",
+    "modelId": "aivo-educore",
+    "modelVersion": "0.1.0-cpu-real-data",
+    "receipt": {
+      "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+      "inputs": {
+        "base_model": null,
+        "base_model_license": null,
+        "config_digest": "sha256:a109d2bba87f6b64ca38227ce42b87b7287de06876260ce1937e25a34490b73b",
+        "contamination_report_digest": "sha256:c3dee5116764162e065bac0e462072461f08e6fdd33943878c368a6ac67943fa",
+        "corpus_manifest_digest": "sha256:b871d93d0b88101b3540262b0e89e580ecadd772929d50335046eea0d8486cac",
+        "data_origin": "real",
+        "dedup_report_digest": "sha256:b2a6f046595dd2e92dfaba1bbb7b23418d12a08f67eb189fb6d47a04786ef5c1",
+        "tokenizer_digest": "sha256:b1e568cb3225addf9670c7c0e585716accf5407ef81c71ab6bb075aaf2ec1ba8"
+      },
+      "modelId": "aivo-educore",
+      "modelVersion": "0.1.0-cpu-real-data",
+      "notes": "post-training:sft",
+      "run": {
+        "failure_reason": null,
+        "final_loss": 0.7629972696304321,
+        "finished_at": "2026-08-12T22:33:53Z",
+        "started_at": "2026-08-12T22:32:07Z",
+        "status": "completed",
+        "steps_completed": 800,
+        "steps_planned": 800,
+        "tokens_seen": 1638400,
+        "world_size": 1
+      },
+      "signature": {
+        "alg": "hmac-sha256",
+        "key_version": 1,
+        "payload_sha256": "7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71",
+        "signature": "f777f79ea0e31a63a140f1b9ef062539dd38558c8d1ffe6c2f94db3d1b1777db",
+        "signed_at": "2026-09-02T20:48:57Z",
+        "signer": "cc34-test-resign"
+      },
+      "track": "track-b"
+    },
+    "scorecard": {
+      "dataOrigin": "real",
+      "datasetManifestIds": [
+        "sha256:b871d93d0b88101b3540262b0e89e580ecadd772929d50335046eea0d8486cac"
+      ],
+      "evaluatedAt": "2026-09-02T19:04:00Z",
+      "modelId": "aivo-educore",
+      "modelVersion": "0.1.0-cpu-real-data",
+      "scorecardId": "fes-aivo-educore-0.1.0-cpu-real-data-cc34-toy-harness-proof"
+    },
+    "stage": "offline"
+  },
+  "preUploadVerification": {
+    "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "blocked": [
+      "vulnerability-scan:BLOCKED_REAL_ENV"
+    ],
+    "bundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+    "bundleDir": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/proof",
+    "checks": {
+      "bundle-digest": "PASS",
+      "files": "PASS",
+      "manifest": "PASS",
+      "mutable-refs": "PASS",
+      "provenance": "PASS",
+      "receipt": "PASS",
+      "registrable-stages": "PASS",
+      "revocations": "PASS",
+      "sbom": "PASS",
+      "scorecard": "PASS",
+      "signature": "PASS",
+      "vulnerability": "BLOCKED_REAL_ENV",
+      "weights": "PASS"
+    },
+    "expectedBundleDigest": null,
+    "issues": [],
+    "kind": "bundle-verification/1",
+    "modelId": "aivo-educore",
+    "modelVersion": "0.1.0-cpu-real-data",
+    "registrableStages": [
+      "offline"
+    ],
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "stage": "offline"
+}

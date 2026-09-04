@@ -1,0 +1,158 @@
+{
+  "mission": "CC-19",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T22:56:22Z",
+  "stance": "Questions for the CC-26 crosswalk domain. No mapping below is asserted; confidence is 'none — question only' until a reviewed mapping with evidence exists.",
+  "questions": [
+    {
+      "id": "XQ-BR-01",
+      "question": "Which BNCC edition/date should the CC-12 'br-mec' edition rows pin: the 2017 EI/EF homologation, the 2018 EM homologation, or the consolidated December-2018 text (the only file retrieved)? What are the effective dates per stage?",
+      "whyItMatters": "Edition pins drive resolver behaviour and coverage attribution.",
+      "evidence": [
+        "br-mec-bncc-2018-consolidada"
+      ],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-BR-02",
+      "question": "How should BR-ANOS (creche/pré-escola; 1º-9º ano; 1ª-3ª série EM) be represented as age-anchored bands, and which US/international grade labels may be shown alongside WITHOUT claiming equivalence?",
+      "whyItMatters": "BR-ANOS is declared-but-unmapped; learners cannot be pinned to grades today.",
+      "evidence": [
+        "authority-graph-gaps.json gradeSchemeGaps"
+      ],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-BR-03",
+      "question": "How do Ensino Médio 'itinerários formativos' (Lei 13.415/2017, amended by Lei 14.945/2024 — UNRETRIEVED) map to subject-based upper-secondary standards elsewhere? Does the 2024 law change the formação geral básica hours in ways that affect content pacing?",
+      "whyItMatters": "EM structure is not subject-based in the US sense.",
+      "evidence": [
+        "br-camara-lei-13415-2017"
+      ],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-BR-04",
+      "question": "Which BNCC áreas (Linguagens, Matemática, Ciências da Natureza, Ciências Humanas, Ensino Religioso) and componentes map to which AIVO platform subject ids, and how are Arte/Educação Física/Língua Inglesa (inside Linguagens) handled?",
+      "whyItMatters": "Subject attribution for coverage.",
+      "evidence": [
+        "br-mec-bncc-2018-consolidada (TOC terms measured: see coverage CSV)"
+      ],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-BR-05",
+      "question": "Is the 2022 'Computação — complemento à BNCC' a separate edition, an addendum, or a distinct framework family?",
+      "whyItMatters": "Edition modelling.",
+      "evidence": [],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-BR-06",
+      "question": "Do state currículos de referência (SP, MG, PR, CE, RS) add habilidades beyond the BNCC or only re-organise them? Should they be separate framework families with the BNCC as parent, and how is 'frameworksServedInJurisdiction' attributed for a São Paulo learner?",
+      "whyItMatters": "Subnational context materially affects delivery in Brazil.",
+      "evidence": [
+        "br-sp-seduc-curriculo-paulista-em-2020"
+      ],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-MX-01",
+      "question": "How should the four campos formativos and seven ejes articuladores (counts measured in Acuerdo 14/08/22; names not retrieved) be mapped to subject-based AIVO subject ids, given they are interdisciplinary by design?",
+      "whyItMatters": "The NEM plan is not subject-organised.",
+      "evidence": [
+        "mx-dof-acuerdo-14-08-22-plan-de-estudio-2022"
+      ],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-MX-02",
+      "question": "How should MX-GRADOS be represented: by grado (1°-6° primaria, 1°-3° secundaria) or by fase (1-6), and which is the pin unit for a learner? Evidence: NEM platform pages list grado→fase.",
+      "whyItMatters": "MX-GRADOS is declared-but-unmapped.",
+      "evidence": [
+        "mx-sep-nem-primaria-plan-2022",
+        "mx-sep-nem-telesecundaria-plan-2022"
+      ],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-MX-03",
+      "question": "The 2022 transitional article keeps Acuerdos 592 (2011) and 12/10/17 (2017) in force for earlier cohorts. How should concurrent editions be pinned per cohort (edition_ambiguous today)?",
+      "whyItMatters": "Two editions can be simultaneously effective.",
+      "evidence": [
+        "mx-dof-acuerdo-14-08-22-plan-de-estudio-2022"
+      ],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-MX-04",
+      "question": "Which 2017 'Aprendizajes Clave' structures (campos de formación académica, áreas de desarrollo, autonomía curricular) correspond to which 2022 structures, if any?",
+      "whyItMatters": "Legacy-to-current alignment for content reuse.",
+      "evidence": [
+        "LEAD-mx-dof-acuerdo-12-10-17-aprendizajes-clave"
+      ],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-MX-05",
+      "question": "What are the SEP-hosted 'Plan de Estudio 2025' and 'Programas sintéticos 2025' files (33-71 MB each): a new edition with a DOF acuerdo, a reprint, or a draft?",
+      "whyItMatters": "Version preservation; nothing may be inferred.",
+      "evidence": [
+        "mx-sep-programas-sinteticos-2025-index"
+      ],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-MX-06",
+      "question": "Is Telesecundaria a modality of the same secundaria curriculum (same Fase 6 programmes) or a separate framework for coverage purposes?",
+      "whyItMatters": "Modality vs framework.",
+      "evidence": [
+        "mx-sep-nem-telesecundaria-plan-2022"
+      ],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-MX-07",
+      "question": "Should Libros de Texto Gratuitos be modelled as content packs attached to the SEP framework family (reference only) rather than as authority editions?",
+      "whyItMatters": "Textbooks are delivery artefacts.",
+      "evidence": [
+        "mx-conaliteg-libros-de-texto-gratuitos"
+      ],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-MX-08",
+      "question": "Which authority owns educación media superior (MCCEMS; DGB, CONALEP, state COBACH/CECyTE subsystems) and how does it relate to mx-sep in the graph?",
+      "whyItMatters": "Upper secondary is not covered by the básica plan.",
+      "evidence": [
+        "mx-sep-dgb-site"
+      ],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-MX-09",
+      "question": "How are indigenous-language materials (DGEIIB/INALI) represented — additional languages on mx-sep editions, or separate sources with their own rights?",
+      "whyItMatters": "Language pins and rights vary per material.",
+      "evidence": [],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-LANG-01",
+      "question": "Should pt-BR content be pinned separately from pt-PT on Wikimedia-derived slices (mixed contributor varieties), and is machine-translated pt content ever acceptable as reference (never authoritative)?",
+      "whyItMatters": "Source language is primary; translations are provenance-linked derivatives pending review.",
+      "evidence": [
+        "wmf-pt-wikibooks"
+      ],
+      "confidence": "none — question only"
+    },
+    {
+      "id": "XQ-LANG-02",
+      "question": "Same as XQ-LANG-01 for es-MX vs es-ES on Wikilibros/Wikisource slices.",
+      "whyItMatters": "Variety pinning.",
+      "evidence": [
+        "wmf-es-wikibooks"
+      ],
+      "confidence": "none — question only"
+    }
+  ]
+}

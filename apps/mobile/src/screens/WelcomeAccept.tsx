@@ -90,7 +90,7 @@ export function WelcomeAccept({ token, invite, onBack }: { token: string; invite
             <Text style={s.ctaText}>{busy ? t("settingUp") : isGuardian ? t("createAndStart") : t("createAccount")}</Text>
           </LinearGradient>
         </Pressable>
-        <Pressable onPress={onBack} accessibilityRole="button" style={s.back}><Text style={s.backText}>{t("backToSignIn")}</Text></Pressable>
+        <Pressable onPress={onBack} accessibilityRole="button" testID="auth-invite-back-to-sign-in" style={s.back}><Text style={s.backText}>{t("backToSignIn")}</Text></Pressable>
       </View>
     </View>
   );

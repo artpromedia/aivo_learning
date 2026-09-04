@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-nu-education-curriculum",
+  "version": "unretrieved-2026-09-01",
+  "level": "collection",
+  "title": "Nunavut — Education (gov.nu.ca/en/education; /en/education/curriculum; /en/copyright) — NOT retrieved: HTTP 403 Cloudflare challenge; gov.nu.ca/robots.txt publishes 'Content-Signal: search=yes,ai-train=no,use=reference' (express reservation against AI training) and blocks named AI crawlers",
+  "authority": {
+    "name": "Nunavut Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Government of Nunavut (Crown copyright) — terms not retrieved",
+  "jurisdictionPath": [
+    "CA",
+    "CA-NU"
+  ],
+  "language": "en-CA",
+  "additionalLanguages": [
+    "iu",
+    "fr-CA"
+  ],
+  "sourceUrl": "https://www.gov.nu.ca/en/education",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:03:44Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.gov.nu.ca/en/education",
+    "contentSha256": "e8283073e75f77d82f014b41f0980a8a6f2d19223fe5aeace02d28ed70817479",
+    "contentLength": 5439,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/nu-education",
+      "sha256": "e8283073e75f77d82f014b41f0980a8a6f2d19223fe5aeace02d28ed70817479"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms retrieved (HTTP 403 challenge); robots.txt Content-Signal ai-train=no applies to the whole host",
+    "url": "https://www.gov.nu.ca/en/copyright",
+    "snapshot": {
+      "sha256": "02dae829a5742cc3cd6639c56fe0e8a217cd333f7d7736a95350754170e511af",
+      "retrievedAtUtc": "2026-09-01T23:03:44Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/nu-copyright",
+        "sha256": "02dae829a5742cc3cd6639c56fe0e8a217cd333f7d7736a95350754170e511af"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "url": "https://www.gov.nu.ca/robots.txt",
+      "snapshotSha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101",
+      "note": "gov.nu.ca/robots.txt: 'User-agent: *  Content-Signal: search=yes,ai-train=no,use=reference  Allow: /' plus Disallow: / for Amazonbot, Applebot-Extended, Bytespider, CCBot, ClaudeBot, Google-Extended, GPTBot, meta-externalagent — collecting content for AI training is expressly not permitted via crawling."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Page not retrieved; Inuktut-language curricula (Inuktitut/Inuinnaqtun) and any Alberta/NWT-derived programs unverified",
+      "status": "unresolved",
+      "scope": "all"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

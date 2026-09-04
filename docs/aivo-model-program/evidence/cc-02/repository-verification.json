@@ -1,0 +1,64 @@
+{
+  "at": "2026-09-01T22:56:05Z",
+  "checklistSection": "\u00a76",
+  "command": "python3 infra/runpod/scripts/qualification_steps.py repo-tests --out docs/aivo-model-program/evidence/cc-02/repository-verification.json",
+  "detail": "truth-gate:PASS; manifests-gate:PASS; pytest:PASS {'passed': 765, 'xfailed': 1}; ruff:HOLD; mypy:HOLD",
+  "hostRole": "local-rehearsal",
+  "kind": "runpod-qualification-step",
+  "note": "skipped tests due to an absent GPU/storage/DB are BLOCKED_REAL_ENV, never PASS; counts are recorded verbatim",
+  "results": {
+    "manifests-gate": {
+      "command": "(cd . && node scripts/ci/check-model-serving-manifests.mjs)",
+      "returncode": 0,
+      "status": "PASS",
+      "tail": [
+        "check-model-serving-manifests \u2014 self-test passed; 26 manifests, 3 RunPod configs",
+        "PASS: total=0"
+      ]
+    },
+    "mypy": {
+      "detail": "not selected in this invocation: ruff + mypy: on the shared working tree `ruff check ml infra/runpod` (40 errors) and `cd ml && python -m mypy` (40 errors in 3 files) fail ONLY in other missions' in-flight files (ml/src/aivo_ml/corpus/normalize/**, ml/src/aivo_ml/corpus/sft_corpus/example_contract.py, ml/src/aivo_ml/evals/{holdouts,fingerprints,suite_signing}.py; git status ?? / foreign) at 2026-09-01T22:52Z, outside CC-02/CC-03; every CC-02/CC-03 file passes ruff check + ruff format --check (22 files) and mypy (19 source files); the failing shared-tree run is preserved verbatim in repository-verification.shared-tree-halt.json",
+      "status": "HOLD"
+    },
+    "pytest": {
+      "command": "(cd ml && /usr/local/bin/python3 -m pytest -q tests -p no:cacheprovider)",
+      "counts": {
+        "passed": 765,
+        "xfailed": 1
+      },
+      "returncode": 0,
+      "status": "PASS",
+      "tail": [
+        "",
+        "tests/test_post_training.py::test_quantization_reports_measured_size_and_loss",
+        "  <repo>/ml/src/aivo_ml/training/quantize.py:138: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. ",
+        "  For migrations of users: ",
+        "  1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead ",
+        "  2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) ",
+        "  3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) ",
+        "  see https://github.com/pytorch/ao/issues/2259 for more details",
+        "    quantized = torch.ao.quantization.quantize_dynamic(",
+        "",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "765 passed, 1 xfailed, 8 warnings in 238.60s (0:03:58)"
+      ]
+    },
+    "ruff": {
+      "detail": "not selected in this invocation: ruff + mypy: on the shared working tree `ruff check ml infra/runpod` (40 errors) and `cd ml && python -m mypy` (40 errors in 3 files) fail ONLY in other missions' in-flight files (ml/src/aivo_ml/corpus/normalize/**, ml/src/aivo_ml/corpus/sft_corpus/example_contract.py, ml/src/aivo_ml/evals/{holdouts,fingerprints,suite_signing}.py; git status ?? / foreign) at 2026-09-01T22:52Z, outside CC-02/CC-03; every CC-02/CC-03 file passes ruff check + ruff format --check (22 files) and mypy (19 source files); the failing shared-tree run is preserved verbatim in repository-verification.shared-tree-halt.json",
+      "status": "HOLD"
+    },
+    "truth-gate": {
+      "command": "(cd . && node scripts/ci/check-model-program-truth.mjs)",
+      "returncode": 0,
+      "status": "PASS",
+      "tail": [
+        "check-model-program-truth \u2014 self-test passed",
+        "PASS: total=0"
+      ]
+    }
+  },
+  "signature": null,
+  "status": "HOLD",
+  "step": "repo-tests",
+  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured"
+}

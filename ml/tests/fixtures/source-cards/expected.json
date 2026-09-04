@@ -1,0 +1,145 @@
+{
+  "$comment": "Parity anchor: produced by the TypeScript reference implementation (packages/curriculum-source-contract) at nowIso 2026-09-01T00:00:00Z; the Python restatement (ml/src/aivo_ml/corpus/source_cards.py) must reproduce every value. All cards are SYNTHETIC fixtures on non-resolvable hosts.",
+  "nowIso": "2026-09-01T00:00:00Z",
+  "cards": {
+    "gb-nc-2014-collection": {
+      "valid": true,
+      "suggestedClassification": "TRAINING_CANDIDATE",
+      "issues": [
+        "licence.attribution_required"
+      ],
+      "cardDigest": "sha256:948f385181579eaa6e7a9165de07afdf898b3e7f4244913f77237e339e6a9280",
+      "evidenceDigest": "sha256:05b516ff867fbc41aa939332a4d283195786efa7025a0df325a04d7e8876328c"
+    },
+    "gb-nc-2014-maths-ks1": {
+      "valid": true,
+      "suggestedClassification": "TRAINING_CANDIDATE",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded"
+      ],
+      "cardDigest": "sha256:fb9dc5f68fa84e7d4952b19fdc0b166ce1d02cee674f77df28091790ac49dbc2",
+      "evidenceDigest": "sha256:e257782911f6db9dbe91b63e015c3804263003e8941e579f2b4be5296acfaf39"
+    },
+    "gb-nc-2014-maths-ks1-figure": {
+      "valid": true,
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited"
+      ],
+      "cardDigest": "sha256:f030507a1474b3d130cf10ce4f597b9345bf9092db0869c406aa1ad2eaadcdfb",
+      "evidenceDigest": "sha256:e0564560e24e09e7e3b07404043b8c9a6bc63d9678c199db3b801ff515ffa6f2"
+    },
+    "oak-pre-2022-lesson": {
+      "valid": true,
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial"
+      ],
+      "cardDigest": "sha256:4f721d60420697f6bc48711bc0a4ea0bc7585c9f19ecb9df5526ea5d0fb6118b",
+      "evidenceDigest": "sha256:e6cc80f81c0295764631d862d8f343d4ceb221de09f2af293a653b72e84273be"
+    },
+    "im-nd-edition": {
+      "valid": true,
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_unclear",
+        "licence.no_derivatives",
+        "licence.trademark_restricted"
+      ],
+      "cardDigest": "sha256:26bf1f79faef92d6358ce223f273e5d2ddde4c1ed18067e5acb6e9f3e7d109cf",
+      "evidenceDigest": "sha256:805bbe6b52434efec5630c56e58c0e0d854a88baa21ce7864c2e19ead45ba86b"
+    },
+    "ngss-trademark-only": {
+      "valid": true,
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.trademark_restricted"
+      ],
+      "cardDigest": "sha256:fa4f43bb8508905a91ecc5815d3099ab9db7977b82648c9f123717e346514bad",
+      "evidenceDigest": "sha256:5b49cb1752a1cc8eca91b80ecd27db14f1b83f562fd6e39f4746f7a01447a868"
+    },
+    "ccss-terms-ambiguous": {
+      "valid": true,
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "robots.unclear"
+      ],
+      "cardDigest": "sha256:bc428933852d438ea4ed41a17a77dda4618a73c7640d68392f8959577c9c6468",
+      "evidenceDigest": "sha256:1685c420938dfacf47927ae10b9064513272e232c87440a1d495d109a7cc170d"
+    },
+    "expired-commercial-grant": {
+      "valid": true,
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.redistribution_prohibited",
+        "terms.expired"
+      ],
+      "cardDigest": "sha256:0110b7b3af0b6d6c020da51349ea6c409f1096e6697fef8201e2889d2ff04a44",
+      "evidenceDigest": "sha256:aa9281710c4f2574ddfcc28b214d23f47f3e3025b95b655de45c4d1605ed928f"
+    },
+    "third-party-unresolved": {
+      "valid": true,
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "third_party.unresolved"
+      ],
+      "cardDigest": "sha256:68de924f301fb62827de5c7961277e1885e29e5214d0125091531fc5c42e916e",
+      "evidenceDigest": "sha256:d74b0c12c35b94bf8a0e87359f0f86bbbfd0ece862257f4bec79a8a685c99669"
+    },
+    "kt-research-dataset": {
+      "valid": true,
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "privacy.child_data_possible"
+      ],
+      "cardDigest": "sha256:548389bf7c4c36e57b8e65c169f8cfef2bb487a3a8fdfab16139672ccbc52c0b",
+      "evidenceDigest": "sha256:4542eb231caed2a309788ae0fb6f83cee4be742a494e6a4af628e7937640905c"
+    },
+    "robots-disallows": {
+      "valid": true,
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.share_alike",
+        "robots.disallows"
+      ],
+      "cardDigest": "sha256:213ab73b62c79f7690694b92012a4793fea369eea8f4a97d5d7466ae0b31d727",
+      "evidenceDigest": "sha256:49991d3ad8521f4503a2c05d2a8fbd2da06bdd88151dd5a89c07e0e72705a2d6"
+    },
+    "aivo-owned-sft-seed": {
+      "valid": true,
+      "suggestedClassification": "TRAINING_CANDIDATE",
+      "issues": [],
+      "cardDigest": "sha256:8d9f29c6c4a983416b93ae51884f3740754fbd2ab4ba945ebd6ab9f997d70367",
+      "evidenceDigest": "sha256:489fb2a736785862fefa4850d44bed4d91193371629b1b3438759116d22ecd25"
+    },
+    "invalid-missing-evidence": {
+      "valid": false,
+      "validationIssues": [
+        "retrievalEvidence:required",
+        "licence.identifier:unknown:WTFPL (use a listed SPDX id, custom-terms, rights-not-established or unknown)",
+        "automation.issues:unknown-code:made.up.code",
+        "review.reviewer:email-forbidden (use an opaque id)",
+        "decisions[0].cardDigest:invalid-digest (sha256:<hex>)",
+        "decisions[0].classification:unknown:undefined",
+        "decisions[0].signature:required (an unsigned decision is not a decision)"
+      ]
+    }
+  }
+}

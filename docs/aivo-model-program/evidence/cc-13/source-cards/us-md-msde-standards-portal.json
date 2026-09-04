@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-md-msde-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Maryland State Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Maryland State Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Maryland State Department of Education / State of Maryland (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-MD"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://marylandpublicschools.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:44Z",
+    "httpStatus": 200,
+    "finalUrl": "https://marylandpublicschools.org/Pages/Default.aspx",
+    "contentSha256": "ba70d01633f1472c136b09ffeeb2c8ff47c6b574c1accca4bbfe8c1fc5ce5f40",
+    "contentLength": 97986,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ba70d01633f1472c136b09ffeeb2c8ff47c6b574c1accca4bbfe8c1fc5ce5f40",
+      "sha256": "ba70d01633f1472c136b09ffeeb2c8ff47c6b574c1accca4bbfe8c1fc5ce5f40"
+    },
+    "lastModified": "Tue, 01 Sep 2026 22:33:12 GMT",
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence stated; site notice: '© 2026 Maryland State Department of Education Contact Us Terms of Use Privacy Accessibility Non-Discrimination Statement Non-Discrimination in Education Select Language English Amharic Arabic Bengali'",
+    "url": "https://marylandpublicschools.org/Pages/Default.aspx",
+    "snapshot": {
+      "sha256": "ba70d01633f1472c136b09ffeeb2c8ff47c6b574c1accca4bbfe8c1fc5ce5f40",
+      "retrievedAtUtc": "2026-09-01T22:30:44Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/ba70d01633f1472c136b09ffeeb2c8ff47c6b574c1accca4bbfe8c1fc5ce5f40",
+        "sha256": "ba70d01633f1472c136b09ffeeb2c8ff47c6b574c1accca4bbfe8c1fc5ce5f40"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "note": "robots.txt carries an explicit machine-readable content signal 'search=yes,ai-train=no,use=reference' (Cloudflare Content Signals; ai-train=no) plus per-agent Disallow: / rules for AI crawlers",
+      "url": "https://marylandpublicschools.org/robots.txt",
+      "snapshotSha256": "0fd70754c6376d09de4283c75229a20dcdf7b85b1eb70b837df7028010e9c683"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

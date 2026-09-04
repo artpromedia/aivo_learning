@@ -1,0 +1,397 @@
+{
+  "cli": "train_embed/1.0.0",
+  "modelId": "aivo-embed",
+  "out": "<work-dir>/ref-only-plan",
+  "plan": {
+    "datasetManifestDigest": "sha256:3115b84c424d30d1868e8e2c1993f2c8ab224fb81320cdc298e8be1b927ff9ed",
+    "hardNegativeSelection": {
+      "droppedHeldOut": {
+        "authority": 40,
+        "skill_family": 40,
+        "source_card": 40,
+        "template_family": 40
+      },
+      "droppedNotInTrainSplit": 54,
+      "usedDistinct": 609
+    },
+    "hardNegatives": {
+      "boundToVerifiedRelease": true,
+      "byKind": {
+        "multilingual_false_friend": 104,
+        "nearby_grade": 276,
+        "prerequisite_vs_target": 26,
+        "same_label_different_depth": 110,
+        "wrong_authority": 87,
+        "wrong_version": 100
+      },
+      "negatives": 703,
+      "nodesEligible": 73,
+      "nodesOffered": 104,
+      "nodesRefusedUnreleased": 31,
+      "pairs": 110,
+      "pairsWithoutNegatives": [],
+      "policyDigest": "sha256:6eed47ea0931537d77fe2465ccbf7e17a4a4c5f689fdf4414c3c8a38516bc9b8",
+      "refusedNodeCount": 31,
+      "refusedNodes": {
+        "auth-B@2023#H.area-rect": [
+          "node:auth-B@2023#H.area-rect:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#H.area-rect:reference-only-content-refused-for-training",
+          "node:auth-B@2023#H.area-rect:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#H.area-rect:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#H.cells": [
+          "node:auth-B@2023#H.cells:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#H.cells:reference-only-content-refused-for-training",
+          "node:auth-B@2023#H.cells:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#H.cells:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#H.decimal-ops": [
+          "node:auth-B@2023#H.decimal-ops:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#H.decimal-ops:reference-only-content-refused-for-training",
+          "node:auth-B@2023#H.decimal-ops:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#H.decimal-ops:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#H.forces-motion": [
+          "node:auth-B@2023#H.forces-motion:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#H.forces-motion:reference-only-content-refused-for-training",
+          "node:auth-B@2023#H.forces-motion:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#H.forces-motion:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#H.frac-compare": [
+          "node:auth-B@2023#H.frac-compare:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#H.frac-compare:reference-only-content-refused-for-training",
+          "node:auth-B@2023#H.frac-compare:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#H.frac-compare:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#H.linear-eq": [
+          "node:auth-B@2023#H.linear-eq:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#H.linear-eq:reference-only-content-refused-for-training",
+          "node:auth-B@2023#H.linear-eq:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#H.linear-eq:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#H.moon-phases": [
+          "node:auth-B@2023#H.moon-phases:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#H.moon-phases:reference-only-content-refused-for-training",
+          "node:auth-B@2023#H.moon-phases:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#H.moon-phases:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#H.photosynthesis": [
+          "node:auth-B@2023#H.photosynthesis:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#H.photosynthesis:reference-only-content-refused-for-training",
+          "node:auth-B@2023#H.photosynthesis:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#H.photosynthesis:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#H.place-value": [
+          "node:auth-B@2023#H.place-value:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#H.place-value:reference-only-content-refused-for-training",
+          "node:auth-B@2023#H.place-value:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#H.place-value:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#H.plant-needs": [
+          "node:auth-B@2023#H.plant-needs:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#H.plant-needs:reference-only-content-refused-for-training",
+          "node:auth-B@2023#H.plant-needs:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#H.plant-needs:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#H.ratio-rate": [
+          "node:auth-B@2023#H.ratio-rate:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#H.ratio-rate:reference-only-content-refused-for-training",
+          "node:auth-B@2023#H.ratio-rate:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#H.ratio-rate:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#H.water-cycle": [
+          "node:auth-B@2023#H.water-cycle:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#H.water-cycle:reference-only-content-refused-for-training",
+          "node:auth-B@2023#H.water-cycle:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#H.water-cycle:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#S.area-rect": [
+          "node:auth-B@2023#S.area-rect:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#S.area-rect:reference-only-content-refused-for-training",
+          "node:auth-B@2023#S.area-rect:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#S.area-rect:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#S.cells": [
+          "node:auth-B@2023#S.cells:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#S.cells:reference-only-content-refused-for-training",
+          "node:auth-B@2023#S.cells:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#S.cells:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#S.decimal-ops": [
+          "node:auth-B@2023#S.decimal-ops:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#S.decimal-ops:reference-only-content-refused-for-training",
+          "node:auth-B@2023#S.decimal-ops:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#S.decimal-ops:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#S.forces-motion": [
+          "node:auth-B@2023#S.forces-motion:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#S.forces-motion:reference-only-content-refused-for-training",
+          "node:auth-B@2023#S.forces-motion:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#S.forces-motion:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#S.frac-compare": [
+          "node:auth-B@2023#S.frac-compare:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#S.frac-compare:reference-only-content-refused-for-training",
+          "node:auth-B@2023#S.frac-compare:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#S.frac-compare:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#S.linear-eq": [
+          "node:auth-B@2023#S.linear-eq:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#S.linear-eq:reference-only-content-refused-for-training",
+          "node:auth-B@2023#S.linear-eq:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#S.linear-eq:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#S.moon-phases": [
+          "node:auth-B@2023#S.moon-phases:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#S.moon-phases:reference-only-content-refused-for-training",
+          "node:auth-B@2023#S.moon-phases:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#S.moon-phases:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#S.photosynthesis": [
+          "node:auth-B@2023#S.photosynthesis:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#S.photosynthesis:reference-only-content-refused-for-training",
+          "node:auth-B@2023#S.photosynthesis:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#S.photosynthesis:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#S.place-value": [
+          "node:auth-B@2023#S.place-value:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#S.place-value:reference-only-content-refused-for-training",
+          "node:auth-B@2023#S.place-value:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#S.place-value:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#S.plant-needs": [
+          "node:auth-B@2023#S.plant-needs:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#S.plant-needs:reference-only-content-refused-for-training",
+          "node:auth-B@2023#S.plant-needs:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#S.plant-needs:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#S.ratio-rate": [
+          "node:auth-B@2023#S.ratio-rate:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#S.ratio-rate:reference-only-content-refused-for-training",
+          "node:auth-B@2023#S.ratio-rate:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#S.ratio-rate:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#S.rectas-paralelas": [
+          "node:auth-B@2023#S.rectas-paralelas:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#S.rectas-paralelas:reference-only-content-refused-for-training",
+          "node:auth-B@2023#S.rectas-paralelas:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#S.rectas-paralelas:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "auth-B@2023#S.water-cycle": [
+          "node:auth-B@2023#S.water-cycle:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:auth-B@2023#S.water-cycle:reference-only-content-refused-for-training",
+          "node:auth-B@2023#S.water-cycle:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:auth-B@2023#S.water-cycle:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "objective:decimal-ops": [
+          "node:objective:decimal-ops:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:objective:decimal-ops:reference-only-content-refused-for-training",
+          "node:objective:decimal-ops:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:objective:decimal-ops:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "objective:frac-compare": [
+          "node:objective:frac-compare:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:objective:frac-compare:reference-only-content-refused-for-training",
+          "node:objective:frac-compare:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:objective:frac-compare:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "objective:moon-phases": [
+          "node:objective:moon-phases:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:objective:moon-phases:reference-only-content-refused-for-training",
+          "node:objective:moon-phases:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:objective:moon-phases:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "objective:photosynthesis": [
+          "node:objective:photosynthesis:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:objective:photosynthesis:reference-only-content-refused-for-training",
+          "node:objective:photosynthesis:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:objective:photosynthesis:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "objective:plant-needs": [
+          "node:objective:plant-needs:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:objective:plant-needs:reference-only-content-refused-for-training",
+          "node:objective:plant-needs:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:objective:plant-needs:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ],
+        "objective:water-cycle": [
+          "node:objective:water-cycle:family-curriculum_reference_graph-not-permitted-for-train",
+          "node:objective:water-cycle:reference-only-content-refused-for-training",
+          "node:objective:water-cycle:family-not-release-family:curriculum_reference_graph!=aivo_embed_pairs",
+          "node:objective:water-cycle:classification-not-released:REFERENCE_OR_RAG_ONLY!=TRAINING_CANDIDATE"
+        ]
+      },
+      "releaseId": "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0",
+      "textSource": "verified-release-records",
+      "use": "train",
+      "version": "1.2.0"
+    },
+    "modelConfig": {
+      "architecture": "bag-of-hashed-ngrams/1",
+      "base_model": null,
+      "buckets": 4096,
+      "dim": 32,
+      "hidden": 64,
+      "ngram_max": 5,
+      "ngram_min": 3,
+      "normalize": true,
+      "seed": 20260901,
+      "track": "track-b",
+      "word_unigrams": true
+    },
+    "modelConfigDigest": "sha256:bb842421a645ff8368c003ea15b4f44a71ef4c46ce6594c705b6c52b11ba56ee",
+    "pairSet": {
+      "byAuthority": {
+        "auth-A": 64,
+        "auth-B": 31,
+        "auth-C": 15
+      },
+      "byLanguage": {
+        "en": 64,
+        "es": 31,
+        "fr": 15
+      },
+      "byRelationKind": {
+        "approved_explanation": 4,
+        "crosswalk_relation": 6,
+        "learning_objective": 6,
+        "skill_graph_node": 9,
+        "standard_objective": 85
+      },
+      "bySplit": {
+        "train": 15,
+        "validation": 95
+      },
+      "dataOrigin": "synthetic",
+      "datasetManifestDigest": "sha256:3115b84c424d30d1868e8e2c1993f2c8ab224fb81320cdc298e8be1b927ff9ed",
+      "family": "aivo_embed_pairs",
+      "pairCount": 110,
+      "pairSetDigest": "sha256:88c2a0b071914ff4e291df0261b165e39e6407a41affc0a0fb28425654c9b0aa",
+      "pairsVersion": "1.1.0",
+      "refusedCount": 0,
+      "releaseId": "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0",
+      "releaseManifestDigest": "sha256:6527ef3fcf76fb6fc76e64adcc7009d06c197120603d0e64c929a92fb3e7cfcc",
+      "releasePurpose": "model_training",
+      "use": "train"
+    },
+    "privateEvaluationItems": {
+      "hits": [],
+      "itemsChecked": 0,
+      "scope": "anchors + positives + hard negatives the loss sees",
+      "trainingTextsChecked": 829
+    },
+    "refusedPairs": [],
+    "releaseBinding": {
+      "cards": 3,
+      "inconsistentNodes": {},
+      "nodes": 104,
+      "releases": {
+        "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0": {
+          "datasetManifestDigest": "sha256:3115b84c424d30d1868e8e2c1993f2c8ab224fb81320cdc298e8be1b927ff9ed",
+          "family": "aivo_embed_pairs",
+          "releaseManifestDigest": "sha256:6527ef3fcf76fb6fc76e64adcc7009d06c197120603d0e64c929a92fb3e7cfcc",
+          "releasePurpose": "model_training"
+        }
+      }
+    },
+    "releaseId": "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0",
+    "releaseManifestDigest": "sha256:6527ef3fcf76fb6fc76e64adcc7009d06c197120603d0e64c929a92fb3e7cfcc",
+    "sourceRefs": [
+      {
+        "cardDigest": "sha256:3a10176715ae09d96171e696b5f6085b551245225bef649640f07407b951c5c2",
+        "classification": "TRAINING_CANDIDATE",
+        "recordCount": 64,
+        "rightsRecordDigest": "sha256:aaff01573d581fee1449c2963adc6d0484a0f129c6db2191cfa4121e9ed8811f",
+        "rightsSourceId": "fx.oer.a",
+        "sourceCardId": "fx-rel-oer-lessons-a",
+        "sourceCardVersion": "2026-01"
+      },
+      {
+        "cardDigest": "sha256:387a807083f3d421da2ea95f3a10d08f789673352209959e295302ff388fb8f1",
+        "classification": "TRAINING_CANDIDATE",
+        "recordCount": 31,
+        "rightsRecordDigest": "sha256:4542672cc7aa179fadd7f324e6f7c946f7a59fbda9b8845688b31750cb4a5f63",
+        "rightsSourceId": "fx.oer.b",
+        "sourceCardId": "fx-rel-oer-lessons-b",
+        "sourceCardVersion": "2026-01"
+      },
+      {
+        "cardDigest": "sha256:7eaa58a6b7eca9b3fed57f04899d905717c4691fd1dd3dbd732292426f5d640b",
+        "classification": "TRAINING_CANDIDATE",
+        "recordCount": 15,
+        "rightsRecordDigest": "sha256:38be9ad960131cba744042d72100ef6420d04083df6830488c3674c021d97ca4",
+        "rightsSourceId": "fx.standards.b",
+        "sourceCardId": "fx-rel-standards-b",
+        "sourceCardVersion": "2026-01"
+      }
+    ],
+    "split": {
+      "components": 2,
+      "disjoint": {
+        "authority": true,
+        "skill_family": true,
+        "source_card": true,
+        "template_family": true
+      },
+      "groupFields": [
+        "source_card",
+        "authority",
+        "skill_family",
+        "template_family"
+      ],
+      "heldOut": {
+        "authority": [
+          "auth-C"
+        ],
+        "skill_family": [
+          "ecology-fr",
+          "geometry-fr",
+          "measurement-fr",
+          "physics-fr",
+          "probability"
+        ],
+        "source_card": [
+          "fx-rel-standards-b"
+        ],
+        "template_family": [
+          "skill_graph_node@auth-C@2022",
+          "standard_objective@auth-C@2022"
+        ]
+      },
+      "scheme": "group-disjoint/1",
+      "train": 95,
+      "validation": 15,
+      "validationComponents": 1
+    },
+    "trainConfig": {
+      "batch_size": 8,
+      "epochs": 8,
+      "grad_clip": 1.0,
+      "hard_negative_policy": {
+        "false_friend_min_overlap": 0.1,
+        "in_batch_negatives": true,
+        "kinds": [
+          "nearby_grade",
+          "same_label_different_depth",
+          "wrong_authority",
+          "wrong_version",
+          "prerequisite_vs_target",
+          "multilingual_false_friend"
+        ],
+        "per_pair": 4,
+        "same_label_min_overlap": 0.4,
+        "seed": 20260901,
+        "version": "1.2.0"
+      },
+      "learning_rate": 0.005,
+      "max_steps": 0,
+      "objective": "symmetric-infonce/1",
+      "seed": 20260901,
+      "temperature": 0.05,
+      "trainerVersion": "1.2.0",
+      "validation_fraction": 0.25,
+      "weight_decay": 0.0
+    },
+    "trainConfigDigest": "sha256:685890535d5bbf1234db71aca9de82dd85c6752ef190442fd07bff90898b3207"
+  },
+  "status": "dry_run"
+}

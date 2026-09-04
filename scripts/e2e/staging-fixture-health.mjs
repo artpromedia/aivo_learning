@@ -248,12 +248,30 @@ if (parentToken && (learner1 || learner2)) {
 
 // 7b. Learner TWO has a NOT-STARTED lesson run visible on the parent homework
 //     tab (the PIN-handoff journey's precondition — run #111's missing Start CTA).
+//     When the leased manifest names the EXACT run (MAESTRO_LESSON_RUN_ID),
+//     THAT run must exist and be not-started/not-completed — a consumed run
+//     fails here, before any simulator boots, instead of surfacing as a
+//     mid-flow mystery. "Any ready run" is only the bootstrap fallback.
 if (parentToken && learner2) {
   const r = await bffGet(`/api/bff/family/api/family/learners/${encodeURIComponent(learner2)}/lesson-runs`, parentToken);
   const runs = Array.isArray(r.body) ? r.body : (r.body?.runs ?? r.body?.data ?? []);
-  const ready = Array.isArray(runs) ? runs.filter((x) => x?.status === "ready") : [];
-  record("VERIFIED", "learner TWO has a not-started lesson run", ready.length > 0,
-    r.ok ? `${ready.length} ready of ${Array.isArray(runs) ? runs.length : 0} runs` : `HTTP ${r.status}${refusalDetail(r.body)}`, "MAESTRO_LEARNER2_ID");
+  const list = Array.isArray(runs) ? runs : [];
+  const ready = list.filter((x) => x?.status === "ready");
+  const exactRunId = process.env.MAESTRO_LESSON_RUN_ID;
+  if (exactRunId) {
+    const exact = list.find((x) => x?.id === exactRunId || x?.sessionId === exactRunId);
+    record("VERIFIED", "the EXACT leased lesson run is not started", Boolean(exact) && exact.status === "ready",
+      !r.ok ? `HTTP ${r.status}${refusalDetail(r.body)}`
+        : !exact ? "the manifest's lesson-run id is absent from learner TWO's runs — consumed or reaped; reconverge before any device starts"
+        : exact.status === "ready" ? "manifest run present with status=ready (not started, not completed)"
+        : `manifest run has status=${exact.status} — CONSUMED; reconverge before any device starts`,
+      // Scoped by the learner-TWO fixture the pin-handoff flows read: the
+      // run id itself is manifest-resolved, never a flow variable.
+      "MAESTRO_LEARNER2_ID");
+  } else {
+    record("VERIFIED", "learner TWO has a not-started lesson run", ready.length > 0,
+      r.ok ? `${ready.length} ready of ${list.length} runs (no leased manifest run id — bootstrap fallback)` : `HTTP ${r.status}${refusalDetail(r.body)}`, "MAESTRO_LEARNER2_ID");
+  }
 }
 
 // 7c. Foreign learner is in ANOTHER tenant: the parent session reading it must
@@ -275,7 +293,8 @@ if (parentToken && foreignLearner) {
   const pin = fullPin;
   const quizId = process.env.MAESTRO_QUIZ_ID;
   const assignmentId = process.env.MAESTRO_ASSIGNMENT_ID;
-  const wantsLearnerReads = Boolean((quizId || assignmentId) && learner1);
+  const lessonTutorSlug = process.env.MAESTRO_LESSON_TUTOR_SLUG;
+  const wantsLearnerReads = Boolean((quizId || assignmentId || lessonTutorSlug) && learner1);
   if (wantsLearnerReads && parentSession?.userId && /^\d{4}$/.test(pin)) {
     let learnerToken = null;
     try {
@@ -312,10 +331,32 @@ if (parentToken && foreignLearner) {
         !hw.ok ? `HTTP ${hw.status}` : !a ? "assignment id absent from the learner's list" : `status=${a.status} problems=${a.problemCount ?? 0}`,
         "MAESTRO_ASSIGNMENT_ID");
     }
+    // 7d-2. The manifest-selected lesson tutor is UNLOCKED through the SAME
+    //       learner-facing entitlement endpoint the mobile client renders its
+    //       tutor cards from (tutor-svc GET /api/tutors/entitlements/:id via
+    //       the BFF — Tutors.tsx tut.unlocked). This is the read that came
+    //       back all-locked on iOS run 33433327407 while the billing-store
+    //       entitlement postcondition passed: tutor-svc projects from the
+    //       TENANT-scoped subscription context, a different store than the
+    //       learner plan assignment converge establishes — so the gate must
+    //       prove THIS surface, not infer it. Summary is REDACTED: plan +
+    //       status + counts + the one slug's state; never tokens or bodies.
+    if (learnerToken && lessonTutorSlug) {
+      const ent = await bffGet(`/api/bff/tutor/api/tutors/entitlements/${encodeURIComponent(learner1)}`, learnerToken);
+      const effective = Array.isArray(ent.body?.effectiveTutors) ? ent.body.effectiveTutors : [];
+      const lockedList = Array.isArray(ent.body?.lockedTutors) ? ent.body.lockedTutors : [];
+      const unlocked = effective.includes(lessonTutorSlug) && !lockedList.includes(lessonTutorSlug);
+      record("VERIFIED", "lesson tutor unlocked on the learner-facing entitlement endpoint", ent.ok && unlocked,
+        !ent.ok
+          ? `HTTP ${ent.status}${refusalDetail(ent.body)}`
+          : `plan=${ent.body?.plan ?? "?"} subscriptionStatus=${ent.body?.subscriptionStatus ?? "?"} ` +
+            `effective=${effective.length} locked=${lockedList.length} "${lessonTutorSlug}" ${unlocked ? "UNLOCKED" : "LOCKED — the tenant-scoped entitlement context (subscriptions/tutor_subscriptions) does not unlock it; the lesson flow would find every card locked"}`,
+        "MAESTRO_LESSON_TUTOR_SLUG");
+    }
   } else if (wantsLearnerReads) {
-    record("VERIFIED", "quiz/homework semantic state", false,
-      !parentSession?.userId ? "parent sign-in yielded no userId for the pin-login contract" : "PIN digits not provided/shaped for the single session mint",
-      quizId ? "MAESTRO_QUIZ_ID" : "MAESTRO_ASSIGNMENT_ID");
+    record("VERIFIED", "quiz/homework/tutor semantic state", false,
+      !parentSession?.userId ? "parent sign-in yielded no userId for the pin-login contract" : "learner PIN not provided/shaped for the single session mint",
+      quizId ? "MAESTRO_QUIZ_ID" : assignmentId ? "MAESTRO_ASSIGNMENT_ID" : "MAESTRO_LESSON_TUTOR_SLUG");
   }
 }
 
@@ -342,12 +383,15 @@ if (parentToken && foreignLearner) {
 }
 
 // ── 7f. Remaining suite-scoped contracts, honest about their mechanism ──────
-// Pro-subject eligibility and the caregiver withheld-section are POLICY reads
-// their flows assert end-to-end; blocking preflight probes would mutate the
-// very state under test (subject selection) or duplicate the flow's own
-// assertion. They gate through presence + the flows, never as silent passes.
+// This read-only health gate deliberately does NOT probe subject eligibility:
+// the state is MUTABLE, and the authority on it is the per-lane
+// `staging-fixture-controller preflight`, which re-arms the exact canonical
+// selection (and holds the exclusive lease on it) seconds before the flow runs
+// on each platform — a read here would be stale by the time Maestro starts.
+// The caregiver withheld-section is a policy read its own flow asserts
+// end-to-end. Both gate through presence, never as silent passes.
 record("SHAPE", "pro subject fixture", !isRequired("MAESTRO_PRO_SUBJECT") || Boolean(process.env.MAESTRO_PRO_SUBJECT),
-  "eligibility is asserted by parent-pro-subject-selection itself (a preflight write would mutate the state under test)",
+  "the selection is re-armed to the canonical set by the per-lane preflight (staging-fixture-controller preflight), which also asserts it is UNSELECTED before Maestro starts",
   "MAESTRO_PRO_SUBJECT");
 record("SHAPE", "caregiver withheld section fixture", !isRequired("MAESTRO_CAREGIVER_UNGRANTED_SECTION") || Boolean(process.env.MAESTRO_CAREGIVER_UNGRANTED_SECTION),
   "the restriction is asserted by caregiver-restricted-section itself",

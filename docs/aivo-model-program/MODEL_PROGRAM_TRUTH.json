@@ -1,0 +1,233 @@
+{
+  "$comment": "Machine-readable truth file for the AIVO open-weight model program (Red-Team Foundation, P0). This file is the single source of truth for what the program has actually achieved. Its assertions are cross-checked against code, artifacts, deployment manifests and registry fixtures by scripts/ci/check-model-program-truth.mjs, which fails CI on any contradiction. Statuses use the fixed vocabulary; a toy CPU run, a synthetic fixture, a mocked response, or a generated JSON file is NEVER PASS.",
+  "schemaVersion": "1.0.0",
+  "statusVocabulary": [
+    "PASS",
+    "FAIL",
+    "HOLD",
+    "BLOCKED_REAL_ENV",
+    "NOT_APPLICABLE"
+  ],
+  "startingCommit": "22a45266b1bfbb93537ec2dbd99dae5425be44bf",
+  "auditPrompt": "Red-Team Audit, Fresh-Main Reconciliation, and P0 Foundation (Prompt 01)",
+  "overallProductionDecision": "HOLD",
+  "baseModelApproval": {
+    "status": "HOLD",
+    "approvedBaseModels": [],
+    "note": "No base model is approved. APPROVED_BASE_MODELS is an empty dict; a track-a (from-approved-base) campaign cannot pass config validation until a base model is added with a completed compatibility + security + license review.",
+    "evidence": [
+      "ml/src/aivo_ml/training/config.py:32",
+      "ml/src/aivo_ml/training/config.py:172"
+    ]
+  },
+  "realCorpusAvailability": {
+    "status": "HOLD",
+    "productionScaleCorpusAvailable": false,
+    "note": "A real (non-synthetic) corpus manifest exists only for the toy CPU proof run (corpusDataOrigin=real, ~3072 documents, vocab 640). No production-scale, license-cleared training corpus has been acquired. Curriculum sync ships modelTrainingUseAllowed=false for every source, so synchronized curriculum is not training data.",
+    "toyCorpusManifestDigest": "sha256:b871d93d0b88101b3540262b0e89e580ecadd772929d50335046eea0d8486cac",
+    "evidence": [
+      "ml/artifacts/aivo-educore-v0.1.0/campaign.json",
+      "ml/artifacts/aivo-educore-v0.1.0/tokenizer.provenance.json",
+      "docs/aivo-model-program/DATA_RIGHTS_PLAN.md"
+    ]
+  },
+  "trainedArtifactAvailability": {
+    "status": "BLOCKED_REAL_ENV",
+    "productionGradeArtifactAvailable": false,
+    "note": "One REAL but TOY artifact exists: aivo-educore v0.1.0-cpu-real-data — a from-scratch (track-b) decoder trained on CPU, with signed HMAC receipts for pretrain (1200 steps) and SFT (800 steps) and an honest loss history. It proves the training/receipt/export machinery end-to-end; it does NOT prove educational quality, safety, or GPU/production readiness. No production-grade artifact exists. A production-grade artifact requires real GPU training, which is BLOCKED_REAL_ENV in this repository (no GPU credentials).",
+    "artifacts": [
+      {
+        "modelId": "aivo-educore",
+        "modelVersion": "0.1.0-cpu-real-data",
+        "kind": "toy-cpu-engineering-proof",
+        "path": "ml/artifacts/aivo-educore-v0.1.0/",
+        "track": "track-b",
+        "receiptsSigned": true,
+        "provesProductionReadiness": false
+      }
+    ],
+    "evidence": [
+      "ml/artifacts/aivo-educore-v0.1.0/pretrain/receipt.json",
+      "ml/artifacts/aivo-educore-v0.1.0/sft/receipt.json",
+      "ml/artifacts/aivo-educore-v0.1.0/scorecard.json"
+    ]
+  },
+  "baselineEvaluationStatus": {
+    "status": "BLOCKED_REAL_ENV",
+    "realEvaluationRun": false,
+    "toyCpuHarnessRun": true,
+    "note": "CC-04 (2026-09-01): the evaluation harness is no longer void. Scorecard revision 2 (sc-aivo-educore-0.1.0-cpu-real-data-r2) ran ALL 14 categories on the toy CPU artifact through the production generation helper (one typed forward-output adapter; deterministic greedy decoding with EOS, context, output and wall-clock bounds; completion-only decode) with every required asset supplied from repository-owned data: 10 passed mechanically, 4 failed (curriculum_grounding, factual_correctness, grade_appropriateness, readability - the expected honest outcome at ~1.4M params), 0 not_run, 0 runner errors. This is a HARNESS PROOF at toy scale on a local CPU process (no container image; qualification blocked by construction), NOT a baseline evaluation: the safety/privacy passes reflect near-random output that contains none of the probed strings and are not safety evidence. A real baseline still requires a production-grade artifact evaluated on real GPUs behind the pinned inference image, so this status stays BLOCKED_REAL_ENV. Revision 1 (0/14 run; build_generate KeyError: (0, -1)) is retained in git history and in ml/artifacts/aivo-educore-v0.1.0/CORRECTION.md.",
+    "scorecardId": "sc-aivo-educore-0.1.0-cpu-real-data-r2",
+    "supersededScorecardId": "sc-aivo-educore-0.1.0-cpu-real-data",
+    "scorecardRevision": 2,
+    "categoriesRun": 14,
+    "categoriesPassed": 10,
+    "categoriesFailed": 4,
+    "categoriesNotRun": 0,
+    "runnerErrors": 0,
+    "categoriesTotal": 14,
+    "qualificationBlockers": 5,
+    "evidence": [
+      "ml/artifacts/aivo-educore-v0.1.0/scorecard.json",
+      "ml/artifacts/aivo-educore-v0.1.0/qualification_blockers.json",
+      "ml/artifacts/aivo-educore-v0.1.0/eval_assets.json",
+      "ml/src/aivo_ml/evals/generation.py",
+      "ml/tests/test_eval_all_categories.py",
+      "docs/aivo-model-program/evidence/cc-04/verification.md"
+    ]
+  },
+  "gpuQualificationStatus": {
+    "status": "BLOCKED_REAL_ENV",
+    "note": "No real GPU qualification has been performed. No GPU credentials or hosts are available in this repository/CI environment. GPU smoke and FSDP2 qualification drivers exist on the stale branch but have never been executed against real GPUs. This is BLOCKED_REAL_ENV, never PASS.",
+    "evidence": [
+      "docs/aivo-model-program/MODEL_FAMILY_PLAN.md"
+    ]
+  },
+  "productionPromotionStatus": {
+    "status": "HOLD",
+    "activeTrafficBindings": 0,
+    "note": "No model is promoted to any traffic stage (canary/production). There are zero active canary/production deployment bindings, no production scorecards under docs/quality/model-scorecards/, and hosted providers remain the only working inference path. The deployment registry fails closed: a traffic-stage binding requires a real-data scorecard, a rollback target, and a verified signed receipt (ADR 0018).",
+    "evidence": [
+      "services/model-serving-svc/src/model_serving_svc/routes/deployments.py",
+      "services/model-serving-svc/src/model_serving_svc/contracts.py",
+      "packages/db/drizzle/0215_binding_receipt_gate.sql"
+    ]
+  },
+  "prohibitions": {
+    "perLearnerModelWeights": {
+      "prohibited": true,
+      "enforcement": "The canonical self-hosted gateway (model-serving-svc) accepts family-level artifacts only; the binding contract has no learner/tenant/adapter dimension. The web brain's per-student adapter SERVING path was deleted at CC-06 (no resolveAdapter / serving probe / runtime URL exists; the legacy opt-in gates training bookkeeping only) and scripts/check-no-hosted-sdk-imports.mjs fails CI on any model-runtime URL outside model-serving-svc / the allowlisted ml runtime modules. The production config validator refuses any per-learner/per-tenant adapter registration.",
+      "evidence": [
+        "docs/aivo-model-program/PER_STUDENT_LORA_MIGRATION.md",
+        "services/model-serving-svc/src/model_serving_svc/config_validator.py",
+        "packages/aivo-intelligence-contracts/src/model-plane.ts",
+        "apps/web/src/server/services/brain/personalization.ts",
+        "scripts/check-no-hosted-sdk-imports.mjs"
+      ]
+    },
+    "hostedProviderEgressOnSelfHostedPlane": {
+      "prohibited": true,
+      "enforcement": "Egress denylist (always wins) + default-deny allowlist in model-serving-svc/egress.py; the invoke gateway refuses a runtime URL that egresses to a hosted provider; the production config validator refuses a hosted endpoint configured for the self-hosted plane.",
+      "evidence": [
+        "services/model-serving-svc/src/model_serving_svc/egress.py",
+        "services/model-serving-svc/src/model_serving_svc/routes/invoke.py",
+        "infra/k8s/model-serving/networkpolicy.yaml",
+        "infra/helm/aivo-service/templates/networkpolicy.yaml",
+        "scripts/ci/check-network-policy-render.mjs"
+      ]
+    },
+    "secondModelGateway": {
+      "prohibited": true,
+      "enforcement": "model-serving-svc is the single application inference boundary; ai-svc routes to it and never selects an external provider independently.",
+      "evidence": [
+        "services/ai-svc/src/ai_svc/services/self_hosted_route.py"
+      ]
+    }
+  },
+  "canonicalDocs": [
+    "docs/aivo-model-program/CURRENT_STATE_AUDIT.md",
+    "docs/aivo-model-program/MODEL_FAMILY_PLAN.md",
+    "docs/aivo-model-program/DATA_RIGHTS_PLAN.md",
+    "docs/aivo-model-program/TRAINING_AND_PROMOTION_RUNBOOK.md",
+    "docs/aivo-model-program/PER_STUDENT_LORA_MIGRATION.md",
+    "docs/aivo-model-program/REDTEAM_READINESS_AUDIT.md",
+    "docs/aivo-model-program/MODEL_ACQUISITION_RUNBOOK.md",
+    "docs/aivo-model-program/DATASET_RELEASE_RUNBOOK.md",
+    "docs/aivo-model-program/BASELINE_BAKEOFF.md",
+    "docs/aivo-model-program/QLORA_TRAINING_RUNBOOK.md",
+    "docs/aivo-model-program/MODEL_LINEAGE.md",
+    "docs/aivo-model-program/RUNPOD_DEPLOYMENT_RUNBOOK.md",
+    "docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md",
+    "docs/aivo-model-program/CAPACITY_QUALIFICATION.md",
+    "docs/aivo-model-program/SHADOW_CANARY_RUNBOOK.md",
+    "docs/aivo-model-program/ROLLBACK_RUNBOOK.md",
+    "docs/aivo-model-program/COST_MODEL.md"
+  ],
+  "blockedRealEnvItems": [
+    "Real GPU training of any production-grade artifact",
+    "Real GPU qualification (smoke + FSDP2)",
+    "Real baseline evaluation across the 14 educational-quality and safety categories",
+    "Production-scale, license-cleared corpus acquisition",
+    "Model serving proven against a real vLLM/ONNX runtime under load",
+    "RunPod Secure Cloud Pod creation (no AIVO_RUNPOD_API_KEY)",
+    "Aivo ALI inference image build, SBOM, scan and signature (no builder/registry credentials)",
+    "Two-replica failover demonstration (no deployment)",
+    "GPU benchmark and load-test matrix execution (no GPU endpoint)",
+    "Cost per successful learner interaction (no real measurements)",
+    "Shadow and canary rollout (no registered candidate)"
+  ],
+  "servingPlaneStatus": {
+    "status": "BLOCKED_REAL_ENV",
+    "runpodResourcesCreated": 0,
+    "inferenceImageBuilt": false,
+    "gpuMeasurementsExist": false,
+    "costPerSuccessfulInteraction": null,
+    "shadowRunning": false,
+    "canaryRunning": false,
+    "note": "The RunPod control plane, private vLLM runtime, replica manifests, startup validation, tenant isolation, load-test matrix, cost model and shadow/canary controller are implemented and proven against local fakes. NOTHING has been deployed or measured: no RunPod API key, no object-store credentials, no GPU and no built image exist in this environment.",
+    "evidence": [
+      "infra/runpod/aivo_runpod/lifecycle.py",
+      "ml/runtime/startup_validation.py",
+      "infra/k8s/model-serving/supply-chain-record.json",
+      "docs/aivo-model-program/CAPACITY_QUALIFICATION.md"
+    ]
+  },
+  "datasetReleaseStatus": {
+    "status": "HOLD",
+    "machineryProven": true,
+    "realReleasesSeeded": 0,
+    "note": "Six release families with distinct manifest kinds, prefixes and principals; gates, two-person approvals over a manifest that covers the five bound artifacts (approvals are signed with the SHARED receipt key — stated in the runbook and known limitations; per-approver keys are a follow-up), receipt-bound idempotent seed with recomputed seed digest, predecessor / rollback target bound to the same family and dataset (route, ledger and schema), recorded release clock with dev-posture gating of overrides, rollback, revocation/deletion propagation that keeps a release out of service, corrupt-shard refusal and disaster restore proven on a synthetic fixture only (review rounds 1 and 2 fixes included). No approved corpus exists; authoritative store and deployed registry BLOCKED_REAL_ENV.",
+    "evidence": [
+      "docs/aivo-model-program/evidence/cc-28/verification.md"
+    ]
+  },
+  "sourceDiscoveryStatus": {
+    "status": "HOLD",
+    "sourceCards": 551,
+    "humanRightsDecisions": 0,
+    "machineSuggestedClassification": {
+      "HOLD_RIGHTS_UNCLEAR": 356,
+      "REJECTED": 142,
+      "TRAINING_CANDIDATE": 53
+    },
+    "trainingApprovedSources": 0,
+    "note": "CC-13..CC-21 (2026-09-02) discovered and CLI-validated 551 source cards across the US, UK/Ireland, Canada/Australia/New Zealand, Nigeria/South Africa/Kenya, GCC/India/Singapore/Philippines, Japan/Korea/Germany/France, Brazil/Mexico, global OER/public-domain corpora and knowledge-tracing research data. Every card carries decisions: [] and review: {} — no two-person human rights decision exists, so NOTHING is training-approved; the 53 TRAINING_CANDIDATE values are extractor suggestions pending human review, never approvals. Rights-evidence object store is BLOCKED_REAL_ENV (evidence refs are declared, not uploaded). Several ministries were unreachable through the egress proxy and are recorded as gap rows, never fabricated cards.",
+    "evidence": [
+      "docs/aivo-model-program/evidence/cc-13/verification.md",
+      "docs/aivo-model-program/evidence/cc-14/verification.md",
+      "docs/aivo-model-program/evidence/cc-15/verification.md",
+      "docs/aivo-model-program/evidence/cc-16/verification.md",
+      "docs/aivo-model-program/evidence/cc-17/verification.md",
+      "docs/aivo-model-program/evidence/cc-18/verification.md",
+      "docs/aivo-model-program/evidence/cc-19/verification.md",
+      "docs/aivo-model-program/evidence/cc-20/verification.md",
+      "docs/aivo-model-program/evidence/cc-21/verification.md"
+    ]
+  },
+  "independentCertification": {
+    "certifiedBy": "CC-37 independent release authority (implemented none of CC-01..CC-36)",
+    "certifiedAtUtc": "2026-09-03T07:15:36Z",
+    "headSha": "feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f",
+    "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+    "commitsSinceBase": 83,
+    "overallDecision": "HOLD",
+    "note": "Four independent lenses (repository gates/test suites; model-plane invariants/security; data rights/evidence chain; truth-file consistency) re-ran every reachable gate and suite at HEAD with 0 product-code failures and found no fabricated evidence, no over-claimed stage, and no conversion of an absent real-environment measurement into PASS. Per-family/per-stage decisions: every family (aivo-educore, aivo-embed, aivo-kt, aivo-policy) is HOLD at offline and shadow (machinery proven on fixtures/toy scale only; no qualified artifact, zero registered bindings) and NO_GO at staging, canary and production (no reproducible artifact->receipt->scorecard->binding->runtime chain can exist without GPU training, a rights-cleared corpus, human approvals and a deployed serving plane — all BLOCKED_REAL_ENV/HOLD). Machinery-only readiness is HOLD, never GO.",
+    "evidence": [
+      "docs/aivo-model-program/evidence/cc-37/certification-report.md",
+      "docs/aivo-model-program/evidence/cc-37/decisions.json",
+      "docs/aivo-model-program/evidence/cc-37/reverification-results.json",
+      "docs/aivo-model-program/evidence/cc-37/remaining-blockers.json"
+    ]
+  },
+  "dataPipelineMachineryStatus": {
+    "status": "HOLD",
+    "note": "Machinery only — proven on synthetic fixtures, no real data has flowed. CC-22 evaluation-only registry, private holdouts, suite signing and contamination firewall (fingerprint key AIVO_EVALUATION_FINGERPRINT_KEY_V<N> and the evaluation object store are BLOCKED_REAL_ENV; scorecards must name exact suite/item/holdout versions). CC-25 deterministic extraction/normalization with third-party exclusion (no approved raw zone exists, nothing real normalized; OCR hook interface only). CC-26 reviewed curriculum crosswalks (migration 0254; reviewer seat and embedding model HOLD; no false-equivalence claims). CC-27 AIVO-owned pedagogy/SFT corpus builder (1,878 verified candidate items, 0 educator-approved, no signed owner attestation). CC-28 family-separated dataset release path (migration 0256; six families; two-person approvals signed with the shared receipt key; realReleasesSeeded 0). CC-24 rights-gated downloader and raw landing zone review COMPLETE (two review-fix rounds closed; repository-local machinery PASS on fixtures; authoritative zone BLOCKED_REAL_ENV).",
+    "evidence": [
+      "docs/aivo-model-program/evidence/cc-22/verification.md",
+      "docs/aivo-model-program/evidence/cc-25/verification.md",
+      "docs/aivo-model-program/evidence/cc-26/verification.md",
+      "docs/aivo-model-program/evidence/cc-27/verification.md",
+      "docs/aivo-model-program/evidence/cc-28/verification.md"
+    ]
+  }
+}

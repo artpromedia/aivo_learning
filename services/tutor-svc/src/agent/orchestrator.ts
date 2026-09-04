@@ -199,6 +199,9 @@ export interface OrchestratorDeps {
     args: Record<string, unknown>,
     ctx: {
       learnerId: string;
+      /** The session's verified tenant — forwarded by tools that call
+       *  budget-attributed peers (speech-eval-svc → ai-svc). */
+      tenantId?: string;
       observation: LessonObservation;
       /** Compact brain context (DAPE profile, grade band, language profile)
        *  so access-profile-aware tools never fabricate an access fact. */
@@ -549,6 +552,13 @@ export class AgentOrchestrator {
     observation: LessonObservation;
     /** TutorDefinition resolver — injected so tests can use fixtures. */
     getDefinition(tutorKey: string): TutorDefinition | undefined;
+    /**
+     * 14-Tutor Agentic Completeness: extra versioned context blocks the
+     * route assembles (pedagogy pack slice, active learning-plan state).
+     * Appended AFTER the persona context; the guard chain is unchanged —
+     * richer context never widens what the model may do.
+     */
+    contextBlocks?: readonly string[];
     /** TutorAgentProfile version bindings for the trace envelope. Optional
      *  so legacy tests run unchanged; the route always wires it. */
     getProfileBindings?(tutorKey: string):
@@ -751,6 +761,14 @@ export class AgentOrchestrator {
       }
     }
 
+    // 14-Tutor program: route-assembled pedagogy/plan context blocks ride
+    // after the persona block. Bounded upstream; empty blocks are skipped.
+    for (const block of input.contextBlocks ?? []) {
+      if (typeof block === "string" && block.length > 0) {
+        personaContext = `${personaContext}\n\n${block}`;
+      }
+    }
+
     // Response language: honour the learner's stored instruction language
     // (brain-svc surfaces it as brain_context.language_profile) so the agentic
     // tutor speaks the child's enrolled language. ai-svc resolves a name or a
@@ -939,6 +957,7 @@ export class AgentOrchestrator {
           if (DOMAIN_TOOLS.has(name as AgentToolId) && this.deps.runDomainTool) {
             return await this.deps.runDomainTool(name, args, {
               learnerId: ctx.learnerId,
+              tenantId: ctx.tenantId,
               observation: ctx.observation,
               brain: ctx.brain,
             });

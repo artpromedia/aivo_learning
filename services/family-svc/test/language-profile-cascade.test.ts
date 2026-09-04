@@ -717,3 +717,126 @@ test(
     }
   },
 );
+
+test(
+  "cascade — a caller who guards no learners is refused, on preview and on apply",
+  { skip: SKIP },
+  async () => {
+    const { app, db, signJWT } = await bootstrap();
+    try {
+      const fx = await seed(db);
+      const { tenants, users } = await import("@aivo/db");
+
+      // Non-guardian roles in the SAME tenant: a teacher, a therapist, and a district admin.
+      // None guards a learner, so none may preview or apply a family cascade — the refusal
+      // is the enforcement; the hidden UI (capabilities.canManageFamilyLanguage=false) is
+      // only a courtesy.
+      const stampv = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+      for (const role of ["TEACHER", "THERAPIST", "DISTRICT_ADMIN"]) {
+        const [u] = await db
+          .insert(users)
+          .values({
+            tenantId: fx.tenantId,
+            name: `lpc-${role.toLowerCase()}`,
+            role,
+            email: `lpc-${role.toLowerCase()}-${stampv}@test.local`,
+          } as any)
+          .returning();
+        const tok = await signJWT({ sub: u.id, tenantId: fx.tenantId, role });
+        for (const [url, payload] of [
+          ["/api/family/language-profile/cascade/preview", { locale: "es" }],
+          [
+            "/api/family/language-profile/cascade",
+            { locale: "es", idempotencyKey: idem() },
+          ],
+        ] as const) {
+          const res = await app.inject({
+            method: "POST",
+            url,
+            headers: bearer(tok),
+            payload,
+          });
+          assert.equal(res.statusCode, 403, `${role} ${url} must be refused`);
+          assert.equal(res.json().code, "LANGUAGE_PREFERENCE_FORBIDDEN");
+        }
+      }
+
+      // Cross-tenant: a guardian from ANOTHER tenant sees no learners here — refused, so
+      // there is no cross-tenant family management even with a valid guardian identity.
+      const [foreignTenant] = await db
+        .insert(tenants)
+        .values({ name: `lpc-foreign-${stampv}`, type: "B2B_DISTRICT" } as any)
+        .returning();
+      const foreignTok = await signJWT({
+        sub: fx.parentSub,
+        tenantId: foreignTenant.id,
+        role: "PARENT",
+      });
+      const cross = await app.inject({
+        method: "POST",
+        url: "/api/family/language-profile/cascade",
+        headers: bearer(foreignTok),
+        payload: { locale: "es", idempotencyKey: idem() },
+      });
+      assert.equal(cross.statusCode, 403);
+      assert.equal(cross.json().code, "LANGUAGE_PREFERENCE_FORBIDDEN");
+
+      // And the real guardian still passes, in their own tenant.
+      const ok = await app.inject({
+        method: "POST",
+        url: "/api/family/language-profile/cascade/preview",
+        headers: bearer(await token(signJWT, fx.parentSub, fx.tenantId)),
+        payload: { locale: "es" },
+      });
+      assert.equal(ok.statusCode, 200);
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "cascade — guardianship matches the capability ledger: an ACCEPTED co-parent seat may cascade",
+  { skip: SKIP },
+  async () => {
+    const { app, db, signJWT } = await bootstrap();
+    try {
+      const fx = await seed(db);
+      const { users, learnerParents } = await import("@aivo/db");
+      const stampv = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+
+      // A co-parent holding an ACCEPTED seat on one of the family's learners: the
+      // preferences payload advertises canManageFamilyLanguage=true for them, so the
+      // cascade endpoints must agree — same ledger, same answer.
+      const [coParent] = await db
+        .insert(users)
+        .values({
+          tenantId: fx.tenantId,
+          name: "lpc-coparent",
+          role: "PARENT",
+          email: `lpc-coparent-${stampv}@test.local`,
+        } as any)
+        .returning();
+      await db.insert(learnerParents).values({
+        tenantId: fx.tenantId,
+        learnerId: fx.a,
+        userId: coParent.id,
+        status: "ACCEPTED",
+      } as any);
+
+      const tok = await signJWT({ sub: coParent.id, tenantId: fx.tenantId, role: "PARENT" });
+      const preview = await app.inject({
+        method: "POST",
+        url: "/api/family/language-profile/cascade/preview",
+        headers: bearer(tok),
+        payload: { locale: "es" },
+      });
+      assert.equal(preview.statusCode, 200);
+      const learnersSeen = preview.json().learners.map((l: any) => l.learnerId);
+      assert.ok(learnersSeen.includes(fx.a), "the seat's learner is in the co-parent's roster");
+      assert.ok(!learnersSeen.includes(fx.other), "other families stay out of the roster");
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);

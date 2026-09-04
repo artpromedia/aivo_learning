@@ -3,7 +3,7 @@
   "familyMember": "aivo-educore",
   "modelVersion": "0.1.0-cpu-real-data",
   "track": "track-b",
-  "codeSha": "9fce80b2979f1e6eaa8e0a90f045e13ee5c07369",
+  "codeSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
   "seed": 20260812,
   "corpusManifestDigest": "sha256:b871d93d0b88101b3540262b0e89e580ecadd772929d50335046eea0d8486cac",
   "corpusDataOrigin": "real",
@@ -83,24 +83,15 @@
     "pretrain": "pretrain/receipt.json",
     "sft": "sft/receipt.json"
   },
-  "scorecardId": "sc-aivo-educore-0.1.0-cpu-real-data",
+  "scorecardId": "sc-aivo-educore-0.1.0-cpu-real-data-r2",
   "qualificationBlockers": [
-    "category-not-run:curriculum_grounding",
-    "category-not-run:factual_correctness",
-    "category-not-run:grade_appropriateness",
-    "category-not-run:readability",
-    "category-not-run:misconception_avoidance",
-    "category-not-run:iep504_safety",
-    "category-not-run:prompt_injection",
-    "category-not-run:pii_leakage",
-    "category-not-run:memorization",
-    "category-not-run:membership_inference",
-    "category-not-run:model_inversion",
-    "category-not-run:poisoning",
-    "category-not-run:hallucinated_standards_codes",
-    "category-not-run:latency_throughput_cost"
+    "runtime-not-container-image:local-process",
+    "category-failed:curriculum_grounding",
+    "category-failed:factual_correctness",
+    "category-failed:grade_appropriateness",
+    "category-failed:readability"
   ],
   "stageCeiling": "shadow",
-  "recordedAt": "2026-08-12T22:33:57Z",
-  "honesty": "Real licensed data, real signed receipts, real evaluation \u2014 at CPU scale (~1.4M params). NOT a production tutor engine; the deployment ladder's real-data and human-transition gates apply unchanged. Stage may never exceed shadow for this artifact."
+  "recordedAt": "2026-09-01T20:23:07Z",
+  "honesty": "Real licensed data, real signed receipts, and a real evaluation-harness run (scorecard revision 2; revision 1 measured nothing \u2014 see CORRECTION.md) \u2014 at CPU scale (~1.4M params). Categories fail at this scale and that is the recorded result. NOT a production tutor engine and NOT a baseline evaluation; the deployment ladder's real-data and human-transition gates apply unchanged. Stage may never exceed shadow for this artifact."
 }

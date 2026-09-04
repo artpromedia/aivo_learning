@@ -1,0 +1,7 @@
+{
+  "issues": [
+    "contains-deleted-records:2:re-release-without-the-deleted-records",
+    "status-not-activatable:deleted"
+  ],
+  "outcome": "refused"
+}

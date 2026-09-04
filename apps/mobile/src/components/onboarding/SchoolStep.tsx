@@ -40,22 +40,62 @@ const GRADES = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "1
 const YEARS = ["2025-2026", "2026-2027", "2027-2028"] as const;
 const DEFAULT_ACADEMIC_YEAR = "2026-2027";
 
+/** School identity the COLLECT variant reports upward (assessment cell) —
+ *  same wire shape as the web SchoolAffiliationForm's collect variant. */
+export interface CollectedSchoolBinding {
+  districtId?: string;
+  districtName?: string;
+  externalSchool?: { name: string; type?: string };
+  gradeLevel?: string;
+  classroomHint?: string;
+  evidence: {
+    candidates: number;
+    pickedRank: number | null;
+    queryKind: string | null;
+    dataSource: "nces_database" | "parent_external_school";
+  };
+}
+
 export function SchoolStep({
   learnerId,
   who,
   onConfirmed,
   onSkip,
+  variant = "editor",
+  fixedMode,
+  initialBinding,
+  onCollect,
 }: {
   learnerId: string;
   who: string;
   /** Fired ONLY after the PATCH persisted (server-confirmed write). */
-  onConfirmed: () => void;
+  onConfirmed?: () => void;
   /** Skip = no write; the flow advances and standards remain the fallback. */
-  onSkip: () => void;
+  onSkip?: () => void;
+  /**
+   * "editor" (default): the full station — mode chips, explicit confirmation
+   * checkbox, the PATCH write on confirm, and the post-confirm curriculum
+   * truth panel.
+   * "collect" (assessment-embedded details mode, CTX program): the schooling
+   * mode is SUPPLIED via `fixedMode` (never re-asked — no second mode
+   * selector exists), nothing is written here, and every school-identity
+   * change is reported through `onCollect` for the assessment cell; the ONE
+   * projection at submit persists it. The academic year is owned by the
+   * assessment's own question, so the year chips are hidden too.
+   */
+  variant?: "editor" | "collect";
+  /** collect: the schooling mode chosen in the assessment section. */
+  fixedMode?: string;
+  /** collect: rehydrated binding from a resumed draft (prefills the fields). */
+  initialBinding?: Partial<CollectedSchoolBinding> | null;
+  /** collect: reports the current school identity (or null when empty). */
+  onCollect?: (binding: CollectedSchoolBinding | null) => void;
 }) {
   const ts = useTranslations("onboarding.school");
+  const collect = variant === "collect";
 
-  const [mode, setMode] = React.useState<string>("");
+  const [modeState, setMode] = React.useState<string>("");
+  const mode = collect ? (fixedMode ?? "") : modeState;
   const schoolBound = SCHOOL_BOUND.has(mode);
 
   // ---- location + resolve state (school-bound modes only)
@@ -71,12 +111,12 @@ export function SchoolStep({
   const [picked, setPicked] = React.useState(-1);
   const lastQuery = React.useRef("");
 
-  // ---- details + confirmation state
-  const [externalName, setExternalName] = React.useState("");
-  const [externalType, setExternalType] = React.useState<string>("public");
-  const [grade, setGrade] = React.useState("");
+  // ---- details + confirmation state (collect: prefilled from a resumed draft)
+  const [externalName, setExternalName] = React.useState(initialBinding?.externalSchool?.name ?? "");
+  const [externalType, setExternalType] = React.useState<string>(initialBinding?.externalSchool?.type ?? "public");
+  const [grade, setGrade] = React.useState(initialBinding?.gradeLevel ?? "");
   const [year, setYear] = React.useState<string>(DEFAULT_ACADEMIC_YEAR);
-  const [classroomHint, setClassroomHint] = React.useState("");
+  const [classroomHint, setClassroomHint] = React.useState(initialBinding?.classroomHint ?? "");
   const [checked, setChecked] = React.useState(false);
   const [confirming, setConfirming] = React.useState(false);
   const [confirmErr, setConfirmErr] = React.useState<ConfirmFailure | null>(null);
@@ -88,10 +128,69 @@ export function SchoolStep({
   // honestly, never blocking onboarding).
   const [postConfirm, setPostConfirm] = React.useState<null | { checking: boolean; hub: CurriculumHub | null }>(null);
 
-  const candidates = resolved?.candidates ?? [];
+  const candidates = React.useMemo(() => resolved?.candidates ?? [], [resolved]);
   const framework = resolved?.frameworkFallback?.framework ?? null;
   const canFind = zip.trim().length > 0 || city.trim().length > 0;
   const pickedCand = picked >= 0 ? candidates[picked] : null;
+
+  // COLLECT variant: report the current school identity upward on every
+  // change (web SchoolAffiliationForm parity). A previously collected
+  // district (rehydrated via `initialBinding`) is KEPT while no new candidate
+  // is picked, and dropped only when the parent replaces it with a NEW
+  // external-only school.
+  const onCollectRef = React.useRef(onCollect);
+  onCollectRef.current = onCollect;
+  const initialDistrictId = initialBinding?.districtId ?? null;
+  const initialDistrictName = initialBinding?.districtName ?? null;
+  const initialExternalName = (initialBinding?.externalSchool?.name ?? "").trim();
+  React.useEffect(() => {
+    if (!collect) return;
+    const emit = onCollectRef.current;
+    if (!emit) return;
+    const externalNameTrim = externalName.trim();
+    const picked_ = picked >= 0 ? candidates[picked] : null;
+    const replacesDistrictWithExternal =
+      !picked_ && !!externalNameTrim && externalNameTrim !== initialExternalName;
+    const kept =
+      !picked_ && initialDistrictId && !replacesDistrictWithExternal
+        ? { districtId: initialDistrictId, districtName: initialDistrictName ?? "" }
+        : null;
+    const candidate = picked_
+      ? { districtId: picked_.districtId, districtName: picked_.districtName }
+      : kept;
+    const gradeTrim = grade.trim();
+    const hintTrim = classroomHint.trim();
+    if (!candidate && !externalNameTrim && !gradeTrim && !hintTrim) {
+      emit(null);
+      return;
+    }
+    emit({
+      ...(candidate ? { districtId: candidate.districtId, districtName: candidate.districtName } : {}),
+      ...(externalNameTrim
+        ? { externalSchool: { name: externalNameTrim, ...(externalType ? { type: externalType } : {}) } }
+        : {}),
+      ...(gradeTrim ? { gradeLevel: gradeTrim } : {}),
+      ...(hintTrim ? { classroomHint: hintTrim } : {}),
+      evidence: {
+        candidates: candidates.length,
+        pickedRank: picked_ ? picked : null,
+        queryKind: resolved?.queryKind ?? null,
+        dataSource: candidate ? "nces_database" : "parent_external_school",
+      },
+    });
+  }, [
+    collect,
+    picked,
+    candidates,
+    externalName,
+    externalType,
+    grade,
+    classroomHint,
+    resolved,
+    initialDistrictId,
+    initialDistrictName,
+    initialExternalName,
+  ]);
 
   /**
    * A selected district is only meaningful for the search that produced it.
@@ -168,7 +267,7 @@ export function SchoolStep({
       if (!schoolBound) {
         // Homeschool / not-in-school / unknown: no district claim exists to
         // verify — the flow advances exactly as before.
-        onConfirmed();
+        onConfirmed?.();
         return;
       }
       // District identification is NOT curriculum connection. Resolve what is
@@ -198,7 +297,7 @@ export function SchoolStep({
         hub={postConfirm.hub}
         fallbackFramework={framework}
         fallbackDistrictName={pickedCand?.districtName ?? null}
-        onContinue={onConfirmed}
+        onContinue={() => onConfirmed?.()}
         ts={ts}
       />
     );
@@ -206,35 +305,41 @@ export function SchoolStep({
 
   return (
     <View>
-      <Text style={s.title}>{who ? ts("title", { name: who }) : ts("titleGeneric")}</Text>
-      <Text style={s.sub}>{ts("subtitle")}</Text>
+      {/* collect: the assessment section renders its own header, and the mode
+          chips must NOT exist — the assessment's EDU-MODE is the one mode ask. */}
+      {!collect ? (
+        <>
+          <Text style={s.title}>{who ? ts("title", { name: who }) : ts("titleGeneric")}</Text>
+          <Text style={s.sub}>{ts("subtitle")}</Text>
 
-      {/* ---- schooling mode chips ---- */}
-      <Text style={s.label}>{ts("modeLabel")}</Text>
-      <View style={s.wrap}>
-        {MODES.map((m) => {
-          const on = mode === m;
-          return (
-            <Pressable
-              key={m}
-              onPress={() => {
-                setMode(m);
-                setPicked(-1);
-                setChecked(false);
-                setConfirmErr(null);
-              }}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: on, checked: on }}
-              style={[s.chip, on && s.chipOn]}
-            >
-              <Text style={[s.chipText, on && s.chipTextOn]}>{ts(`modes.${m}`)}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+          {/* ---- schooling mode chips ---- */}
+          <Text style={s.label}>{ts("modeLabel")}</Text>
+          <View style={s.wrap}>
+            {MODES.map((m) => {
+              const on = mode === m;
+              return (
+                <Pressable
+                  key={m}
+                  onPress={() => {
+                    setMode(m);
+                    setPicked(-1);
+                    setChecked(false);
+                    setConfirmErr(null);
+                  }}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: on, checked: on }}
+                  style={[s.chip, on && s.chipOn]}
+                >
+                  <Text style={[s.chipText, on && s.chipTextOn]}>{ts(`modes.${m}`)}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </>
+      ) : null}
 
       {/* ---- non-school modes: NO district search, ever ---- */}
-      {mode && !schoolBound ? (
+      {!collect && mode && !schoolBound ? (
         <View>
           <View style={s.noteBox}>
             <Icon name="lock" size={15} color={C.teal} />
@@ -362,7 +467,7 @@ export function SchoolStep({
                 <View style={s.rowGap}>
                   <SmallGhost label={ts("findDistricts")} onPress={() => void runResolve({})} />
                   <SmallGhost label={ts("noneOfThese")} onPress={() => setNameSearchOpen(true)} />
-                  <SmallGhost label={ts("skipCta")} onPress={onSkip} />
+                  {onSkip ? <SmallGhost label={ts("skipCta")} onPress={onSkip} /> : null}
                 </View>
               </View>
             ) : null}
@@ -437,23 +542,28 @@ export function SchoolStep({
             })}
           </View>
 
-          <Text style={s.label}>{ts("yearLabel")}</Text>
-          <View style={s.wrap}>
-            {YEARS.map((y) => {
-              const on = year === y;
-              return (
-                <Pressable
-                  key={y}
-                  onPress={() => setYear(y)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: on, checked: on }}
-                  style={[s.chipSm, on && s.chipOn]}
-                >
-                  <Text style={[s.chipSmText, on && s.chipTextOn]}>{y}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          {/* collect: the assessment's own EDU-YEAR question owns the year */}
+          {!collect ? (
+            <>
+              <Text style={s.label}>{ts("yearLabel")}</Text>
+              <View style={s.wrap}>
+                {YEARS.map((y) => {
+                  const on = year === y;
+                  return (
+                    <Pressable
+                      key={y}
+                      onPress={() => setYear(y)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: on, checked: on }}
+                      style={[s.chipSm, on && s.chipOn]}
+                    >
+                      <Text style={[s.chipSmText, on && s.chipTextOn]}>{y}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </>
+          ) : null}
 
           <Text style={s.label}>{ts("classroomLabel")}</Text>
           <TextInput
@@ -487,35 +597,43 @@ export function SchoolStep({
             </View>
           ) : null}
 
-          {/* ---- explicit confirmation gate (never auto-confirmed) ---- */}
-          <Pressable
-            onPress={() => setChecked((v) => !v)}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked }}
-            style={s.consent}
-          >
-            <View style={[s.check, checked && { backgroundColor: C.primary, borderColor: C.primary }]}>
-              {checked ? <Icon name="check" size={13} color="#fff" strokeWidth={2.6} /> : null}
-            </View>
-            <Text style={s.consentText}>{ts("confirmCheck")}</Text>
-          </Pressable>
+          {/* ---- explicit confirmation gate (never auto-confirmed).
+                  collect: confirmation lives in the assessment's own
+                  EDU-CONFIRM question; nothing is written from here. ---- */}
+          {!collect ? (
+            <>
+              <Pressable
+                onPress={() => setChecked((v) => !v)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked }}
+                style={s.consent}
+              >
+                <View style={[s.check, checked && { backgroundColor: C.primary, borderColor: C.primary }]}>
+                  {checked ? <Icon name="check" size={13} color="#fff" strokeWidth={2.6} /> : null}
+                </View>
+                <Text style={s.consentText}>{ts("confirmCheck")}</Text>
+              </Pressable>
 
-          {confirmErr ? <ConfirmErrorNotice failure={confirmErr} ts={ts} /> : null}
+              {confirmErr ? <ConfirmErrorNotice failure={confirmErr} ts={ts} /> : null}
 
-          <View style={{ marginTop: 14 }}>
-            <GradientButton
-              label={ts("confirmCta")}
-              onPress={!canConfirmSchoolBound || confirming ? undefined : confirm}
-              style={!canConfirmSchoolBound || confirming ? { opacity: 0.5 } : undefined}
-            />
-          </View>
+              <View style={{ marginTop: 14 }}>
+                <GradientButton
+                  label={ts("confirmCta")}
+                  onPress={!canConfirmSchoolBound || confirming ? undefined : confirm}
+                  style={!canConfirmSchoolBound || confirming ? { opacity: 0.5 } : undefined}
+                />
+              </View>
+            </>
+          ) : null}
         </View>
       ) : null}
 
       {/* Skip stays available at every point — onboarding is never blocked here. */}
-      <Pressable onPress={onSkip} accessibilityRole="button" style={s.skipBtn}>
-        <Text style={s.skipText}>{ts("skipCta")}</Text>
-      </Pressable>
+      {!collect && onSkip ? (
+        <Pressable onPress={onSkip} accessibilityRole="button" style={s.skipBtn}>
+          <Text style={s.skipText}>{ts("skipCta")}</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

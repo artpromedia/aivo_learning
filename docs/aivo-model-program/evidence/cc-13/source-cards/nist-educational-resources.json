@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "nist-educational-resources",
+  "version": "copyrights-disclaimers-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "NIST educational resources — Copyrights & Disclaimers page retrieved; general public-domain language not captured in the text extract (page refers to per-product disclaimers)",
+  "authority": {
+    "name": "National Institute of Standards and Technology",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "U.S. Government work (17 U.S.C. §105) presumed; per-product disclaimers apply",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.nist.gov/copyrights-disclaimers",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:13Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.nist.gov/copyrights-disclaimers",
+    "contentSha256": "e61618fac06773b9073aa69af585424e56c3af55cb6a3dc84a31bbb2166e406e",
+    "contentLength": 77924,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e61618fac06773b9073aa69af585424e56c3af55cb6a3dc84a31bbb2166e406e",
+      "sha256": "e61618fac06773b9073aa69af585424e56c3af55cb6a3dc84a31bbb2166e406e"
+    },
+    "lastModified": "Tue, 01 Sep 2026 22:01:51 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "17 U.S.C. §105 (statutory basis); NIST page states 'Some material, software, etc., may have their own disclaimers'",
+    "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title17-section105&num=0&edition=prelim",
+    "snapshot": {
+      "sha256": "134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37",
+      "retrievedAtUtc": "2026-09-01T22:27:03Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37",
+        "sha256": "134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.nist.gov/robots.txt",
+      "snapshotSha256": "0fed8806709b6ff2716921723b5077d1c19d152f760db983af60988cae0031dd"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "NIST SI/measurement education pages — contractor/grantee-authored works, licensed third-party text/images, agency seals/insignia (trademark-protected) and any assessment items require item-level determination before any item enters a manifest",
+      "scope": "item level",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.model_training_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

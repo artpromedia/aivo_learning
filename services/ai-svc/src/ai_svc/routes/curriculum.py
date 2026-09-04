@@ -14,18 +14,22 @@ from typing import Any
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
+from ..log_redaction import content_digest
+from ..services.budget_caps import (
+    BudgetExceeded,
+    TenantBudgetRequired,
+    quota_exhausted_envelope,
+    require_tenant_budget,
+    tenant_budget_required_envelope,
+)
 from ..services.llm_gateway import generate_completion
 from ..vision.ocr_processor import process_ocr
 
 _INTERNAL_TOKEN = os.environ.get("INTERNAL_AI_TOKEN") or (
-    "dev-tutor-svc-internal"
-    if os.environ.get("NODE_ENV", "development") != "production"
-    else None
+    "dev-tutor-svc-internal" if os.environ.get("NODE_ENV", "development") != "production" else None
 )
 if _INTERNAL_TOKEN is None:
-    raise RuntimeError(
-        "INTERNAL_AI_TOKEN must be set in production (shared with tutor-svc)."
-    )
+    raise RuntimeError("INTERNAL_AI_TOKEN must be set in production (shared with tutor-svc).")
 
 logger = logging.getLogger("ai-svc.curriculum")
 
@@ -70,6 +74,10 @@ class ParseRequest(BaseModel):
     hinted_week_start: str | None = None
     hinted_week_end: str | None = None
     max_tokens: int = Field(default=1500, ge=200, le=4000)
+    # CC-07 follow-up: the tenant the calling service (tutor-svc) verified for
+    # the uploading user — REQUIRED so the OCR + parse spend is budget-checked
+    # and charged to it (same service-asserted contract as routes/generate.py).
+    tenant_id: str | None = Field(default=None, max_length=128)
 
 
 class ParseResponse(BaseModel):
@@ -125,19 +133,29 @@ async def parse_curriculum(
     if not req.text and not req.image_base64:
         raise HTTPException(status_code=400, detail="Either text or image_base64 is required")
 
+    # No tenant → no hosted call (OCR or parse). Typed refusal, never an
+    # invented tenant and never a silent unbudgeted call.
+    try:
+        tenant_id = require_tenant_budget(req.tenant_id, purpose="curriculum.parse")
+    except TenantBudgetRequired as exc:
+        raise HTTPException(status_code=400, detail=tenant_budget_required_envelope(exc)) from exc
+
     raw_text = (req.text or "").strip()
     if req.image_base64 and not raw_text:
         try:
             doc = await process_ocr(
                 image_base64=req.image_base64,
                 mime_type=req.mime_type or "image/jpeg",
+                tenant_id=tenant_id,
             )
             raw_text = doc.raw_text or doc.handwritten_text or ""
             if not raw_text and doc.problems:
                 raw_text = "\n".join(p.problem_text for p in doc.problems if p.problem_text)
         except Exception as e:
-            logger.error(f"Curriculum OCR failed: {e}")
-            raise HTTPException(status_code=502, detail="Failed to extract text from uploaded image") from e
+            logger.error("Curriculum OCR failed: %s", e)
+            raise HTTPException(
+                status_code=502, detail="Failed to extract text from uploaded image"
+            ) from e
 
     raw_text = raw_text[:16000]
     if len(raw_text) < 20:
@@ -163,19 +181,42 @@ async def parse_curriculum(
             user_prompt=user_prompt,
             max_tokens=req.max_tokens,
             temperature=0.2,
+            tenant_id=tenant_id,
         )
+    except BudgetExceeded as e:
+        raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
     except Exception as e:
-        logger.error(f"Curriculum parse LLM error: {e}")
-        raise HTTPException(status_code=503, detail="AI service unavailable for curriculum parsing") from e
+        logger.error("Curriculum parse LLM error: %s", e)
+        raise HTTPException(
+            status_code=503, detail="AI service unavailable for curriculum parsing"
+        ) from e
 
     try:
         parsed = json.loads(_strip_fences(result["content"]))
     except json.JSONDecodeError as err:
-        logger.error(f"Curriculum parse JSON error: {result['content'][:300]}")
-        raise HTTPException(status_code=502, detail="AI returned invalid JSON for curriculum parse") from err
+        logger.error(
+            "Curriculum parse JSON error",
+            extra={
+                "raw_sha256": content_digest(result["content"]),
+                "raw_bytes": len(result["content"]),
+            },
+        )
+        raise HTTPException(
+            status_code=502, detail="AI returned invalid JSON for curriculum parse"
+        ) from err
 
     subject = (parsed.get("subject") or req.hinted_subject or "other").lower().strip()
-    valid_subjects = {"math", "ela", "science", "history", "coding", "speech", "sel", "art", "other"}
+    valid_subjects = {
+        "math",
+        "ela",
+        "science",
+        "history",
+        "coding",
+        "speech",
+        "sel",
+        "art",
+        "other",
+    }
     if subject not in valid_subjects:
         subject = "other"
 

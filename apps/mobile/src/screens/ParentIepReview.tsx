@@ -142,7 +142,13 @@ export function ParentIepReview() {
   if (iepR.status === "error") return <ErrorState onRetry={iepR.reload} />;
   const iep = iepR.data;
   const team = teamR.status === "success" ? teamR.data : null;
-  if (!iep) return <EmptyState title={t("pickLearner")} body={t("noIep")} />;
+  if (!iep) {
+    // A learner IS resolved here — saying "Choose a learner" over "…for this
+    // learner" was two answers to whose screen this is (run 236, E2E-PAR-01).
+    const chosen = (roster.data ?? []).find((l) => l.id === learnerId);
+    const name = chosen ? `${chosen.firstName} ${chosen.lastName}`.trim() : null;
+    return <EmptyState title={name ? t("noIepTitle", { name }) : t("pickLearner")} body={t("noIep")} />;
+  }
 
   // Canonical plane takes over ONLY on a confirmed success with a plan
   // version. Every other canon outcome — still loading, IEP_CANONICAL_NOT_

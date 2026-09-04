@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "gb-wls-wg-cfw-progression-code-en",
+  "version": "2021-11-15",
+  "level": "document",
+  "title": "Curriculum for Wales: progression Code (statutory Code; gov.wales publication page, first published and last updated 15 November 2021; PDF 603 KB stated on page, not retrieved; English)",
+  "authority": {
+    "name": "Welsh Government (Curriculum for Wales)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Crown copyright — Welsh Government (Hawlfraint y Goron — Llywodraeth Cymru)",
+  "jurisdictionPath": [
+    "GB",
+    "GB-WLS"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://www.gov.wales/curriculum-wales-progression-code",
+  "assetUrl": "https://www.gov.wales/sites/default/files/publications/2021-11/curriculum-for-wales-progression-code.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:28:36Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.gov.wales/curriculum-wales-progression-code",
+    "contentSha256": "56845714a96515fa2088a82216356d78a5592ec553f9ae6b816c343cd32efae1",
+    "contentLength": 22856,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/govwales-progression-code",
+      "sha256": "56845714a96515fa2088a82216356d78a5592ec553f9ae6b816c343cd32efae1"
+    },
+    "etag": "\"1788301717\"",
+    "lastModified": "Tue, 01 Sep 2026 22:28:37 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "snapshot": {
+      "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5",
+      "retrievedAtUtc": "2026-09-01T22:24:48Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ogl3",
+        "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.gov.wales/robots.txt",
+      "snapshotSha256": "15accedec0b1f6a48a857c97868bb6c9f75cd43de72e7bd3b140a465f14a3f1a",
+      "note": "gov.wales copyright statement licenses website information under OGL v3 (not including logos). Retrieval evidence is the HTML publication page; the PDF attachment was not retrieved. termsEffectiveFrom omitted (was 2021-11-15, a page/edition date): the gov.wales publication page carries no OGL footer (site copyright statement is a separate, undated page); the PDF was not retrieved. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced. Retrieval digest: contentSha256 is the raw digest of the bytes recorded on 2026-09-01; the raw digest is NOT reproducible across fetches (re-fetch govwales-progression-code-refetch-r3 on 2026-09-02: HTTP 200, 22856 bytes (recorded 22856), different raw sha256; normalised-text-v1 digest identical (1465 UTF-8 bytes)) — the verification key is the normalised-text-v1 digest 29930338268fed0fb020ef89c3d3c071eac5139bb67a048047d5348565aef8ee (retrieval-log.json derivedTextSnapshot; pending object aivo-evidence://blocked-real-env/cc-14/govwales-progression-code-text)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "OGL v3 exemptions carried at item level: departmental/public-sector logos, crests and the Royal Arms; third-party rights the Information Provider is not authorised to license; trade marks and design rights; personal data (OGL v3 'Exemptions').",
+      "scope": "all pages/attachments: logos, crests, third-party-marked material",
+      "status": "excluded"
+    },
+    {
+      "description": "Progression Code PDF (603 KB as stated on the page) not retrieved; in-document notice not verified",
+      "scope": "attachment",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

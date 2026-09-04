@@ -1,0 +1,7 @@
+{
+  "buckets": 4096,
+  "ngram_max": 5,
+  "ngram_min": 3,
+  "version": "hashed-char-ngram/1",
+  "word_unigrams": true
+}

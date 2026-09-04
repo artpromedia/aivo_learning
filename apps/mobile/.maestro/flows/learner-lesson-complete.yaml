@@ -37,39 +37,147 @@ tags:
       PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
 # W1 home: the mission card's secondary action always opens tutor discovery.
 - tapOn: "Choose something different"
+# Discovery loaded: the screen title is always at the top of the viewport.
 - extendedWaitUntil:
-    visible: "All tutors"
+    visible: "Choose a tutor"
     timeout: 20000
-# First unlocked tutor card (verb "Meet {name}" / "Jump back in") opens its
-# preview; locked cards read "See why" and never match this pattern.
+# SCROLL to "All tutors", never a bare visibility wait: a learner with a
+# resumable session gets the Continue-with card stacked above Made-for-you,
+# Recently-visited and the want-to-do chips, which pushes "All tutors" below
+# the fold — off-screen means absent from the a11y tree (the same run-185
+# offscreen class the tutor-card scroll below already handles). Run
+# 33544063573 failed exactly here: the staging learner carried the session an
+# earlier timed-out walk abandoned, discovery grew the Continue-with card,
+# and the entry wait died at 20s while "All tutors" sat one screen down.
+- scrollUntilVisible:
+    element:
+      text: "All tutors"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+# THE EXACT MANIFEST TUTOR (WS2): the leased fixture manifest supplies the
+# lesson tutor slug and the preflight health gate has already proven it
+# UNLOCKED through the learner-facing entitlement endpoint. The old broad
+# first-match on "(Jump back in|Meet .*)" silently excluded locked cards, so
+# an all-locked catalog (iOS run 33433327407) died as an anonymous scroll
+# timeout instead of a named entitlement verdict.
+#
+# Presentation-independent: a collapsed catalog exposes only tutors-show-all —
+# open it before scrolling the grid.
+- runFlow:
+    when:
+      visible:
+        id: "tutors-show-all"
+    commands:
+      - tapOn:
+          id: "tutors-show-all"
+# SCROLL first: discovery stacks Continue-with, Recently-visited and the
+# want-to-do chips above the grid, so every card can sit below the fold —
+# absent from the a11y tree (run 33386506732; the run-185 offscreen class).
+# Center it so the tap never lands under the tab bar.
+- scrollUntilVisible:
+    element:
+      id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+# The card's semantic entitlement state — platform-aware (iOS flattens the
+# accessible card, swallowing the child marker id; see the helper).
+- runFlow:
+    file: ../helpers/assert-lesson-tutor-unlocked.yaml
 - tapOn:
-    text: "(Jump back in|Meet .*)"
-    index: 0
+    id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
+# The preview proves it is for the manifest-selected tutor (per-tutor id on
+# the hero name), then the copy anchor keeps its one canary.
 - extendedWaitUntil:
-    visible: "What we can do together"
+    visible:
+      id: "tutor-preview-for-${MAESTRO_LESSON_TUTOR_SLUG}"
     timeout: 20000
+- assertVisible: "What we can do together"
 # The preview CTA starts the real lesson shell for THAT tutor. The workbench
 # cards above it (Spark/Chrono/Pixel/Harmony ship several per tutor) push the
-# CTA below the fold, and Maestro taps element coordinates without scrolling —
-# reveal it first, and tap the stable id (spec §6) rather than the copy.
+# CTA below the fold — CENTER it, not merely reveal it: a bottom-edge
+# "visible" leaves the tap point under the learner tab bar and the swallowed
+# tap left run #236 sitting on the intact preview.
 - scrollUntilVisible:
     element:
       id: "tutor-preview-start"
     direction: DOWN
     timeout: 20000
+    centerElement: true
 - tapOn:
     id: "tutor-preview-start"
-# The stage boots the real shell session: the compact stage header shows the
-# step counter once prepare returns the lesson.
+# LESSON-SHELL STATE CONTRACT (WS1 / design e2e-state-contracts doc 02): the
+# stage exposes exactly one semantic root per machine state
+# (lesson-root-<state> inside the constant lesson-shell-root container —
+# mobile testID ≡ web data-testid). After tutor-preview-start the shell is
+# CORRECTLY in the WELCOME state (Get Ready · Why this lesson? · lesson-start
+# available) — the old wait here expected "Step 1 of.*", which is the
+# ACTIVE-step expectation AND web-only copy the mobile shell never renders
+# (run 33433327407, android shard 3). Lifecycle waits ride stable ids;
+# translated copy stays free to change. Invariant W1: the step counter id
+# must NOT exist yet on the welcome screen.
 - extendedWaitUntil:
-    visible: "Step 1 of.*"
+    visible:
+      id: "lesson-root-welcome"
     timeout: 30000
+# IDEMPOTENCY ACROSS ATTEMPTS AND RUNS: the resume offer is a welcome VARIANT
+# (contract doc 02 — lesson-root-welcome carrying lesson-resume-offer), and it
+# is DURABLE: an attempt that dies mid-lesson leaves an in-progress session on
+# the staging learner server-side, so the offer greets the NEXT execution too
+# — the per-flow retry, the next shard, tomorrow's run (33506173643 attempt 2
+# and 33518619846 attempt 1 both failed here on a session abandoned by an
+# earlier run's 480s timeout). Decline it EXPLICITLY by its contract id:
+# Start fresh re-prepares the lesson and lands on the true welcome step this
+# flow certifies. Never by copy, and never blindly — a fresh welcome skips
+# this block entirely.
+- runFlow:
+    when:
+      visible:
+        id: "lesson-resume-offer"
+    commands:
+      - tapOn:
+          id: "lesson-resume-start-fresh"
+      - extendedWaitUntil:
+          visible:
+            id: "lesson-start"
+          timeout: 30000
+- assertNotVisible:
+    id: "lesson-step-counter"
+- assertVisible:
+    id: "lesson-start"
 # Welcome card → begin the lesson.
 - tapOn:
     id: "lesson-start"
+# The shell advances to the ACTIVE step state; the step counter is asserted
+# by its stable id, never by copy (it may exist only after START_LESSON).
+- extendedWaitUntil:
+    visible:
+      id: "lesson-root-step"
+    timeout: 30000
+- assertVisible:
+    id: "lesson-step-counter"
 # Advance the shell steps. Each iteration taps whichever control the current
 # step offers (scored Next first — while it shows, everything else is
 # disabled) and stops once the server-confirmed completion card renders.
+#
+# REVEAL BEFORE TAP (runs 33548457671 + 33565551717, android shard 1): on a
+# tall feedback column — the guided Try Together step stacks prompt card,
+# fraction bars, choice chips and the feedback-ok banner to the viewport
+# fold — the sole advance CTA lesson-next renders BELOW FeedbackBanner
+# (TutorStage phone column) and lands past the fold, and Android drops
+# offscreen nodes from the a11y tree, so the optional tap no-ops silently:
+# 4 productive iterations, then 36 identical no-ops, then the completion
+# wait fails on a frozen screen. feedback-ok renders ONLY in the "right"
+# phase (lessonShell FeedbackBanner), which is armed together with
+# awaitingNext — the state that unconditionally renders lesson-next — so
+# feedback-ok on screen GUARANTEES lesson-next exists below it: scroll it
+# into view, by contract id, before the taps. The guard deliberately stays
+# off the broader lesson-root-feedback: the retry ("wrong") phase stamps
+# that root too but renders NO Next — scrolling there would push the
+# re-enabled choice chips out of the tree and strand a recoverable state.
+# If this scroll ever fails to find lesson-next, that is a real product
+# bug (feedback-ok without an advance control) — fail loudly here.
 - repeat:
     times: 40
     commands:
@@ -77,6 +185,19 @@ tags:
           when:
             notVisible: "You did it!.*"
           commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "feedback-ok"
+                  notVisible:
+                    id: "lesson-next"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "lesson-next"
+                      direction: DOWN
+                      timeout: 10000
+                      centerElement: true
             - tapOn:
                 id: "lesson-next"
                 optional: true
@@ -97,6 +218,16 @@ tags:
                 id: "lesson-speak-attest"
                 optional: true
                 retryTapIfNoChange: false
+            # Scene-backed steps whose manipulation needs the full Stage
+            # (ADR-003 §3: the band interfaces play their deterministic
+            # answer through the mobile fallback card). Run 33578612440
+            # dead-ended on the "band-balance" practice step because the
+            # values-kind fallback offered no control at all; the card now
+            # exposes this contract id (also on unscored acknowledgements).
+            - tapOn:
+                id: "lesson-scene-attest"
+                optional: true
+                retryTapIfNoChange: false
             - tapOn:
                 id: "lesson-move"
                 optional: true
@@ -106,11 +237,34 @@ tags:
 - extendedWaitUntil:
     visible: "You did it!.*"
     timeout: 60000
+# Same offscreen class, one screen later: the completion card's Done control
+# is its bottom-most element and can sit past the fold when the card is tall
+# (or the column is still scrolled from the walk). Reveal it by contract id
+# first — centering it keeps the mastery line directly above it on screen.
+# No optional: if Done cannot be revealed, the tap below fails anyway; fail
+# at the honest step.
+- scrollUntilVisible:
+    element:
+      id: "lesson-complete-done"
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
 # The summary is the durable one: mastery movement is rendered on the card.
 - assertVisible: "Skill mastery.*"
 - tapOn:
     id: "lesson-complete-done"
-# Session-complete summary (growth stat card).
+# Session-complete summary. Run 33575397750 proved the walk reaches this
+# screen and dies on the OLD assert: "growth" is copy inside GrowthRing,
+# which Complete.tsx renders ONLY on the tablet form factor — the phone
+# lane (pixel_7) renders title + stars + recap + rewards with no "growth"
+# anywhere, so the text wait could never pass here. Anchor the lifecycle
+# wait on the screen's contract id (stamped on BOTH form-factor roots) and
+# keep a copy assert on the recap card, which both variants render.
 - extendedWaitUntil:
-    visible: "growth"
+    visible:
+      id: "learner-session-complete"
     timeout: 15000
+# Exact catalog copy (ASCII apostrophe — run 33582196891 failed on a
+# typographic ’ the catalog does not contain; no .* suffix, so the flow
+# audit machine-checks this string against the catalog from now on).
+- assertVisible: "Here's what you worked through"

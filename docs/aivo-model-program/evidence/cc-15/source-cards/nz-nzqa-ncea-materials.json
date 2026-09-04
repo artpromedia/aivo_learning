@@ -1,0 +1,98 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "nz-nzqa-ncea-materials",
+  "version": "copyright-page-2026-09-01",
+  "level": "collection",
+  "title": "NZQA (www2.nzqa.govt.nz) — NCEA achievement/unit standards, assessment and examination materials; Copyright page: CC BY 4.0 'except in the restricted circumstances set out below' (NZQCF/DASS materials incl. unit standards and achievement standards; examination material; logo); 'Any person or organisation proposing to use NZQA material for a commercial purpose must apply to NZQA for permission'",
+  "authority": {
+    "name": "New Zealand Qualifications Authority (NZQA)",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "New Zealand Qualifications Authority (Crown entity); third parties where identified",
+  "jurisdictionPath": [
+    "NZ"
+  ],
+  "language": "en-NZ",
+  "additionalLanguages": [
+    "mi"
+  ],
+  "sourceUrl": "https://www.nzqa.govt.nz/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:10:50Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www2.nzqa.govt.nz/",
+    "contentSha256": "1db09891f6f1ebabc0f8ca084643ba85592456868699c701e7d5006143383b64",
+    "contentLength": 67663,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/nz-nzqa-home",
+      "sha256": "1db09891f6f1ebabc0f8ca084643ba85592456868699c701e7d5006143383b64"
+    },
+    "etag": "\"b28f985f00d974c197bcacef736c2b1d\"",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "name": "NZQA Copyright: CC BY 4.0 for NZQA materials except restricted circumstances; commercial use requires application to NZQA; NCEA/Scholarship exam material commercial use attracts fees — contradiction between the CC BY grant and the commercial-permission re",
+    "url": "https://www2.nzqa.govt.nz/about-this-site/copyright/",
+    "snapshot": {
+      "sha256": "1ac35628e462d90cddc7c27bfa37a0dce107e00960888bd50f7dd962c8561b6c",
+      "retrievedAtUtc": "2026-09-01T23:15:11Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/nz-nzqa-copyright2",
+        "sha256": "1ac35628e462d90cddc7c27bfa37a0dce107e00960888bd50f7dd962c8561b6c"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Attribution to NZQA as the copyright holder in written form (not by reproduction of the NZQA logo).",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.nzqa.govt.nz/robots.txt",
+      "snapshotSha256": "7b3e3bc5207dc714884c8e30700510f1f2f47984f1ec96c58fc891caebc64630",
+      "note": "nzqa.govt.nz/robots.txt: Disallow /admin, /Security/, snippet paths, search HTML; sitemap declared."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "NZQA logo (attribution must not reproduce it)",
+      "status": "excluded",
+      "scope": "logo"
+    },
+    {
+      "description": "Restricted circumstances: NZQCF and DASS materials (qualification details, unit standards, achievement standards, assessment materials), examination material (commercial fees), third-party material",
+      "status": "excluded",
+      "scope": "restricted classes"
+    },
+    {
+      "description": "Which NCEA materials fall inside the 'restricted circumstances' must be resolved per item",
+      "status": "unresolved",
+      "scope": "each item"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

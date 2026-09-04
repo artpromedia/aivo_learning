@@ -1,0 +1,302 @@
+{
+  "language": {
+    "switcher": {
+      "triggerLabel": "Language: {locale}",
+      "title": "Language",
+      "searchPlaceholder": "Search languages",
+      "count": "{count} languages",
+      "current": "Current",
+      "footerAdmin": "Changes the language of the control plane on this browser.",
+      "emptyTitle": "No matches for “{query}”",
+      "emptyHelp": "Try the language's own name — Español, 中文, العربية.",
+      "announceChanged": "Interface language is now {locale}.",
+      "announceFailed": "Language change didn't save. Still in {locale}."
+    },
+    "status": {
+      "certified": "Certified",
+      "lessonsOnly": "Lessons only",
+      "beingAdded": "Being added",
+      "unavailableForOrg": "Not enabled by your school",
+      "notReleased": "Not released yet",
+      "accountRestricted": "Not available on this account",
+      "tempUnavailable": "Temporarily unavailable"
+    }
+  },
+  "auth": {
+    "banner": "Authorized AIVO platform staff only · access is monitored and audited",
+    "signIn": {
+      "title": "Sign in",
+      "subtitle": "Use your AIVO staff account to access the control plane.",
+      "sso": "Continue with AIVO SSO",
+      "orEmail": "or with email",
+      "emailLabel": "Work email",
+      "emailPlaceholder": "you@aivolearning.com",
+      "passwordLabel": "Password",
+      "togglePassword": "Toggle password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "legal": "Access is restricted to authorized AIVO platform staff and is monitored. This system is for internal use only. Unauthorized access is prohibited and may be subject to prosecution.",
+      "notAuthorized": "Your account is not authorized for the control plane."
+    },
+    "brand": {
+      "name": "AIVO Platform",
+      "tagline": "Internal control plane",
+      "headline": "The operations layer behind every learner.",
+      "value": "Provision tenants, govern AI spend, and safeguard every learner on the AIVO platform — from one audited control plane.",
+      "assurance1Title": "SSO + MFA enforced",
+      "assurance1Desc": "Every operator authenticates through AIVO SSO with mandatory 2FA.",
+      "assurance2Title": "Step-up for sensitive actions",
+      "assurance2Desc": "Suspensions, refunds, and impersonation require fresh re-authentication.",
+      "assurance3Title": "Every action audited",
+      "assurance3Desc": "Hash-chained audit trail across all platform services."
+    },
+    "mfa": {
+      "back": "Back",
+      "headingPasskey": "Verify with your passkey",
+      "headingCode": "Two-factor verification",
+      "introPasskey": "Confirm it's you with the passkey registered to this account.",
+      "introTotp": "Enter the 6-digit code from your authenticator app.",
+      "introTotpFor": "Enter the 6-digit code from your authenticator app for <strong>{email}</strong>.",
+      "introEmail": "Enter the 6-digit code we emailed you.",
+      "introEmailFor": "Enter the 6-digit code we emailed you for <strong>{email}</strong>.",
+      "verify": "Verify",
+      "verifying": "Verifying…",
+      "passkeyContinue": "Continue with passkey",
+      "passkeyWaiting": "Waiting for your passkey…",
+      "recoveryNote": "Recovery codes are single-use. You received them when you set up two-factor authentication.",
+      "useRecovery": "Use a recovery code",
+      "useRecoveryButton": "Use recovery code",
+      "backToPasskey": "Back to passkey",
+      "backToCode": "Back to code entry",
+      "resendIn": "Resend code in {seconds}s",
+      "resendPrompt": "Didn't get a code? Resend",
+      "errorVerification": "Verification failed.",
+      "errorSixDigits": "Enter all six digits.",
+      "errorRecoveryLength": "Enter your full recovery code.",
+      "errorPasskeyStart": "Could not start passkey verification.",
+      "errorPasskeyFailed": "Passkey verification failed.",
+      "errorPasskeyIncomplete": "Passkey verification was not completed. Try again, or use a recovery code.",
+      "digit": "Digit {index}",
+      "errorChallengeExpired": "Your sign-in session expired. Sign in again.",
+      "errorRoleNotAuthorized": "This account is not authorized for the platform control plane."
+    },
+    "stepUp": {
+      "title": "Confirm it's you",
+      "subtitle": "This is a sensitive action and needs a fresh step-up assertion.",
+      "signedIn": "Signed in",
+      "elevating": "Elevating access for: <action></action>. This grant expires in 5 minutes and is recorded in the audit log.",
+      "verifyPasskey": "Verify with passkey",
+      "orCode": "or code",
+      "totpButton": "Authenticator app code",
+      "emailButton": "Email me a code",
+      "recoveryButton": "Use a recovery code",
+      "recoveryHelp": "Enter one of your single-use recovery codes. The code is consumed on use.",
+      "recoveryPlaceholder": "e.g. F3K9-Q7ZP-XW24",
+      "recoveryAria": "Recovery code",
+      "verifyRecovery": "Verify recovery code",
+      "back": "Back to other methods",
+      "emailSent": "A 6-digit code was sent to <dest></dest>.",
+      "emailFallbackDest": "your email",
+      "totpHelp": "Enter the 6-digit code from your authenticator app.",
+      "resend": "Resend code",
+      "cancel": "Cancel",
+      "errorVerificationFailed": "Verification failed. Try again.",
+      "errorPasskeyStart": "Couldn't start the passkey challenge.",
+      "errorPasskeyNotEnrolled": "No passkey enrolled for this account — use a code below.",
+      "errorPasskeyCancelled": "Passkey prompt was cancelled.",
+      "errorPasskeyNotRegistered": "This passkey is not registered with your account.",
+      "errorPasskeyFailed": "Passkey verification failed. Try again.",
+      "errorUsePasskey": "This account verifies with a passkey — use the passkey button above.",
+      "errorChallengeStart": "Couldn't start the verification challenge. Try again.",
+      "noticeEmailInstead": "No authenticator app is enrolled — a code was emailed instead."
+    }
+  },
+  "shell": {
+    "meta": {
+      "description": "Internal control plane."
+    },
+    "banner": {
+      "label": "AIVO INTERNAL CONTROL PLANE",
+      "body": "authorized platform staff only. Actions are recorded to the audit log.",
+      "frameworks": "SOC 2 · FERPA · COPPA"
+    },
+    "env": {
+      "production": "Production",
+      "staging": "Staging",
+      "sandbox": "Sandbox"
+    },
+    "breadcrumbRoot": "Control plane",
+    "topbar": {
+      "jump": "Jump to console or action",
+      "jumpTitle": "Jump to console or action (⌘K)",
+      "stepUpChip": "Step-up · {minutes}m",
+      "stepUpValid": "Step-up authentication is valid"
+    },
+    "operator": {
+      "menuLabel": "Operator menu — {name}",
+      "menuAria": "Operator",
+      "signOut": "Sign out"
+    },
+    "sidebar": {
+      "brand": "AIVO Platform",
+      "tagline": "Internal control plane",
+      "workspace": "{team} workspace"
+    },
+    "drawer": {
+      "menu": "Menu",
+      "navLabel": "Navigation",
+      "close": "Close navigation"
+    },
+    "palette": {
+      "dialogLabel": "Command palette",
+      "searchPlaceholder": "Search consoles and actions…",
+      "searchLabel": "Search consoles and actions",
+      "results": "{count, plural, one {# result} other {# results}}",
+      "noMatches": "No matches.",
+      "kind": {
+        "goto": "Go to",
+        "action": "Action"
+      },
+      "actions": {
+        "provision": "Provision organization",
+        "inviteOperator": "Invite operator",
+        "openIncident": "Open security incident",
+        "generateKey": "Generate API key",
+        "reviewPadDeposits": "Review Pad deposits"
+      }
+    },
+    "nav": {
+      "groups": {
+        "commandCenter": "Command Center",
+        "intelligence": "Intelligence Operations",
+        "customers": "Customers & Revenue",
+        "learning": "Learning & Content",
+        "operations": "Platform Operations",
+        "trust": "Trust & Governance",
+        "administration": "Administration"
+      },
+      "items": {
+        "overview": "Overview",
+        "system-health": "System health",
+        "status-page": "Status page",
+        "jobs": "Background jobs",
+        "intel-overview": "Overview",
+        "intel-sources": "Curriculum Sources",
+        "intel-sync": "Sync Runs",
+        "intel-review": "Curriculum Review",
+        "intel-licenses": "Licenses",
+        "intel-datasets": "Training Data",
+        "intel-campaigns": "Training Campaigns",
+        "intel-evals": "Evaluations",
+        "intel-deployments": "Deployments",
+        "intel-policy": "Adaptive Policy",
+        "intel-alerts": "Alerts & Audit",
+        "tenants": "Tenants & districts",
+        "provision": "Provision",
+        "pilots": "Pilots",
+        "seats": "Seat enforcement",
+        "billing": "Global billing",
+        "subscriptions": "Subscriptions",
+        "coupons": "Coupons & promotions",
+        "padwaitlist": "AIVO Pad waitlist",
+        "collaboration-limits": "Collaboration limits",
+        "learners": "Learners",
+        "content": "Global content",
+        "curriculum-mappings": "Curriculum mappings",
+        "curriculum-ops": "Curriculum ops",
+        "generation-health": "Baseline & Generation health",
+        "notifications": "Notifications",
+        "feature-flags": "Feature flags",
+        "platform-config": "Platform configuration",
+        "emails": "Email delivery",
+        "focus-ops": "Focus Ops",
+        "integrations": "Integrations health",
+        "security": "Security ops",
+        "ai-governance": "AI governance",
+        "tutor-ops": "Tutor operations",
+        "model-readiness": "Model readiness",
+        "compliance": "Compliance",
+        "audit": "Global audit",
+        "impersonation": "Impersonation",
+        "exports": "Exports",
+        "access": "Access & roles",
+        "support": "Support",
+        "settings": "Settings & integrations"
+      }
+    },
+    "notifications": {
+      "bell": "Notifications, {count} unread",
+      "close": "Close notifications",
+      "title": "Notifications",
+      "markAll": "Mark all read",
+      "markingAll": "Marking…",
+      "markAllFailed": "Couldn't mark all read — nothing changed.",
+      "retry": "Retry",
+      "unavailableTitle": "Notifications can't be loaded right now",
+      "unavailableBody": "The feed is unavailable — this is not an empty inbox.",
+      "emptyTitle": "You're all caught up",
+      "emptyBody": "New platform signals will appear here.",
+      "loadMore": "Load more",
+      "loading": "Loading…",
+      "viewAll": "View all notifications",
+      "settings": "Notification settings",
+      "tone": {
+        "danger": "Critical",
+        "warn": "Warning",
+        "info": "Info",
+        "ok": "OK"
+      },
+      "rowUnread": "{tone}, unread — {title}",
+      "markReadLabel": "Mark read — {title}",
+      "markUnreadLabel": "Mark unread — {title}",
+      "dismissLabel": "Dismiss — {title}",
+      "markReadShort": "Mark read",
+      "markUnreadShort": "Mark unread",
+      "dismissShort": "Dismiss",
+      "announceRead": "Marked read",
+      "announceUnread": "Marked unread",
+      "announceDismissed": "Notification dismissed",
+      "announceAllRead": "All notifications marked read",
+      "announceUpdateFailed": "Couldn't update — reverted",
+      "announceDismissFailed": "Couldn't dismiss — reverted",
+      "announceAllReadFailed": "Couldn't mark all read — reverted",
+      "announceLoadMoreFailed": "Couldn't load more notifications",
+      "rowFailed": "Couldn't update — reverted."
+    }
+  },
+  "settings": {
+    "pageTitle": "Settings & integrations",
+    "pageSubtitle": "Your operator profile, sessions, keys, webhooks, integrations, and notifications.",
+    "tabs": {
+      "profile": "Profile",
+      "sessions": "Sessions",
+      "keys": "API keys",
+      "webhooks": "Webhooks",
+      "integrations": "Integrations",
+      "notifications": "Notifications"
+    },
+    "profile": {
+      "title": "Operator profile",
+      "note": "Name and email are managed by your SSO identity provider and are read-only here.",
+      "name": "Name",
+      "email": "Email",
+      "role": "Platform role"
+    },
+    "language": {
+      "title": "Interface language",
+      "help": "Menus, buttons, and pages you see.",
+      "deviceNote": "Applies to this browser on this device."
+    }
+  },
+  "errors": {
+    "fieldsRequired": "Email and password required.",
+    "notAuthorized": "This account is not authorized for the platform control plane.",
+    "invalidCredentials": "Invalid credentials.",
+    "unavailable": "Sign-in is temporarily unavailable.",
+    "signInFailed": "Sign-in failed.",
+    "notFound": "Not found",
+    "deniedTitle": "Access denied",
+    "deniedSubtitle": "You do not have permission for this area.",
+    "deniedBody": "Your platform role does not include the permission required for this resource. If you believe this is an error, contact platform security with the resource and your role."
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "artifactDigests": {
+    "attribution-bundle.json": "sha256:b2115b0f2e877336b67696a5bac97d78544570102bcb7f7a99a26e572aacb095",
+    "bill-of-data.json": "sha256:9a40bc090ac9d6f7bfe749352d4fb213cf1c7f7ed3d96ac116ece11820287634",
+    "dataset-card.json": "sha256:2caeaa2b5a2c8706ff5fc6865e2d9d810f6a1469e73e6bee13d0a7eb3243b29c",
+    "excluded-source-ledger.json": "sha256:870410887e91611cbb04981548b80171c84ddeb11bb8ee61c603708eeda51403",
+    "known-limitations.json": "sha256:3f547b65e036fad06f1c188b667b86ba8d70d5a90e46136410e99f85273083d7"
+  },
+  "family": "aivo_educore_sft",
+  "objects": [
+    "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/2caeaa2b5a2c8706ff5fc6865e2d9d810f6a1469e73e6bee13d0a7eb3243b29c/dataset-card.json",
+    "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/3f547b65e036fad06f1c188b667b86ba8d70d5a90e46136410e99f85273083d7/known-limitations.json",
+    "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/870410887e91611cbb04981548b80171c84ddeb11bb8ee61c603708eeda51403/excluded-source-ledger.json",
+    "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/953f390b53a4efc3546fa8cdc0ed3960ab1091ee34a4507714e17cc8e68e21ca/record-index.json",
+    "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/9a40bc090ac9d6f7bfe749352d4fb213cf1c7f7ed3d96ac116ece11820287634/bill-of-data.json",
+    "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/a9b248591e287f400c0c048dc6f2a33bc075093a3bc983958ba93270bc8cf99d/train-00000.jsonl",
+    "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/b2115b0f2e877336b67696a5bac97d78544570102bcb7f7a99a26e572aacb095/attribution-bundle.json",
+    "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/f5047d57e39a05c4eb75586e25328071fc5d3aacde3e1c85ece4d7a0ea0c2719/validation-00000.jsonl"
+  ],
+  "outcome": "restored",
+  "receiptKind": "aivo.restore-receipt/1",
+  "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+  "releaseManifestDigest": "sha256:c27bf6e404e41e11b52b6c444068ea226f9cd6ada12575de446e6b2f70e75759",
+  "restoredAt": "2026-09-02T04:26:39Z",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:4e2352acc2ee4b0e54c2b6d750872f2331f0fde92f8cd90bc07f043ee4c0d106",
+    "signature": "bfcc27b6ba61865340fd927b5fc11986198f9bb6590c3d2a0abf89e5d36eca05",
+    "signedAt": "2026-09-02T04:26:39Z",
+    "signer": "aivo_ml.corpus.release_families"
+  },
+  "sourceReceiptDigest": "sha256:351701df8157230dfd6123c64c24b6cba8f57dc1c4cc4c8b77a4ad5cf09acda6",
+  "verifiedArtifacts": 5,
+  "verifiedIndexes": 1,
+  "verifiedShards": 2
+}

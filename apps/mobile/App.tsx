@@ -12,7 +12,7 @@ import { Nunito_400Regular, Nunito_500Medium, Nunito_600SemiBold, Nunito_700Bold
 
 import * as SecureStore from "expo-secure-store";
 // Clerk adult auth (ADR 0022): the provider mounts ONLY when the build's
-// EXPO_PUBLIC_AUTH_PROVIDER is not "legacy" AND a publishable key is present —
+// EXPO_PUBLIC_AUTH_PROVIDER is not "legacy" AND a publishable key is present -
 // otherwise the tree (and every legacy flow under it) is byte-identical.
 // The token cache is Clerk's official expo-secure-store-backed cache; only the
 // PUBLISHABLE key ever appears in the app.
@@ -24,7 +24,8 @@ import { C } from "@mobile/theme";
 import { AppProvider, useApp } from "@mobile/AppContext";
 import { takePendingLink, takePendingInviteToken } from "@mobile/pendingLink";
 import { emitNavEvent } from "@mobile/navTelemetry";
-import { LocaleProvider } from "@mobile/i18n";
+import { LocaleProvider, useLocale, useTranslations } from "@mobile/i18n";
+import { useAccountLocale } from "@mobile/useAccountLocale";
 import { LOCALE_STORAGE_KEY, type SupportedLocale } from "@aivo/i18n-contract";
 import { LearnerProfileProvider, useLearnerProfile } from "@mobile/learnerProfile";
 import { SwitchScanProvider } from "@mobile/components/SwitchScan";
@@ -47,18 +48,26 @@ import { BottomTabs, NavSheet, NavRail, LearnerTabBar } from "@mobile/components
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
 import { useData } from "@mobile/useData";
-import {
-  ageBandFromGradeBand,
-  learnerHomePresentation,
-  SUPPORT_PROFILE_BY_LEVEL,
-  type LearnerSupportLevel,
-} from "@/components/home/contract";
+import { learnerHomePresentation } from "@/components/home/contract";
+// Learner-safe analytics plane (redesign D0/requirement 10): configured ONCE
+// per learner session below; identity is attached SERVER-side from the
+// session, never by the client.
+import { _resetLearnerAnalytics, configureLearnerAnalytics } from "@/lib/learner-analytics";
+import { apiUrl, authHeaders } from "@/lib/api/wire/base";
+import { secureKeyValueStore } from "@mobile/lib/secureStorage";
+import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { LearnerHeader } from "@mobile/components/LearnerHeader";
 import { Splash } from "@mobile/screens/Splash";
 import { Login } from "@mobile/screens/Login";
 import { LearnerHome } from "@mobile/screens/LearnerHome";
 import { TodayGate } from "@mobile/components/today/TodayGate";
 import { ReviewCheck } from "@mobile/screens/ReviewCheck";
+// "My work" merged feed (D10) + My Learning Setup (D4): the two new learner
+// destinations of the Aivo redesign, wired through routeParity ("work",
+// "setup") and the nav registry.
+import { LearnerMyWork } from "@mobile/screens/LearnerMyWork";
+import { LearnerSetup } from "@mobile/screens/LearnerSetup";
+import { clearSessionPrefsNative } from "@mobile/lib/learnerSetupStore";
 import { Tutors } from "@mobile/screens/Tutors";
 import { TutorPreview } from "@mobile/screens/TutorPreview";
 import { Rewards } from "@mobile/screens/Rewards";
@@ -117,6 +126,7 @@ import { Resources } from "@mobile/screens/Resources";
 import { ResourceDetail } from "@mobile/screens/ResourceDetail";
 import { Privacy } from "@mobile/screens/Privacy";
 import { TeacherIep } from "@mobile/screens/TeacherIep";
+import { TeacherImplementation } from "@mobile/screens/TeacherImplementation";
 import { IepLiving } from "@mobile/screens/IepLiving";
 import { IepCreate } from "@mobile/screens/IepCreate";
 import { IepImport } from "@mobile/screens/IepImport";
@@ -140,7 +150,7 @@ import { ParentBrain } from "@mobile/screens/ParentBrain";
 import { ParentBrainProfile } from "@mobile/screens/ParentBrainProfile";
 
 // First-party crash pipeline: wrap RN's global JS error handler at module
-// load, BEFORE any component renders — errors outside render (event handlers,
+// load, BEFORE any component renders · errors outside render (event handlers,
 // async continuations) never reach a boundary and would otherwise vanish in
 // release builds. Boundary catches report themselves (ErrorBoundary).
 installGlobalErrorReporter();
@@ -150,13 +160,14 @@ installGlobalErrorReporter();
 const WIDE_SCREENS = new Set([
   "home", "tutors", "stages", "rewards", "badges", "play", "learners", "students",
   "learner-detail", "care-team", "gradebook", "calm", "surfaces", "special-needs", // detail screens with 2-column tablet layouts
+  "setup", // My Learning Setup: four landmark sections breathe at grid width
 ]);
 const contentWidth = (screen: string) => (WIDE_SCREENS.has(screen) ? 1040 : 760);
 
 /**
  * Screen-scoped error containment. A render throw inside ONE screen used to
- * propagate to the app-level boundary, replacing the ENTIRE shell — header,
- * tabs and rail included — with the full-screen error card; with no chrome
+ * propagate to the app-level boundary, replacing the ENTIRE shell · header,
+ * tabs and rail included · with the full-screen error card; with no chrome
  * left, the only way out was blind retry (exactly the "error after login" App
  * Review photographed on iPad). Scoping the boundary to the screen body keeps
  * navigation alive, so one bad read/shape breaks one screen, not the app.
@@ -167,14 +178,14 @@ function ScreenBody({ screen, children }: { screen: string; children: React.Reac
   return <ErrorBoundary key={screen} scope={screen}>{children}</ErrorBoundary>;
 }
 
-/** Learner app — header + card-driven nav on phone; left nav rail + capped 2-col on tablet.
+/** Learner app · header + card-driven nav on phone; left nav rail + capped 2-col on tablet.
  *  Background and chrome re-theme by age tier (Soft Meadow / Study Treehouse / Focus Studio). */
 function LearnerApp({ tablet }: { tablet: boolean }) {
   const { screen, currentUser } = useApp();
-  const { theme } = useLearnerProfile();
+  const { theme, setPresentationMode } = useLearnerProfile();
   // Aivo redesign W1 §6: nav placement comes from the SHARED presentation
   // contract driven by the REAL learner profile (same read as the web
-  // LearnerAppShell) — Pre-Symbolic and Non-Verbal profiles show no app nav
+  // LearnerAppShell) · Pre-Symbolic and Non-Verbal profiles show no app nav
   // at all; phones get the four registry tabs + the pinned Calm control.
   const learnerId = currentUser?.userId ?? null;
   const learner = useData<Learner | undefined>(
@@ -182,12 +193,21 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     [learnerId],
     undefined as never,
   );
-  const level: LearnerSupportLevel = learner.data ? learner.data.functioningLevel : 1;
+  // D0: the profile read resolves through the shared SAFE resolution. A
+  // failed, slow or absent read renders the MOST supported presentation
+  // (cached_safe from the device envelope, else safe_unknown) · never the
+  // retired `: 1` least-supported fallback.
+  const resolution = useLearnerPresentationResolution(learnerId, learner);
   const presentation = learnerHomePresentation(
-    SUPPORT_PROFILE_BY_LEVEL[level],
-    ageBandFromGradeBand(learner.data?.gradeBand),
+    resolution.mode,
+    resolution.ageBand ?? "g35",
     { narrow: !tablet, sideNavCapable: tablet },
   );
+  // The learner-profile provider's a11y settings (hit targets, motion budget)
+  // follow the SAME resolution: the safe floor until the profile is known.
+  React.useEffect(() => {
+    setPresentationMode(resolution.mode);
+  }, [resolution.mode, setPresentationMode]);
   const showNav = presentation.nav !== "none";
   let body: React.ReactNode;
   switch (screen) {
@@ -200,9 +220,19 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "gradebook": body = <Gradebook tablet={tablet} />; break;
     case "homework": body = <Homework tablet={tablet} />; break;
     case "homework-session": body = <HomeworkSession tablet={tablet} />; break;
+    // "My work" (D10): the merged classwork + homework + quizzes feed, the
+    // registry's learner tab 3. The legacy "classwork" screen id stays
+    // renderable for any in-flight stack entry, but routeParity resolves
+    // /learner/classwork to "work" now, mirroring the web redirect.
+    case "work": body = <LearnerMyWork tablet={tablet} />; break;
     case "classwork": body = <Classwork tablet={tablet} />; break;
     case "classwork-item": body = <ClassworkItem tablet={tablet} />; break;
     case "quizzes": body = <Quizzes tablet={tablet} />; break;
+    // My Learning Setup (D4): the learner's own preference surface. The
+    // adult-shaped Settings screen keeps its case only for stale in-memory
+    // trails; every learner entry point (registry, header link, deep links
+    // via routeParity "settings"/"setup") lands here.
+    case "setup": body = <LearnerSetup tablet={tablet} />; break;
     case "settings": body = <Settings tablet={tablet} />; break;
     case "special-needs": body = <SpecialNeeds tablet={tablet} />; break;
     case "surfaces": body = <LearnerSurfaces tablet={tablet} />; break;
@@ -227,7 +257,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
           <FocusBlockedCard />
           <LearnerBackRow tint={theme.text} />
           <LearnerHeader tablet />
-          {/* shell-body-learner: E2E anchor — the learner shell composed. */}
+          {/* shell-body-learner: E2E anchor · the learner shell composed. */}
           <ScrollView testID="shell-body-learner" contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
             <ScreenBody screen={screen}>{body}</ScreenBody>
           </ScrollView>
@@ -235,7 +265,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
       </View>
     );
   }
-  // Lesson mode (Design: AIVO Learner Shell spec §2 — condensed lesson
+  // Lesson mode (Design: AIVO Learner Shell spec §2 · condensed lesson
   // chrome): while the tutor stage is up on a phone, the greeting header is
   // suppressed (the stage's own W2 shell header is the ONE header above the
   // activity; LearnerBackRow keeps the back affordance) and the stage gets
@@ -272,7 +302,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
   );
 }
 
-/** Learner back row — the learner header is a full-bleed greeting card with no
+/** Learner back row · the learner header is a full-bleed greeting card with no
  *  chrome to host a control, so back sits above it and collapses to nothing at
  *  the root of the trail. */
 function LearnerBackRow({ tint }: { tint?: string }) {
@@ -285,30 +315,33 @@ function LearnerBackRow({ tint }: { tint?: string }) {
   );
 }
 
-const ROLE_LABEL: Record<string, string> = {
-  parent: "Parent", caregiver: "Caregiver", teacher: "Teacher", therapist: "Therapist", learner: "Learner",
-};
-
 /** Multi-role switcher (ADR 0020). When the signed-in user can act as more than
  *  one role, the active-role chip opens a picker; choosing a role sends the
- *  x-aivo-active-role header and re-renders the shell for that role — no re-auth.
- *  Single-role users just see a static RoleBadge. */
+ *  x-aivo-active-role header and re-renders the shell for that role · no re-auth.
+ *  Single-role users just see a static RoleBadge. Fully catalog-driven: role
+ *  names come from `mobile.roleName.*`, the action from `mobile.roleSwitcher.*`. */
 function RoleSwitcher() {
   const { role, availableRoles, switchRole } = useApp();
+  const tm = useTranslations("mobile");
+  const roleLabel = (r: string) => {
+    const label = tm(`roleName.${r}`);
+    // On a catalog miss the t() shim returns the NAMESPACED key · compare against that.
+    return label === `mobile.roleName.${r}` ? r : label;
+  };
   const [open, setOpen] = React.useState(false);
   // RoleBadge doesn't forward testID, so the single-role branch carries the
   // shared auth-role-chip ID on a bare wrapper (one chip element either way).
   if (availableRoles.length <= 1) return <View testID="auth-role-chip"><RoleBadge role={role} /></View>;
   return (
     <>
-      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Switch role" testID="auth-role-chip" style={s.roleChip}>
-        <Text style={s.roleChipText}>{ROLE_LABEL[role] ?? role}</Text>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={tm("roleSwitcher.title")} testID="auth-role-chip" style={s.roleChip}>
+        <Text style={s.roleChipText}>{roleLabel(role)}</Text>
         <Text style={s.roleChipCaret}>⌄</Text>
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={s.roleBackdrop} onPress={() => setOpen(false)}>
           <View style={s.roleSheet}>
-            <Text style={s.roleSheetTitle}>Switch role</Text>
+            <Text style={s.roleSheetTitle}>{tm("roleSwitcher.title")}</Text>
             {availableRoles.map((r) => (
               <Pressable
                 key={r}
@@ -316,7 +349,7 @@ function RoleSwitcher() {
                 accessibilityRole="button"
                 style={[s.roleOption, r === role && s.roleOptionActive]}
               >
-                <Text style={[s.roleOptionText, r === role && s.roleOptionTextActive]}>{ROLE_LABEL[r] ?? r}</Text>
+                <Text style={[s.roleOptionText, r === role && s.roleOptionTextActive]}>{roleLabel(r)}</Text>
                 {r === role ? <Text style={s.roleOptionCheck}>✓</Text> : null}
               </Pressable>
             ))}
@@ -327,9 +360,10 @@ function RoleSwitcher() {
   );
 }
 
-/** Adult roles — professional dashboard baseline (header + content), gated to the signed-in role. */
+/** Adult roles · professional dashboard baseline (header + content), gated to the signed-in role. */
 function AdultApp({ tablet }: { tablet: boolean }) {
   const { role, screen, logout, setScreen, navigate, detail, pendingInviteToken, setPendingInviteToken } = useApp();
+  const tCommon = useTranslations("common.actions");
   const [menu, setMenu] = React.useState(false);
 
   // A deep-linked invitation (already signed in) → the acceptance surface. The
@@ -343,7 +377,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
         onAccept={(inviteRole, learner) => {
           setPendingInviteToken(null);
           // The accepted role travels WITH the assessment screen's context
-          // (detail.assessRole) — it is the relationship the submission is
+          // (detail.assessRole) · it is the relationship the submission is
           // attributed to, so it must not be discarded here.
           navigate("assessment", {
             detail: { kind: "learner", id: learner.id, title: learner.name, assessRole: inviteRole },
@@ -366,7 +400,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     );
   }
   // Activation v2 (behind EXPO_PUBLIC_ACTIVATION_V2): the redesigned parent
-  // activation journey — consent → learner quick start → starter profile →
+  // activation journey · consent → learner quick start → starter profile →
   // first activity → plans AFTER the preview. The legacy Onboarding screen
   // below stays registered and reachable; the rollback is the flag alone
   // (MIGRATION.md). Own chrome, screen-scoped boundary, same as onboarding.
@@ -397,29 +431,29 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     // Main Brain role surfaces (design handoff MB-11): parent gets the task
     // center + insights; teacher/therapist get the professional insights view.
     (role === "parent" || role === "caregiver") && screen === "brain" ? <ParentBrain tablet={tablet} /> :
-    // Virtual Brain Control Center (design AIVO-TR-004): PARENT-ONLY — the web
+    // Virtual Brain Control Center (design AIVO-TR-004): PARENT-ONLY · the web
     // route exists only under /parent, and corrections are the parent lens'
     // governed review-request write.
     role === "parent" && screen === "brain-profile" ? <ParentBrainProfile tablet={tablet} /> :
     (role === "teacher" || role === "therapist") && screen === "adaptive" ? <BrainInsights tablet={tablet} /> :
     screen === "care-team" ? <CareTeam tablet={tablet} /> :
-    // Baseline Readiness Center (ADR 0014, board 1d): PARENT-ONLY — the
+    // Baseline Readiness Center (ADR 0014, board 1d): PARENT-ONLY · the
     // canonical readiness projection names care-team members, which no other
     // role (and never a learner) is entitled to browse from this surface.
     role === "parent" && screen === "readiness" ? <BaselineReadiness tablet={tablet} /> :
     // Learner-context warm-up (web parity: /learner/baseline). LEARNER-ONLY:
     // the runner acts on the signed-in learner's own id, so no other role
-    // reaches it here — parents run the same runner inside Onboarding.
+    // reaches it here · parents run the same runner inside Onboarding.
     role === "learner" && screen === "baseline" ? <LearnerBaseline tablet={tablet} /> :
     screen === "billing" ? <Billing tablet={tablet} /> :
-    // Parent Focus Center (board 1c) — guardian roles only; the learner shell
+    // Parent Focus Center (board 1c) · guardian roles only; the learner shell
     // never routes here (the Focus Guard would rightly block it mid-session).
     // ALSO release-scoped: the first store release excludes AIVO Focus, so the
     // screen is unreachable there. destinations.ts already drops it from both
     // navigable sets, which is what a deep link resolves against; this second
     // gate is the render-time backstop, so no restored history, role switch or
     // future call site can mount a paywall for a product the release does not
-    // sell. (Falling through here lands on the shell's unknown-screen branch —
+    // sell. (Falling through here lands on the shell's unknown-screen branch -
     // the same honest surface any out-of-scope screen id gets.)
     focusReleaseEnabled() && (role === "parent" || role === "caregiver") && screen === "parent-focus" ? <ParentFocus tablet={tablet} /> :
     screen === "change-password" ? <ChangePassword tablet={tablet} /> :
@@ -434,7 +468,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     // Per-session lesson review (Design: AIVO Parent Educator Review spec §1).
     // PARENT-ONLY: the route exists only in the parent parity table, and the
     // screen re-checks the summary's learnerId against the link's before it
-    // renders — a caregiver link to it resolves wrong-role, not this screen.
+    // renders · a caregiver link to it resolves wrong-role, not this screen.
     role === "parent" && screen === "session-review" ? <SessionReview tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "notifications" ? <ParentNotifications /> :
     role === "parent" && screen === "privacy" ? <Privacy tablet={tablet} /> :
@@ -445,7 +479,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "caregiver" && screen === "assignments" ? <CaregiverAssignments /> :
     role === "caregiver" && screen === "goals" ? <CaregiverGoals /> :
     // RoleReports carries a caregiver branch (caregiver-surface reads) alongside
-    // teacher/therapist — routeParity declares caregiver/reports → RoleReports.
+    // teacher/therapist · routeParity declares caregiver/reports → RoleReports.
     role === "caregiver" && screen === "reports" ? <RoleReports /> :
     role === "caregiver" && screen === "home" ? <CaregiverHome tablet={tablet} /> :
     role === "parent" && (screen === "home" || screen === "learners") ? <ParentHome tablet={tablet} /> :
@@ -461,6 +495,10 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "teacher" && screen === "gradebook" ? <TeacherGradebook /> :
     role === "teacher" && screen === "quizzes" ? <TeacherQuizzes tablet={tablet} /> :
     role === "teacher" && screen === "iep" ? <TeacherIep /> :
+    // Classroom implementation inbox + per-learner view (design handoff
+    // 2026-09, Surface F): canonical teacher projection only; no authoring,
+    // signing or activation control exists on this screen.
+    role === "teacher" && screen === "implementation" ? <TeacherImplementation tablet={tablet} /> :
     // Native Living-IEP vertical (teacher + therapist hold iep:read/iep:write;
     // per-learner access is re-verified server-side on every /api/iep/* call).
     (role === "teacher" || role === "therapist") && screen === "iep-living" ? <IepLiving /> :
@@ -493,7 +531,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <RoleSwitcher />
-        <Pressable onPress={logout} accessibilityRole="button" testID="auth-sign-out" style={s.signout}><Text style={s.signoutText}>Sign out</Text></Pressable>
+        <Pressable onPress={logout} accessibilityRole="button" testID="auth-sign-out" style={s.signout}><Text style={s.signoutText}>{tCommon("signOut")}</Text></Pressable>
       </View>
     </View>
   );
@@ -505,7 +543,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
           <NavGuardDialog />
           {header}
           {/* shell-body-<role>: E2E anchor proving the server-resolved role's
-              shell composition rendered — role-home copy is tab/data-dependent
+              shell composition rendered · role-home copy is tab/data-dependent
               and must not gate sign-in flows (run #78: login-parent signed in
               fine, then timed out on Learners-tab-only copy). */}
           <ScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
@@ -529,17 +567,18 @@ function AdultApp({ tablet }: { tablet: boolean }) {
 }
 
 function Shell() {
-  const { authRole, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink, pendingInviteToken, interceptNav } = useApp();
+  const { authRole, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink, pendingInviteToken, interceptNav, signingOut } = useApp();
+  const tLogin = useTranslations("mobile.pages.login");
   const { width } = useWindowDimensions();
   const tablet = width >= 820;
   const [booted, setBooted] = React.useState(false);
 
-  // One typed router for EVERY link source — cold-start URL, foregrounded URL
+  // One typed router for EVERY link source · cold-start URL, foregrounded URL
   // events, and push-notification taps. Invite/reset links carry their tokens
   // to the dedicated surfaces; every other path resolves against the same
   // route tables the audits check (resolveDeepRoute), producing a RouteIntent
   // that travels WITH the history entry (ADR 0021). Fail-closed: a wrong-role
-  // or unsupported first-party link lands on the named recovery surface —
+  // or unsupported first-party link lands on the named recovery surface -
   // never another role's screen, never a silent drop. Malformed links no-op.
   const routePath = React.useCallback(
     (link: { segments: string[]; query: Record<string, string>; fragment: string | null }, role: string | null, source: RouteIntentSource, receivedAt?: string): boolean => {
@@ -561,7 +600,7 @@ function Shell() {
       // (roster, library, …) instead of closing the app.
       //
       // NON-DESTRUCTIVE seeding (ADR 0021 R4, handoff §01.4): the seed only
-      // ESTABLISHES the parent — it must never re-select the active top-level
+      // ESTABLISHES the parent · it must never re-select the active top-level
       // destination, because that gesture pops the destination to its root and
       // destroys the prior link's history entry (run #111's
       // deeplink-back-restores-context: learner B's link erased learner A).
@@ -598,7 +637,7 @@ function Shell() {
       if (!link) return;
       if (link.kind === "foreign") {
         // Not our host: never enters the in-app router. The Focus guard is
-        // consulted first — while a protected session runs, external links
+        // consulted first · while a protected session runs, external links
         // never leave the app (Phase 13). Otherwise hand to the OS browser.
         if (!interceptNav({ kind: "external_link", targetScreen: null, url: link.url })) return;
         void Linking.openURL(link.url).catch(() => {});
@@ -614,7 +653,7 @@ function Shell() {
       }
       if (link.segments[0] === "signin") {
         // aivo://signin (ADR 0022): the Login surface IS the sign-in screen,
-        // so the link never routes — only its context travels: ?plan is
+        // so the link never routes · only its context travels: ?plan is
         // preserved into the exchange body, ?method=legacy opens the dual-mode
         // fallback door. Signed-in users: a no-op, never a nav.
         pushSignInLinkHint({
@@ -626,11 +665,11 @@ function Shell() {
       const source: RouteIntentSource =
         sourceHint ?? (url && /^aivo:/i.test(url) ? "custom_scheme" : /^https?:/i.test(url ?? "") ? "universal_link" : "internal_link");
       if (routePath(link, authRoleRef.current, source)) {
-        // Rung P1 — the newest external intent wins over restores (§01.3).
+        // Rung P1 · the newest external intent wins over restores (§01.3).
         emitNavEvent("nav_source", { rung: "P1" });
       } else {
-        // Signed out (or not yet booted): hold the ENTIRE link context — not
-        // segments only — for after sign-in, so query/fragment/source survive
+        // Signed out (or not yet booted): hold the ENTIRE link context · not
+        // segments only · for after sign-in, so query/fragment/source survive
         // the authentication round-trip (ADR 0021).
         if (!authRoleRef.current) {
           setPendingDeepLink({
@@ -651,7 +690,7 @@ function Shell() {
     Linking.getInitialURL().then((u) => handleLink(u)).catch(() => {});
     const sub = Linking.addEventListener("url", (e) => handleLink(e.url));
     // Notification taps (foreground, background, cold start) flow through the
-    // exact same handler — the payload's `link` is a web-app path.
+    // exact same handler · the payload's `link` is a web-app path.
     const detach = attachNotificationTapHandler((url) => handleLink(url, "push"));
     return () => { sub.remove(); detach(); };
   }, [handleLink]);
@@ -671,12 +710,12 @@ function Shell() {
   }, [setPendingInviteToken]);
 
   // Apply a link that arrived pre-auth (or is being retried across a role
-  // switch) once the session role DIFFERS from the one it was held under —
+  // switch) once the session role DIFFERS from the one it was held under -
   // that guard is what keeps a wrong-role retry from re-resolving under the
   // old role before the switch lands.
   //
   // Precedence (handoff §01.1/§01.3): a held INVITE token wins over a held
-  // route intent — single-use and security-bearing — so the route intent is
+  // route intent · single-use and security-bearing · so the route intent is
   // dropped, never queued behind it. The in-memory hold is rung P2; when the
   // process died mid-hold, the persisted single-use copy (pendingLink.ts) is
   // read back exactly once per authenticated session.
@@ -730,7 +769,7 @@ function Shell() {
   // First-party funnel (privacy pack: docs/privacy/product-analytics.md):
   // bounded, anonymous-session, closed-vocabulary telemetry. app_opened once
   // per cold start; day-1/7/30 return marks from the local activation stamp.
-  // Every call is fire-and-forget — analytics never block the product.
+  // Every call is fire-and-forget · analytics never block the product.
   React.useEffect(() => {
     void (async () => {
       const info = collectBuildInfo();
@@ -748,6 +787,29 @@ function Shell() {
       void flushProductAnalytics();
     })();
   }, []);
+
+  // Learner-safe analytics boundary (redesign D0): the SEPARATE learner
+  // plane (closed vocabulary, no identity in payloads, SecureStore-backed
+  // offline queue) is configured once when a learner session starts and torn
+  // down on sign-out/exit or a role switch. It is deliberately NOT the adult
+  // product-analytics funnel above: learner PIN sessions still emit nothing
+  // there. Identity is attached server-side from the Bearer session.
+  React.useEffect(() => {
+    if (authRole !== "learner") return undefined;
+    configureLearnerAnalytics({
+      surface: "mobile",
+      store: secureKeyValueStore,
+      apiBase: apiUrl(""),
+      headers: authHeaders,
+    });
+    return () => {
+      _resetLearnerAnalytics();
+      // End of the learner session (sign-out or role switch): drop the
+      // "just for today" session-only preference chips (D4). The next person
+      // on this device starts from their own stored profile, nothing else.
+      void clearSessionPrefsNative();
+    };
+  }, [authRole]);
 
   // adult_auth_completed: the null→adult transition IS the funnel milestone,
   // whatever provider produced it (Clerk or legacy). Learner PIN sessions are
@@ -774,10 +836,24 @@ function Shell() {
       <View style={{ flex: 1, backgroundColor: C.bg }}>
         <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1 }}>
           {/* Activation v2 (A1): a value-first welcome ahead of the auth
-              surfaces. Login itself — Clerk, legacy, learner PIN — is reused
+              surfaces. Login itself · Clerk, legacy, learner PIN · is reused
               verbatim behind it; flag OFF renders Login directly, unchanged. */}
           {activationV2Enabled() ? <ActivationWelcome /> : <Login />}
         </SafeAreaView>
+        {/* Sign-out lifecycle (doc 04): the scrim covers the transition while
+            the local teardown runs, so nothing is tappable mid-sign-out. */}
+        {signingOut ? (
+          <View
+            testID="auth-signout-progress"
+            accessibilityRole="progressbar"
+            accessibilityLiveRegion="polite"
+            style={{ position: "absolute", inset: 0, backgroundColor: "rgba(15,23,42,0.45)", alignItems: "center", justifyContent: "center" }}
+          >
+            <View style={{ backgroundColor: "#fff", borderRadius: 16, paddingHorizontal: 22, paddingVertical: 16 }}>
+              <Text style={{ fontWeight: "800", fontSize: 14.5, color: C.slateInk }}>{tLogin("signingOut")}</Text>
+            </View>
+          </View>
+        ) : null}
       </View>
     );
   }
@@ -788,11 +864,16 @@ function Shell() {
     // brand-new parent never sees: identity-svc answers
     // onboarding.state="parent_onboarding" and completeClerkSignIn navigates
     // straight to the add-learner wizard. Mobile E2E run #91 caught exactly
-    // that — the Clerk exchange had SUCCEEDED and the hierarchy showed "Step 1
+    // that · the Clerk exchange had SUCCEEDED and the hierarchy showed "Step 1
     // of 8: Add learner", while the flow was still waiting on chrome that was
     // never going to render. A success assertion must not encode which
     // destination a fixture's onboarding state happens to select.
     <SafeAreaView edges={["top"]} testID="auth-signed-in-root" style={{ flex: 1, backgroundColor: authRole === "learner" ? C.bg : C.slateSurface }}>
+      {/* Account-locale reconciliation runs the moment ANY authenticated shell mounts -
+          not on the first Settings visit. Sign-in immediately applies a stored account
+          preference (server wins) or promotes a pre-sign-in anonymous choice once as
+          device_hint; Settings' own instance then reads a store that is already settled. */}
+      <AccountLocaleSync />
       {authRole === "learner"
         ? (
           <NavBadgeProvider>
@@ -813,6 +894,26 @@ function Shell() {
   );
 }
 
+/**
+ * Headless account-locale reconciler for the signed-in tree. Renders nothing; mounting it is
+ * the action. One instance per authenticated session: `useAccountLocale` hydrates once per
+ * user id (server value wins whenever `stored:true`), promotes an existing anonymous
+ * SecureStore choice exactly once as `device_hint` when the account has no stored row, and
+ * never touches the notification or content scopes. The Settings screen's own instance
+ * hydrates independently later and finds the store already settled.
+ */
+function AccountLocaleSync() {
+  const { currentUser } = useApp();
+  const { locale, setLocale } = useLocale();
+  useAccountLocale({
+    userId: currentUser?.userId ?? "",
+    setLocale,
+    activeLocale: locale,
+    cacheLocale: setStoredLocale,
+  });
+  return null;
+}
+
 // Best-effort locale persistence via expo-secure-store (locale is not sensitive; SecureStore is
 // simply the storage primitive already bundled). The provider swallows failures (e.g. web preview).
 const getStoredLocale = () => SecureStore.getItemAsync(LOCALE_STORAGE_KEY);
@@ -822,7 +923,7 @@ const setStoredLocale = (locale: SupportedLocale) =>
 /**
  * Mounts ClerkProvider ONLY when this build actually runs the Clerk adult path
  * (mode ≠ legacy AND a publishable pk_ key is configured). A legacy build gets
- * the children verbatim — no Clerk code executes, no network is touched, and
+ * the children verbatim · no Clerk code executes, no network is touched, and
  * the learner PIN world is untouched in EVERY mode.
  */
 function MaybeClerkProvider({ children }: { children: React.ReactNode }) {

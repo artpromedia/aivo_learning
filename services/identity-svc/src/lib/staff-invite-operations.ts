@@ -129,6 +129,38 @@ export function createIdentityOutboxDeliver(options: {
 }): (row: OutboxDeliveryRow) => Promise<OutboxDeliveryResult> {
   const doFetch = options.fetchImpl ?? fetch;
   return async (row) => {
+    // Curriculum publication events (syllabus-sync WS9): district publishes
+    // enqueue rows for brain-svc's pacing worker on this same drain.
+    if (row.audience === "brain-svc") {
+      const baseUrl = (process.env.BRAIN_SVC_URL || "").trim();
+      if (!baseUrl) return { ok: false, error: "brain_svc_url_unset", retryable: true };
+      if (!row.targetPath) return { ok: false, error: "missing_target_path", retryable: false };
+      const token = process.env.INTERNAL_SERVICE_TOKEN;
+      if (!token) return { ok: false, error: "internal_service_token_unset", retryable: true };
+      let res: Response;
+      try {
+        res = await doFetch(`${baseUrl.replace(/\/$/, "")}${row.targetPath}`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-service-token": token,
+            "x-internal-service": "identity-svc",
+            "x-idempotency-key": row.idempotencyKey,
+          },
+          body: JSON.stringify({ eventType: row.eventType, payload: row.payload }),
+        });
+      } catch (err) {
+        return { ok: false, error: err instanceof Error ? err.message : String(err), retryable: true };
+      }
+      if (!res.ok) {
+        return {
+          ok: false,
+          error: `brain-svc answered ${res.status}`,
+          retryable: res.status >= 500 || res.status === 429,
+        };
+      }
+      return { ok: true };
+    }
     switch (row.eventType) {
       case INVITE_EMAIL_EVENT: {
         const p = row.payload as InviteEmailPayload;

@@ -45,9 +45,57 @@ from pathlib import Path
 
 import httpx
 
+from ..log_redaction import content_digest, hash_stable_id
 from .budget_caps import BudgetExceeded, get_ledger
+from .media_gateway import emit_media_receipt, provider_for
 
 logger = logging.getLogger("ai_svc.image_generator")
+
+# ── CC-10: tenant/purpose-scoped media cache (P2-SHARED-MEDIA-CACHE) ────────
+#
+# The cache key and the on-disk location both include the verified tenant
+# scope and the media purpose, so (a) a picture generated for tenant A is
+# never served to tenant B and (b) a concept string cannot be used as a
+# cross-tenant existence oracle — the same concept under another tenant is a
+# different key in a different directory, and always a miss. Only a purpose
+# listed in PUBLIC_MEDIA_PURPOSES is shared fleet-wide; that allowlist is a
+# closed literal (reviewed change) and is EMPTY: nothing is public today.
+
+#: The one purpose this module serves today.
+DEFAULT_MEDIA_PURPOSE = "baseline-picture-prompt"
+#: Purposes whose assets are explicitly public (shared across tenants).
+#: Closed literal. Empty by design — add an entry only with a documented
+#: review in INFERENCE_SECURITY_RUNBOOK.md §12.
+PUBLIC_MEDIA_PURPOSES: frozenset[str] = frozenset()
+PUBLIC_SCOPE = "public"
+_PURPOSE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
+_SCOPE_DOMAIN = b"aivo-media-scope:"
+
+
+class MediaScopeRequired(ValueError):
+    """A non-public purpose was requested without a verified tenant scope."""
+
+
+def is_public_purpose(purpose: str) -> bool:
+    return purpose in PUBLIC_MEDIA_PURPOSES
+
+
+def media_scope(tenant_id: str | None, purpose: str = DEFAULT_MEDIA_PURPOSE) -> str:
+    """The cache scope label: ``public`` or ``tenant:<32 hex>``.
+
+    The tenant id never appears on disk or in a key in the clear — a
+    domain-separated sha256 keeps directory names free of stable
+    identifiers while staying deterministic per tenant.
+    """
+    if not isinstance(purpose, str) or not _PURPOSE_RE.match(purpose):
+        raise MediaScopeRequired("invalid media purpose")
+    if is_public_purpose(purpose):
+        return PUBLIC_SCOPE
+    tenant = (tenant_id or "").strip()
+    if not tenant:
+        raise MediaScopeRequired(f"purpose {purpose!r} requires a verified tenant scope")
+    return "tenant:" + hashlib.sha256(_SCOPE_DOMAIN + tenant.encode("utf-8")).hexdigest()[:32]
+
 
 DEFAULT_MODEL = os.environ.get("BASELINE_IMAGE_MODEL", "dall-e-3")
 DEFAULT_SIZE = os.environ.get("BASELINE_IMAGE_SIZE", "1024x1024")
@@ -59,9 +107,7 @@ DEFAULT_TIMEOUT_S = float(os.environ.get("BASELINE_IMAGE_TIMEOUT_S", "12"))
 # container root, but ops MUST mount a PVC there in production —
 # otherwise every pod restart re-pays the generation cost for the
 # entire concept corpus. See :func:`_warn_if_misconfigured` below.
-CACHE_DIR = Path(
-    os.environ.get("BASELINE_IMAGE_CACHE_DIR", "/var/cache/aivo-baseline-images")
-)
+CACHE_DIR = Path(os.environ.get("BASELINE_IMAGE_CACHE_DIR", "/var/cache/aivo-baseline-images"))
 
 # OpenAI list pricing as of 2025-05 (USD per image, encoded in cents).
 # Picture prompts for K-2 baselines need only 1024x1024 standard;
@@ -69,17 +115,15 @@ CACHE_DIR = Path(
 # size in the proctor UI. Override via
 # ``BASELINE_IMAGE_COST_CENTS_<MODEL>`` env vars when pricing moves.
 IMAGE_COST_CENTS_DEFAULT: dict[str, int] = {
-    "dall-e-3": 4,       # $0.040 / image, 1024x1024 standard
-    "dall-e-3-hd": 8,    # $0.080 / image, 1024x1024 HD
-    "dall-e-2": 2,       # $0.020 / image, 1024x1024
-    "gpt-image-1": 4,    # $0.040 / image, 1024x1024 medium
+    "dall-e-3": 4,  # $0.040 / image, 1024x1024 standard
+    "dall-e-3-hd": 8,  # $0.080 / image, 1024x1024 HD
+    "dall-e-2": 2,  # $0.020 / image, 1024x1024
+    "gpt-image-1": 4,  # $0.040 / image, 1024x1024 medium
 }
 
 
 def _cost_cents_for(model: str) -> int:
-    override = os.environ.get(
-        f"BASELINE_IMAGE_COST_CENTS_{model.replace('-', '_').upper()}"
-    )
+    override = os.environ.get(f"BASELINE_IMAGE_COST_CENTS_{model.replace('-', '_').upper()}")
     if override:
         try:
             return max(0, int(override))
@@ -123,9 +167,7 @@ _locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
 _PII_MASKS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\b\d{3}-\d{2}-\d{4}\b"), ""),
     (
-        re.compile(
-            r"\b(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}\b"
-        ),
+        re.compile(r"\b(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}\b"),
         "",
     ),
     (re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"), ""),
@@ -137,12 +179,46 @@ _PII_MASKS: list[tuple[re.Pattern[str], str]] = [
 # anything that could pull a real-looking person out of the model.
 _PEOPLE_DENY_TOKENS: frozenset[str] = frozenset(
     {
-        "person", "people", "human", "humans", "man", "men", "woman", "women",
-        "boy", "boys", "girl", "girls", "kid", "kids", "child", "children",
-        "baby", "babies", "toddler", "infant", "teen", "teens", "teenager",
-        "adult", "father", "mother", "dad", "mom", "parent", "parents",
-        "family", "face", "faces", "selfie", "portrait", "naked", "nude",
-        "celebrity", "politician", "president",
+        "person",
+        "people",
+        "human",
+        "humans",
+        "man",
+        "men",
+        "woman",
+        "women",
+        "boy",
+        "boys",
+        "girl",
+        "girls",
+        "kid",
+        "kids",
+        "child",
+        "children",
+        "baby",
+        "babies",
+        "toddler",
+        "infant",
+        "teen",
+        "teens",
+        "teenager",
+        "adult",
+        "father",
+        "mother",
+        "dad",
+        "mom",
+        "parent",
+        "parents",
+        "family",
+        "face",
+        "faces",
+        "selfie",
+        "portrait",
+        "naked",
+        "nude",
+        "celebrity",
+        "politician",
+        "president",
     }
 )
 
@@ -170,9 +246,7 @@ def _safety_precheck(concept: str) -> None:
         raise ImageGenerationBlocked("empty concept")
     match = _PEOPLE_TOKEN_RE.search(concept)
     if match:
-        raise ImageGenerationBlocked(
-            f"concept contains restricted token: {match.group(1)!r}"
-        )
+        raise ImageGenerationBlocked(f"concept contains restricted token: {match.group(1)!r}")
 
 
 def _normalize_concept(concept: str) -> str:
@@ -186,28 +260,46 @@ def _normalize_concept(concept: str) -> str:
 def compute_cache_key(
     concept: str,
     *,
+    tenant_id: str | None = None,
+    purpose: str = DEFAULT_MEDIA_PURPOSE,
     model: str = DEFAULT_MODEL,
     style: str = DEFAULT_STYLE,
 ) -> str:
+    """``sha256(scope|purpose|model|style|normalized-concept)``.
+
+    ``scope`` is the verified tenant scope (or ``public`` for an allowlisted
+    public purpose). Raises :class:`MediaScopeRequired` when a non-public
+    purpose has no tenant — there is no unscoped key.
+    """
+    scope = media_scope(tenant_id, purpose)
     normalized = _normalize_concept(_scrub_pii(concept))
-    digest = hashlib.sha256(
-        f"{model}|{style}|{normalized}".encode()
-    ).hexdigest()
-    return digest
+    return hashlib.sha256(f"{scope}|{purpose}|{model}|{style}|{normalized}".encode()).hexdigest()
 
 
-def _cache_path(key: str) -> Path:
+def _scope_dir(scope: str) -> Path:
+    """Per-scope cache directory: ``public/`` or ``tenants/<32 hex>/``."""
+    if scope == PUBLIC_SCOPE:
+        return CACHE_DIR / "public"
+    label = scope.removeprefix("tenant:")
+    if not re.fullmatch(r"[0-9a-f]{32}", label):
+        raise MediaScopeRequired("malformed media scope")
+    return CACHE_DIR / "tenants" / label
+
+
+def _cache_path(key: str, scope: str) -> Path:
     # Shard into two-char prefix dirs so we don't pile 10k files into
     # one directory if this scales beyond a few hundred concepts.
-    return CACHE_DIR / key[:2] / f"{key}.png"
+    if not re.fullmatch(r"[0-9a-f]{64}", key):
+        raise MediaScopeRequired("malformed cache key")
+    return _scope_dir(scope) / key[:2] / f"{key}.png"
 
 
 def _ensure_cache_dir() -> None:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def _read_cached(key: str) -> bytes | None:
-    path = _cache_path(key)
+def _read_cached(key: str, scope: str) -> bytes | None:
+    path = _cache_path(key, scope)
     if not path.is_file():
         return None
     try:
@@ -216,8 +308,8 @@ def _read_cached(key: str) -> bytes | None:
         return None
 
 
-def _write_cached(key: str, data: bytes) -> None:
-    path = _cache_path(key)
+def _write_cached(key: str, scope: str, data: bytes) -> None:
+    path = _cache_path(key, scope)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".png.tmp")
     tmp.write_bytes(data)
@@ -321,9 +413,7 @@ async def _call_image_api(prompt: str, *, model: str) -> bytes:
         try:
             return base64.b64decode(b64)
         except Exception as exc:  # pragma: no cover - corrupt provider reply
-            raise ImageGenerationFailed(
-                f"invalid base64 from provider: {exc}"
-            ) from exc
+            raise ImageGenerationFailed(f"invalid base64 from provider: {exc}") from exc
 
     url = item_dict.get("url")
     if url:
@@ -333,9 +423,7 @@ async def _call_image_api(prompt: str, *, model: str) -> bytes:
                 resp.raise_for_status()
                 return resp.content
         except Exception as exc:
-            raise ImageGenerationFailed(
-                f"failed to download generated image: {exc}"
-            ) from exc
+            raise ImageGenerationFailed(f"failed to download generated image: {exc}") from exc
 
     raise ImageGenerationFailed("image provider returned no b64_json or url")
 
@@ -365,8 +453,7 @@ async def _audit_log(
     try:
         log_moderation_event(
             content=concept[:200],
-            flag_reason=blocked_reason
-            or ("cache_hit" if cached else "image_generated"),
+            flag_reason=blocked_reason or ("cache_hit" if cached else "image_generated"),
             content_type="baseline_image_prompt",
             model_used=model,
             tenant_id=tenant_id,
@@ -386,10 +473,14 @@ async def get_or_generate_image_bytes(
     style: str = DEFAULT_STYLE,
     tenant_id: str | None = None,
     learner_id: str | None = None,
+    purpose: str = DEFAULT_MEDIA_PURPOSE,
 ) -> tuple[bytes, str, bool]:
     """Return ``(png_bytes, cache_key, was_cached)`` for the concept.
 
-    Per-concept :class:`asyncio.Lock` serializes concurrent calls. The
+    ``tenant_id`` MUST be the verified tenant from the caller's resolved
+    learner scope (never a client-asserted value); for every non-public
+    purpose it is required — there is no unscoped cache, no unscoped
+    budget. Per-key :class:`asyncio.Lock` serializes concurrent calls. The
     per-tenant budget ledger is consulted BEFORE the upstream call and
     debited AFTER a successful one — cache hits are free.
 
@@ -397,6 +488,9 @@ async def get_or_generate_image_bytes(
     ------
     ImageGenerationDisabled
         Kill switch is off.
+    MediaScopeRequired
+        Non-public purpose without a tenant scope (programming error —
+        the route must resolve the scope first).
     ImageGenerationBlocked
         Safety pre-check rejected the concept.
     BudgetExceeded
@@ -406,6 +500,9 @@ async def get_or_generate_image_bytes(
     """
     if not is_enabled():
         raise ImageGenerationDisabled("BASELINE_IMAGE_GEN_ENABLED is off")
+
+    scope = media_scope(tenant_id, purpose)  # fail-closed before any I/O
+    tenant_scope = hash_stable_id(tenant_id) if scope != PUBLIC_SCOPE else PUBLIC_SCOPE
 
     # Safety pre-check first (cheap, deterministic). Blocked concepts
     # never touch the cache so a censored term can't be served from a
@@ -425,10 +522,10 @@ async def get_or_generate_image_bytes(
         )
         raise
 
-    key = compute_cache_key(concept, model=model, style=style)
+    key = compute_cache_key(concept, tenant_id=tenant_id, purpose=purpose, model=model, style=style)
     _ensure_cache_dir()
 
-    cached = _read_cached(key)
+    cached = _read_cached(key, scope)
     if cached is not None:
         await _audit_log(
             concept=concept,
@@ -444,7 +541,7 @@ async def get_or_generate_image_bytes(
     async with _locks[key]:
         # Re-check after acquiring the lock; another coroutine may have
         # populated the cache while we waited.
-        cached = _read_cached(key)
+        cached = _read_cached(key, scope)
         if cached is not None:
             await _audit_log(
                 concept=concept,
@@ -463,17 +560,46 @@ async def get_or_generate_image_bytes(
             await get_ledger().check(tenant_id)
 
         prompt = _build_prompt(concept, style)
+        # Logs carry the cache key (a digest), the prompt digest and a tenant
+        # pseudonym — never the concept, the prompt or the tenant id.
         logger.info(
-            "baseline_image.generate.start key=%s model=%s style=%s tenant=%s",
-            key,
-            model,
-            style,
-            tenant_id or "-",
+            "baseline_image.generate.start",
+            extra={
+                "cache_key": key,
+                "prompt_sha256": content_digest(prompt),
+                "model": model,
+                "style": style,
+                "purpose": purpose,
+                "tenant_scope": tenant_scope,
+            },
         )
         data = await _call_image_api(prompt, model=model)
-        _write_cached(key, data)
+        _write_cached(key, scope, data)
 
         cost = _cost_cents_for(model)
+        # CC-07 follow-up: every fresh hosted generation gets a routing receipt
+        # through the one receipt writer (modality, provider, model, tenant,
+        # prompt/PNG byte counts — never the prompt or the picture). Cache
+        # hits never egress and therefore carry no receipt. Never raises.
+        receipt_id = emit_media_receipt(
+            modality="image_generation",
+            purpose=purpose,
+            tenant_id=tenant_id or "",
+            requested_model=None,
+            served_model=model,
+            route=[
+                {
+                    "model": model,
+                    "outcome": "served",
+                    "modality": "image_generation",
+                    "provider": provider_for(model),
+                    "input_bytes": 0,
+                    "input_chars": len(prompt),
+                    "output_bytes": len(data),
+                }
+            ],
+            cost_cents=cost,
+        )
         if tenant_id and cost > 0:
             try:
                 await get_ledger().record(tenant_id, cost)
@@ -483,16 +609,18 @@ async def get_or_generate_image_bytes(
                 # delete the cache entry: the picture is now paid for
                 # and reusable forever.
                 logger.warning(
-                    "baseline_image.budget_crossed tenant=%s cost_cents=%d",
-                    tenant_id,
-                    cost,
+                    "baseline_image.budget_crossed",
+                    extra={"tenant_scope": tenant_scope, "cost_cents": cost},
                 )
 
         logger.info(
-            "baseline_image.generate.done key=%s bytes=%d cost_cents=%d",
-            key,
-            len(data),
-            cost,
+            "baseline_image.generate.done",
+            extra={
+                "cache_key": key,
+                "bytes": len(data),
+                "cost_cents": cost,
+                "receipt_id": receipt_id,
+            },
         )
         await _audit_log(
             concept=concept,

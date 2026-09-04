@@ -1,0 +1,369 @@
+{
+  "acquirableFiles": [
+    "LICENSE",
+    "README.md",
+    "config.json",
+    "merges.txt",
+    "model.safetensors-00001-of-00004.safetensors",
+    "model.safetensors-00002-of-00004.safetensors",
+    "model.safetensors-00003-of-00004.safetensors",
+    "model.safetensors-00004-of-00004.safetensors",
+    "model.safetensors.index.json",
+    "preprocessor_config.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "video_preprocessor_config.json",
+    "vocab.json"
+  ],
+  "candidateSlug": "qwen3.5-9b-base",
+  "config": {
+    "architectures": [
+      "Qwen3_5ForConditionalGeneration"
+    ],
+    "available": true,
+    "dtype": "bfloat16",
+    "hiddenSize": 4096,
+    "maxPositionEmbeddings": 262144,
+    "modelType": "qwen3_5",
+    "numAttentionHeads": 16,
+    "numHiddenLayers": 32,
+    "numKeyValueHeads": 4,
+    "quantizationConfig": null,
+    "ropeFactor": null,
+    "ropeOriginalMaxPositionEmbeddings": null,
+    "ropeType": "default",
+    "transformersVersionDeclared": "4.57.0.dev0",
+    "visionConfigPresent": true,
+    "visionModelType": "qwen3_5",
+    "vocabSize": 248320
+  },
+  "declaredAcquirableBytes": 19329309406,
+  "disabled": false,
+  "driftFindings": [],
+  "fileManifestPinned": [
+    {
+      "byteSize": 1570,
+      "digestSource": "not-obtainable-without-download",
+      "gitBlobOid": "52373fe24473b1aa44333d318f578ae6bf04b49b",
+      "lfsSize": null,
+      "path": ".gitattributes",
+      "policyDisposition": "not-allowlisted",
+      "sha256": null
+    },
+    {
+      "byteSize": 11343,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "1d5180a42f1c3383ba7c7bd0a50f0837ef0168df",
+      "lfsSize": null,
+      "path": "LICENSE",
+      "policyDisposition": "acquirable",
+      "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32"
+    },
+    {
+      "byteSize": 3705,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "2743bd344b5e00babdac0ef18b5d05a8f75d2130",
+      "lfsSize": null,
+      "path": "README.md",
+      "policyDisposition": "acquirable",
+      "sha256": "e5fb9a49c5b5eea08839180eef484c97743be241189ccb4a1f4d830514c1f0cb"
+    },
+    {
+      "byteSize": 3126,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "273ce437e01baf96a07cd9eb3d5f48bac8d7c657",
+      "lfsSize": null,
+      "path": "config.json",
+      "policyDisposition": "acquirable",
+      "sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05"
+    },
+    {
+      "byteSize": 3353259,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "a494e019ca1502219fd0128658b979e5f05ae8e8",
+      "lfsSize": null,
+      "path": "merges.txt",
+      "policyDisposition": "acquirable",
+      "sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d"
+    },
+    {
+      "byteSize": 5276436216,
+      "digestSource": "lfs-pointer",
+      "gitBlobOid": "88deb6b9df49926edaaf2021ab5fcaccad8f3a4c",
+      "lfsSize": 5276436216,
+      "path": "model.safetensors-00001-of-00004.safetensors",
+      "policyDisposition": "acquirable",
+      "sha256": "862bf7bba8a50145d19d0ae463931fae515284024736592a73a336bc4dfa54ee"
+    },
+    {
+      "byteSize": 5335161576,
+      "digestSource": "lfs-pointer",
+      "gitBlobOid": "9309319c24157add06593f803abfb80b71bb1b8e",
+      "lfsSize": 5335161576,
+      "path": "model.safetensors-00002-of-00004.safetensors",
+      "policyDisposition": "acquirable",
+      "sha256": "bace8e115e11ca93c22f0352a60d2fb0c76ac6d7d1c2993c143b7ad2b6c8868c"
+    },
+    {
+      "byteSize": 5368717376,
+      "digestSource": "lfs-pointer",
+      "gitBlobOid": "2618bf7e3608ca0bd5a450a0ec475e84349cdfea",
+      "lfsSize": 5368717376,
+      "path": "model.safetensors-00003-of-00004.safetensors",
+      "policyDisposition": "acquirable",
+      "sha256": "63a021ac0011cbfc66166e77103327a8b45dee95832e36551f6b4c3337448959"
+    },
+    {
+      "byteSize": 3325995704,
+      "digestSource": "lfs-pointer",
+      "gitBlobOid": "1d93da1029e20e05dcbc788d19460e401dddc7db",
+      "lfsSize": 3325995704,
+      "path": "model.safetensors-00004-of-00004.safetensors",
+      "policyDisposition": "acquirable",
+      "sha256": "1a643bbed669266917b5058b5d3f660c03233599249ff7d8fd083decfe662ae0"
+    },
+    {
+      "byteSize": 79657,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "b46f5c8684a87aaf30cc7e226584e3de9a7f1d0a",
+      "lfsSize": null,
+      "path": "model.safetensors.index.json",
+      "policyDisposition": "acquirable",
+      "sha256": "026b9d9fe03f19fd065f2a2f56a332c67640878106c0ca6be2f60c655ed5a8c1"
+    },
+    {
+      "byteSize": 390,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "2ea84a437d448ff71b08df68fdd949d5cc4ebb64",
+      "lfsSize": null,
+      "path": "preprocessor_config.json",
+      "policyDisposition": "acquirable",
+      "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+    },
+    {
+      "byteSize": 12807196,
+      "digestSource": "lfs-pointer",
+      "gitBlobOid": "468a6a46bcda7cfedbbda773b0176b8284724e6f",
+      "lfsSize": 12807196,
+      "path": "tokenizer.json",
+      "policyDisposition": "acquirable",
+      "sha256": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927"
+    },
+    {
+      "byteSize": 16713,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "ae8d254e44c51d0cb0907bcb221f18efca829d3e",
+      "lfsSize": null,
+      "path": "tokenizer_config.json",
+      "policyDisposition": "acquirable",
+      "sha256": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c"
+    },
+    {
+      "byteSize": 386,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "37900b3ff9295e1aa7e211378466356b52e64e55",
+      "lfsSize": null,
+      "path": "video_preprocessor_config.json",
+      "policyDisposition": "acquirable",
+      "sha256": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085"
+    },
+    {
+      "byteSize": 6722759,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "0aa0ce0658d60ac4a5d609f4eadb0e8e43514176",
+      "lfsSize": null,
+      "path": "vocab.json",
+      "policyDisposition": "acquirable",
+      "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+    }
+  ],
+  "gated": false,
+  "headCommitAtRecheck": "68c46c4b3498877f3ef123c856ecfde50c39f404",
+  "issues": [],
+  "lastModifiedUpstream": "2026-04-23T12:04:39.000Z",
+  "libraryName": "transformers",
+  "license": {
+    "licenseFile": {
+      "byteSize": 11343,
+      "canonicalNormalizedSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "canonicalUrl": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+      "copyrightLine": "Copyright 2026 Alibaba Cloud",
+      "matchesCanonicalApache2": true,
+      "normalizedSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "path": "LICENSE",
+      "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32"
+    },
+    "licenseRoleSatisfiedBy": "LICENSE-file",
+    "modelCardDeclaresExtraGatedDescription": false,
+    "modelCardFrontMatter": {
+      "library_name": "transformers",
+      "license": "apache-2.0",
+      "license_link": "https://huggingface.co/Qwen/Qwen3.5-9B-Base/blob/main/LICENSE"
+    },
+    "modelCardLicenseStatements": [],
+    "modelCardSha256": "e5fb9a49c5b5eea08839180eef484c97743be241189ccb4a1f4d830514c1f0cb",
+    "noticeFile": null
+  },
+  "metadataFilesFetched": [
+    "LICENSE",
+    "README.md",
+    "config.json",
+    "merges.txt",
+    "model.safetensors.index.json",
+    "preprocessor_config.json",
+    "tokenizer_config.json",
+    "video_preprocessor_config.json",
+    "vocab.json"
+  ],
+  "pinnedManifestDigest": "sha256:0d30269ded4973771a2052143f07eb5af2df6fca2d4c90f56a1676de8bde17ea",
+  "pinnedRevision": "68c46c4b3498877f3ef123c856ecfde50c39f404",
+  "pinnedRevisionIsHead": true,
+  "pipelineTag": "image-text-to-text",
+  "private": false,
+  "recheckVersion": "1.0.0",
+  "recheckedAtUtc": "2026-09-02T07:33:47Z",
+  "repo": "Qwen/Qwen3.5-9B-Base",
+  "safetensorsIndex": {
+    "available": true,
+    "shards": [
+      "model.safetensors-00001-of-00004.safetensors",
+      "model.safetensors-00002-of-00004.safetensors",
+      "model.safetensors-00003-of-00004.safetensors",
+      "model.safetensors-00004-of-00004.safetensors"
+    ],
+    "targetModuleCoverage": {
+      "auxiliaryModulesExcluded": 7,
+      "issues": [
+        "layers-without-attention-target:24/32: a bare-name target list leaves these layers' attention unadapted"
+      ],
+      "languageLayersTotal": 32,
+      "layersWithAttentionTargets": 8,
+      "layersWithoutAttentionTargets": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        24,
+        25,
+        26,
+        28,
+        29,
+        30
+      ],
+      "layersWithoutMlpTargets": [],
+      "linearAttentionLayers": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        24,
+        25,
+        26,
+        28,
+        29,
+        30
+      ],
+      "modelType": "qwen3_5",
+      "targetModuleCount": 128,
+      "targetModuleLeaves": [
+        "down_proj",
+        "gate_proj",
+        "k_proj",
+        "o_proj",
+        "q_proj",
+        "up_proj",
+        "v_proj"
+      ],
+      "unadaptedLanguageProjectionKinds": [
+        "linear_attn.in_proj_a",
+        "linear_attn.in_proj_b",
+        "linear_attn.in_proj_qkv",
+        "linear_attn.in_proj_z",
+        "linear_attn.out_proj"
+      ],
+      "verdict": "partial",
+      "visionModulesExcluded": 0,
+      "visionTowerAdapted": false
+    },
+    "tensors": 775,
+    "totalSizeBytes": 19306216416,
+    "visionTensors": 333,
+    "weightScaleTensors": 0
+  },
+  "safetensorsParameterTotal": 9653104368,
+  "safetensorsParameters": {
+    "BF16": 9653100528,
+    "F32": 3840
+  },
+  "snapshotCrossCheck": {
+    "filesMatched": [
+      "LICENSE",
+      "README.md",
+      "config.json",
+      "merges.txt",
+      "model.safetensors-00001-of-00004.safetensors",
+      "model.safetensors-00002-of-00004.safetensors",
+      "model.safetensors-00003-of-00004.safetensors",
+      "model.safetensors-00004-of-00004.safetensors",
+      "model.safetensors.index.json",
+      "preprocessor_config.json",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "video_preprocessor_config.json",
+      "vocab.json"
+    ],
+    "filesMismatched": [],
+    "revisionMatches": true,
+    "snapshotFilesWithoutUpstreamDigest": [],
+    "snapshotId": "snap-70c5dc93c740cafc",
+    "snapshotRevision": "68c46c4b3498877f3ef123c856ecfde50c39f404",
+    "upstreamFilesNotInSnapshot": [
+      ".gitattributes"
+    ]
+  },
+  "status": "PASS",
+  "tokenizer": {
+    "chatTemplateFileAcquirableUnderPolicy": false,
+    "chatTemplateIdenticalInBothLocations": null,
+    "chatTemplateLocation": "tokenizer_config.json",
+    "mistralNativeTokenizerPresent": false,
+    "modelMaxLength": 262144,
+    "tokenizerClass": "Qwen2Tokenizer",
+    "tokenizerClassReviewed": true
+  },
+  "upstreamDeclaredLicense": "apache-2.0",
+  "upstreamLicenseLink": "https://huggingface.co/Qwen/Qwen3.5-9B-Base/blob/main/LICENSE",
+  "upstreamLicenseTags": [
+    "license:apache-2.0"
+  ],
+  "weightFilesDigestPinned": true,
+  "weightsDownloaded": false
+}

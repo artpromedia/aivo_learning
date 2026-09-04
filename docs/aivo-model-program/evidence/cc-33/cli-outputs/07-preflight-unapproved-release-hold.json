@@ -1,0 +1,81 @@
+{
+  "args": [
+    "preflight",
+    "--release",
+    "<redacted-path>/unapproved/releases/aivo_policy_logged_decisions/fx-policy-logged-decisions/1.0.0",
+    "--store",
+    "local:<redacted-path>/unapproved/store",
+    "--reward-config",
+    "<redacted-path>/reward-approved.json"
+  ],
+  "exit": 1,
+  "expectedExit": 1,
+  "name": "07-preflight-unapproved-release-hold",
+  "ok": true,
+  "output": {
+    "checks": [
+      {
+        "check": "signing-key",
+        "detail": "AIVO_TRAINING_RECEIPT_KEY_V<N> present",
+        "status": "PASS"
+      },
+      {
+        "check": "release-store",
+        "detail": "local store opened",
+        "status": "PASS"
+      },
+      {
+        "check": "release-family",
+        "detail": "family=aivo_policy_logged_decisions",
+        "status": "PASS"
+      },
+      {
+        "check": "release-purpose",
+        "detail": "purpose=kt_policy_research",
+        "status": "PASS"
+      },
+      {
+        "check": "release-verified",
+        "detail": "receipt signature, shards, indexes and artifacts verified",
+        "status": "PASS"
+      },
+      {
+        "check": "release-approved",
+        "detail": "approval-missing:educational_data; approval-missing:legal_rights",
+        "status": "HOLD"
+      },
+      {
+        "check": "release-lineage-clean",
+        "detail": "no deleted-records / revoked-source flag on the release",
+        "status": "PASS"
+      },
+      {
+        "check": "reward-config-valid",
+        "detail": "aivo-policy-reward/fixture-approved-1 (sha256:ed650a47a477)",
+        "status": "PASS"
+      },
+      {
+        "check": "reward-config-approved",
+        "detail": "approval=APPROVED by fx-learning-science-approver (fixture://approval/not-a-real-approval)",
+        "status": "PASS"
+      },
+      {
+        "check": "accelerator",
+        "detail": "CPU target: fixture / machinery run only",
+        "status": "PASS"
+      }
+    ],
+    "cli": "train_policy/1.0.0",
+    "dataOrigin": null,
+    "exploration": {},
+    "killSwitch": "on",
+    "modelId": "aivo-policy",
+    "note": "PASS here means every preflight check passed in THIS environment on a REAL-origin log; a synthetic or mixed log is HOLD (data-origin-real) and a CPU run is never a PASS for a GPU/production gate; the deterministic planner stays the only decision-maker",
+    "recordCount": 240,
+    "releaseId": "aivo_policy_logged_decisions/fx-policy-logged-decisions/1.0.0",
+    "releaseManifestDigest": "sha256:305db81ef322a8f9ea84c6051e8da562a6e0ae65daea53418e7a231eeb80ee55",
+    "status": "HOLD",
+    "target": "cpu"
+  },
+  "stderrTail": ""
+}

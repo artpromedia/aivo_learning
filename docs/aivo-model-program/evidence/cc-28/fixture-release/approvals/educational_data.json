@@ -1,0 +1,18 @@
+{
+  "approvalKind": "aivo.release-approval/1",
+  "approver": "u-edu",
+  "decidedAt": "2026-09-02T04:26:36Z",
+  "kind": "educational_data",
+  "rationale": "Reviewed the dataset card, known limitations and excluded-source ledger.",
+  "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+  "releaseManifestDigestSeen": "sha256:c27bf6e404e41e11b52b6c444068ea226f9cd6ada12575de446e6b2f70e75759",
+  "reportsDigestSeen": "sha256:19010d8b2033bc6f5c3b65c492014da21b19c34c5cc94854ab61c4290d28e62b",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:5d8f711f686b161bbb036ec631630bfeb1de1f55cf9f5d77dc4e6dc83c825f90",
+    "signature": "92adf6a1bdbf4feaf21f65ebf2b079fa7e74c498e645d1deae79495a9e96340b",
+    "signedAt": "2026-09-02T04:26:36Z",
+    "signer": "u-edu"
+  }
+}

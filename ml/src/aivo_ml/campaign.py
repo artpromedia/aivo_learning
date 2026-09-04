@@ -19,7 +19,18 @@ reason — a crashed runner leaves a lease that expires into reclaimability.
 
 Stdlib HTTP (urllib) on purpose: the runner's dependency surface is the
 training stack it already needs, nothing more.
+
+Authentication to the campaign service (CC-05 — workload identity): when
+`AIVO_WORKLOAD_TOKEN_FILE` names a projected service-account token
+(audience `model-serving:campaign.run`) it is sent as `Authorization:
+Bearer` on every call, re-read per call so kubelet rotation needs no
+restart; the file is then authoritative — an unreadable file fails the
+call closed rather than falling back to a static secret. Without a token
+file the legacy narrow `x-runner-token` (`AIVO_TRAINING_RUNNER_TOKEN`) is
+used, which the service accepts only in its static/dual modes. Neither
+credential is ever logged.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -65,14 +76,35 @@ class CampaignProtocolError(RuntimeError):
         self.body = body
 
 
+class WorkloadTokenUnavailable(CampaignProtocolError):
+    """`AIVO_WORKLOAD_TOKEN_FILE` is configured but holds no token. Fails the
+    call closed (status 0) — never a silent downgrade to a static secret."""
+
+    def __init__(self, path: str):
+        super().__init__(0, f"workload-token-unavailable: {path!r} is unreadable or empty")
+
+
 @dataclass
 class CampaignClient:
-    """Narrow runner-token client for the campaign service."""
+    """Narrow runner client for the campaign service (`campaign.run` scope)."""
 
     base_url: str
     runner_token: str
     runner_id: str
     timeout_seconds: float = 30.0
+    #: Projected workload assertion (CC-05). When set it is authoritative.
+    workload_token_file: str | None = None
+
+    def _auth_headers(self) -> dict[str, str]:
+        if self.workload_token_file:
+            try:
+                token = Path(self.workload_token_file).read_text(encoding="utf-8").strip()
+            except OSError:
+                token = ""
+            if not token:
+                raise WorkloadTokenUnavailable(self.workload_token_file)
+            return {"authorization": f"Bearer {token}"}
+        return {"x-runner-token": self.runner_token}
 
     def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
         url = self.base_url.rstrip("/") + path
@@ -81,10 +113,7 @@ class CampaignClient:
             url,
             data=body,
             method="POST",
-            headers={
-                "content-type": "application/json",
-                "x-runner-token": self.runner_token,
-            },
+            headers={"content-type": "application/json", **self._auth_headers()},
         )
         try:
             with urllib.request.urlopen(  # noqa: S310
@@ -92,9 +121,7 @@ class CampaignClient:
             ) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            raise CampaignProtocolError(
-                exc.code, exc.read().decode("utf-8", "replace")
-            ) from None
+            raise CampaignProtocolError(exc.code, exc.read().decode("utf-8", "replace")) from None
 
     def claim(self) -> dict[str, Any] | None:
         out = self._post("/internal/model-program/campaigns/claim", {})
@@ -153,7 +180,10 @@ def _resolve_corpus_dir(storage_uri: str, corpus_root: str | Path) -> Path:
     if parsed.scheme != "file":
         raise ValueError(f"unsupported storage uri scheme: {parsed.scheme!r} (file:// only)")
     root = Path(corpus_root).resolve()
-    candidate = Path(parsed.path).resolve()
+    # url2pathname, not Path(parsed.path): the URI path keeps a leading slash
+    # ("/C:/corpora") which Path resolves drive-relative on Windows, and it is
+    # percent-encoded, so a corpus directory containing a space would not match.
+    candidate = Path(urllib.request.url2pathname(parsed.path)).resolve()
     if not candidate.is_relative_to(root):
         raise ValueError(f"storage uri {candidate} escapes corpus root {root}")
     return candidate
@@ -231,8 +261,7 @@ def run_campaign(
     with _Heartbeat(client, campaign_id, heartbeat_seconds):
         # ── The canonical pipeline (same stages the E2E test pins) ────
         documents = [
-            (f"doc-{i}", text)
-            for i, (_sid, text) in enumerate(iter_documents(corpus, corpus_dir))
+            (f"doc-{i}", text) for i, (_sid, text) in enumerate(iter_documents(corpus, corpus_dir))
         ]
         if not documents:
             return _fail("corpus produced no documents")
@@ -248,9 +277,7 @@ def run_campaign(
             if not documents:
                 return _fail("every document was quarantined by the contamination scan")
 
-        tokenizer = train_bpe(
-            [text for _id, text in documents], vocab_size=config.model.vocab_size
-        )
+        tokenizer = train_bpe([text for _id, text in documents], vocab_size=config.model.vocab_size)
         tokens: list[int] = []
         for _id, text in documents:
             tokens.extend(tokenizer.encode(text, add_bos=True, add_eos=True))
@@ -272,9 +299,7 @@ def run_campaign(
 
         from aivo_ml.training.pretrain import pretrain
 
-        with MemmapTokenDataset(
-            run_dir / "token-shards", shard_refs, config.seq_len
-        ) as dataset:
+        with MemmapTokenDataset(run_dir / "token-shards", shard_refs, config.seq_len) as dataset:
             result = pretrain(
                 config,
                 dataset,
@@ -298,15 +323,11 @@ def run_campaign(
             return _fail(f"receipt signing unavailable: {exc}")
 
         try:
-            client.complete(
-                campaign_id, result.receipt.artifact_digest, result.receipt.to_dict()
-            )
+            client.complete(campaign_id, result.receipt.artifact_digest, result.receipt.to_dict())
         except CampaignProtocolError as exc:
             return _fail(f"service refused completion: {exc.body}")
 
-    logger.info(
-        "campaign %s completed: artifact %s", campaign_id, result.receipt.artifact_digest
-    )
+    logger.info("campaign %s completed: artifact %s", campaign_id, result.receipt.artifact_digest)
     return "completed"
 
 
@@ -328,8 +349,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--service-url",
         default=os.environ.get("AIVO_MODEL_PROGRAM_URL", ""),
-        help="model-serving-svc base URL incl. /api/model-serving "
-        "(env AIVO_MODEL_PROGRAM_URL)",
+        help="model-serving-svc base URL incl. /api/model-serving (env AIVO_MODEL_PROGRAM_URL)",
     )
     parser.add_argument(
         "--runner-id",
@@ -343,15 +363,27 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     token = os.environ.get("AIVO_TRAINING_RUNNER_TOKEN", "")
-    if not args.service_url or not token or not args.runner_id:
+    token_file = os.environ.get("AIVO_WORKLOAD_TOKEN_FILE", "").strip() or None
+    if not args.service_url or not (token or token_file) or not args.runner_id:
         parser.error(
-            "AIVO_MODEL_PROGRAM_URL/--service-url, AIVO_TRAINING_RUNNER_TOKEN and "
-            "AIVO_TRAINING_RUNNER_ID/--runner-id are required"
+            "AIVO_MODEL_PROGRAM_URL/--service-url, a credential (AIVO_WORKLOAD_TOKEN_FILE "
+            "or AIVO_TRAINING_RUNNER_TOKEN) and AIVO_TRAINING_RUNNER_ID/--runner-id are required"
         )
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     client = CampaignClient(
-        base_url=args.service_url, runner_token=token, runner_id=args.runner_id
+        base_url=args.service_url,
+        runner_token=token,
+        runner_id=args.runner_id,
+        workload_token_file=token_file,
+    )
+    logger.info(
+        json.dumps(
+            {
+                "event": "runner-auth",
+                "mode": "workload-identity" if token_file else "static-runner-token",
+            }
+        )
     )
     while True:
         outcome = run_once(client, args.corpus_root, args.work_dir)

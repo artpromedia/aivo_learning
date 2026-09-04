@@ -1,15 +1,15 @@
 /**
- * AIVO Focus wire shapes — the parent Focus Center + learner lesson-shell
+ * AIVO Focus wire shapes: the parent Focus Center + learner lesson-shell
  * reads of the guardian-scoped routes under
  * /api/parent/learners/:learnerId/focus/** and the learner-scoped
  * /api/learn/focus/session.
  *
  * These mirror the server view objects (services/focus/*.ts) 1:1. All state
- * vocabulary comes from @aivo/focus-contract — the UI must translate through
+ * vocabulary comes from @aivo/focus-contract: the UI must translate through
  * the contract enums (capabilityLabelKey etc.), never re-declare strings.
  */
 
-/** One linked device row (GET …/focus/devices). Counts only — never app identities. */
+/** One linked device row (GET …/focus/devices). Counts only, never app identities. */
 export interface FocusDeviceWire {
   id: string;
   name: string;
@@ -28,11 +28,11 @@ export interface FocusDeviceWire {
   lastFocusTestPassed: boolean | null;
   lastHeartbeatAt: string | null;
   linkedAt: string;
-  /** iOS Family Controls authorization (IosFocusAuthorizationStatus) — null off-iOS. */
+  /** iOS Family Controls authorization (IosFocusAuthorizationStatus): null off-iOS. */
   iosAuthorization?: string | null;
-  /** Guided Access observation (GuidedAccessState) — informational. */
+  /** Guided Access observation (GuidedAccessState): informational. */
   guidedAccess?: string | null;
-  /** Android lock-task truth (AndroidLockTaskModeState) — PINNED is never LOCKED. */
+  /** Android lock-task truth (AndroidLockTaskModeState): PINNED is never LOCKED. */
   lockTaskState?: string | null;
   isDeviceOwner?: boolean;
   /** iOS shield selection COUNTS only (identities stay on the device). */
@@ -65,7 +65,7 @@ export interface FocusPairingWire {
 
 export interface FocusPairingMintWire {
   pairing: FocusPairingWire;
-  /** Shown exactly once — the QR carries the same value. */
+  /** Shown exactly once: the QR carries the same value. */
   code: string;
 }
 
@@ -88,7 +88,7 @@ export interface FocusReleaseWire {
 /** Offline recovery challenge (POST …/devices/:deviceId/recovery). */
 export interface FocusRecoveryWire {
   challengeId: string;
-  /** Full signed token (the QR content) — shown exactly once, never logged. */
+  /** Full signed token (the QR content): shown exactly once, never logged. */
   token: string;
   expiresAt: string;
 }
@@ -103,24 +103,67 @@ export interface FocusSessionWire {
   sessionRef: string;
   entitlementSource: string;
   requestedCapability: string; // FocusCapability
-  verifiedCapability: string | null; // FocusCapability — platform truth, never assumed
+  verifiedCapability: string | null; // FocusCapability: platform truth, never assumed
   policyVersion: number;
   policyChecksum: string;
   state: "active" | "settled";
   outcome: string | null; // FocusTerminalOutcome
   releaseReason: string | null; // FocusReleaseReason
+  /** Device-verified release truth (null = pre-column row / no terminal yet). */
+  releaseVerified: boolean | null;
+  releaseEvidence: string | null; // FocusNativeReleaseEvidence
+  releaseAttempts: number;
+  quarantined: boolean;
+  /** Settled but the release was never verified: the adult channel is open. */
+  recoveryRequired: boolean;
   startedAt: string;
   localDeadline: string;
   settledAt: string | null;
+  releaseVerifiedAt: string | null;
 }
 
-/** GET …/focus/sessions — active sessions (per linked device) + recent history. */
+/** GET …/focus/sessions: active sessions (per linked device) + recent history. */
 export interface FocusSessionsWire {
   active: FocusSessionWire[];
   history: FocusSessionWire[];
 }
 
-/** GET /api/learn/focus/session?learnerId= — the learner-facing lightweight read. */
+/**
+ * The learner-facing reading of Focus truth (design handoff D8, board 3g).
+ *
+ * A SIBLING of `active`, never extra keys on it. `active.state` is the
+ * transport lifecycle ("active" | "settled") that `isSessionCurrentlyProtected`
+ * compares against, so the eight-state learner vocabulary lives here instead,
+ * where it cannot silently disable a navigation guard.
+ *
+ * Every value arrives as a plain string, exactly like `verifiedCapability`
+ * above: the closed vocabularies live in @/lib/focus/guard, which narrows this
+ * shape and renders NOTHING for a value a newer backend invented. `releasedBy`
+ * and `degradedReason` are null when the server has no evidence, and null must
+ * reach the screen as an absent line, never as a guessed one.
+ */
+export interface LearnerFocusWire {
+  /** LearnerFocusState: engaged | break | released | degraded | recovery_required | quarantine | offline_expiry | adult_release. */
+  state: string;
+  /** LearnerFocusScope: tab | app_pinned | managed_device. The ceiling on what the copy may claim. */
+  scope: string;
+  engagedAt: string;
+  expiresAt: string;
+  /** FocusReleaseRole of the adult who asked for the release; null when nobody did. */
+  releasedBy: string | null;
+  /** LearnerFocusDegradedReason; null when protection is running as asked. */
+  degradedReason: string | null;
+  /** When the session settled, for the ended states; null while it is live. */
+  settledAt: string | null;
+}
+
+/** GET /api/learn/focus/session?learnerId=: the learner-facing lightweight read. */
 export interface LearnerFocusSessionWire {
   active: FocusSessionWire | null;
+  /**
+   * D8. Optional on the wire so an older server (or a topology with no Focus
+   * data at all) is a normal answer rather than a parse failure: absent and
+   * null both mean "no learner-facing focus state to show".
+   */
+  learnerFocus?: LearnerFocusWire | null;
 }

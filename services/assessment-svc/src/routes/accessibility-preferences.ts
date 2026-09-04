@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { verifyJWT } from "@aivo/security";
-import { learnerAccessibilityPrefs, learners } from "@aivo/db";
+import { learnerAccessibilityPrefs, learnerSettings, learners } from "@aivo/db";
 import { eq } from "drizzle-orm";
 import {
   ACCESSIBILITY_DEFAULTS,
@@ -8,7 +8,10 @@ import {
   AAC_INPUT_METHODS,
   MIN_AAC_SCAN_DELAY_MS,
   MAX_AAC_SCAN_DELAY_MS,
+  floorViolations,
+  mergeLearnerPreferences,
   type AccessibilityProfile,
+  type RequiredSupportFloor,
 } from "@aivo/accessibility-contract";
 import { emitAssessmentAudit } from "../lib/audit.js";
 
@@ -17,6 +20,13 @@ import { emitAssessmentAudit } from "../lib/audit.js";
 // learners, and ADMIN/SERVICE callers bypass the ownership check. The mobile
 // app GETs on sign-in to reconcile (server wins) and POSTs on every change so
 // the learner's accessibility choices follow them across devices.
+//
+// Required-support floor (design handoff D4): a learner may always ADD a
+// support for themselves and it applies instantly, but a support an adult
+// turned on is not theirs to switch off. A LEARNER patch that would turn one
+// off is refused whole with 403 { error: "adult_approval_required", fields }
+// and nothing is written. PARENT / ADMIN / SERVICE callers are unaffected:
+// the adults who set the floor are exactly the people allowed to lower it.
 
 type AuthClaims = {
   sub?: string;
@@ -84,6 +94,72 @@ function coercePartialProfile(body: Record<string, unknown>): Partial<Accessibil
   return out;
 }
 
+/**
+ * `learner_settings.accommodations` key -> `AccessibilityProfile` field.
+ *
+ * family-svc's parent dashboard has always written the adult-set supports
+ * into `learner_settings.accommodations` (see parent-dashboard.ts), and
+ * family-svc's accommodation-change-request route reads the same store when a
+ * parent approves a removal. Those keys and the accessibility-contract field
+ * names are NOT the same vocabulary, so the mapping is spelled out here
+ * rather than inferred:
+ *
+ *   readAloud          -> readAloud
+ *   visualSupports     -> visualSupports
+ *   breakReminders     -> breakReminders
+ *   reducedAnimations  -> reducedMotion    (different name, same support)
+ *   highContrast       -> highContrast
+ *
+ * Keys with no accessibility-contract counterpart (`simplifiedUI`,
+ * `extendedTime`, `fontSize`) are deliberately absent: this route cannot
+ * enforce a floor on a field it does not store. Only a mapped key whose adult
+ * value is exactly `true` becomes a floor entry, so an unset or falsy
+ * accommodation never restricts the learner.
+ *
+ * v1 scope is `learner_settings` alone. IEP-driven accommodations
+ * (`iep_profiles.accommodations`) have their own authoring and approval path
+ * and are intentionally NOT read here; folding them in is a separate change
+ * with its own review, not a silent widening of what a learner cannot undo.
+ */
+const ACCESSIBILITY_FIELD_BY_SETTINGS_KEY = {
+  readAloud: "readAloud",
+  visualSupports: "visualSupports",
+  breakReminders: "breakReminders",
+  reducedAnimations: "reducedMotion",
+  highContrast: "highContrast",
+} as const satisfies Record<string, keyof AccessibilityProfile>;
+
+/**
+ * Derive the learner's required-support floor from the adult-set store.
+ *
+ * Returns an empty floor when no settings row exists or nothing mapped is
+ * `true`, the common case, and the one where the learner controls
+ * everything. Read failures are NOT swallowed: a floor we cannot read is a
+ * floor we cannot honor, and applying the patch anyway is the exact defect
+ * this function exists to prevent. The route lets the error surface like any
+ * other database failure here.
+ */
+async function readRequiredSupportFloor(
+  db: any,
+  canonicalLearnerId: string,
+): Promise<RequiredSupportFloor> {
+  const [row] = await db
+    .select({ accommodations: learnerSettings.accommodations })
+    .from(learnerSettings)
+    .where(eq(learnerSettings.learnerId, canonicalLearnerId))
+    .limit(1);
+
+  const floor: RequiredSupportFloor = {};
+  const accommodations = row?.accommodations;
+  if (!accommodations || typeof accommodations !== "object") return floor;
+
+  const stored = accommodations as Record<string, unknown>;
+  for (const [settingsKey, field] of Object.entries(ACCESSIBILITY_FIELD_BY_SETTINGS_KEY)) {
+    if (stored[settingsKey] === true) floor[field] = true;
+  }
+  return floor;
+}
+
 export async function registerAccessibilityPreferencesRoutes(app: FastifyInstance) {
   const db = (app as any).db;
 
@@ -110,6 +186,37 @@ export async function registerAccessibilityPreferencesRoutes(app: FastifyInstanc
     const canonicalLearnerId = access.learner.id;
     const patch = coercePartialProfile(body);
 
+    // The floor only binds the learner, so only a LEARNER caller pays for the
+    // read. An adult lowering a support they set is the whole point of the
+    // adult path and needs no check.
+    const floor: RequiredSupportFloor =
+      auth.role === "LEARNER" ? await readRequiredSupportFloor(db, canonicalLearnerId) : {};
+
+    const refusedFields = floorViolations(patch, floor);
+    if (refusedFields.length > 0) {
+      // Refuse the patch WHOLE. Applying the allowed half would leave the
+      // learner looking at a setup screen that half-took, with no way to tell
+      // which half. Nothing is written; the stored profile is untouched.
+      await emitAssessmentAudit({
+        db,
+        request: req,
+        eventType: "ACCESSIBILITY_PREFERENCES_UPDATED",
+        tenantId: null,
+        learnerId: canonicalLearnerId,
+        resourceId: canonicalLearnerId,
+        resourceType: "accessibility_preferences",
+        details: {
+          action: "refused",
+          fields: Object.keys(patch),
+          refusedFields,
+          reason: "adult_approval_required",
+        },
+      });
+      return reply
+        .status(403)
+        .send({ error: "adult_approval_required", fields: refusedFields });
+    }
+
     const [existing] = await db
       .select()
       .from(learnerAccessibilityPrefs)
@@ -119,7 +226,18 @@ export async function registerAccessibilityPreferencesRoutes(app: FastifyInstanc
     const base: AccessibilityProfile = existing
       ? { ...ACCESSIBILITY_DEFAULTS, ...(existing.prefs as AccessibilityProfile) }
       : { ...ACCESSIBILITY_DEFAULTS };
-    const next: AccessibilityProfile = { ...base, ...patch };
+    // Same merge semantics as before (defaults <- stored <- patch, so the
+    // stored row stays a complete profile and untouched fields survive), with
+    // the floor forced back on top for a learner write. The floor pass is a
+    // no-op for the patch itself, which was already checked above; it matters
+    // when the STORED row predates the adult turning a support on, so a
+    // learner's unrelated edit heals the row instead of persisting a value the
+    // adult's floor already overrides everywhere it is read.
+    const next: AccessibilityProfile = mergeLearnerPreferences({
+      floor,
+      persistent: base,
+      session: patch,
+    });
 
     if (existing) {
       await db

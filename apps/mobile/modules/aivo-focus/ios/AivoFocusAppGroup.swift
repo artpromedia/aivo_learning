@@ -158,6 +158,17 @@ enum AivoFocusAppGroup {
   static func clearSchedule() {
     defaults?.removeObject(forKey: scheduleKey)
   }
+
+  /**
+   * TRUE while a session schedule is recorded. The app clears the schedule
+   * as the FIRST step of every release, so this is the extension's "is a
+   * session still supposed to be running?" check: a DeviceActivity callback
+   * the OS delivers late must not re-assert shields for a session the app
+   * already released and verified released.
+   */
+  static func sessionScheduleActive() -> Bool {
+    defaults?.dictionary(forKey: scheduleKey) != nil
+  }
 }
 
 enum AivoFocusAppGroupError: Error {

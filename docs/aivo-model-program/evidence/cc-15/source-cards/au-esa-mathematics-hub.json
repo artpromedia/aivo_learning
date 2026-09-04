@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "au-esa-mathematics-hub",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Mathematics Hub (mathematicshub.edu.au) — 'Maths in Schools' resources funded by the Australian Government Department of Education, managed by ESA; '© Commonwealth of Australia, unless otherwise indicated. Creative Commons BY 4.0, unless otherwise indicated'; Number Check material (NSW DoE) CC BY 4.0; NZ MoE pamphlets non-commercial only; third-party material listed on the Acknowledgements page (not fetched)",
+  "authority": {
+    "name": "Education Services Australia (ESA)",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Commonwealth of Australia (Commonwealth Material); NSW Department of Education (Number Check); third parties per Acknowledgements page",
+  "jurisdictionPath": [
+    "AU"
+  ],
+  "language": "en-AU",
+  "sourceUrl": "https://www.mathematicshub.edu.au/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:08:44Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.mathematicshub.edu.au/",
+    "contentSha256": "bbab4f3a0c750e5d36b56126c54b9434bb61f376079b323435e0b0ed2a5d88c6",
+    "contentLength": 38141,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/mathshub-home",
+      "sha256": "bbab4f3a0c750e5d36b56126c54b9434bb61f376079b323435e0b0ed2a5d88c6"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "name": "Mathematics Hub Terms of Use: 'Commonwealth Material may be used in accordance with the Creative Commons Attribution 4.0 (CC BY 4.0) licence'; exclusions: logos, trade marks, any Material owned by a third party; no effective date stated",
+    "url": "https://www.mathematicshub.edu.au/terms-of-use/",
+    "snapshot": {
+      "sha256": "b1809773d28b9c93a62493b9a6fa5f39dc5dd8bdd990d33b04138cf3c9b9f0c8",
+      "retrievedAtUtc": "2026-09-01T23:12:10Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/mathshub-terms",
+        "sha256": "b1809773d28b9c93a62493b9a6fa5f39dc5dd8bdd990d33b04138cf3c9b9f0c8"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "© Commonwealth of Australia, Creative Commons BY 4.0 (Mathematics Hub, Education Services Australia)",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.mathematicshub.edu.au/robots.txt",
+      "snapshotSha256": "85dfd7c16e0eda60ff219f1a9f9392c5afbbefe26833fbcdf105adf0bdf1d338",
+      "note": "mathematicshub.edu.au/robots.txt: Allow: / ; sitemap declared."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Mathematics Hub, Number Check, ESA and Australian Government Department of Education logos and trade marks",
+      "status": "excluded",
+      "scope": "logos/marks"
+    },
+    {
+      "description": "'Supporting Your Child's Learning' pamphlets — New Zealand Ministry of Education, non-commercial only",
+      "status": "excluded",
+      "scope": "NZ MoE pamphlets"
+    },
+    {
+      "description": "Third-party (non-Commonwealth) material 'listed in the Acknowledgements page' — page not fetched; item-level exclusion list required",
+      "status": "unresolved",
+      "scope": "Acknowledgements page"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

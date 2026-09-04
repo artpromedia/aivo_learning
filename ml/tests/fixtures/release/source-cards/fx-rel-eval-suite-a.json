@@ -1,0 +1,75 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "fx-rel-eval-suite-a",
+  "version": "2026-01",
+  "level": "collection",
+  "title": "Fixture evaluation suite A (held out)",
+  "authority": {
+    "name": "Fixture authority fx-rel-eval-suite-a",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Fixture owner fx-rel-eval-suite-a",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://fixture.example.invalid/fx-rel-eval-suite-a",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/fx-rel-eval-suite-a",
+    "etag": "\"fx-rel-eval-suite-a\"",
+    "contentSha256": "645c02b52fed207ae0a76bab797da25fface938fd6544b56b59e61cb2c98b237",
+    "contentLength": 4096,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/fx-rel-eval-suite-a",
+      "sha256": "145b18169df9fa922a189bc576b6690072eac646f8b467b3a8d4319e800b1d53"
+    }
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "name": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": {
+      "sha256": "7361b8c676461b1e1c79e61d36dfc31e18f9b3de449d396815dcf07c15e184eb",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/fx-rel-eval-suite-a",
+        "sha256": "8712e74c55b8530b631eaed147cf8c16bcc52be03b274f981aef87b840c26af7"
+      }
+    },
+    "termsEffectiveFrom": "2026-01-01",
+    "commercialUse": "permitted",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "attributionText": "Fixture eval A, CC BY 4.0",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-28",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.redistribution_prohibited"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

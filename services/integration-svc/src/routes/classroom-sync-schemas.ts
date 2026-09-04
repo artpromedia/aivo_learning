@@ -389,6 +389,148 @@ export const parentClassworkSchema = {
   },
 } as const;
 
+const readinessRow = {
+  type: "object",
+  required: ["key", "state"],
+  additionalProperties: true,
+  properties: {
+    key: { type: "string" },
+    state: { type: "string" },
+    detail: { type: "string" },
+    actionTab: { type: "string" },
+  },
+} as const;
+
+export const connectionReadinessSchema = {
+  params: connectionIdParams,
+  response: {
+    200: {
+      type: "object",
+      required: ["connectionId", "rows", "overall"],
+      additionalProperties: true,
+      properties: {
+        connectionId: { type: "string" },
+        provider: { type: "string" },
+        generatedAt: { type: "string" },
+        rows: { type: "array", items: readinessRow },
+        overall: {
+          type: "object",
+          required: ["ready", "total"],
+          additionalProperties: true,
+          properties: { ready: { type: "number" }, total: { type: "number" } },
+        },
+      },
+    },
+    404: errorResponse,
+  },
+} as const;
+
+const convergenceDiffRow = {
+  type: "object",
+  required: ["kind", "ref", "label"],
+  additionalProperties: true,
+  properties: {
+    kind: {
+      type: "string",
+      enum: [
+        "added_unit",
+        "removed_unit",
+        "reordered_unit",
+        "objective_added",
+        "objective_removed",
+        "pacing_changed",
+        "source_tombstoned",
+      ],
+    },
+    baseline: { type: "string", enum: ["previous_draft", "published"] },
+    ref: { type: "string" },
+    label: { type: "string" },
+    detail: { type: "string" },
+  },
+} as const;
+
+export const connectionConvergenceSchema = {
+  params: connectionIdParams,
+  response: {
+    200: {
+      type: "object",
+      required: ["connectionId", "courses"],
+      additionalProperties: true,
+      properties: { connectionId: { type: "string" }, courses: passthroughArray },
+    },
+    404: errorResponse,
+  },
+} as const;
+
+export const convergeCourseSchema = {
+  params: {
+    type: "object",
+    required: ["connectionId", "externalCourseId"],
+    properties: { connectionId: { type: "string" }, externalCourseId: { type: "string" } },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["draftVersionId", "diff", "counts"],
+      additionalProperties: true,
+      properties: {
+        draftVersionId: { type: "string" },
+        sourceId: { type: "string" },
+        diff: { type: "array", items: convergenceDiffRow },
+        counts: passthroughObject,
+        noop: { type: "boolean" },
+      },
+    },
+    404: errorResponse,
+    409: errorResponse,
+  },
+} as const;
+
+export const retryFailedSchema = {
+  params: connectionIdParams,
+  response: {
+    200: {
+      type: "object",
+      required: ["connectionId", "retried", "skipped"],
+      additionalProperties: true,
+      properties: {
+        connectionId: { type: "string" },
+        retried: passthroughArray,
+        skipped: passthroughArray,
+      },
+    },
+    404: errorResponse,
+    503: errorResponse,
+  },
+} as const;
+
+export const teacherModuleChangesSchema = {
+  querystring: {
+    type: "object",
+    required: ["externalCourseId"],
+    properties: { externalCourseId: { type: "string" } },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["externalCourseId", "diff"],
+      additionalProperties: true,
+      properties: {
+        externalCourseId: { type: "string" },
+        courseName: { type: "string" },
+        provider: { type: "string" },
+        draftVersionId: { type: ["string", "null"] },
+        status: { type: ["string", "null"] },
+        convergedAt: { type: ["string", "null"] },
+        diff: { type: "array", items: convergenceDiffRow },
+        summary: { type: ["object", "null"], additionalProperties: true },
+      },
+    },
+    400: errorResponse,
+    404: errorResponse,
+  },
+} as const;
+
 export const googlePushSchema = {
   // The Pub/Sub envelope is provider-shaped; the handler validates identity
   // and messageId itself, so the schema stays permissive by design.

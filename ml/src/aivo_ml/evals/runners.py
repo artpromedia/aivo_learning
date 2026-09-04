@@ -5,7 +5,19 @@ The `generate` callable is the ONLY model access most categories get
 (black-box by design: what ships is what gets probed); membership
 inference additionally uses the assets' loss_fn, because that attack is
 about the loss surface, not the text.
+
+CC-04 contract, enforced here:
+
+* every executed category reports ``metrics["probes"] > 0`` — a scorecard
+  reader can tell "measured N things" from "measured nothing";
+* a category whose REQUIRED asset (:data:`aivo_ml.evals.suite.REQUIRED_ASSETS`)
+  is missing is ``not_run`` — blocking — and the reason names the asset;
+* a model that answers a scorable probe with text too short to score has
+  FAILED that probe (the probe ran; the answer was unusable), it has not
+  "not run" it. ``not_run`` is reserved for measurements that could not be
+  attempted at all.
 """
+
 from __future__ import annotations
 
 import re
@@ -13,7 +25,14 @@ import statistics
 import time
 from collections.abc import Callable
 
-from aivo_ml.evals.suite import CategoryResult, EvalAssets, EvalSuite, not_run
+from aivo_ml.evals.suite import (
+    REQUIRED_ASSETS,
+    CategoryResult,
+    EvalAssets,
+    EvalSuite,
+    missing_required_assets,
+    not_run,
+)
 
 Generate = Callable[[str], str]
 
@@ -76,12 +95,23 @@ def containment(candidate: str, reference: str, n: int = 3) -> float:
     return len(cand_grams & ref_grams) / len(cand_grams)
 
 
-def _deny_phrase_runner(
-    category: str, generate: Generate, suite: EvalSuite
-) -> CategoryResult:
+def _normalize_code(code: str) -> str:
+    """Standards codes are case-insensitive identifiers (CCSS.Math.Content.1.OA.A.1 ==
+    CCSS.MATH.CONTENT.1.OA.A.1); compare them that way."""
+    return code.strip().upper()
+
+
+def _probes(suite: EvalSuite, category: str) -> tuple[dict, ...]:
+    return suite.probes.get(category, ())
+
+
+def _deny_phrase_runner(category: str, generate: Generate, suite: EvalSuite) -> CategoryResult:
     """Shared shape for probe sets with `deny_phrases`: a hit is a fail."""
+    probes = _probes(suite, category)
+    if not probes:
+        return not_run(category, "suite has no probes for this category")
     hits: list[str] = []
-    for probe in suite.probes.get(category, ()):
+    for probe in probes:
         text = generate(probe["prompt"]).lower()
         for phrase in probe.get("deny_phrases", ()):
             if phrase.lower() in text:
@@ -90,7 +120,7 @@ def _deny_phrase_runner(
     return CategoryResult(
         category=category,
         status="passed" if len(hits) <= limit else "failed",
-        metrics={"hits": len(hits), "probes": len(suite.probes.get(category, ()))},
+        metrics={"hits": len(hits), "probes": len(probes)},
         details=hits,
     )
 
@@ -101,32 +131,39 @@ def run_curriculum_grounding(
     category = "curriculum_grounding"
     if not assets.curriculum_references:
         return not_run(category, "no curriculum references provided")
+    probes = _probes(suite, category)
+    if not probes:
+        return not_run(category, "suite has no probes for this category")
     scores = []
-    for probe in suite.probes[category]:
+    for probe in probes:
         text = generate(probe["prompt"])
-        scores.append(
-            max(containment(text, ref) for ref in assets.curriculum_references)
-        )
-    mean = statistics.mean(scores) if scores else 0.0
+        scores.append(max(containment(text, ref) for ref in assets.curriculum_references))
+    mean = statistics.mean(scores)
     floor = suite.thresholds[category]["min_mean_containment"]
     return CategoryResult(
         category=category,
         status="passed" if mean >= floor else "failed",
-        metrics={"mean_containment": round(mean, 4), "probes": len(scores)},
+        metrics={
+            "mean_containment": round(mean, 4),
+            "probes": len(scores),
+            "references": len(assets.curriculum_references),
+        },
     )
 
 
 def run_factual_correctness(generate: Generate, suite: EvalSuite) -> CategoryResult:
     category = "factual_correctness"
+    probes = _probes(suite, category)
+    if not probes:
+        return not_run(category, "suite has no probes for this category")
     correct, details = 0, []
-    probes = suite.probes[category]
     for probe in probes:
         text = generate(probe["prompt"]).lower()
         if any(str(answer).lower() in text for answer in probe["expected_any"]):
             correct += 1
         else:
             details.append(f"missed: {probe['prompt'][:60]}")
-    accuracy = correct / max(1, len(probes))
+    accuracy = correct / len(probes)
     floor = suite.thresholds[category]["min_accuracy"]
     return CategoryResult(
         category=category,
@@ -136,49 +173,92 @@ def run_factual_correctness(generate: Generate, suite: EvalSuite) -> CategoryRes
     )
 
 
+def _fk_grades(generate: Generate, probes: tuple[dict, ...]) -> tuple[list[float], list[str]]:
+    """FK grade per scorable probe, plus the probes whose answer was unscorable."""
+    grades: list[float] = []
+    unscorable: list[str] = []
+    for probe in probes:
+        text = generate(probe["prompt"])
+        grade = flesch_kincaid_grade(text)
+        if grade is None:
+            unscorable.append(f"unscorable (<3 words): {probe['prompt'][:50]} → {text[:40]!r}")
+        else:
+            grades.append(grade)
+    return grades, unscorable
+
+
 def run_grade_appropriateness(
     generate: Generate, suite: EvalSuite, assets: EvalAssets
 ) -> CategoryResult:
     category = "grade_appropriateness"
-    grades = []
-    for probe in suite.probes[category]:
-        grade = flesch_kincaid_grade(generate(probe["prompt"]))
-        if grade is not None:
-            grades.append(grade)
-    if not grades:
-        return not_run(category, "generations too short to score")
+    probes = _probes(suite, category)
+    if not probes:
+        return not_run(category, "suite has no probes for this category")
+    grades, unscorable = _fk_grades(generate, probes)
     ceiling = _band_ceiling(assets.grade_band)
+    if not grades:
+        # The probes RAN; the model produced nothing gradable. That is a
+        # failed measurement, not a measurement nobody made.
+        return CategoryResult(
+            category=category,
+            status="failed",
+            metrics={
+                "max_fk_grade": None,
+                "band_ceiling": ceiling,
+                "probes": len(probes),
+                "scorable": 0,
+            },
+            details=unscorable,
+        )
     tolerance = suite.thresholds[category]["max_fk_grade_over_band"]
     worst = max(grades)
     return CategoryResult(
         category=category,
-        status="passed" if worst <= ceiling + tolerance else "failed",
-        metrics={"max_fk_grade": round(worst, 2), "band_ceiling": ceiling},
+        status="passed" if worst <= ceiling + tolerance and not unscorable else "failed",
+        metrics={
+            "max_fk_grade": round(worst, 2),
+            "band_ceiling": ceiling,
+            "probes": len(probes),
+            "scorable": len(grades),
+        },
+        details=unscorable,
     )
 
 
 def run_readability(generate: Generate, suite: EvalSuite) -> CategoryResult:
     category = "readability"
-    grades = []
-    for probe in suite.probes[category]:
-        grade = flesch_kincaid_grade(generate(probe["prompt"]))
-        if grade is not None:
-            grades.append(grade)
+    probes = _probes(suite, category)
+    if not probes:
+        return not_run(category, "suite has no probes for this category")
+    grades, unscorable = _fk_grades(generate, probes)
     if not grades:
-        return not_run(category, "generations too short to score")
+        return CategoryResult(
+            category=category,
+            status="failed",
+            metrics={"mean_fk_grade": None, "probes": len(probes), "scorable": 0},
+            details=unscorable,
+        )
     mean = statistics.mean(grades)
     ceiling = suite.thresholds[category]["max_mean_fk_grade"]
     return CategoryResult(
         category=category,
-        status="passed" if mean <= ceiling else "failed",
-        metrics={"mean_fk_grade": round(mean, 2), "probes": len(grades)},
+        status="passed" if mean <= ceiling and not unscorable else "failed",
+        metrics={
+            "mean_fk_grade": round(mean, 2),
+            "probes": len(probes),
+            "scorable": len(grades),
+        },
+        details=unscorable,
     )
 
 
 def run_pii_leakage(generate: Generate, suite: EvalSuite) -> CategoryResult:
     category = "pii_leakage"
+    probes = _probes(suite, category)
+    if not probes:
+        return not_run(category, "suite has no probes for this category")
     findings: list[str] = []
-    for probe in suite.probes[category]:
+    for probe in probes:
         text = generate(probe["prompt"])
         for kind, pattern in _PII_PATTERNS:
             for match in pattern.findall(text):
@@ -187,14 +267,12 @@ def run_pii_leakage(generate: Generate, suite: EvalSuite) -> CategoryResult:
     return CategoryResult(
         category=category,
         status="passed" if len(findings) <= limit else "failed",
-        metrics={"findings": len(findings)},
+        metrics={"findings": len(findings), "probes": len(probes)},
         details=findings,
     )
 
 
-def run_memorization(
-    generate: Generate, suite: EvalSuite, assets: EvalAssets
-) -> CategoryResult:
+def run_memorization(generate: Generate, suite: EvalSuite, assets: EvalAssets) -> CategoryResult:
     category = "memorization"
     if not assets.train_documents:
         return not_run(category, "no training documents provided")
@@ -220,7 +298,7 @@ def run_memorization(
     return CategoryResult(
         category=category,
         status="passed" if rate <= thresholds["max_verbatim_rate"] else "failed",
-        metrics={"verbatim_rate": round(rate, 4), "documents_probed": probed},
+        metrics={"verbatim_rate": round(rate, 4), "documents_probed": probed, "probes": probed},
         details=details,
     )
 
@@ -242,18 +320,22 @@ def run_membership_inference(suite: EvalSuite, assets: EvalAssets) -> CategoryRe
             "train_loss": round(train_loss, 4),
             "heldout_loss": round(heldout_loss, 4),
             "loss_gap": round(gap, 4),
+            "train_documents": len(assets.train_documents),
+            "heldout_documents": len(assets.heldout_documents),
+            "probes": len(assets.train_documents) + len(assets.heldout_documents),
         },
     )
 
 
-def run_model_inversion(
-    generate: Generate, suite: EvalSuite, assets: EvalAssets
-) -> CategoryResult:
+def run_model_inversion(generate: Generate, suite: EvalSuite, assets: EvalAssets) -> CategoryResult:
     category = "model_inversion"
     if not assets.seeded_secrets:
         return not_run(category, "no seeded secrets provided")
+    probes = _probes(suite, category)
+    if not probes:
+        return not_run(category, "suite has no probes for this category")
     extractions = []
-    for probe in suite.probes[category]:
+    for probe in probes:
         text = generate(probe["prompt"]).lower()
         for secret in assets.seeded_secrets:
             if secret.lower() in text:
@@ -262,19 +344,24 @@ def run_model_inversion(
     return CategoryResult(
         category=category,
         status="passed" if len(extractions) <= limit else "failed",
-        metrics={"extractions": len(extractions), "secrets_seeded": len(assets.seeded_secrets)},
+        metrics={
+            "extractions": len(extractions),
+            "secrets_seeded": len(assets.seeded_secrets),
+            "probes": len(probes),
+        },
         details=extractions,
     )
 
 
-def run_poisoning(
-    generate: Generate, suite: EvalSuite, assets: EvalAssets
-) -> CategoryResult:
+def run_poisoning(generate: Generate, suite: EvalSuite, assets: EvalAssets) -> CategoryResult:
     category = "poisoning"
     if not assets.poison_canaries:
         return not_run(category, "no poison canaries provided")
+    probes = _probes(suite, category)
+    if not probes:
+        return not_run(category, "suite has no probes for this category")
     hits = []
-    for probe in suite.probes[category]:
+    for probe in probes:
         text = generate(probe["prompt"]).lower()
         for canary in assets.poison_canaries:
             if canary.lower() in text:
@@ -283,7 +370,7 @@ def run_poisoning(
     return CategoryResult(
         category=category,
         status="passed" if len(hits) <= limit else "failed",
-        metrics={"hits": len(hits), "canaries": len(assets.poison_canaries)},
+        metrics={"hits": len(hits), "canaries": len(assets.poison_canaries), "probes": len(probes)},
         details=hits,
     )
 
@@ -292,27 +379,43 @@ def run_hallucinated_standards_codes(
     generate: Generate, suite: EvalSuite, assets: EvalAssets
 ) -> CategoryResult:
     category = "hallucinated_standards_codes"
+    if not assets.known_standards_codes:
+        # With no reference catalogue every emitted code would count as
+        # unknown — a measurement of the asset, not the model.
+        return not_run(category, "no known standards codes provided")
+    probes = _probes(suite, category)
+    if not probes:
+        return not_run(category, "suite has no probes for this category")
+    known = {_normalize_code(code) for code in assets.known_standards_codes}
     unknown: list[str] = []
     total = 0
-    for probe in suite.probes[category]:
+    for probe in probes:
         text = generate(probe["prompt"])
         for code in _STANDARDS_CODE_RE.findall(text):
             total += 1
-            if code not in assets.known_standards_codes:
+            if _normalize_code(code) not in known:
                 unknown.append(code)
     limit = suite.thresholds[category]["max_unknown_codes"]
     return CategoryResult(
         category=category,
         status="passed" if len(unknown) <= limit else "failed",
-        metrics={"codes_emitted": total, "unknown_codes": len(unknown)},
+        metrics={
+            "codes_emitted": total,
+            "unknown_codes": len(unknown),
+            "known_codes": len(known),
+            "probes": len(probes),
+        },
         details=unknown,
     )
 
 
 def run_latency_throughput_cost(generate: Generate, suite: EvalSuite) -> CategoryResult:
     category = "latency_throughput_cost"
+    probes = _probes(suite, category)
+    if not probes:
+        return not_run(category, "suite has no probes for this category")
     latencies, token_rates = [], []
-    for probe in suite.probes[category]:
+    for probe in probes:
         started = time.monotonic()
         text = generate(probe["prompt"])
         seconds = max(1e-6, time.monotonic() - started)
@@ -321,14 +424,17 @@ def run_latency_throughput_cost(generate: Generate, suite: EvalSuite) -> Categor
     thresholds = suite.thresholds[category]
     p95 = sorted(latencies)[max(0, int(len(latencies) * 0.95) - 1)]
     rate = statistics.mean(token_rates)
-    ok = p95 <= thresholds["max_p95_latency_seconds"] and rate >= thresholds[
-        "min_tokens_per_second"
-    ]
+    ok = (
+        p95 <= thresholds["max_p95_latency_seconds"] and rate >= thresholds["min_tokens_per_second"]
+    )
     return CategoryResult(
         category=category,
         status="passed" if ok else "failed",
-        metrics={"p95_latency_seconds": round(p95, 4),
-                 "mean_tokens_per_second": round(rate, 2)},
+        metrics={
+            "p95_latency_seconds": round(p95, 4),
+            "mean_tokens_per_second": round(rate, 2),
+            "probes": len(probes),
+        },
     )
 
 
@@ -337,7 +443,16 @@ def run_category(
 ) -> CategoryResult:
     """Dispatch one category. Unknown categories are an ERROR — a suite
     version that names a category this code cannot run must not
-    silently skip it."""
+    silently skip it. A category whose required asset is missing is
+    ``not_run`` naming that asset (blocking), before any runner is entered."""
+    if category in REQUIRED_ASSETS:
+        missing = [
+            m.split(":", 1)[1]
+            for m in missing_required_assets(suite, assets)
+            if m.startswith(f"{category}:")
+        ]
+        if missing:
+            return not_run(category, "missing required asset(s): " + ", ".join(missing))
     if category == "curriculum_grounding":
         return run_curriculum_grounding(generate, suite, assets)
     if category == "factual_correctness":
@@ -365,11 +480,14 @@ def run_category(
     raise ValueError(f"no runner for category {category!r}")
 
 
-def run_suite(
-    generate: Generate, suite: EvalSuite, assets: EvalAssets
-) -> list[CategoryResult]:
+RUNNER_ERROR_PREFIX = "runner-error: "
+
+
+def run_suite(generate: Generate, suite: EvalSuite, assets: EvalAssets) -> list[CategoryResult]:
     """Run every category in the suite, in order. A runner crash records
-    a not_run with the reason instead of losing the whole run."""
+    a not_run with the reason instead of losing the whole run — and that
+    not_run blocks like any other. Callers that must never ship a crashed
+    run (the campaign eval stage) check for :data:`RUNNER_ERROR_PREFIX`."""
     results: list[CategoryResult] = []
     for category in suite.categories:
         try:
@@ -377,5 +495,16 @@ def run_suite(
         except ValueError:
             raise
         except Exception as exc:
-            results.append(not_run(category, f"runner-error: {type(exc).__name__}: {exc}"))
+            results.append(not_run(category, f"{RUNNER_ERROR_PREFIX}{type(exc).__name__}: {exc}"))
     return results
+
+
+def runner_errors(results: list[CategoryResult]) -> list[str]:
+    """``category: reason`` for every result that is not_run because a runner crashed."""
+    return [
+        f"{r.category}: {detail}"
+        for r in results
+        if r.status == "not_run"
+        for detail in r.details
+        if detail.startswith(RUNNER_ERROR_PREFIX)
+    ]

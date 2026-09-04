@@ -127,12 +127,12 @@ export function SigninForm({
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="Enter your email address"
+          placeholder={t("email.placeholder")}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
         />
-        <p className="mb-4 mt-1.5 text-[13px] text-muted-faint">{t("signin.emailHelp")}</p>
+        <p className="mb-4 mt-1.5 text-[13px] text-muted">{t("signin.emailHelp")}</p>
 
         <Label htmlFor="signin-password">{t("signin.password")}</Label>
         <PasswordInput id="signin-password" name="password" autoComplete="current-password" />
@@ -150,7 +150,7 @@ export function SigninForm({
 
       <div className="my-4 flex items-center gap-3.5">
         <span className="h-px flex-1 bg-slate-200" />
-        <span className="text-[13px] font-bold text-muted-faint">or</span>
+        <span className="text-[13px] font-bold text-muted">or</span>
         <span className="h-px flex-1 bg-slate-200" />
       </div>
 

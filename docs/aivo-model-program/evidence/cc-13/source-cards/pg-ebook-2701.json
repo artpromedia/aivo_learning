@@ -1,0 +1,84 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "pg-ebook-2701",
+  "version": "pg-2701-text-2026-02-10",
+  "level": "page_or_item",
+  "title": "Project Gutenberg #2701: Moby Dick; Or, The Whale — Melville, Herman, 1819-1891 (bibrec 'Copyright': Public domain in the USA.; last update Feb 10, 2026; LoC: PS: Language and Literatures: American and Canadian literature; reading ease 73.3 (7th grade)) — fingerprint: sha256 of pg2701.txt as retrieved 2026-09-02, 1,276,263 B raw incl. PG boilerplate; a differing digest or a later bibrec 'Last Update' at acquisition = new card revision",
+  "authority": {
+    "name": "Project Gutenberg Literary Archive Foundation",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Public domain in the USA (no rights holder) per the PG bibliographic record",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://www.gutenberg.org/ebooks/2701",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-02T01:37:23Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.gutenberg.org/cache/epub/2701/pg2701.txt",
+    "contentSha256": "9a6844ac0703853720010787c7b6c70b0020f1ab1862dcd74452fa46474d1215",
+    "contentLength": 1276263,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9a6844ac0703853720010787c7b6c70b0020f1ab1862dcd74452fa46474d1215",
+      "sha256": "9a6844ac0703853720010787c7b6c70b0020f1ab1862dcd74452fa46474d1215"
+    },
+    "lastModified": "Sun, 02 Aug 2026 07:56:25 GMT",
+    "mediaType": "text/plain; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "Bibrec 2026-09-02 (sha256 4165446367b2…): 'Copyright: Public domain in the USA.'; release 2001-07-01; last update 2026-02-10; contentSha256 = raw canonical UTF-8 text file (PG boilerplate included, stripped at acquisition); PD basis re-checked against pg_",
+    "url": "https://www.gutenberg.org/policy/permission.html",
+    "snapshot": {
+      "sha256": "3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
+      "retrievedAtUtc": "2026-09-01T22:27:02Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
+        "sha256": "3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt disallows only /ebooks/search; policy/robot_access.html and terms_of_use.html: the main site is for human users — automated collection MUST use a mirror or the documented harvester (wget -w 2 -m -H https://www.gutenberg.org/robot/harvest?filetypes[]=txt) with a 2-second wait; catalog data (pg_catalog.csv) is granted to the public domain. Discovery fingerprints (2026-09-02) were 30 single-file fetches at ≤ 1 request / 3 s, one pass, identified User-Agent",
+      "url": "https://www.gutenberg.org/robots.txt",
+      "snapshotSha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973"
+    },
+    "termsEffectiveFrom": "2001-07-01",
+    "attributionText": "Melville, Herman, 1819-1891. Moby Dick; Or, The Whale. Project Gutenberg eBook #2701 (public domain in the USA). PG boilerplate removed from the payload."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Project Gutenberg licence/trademark header and footer boilerplate (the '*** START OF THE PROJECT GUTENBERG EBOOK ... ***' / '*** END OF ... ***' blocks and every reference to Project Gutenberg) is NOT public domain — it is removed from the training payload at fetch time (ml/scripts/acquire_licensed_corpus.py strip_pg_boilerplate) and retained only as attribution evidence; see card pg-licence-trademark-boilerplate. The card's contentSha256 fingerprints the RAW file (boilerplate included); the acquisition ledger must record the raw digest (manifest provenance.contentSha256) and the stripped-payload digest separately",
+      "scope": "header/footer per ebook",
+      "licenceIdentifier": "custom-terms",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": [
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "assetUrl": "https://www.gutenberg.org/cache/epub/2701/pg2701.txt",
+  "parentSourceId": "pg-public-domain-k12-literature",
+  "parentVersion": "2026-09-02"
+}

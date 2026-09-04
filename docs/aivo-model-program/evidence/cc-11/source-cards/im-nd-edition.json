@@ -1,0 +1,76 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "im-k5-math-v3-nd",
+  "version": "3.0",
+  "level": "collection",
+  "title": "Illustrative Mathematics K-5 (later ND edition)",
+  "authority": {
+    "name": "Illustrative Mathematics (fixture)",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Fixture Rights Owner (synthetic)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://fixture.example.invalid/collection",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/im-nd",
+    "etag": "\"fx-im-nd\"",
+    "contentSha256": "f7e1908749ab5cff7581ead38a9130c2a4a96dd97cf36502e3f3c3eb873c04c6",
+    "contentLength": 4096,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/im-nd",
+      "sha256": "41973faa60ad61e56812cc672ce2bab5197f13cdafbeb63a8a21931e811ded38"
+    }
+  },
+  "licence": {
+    "identifier": "CC-BY-ND-4.0",
+    "name": "CC BY-ND 4.0",
+    "url": "https://creativecommons.org/licenses/by-nd/4.0/",
+    "snapshot": {
+      "sha256": "de879c11cd5769d9f5c1a43c1a22e4490af09886915d88ad931bc435dc53adc6",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/cc-by-nd-4",
+        "sha256": "ddf9d0f4b2d12eb9f0188f03226559e3232cc465baca564854328c623407047f"
+      }
+    },
+    "termsEffectiveFrom": "2023-01-01",
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_unclear",
+      "licence.no_derivatives",
+      "licence.trademark_restricted"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

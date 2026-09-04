@@ -1,0 +1,49 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/bakeoff_plan.py",
+    "select",
+    "--plan",
+    "docs/aivo-model-program/evidence/cc-29/bakeoff-plan.json",
+    "--expected-digest",
+    "sha256:75b88ece5a6ae2acc4a3b8c107dfd05fadd67ee5275fa37954b40d6a8cea805c",
+    "--out",
+    "docs/aivo-model-program/evidence/cc-29/selection-decision.json",
+    "--now",
+    "2026-09-02T07:42:57Z"
+  ],
+  "exitCode": 1,
+  "result": {
+    "candidates": {
+      "ministral-3-8b-base-2512": [
+        "admission:HOLD:ladder:snapshot-document-unsigned; ladder:approval[1]:reviewer-not-distinct:security->legal; ladder:declared-state-not-supported-by-chain:'license_reviewed'!='security_reviewed'; ladder-signatures-unverifiable: no AIVO_TRAINING_RECEIPT_KEY_V<N> in this environment \u2014 the ladder state cannot be truste",
+        "bf16:no-signed-run-receipt",
+        "bf16:no-scorecard"
+      ],
+      "ministral-3-8b-instruct-2512": [
+        "admission:HOLD:no-acquired-snapshot: acquisition has not produced a signed snapshot",
+        "bf16:no-signed-run-receipt",
+        "bf16:no-scorecard"
+      ],
+      "qwen3.5-9b": [
+        "admission:HOLD:no-acquired-snapshot: acquisition has not produced a signed snapshot",
+        "bf16:no-signed-run-receipt",
+        "bf16:no-scorecard"
+      ],
+      "qwen3.5-9b-base": [
+        "admission:HOLD:ladder:snapshot-document-unsigned; ladder:approval[1]:reviewer-not-distinct:security->legal; ladder:declared-state-not-supported-by-chain:'license_reviewed'!='security_reviewed'; ladder-signatures-unverifiable: no AIVO_TRAINING_RECEIPT_KEY_V<N> in this environment \u2014 the ladder state cannot be truste",
+        "bf16:no-signed-run-receipt",
+        "bf16:no-scorecard"
+      ]
+    },
+    "command": "select",
+    "decision": "HOLD",
+    "holdReasons": [
+      "plan:plan-unsigned",
+      "plan-status:BLOCKED_REAL_ENV: runtime-pins-not-supplied: the operator must pin the qualified runtime; item-banks-not-pinned: the operator must pin the item bank(s) \u2014 kind, itemSetDigest, registryId \u2014 resolved from the evaluation registry; candidate-hold:ministral-3-8b-base-2512; candidate-hold:ministral-3-8b-instruct-2512; candidate-hold:qwen3.5-9b; candidate-hold:qwen3.5-9b-base; fewer-than-two-admitted-base-candidates:0: a bake-off needs a comparator"
+    ],
+    "out": "docs/aivo-model-program/evidence/cc-29/selection-decision.json",
+    "selectedCandidate": null
+  },
+  "stderr": ""
+}

@@ -1,0 +1,94 @@
+{
+  "reconciliationVersion": "cc-08-v2",
+  "mode": "dry-run",
+  "generatedAtUtc": "2026-09-01T23:32:59.356Z",
+  "tolerancePct": 1,
+  "checks": {
+    "canonicalVsBrainProjection": {
+      "canonicalSubjects": 2,
+      "compared": 2,
+      "projectionKeysCompared": 2,
+      "ledgerKeyPairs": 0
+    },
+    "ledgerVsBrain": {
+      "lastAppliedRows": 1,
+      "checked": 1
+    },
+    "gradebookVsWebStore": {
+      "gradebookRows": 0,
+      "webRows": 0,
+      "joined": 0
+    }
+  },
+  "divergences": [
+    {
+      "kind": "canonical_vs_brain_projection",
+      "learnerId": "<planted-uuid-1>",
+      "subject": "math",
+      "projectionKey": "math",
+      "canonicalPct": 70,
+      "projectedPct": 20,
+      "deltaPct": 50,
+      "canonicalRows": 2,
+      "explained": false,
+      "explanation": "projection mastery_levels[math] diverges from the canonical mean of subject math with nothing in flight — the next brain.mastery_projection.fold for this subject is superseded by the canonical mean; until then run mastery-svc sync_brain_state_aggregate for the subject"
+    },
+    {
+      "kind": "canonical_vs_brain_projection",
+      "learnerId": "<planted-uuid-2>",
+      "subject": "reading",
+      "projectionKey": "ela",
+      "canonicalPct": 70,
+      "projectedPct": 20,
+      "deltaPct": 50,
+      "canonicalRows": 2,
+      "explained": false,
+      "explanation": "projection mastery_levels[ela] diverges from the canonical mean of subject reading with nothing in flight — the next brain.mastery_projection.fold for this subject is superseded by the canonical mean; until then run mastery-svc sync_brain_state_aggregate for the subject"
+    },
+    {
+      "kind": "owner_edit_since_last_command",
+      "learnerId": "<planted-uuid-1>",
+      "commandType": "brain.scaffold.apply_evidence",
+      "field": "scaffoldLevels",
+      "appliedStateSeq": "1",
+      "currentStateSeq": 1,
+      "explained": true,
+      "explanation": "brain column moved after the last applied command (owner-side edit: parent amendment, master upgrade, canonical sync, or a superseding fold); the next command re-anchors its replay on the current value"
+    },
+    {
+      "kind": "dead_lettered_owner_traffic",
+      "audience": "brain-svc",
+      "count": 1,
+      "explained": false,
+      "explanation": "dead-lettered owner commands/batches never reached the owner — replayDeadLetters after fixing the cause"
+    }
+  ],
+  "counts": {
+    "outbox": [
+      {
+        "audience": "brain-svc",
+        "status": "dead_letter",
+        "n": 1
+      }
+    ],
+    "brainStateCommands": [
+      {
+        "status": "applied",
+        "reasonCode": null,
+        "n": 1
+      }
+    ],
+    "masteryObservationIntake": []
+  },
+  "readOnlySession": true,
+  "summary": {
+    "divergences": 4,
+    "unexplained": 3,
+    "byKind": {
+      "canonical_vs_brain_projection": 2,
+      "owner_edit_since_last_command": 1,
+      "dead_lettered_owner_traffic": 1
+    }
+  },
+  "$comment": "Sample DRY-RUN reconciliation on a throwaway migrated database with PLANTED divergence (review-2: adds an ELA learner whose canonical rows are keyed `reading` while the projection is keyed `ela`). No production data. Identifiers scrubbed."
+}

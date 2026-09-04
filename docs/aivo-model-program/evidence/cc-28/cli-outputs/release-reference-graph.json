@@ -1,0 +1,119 @@
+{
+  "artifactDigests": {
+    "attribution-bundle.json": "sha256:ddf63d98b107e0d3681d88ccc0d13e16450ae0c1217eae5260d0e9287b746e03",
+    "bill-of-data.json": "sha256:e27f793506bed790fb673b4039aa1d04709662553abf52911f18ac315664db38",
+    "dataset-card.json": "sha256:a3748a45b9584e40b7285901de0dabf258166c3bdb77f82aff4cd04bf678f1cb",
+    "excluded-source-ledger.json": "sha256:efb32c8751eeb3acf362c8a89170b9bfb73e0bfe44c7fe90d64814b6a86bed9e",
+    "known-limitations.json": "sha256:eedded43d9c03685e0bd1cfcb4bb3341d0f0f17f6c17fcc16a784b023ffce18c"
+  },
+  "clockSource": "wall-clock",
+  "family": "curriculum_reference_graph",
+  "gateSummary": {
+    "answer_leakage": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "benchmark_holdout_contamination": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "child_data_policy": {
+      "findings": 0,
+      "measured": 4,
+      "status": "pass"
+    },
+    "exact_near_dedup": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "grade_distribution": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "item_level_rights": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "jurisdiction_distribution": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "language_distribution": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "licence_effective_dates": {
+      "findings": 0,
+      "measured": 2,
+      "status": "pass"
+    },
+    "memorization_risk": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "ocr_quality": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "pii_identifiers": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "provenance_digests": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "revocation_state": {
+      "findings": 0,
+      "measured": 4,
+      "status": "pass"
+    },
+    "source_dominance": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "subject_distribution": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "third_party_exclusion": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "toxic_unsafe_content": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "train_eval_leakage": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    }
+  },
+  "manifestKind": "aivo.release.curriculum-reference-graph/1",
+  "outcome": "released",
+  "releaseDir": "<workdir>/releases-ref/curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0",
+  "releaseId": "curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0",
+  "releaseManifestDigest": "sha256:8c03692e86276a115546519f8e4fd83e6f4814068e79a69eb53039327dee00a7",
+  "releasedAt": "2026-09-02T04:26:37Z",
+  "shards": 1,
+  "signed": true,
+  "splits": {
+    "reference": 6
+  }
+}

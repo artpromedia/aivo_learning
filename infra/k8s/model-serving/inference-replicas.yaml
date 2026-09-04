@@ -1,0 +1,432 @@
+# Aivo ALI inference replicas — two INDEPENDENT failure domains.
+#
+# aivo-ali-inference-a and -b are separate Deployments (separate identity,
+# separate health, separate rollout), never one multi-GPU process
+# simulating high availability. Each replica:
+#   * pins its image BY DIGEST and its model snapshot BY DIGEST — weights
+#     (modelSnapshotDigest) AND the acquisition manifest (manifestDigest);
+#   * (CC-10) feeds the startup gate its approval inputs: the SIGNED snapshot
+#     document is mounted read-only OUTSIDE the mirror (/etc/aivo, from the
+#     deploy-pipeline ConfigMap aivo-ali-snapshot-approval-<replica>) and the
+#     gate requires approval state approved_for_adaptation — without them
+#     step 6 fails on EVERY Pod (approval-missing), by design;
+#   * runs the 15-step startup validation as an initContainer — a failed
+#     step means the Pod never becomes ready;
+#   * binds vLLM to LOOPBACK; the only ingress is the in-Pod reverse proxy,
+#     and the Service exposes the proxy, never the raw runtime port;
+#   * mounts the model cache READ-ONLY (only the synchronizer writes it);
+#   * runs non-root with a read-only root filesystem and all capabilities
+#     dropped;
+#   * supports draining (preStop + terminationGracePeriod) so accepted work
+#     finishes before the Pod goes away.
+#
+# The digests below are PLACEHOLDERS; `pnpm ci:k8s-validate` + the intake
+# CI check refuse a floating tag, and the deployment config validator
+# refuses an unpinned digest at plan time.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: aivo-ali-inference
+  namespace: aivo-model-serving
+  labels:
+    app.kubernetes.io/part-of: aivo-model-plane
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-ali-runtime-bounds
+  namespace: aivo-model-serving
+data:
+  # Aivo-controlled generation bounds; the runtime refuses to start
+  # without every one of them set (ml/runtime/vllm_config.py).
+  AIVO_MAX_MODEL_LEN: "16384"
+  AIVO_MAX_NUM_BATCHED_TOKENS: "8192"
+  AIVO_MAX_NUM_SEQS: "32"
+  AIVO_MAX_OUTPUT_TOKENS: "1024"
+  VLLM_ALLOW_RUNTIME_LORA_UPDATING: "0"
+  AIVO_RUNTIME_EGRESS_DISABLED: "1"
+  HF_HUB_OFFLINE: "1"
+  TRANSFORMERS_OFFLINE: "1"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aivo-ali-inference-a
+  namespace: aivo-model-serving
+  annotations:
+    # vllm binds 127.0.0.1:8000 by design (the sidecar proxy is the sole
+    # ingress), and a kubelet probe hits the POD IP — so vllm CANNOT be probed
+    # on its own port. Its probes target the proxy's 9090, which is declared on
+    # runtime-proxy in the same network namespace. The check assumes one
+    # container owns the probed port; that is untrue for this topology.
+    ignore-check.kube-linter.io/liveness-port: "probe targets the sidecar proxy's declared 9090; vllm is loopback-only"
+    ignore-check.kube-linter.io/readiness-port: "probe targets the sidecar proxy's declared 9090; vllm is loopback-only"
+  labels: &labels-a
+    app.kubernetes.io/name: aivo-ali-inference
+    app.kubernetes.io/instance: aivo-ali-inference-a
+    app.kubernetes.io/part-of: aivo-model-plane
+    aivo.dev/replica: "a"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: aivo-ali-inference-a
+  template:
+    metadata:
+      labels: *labels-a
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+    spec:
+      serviceAccountName: aivo-ali-inference
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Startup validation: container identity, snapshot + adapter hashes,
+        # offline load, tokenizer/processor, safetensors, the five smoke
+        # tests, egress, dynamic-LoRA, public-access and the signed receipt.
+        # A failed step exits non-zero and the Pod never serves.
+        - name: startup-validation
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          command:
+            - python3
+            - -m
+            - startup_validation
+          args:
+            - --deployment-id=$(AIVO_DEPLOYMENT_ID)
+            - --replica=aivo-ali-inference-a
+            - --snapshot-dir=/models/current
+            - --weights-digest=$(AIVO_MODEL_SNAPSHOT_DIGEST)
+            # CC-10 (INFERENCE_SECURITY_RUNBOOK.md §11): acquisition-manifest pin +
+            # signed approval document + required approval state. The gate
+            # fails closed without any of them (ml/runtime/startup_validation.py).
+            - --manifest-digest=$(AIVO_MODEL_MANIFEST_DIGEST)
+            - --snapshot-document=/etc/aivo/snapshot.approved.json
+            - --required-approval-state=approved_for_adaptation
+            - --image-digest=$(AIVO_RUNTIME_IMAGE_DIGEST)
+            - --served-model-name=aivo-educore
+          envFrom:
+            - configMapRef:
+                name: aivo-ali-runtime-bounds
+          env:
+            - name: AIVO_DEPLOYMENT_ID
+              valueFrom:
+                configMapKeyRef: { name: aivo-ali-binding-a, key: deploymentId }
+            - name: AIVO_MODEL_SNAPSHOT_DIGEST
+              valueFrom:
+                configMapKeyRef: { name: aivo-ali-binding-a, key: modelSnapshotDigest }
+            - name: AIVO_MODEL_MANIFEST_DIGEST
+              valueFrom:
+                configMapKeyRef: { name: aivo-ali-binding-a, key: manifestDigest }
+            - name: AIVO_RUNTIME_IMAGE_DIGEST
+              valueFrom:
+                configMapKeyRef: { name: aivo-ali-binding-a, key: imageDigest }
+            - name: AIVO_TRAINING_RECEIPT_KEY_V1
+              valueFrom:
+                secretKeyRef: { name: aivo-model-signing, key: receiptKeyV1 }
+          securityContext: &hardened
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          # Bounded like every other container here: the GPU belongs to vllm, so
+          # this short-lived validator only needs enough to read and hash the
+          # snapshot.
+          resources: &validation-resources
+            requests: { cpu: "100m", memory: 256Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          volumeMounts:
+            - { name: model-cache, mountPath: /models, readOnly: true }
+            # Signed approval document, read-only, OUTSIDE the mirror (the
+            # mirror refuses unmanifested files).
+            - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+      containers:
+        - name: vllm
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          command: ["vllm", "serve"]
+          args:
+            - /models/current
+            - --served-model-name=aivo-educore
+            - --load-format=safetensors
+            - --generation-config=vllm
+            - --max-model-len=$(AIVO_MAX_MODEL_LEN)
+            - --max-num-batched-tokens=$(AIVO_MAX_NUM_BATCHED_TOKENS)
+            - --max-num-seqs=$(AIVO_MAX_NUM_SEQS)
+            # LOOPBACK ONLY: the sidecar proxy is the sole ingress.
+            - --host=127.0.0.1
+            - --port=8000
+            - --disable-log-requests
+            - --disable-fastapi-docs
+          envFrom:
+            - configMapRef:
+                name: aivo-ali-runtime-bounds
+          securityContext: *hardened
+          resources:
+            limits: { nvidia.com/gpu: 1, memory: 64Gi, cpu: "8" }
+            requests: { nvidia.com/gpu: 1, memory: 48Gi, cpu: "4" }
+          readinessProbe:
+            httpGet: { path: /health, port: 9090 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /live, port: 9090 }
+            initialDelaySeconds: 120
+            periodSeconds: 30
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              # Draining: stop admitting, let accepted work finish.
+              exec: { command: ["/bin/sh", "-c", "touch /var/run/aivo/draining && sleep 90"] }
+          volumeMounts:
+            - { name: model-cache, mountPath: /models, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+            - { name: run, mountPath: /var/run/aivo }
+            - { name: shm, mountPath: /dev/shm }
+        - name: runtime-proxy
+          # The ONLY ingress. Terminates mTLS, enforces the bounded queue
+          # and admission control, exposes /health, /live and /metrics, and
+          # forwards ONLY the approved vLLM paths to 127.0.0.1:8000.
+          image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          ports:
+            - { name: proxy, containerPort: 9090 }
+          env:
+            - name: AIVO_UPSTREAM
+              value: http://127.0.0.1:8000
+            - name: AIVO_ALLOWED_PATHS
+              value: /v1/chat/completions,/v1/completions
+            - name: AIVO_MAX_QUEUE_DEPTH
+              value: "64"
+            - name: AIVO_MAX_CONCURRENCY
+              value: "32"
+          securityContext: *hardened
+          # Sized for admission control and mTLS termination at the declared
+          # AIVO_MAX_CONCURRENCY, not for inference — the GPU work is vllm's.
+          resources: &proxy-resources
+            requests: { cpu: "200m", memory: 128Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: run, mountPath: /var/run/aivo }
+      volumes:
+        - name: model-cache
+          persistentVolumeClaim:
+            claimName: aivo-model-cache
+            readOnly: true
+        # CC-10: created by the deploy pipeline from the acquisition ledger's
+        # SIGNED snapshot document (never hand-edited; the signature binds it
+        # to weightsDigest):
+        #   kubectl -n aivo-model-serving create configmap aivo-ali-snapshot-approval-a \
+        #     --from-file=snapshot.approved.json=<ledger export> --dry-run=client -o yaml | kubectl apply -f -
+        - name: snapshot-approval
+          configMap:
+            name: aivo-ali-snapshot-approval-a
+            items: [{ key: snapshot.approved.json, path: snapshot.approved.json }]
+        - { name: tmp, emptyDir: {} }
+        - { name: run, emptyDir: {} }
+        - { name: shm, emptyDir: { medium: Memory, sizeLimit: 8Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aivo-ali-inference-b
+  namespace: aivo-model-serving
+  annotations:
+    # Same loopback-only vllm + sidecar-ingress topology as replica a.
+    ignore-check.kube-linter.io/liveness-port: "probe targets the sidecar proxy's declared 9090; vllm is loopback-only"
+    ignore-check.kube-linter.io/readiness-port: "probe targets the sidecar proxy's declared 9090; vllm is loopback-only"
+  labels: &labels-b
+    app.kubernetes.io/name: aivo-ali-inference
+    app.kubernetes.io/instance: aivo-ali-inference-b
+    app.kubernetes.io/part-of: aivo-model-plane
+    aivo.dev/replica: "b"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: aivo-ali-inference-b
+  template:
+    metadata:
+      labels: *labels-b
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+    spec:
+      serviceAccountName: aivo-ali-inference
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120
+      # Replica B is scheduled away from A: an independent failure domain,
+      # not a second process beside the first.
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: aivo-ali-inference
+              topologyKey: kubernetes.io/hostname
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      initContainers:
+        - name: startup-validation
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          command: [python3, -m, startup_validation]
+          args:
+            - --deployment-id=$(AIVO_DEPLOYMENT_ID)
+            - --replica=aivo-ali-inference-b
+            - --snapshot-dir=/models/current
+            - --weights-digest=$(AIVO_MODEL_SNAPSHOT_DIGEST)
+            - --manifest-digest=$(AIVO_MODEL_MANIFEST_DIGEST)
+            - --snapshot-document=/etc/aivo/snapshot.approved.json
+            - --required-approval-state=approved_for_adaptation
+            - --image-digest=$(AIVO_RUNTIME_IMAGE_DIGEST)
+            - --served-model-name=aivo-educore
+          envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds } }]
+          env:
+            - name: AIVO_DEPLOYMENT_ID
+              valueFrom: { configMapKeyRef: { name: aivo-ali-binding-b, key: deploymentId } }
+            - name: AIVO_MODEL_SNAPSHOT_DIGEST
+              valueFrom: { configMapKeyRef: { name: aivo-ali-binding-b, key: modelSnapshotDigest } }
+            - name: AIVO_MODEL_MANIFEST_DIGEST
+              valueFrom: { configMapKeyRef: { name: aivo-ali-binding-b, key: manifestDigest } }
+            - name: AIVO_RUNTIME_IMAGE_DIGEST
+              valueFrom: { configMapKeyRef: { name: aivo-ali-binding-b, key: imageDigest } }
+            - name: AIVO_TRAINING_RECEIPT_KEY_V1
+              valueFrom: { secretKeyRef: { name: aivo-model-signing, key: receiptKeyV1 } }
+          securityContext: &hardened-b
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources: &validation-resources-b
+            requests: { cpu: "100m", memory: 256Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          volumeMounts:
+            - { name: model-cache, mountPath: /models, readOnly: true }
+            # Signed approval document, read-only, OUTSIDE the mirror (the
+            # mirror refuses unmanifested files).
+            - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+      containers:
+        - name: vllm
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          command: ["vllm", "serve"]
+          args:
+            - /models/current
+            - --served-model-name=aivo-educore
+            - --load-format=safetensors
+            - --generation-config=vllm
+            - --max-model-len=$(AIVO_MAX_MODEL_LEN)
+            - --max-num-batched-tokens=$(AIVO_MAX_NUM_BATCHED_TOKENS)
+            - --max-num-seqs=$(AIVO_MAX_NUM_SEQS)
+            - --host=127.0.0.1
+            - --port=8000
+            - --disable-log-requests
+            - --disable-fastapi-docs
+          envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds } }]
+          securityContext: *hardened-b
+          resources:
+            limits: { nvidia.com/gpu: 1, memory: 64Gi, cpu: "8" }
+            requests: { nvidia.com/gpu: 1, memory: 48Gi, cpu: "4" }
+          readinessProbe:
+            httpGet: { path: /health, port: 9090 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /live, port: 9090 }
+            initialDelaySeconds: 120
+            periodSeconds: 30
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec: { command: ["/bin/sh", "-c", "touch /var/run/aivo/draining && sleep 90"] }
+          volumeMounts:
+            - { name: model-cache, mountPath: /models, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+            - { name: run, mountPath: /var/run/aivo }
+            - { name: shm, mountPath: /dev/shm }
+        - name: runtime-proxy
+          image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          ports: [{ name: proxy, containerPort: 9090 }]
+          env:
+            - { name: AIVO_UPSTREAM, value: "http://127.0.0.1:8000" }
+            - { name: AIVO_ALLOWED_PATHS, value: "/v1/chat/completions,/v1/completions" }
+            - { name: AIVO_MAX_QUEUE_DEPTH, value: "64" }
+            - { name: AIVO_MAX_CONCURRENCY, value: "32" }
+          securityContext: *hardened-b
+          resources: &proxy-resources-b
+            requests: { cpu: "200m", memory: 128Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: run, mountPath: /var/run/aivo }
+      volumes:
+        - name: model-cache
+          persistentVolumeClaim: { claimName: aivo-model-cache, readOnly: true }
+        - name: snapshot-approval
+          configMap:
+            name: aivo-ali-snapshot-approval-b
+            items: [{ key: snapshot.approved.json, path: snapshot.approved.json }]
+        - { name: tmp, emptyDir: {} }
+        - { name: run, emptyDir: {} }
+        - { name: shm, emptyDir: { medium: Memory, sizeLimit: 8Gi } }
+---
+# Services expose ONLY the proxy port (9090). The raw vLLM port (8000) is
+# bound to loopback inside the Pod and is not a Service target anywhere.
+apiVersion: v1
+kind: Service
+metadata:
+  name: aivo-ali-inference-a
+  namespace: aivo-model-serving
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/instance: aivo-ali-inference-a
+  ports:
+    - { name: proxy, port: 9090, targetPort: proxy }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aivo-ali-inference-b
+  namespace: aivo-model-serving
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/instance: aivo-ali-inference-b
+  ports:
+    - { name: proxy, port: 9090, targetPort: proxy }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: aivo-ali-inference
+  namespace: aivo-model-serving
+spec:
+  minAvailable: 1
+  # A replica that is Running but never became Ready (a wedged model load) must
+  # still be evictable, or a bad rollout can pin a node indefinitely.
+  unhealthyPodEvictionPolicy: AlwaysAllow
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: aivo-ali-inference

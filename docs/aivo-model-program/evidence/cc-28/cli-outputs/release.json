@@ -1,0 +1,120 @@
+{
+  "artifactDigests": {
+    "attribution-bundle.json": "sha256:b2115b0f2e877336b67696a5bac97d78544570102bcb7f7a99a26e572aacb095",
+    "bill-of-data.json": "sha256:9a40bc090ac9d6f7bfe749352d4fb213cf1c7f7ed3d96ac116ece11820287634",
+    "dataset-card.json": "sha256:2caeaa2b5a2c8706ff5fc6865e2d9d810f6a1469e73e6bee13d0a7eb3243b29c",
+    "excluded-source-ledger.json": "sha256:870410887e91611cbb04981548b80171c84ddeb11bb8ee61c603708eeda51403",
+    "known-limitations.json": "sha256:3f547b65e036fad06f1c188b667b86ba8d70d5a90e46136410e99f85273083d7"
+  },
+  "clockSource": "wall-clock",
+  "family": "aivo_educore_sft",
+  "gateSummary": {
+    "answer_leakage": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "benchmark_holdout_contamination": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "child_data_policy": {
+      "findings": 0,
+      "measured": 4,
+      "status": "pass"
+    },
+    "exact_near_dedup": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "grade_distribution": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "item_level_rights": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "jurisdiction_distribution": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "language_distribution": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "licence_effective_dates": {
+      "findings": 0,
+      "measured": 2,
+      "status": "pass"
+    },
+    "memorization_risk": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "ocr_quality": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "pii_identifiers": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "provenance_digests": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "revocation_state": {
+      "findings": 0,
+      "measured": 4,
+      "status": "pass"
+    },
+    "source_dominance": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "subject_distribution": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "third_party_exclusion": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "toxic_unsafe_content": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "train_eval_leakage": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    }
+  },
+  "manifestKind": "aivo.release.aivo-educore-sft/1",
+  "outcome": "released",
+  "releaseDir": "<workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+  "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+  "releaseManifestDigest": "sha256:c27bf6e404e41e11b52b6c444068ea226f9cd6ada12575de446e6b2f70e75759",
+  "releasedAt": "2026-09-02T04:26:35Z",
+  "shards": 2,
+  "signed": true,
+  "splits": {
+    "train": 4,
+    "validation": 2
+  }
+}

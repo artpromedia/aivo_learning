@@ -80,6 +80,7 @@ import {
   type FocusBeginRefusal,
   type FocusBeginResult,
   type FocusMachineSnapshot,
+  type FocusSettlementOutcome,
 } from "./focusSessionMachine.ts";
 import {
   applyFocusSyncResponse,
@@ -113,10 +114,21 @@ export interface FocusAgentContextValue {
   pairDevice(code: string): Promise<FocusPairOutcome>;
   /** Manual sync (also runs on mount/foreground/after session ops). */
   sync(): Promise<void>;
-  /** Emergency assistance — ALWAYS releases, no adult auth, audited. */
-  emergencyRelease(): Promise<void>;
+  /**
+   * Emergency assistance — ALWAYS runs, no adult auth, audited. Resolves
+   * with what the platform actually reported: `verified:false` means the
+   * device could NOT confirm the release and the session is now in
+   * recovery_required with the adult channel open. Never claims success.
+   */
+  emergencyRelease(): Promise<FocusSettlementOutcome>;
   /** Adult release after the calling surface verified the adult locally. */
   adultReleaseLocal(): Promise<void>;
+  /**
+   * Re-run the OPEN settlement (the recovery screen's "try again"). Resumes
+   * the SAME clientOperationId, so a release that finally verifies settles
+   * the original operation as verified rather than opening a new one.
+   */
+  retryRelease(): Promise<FocusSettlementOutcome>;
   /**
    * Offline recovery: verify a signed single-use QR token with the server
    * and, only on VERIFIED, release the active session. Returns whether the
@@ -159,6 +171,13 @@ const IDLE_SNAPSHOT: FocusMachineSnapshot = {
   breakEndsAt: null,
   guardActive: false,
   reconciliationDelayed: false,
+  nativeReleaseEvidence: null,
+  settling: false,
+  recoveryRequired: false,
+  // Emergency assistance is mounted even at idle: it is never conditional on
+  // a session existing, a flag being on, or a network being reachable.
+  emergencyAvailable: true,
+  emergencySettles: false,
 };
 
 const noopAsync = async () => {};
@@ -169,8 +188,21 @@ const DEFAULT_AGENT: FocusAgentContextValue = {
   capabilityReport: null,
   pairDevice: async () => "network",
   sync: noopAsync,
-  emergencyRelease: noopAsync,
+  emergencyRelease: async () => ({
+    settled: false,
+    verified: true,
+    evidence: "released" as const,
+    attempts: 0,
+    state: "idle" as const,
+  }),
   adultReleaseLocal: noopAsync,
+  retryRelease: async () => ({
+    settled: false,
+    verified: true,
+    evidence: "released" as const,
+    attempts: 0,
+    state: "idle" as const,
+  }),
   redeemRecoveryToken: async () => false,
   lastBlocked: null,
   notifyExternalRelease: () => {},
@@ -309,6 +341,12 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
         const c = credsRef.current;
         return c ? { tenantId: tenantRef.current, deviceId: c.deviceId } : null;
       },
+      // The adapters are wired per platform. When the platform matches but
+      // the native module is absent, the adapter still answers HONESTLY
+      // (E_MODULE_ABSENT / unavailable) rather than being null — a null
+      // adapter for a native capability is read by the settlement primitive
+      // as "nobody can say", which is also safe, but the honest module
+      // answers are strictly more informative.
       nativeAndroid:
         platform === "android"
           ? {
@@ -327,11 +365,25 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
               async release() {
                 try {
                   const result = await releaseFocus();
-                  return { released: result.released, verified: result.verified };
-                } catch {
-                  // Typed release failure: the caller re-queries; report the
-                  // honest non-verified outcome instead of throwing upward.
-                  return { released: false, verified: false };
+                  return {
+                    released: result.released,
+                    verified: result.verified,
+                    // The module's own post-stop OS read and its typed error
+                    // code travel WITH the result: the settlement primitive
+                    // needs both to tell "still pinned" from "could not ask".
+                    lockTaskModeState: result.lockTaskModeState,
+                    errorCode: result.errorCode,
+                  };
+                } catch (err) {
+                  // A typed native throw is NOT a release. Surface it as an
+                  // unknown-state result and let the primitive re-query.
+                  const code = (err as { code?: unknown } | null)?.code;
+                  return {
+                    released: false,
+                    verified: false,
+                    lockTaskModeState: null,
+                    errorCode: typeof code === "string" ? code : "E_LESSON_LOCK_STOP",
+                  };
                 }
               },
               getLockState: () => getLockState(),
@@ -363,20 +415,33 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
             kind: "focus.start",
             endpoint: FOCUS_ROUTES.sessionStart,
             method: "POST",
-            body: req,
+            // The queued body is what the outbox flush posts VERBATIM, so it
+            // must carry the deviceId the route schema requires (the live
+            // api path injects it in devicePost).
+            body: { ...req, deviceId: credsRef.current?.deviceId ?? "" },
           });
         },
         async enqueueTerminal(req) {
+          // UPSERT, not enqueue: the outbox de-dupes by id and would keep the
+          // FIRST body forever. A terminal legitimately upgrades — a release
+          // that finally verifies re-submits the SAME operation with
+          // releaseVerified true — and the queued body must be the newest
+          // verdict, or an offline upgrade would flush the stale false.
+          // (Starts keep pure de-dupe: a start never changes.)
+          await outbox.remove(focusTerminalOpId(req.clientOperationId));
           await outbox.enqueue({
             id: focusTerminalOpId(req.clientOperationId),
             kind: "focus.terminal",
             endpoint: FOCUS_ROUTES.sessionTerminal,
             method: "POST",
-            body: req,
+            body: { ...req, deviceId: credsRef.current?.deviceId ?? "" },
           });
         },
       },
       storage: sessionStore,
+      // Real backoff between bounded release retries on device; the node
+      // tests inject their own (or none) so they stay deterministic.
+      sleep: (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
       onChange: (snap) => {
         snapshotRef.current = snap;
         setSnapshot(snap);
@@ -488,6 +553,9 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
           entitlementEnded: () => machine.entitlementEnded(),
           quarantine: () => machine.quarantine(),
           isSessionActive: () => snapshotRef.current.session !== null,
+          retrySettlement: async () => {
+            await machine.retrySettlement();
+          },
         },
         now: () => Date.now(),
         onEvent: (event: FocusAgentEvent) => {
@@ -566,6 +634,20 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
     });
     return () => sub.remove();
   }, [machine, sync]);
+
+  // An unverified release is WORK, not a resting state: every foreground and
+  // every tick re-runs the open settlement until the platform confirms, so a
+  // device that comes back reachable settles itself without an adult having
+  // to notice. The retry is idempotent on the SAME clientOperationId.
+  const releaseUnsettled = snapshot.state === "recovery_required";
+  React.useEffect(() => {
+    if (!releaseUnsettled) return;
+    void machine.retrySettlement().catch(() => {});
+    const timer = setInterval(() => {
+      void machine.retrySettlement().catch(() => {});
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, [releaseUnsettled, machine]);
 
   // Lazy-expiry ticker while a session is live (and post-op sync).
   const sessionLive = snapshot.session !== null;
@@ -653,6 +735,7 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
       sync,
       emergencyRelease: () => machine.emergencyRelease(),
       adultReleaseLocal: () => machine.adultRelease("local"),
+      retryRelease: () => machine.retrySettlement(),
       redeemRecoveryToken: async (token: string) => {
         // The token is used once and never stored/logged; verification is
         // server-side (hash compare, TTL, attempt cooldown, audit).

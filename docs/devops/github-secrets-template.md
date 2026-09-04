@@ -20,6 +20,11 @@ gh secret set SLACK_WEBHOOK_URL           --repo "$REPO" --body "REDACTED"
 # --- Repo-level variables (non-secret) ---------------------------------------
 gh variable set CLOUDFLARE_ACCOUNT_ID     --repo "$REPO" --body "REDACTED"
 gh variable set EXPO_PUBLIC_API_URL       --repo "$REPO" --body "https://app.aivolearning.com"
+# Store LISTING URLs for the web App Store / Google Play actions — PUBLIC values,
+# set ONLY once each listing is live (empty = that action stays absent, fail closed).
+# The deploy job rejects any value that is not the real store host/shape.
+gh variable set AIVO_APP_STORE_URL        --repo "$REPO" --body "https://apps.apple.com/us/app/aivo-learning/idREDACTED"
+gh variable set AIVO_PLAY_STORE_URL       --repo "$REPO" --body "https://play.google.com/store/apps/details?id=com.aivo.mobile"
 
 # --- staging Environment ------------------------------------------------------
 gh secret   set STAGING_KUBE_CONFIG   --repo "$REPO" --env staging --body "$(base64 -w0 ~/.kube/aivo-staging.yaml)"

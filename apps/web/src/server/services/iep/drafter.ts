@@ -570,6 +570,7 @@ export async function draftIep(snapshot: EvidenceSnapshotPayload, opts: DraftOpt
       fallback: "",
       tenantId: opts.tenantId,
       learnerId: opts.learnerId,
+      purpose: "iep_draft",
     });
     model = first.model;
     grounded = first.grounded;
@@ -588,6 +589,7 @@ export async function draftIep(snapshot: EvidenceSnapshotPayload, opts: DraftOpt
             fallback: "",
             tenantId: opts.tenantId,
             learnerId: opts.learnerId,
+            purpose: "iep_draft",
           });
           candidate = repair.grounded ? null : tryParse(repair.text);
         }

@@ -1,0 +1,1003 @@
+{
+ "mission": "CC-17",
+ "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+ "rule": "Every entry is a blocker or a pending human decision; nothing here is an approval. No card in this bundle is TRAINING_CANDIDATE; REJECTED is automation's suggestion from the recorded facts and is reversed only by a NEW evidence revision (a written grant), never by an override.",
+ "classificationRuleApplied": "Explicit reservation with no permission path or an explicit noncommercial/no-modification restriction → prohibited facts → REJECTED; no statement located (footer copyright line, JS shell, HTTP 403) → rights-not-established → HOLD_RIGHTS_UNCLEAR; robots Content-Signal ai-train=no → robots.disallows → REJECTED.",
+ "contactChannelsPolicy": "Only channel TYPES are recorded (no e-mail addresses, names or phone numbers).",
+ "counts": {
+  "cards": 44,
+  "uncardedSources": 12
+ },
+ "blockers": {
+  "ae-ad-adek-portal": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "TERMS_JS_RENDERED_UNREADABLE",
+   "detail": "Abu Dhabi Department of Education and Knowledge (ADEK) portal — adek.gov.ae/en; footer delegates Copyright / Terms to tamm.abudhabi pages that are JavaScript-rendered (retrieved HTTP 200 but no legible text); regulator, publishes no curriculum",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written grant from the UAE Ministry of Education (and, for emirate-regulated private-school materials, the relevant regulator) covering commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation and governing law for the exact Arabic and English editions; no UAE grant confers rights for Saudi or Qatari material.",
+   "authorityContactChannelType": "Ministry/regulator official enquiries and legal-affairs channel (organisational; no addresses recorded)",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "ae-moe-portal-ar": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "NO_TERMS_LOCATED",
+   "detail": "UAE Ministry of Education public portal (Arabic) — moe.gov.ae/Ar; Arabic root retrieved (Ar/Pages/Home.aspx answered HTTP 404); No terms-of-use, copyright or open-data page located on moe.gov.ae (En/Pages/TermsOfUse.aspx and En/OpenData/Pages/default.aspx answered HTTP 404; robots.txt HTTP 404); no curriculum standards or textbook documents are published on the public portal pages retrieved",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written grant from the UAE Ministry of Education (and, for emirate-regulated private-school materials, the relevant regulator) covering commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation and governing law for the exact Arabic and English editions; no UAE grant confers rights for Saudi or Qatari material.",
+   "authorityContactChannelType": "Ministry/regulator official enquiries and legal-affairs channel (organisational; no addresses recorded)",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "ae-moe-portal-en": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "NO_TERMS_LOCATED",
+   "detail": "UAE Ministry of Education public portal (English) — moe.gov.ae/En; No terms-of-use, copyright or open-data page located on moe.gov.ae (En/Pages/TermsOfUse.aspx and En/OpenData/Pages/default.aspx answered HTTP 404; robots.txt HTTP 404); no curriculum standards or textbook documents are published on the public portal pages retrieved",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written grant from the UAE Ministry of Education (and, for emirate-regulated private-school materials, the relevant regulator) covering commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation and governing law for the exact Arabic and English editions; no UAE grant confers rights for Saudi or Qatari material.",
+   "authorityContactChannelType": "Ministry/regulator official enquiries and legal-affairs channel (organisational; no addresses recorded)",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "ae-sh-spea-portal": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.trademark_restricted",
+    "robots.unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "ALL_IP_RESERVED_NO_REUSE_GRANT",
+   "detail": "Sharjah Private Education Authority (SPEA) portal — spea.shj.ae/en with Terms and Conditions page (retrieved on retry with curl default User-Agent; first attempt connection reset); regulator, publishes no curriculum",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written grant from the UAE Ministry of Education (and, for emirate-regulated private-school materials, the relevant regulator) covering commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation and governing law for the exact Arabic and English editions; no UAE grant confers rights for Saudi or Qatari material.",
+   "authorityContactChannelType": "Ministry/regulator official enquiries and legal-affairs channel (organisational; no addresses recorded)",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "ae-tdra-u-ae-portal": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_prohibited",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "licence.trademark_restricted",
+    "robots.unclear",
+    "terms.no_effective_from"
+   ],
+   "blocker": "ALL_RIGHTS_RESERVED_REPRODUCTION_PROHIBITED",
+   "detail": "CONTEXT ONLY — UAE federal government portal u.ae (TDRA) Copyright page: 'Any unauthorised use, reproduction or printing of the information and materials contained in this website, is strictly prohibited'; no UAE federal open-data licence page located (u.ae/en/terms-and-conditions and the open-data path answered HTTP 404); not a curriculum source",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written grant from the UAE Ministry of Education (and, for emirate-regulated private-school materials, the relevant regulator) covering commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation and governing law for the exact Arabic and English editions; no UAE grant confers rights for Saudi or Qatari material.",
+   "authorityContactChannelType": "Ministry/regulator official enquiries and legal-affairs channel (organisational; no addresses recorded)",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-cbse-academic-curriculum-2025-26": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "NO_TERMS_LOCATED",
+   "detail": "CBSE Academic Unit — 'Curriculum for the Academic Year 2025-26' (cbseacademic.nic.in/curriculum_2026.html): Secondary Curriculum (IX-X) and Senior Secondary (XI-XII) subject PDFs under /web_material/CurriculumMain26/; superseded for 2026-27; No terms-of-use or copyright policy page located on cbse.gov.in or cbseacademic.nic.in (footer '© 2025 CBSE Academic Unit' only; robots.txt HTTP 404 on both hosts)",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-cbse-academic-curriculum-2026-27": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "NO_TERMS_LOCATED",
+   "detail": "CBSE Academic Unit — 'Curriculum for the Academic Year 2026-27' (cbseacademic.nic.in/curriculum_2027.html): Secondary Curriculum Part-1 (Class IX) with ~45 language options, main subjects (Mathematics / Mathematics at Advanced Level, Science / Science at Advanced Level, ...), Senior Secondary; No terms-of-use or copyright policy page located on cbse.gov.in or cbseacademic.nic.in (footer '© 2025 CBSE Academic Unit' only; robots.txt HTTP 404 on both hosts)",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-cbse-ctai-curriculum-classes-3-8-2026-27": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.unclear",
+    "terms.no_effective_from"
+   ],
+   "blocker": "NO_TERMS_LOCATED",
+   "detail": "CBSE 'Computational Thinking and Artificial Intelligence Classes 3-8 Curriculum' (CTAI_Pri_2026-27.pdf, 32 pages, pdfTeX 2026-04-09, Last-Modified 2026-04-11, 1,852,288 bytes) — no in-document copyright or licence notice found on any page",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-cbse-portal": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.unclear",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "NO_TERMS_LOCATED",
+   "detail": "CBSE main portal — cbse.gov.in (landing + cbsenew/cbse.html); No terms-of-use or copyright policy page located on cbse.gov.in or cbseacademic.nic.in (footer '© 2025 CBSE Academic Unit' only; robots.txt HTTP 404 on both hosts)",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-cisce-portal": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_prohibited",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.disallows",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "GEO_BLOCK_HTTP_403; ROBOTS_AI_TRAIN_NO",
+   "detail": "CISCE (ICSE / ISC) — cisce.org answered HTTP 403 'Looks like you are accessing from a country which is not allowed to access this resource' on every page (home, /publications; retried with curl default UA); robots.txt (HTTP 200) carries Cloudflare Content-Signal 'search=yes,ai-train=no,use=reference' and disallows ClaudeBot/GPTBot/CCBot and others",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "UNRETRIEVED (HTTP 403 geo-block); robots.txt RETRIEVED",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-diksha-platform": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "privacy.child_data_possible",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "TERMS_JS_RENDERED_UNREADABLE; ITEM_LICENCES_VARY",
+   "detail": "DIKSHA national digital infrastructure for school education (diksha.gov.in; NCERT/MoE) — landing retrieved; Terms of Use page (term-of-use.html) is a JavaScript application shell (1,447,992 bytes, no legible terms text); item licences vary by contributing state/board (Creative Commons variants) and were not enumerated",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-dl-doe-portal": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "NO_TERMS_LOCATED; AUTHORITY_MISSING_FROM_GRAPH",
+   "detail": "Directorate of Education, Government of NCT of Delhi — edudel.nic.in; 'Disclaimer and Privacy Policy' page carries no copyright/licence statement ('Software Developed and Maintained by Samagra Shiksha'); robots.txt HTTP 404; Delhi government schools follow CBSE/NCERT (no Delhi-specific curriculum located)",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-gj-gseb-portal": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_prohibited",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "ALL_RIGHTS_RESERVED_NO_PERMISSION",
+   "detail": "Gujarat Secondary and Higher Secondary Education Board — gseb.org (results front page) and website.gseb.org (main site; footer 'Copyright ©2025 All rights reserved by GSHSEB Powered By : GIPL'); no terms/copyright policy page located; robots.txt HTTP 404; textbooks are published by the Gujarat State School Textbook Board (separate body, not retrieved)",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-kl-kite-samagra-portal": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "privacy.child_data_possible",
+    "robots.unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "NO_TERMS_LOCATED (JS shell)",
+   "detail": "Samagra resource portal (samagra.kite.kerala.gov.in; KITE — Kerala Infrastructure and Technology for Education) hosting SCERT Kerala textbooks — Angular application shell (9,432 bytes; no legible terms); no robots.txt fetched",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200, application shell)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-kl-scert-portal": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "NO_TERMS_LOCATED",
+   "detail": "SCERT Kerala — scert.kerala.gov.in (WordPress; footer '© 2017 Copyright ©2018, Website Maintained by C-Dit'; no terms/copyright policy page located; robots.txt allows all); Kerala Curriculum Framework 2023 page not retrievable (connection reset)",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-kl-scert-textbooks-2024": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "NO_TERMS_LOCATED; PDFS_ON_JS_HOST",
+   "detail": "SCERT Kerala 'Textbook 2024' menu page (scert.kerala.gov.in/textbook-2024-menu/) — links to Samagra (KITE) textbook pages and the SCERT textbook archive (login-gated); textbook PDFs themselves not retrieved (Samagra is a JavaScript application)",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-mh-balbharati-content-licensing-policy-2020": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "licence.trademark_unclear",
+    "third_party.unresolved"
+   ],
+   "blocker": "LICENCE_REQUIRED_FOR_ANY_REPRODUCTION (paid annual licence route exists; model training not named)",
+   "detail": "Balbharati textbook content under the 'Revised Licensing (Copyright) Policy published on 26-10-2020' (services.ebalbharati.in/copyright): 'Apart from Authorized users no other agencies/companies/entities are allowed to reproduce Balbharati content in any form'; annual paid licence available for 'reproduction or adaptation of parts of Balbharati's Physical Contents and Digital Contents ... including preparation of educational software comprising Balbharati's Contents'",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)",
+   "concreteLicensingRoute": "Balbharati Revised Licensing (Copyright) Policy (2020-10-26): annual licence for 'reproduction or adaptation of parts of Balbharati's Physical Contents and Digital Contents ... including preparation of educational software comprising Balbharati's Contents' — application via services.ebalbharati.in; model training is not named and must be expressly added to the licence scope."
+  },
+  "in-mh-balbharati-portal": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.excluded",
+    "third_party.unresolved"
+   ],
+   "blocker": "PORTAL_PERMISSION_SILENT_ON_COMMERCIAL_USE_AND_DERIVATIVES; NARROWED_BY_LICENSING_POLICY",
+   "detail": "Balbharati e-portal (ebalbharati.in) — portal 'Copyright Policy' page: 'Material featured on this portal may be reproduced free of charge in any format or media without requiring specific permission ... subject to the material being reproduced accurately and not being used in a derogatory manner or in a misleading context ... the source must be prominently acknowledged ... does not extend to any material ... identified as being the copyright of the third party' — NARROWED by the separate textboo",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-mh-msbshse-portal": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "NO_TERMS_LOCATED (JS shell)",
+   "detail": "Maharashtra State Board of Secondary and Higher Secondary Education — mahahsscboard.in (/mr and /en) is a SvelteKit application shell (1,040 bytes; no legible content or terms); robots.txt allows all",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200, application shell)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-ncert-class10-ganit-hi-reprint-2026-27": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_prohibited",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "ALL_RIGHTS_RESERVED_PRIOR_PERMISSION_REQUIRED",
+   "detail": "NCERT गणित — कक्षा 10 (Hindi), ISBN 81-7450-646-2, © राष्ट्रीय शैक्षिक अनुसंधान और प्रशिक्षण परिषद् 2007, 2022, 'Reprint 2026-27' — prelims PDF jhmh1ps.pdf (16 pages; Hindi notice typeset in a legacy Devanagari font, English notice identical to the English edition)",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-ncert-class10-mathematics-en-reprint-2026-27": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_prohibited",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "ALL_RIGHTS_RESERVED_PRIOR_PERMISSION_REQUIRED",
+   "detail": "NCERT Mathematics — Textbook for Class X (English), ISBN 81-7450-634-9, First Edition December 2006, © NCERT 2006, 2022 (rationalised), 'Reprint 2026-27' — prelims PDF jemh1ps.pdf (14 pages) retrieved as the terms-bearing sample",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-ncert-portal": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.model_training_unclear",
+    "licence.noncommercial",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.excluded",
+    "third_party.unresolved"
+   ],
+   "blocker": "COMMERCIAL_USE_REQUIRES_NCERT_PERMISSION; NO_PORTAL_TERMS",
+   "detail": "NCERT portal — ncert.nic.in (home + textbook.php + policy-framework.php + rationalised-content.php retrieved); no portal terms/copyright policy page located (footer reads 'कॉपीराइट ©' only; robots.txt HTTP 404); NCERT press release of 2024-04-07 states commercial use of textbook content without NCERT copyright permission 'shall be proceeded against in accordance with the Copyright Act 1957'",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-ncert-textbooks-2026-27": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_prohibited",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "ALL_RIGHTS_RESERVED_PRIOR_PERMISSION_REQUIRED",
+   "detail": "NCERT textbooks (ncert.nic.in/textbook.php — Classes 1-12, English/Hindi/Urdu editions, 'Reprint 2026-27' cycle; rationalised 2022-23 editions plus new NCF-SE-2023 textbooks) — governed by the in-book ALL RIGHTS RESERVED notice",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-rj-rbse-portal": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "NO_TERMS_LOCATED",
+   "detail": "Board of Secondary Education, Rajasthan — rajeduboard.rajasthan.gov.in (FrontPage frameset: top.htm / contents.htm / main.asp / footer.htm); footer '© Board of Secondary Education, Rajasthan'; no terms/copyright policy page located; robots.txt disallows admin/login/uploads paths only",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-rj-rbse-syllabus-2027": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "NO_TERMS_LOCATED",
+   "detail": "RBSE syllabus index page (anudeshika-etc/anudeshika-syllabus.htm) — 'पाठ्यक्रम 2027' for कक्षा 09/10/11/12, प्रवेशिका (9/10), कनिष्ठ/वरिष्ठ उपाध्याय, plus 'पाठ्यक्रम 2026' and earlier; individual syllabus PDFs not retrieved",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-up-upmsp-portal": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_prohibited",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.disallows",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "ROBOTS_AI_TRAIN_NO; NO_TERMS_LOCATED",
+   "detail": "UP Board (UPMSP) portal — upmsp.edu.in; no terms/copyright page located; robots.txt (HTTP 200) carries Cloudflare Content-Signal 'search=yes,ai-train=no,use=reference' and 'User-agent: ClaudeBot / Disallow: /' (also GPTBot, CCBot, Google-Extended, ...)",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-up-upmsp-syllabus-2026-27": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_prohibited",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.disallows",
+    "terms.no_effective_from"
+   ],
+   "blocker": "ROBOTS_AI_TRAIN_NO",
+   "detail": "UP Board syllabus page (upmsp.edu.in/Board_Syllabus.aspx) — 294 syllabus PDF links (Classes 9-12 incl. trade/vocational); robots.txt (HTTP 200) carries Cloudflare Content-Signal 'search=yes,ai-train=no,use=reference' and 'User-agent: ClaudeBot / Disallow: /' (also GPTBot, CCBot, Google-Extended, ...)",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "in-up-upmsp-syllabus-class11-general-foundation-2026-27": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_prohibited",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.disallows",
+    "terms.no_effective_from"
+   ],
+   "blocker": "ROBOTS_AI_TRAIN_NO",
+   "detail": "UP Board syllabus PDF — 'सामान्य आधारिक विषय, कक्षा 11 (व्यावसायिक वर्ग) — शैक्षिक सत्र 2026-27' (201-General-Foundation-subject-Class-11.pdf, 4 pages, 152,102 bytes, Last-Modified 2026-06-03; legacy Devanagari font; no in-document copyright notice found)",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "ph-deped-k-to-12-basic-education-curriculum": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.model_training_unclear",
+    "licence.noncommercial",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "HTTP_403_WAF",
+   "detail": "DepEd 'K to 12 Basic Education Curriculum' page (deped.gov.ph/k-to-12/about/k-to-12-basic-education-curriculum/) — HTTP 403 (WAF); legacy framework (RA 10533, 2013) still governing grades not yet transitioned to MATATAG",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "UNRETRIEVED (HTTP 403)",
+   "exactGrantNeeded": "Prior approval of DepEd under RA 8293 §176.1 for for-profit exploitation (royalty conditions possible) plus an express model-training/adaptation permission for the named K to 12 / MATATAG editions; LRMDS resources are noncommercial share-alike and require a separate commercial licence from each contributing rights holder.",
+   "authorityContactChannelType": "DepEd Office of the Secretary / Legal Service / Bureau of Curriculum Development — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "ph-deped-lrmds-learning-portal": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.noncommercial",
+    "licence.share_alike",
+    "licence.trademark_unclear",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "NONCOMMERCIAL_SHARE_ALIKE; LICENCE_VERSION_UNSTATED",
+   "detail": "DepEd Learning Resource Management and Development System (LRMDS) 'DepEd Learning Portal' (lrmds.deped.gov.ph) — Terms and Conditions page reproduces the Creative Commons Attribution-NonCommercial-ShareAlike deed text ('NonCommercial — You may not use the material for commercial purposes. ShareAlike — ...'); licence version number and canonical CC link NOT stated on the page; footer 'Department of Education, Republic of the Philippines 2026'",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Prior approval of DepEd under RA 8293 §176.1 for for-profit exploitation (royalty conditions possible) plus an express model-training/adaptation permission for the named K to 12 / MATATAG editions; LRMDS resources are noncommercial share-alike and require a separate commercial licence from each contributing rights holder.",
+   "authorityContactChannelType": "DepEd Office of the Secretary / Legal Service / Bureau of Curriculum Development — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "ph-deped-matatag-curriculum": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.model_training_unclear",
+    "licence.noncommercial",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "HTTP_403_WAF; VERSION_UNVERIFIED",
+   "detail": "DepEd MATATAG Curriculum page (deped.gov.ph/matatag-curriculum/) — HTTP 403 (WAF); version identifier 'MATATAG Curriculum, phased implementation from SY 2024-2025 (K, Grades 1, 4, 7)' cited from prior knowledge and NOT verified by retrieval; the issuing DepEd Order number is deliberately not asserted here",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "UNRETRIEVED (HTTP 403)",
+   "exactGrantNeeded": "Prior approval of DepEd under RA 8293 §176.1 for for-profit exploitation (royalty conditions possible) plus an express model-training/adaptation permission for the named K to 12 / MATATAG editions; LRMDS resources are noncommercial share-alike and require a separate commercial licence from each contributing rights holder.",
+   "authorityContactChannelType": "DepEd Office of the Secretary / Legal Service / Bureau of Curriculum Development — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "ph-deped-portal": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.model_training_unclear",
+    "licence.noncommercial",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "HTTP_403_WAF; RA8293_S176_PRIOR_APPROVAL_FOR_PROFIT",
+   "detail": "DepEd portal — deped.gov.ph answered HTTP 403 on every page (home, /matatag-curriculum/, /k-to-12/, /k-to-12/about/k-to-12-basic-education-curriculum/, /privacy-policy/, /deped-orders/, robots.txt) — 345-byte HTML containing only an image '403.png' from depedwesiteblobstorage.blob.core.windows.net; retried with curl default UA; statutory context: Republic Act 8293 (IP Code) §176.1 (text from lawphil.net mirror; officialgazette.gov.ph blocked by a Cloudflare challenge): 'No copyright shall subsis",
+   "licenceIdentifier": "rights-not-established",
+   "retrievalStatus": "UNRETRIEVED (HTTP 403)",
+   "exactGrantNeeded": "Prior approval of DepEd under RA 8293 §176.1 for for-profit exploitation (royalty conditions possible) plus an express model-training/adaptation permission for the named K to 12 / MATATAG editions; LRMDS resources are noncommercial share-alike and require a separate commercial licence from each contributing rights holder.",
+   "authorityContactChannelType": "DepEd Office of the Secretary / Legal Service / Bureau of Curriculum Development — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "qa-npc-open-data-platform-licence": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_unclear",
+    "robots.unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "LICENCE_PDF_UNRETRIEVED; MODEL_TRAINING_NOT_NAMED; NOT_CURRICULUM_CONTENT",
+   "detail": "CONTEXT ONLY — State of Qatar Open Data Platform (data.gov.qa, National Planning Council) 'Open Data License' page: 'based on the Creative Commons Attribution 4.0 International (CC BY 4.0) license, allowing users to access, download, analyze, modify, and reuse open data for both commercial and non-commercial purposes, provided that proper attribution ... is maintained'; full licence PDF on npc.qa not retrievable (TLS chain failure); applies to platform DATASETS only, not MoEHE curriculum documen",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written grant from the Qatar Ministry of Education and Higher Education covering the Arabic and English editions of the national curriculum standards/frameworks for commercial model training, adaptation, derived weights, evaluation, storage, attribution, revocation and governing law; nothing from the UAE, Saudi Arabia or the Qatar open-data licence confers these rights for curriculum documents.",
+   "authorityContactChannelType": "MoEHE official enquiries / legal affairs channel — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "sa-moe-portal-ar": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.noncommercial",
+    "licence.redistribution_unclear",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "NONCOMMERCIAL_EDUCATIONAL_ONLY_NO_LICENCE_GRANTED",
+   "detail": "Saudi Ministry of Education portal (Arabic, authoritative) — moe.gov.sa/ar with الشروط والأحكام والسياسات; registered with the Digital Government Authority (no. 20260518160); no curriculum standards/textbook documents on the public portal beyond study-plan PDFs",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written grant from the Saudi Ministry of Education (Arabic instrument; English translation non-authoritative per the portal terms) — and from ETEC for national standards — covering commercial model training, adaptation, derived weights, evaluation, storage, attribution, revocation and governing law for the exact Arabic editions and any authorised translations; nothing from the UAE or Qatar confers these rights.",
+   "authorityContactChannelType": "Ministry official communication channel (Tawasul / legal affairs) and ETEC corporate communications — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "sa-moe-portal-en": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.noncommercial",
+    "licence.redistribution_unclear",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "NONCOMMERCIAL_EDUCATIONAL_ONLY_NO_LICENCE_GRANTED; TRANSLATION_NOT_AUTHORITATIVE",
+   "detail": "Saudi Ministry of Education portal (English translation — non-authoritative per the terms) — moe.gov.sa/en; first attempt to /en was reset, /en/Pages/default.aspx retrieved",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written grant from the Saudi Ministry of Education (Arabic instrument; English translation non-authoritative per the portal terms) — and from ETEC for national standards — covering commercial model training, adaptation, derived weights, evaluation, storage, attribution, revocation and governing law for the exact Arabic editions and any authorised translations; nothing from the UAE or Qatar confers these rights.",
+   "authorityContactChannelType": "Ministry official communication channel (Tawasul / legal affairs) and ETEC corporate communications — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "sa-moe-study-plans-1442h-phase1": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.noncommercial",
+    "licence.redistribution_unclear",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "blocker": "NONCOMMERCIAL_EDUCATIONAL_ONLY_NO_LICENCE_GRANTED",
+   "detail": "الخطط الدراسية المطوّرة للمرحلتين الابتدائية والمتوسطة (المرحلة الأولى) — مدارس التعليم العام ومدارس تحفيظ القرآن الكريم (التعليم عن بُعد) للفصل الدراسي الثاني 1442هـ — مركز تطوير المناهج، وزارة التعليم (PDF, 6 pages, PowerPoint-authored 2021-01-18, Last-Modified 2021-03-01; no in-document copyright notice)",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Written grant from the Saudi Ministry of Education (Arabic instrument; English translation non-authoritative per the portal terms) — and from ETEC for national standards — covering commercial model training, adaptation, derived weights, evaluation, storage, attribution, revocation and governing law for the exact Arabic editions and any authorised translations; nothing from the UAE or Qatar confers these rights.",
+   "authorityContactChannelType": "Ministry official communication channel (Tawasul / legal affairs) and ETEC corporate communications — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "sg-govtech-open-data-licence-v1": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "MODEL_TRAINING_NOT_NAMED; IDENTIFIER_NOT_IN_CLOSED_LIST; NOT_CURRICULUM_CONTENT",
+   "detail": "CONTEXT ONLY — Singapore Open Data Licence version 1.0 (data.gov.sg/open-data-licence; Open Government Products): 'The Agency grants you a worldwide, perpetual, royalty-free, non-exclusive licence to Use the datasets ... You can use, access, download, copy, distribute, transmit, modify and adapt the datasets, or any derived analyses or applications, whether commercially or non-commercially'; applies to DATASETS on data.gov.sg (e.g. MOE school directory), NOT to MOE syllabuses or website content;",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Prior written permission from MOE Singapore (Curriculum Planning and Development Division) — and from SEAB/Cambridge for examination syllabuses — expressly covering commercial use, modification/segmentation and model training of the named syllabus editions; the Singapore Open Data Licence does not extend to syllabuses.",
+   "authorityContactChannelType": "MOE Communications / CPDD feedback channel; SEAB corporate communications — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "sg-moe-a-level-syllabuses-2026": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "COMMERCIAL_REUSE_PROHIBITED_WITHOUT_WRITTEN_PERMISSION; SEAB/CAMBRIDGE_THIRD_PARTY",
+   "detail": "MOE 'A-Level curriculum and subject syllabuses' (moe.gov.sg/post-secondary/a-level-curriculum-and-subject-syllabuses) — pre-university (junior colleges / Millennia Institute); syllabus PDFs under media/files/post-secondary/syllabuses/ (HEAD 200, not fetched)",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Prior written permission from MOE Singapore (Curriculum Planning and Development Division) — and from SEAB/Cambridge for examination syllabuses — expressly covering commercial use, modification/segmentation and model training of the named syllabus editions; the Singapore Open Data Licence does not extend to syllabuses.",
+   "authorityContactChannelType": "MOE Communications / CPDD feedback channel; SEAB corporate communications — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "sg-moe-portal": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "COMMERCIAL_REUSE_PROHIBITED_WITHOUT_WRITTEN_PERMISSION; MODIFICATION_PROHIBITED",
+   "detail": "Singapore Ministry of Education website — moe.gov.sg with Terms of Use (commercial reproduction/reuse prohibited without prior written permission; modification prohibited)",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Prior written permission from MOE Singapore (Curriculum Planning and Development Division) — and from SEAB/Cambridge for examination syllabuses — expressly covering commercial use, modification/segmentation and model training of the named syllabus editions; the Singapore Open Data Licence does not extend to syllabuses.",
+   "authorityContactChannelType": "MOE Communications / CPDD feedback channel; SEAB corporate communications — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "sg-moe-primary-mother-tongue-languages": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "COMMERCIAL_REUSE_PROHIBITED_WITHOUT_WRITTEN_PERMISSION",
+   "detail": "MOE 'Mother Tongue Languages' primary curriculum page (moe.gov.sg/primary/curriculum/mother-tongue-languages) — Chinese, Malay, Tamil (Standard/Higher/Foundation) and Non-Tamil Indian Languages; syllabus PDFs not retrieved",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Prior written permission from MOE Singapore (Curriculum Planning and Development Division) — and from SEAB/Cambridge for examination syllabuses — expressly covering commercial use, modification/segmentation and model training of the named syllabus editions; the Singapore Open Data Licence does not extend to syllabuses.",
+   "authorityContactChannelType": "MOE Communications / CPDD feedback channel; SEAB corporate communications — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "sg-moe-primary-science-syllabus-2023": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_prohibited",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "licence.trademark_unclear",
+    "privacy.personal_data_possible"
+   ],
+   "blocker": "NONCOMMERCIAL_EDUCATIONAL_USE_ONLY_ENTIRETY_ONLY",
+   "detail": "MOE 'Science Teaching & Learning Syllabus — Primary Three to Six, Standard / Foundation — Implementation starting with 2023 Primary Three Cohort — Updated Jan 2026' (87 pages, 1,006,566 bytes, redirected to files.app.optical.gov.sg): '©2022 Curriculum Planning and Development Division. This publication is not for sale. Permission is granted to reproduce this publication in its entirely for personal or non-commercial educational use only. All other rights reserved.'",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Prior written permission from MOE Singapore (Curriculum Planning and Development Division) — and from SEAB/Cambridge for examination syllabuses — expressly covering commercial use, modification/segmentation and model training of the named syllabus editions; the Singapore Open Data Licence does not extend to syllabuses.",
+   "authorityContactChannelType": "MOE Communications / CPDD feedback channel; SEAB corporate communications — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "sg-moe-primary-syllabuses-2026": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "COMMERCIAL_REUSE_PROHIBITED_WITHOUT_WRITTEN_PERMISSION",
+   "detail": "MOE 'Primary school subjects and syllabuses' (moe.gov.sg/primary/curriculum/syllabus, Last Updated 14 Aug 2026): English Language, Mother Tongue Language, Mathematics, Science, Art, Music, Physical Education, Social Studies, Character & Citizenship Education — syllabus PDFs served from moe.gov.sg/media/files/primary/... and cms.moe.gov.sg assets",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Prior written permission from MOE Singapore (Curriculum Planning and Development Division) — and from SEAB/Cambridge for examination syllabuses — expressly covering commercial use, modification/segmentation and model training of the named syllabus editions; the Singapore Open Data Licence does not extend to syllabuses.",
+   "authorityContactChannelType": "MOE Communications / CPDD feedback channel; SEAB corporate communications — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "sg-moe-secondary-courses-2026": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "COMMERCIAL_REUSE_PROHIBITED_WITHOUT_WRITTEN_PERMISSION",
+   "detail": "MOE secondary 'Courses' pages (moe.gov.sg/secondary/courses; Express / Normal (Academic) / Normal (Technical) course pages; Express page retrieved) — syllabus PDFs served from moe.gov.sg/media/files/secondary/syllabuses/... (HEAD 200, not fetched)",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Prior written permission from MOE Singapore (Curriculum Planning and Development Division) — and from SEAB/Cambridge for examination syllabuses — expressly covering commercial use, modification/segmentation and model training of the named syllabus editions; the Singapore Open Data Licence does not extend to syllabuses.",
+   "authorityContactChannelType": "MOE Communications / CPDD feedback channel; SEAB corporate communications — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  },
+  "sg-seab-portal": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_prohibited",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "ALL_USE_PROHIBITED_WITHOUT_WRITTEN_PERMISSION; EXAM_MATERIALS",
+   "detail": "Singapore Examinations and Assessment Board (SEAB) — seab.gov.sg with Terms of Use: 'the Contents of this Web Site shall not be reproduced, published, uploaded, posted, transmitted or otherwise distributed in any way, without the prior written permission of SEAB. Modification of any of the Contents or use of the Contents for any purpose will be a violation of SEAB's copyright'; examination board — exam papers excluded",
+   "licenceIdentifier": "custom-terms",
+   "retrievalStatus": "RETRIEVED (HTTP 200)",
+   "exactGrantNeeded": "Prior written permission from MOE Singapore (Curriculum Planning and Development Division) — and from SEAB/Cambridge for examination syllabuses — expressly covering commercial use, modification/segmentation and model training of the named syllabus editions; the Singapore Open Data Licence does not extend to syllabuses.",
+   "authorityContactChannelType": "MOE Communications / CPDD feedback channel; SEAB corporate communications — organisational only",
+   "humanDecisionState": "pending — review {} and decisions [] (two-person signed decision required; CC-11 §4)"
+  }
+ },
+ "uncardedSources": {
+  "ae-du-khda-portal": {
+   "cardStatus": "NOT_CARDED — no HTTP response (TLS chain verification failure on web.khda.gov.ae); the CC-11 schema requires a real HTTP status",
+   "blocker": "TLS_CHAIN_VERIFICATION_FAILURE",
+   "exactGrantNeeded": "Written grant from the UAE Ministry of Education (and, for emirate-regulated private-school materials, the relevant regulator) covering commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation and governing law for the exact Arabic and English editions; no UAE grant confers rights for Saudi or Qatari material.",
+   "authorityContactChannelType": "Ministry/regulator official enquiries and legal-affairs channel (organisational; no addresses recorded)",
+   "operatorAction": "Retry from a network whose trust store validates the KHDA chain, or obtain the terms through outreach (authority-outreach/ae-du-khda.md)"
+  },
+  "qa-moehe-portal": {
+   "cardStatus": "NOT_CARDED — no HTTP response (TLS chain verification failure on www.edu.gov.qa and edu.gov.qa)",
+   "blocker": "TLS_CHAIN_VERIFICATION_FAILURE",
+   "priority": "P0",
+   "exactGrantNeeded": "Written grant from the Qatar Ministry of Education and Higher Education covering the Arabic and English editions of the national curriculum standards/frameworks for commercial model training, adaptation, derived weights, evaluation, storage, attribution, revocation and governing law; nothing from the UAE, Saudi Arabia or the Qatar open-data licence confers these rights for curriculum documents.",
+   "authorityContactChannelType": "MoEHE official enquiries / legal affairs channel — organisational only",
+   "operatorAction": "Retry from a permitted network; send authority-outreach/qa-moehe.md; no neighbouring-country licence substitutes"
+  },
+  "sa-etec-national-standards": {
+   "cardStatus": "NOT_CARDED — connection reset by peer on both attempts",
+   "blocker": "TRANSPORT_FAILURE",
+   "priority": "P0",
+   "exactGrantNeeded": "Written grant from the Saudi Ministry of Education (Arabic instrument; English translation non-authoritative per the portal terms) — and from ETEC for national standards — covering commercial model training, adaptation, derived weights, evaluation, storage, attribution, revocation and governing law for the exact Arabic editions and any authorised translations; nothing from the UAE or Qatar confers these rights.",
+   "authorityContactChannelType": "Ministry official communication channel (Tawasul / legal affairs) and ETEC corporate communications — organisational only",
+   "operatorAction": "Retry from a permitted network; send authority-outreach/sa-etec.md"
+  },
+  "sa-ien-textbooks": {
+   "cardStatus": "NOT_CARDED — proxy CONNECT 502 / connection reset",
+   "blocker": "TRANSPORT_FAILURE",
+   "exactGrantNeeded": "Written grant from the Saudi Ministry of Education (Arabic instrument; English translation non-authoritative per the portal terms) — and from ETEC for national standards — covering commercial model training, adaptation, derived weights, evaluation, storage, attribution, revocation and governing law for the exact Arabic editions and any authorised translations; nothing from the UAE or Qatar confers these rights.",
+   "authorityContactChannelType": "Ministry official communication channel (Tawasul / legal affairs) and ETEC corporate communications — organisational only"
+  },
+  "in-tn-dge-portal": {
+   "cardStatus": "NOT_CARDED — TLS chain verification failure (dge.tn.gov.in); textbookcorp.tn.gov.in connection reset",
+   "blocker": "TLS_CHAIN_VERIFICATION_FAILURE",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only"
+  },
+  "in-ka-kseab-portal": {
+   "cardStatus": "NOT_CARDED — connection reset (kseab.karnataka.gov.in, ktbs.kar.nic.in)",
+   "blocker": "TRANSPORT_FAILURE",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only"
+  },
+  "in-wb-wbbse-portal": {
+   "cardStatus": "NOT_CARDED — server requires legacy TLS renegotiation (OpenSSL 0A000152)",
+   "blocker": "SERVER_TLS_LEGACY_RENEGOTIATION",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only"
+  },
+  "in-ap-bse-portal": {
+   "cardStatus": "NOT_CARDED — connection reset / proxy 502 (bse.ap.gov.in, apscert.gov.in)",
+   "blocker": "TRANSPORT_FAILURE",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only"
+  },
+  "in-tg-bse-portal": {
+   "cardStatus": "NOT_CARDED — connection reset (bse.telangana.gov.in, scert.telangana.gov.in)",
+   "blocker": "TRANSPORT_FAILURE",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only"
+  },
+  "in-gj-gcert-portal": {
+   "cardStatus": "NOT_CARDED — connection reset / timeout",
+   "blocker": "TRANSPORT_FAILURE",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only"
+  },
+  "in-ncert-epathshala": {
+   "cardStatus": "NOT_CARDED — connection reset",
+   "blocker": "TRANSPORT_FAILURE",
+   "exactGrantNeeded": "Written licence from the rights owner named on the card (NCERT Publication Division; CBSE; CISCE; the state board / SCERT / textbook bureau) for commercial generative-model training of the exact edition and language, with the third-party items excluded or separately licensed; a CBSE or NCERT grant never covers state-board or Balbharati content and vice versa.",
+   "authorityContactChannelType": "Publication Division / Secretary's office (NCERT), Academic Unit (CBSE), CISCE secretariat, state board secretaries, Balbharati licensing registration portal — organisational only"
+  },
+  "ph-deped-commons": {
+   "cardStatus": "NOT_CARDED — proxy CONNECT 502",
+   "blocker": "TRANSPORT_FAILURE",
+   "exactGrantNeeded": "Prior approval of DepEd under RA 8293 §176.1 for for-profit exploitation (royalty conditions possible) plus an express model-training/adaptation permission for the named K to 12 / MATATAG editions; LRMDS resources are noncommercial share-alike and require a separate commercial licence from each contributing rights holder.",
+   "authorityContactChannelType": "DepEd Office of the Secretary / Legal Service / Bureau of Curriculum Development — organisational only"
+  }
+ }
+}

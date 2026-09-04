@@ -355,3 +355,67 @@ Still failing for reasons outside this branch, and NOT masked:
 `dependency-review` / `security-gate` require Dependency Graph + GitHub
 Advanced Security to be enabled on the repository (owner setting), and
 `@aivo/assessment-svc` tests fail identically on `main`'s own content.
+
+## Phase 27 — Release-safety: the ONE settlement primitive (P0 audit)
+
+Baseline `cbd0a922`; every finding reproduced on tree before changing it.
+The seven P0s and their fixes live in the commit trail of
+`claude/aivo-focus-release-safety-jrz2p7`; the shape of the result:
+
+- **One primitive.** Every terminal path — completion, exit-and-save, local
+  and remote adult release, entitlement ending, max-duration expiry, offline
+  expiry, platform drop, emergency assistance, quarantine, cold-start
+  recovery — routes through `FocusSessionMachine.settle()`. It persists a
+  settlement intent before the first native call, probes the platform
+  INDEPENDENTLY of the release call's own verdict (`probeNativeRelease` +
+  `decideEvidence`, fail-closed, the independent post-release OS query
+  outranking everything), retries under `FOCUS_RELEASE_RETRY`, persists every
+  attempt to a bounded ledger, submits the terminal with the REAL
+  `releaseVerified`, reaches `released` only on verified evidence and
+  `recovery_required` (durable session intact) otherwise, collapses duplicate
+  commands onto one in-flight settlement, and resumes the SAME
+  `clientOperationId` across process death. `transition()` refuses `idle`
+  while native protection is unresolved AND refuses it when the durable clear
+  fails — both invariants live in the one place no call site can bypass.
+- **Server ledger.** `focus_sessions.release_verified/evidence/verified_at/
+  attempts/quarantined` (migration 0056, nullable, never back-filled). False
+  is stored false; a later verified terminal upgrades the same operation
+  exactly once (guarded, audited); a later unverified one never downgrades;
+  quarantine is its own column; server-side settles record honest unknowns
+  for native capabilities and honest releases for guard-only ones; kill
+  switches gate NEW starts only. The recovery queue
+  (`focusSessionsAwaitingRecovery`) feeds the learner view, the parent rails,
+  the sync envelope (`awaitingRecovery`), and the ops surfaces.
+- **Tests.** 53 deterministic fault-matrix tests + 1200-sequence seeded
+  property suite (five invariants checked after every step; two real bugs
+  found and fixed: emergency availability inconsistency, ignored durable-
+  clear failures) + 12 mutation tests (seven decision-table mutants, five
+  lying-device behavioural mutants) + 18 server invariant tests + the
+  existing suites, all green. The property suite ALSO caught a concurrent
+  editing defect mid-development (`clearQuarantine` bypassing the idle
+  guards), which is exactly the reason it exists.
+
+Deliberately NOT done, with reasons — revisit when their preconditions land:
+
+- `reconcile()` (iOS) is not wired into the settlement probe. The current
+  probe (stop + independent `getShieldState` read-back) is sound; reconcile
+  adds lazy-expiry semantics the machine already owns. Needs a `source`
+  discriminator on `sanitizeReconciliation` first.
+- No device-owner `setLockTaskPackages([])` escalation on the last Android
+  retry. It widens the native surface a certification pass should exercise
+  first; the DO path's ordinary `stopLockTask` release is verified as-is.
+- The legacy `LessonLockProvider` v1 release path is untouched: the Pad v1
+  stack is preserved byte-for-byte by design (`useProtectedSession` docs);
+  the v2 machine settles alongside and `notifyExternalRelease` feeds external
+  releases into it.
+- `sendTerminal` does not adopt the server's `releaseVerified` verdict on
+  reply: the device's own fresh native evidence is the closer truth, and
+  auto-exiting recovery on a server word would invert the evidence hierarchy.
+  The server's `awaitingRecovery` sync field covers the opposite direction.
+
+Physical certification: `docs/focus/certification.md` (five hardware
+runbooks), `docs/release/focus-certification-evidence.json` (fail-closed
+ledger, all pending), `pnpm focus:certification` (exit 3 until real runs
+land; 13 self-tests). `docs/release/focus-external-requirements.json` is
+untouched: both values remain false, and remain the human release owner's to
+flip with verifiable external evidence. Focus release flags all remain off.

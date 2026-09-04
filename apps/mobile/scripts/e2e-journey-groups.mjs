@@ -61,7 +61,11 @@ export const JOURNEY_GROUPS = {
     },
   },
   "parent-navigation": {
-    mutates: [],
+    // deeplink-multichild-pin-handoff CONSUMES learner TWO's not-started
+    // lesson run (it starts it) — a consumable, so it is a mutation domain:
+    // a concurrent lane must never start the run this lane's preflight proved
+    // not-started.
+    mutates: ["lesson_run.beta"],
     flows: {
       "android-back-navigation": 150,
       "parent-learner-switch": 150,
@@ -78,7 +82,17 @@ export const JOURNEY_GROUPS = {
   billing: {
     // Plan/billing surfaces of the canonical parent — store sheets, plan
     // tiles, restore. Serialized within one shard.
-    mutates: ["parent.billing"],
+    //
+    // tenant.entitlements: the billing flows write the TENANT-scoped
+    // subscription context (subscriptions / tutor_subscriptions) that
+    // tutor-svc's learner entitlement projection reads
+    // (services/tutor-svc/src/lib/learner-entitlements.ts →
+    // loadEntitlementContextForTenant). The learner-work flows RENDER from
+    // that projection (Tutors.tsx tut.unlocked), so the two groups share the
+    // domain and must never run on parallel emulators: iOS run 33433327407's
+    // shard split let a billing flow mutate the tenant context while shard 2's
+    // learner-lesson-complete read every tutor locked.
+    mutates: ["parent.billing", "tenant.entitlements"],
     flows: {
       "billing-play-lifecycle": 180,
       "billing-play-no-stripe": 150,
@@ -88,8 +102,10 @@ export const JOURNEY_GROUPS = {
     },
   },
   "learner-work": {
-    // Learner alpha's lesson/homework/quiz progress.
-    mutates: ["learner.alpha.progress"],
+    // Learner alpha's lesson/homework/quiz progress — plus tenant.entitlements
+    // (see the billing group note: the tutor cards these flows drive render
+    // from the tenant-scoped entitlement projection billing flows mutate).
+    mutates: ["learner.alpha.progress", "tenant.entitlements"],
     flows: {
       "learner-lesson-complete": 240,
       "learner-lesson-lock": 180,
@@ -141,6 +157,26 @@ export const JOURNEY_GROUPS = {
       "parent-focus-center": 180,
     },
   },
+  language: {
+    // Unified-i18n Waves 7+8. The signed-in flows WRITE the canonical
+    // parent's account-language record (uiLocale saves, and sign-in can
+    // promote an anonymous device selection as source:device_hint), so the
+    // whole group serializes in one shard — two emulators racing the same
+    // preference row would trade a deterministic result for a flaky one.
+    // Every flow restores English (device AND account) before it ends.
+    mutates: ["parent.language-preferences"],
+    flows: {
+      "language-preauth-persist": 120,
+      "language-offline-preauth": 180,
+      "language-pin-gate": 240,
+      "language-signin-reconciliation": 180,
+      "language-settings-change": 240,
+      "language-rtl-restart-now": 240,
+      "language-settings-restart-later": 240,
+      "language-family-parent": 240,
+      "language-family-nonparent": 180,
+    },
+  },
 };
 
 /** flow name → group name (derived; single source is JOURNEY_GROUPS). */
@@ -167,6 +203,31 @@ export function coverage() {
     unmapped: [...onDisk].filter((f) => !mapped.has(f)).sort(),
     stale: [...mapped].filter((f) => !onDisk.has(f)).sort(),
   };
+}
+
+/**
+ * The exclusive fixture-lease resources a shard must HOLD for its device
+ * window, derived from its flows' mutation domains (the same declarations the
+ * packer merges on — one source of truth, so the lease scope can never drift
+ * from the shard plan). Domains map 1:1 onto required-state.yaml
+ * mutableLeases.resources; parent.billing additionally implies the legacy
+ * subjects:learner.alpha resource (the mutable subject selection lives on the
+ * billing surface). Read-only shards return [] and lease nothing.
+ *
+ * Flow names may carry their .yaml extension (the workflow passes file names).
+ */
+export function leaseResourcesForFlows(flowNames) {
+  const resources = new Set();
+  for (const raw of flowNames) {
+    const name = String(raw).replace(/\.yaml$/, "");
+    const group = groupOf(name);
+    if (!group) {
+      throw new Error(`leaseResourcesForFlows: unmapped flow "${name}" — declare a journey group first`);
+    }
+    for (const d of JOURNEY_GROUPS[group].mutates) resources.add(d);
+  }
+  if (resources.has("parent.billing")) resources.add("subjects:learner.alpha");
+  return [...resources].sort();
 }
 
 /** Per-flow duration estimate (seconds); balancing input only. */
@@ -252,6 +313,15 @@ export function packShards(selectedFlowNames, maxShards) {
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
+  // --lease-resources-for-flows "<a.yaml b.yaml …>" prints the comma-joined
+  // exclusive lease resources the shard must hold (empty output = read-only
+  // shard, nothing to lease). Consumed by mobile-e2e.yml's lane preflight.
+  const flagIdx = process.argv.indexOf("--lease-resources-for-flows");
+  if (flagIdx >= 0) {
+    const flows = (process.argv[flagIdx + 1] ?? "").split(/[\s,]+/).filter(Boolean);
+    process.stdout.write(leaseResourcesForFlows(flows).join(","));
+    process.exit(0);
+  }
   const cov = coverage();
   if (cov.unmapped.length || cov.stale.length) {
     if (cov.unmapped.length) console.error(`UNMAPPED flows: ${cov.unmapped.join(", ")}`);

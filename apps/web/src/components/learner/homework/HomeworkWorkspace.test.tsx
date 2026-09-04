@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 /**
- * HomeworkWorkspace — the W3 one-problem workspace over the real session.
+ * HomeworkWorkspace, the W3 one-problem workspace over the real session.
  * Locks:
  *  1. the help ladder renders the SHARED contract's steps (7 with real
- *     scaffolding, 6 without — the scaffold rung is dropped, never invented)
+ *     scaffolding, 6 without, the scaffold rung is dropped, never invented)
  *     and its top rung reviews with the tutor in chat;
  *  2. "Check my thinking" NEVER client-grades: the draft answer goes into
  *     the REAL chat as a structured message and no ok/retry verdict banner
- *     ever renders — only the neutral "sent" confirmation;
+ *     ever renders, only the neutral "sent" confirmation;
  *  3. real item events fire through the progress API on open and help
  *     (hintStep = max ladder step shown);
  *  4. completion sends REAL counts from the shared summarizeItems over what
@@ -55,8 +55,29 @@ vi.mock("next-intl", async () => {
   };
 });
 
+// Speech is a capability, not a given: the response bar renders dictation
+// only where the browser really has recognition, so the mock reports both
+// halves and the "no recognition" case is asserted separately below.
+let recognitionSupported = true;
 vi.mock("@/lib/useSpeech", () => ({
   useSpeech: () => ({ speak: vi.fn(), cancel: vi.fn(), speaking: false, supported: true }),
+  useSpeechRecognition: () => ({
+    start: vi.fn(),
+    stop: vi.fn(),
+    listening: false,
+    supported: recognitionSupported,
+    error: null,
+    permissionDenied: false,
+    noSpeechHeard: false,
+  }),
+}));
+
+// Learner analytics: the closed-vocabulary transport is inert until a client
+// boundary configures it, so the spy stands in for it and the assertions read
+// the exact props a real batch would carry.
+const track = vi.fn();
+vi.mock("@/lib/learner-analytics", () => ({
+  trackLearnerEvent: (...args: unknown[]) => track(...args),
 }));
 
 // The REAL api boundary, mocked: the item-event mock applies the SHARED
@@ -159,6 +180,7 @@ async function click(el: HTMLElement) {
 beforeEach(() => {
   vi.clearAllMocks();
   apiMock.__rows.clear();
+  recognitionSupported = true;
 });
 
 afterEach(() => {
@@ -194,9 +216,9 @@ describe("HomeworkWorkspace", () => {
 
     await click(button("Next help step"));
     expect(host.textContent).toContain("HELP STEP 7 OF 7");
-    const top = button("That’s every hint — let’s review together");
+    const top = button("That’s every hint, let’s review together");
     await click(top);
-    // Top of the ladder opens the REAL chat — never an answer reveal.
+    // Top of the ladder opens the REAL chat, never an answer reveal.
     expect(host.querySelector('[data-testid="homework-chat-panel"]')).toBeTruthy();
     const laddersteps = eventMock.mock.calls
       .filter((c) => (c[3] as HomeworkItemEvent).type === "help_opened")
@@ -211,9 +233,9 @@ describe("HomeworkWorkspace", () => {
     expect(host.textContent).toContain("HELP STEP 1 OF 6");
     for (let i = 0; i < 5; i += 1) await click(button("Next help step"));
     expect(host.textContent).toContain("HELP STEP 6 OF 6");
-    // The scaffold rung's lead never appears — nothing was invented for it.
+    // The scaffold rung's lead never appears, nothing was invented for it.
     expect(host.textContent).not.toContain("Here’s the helper that came with this problem:");
-    expect(button("That’s every hint — let’s review together")).toBeTruthy();
+    expect(button("That’s every hint, let’s review together")).toBeTruthy();
   });
 
   it("check my thinking sends the draft into the REAL chat and never renders a verdict", async () => {
@@ -231,7 +253,7 @@ describe("HomeworkWorkspace", () => {
     // The tutor's REAL reply is the feedback…
     expect(host.textContent).toContain("Let us look at your thinking together.");
     // …plus the neutral confirmation. NO client-side verdict, ever.
-    expect(host.textContent).toContain("Sent to Nova — let’s look at it together in the chat.");
+    expect(host.textContent).toContain("Sent to Nova, let’s look at it together in the chat.");
     expect(host.textContent).not.toContain("You found it");
     expect(host.textContent).not.toContain("Good try");
     expect(host.textContent).not.toContain("Correct");
@@ -262,7 +284,7 @@ describe("HomeworkWorkspace", () => {
 
     const summary = host.querySelector('[data-testid="homework-summary"]');
     expect(summary).toBeTruthy();
-    expect(summary!.textContent).toContain("Honest count — only what really happened");
+    expect(summary!.textContent).toContain("Honest count, only what really happened");
     expect(summary!.textContent).toContain("Completed");
     expect(summary!.textContent).toContain("1 done");
     expect(summary!.textContent).toContain("1 tried");
@@ -277,7 +299,7 @@ describe("HomeworkWorkspace", () => {
     expect(host.textContent).not.toContain("Welcome back");
     const chip1 = host.querySelector('[data-testid="homework-item-chip-1"]');
     expect(chip1?.textContent).toContain("Not seen");
-    // Events still fire (and succeed) — the learner is never blocked.
+    // Events still fire (and succeed), the learner is never blocked.
     expect(openedEvents()).toEqual([0]);
   });
 
@@ -294,7 +316,7 @@ describe("HomeworkWorkspace", () => {
     ];
     await render({ profile: "pre_symbolic", problems: twoChoice });
     expect(host.textContent).toContain("Caregiver-guided");
-    // A pick is a real try — recorded as a checked event, spoken, never graded.
+    // A pick is a real try, recorded as a checked event, spoken, never graded.
     await click(button("Maya"));
     expect(eventMock.mock.calls.some((c) => (c[3] as HomeworkItemEvent).type === "checked")).toBe(true);
     expect(host.querySelector('[data-testid="homework-check"]')).toBeNull();
@@ -305,12 +327,67 @@ describe("HomeworkWorkspace", () => {
     expect(host.querySelector('[data-testid="homework-exit-btn"]')).toBeTruthy();
   });
 
+  it("D10 response bar offers dictation only where speech recognition really exists", async () => {
+    await render();
+    expect(host.querySelector('[data-testid="homework-response-bar"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="homework-say-it"]')).toBeTruthy();
+    // Scratchpad and read-aloud sit in the same bar (board 4a).
+    expect(host.querySelector('[data-testid="homework-scratchpad"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="homework-read-to-me"]')).toBeTruthy();
+
+    act(() => root?.unmount());
+    host.remove();
+    recognitionSupported = false;
+    await render();
+    // No recognition, no microphone button. A dead mic is worse than none.
+    expect(host.querySelector('[data-testid="homework-say-it"]')).toBeNull();
+    expect(host.querySelector('[data-testid="homework-response-bar"]')).toBeTruthy();
+  });
+
+  it("D10 trust note is real text on the page, never aria-hidden", async () => {
+    await render();
+    const note = host.querySelector('[data-testid="homework-trust-note"]');
+    expect(note).toBeTruthy();
+    expect(note!.getAttribute("aria-hidden")).toBeNull();
+    expect((note!.textContent ?? "").trim().length).toBeGreaterThan(0);
+  });
+
+  it("hint_rung_shown names the SHARED contract's rung kind, never hint prose", async () => {
+    await render();
+    await click(button("Help me start"));
+    const rungs = track.mock.calls.filter((c) => c[0] === "hint_rung_shown");
+    expect(rungs).toHaveLength(1);
+    expect(rungs[0][1]).toEqual({ kind: "reread", rung: 1, total: 7 });
+
+    await click(button("Next help step"));
+    const second = track.mock.calls.filter((c) => c[0] === "hint_rung_shown")[1];
+    expect(second[1]).toEqual({ kind: "prompt", rung: 2, total: 7 });
+
+    // Every rung kind that was reported is one of the closed four, and no
+    // event ever carries the rung's words.
+    for (const [, props] of track.mock.calls.filter((c) => c[0] === "hint_rung_shown")) {
+      expect(["reread", "prompt", "scaffold", "review_chat"]).toContain(
+        (props as { kind: string }).kind,
+      );
+      expect(Object.keys(props as object).sort()).toEqual(["kind", "rung", "total"]);
+    }
+  });
+
+  it("homework_practice_completed carries real counts and no score", async () => {
+    await render();
+    await click(host.querySelector('[data-testid="homework-mark-done"]') as HTMLElement);
+    await click(host.querySelector('[data-testid="homework-all-done"]') as HTMLElement);
+    const done = track.mock.calls.filter((c) => c[0] === "homework_practice_completed");
+    expect(done).toHaveLength(1);
+    expect(done[0][1]).toEqual({ count: 1, total: 2 });
+  });
+
   it("rehydrates real prior rows on resume and lands on the in-flight item", async () => {
     apiMock.__rows.set(0, { itemIndex: 0, state: "done", hintStep: 0, updatedAt: "2026-08-25T01:00:00Z" });
     apiMock.__rows.set(1, { itemIndex: 1, state: "tried", hintStep: 2, updatedAt: "2026-08-25T02:00:00Z" });
     await render();
     expect(host.textContent).toContain("Welcome back");
-    // Landed on the in-flight item (index 1) — its opened event fired.
+    // Landed on the in-flight item (index 1), its opened event fired.
     expect(openedEvents()).toEqual([1]);
     expect(host.querySelector('[data-testid="homework-item-chip-0"]')?.textContent).toContain("Done");
   });

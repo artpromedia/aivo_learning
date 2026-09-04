@@ -1,0 +1,4 @@
+python ml/scripts/source_cards.py validate --strict docs/aivo-model-program/evidence/cc-13/source-cards/ -> exit 0 (130 ok, 0 failed (schema: /home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/curriculum-source-contract/schemas/TrainingSourceCard.schema.json))
+python ml/scripts/source_cards.py validate docs/aivo-model-program/evidence/cc-13/source-cards/ -> exit 0 (130 ok, 0 failed (schema: /home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/curriculum-source-contract/schemas/TrainingSourceCard.schema.json))
+python ml/scripts/source_cards.py --json validate docs/aivo-model-program/evidence/cc-13/source-cards/ -> exit 0 (validate.json)
+node scripts/ci/check-no-large-weights.mjs --quiet -> exit 0

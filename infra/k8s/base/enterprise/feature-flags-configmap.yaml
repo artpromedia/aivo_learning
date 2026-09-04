@@ -4,58 +4,58 @@ metadata:
   name: aivo-enterprise-flags
   labels:
     app.kubernetes.io/part-of: aivo-enterprise
-# Every value states the implemented reality of its workflow — there are no
+# Every value states the implemented reality of its workflow. There are no
 # "until the sprint lands" placeholders. ON flags have live consumers with a
 # tested disabled path (each is a real kill-switch); the two OFF flags are
 # certification-gated, not unbuilt:
-#   - ADVANCED_CONTENT_GENERATORS: ON — subject-brain enrichment for all 14
+#   - ADVANCED_CONTENT_GENERATORS: ON, subject-brain enrichment for all 14
 #     tutor brains; call sites fall back to legacy generation on error.
-#   - RESPONSIBLE_AI_GUARDRAILS: ON — responsible-ai-svc evaluates every
+#   - RESPONSIBLE_AI_GUARDRAILS: ON, responsible-ai-svc evaluates every
 #     tutor chat/homework output; production runs policyMode=block.
-#   - DATA_GOVERNANCE_CENTER: ON — parent DSAR export/deletion fan-out.
-#   - SIS_SYNC: ON — OneRoster CSV/REST + Clever/ClassLink connectors,
+#   - DATA_GOVERNANCE_CENTER: ON, parent DSAR export/deletion fan-out.
+#   - SIS_SYNC: ON, OneRoster CSV/REST + Clever/ClassLink connectors,
 #     reconciliation pipeline and import jobs in integration-svc; OFF answers
 #     409 feature_disabled on the sync-triggering routes.
-#   - LTI_13: ON — OIDC login-init, launch (nonce replay-protected), deep
+#   - LTI_13: ON, OIDC login-init, launch (nonce replay-protected), deep
 #     linking, AGS, NRPS, token endpoint and JWKS publish in integration-svc;
 #     OFF answers 409 on the protocol legs.
-#   - PROBLEM_SESSION_LEDGER: ON — learning/tutor/assessment writers persist
+#   - PROBLEM_SESSION_LEDGER: ON, learning/tutor/assessment writers persist
 #     attempts; OFF is a tested no-op at every writer.
-#   - TUTOR_SURFACE_PROTOCOL: ON — ai-svc emits the structured surface
+#   - TUTOR_SURFACE_PROTOCOL: ON, ai-svc emits the structured surface
 #     protocol validated by @aivo/tutor-surface-protocol; OFF yields plain
 #     text (web rendering handles both).
-#   - PROFILE_RECOMMENDATIONS_V2: ON — signal emitters + recommendation-svc
+#   - PROFILE_RECOMMENDATIONS_V2: ON, signal emitters + recommendation-svc
 #     candidate/approval pipeline + parent approval UI; OFF: emitters no-op.
-#   - DISTRICT_ENTERPRISE_MODE: ON — the district lifecycle surface in
+#   - DISTRICT_ENTERPRISE_MODE: ON, the district lifecycle surface in
 #     tenant-svc (OFF answers 409 feature_disabled) and the admin-svc
 #     district/school reporting suite (OFF answers a typed 503
 #     feature_disabled; routes stay registered). KILL SWITCH; districts are
 #     GA: ABSENT resolves enabled, an INVALID value fails admin-svc
-#     readiness closed. This key must stay declared here — admin-svc /ready
+#     readiness closed. This key must stay declared here: admin-svc /ready
 #     treats its presence as proof this map actually mounted (the 2026-08
 #     /admin outage was this map never reaching the Helm-deployed admin-svc
 #     pods). Keep in lockstep with infra/k8s/web/base/feature-flags-
 #     configmap.yaml (scripts/ci/check-flag-parity.mjs enforces it).
-#   - DELEGATED_ADMIN_RBAC_V2: ON — normalized scoped grants + static role
+#   - DELEGATED_ADMIN_RBAC_V2: ON, normalized scoped grants + static role
 #     matrix union enforced in identity-svc; OFF preserves coarse role
 #     gating (both paths tested).
-#   - SELF_REGULATION_HUB: ON — ai-svc homework vision hand-off to
+#   - SELF_REGULATION_HUB: ON, ai-svc homework vision hand-off to
 #     homework-svc focus/step-engine; OFF skips the hand-off.
-#   - ADAPTIVE_BASELINE_V2: ON — the production onboarding baseline
+#   - ADAPTIVE_BASELINE_V2: ON, the production onboarding baseline
 #     (assessment-svc); OFF answers 503 and web falls back to the legacy
 #     local baseline.
-#   - TUTOR_AGENTIC_MODE: OFF — certification-held: boot verification
+#   - TUTOR_AGENTIC_MODE: OFF. Certification-held: boot verification
 #     refuses to enable it without a sealed scorecard bound to the exact
 #     running image digests (docs/quality/agent-certification.md). Flip only
 #     after agent-certification.yml produces a certified artifact for the
 #     deployed digests.
-#   - GENERATED_LESSONS: OFF — back-compat KILL SWITCH for the lesson
+#   - GENERATED_LESSONS: OFF. Back-compat KILL SWITCH for the lesson
 #     script pipeline: an explicit false forces AIVO_LESSON_SCRIPT_MODE to
 #     authored_only regardless of the mode value (one flip stops all
 #     generation; it never turns an llm mode on by itself). The real
 #     enablement mechanism is AIVO_LESSON_SCRIPT_MODE below, which is
 #     certification-gated at boot.
-#   - MONITOR_AGENTIC_MODE: OFF — scorecard-held: the agentic Main Brain
+#   - MONITOR_AGENTIC_MODE: OFF. Scorecard-held: the agentic Main Brain
 #     monitor stays off (and shadow-limited even when on) until a passing
 #     production scorecard for monitor-agent@<version> lands in
 #     model_scorecards; the deterministic monitor is the availability floor.
@@ -86,7 +86,7 @@ data:
   AIVO_FEATURE_BASELINE_LLM_PERSONALIZATION: "true"
   # Back-compat kill switch for LLM lesson scripts: an explicit false forces
   # AIVO_LESSON_SCRIPT_MODE to authored_only regardless of the mode value.
-  # It never enables generation by itself — AIVO_LESSON_SCRIPT_MODE (below)
+  # It never enables generation by itself: AIVO_LESSON_SCRIPT_MODE (below)
   # is the enablement mechanism, and IT is certification-gated at boot.
   AIVO_FEATURE_GENERATED_LESSONS: "false"
   # LLM Lesson Shell source mode (ADR 0014 Decision 6):
@@ -95,8 +95,8 @@ data:
   # generated-lesson scorecard (docs/quality/generated-lesson-scorecard.
   # schema.json) is mounted (LESSON_SCORECARD_PATH) and bound to the exact
   # running image digest (LESSON_IMAGE_DIGEST), prompt version, and model
-  # policy. NO certified scorecard exists yet — no live generated-lesson
-  # eval has run — so production stays authored_only until a real eval run
+  # policy. NO certified scorecard exists yet, no live generated-lesson
+  # eval has run, so production stays authored_only until a real eval run
   # seals one (verify with pnpm lesson:eval:verify). Do not flip this by
   # hand; a breach of safety/correctness SLOs rolls back to authored_only.
   AIVO_LESSON_SCRIPT_MODE: "authored_only"
@@ -106,8 +106,8 @@ data:
   # assessment-generation scorecard (docs/quality/assessment-generation-
   # scorecard.schema.json) is mounted (ASSESSMENT_SCORECARD_PATH) and bound
   # to the exact running image digest (ASSESSMENT_IMAGE_DIGEST), presentation
-  # prompt version, and model policy. NO certified scorecard exists yet — no
-  # live assessment-generation eval has run — so production stays
+  # prompt version, and model policy. NO certified scorecard exists yet, no
+  # live assessment-generation eval has run, so production stays
   # reviewed_bank (the deterministic default; every serve still writes a
   # provenance instance row + assessment.item.source_served event). Verify a
   # candidate scorecard with pnpm assessment:eval:verify before flipping.
@@ -115,7 +115,7 @@ data:
   # Agentic Main Brain monitor: OFF until monitor-agent@<version> holds a
   # passing production scorecard (runtime ceiling is shadow mode even when on).
   AIVO_FEATURE_MONITOR_AGENTIC_MODE: "false"
-  # ── AIVO Focus (add-on) rollout controls — keep in LOCKSTEP with
+  # ── AIVO Focus (add-on) rollout controls. Keep in LOCKSTEP with
   # infra/k8s/web/base/feature-flags-configmap.yaml (the map web pods
   # actually envFrom; scripts/ci/check-web-feature-flags.mjs fails CI when
   # the two maps disagree). Backend consumers (billing-svc Focus rails) read
@@ -124,15 +124,29 @@ data:
   AIVO_FEATURE_FOCUS_IOS_SHIELDS: "false"
   AIVO_FEATURE_FOCUS_ANDROID_PINNING: "false"
   AIVO_FEATURE_FOCUS_MANAGED_ANDROID: "false"
-  # v2 is the shipped Focus session protocol — kill switch, ships true.
+  # v2 is the shipped Focus session protocol: kill switch, ships true.
   AIVO_FEATURE_FOCUS_SESSION_V2_PROTOCOL: "true"
-  # ── Classroom Sync (ADR 0016) — external LMS instructional sync ──────────
+  # ── Classroom Sync (ADR 0016) · external LMS instructional sync ─────────
   # Dark launch: schema + code ship with every gate OFF. Flip per the rollout
   # order in docs/integrations/classroom-sync-operations.md.
   AIVO_FEATURE_CLASSROOM_SYNC: "false"
   AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS: "false"
   AIVO_FEATURE_CLASSROOM_SYNC_FOCUS: "false"
   AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS: "false"
+  # ── Syllabus Sync + Holiday Learning (design handoff S0–S6) ──────────────
+  # curriculumTargetV2 is a KILL SWITCH (default TRUE: the canonical
+  # instructional target IS the shipped Lesson Shell path); the surface
+  # flags dark-launch per docs/curriculum-sync-holiday-learning/rollout.md.
+  AIVO_FEATURE_CURRICULUM_TARGET_V2: "true"
+  AIVO_FEATURE_WHY_LESSON_PANEL: "false"
+  AIVO_FEATURE_HOLIDAY_PLANS: "false"
+  AIVO_FEATURE_DISTRICT_READINESS_CENTER: "false"
+  AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW: "false"
+  # Planning Assistant program (dark launch; kill switches derive as
+  # AIVO_KILL_<NAME> and are honored by the base resolver).
+  AIVO_FEATURE_PLANNING_ASSISTANT: "false"
+  AIVO_FEATURE_SYLLABUS_ASSISTANT: "false"
+  AIVO_FEATURE_HOLIDAY_LEARNING_ASSISTANT: "false"
   # ── Personalized Lesson Explainer (ADR 0017) ─────────────────────────────
   # Dark launch: OFF until evaluation and operational readiness complete
   # (docs/personalized-lesson-explainer.md §rollout). Incident control:
@@ -142,6 +156,25 @@ data:
   # Pilot-only per-session asset rows (deletion/retention isolation);
   # capped by AIVO_EXPLAINER_SESSION_UNIQUE_DAILY_CAP (default 1000).
   AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS: "false"
+  # Storyboard explainer pilot gate. Enablement is an OR with
+  # AIVO_FEATURE_LESSON_EXPLAINERS above, so flipping this alone opens the
+  # pilot cohort without moving the GA flag; both kills still win
+  # (AIVO_KILL_LESSON_EXPLAINERS, AIVO_KILL_LESSON_EXPLAINER_STORYBOARD_PILOT).
+  # Keep in LOCKSTEP with infra/k8s/web/base/feature-flags-configmap.yaml
+  # (scripts/ci/check-flag-parity.mjs enforces it).
+  AIVO_FEATURE_LESSON_EXPLAINER_STORYBOARD_PILOT: "false"
+  # ── Household multi-learner billing (design handoff 01–09) ───────────────
+  # Graduated additional-learner discount ladder (household-graduated.v3:
+  # paid positions 1/2/3/4/5+ → 0/15/25/35/40%), consumed by billing-svc
+  # (householdDiscountPolicyEnabled). Dark launch: OFF until the migration
+  # dry-run report is clean and the rollout flips this value. OFF is a safe
+  # hold, never a teardown — every learner keeps an individually attributable
+  # subscription, every paid position prices at list (0% off) under the
+  # auditable household-flat-list.v1 ledger version, and entitlements never
+  # read discount state. In dev/test an ABSENT value resolves ON so the real
+  # ladder is exercised; in production absent resolves OFF (this entry is the
+  # deliberate deploy-state record either way).
+  AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY: "false"
   # The Role Home Framework wave flags (AIVO_FEATURE_HOME_FRAMEWORK_W2..W5)
   # were removed in the W6 cleanup: the recomposed role homes are the only
   # composition, so the flags no longer exist in @aivo/feature-flags.

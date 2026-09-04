@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-tn-tdoe-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Tennessee Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Tennessee Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Tennessee Department of Education / State of Tennessee (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-TN"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.tn.gov/education/districts/academic-standards.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:46Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.tn.gov/education/districts/academic-standards.html",
+    "contentSha256": "82ecba0363d717103aceb8f853e344507bb955b044779e50f56cf23f62d7cb27",
+    "contentLength": 81221,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/82ecba0363d717103aceb8f853e344507bb955b044779e50f56cf23f62d7cb27",
+      "sha256": "82ecba0363d717103aceb8f853e344507bb955b044779e50f56cf23f62d7cb27"
+    },
+    "mediaType": "text/html;charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No copyright or licence statement found in the retrieved page text; state-agency works are not federal public domain and no grant exists",
+    "url": "https://www.tn.gov/education/districts/academic-standards.html",
+    "snapshot": {
+      "sha256": "82ecba0363d717103aceb8f853e344507bb955b044779e50f56cf23f62d7cb27",
+      "retrievedAtUtc": "2026-09-01T22:30:46Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/82ecba0363d717103aceb8f853e344507bb955b044779e50f56cf23f62d7cb27",
+        "sha256": "82ecba0363d717103aceb8f853e344507bb955b044779e50f56cf23f62d7cb27"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.tn.gov/robots.txt",
+      "snapshotSha256": "3348315e79172a5942f995674e050b7fecfe64796ae8ec3f0ea7a6b4f066fb96"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

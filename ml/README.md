@@ -5,34 +5,46 @@ Track B pipelines the charter names: licensed corpus, deduplication and
 contamination controls, tokenizer, architecture configs, distributed
 pretraining with checkpointing and recovery, and distillation.
 
-## Status: no model has been trained
+## Status: only a TOY CPU proof artifact exists — no production model
 
-This is the first thing to read, and it is deliberately at the top.
+This is the first thing to read, and it is deliberately at the top. The
+machine-readable source of truth is
+[`docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json`](../docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json),
+enforced by `pnpm audit:model-program-truth`.
 
-**Nothing in this repository has been trained.** There is no AIVO model
-artifact, no checkpoint, no scorecard derived from one. What exists is the
-pipeline — real, runnable, tested code — exercised on tiny CPU models and
-synthetic fixtures. Specifically:
+**No production-grade AIVO model exists.** One REAL but TOY artifact does:
+`ml/artifacts/aivo-educore-v0.1.0/` — a from-scratch (track-b) decoder
+trained on **CPU** on a tiny real corpus (vocab 640, ~1.6M tokens), with
+signed HMAC receipts for pretrain and SFT and an honest loss history. It
+proves the training/receipt/export machinery end-to-end; it proves **nothing**
+about educational quality, safety, or GPU/production readiness. Its scorecard
+**revision 2** (CC-04, 2026-09-01) executes all 14 evaluation categories on
+CPU — 10 pass mechanically, the 4 pedagogical categories fail, 0 `not_run` —
+which proves the evaluation *harness*, not the model (revision 1 had crashed
+on every category; see `artifacts/aivo-educore-v0.1.0/CORRECTION.md`).
+Specifically:
 
 | Claim | Status |
 | --- | --- |
-| Pipeline code exists and runs | **Yes** — 170 tests |
+| Pipeline code exists and runs | **Yes** — tests green |
 | Training loop learns on a real objective | **Yes** — on toy data, on CPU |
 | Recovery resumes rather than restarts | **Yes** — tested |
 | Distributed harness wired for `torchrun` | **Yes** — untested above world_size 1 |
-| A licensed corpus has been assembled | **No** |
-| A tokenizer has been trained on real corpus | **No** |
-| A model has been pretrained | **No** |
-| A model has been distilled | **No** |
-| Anything is servable by model-serving-svc | **No** |
+| A licensed **production-scale** corpus has been assembled | **No** — only a tiny real corpus for the toy run |
+| A tokenizer has been trained on a real corpus | **Yes (toy)** — vocab 640, 3072 docs |
+| A model has been pretrained | **Yes (toy CPU)** — `aivo-educore-v0.1.0`, from scratch |
+| A **production-grade** model has been trained | **No** — requires real GPUs (BLOCKED_REAL_ENV) |
+| The eval harness executes every category without runner errors | **Yes (toy CPU)** — scorecard `sc-aivo-educore-0.1.0-cpu-real-data-r2`: 14/14 executed, 10 passed / 4 failed / 0 `not_run`; pinned by `tests/test_eval_all_categories.py` |
+| A baseline evaluation has produced real results | **No** — the toy-scale harness run above is not a baseline (local CPU process, no container image, ~1.4M params); BLOCKED_REAL_ENV until a production-grade artifact is evaluated on real GPUs |
+| Anything is servable by model-serving-svc | **No** — no active traffic-stage binding |
 
-The hosted-provider exit (GL-A8-2) depends on trained models, so it stays
-open. The routing switch is in place to flip per model as they qualify;
-none qualify, because none exist.
+The hosted-provider exit (GL-A8-2) depends on production-grade trained
+models, so it stays open. The routing switch is in place to flip per model
+as they qualify; none qualify, because no production-grade model exists.
 
-Running the pipeline at scale needs a licensed corpus, GPU capacity and
-weeks of wall-clock. That is a program, not a commit, and this package is
-the part of it that can be written and verified in advance.
+Running the pipeline at production scale needs a licensed corpus, GPU
+capacity and weeks of wall-clock. That is a program, not a commit, and this
+package is the part of it that can be written and verified in advance.
 
 ## Why the gates are the interesting part
 
@@ -85,6 +97,9 @@ src/aivo_ml/
   training/quantize.py      dynamic int8 + measured cost report
   tokenizer/manifest_tokenizer.py  tokenizer↔manifest digest binding
   evals/                    versioned edu eval suites + scorecards
+  evals/generation.py       typed forward-output adapter + bounded greedy
+                            generation (CC-04; the eval runner's ONLY model path)
+  evals/assets.py           content-addressed eval-asset supply (fail-closed)
   export.py                 content-addressed, tamper-refusing bundles
   runtime.py                minimal HTTP runtime (version-attributed)
   campaign.py               training-campaign runner (claims from

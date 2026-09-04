@@ -1,0 +1,76 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "publisher-x-grant-2024",
+  "version": "agreement-2024",
+  "level": "collection",
+  "title": "Publisher X licensed corpus (agreement expired)",
+  "authority": {
+    "name": "Publisher X (fixture)",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "Fixture Rights Owner (synthetic)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://fixture.example.invalid/collection",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/publisher-x",
+    "etag": "\"fx-publishe\"",
+    "contentSha256": "604296be6cc8119a81ab6a0c970ed9d98923ebdedd31ecb089d4f5b321f5b58a",
+    "contentLength": 4096,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/publisher-x",
+      "sha256": "0fbff1569703dfc77faaf378a787bdcc9686a8fe8488f84949e2da722bee7cf9"
+    }
+  },
+  "licence": {
+    "identifier": "commercial-grant",
+    "name": "Publisher X agreement",
+    "url": "https://fixture.example.invalid/agreements/x-2024",
+    "snapshot": {
+      "sha256": "7954a1ed55bf44dc6a826dad9cc3ce560418d730105417398f07f51f54501893",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/x-2024",
+        "sha256": "eae6a4472a1ee3aea07979b3ab044afe1650d130a7ae3a0cbc9469e9977c0c7a"
+      }
+    },
+    "termsEffectiveFrom": "2024-01-01",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "prohibited",
+    "attribution": "not_required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc"
+    },
+    "agreementReference": "AGR-X-2024-001",
+    "termsEffectiveUntil": "2025-12-31"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-23",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.redistribution_prohibited",
+      "terms.expired"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

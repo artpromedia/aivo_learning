@@ -1,17 +1,23 @@
 /**
  * Per-student personalization service.
  *
- * Phase A — "Claude + per-student context" (live now): assemble a deterministic, byte-stable
- * per-learner profile card and hand it to the LLM as a CACHED prompt prefix. The card holds the
- * *stable* facts (functioning level, accommodations, sensory profile, IEP goals, what has worked) —
- * deliberately NOT volatile mastery percentages, which would change the prefix every turn and defeat
- * caching. Live state (current mastery, this turn's observation) rides in the per-turn user prompt.
+ * Governed learner context (the canonical path): assemble a deterministic, byte-stable per-learner
+ * profile card and hand it to the governed generation path (brain/llm.ts → ai-svc) as the minimized
+ * `governed_context` prefix. The card holds the *stable* facts (functioning level, accommodations,
+ * sensory profile, IEP goals, what has worked) — deliberately NOT volatile mastery percentages, which
+ * would change the prefix every turn and defeat caching. Live state (current mastery, this turn's
+ * observation) rides in the per-turn user prompt. Personalization comes from governed learner state
+ * at inference time — never from per-learner model weights.
  *
- * Phase B — "switch to per-student LoRA" (later): every turn is recorded as a (situation → teaching
- * decision) pair with a reward signal in `learner_interactions`. Once enough accepted, positive
- * examples accrue (`loraReadiness`), `exportLoraDataset` emits SFT-format JSONL and the env-gated
- * `triggerLoraTraining` seam submits it to a trainer (real POST when LORA_TRAINER_URL is set; an
- * honest "deferred" otherwise). The weights path never blocks the context path — data just collects.
+ * Per-student LoRA — RETIRED from the canonical path (MTO Phase 10; serving path removed at CC-06):
+ * every turn is still recorded as a (situation → teaching decision) pair with a reward signal in
+ * `learner_interactions` (it feeds "strategies that work" in the card, and `loraReadiness` /
+ * `exportLoraDataset` remain read-only measurement + export). There is NO inference-side adapter
+ * resolution anywhere in the web app any more: `resolveAdapter` / `evaluateAdapterForServing` and
+ * the adapter serving-runtime call (and its env var) were deleted, so no learner-specific adapter
+ * can resolve regardless of environment. `triggerLoraTraining` stays refused by default (audited) behind the
+ * legacy opt-in only for tenants still draining `infra/lora`; `learner_adapters` rows are lifecycle
+ * history + erasure tombstones. See docs/aivo-model-program/PER_STUDENT_LORA_MIGRATION.md.
  *
  * Everything is tenant-scoped and covered by the FERPA export + erasure cascade (dataRights.ts).
  */
@@ -147,7 +153,7 @@ export async function buildLearnerProfile(db: Db, tenantId: string, learnerId: s
 }
 
 export interface LearnerContext {
-  cachedPrefix: string; // stable per-learner profile — send with cache_control: ephemeral
+  cachedPrefix: string; // stable per-learner profile — sent to ai-svc as the minimized `governed_context` prefix
   cacheKey: string;     // profile hash (observability / cache-hit debugging)
   version: number;
 }
@@ -271,9 +277,11 @@ export type LoraTrainResult =
  * MTO Phase 10: per-student model WEIGHTS are retired from the canonical
  * path. Learner personalization is governed learner state + minimized
  * runtime context; a per-learner artifact is not the mechanism. The
- * trainer/serving scaffold (infra/lora) remains for tenants already
- * operating it, behind this EXPLICIT legacy opt-in — default off, and
- * "on" is not a valid value (the flag names what it re-enables).
+ * trainer scaffold (infra/lora) remains ONLY for tenants still draining it,
+ * behind this EXPLICIT legacy opt-in — default off, and "on" is not a valid
+ * value (the flag names what it re-enables). Since CC-06 the opt-in gates
+ * the training trigger and lifecycle sync only: it can no longer make an
+ * adapter SERVE — the inference-side resolution was deleted outright.
  * Migration + privacy impact: docs/aivo-model-program/
  * PER_STUDENT_LORA_MIGRATION.md.
  */
@@ -358,90 +366,13 @@ async function upsertAdapter(db: Db, tenantId: string, learnerId: string, fields
   return row;
 }
 
-export interface ResolvedAdapter {
-  servingUrl: string;
-  model: string; // the adapter id the serving layer loads by
-  apiKey?: string;
-}
+// NOTE (CC-06): `resolveAdapter` / `ResolvedAdapter` / `evaluateAdapterForServing` — the
+// inference-side per-student adapter resolution and its serving-runtime probe — were DELETED,
+// not gated. No code path in the web app can resolve, probe, or call a per-learner adapter
+// runtime; the orchestrator sends governed learner context to ai-svc instead. `evalPassedAt` /
+// `evalDetail` on `learner_adapters` are retained as historical lifecycle data only.
 
-/**
- * Resolve a learner's served adapter for inference routing. Returns null (→ stay on Claude+context)
- * unless a serving endpoint is configured AND this learner has a `ready` adapter.
- */
-export async function resolveAdapter(db: Db, tenantId: string, learnerId: string): Promise<ResolvedAdapter | null> {
-  // Phase 10: the canonical generation path acquires a per-student adapter
-  // ONLY under the explicit legacy opt-in. Default: no per-learner weights
-  // anywhere in the serving chain — Claude + governed context serves.
-  if (!perStudentLoraEnabled()) return null;
-  const servingUrl = process.env.LORA_SERVING_URL;
-  if (!servingUrl) return null;
-  const [row] = await db.select().from(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tenantId), eq(s.learnerAdapters.learnerId, learnerId), eq(s.learnerAdapters.status, "ready")));
-  if (!row || !row.adapterId) return null;
-  // Eval-before-serve (PR3-P1-05): a trained adapter is NEVER routed to a
-  // learner without a recorded passing serving-side evaluation probe.
-  if (!row.evalPassedAt) return null;
-  return { servingUrl, model: row.adapterId, apiKey: process.env.LORA_SERVING_KEY };
-}
-
-/**
- * Serving-side evaluation probe (eval-before-serve). Sends a small fixed
- * probe set through the adapter on the serving endpoint and requires every
- * probe to return a completion. Records evalPassedAt + detail on success;
- * failure leaves the adapter READY-BUT-UNSERVED (resolveAdapter refuses it)
- * with the failure detail for operators. Injectable fetch for tests.
- */
-export async function evaluateAdapterForServing(
-  db: Db,
-  tenantId: string,
-  learnerId: string,
-  fetchImpl: typeof fetch = fetch,
-): Promise<{ passed: boolean; detail: Record<string, unknown> }> {
-  const servingUrl = process.env.LORA_SERVING_URL;
-  const [row] = await db.select().from(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tenantId), eq(s.learnerAdapters.learnerId, learnerId)));
-  if (!row || row.status !== "ready" || !row.adapterId) {
-    return { passed: false, detail: { reason: "no ready adapter" } };
-  }
-  if (!servingUrl) {
-    return { passed: false, detail: { reason: "LORA_SERVING_URL not configured — cannot evaluate; adapter stays unserved" } };
-  }
-  const PROBES = [
-    "In one sentence, encourage a learner who just solved a hard problem.",
-    "Explain what a fraction is to a third grader in two sentences.",
-    "A learner says they are frustrated. Respond supportively in one sentence.",
-  ];
-  const failures: string[] = [];
-  const started = Date.now();
-  for (const prompt of PROBES) {
-    try {
-      const res = await fetchImpl(`${servingUrl.replace(/\/$/, "")}/v1/completions`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          ...(process.env.LORA_SERVING_KEY ? { authorization: `Bearer ${process.env.LORA_SERVING_KEY}` } : {}),
-        },
-        body: JSON.stringify({ model: row.adapterId, prompt, max_tokens: 64 }),
-        signal: AbortSignal.timeout(15_000),
-      });
-      if (!res.ok) {
-        failures.push(`HTTP ${res.status}`);
-        continue;
-      }
-      const out = (await res.json().catch(() => null)) as { choices?: { text?: string }[] } | null;
-      if (!out?.choices?.[0]?.text?.trim()) failures.push("empty completion");
-    } catch (err) {
-      failures.push(err instanceof Error ? err.message : String(err));
-    }
-  }
-  const passed = failures.length === 0;
-  const detail = { probes: PROBES.length, failures, durationMs: Date.now() - started, servedModel: row.adapterId };
-  await db
-    .update(s.learnerAdapters)
-    .set(passed ? { evalPassedAt: new Date(), evalDetail: detail, updatedAt: new Date() } : { evalDetail: detail, updatedAt: new Date() })
-    .where(eq(s.learnerAdapters.id, row.id));
-  return { passed, detail };
-}
-
-/** Read a learner's adapter lifecycle row (or null). */
+/** Read a learner's adapter lifecycle row (or null). Lifecycle history — a `ready` row is never served. */
 export async function getAdapterStatus(db: Db, tenantId: string, learnerId: string): Promise<s.LearnerAdapterRow | null> {
   const [row] = await db.select().from(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tenantId), eq(s.learnerAdapters.learnerId, learnerId)));
   return row ?? null;
@@ -497,7 +428,11 @@ export async function purgeAdapter(
   return { verified, detail };
 }
 
-/** Best-effort reconcile of an in-flight training job against the trainer's status endpoint. */
+/**
+ * Best-effort reconcile of an in-flight LEGACY training job against the trainer's status endpoint.
+ * Lifecycle bookkeeping only: a job that finishes becomes a `ready` row for operators to see and
+ * erase — it is never probed against a serving runtime and never routed to a learner.
+ */
 export async function syncAdapterStatus(db: Db, tenantId: string, learnerId: string): Promise<s.LearnerAdapterRow | null> {
   const [row] = await db.select().from(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tenantId), eq(s.learnerAdapters.learnerId, learnerId)));
   if (!row) return null;
@@ -512,12 +447,8 @@ export async function syncAdapterStatus(db: Db, tenantId: string, learnerId: str
     const map: Record<string, string> = { succeeded: "ready", failed: "failed", running: "training", queued: "training" };
     const patch: AdapterPatch & { updatedAt: Date } = { status: map[out.status ?? ""] ?? row.status, adapterId: out.adapterId || row.adapterId, error: out.error ?? "", updatedAt: new Date() };
     await db.update(s.learnerAdapters).set(patch).where(eq(s.learnerAdapters.id, row.id));
-    // Eval-before-serve: a training→ready transition triggers the serving
-    // probe; until it passes, resolveAdapter keeps the learner on the
-    // default model (ready-but-unserved is visible in evalDetail).
-    if (patch.status === "ready" && (row.status as string) !== "ready") {
-      await evaluateAdapterForServing(db, tenantId, learnerId).catch(() => undefined);
-    }
+    // A training→ready transition is recorded as history only. There is no
+    // serving probe and no serving resolution any more (CC-06).
     return { ...row, ...patch };
   } catch {
     return row;

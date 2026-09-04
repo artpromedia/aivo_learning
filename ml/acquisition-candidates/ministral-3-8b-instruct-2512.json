@@ -1,0 +1,322 @@
+{
+  "specVersion": 2,
+  "candidateSlug": "ministral-3-8b-instruct-2512",
+  "modelRef": "hf:mistralai/Ministral-3-8B-Instruct-2512",
+  "provider": "huggingface",
+  "revision": "5b26027e7b19eeb4b7352e1fed3926375dd2cb4d",
+  "displayName": "Ministral 3 8B Instruct 2512 (post-trained)",
+  "architectureFamily": "mistral3",
+  "modelType": "multimodal_conditional_generation",
+  "trainingStage": "post_trained",
+  "evaluationTrack": "post_trained_suitability",
+  "parameterCountM": null,
+  "contextLength": null,
+  "tokenizerRef": null,
+  "licenseIdentifier": "unverified",
+  "approvalState": "metadata_unverified",
+  "metadataVerified": false,
+  "notes": [
+    "Intent-only spec: revision, parameter count, context length and tokenizer identity are deliberately null \u2014 captured by acquisition tooling from the immutable snapshot, never asserted here.",
+    "POST-TRAINED checkpoint on the post_trained_suitability track: evaluated for IMMEDIATE tutoring suitability. It is the matching post-trained checkpoint of ministral-3-8b-base-2512 and is NEVER compared against a base-stage candidate as though they represent the same training stage.",
+    "Upstream metadata declares Apache-2.0. That declaration approves NOTHING: license_reviewed requires a legal review of the FROZEN license text captured in the immutable snapshot.",
+    "Suitability conclusions require real model execution against the versioned aivo_ali evaluation suite; without real execution the outcome is BLOCKED_REAL_ENV.",
+    "Acquisition requires an explicit full 40-hex commit sha; 'main'/'latest'/tags/short shas are refused by policy before any byte moves.",
+    "CC-29: tokenizer_config.json at the pinned revision declares tokenizer_class TokenizersBackend (transformers v5 generic fast tokenizer over the `tokenizers` library) and NO chat_template key; the chat template ships only as chat_template.jinja, which the runtime file set refuses and acquisition therefore does not acquire. The post-trained suitability leg serves this candidate through vLLM `--tokenizer-mode mistral` over the acquired tekken.json; the HF apply_chat_template path is unavailable in the snapshot. TokenizersBackend was added to the reviewed tokenizer-class set (it is a stock class, no custom code).",
+    "CC-29: config.json declares transformers_version 5.0.0.dev0; the pinned runtime image must satisfy it (and 4.57.0.dev0 for the Qwen3.5 candidates) for the comparison to be identical."
+  ],
+  "revisionProvenance": {
+    "resolvedFrom": "https://huggingface.co/api/models/mistralai/Ministral-3-8B-Instruct-2512",
+    "resolvedAt": "2026-08-28",
+    "method": "HEAD commit sha reported by the Hugging Face model API",
+    "note": "Resolved from the live registry, never hand-written. This pins WHICH bytes acquisition will fetch; it asserts nothing about license, safety or quality. The snapshot digest, parameter count, context length and tokenizer identity are still captured from the acquired bytes, and the approval ladder is unchanged: this record remains metadata_unverified."
+  },
+  "upstreamDeclaredLicense": "apache-2.0",
+  "upstreamGated": false,
+  "architectureFamilyProvenance": {
+    "resolvedFrom": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512/raw/main/config.json",
+    "resolvedAt": "2026-08-28",
+    "declaredModelType": "mistral3",
+    "architectures": [
+      "Mistral3ForConditionalGeneration"
+    ],
+    "correctedFrom": "ministral_3",
+    "note": "The record previously asserted a hand-chosen family name that no checkpoint declares. architectureFamily must equal the `model_type` in the checkpoint's own config.json, because that is the key the QLoRA target-module map is looked up by."
+  },
+  "modelTypeProvenance": {
+    "correctedFrom": "dense_causal_lm",
+    "resolvedFrom": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512/raw/5b26027e7b19eeb4b7352e1fed3926375dd2cb4d/config.json",
+    "resolvedAt": "2026-09-02",
+    "note": "CC-29: config.json at the pinned revision declares vision_config (Mistral3ForConditionalGeneration, pixtral vision tower); the record asserted a text-only decoder."
+  },
+  "upstreamWeightFormat": "fp8_e4m3-static-activation",
+  "upstreamWeightFormatProvenance": {
+    "resolvedFrom": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512/raw/5b26027e7b19eeb4b7352e1fed3926375dd2cb4d/config.json",
+    "resolvedAt": "2026-09-02",
+    "note": "CC-29: config.json carries quantization_config {quant_method: fp8, activation_scheme: static, modules_to_not_convert: [lm_head, model.multi_modal_projector, model.vision_tower]}; params.json carries quantization {qformat_weight: fp8_e4m3, qscheme_act: TENSOR}; the safetensors index lists 238 weight_scale_inv tensors and the hub reports 7.42B F8_E4M3 + 1.50B BF16 parameters. Mistral publishes the 2512 Instruct checkpoints ONLY in FP8. Consequences recorded in the bake-off plan: the 'bf16' precision variant of this candidate is a DEQUANTIZED form, 'int8' is a second quantization of an fp8 checkpoint, and an A100 (sm80) has no native FP8 kernels \u2014 the kernel path actually used must be recorded with every measurement, and base-vs-instruct comparisons for this family are bf16-vs-fp8 by construction."
+  },
+  "pairedCandidate": "ministral-3-8b-base-2512",
+  "upstreamRecheck": {
+    "recheckVersion": "1.0.0",
+    "recheckedAtUtc": "2026-09-02T07:33:47Z",
+    "pinnedRevision": "5b26027e7b19eeb4b7352e1fed3926375dd2cb4d",
+    "headCommitAtRecheck": "5b26027e7b19eeb4b7352e1fed3926375dd2cb4d",
+    "pinnedRevisionIsHead": true,
+    "gated": false,
+    "upstreamDeclaredLicense": "apache-2.0",
+    "upstreamLicenseLink": null,
+    "safetensorsParameterTotal": 8918026716,
+    "safetensorsParameters": {
+      "BF16": 1502496768,
+      "F8_E4M3": 7415529472
+    },
+    "weightsDownloaded": false,
+    "fileManifestPinned": [
+      {
+        "path": ".gitattributes",
+        "byteSize": 1618,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "0d4cb185280917cac60ef7195f2a6250b2b90d83",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "README.md",
+        "byteSize": 20311,
+        "sha256": "2f37208c16b180cfcc12f94c1a61dd720c5d8106ec3802d7e20c6818dcde5044",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "97ec6d4d889b0a9f28e167a02540268de953b964",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "SYSTEM_PROMPT.txt",
+        "byteSize": 2361,
+        "sha256": "0a735af35f974ddfc9fc87c6cb64ee096e833a22deeba131b84463d7efc23544",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "da078c6086b8f368c371b05670a6741942bd7b32",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "chat_template.jinja",
+        "byteSize": 11912,
+        "sha256": "74eeb55fd3341286ec3fd44e902b7120721acc81cd394e96b431f85e93a1ea56",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "53d9d80c00c32bcf67ff5f66f85203cfd4f7a696",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "config.json",
+        "byteSize": 1903,
+        "sha256": "196c38570bb4bc8168a59cc0189c9a9b9974be8dcca6b46dfc109dbd250c01aa",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "36213937e8136752ee35c1b82f0b254cf99c104d",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "consolidated.safetensors",
+        "byteSize": 10420633176,
+        "sha256": "ab5e41c341ac8331e653f572218e6bf29082b2360c0207c1f84d9a3c963b27fe",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "89fc0a061ac1e3fa8c970d4ba87032f1626bc70c",
+        "lfsSize": 10420633176,
+        "policyDisposition": "redundant-not-acquired"
+      },
+      {
+        "path": "generation_config.json",
+        "byteSize": 131,
+        "sha256": "e0923390059f84a9180b00e5501778acc45ea9856cd7f2fd68208b360927c677",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "add11cbc06647495098ee6dd5c9cbc96841a445a",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "model-00001-of-00003.safetensors",
+        "byteSize": 4983094790,
+        "sha256": "5a4d6e02534a2a10ce9b54ee1d91020617429d348f09de4cf912bcae362a9fc9",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "b30a8afceecef277395bdba1b4e7ef96b1e18eaa",
+        "lfsSize": 4983094790,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "model-00002-of-00003.safetensors",
+        "byteSize": 4992892530,
+        "sha256": "ca3b3df6c15e1f1e19977b1bb3e1bb8ec77798c2687f0dd87337b0737002f619",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "8df3c4f0c31ceb8a058514a187aa0933c81f24b9",
+        "lfsSize": 4992892530,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "model-00003-of-00003.safetensors",
+        "byteSize": 444667504,
+        "sha256": "ee2a5e33fe9dfdc8c013aa856fbafcb1bb9b4168f96ddef9484baa23adcb5d35",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "4022c7d90e4ec4ef368dfd660e708ab863e685e2",
+        "lfsSize": 444667504,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "model.safetensors.index.json",
+        "byteSize": 103195,
+        "sha256": "91360719f4ce9383f46bb5750cd0b8cb4aec070dd8804c11ed94585a9924409b",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "74e4b50cb153a75aea5d9b3dc4a3388a9ffdabaa",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "params.json",
+        "byteSize": 1185,
+        "sha256": "3d7e9a056d06e624e5b2fa81c74c4c58640cd8449f4f864c5da8133118a0b96d",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "e92c37e9d6645e9fe0f031a29d90a82e8950acf7",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "processor_config.json",
+        "byteSize": 976,
+        "sha256": "ece2373c2ae391bce18785a1810543bc6173a1f28b6767cffab2c35dbea5f002",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "a37d728b12fd27ac60a437894bd51de83449bf30",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "tekken.json",
+        "byteSize": 16753784,
+        "sha256": "600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "c55fbb6fb6cf3cd29569533c9109ced0a30ffc42",
+        "lfsSize": 16753784,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "tokenizer.json",
+        "byteSize": 17077420,
+        "sha256": "99cf274236c60277fcfad861a5a1007518687ad06ba8938760f50b55ffa0b1ef",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "7f700173e5369842fed6db9a8c727106b2917a41",
+        "lfsSize": 17077420,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "tokenizer_config.json",
+        "byteSize": 21177,
+        "sha256": "4a05af595aa11c3436d3b68a616219ae99b303426f708a12b31bc9ce32530728",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "2b58a126f960d39faf6d80a62d24f5f8499c39a1",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      }
+    ],
+    "pinnedManifestDigest": "sha256:5b65a1318e4f724cf142dfa4f99a2b44cbc46b26bf00092b980da66273381fc9",
+    "weightFilesDigestPinned": true,
+    "config": {
+      "available": true,
+      "architectures": [
+        "Mistral3ForConditionalGeneration"
+      ],
+      "modelType": "mistral3",
+      "transformersVersionDeclared": "5.0.0.dev0",
+      "dtype": "bfloat16",
+      "maxPositionEmbeddings": 262144,
+      "numHiddenLayers": 34,
+      "hiddenSize": 4096,
+      "numAttentionHeads": 32,
+      "numKeyValueHeads": 8,
+      "vocabSize": 131072,
+      "ropeType": "yarn",
+      "ropeFactor": 16.0,
+      "ropeOriginalMaxPositionEmbeddings": 16384,
+      "visionConfigPresent": true,
+      "visionModelType": "pixtral",
+      "quantizationConfig": {
+        "quantMethod": "fp8",
+        "activationScheme": "static",
+        "modulesToNotConvert": [
+          "lm_head",
+          "model.multi_modal_projector",
+          "model.vision_tower"
+        ]
+      }
+    },
+    "tokenizer": {
+      "tokenizerClass": "TokenizersBackend",
+      "tokenizerClassReviewed": true,
+      "modelMaxLength": 1000000000000000019884624838656,
+      "chatTemplateLocation": "chat_template.jinja",
+      "chatTemplateFileAcquirableUnderPolicy": false,
+      "chatTemplateIdenticalInBothLocations": null,
+      "mistralNativeTokenizerPresent": true
+    },
+    "safetensorsIndex": {
+      "available": true,
+      "totalSizeBytes": 10420523960,
+      "tensors": 1007,
+      "visionTensors": 222,
+      "weightScaleTensors": 238,
+      "shards": [
+        "model-00001-of-00003.safetensors",
+        "model-00002-of-00003.safetensors",
+        "model-00003-of-00003.safetensors"
+      ],
+      "targetModuleCoverage": {
+        "modelType": "mistral3",
+        "verdict": "full",
+        "targetModuleLeaves": [
+          "down_proj",
+          "gate_proj",
+          "k_proj",
+          "o_proj",
+          "q_proj",
+          "up_proj",
+          "v_proj"
+        ],
+        "languageLayersTotal": 34,
+        "layersWithAttentionTargets": 34,
+        "layersWithoutAttentionTargets": [],
+        "layersWithoutMlpTargets": [],
+        "linearAttentionLayers": [],
+        "unadaptedLanguageProjectionKinds": [],
+        "visionTowerAdapted": false,
+        "visionModulesExcluded": 168,
+        "auxiliaryModulesExcluded": 0,
+        "issues": [],
+        "targetModuleCount": 238
+      }
+    },
+    "license": {
+      "licenseFile": null,
+      "noticeFile": null,
+      "modelCardFrontMatter": {
+        "license": "apache-2.0",
+        "base_model": "",
+        "library_name": "vllm"
+      },
+      "modelCardDeclaresExtraGatedDescription": true,
+      "modelCardLicenseStatements": [
+        "- **Apache 2.0 License**: Open-source license allowing usage and modification for both commercial and non-commercial purposes.",
+        "This model is licensed under the [Apache 2.0 License](https://www.apache.org/licenses/LICENSE-2.0.txt)."
+      ],
+      "licenseRoleSatisfiedBy": "model-card-front-matter-declaration",
+      "modelCardSha256": "2f37208c16b180cfcc12f94c1a61dd720c5d8106ec3802d7e20c6818dcde5044"
+    },
+    "driftFindings": [],
+    "issues": [],
+    "status": "PASS",
+    "paramsJson": {
+      "maxPositionEmbeddings": 262144,
+      "quantization": {
+        "qformat_weight": "fp8_e4m3",
+        "qscheme_act": "TENSOR"
+      }
+    }
+  }
+}

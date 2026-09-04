@@ -1,0 +1,212 @@
+{
+  "$comment": "Golden parser + boilerplate output for a CC-25 fixture. Regenerate ONLY with a reviewed parser/boilerplate change: python ml/tests/fixtures/normalize/build_fixtures.py (test_normalize_parsers / test_normalize_boilerplate pin it).",
+  "rawSha256": "ab81ee0bcf590f95f3de91ce6c5535fbc2e312718f43f4f3db96369dac8642c0",
+  "parserName": "csv-standards",
+  "mediaType": "text/csv",
+  "title": null,
+  "pageCount": null,
+  "beforeTextSha256": "6bb8f3558413a2bfb46ebc4d8874f829fca559f076636d5f076b695e317b62e7",
+  "blocks": [
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "row:2/col:2",
+      "charStart": 0,
+      "charEnd": 24,
+      "text": "Counting and Cardinality",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "row:3/col:2",
+      "charStart": 26,
+      "charEnd": 58,
+      "text": "Count to 20 by ones and by tens.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "row:4/col:2",
+      "charStart": 60,
+      "charEnd": 120,
+      "text": "Count forward from a given number within the known sequence.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "row:4/col:7",
+      "charStart": 122,
+      "charEnd": 154,
+      "text": "Instead of having to begin at 1.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "row:5/col:2",
+      "charStart": 156,
+      "charEnd": 176,
+      "text": "Number and Fractions",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "row:6/col:2",
+      "charStart": 178,
+      "charEnd": 268,
+      "text": "Recognise, find and name a half as one of two equal parts of an object, shape or quantity.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "row:7/col:2",
+      "charStart": 270,
+      "charEnd": 364,
+      "text": "Recognise, find and name a quarter as one of four equal parts of an object, shape or quantity.",
+      "attrs": {}
+    }
+  ],
+  "structuredRecords": [
+    {
+      "code": "FX.M.K.CC",
+      "description": "Counting and Cardinality",
+      "itemPath": "row:2",
+      "textItemPath": "row:2/col:2",
+      "label": null,
+      "grade": "K",
+      "subject": "Mathematics",
+      "strand": "Counting and Cardinality",
+      "parentCode": null,
+      "notes": null,
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": null,
+      "crossReferences": [],
+      "hierarchyPath": [
+        "FX.M.K.CC"
+      ]
+    },
+    {
+      "code": "FX.M.K.CC.1",
+      "description": "Count to 20 by ones and by tens.",
+      "itemPath": "row:3",
+      "textItemPath": "row:3/col:2",
+      "label": null,
+      "grade": "K",
+      "subject": "Mathematics",
+      "strand": "Counting and Cardinality",
+      "parentCode": "FX.M.K.CC",
+      "notes": null,
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": null,
+      "crossReferences": [
+        {
+          "targetCode": "OTHER.K.CC.A.1",
+          "targetAuthorityId": null,
+          "relation": "official",
+          "note": null
+        }
+      ],
+      "hierarchyPath": [
+        "FX.M.K.CC",
+        "FX.M.K.CC.1"
+      ]
+    },
+    {
+      "code": "FX.M.K.CC.2",
+      "description": "Count forward from a given number within the known sequence.",
+      "itemPath": "row:4",
+      "textItemPath": "row:4/col:2",
+      "label": null,
+      "grade": "K",
+      "subject": "Mathematics",
+      "strand": "Counting and Cardinality",
+      "parentCode": "FX.M.K.CC",
+      "notes": "Instead of having to begin at 1.",
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": null,
+      "crossReferences": [],
+      "hierarchyPath": [
+        "FX.M.K.CC",
+        "FX.M.K.CC.2"
+      ]
+    },
+    {
+      "code": "FX.M.1.NF",
+      "description": "Number and Fractions",
+      "itemPath": "row:5",
+      "textItemPath": "row:5/col:2",
+      "label": null,
+      "grade": "1",
+      "subject": "Mathematics",
+      "strand": "Number",
+      "parentCode": null,
+      "notes": null,
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": null,
+      "crossReferences": [],
+      "hierarchyPath": [
+        "FX.M.1.NF"
+      ]
+    },
+    {
+      "code": "FX.M.1.NF.1",
+      "description": "Recognise, find and name a half as one of two equal parts of an object, shape or quantity.",
+      "itemPath": "row:6",
+      "textItemPath": "row:6/col:2",
+      "label": null,
+      "grade": "1",
+      "subject": "Mathematics",
+      "strand": "Number",
+      "parentCode": "FX.M.1.NF",
+      "notes": null,
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": "2029-08-31",
+      "crossReferences": [],
+      "hierarchyPath": [
+        "FX.M.1.NF",
+        "FX.M.1.NF.1"
+      ]
+    },
+    {
+      "code": "FX.M.1.NF.2",
+      "description": "Recognise, find and name a quarter as one of four equal parts of an object, shape or quantity.",
+      "itemPath": "row:7",
+      "textItemPath": "row:7/col:2",
+      "label": null,
+      "grade": null,
+      "subject": "Mathematics",
+      "strand": "Number",
+      "parentCode": "FX.M.1.NF",
+      "notes": null,
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": null,
+      "crossReferences": [],
+      "hierarchyPath": [
+        "FX.M.1.NF",
+        "FX.M.1.NF.2"
+      ]
+    }
+  ],
+  "assetRefs": [],
+  "ocrNeeds": [],
+  "warnings": [],
+  "boilerplate": {
+    "cardLicence": "OGL-UK-3.0",
+    "afterTextSha256": "6bb8f3558413a2bfb46ebc4d8874f829fca559f076636d5f076b695e317b62e7",
+    "keptBlocks": 7,
+    "removals": [],
+    "restores": true
+  }
+}

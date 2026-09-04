@@ -15,13 +15,13 @@ export async function POST() {
   const store = await cookies();
   const challengeToken = store.get(MFA_CHALLENGE_COOKIE)?.value;
   if (!challengeToken) {
-    return NextResponse.json({ error: "Challenge expired. Sign in again." }, { status: 440 });
+    return NextResponse.json({ code: "CHALLENGE_EXPIRED" }, { status: 440 });
   }
 
   const result = await platformWebauthnOptions(challengeToken);
   if (!result.ok) {
     return NextResponse.json(
-      { error: "Could not start passkey verification." },
+      { code: "PASSKEY_START_FAILED" },
       { status: result.status },
     );
   }

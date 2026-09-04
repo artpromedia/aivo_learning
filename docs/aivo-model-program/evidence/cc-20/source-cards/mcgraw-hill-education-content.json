@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "mcgraw-hill-education-content",
+  "version": "terms-2026-09-01",
+  "level": "collection",
+  "title": "NEGATIVE CONTROL — McGraw Hill educational content, eBooks, Connect and test banks: Terms of Use grant only 'a limited, non-exclusive and non-transferable license to access and use the Services ... for your own internal use for educational purposes only' and 'Your use of our Sites does not grant to you a license to any content or materials'; robots.txt disallows Google-Extended; all rights reserved commercial publisher content (proprietary test banks included)",
+  "authority": {
+    "name": "McGraw Hill",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "McGraw Hill LLC and its licensors (all rights reserved)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.mheducation.com/about-us/policy-center/terms-use",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:10Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.mheducation.com/about-us/policy-center/terms-use",
+    "contentSha256": "c1cf1b771692352cf6cdc7ef4e681fc35aaf9d1e57de8190c8f418db93ea1325",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/c1cf1b771692352cf6cdc7ef4e681fc35aaf9d1e57de8190c8f418db93ea1325",
+      "sha256": "c1cf1b771692352cf6cdc7ef4e681fc35aaf9d1e57de8190c8f418db93ea1325"
+    },
+    "contentLength": 303507,
+    "mediaType": "text/html;charset=utf-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "url": "https://www.mheducation.com/about-us/policy-center/terms-use",
+    "snapshot": {
+      "sha256": "c1cf1b771692352cf6cdc7ef4e681fc35aaf9d1e57de8190c8f418db93ea1325",
+      "retrievedAtUtc": "2026-09-01T23:09:10Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/c1cf1b771692352cf6cdc7ef4e681fc35aaf9d1e57de8190c8f418db93ea1325",
+        "sha256": "c1cf1b771692352cf6cdc7ef4e681fc35aaf9d1e57de8190c8f418db93ea1325"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.mheducation.com/robots.txt",
+      "snapshotSha256": "78e2eef37b06afadad4d4178b9f5700d371351b5b0c504e8caef0ae6e20a0c0f",
+      "note": "AI/LLM crawlers disallowed by name: google-extended; AI-crawler-specific rule (Google-Extended) present"
+    },
+    "name": "McGraw Hill Terms of Use (retrieved 2026-09-01): no licence to content; internal educational use only; personal study or research"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_restricted",
+      "robots.unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

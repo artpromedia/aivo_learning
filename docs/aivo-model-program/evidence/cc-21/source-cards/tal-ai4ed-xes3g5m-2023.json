@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "tal-ai4ed-xes3g5m-2023",
+  "version": "github-main-2026-09-01",
+  "level": "collection",
+  "title": "XES3G5M — >5 million interactions from >18,000 third-grade students on ~8,000 mathematics questions (TAL / ai4ed, 2023); includes question text, analysis text, images and RoBERTa embeddings",
+  "authority": {
+    "name": "TAL Education Group — ai4ed research release (GitHub ai4ed/XES3G5M)",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "TAL Education Group (ai4ed)",
+  "jurisdictionPath": [
+    "CN"
+  ],
+  "language": "zh-CN",
+  "sourceUrl": "https://raw.githubusercontent.com/ai4ed/XES3G5M/main/README.md",
+  "assetUrl": "https://raw.githubusercontent.com/ai4ed/XES3G5M/main/LICENSE",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:06:01Z",
+    "httpStatus": 200,
+    "finalUrl": "https://raw.githubusercontent.com/ai4ed/XES3G5M/main/README.md",
+    "contentSha256": "7789ef208959e2fbbd71b19af5435a91801da5bd499a014c5d2e67d0e9958810",
+    "contentLength": 7363,
+    "mediaType": "text/plain",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-21/retrieval/7789ef208959e2fbbd71b19af5435a91801da5bd499a014c5d2e67d0e9958810",
+      "sha256": "7789ef208959e2fbbd71b19af5435a91801da5bd499a014c5d2e67d0e9958810"
+    },
+    "etag": "\"e88650ff89bf54420fe86f898149047acc0e3350ca6d0e63196c4a5a1dfd4d58\""
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "README: 'you agree to the license when you download the data'; repository LICENSE is MIT (2023 ai4ed) for 'the Software' — coverage of the Google-Drive dataset, question text/images and embeddings not established",
+    "url": "https://raw.githubusercontent.com/ai4ed/XES3G5M/main/LICENSE",
+    "snapshot": {
+      "sha256": "07f5cd272dd0c344063a7f6b2cf5aa735ef68ef3af077a377c8f15cb6b487297",
+      "retrievedAtUtc": "2026-09-01T23:06:01Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-21/licence/07f5cd272dd0c344063a7f6b2cf5aa735ef68ef3af077a377c8f15cb6b487297",
+        "sha256": "07f5cd272dd0c344063a7f6b2cf5aa735ef68ef3af077a377c8f15cb6b487297"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "attributionText": "Cite the XES3G5M paper (NeurIPS 2023 Datasets and Benchmarks) as directed in the README.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "github.com page 403 through the session proxy; README/LICENSE read from raw.githubusercontent.com (robots.txt 404); dataset hosted on Google Drive (no terms retrieved).",
+      "url": "https://raw.githubusercontent.com/ai4ed/XES3G5M/main/README.md"
+    }
+  },
+  "privacy": {
+    "childData": "present",
+    "personalData": "possible",
+    "note": "Third-grade children (China); pseudonymous student ids; interaction sequences pre-truncated to 200 and 5-fold split by the publisher (no raw timestamps described). Question/analysis TEXT and IMAGES are commercial-publisher item content (TAL) — free text, quarantine for generative use; RoBERTa embeddings were pretrained on a K-12 platform's exercise data of unverified rights."
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Question content, analysis text, images (metadata/questions.json, images/) and pretrained embedding files — TAL item-bank material of unverified licence; must be excluded from any log-only slice.",
+      "scope": "metadata/questions.json, images/, embeddings/",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-21-discovery-curl/1",
+    "discoveredBy": "CC-21",
+    "extractedAtUtc": "2026-09-01T23:23:19Z",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "privacy.child_data_present",
+      "privacy.personal_data_possible",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

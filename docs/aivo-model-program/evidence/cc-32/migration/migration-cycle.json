@@ -1,0 +1,222 @@
+{
+  "kind": "cc32-migration-cycle/3",
+  "database": "local throwaway PostgreSQL 16: aivo_cc32_kt (primary), aivo_cc32_kt_orm (scenario A1), aivo_cc32_kt_dep (scenario B) \u2014 all dropped and recreated by the script",
+  "journaledMigrationsApplied": 257,
+  "startedAtUtc": "2026-09-02T12:52:00Z",
+  "finishedAtUtc": "2026-09-02T12:52:43Z",
+  "steps": [
+    {
+      "step": "create-throwaway-db (aivo_cc32_kt_orm)",
+      "exit": 0
+    },
+    {
+      "step": "journaled-chain on aivo_cc32_kt_orm (pnpm --filter @aivo/db run db:migrate)",
+      "exit": 0,
+      "tail": [
+        "[db:migrate] migrations applied (or already up-to-date)."
+      ]
+    },
+    {
+      "step": "create-throwaway-db (aivo_cc32_kt)",
+      "exit": 0
+    },
+    {
+      "step": "journaled-chain on aivo_cc32_kt (pnpm --filter @aivo/db run db:migrate)",
+      "exit": 0,
+      "tail": [
+        "[db:migrate] migrations applied (or already up-to-date)."
+      ]
+    },
+    {
+      "step": "up (psql -f 0257)",
+      "exit": 0,
+      "stderr": "tery_observations_shadow_model_guard_trg\" for relation \"mastery_observations\" does not exist, skipping\npsql:packages/db/drizzle/0257_shadow_model_estimates.sql:346: NOTICE:  trigger \"adaptive_next_action_decisions_shadow_only_guard_trg\" for relation \"adaptive_next_action_decisions\" does not exist, skipping\npsql:packages/db/drizzle/0257_shadow_model_estimates.sql:352: NOTICE:  trigger \"adaptive_policy_outcomes_shadow_only_guard_trg\" for relation \"adaptive_policy_outcomes\" does not exist, skipping"
+    },
+    {
+      "step": "up again (idempotent re-apply)",
+      "exit": 0,
+      "stderr": "CE:  relation \"shadow_model_estimates_learner_idx\" already exists, skipping\npsql:packages/db/drizzle/0257_shadow_model_estimates.sql:118: NOTICE:  relation \"shadow_model_estimates_tenant_idx\" already exists, skipping\npsql:packages/db/drizzle/0257_shadow_model_estimates.sql:121: NOTICE:  relation \"shadow_model_estimates_artifact_idx\" already exists, skipping\npsql:packages/db/drizzle/0257_shadow_model_estimates.sql:321: NOTICE:  relation \"shadow_model_estimates_policy_idx\" already exists, skipping"
+    },
+    {
+      "step": "down (psql -f down/0257) while BOTH cluster-wide roles have dependents in another database",
+      "exit": 0,
+      "stderr": "psql:packages/db/drizzle/down/0257_shadow_model_estimates.down.sql:36: NOTICE:  aivo_policy_shadow_writer role drop skipped (insufficient privilege or dependents in another database)\npsql:packages/db/drizzle/down/0257_shadow_model_estimates.down.sql:86: NOTICE:  aivo_kt_shadow_writer role drop skipped (insufficient privilege or dependents in another database)"
+    },
+    {
+      "step": "down again with the roles still alive \u2014 SHIPPED file (expected to FAIL in the CC-33 section: unguarded REVOKE on the dropped table)",
+      "exit": 3,
+      "stderr": "psql:packages/db/drizzle/down/0257_shadow_model_estimates.down.sql:27: ERROR:  relation \"shadow_model_estimates\" does not exist\nCONTEXT:  SQL statement \"REVOKE ALL ON shadow_model_estimates FROM aivo_policy_shadow_writer\"\nPL/pgSQL function inline_code_block line 4 at SQL statement",
+      "expectedExit": "non-zero until CC-33 applies the guard"
+    },
+    {
+      "step": "down again with the roles still alive \u2014 CC-32 section only (idempotent)",
+      "exit": 0,
+      "stderr": "te_replay\" does not exist, skipping\npsql:<scratch>/cc32/probe/0257_down_cc32_section_only.sql:55: NOTICE:  table \"shadow_model_estimates\" does not exist, skipping\npsql:<scratch>/cc32/probe/0257_down_cc32_section_only.sql:57: NOTICE:  function shadow_model_estimate_has_content_key(jsonb) does not exist, skipping"
+    },
+    {
+      "step": "down again with the roles still alive \u2014 scratch copy with the CC-33 to_regclass snippet applied (whole file idempotent)",
+      "exit": 0,
+      "stderr": "te_replay\" does not exist, skipping\npsql:<scratch>/cc32/probe/0257_down_with_cc33_guards.sql:113: NOTICE:  table \"shadow_model_estimates\" does not exist, skipping\npsql:<scratch>/cc32/probe/0257_down_with_cc33_guards.sql:115: NOTICE:  function shadow_model_estimate_has_content_key(jsonb) does not exist, skipping"
+    },
+    {
+      "step": "up again (restore after scenario C)",
+      "exit": 0,
+      "stderr": "ion_decisions_shadow_only_guard_trg\" for relation \"adaptive_next_action_decisions\" does not exist, skipping\npsql:packages/db/drizzle/0257_shadow_model_estimates.sql:352: NOTICE:  trigger \"adaptive_policy_outcomes_shadow_only_guard_trg\" for relation \"adaptive_policy_outcomes\" does not exist, skipping"
+    },
+    {
+      "step": "down with no dependents left (shipped file; roles dropped)",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "step": "up again after down",
+      "exit": 0,
+      "stderr": "tery_observations_shadow_model_guard_trg\" for relation \"mastery_observations\" does not exist, skipping\npsql:packages/db/drizzle/0257_shadow_model_estimates.sql:346: NOTICE:  trigger \"adaptive_next_action_decisions_shadow_only_guard_trg\" for relation \"adaptive_next_action_decisions\" does not exist, skipping\npsql:packages/db/drizzle/0257_shadow_model_estimates.sql:352: NOTICE:  trigger \"adaptive_policy_outcomes_shadow_only_guard_trg\" for relation \"adaptive_policy_outcomes\" does not exist, skipping"
+    }
+  ],
+  "scenarios": {
+    "A1_old_unfiltered_create_all_before_0257 (aivo_cc32_kt_orm)": {
+      "ormCreatedTables": [
+        "shadow_model_estimates"
+      ],
+      "probeOnOrmCreatedLedgerBefore0257": {
+        "available": false,
+        "dialect": "postgresql",
+        "structural": false,
+        "reason": "migration 0257_shadow_model_estimates not fully applied",
+        "missing": [
+          "check:shadow_model_estimates_content_guard_ck",
+          "trigger:shadow_model_estimates.shadow_model_estimates_append_only_trg",
+          "trigger:learner_skill_mastery.learner_skill_mastery_shadow_model_guard_trg",
+          "trigger:mastery_observations.mastery_observations_shadow_model_guard_trg"
+        ],
+        "probed_at_utc": "2026-09-02T12:52:16Z",
+        "migration": "0257_shadow_model_estimates",
+        "extra": {
+          "shadowWriterRole": true
+        }
+      },
+      "psql0257Exit": 0,
+      "psql0257StderrTail": "psql:packages/db/drizzle/0257_shadow_model_estimates.sql:352: NOTICE:  trigger \"adaptive_policy_outcomes_shadow_only_guard_trg\" for relation \"adaptive_policy_outcomes\" does not exist, skipping",
+      "probeAfter0257": {
+        "available": true,
+        "dialect": "postgresql",
+        "structural": true,
+        "reason": "migration 0257 CHECKs and guard triggers present",
+        "missing": [],
+        "probed_at_utc": "2026-09-02T12:52:16Z",
+        "migration": "0257_shadow_model_estimates",
+        "extra": {
+          "shadowWriterRole": true
+        }
+      },
+      "expected": "an ORM-created ledger (now uuid/jsonb + CHECKs, DDL aligned with 0257) is UNAVAILABLE to the seam until 0257 adds the content guard and the guard triggers (missing list names them); 0257 then applies cleanly over it (the reviewer's failure \u2014 has_content_key(json) does not exist \u2014 no longer reproduces) and the probe turns structural. The service itself never runs this create_all (A2).",
+      "ok": true
+    },
+    "A2_new_startup_tables_before_0257 (primary aivo_cc32_kt)": {
+      "ormCreatedTables": [],
+      "ledgerCreatedByService": false,
+      "probeBefore0257": {
+        "available": false,
+        "dialect": "postgresql",
+        "structural": false,
+        "reason": "table-missing:shadow_model_estimates (apply migration 0257_shadow_model_estimates)",
+        "missing": [
+          "table:shadow_model_estimates"
+        ],
+        "probed_at_utc": "2026-09-02T12:52:32Z",
+        "migration": "0257_shadow_model_estimates",
+        "extra": {}
+      },
+      "expected": "no ledger created by the service; probe unavailable (table-missing) \u2192 seam closed (503)",
+      "ok": true
+    },
+    "A3_probe_after_0257": {
+      "probe": {
+        "available": true,
+        "dialect": "postgresql",
+        "structural": true,
+        "reason": "migration 0257 CHECKs and guard triggers present",
+        "missing": [],
+        "probed_at_utc": "2026-09-02T12:52:33Z",
+        "migration": "0257_shadow_model_estimates",
+        "extra": {
+          "shadowWriterRole": true
+        }
+      },
+      "expected": "available, structural (CHECKs + guard triggers present)",
+      "ok": true
+    },
+    "B_roles_with_dependents_in_another_database": {
+      "grantsAfterUp": {
+        "tableGrants": 5,
+        "columnGrants": 117,
+        "roleExistsOnCluster": true
+      },
+      "grantsAfterDown": {
+        "tableGrants": 0,
+        "columnGrants": 0,
+        "roleExistsOnCluster": true
+      },
+      "policyRoleGrantsAfterDown": {
+        "tableGrants": 0,
+        "columnGrants": 0,
+        "roleExistsOnCluster": true
+      },
+      "dropRoleSkippedNotice": true,
+      "S0==S2 (privileges included)": true,
+      "expected": "down exits 0; both roles still exist on the cluster (drops skipped); ZERO grants for either in this database; S0==S2",
+      "ok": true
+    },
+    "C_second_down_with_roles_alive": {
+      "shippedFileSecondDownExit": 3,
+      "shippedFileSecondDownError": "psql:packages/db/drizzle/down/0257_shadow_model_estimates.down.sql:27: ERROR:  relation \"shadow_model_estimates\" does not exist | CONTEXT:  SQL statement \"REVOKE ALL ON shadow_model_estimates FROM aivo_policy_shadow_writer\"",
+      "shippedFileSecondDownFailsInSection": "CC-33",
+      "cc32SectionOnlySecondDownExit": 0,
+      "withCc33SnippetSecondDownExit": 0,
+      "S0==S2 after shipped second down (nothing changed by the failed DO block)": true,
+      "S0==S2 after CC-32-section second down": true,
+      "S0==S2 after snippet-patched second down": true,
+      "expected": "shipped whole file: second down FAILS in the CC-33 section (recorded, not hidden; the failed DO block changes nothing \u2192 schema still S0); CC-32 section alone: exit 0; with the orchestratorActions snippet for CC-33: exit 0 and S0==S2",
+      "ok": true,
+      "shippedFileWholeIdempotent": false
+    },
+    "D_down_without_dependents (roles dropped)": {
+      "grantsAfterDown": {
+        "tableGrants": 0,
+        "columnGrants": 0,
+        "roleExistsOnCluster": false
+      },
+      "otherDatabasesStillDependingOnTheRole": [],
+      "S0==S2b": true,
+      "dropRoleSkippedNotice": false,
+      "expected": "down exits 0; zero grants here; S0==S2b; the cluster-wide role is dropped unless another database on this SHARED local cluster still depends on it (listed, not assumed)",
+      "ok": true
+    }
+  },
+  "schemaSnapshots": {
+    "S0_before_0257": "b2db92fef1185b63349769bcf990aa9797af9a82fab5c2e4fa0a395504ed89ad",
+    "S1_after_up": "bd8de3638ce190288bab9b12dbd1556684f97f5ac7526278dc5977e3a8402b3d",
+    "S1b_after_reapply": "bd8de3638ce190288bab9b12dbd1556684f97f5ac7526278dc5977e3a8402b3d",
+    "S2_after_down_with_role_dependents": "b2db92fef1185b63349769bcf990aa9797af9a82fab5c2e4fa0a395504ed89ad",
+    "S2b_after_second_down": "b2db92fef1185b63349769bcf990aa9797af9a82fab5c2e4fa0a395504ed89ad",
+    "S3_after_up_again": "bd8de3638ce190288bab9b12dbd1556684f97f5ac7526278dc5977e3a8402b3d"
+  },
+  "invariants": {
+    "S0==S2 (down restores the pre-0257 schema INCLUDING privileges, roles with dependents elsewhere)": true,
+    "S0==S2b (down without dependents)": true,
+    "S1==S1b (re-apply is idempotent)": true,
+    "S1==S3 (up after down reproduces the schema)": true,
+    "grants for aivo_kt_shadow_writer in this database after down == 0": true,
+    "mastery-svc startup never creates the ledger": true,
+    "an ORM-created ledger is unavailable to the seam until 0257 (content guard + triggers)": true,
+    "CC-32 section second down (roles alive) is idempotent": true,
+    "whole-file second down (roles alive) is idempotent ONLY with the CC-33 to_regclass snippet applied": true,
+    "down without dependents leaves zero grants": true,
+    "probe proves the ledger after 0257": true
+  },
+  "status": "PASS",
+  "shippedDownFileWholeFileIdempotent": false,
+  "openItem": "the SHIPPED down file's second run with the cluster-wide roles alive fails in the CC-33 section (unguarded REVOKE on the dropped table); the CC-32 section is idempotent; the whole file is idempotent once the orchestratorActions to_regclass snippet is applied to the CC-33 block (proven on a scratch copy)",
+  "note": "schema-only pg_dump digests WITH privileges (--no-owner only; the per-run restrict token stripped). Both shadow-writer roles are cluster-wide: the CC-32 section revokes its grants in a DO block of its own (guarded by table existence) and drops the role in a second one, so a DROP ROLE refused by dependents elsewhere can never roll the REVOKEs back; scenario C keeps BOTH roles alive through a second down and records the shipped file, the CC-32 section alone and a scratch copy with the CC-33 snippet separately."
+}

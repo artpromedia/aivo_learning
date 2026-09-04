@@ -16,7 +16,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, chmodSync, existsS
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
-import { runFlows, classifyAttempt, renderMergedJunit } from "../../scripts/run-maestro-flows.mjs";
+import { runFlows, classifyAttempt, renderMergedJunit, parseFlowTimeoutOverrides } from "../../scripts/run-maestro-flows.mjs";
 
 /**
  * Fake maestro: behavior keyed on the FLOW FILE NAME.
@@ -174,6 +174,72 @@ test("classifyAttempt: verdict-bearing JUnit beats exit codes; no verdict = infr
   assert.equal(classifyAttempt({ exitCode: 137, timedOut: true, junitText: null, logText: "" }), "infrastructure");
   // Green JUnit but nonzero exit: harness died after the verdict — infra.
   assert.equal(classifyAttempt({ exitCode: 1, timedOut: false, junitText: green, logText: "" }), "infrastructure");
+  // Run 237: Maestro funnels driver deaths into a JUnit <failure> node — an
+  // infra signature INSIDE the failure text must beat the product verdict.
+  const driverDead =
+    '<testsuite><testcase name="x"><failure>maestro.android.DeviceServerDiedException: Device server died during \'deviceInfo\' ' +
+    "(8805ms since last byte): StatusRuntimeException: UNAVAILABLE\nCaused by: java.io.IOException: Command failed (tcp:41953): closed</failure></testcase></testsuite>";
+  assert.equal(
+    classifyAttempt({ exitCode: 1, timedOut: false, junitText: driverDead, logText: "" }),
+    "infrastructure",
+  );
+  // A genuine assertion failure stays FINAL even when the log carries
+  // incidental driver noise from teardown.
+  assert.equal(
+    classifyAttempt({ exitCode: 1, timedOut: false, junitText: red, logText: "" }),
+    "product-failure",
+  );
+});
+
+test("parseFlowTimeoutOverrides: name=seconds map, .yaml suffix normalized, malformed entries fail loudly", () => {
+  assert.deepEqual(parseFlowTimeoutOverrides(""), {});
+  assert.deepEqual(parseFlowTimeoutOverrides("learner-lesson-complete=1200"), { "learner-lesson-complete": 1200 });
+  assert.deepEqual(parseFlowTimeoutOverrides("a.yaml=60,b=90"), { a: 60, b: 90 });
+  // A typo must never silently fall back to the default cap — that is how a
+  // budget fix evaporates without anyone noticing.
+  assert.throws(() => parseFlowTimeoutOverrides("a=zero"));
+  assert.throws(() => parseFlowTimeoutOverrides("a="));
+  assert.throws(() => parseFlowTimeoutOverrides("a=0"));
+  assert.throws(() => parseFlowTimeoutOverrides("no-equals"));
+});
+
+test("flowTimeoutOverrides: the named flow gets ITS cap, others keep the lane default", async () => {
+  const s = setup();
+  // hang sleeps far past the 1s default; with a 120s override it would not be
+  // killed — prove the opposite pairing: hang keeps the default and dies,
+  // pass carries an override and the run-start journal records the map.
+  const r = await runFlows(
+    withFake(s, {
+      flows: ["pass.yaml", "hang.yaml"],
+      perFlowTimeoutSeconds: 2,
+      flowTimeoutOverrides: { pass: 30 },
+    }),
+  );
+  assert.equal(r.passed, 1);
+  assert.equal(r.failed, 1);
+  const journal = readFileSync(s.journalPath, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  const start = journal.find((e) => e.kind === "run-start");
+  assert.deepEqual(start.flowTimeoutOverrides, { pass: 30 });
+  const hang = journal.find((e) => e.kind === "attempt" && e.flow === "hang.yaml");
+  assert.equal(hang.timedOut, true); // the override on `pass` never leaked onto `hang`
+});
+
+test("budget guard reserves the OVERRIDDEN flow's own cap, not the lane default", async () => {
+  const s = setup();
+  // Budget 10s: pass (default cap 2s) fits and runs; pass2 carries a 3600s
+  // override, so the guard must refuse to START it (remaining < ITS cap) and
+  // record it not-executed — never start a 1h flow into a 10s budget.
+  const r = await runFlows(
+    withFake(s, {
+      flows: ["pass.yaml", "pass2.yaml"],
+      perFlowTimeoutSeconds: 2,
+      budgetSeconds: 10,
+      flowTimeoutOverrides: { pass2: 3600 },
+    }),
+  );
+  assert.equal(r.passed, 1);
+  assert.equal(r.notExecuted, 1);
+  assert.equal(r.ok, false);
 });
 
 test("merged JUnit marks every non-passed status as a failure (JUnit-naive consumers stay honest)", () => {

@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "siyavula-website-terms-and-conditions",
+  "version": "tc-2026-09-01",
+  "level": "collection",
+  "title": "Siyavula website (siyavula.com) Terms and Conditions — site-wide closed copyright except clearly CC-marked material; 'The Creative Commons license refers only to copyright for clearly marked material and does not grant any rights over trademarks, brands, Uniform Resource Locators, patents, designs or other Intellectual Property'; remixes may not include logos/brand marks except for attribution; Siyavula Education (Pty) Ltd closed 2023, Siyavula EdTech Enterprises spun out 2024 (rights-holder suc",
+  "authority": {
+    "name": "Siyavula (Siyavula Foundation / Siyavula EdTech Enterprises; open textbooks endorsed by DBE)",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Siyavula Education (Pty) Ltd (closed 2023) / Siyavula Foundation / Siyavula EdTech Enterprises — succession to be confirmed in writing",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en-ZA",
+  "sourceUrl": "https://www.siyavula.com/info/terms-and-conditions",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:06:17Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.siyavula.com/info/terms-and-conditions",
+    "contentSha256": "4c800e010879b366e960591928b2a0985afb9515aa907f4fa1c5051625876646",
+    "contentLength": 157966,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/4c800e010879b366e960591928b2a0985afb9515aa907f4fa1c5051625876646",
+      "sha256": "4c800e010879b366e960591928b2a0985afb9515aa907f4fa1c5051625876646"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Siyavula Terms and Conditions: 'Unless indicated otherwise the copyright of all material on the Website is All Rights Reserved.' Only clearly CC-marked material is reusable; CC licence grants no rights over Siyavula/Everything Maths/Everything Science tra",
+    "url": "https://www.siyavula.com/info/terms-and-conditions",
+    "snapshot": {
+      "sha256": "4c800e010879b366e960591928b2a0985afb9515aa907f4fa1c5051625876646",
+      "retrievedAtUtc": "2026-09-01T23:06:17Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/4c800e010879b366e960591928b2a0985afb9515aa907f4fa1c5051625876646",
+        "sha256": "4c800e010879b366e960591928b2a0985afb9515aa907f4fa1c5051625876646"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.siyavula.com/robots.txt",
+      "snapshotSha256": "dd53c8365c63b750ac907c6171d22f59f30a86067bb02d6288ea075ca799e530",
+      "note": "siyavula.com/robots.txt disallows account/practice/assessment/API paths (e.g. /api, /practice, /dashboard, /@@textbook-catalogue) but not /read or /downloads/books; no AI-training signal"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Everything Maths, Everything Science, Intelligent Practice, Siyavula and Siyavula Education marks — excluded from any CC grant",
+      "scope": "trademarks/logos",
+      "licenceIdentifier": "custom-terms",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

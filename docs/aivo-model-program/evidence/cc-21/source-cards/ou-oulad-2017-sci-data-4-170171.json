@@ -1,0 +1,76 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ou-oulad-2017-sci-data-4-170171",
+  "version": "2017-sci-data-4-170171",
+  "level": "collection",
+  "title": "Open University Learning Analytics Dataset (OULAD) — 7 modules / 22 module-presentations, 2013-2014, 32,593 students; 7 CSV tables (courses, assessments, vle, studentInfo, studentRegistration, studentAssessment, studentVle)",
+  "authority": {
+    "name": "The Open University (Knowledge Media Institute / OU Analyse)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "The Open University",
+  "jurisdictionPath": [
+    "GB"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://research.stem.open.ac.uk/ouanalyse/open-dataset-more/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:12:07Z",
+    "httpStatus": 200,
+    "finalUrl": "https://research.stem.open.ac.uk/ouanalyse/open-dataset-more/",
+    "contentSha256": "cf087627746c84b048e0f3850baebb655a12c8cc66cf59e352d31614b25fcf82",
+    "contentLength": 70432,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-21/retrieval/cf087627746c84b048e0f3850baebb655a12c8cc66cf59e352d31614b25fcf82",
+      "sha256": "cf087627746c84b048e0f3850baebb655a12c8cc66cf59e352d31614b25fcf82"
+    }
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "retrievedAtUtc": "2026-09-01T23:05:31Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-21/licence/9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+        "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "attributionText": "Kuzilek J., Hlosta M., Zdrahal Z. Open University Learning Analytics dataset Sci. Data 4:170171 doi: 10.1038/sdata.2017.171 (2017).",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "research.stem.open.ac.uk robots.txt disallows only /wp-admin/. The 'Download dataset' link on analyse.kmi.open.ac.uk/open_dataset/download 301-redirects to the OU Analyse home page (HEAD recorded); the current download location must be confirmed by an operator before any fetch.",
+      "url": "https://research.stem.open.ac.uk/robots.txt",
+      "snapshotSha256": "2a2b27d250e18857df1fea9ae93fb29dd695cfad081cdb702d205979ea22192a"
+    }
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "possible",
+    "note": "HIGHER-EDUCATION distance-learning adults (OU; 'no previous qualifications are required'); age is banded ('0-35', '35-55', '55<='), so under-18 registrants cannot be excluded from the fetched evidence — typed 'possible', never K-12. k=5 anonymised with ARX (average re-identification risk criterion 0.05, suppression up to 20%); studentInfo carries quasi-identifiers gender, region, highest_education, imd_band (deprivation), age_band and a declared 'disability' flag — sensitive/proxy attributes that the KT_POLICY_DATA_CONTRACT denylist must strip before any AIVO use. Consent basis per the Sci Data paper: students informed at admission that data are used for research and may be shared; no opt-out offered. All timestamps are relative to presentation start (no absolute dates)."
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-21-discovery-curl/1",
+    "discoveredBy": "CC-21",
+    "extractedAtUtc": "2026-09-01T23:23:19Z",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "privacy.child_data_possible",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

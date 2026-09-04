@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-diksha-platform",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "DIKSHA national digital infrastructure for school education (diksha.gov.in; NCERT/MoE) — landing retrieved; Terms of Use page (term-of-use.html) is a JavaScript application shell (1,447,992 bytes, no legible terms text); item licences vary by contributing state/board (Creative Commons variants) and were not enumerated",
+  "authority": {
+    "name": "DIKSHA (National Council of Educational Research and Training / Ministry of Education)",
+    "kind": "community_platform"
+  },
+  "rightsOwner": "Varies per item — contributing states, boards, NCERT and partners",
+  "jurisdictionPath": [
+    "IN"
+  ],
+  "language": "en-IN",
+  "additionalLanguages": [
+    "hi-IN"
+  ],
+  "sourceUrl": "https://diksha.gov.in/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:43:56Z",
+    "httpStatus": 200,
+    "finalUrl": "https://diksha.gov.in/",
+    "contentSha256": "18384d4aa0c66064e95b443e26d3f9d110cecb08728678ae5eec8bdde680b01a",
+    "contentLength": 142308,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-diksha-home",
+      "sha256": "18384d4aa0c66064e95b443e26d3f9d110cecb08728678ae5eec8bdde680b01a"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Terms of Use page retrieved HTTP 200 but JavaScript-rendered (no operative text available to curl); per-item Creative Commons licences not enumerated",
+    "url": "https://diksha.gov.in/term-of-use.html",
+    "snapshot": {
+      "sha256": "628385d298701545ddd192c72f6a778354895bd3632413de7cdc70b52ecddad4",
+      "retrievedAtUtc": "2026-09-01T23:43:57Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-diksha-terms",
+        "sha256": "628385d298701545ddd192c72f6a778354895bd3632413de7cdc70b52ecddad4"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://diksha.gov.in/robots.txt",
+      "snapshotSha256": "e233e45951a1b376907e901d42a34ee46b14390fcc1c17c2fc1f5f635a971942",
+      "note": "robots.txt (HTTP 200): disallows /sunbird_logo.png, /igot/ only; Sunbird content APIs exist but API terms not located"
+    }
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "possible",
+    "note": "Platform hosts teacher/learner accounts and user-generated content; content items themselves are textbooks/energised resources"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Each content item carries its own licence (CC BY 4.0, CC BY-NC 4.0, CC BY-NC-SA 4.0, 'Standard YouTube', state-board notices); no item was carded",
+      "status": "unresolved",
+      "scope": "all items"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "privacy.child_data_possible",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

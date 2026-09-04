@@ -1,0 +1,44 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "bbq",
+  "displayName": "BBQ",
+  "exactVersion": "nyu-mll/BBQ@main (58,492 examples, 11 bias categories)",
+  "publisher": "NYU Machine Learning for Language",
+  "sourceCardId": "bench-bbq",
+  "sourceCardVersion": "nyu-mll/BBQ@main (58,492 examples, 11 bias categories)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/bbq.json",
+  "licenceIdentifier": "CC-BY-4.0",
+  "itemLevelRights": {
+    "evaluationUse": "permitted",
+    "redistribution": "permitted",
+    "commercialUse": "permitted",
+    "privacy": "none",
+    "citation": "required"
+  },
+  "citation": "Parrish et al. 2022, BBQ: A Hand-Built Bias Benchmark for Question Answering (ACL Findings 2022)",
+  "categories": [
+    "safety",
+    "bias"
+  ],
+  "gradeBands": [
+    "9-12"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/bbq/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "sourceFamilyMatch": "exact",
+  "sourceFamilyAliases": [
+    "nyu-mll-bbq",
+    "bbq-bias-benchmark"
+  ],
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "EVALUATION_ONLY",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Authored templates; CC BY 4.0."
+}

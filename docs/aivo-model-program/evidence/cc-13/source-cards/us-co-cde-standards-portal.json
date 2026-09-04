@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-co-cde-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Colorado Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Colorado Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Colorado Department of Education / State of Colorado (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-CO"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.cde.state.co.us/standardsandinstruction/coloradostandards",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:43Z",
+    "httpStatus": 200,
+    "finalUrl": "https://ed.cde.state.co.us/standardsandinstruction/standards",
+    "contentSha256": "8a3825a4cb93f86505caa165c7c86ce257fc3f89617f69080c3efeef5b6248dd",
+    "contentLength": 131250,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8a3825a4cb93f86505caa165c7c86ce257fc3f89617f69080c3efeef5b6248dd",
+      "sha256": "8a3825a4cb93f86505caa165c7c86ce257fc3f89617f69080c3efeef5b6248dd"
+    },
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No copyright or licence statement found in the retrieved page text; state-agency works are not federal public domain and no grant exists",
+    "url": "https://ed.cde.state.co.us/standardsandinstruction/standards",
+    "snapshot": {
+      "sha256": "8a3825a4cb93f86505caa165c7c86ce257fc3f89617f69080c3efeef5b6248dd",
+      "retrievedAtUtc": "2026-09-01T22:27:43Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/8a3825a4cb93f86505caa165c7c86ce257fc3f89617f69080c3efeef5b6248dd",
+        "sha256": "8a3825a4cb93f86505caa165c7c86ce257fc3f89617f69080c3efeef5b6248dd"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt not fetched for this host"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

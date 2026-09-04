@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "eedi-kaggle-2024-mining-misconceptions-in-mathematics",
+  "version": "kaggle-2024",
+  "level": "collection",
+  "title": "Eedi - Mining Misconceptions in Mathematics (Kaggle competition, 2024) — successor Eedi release with question text and misconception labels",
+  "authority": {
+    "name": "Eedi (Kaggle competition host)",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "Eedi Ltd",
+  "jurisdictionPath": [
+    "GB"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics",
+  "assetUrl": "https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/rules",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:53Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics",
+    "contentSha256": "69735d161f3e5635534bc9ccd745575e78f09c821a3026a393554da558ebb6bc",
+    "contentLength": 5743,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-21/retrieval/69735d161f3e5635534bc9ccd745575e78f09c821a3026a393554da558ebb6bc",
+      "sha256": "69735d161f3e5635534bc9ccd745575e78f09c821a3026a393554da558ebb6bc"
+    }
+  },
+  "licence": {
+    "identifier": "unknown",
+    "name": "Kaggle competition rules page renders as a JavaScript shell (5,743 bytes, title only) — data licence/rules UNREAD",
+    "url": "https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/rules",
+    "snapshot": {
+      "sha256": "cf2614faf69da15dbf2ccc62bf6632338d2a2d34145ca862de853784a9f7a0ca",
+      "retrievedAtUtc": "2026-09-01T23:05:53Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-21/licence/cf2614faf69da15dbf2ccc62bf6632338d2a2d34145ca862de853784a9f7a0ca",
+        "sha256": "cf2614faf69da15dbf2ccc62bf6632338d2a2d34145ca862de853784a9f7a0ca"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "www.kaggle.com/robots.txt 404; competition data requires a Kaggle account and rules acceptance.",
+      "url": "https://www.kaggle.com/robots.txt"
+    }
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "possible",
+    "note": "Contents unread; the competition is known to publish question text and misconception text (free text — quarantine for generative use). Typed 'possible' pending retrieval of the rules and data card."
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Question text, distractors and misconception descriptions (Eedi item bank) — free text of unverified licence.",
+      "scope": "item content",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-21-discovery-curl/1",
+    "discoveredBy": "CC-21",
+    "extractedAtUtc": "2026-09-01T23:23:19Z",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "privacy.child_data_possible",
+      "privacy.personal_data_possible",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

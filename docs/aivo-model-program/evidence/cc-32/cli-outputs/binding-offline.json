@@ -1,0 +1,19 @@
+{
+  "env": {
+    "AIVO_TRAINING_RECEIPT_KEY_V1": "<synthetic test key, present>"
+  },
+  "exitCode": 0,
+  "invocation": "python ml/scripts/train_kt.py binding --artifact <redacted-path>/bundle --stage offline --out <redacted-path>/binding.json",
+  "output": {
+    "artifactDigest": "sha256:a471e8fc719c4245516bfd46ac656a5a866b671f1f5e7c3025361903b1e26db3",
+    "bundleDigest": "sha256:71c97e0d8f4018dc090f1c0972153d6d272620f3188722e471ca226bbe5e31b0",
+    "cli": "train_kt/1.1.0",
+    "modelId": "aivo-kt",
+    "modelVersion": "0.1.0-fixture",
+    "registration": "POST /internal/deployments on model-serving-svc (BLOCKED_REAL_ENV here)",
+    "servedBy": "deterministic",
+    "stage": "offline",
+    "status": "BINDING_BUILT"
+  },
+  "stderrTail": ""
+}

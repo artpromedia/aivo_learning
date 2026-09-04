@@ -1,0 +1,77 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "bench-openbookqa",
+  "version": "OpenBookQA (2018): 5,957 questions + 1,326 core facts",
+  "level": "collection",
+  "title": "OpenBookQA — public evaluation benchmark (exact version pinned)",
+  "authority": {
+    "name": "Allen Institute for AI",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Allen Institute for AI",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://allenai.org/data/open-book-qa",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:11:57Z",
+    "httpStatus": 200,
+    "finalUrl": "https://huggingface.co/datasets/allenai/openbookqa",
+    "etag": "W/\"bdfc3-i9xQWeWmVu+UnNkzLNTo0hy6++4\"",
+    "contentSha256": "e62a0cbac4770236a3707fb24d4447f5194e37795c26c689ad2d8ab8d3299efb",
+    "contentLength": 778179,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/openbookqa.json",
+      "sha256": "cd6eef847ae354fcb7330971be03f0066a4c63832d4632c4821a7dec4f56fc90"
+    }
+  },
+  "licence": {
+    "identifier": "unknown",
+    "name": "Dataset page metadata declares licence 'unknown'; AI2 download terms not captured",
+    "url": "https://huggingface.co/datasets/allenai/openbookqa",
+    "snapshot": {
+      "sha256": "e62a0cbac4770236a3707fb24d4447f5194e37795c26c689ad2d8ab8d3299efb",
+      "retrievedAtUtc": "2026-09-01T23:11:57Z",
+      "evidenceObjectRef": {
+        "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/openbookqa.json",
+        "sha256": "cd6eef847ae354fcb7330971be03f0066a4c63832d4632c4821a7dec4f56fc90"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://huggingface.co/datasets/allenai/openbookqa"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none",
+    "note": "no learner, family or tenant data; benchmark items only"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc22-benchmark-card-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:30:00Z",
+    "discoveredBy": "CC-22",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

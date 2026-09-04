@@ -1,0 +1,409 @@
+{
+  "classificationsDigest": "sha256:82d639bc7019d6a6e6d18c59587ef2dd632abc3ab9f24bd0c24c4b38e4ec268e",
+  "registryVersion": "1.0.0",
+  "revisions": [
+    {
+      "card": {
+        "authority": {
+          "kind": "standards_consortium",
+          "name": "Standards consortium (fixture)"
+        },
+        "automation": {
+          "discoveredBy": "CC-13",
+          "extractedAtUtc": "2026-08-30T10:16:00Z",
+          "extractor": "source-card-extractor/1",
+          "issues": [
+            "licence.ambiguous",
+            "licence.attribution_required",
+            "licence.identifier_unresolved",
+            "licence.model_training_unclear",
+            "licence.trademark_restricted",
+            "robots.unclear"
+          ],
+          "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+        },
+        "cardContractVersion": "1.0.0",
+        "decisions": [
+          {
+            "cardDigest": "sha256:fceb4d9e0c3a4e05c5f42b7d40159a73d86267d2517dc70f82e9e846df5e02b3",
+            "classification": "HOLD_RIGHTS_UNCLEAR",
+            "decidedAtUtc": "2026-09-01T21:57:27Z",
+            "decidedBy": "u-legal-a",
+            "decidedByRole": "legal-compliance",
+            "eventId": "scd-7c7da6df88d3436b931b87eb070fe2e4",
+            "kind": "classify",
+            "rationale": "Reviewed.",
+            "signature": {
+              "alg": "hmac-sha256",
+              "keyVersion": 1,
+              "payloadSha256": "sha256:e62e0c78cc66ef9ccddb369d14e217758d6e777aa7abed0bcfb48375e79b324e",
+              "signature": "e15307734ab5f1dc772e3fd7f0309913eb50a1c80a37ef72aed2ce2d6d08d59a",
+              "signedAt": "2026-09-02T05:57:27Z",
+              "signer": "u-legal-a"
+            },
+            "sourceId": "ccss-standards-2010",
+            "version": "2010-06-02"
+          },
+          {
+            "cardDigest": "sha256:fceb4d9e0c3a4e05c5f42b7d40159a73d86267d2517dc70f82e9e846df5e02b3",
+            "classification": "HOLD_RIGHTS_UNCLEAR",
+            "decidedAtUtc": "2026-09-01T22:57:27Z",
+            "decidedBy": "u-admin-c",
+            "decidedByRole": "platform-admin",
+            "eventId": "scd-fc3a798b6f924f42a5be6e91cb506f21",
+            "kind": "classify",
+            "rationale": "Reviewed.",
+            "signature": {
+              "alg": "hmac-sha256",
+              "keyVersion": 1,
+              "payloadSha256": "sha256:33fb86269d8ad4c48f904ab206521d483566e209091439481b5f485ddfa27b17",
+              "signature": "290c9365a768086df666ceb02671600e74795714b1e4dffd437b27e58731b0ab",
+              "signedAt": "2026-09-02T05:57:27Z",
+              "signer": "u-admin-c"
+            },
+            "sourceId": "ccss-standards-2010",
+            "version": "2010-06-02"
+          }
+        ],
+        "jurisdictionPath": [
+          "US"
+        ],
+        "language": "en-US",
+        "level": "collection",
+        "licence": {
+          "attribution": "required",
+          "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+          "commercialUse": "permitted",
+          "identifier": "custom-terms",
+          "modelTraining": "unclear",
+          "name": "CCSS public licence",
+          "noDerivatives": "unclear",
+          "redistribution": "permitted",
+          "robotsOrApiTerms": {
+            "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc",
+            "status": "unclear",
+            "url": "https://fixture.example.invalid/robots.txt"
+          },
+          "shareAlike": "does_not_apply",
+          "snapshot": {
+            "evidenceObjectRef": {
+              "sha256": "55bb297e663e0aec8b9d8397a8556d9e5b2d12f5f2668ce4446533d00788df63",
+              "uri": "s3://aivo-rights-evidence-fixture/licence/ccss-terms"
+            },
+            "retrievedAtUtc": "2026-08-30T10:15:05Z",
+            "sha256": "05086e829bc85fcab7548503202985e7b48631eb158dea3eff6614283051dbe5"
+          },
+          "termsEffectiveFrom": "2010-06-02",
+          "trademarkRestrictions": "applies",
+          "url": "https://fixture.example.invalid/ccss-terms"
+        },
+        "privacy": {
+          "childData": "none",
+          "personalData": "none"
+        },
+        "retrievalEvidence": {
+          "contentLength": 17,
+          "contentSha256": "2bf25807a2f87cff4fe6d50f491d7bcbd313eaf811dcc075494ef1eb3a520f0a",
+          "etag": "\"fx-ccss\"",
+          "evidenceObjectRef": {
+            "sha256": "fc06225f5e2619bb90353a31ccd27f4cb09c5b63da58c9a623179ad77aafde95",
+            "uri": "s3://aivo-rights-evidence-fixture/retrieval/ccss"
+          },
+          "finalUrl": "https://fixture.test:8443/ccss",
+          "httpStatus": 200,
+          "mediaType": "text/html",
+          "retrievedAtUtc": "2026-08-30T10:15:00Z"
+        },
+        "review": {},
+        "rightsOwner": "Fixture Rights Owner (synthetic)",
+        "sourceId": "ccss-standards-2010",
+        "sourceUrl": "https://fixture.test:8443/ccss",
+        "thirdPartyExclusions": [],
+        "title": "Common Core State Standards (public licence terms, training use unclear)",
+        "version": "2010-06-02"
+      },
+      "registry": {
+        "approvers": [],
+        "cardDigest": "sha256:fceb4d9e0c3a4e05c5f42b7d40159a73d86267d2517dc70f82e9e846df5e02b3",
+        "classification": "HOLD_RIGHTS_UNCLEAR",
+        "discoveredBy": "CC-13",
+        "evidenceDigest": "sha256:92f054c272c412bc0831e6467537251b00e9fd33ec7278fb6b49f2957e2c9220",
+        "importedAtUtc": "2026-09-02T04:57:27Z",
+        "importedBy": "u-importer",
+        "revision": 1,
+        "sourceId": "ccss-standards-2010",
+        "state": "decided",
+        "trainingEligible": false,
+        "version": "2010-06-02"
+      }
+    },
+    {
+      "card": {
+        "authority": {
+          "kind": "national_ministry",
+          "name": "Fixture Authority (synthetic)"
+        },
+        "automation": {
+          "discoveredBy": "CC-14",
+          "extractedAtUtc": "2026-08-30T10:16:00Z",
+          "extractor": "source-card-extractor/1",
+          "issues": [
+            "licence.attribution_required"
+          ],
+          "suggestedClassification": "TRAINING_CANDIDATE"
+        },
+        "cardContractVersion": "1.0.0",
+        "decisions": [
+          {
+            "cardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+            "classification": "TRAINING_CANDIDATE",
+            "decidedAtUtc": "2026-09-01T21:57:27Z",
+            "decidedBy": "u-legal-a",
+            "decidedByRole": "legal-compliance",
+            "eventId": "scd-dd5d78f9431344eabe1b43d9c21c43cd",
+            "kind": "classify",
+            "rationale": "Reviewed.",
+            "signature": {
+              "alg": "hmac-sha256",
+              "keyVersion": 1,
+              "payloadSha256": "sha256:e09083aa24b9fc0e54db457cba01b824c37cbbffc10f80a607e86ee73aec6c98",
+              "signature": "1b293edfcb08a94fb16fa07d7879780df9007603d8bf818e7cccc8822ffcd6c6",
+              "signedAt": "2026-09-02T05:57:27Z",
+              "signer": "u-legal-a"
+            },
+            "sourceId": "gb-dfe-nc-2014",
+            "version": "2014-09-01"
+          },
+          {
+            "cardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+            "classification": "TRAINING_CANDIDATE",
+            "decidedAtUtc": "2026-09-01T22:57:27Z",
+            "decidedBy": "u-admin-c",
+            "decidedByRole": "platform-admin",
+            "eventId": "scd-25f2a4e775824b1eb2dd4a5abb742b0f",
+            "kind": "classify",
+            "rationale": "Reviewed.",
+            "signature": {
+              "alg": "hmac-sha256",
+              "keyVersion": 1,
+              "payloadSha256": "sha256:a0fed3fd36da3e31177336e432b64941d71c367f6ef2a324013f1d3840e0d4b9",
+              "signature": "a86ad6906441642b0ad1155f307dd5bebb43ed85cf594db60918071b6b554ef9",
+              "signedAt": "2026-09-02T05:57:27Z",
+              "signer": "u-admin-c"
+            },
+            "sourceId": "gb-dfe-nc-2014",
+            "version": "2014-09-01"
+          }
+        ],
+        "jurisdictionPath": [
+          "GB",
+          "ENG"
+        ],
+        "language": "en-GB",
+        "level": "collection",
+        "licence": {
+          "attribution": "required",
+          "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+          "commercialUse": "permitted",
+          "identifier": "OGL-UK-3.0",
+          "modelTraining": "permitted",
+          "name": "Open Government Licence v3.0",
+          "noDerivatives": "does_not_apply",
+          "redistribution": "permitted",
+          "robotsOrApiTerms": {
+            "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc",
+            "status": "does_not_apply",
+            "url": "https://fixture.example.invalid/robots.txt"
+          },
+          "shareAlike": "does_not_apply",
+          "snapshot": {
+            "evidenceObjectRef": {
+              "sha256": "5d43bdffe82a2134be623042b622b0b7cbc07e4ce12d5b42131412813941d717",
+              "uri": "s3://aivo-rights-evidence-fixture/licence/ogl3"
+            },
+            "retrievedAtUtc": "2026-08-30T10:15:05Z",
+            "sha256": "1cb3ffe8fffd08ca403da9949de38757915c32c7650e2d34ba292b26842499c4"
+          },
+          "termsEffectiveFrom": "2014-09-01",
+          "trademarkRestrictions": "does_not_apply",
+          "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+        },
+        "privacy": {
+          "childData": "none",
+          "personalData": "none"
+        },
+        "retrievalEvidence": {
+          "contentLength": 1640,
+          "contentSha256": "3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+          "etag": "\"fx-a\"",
+          "evidenceObjectRef": {
+            "sha256": "ab715e3d86c8c777c287ea33ee681ac22e2c09a8772e1cf649ec8e4edb04b3e9",
+            "uri": "s3://aivo-rights-evidence-fixture/retrieval/gb-nc-2014"
+          },
+          "finalUrl": "https://fixture.test:8443/asset",
+          "httpStatus": 200,
+          "mediaType": "text/html",
+          "retrievedAtUtc": "2026-08-30T10:15:00Z"
+        },
+        "review": {},
+        "rightsOwner": "Fixture Rights Owner (synthetic)",
+        "sourceId": "gb-dfe-nc-2014",
+        "sourceUrl": "https://fixture.test:8443/asset",
+        "thirdPartyExclusions": [],
+        "title": "National curriculum in England (2014 programmes of study)",
+        "version": "2014-09-01"
+      },
+      "registry": {
+        "approvers": [
+          "u-legal-a",
+          "u-admin-c"
+        ],
+        "cardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+        "classification": "TRAINING_CANDIDATE",
+        "discoveredBy": "CC-14",
+        "evidenceDigest": "sha256:0b0f7c37d227d48a610dde3b33fbaa79e0b8952eaa08860a1e6596b7c9c043ae",
+        "importedAtUtc": "2026-09-02T04:57:27Z",
+        "importedBy": "u-importer",
+        "revision": 1,
+        "sourceId": "gb-dfe-nc-2014",
+        "state": "decided",
+        "trainingEligible": true,
+        "version": "2014-09-01"
+      }
+    },
+    {
+      "card": {
+        "assetUrl": "https://fixture.test:8443/oak",
+        "authority": {
+          "kind": "open_educational_publisher",
+          "name": "Oak National Academy (fixture)"
+        },
+        "automation": {
+          "discoveredBy": "CC-14",
+          "extractedAtUtc": "2026-08-30T10:16:00Z",
+          "extractor": "source-card-extractor/1",
+          "issues": [
+            "licence.attribution_required",
+            "licence.model_training_prohibited",
+            "licence.noncommercial"
+          ],
+          "suggestedClassification": "REJECTED"
+        },
+        "cardContractVersion": "1.0.0",
+        "decisions": [
+          {
+            "cardDigest": "sha256:0804bdc4d8edf2d1fc179fa548e59eb497a7a6b74f21aeafa98324136b41dd34",
+            "classification": "REFERENCE_OR_RAG_ONLY",
+            "decidedAtUtc": "2026-09-01T21:57:27Z",
+            "decidedBy": "u-legal-a",
+            "decidedByRole": "legal-compliance",
+            "eventId": "scd-96a0f2e1a70d4bbf932cbc9e9e08c3e8",
+            "kind": "classify",
+            "rationale": "Reviewed.",
+            "signature": {
+              "alg": "hmac-sha256",
+              "keyVersion": 1,
+              "payloadSha256": "sha256:ac962336a963617d78ea93d72c91b7fc7eb836c911baf91d9e7b68b6911aa6a5",
+              "signature": "8b558cc664fb06a4ff2e381439e105da3063199bd3871fdb0351a311d6d5ccc1",
+              "signedAt": "2026-09-02T05:57:27Z",
+              "signer": "u-legal-a"
+            },
+            "sourceId": "oak-pre-2022-lesson-y4-fractions",
+            "version": "2021-03-15"
+          },
+          {
+            "cardDigest": "sha256:0804bdc4d8edf2d1fc179fa548e59eb497a7a6b74f21aeafa98324136b41dd34",
+            "classification": "REFERENCE_OR_RAG_ONLY",
+            "decidedAtUtc": "2026-09-01T22:57:27Z",
+            "decidedBy": "u-admin-c",
+            "decidedByRole": "platform-admin",
+            "eventId": "scd-fc2ee1ccb21b44ac9e96ab99189b2d87",
+            "kind": "classify",
+            "rationale": "Reviewed.",
+            "signature": {
+              "alg": "hmac-sha256",
+              "keyVersion": 1,
+              "payloadSha256": "sha256:fd8beb6c03383210d70a52637fa226e1f0f3938f0d65e8cbf2747d5061dbb64f",
+              "signature": "6e72a9ef42584e610877682d06432a43b370053ae0b2c3654e182dd2bd806ef3",
+              "signedAt": "2026-09-02T05:57:27Z",
+              "signer": "u-admin-c"
+            },
+            "sourceId": "oak-pre-2022-lesson-y4-fractions",
+            "version": "2021-03-15"
+          }
+        ],
+        "jurisdictionPath": [
+          "GB",
+          "ENG"
+        ],
+        "language": "en-GB",
+        "level": "document",
+        "licence": {
+          "attribution": "required",
+          "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+          "commercialUse": "prohibited",
+          "identifier": "CC-BY-NC-4.0",
+          "modelTraining": "prohibited",
+          "name": "CC BY-NC 4.0",
+          "noDerivatives": "does_not_apply",
+          "redistribution": "permitted",
+          "robotsOrApiTerms": {
+            "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc",
+            "status": "does_not_apply",
+            "url": "https://fixture.example.invalid/robots.txt"
+          },
+          "shareAlike": "does_not_apply",
+          "snapshot": {
+            "evidenceObjectRef": {
+              "sha256": "2bb800175237d44dd1d0c4484b591ea77f31d390b0ad606436b908953b5d96de",
+              "uri": "s3://aivo-rights-evidence-fixture/licence/cc-by-nc-4"
+            },
+            "retrievedAtUtc": "2026-08-30T10:15:05Z",
+            "sha256": "a6b7dd04ce3fdd8246640a917046713d0a671158eb415342ce76f454eb47f363"
+          },
+          "termsEffectiveFrom": "2021-03-15",
+          "trademarkRestrictions": "does_not_apply",
+          "url": "https://creativecommons.org/licenses/by-nc/4.0/"
+        },
+        "privacy": {
+          "childData": "none",
+          "personalData": "none"
+        },
+        "retrievalEvidence": {
+          "contentLength": 16,
+          "contentSha256": "da791bc70fc465d78d84913a6825ae7b187327e24ac2d6ef35da61c7dd3a73b4",
+          "etag": "\"fx-oak-pre-\"",
+          "evidenceObjectRef": {
+            "sha256": "a09b132c47adf6c17975f0cc2c332cf702c4bab9d2c3a1f9b3665e1cdd0b0097",
+            "uri": "s3://aivo-rights-evidence-fixture/retrieval/oak-pre-2022"
+          },
+          "finalUrl": "https://fixture.test:8443/oak",
+          "httpStatus": 200,
+          "mediaType": "text/html",
+          "retrievedAtUtc": "2026-08-30T10:15:00Z"
+        },
+        "review": {},
+        "rightsOwner": "Fixture Rights Owner (synthetic)",
+        "sourceId": "oak-pre-2022-lesson-y4-fractions",
+        "sourceUrl": "https://fixture.test:8443/oak",
+        "thirdPartyExclusions": [],
+        "title": "Oak lesson (published before 2022-09-01)",
+        "version": "2021-03-15"
+      },
+      "registry": {
+        "approvers": [],
+        "cardDigest": "sha256:0804bdc4d8edf2d1fc179fa548e59eb497a7a6b74f21aeafa98324136b41dd34",
+        "classification": "REFERENCE_OR_RAG_ONLY",
+        "discoveredBy": "CC-14",
+        "evidenceDigest": "sha256:62ec9ef32b72820e910a62e1b9b089d05e4ec23a9b78d320813a13a5d60a876a",
+        "importedAtUtc": "2026-09-02T04:57:27Z",
+        "importedBy": "u-importer",
+        "revision": 1,
+        "sourceId": "oak-pre-2022-lesson-y4-fractions",
+        "state": "decided",
+        "trainingEligible": false,
+        "version": "2021-03-15"
+      }
+    }
+  ]
+}

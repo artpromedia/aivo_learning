@@ -9,7 +9,10 @@ import {
   real,
   boolean,
   uniqueIndex,
+  date,
+  index,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { functioningLevelEnum } from "./enums.js";
 import { users } from "./users.js";
 import { tenants } from "./tenants.js";
@@ -56,6 +59,10 @@ export const learners = pgTable("learners", {
   subjectSourcePolicies: jsonb("subject_source_policies").default({}),
   // optional | enabled | disabled — controls summer-bridge participation.
   summerBridgePreference: varchar("summer_bridge_preference", { length: 20 }).default("optional"),
+  // Canonical schedule rhythm (education-context CTX delta, migration 0243):
+  // traditional_year | year_round | semesters | trimesters | quarters |
+  // custom_cycles | rolling. NULL = never captured.
+  scheduleRhythm: varchar("schedule_rhythm", { length: 24 }),
   // ---- GEN-ED Curriculum Alignment (migration 0180): parent-confirmed ----
   // school affiliation. Location RESOLUTION only suggests candidates; the
   // affiliation becomes authoritative when a parent (or provisioning admin)
@@ -637,6 +644,88 @@ export const learnerInterestSignals = pgTable("learner_interest_signals", {
 });
 
 /**
+ * Mirrors migration 0245_learner_interest_controls.sql.
+ *
+ * The learner's own control over their interest list, kept apart from
+ * `learner_interest_signals` because the two answer different questions:
+ * a signal says who observed an interest and how strongly, this row says
+ * what the learner asked us to do about it. One row per (learner, slug),
+ * upserted by the learner-facing interest action route in family-svc.
+ *
+ * A "stop" also writes a polarity -1 `self_report` signal, which is what
+ * makes it survive re-scoring: the interest engine short-circuits both
+ * `scoreInterests` and `pickTheme` on an avoid signal. A "pause" never
+ * writes one, because being tired of a theme today is not evidence that
+ * the learner dislikes it.
+ */
+export const learnerInterestControls = pgTable(
+  "learner_interest_controls",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id, { onDelete: "cascade" })
+      .notNull(),
+    /** Slug from the engine's catalog (e.g. "minecraft", "dinosaurs"). */
+    slug: varchar("slug", { length: 64 }).notNull(),
+    /** active | paused | stopped */
+    state: varchar("state", { length: 16 }).notNull().default("active"),
+    /** Only meaningful while state = 'paused'; NULL once the pause lifts. */
+    pausedUntil: timestamp("paused_until"),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("learner_interest_controls_learner_slug_uidx").on(t.learnerId, t.slug),
+    index("learner_interest_controls_learner_idx").on(t.learnerId),
+  ],
+);
+
+/**
+ * Mirrors migration 0246_accommodation_change_requests.sql.
+ *
+ * A learner asking an adult to change one of the supports the adult set.
+ * `learner_settings.accommodations` is the floor the learner cannot remove
+ * on their own, so the request is the honest middle path: filing one
+ * changes nothing, and only a parent approval writes through to the stored
+ * accommodation.
+ *
+ * `detailKey` is a CLOSED enum key owned by
+ * services/family-svc/src/routes/accommodation-requests.ts, never free text
+ * a learner typed.
+ */
+export const accommodationChangeRequests = pgTable(
+  "accommodation_change_requests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id, { onDelete: "cascade" })
+      .notNull(),
+    /** users.id of the learner or the owning parent who filed it. */
+    requestedBy: uuid("requested_by"),
+    /** remove_support | change_method | other */
+    kind: varchar("kind", { length: 32 }).notNull(),
+    /** The support the request is about (closed field key, see the route). */
+    field: varchar("field", { length: 64 }).notNull(),
+    /** Closed enum key naming the reason. NULL when none was given. */
+    detailKey: varchar("detail_key", { length: 64 }),
+    /** pending | approved | declined | cancelled */
+    status: varchar("status", { length: 16 }).notNull().default("pending"),
+    requestedAt: timestamp("requested_at").defaultNow().notNull(),
+    resolvedAt: timestamp("resolved_at"),
+    /** users.id of the adult who decided, or the learner who cancelled. */
+    resolvedBy: uuid("resolved_by"),
+  },
+  (t) => [
+    index("accommodation_change_requests_learner_status_idx").on(t.learnerId, t.status),
+  ],
+);
+
+/**
  * Executive-function partner: persisted task breakdowns. Each row is a
  * weighted micro-step plan (read → restate → do → check) emitted by
  * `@aivo/executive-function::breakDownTask`. ADHD is fundamentally an
@@ -708,3 +797,59 @@ export const efSessionOutcomes = pgTable("ef_session_outcomes", {
   attentionMinutes: integer("attention_minutes").notNull().default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+
+/**
+ * Normalized learner-subject-program records (education-context CTX delta,
+ * migration 0243). `learners.subject_source_policies` ({subject:
+ * "school"|"home"}) stays the fast-path map and remains authoritative where
+ * sufficient; rows here exist ONLY for what that map cannot represent:
+ * co-op / virtual-program / private-tutor providers, multiple providers per
+ * subject, primary-versus-supplemental authority, per-record confirmation,
+ * and effective-dated transitions. Written exclusively by the
+ * education-context projection service (assessment submission or the
+ * canonical context editor) — never by an assistant tool, and never as a
+ * second education-context profile.
+ */
+export const learnerSubjectPrograms = pgTable(
+  "learner_subject_programs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    learnerId: uuid("learner_id")
+      .notNull()
+      .references(() => learners.id, { onDelete: "cascade" }),
+    subject: varchar("subject", { length: 64 }).notNull(),
+    /** school | home | co_op | virtual_program | private_tutor | other */
+    providerKind: varchar("provider_kind", { length: 24 }).notNull(),
+    providerName: varchar("provider_name", { length: 255 }),
+    /** school | district | parent | co_op | virtual_program | private_tutor | jurisdiction */
+    curriculumAuthority: varchar("curriculum_authority", { length: 32 }).notNull(),
+    /** primary | supplemental */
+    authorityRole: varchar("authority_role", { length: 16 }).notNull().default("primary"),
+    /** unconfirmed | confirmed | disputed */
+    confirmationStatus: varchar("confirmation_status", { length: 16 })
+      .notNull()
+      .default("unconfirmed"),
+    confirmedBy: uuid("confirmed_by").references(() => users.id),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    /** Effective-dated transitions: NULL effectiveTo = currently in force. */
+    effectiveFrom: date("effective_from"),
+    effectiveTo: date("effective_to"),
+    /** assessment | context_update | backfill */
+    sourceKind: varchar("source_kind", { length: 24 }).notNull().default("assessment"),
+    /** The assessment submission / context update that produced this row. */
+    sourceRef: varchar("source_ref", { length: 128 }),
+    notes: jsonb("notes").notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("learner_subject_programs_learner_idx").on(t.learnerId, t.subject),
+    // At most one LIVE primary program per (learner, subject) — enforced as a
+    // partial unique index in SQL (authority_role='primary' AND
+    // effective_to IS NULL); declared here for drift parity.
+    uniqueIndex("learner_subject_programs_live_primary_uq")
+      .on(t.learnerId, t.subject)
+      .where(sql`"authority_role" = 'primary' AND "effective_to" IS NULL`),
+  ],
+);

@@ -49,7 +49,7 @@ import {
   learnerAffiliationHistory,
   learners,
 } from "@aivo/db";
-import { authenticateRequest, isUuid, verifyParentOwnership } from "../auth.js";
+import { authenticateRequest, isUuid, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
 import { getLearnerCurriculumHubSchema } from "./schemas.js";
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
@@ -213,7 +213,14 @@ export async function registerCurriculumHubRoutes(app: FastifyInstance) {
     const { learnerId } = request.params as { learnerId: string };
     if (!isUuid(learnerId)) return reply.code(400).send({ error: "Invalid learner id" });
     const owns = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!owns && !["PLATFORM_ADMIN", "CAREGIVER"].includes(claims.role)) {
+    // Caregivers see the hub read-only, but ONLY for learners they hold an
+    // ACCEPTED care link to — a CAREGIVER role claim alone is not access
+    // (the hub carries the canonical education context + school identity).
+    const allowed =
+      owns ||
+      claims.role === "PLATFORM_ADMIN" ||
+      (claims.role === "CAREGIVER" && (await verifyLearnerAccess(db, claims, learnerId)));
+    if (!allowed) {
       return reply.code(403).send({ error: "Not authorized" });
     }
 
@@ -381,6 +388,14 @@ export async function registerCurriculumHubRoutes(app: FastifyInstance) {
         schoolId: learner.schoolId ?? null,
         externalSchool: learner.externalSchool ?? null,
         academicYear: learner.academicYear ?? null,
+        // Education-context CTX fields — prefill for the hub's canonical
+        // "Update learning context" editor (same command, no re-capture).
+        curriculumFramework: learner.curriculumFramework ?? null,
+        scheduleRhythm: learner.scheduleRhythm ?? null,
+        subjectSourcePolicies: (learner.subjectSourcePolicies ?? null) as Record<
+          string,
+          string
+        > | null,
         status: learner.affiliationStatus ?? null,
         confirmed: learner.affiliationStatus === "confirmed",
         parentConfirmedAt: learner.parentConfirmedAt ?? null,

@@ -1,0 +1,4 @@
+{
+  "outcome": "BLOCKED_REAL_ENV",
+  "reason": "no AIVO_TRAINING_RECEIPT_KEY_V<N>; an approval is never recorded unsigned"
+}

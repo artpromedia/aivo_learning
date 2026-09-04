@@ -1,0 +1,51 @@
+{
+  "$comment": "CC-36 BENCHMARK profile record \u2014 A100 PCIe 80GB. Status: BLOCKED_REAL_ENV. A TEMPORARY Secure Cloud Pod used ONLY to run the capacity matrix (load-tests/model-serving/matrix.py) against a real pinned runtime bundle, then terminated. TEMPLATE: imageDigest / modelSnapshotDigest / snapshotObjectKey are null on purpose \u2014 `deploy.py plan` REFUSES this file until an operator fills the real pinned digests; NO benchmark number exists until then and none is recorded here. Never learner traffic, never part of the HA inference topology (that is aivo-ali-inference-a/b), never the training A100. Read-only serving principal; serving receipt key under the env var name the runtime reads; no public port; mandatory spend/idle caps because a benchmark Pod left running is pure waste. Secrets are NAMES only; RunPod substitutes values server-side.",
+  "name": "aivo-ali-bench-a100-80gb",
+  "workload": "inference",
+  "cloudType": "SECURE_CLOUD",
+  "gpuProfile": "a100-pcie-80gb",
+  "gpuCount": 1,
+  "imageRepository": "ghcr.io/artpromedia/aivo-ali-inference",
+  "imageDigest": null,
+  "modelSnapshotDigest": null,
+  "snapshotObjectKey": null,
+  "adapterDigests": [],
+  "region": "us",
+  "dataCenterIds": [
+    "US-KS-2"
+  ],
+  "costCeilingUsdPerHour": 2.5,
+  "maxReplicas": 1,
+  "replicaIndex": 0,
+  "containerDiskGb": 60,
+  "volumeGb": 200,
+  "volumeMountPath": "/models",
+  "volumeReadOnly": true,
+  "volumeKind": "network-volume",
+  "interruptible": false,
+  "ports": [],
+  "portPolicies": [],
+  "spendControls": {
+    "maxRunHours": 8,
+    "idleShutdownMinutes": 20,
+    "hardStopAtCeiling": true,
+    "maxTotalSpendUsd": 20.4
+  },
+  "principal": "aivo-model-inference-ro",
+  "secretRefs": [
+    {
+      "envVar": "AIVO_RUNTIME_PROXY_TOKEN",
+      "secretName": "AIVO_RUNTIME_PROXY_TOKEN"
+    },
+    {
+      "envVar": "AIVO_TRAINING_RECEIPT_KEY_V1",
+      "secretName": "AIVO_SERVING_RECEIPT_KEY_V1"
+    }
+  ],
+  "env": {
+    "AIVO_REPLICA_NAME": "aivo-ali-bench-a100-80gb",
+    "AIVO_RUNTIME_EGRESS_DISABLED": "1",
+    "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "0"
+  },
+  "idempotencyKey": "aivo-ali-bench-a100-80gb-v1"
+}

@@ -1,0 +1,419 @@
+{
+  "$id": "aivo:normalize:EmbeddedAsset:1.2.0",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "contractVersion": "1.2.0",
+  "definitions": {
+    "Envelope": {
+      "additionalProperties": false,
+      "properties": {
+        "authorityId": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "authorityVersion": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "channels": {
+          "items": {
+            "enum": [
+              "training",
+              "reference_text",
+              "reference_graph",
+              "quarantine"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "contentSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "derivedVersionId": {
+          "pattern": "^dv-[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "language": {
+          "$ref": "#/definitions/LanguageDetection"
+        },
+        "licence": {
+          "$ref": "#/definitions/LicenceDecision"
+        },
+        "locator": {
+          "$ref": "#/definitions/Locator"
+        },
+        "normalization": {
+          "$ref": "#/definitions/NormalizationTrace"
+        },
+        "parser": {
+          "$ref": "#/definitions/ParserIdentity"
+        },
+        "pipelineVersion": {
+          "pattern": "^\\d+\\.\\d+\\.\\d+",
+          "type": "string"
+        },
+        "quality": {
+          "$ref": "#/definitions/QualityScore"
+        },
+        "rawObjectKey": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "rawObjectSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "redacted": {
+          "type": "boolean"
+        },
+        "schemaVersion": {
+          "pattern": "^\\d+\\.\\d+\\.\\d+",
+          "type": "string"
+        },
+        "sourceCardId": {
+          "minLength": 3,
+          "type": "string"
+        },
+        "sourceCardVersion": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "unitId": {
+          "pattern": "^nu-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "unitKind": {
+          "enum": [
+            "curriculum_standard",
+            "instructional_section",
+            "example_exercise",
+            "vocabulary",
+            "citation",
+            "embedded_asset"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "unitId",
+        "unitKind",
+        "schemaVersion",
+        "pipelineVersion",
+        "derivedVersionId",
+        "rawObjectSha256",
+        "rawObjectKey",
+        "sourceCardId",
+        "sourceCardVersion",
+        "authorityId",
+        "authorityVersion",
+        "locator",
+        "language",
+        "licence",
+        "parser",
+        "normalization",
+        "quality",
+        "contentSha256",
+        "channels",
+        "redacted"
+      ],
+      "type": "object"
+    },
+    "LanguageDetection": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "declared": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "detected": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "mismatch": {
+          "type": "boolean"
+        },
+        "script": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "declared",
+        "detected",
+        "script",
+        "method",
+        "confidence",
+        "mismatch"
+      ],
+      "type": "object"
+    },
+    "LicenceDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "attribution": {
+          "type": "string"
+        },
+        "attributionText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "blockers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "chain": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "childData": {
+          "type": "string"
+        },
+        "classification": {
+          "enum": [
+            "TRAINING_CANDIDATE",
+            "REFERENCE_OR_RAG_ONLY",
+            "KT_POLICY_RESEARCH_CANDIDATE",
+            "EVALUATION_ONLY",
+            "HOLD_RIGHTS_UNCLEAR",
+            "REJECTED",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "commercialUse": {
+          "type": "string"
+        },
+        "licenceIdentifier": {
+          "type": "string"
+        },
+        "modelTraining": {
+          "type": "string"
+        },
+        "noDerivatives": {
+          "type": "string"
+        },
+        "personalData": {
+          "type": "string"
+        },
+        "redistribution": {
+          "type": "string"
+        },
+        "registryState": {
+          "enum": [
+            "awaiting_review",
+            "pending_second_approval",
+            "decided",
+            "superseded",
+            "revoked"
+          ],
+          "type": "string"
+        },
+        "revoked": {
+          "type": "boolean"
+        },
+        "shareAlike": {
+          "type": "string"
+        },
+        "trademarkRestrictions": {
+          "type": "string"
+        },
+        "trainingEligible": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "classification",
+        "registryState",
+        "trainingEligible",
+        "revoked",
+        "licenceIdentifier",
+        "modelTraining",
+        "commercialUse",
+        "redistribution",
+        "attribution",
+        "shareAlike",
+        "noDerivatives",
+        "trademarkRestrictions",
+        "personalData",
+        "childData",
+        "attributionText",
+        "chain",
+        "blockers"
+      ],
+      "type": "object"
+    },
+    "Locator": {
+      "additionalProperties": false,
+      "properties": {
+        "charEnd": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "charStart": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "itemPath": {
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "page",
+        "itemPath",
+        "charStart",
+        "charEnd"
+      ],
+      "type": "object"
+    },
+    "NormalizationTrace": {
+      "additionalProperties": false,
+      "properties": {
+        "afterSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "beforeSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "removedSpanCount": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "removedSpansDigest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "unicodeForm": {
+          "enum": [
+            "NFC"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "unicodeForm",
+        "beforeSha256",
+        "afterSha256",
+        "removedSpanCount",
+        "removedSpansDigest"
+      ],
+      "type": "object"
+    },
+    "ParserIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "QualityScore": {
+      "additionalProperties": false,
+      "properties": {
+        "flags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "score": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "scorerVersion": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "score",
+        "flags",
+        "scorerVersion"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "AIVO normalized-record schema EmbeddedAsset (CC-25), generated from aivo_ml.corpus.normalize.schemas; do not edit by hand.",
+  "properties": {
+    "altText": {
+      "type": "string"
+    },
+    "assetKind": {
+      "enum": [
+        "image",
+        "video",
+        "audio",
+        "object",
+        "logo",
+        "svg"
+      ],
+      "type": "string"
+    },
+    "envelope": {
+      "$ref": "#/definitions/Envelope"
+    },
+    "licenceStatus": {
+      "enum": [
+        "card_approved",
+        "card_excluded",
+        "card_ineligible",
+        "unresolved"
+      ],
+      "type": "string"
+    },
+    "matchedCardId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reference": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "envelope",
+    "assetKind",
+    "reference",
+    "altText",
+    "licenceStatus",
+    "matchedCardId"
+  ],
+  "type": "object"
+}

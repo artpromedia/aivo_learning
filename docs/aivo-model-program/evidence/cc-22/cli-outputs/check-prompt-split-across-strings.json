@@ -1,0 +1,107 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "check-prompt",
+    "--index",
+    "<scratch>/synthetic-index.json",
+    "--payload",
+    "<scratch>/synthetic-prompt-split.json"
+  ],
+  "environment": "with the synthetic fingerprint key",
+  "exitCode": 1,
+  "note": "harness proof under a SYNTHETIC key generated for this run (id AIVO_EVALUATION_FINGERPRINT_KEY_V1, value never recorded); the real key is not provisioned here \u2014 BLOCKED_REAL_ENV; the item split over two prompt strings is found over their union (ngram_corpus)",
+  "stderr": "",
+  "stdout": {
+    "allowed": false,
+    "command": "check-prompt",
+    "embeddingComparisons": 0,
+    "embeddingGate": "not-applied",
+    "embeddingGateReadiness": "NOT_APPLICABLE",
+    "embeddingGateReason": "no-embedding-hook-and-no-vectors",
+    "embeddingHook": null,
+    "fingerprintKeyId": "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
+    "fingerprints": 2,
+    "hitCounts": {
+      "minhash": 2,
+      "ngram": 1,
+      "ngram_corpus": 2,
+      "paraphrase": 2,
+      "skeleton": 1,
+      "template": 1
+    },
+    "hits": [
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "paraphrase",
+        "score": 0.6111
+      },
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "minhash",
+        "score": 0.6016
+      },
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "skeleton",
+        "score": 1.0
+      },
+      {
+        "documentId": "$.messages[1].content",
+        "fingerprintId": "syn-1",
+        "kind": "ngram",
+        "score": 0.875
+      },
+      {
+        "documentId": "$.messages[1].content",
+        "fingerprintId": "syn-1",
+        "kind": "paraphrase",
+        "score": 0.9444
+      },
+      {
+        "documentId": "$.messages[1].content",
+        "fingerprintId": "syn-1",
+        "kind": "minhash",
+        "score": 0.8828
+      },
+      {
+        "documentId": "$.messages[1].content",
+        "fingerprintId": "syn-1",
+        "kind": "template",
+        "score": 0.9375
+      },
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "ngram_corpus",
+        "score": 1.0
+      },
+      {
+        "documentId": "$.messages[1].content",
+        "fingerprintId": "syn-1",
+        "kind": "ngram_corpus",
+        "score": 1.0
+      }
+    ],
+    "indexDigest": "sha256:198220dbf43632b6793d1e81397093be95ec565f61633620c0fde7845194dcd1",
+    "method": "aivo-contamination-firewall/4",
+    "registryIndexIds": [],
+    "signalCoverage": {
+      "answerOnly": 1,
+      "canaryTokens": 0,
+      "embeddingVectors": 0,
+      "exactNormalized": 2,
+      "fingerprints": 2,
+      "ngram": 1,
+      "similarity": 1,
+      "skeleton": 1,
+      "template": 1
+    },
+    "stringsScanned": 4,
+    "thresholdsDigest": "sha256:16f6979b839c3cc4b396d3b8f82b9cc5f64c5a075200c1a024c87b5e2f8ca86b",
+    "vectorFingerprints": 0
+  }
+}

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { getCurrentPlatformUser } from "@/lib/auth/session";
-import { AuthBrandPanel } from "../AuthBrandPanel";
+import { AuthScreenFrame } from "../AuthScreenFrame";
 import { MfaForm, type MfaMethod } from "./MfaForm";
 
 /**
@@ -21,18 +21,8 @@ export default async function MfaPage() {
   const method: MfaMethod = raw === "webauthn" || raw === "totp" ? raw : "email";
 
   return (
-    <div className="flex min-h-screen bg-plane-100">
-      <AuthBrandPanel />
-      <div className="relative flex min-w-0 flex-1 flex-col bg-plane-100">
-        <div className="flex shrink-0 items-center gap-2 bg-internal px-5 py-[7px] text-[11.5px] font-bold text-white">
-          <span className="opacity-95">Authorized AIVO platform staff only · access is monitored and audited</span>
-        </div>
-        <div className="flex flex-1 items-center justify-center px-6 py-10">
-          <div className="w-full max-w-[412px]">
-            <MfaForm method={method} />
-          </div>
-        </div>
-      </div>
-    </div>
+    <AuthScreenFrame>
+      <MfaForm method={method} />
+    </AuthScreenFrame>
   );
 }

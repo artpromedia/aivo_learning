@@ -1,18 +1,19 @@
 "use client";
 
 /**
- * Parent onboarding — "School & curriculum" (step 3, right after Add
- * learner). Connects the learner's schooling mode + district/school so
- * lessons can follow what their class is working on. Skippable at every
- * point: the parent can always connect a school later from the Curriculum
- * tab (the skip toast says exactly that).
+ * "School & curriculum" — the standalone FULL canonical context editor
+ * (SchoolAffiliationForm in editor mode). No longer a numbered onboarding
+ * step: the Parent Assessment's education-context section owns the INITIAL
+ * capture (CTX non-duplication — exactly one onboarding surface asks the
+ * schooling mode), and this page serves later changes ("Update learning
+ * context" from the Curriculum hub) plus legacy deep links, which continue
+ * on to Choose-plan when they carry onboarding params.
  */
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/components/primitives";
-import { StepperRow, type Step } from "@/components/onboarding/Stepper";
 import { SchoolAffiliationForm } from "@/components/parent/curriculum/SchoolAffiliationForm";
 import { isSignupPlanId } from "@/lib/api/signupPlan";
 
@@ -29,15 +30,15 @@ export default function SchoolStepPage() {
   const qpPlan = params.get("plan");
   const carriedPlan = qpPlan && isSignupPlanId(qpPlan) ? qpPlan : null;
 
-  const planUrl = `/onboarding/plan?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}${carriedPlan ? `&plan=${carriedPlan}` : ""}`;
-
-  const steps: Step[] = [
-    { label: t("steps.aboutYou"), state: "done" },
-    { label: t("steps.addLearner"), state: "done" },
-    { label: t("steps.school"), state: "active", num: "3" },
-    { label: t("steps.plan"), state: "todo", num: "4" },
-    { label: t("steps.assessment"), state: "todo", num: "5" },
-  ];
+  // Continue to Choose-plan ONLY for a legacy onboarding deep link (it
+  // carries the learner NAME and/or a signup plan). A later change opened
+  // from the Curriculum hub or an assistant's context strip carries just
+  // learnerId — an already-subscribed parent must land back on the hub,
+  // never in the signup billing step.
+  const isOnboardingFlow = Boolean(name || carriedPlan);
+  const doneUrl = isOnboardingFlow
+    ? `/onboarding/plan?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}${carriedPlan ? `&plan=${carriedPlan}` : ""}`
+    : `/parent/learners/${encodeURIComponent(learnerId)}/curriculum`;
 
   return (
     <div
@@ -55,10 +56,6 @@ export default function SchoolStepPage() {
       </header>
 
       <main className="flex w-full max-w-[640px] flex-1 flex-col pb-10">
-        <div className="mb-[22px]">
-          <StepperRow steps={steps} />
-        </div>
-
         <div className="rounded-3xl border border-default bg-card p-8 shadow-[0_14px_40px_rgba(42,39,35,0.06)]">
           <h1 className="font-heading text-[26px] font-bold text-ink">
             {name ? ts("title", { name }) : ts("titleGeneric")}
@@ -71,11 +68,11 @@ export default function SchoolStepPage() {
             onConfirmed={() => {
               // Persisted PATCH succeeded — only now claim success.
               toast(ts("confirmedToast", { name: name || tc("aLearner") }), { tone: "success" });
-              router.push(planUrl);
+              router.push(doneUrl);
             }}
             onSkip={() => {
               toast(ts("skippedToast"));
-              router.push(planUrl);
+              router.push(doneUrl);
             }}
           />
         </div>

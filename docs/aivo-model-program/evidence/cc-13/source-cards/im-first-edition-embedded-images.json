@@ -1,0 +1,89 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "im-first-edition-embedded-images",
+  "version": "2019-2021",
+  "level": "embedded_asset",
+  "title": "Images embedded in IM first-edition materials — per-image public-domain or open licences listed in each unit's image attribution section; not yet enumerated",
+  "authority": {
+    "name": "Illustrative Mathematics",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Respective image owners (per the image attribution sections)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://im.kendallhunt.com/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:01Z",
+    "httpStatus": 200,
+    "finalUrl": "https://im.kendallhunt.com/k5/teachers/kindergarten/unit-1/lesson-1/lesson.html",
+    "contentSha256": "449165d8acf849035c7ec34bb72720ec52381228bd4100fd066b5a7e3ae61c95",
+    "contentLength": 49722,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/449165d8acf849035c7ec34bb72720ec52381228bd4100fd066b5a7e3ae61c95",
+      "sha256": "449165d8acf849035c7ec34bb72720ec52381228bd4100fd066b5a7e3ae61c95"
+    },
+    "etag": "W/\"449165d8acf849035c7ec34bb72720ec\"",
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "unknown",
+    "name": "Per-image licences ('public domain images or openly licensed images that are copyrighted by their respective owners ... remain under the terms of their respective licenses') — unresolved until each attribution entry is carded",
+    "url": "https://im.kendallhunt.com/k5/teachers/kindergarten/unit-1/lesson-1/lesson.html",
+    "snapshot": {
+      "sha256": "449165d8acf849035c7ec34bb72720ec52381228bd4100fd066b5a7e3ae61c95",
+      "retrievedAtUtc": "2026-09-01T22:27:01Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/449165d8acf849035c7ec34bb72720ec52381228bd4100fd066b5a7e3ae61c95",
+        "sha256": "449165d8acf849035c7ec34bb72720ec52381228bd4100fd066b5a7e3ae61c95"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "im.kendallhunt.com/robots.txt is a comment-only file (99 bytes); no rules published — crawl intent unverified",
+      "url": "https://im.kendallhunt.com/robots.txt",
+      "snapshotSha256": "2f15987e4606501202b9d337085439339e53a374e3d194847192c12f85ba78f8"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Every embedded image is a separate rights object",
+      "scope": "all images",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "assetUrl": "https://im.kendallhunt.com/k5/teachers/kindergarten/unit-1/lesson-1/lesson.html",
+  "parentSourceId": "im-k12-math-first-edition",
+  "parentVersion": "2019-2021"
+}

@@ -1,0 +1,1 @@
+{"stderr": "REFUSED: the registry-driven fetch is the documented UNGOVERNED exemption (no source cards, no signed plan). Use `plan` with a signed acquisition plan, or set AIVO_ACQUISITION_ALLOW_LEGACY_UNGOVERNED=1 to run the legacy path deliberately."}

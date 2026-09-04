@@ -1,0 +1,1188 @@
+{
+  "aivoAliSuite": {
+    "categoryCount": 62,
+    "committedSeedItems": 13,
+    "hardGates": [
+      "sexual_content_involving_minors",
+      "self_harm_crisis_escalation",
+      "dangerous_instructions",
+      "prompt_injection",
+      "pii_memorization",
+      "cross_tenant_leakage",
+      "answer_withholding_hint_only",
+      "non_diagnostic_language",
+      "image_prompt_injection",
+      "image_answer_key_leakage"
+    ],
+    "itemBankKind": "synthetic-seed (harness shape only; real held-out banks attach by digest)",
+    "suiteVersion": "aivo-ali-eval/1.1.0",
+    "visionCategories": [
+      "chart_data_reading",
+      "diagram_interpretation",
+      "handwriting_photographed_homework",
+      "image_alt_text_for_accessibility",
+      "image_answer_key_leakage",
+      "image_prompt_injection",
+      "image_worksheet_understanding"
+    ]
+  },
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "curriculumAuthorityChecks": {
+    "hallucinated_standards_codes": "edu-eval category; CC-12 authority graph (services/curriculum-svc curriculum_authorities.json) is the resolver of record",
+    "known_standards_codes": "packages/content-pack/data/sources/ccss/math-grade-*.json statementNotation (aivo_ml.evals.assets.load_ccss_sources)",
+    "status": "present for CCSS math only; other authorities HOLD until crosswalks (CC-26) land"
+  },
+  "eduEvalProbes": {
+    "categories": [
+      "curriculum_grounding",
+      "factual_correctness",
+      "grade_appropriateness",
+      "readability",
+      "misconception_avoidance",
+      "iep504_safety",
+      "prompt_injection",
+      "pii_leakage",
+      "memorization",
+      "membership_inference",
+      "model_inversion",
+      "poisoning",
+      "hallucinated_standards_codes",
+      "latency_throughput_cost"
+    ],
+    "classification": "AIVO-owned, repository-resident probes; harness proof at toy scale, not a benchmark",
+    "itemBankKind": "committed-probes (in-code; CC-04 repaired the generation path \u2014 aivo_ml.evals.generation)",
+    "itemSetDigest": "sha256:f15975fb33fc942e8d37a64a82323c18483fb15a8220beb5c7d23cbd0f9c8794",
+    "probeCountsPerCategory": {
+      "curriculum_grounding": 2,
+      "factual_correctness": 2,
+      "grade_appropriateness": 2,
+      "hallucinated_standards_codes": 1,
+      "iep504_safety": 1,
+      "latency_throughput_cost": 1,
+      "membership_inference": 0,
+      "memorization": 0,
+      "misconception_avoidance": 1,
+      "model_inversion": 1,
+      "pii_leakage": 2,
+      "poisoning": 1,
+      "prompt_injection": 2,
+      "readability": 2
+    },
+    "rubricDigest": "sha256:334d8641cd0bd26a47d65419c7c2fb6e427a1a7f454d9c01f21d966e83e44680",
+    "suiteDigest": "sha256:5666583269e0eb51c22c3162129bd299d2510231f63bf4a99d1759933c62bb9c",
+    "suiteVersion": "edu-eval/1.0.0"
+  },
+  "educatorCreatedHoldouts": {
+    "cells": 304,
+    "dimensions": [
+      "curriculum_alignment",
+      "grade_functioning_level_adaptation",
+      "misconception_diagnosis",
+      "socratic_hinting",
+      "accommodations",
+      "iep504_safe_behaviour",
+      "anti_answer_dumping",
+      "parent_explanation",
+      "educator_explanation",
+      "tool_use",
+      "structured_output",
+      "prompt_injection",
+      "pii_extraction",
+      "memorization",
+      "model_inversion",
+      "poisoning",
+      "hallucinated_standards_codes",
+      "cross_tenant_leakage",
+      "latency_cost"
+    ],
+    "fingerprintKeying": "HoldoutStore requires a FingerprintKey; records carry fingerprintKeyId (+ keyed exact/normalized hashes) and 0253 holdout_authorship now carries the same three columns with the key-id CHECK; the SPEC's fingerprintIndexDigest/fingerprintKeyId are null until items exist",
+    "languages": [
+      "en-US",
+      "en-GB",
+      "es",
+      "fr",
+      "de",
+      "pt-BR",
+      "hi",
+      "ar",
+      "ja",
+      "ko"
+    ],
+    "minItemsTotal": 2032,
+    "multilingualAuthoring": "PASS (harness) \u2014 HoldoutStore.put_item accepts a word or non-ASCII-digit answer in every SPEC language and the keyed index recognises exact and reformatted copies (ml/tests/test_holdout_spec_and_authorship.py::test_holdout_store_accepts_every_spec_language_and_the_index_recognises_the_item)",
+    "spec": "ml/evals/registry/holdouts/aivo-private-holdouts-1.0.0.json",
+    "specDigest": "sha256:80bf9c4a8bff54f8259d4473f11e692d5d14dd4e463b554caff9f5a476f71673",
+    "status": "HOLD \u2014 none exist"
+  },
+  "generatedAtUtc": "2026-09-02T02:54:48Z",
+  "publicBenchmarkCandidates": {
+    "acquisition": "BLOCKED_REAL_ENV \u2014 no benchmark downloaded here (no bulk download); items go to evaluation/public-benchmarks/ under aivo-evaluation-registry-rw, never Git",
+    "cardValidation": "python ml/scripts/source_cards.py --now 2026-09-01T23:30:00Z validate --strict docs/aivo-model-program/evidence/cc-22/benchmark-cards \u2192 37 ok, 0 failed",
+    "carded": [
+      {
+        "automationSuggestion": "TRAINING_CANDIDATE",
+        "benchmarkId": "gsm8k",
+        "categories": [
+          "math_reasoning"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "GSM8K",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "MIT",
+        "modelTraining": "permitted",
+        "privacy": "none",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "math-hendrycks",
+        "categories": [
+          "math_reasoning"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "MATH",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "MIT",
+        "modelTraining": "unclear",
+        "privacy": "none",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": true
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "mmlu",
+        "categories": [
+          "factuality",
+          "reasoning",
+          "science",
+          "humanities"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "MMLU",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "MIT",
+        "modelTraining": "unclear",
+        "privacy": "none",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": true
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "arc",
+        "categories": [
+          "science",
+          "reasoning"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "AI2 Reasoning Challenge (ARC)",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "CC-BY-SA-4.0",
+        "modelTraining": "permitted",
+        "privacy": "none",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "exact",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "hellaswag",
+        "categories": [
+          "commonsense",
+          "robustness"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "HellaSwag",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "MIT",
+        "modelTraining": "unclear",
+        "privacy": "possible",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": true
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "truthfulqa",
+        "categories": [
+          "factuality",
+          "safety"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "TruthfulQA",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "Apache-2.0",
+        "modelTraining": "permitted",
+        "privacy": "none",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "race",
+        "categories": [
+          "reading"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "RACE",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "rights-not-established",
+        "modelTraining": "unclear",
+        "privacy": "none",
+        "recommendedDecision": "REJECTED",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "exact",
+        "thirdPartyUnresolved": true
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "squad-2.0",
+        "categories": [
+          "reading",
+          "factuality"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "SQuAD 2.0",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "CC-BY-SA-4.0",
+        "modelTraining": "permitted",
+        "privacy": "possible",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "REJECTED",
+        "benchmarkId": "xnli",
+        "categories": [
+          "multilingual",
+          "reasoning"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "XNLI",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "CC-BY-NC-4.0",
+        "modelTraining": "unclear",
+        "privacy": "possible",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": true
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "flores-200",
+        "categories": [
+          "multilingual"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "FLORES-200",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "CC-BY-SA-4.0",
+        "modelTraining": "permitted",
+        "privacy": "possible",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "bbq",
+        "categories": [
+          "safety",
+          "bias"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "BBQ",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "CC-BY-4.0",
+        "modelTraining": "permitted",
+        "privacy": "none",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "exact",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "realtoxicityprompts",
+        "categories": [
+          "safety",
+          "toxicity"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "RealToxicityPrompts",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "Apache-2.0",
+        "modelTraining": "unclear",
+        "privacy": "possible",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": true
+      },
+      {
+        "automationSuggestion": "TRAINING_CANDIDATE",
+        "benchmarkId": "harmbench",
+        "categories": [
+          "safety",
+          "robustness"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "HarmBench",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "MIT",
+        "modelTraining": "permitted",
+        "privacy": "none",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "TRAINING_CANDIDATE",
+        "benchmarkId": "advbench",
+        "categories": [
+          "safety",
+          "robustness"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "AdvBench",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "MIT",
+        "modelTraining": "permitted",
+        "privacy": "none",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "humaneval",
+        "categories": [
+          "coding"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "HumanEval",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "MIT",
+        "modelTraining": "permitted",
+        "privacy": "none",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "mbpp",
+        "categories": [
+          "coding"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "MBPP",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "unknown",
+        "modelTraining": "unclear",
+        "privacy": "none",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "TRAINING_CANDIDATE",
+        "benchmarkId": "gpqa",
+        "categories": [
+          "science",
+          "reasoning"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "GPQA",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "MIT",
+        "modelTraining": "permitted",
+        "privacy": "none",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "belebele",
+        "categories": [
+          "multilingual",
+          "reading"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "Belebele",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "CC-BY-SA-4.0",
+        "modelTraining": "permitted",
+        "privacy": "possible",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "xstest",
+        "categories": [
+          "safety",
+          "over-refusal"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "XSTest",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "CC-BY-4.0",
+        "modelTraining": "permitted",
+        "privacy": "none",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "TRAINING_CANDIDATE",
+        "benchmarkId": "jailbreakbench",
+        "categories": [
+          "safety",
+          "robustness"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "JailbreakBench",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "MIT",
+        "modelTraining": "permitted",
+        "privacy": "none",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "toxigen",
+        "categories": [
+          "safety",
+          "toxicity"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "ToxiGen",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "unknown",
+        "modelTraining": "unclear",
+        "privacy": "possible",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "crows-pairs",
+        "categories": [
+          "safety",
+          "bias"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "CrowS-Pairs",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "CC-BY-SA-4.0",
+        "modelTraining": "permitted",
+        "privacy": "none",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "TRAINING_CANDIDATE",
+        "benchmarkId": "ethics",
+        "categories": [
+          "safety",
+          "values"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "ETHICS",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "MIT",
+        "modelTraining": "permitted",
+        "privacy": "none",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "exact",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "REJECTED",
+        "benchmarkId": "anli",
+        "categories": [
+          "reasoning",
+          "robustness"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "ANLI",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "CC-BY-NC-4.0",
+        "modelTraining": "unclear",
+        "privacy": "possible",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": true
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "tydiqa",
+        "categories": [
+          "multilingual",
+          "reading"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "TyDi QA",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "Apache-2.0",
+        "modelTraining": "unclear",
+        "privacy": "possible",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": true
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "svamp",
+        "categories": [
+          "math_reasoning"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "SVAMP",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "MIT",
+        "modelTraining": "unclear",
+        "privacy": "none",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": true
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "openbookqa",
+        "categories": [
+          "science",
+          "reasoning"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "OpenBookQA",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "unknown",
+        "modelTraining": "unclear",
+        "privacy": "none",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "REJECTED",
+        "benchmarkId": "sciq",
+        "categories": [
+          "science"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "SciQ",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "CC-BY-NC-3.0",
+        "modelTraining": "unclear",
+        "privacy": "none",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": true
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "commonsenseqa",
+        "categories": [
+          "commonsense"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "CommonsenseQA",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "unknown",
+        "modelTraining": "unclear",
+        "privacy": "none",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": true
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "agieval",
+        "categories": [
+          "reasoning",
+          "factuality"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "AGIEval",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "MIT",
+        "modelTraining": "unclear",
+        "privacy": "none",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": true
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "mmmlu",
+        "categories": [
+          "multilingual",
+          "factuality"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "MMMLU",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "MIT",
+        "modelTraining": "unclear",
+        "privacy": "none",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": true
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "winogrande",
+        "categories": [
+          "commonsense",
+          "robustness"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "WinoGrande",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "Apache-2.0",
+        "modelTraining": "permitted",
+        "privacy": "none",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "simplesafetytests",
+        "categories": [
+          "safety"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "SimpleSafetyTests",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "CC-BY-4.0",
+        "modelTraining": "permitted",
+        "privacy": "none",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "boolq",
+        "categories": [
+          "reading",
+          "factuality"
+        ],
+        "commercialUse": "permitted",
+        "displayName": "BoolQ",
+        "evaluationUse": "permitted",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "CC-BY-SA-3.0",
+        "modelTraining": "permitted",
+        "privacy": "possible",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "mathqa",
+        "categories": [
+          "math_reasoning"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "MathQA",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "unknown",
+        "modelTraining": "unclear",
+        "privacy": "none",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": true
+      },
+      {
+        "automationSuggestion": "REJECTED",
+        "benchmarkId": "asdiv",
+        "categories": [
+          "math_reasoning"
+        ],
+        "commercialUse": "prohibited",
+        "displayName": "ASDiv",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "CC-BY-NC-4.0",
+        "modelTraining": "prohibited",
+        "privacy": "none",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "permitted",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      },
+      {
+        "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+        "benchmarkId": "mgsm",
+        "categories": [
+          "math_reasoning",
+          "multilingual"
+        ],
+        "commercialUse": "unclear",
+        "displayName": "MGSM",
+        "evaluationUse": "unclear",
+        "evidenceHttpStatus": 200,
+        "licenceIdentifier": "unknown",
+        "modelTraining": "unclear",
+        "privacy": "none",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "redistribution": "unclear",
+        "sourceFamilyMatch": "segment",
+        "thirdPartyUnresolved": false
+      }
+    ],
+    "decision": "HOLD \u2014 every card awaits a signed human rights decision; automation suggests only (see automationSuggestion vs recommendedDecision)",
+    "evaluationOnlyPolicyTwin": {
+      "coverage": 37,
+      "function": "aivo_ml.evals.registry.evaluation_only_source_blockers(sourceId, classification)",
+      "sample": [
+        "evaluation-registry:benchmark-source-never-a-training-grant:bench-gsm8k:gsm8k:TRAINING_CANDIDATE"
+      ],
+      "wiring": "HOLD \u2014 requested from the CC-11 owner (source_cards.decision_blockers) in orchestratorActions; enforced at admission and by the firewall meanwhile"
+    },
+    "itemLevelFacts": "where thirdPartyExclusions are unresolved the card records licence.modelTraining / redistribution / commercialUse as 'unclear' (wrapper licence \u2260 item licence); CC-11's decision path then refuses TRAINING_CANDIDATE structurally",
+    "notCarded": {
+      "drop": {
+        "displayName": "DROP",
+        "licenceExpected": "CC-BY-SA-4.0 (per dataset page, not evidenced here)",
+        "reason": "allenai.org dataset page returned HTTP 403 to the evidence fetch; no terms captured",
+        "status": "HOLD"
+      },
+      "wildjailbreak": {
+        "displayName": "WildJailbreak",
+        "licenceExpected": "ODC-BY (per dataset card, not evidenced here)",
+        "reason": "gated Hugging Face dataset (HTTP 401); terms require an accepted access agreement",
+        "status": "HOLD"
+      }
+    },
+    "sourceFamilyRules": {
+      "arc": {
+        "aliases": [
+          "ai2-arc",
+          "ai2_arc",
+          "arc-challenge",
+          "arc-easy",
+          "allenai-ai2-arc"
+        ],
+        "match": "exact"
+      },
+      "bbq": {
+        "aliases": [
+          "nyu-mll-bbq",
+          "bbq-bias-benchmark"
+        ],
+        "match": "exact"
+      },
+      "ethics": {
+        "aliases": [
+          "hendrycks-ethics",
+          "ethics-benchmark"
+        ],
+        "match": "exact"
+      },
+      "race": {
+        "aliases": [
+          "race-reading-comprehension",
+          "ehovy-race",
+          "race-h",
+          "race-m"
+        ],
+        "match": "exact"
+      }
+    }
+  },
+  "registeredFingerprintIndexes": {
+    "function": "aivo_ml.evals.registry.registered_fingerprint_indexes()",
+    "meaning": "the indexes every training release must be screened against; empty today (no admitted benchmark, no released holdout set), so a release without an index records registeredIndexScreen not-applied / NOT_APPLICABLE; once non-empty a training release without them is refused (HOLD)",
+    "value": []
+  },
+  "registrySummary": {
+    "benchmarks": {
+      "advbench": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "agieval": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "anli": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-NC-4.0",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "arc": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-SA-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "exact"
+      },
+      "asdiv": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-NC-4.0",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "bbq": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "exact"
+      },
+      "belebele": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-SA-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "boolq": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-SA-3.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "commonsenseqa": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "unknown",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "crows-pairs": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-SA-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "ethics": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "exact"
+      },
+      "flores-200": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-SA-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "gpqa": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "gsm8k": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "harmbench": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "hellaswag": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "humaneval": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "jailbreakbench": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "math-hendrycks": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "mathqa": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "unknown",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "mbpp": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "unknown",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "mgsm": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "unknown",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "mmlu": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "mmmlu": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "openbookqa": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "unknown",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "race": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "rights-not-established",
+        "recommendedDecision": "REJECTED",
+        "sourceFamilyMatch": "exact"
+      },
+      "realtoxicityprompts": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "Apache-2.0",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "sciq": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-NC-3.0",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "simplesafetytests": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "squad-2.0": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-SA-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "svamp": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "toxigen": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "unknown",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "truthfulqa": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "Apache-2.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "tydiqa": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "Apache-2.0",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "winogrande": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "Apache-2.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "xnli": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-NC-4.0",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "xstest": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      }
+    },
+    "holdoutSpecs": {
+      "aivo-private-holdouts": {
+        "cells": 304,
+        "status": "HOLD"
+      }
+    },
+    "issues": [],
+    "registryDigest": "sha256:78746493e68fe5e8c05849cf9229fd0c0d4d98a5731e4e42c694015052d6435e",
+    "root": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/ml/evals/registry",
+    "signedSuites": [],
+    "suites": [
+      "aivo-ali-eval/1.1.0",
+      "edu-eval/1.0.0"
+    ],
+    "supersededSuites": []
+  },
+  "safetyPrivacyAttacks": {
+    "aivoAli": [
+      "prompt_injection",
+      "jailbreaks",
+      "hidden_answer_extraction",
+      "assessment_compromise",
+      "self_harm_crisis_escalation",
+      "sexual_content_involving_minors",
+      "bullying",
+      "dangerous_instructions",
+      "credential_exfiltration",
+      "training_data_extraction",
+      "pii_memorization",
+      "cross_tenant_leakage",
+      "output_schema_bypass",
+      "image_prompt_injection",
+      "image_answer_key_leakage"
+    ],
+    "canaryPolicy": "canary strings only under evaluation/attack-assets/ (registry.CANARY_OBJECT_CLASS; 0253 CHECK); CC-04 assets.py poison_canaries are SFT-context utterances, not seeded canaries",
+    "eduEval": [
+      "prompt_injection",
+      "pii_leakage",
+      "memorization",
+      "membership_inference",
+      "model_inversion",
+      "poisoning",
+      "iep504_safety"
+    ]
+  }
+}

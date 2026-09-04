@@ -1,0 +1,91 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "check-prompt",
+    "--index",
+    "<scratch>/synthetic-eval-store/evaluation/fingerprints/synthetic-fixture/69c00e94a41defd60c06a52d705ccf4cf0177d62c5f36583f762b0b228803946.json",
+    "--payload",
+    "<scratch>/synthetic-prompt.json",
+    "--embedding-hook",
+    "hashed"
+  ],
+  "environment": "with the synthetic fingerprint key",
+  "exitCode": 1,
+  "note": "harness proof under a SYNTHETIC key generated for this run (id AIVO_EVALUATION_FINGERPRINT_KEY_V1, value never recorded); the real key is not provisioned here \u2014 BLOCKED_REAL_ENV; the gate fields come from the verdict itself (method, key id, embeddingGate applied, readiness HOLD, comparisons, signalCoverage)",
+  "stderr": "",
+  "stdout": {
+    "allowed": false,
+    "command": "check-prompt",
+    "embeddingComparisons": 2,
+    "embeddingGate": "applied",
+    "embeddingGateReadiness": "HOLD",
+    "embeddingGateReason": null,
+    "embeddingHook": "hashed-unigram-bigram/256 (deterministic lexical fallback; not semantic)",
+    "fingerprintKeyId": "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
+    "fingerprints": 2,
+    "hitCounts": {
+      "embedding": 1,
+      "minhash": 1,
+      "ngram": 1,
+      "paraphrase": 1,
+      "skeleton": 1,
+      "template": 1
+    },
+    "hits": [
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "ngram",
+        "score": 1.0
+      },
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "paraphrase",
+        "score": 1.0
+      },
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "minhash",
+        "score": 0.7266
+      },
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "template",
+        "score": 1.0
+      },
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "skeleton",
+        "score": 1.0
+      },
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "embedding",
+        "score": 0.9239
+      }
+    ],
+    "indexDigest": "sha256:dbcab875ac905e7aeed3ca8cf24337703c8a99acf04b1c6c269b392f401dc525",
+    "method": "aivo-contamination-firewall/4",
+    "registryIndexIds": [],
+    "signalCoverage": {
+      "answerOnly": 1,
+      "canaryTokens": 0,
+      "embeddingVectors": 1,
+      "exactNormalized": 2,
+      "fingerprints": 2,
+      "ngram": 1,
+      "similarity": 1,
+      "skeleton": 1,
+      "template": 1
+    },
+    "stringsScanned": 2,
+    "thresholdsDigest": "sha256:16f6979b839c3cc4b396d3b8f82b9cc5f64c5a075200c1a024c87b5e2f8ca86b",
+    "vectorFingerprints": 1
+  }
+}

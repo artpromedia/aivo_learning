@@ -1,0 +1,23 @@
+{
+  "cli": "train_embed/1.0.0",
+  "issues": [
+    "private-evaluation-item-in-hard-negative:pair-005c21801b415eefd2a8:auth-B@2023#H.plant-needs",
+    "private-evaluation-item-in-hard-negative:pair-0a7202e767ba7b8f1673:auth-B@2023#H.plant-needs",
+    "private-evaluation-item-in-hard-negative:pair-18360f75f7e6261eda51:auth-B@2023#H.plant-needs",
+    "private-evaluation-item-in-hard-negative:pair-657edecdb47b7185bedb:auth-B@2023#H.plant-needs",
+    "private-evaluation-item-in-hard-negative:pair-7268f58dfa75c13a27dc:auth-B@2023#H.plant-needs",
+    "private-evaluation-item-in-hard-negative:pair-84f0e61187a60b5ec36a:auth-B@2023#H.plant-needs",
+    "private-evaluation-item-in-hard-negative:pair-924ec90ffdf84fda1970:auth-B@2023#H.plant-needs",
+    "private-evaluation-item-in-hard-negative:pair-982b56ed8e49dbc83bc1:auth-B@2023#H.plant-needs",
+    "private-evaluation-item-in-hard-negative:pair-a72dd8331202e35aa3fb:auth-B@2023#H.plant-needs",
+    "private-evaluation-item-in-hard-negative:pair-b2b90fd9461790d902ea:auth-B@2023#H.plant-needs",
+    "private-evaluation-item-in-hard-negative:pair-b55c9c555ea6168b2a12:auth-B@2023#H.plant-needs",
+    "private-evaluation-item-in-hard-negative:pair-b57984ccb21977b0b2fc:auth-B@2023#H.plant-needs",
+    "private-evaluation-item-in-hard-negative:pair-c697c2b3e3d9e6459125:auth-B@2023#H.plant-needs",
+    "private-evaluation-item-in-hard-negative:pair-d41ce39c651a76d71430:auth-B@2023#H.plant-needs",
+    "private-evaluation-item-in-hard-negative:pair-ee627f0c367a9c4afc60:auth-B@2023#H.plant-needs",
+    "private-evaluation-item-in-hard-negative:pair-eeccb5b0a949d8f0351a:auth-B@2023#H.plant-needs"
+  ],
+  "modelId": "aivo-embed",
+  "status": "REFUSED"
+}

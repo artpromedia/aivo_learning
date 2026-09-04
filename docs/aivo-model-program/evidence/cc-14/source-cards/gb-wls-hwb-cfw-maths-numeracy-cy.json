@@ -1,0 +1,96 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "gb-wls-hwb-cfw-maths-numeracy-cy",
+  "version": "2020-01-28",
+  "level": "document",
+  "parentSourceId": "gb-wls-hwb-cfw-guidance-cy",
+  "parentVersion": "2022-09-01",
+  "title": "Cwricwlwm i Gymru: Mathemateg a Rhifedd (maes dysgu a phrofiad; cyhoeddwyd gyntaf 30 Ebrill 2019, diweddarwyd ddiwethaf 28 Ionawr 2020; Cymraeg)",
+  "authority": {
+    "name": "Welsh Government (Curriculum for Wales)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Welsh Government and third-party licensors (Hwb copyright statement: content 'owned or controlled by Welsh Government and content owned or controlled by third parties and licensed to Welsh Government')",
+  "jurisdictionPath": [
+    "GB",
+    "GB-WLS"
+  ],
+  "language": "cy",
+  "sourceUrl": "https://hwb.gov.wales/cwricwlwm-i-gymru/mathemateg-a-rhifedd/",
+  "assetUrl": "https://hwb.gov.wales/cwricwlwm-i-gymru/mathemateg-a-rhifedd/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:28:33Z",
+    "httpStatus": 200,
+    "finalUrl": "https://hwb.gov.wales/cwricwlwm-i-gymru/mathemateg-a-rhifedd/",
+    "contentSha256": "356f59bb4cf94242d8f2f748bd333d6fb97304f564d04053f14fc634ee519618",
+    "contentLength": 140532,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/hwb-cfw-maths-cy",
+      "sha256": "356f59bb4cf94242d8f2f748bd333d6fb97304f564d04053f14fc634ee519618"
+    },
+    "etag": "\"wfSHhHCiUP6x7eANTPEqGuAa_6A\"",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Hwb Terms and Conditions (last updated 30 June 2025) — the website licence designated by the Hwb copyright statement: educational purposes only; commercial or business use prohibited; text and data mining and web scraping prohibited",
+    "url": "https://hwb.gov.wales/help-and-support/trust-centre/data-protection/terms-and-conditions",
+    "snapshot": {
+      "sha256": "685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a",
+      "retrievedAtUtc": "2026-09-01T22:25:11Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/hwb-terms",
+        "sha256": "685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "url": "https://hwb.gov.wales/help-and-support/trust-centre/data-protection/terms-and-conditions",
+      "snapshotSha256": "685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a",
+      "note": "robotsOrApiTerms = applies: the Hwb Terms and Conditions ('First published 23 April 2019 Last updated 30 June 2025'; raw sha256 685005… = licence.snapshot / robots snapshotSha256, 128,218 bytes, byte-identical on re-fetch 2026-09-02; normalised-text-v1 sha256 173c14d8…) — designated as the licence by the Hwb copyright statement ('the licence set out in the Terms and conditions'; sha256 72facb18…) — state verbatim: 'No text or data mining, or web scraping — You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site or any services provided via, or in relation to, our site.' This forbids retrieval for training (CC-11 hard blocker: terms that forbid retrieval) and is an explicit text-and-data-mining prohibition, so modelTraining = prohibited. Also: 'You must not to use our Website for any commercial or business purposes' [sic] (commercialUse = prohibited); 'The content on our Website is provided for educational purposes only.'; 'The Content includes both content owned or controlled by us and content owned or controlled by third parties and licensed to us.' No OGL statement on Hwb. robots.txt 'Allow: /' (sha256 3382b8e9…) is not a licence and does not override the T&Cs. Suggested REJECTED absent a written Welsh Government grant that expressly supersedes both prohibitions for the named editions (a grant is a new evidence revision, never an override). Round 3 (2026-09-02): the clause was read after the nine Hwb validation fetches of 2026-09-01 and one T&Cs re-fetch; no further Hwb retrieval may occur before such a grant, so this page's raw digest was NOT re-tested — its normalised-text-v1 digest 3c1a36fcd76de121964d51851af467872fa51abb42b9b33c1061c499daf78270 (retrieval-log.json derivedTextSnapshot) is the verification key. termsEffectiveFrom = printed 'Last updated 30 June 2025' on the T&Cs. Welsh-language edition (Cymraeg) is the authoritative Welsh text; never substitute a translation."
+    },
+    "termsEffectiveFrom": "2025-06-30"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Content owned or controlled by third parties and licensed to Welsh Government (not enumerated on the page); embedded videos, images and stakeholder-submitted content",
+      "scope": "all Hwb guidance pages and embedded resources",
+      "status": "unresolved"
+    },
+    {
+      "description": "Welsh Government trade marks, trade names and logos",
+      "scope": "brand assets",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.redistribution_unclear",
+      "licence.trademark_restricted",
+      "robots.disallows",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

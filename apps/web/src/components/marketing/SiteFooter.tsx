@@ -5,6 +5,10 @@ import { getTranslations } from "next-intl/server";
 import { NAV, FOOTER_EXTRA, FOOTER_LEGAL } from "./nav/nav-model";
 import { ReopenConsentButton } from "./ConsentBanner";
 import { appHostUrl } from "@/lib/marketing-links";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { resolveAppStoreLinks } from "@/lib/app-stores";
+import { MarketingFooterAppLinks } from "./app-download/MarketingFooterAppLinks";
+import { appDownloadLabels } from "./app-download/labels";
 
 /**
  * Global marketing footer.
@@ -24,13 +28,19 @@ import { appHostUrl } from "@/lib/marketing-links";
 export async function SiteFooter() {
   const t = await getTranslations("marketing.nav");
   const tf = await getTranslations("marketing.footer");
+  const ta = await getTranslations("marketing.appDownload");
   const year = new Date().getFullYear();
+  // Verified store listings (server-only env read, fail closed). When present
+  // they add one more column — "Get the app" — so every public marketing page
+  // exposes the app; when absent the grid simply has one column fewer.
+  const storeLinks = resolveAppStoreLinks();
+  const columns = storeLinks.length > 0 ? "xl:grid-cols-[1.4fr_repeat(7,1fr)]" : "xl:grid-cols-[1.4fr_repeat(6,1fr)]";
 
   return (
     <footer className="border-t border-subtle bg-footer">
-      {/* xl pins brand + 6 groups to ONE row inside the 1200px container —
+      {/* xl pins brand + link groups to ONE row inside the 1200px container —
           auto-fit alone wraps "More" onto a second line; min() keeps 320px clean. */}
-      <div className="mx-auto grid max-w-marketing-home grid-cols-[repeat(auto-fit,minmax(min(160px,100%),1fr))] gap-x-5 gap-y-7 px-6 pb-5 pt-12 xl:grid-cols-[1.4fr_repeat(6,1fr)]">
+      <div className={`mx-auto grid max-w-marketing-home grid-cols-[repeat(auto-fit,minmax(min(160px,100%),1fr))] gap-x-5 gap-y-7 px-6 pb-5 pt-12 ${columns}`}>
         <div className="min-w-0">
           <Image src="/assets/aivo-logo-purple.png" alt="Aivo Learning" width={104} height={26} className="h-[26px] w-auto" />
           <p className="mt-3 max-w-[240px] font-body text-[13px] leading-relaxed text-muted">{tf("tagline")}</p>
@@ -81,9 +91,17 @@ export async function SiteFooter() {
             </li>
           </ul>
         </div>
+
+        <MarketingFooterAppLinks links={storeLinks} heading={ta("footerHeading")} labels={appDownloadLabels(ta)} />
       </div>
 
       <div className="border-t border-subtle">
+        {/* The persistent language control for widths where the header cannot carry one
+            (below lg the header shows the drawer or nothing) — and a conventional footer
+            affordance everywhere else. Same shared picker, same contract-driven rows. */}
+        <div className="mx-auto flex max-w-marketing-home justify-end px-6 pt-4 lg:hidden">
+          <LanguageSwitcher variant="light" />
+        </div>
         <div className="mx-auto flex max-w-marketing-home flex-wrap items-center justify-between gap-2 px-6 py-4">
           <span className="font-body text-xs text-footer-fg">
             {tf("rights", { year })} · {tf("assurance")}{" "}

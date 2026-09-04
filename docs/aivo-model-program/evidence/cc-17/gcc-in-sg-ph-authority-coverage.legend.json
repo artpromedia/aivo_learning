@@ -1,0 +1,13 @@
+{
+ "mission": "CC-17",
+ "columns": {
+  "coverage_state": "CC-12 derived vocabulary: registered \u2192 source_discovered \u2192 reference_ingested \u2192 crosswalked \u2192 content_grounded \u2192 training_eligible \u2192 certified; this mission can only evidence source_discovered (cards exist) \u2014 nothing is training_eligible",
+  "rights_blocker": "free-text blocker code(s); machine-readable detail in rights-blockers.json",
+  "suggested_classification": "automation suggestion from the CC-11 CLI (never a decision)",
+  "retrieval_status": "RETRIEVED (HTTP 2xx) | UNRETRIEVED (HTTP status or transport failure class) | NOT_ATTEMPTED",
+  "operative_quote_key": "key into retrieval-log.json fetches[].key"
+ },
+ "rowCount": 60,
+ "cardRows": 44,
+ "uncardedRows": 16
+}

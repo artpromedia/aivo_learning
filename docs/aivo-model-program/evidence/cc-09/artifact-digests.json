@@ -1,0 +1,72 @@
+{
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T22:39:07Z",
+  "mission": "CC-09 (+ CC-10 infra egress bullet)",
+  "fileDigests": {
+    "infra/k8s/model-serving/kustomization.yaml": "sha256:1745c819549011bf3641321b12bfe872546575170d4f947817aabc98e8e1c000",
+    "infra/k8s/overlays/model-serving/staging/kustomization.yaml": "sha256:453011a23a5b6ac0498f3ddbcfab8ff139be811c2a6f0673031a520af97c12f7",
+    "infra/k8s/overlays/model-serving/production/kustomization.yaml": "sha256:a60d1abd474cf83de7025a74a148254cac786b2899b31e9d7f0857e7c6a3577c",
+    "infra/k8s/model-serving/conformance/netpol-conformance-job.yaml": "sha256:aeea8a04efe09b95ab29b9ee137aaac6863a6d548b366ebfe57022875cd22074",
+    "infra/helm/aivo-service/templates/networkpolicy.yaml": "sha256:b3d4df51feba466d370de89c64031bbd3224e1deb50a5af7335a0d2d6b746850",
+    "infra/helm/aivo-service/templates/tests/test-networkpolicy-conformance.yaml": "sha256:bbf2d037f55f9f444a80ad61167a92cc452168715c35096aa1b166eafe7b22d2",
+    "infra/helm/aivo-service/values-staging-model-serving-svc.yaml": "sha256:37509f380e1497eb007a13a20090cf4afec62614868c3410038ad973cb13ce2a",
+    "infra/helm/aivo-service/values-production-model-serving-svc.yaml": "sha256:91c00e8c6b7565039f558da1ccf42f105e0eabc499ce1d712b9d8e1b97969214",
+    "infra/prometheus/model-plane-egress-alerts.yaml": "sha256:3d63a7dc5c696f1a6715092b35c6c381c364f785a86fa510f32f6ac2ecdea809",
+    "infra/grafana/model-plane-egress.json": "sha256:945e2634b4a3df5ade73adb6561b025ac4da6ca7df5de82a51607cb7bf542c84",
+    "scripts/ci/check-network-policy-render.mjs": "sha256:3e66e5cb773b71ecd432ed8ef4ae13da9899b4ccea04b9f79a45cddb956b958e",
+    "scripts/ci/__tests__/check-network-policy-render.test.mjs": "sha256:8bd7bddc1d69a71f5e4c4f174ba134a05fd044440e8508046ff74df66379c718",
+    "packages/aivo-intelligence-contracts/schemas/golden/binding-invariants.json": "sha256:92f4b7425e4110aacb2e5661fa72a72cd949d004942ea1f627300de2fa9490f8",
+    "packages/aivo-intelligence-contracts/src/binding-invariants.test.ts": "sha256:eca3b9e1d0f6e5f2645df00632cf0d15ac8b0ee409b805705f1e27af2ee1bf95",
+    "packages/aivo-intelligence-contracts/src/json-schema-refinements.ts": "sha256:61de7ef76c36ead9c39f0dda585344cb788f9a75e1e2c9b53db4523d31e24347",
+    "packages/db/drizzle/0248_model_binding_invariants.sql": "sha256:6e557677f8f0dd491fcec726d23b129df020bc3358484ea71a3b55e1daacecc6",
+    "packages/db/drizzle/down/0248_model_binding_invariants.down.sql": "sha256:7814550c4db9f700e1e7f797306029dc626522123c642e79254a0e72e1ac18b1",
+    "packages/db/src/__tests__/binding-invariants.db.test.ts": "sha256:ec2d947140616d451dcaa6b8bbbc15260f58de0983231e82902fe9476286657d",
+    "services/model-serving-svc/tests/test_binding_invariants_parity.py": "sha256:a9d3c5404204f423bf0cebc1187fc09332a3b50b0f764b01656afb873b9caf5d",
+    "docs/aivo-model-program/evidence/cc-09/deploy-mechanism.json": "sha256:3d1e1dbe4fa778b17818f6311bd68ab3bac60427720a33da50d01aad8e691a24",
+    "docs/aivo-model-program/evidence/cc-09/render-summary.json": "sha256:5093068ccb87260cb02937a059f8295b884f5e38fae923eeee74db1d5dddbe94",
+    "docs/aivo-model-program/evidence/cc-09/verification.md": "sha256:3d69a9a65350133f328dd9e9d11d21fcb9fd103e6b23e68a8ed8dca0fd884f01",
+    "docs/aivo-model-program/evidence/cc-10/verification-infra-egress.md": "sha256:c6bb694bf24bbd45d6d0487db0193d91ca1d1d97de1857a12abe3a4193b1f9ee",
+    "packages/aivo-intelligence-contracts/schemas/BrainStateCommand.schema.json": "sha256:eee6ac71fc98dd75b6e0879936a66162dbad35dd12099f3d2f78305bc889470f",
+    "packages/aivo-intelligence-contracts/schemas/LessonCompletionObservation.schema.json": "sha256:48c74c147a3573ae196b6d14028a0d7a6b2ed892b07d23bbcb51ee9b89e8e76f",
+    "infra/k8s/model-serving/networkpolicy.yaml": "sha256:f12bffc1e7a749850a8b555f3a9a9beb821b3e31b3eac86b25debcff79ef191d",
+    "infra/k8s/model-serving/model-cache.yaml": "sha256:9024718964dcedfcb9f08a682aa6dedea943a456eb71d40459b02bd1126c5ea1",
+    "infra/helm/aivo-service/values.yaml": "sha256:351abbbdd9770fe3e321a268e2540abfe49fa1b56c2a1503925c9255c302ff5d",
+    "infra/helm/aivo-service/values-staging.yaml": "sha256:1e2a48645de19c07e6453f324a4774c5f3df391fa8f43d2f0d080682d2f31029",
+    "infra/helm/aivo-service/values-production.yaml": "sha256:a78e40be2353684512530d5f5d4a113fb4b8193fede7be00e92beaca8013a8df",
+    "infra/grafana/README.md": "sha256:2bfe974aea53daf90b153314ec106931ec6d4ca119d52240269dc7e69d86554c",
+    "scripts/ci/k8s-validate.sh": "sha256:1fb2b77661d9ab61674b35af40a97181df2ebc970af66616ed28948d0abbd7db",
+    "scripts/ci/check-model-serving-manifests.mjs": "sha256:a4f36a04844079ffe800bf12ca5c1f2b0eb70ef0cbb27d128ecfa6a61e7c5a7f",
+    "packages/aivo-intelligence-contracts/scripts/generate-json-schemas.mjs": "sha256:71cf9e7d94b881f323dbb59d5c9915655a92c4ba4b4b1f19e1cbe3f804369dd6",
+    "packages/aivo-intelligence-contracts/schemas/ModelDeploymentBinding.schema.json": "sha256:9a2d45de02170b3cb8130e6b2852477aa75bb1f583ac1e01c50e19fee21eb819",
+    "packages/aivo-intelligence-contracts/schemas/TrainingSourceRecord.schema.json": "sha256:061447fbe8dca6865d7218cfe2381056af03d45a20669dc8314f6400e7896e0e",
+    "packages/aivo-intelligence-contracts/src/model-plane.ts": "sha256:a7e189b15823c420580788e19df3b1cffd32af1cd385115a929637bfb1f4fcc5",
+    "packages/aivo-intelligence-contracts/src/schema.ts": "sha256:a597b64e94bfd5c0c217221788c72471b6724c09e994d7e93f9951cce989a770",
+    "packages/aivo-intelligence-contracts/src/artifacts.test.ts": "sha256:2458a3662c24d9b64a82af9a44e1004d6e8a8cc1f0962af42e783a4a2ed71002",
+    "services/model-serving-svc/src/model_serving_svc/contracts.py": "sha256:4e01449a66a59b054cb32325ec974fa68def05b5154d4afea7bda296567d7e2f",
+    "docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md": "sha256:c8acda0206c04bf799a368bf3508caa83f40117b4aa1a84400e3768054b26f45"
+  },
+  "deleted": [
+    "infra/k8s/base/model-serving-networkpolicy.yaml"
+  ],
+  "renderDigests": {
+    "plane-staging": "sha256:1354c4289bd5467b94776a94df2c87b34cd2290c82be7d5d232c31af1da2c601",
+    "gateway-staging": "sha256:da3a76b33d1cd97de9a86f5432d1965b4e3d24e25b44321e9056c09de22ad60a",
+    "plane-production": "sha256:0e8c7fe97a26e58c5c62d8b881444250346440c1398235a8bd0778e78f514354",
+    "gateway-production": "sha256:1abfde3f50c741d1525ed4db183c2d96d9f78feb06e889e6d07da43215403934"
+  },
+  "goldenCorpusDigest": "sha256:92f4b7425e4110aacb2e5661fa72a72cd949d004942ea1f627300de2fa9490f8",
+  "notes": {
+    "packages/aivo-intelligence-contracts/schemas/TrainingSourceRecord.schema.json": "regenerated by this mission's `schemas:generate` run; content change (sourceCardId) originates from CC-11's edit to trainingSourceRecordSchema in src/schema.ts",
+    "packages/aivo-intelligence-contracts/schemas/BrainStateCommand.schema.json + LessonCompletionObservation.schema.json": "artifacts materialized by this mission's generator run for contracts another mission added to src/schema.ts (CC-08); byte-identical to what their own `schemas:generate` produces",
+    "packages/aivo-intelligence-contracts/src/schema.ts": "two surgical edits only (import + gatewayRoute line); the file is concurrently edited by other missions — digest reflects the whole file at this moment",
+    "review-fix revision": "digests regenerated at 2026-09-01T21:58:02Z after the FIX_REQUIRED review: closed gateway caller set (ai-svc, web-platform-admin, aivo-ml/training-campaign-runner) with real-pod cross-check, synchronizer endpoint contract (ConfigMap aivo-model-object-store + NETPOL-SYNC-ENDPOINT-MISMATCH), aivo_egress_denials_total reclassified HOLD, conformance-copy self-egress rule, conformance-job header and values path comments corrected",
+    "review-fix revision 3": "digests regenerated at 2026-09-01T22:39:07Z after the second FIX_REQUIRED review: rollback-target rule enforced from the TARGET side too (trigger model_binding_rollback_target_referenced_guard + self-referential FK model_deployment_bindings_rollback_target_fk, activation re-check, idempotent quarantine; golden corpus v2 with 7 DB-only cases; DB suite 53), telemetry namespaces as repo facts (scraper aivo-monitoring from the PrometheusRule objects, otel-collector monitoring:4317 from OTEL_EXPORTER_OTLP_ENDPOINT; NETPOL-MONITORING-NAMESPACE-MISMATCH; Helm networkPolicy.metricsScrape; overlay patches), seccompProfile scoped to the gateway release (chart default unchanged), jsonschema import guarded with a diagnostic hard failure"
+  },
+  "callerRenderDigests": {
+    "ai-svc-staging": "sha256:bff3e954bcb94f58c82fc2e15d21627c3c5e499921b96443315370fd69467ec1",
+    "web-platform-admin-staging": "sha256:770c2d03aba5082028f4e0dcc14fd637dcd72b84b81a305b13dd4d73cd539dba",
+    "ai-svc-production": "sha256:36fc363fd90fda8a7e6257ccfe2b8076b6d8627f3c6ab9b446a75762d782e156",
+    "web-platform-admin-production": "sha256:bcdb77bc45fc26ceb43cc2915dc9f207c388da131c1c9d13ef048a15186bb73f",
+    "training-campaign-runner": "sha256:b5994f20e7ea0939abdcca6e663ba54df1595bf448e7a57188dd1cd9f2cbd26e"
+  }
+}

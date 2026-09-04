@@ -1,0 +1,120 @@
+{
+  "approvals": [
+    {
+      "approvedAtUtc": "2026-09-02T04:57:27Z",
+      "approver": "u-legal-a",
+      "entriesDigest": "sha256:81c4945494f7bb7d9dec785d439273c91c20231fa7635347812798d05c6fc055",
+      "rationale": "Reviewed the entries, budgets and decisions of this plan.",
+      "role": "legal-compliance",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 1,
+        "payloadSha256": "sha256:c012ebca9893f7ea5399655975494a64dd465dda6a5873570dd7b9d32d7eda16",
+        "signature": "d72af428242ebca6ce7ab484f7f261ec06eb1f10f7c50c9a702a2002de597ff3",
+        "signedAt": "2026-09-02T04:57:27Z",
+        "signer": "u-legal-a"
+      }
+    },
+    {
+      "approvedAtUtc": "2026-09-02T04:57:27Z",
+      "approver": "u-admin-c",
+      "entriesDigest": "sha256:81c4945494f7bb7d9dec785d439273c91c20231fa7635347812798d05c6fc055",
+      "rationale": "Reviewed the entries, budgets and decisions of this plan.",
+      "role": "platform-admin",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 1,
+        "payloadSha256": "sha256:bc101be70e467402a8a9d93b0e6edd0f885996757ca8caa40309745dfd742ccb",
+        "signature": "87f6efa7cda7bb93c3c000ac74995d28c5443df796e7207cba68d06029c0e5e3",
+        "signedAt": "2026-09-02T04:57:27Z",
+        "signer": "u-admin-c"
+      }
+    }
+  ],
+  "budgets": {
+    "maxTotalBytes": 268435456,
+    "maxTotalDocuments": 1000,
+    "maxTotalRequests": 2000
+  },
+  "entries": [
+    {
+      "authorityId": "gb-dfe-nc-2014",
+      "authorityVersion": "2014-09-01",
+      "budgets": {
+        "concurrency": 1,
+        "maxBytes": 67108864,
+        "maxDocuments": 100,
+        "maxObjectBytes": 8388608,
+        "maxRequests": 200,
+        "maxRetries": 2,
+        "rateLimitPerMinute": 6000
+      },
+      "connector": {
+        "config": {
+          "objects": [
+            {
+              "objectRef": "asset",
+              "url": "https://fixture.test:8443/asset"
+            },
+            {
+              "objectRef": "b",
+              "url": "https://fixture.test:8443/b.txt"
+            }
+          ]
+        },
+        "kind": "http_bulk",
+        "version": "1.0.0"
+      },
+      "entryId": "e-gb-dfe-nc-2014",
+      "expectedExclusions": [],
+      "licenceSnapshotSha256": "1cb3ffe8fffd08ca403da9949de38757915c32c7650e2d34ba292b26842499c4",
+      "modelFamilies": [
+        "aivo-educore"
+      ],
+      "network": {
+        "allowedContentTypes": [
+          "text/plain",
+          "text/html",
+          "application/json",
+          "application/gzip",
+          "application/zip",
+          "application/octet-stream"
+        ],
+        "allowedHosts": [
+          "fixture.test:8443"
+        ],
+        "allowedMethods": [
+          "GET"
+        ],
+        "allowedPathPrefixes": [
+          "/"
+        ],
+        "allowedSchemes": [
+          "https"
+        ],
+        "connectTimeoutSeconds": 5,
+        "maxRedirects": 3,
+        "readTimeoutSeconds": 10,
+        "totalTimeoutSeconds": 60
+      },
+      "purpose": "model_training",
+      "sourceCardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+      "sourceCardId": "gb-dfe-nc-2014",
+      "sourceCardVersion": "2014-09-01"
+    }
+  ],
+  "issuedAtUtc": "2026-09-02T04:57:27Z",
+  "issuedBy": "cc-23-consolidation",
+  "planId": "acq-plan-sample-fixture",
+  "planVersion": "1.0.0",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:ca61d2dc42d9266f01de7e0aa09add11fa3d11505eb7eac984f405d459f2257d",
+    "signature": "f1f451d0e379af17947cbebce6e4348cc9f04f1a32e8d7be18c3417a49f6acc5",
+    "signedAt": "2026-09-02T04:57:27Z",
+    "signer": "cc-23-consolidation"
+  },
+  "sourceDecisionLedgerDigest": "sha256:abababababababababababababababababababababababababababababababab",
+  "validUntilUtc": "2026-12-01T05:57:27Z"
+}

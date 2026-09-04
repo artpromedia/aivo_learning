@@ -1,0 +1,27 @@
+{
+  "at": "2026-09-01T22:56:10Z",
+  "checklistSection": "\u00a78",
+  "command": "python3 ml/scripts/train_qlora.py --config ml/configs/sft/aivo-ali-pedagogy-v0.1.json --snapshot <approved-snapshot> --snapshot-doc <snapshot.json> --dataset-receipt <released-receipt.json> --execute --release-authority  # bounded: maxSteps small, fixture dataset; then cancel (SIGINT) after the first checkpoint, restart, resume",
+  "cudaAvailable": false,
+  "detail": "no CUDA device: the smoke campaign cannot run here; no repository-owned QLoRA smoke-campaign runner with checkpoint-every-N / SIGTERM\u2192cancelled receipt / --resume-from exists (ml/src/aivo_ml/training/qlora.py delegates the loop to a campaign runner that is not implemented) \u2014 HOLD for the ml owner; no approved snapshot / released dataset receipt supplied (none exists in the program yet)",
+  "hostRole": "local-rehearsal",
+  "kind": "runpod-qualification-step",
+  "mustProve": [
+    "exact config/data/base/image/code pins",
+    "model/tokenizer load",
+    "forward/backward/optimizer step",
+    "checkpoint creation and digest",
+    "cancel and signed cancelled receipt",
+    "resume and completion",
+    "signed completed receipt",
+    "artifact upload/download verification",
+    "no raw data/prompt/token/secret leakage in logs",
+    "spend ceiling and wall-clock stop",
+    "Pod restart recovery"
+  ],
+  "receipt": null,
+  "signature": null,
+  "status": "BLOCKED_REAL_ENV",
+  "step": "smoke",
+  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured"
+}

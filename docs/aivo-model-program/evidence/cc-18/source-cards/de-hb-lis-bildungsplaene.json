@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-hb-lis-bildungsplaene",
+  "version": "lis-portal-2026",
+  "level": "collection",
+  "title": "Bremen — Bildungspläne (Landesinstitut für Schule, lis.bremen.de): Primarstufe/Elementarbereich, Sek I, Sek II allgemeinbildend/berufsbildend, Sonderpädagogik — site licence CC BY-NC-ND 4.0",
+  "authority": {
+    "name": "Die Senatorin für Kinder und Bildung Bremen / Landesinstitut für Schule (LIS)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Landesinstitut für Schule Bremen / Die Senatorin für Kinder und Bildung",
+  "jurisdictionPath": [
+    "DE",
+    "DE-HB"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://www.lis.bremen.de/schulqualitaet/bildungsplaene-21942",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:38:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.lis.bremen.de/schulqualitaet/bildungsplaene-21942",
+    "contentSha256": "504799b33c2ab465e006e2a3a4477b0c3f1d56e340f603357837dc380bdcb576",
+    "contentLength": 26793,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-hb-lis-bildungsplaene",
+      "sha256": "504799b33c2ab465e006e2a3a4477b0c3f1d56e340f603357837dc380bdcb576"
+    },
+    "lastModified": "Tue, 01 Sep 2026 22:38:01 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "CC-BY-NC-ND-4.0",
+    "name": "Creative Commons Namensnennung-Nicht kommerziell-Keine Bearbeitung 4.0 (LIS Impressum: forms and texts unless otherwise stated; graphics/photos © LIS; identical statement on bildung.bremen.de)",
+    "url": "https://www.lis.bremen.de/aktuelles/impressum-1478",
+    "snapshot": {
+      "sha256": "58dc840052d8ceab69523ad2c85e24c3e2762c185f8ff84a9e207e7ec80ea3ad",
+      "retrievedAtUtc": "2026-09-01T22:33:02Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-hb-impressum",
+        "sha256": "58dc840052d8ceab69523ad2c85e24c3e2762c185f8ff84a9e207e7ec80ea3ad"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.lis.bremen.de/robots.txt",
+      "note": "robots.txt is empty (1 byte).",
+      "snapshotSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

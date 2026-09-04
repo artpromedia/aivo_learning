@@ -1,0 +1,14 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "sign-suite",
+    "ml/evals/registry/suites/edu-eval-1.0.0.json",
+    "--out",
+    "<scratch>/signed-should-not-exist.json"
+  ],
+  "environment": "no fingerprint / signing key in the environment",
+  "exitCode": 2,
+  "stderr": "BLOCKED_REAL_ENV: no AIVO_EVALUATION_SUITE_KEY_V<N> configured; export the evaluation-suite signing key (never commit it) and re-run",
+  "stdout": ""
+}

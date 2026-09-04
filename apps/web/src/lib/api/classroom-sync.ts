@@ -574,3 +574,57 @@ export const startCompanionSession = (input: { learnerId: string; subject: strin
         status: "error",
         error: { code: "SERVICE_UNCONFIGURED", message: "Practice sessions are unavailable right now.", ref: "AIVO-HW-503" },
       }));
+
+// ── District readiness + convergence (syllabus-sync WS6/S2) ─────────────────
+
+export interface ReadinessRow {
+  key: string;
+  /** State-matrix vocabulary verbatim (READY, STALE, MAPPING_CONFLICT, …). */
+  state: string;
+  detail?: string;
+  /** Existing integrations-console tab that fixes this row, when one exists. */
+  actionTab?: string;
+}
+
+export interface ConnectionReadiness {
+  connectionId: string;
+  provider: string;
+  generatedAt: string;
+  rows: ReadinessRow[];
+  overall: { ready: number; total: number };
+}
+
+export interface ConvergenceCourseRow {
+  externalCourseId: string;
+  providerCourseId: string;
+  courseName: string;
+  provider: string;
+  mappingStatus: MappingStatus;
+  aivoClassId: string | null;
+  publishedVersionId: string | null;
+  draftVersionId: string | null;
+  counts: { approvedFocus: number; supplemental: number; unreviewed: number };
+  diffSummary: string | null;
+  convergedAt: string | null;
+}
+
+/** 11-row server-computed readiness rollup — every row is a real check. */
+export const getConnectionReadiness = (connectionId: string) =>
+  viaService<ConnectionReadiness, ConnectionReadiness>(
+    SVC, `/api/classroom-sync/connections/${enc(connectionId)}/readiness`,
+    (w) => w, unavailable);
+
+export const getConnectionConvergence = (connectionId: string) =>
+  viaService<{ connectionId: string; courses: ConvergenceCourseRow[] }, { connectionId: string; courses: ConvergenceCourseRow[] }>(
+    SVC, `/api/classroom-sync/connections/${enc(connectionId)}/convergence`,
+    (w) => w, unavailable);
+
+/** Re-trigger ONLY error-state cursors (per-resource, never a blanket sync). */
+export const retryFailedSync = (connectionId: string) =>
+  viaServiceWrite<
+    { retried: Array<Record<string, unknown>>; skipped: Array<Record<string, unknown>> },
+    { retried: Array<Record<string, unknown>>; skipped: Array<Record<string, unknown>> }
+  >(
+    SVC, `/api/classroom-sync/connections/${enc(connectionId)}/retry-failed`,
+    { method: "POST", body: {} },
+    (w) => w, unavailable);

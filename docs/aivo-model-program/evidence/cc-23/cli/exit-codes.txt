@@ -1,0 +1,44 @@
+consolidate --first-ledger (the committed bundle; cli/consolidate.json) exit 0
+consolidate --first-ledger while a ledger exists at --out (refused, nothing written) exit 2
+consolidate without --previous-ledger / --first-ledger (usage error, nothing written) exit 2
+consolidate --previous-ledger <a different ledger> while another ledger exists at --out (refused) exit 2
+verify (NOT_APPROVED envelope, no --expected-digest) exit 1
+verify (wrong --expected-digest; ledger bound by default next to the plan) exit 1
+verify (committed envelope against ANOTHER ledger — the previous bundle's) exit 1
+approve (no key) exit 2
+approve (discovery identity CC-13, synthetic key) exit 1
+approve (synthetic key, --ledger = ANOTHER ledger: digest mismatch, nothing written) exit 1
+finalize (no key) exit 2
+finalize (empty slots, synthetic key) exit 1
+finalize (synthetic key, --ledger = ANOTHER ledger: digest mismatch, nothing written) exit 1
+finalize (synthetic key, envelope copied away from its ledger, no --ledger: nothing reachable) exit 2
+refused-uses reference_rag/model_training/aivo-educore exit 1
+refused-uses generative_training/kt_policy_research/aivo-kt exit 1
+refused-uses generative_training/model_training/aivo-educore exit 0
+check-retry (actfl re-carded: same bytes, other URL) exit 1
+check-retry (actfl re-carded: RE-FETCHED bytes + terms, mirror URL, same authority/edition/title) exit 1
+check-retry (actfl re-carded with RE-FETCHED bytes AND a permissive-looking licence block) exit 1
+check-retry (actfl re-carded as authority 'ACTFL', new version label, re-fetched bytes, at the authority's own host: host-title) exit 1
+check-retry (candidate card pg-ebook-11) exit 0
+check-retry (new child document of the held ACTFL collection: chain governs, not a retry) exit 0
+check-retry LIMITATION (authority respelled 'ACTFL' + title paraphrased + new version label + other host + re-fetched bytes: NOT linkable) exit 0
+check-retry LIMITATION (same authority, title paraphrased + new version label + other host + re-fetched bytes: NOT linkable) exit 0
+consolidate --previous-ledger <committed ledger> (laundered ACTFL card as the only card) exit 0
+consolidate --first-ledger into an EMPTY directory (same laundered card: the fresh candidate only an explicit new chain can produce) exit 0
+synthetic-e2e consolidate (2 fixture cards, --first-ledger) exit 0
+synthetic-e2e approve legal-compliance (u-reviewer-1, synthetic key, ledger bound by default next to the plan) exit 0
+synthetic-e2e approve platform-admin (u-reviewer-2, synthetic key, ledger bound by default next to the plan) exit 0
+synthetic-e2e finalize after TWO seats signed, WITHOUT --ledger (the review's reproduction: the sibling ledger binds, every routed role still required) exit 1
+synthetic-e2e finalize on the envelope copied away from its ledger, no --ledger (nothing reachable, nothing written) exit 2
+synthetic-e2e finalize with --ledger = the committed 588-card ledger (not the plan's: digest mismatch, nothing written) exit 1
+synthetic-e2e approve curriculum (u-reviewer-3, synthetic key, ledger bound by default next to the plan) exit 0
+synthetic-e2e approve ml-data (u-reviewer-4, synthetic key, ledger bound by default next to the plan) exit 0
+synthetic-e2e finalize (all seats signed, signer u-issuer-z, synthetic key, ledger bound by default) exit 0
+synthetic-e2e verify (finalized envelope, NO --expected-digest) exit 1
+synthetic-e2e verify (finalized envelope, WRONG --expected-digest) exit 1
+synthetic-e2e verify (finalized envelope, the pinned digest finalize printed, passed out of band) exit 0
+synthetic-e2e verify (entry edited after signing + envelope pinnedDigest rewritten, out-of-band pin) exit 1
+synthetic-e2e verify (right pin but NO key in the environment) exit 1
+synthetic-e2e verify (right pin, finalized envelope copied away from its ledger, no --ledger) exit 1
+synthetic-e2e verify (right pin, --ledger = the committed 588-card ledger, not the plan's) exit 1
+synthetic-e2e verify (right pin, plan.sourceDecisionLedgerDigest rewritten inside the payload) exit 1

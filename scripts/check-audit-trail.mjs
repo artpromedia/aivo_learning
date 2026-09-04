@@ -110,6 +110,15 @@ const ALLOW_PATH_SUFFIXES = [
   // accountDeletion.ts (details.analyticsDeLinked).
   "apps/web/src/app/api/product-analytics/route.ts",
   "apps/web/src/app/api/product-analytics/experiment/route.ts",
+  // First-party LEARNER analytics (route's own docstring is the identity
+  // model doc): telemetry INGESTION on a closed, learner-safe vocabulary —
+  // rows are idempotent (idempotencyKey), never admin-actionable, and hold
+  // no state an adult surface reads back. Same non-circular reasoning as
+  // product-analytics above, one step stricter: the batch schema itself
+  // forbids a subject-identifying key, so there is no user-visible mutation
+  // for an audit event to describe beyond "a batch of the app's own
+  // telemetry was accepted."
+  "apps/web/src/app/api/learner-analytics/route.ts",
   // Stateless compute / inference RPCs — recognize/analyze/evaluate return a
   // computed result and persist no durable record of their own.
   "services/math-recognizer-svc/src/routes/recognize.ts",
@@ -197,6 +206,11 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   "/api/comms/notifications/:id/read",
   // Internal consent-verify probe + per-subject feedback token-bucket route.
   "/api/family/internal/speech-buddy/consent/verify",
+  // Internal outbox receiver for holiday.item.completed (service-key auth,
+  // acknowledge-only: persists nothing — the durable progress event + the
+  // HOLIDAY_PLAN_ITEM_MARKED / parent-mark audits are written where the mark
+  // happened, in learning-svc/family-svc markHolidayPlanItem routes).
+  "/api/family/internal/holiday-progress",
   "/api/family/whats-working/",
   // OCR extract on an already-uploaded (and audited) homework image — compute.
   "/api/homework-sessions/:id/extract",

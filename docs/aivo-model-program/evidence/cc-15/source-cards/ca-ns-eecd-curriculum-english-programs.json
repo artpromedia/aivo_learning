@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-ns-eecd-curriculum-english-programs",
+  "version": "site-2025-10-08",
+  "level": "collection",
+  "title": "Nova Scotia Curriculum (curriculum.novascotia.ca, English site: English Programs, French Second Language, French First Language sections; 'Last updated October 8, 2025'); footer 'Crown copyright © Government of Nova Scotia'",
+  "authority": {
+    "name": "Nova Scotia Department of Education and Early Childhood Development",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Province of Nova Scotia (Crown copyright)",
+  "jurisdictionPath": [
+    "CA",
+    "CA-NS"
+  ],
+  "language": "en-CA",
+  "sourceUrl": "https://curriculum.novascotia.ca/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:03:40Z",
+    "httpStatus": 200,
+    "finalUrl": "https://curriculum.novascotia.ca/",
+    "contentSha256": "22ac1c4746e41a45693fc7b87caa64e40af84c3f2b3504dad40fbd35143fca4f",
+    "contentLength": 17837,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/ns-curriculum-home",
+      "sha256": "22ac1c4746e41a45693fc7b87caa64e40af84c3f2b3504dad40fbd35143fca4f"
+    },
+    "etag": "\"1788274572\"",
+    "lastModified": "Tue, 01 Sep 2026 14:56:12 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Crown copyright — Government of Nova Scotia (linked from the curriculum site footer): non-commercial reproduction without modification; 'must not be reproduced for commercial purposes unless a license for the reproduction is obtained'",
+    "url": "https://www.novascotia.ca/copyright",
+    "snapshot": {
+      "sha256": "d0f1760b9a000d94ce80da0246b5f86a0fe1fe7c627fa2862bad489605e8b90f",
+      "retrievedAtUtc": "2026-09-01T23:03:41Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/ns-copyright",
+        "sha256": "d0f1760b9a000d94ce80da0246b5f86a0fe1fe7c627fa2862bad489605e8b90f"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://curriculum.novascotia.ca/robots.txt",
+      "snapshotSha256": "3200f655bd0e859a4fb1a7237cc64d4cec38824f6f5ee914c37d0b9de0f9c554",
+      "note": "curriculum.novascotia.ca/robots.txt: standard Drupal disallows (/admin/, /search/, /user/...); curriculum pages and /sites/default/files PDFs are not disallowed."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Item-level rights of each curriculum PDF under /sites/default/files (e.g. Mathematics Pathways) not individually carded",
+      "status": "unresolved",
+      "scope": "PDFs"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

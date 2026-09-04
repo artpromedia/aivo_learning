@@ -1,0 +1,83 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-iqb-bildungsstandards-portal",
+  "version": "portal-2026",
+  "level": "collection",
+  "title": "IQB — Institut zur Qualitätsentwicklung im Bildungswesen (HU Berlin): Bildungsstandards portal, Aufgabenbeispiele and Ländervergleich materials (mandated by the KMK)",
+  "authority": {
+    "name": "Institut zur Qualitätsentwicklung im Bildungswesen (IQB), Humboldt-Universität zu Berlin",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "IQB / KMK (Bildungsstandards) — not established on the Impressum",
+  "jurisdictionPath": [
+    "DE"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://www.iqb.hu-berlin.de/de/bista/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:26:38Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.iqb.hu-berlin.de/de/bista/",
+    "contentSha256": "4e8270a3fcec4d96ed315e6255fe6fc3700c6c66d4a9638151903ff9469fdd2f",
+    "contentLength": 67039,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-iqb-bildungsstandards",
+      "sha256": "4e8270a3fcec4d96ed315e6255fe6fc3700c6c66d4a9638151903ff9469fdd2f"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "IQB Impressum — no licence/rights statement located (image credits only)",
+    "url": "https://www.iqb.hu-berlin.de/de/impressum/",
+    "snapshot": {
+      "sha256": "ca1d98f583dc0d38bc5edb3c37bd7be919992b6070a8978e61f62a5f7c33c50b",
+      "retrievedAtUtc": "2026-09-01T22:29:45Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-iqb-impressum",
+        "sha256": "ca1d98f583dc0d38bc5edb3c37bd7be919992b6070a8978e61f62a5f7c33c50b"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.iqb.hu-berlin.de/robots.txt",
+      "note": "robots.txt: Allow: / ; Disallow: /admin/",
+      "snapshotSha256": "a17cb65e17fdc0c4294a35c9a1c509856ad6de02d947b57a3d61e7770851345a"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Aufgabenbeispiele / test items (Bildungstrend, VERA) are assessment material with separate rights and are NOT curriculum text — exclude from any training set; treat as EVALUATION-sensitive.",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

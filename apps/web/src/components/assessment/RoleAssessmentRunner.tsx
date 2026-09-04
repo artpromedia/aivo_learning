@@ -48,6 +48,11 @@ import {
   type ConstructSection,
   type RoleAssessmentAnswers,
 } from "@/lib/assessment/constructs";
+import {
+  EducationContextSection,
+  parseSubjectMap,
+  summarizeSchoolBinding,
+} from "@/components/assessment/EducationContextSection";
 
 export interface RoleAssessmentRunnerProps {
   learnerId: string;
@@ -107,7 +112,7 @@ export function RoleAssessmentRunner({
     | { phase: "submitting" }
     | { phase: "submitted"; syncStatus: string; retrying?: boolean }
     | { phase: "incomplete"; missing: string[] }
-    | { phase: "error" }
+    | { phase: "error"; code?: string }
   >({ phase: "idle" });
 
   React.useEffect(() => {
@@ -169,16 +174,16 @@ export function RoleAssessmentRunner({
       onDone?.();
       return;
     }
-    const missing = (res as { error?: { missing?: string[] } }).error?.missing;
-    if (Array.isArray(missing) && missing.length) {
-      setSubmitState({ phase: "incomplete", missing });
+    const err = (res as { error?: { missing?: string[]; code?: string } }).error;
+    if (Array.isArray(err?.missing) && err.missing.length) {
+      setSubmitState({ phase: "incomplete", missing: err.missing });
       // Jump to the first section containing a missing answer.
-      const firstMissingSection = missing[0]?.split(".")[0];
+      const firstMissingSection = err.missing[0]?.split(".")[0];
       const idx = sections.findIndex((s) => s.key === firstMissingSection);
       if (idx >= 0) setStep(idx + 1);
       return;
     }
-    setSubmitState({ phase: "error" });
+    setSubmitState({ phase: "error", code: err?.code });
   };
 
   const submit = async () => {
@@ -328,6 +333,36 @@ export function RoleAssessmentRunner({
                 onEdit={(idx) => setStep(idx + 1)}
                 missing={submitState.phase === "incomplete" ? submitState.missing : validation.missing}
               />
+            ) : section && section.key === "educationContext" ? (
+              /* CTX program: the education-context section renders its own
+                 structured capture UI (mode chips, embedded school details
+                 form, hybrid subject grid, explicit confirmation) while
+                 EDU-RHYTHM / EDU-FRAME stay standard construct cards. */
+              <EducationContextSection
+                section={section}
+                learnerId={learnerId}
+                learnerName={learnerName}
+                getCell={getCell}
+                setCell={setCell}
+                renderQuestion={(q) => (
+                  <ConstructCard
+                    key={q.id}
+                    sectionKey={section.key}
+                    q={q}
+                    role={role}
+                    learnerName={learnerName}
+                    cell={getCell(section.key, q.id)}
+                    setCell={(patch) => setCell(section.key, q.id, patch)}
+                    ctxOpen={!!ctxOpen[`${section.key}.${q.id}`]}
+                    toggleCtx={() =>
+                      setCtxOpen((c) => ({
+                        ...c,
+                        [`${section.key}.${q.id}`]: !c[`${section.key}.${q.id}`],
+                      }))
+                    }
+                  />
+                )}
+              />
             ) : (
               section && (
                 <SectionPane
@@ -343,7 +378,12 @@ export function RoleAssessmentRunner({
             )}
             {submitState.phase === "error" && (
               <p className="mt-4 flex items-center gap-2 text-[15px] font-bold text-error">
-                <ShieldAlert className="size-[18px]" aria-hidden /> {t("submitFailed")}
+                <ShieldAlert className="size-[18px]" aria-hidden />{" "}
+                {/* A blocked context projection is its own honest message:
+                    NOTHING was submitted; the parent retries. */}
+                {submitState.code === "CONTEXT_PROJECTION_FAILED"
+                  ? t("contextProjectionFailed")
+                  : t("submitFailed")}
               </p>
             )}
           </div>
@@ -734,8 +774,24 @@ function ReviewPane({
 }) {
   const t = useTranslations("assessmentEcosystem.roleRunner");
   const ti = useTranslations("assessmentEcosystem.instrument");
+  const te = useTranslations("assessmentEcosystem.educationSection");
   const missingSet = new Set(missing);
   const displayOpt = (q: ConstructQuestion, v: string) => ti(`opts.${optSlug(v)}`);
+
+  /** Structured education-context cells review as human summaries, not JSON. */
+  const structuredDisplay = (secKey: string, qId: string, v: unknown): string | null => {
+    if (secKey !== "educationContext") return null;
+    if (qId === "EDU-SCHOOL") return summarizeSchoolBinding(v) ?? "—";
+    if (qId === "EDU-SUBJECTS") {
+      const entries = parseSubjectMap(v);
+      if (!entries.length) return "—";
+      return entries
+        .map((e) => `${ti(`opts.${e.subject}`)} — ${te(e.source === "school" ? "subjectSchool" : "subjectHome")}`)
+        .join(", ");
+    }
+    if (qId === "EDU-YEAR" && typeof v === "string") return v.replace("-", "–");
+    return null;
+  };
   return (
     <div>
       <span className="mb-5 inline-block rounded-full bg-teal-50 px-[18px] py-2 text-sm font-bold text-teal-600">
@@ -767,13 +823,14 @@ function ReviewPane({
             const isMissing = missingSet.has(`${sec.key}.${q.id}`);
             const display = cell.k
               ? ti(`knowledge.${cell.k}`)
-              : Array.isArray(cell.v)
-                ? cell.v.map((v) => displayOpt(q, v)).join(", ")
-                : cell.v
-                  ? q.type === "text"
-                    ? String(cell.v)
-                    : displayOpt(q, String(cell.v))
-                  : "—";
+              : (structuredDisplay(sec.key, q.id, cell.v) ??
+                (Array.isArray(cell.v)
+                  ? cell.v.map((v) => displayOpt(q, v)).join(", ")
+                  : cell.v
+                    ? q.type === "text"
+                      ? String(cell.v)
+                      : displayOpt(q, String(cell.v))
+                    : "—"));
             return (
               <div key={q.id} className="flex items-start justify-between gap-4 border-t border-subtle py-2.5 first:border-t-0">
                 <span className="flex items-center gap-2 text-[14px] font-bold text-muted">

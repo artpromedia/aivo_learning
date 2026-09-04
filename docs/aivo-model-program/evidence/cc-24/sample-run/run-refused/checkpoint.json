@@ -1,0 +1,87 @@
+{
+  "cancelled": false,
+  "checkpointVersion": "1.1.0",
+  "consumed": {
+    "bytes": 1640,
+    "documents": 2,
+    "requests": 4,
+    "spendUnits": 0.0
+  },
+  "entries": {
+    "e-budget": {
+      "consumed": {
+        "bytes": 0,
+        "documents": 1,
+        "requests": 2,
+        "spendUnits": 0.0
+      },
+      "landed": {}
+    },
+    "e-good": {
+      "consumed": {
+        "bytes": 1640,
+        "documents": 1,
+        "requests": 2,
+        "spendUnits": 0.0
+      },
+      "landed": {
+        "asset": {
+          "archiveInspection": {
+            "bounds": {
+              "archiveGuardVersion": "1.1.0",
+              "maxDecompressedBytes": 1073741824,
+              "maxMembers": 100000,
+              "maxNestingDepth": 1,
+              "maxRatio": 100.0
+            },
+            "guardVersion": "1.1.0"
+          },
+          "attempts": 1,
+          "byteSize": 1640,
+          "checksumVerification": {
+            "method": "none",
+            "status": "not-declared"
+          },
+          "connectorVersion": "1.0.0",
+          "declaredContentLength": 1640,
+          "declaredLanguage": null,
+          "etag": "\"fx-a\"",
+          "finalUrl": "https://fixture.test:8443/asset",
+          "headers": {
+            "content-length": "1640",
+            "content-type": "text/plain",
+            "date": "Wed, 02 Sep 2026 05:57:27 GMT",
+            "etag": "\"fx-a\""
+          },
+          "httpStatus": 200,
+          "isCardAsset": true,
+          "items": 1,
+          "kindHint": null,
+          "lastModified": null,
+          "mediaType": "text/plain",
+          "objectKey": "raw/gb-dfe-nc-2014/2014-09-01/3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+          "objectRef": "asset",
+          "parserHints": {},
+          "parserVersion": null,
+          "path": "raw/gb-dfe-nc-2014/2014-09-01/3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+          "queryDigest": null,
+          "redirectHosts": [],
+          "requestedUrl": "https://fixture.test:8443/asset",
+          "resumed": false,
+          "retrievedAtUtc": "2026-09-02T05:57:27Z",
+          "retryHistory": [],
+          "sha256": "3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+          "signatureVerification": {
+            "status": "not-declared"
+          },
+          "structurallyImportant": false,
+          "tlsPeerCertSha256": null
+        }
+      }
+    }
+  },
+  "planDigest": "sha256:930181bbb4f038e42641d3d6c2040eb6e4c20694845fd7777b9c51b0aab46110",
+  "runId": "acqrun-ab8899db45ebfecf",
+  "startedAt": "2026-09-02T05:57:27Z",
+  "updatedAt": "2026-09-02T05:57:27Z"
+}

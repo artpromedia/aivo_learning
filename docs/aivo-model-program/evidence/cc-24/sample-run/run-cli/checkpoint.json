@@ -1,0 +1,129 @@
+{
+  "cancelled": false,
+  "checkpointVersion": "1.1.0",
+  "consumed": {
+    "bytes": 3280,
+    "documents": 2,
+    "requests": 3,
+    "spendUnits": 0.0
+  },
+  "entries": {
+    "e-gb-dfe-nc-2014": {
+      "consumed": {
+        "bytes": 3280,
+        "documents": 2,
+        "requests": 3,
+        "spendUnits": 0.0
+      },
+      "landed": {
+        "asset": {
+          "archiveInspection": {
+            "bounds": {
+              "archiveGuardVersion": "1.1.0",
+              "maxDecompressedBytes": 1073741824,
+              "maxMembers": 100000,
+              "maxNestingDepth": 1,
+              "maxRatio": 100.0
+            },
+            "guardVersion": "1.1.0"
+          },
+          "attempts": 1,
+          "byteSize": 1640,
+          "checksumVerification": {
+            "method": "none",
+            "status": "not-declared"
+          },
+          "connectorVersion": "1.0.0",
+          "declaredContentLength": 1640,
+          "declaredLanguage": null,
+          "etag": "\"fx-a\"",
+          "finalUrl": "https://fixture.test:8443/asset",
+          "headers": {
+            "content-length": "1640",
+            "content-type": "text/plain",
+            "date": "Wed, 02 Sep 2026 05:57:27 GMT",
+            "etag": "\"fx-a\""
+          },
+          "httpStatus": 200,
+          "isCardAsset": true,
+          "items": 1,
+          "kindHint": null,
+          "lastModified": null,
+          "mediaType": "text/plain",
+          "objectKey": "raw/gb-dfe-nc-2014/2014-09-01/3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+          "objectRef": "asset",
+          "parserHints": {},
+          "parserVersion": null,
+          "path": "raw/gb-dfe-nc-2014/2014-09-01/3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+          "queryDigest": null,
+          "redirectHosts": [],
+          "requestedUrl": "https://fixture.test:8443/asset",
+          "resumed": false,
+          "retrievedAtUtc": "2026-09-02T05:57:27Z",
+          "retryHistory": [],
+          "sha256": "3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+          "signatureVerification": {
+            "status": "not-declared"
+          },
+          "structurallyImportant": false,
+          "tlsPeerCertSha256": null
+        },
+        "b": {
+          "archiveInspection": {
+            "bounds": {
+              "archiveGuardVersion": "1.1.0",
+              "maxDecompressedBytes": 1073741824,
+              "maxMembers": 100000,
+              "maxNestingDepth": 1,
+              "maxRatio": 100.0
+            },
+            "guardVersion": "1.1.0"
+          },
+          "attempts": 1,
+          "byteSize": 1640,
+          "checksumVerification": {
+            "method": "none",
+            "status": "not-declared"
+          },
+          "connectorVersion": "1.0.0",
+          "declaredContentLength": 1640,
+          "declaredLanguage": null,
+          "etag": null,
+          "finalUrl": "https://fixture.test:8443/b.txt",
+          "headers": {
+            "content-length": "1640",
+            "content-type": "text/plain",
+            "date": "Wed, 02 Sep 2026 05:57:27 GMT"
+          },
+          "httpStatus": 200,
+          "isCardAsset": false,
+          "items": 1,
+          "kindHint": null,
+          "lastModified": null,
+          "mediaType": "text/plain",
+          "objectKey": "raw/gb-dfe-nc-2014/2014-09-01/c700fcc3a22fae4c832afe274bb41fcf7adbdabae3a9770c3f34b32a2a453814",
+          "objectRef": "b",
+          "parserHints": {},
+          "parserVersion": null,
+          "path": "raw/gb-dfe-nc-2014/2014-09-01/c700fcc3a22fae4c832afe274bb41fcf7adbdabae3a9770c3f34b32a2a453814",
+          "queryDigest": null,
+          "redirectHosts": [],
+          "requestedUrl": "https://fixture.test:8443/b.txt",
+          "resumed": false,
+          "retrievedAtUtc": "2026-09-02T05:57:27Z",
+          "retryHistory": [],
+          "sha256": "c700fcc3a22fae4c832afe274bb41fcf7adbdabae3a9770c3f34b32a2a453814",
+          "signatureVerification": {
+            "status": "not-declared"
+          },
+          "structurallyImportant": false,
+          "tlsPeerCertSha256": null
+        }
+      }
+    }
+  },
+  "planDigest": "sha256:ca61d2dc42d9266f01de7e0aa09add11fa3d11505eb7eac984f405d459f2257d",
+  "runId": "acqrun-e341e20a96d32198",
+  "startedAt": "2026-09-02T05:57:27Z",
+  "updatedAt": "2026-09-02T05:57:27Z"
+}

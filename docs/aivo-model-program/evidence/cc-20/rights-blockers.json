@@ -1,0 +1,1503 @@
+{
+ "mission": "CC-20",
+ "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+ "generatedAtUtc": "2026-09-02T02:30:22Z",
+ "note": "Every entry blocks TRAINING use on the evidence retrieved. 'exactGrantNeeded' is what a rights reviewer must obtain; 'contactChannelType' names a channel TYPE only (no addresses). TRAINING_CANDIDATE cards are absent here but still require two-person human decision (they are candidates for review, not approvals). Nothing here is a decision.",
+ "trainingCandidateCardsAwaitingHumanDecision": [
+  "pglaf-ebook-17161",
+  "pglaf-ebook-7512",
+  "pglaf-public-domain-k12-items-de",
+  "pglaf-public-domain-k12-items-fr",
+  "wmf-en-wikibooks-high-school-mathematics-extensions",
+  "wmf-en-wikibooks-primary-mathematics",
+  "wmf-simple-wikipedia-fraction",
+  "wmf-simple-wikipedia-mathematics",
+  "wmf-simple-wikipedia-photosynthesis",
+  "wmf-simple-wikipedia-register-strata",
+  "wmf-simple-wikipedia-stratum-coding",
+  "wmf-simple-wikipedia-stratum-engineering",
+  "wmf-simple-wikipedia-stratum-geography",
+  "wmf-simple-wikipedia-stratum-life-skills",
+  "wmf-simple-wikipedia-stratum-math",
+  "wmf-simple-wikipedia-stratum-pe-health",
+  "wmf-simple-wikipedia-stratum-reading",
+  "wmf-simple-wikipedia-stratum-science",
+  "wmf-simple-wikipedia-stratum-sel",
+  "wmf-simple-wikipedia-stratum-speech",
+  "wmf-simple-wikipedia-stratum-world-languages"
+ ],
+ "blockers": {
+  "allenai-c4": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "privacy.child_data_possible",
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; privacy.child_data_possible",
+   "exactGrantNeeded": "No grant can cure item-level unknown rights and personal data in web-crawl derivatives; only origin-verified CC/PD strata could ever be reconsidered through their own origin cards",
+   "contactChannelType": "n/a — dataset maintainers cannot grant page rights",
+   "negativeControl": true,
+   "evidenceFetchKey": "c4-readme",
+   "licenceSnapshotSha256": "7d7e622bbb4b5f21b1c5cb2dd7ce8b1b747ee2c3ab9fc8309c19082e12d13b2d"
+  },
+  "allenai-dolma": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "privacy.child_data_possible",
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; privacy.child_data_possible",
+   "exactGrantNeeded": "No grant can cure item-level unknown rights and personal data in web-crawl derivatives; only origin-verified CC/PD strata could ever be reconsidered through their own origin cards",
+   "contactChannelType": "n/a — dataset maintainers cannot grant page rights",
+   "negativeControl": true,
+   "evidenceFetchKey": "dolma-readme",
+   "licenceSnapshotSha256": "7d7e622bbb4b5f21b1c5cb2dd7ce8b1b747ee2c3ab9fc8309c19082e12d13b2d"
+  },
+  "allenai-natural-instructions": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.model_training_unclear",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.model_training_unclear; privacy.personal_data_possible",
+   "exactGrantNeeded": "Per-task instance licence review (Instance License field) and exclusion of the 119 test tasks; human EVALUATION_ONLY decision for benchmark tasks",
+   "contactChannelType": "research institution (AI2) GitHub channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "ni-readme",
+   "licenceSnapshotSha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+  },
+  "bbc-bitesize": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_prohibited",
+    "licence.trademark_restricted",
+    "privacy.personal_data_possible",
+    "robots.unclear",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.ambiguous; licence.trademark_restricted; privacy.personal_data_possible; robots.unclear",
+   "exactGrantNeeded": "A negotiated BBC content licence expressly covering ML training (BBC Terms of Use grant personal use only; robots.txt disallows AI crawlers)",
+   "contactChannelType": "broadcaster commercial licensing channel",
+   "negativeControl": true,
+   "evidenceFetchKey": "bbc-terms",
+   "licenceSnapshotSha256": "30003102641420de2b583054b23c2039c4347e465f498deed4ea99c1c6ed8970"
+  },
+  "book-dash": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "privacy.child_data_possible",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; privacy.personal_data_possible; privacy.child_data_possible",
+   "exactGrantNeeded": "The per-book licence identifier (expected CC BY 4.0) and illustrator terms",
+   "contactChannelType": "nonprofit publisher channel (Book Dash)",
+   "negativeControl": false,
+   "evidenceFetchKey": "bookdash-home",
+   "licenceSnapshotSha256": "d349e6d18bcc5a266d85d1cfccf6020fa8b14749f59c115c08af99156d0c5b73"
+  },
+  "ca-open-government-licence-2.0": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.model_training_unclear",
+    "licence.trademark_restricted",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.model_training_unclear; licence.trademark_restricted; privacy.personal_data_possible",
+   "exactGrantNeeded": "Confirmation that OGL-Canada 2.0 \"use\" covers model training and a list of excluded datasets; provincial curricula need provincial grants (CC-15/16)",
+   "contactChannelType": "federal open-government portal channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "ogl-ca-2",
+   "licenceSnapshotSha256": "d7648d6d694d66a0891502f85c3383f9263d5e541b47e14fbf33450974af158f"
+  },
+  "common-pile-comma-v0.1-training-dataset": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-hf-comma-training",
+   "licenceSnapshotSha256": "d6460380f9d8cb851105a59e09570d8ddc1d31ca1802537df16f458ee81f2866"
+  },
+  "common-pile-v0.1-arxiv-abstracts": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-arxiv_abstracts",
+   "licenceSnapshotSha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+  },
+  "common-pile-v0.1-arxiv-papers": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous; privacy.personal_data_possible",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-arxiv_papers",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "common-pile-v0.1-biodiversity-heritage-library": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-biodiversity_heritage_library",
+   "licenceSnapshotSha256": "296b258561ff73e4273340310419241e4048f084e4b186eec958b31af5f095da"
+  },
+  "common-pile-v0.1-caselaw-access-project": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; no licence effective date evidenced",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-caselaw_access_project",
+   "licenceSnapshotSha256": "ba7eb79bd67984fe3cae3fb1e59f4d826cc45e1481982b55d2162c79c53b960e"
+  },
+  "common-pile-v0.1-cccc": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-cccc",
+   "licenceSnapshotSha256": "2f6e2c51f65c09c6bed101f3d70cd82966768879fa17e8f0bc52bf27313346c5"
+  },
+  "common-pile-v0.1-data-provenance-initiative": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; privacy.personal_data_possible",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-data_provenance_initiative",
+   "licenceSnapshotSha256": "977445a3462cd813999ef1e527aee8fedb823b1aeaa437cc18acea5af996e792"
+  },
+  "common-pile-v0.1-doab": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-doab",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "common-pile-v0.1-foodista": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-foodista",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "common-pile-v0.1-github-archive": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-github_archive",
+   "licenceSnapshotSha256": "cea4f2bcae6d7e3af94dc04873ab5b146741f25f7e1baccee6b30bcdca5d8e70"
+  },
+  "common-pile-v0.1-library-of-congress": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-library_of_congress",
+   "licenceSnapshotSha256": "31ed1f8ef93ec857b6df90616716324fe28bc395a06b5e81aea0ef9ce5b57db4"
+  },
+  "common-pile-v0.1-libretexts": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-libretexts",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "common-pile-v0.1-news": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-news",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "common-pile-v0.1-oercommons": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous; privacy.personal_data_possible",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-oercommons",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "common-pile-v0.1-pes2o": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous; privacy.personal_data_possible",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-peS2o",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "common-pile-v0.1-pre-1929-books": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-pre_1929_books",
+   "licenceSnapshotSha256": "bdddeb53c66827257adae804a37ca31ce856d23971dfa290a3ac2027b28eb1af"
+  },
+  "common-pile-v0.1-pressbooks": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-pressbooks",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "common-pile-v0.1-project-gutenberg": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-project_gutenberg",
+   "licenceSnapshotSha256": "71479f60d89c65a73cda7951fb84e8ccd6cd52fb31d4226e4ac4a7326098e651"
+  },
+  "common-pile-v0.1-public-domain-review": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-public_domain_review",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "common-pile-v0.1-pubmed": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous; privacy.personal_data_possible",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-pubmed",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "common-pile-v0.1-python-enhancement-proposals": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-python_enhancement_proposals",
+   "licenceSnapshotSha256": "fc30c569c1a60b121ae9d4f229c5380175156e420f0123360d2d1007e6ab24b2"
+  },
+  "common-pile-v0.1-regulations": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; no licence effective date evidenced",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-regulations",
+   "licenceSnapshotSha256": "7d391983c5a0429ff949f302e98a3256a00ec8bcfcf865a98511fc30df64a0b9"
+  },
+  "common-pile-v0.1-stackexchange": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-stackexchange",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "common-pile-v0.1-stackv2": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; privacy.personal_data_possible",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-stackv2",
+   "licenceSnapshotSha256": "b4cbb60f5d6fc331366814e7cc139e9a32fad915a629975ce9cb0a7a2be9ce9b"
+  },
+  "common-pile-v0.1-ubuntu-irc": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; no licence effective date evidenced",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-ubuntu_irc",
+   "licenceSnapshotSha256": "a4d57b783b4d38b67cadd1d0181c101f5065eeb075dacd7f128f08e33b8f34d5"
+  },
+  "common-pile-v0.1-uk-hansard": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-uk_hansard",
+   "licenceSnapshotSha256": "06905839a9fdd00a96858a693fb24a047098e7d696689cfbfe4eae2309beca35"
+  },
+  "common-pile-v0.1-usgpo": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; no licence effective date evidenced",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-usgpo",
+   "licenceSnapshotSha256": "c815630991b9a6e07998d458e9851b1403785a7a52a9cc124227094d231f3526"
+  },
+  "common-pile-v0.1-uspto": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-uspto",
+   "licenceSnapshotSha256": "9b1e88274a616200257fb427f8f5f97f5a0f411356fa8a49a725ac78f92f31fc"
+  },
+  "common-pile-v0.1-wikimedia": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-wikimedia",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "common-pile-v0.1-wikiteam": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-wikiteam",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "common-pile-v0.1-youtube": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.attribution_required",
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; no licence effective date evidenced",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-readme-youtube",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "common-pile-v0.1": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
+   "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
+   "negativeControl": false,
+   "evidenceFetchKey": "cp-hf-org",
+   "licenceSnapshotSha256": "f46af55178b4830f832a07b7f177b8bba59f8dc74cd885c95acc545f54ab4034"
+  },
+  "commoncrawl-corpus": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "privacy.child_data_possible",
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; privacy.child_data_possible",
+   "exactGrantNeeded": "No grant can cure item-level unknown rights and personal data in web-crawl derivatives; only origin-verified CC/PD strata could ever be reconsidered through their own origin cards",
+   "contactChannelType": "n/a — dataset maintainers cannot grant page rights",
+   "negativeControl": true,
+   "evidenceFetchKey": "commoncrawl-tou",
+   "licenceSnapshotSha256": "1573585e36eb372855ddb8a80718a4b52b758a7132e6c92343a828ab37cc2c60"
+  },
+  "eleutherai-pile": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "privacy.child_data_possible",
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; privacy.child_data_possible",
+   "exactGrantNeeded": "No grant can cure item-level unknown rights and personal data in web-crawl derivatives; only origin-verified CC/PD strata could ever be reconsidered through their own origin cards",
+   "contactChannelType": "n/a — dataset maintainers cannot grant page rights",
+   "negativeControl": true,
+   "evidenceFetchKey": "pile-hf-readme",
+   "licenceSnapshotSha256": "c2bcc1690aa3462a54f78a352bc408ced9c282de428db8db2e8dccdb8c4df938"
+  },
+  "eu-commission-reuse-cc-by-4": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.trademark_restricted",
+    "privacy.personal_data_possible",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; licence.trademark_restricted; privacy.personal_data_possible",
+   "exactGrantNeeded": "Confirmation that the Commission reuse decision covers ML training of CC BY 4.0 content; per-page exclusion list for third-party material and identifiable individuals",
+   "contactChannelType": "EU institution contact (Publications Office / DG COMM)",
+   "negativeControl": false,
+   "evidenceFetchKey": "eu-legal-notice",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "geogebra-materials": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_prohibited",
+    "licence.noncommercial",
+    "licence.trademark_restricted",
+    "terms.no_effective_from"
+   ],
+   "blocker": "noncommercial licence/terms; model training expressly prohibited; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.ambiguous; licence.trademark_restricted",
+   "exactGrantNeeded": "Commercial licence agreement covering model training on GeoGebra Materials (non-commercial by default) — not pursued (interactive applets, low text value)",
+   "contactChannelType": "commercial licensing channel (GeoGebra GmbH)",
+   "negativeControl": true,
+   "evidenceFetchKey": "geogebra-license",
+   "licenceSnapshotSha256": "565c802355ab07a6db7d6df1522e72b42f783374f39dfc9bfa2aec086e4a8a32"
+  },
+  "global-digital-library": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "privacy.child_data_possible",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous; privacy.personal_data_possible; privacy.child_data_possible",
+   "exactGrantNeeded": "Per-item licence (CC BY vs CC BY-SA) via the GDL API and confirmation of the operator entity",
+   "contactChannelType": "nonprofit programme channel (Global Digital Library / Norad)",
+   "negativeControl": false,
+   "evidenceFetchKey": "gdl-p2-1",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "hf-fineweb-edu": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "privacy.child_data_possible",
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; privacy.child_data_possible",
+   "exactGrantNeeded": "No grant can cure item-level unknown rights and personal data in web-crawl derivatives; only origin-verified CC/PD strata could ever be reconsidered through their own origin cards",
+   "contactChannelType": "n/a — dataset maintainers cannot grant page rights",
+   "negativeControl": true,
+   "evidenceFetchKey": "fineweb-edu-readme",
+   "licenceSnapshotSha256": "7d7e622bbb4b5f21b1c5cb2dd7ce8b1b747ee2c3ab9fc8309c19082e12d13b2d"
+  },
+  "hmh-education-content": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_restricted",
+    "terms.no_effective_from"
+   ],
+   "blocker": "licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; licence.trademark_restricted",
+   "exactGrantNeeded": "A negotiated commercial licence expressly covering machine-learning training, derivatives and redistribution — none assumed; test banks/answer keys excluded regardless",
+   "contactChannelType": "commercial publisher licensing channel",
+   "negativeControl": true,
+   "evidenceFetchKey": "hmh-terms",
+   "licenceSnapshotSha256": "b2b6de29a244dd68389761ca2274306809f024c84d54b61cb5d73a842d088f02"
+  },
+  "libretexts-chem-library": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous",
+   "exactGrantNeeded": "Per-page licence export (API) so only PD/CC BY/CC BY-SA pages are taken; written confirmation that CK-12 re-hosts are excluded; ADAPT question-bank exclusion",
+   "contactChannelType": "open educational publisher contact (LibreTexts)",
+   "negativeControl": false,
+   "evidenceFetchKey": "lt-chem-bookshelves",
+   "licenceSnapshotSha256": "82791731f745181cc9961821aa52bdbf0853d790ffea59640c93d8f1d283e1b0"
+  },
+  "libretexts-k12-economics-ck12-rehost": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_prohibited",
+    "licence.noncommercial",
+    "licence.redistribution_unclear",
+    "licence.trademark_restricted",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "noncommercial licence/terms; model training expressly prohibited; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.redistribution_unclear; licence.ambiguous; licence.trademark_restricted",
+   "exactGrantNeeded": "Per-page licence export (API) so only PD/CC BY/CC BY-SA pages are taken; written confirmation that CK-12 re-hosts are excluded; ADAPT question-bank exclusion",
+   "contactChannelType": "open educational publisher contact (LibreTexts)",
+   "negativeControl": true,
+   "evidenceFetchKey": "lt-k12-shelf-p2-0",
+   "licenceSnapshotSha256": "f7182646f92eb7bdb44b1fa9510b5d910e0322d9af905e731068d3a524a835e0"
+  },
+  "libretexts-k12-geography-ck12-rehost": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_prohibited",
+    "licence.noncommercial",
+    "licence.redistribution_unclear",
+    "licence.trademark_restricted",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "noncommercial licence/terms; model training expressly prohibited; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.redistribution_unclear; licence.ambiguous; licence.trademark_restricted",
+   "exactGrantNeeded": "Per-page licence export (API) so only PD/CC BY/CC BY-SA pages are taken; written confirmation that CK-12 re-hosts are excluded; ADAPT question-bank exclusion",
+   "contactChannelType": "open educational publisher contact (LibreTexts)",
+   "negativeControl": true,
+   "evidenceFetchKey": "lt-k12-shelf-p2-1",
+   "licenceSnapshotSha256": "f7182646f92eb7bdb44b1fa9510b5d910e0322d9af905e731068d3a524a835e0"
+  },
+  "libretexts-k12-library": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.attribution_required",
+    "licence.model_training_prohibited",
+    "licence.noncommercial",
+    "licence.share_alike",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "noncommercial licence/terms; model training expressly prohibited; no licence effective date evidenced",
+   "exactGrantNeeded": "Per-page licence export (API) so only PD/CC BY/CC BY-SA pages are taken; written confirmation that CK-12 re-hosts are excluded; ADAPT question-bank exclusion",
+   "contactChannelType": "open educational publisher contact (LibreTexts)",
+   "negativeControl": true,
+   "evidenceFetchKey": "lt-k12-bookshelves",
+   "licenceSnapshotSha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd"
+  },
+  "libretexts-k12-united-states-government-ck12-rehost": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_prohibited",
+    "licence.noncommercial",
+    "licence.redistribution_unclear",
+    "licence.trademark_restricted",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "noncommercial licence/terms; model training expressly prohibited; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.redistribution_unclear; licence.ambiguous; licence.trademark_restricted",
+   "exactGrantNeeded": "Per-page licence export (API) so only PD/CC BY/CC BY-SA pages are taken; written confirmation that CK-12 re-hosts are excluded; ADAPT question-bank exclusion",
+   "contactChannelType": "open educational publisher contact (LibreTexts)",
+   "negativeControl": true,
+   "evidenceFetchKey": "lt-k12-shelf-p2-2",
+   "licenceSnapshotSha256": "f7182646f92eb7bdb44b1fa9510b5d910e0322d9af905e731068d3a524a835e0"
+  },
+  "mcgraw-hill-education-content": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_prohibited",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "licence.trademark_restricted",
+    "robots.unclear",
+    "terms.no_effective_from"
+   ],
+   "blocker": "noncommercial licence/terms; model training expressly prohibited; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.ambiguous; licence.trademark_restricted; robots.unclear",
+   "exactGrantNeeded": "A negotiated commercial licence expressly covering machine-learning training, derivatives and redistribution — none assumed; test banks/answer keys excluded regardless",
+   "contactChannelType": "commercial publisher licensing channel",
+   "negativeControl": true,
+   "evidenceFetchKey": "mheducation-terms",
+   "licenceSnapshotSha256": "c1cf1b771692352cf6cdc7ef4e681fc35aaf9d1e57de8190c8f418db93ea1325"
+  },
+  "open-university-openlearn": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "blocker": "evidence page answered HTTP 403 (UNRETRIEVED); licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; licence.trademark_unclear",
+   "exactGrantNeeded": "Retrieval of the actual OpenLearn licence statement from a non-proxied network; if CC BY-NC-SA, a separate commercial model-training licence from The Open University",
+   "contactChannelType": "university licensing / OpenLearn channel",
+   "negativeControl": true,
+   "evidenceFetchKey": "openlearn-home",
+   "licenceSnapshotSha256": "2ab82398056c8aa1b181b374d3d0127d7a31b201ad2dcb9bbee004d2e3e68d44"
+  },
+  "openstax-algebra-1": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.attribution_required",
+    "licence.model_training_prohibited",
+    "licence.noncommercial",
+    "licence.share_alike",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "noncommercial licence/terms; model training expressly prohibited; unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.trademark_unclear",
+   "exactGrantNeeded": "Written confirmation per title of (a) the licence version applicable to the exact edition/revision, (b) trademark policy for OpenStax/Rice marks in derived datasets, (c) list of third-party figures per book; for CC BY-NC-SA titles a separate commercial model-training licence",
+   "contactChannelType": "open educational publisher licensing/partnership channel (OpenStax, Rice University)",
+   "negativeControl": true,
+   "evidenceFetchKey": "openstax-cms-books",
+   "licenceSnapshotSha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd"
+  },
+  "openstax-biology-ap-courses": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.attribution_required",
+    "licence.model_training_prohibited",
+    "licence.noncommercial",
+    "licence.share_alike",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "noncommercial licence/terms; model training expressly prohibited; unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.trademark_unclear",
+   "exactGrantNeeded": "Written confirmation per title of (a) the licence version applicable to the exact edition/revision, (b) trademark policy for OpenStax/Rice marks in derived datasets, (c) list of third-party figures per book; for CC BY-NC-SA titles a separate commercial model-training licence",
+   "contactChannelType": "open educational publisher licensing/partnership channel (OpenStax, Rice University)",
+   "negativeControl": true,
+   "evidenceFetchKey": "openstax-cms-books",
+   "licenceSnapshotSha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd"
+  },
+  "openstax-cc-by-4-titles": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.trademark_unclear",
+   "exactGrantNeeded": "Written confirmation per title of (a) the licence version applicable to the exact edition/revision, (b) trademark policy for OpenStax/Rice marks in derived datasets, (c) list of third-party figures per book; for CC BY-NC-SA titles a separate commercial model-training licence",
+   "contactChannelType": "open educational publisher licensing/partnership channel (OpenStax, Rice University)",
+   "negativeControl": false,
+   "evidenceFetchKey": "openstax-cms-books",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "openstax-cc-by-nc-sa-4-titles": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.attribution_required",
+    "licence.model_training_prohibited",
+    "licence.noncommercial",
+    "licence.share_alike",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "noncommercial licence/terms; model training expressly prohibited; unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.trademark_unclear",
+   "exactGrantNeeded": "Written confirmation per title of (a) the licence version applicable to the exact edition/revision, (b) trademark policy for OpenStax/Rice marks in derived datasets, (c) list of third-party figures per book; for CC BY-NC-SA titles a separate commercial model-training licence",
+   "contactChannelType": "open educational publisher licensing/partnership channel (OpenStax, Rice University)",
+   "negativeControl": true,
+   "evidenceFetchKey": "openstax-cms-books",
+   "licenceSnapshotSha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd"
+  },
+  "openstax-physics": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.trademark_unclear",
+   "exactGrantNeeded": "Written confirmation per title of (a) the licence version applicable to the exact edition/revision, (b) trademark policy for OpenStax/Rice marks in derived datasets, (c) list of third-party figures per book; for CC BY-NC-SA titles a separate commercial model-training licence",
+   "contactChannelType": "open educational publisher licensing/partnership channel (OpenStax, Rice University)",
+   "negativeControl": false,
+   "evidenceFetchKey": "openstax-cms-books",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "openstax-prealgebra": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.trademark_unclear",
+   "exactGrantNeeded": "Written confirmation per title of (a) the licence version applicable to the exact edition/revision, (b) trademark policy for OpenStax/Rice marks in derived datasets, (c) list of third-party figures per book; for CC BY-NC-SA titles a separate commercial model-training licence",
+   "contactChannelType": "open educational publisher licensing/partnership channel (OpenStax, Rice University)",
+   "negativeControl": false,
+   "evidenceFetchKey": "openstax-cms-books",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "openstax-untyped-licence-titles": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; licence.trademark_unclear",
+   "exactGrantNeeded": "Written confirmation per title of (a) the licence version applicable to the exact edition/revision, (b) trademark policy for OpenStax/Rice marks in derived datasets, (c) list of third-party figures per book; for CC BY-NC-SA titles a separate commercial model-training licence",
+   "contactChannelType": "open educational publisher licensing/partnership channel (OpenStax, Rice University)",
+   "negativeControl": false,
+   "evidenceFetchKey": "openstax-cms-books-p2",
+   "licenceSnapshotSha256": "7ac73b400fdff785f835818331397689be9bca38e05e210f6ce1918d74faa616"
+  },
+  "openwebtext": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "privacy.child_data_possible",
+    "privacy.personal_data_present",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; privacy.child_data_possible",
+   "exactGrantNeeded": "No grant can cure item-level unknown rights and personal data in web-crawl derivatives; only origin-verified CC/PD strata could ever be reconsidered through their own origin cards",
+   "contactChannelType": "n/a — dataset maintainers cannot grant page rights",
+   "negativeControl": true,
+   "evidenceFetchKey": "openwebtext-readme",
+   "licenceSnapshotSha256": "f474535918192336b269db8941c299c608c53a32b74316a55a0c2502acf34daa"
+  },
+  "pglaf-ebook-18244": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "third_party.excluded",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage",
+   "exactGrantNeeded": "Per-work public-domain determination for the target jurisdictions (US per PG record; life+70 countries per author death year on the bibliographic record; translator death year for translations) and confirmation that stripping the PG licence/trademark boilerplate satisfies the PG License; no grant from PG is needed for the text itself",
+   "contactChannelType": "nonprofit foundation contact form / help pages (Project Gutenberg Literary Archive Foundation)",
+   "negativeControl": false,
+   "evidenceFetchKey": "pg-text-18244",
+   "licenceSnapshotSha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
+  },
+  "pglaf-ebook-21148": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "third_party.excluded",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage",
+   "exactGrantNeeded": "Per-work public-domain determination for the target jurisdictions (US per PG record; life+70 countries per author death year on the bibliographic record; translator death year for translations) and confirmation that stripping the PG licence/trademark boilerplate satisfies the PG License; no grant from PG is needed for the text itself",
+   "contactChannelType": "nonprofit foundation contact form / help pages (Project Gutenberg Literary Archive Foundation)",
+   "negativeControl": false,
+   "evidenceFetchKey": "pg-ebook-21148",
+   "licenceSnapshotSha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
+  },
+  "pglaf-ebook-7500": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "third_party.excluded",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage",
+   "exactGrantNeeded": "Per-work public-domain determination for the target jurisdictions (US per PG record; life+70 countries per author death year on the bibliographic record; translator death year for translations) and confirmation that stripping the PG licence/trademark boilerplate satisfies the PG License; no grant from PG is needed for the text itself",
+   "contactChannelType": "nonprofit foundation contact form / help pages (Project Gutenberg Literary Archive Foundation)",
+   "negativeControl": false,
+   "evidenceFetchKey": "pg-text-7500",
+   "licenceSnapshotSha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
+  },
+  "pglaf-french-language-collection": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_restricted",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.ambiguous; licence.trademark_restricted",
+   "exactGrantNeeded": "Per-work public-domain determination for the target jurisdictions (US per PG record; life+70 countries per author death year on the bibliographic record; translator death year for translations) and confirmation that stripping the PG licence/trademark boilerplate satisfies the PG License; no grant from PG is needed for the text itself",
+   "contactChannelType": "nonprofit foundation contact form / help pages (Project Gutenberg Literary Archive Foundation)",
+   "negativeControl": false,
+   "evidenceFetchKey": "pg-browse-fr",
+   "licenceSnapshotSha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
+  },
+  "pglaf-german-language-collection": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_restricted",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.ambiguous; licence.trademark_restricted",
+   "exactGrantNeeded": "Per-work public-domain determination for the target jurisdictions (US per PG record; life+70 countries per author death year on the bibliographic record; translator death year for translations) and confirmation that stripping the PG licence/trademark boilerplate satisfies the PG License; no grant from PG is needed for the text itself",
+   "contactChannelType": "nonprofit foundation contact form / help pages (Project Gutenberg Literary Archive Foundation)",
+   "negativeControl": false,
+   "evidenceFetchKey": "pg-browse-de",
+   "licenceSnapshotSha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
+  },
+  "pratham-storyweaver": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "privacy.child_data_possible",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "evidence page answered HTTP 403 (UNRETRIEVED); unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; licence.trademark_unclear; privacy.personal_data_possible; privacy.child_data_possible",
+   "exactGrantNeeded": "Retrieval of StoryWeaver terms and per-story licence (expected CC BY 4.0) from a non-proxied network or via the StoryWeaver API; illustrator attribution rules",
+   "contactChannelType": "nonprofit publisher channel (Pratham Books)",
+   "negativeControl": false,
+   "evidenceFetchKey": "storyweaver-home",
+   "licenceSnapshotSha256": "d7521006fd9a946f7b1ad00c5ca2d83174f65ff2e809a1f211a81522fee35b2c"
+  },
+  "saide-african-storybook": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "privacy.child_data_possible",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible; privacy.child_data_possible",
+   "exactGrantNeeded": "Per-story licence and attribution export (writer/illustrator/translator), confirmation that CC BY 4.0 covers text and illustrations, and API/rate-limit terms",
+   "contactChannelType": "nonprofit institute channel (Saide / African Storybook)",
+   "negativeControl": false,
+   "evidenceFetchKey": "asb-home",
+   "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "serlo-de": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.excluded",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
+   "exactGrantNeeded": "Per-page licence-id export (default id 1 vs attribution variants), confirmation of CC BY-SA 4.0 effective date, GraphQL API terms and rate limits",
+   "contactChannelType": "nonprofit association contact (Serlo Education e.V.)",
+   "negativeControl": false,
+   "evidenceFetchKey": "serlo-main",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "siyavula-branded-print-editions": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_restricted",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "evidence page answered HTTP 404 (UNRETRIEVED); licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; licence.trademark_restricted",
+   "exactGrantNeeded": "Confirmation of CC BY 3.0 (or 4.0) for the unbranded EPUB/HTML text at the exact edition, the branded-edition licence (ND?), trademark-stripping rule, and the list of third-party embedded media per chapter",
+   "contactChannelType": "publisher licensing channel (Siyavula Education (Pty) Ltd)",
+   "negativeControl": true,
+   "evidenceFetchKey": "siyavula-terms",
+   "licenceSnapshotSha256": "3f84e28b18a9697da22e455ea7a0bcec9011b631d616ae1a53ec029e4cf5fa70"
+  },
+  "siyavula-maths-grade-10-web-en": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.trademark_restricted",
+    "terms.no_effective_from",
+    "third_party.excluded",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.trademark_restricted",
+   "exactGrantNeeded": "Confirmation of CC BY 3.0 (or 4.0) for the unbranded EPUB/HTML text at the exact edition, the branded-edition licence (ND?), trademark-stripping rule, and the list of third-party embedded media per chapter",
+   "contactChannelType": "publisher licensing channel (Siyavula Education (Pty) Ltd)",
+   "negativeControl": false,
+   "evidenceFetchKey": "siyavula-chapter-p2-0",
+   "licenceSnapshotSha256": "e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76"
+  },
+  "siyavula-web-textbooks-za": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.trademark_restricted",
+    "terms.no_effective_from",
+    "third_party.excluded",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.trademark_restricted",
+   "exactGrantNeeded": "Confirmation of CC BY 3.0 (or 4.0) for the unbranded EPUB/HTML text at the exact edition, the branded-edition licence (ND?), trademark-stripping rule, and the list of third-party embedded media per chapter",
+   "contactChannelType": "publisher licensing channel (Siyavula Education (Pty) Ltd)",
+   "negativeControl": false,
+   "evidenceFetchKey": "siyavula-maths-g10",
+   "licenceSnapshotSha256": "e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76"
+  },
+  "standard-ebooks": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced",
+   "exactGrantNeeded": "Confirmation of per-work PD status outside the USA (where relevant) and the patron bulk-download terms",
+   "contactChannelType": "nonprofit L3C contact (Standard Ebooks)",
+   "negativeControl": false,
+   "evidenceFetchKey": "se-about",
+   "licenceSnapshotSha256": "e51213f24034e77ab5617e3bdaa7093b00df158536fd62143226f71f346c40b5"
+  },
+  "us-government-works-17usc105": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
+   "exactGrantNeeded": "No grant needed for §105 works; per-publication exclusion of contractor/third-party material; agency-specific cards (CC-13)",
+   "contactChannelType": "federal agency FOIA/public-affairs channels",
+   "negativeControl": false,
+   "evidenceFetchKey": "usa-gov-copyright",
+   "licenceSnapshotSha256": "97999d678e2877c8142da81a0dce819b210e9f92aa5a405d130bf2f2e50c7d75"
+  },
+  "vikidia-fr": {
+   "suggestedClassification": "REJECTED",
+   "issues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.disallows",
+    "terms.no_effective_from"
+   ],
+   "blocker": "evidence page answered HTTP 403 (UNRETRIEVED); robots.txt / content signal reserves against AI training or disallows the path; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; licence.trademark_unclear",
+   "exactGrantNeeded": "Express written permission for model training overriding the robots.txt Content-Signal ai-train=no, plus the licence statement (expected CC BY-SA) — absent this, REJECTED stands",
+   "contactChannelType": "association contact (Vikidia)",
+   "negativeControl": false,
+   "evidenceFetchKey": "vikidia-accueil",
+   "licenceSnapshotSha256": "ad6ab158f281e43bd72b149989d8079c7d32d2950d6c4bd710ca9ca431afc5ea"
+  },
+  "wmf-de-wikibooks-wikijunior": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "third_party.excluded"
+   ],
+   "blocker": "privacy.personal_data_possible",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-dewikibooks-wikijunior",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "wmf-de-wikibooks": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "third_party.excluded"
+   ],
+   "blocker": "privacy.personal_data_possible",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-dumps-dewikibooks-20260901-r4",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "wmf-en-wikibooks-wikijunior": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "third_party.excluded"
+   ],
+   "blocker": "privacy.personal_data_possible",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-enwikibooks-wikijunior",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "wmf-en-wikibooks": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "third_party.excluded"
+   ],
+   "blocker": "privacy.personal_data_possible",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-dumps-enwikibooks-20260901-r4",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "wmf-en-wikipedia": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "third_party.excluded"
+   ],
+   "blocker": "privacy.personal_data_possible",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-dumps-enwiki",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "wmf-en-wikisource": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.share_alike",
+    "third_party.excluded",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-dumps-enwikisource",
+   "licenceSnapshotSha256": "317c75d690328931d3ac65e518216619f901b5859b684a85494f0e6acc268374"
+  },
+  "wmf-en-wikiversity": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "third_party.excluded",
+    "third_party.unresolved"
+   ],
+   "blocker": "unresolved third-party material / per-item lineage; privacy.personal_data_possible",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-dumps-enwikiversity",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "wmf-fr-wikibooks-wikijunior": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "third_party.excluded"
+   ],
+   "blocker": "privacy.personal_data_possible",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-frwikibooks-wikijunior",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "wmf-fr-wikibooks": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "third_party.excluded"
+   ],
+   "blocker": "privacy.personal_data_possible",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-dumps-frwikibooks-20260901-r4",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "wmf-simple-wikipedia-stratum-creative-arts": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "third_party.excluded"
+   ],
+   "blocker": "privacy.personal_data_possible",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-dumps-simplewiki-20260901-sha1sums-r4",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "wmf-simple-wikipedia-stratum-history": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "third_party.excluded"
+   ],
+   "blocker": "privacy.personal_data_possible",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-dumps-simplewiki-20260901-sha1sums-r4",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "wmf-simple-wikipedia-stratum-music": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "third_party.excluded"
+   ],
+   "blocker": "privacy.personal_data_possible",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-dumps-simplewiki-20260901-sha1sums-r4",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "wmf-simple-wikipedia": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "third_party.excluded"
+   ],
+   "blocker": "privacy.personal_data_possible",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-dumps-simplewiki-20260901-r4",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "zum-klexikon-de": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "blocker": "no licence effective date evidenced",
+   "exactGrantNeeded": "Confirmation of CC BY-SA 4.0 for all article text (effective date), an export/API route and rate limit, and the Commons-image exclusion list",
+   "contactChannelType": "nonprofit association contact (ZUM Internet e.V.)",
+   "negativeControl": false,
+   "evidenceFetchKey": "klexikon-main",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  }
+ }
+}

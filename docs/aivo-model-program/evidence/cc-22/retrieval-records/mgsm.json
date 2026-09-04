@@ -1,0 +1,12 @@
+{
+  "contentLength": 734,
+  "contentSha256": "1739f020c71250a9b664b3bbad88c70c288ce82b6049599c7691ddd42e6b420b",
+  "etag": "\"3286bc268dc1dc3945a16ca833264eacb520ca9a6ae2db616d27f7730193b687\"",
+  "finalUrl": "https://raw.githubusercontent.com/google-research/url-nlp/main/mgsm/README.md",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:12:36Z",
+  "url": "https://raw.githubusercontent.com/google-research/url-nlp/main/mgsm/README.md"
+}

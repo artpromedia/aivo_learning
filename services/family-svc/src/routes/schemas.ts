@@ -9,14 +9,14 @@
  * improving client typing.
  */
 
-const errorResponse = {
+export const errorResponse = {
   type: "object",
   required: ["error"],
   additionalProperties: true,
   properties: { error: { type: "string" } },
 } as const;
 
-const passthroughObject = {
+export const passthroughObject = {
   type: "object",
   additionalProperties: true,
 } as const;
@@ -1997,6 +1997,307 @@ export const getRubricStateSchema = {
         excluded: passthroughArray,
       },
     },
+    403: errorResponse,
+  },
+} as const;
+
+// ---------------------------------------------------------------------------
+// Teacher will-teach preview (syllabus-sync S3): per-learner resolved
+// instructional targets through the SAME canonical resolver lessons use.
+// ---------------------------------------------------------------------------
+export const teacherWillTeachSchema = {
+  tags: ["Curriculum"],
+  operationId: "getTeacherWillTeach",
+  summary: "GET /api/teacher/will-teach",
+  querystring: {
+    type: "object",
+    properties: {
+      subject: { type: "string", minLength: 1, maxLength: 64 },
+      on: { type: "string", maxLength: 10 },
+    },
+    required: ["subject"],
+    additionalProperties: false,
+  },
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 409: passthroughObject, 503: errorResponse },
+} as const;
+
+// ---------------------------------------------------------------------------
+// Learner self-service surfaces (design handoff D3/D4/D5/D6). These are the
+// first family-svc routes a LEARNER token calls to CHANGE something, so their
+// bodies are closed enums rather than passthrough objects: the schema is the
+// first place a free-text field would have to appear, and it does not.
+// ---------------------------------------------------------------------------
+
+const learnerInterestEntry = {
+  type: "object",
+  required: ["slug", "state", "active"],
+  additionalProperties: true,
+  properties: {
+    slug: { type: "string" },
+    state: { type: "string", enum: ["active", "paused", "stopped"] },
+    pausedUntil: { type: ["string", "null"] },
+    active: { type: "boolean" },
+    reasonCode: { type: ["string", "null"] },
+  },
+} as const;
+
+const learnerInterestsResponse = {
+  type: "object",
+  required: ["learnerId", "interests", "scored"],
+  additionalProperties: true,
+  properties: {
+    learnerId: { type: "string" },
+    interests: { type: "array", items: learnerInterestEntry },
+    scored: passthroughArray,
+    topTheme: {
+      anyOf: [
+        {
+          type: "object",
+          required: ["slug", "label"],
+          additionalProperties: true,
+          properties: {
+            slug: { type: "string" },
+            label: { type: "string" },
+            reasonCode: { type: ["string", "null"] },
+          },
+        },
+        { type: "null" },
+      ],
+    },
+  },
+} as const;
+
+export const getLearnerInterestsSchema = {
+  tags: ["Family"],
+  operationId: "getLearnerInterests",
+  summary: "GET /api/family/learner/interests",
+  response: { 200: learnerInterestsResponse, 401: errorResponse, 403: errorResponse },
+} as const;
+
+export const learnerInterestActionBySlugSchema = {
+  tags: ["Family"],
+  operationId: "learnerInterestActionBySlug",
+  summary: "POST /api/family/learner/interests/:slug/action",
+  params: {
+    type: "object",
+    required: ["slug"],
+    additionalProperties: true,
+    properties: { slug: { type: "string" } },
+  },
+  body: {
+    type: "object",
+    required: ["action"],
+    additionalProperties: true,
+    properties: { action: { type: "string", enum: ["use", "not_today", "swap", "stop"] } },
+  },
+  response: {
+    200: learnerInterestsResponse,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    429: errorResponse,
+  },
+} as const;
+
+export const accommodationChangeRequestSchema = {
+  tags: ["Family"],
+  operationId: "accommodationChangeRequest",
+  summary: "POST /api/family/accommodation-change-request",
+  body: {
+    type: "object",
+    required: ["learnerId", "kind", "field"],
+    additionalProperties: true,
+    properties: {
+      learnerId: { type: "string" },
+      kind: { type: "string", enum: ["remove_support", "change_method", "other"] },
+      field: { type: "string" },
+      detailKey: { type: ["string", "null"] },
+    },
+  },
+  response: {
+    201: {
+      type: "object",
+      required: ["id", "status"],
+      additionalProperties: true,
+      properties: {
+        id: { type: "string" },
+        status: { type: "string" },
+        requestedAt: { type: ["string", "null"] },
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;
+
+export const getAccommodationChangeRequestsByLearnerIdSchema = {
+  tags: ["Family"],
+  operationId: "getAccommodationChangeRequestsByLearnerId",
+  summary: "GET /api/family/accommodation-change-requests/:learnerId",
+  params: learnerIdParam,
+  response: {
+    200: {
+      type: "object",
+      required: ["requests"],
+      additionalProperties: true,
+      properties: {
+        requests: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["id", "kind", "field", "status"],
+            additionalProperties: true,
+            properties: {
+              id: { type: "string" },
+              kind: { type: "string" },
+              field: { type: "string" },
+              detailKey: { type: ["string", "null"] },
+              status: { type: "string" },
+              requestedAt: { type: ["string", "null"] },
+              resolvedAt: { type: ["string", "null"] },
+              approverName: { type: ["string", "null"] },
+            },
+          },
+        },
+      },
+    },
+    401: errorResponse,
+    403: errorResponse,
+  },
+} as const;
+
+const accommodationRequestIdParams = {
+  type: "object",
+  required: ["learnerId", "id"],
+  additionalProperties: true,
+  properties: { learnerId: { type: "string" }, id: { type: "string" } },
+} as const;
+
+export const cancelAccommodationChangeRequestByIdSchema = {
+  tags: ["Family"],
+  operationId: "cancelAccommodationChangeRequestById",
+  summary: "POST /api/family/accommodation-change-requests/:learnerId/:id/cancel",
+  params: accommodationRequestIdParams,
+  response: {
+    200: passthroughObject,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+  },
+} as const;
+
+export const respondAccommodationChangeRequestByIdSchema = {
+  tags: ["Family"],
+  operationId: "respondAccommodationChangeRequestById",
+  summary: "POST /api/family/accommodation-change-requests/:learnerId/:id/respond",
+  params: accommodationRequestIdParams,
+  body: {
+    type: "object",
+    required: ["action"],
+    additionalProperties: true,
+    properties: { action: { type: "string", enum: ["approve", "decline"] } },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["id", "status", "applied"],
+      additionalProperties: true,
+      properties: {
+        id: { type: "string" },
+        status: { type: "string" },
+        resolvedAt: { type: ["string", "null"] },
+        field: { type: "string" },
+        applied: { type: "boolean" },
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+  },
+} as const;
+
+export const learnerNotifySchema = {
+  tags: ["Family"],
+  operationId: "learnerNotify",
+  summary: "POST /api/family/notify",
+  body: {
+    type: "object",
+    required: ["learnerId", "reason"],
+    additionalProperties: true,
+    properties: {
+      learnerId: { type: "string" },
+      reason: { type: "string", enum: ["get_my_adult", "need_help", "pin_help"] },
+    },
+  },
+  response: {
+    201: {
+      type: "object",
+      required: ["requestId", "accepted"],
+      additionalProperties: true,
+      properties: {
+        requestId: { type: "string" },
+        accepted: { type: "boolean" },
+        reason: { type: "string" },
+        urgency: { type: "string" },
+        createdAt: { type: ["string", "null"] },
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    503: errorResponse,
+  },
+} as const;
+
+export const getLearnersByLearnerIdRecognitionSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdRecognition",
+  summary: "GET /api/family/learners/:learnerId/recognition",
+  params: learnerIdParam,
+  response: {
+    200: {
+      type: "object",
+      required: ["learnerId", "wins", "quietMode"],
+      additionalProperties: true,
+      properties: {
+        learnerId: { type: "string" },
+        wins: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["kind", "evidenceKey"],
+            additionalProperties: true,
+            properties: {
+              kind: {
+                type: "string",
+                enum: [
+                  "effort",
+                  "revision",
+                  "self_advocacy",
+                  "support_use",
+                  "persistence",
+                  "independence",
+                  "mastery",
+                  "personal_goal",
+                ],
+              },
+              evidenceKey: { type: "string" },
+              at: { type: ["string", "null"] },
+            },
+          },
+        },
+        quietMode: { type: "boolean" },
+      },
+    },
+    401: errorResponse,
     403: errorResponse,
   },
 } as const;

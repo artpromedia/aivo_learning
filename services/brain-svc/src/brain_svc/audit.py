@@ -55,13 +55,17 @@ async def emit_brain_audit(
     *,
     event_type: str,
     tenant_id: str | None,
-    learner_id: str,
+    learner_id: str | None,
     resource_id: str | None = None,
     actor_user_id: str | None = None,
     actor_role: str | None = None,
     details: dict[str, Any] | None = None,
 ) -> None:
-    """Send one audit event to audit-svc. Never raises."""
+    """Send one audit event to audit-svc. Never raises.
+
+    ``learner_id`` is None for tenant/scope-level events (e.g. calendar
+    publications) that have no single learner subject.
+    """
     payload: dict[str, Any] = {
         "action": event_type,
         "resourceType": "brain",
@@ -112,7 +116,7 @@ async def emit_child_profile_disclosure(
 
 
 async def _post_audit_event(
-    payload: dict[str, Any], event_type: str, learner_id: str
+    payload: dict[str, Any], event_type: str, learner_id: str | None
 ) -> None:
     """Best-effort POST of one event to audit-svc. Never raises."""
     try:

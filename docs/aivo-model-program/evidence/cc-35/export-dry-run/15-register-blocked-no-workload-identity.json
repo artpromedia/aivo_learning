@@ -1,0 +1,8 @@
+{
+  "command": "register",
+  "issues": [
+    "no-workload-identity: a projected model-serving:binding.register token is required"
+  ],
+  "operatorCommand": "python ml/scripts/export_bundle.py register --payload <payload.json> --gateway-url https://<gateway>/api/model-serving --token-file /var/run/secrets/aivo/model-serving-binding-register/token",
+  "outcome": "BLOCKED_REAL_ENV"
+}

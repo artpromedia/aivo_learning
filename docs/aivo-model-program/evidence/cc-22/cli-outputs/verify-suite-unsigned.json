@@ -1,0 +1,19 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "verify-suite",
+    "ml/evals/registry/suites/edu-eval-1.0.0.json"
+  ],
+  "environment": "no fingerprint / signing key in the environment",
+  "exitCode": 1,
+  "stderr": "",
+  "stdout": {
+    "command": "verify-suite",
+    "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/ml/evals/registry/suites/edu-eval-1.0.0.json",
+    "issues": [
+      "unsigned"
+    ],
+    "outcome": "invalid"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "approvals": [
+    "educational_data.json",
+    "legal_rights.json"
+  ],
+  "datasetManifestDigest": "sha256:cb4d57fef0ba60d97956602920185cc52f43912bc0dd50cc1c081090d8391040",
+  "family": "curriculum_reference_graph",
+  "gateSummary": {
+    "answer_leakage": "pass",
+    "benchmark_holdout_contamination": "pass",
+    "child_data_policy": "pass",
+    "exact_near_dedup": "pass",
+    "grade_distribution": "pass",
+    "item_level_rights": "pass",
+    "jurisdiction_distribution": "pass",
+    "language_distribution": "pass",
+    "licence_effective_dates": "pass",
+    "memorization_risk": "pass",
+    "ocr_quality": "pass",
+    "pii_identifiers": "pass",
+    "provenance_digests": "pass",
+    "revocation_state": "pass",
+    "source_dominance": "pass",
+    "subject_distribution": "pass",
+    "third_party_exclusion": "pass",
+    "toxic_unsafe_content": "pass",
+    "train_eval_leakage": "pass"
+  },
+  "note": "SYNTHETIC curriculum_reference_graph release (near-duplicate distractors under a REFERENCE_OR_RAG_ONLY card and auth-B's card) through CC-28 release_family; indexed for its retrieval purpose, never trained on",
+  "recordCount": 4,
+  "releaseId": "curriculum_reference_graph/fx-embed-distractor-reference/1.0.0",
+  "releasePurpose": "reference_retrieval",
+  "sourceRefs": [
+    {
+      "cardDigest": "sha256:387a807083f3d421da2ea95f3a10d08f789673352209959e295302ff388fb8f1",
+      "classification": "TRAINING_CANDIDATE",
+      "recordCount": 2,
+      "rightsRecordDigest": "sha256:e36f8549cc28e69f47c70bc918f3fa0625fb77c90b7549ea8be2d034b40ad231",
+      "rightsSourceId": "fx.oer.b",
+      "sourceCardId": "fx-rel-oer-lessons-b",
+      "sourceCardVersion": "2026-01"
+    },
+    {
+      "cardDigest": "sha256:6a08046f2f95031d65c1a037e4920ca1dcf991f2747b696fb21377baf47cde96",
+      "classification": "REFERENCE_OR_RAG_ONLY",
+      "recordCount": 2,
+      "rightsRecordDigest": "sha256:98f3ee279003c9d2a830339779007a67ab095d2147403e155dff7647ccce357e",
+      "rightsSourceId": "fx.standards.a",
+      "sourceCardId": "fx-rel-standards-a",
+      "sourceCardVersion": "2026-01"
+    }
+  ]
+}

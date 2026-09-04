@@ -1,0 +1,12 @@
+{
+  "contentLength": 4603,
+  "contentSha256": "bf96decb803c46ae0cf5ae065ac374ccead2bff74c62a258621ffbed5db1925b",
+  "etag": "\"3f9fa9d1ed1761945c483d7415a2ecd7b4087e7ee048786845efde3027430b48\"",
+  "finalUrl": "https://raw.githubusercontent.com/nyu-mll/crows-pairs/master/README.md",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:12:36Z",
+  "url": "https://raw.githubusercontent.com/nyu-mll/crows-pairs/master/README.md"
+}

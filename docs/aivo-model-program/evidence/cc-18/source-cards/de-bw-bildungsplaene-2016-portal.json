@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-bw-bildungsplaene-2016-portal",
+  "version": "bildungsplan-2016",
+  "level": "collection",
+  "title": "Baden-Württemberg — Bildungspläne 2016 (bildungsplaene-bw.de, ZSL): Grundschule, Sekundarstufe I, Gymnasium, berufliche Schulen, sonderpädagogische Bildung",
+  "authority": {
+    "name": "Ministerium für Kultus, Jugend und Sport Baden-Württemberg / Zentrum für Schulqualität und Lehrerbildung (ZSL)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Land Baden-Württemberg (vertreten durch das ZSL) — rights terms not stated",
+  "jurisdictionPath": [
+    "DE",
+    "DE-BW"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://www.bildungsplaene-bw.de/,Lde/Startseite",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:48Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.bildungsplaene-bw.de/,Lde/Startseite",
+    "contentSha256": "620d32c2ff76b395f2cb6428a7cdae06c092b4d9fc08e0ec59a159e6e02a6cfa",
+    "contentLength": 40027,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-bw-home",
+      "sha256": "620d32c2ff76b395f2cb6428a7cdae06c092b4d9fc08e0ec59a159e6e02a6cfa"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "bildungsplaene-bw.de Impressum — publisher named (Land BW / ZSL); no licence or usage terms located",
+    "url": "https://www.bildungsplaene-bw.de/,Lde/impressum",
+    "snapshot": {
+      "sha256": "1cbc72c0c48ef3510a2c7ae367b72ef20804d86ef06ca04a0eaeb5f058906e91",
+      "retrievedAtUtc": "2026-09-01T22:32:59Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-bw-impressum",
+        "sha256": "1cbc72c0c48ef3510a2c7ae367b72ef20804d86ef06ca04a0eaeb5f058906e91"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.bildungsplaene-bw.de/robots.txt",
+      "note": "robots.txt disallows /*.pdf$, /*.doc$, /*.zip$ and */recommend/*, Crawl-Delay: 2 — HTML plan pages allowed, PDF/DOC assets NOT crawlable.",
+      "snapshotSha256": "b29a52851c0e3cb6efa6afac5113367aa8cc1e37ca16c7367fd82fdba3c10333"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

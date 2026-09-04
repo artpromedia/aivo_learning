@@ -481,13 +481,22 @@ test("remote release walks the command rail and settles as adult_release_remote"
 test("release verification failure retries then lands in recovery_required (protection honest)", async () => {
   const h = makeHarness();
   await h.machine.begin(beginInput);
+  // A REAL verification failure: the release cannot verify AND the OS still
+  // reports the task locked. Both halves matter — the settlement primitive
+  // re-queries the OS independently after every release, so a fixture where
+  // only the module claims failure while the OS reports the device free is
+  // describing a device that IS free.
   h.android.releaseVerified = () => false;
+  h.android.lockState = () => ({
+    isDeviceOwner: true,
+    lockTaskModeState: "LOCK_TASK_MODE_LOCKED" as const,
+    capability: "managed_android_lock_task" as const,
+  });
   await h.machine.complete();
   assert.equal(h.machine.snapshot().state, "recovery_required");
   const terminal = h.terminalCalls.at(-1);
   assert.equal(terminal?.releaseVerified, false, "never claims a verified release");
   // Recovery on a later restart finishes the release once the OS complies.
-  h.android.releaseVerified = () => true;
   const h2 = makeHarness({ storedSession: h.stored.session });
   await h2.machine.recover();
   assert.equal(h2.machine.snapshot().state, "idle");

@@ -1,15 +1,23 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import type { SupportedLocale } from "@aivo/i18n-contract";
+import { LanguageLiveRegion } from "@aivo/language-picker";
+import { htmlAttrsFor } from "@/i18n/config";
 import "./globals.css";
 
 /**
  * Self-hosted AIVO Design System fonts, vendored in ./fonts (latin-subset
- * variable WOFF2 \u2014 see fonts/README.md). next/font/local serves them from
- * `/_next/static/media/*.woff2` on the app's own origin \u2014 required by the
- * `font-src 'self'` directive in the strict CSP applied by `middleware.ts` \u2014
+ * variable WOFF2 — see fonts/README.md). next/font/local serves them from
+ * `/_next/static/media/*.woff2` on the app's own origin — required by the
+ * `font-src 'self'` directive in the strict CSP applied by `middleware.ts` —
  * and, unlike next/font/google, never fetches from fonts.gstatic.com at
  * build time (a network dependency that intermittently failed the Docker
  * image build in CI).
+ *
+ * Only latin subsets are vendored: CJK/Arabic/Devanagari locales render on
+ * each face's system fallback stack, which is correct under the CSP.
  */
 const fredoka = localFont({
   src: "./fonts/fredoka.woff2",
@@ -26,19 +34,38 @@ const nunito = localFont({
 });
 
 /**
- * Root layout. Metadata pins noindex at the document level too (defense-in-depth
- * with middleware X-Robots-Tag, next.config headers, and robots.ts).
+ * Metadata pins noindex at the document level too (defense-in-depth with
+ * middleware X-Robots-Tag, next.config headers, and robots.ts). The
+ * description follows the operator's locale; the title is the brand name.
  */
-export const metadata: Metadata = {
-  title: "AIVO Platform Admin",
-  description: "Internal control plane.",
-  robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("shell");
+  return {
+    title: "AIVO Platform Admin",
+    description: t("meta.description"),
+    robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
+  };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+/**
+ * Root layout. Locale is resolved by src/i18n/request.ts (aivo_admin_locale
+ * cookie → Accept-Language → en, cookie-only — no locale-prefixed routes), and
+ * `<html lang dir>` follows it so `ar` flips the document direction. The
+ * LanguageLiveRegion mounts ONCE here, inside the intl provider — every
+ * language change announces through this single pair of regions.
+ */
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = (await getLocale()) as SupportedLocale;
+  const messages = await getMessages();
+  const { lang, dir } = htmlAttrsFor(locale);
+
   return (
-    <html lang="en" className={`${fredoka.variable} ${nunito.variable}`}>
-      <body className="font-sans antialiased">{children}</body>
+    <html lang={lang} dir={dir} className={`${fredoka.variable} ${nunito.variable}`}>
+      <body className="font-sans antialiased">
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <LanguageLiveRegion>{children}</LanguageLiveRegion>
+        </NextIntlClientProvider>
+      </body>
     </html>
   );
 }

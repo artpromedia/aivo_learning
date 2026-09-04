@@ -37,14 +37,16 @@ export const speechTutor: TutorDefinition = defineTutor({
     "asha-speech-early",
     "asha-speech-school-age",
     "asha-speech-9-12",
+    "asha-speech-k-2",
   ],
   defaultContentPackRefs: ["speech-k-fall-2026", "speech-3-fall-2026", "speech-6-fall-2026", "speech-9-fall-2026"],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
   // covers it — machine-checked by `pnpm curriculum:coverage`.
-  // The ASHA-aligned speech item bank clears that bar at K, 3, and 7 only;
-  // every other band is honestly "scaffold" until authored
-  // (docs/quality/tutor-k12-coverage-gap-plan.md).
+  // The ASHA-aligned speech item bank clears that bar at every K-12
+  // band; the K-12 program added the asha-speech-k-2 graph so the K-2
+  // bands the items always served finally have graph nodes
+  // (docs/quality/tutor-k12-completion-program.md).
   // Echo authored K-12 (owner directive 2026-06-12): every band is backed by
   // >=3 real ASHA-aligned production items (machine-checked by
   // curriculum:coverage) and the signed asha-speech early/school-age/9-12

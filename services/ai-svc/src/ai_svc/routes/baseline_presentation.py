@@ -31,7 +31,12 @@ prompt-hoped ones:
   reason "presymbolic_uses_observational_pathway".
 
 Typed error contract:
+  400 ApiErrorEnvelope validation-failed / details.reason
+      "tenant-budget-required" — the caller omitted ``tenantId`` (CC-07
+      follow-up: hosted spend is attributed to the verified tenant assessment-svc
+      asserts under the shared internal credential; never invented)
   422 {"error": "presentation_rejected", "reasons": [<gate codes>], ...}
+  429 ApiErrorEnvelope quota-exhausted (tenant daily budget cap)
   503 {"error": "ai_unreachable"}
 Reason codes: schema, numeric_invariance, choice_integrity, key_terms,
 safety, pii, readability, compliance, presymbolic_uses_observational_pathway.
@@ -54,7 +59,13 @@ from ..services.baseline_presentation_gates import (
     delivery_level_from_grade_band,
     sanitize_topics,
 )
-from ..services.budget_caps import BudgetExceeded, quota_exhausted_envelope
+from ..services.budget_caps import (
+    BudgetExceeded,
+    TenantBudgetRequired,
+    quota_exhausted_envelope,
+    require_tenant_budget,
+    tenant_budget_required_envelope,
+)
 from ..services.llm_gateway import generate_completion
 from ..services.prompt_builder import (
     BASELINE_PRESENTATION_PROMPT_VERSION,
@@ -135,6 +146,9 @@ class PresentItemRequest(BaseModel):
     accessPlan: AccessPlanContext | None = None
     prohibitedTopics: list[str] | None = None
     promptVersion: str | None = None
+    # CC-07 follow-up: the learner's tenant as resolved by assessment-svc —
+    # REQUIRED so the presentation spend is budget-checked and charged.
+    tenantId: str | None = Field(default=None, max_length=128)
 
 
 class Presentation(BaseModel):
@@ -269,6 +283,10 @@ async def present_baseline_item(req: PresentItemRequest):
     started_at = time.monotonic()
     blueprint = req.blueprint
     prompt_version = (req.promptVersion or "").strip() or BASELINE_PRESENTATION_PROMPT_VERSION
+    try:
+        tenant_id = require_tenant_budget(req.tenantId, purpose="baseline.present-item")
+    except TenantBudgetRequired as exc:
+        raise HTTPException(status_code=400, detail=tenant_budget_required_envelope(exc)) from exc
 
     functioning_level = normalize_functioning_level(req.learner.functioningLevel)
     if functioning_level == "PRE_SYMBOLIC":
@@ -285,9 +303,7 @@ async def present_baseline_item(req: PresentItemRequest):
             interest_count=0,
             started_at=started_at,
         )
-        return _rejection(
-            ["presymbolic_uses_observational_pathway"], prompt_version=prompt_version
-        )
+        return _rejection(["presymbolic_uses_observational_pathway"], prompt_version=prompt_version)
 
     # Learner interests / prohibited topics are DATA, never instructions:
     # capped, URL/email-stripped, delimiter-safe — server-side, regardless of
@@ -322,9 +338,7 @@ async def present_baseline_item(req: PresentItemRequest):
 
     # Readability enforcement target: the learner's own band wins over the
     # item's band (the item is grade-banded by content, the learner by need).
-    delivery_level = delivery_level_from_grade_band(
-        req.learner.gradeBand or blueprint.gradeBand
-    )
+    delivery_level = delivery_level_from_grade_band(req.learner.gradeBand or blueprint.gradeBand)
 
     model_used: str | None = None
     attempts = 0
@@ -347,6 +361,8 @@ async def present_baseline_item(req: PresentItemRequest):
                 max_tokens=1200,
                 temperature=0.5,
                 response_format={"type": "json_object"},
+                tenant_id=tenant_id,
+                prompt_version=prompt_version,
             )
         except BudgetExceeded as e:
             raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e

@@ -1,0 +1,877 @@
+{
+  "cards": [
+    {
+      "cardDigest": "sha256:3a5cb5738cfe27db9601cb6a4235babf3e2f0d31b4ca61de886c39f9adf50e42",
+      "evidenceDigest": "sha256:7b88866ad5285ee1feaccd0b7aa6b6f4541603730569dc258b7dd49a4e2bbbb4",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/ae-ad-adek-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:3e4d92f8a9fdb3c6a5b2ef2ed7c3409d090b6969886a9076fbd294942dea3da3",
+      "evidenceDigest": "sha256:1f361f63d31db4424ccb1eac7ac9523f16e5aef28cc5135bf51ea8313eb9af60",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/ae-moe-portal-ar.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:38b50ce7aab5a2cbc89bc1eb2778955f6c38ffaad41672a82dcc1476adbeb151",
+      "evidenceDigest": "sha256:0bc5c05b554d702bcf428b166c52ddef0e3a4b623429aad82e401c4dcccee0de",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/ae-moe-portal-en.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:ac6d60e8bcd35de8b3859ce9a5cdfb827901a620ebf6837032286861b47c6ab4",
+      "evidenceDigest": "sha256:e5d8e3f10b116ff3b1580656c1e91b3e813a394b76ce5e5295d42054446fb0c9",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/ae-sh-spea-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:6e375908855dc462da159c87c206bcb17247457cc04b8a7ce064298df0558e01",
+      "evidenceDigest": "sha256:942b57aba57188808186f46f5cb154351a9f35e409cfa78da2b9b3c4c1c5cd14",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "robots.unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/ae-tdra-u-ae-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:f9bafc5612772d67425015cbee10047b27da3dcd3f7a07f6ca611d2003dd93cc",
+      "evidenceDigest": "sha256:60f0f7927538397d729df958eb30f461f6feaeacaee387b5616015159d1c9f66",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-cbse-academic-curriculum-2025-26.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:96c0b26beb9dcadd606eb36a7a406f5f67e60523689d0d3e8e43e14a6c220bc2",
+      "evidenceDigest": "sha256:8459e31c7903000789870660e2715a08ac55de22112964cc6b8b5d736648bfe8",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-cbse-academic-curriculum-2026-27.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:38a440fe074393e51b0388ebb3b3c7b1d8ad6568832b54b0f065e33acd3924f1",
+      "evidenceDigest": "sha256:632d1bba8a3e10eb33cc82947d6ce5b587a8323a8e2736f8681a14b4c7b46858",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-cbse-ctai-curriculum-classes-3-8-2026-27.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:39b3ecb47933108ef8c77fa79e35d7c444e5011ca44411f402020386a1a8a78b",
+      "evidenceDigest": "sha256:ea4aa5422bd4d2ced26175d288e2edc3012e10f1e001488945bfa04322ac72f8",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-cbse-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:5297693eb037c7ad8c8d895aa5c0bec4819e155684a5d5fa750f496175a4702e",
+      "evidenceDigest": "sha256:c46e79891f3e008acd68fe0ed14617930b0ff79e46c3e3147d2af601b5e3362b",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_prohibited",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.disallows",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-cisce-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:53a94580dd0fcd4533abb6f94b3bf550cd18df7c6b153ae33ae3cd8dc0fcc24f",
+      "evidenceDigest": "sha256:22f2374600b74aae2c929d15e4f9d63b491352e6bf7a27bdfd7621e75c3a13c5",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "privacy.child_data_possible",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-diksha-platform.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:ec9b463b5b407699b0824f012eb921306b40d4cd64c8ef3370b387cf24bf84d8",
+      "evidenceDigest": "sha256:7aed12cdb209a5a7453fb7b4f6288db079ea1a89d390594865bc1b9f4b4baba1",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-dl-doe-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:7a135aa5320410bc0f59e2e94310b51a82cac2f0d541896bb3005fe67e04410b",
+      "evidenceDigest": "sha256:775fc237d74b47fd024be89e72f2a69c89f6e405ae5e88e1a551cde547ca029d",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-gj-gseb-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:d3a0393c1da0e6f136d849c4b52603a98f48a9e4b925484b8e1fcb4f0bfc8427",
+      "evidenceDigest": "sha256:91ef197a17aaa6337a979001a63b6c1725ec0ac8ad4a0d389c7a1f83f16122b9",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "privacy.child_data_possible",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-kl-kite-samagra-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:2d66f67dfb7382743bcf1bbf63c00bb98a1183f376ba089648cd652954203850",
+      "evidenceDigest": "sha256:a0f718a08aa516218fed1182c62de162872a58f5aa699f4fc629c9627743edec",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-kl-scert-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:ef5bea0da66f434cc959c030602c7851817a749119cfd530e7df1e7976d52259",
+      "evidenceDigest": "sha256:a4fbba2e6600dc63d0c3c855451a03652bacab367d931f50fa1cbf49be3739e9",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-kl-scert-textbooks-2024.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:ca3bbd73fdb762160c3e777148fa596b6dea2006cda19ab769f382a6684794b5",
+      "evidenceDigest": "sha256:300bd773b78c748e636d7e887a2572e99a4301647dfb64200f9a5959df289590",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-mh-balbharati-content-licensing-policy-2020.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:d296ecc60bc64f8725d5f8a21d7ffb53cdf0d205e73e61c8d6a8701f3fb77890",
+      "evidenceDigest": "sha256:5407047ace1b6250b38118228ca44f78f6eac8336dacdfb67e0f2b424fe6d8b9",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-mh-balbharati-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:84c833289d143a5e27995c253b7dc83321efffe71a23407311c9b439f0285315",
+      "evidenceDigest": "sha256:45ab1a7f07c88fea638fdbfff6ed2f3ecde647b8f3436c6e2c8388e08d43ea90",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-mh-msbshse-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:c18efa8bade1bcf2a2e6a3cdde4b31a1e520766daed62f7f3143ba985df463fd",
+      "evidenceDigest": "sha256:8b7c3d222a343a23722d1e09add1f6d7cbd8336236b424c5f0c66911c8b5bd15",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-ncert-class10-ganit-hi-reprint-2026-27.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:2a98ea049aca1edbaeef1ba6938546e6595c69be46373466da153084f70ed0bc",
+      "evidenceDigest": "sha256:53c1b336cb1a2d1bd0a680bf9636131e63e05f2da2464bad37f47d2832c02827",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-ncert-class10-mathematics-en-reprint-2026-27.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:0bb6925006a36a21690d60d6081301d65152e919a8d308ea74d9b8592a6f5831",
+      "evidenceDigest": "sha256:6da63b2a828a023669ced7d9511bbb545a4568235135eb8fea74b11973053a5c",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.model_training_unclear",
+        "licence.noncommercial",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-ncert-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:9f215c2c7a7ea3433bf5c8f39943a3a7c2f75002b7d27b3241af4e17ea0497d6",
+      "evidenceDigest": "sha256:e844fce30f0476288aed32a063e1b797170aeb63991bf3ab4c7a379f35c97295",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-ncert-textbooks-2026-27.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:68540bd7118fe8314e0ea9a26661c4b9e1f0b9d459235d2c31c89f41a086bc53",
+      "evidenceDigest": "sha256:96135506c8f130f8e0c1a72dd7f41e435582bd7f9673780b2248f98de9e1f6f4",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-rj-rbse-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:14a103846d6a58892cf24be412eadf4c8c4d47e32b6bc650814961f95c3c3b04",
+      "evidenceDigest": "sha256:d14af5eef4258f958cf18e0c5acb406b347c4f2d62a6b56dc67be5c00cc394f9",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-rj-rbse-syllabus-2027.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:ae4dad8992c474f463a97a4ee834fdb9b28a28e20f6f84bf91ae25414409eede",
+      "evidenceDigest": "sha256:eb3986ec415aec3761925c9b7d532f0298fb61bcc76fc98ac09968e5eb17adf9",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_prohibited",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.disallows",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-up-upmsp-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:0e63e52da03eabf3d48181503e8043537c863a74d1f7acf51e504e106e5a9d98",
+      "evidenceDigest": "sha256:6e4e1d5b8c633672ecb59d2853c81675e4f57ad4f8a3d5991defd2dc8c83f6cb",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_prohibited",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.disallows",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-up-upmsp-syllabus-2026-27.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:0bc263f780b43a2ee98f03409b012ad9286a747adeb575f86f587244af68c392",
+      "evidenceDigest": "sha256:35db3992c7cb762d1151539f300b3389c59a010dd3f8268452ad6722de38d4a4",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_prohibited",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.disallows",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/in-up-upmsp-syllabus-class11-general-foundation-2026-27.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:1ae495764f263d52b282f5e013afa46d01d970daf819b61f5e2cc386f4a570df",
+      "evidenceDigest": "sha256:3f48db4881e846a2d6b3244396411cbc36f9d1393db0847430b2e73a4d48702c",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.model_training_unclear",
+        "licence.noncommercial",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/ph-deped-k-to-12-basic-education-curriculum.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:2c1bdb1a672c992455f1a569f5b00e11fac5ef82a6f89b2d1f8d6a454a08e9f0",
+      "evidenceDigest": "sha256:92c274073611ec0dedf0d0b316083f15124e93d06b8772f6dffeed507126b121",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.noncommercial",
+        "licence.share_alike",
+        "licence.trademark_unclear",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/ph-deped-lrmds-learning-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:cff9c28c867c17cd6ddc985289091d87fbe0eedaf2a32de9cef75f94376c949e",
+      "evidenceDigest": "sha256:3f48db4881e846a2d6b3244396411cbc36f9d1393db0847430b2e73a4d48702c",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.model_training_unclear",
+        "licence.noncommercial",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/ph-deped-matatag-curriculum.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:d4fb7725e363764b312aa62e53003e32dd1343463e89152fccf4b5d2ff41891d",
+      "evidenceDigest": "sha256:3f48db4881e846a2d6b3244396411cbc36f9d1393db0847430b2e73a4d48702c",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.model_training_unclear",
+        "licence.noncommercial",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/ph-deped-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:fbeaf5527a3c7ae1bda9a323ddfa405753fe35aa06e42a35480bf99fd2d50b06",
+      "evidenceDigest": "sha256:d36c5e71424ba9df7d34bae82bf9492d7ceb31ce77164fff5e2c73996679fe75",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/qa-npc-open-data-platform-licence.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:1cd94d4a05778d3fb36175cceb5a9bb1242f3c5658908bb08e6eadd94332cabe",
+      "evidenceDigest": "sha256:a9d601072ecd569ef747cad72e679a634cec8c6217119378dbc88b00f9fc700f",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.noncommercial",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/sa-moe-portal-ar.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:77831627e4debe0df37f2ced14f1879586f4505b88b39184274d8291f3c28f33",
+      "evidenceDigest": "sha256:18e200b5d4a1e382617a380ad2d7e2da7be1feb6a2052dd4b834db6a681c1f8a",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.noncommercial",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/sa-moe-portal-en.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:bfcb032127bf873151ce2af9c3e68f6be22b34fe36db9f03316da85a83969ff7",
+      "evidenceDigest": "sha256:de17b72159c3ae5a572f79e17b30b63bae147403f6fb56bd47ab2394bae30d63",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.noncommercial",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/sa-moe-study-plans-1442h-phase1.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:a599fc6c2f9bcd1e58b45c8cfe05c0d68bad88aec8b44da577c49cadb62da139",
+      "evidenceDigest": "sha256:fce20930c661f509a2f74824c908123b337151192c96662c576cc79784b3fb82",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/sg-govtech-open-data-licence-v1.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:b7349a58d6289ba69b7942b8778158506e1e0fca0d0a02d02b80bf438d441e58",
+      "evidenceDigest": "sha256:3ced482490183ba9015fcbaa6b41f4b9602667a0f96f52cacd0e91c65a8b79cd",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/sg-moe-a-level-syllabuses-2026.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:2883331c745f1a86f1c66f35d6bc7bb9a57e351d91905cc856afbd3dd558beb5",
+      "evidenceDigest": "sha256:909f558f5c36a9ae0d65ef08b012084f7b2e1d324af942da6a2baa825d17df03",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/sg-moe-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:70722d3b2f6622dd57f2192f98f903150e8c1cbea4b789b1b5c2e61bab07fc61",
+      "evidenceDigest": "sha256:8c5c1ecee059f94df90da5d7b7feb5757e6eea284bf2165b3d1e2b9942b239ba",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/sg-moe-primary-mother-tongue-languages.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:e4b28950b405f3b49bc93c353292dc9108b6159852fac2744d8f69f3783cb2a2",
+      "evidenceDigest": "sha256:0e9ac9f61a32aaf3bbcfb3644bc183287c0cb82aea2b81a5dd661e1c0c4b8395",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.personal_data_possible"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/sg-moe-primary-science-syllabus-2023.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:f407801461a83052e346961dc0fef1d60ad21a3d0009f1438c50eadd3f7d0244",
+      "evidenceDigest": "sha256:c1a61355373417fb9c5e974ca61781f906abc614a334070b546658761a979e23",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/sg-moe-primary-syllabuses-2026.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:ebe3d080261db2966c460f469cddf9f667f5f213a4c5bf1c0c22f94b3df55d63",
+      "evidenceDigest": "sha256:fc4bc3bda678eb69da1e19ce8c0bb065c5f2e5f32caf6befbd1d9ccdb51df1ab",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/sg-moe-secondary-courses-2026.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:1e78ed0c63bf3c2540c3b8758fda9653bddbcdcb8450a441260a53ce89d1fa65",
+      "evidenceDigest": "sha256:0e4277512ef172eab26bd4808dfc7703e3b8409f7add3ad7e4f86423bde9c41e",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-17/source-cards/sg-seab-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    }
+  ],
+  "command": "validate",
+  "nowIso": "2026-09-02T00:17:49Z",
+  "schema": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/curriculum-source-contract/schemas/TrainingSourceCard.schema.json",
+  "summary": {
+    "failed": 0,
+    "ok": 44
+  }
+}

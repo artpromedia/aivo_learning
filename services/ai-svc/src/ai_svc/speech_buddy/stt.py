@@ -8,7 +8,14 @@ end-to-end on text we control.
 Audio buffers are never written to disk by any adapter in this module.
 The orchestrator deletes the bytes object after STT returns; see the
 ``test_no_raw_audio_persisted`` test.
+
+CC-07 follow-up: ``WhisperSTT`` egresses learner audio to a hosted provider,
+so it runs through ``services/media_gateway.run_governed_media_call`` — the
+session's tenant is REQUIRED (``tenant_id`` keyword, passed by the
+orchestrator), the tenant budget ledger is checked/charged, and a routing
+receipt is emitted. ``MockSTT`` accepts the same keyword and ignores it.
 """
+
 from __future__ import annotations
 
 import logging
@@ -17,7 +24,11 @@ import time
 from dataclasses import dataclass
 from typing import Protocol
 
+from ..services.media_gateway import MediaOutput, run_governed_media_call
+
 logger = logging.getLogger("ai-svc.speech_buddy.stt")
+
+SPEECH_BUDDY_STT_PURPOSE = "speech-buddy-stt"
 
 
 @dataclass(frozen=True)
@@ -37,6 +48,7 @@ class STTAdapter(Protocol):
         *,
         mime_type: str = "audio/webm",
         locale: str | None = None,
+        tenant_id: str | None = None,
     ) -> STTResult: ...
 
 
@@ -51,6 +63,7 @@ class MockSTT:
         *,
         mime_type: str = "audio/webm",
         locale: str | None = None,
+        tenant_id: str | None = None,
     ) -> STTResult:
         # The test suite passes UTF-8 strings as "audio" so we can drive
         # the orchestrator deterministically. Real audio bytes would also
@@ -74,6 +87,7 @@ class WhisperSTT:
         *,
         mime_type: str = "audio/webm",
         locale: str | None = None,
+        tenant_id: str | None = None,
     ) -> STTResult:
         try:
             import litellm
@@ -84,13 +98,40 @@ class WhisperSTT:
         kwargs: dict = {"model": self.name, "file": file_tuple}
         if locale:
             kwargs["language"] = locale.split("-")[0][:2].lower()
+
+        async def _attempt(model: str) -> MediaOutput:
+            resp = await litellm.atranscription(**{**kwargs, "model": model})
+            raw = getattr(resp, "text", None)
+            if not raw and isinstance(resp, dict):
+                raw = resp.get("text")
+            duration = getattr(resp, "duration", None)
+            if duration is None and isinstance(resp, dict):
+                duration = resp.get("duration")
+            try:
+                seconds = float(duration) if duration is not None else None
+            except (TypeError, ValueError):
+                seconds = None
+            return MediaOutput(
+                text=(raw or "").strip() if isinstance(raw, str) else "",
+                duration_seconds=seconds if seconds and seconds > 0 else None,
+                language=locale,
+            )
+
         t0 = time.perf_counter()
-        resp = await litellm.atranscription(**kwargs)
-        text = (getattr(resp, "text", None) or (resp.get("text") if isinstance(resp, dict) else "") or "").strip()
+        # Tenant required, budget checked/charged, receipt emitted — or a
+        # typed refusal / MediaEgressFailed propagates to the orchestrator.
+        result = await run_governed_media_call(
+            modality="transcription",
+            tenant_id=tenant_id,
+            purpose=SPEECH_BUDDY_STT_PURPOSE,
+            models=(self.name,),
+            attempt=_attempt,
+            input_bytes=len(audio_bytes),
+        )
         return STTResult(
-            transcript=text,
+            transcript=result.output.text or "",
             language=locale,
-            model=self.name,
+            model=result.model,
             duration_ms=int((time.perf_counter() - t0) * 1000),
         )
 
@@ -107,4 +148,11 @@ def get_default_stt() -> STTAdapter:
     return MockSTT()
 
 
-__all__ = ["MockSTT", "STTAdapter", "STTResult", "WhisperSTT", "get_default_stt"]
+__all__ = [
+    "SPEECH_BUDDY_STT_PURPOSE",
+    "MockSTT",
+    "STTAdapter",
+    "STTResult",
+    "WhisperSTT",
+    "get_default_stt",
+]

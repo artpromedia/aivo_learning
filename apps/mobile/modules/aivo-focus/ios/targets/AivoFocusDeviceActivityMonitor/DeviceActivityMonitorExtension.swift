@@ -28,7 +28,13 @@ class DeviceActivityMonitorExtension: DeviceActivityMonitor {
     AivoFocusAppGroup.writeReconcileMark(AivoFocusAppGroup.markIntervalStart)
     guard #available(iOS 16.0, *) else { return }
     if activity.rawValue == AivoFocusAppGroup.sessionActivityName,
+       AivoFocusAppGroup.sessionScheduleActive(),
        let selection = AivoFocusAppGroup.loadSelection() {
+      // Re-assert ONLY while the app still records a live session schedule.
+      // The app clears the schedule as step one of every release, so a
+      // callback the OS delivers late can never re-shield a device whose
+      // release was already verified — the exact hole where a "released"
+      // session came back shielded with no durable record behind it.
       AivoFocusAppGroup.assertShields(from: selection)
     }
   }
@@ -50,7 +56,9 @@ class DeviceActivityMonitorExtension: DeviceActivityMonitor {
     super.eventDidReachThreshold(event, activity: activity)
     guard #available(iOS 16.0, *) else { return }
     if activity.rawValue == AivoFocusAppGroup.sessionActivityName,
+       AivoFocusAppGroup.sessionScheduleActive(),
        let selection = AivoFocusAppGroup.loadSelection() {
+      // Same session-over guard as intervalDidStart.
       AivoFocusAppGroup.assertShields(from: selection)
     }
   }

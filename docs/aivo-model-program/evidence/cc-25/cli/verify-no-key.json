@@ -1,0 +1,13 @@
+{
+  "command": "verify",
+  "derivedVersionId": "dv-b717d556ed46de5e404ca1dd769392b2",
+  "exitCode": 1,
+  "issues": [
+    "signature:unverifiable-no-keyring (set AIVO_TRAINING_RECEIPT_KEY_V<N>)"
+  ],
+  "outcome": "completed",
+  "recordsValidated": true,
+  "runDir": "<scratch>/cli-out/dv-b717d556ed46de5e404ca1dd769392b2",
+  "schemaVersion": "1.2.0",
+  "verified": false
+}

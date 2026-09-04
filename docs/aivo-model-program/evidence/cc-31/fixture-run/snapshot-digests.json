@@ -1,0 +1,55 @@
+{
+  "codeRevision": {
+    "dirtyPaths": [
+      "ml/scripts/train_embed.py",
+      "ml/src/aivo_ml/embed/__init__.py",
+      "ml/src/aivo_ml/embed/artifact.py",
+      "ml/src/aivo_ml/embed/evaluate.py",
+      "ml/src/aivo_ml/embed/hard_negatives.py",
+      "ml/src/aivo_ml/embed/index_builder.py",
+      "ml/src/aivo_ml/embed/pairs.py",
+      "ml/src/aivo_ml/embed/shadow.py",
+      "ml/src/aivo_ml/embed/trainer.py"
+    ],
+    "headSha": "1cb9a9d46736fddfb28c9c889bdfe48837b5c3af",
+    "sha": "1cb9a9d46736fddfb28c9c889bdfe48837b5c3af",
+    "treeDirty": true
+  },
+  "corpusReleaseId": "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0",
+  "corpusReleaseManifestDigest": "sha256:6527ef3fcf76fb6fc76e64adcc7009d06c197120603d0e64c929a92fb3e7cfcc",
+  "corpusSnapshotDigest": "sha256:7d3e2d08108e1d02c44d0f0baaccf0404ea1ebba68bb6984c5c3d7598a575792",
+  "datasetManifestDigest": "sha256:3115b84c424d30d1868e8e2c1993f2c8ab224fb81320cdc298e8be1b927ff9ed",
+  "entriesByRelease": {
+    "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0": 85,
+    "curriculum_reference_graph/fx-embed-distractor-reference/1.0.0": 4
+  },
+  "entryReleases": {
+    "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0": {
+      "datasetManifestDigest": "sha256:3115b84c424d30d1868e8e2c1993f2c8ab224fb81320cdc298e8be1b927ff9ed",
+      "entries": 85,
+      "family": "aivo_embed_pairs",
+      "releaseManifestDigest": "sha256:6527ef3fcf76fb6fc76e64adcc7009d06c197120603d0e64c929a92fb3e7cfcc",
+      "releasePurpose": "model_training"
+    },
+    "curriculum_reference_graph/fx-embed-distractor-reference/1.0.0": {
+      "datasetManifestDigest": "sha256:cb4d57fef0ba60d97956602920185cc52f43912bc0dd50cc1c081090d8391040",
+      "entries": 4,
+      "family": "curriculum_reference_graph",
+      "releaseManifestDigest": "sha256:c0df0d8e233c6aa90b8fd313aafedb196c0f4aa65df8a89a6333e27317f675be",
+      "releasePurpose": "reference_retrieval"
+    }
+  },
+  "indexBuilderConfigDigest": "sha256:e54559d687393edcab7e19a091da5381f3784a8b6fc887f8b9686fd746d162ac",
+  "indexDigest": "sha256:1e29b8d1591c3ab18bffbc802e195f91fbcf4d2289867adacdd9c952c8069272",
+  "positiveOnlyNodesSkipped": [],
+  "referenceReleases": [
+    {
+      "datasetManifestDigest": "sha256:cb4d57fef0ba60d97956602920185cc52f43912bc0dd50cc1c081090d8391040",
+      "family": "curriculum_reference_graph",
+      "nodes": 4,
+      "refused": [],
+      "releaseId": "curriculum_reference_graph/fx-embed-distractor-reference/1.0.0",
+      "releaseManifestDigest": "sha256:c0df0d8e233c6aa90b8fd313aafedb196c0f4aa65df8a89a6333e27317f675be"
+    }
+  ]
+}

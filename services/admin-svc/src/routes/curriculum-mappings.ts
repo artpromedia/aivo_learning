@@ -202,11 +202,57 @@ export function registerCurriculumMappingRoutes(app: FastifyInstance, db: any): 
     if (typeof body.region === "string" && body.region.trim()) params.set("region", body.region.trim());
     if (typeof body.postalCode === "string" && body.postalCode.trim()) params.set("postalCode", body.postalCode.trim());
     if (typeof body.districtId === "string" && body.districtId.trim()) params.set("districtId", body.districtId.trim());
+    if (typeof body.language === "string" && body.language.trim()) params.set("language", body.language.trim());
     const r = await callCurriculum(
       `/api/curriculum/jurisdictions/resolve?${params.toString()}`,
       "GET",
     );
+    // CC-12: curriculum-svc answers EXACT pins (200, `status: "resolved"`, with
+    // `authority` / `coverage`; `districtId` is nullable — a resolved authority
+    // with no seeded district scope is a real answer) or an explicit
+    // `status: "unresolved"` verdict — `reason`, `message`, `availableLanguages`,
+    // `candidates` — carried as the HTTP error `detail` (409 when a selection
+    // is required, 404 when the country / district is unknown). A preview is a
+    // dry-run of that verdict, so an unresolved verdict is unwrapped and
+    // answered as 200 with its fields at the top level (the browser wrapper
+    // discards non-2xx bodies) and the upstream status kept in
+    // `upstreamStatus`. Everything else — auth failures, 5xx, non-verdict
+    // errors, upstream unreachable — passes through verbatim as before.
+    const verdict = unresolvedVerdict(r.json);
+    if (r.status >= 400 && r.status !== 502 && verdict) {
+      return reply.status(200).send({ ...verdict, upstreamStatus: r.status });
+    }
     reply.status(r.status === 502 ? 502 : r.status);
     return reply.send(r.json ?? { error: "no_body" });
   });
+}
+
+/**
+ * The explicit unresolved verdict curriculum-svc wraps in the error `detail`
+ * (or, defensively, at the top level), normalised to the fields the console
+ * renders. Null for anything that is not such a verdict.
+ */
+export function unresolvedVerdict(json: unknown): Record<string, unknown> | null {
+  const outer = json as { detail?: unknown } | null;
+  const inner =
+    outer && typeof outer === "object" && outer.detail && typeof outer.detail === "object"
+      ? (outer.detail as Record<string, unknown>)
+      : (outer as Record<string, unknown> | null);
+  if (!inner || inner.status !== "unresolved" || typeof inner.reason !== "string") return null;
+  const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+  return {
+    status: "unresolved",
+    reason: inner.reason,
+    message: typeof inner.message === "string" ? inner.message : null,
+    selectionRequired: inner.selectionRequired === true,
+    candidates: Array.isArray(inner.candidates) ? inner.candidates : [],
+    availableLanguages: strings(inner.availableLanguages),
+    warnings: strings(inner.warnings),
+    graphVersion: typeof inner.graphVersion === "string" ? inner.graphVersion : null,
+    // Explicit nulls: nothing resolved, so the console never reads a stale pin.
+    districtId: null,
+    districtName: null,
+    authority: null,
+    coverage: null,
+  };
 }

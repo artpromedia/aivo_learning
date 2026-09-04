@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   districtEnterpriseModeEnabled,
+  enterpriseKillSwitchEnvVar,
   ENTERPRISE_FLAG_ENV_VARS,
   ENTERPRISE_FLAG_META,
   FOCUS_FLAG_KEYS,
@@ -42,7 +43,7 @@ describe("resolveEnterpriseFlags", () => {
       problemSessionLedger: false,
       tutorSurfaceProtocol: false,
       profileRecommendationsV2: false,
-      // District enterprise is GA — the flag is a KILL SWITCH, not a rollout
+      // District enterprise is GA. The flag is a KILL SWITCH, not a rollout
       // gate: absent must mean "shipped/default-enabled" so a deployment that
       // fails to mount the enterprise ConfigMap cannot silently 404 the
       // district console's backing routes (the 2026-08 /admin outage).
@@ -60,7 +61,7 @@ describe("resolveEnterpriseFlags", () => {
       monitorAgenticMode: false,
       adaptiveBaselineV2: true,
       // LLM-personalized baseline pool: kill-switch semantics like
-      // adaptiveBaselineV2 — every failure mode already falls back to the
+      // adaptiveBaselineV2. Every failure mode already falls back to the
       // reviewed bank, so unset must not silently disable the shipped path.
       baselineLlmPersonalization: true,
       generatedLessons: false,
@@ -68,7 +69,7 @@ describe("resolveEnterpriseFlags", () => {
       // ADR 0009: the retired client-authoritative baseline stays OFF (410)
       // unless the migration-window escape hatch is set.
       legacyClientBaseline: false,
-      // Evidence-ledger synthesis ships ON — submissions still persist when
+      // Evidence-ledger synthesis ships ON, submissions still persist when
       // an operator turns it off, so the safe default is enabled.
       evidenceProfileSynthesis: true,
       // AIVO Focus rollout gates: dark until a rollout step opts in
@@ -77,24 +78,42 @@ describe("resolveEnterpriseFlags", () => {
       focusIosShields: false,
       focusAndroidPinning: false,
       focusManagedAndroid: false,
-      // v2 IS the shipped Focus session protocol — the flag is a kill
+      // v2 IS the shipped Focus session protocol. The flag is a kill
       // switch back to v1-only, so unset must not silently break sessions.
       focusSessionV2Protocol: true,
-      // Classroom Sync (ADR 0016): dark launch — every gate ships OFF until
+      // Classroom Sync (ADR 0016): dark launch, every gate ships OFF until
       // the rollout order in docs/integrations/classroom-sync-operations.md.
       classroomSync: false,
       classroomSyncSubmissions: false,
       classroomSyncFocus: false,
       classroomSyncNotifications: false,
-      // Personalized Lesson Explainer (ADR 0017): dark launch — OFF until
+      // Syllabus-sync program: canonical target is a KILL SWITCH (absent =
+      // shipped/on); the four surfaces are dark-launch rollout gates.
+      curriculumTargetV2: true,
+      whyLessonPanel: false,
+      holidayPlans: false,
+      // Planning Assistant program: platform master + per-workflow flags,
+      // all dark by default (staged rollout; manual paths unaffected).
+      planningAssistant: false,
+      syllabusAssistant: false,
+      holidayLearningAssistant: false,
+      districtReadinessCenter: false,
+      teacherWillTeachPreview: false,
+      // Personalized Lesson Explainer (ADR 0017): dark launch, OFF until
       // evaluation + operational readiness complete.
       personalizedLessonExplainers: false,
       sessionUniqueExplainers: false,
+      // Storyboard explainer pilot: a rollout gate, so absent means closed.
+      lessonExplainerStoryboardPilot: false,
       // Ed-Fi SEDM 6.1 early-access export adapter: dark launch, per-tenant opt-in.
       edfiSedm61: false,
       // District IEP replacement platform cutover (DATA_MIGRATION_PLAN.md
       // §Pipeline step 7): OFF everywhere until a tenant override flips it.
       iepCanonicalCutover: false,
+      // Household discount ladder mirrors billing-svc's own parser: absent
+      // resolves ON outside production (an empty source has no NODE_ENV) so
+      // dev/test exercise the real ladder; production defaults OFF below.
+      householdDiscountPolicy: true,
     });
   });
 
@@ -115,10 +134,40 @@ describe("resolveEnterpriseFlags", () => {
     });
     expect(flags.problemSessionLedger).toBe(true);
     expect(flags.tutorSurfaceProtocol).toBe(false);
-    // districtEnterpriseMode is a default-ON kill switch — absence keeps the
+    // districtEnterpriseMode is a default-ON kill switch, absence keeps the
     // GA capability enabled; only an explicit falsy value turns it off.
     expect(flags.districtEnterpriseMode).toBe(true);
     expect(flags.delegatedAdminRbacV2).toBe(false);
+  });
+
+  // The BASE resolver applies AIVO_KILL_* itself: every server gate that
+  // calls bare resolveEnterpriseFlags(process.env) (holiday routes,
+  // WhyLesson assembly, will-teach, readiness) must honor a kill without
+  // going through the tenant-override resolver, or "one env stops the
+  // feature everywhere at once" is a lie for exactly those gates.
+  describe("kill switches in the base resolver", () => {
+    it("a kill env forces an env-enabled flag off", () => {
+      const flags = resolveEnterpriseFlags({
+        [ENTERPRISE_FLAG_ENV_VARS.holidayPlans]: "true",
+        AIVO_KILL_HOLIDAY_PLANS: "1",
+      });
+      expect(flags.holidayPlans).toBe(false);
+    });
+
+    it("a kill env forces a default-ON kill-switch flag off", () => {
+      expect(resolveEnterpriseFlags({}).curriculumTargetV2).toBe(true);
+      expect(
+        resolveEnterpriseFlags({ AIVO_KILL_CURRICULUM_TARGET_V2: "true" }).curriculumTargetV2,
+      ).toBe(false);
+    });
+
+    it("a falsy kill value changes nothing", () => {
+      const flags = resolveEnterpriseFlags({
+        [ENTERPRISE_FLAG_ENV_VARS.holidayPlans]: "true",
+        AIVO_KILL_HOLIDAY_PLANS: "0",
+      });
+      expect(flags.holidayPlans).toBe(true);
+    });
   });
 
   // delegatedAdminRbacV2 mirrors packages/security/src/flags.ts
@@ -171,6 +220,101 @@ describe("iepCanonicalCutover (DATA_MIGRATION_PLAN.md §Pipeline step 7)", () =>
   });
 });
 
+// ---------------------------------------------------------------------------
+// Household multi-learner discount ladder. The manifest entry is a read-model
+// of billing-svc's own parser (householdDiscountPolicyEnabled), so the
+// load-bearing facts are: the env var NAME (the ConfigMap key the rollout
+// flips), the env-dependent default (absent = ON outside production so
+// dev/test exercise the real ladder, OFF in production = dark launch), and
+// that an explicit value always wins so `false` is the everywhere-kill.
+// ---------------------------------------------------------------------------
+describe("householdDiscountPolicy (graduated multi-learner ladder)", () => {
+  it("registers AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY", () => {
+    expect(ENTERPRISE_FLAG_ENV_VARS.householdDiscountPolicy).toBe(
+      "AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY",
+    );
+  });
+
+  it("absent → ON outside production, OFF in production (billing-svc parity)", () => {
+    expect(resolveEnterpriseFlags({ NODE_ENV: "development" }).householdDiscountPolicy).toBe(true);
+    expect(resolveEnterpriseFlags({ NODE_ENV: "test" }).householdDiscountPolicy).toBe(true);
+    expect(resolveEnterpriseFlags({ NODE_ENV: "production" }).householdDiscountPolicy).toBe(false);
+  });
+
+  it("an explicit value beats the NODE_ENV default in both directions", () => {
+    expect(
+      resolveEnterpriseFlags({
+        NODE_ENV: "production",
+        [ENTERPRISE_FLAG_ENV_VARS.householdDiscountPolicy]: "true",
+      }).householdDiscountPolicy,
+    ).toBe(true);
+    expect(
+      resolveEnterpriseFlags({
+        NODE_ENV: "development",
+        [ENTERPRISE_FLAG_ENV_VARS.householdDiscountPolicy]: "false",
+      }).householdDiscountPolicy,
+    ).toBe(false);
+  });
+
+  it("META documents the production (dark-launch) default and the flat-list OFF state", () => {
+    const meta = ENTERPRISE_FLAG_META.householdDiscountPolicy;
+    expect(meta.envVar).toBe("AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY");
+    expect(meta.defaultValue).toBe(false);
+    expect(meta.description).toContain("household-graduated.v3");
+    expect(meta.description).toContain("household-flat-list.v1");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Storyboard explainer pilot. Enablement is an OR with
+// personalizedLessonExplainers so a pilot cohort can open without moving the
+// GA flag, which makes three things load-bearing: the env var NAME (the
+// ConfigMap key operators flip), the default (rollout gate, so absent means
+// closed), and the derived kill switch (an incident must be able to stop the
+// pilot on its own, alongside the family-wide AIVO_KILL_LESSON_EXPLAINERS).
+// ---------------------------------------------------------------------------
+describe("lessonExplainerStoryboardPilot (deterministic storyboard explainer)", () => {
+  it("registers AIVO_FEATURE_LESSON_EXPLAINER_STORYBOARD_PILOT and defaults OFF", () => {
+    expect(ENTERPRISE_FLAG_ENV_VARS.lessonExplainerStoryboardPilot).toBe(
+      "AIVO_FEATURE_LESSON_EXPLAINER_STORYBOARD_PILOT",
+    );
+    expect(resolveEnterpriseFlags({}).lessonExplainerStoryboardPilot).toBe(false);
+  });
+
+  it("its env var flips it without touching the GA explainer flags", () => {
+    const flags = resolveEnterpriseFlags({
+      [ENTERPRISE_FLAG_ENV_VARS.lessonExplainerStoryboardPilot]: "true",
+    });
+    expect(flags.lessonExplainerStoryboardPilot).toBe(true);
+    expect(flags.personalizedLessonExplainers).toBe(false);
+    expect(flags.sessionUniqueExplainers).toBe(false);
+  });
+
+  it("derives its own AIVO_KILL_* switch, which forces an enabled pilot off", () => {
+    expect(enterpriseKillSwitchEnvVar("lessonExplainerStoryboardPilot")).toBe(
+      "AIVO_KILL_LESSON_EXPLAINER_STORYBOARD_PILOT",
+    );
+    expect(
+      resolveEnterpriseFlags({
+        [ENTERPRISE_FLAG_ENV_VARS.lessonExplainerStoryboardPilot]: "true",
+        AIVO_KILL_LESSON_EXPLAINER_STORYBOARD_PILOT: "1",
+      }).lessonExplainerStoryboardPilot,
+    ).toBe(false);
+  });
+
+  it("META agrees with the resolver and documents the OR plus both kill switches", () => {
+    const meta = ENTERPRISE_FLAG_META.lessonExplainerStoryboardPilot;
+    expect(meta.key).toBe("lessonExplainerStoryboardPilot");
+    expect(meta.envVar).toBe(ENTERPRISE_FLAG_ENV_VARS.lessonExplainerStoryboardPilot);
+    expect(meta.defaultValue).toBe(resolveEnterpriseFlags({}).lessonExplainerStoryboardPilot);
+    expect(meta.surface).toBe("ux");
+    expect(meta.riskBand).toBe("low");
+    expect(meta.description).toContain("AIVO_KILL_LESSON_EXPLAINERS");
+    expect(meta.description).toContain("AIVO_KILL_LESSON_EXPLAINER_STORYBOARD_PILOT");
+    expect(meta.description).toMatch(/either flag ON/i);
+  });
+});
+
 describe("AIVO Focus flag family", () => {
   it("registers every Focus flag with its AIVO_FEATURE_FOCUS_* env var", () => {
     expect(ENTERPRISE_FLAG_ENV_VARS.focusSessions).toBe("AIVO_FEATURE_FOCUS_SESSIONS");
@@ -207,7 +351,7 @@ describe("AIVO Focus flag family", () => {
   });
 
   it("META documents the kill semantics: new starts blocked, active sessions never stranded", () => {
-    // The invariant lives in the operator-facing descriptions — the flag
+    // The invariant lives in the operator-facing descriptions. The flag
     // console is where an operator decides whether pulling AIVO_KILL_FOCUS
     // is safe mid-session, so the answer must be written there.
     expect(ENTERPRISE_FLAG_META.focusSessions.description).toContain("AIVO_KILL_FOCUS");
@@ -246,7 +390,7 @@ describe("edfiSedm61 (Ed-Fi SEDM 6.1 early-access export adapter)", () => {
 });
 
 // ---------------------------------------------------------------------------
-// District enterprise mode — ONE authoritative deployment contract
+// District enterprise mode: ONE authoritative deployment contract
 // (2026-08 /admin outage repair). The district console is GA, so the flag is
 // a KILL SWITCH:
 //   - ABSENT        → shipped/default-enabled, in EVERY NODE_ENV. A pod that
@@ -333,7 +477,7 @@ describe("districtEnterpriseModeEnabled (kill-switch effective state)", () => {
   });
 });
 
-describe("district flag parity — web and admin-svc resolve the SAME state", () => {
+describe("district flag parity: web and admin-svc resolve the SAME state", () => {
   // The outage class this kills: web pods (aivo-web-flags) said true while
   // admin-svc pods (no enterprise ConfigMap) resolved false, so every
   // admin-svc-backed widget 404'd while the console rendered. The two

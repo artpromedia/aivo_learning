@@ -13,6 +13,19 @@ const LEVEL: Record<string, FunctioningLevel> = {
   PRE_SYMBOLIC: 5,
 };
 
+/**
+ * What an UNRECOGNIZED stored value maps to.
+ *
+ * It used to be 1, which is the LEAST supported presentation: an unknown
+ * string (a newer enum member, a bad import, a typo in a migration) silently
+ * handed the learner the densest screen with the fewest supports. An unknown
+ * value is missing information about a child, and missing information must
+ * never resolve to less support, so it resolves to SUPPORTED instead. Being
+ * more supportive than needed costs a learner nothing they cannot undo;
+ * being less supportive can cost them the session.
+ */
+const UNKNOWN_LEVEL_FALLBACK: FunctioningLevel = LEVEL.SUPPORTED;
+
 export function gradeAge(grade: string): number {
   const n = Number(/\d+/.exec(grade)?.[0] ?? 0);
   if (n > 0) return n + 5;
@@ -42,7 +55,7 @@ export function toLearnerDto(
     hasIep: boolean;
     /**
      * Both required first-run inputs (submitted parent assessment + completed
-     * baseline) are in per the LOCAL stores — the doc-12 row-17 semantic.
+     * baseline) are in per the LOCAL stores: the doc-12 row-17 semantic.
      */
     setupComplete: boolean;
   },
@@ -53,11 +66,11 @@ export function toLearnerDto(
     lastName: row.lastName,
     age: gradeAge(row.grade),
     gradeBand: gradeBand(row.grade),
-    functioningLevel: LEVEL[row.functioningLevel] ?? 1,
+    functioningLevel: LEVEL[row.functioningLevel] ?? UNKNOWN_LEVEL_FALLBACK,
     // Active = the local evidence stores say setup is done, OR an active IEP
     // exists. The IEP floor matters in the microservices topology: the
     // adaptive baseline finalizes ONLY into assessment-svc's canonical
-    // stores, so a fully-onboarded learner can have empty local rows — an
+    // stores, so a fully-onboarded learner can have empty local rows. An
     // active IEP is downstream proof onboarding happened, and dropping it
     // would strand exactly those learners back in "setup needed". Surfaces
     // needing the authoritative per-learner answer read the brain readiness

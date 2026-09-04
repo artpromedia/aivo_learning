@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-cbse-portal",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "CBSE main portal — cbse.gov.in (landing + cbsenew/cbse.html); No terms-of-use or copyright policy page located on cbse.gov.in or cbseacademic.nic.in (footer '© 2025 CBSE Academic Unit' only; robots.txt HTTP 404 on both hosts)",
+  "authority": {
+    "name": "Central Board of Secondary Education (CBSE)",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "Central Board of Secondary Education (Ministry of Education, Government of India)",
+  "jurisdictionPath": [
+    "IN"
+  ],
+  "language": "en-IN",
+  "additionalLanguages": [
+    "hi-IN"
+  ],
+  "sourceUrl": "https://www.cbse.gov.in/cbsenew/cbse.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:55:29Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.cbse.gov.in/cbsenew/cbse.html",
+    "contentSha256": "e0a34cd768149fed5808c0d3878ef65e3efa24934b13c2a0d6d5237b6c039d2a",
+    "contentLength": 223745,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-cbse-portal",
+      "sha256": "e0a34cd768149fed5808c0d3878ef65e3efa24934b13c2a0d6d5237b6c039d2a"
+    },
+    "etag": "\"e89dfaf4273add1:0\"",
+    "lastModified": "Tue, 01 Sep 2026 15:38:37 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms-of-use or copyright policy page located on cbse.gov.in or cbseacademic.nic.in (footer '© 2025 CBSE Academic Unit' only; robots.txt HTTP 404 on both hosts)",
+    "url": "https://www.cbse.gov.in/cbsenew/cbse.html",
+    "snapshot": {
+      "sha256": "e0a34cd768149fed5808c0d3878ef65e3efa24934b13c2a0d6d5237b6c039d2a",
+      "retrievedAtUtc": "2026-09-01T23:55:29Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-cbse-portal",
+        "sha256": "e0a34cd768149fed5808c0d3878ef65e3efa24934b13c2a0d6d5237b6c039d2a"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.cbse.gov.in/robots.txt",
+      "snapshotSha256": "dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f",
+      "note": "robots.txt HTTP 404; no API terms located"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Board examination question papers and marking schemes are hosted on the portal — exam materials are evaluation-contamination risks and excluded from any training consideration",
+      "status": "excluded",
+      "scope": "examination papers"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

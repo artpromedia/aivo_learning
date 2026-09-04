@@ -29,6 +29,8 @@ import type {
 } from "./model-plane.js";
 import type { TutorCapabilityPack } from "./tutor-capability-pack.js";
 import type {
+  EvaluationSuiteRef,
+  PrivateHoldoutRef,
   TrainingCampaignRecord,
   TrainingDatasetManifestRecord,
   TrainingSourceRecord,
@@ -57,6 +59,11 @@ import type {
 import type { LanguageContext } from "./language-context.js";
 import type { GroundingReceipt } from "./grounding.js";
 import type { PurposeGrant } from "./privacy.js";
+import {
+  computeObservationEvidenceHash,
+  type BrainStateCommand,
+  type LessonCompletionObservation,
+} from "./mastery-observation.js";
 import type {
   TutorAgentActionCandidate,
   TutorAgentDecision,
@@ -72,6 +79,10 @@ import type {
   TutorAgentTurnEnvelope,
 } from "./tutor-agent.js";
 import { CONTRACT_VERSION } from "./version.js";
+import type { ResolvedInstructionalTarget } from "./instructional-target.js";
+import type { WhyLessonDescriptor } from "./why-lesson.js";
+import type { HolidayPlan } from "./holiday-plan.js";
+import type { AivoTutorTrainingExample } from "./aivo-tutor-training-example.js";
 
 export const versionPinsFixture: VersionPins = {
   /* composeBrainRevisionId("5f0c9e2a-...-brainstate", 7) */
@@ -377,6 +388,31 @@ export const trainingCampaignRecordFixture: TrainingCampaignRecord = {
     "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
   evalSuiteVersion: "edu-eval/1.0.0",
   codeSha: "2d6779f1a07f58be52f8748c617fc2eede5392ad",
+};
+
+/* CC-22: the committed edu-eval/1.0.0 suite version record, unsigned (no
+   AIVO_EVALUATION_SUITE_KEY in CI) — `signed: false` is a fact, not a gap. */
+export const evaluationSuiteRefFixture: EvaluationSuiteRef = {
+  suiteId: "edu-eval",
+  version: "edu-eval/1.0.0",
+  suiteDigest: "sha256:2b6a6f5ce3cf9a9b1d4b3d6f2c4e8a1f0b9c7d6e5f4a3b2c1d0e9f8a7b6c5d4e",
+  itemSetDigest: "sha256:6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d",
+  rubricDigest: "sha256:0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b",
+  evaluatorDigest: "sha256:8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f",
+  evaluatorDigestMethod: "python-ast-dump/1",
+  itemBankKind: "committed-probes",
+  status: "registered",
+  signed: false,
+};
+
+/* CC-22: the private-holdout SPEC is registered; no educator-authored items
+   exist yet, so coverage is HOLD and no (keyed) fingerprint index is bound. */
+export const privateHoldoutRefFixture: PrivateHoldoutRef = {
+  holdoutSetId: "aivo-private-holdouts",
+  version: "aivo-private-holdouts/1.0.0",
+  specDigest: "sha256:80bf9c4a8bff54f8259d4473f11e692d5d14dd4e463b554caff9f5a476f71673",
+  coverageStatus: "HOLD",
+  releasedItems: 0,
 };
 
 export const tutorCapabilityPackFixture: TutorCapabilityPack = {
@@ -999,6 +1035,487 @@ export const fallbackGroundingReceiptFixture: GroundingReceipt = {
 };
 
 /** Every fixture keyed by contract name, for table-driven compatibility tests. */
+/** V1.4 — a published school-sync target with every pin present. */
+export const resolvedInstructionalTargetFixture: ResolvedInstructionalTarget = {
+  schemaVersion: 1,
+  tenantId: "11111111-1111-4111-8111-111111111111",
+  learnerId: "22222222-2222-4222-8222-222222222222",
+  subject: "math",
+  resolvedAt: "2026-08-27T12:00:00Z",
+  effectiveDate: "2026-08-27",
+  timezone: "America/Chicago",
+  resolutionState: "resolved",
+  deliveryMode: "school_sync",
+  schoolingMode: "in_school",
+  curriculum: {
+    sourceType: "teacher_uploaded_plan",
+    sourceId: "33333333-3333-4333-8333-333333333333",
+    sourceStatus: "published",
+    authorityType: "classroom_teacher",
+    authorityName: "Ms. Rivera",
+    verificationStatus: "verified",
+    curriculumVersionId: "44444444-4444-4444-8444-444444444444",
+    assignmentId: "33333333-3333-4333-8333-333333333333",
+    academicYear: "2026-27",
+    termNumber: 1,
+    gradeTarget: "6",
+    courseCode: "MATH6",
+    courseName: "Grade 6 Math",
+    unitId: "55555555-5555-4555-8555-555555555555",
+    unitTitle: "Ratios & unit rates",
+    activeObjectiveIds: ["66666666-6666-4666-8666-666666666666"],
+    objectives: [
+      {
+        id: "66666666-6666-4666-8666-666666666666",
+        text: "Use ratio reasoning to solve unit-rate problems.",
+        requirement: "required",
+        cognitiveLevel: "apply",
+        skillRefs: ["math.ratios.unit-rates"],
+        standardCodes: ["6.RP.A.2"],
+      },
+    ],
+    validatedStandards: ["6.RP.A.2"],
+    effectiveFrom: "2026-08-24",
+    effectiveTo: null,
+  },
+  pacing: {
+    calendarId: "77777777-7777-4777-8777-777777777777",
+    calendarScope: "DISTRICT",
+    pacingPlanId: "88888888-8888-4888-8888-888888888888",
+    pacingWeekId: "99999999-9999-4999-8999-999999999999",
+    calendarState: "instruction",
+    weekStart: "2026-08-24",
+    weekEnd: "2026-08-28",
+    breakId: null,
+    breakKind: null,
+  },
+  externalFocus: null,
+  holiday: null,
+  degradation: null,
+  provenance: {
+    resolverVersion: "instructional-target/1",
+    sourceVersion: "2026-08-20T00:00:00Z",
+    assignmentVersion: "33333333-3333-4333-8333-333333333333",
+    externalSyncRunId: null,
+    resolutionHash: `sha256:${"a".repeat(64)}`,
+  },
+};
+
+/** V1.4 — the "Same goal, different path" learner descriptor. */
+export const whyLessonDescriptorFixture: WhyLessonDescriptor = {
+  goal: {
+    unitTitle: "Ratios & unit rates",
+    objectiveText: "Use ratio reasoning to solve unit-rate problems.",
+    classLabel: "Grade 6 Math",
+    gradeBand: "6",
+  },
+  adaptations: [
+    { kind: "language", learnerSafeLabel: "Shorter sentences and everyday words" },
+    { kind: "chunking", learnerSafeLabel: "Problems broken into 3 small steps" },
+    { kind: "scaffold", learnerSafeLabel: "A worked example before you try" },
+  ],
+  goalUnchanged: true,
+  source: "teacher_uploaded_plan",
+  checkedAt: "2026-08-27T12:00:00Z",
+};
+
+/** V1.4 — a parent-approved active winter-break plan. */
+export const holidayPlanFixture: HolidayPlan = {
+  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  learnerId: "22222222-2222-4222-8222-222222222222",
+  breakRef: {
+    calendarId: "77777777-7777-4777-8777-777777777777",
+    breakId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    name: "Winter break",
+    startDate: "2026-12-21",
+    endDate: "2027-01-01",
+    timezone: "America/Chicago",
+  },
+  status: "ACTIVE",
+  version: 2,
+  preferences: {
+    availableDays: ["2026-12-22", "2026-12-23", "2026-12-28"],
+    preferredTimes: ["morning"],
+    maxMinutesPerDay: 20,
+    restDays: ["2026-12-25"],
+    offlineDays: ["2026-12-31"],
+    emphasizeSubjects: ["math"],
+    excludeSubjects: [],
+    focus: "review",
+  },
+  days: [
+    {
+      date: "2026-12-22",
+      kind: "activity",
+      activities: [
+        {
+          id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          subject: "math",
+          tutor: "nova",
+          objectiveId: "66666666-6666-4666-8666-666666666666",
+          objectiveText: "Use ratio reasoning to solve unit-rate problems.",
+          activityType: "review",
+          minutes: 15,
+          whySelected: "Your class worked on this in the fall.",
+          adaptationExpected: "Short steps with pictures first.",
+          optional: false,
+          status: "completed",
+          sourceRef: { kind: "unmastered_objective", label: "Ratios & unit rates" },
+        },
+      ],
+    },
+    { date: "2026-12-25", kind: "rest", activities: [] },
+  ],
+  totals: { plannedMinutes: 15, activeDays: 1, restDays: 1 },
+  approval: {
+    approvedBy: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    approvedAt: "2026-12-20T10:00:00Z",
+    reminderPreference: "daily",
+  },
+  provenance: {
+    recommendationInputs: ["unmastered_required_objectives", "parent_availability", "rest_days"],
+    generatedAt: "2026-12-19T09:00:00Z",
+  },
+};
+
+/** CC-08: observations only — no mastery value anywhere on the payload. */
+const lessonCompletionObservationBody: Omit<LessonCompletionObservation, "evidenceHash"> = {
+  contractVersion: "2",
+  attemptId: "attempt-8f3c1b2a-4d5e-4f60-9a71-0b2c3d4e5f60",
+  sessionId: "11111111-1111-4111-8111-111111111111",
+  learnerId: "22222222-2222-4222-8222-222222222222",
+  tenantId: "33333333-3333-4333-8333-333333333333",
+  contentVersion: `cv1:${"a".repeat(64)}`,
+  curriculumVersionId: "44444444-4444-4444-8444-444444444444",
+  skillGraphVersion: "catalogue:" + "b".repeat(16),
+  timings: {
+    startedAt: "2026-03-01T10:00:00Z",
+    completedAt: "2026-03-01T10:12:30Z",
+    activeMs: 600_000,
+  },
+  observations: [
+    {
+      itemId: "check-1",
+      skillId: "math.3.nf.1",
+      responseKind: "choice",
+      responseKey: "b",
+      correct: true,
+      responseMs: 8_200,
+      capturedAt: "2026-03-01T10:04:10Z",
+      supported: false,
+      hintsUsed: 0,
+    },
+    {
+      itemId: "check-2",
+      skillId: "math.3.nf.1",
+      responseKind: "math",
+      responseKey: "3/4",
+      correct: false,
+      responseMs: 14_900,
+      capturedAt: "2026-03-01T10:09:40Z",
+      supported: true,
+      hintsUsed: 1,
+    },
+  ],
+};
+
+export const lessonCompletionObservationFixture: LessonCompletionObservation = {
+  ...lessonCompletionObservationBody,
+  evidenceHash: computeObservationEvidenceHash(lessonCompletionObservationBody),
+};
+
+export const brainStateCommandFixture: BrainStateCommand = {
+  commandType: "brain.scaffold.apply_evidence",
+  idempotencyKey: "brain-cmd:scaffold:11111111-1111-4111-8111-111111111111",
+  tenantId: "33333333-3333-4333-8333-333333333333",
+  learnerId: "22222222-2222-4222-8222-222222222222",
+  sourceService: "learning-svc",
+  sourceEventId: "11111111-1111-4111-8111-111111111111",
+  observedAt: "2026-03-01T10:12:30Z",
+  expectedStateSeq: 4,
+  payload: {
+    difficultyBand: "on_grade",
+    evidence: [{ skillCode: "math.3.nf.1", attempted: 2, correct: 1, supports: 1 }],
+  },
+};
+
+/* --------------------- Curriculum authority graph (CC-12) -------------- */
+
+import type {
+  CurriculumAuthorityCoverage,
+  CurriculumAuthorityRecord,
+  CurriculumAuthorityResolution,
+  CurriculumUnresolvedAuthority,
+} from "./curriculum-authority.js";
+// CC-26: the crosswalk fixtures live in their own module (a candidate and a
+// reviewed record); re-exported so `./fixtures` consumers see one surface.
+import { curriculumCrosswalkCandidateFixture } from "./curriculum-crosswalk-fixture.js";
+
+export {
+  curriculumCrosswalkApprovedFixture,
+  curriculumCrosswalkCandidateFixture,
+} from "./curriculum-crosswalk-fixture.js";
+
+/** England's DfE — a registered authority with one evidenced edition. */
+export const curriculumAuthorityRecordFixture: CurriculumAuthorityRecord = {
+  authorityId: "gb-eng-dfe",
+  displayName: "Department for Education (England)",
+  authorityType: "constituent_nation",
+  jurisdictionPath: ["GB", "GB-ENG"],
+  parentAuthorityId: null,
+  frameworkFamilyId: "gb-eng-nc",
+  frameworkFamilyName: "National Curriculum in England",
+  legacyFrameworkCode: "UK-NC",
+  languages: ["en-GB"],
+  gradeSchemeId: "GB-KS",
+  subjects: ["ela", "math"],
+  subjectsEvidence: "catalogue:packages/content-pack/data/gb/catalogue.json (mathematics, English)",
+  editions: [
+    {
+      versionId: "gb-eng-dfe:nc-2014",
+      authorityId: "gb-eng-dfe",
+      edition: "2014",
+      effectiveFrom: "2014-09-01",
+      effectiveTo: null,
+      supersedesVersionId: null,
+      supersededByVersionId: null,
+      languages: ["en-GB"],
+      gradeSchemeId: "GB-KS",
+      subjects: ["ela", "math"],
+      sourceCardIds: [],
+      evidence: "public_record: National curriculum in England framework document",
+      recordDigest: "sha256:" + "c".repeat(64),
+    },
+  ],
+  syncSourceIds: ["gb-national-curriculum"],
+  sourceCardIds: [],
+  selectable: true,
+  notes: "",
+};
+
+/** Registered-only coverage: the honest default for an authority with no served content. */
+export const curriculumAuthorityCoverageFixture: CurriculumAuthorityCoverage = {
+  authorityId: "us-tx-tea",
+  state: "registered",
+  contentServed: false,
+  trainingEligible: false,
+  certified: false,
+  sourceDiscovered: false,
+  totals: { referenceIngested: 0, crosswalked: 0, contentGrounded: 0, trainingEligible: 0, certified: 0 },
+  cells: [],
+  frameworksServedInJurisdiction: [
+    { frameworkFamilyId: "us-ccss", ownerAuthorityId: "us-ccss", skills: 1129, isOwnFramework: false },
+  ],
+  derivedFrom: { curriculumVersion: "cv-263f9e88052a2d69", graphVersion: "cag-35e7077322667bb3" },
+  note: "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more.",
+};
+
+/** A resolved lookup: every pin present, coverage derived. */
+export const curriculumAuthorityResolutionFixture: CurriculumAuthorityResolution = {
+  status: "resolved",
+  evidence: "jurisdiction_default",
+  authorityId: "gb-eng-dfe",
+  coverageAuthorityId: "gb-eng-dfe",
+  authorityDisplayName: "Department for Education (England)",
+  authorityType: "constituent_nation",
+  jurisdictionPath: ["GB", "GB-ENG"],
+  frameworkFamilyId: "gb-eng-nc",
+  legacyFrameworkCode: "UK-NC",
+  authorityVersionId: "gb-eng-dfe:nc-2014",
+  edition: "2014",
+  editionEffectiveFrom: "2014-09-01",
+  editionEffectiveTo: null,
+  editionSupersededByVersionId: null,
+  editionEvidence: "public_record: National curriculum in England framework document",
+  language: "en-GB",
+  availableLanguages: ["en-GB"],
+  gradeScheme: { schemeId: "GB-KS", mapped: true },
+  gradePin: { requestedLabel: "Year 1", nativeLabel: "Year 1", normalizedBands: ["K"], entryAge: 5, exitAge: 5 },
+  asOf: "2026-09-01",
+  resolvedJurisdiction: {
+    country: "GB",
+    subdivision: "GB-ENG",
+    subdivisionName: "England",
+    path: ["GB", "GB-ENG"],
+    jurisdictionDefaultAuthorityId: "gb-eng-dfe",
+    districtId: "gb-england",
+    districtName: "England (National Curriculum)",
+  },
+  districtId: "gb-england",
+  districtName: "England (National Curriculum)",
+  coverage: {
+    authorityId: "gb-eng-dfe",
+    state: "content_grounded",
+    contentServed: true,
+    trainingEligible: false,
+    certified: false,
+    sourceDiscovered: true,
+    totals: { referenceIngested: 3, crosswalked: 0, contentGrounded: 3, trainingEligible: 0, certified: 0 },
+    cells: [
+      {
+        authorityId: "gb-eng-dfe",
+        authorityVersionId: "gb-eng-dfe:nc-2014",
+        versionAttribution: "sole_edition",
+        subject: "math",
+        gradeBand: "K",
+        language: null,
+        counts: { referenceIngested: 3, crosswalked: 0, contentGrounded: 3, trainingEligible: 0, certified: 0 },
+        state: "content_grounded",
+      },
+    ],
+    frameworksServedInJurisdiction: [
+      { frameworkFamilyId: "gb-eng-nc", ownerAuthorityId: "gb-eng-dfe", skills: 5, isOwnFramework: true },
+    ],
+    derivedFrom: { curriculumVersion: "cv-263f9e88052a2d69", graphVersion: "cag-35e7077322667bb3" },
+    note: "Counts derive from the served catalogue.",
+  },
+  overridden: [],
+  evidenceConsidered: [{ tier: "jurisdiction_default", path: ["GB", "GB-ENG"], authorityId: "gb-eng-dfe" }],
+  warnings: [],
+  graphVersion: "cag-35e7077322667bb3",
+};
+
+/** An explicit unresolved result: a bare "GB" is four curricula, not one. */
+export const curriculumAuthorityUnresolvedFixture: CurriculumUnresolvedAuthority = {
+  status: "unresolved",
+  reason: "selection_required",
+  selectionRequired: true,
+  candidates: [
+    {
+      authorityId: "gb-eng-dfe",
+      displayName: "Department for Education (England)",
+      authorityType: "constituent_nation",
+      jurisdictionPath: ["GB", "GB-ENG"],
+      frameworkFamilyId: "gb-eng-nc",
+      selectable: true,
+      coverageState: "content_grounded",
+    },
+    {
+      authorityId: "gb-sct-es",
+      displayName: "Education Scotland / Scottish Government",
+      authorityType: "constituent_nation",
+      jurisdictionPath: ["GB", "GB-SCT"],
+      frameworkFamilyId: "gb-sct-cfe",
+      selectable: true,
+      coverageState: "registered",
+    },
+  ],
+  availableLanguages: [],
+  message: "England, Scotland, Wales and Northern Ireland each have their own curriculum.",
+  resolvedJurisdiction: {
+    country: "GB",
+    subdivision: null,
+    subdivisionName: null,
+    path: ["GB"],
+    jurisdictionDefaultAuthorityId: null,
+    districtId: null,
+    districtName: null,
+  },
+  evidenceConsidered: [],
+  warnings: [],
+  graphVersion: "cag-35e7077322667bb3",
+};
+
+/**
+ * AIVO tutor training example (CC-27): a template-generated, educator-approved
+ * Socratic turn. Every digest is a fixed synthetic value; the reviewer handle
+ * is a pseudonymous ledger reference, never a name.
+ */
+export const aivoTutorTrainingExampleFixture: AivoTutorTrainingExample = {
+  contractVersion: "1.0.0",
+  exampleId: "sft.nova.math.3-5.socratic_dialogue.0001",
+  tutorKey: "nova",
+  subjectId: "math",
+  curriculum: {
+    authorityId: "us-ccss",
+    curriculumVersionId: "us-ccss:2010",
+    language: "en-US",
+    jurisdictionPath: ["US"],
+  },
+  gradeBand: "3-5",
+  functioningLevel: "SUPPORTED",
+  skill: {
+    skillId: "ccss.math.3.md.c.7",
+    prerequisiteSkillIds: ["ccss.math.3.oa.a.1"],
+    catalogueDigest: "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  },
+  interactionType: "socratic_dialogue",
+  audience: "learner",
+  observation: {
+    taskPrompt: "A garden bed is 6 feet long and 4 feet wide. What is its area in square feet?",
+    priorTurns: [{ role: "tutor", text: "Let's picture the garden bed as a rectangle." }],
+    learnerUtterance: "20",
+    expectedAnswer: "24",
+    attemptsOnTask: 1,
+    hintsUsed: 0,
+    isCorrect: false,
+    learnerState: { mastery_band: "developing", preferred_modality: "visual", recent_miss_streak: 1 },
+  },
+  allowedTools: ["get_skill_position", "read_math_work"],
+  candidateActions: [
+    { kind: "remediate", allowed: true, reasonCodes: [] },
+    { kind: "say", allowed: true, reasonCodes: [] },
+  ],
+  selected: {
+    action: { kind: "say" },
+    responseText:
+      "You added the two sides. Area covers the whole inside. If we draw 4 rows with 6 squares in each row, how many squares is that?",
+  },
+  hintLevel: 2,
+  misconceptions: [
+    { code: "misconception.math.area-as-perimeter", label: "adds side lengths for area", addressed: true },
+  ],
+  accommodations: { scaffolds: ["visual_structure", "chunking"], notes: "one question per turn" },
+  reasonCodes: ["answer_incorrect", "elicit_reasoning", "misconception_named"],
+  verdicts: {
+    safety: "pass",
+    privacy: "pass",
+    toolVerification: { status: "not_applicable", method: null, evidenceDigest: null },
+  },
+  sourceReferences: [
+    {
+      kind: "skill_graph",
+      sourceId: "aivo-skill-catalogue",
+      version: "1",
+      contentSha256: "1111111111111111111111111111111111111111111111111111111111111111",
+    },
+    {
+      kind: "pedagogy_seed_bank",
+      sourceId: "aivo-pedagogy-sft-seed-bank",
+      version: "1.0.0",
+      contentSha256: "2222222222222222222222222222222222222222222222222222222222222222",
+    },
+  ],
+  rightsBasis: {
+    kind: "aivo_owner_attestation",
+    reference: "AIVO-SFT-OWNER-ATTEST-2026-001",
+    evidenceDigest: "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+  },
+  generator: {
+    mode: "template",
+    generatorId: "aivo_ml.corpus.sft_corpus.generator",
+    generatorVersion: "1",
+    promptDigest: "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    temperature: null,
+    seed: 20260901,
+    moderation: {
+      provider: "aivo_ml.corpus.sft_corpus.verification",
+      version: "1",
+      policyDigest: "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    },
+    teacher: null,
+  },
+  reviewer: {
+    state: "approved",
+    role: "educator",
+    reviewedAt: "2026-09-01T12:00:00Z",
+    reviewerRef: "reviewer-ledger:r-0007",
+    notes: null,
+    decisionDigest: "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+  },
+  counterexample: null,
+};
+
 export const CONTRACT_FIXTURES = {
   VersionPins: versionPinsFixture,
   BrainIdentity: brainIdentityFixture,
@@ -1021,6 +1538,8 @@ export const CONTRACT_FIXTURES = {
   TrainingSourceRecord: trainingSourceRecordFixture,
   TrainingDatasetManifestRecord: trainingDatasetManifestRecordFixture,
   TrainingCampaignRecord: trainingCampaignRecordFixture,
+  EvaluationSuiteRef: evaluationSuiteRefFixture,
+  PrivateHoldoutRef: privateHoldoutRefFixture,
   TutorCapabilityPack: tutorCapabilityPackFixture,
   TutorAgentProfile: tutorAgentProfileFixture,
   TutorAgentTurnEnvelope: tutorAgentTurnEnvelopeFixture,
@@ -1038,6 +1557,16 @@ export const CONTRACT_FIXTURES = {
   ApiErrorEnvelope: apiErrorEnvelopeFixture,
   UnavailableStateEnvelope: unavailableStateEnvelopeFixture,
   AdaptationExplanation: adaptationExplanationFixture,
+  ResolvedInstructionalTarget: resolvedInstructionalTargetFixture,
+  WhyLessonDescriptor: whyLessonDescriptorFixture,
+  HolidayPlan: holidayPlanFixture,
+  LessonCompletionObservation: lessonCompletionObservationFixture,
+  BrainStateCommand: brainStateCommandFixture,
+  CurriculumAuthorityRecord: curriculumAuthorityRecordFixture,
+  CurriculumAuthorityCoverage: curriculumAuthorityCoverageFixture,
+  CurriculumAuthorityResolution: curriculumAuthorityResolutionFixture,
+  AivoTutorTrainingExample: aivoTutorTrainingExampleFixture,
+  CurriculumCrosswalkRecord: curriculumCrosswalkCandidateFixture,
   StandardRef: standardRefFixture,
   LearnerInteractionEventV2: learnerInteractionEventV2Fixture,
   LearnerSkillMemoryState: learnerSkillMemoryStateFixture,

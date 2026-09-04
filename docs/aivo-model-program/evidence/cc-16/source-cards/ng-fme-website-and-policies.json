@@ -1,0 +1,77 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ng-fme-website-and-policies",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Federal Ministry of Education, Nigeria (education.gov.ng) — national policies (National Policy on Education PDF 2026/01, National Teacher Policy, Almajiri policy, Non-State Schools policy) and links to NERDC, UBEC, NECO; footer 'Copyright © 2012 – | All Rights Reserved | Federal Ministry of Education'; robots allows all; policy PDFs not fetched (sizes unmeasured)",
+  "authority": {
+    "name": "Federal Ministry of Education, Nigeria (proposed authority_id ng-fme)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Federal Ministry of Education, Federal Republic of Nigeria",
+  "jurisdictionPath": [
+    "NG"
+  ],
+  "language": "en-NG",
+  "sourceUrl": "https://education.gov.ng/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:03:54Z",
+    "httpStatus": 200,
+    "finalUrl": "https://education.gov.ng/",
+    "contentSha256": "f4ec8187e53a706fd5204f59fb42691d3d8eb2ccd2565b5eb1175a583c53110b",
+    "contentLength": 744397,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/f4ec8187e53a706fd5204f59fb42691d3d8eb2ccd2565b5eb1175a583c53110b",
+      "sha256": "f4ec8187e53a706fd5204f59fb42691d3d8eb2ccd2565b5eb1175a583c53110b"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence stated — 'All Rights Reserved | Federal Ministry of Education'",
+    "url": "https://education.gov.ng/",
+    "snapshot": {
+      "sha256": "f4ec8187e53a706fd5204f59fb42691d3d8eb2ccd2565b5eb1175a583c53110b",
+      "retrievedAtUtc": "2026-09-01T23:03:54Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/f4ec8187e53a706fd5204f59fb42691d3d8eb2ccd2565b5eb1175a583c53110b",
+        "sha256": "f4ec8187e53a706fd5204f59fb42691d3d8eb2ccd2565b5eb1175a583c53110b"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://education.gov.ng/robots.txt",
+      "snapshotSha256": "4e9bd91c85c99e5a3eec20a53724c2b6ecde03c851b545ed796aecd4a84cb996",
+      "note": "education.gov.ng/robots.txt: 'User-agent: * / Allow: /'"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

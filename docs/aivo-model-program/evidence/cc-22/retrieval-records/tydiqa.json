@@ -1,0 +1,12 @@
+{
+  "contentLength": 11358,
+  "contentSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+  "etag": "\"ea7695ebe191574f243f2d0da593df55f90669d28366f85d2d8070743095da31\"",
+  "finalUrl": "https://raw.githubusercontent.com/google-research-datasets/tydiqa/master/LICENSE",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:57Z",
+  "url": "https://raw.githubusercontent.com/google-research-datasets/tydiqa/master/LICENSE"
+}

@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-rj-rbse-syllabus-2027",
+  "version": "exam-year-2027",
+  "level": "document",
+  "parentSourceId": "in-rj-rbse-portal",
+  "parentVersion": "2026-09-01",
+  "title": "RBSE syllabus index page (anudeshika-etc/anudeshika-syllabus.htm) — 'पाठ्यक्रम 2027' for कक्षा 09/10/11/12, प्रवेशिका (9/10), कनिष्ठ/वरिष्ठ उपाध्याय, plus 'पाठ्यक्रम 2026' and earlier; individual syllabus PDFs not retrieved",
+  "authority": {
+    "name": "Board of Secondary Education, Rajasthan (RBSE)",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "Board of Secondary Education, Rajasthan",
+  "jurisdictionPath": [
+    "IN",
+    "IN-RJ"
+  ],
+  "language": "hi-IN",
+  "sourceUrl": "https://rajeduboard.rajasthan.gov.in/anudeshika-etc/anudeshika-syllabus.htm",
+  "assetUrl": "https://rajeduboard.rajasthan.gov.in/anudeshika-etc/anudeshika-syllabus.htm",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-02T00:09:18Z",
+    "httpStatus": 200,
+    "finalUrl": "https://rajeduboard.rajasthan.gov.in/anudeshika-etc/anudeshika-syllabus.htm",
+    "contentSha256": "5a7e793012aaeb57dd6651156cb5346b2db370470c3a5571ac9a55adc5526661",
+    "contentLength": 51411,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-rj-rbse-syllabus-page",
+      "sha256": "5a7e793012aaeb57dd6651156cb5346b2db370470c3a5571ac9a55adc5526661"
+    },
+    "etag": "\"80651c1ea0eddc1:0\"",
+    "lastModified": "Wed, 27 May 2026 06:14:47 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Footer copyright line only; no licence",
+    "url": "https://rajeduboard.rajasthan.gov.in/footer.htm",
+    "snapshot": {
+      "sha256": "be45acbf3ab928079d660adc01a8a883bc521cb2171f417b4e37a5041982be33",
+      "retrievedAtUtc": "2026-09-02T00:01:53Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-rj-rbse-footer",
+        "sha256": "be45acbf3ab928079d660adc01a8a883bc521cb2171f417b4e37a5041982be33"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://rajeduboard.rajasthan.gov.in/robots.txt",
+      "snapshotSha256": "ab48e9685133c234580e277d47b1269ecf5e5f56cd03c97e949ffc87494d3fc1",
+      "note": "robots.txt disallows /uploads/ — if syllabus PDFs live there, retrieval is disallowed (unverified)"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Per-class syllabus/question-bank PDFs not retrieved; 'पाठ्यक्रम/प्रश्न बैंक' items include question banks (exam materials)",
+      "status": "unresolved",
+      "scope": "linked PDFs"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

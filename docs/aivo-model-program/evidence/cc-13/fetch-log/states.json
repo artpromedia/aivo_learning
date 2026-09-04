@@ -1,0 +1,2593 @@
+{
+ "shard": "states",
+ "count": 144,
+ "fetches": {
+  "st-ak-robots": {
+   "requestedUrl": "https://education.alaska.gov/robots.txt",
+   "finalUrl": "https://education.alaska.gov/robots.txt",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:41Z",
+   "contentSha256": "cf17b02ad65bf753a70a3c00ebb13a2ec8319ead2f5dbc14c0a7db29e3bdab2c",
+   "contentLength": 1471,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/cf17b02ad65bf753a70a3c00ebb13a2ec8319ead2f5dbc14c0a7db29e3bdab2c",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/cf17b02ad65bf753a70a3c00ebb13a2ec8319ead2f5dbc14c0a7db29e3bdab2c"
+  },
+  "st-ak-standards": {
+   "requestedUrl": "https://education.alaska.gov/standards",
+   "finalUrl": "https://education.alaska.gov/standards",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:39Z",
+   "etag": "331a73b07b7e4bb7b0b165e5adb64fa3",
+   "contentSha256": "4d761761e109c1f075370fc361fe7c98353d933c50d24208caf683f36c9958ae",
+   "contentLength": 28835,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright © State of Alaska · Education & Early Development",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-ak-deed-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4d761761e109c1f075370fc361fe7c98353d933c50d24208caf683f36c9958ae",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4d761761e109c1f075370fc361fe7c98353d933c50d24208caf683f36c9958ae",
+   "notes": [
+    "page lists editions: ELA (2012), Mathematics (2012), Science Standards of Alaska (2019), Social Studies (2024), Computer Science (2019), Digital Literacy (2019), Arts (2015), Cultural Standards (1998), WIDA ELD (2020)"
+   ]
+  },
+  "st-al-robots": {
+   "requestedUrl": "https://www.alabamaachieves.org/robots.txt",
+   "finalUrl": "https://www.alabamaachieves.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:38Z",
+   "contentSha256": "b56a1cfe920844ab481505bb1deaf369696349c25fe597946f50a5603e9753ea",
+   "contentLength": 262,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b56a1cfe920844ab481505bb1deaf369696349c25fe597946f50a5603e9753ea",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b56a1cfe920844ab481505bb1deaf369696349c25fe597946f50a5603e9753ea"
+  },
+  "st-al-standards": {
+   "requestedUrl": "https://www.alabamaachieves.org/academic-standards/",
+   "finalUrl": "https://www.alabamaachieves.org/knowledge-base/academic-standards-faqs/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:38Z",
+   "contentSha256": "a1d17a458897cf4edb8e6d8f59e21ad17a4b41190daa958966ff8cf3fd3726e9",
+   "contentLength": 2185025,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright © . All Rights Reserved. Thank you for visiting the Alabama State Department of Education You are now leaving the Alabama State Department of Education. The link you have selected is located",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-al-alsde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a1d17a458897cf4edb8e6d8f59e21ad17a4b41190daa958966ff8cf3fd3726e9",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a1d17a458897cf4edb8e6d8f59e21ad17a4b41190daa958966ff8cf3fd3726e9",
+   "notes": [
+    "alabamaachieves.org/academic-standards/ redirected to the Academic Standards FAQ knowledge-base page (2,185,025 bytes); 'Terms of Use' linked but not fetched"
+   ]
+  },
+  "st-ar-home": {
+   "requestedUrl": "https://dese.ade.arkansas.gov/",
+   "finalUrl": "https://dese.ade.arkansas.gov/",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:30:41Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "st-ar-robots": {
+   "requestedUrl": "https://dese.ade.arkansas.gov/robots.txt",
+   "finalUrl": "https://dese.ade.arkansas.gov/robots.txt",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:27:42Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "st-ar-standards": {
+   "requestedUrl": "https://dese.ade.arkansas.gov/Offices/learning-services/curriculum-support/arkansas-academic-standards",
+   "finalUrl": "https://dese.ade.arkansas.gov/Offices/learning-services/curriculum-support/arkansas-academic-standards",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:27:42Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "st-az-robots": {
+   "requestedUrl": "https://www.azed.gov/robots.txt",
+   "finalUrl": "https://www.azed.gov/robots.txt",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:42Z",
+   "contentSha256": "9760e8f6395023d92f605c26e4fe98bf28e9adbc7e9ddd0cd6a6db8f38fa0ce5",
+   "contentLength": 5539,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9760e8f6395023d92f605c26e4fe98bf28e9adbc7e9ddd0cd6a6db8f38fa0ce5",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9760e8f6395023d92f605c26e4fe98bf28e9adbc7e9ddd0cd6a6db8f38fa0ce5"
+  },
+  "st-az-standards": {
+   "requestedUrl": "https://www.azed.gov/standards-practices",
+   "finalUrl": "https://www.azed.gov/standards-practices",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:41Z",
+   "contentSha256": "9a717674ea11881fe7e4aed8962033c34a0fa537115bf5fe5d14c3cd2a5bcf21",
+   "contentLength": 5588,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-az-ade-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9a717674ea11881fe7e4aed8962033c34a0fa537115bf5fe5d14c3cd2a5bcf21",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9a717674ea11881fe7e4aed8962033c34a0fa537115bf5fe5d14c3cd2a5bcf21",
+   "notes": [
+    "azed.gov answered HTTP 403 (Cloudflare challenge) for the standards page and robots.txt"
+   ]
+  },
+  "st-ca-conditions": {
+   "requestedUrl": "https://www.cde.ca.gov/re/di/ws/conditionsofuse.asp",
+   "finalUrl": "https://www.cde.ca.gov/re/di/ws/conditionsofuse.asp",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:42Z",
+   "contentSha256": "e900c6d9a4b4e6aaeec69c0a57269b422fd7a8efe09235712226e9f3802af326",
+   "contentLength": 57235,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Conditions of Use - Website Information (CA Dept of Education) Skip to main content California Department of Education Search Navigation Menu California Department of Education CA Dept of Education Search Site Search Teaching & Learning Teaching & Learning Home Becoming an Educator Become a Teacher",
+   "roles": [
+    "terms-page"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e900c6d9a4b4e6aaeec69c0a57269b422fd7a8efe09235712226e9f3802af326",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e900c6d9a4b4e6aaeec69c0a57269b422fd7a8efe09235712226e9f3802af326"
+  },
+  "st-ca-robots": {
+   "requestedUrl": "https://www.cde.ca.gov/robots.txt",
+   "finalUrl": "https://www.cde.ca.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:43Z",
+   "etag": "\"cc5dcaf67ccd51:0\"",
+   "lastModified": "Thu, 16 Jan 2020 00:57:45 GMT",
+   "contentSha256": "7f85d8369a0bfc363dafaf9a305820afbc4ffad60bc001a092caf28ef445f825",
+   "contentLength": 1696,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7f85d8369a0bfc363dafaf9a305820afbc4ffad60bc001a092caf28ef445f825",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7f85d8369a0bfc363dafaf9a305820afbc4ffad60bc001a092caf28ef445f825"
+  },
+  "st-ca-standards": {
+   "requestedUrl": "https://www.cde.ca.gov/be/st/ss/",
+   "finalUrl": "https://www.cde.ca.gov/be/st/ss/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:42Z",
+   "contentSha256": "95534571943f0054e899774ea203233885d460816310ee3e96d014cd9f973b42",
+   "contentLength": 61626,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "sh Language Arts/Literacy (PDF) Spanish Del kindergarten al segundo grado, artes del lenguaje de inglés (Spanish) (PDF) Del tercer al quinto grado, artes del lenguaje de inglés (Spanish) (PDF) Del sexto al octavo grado, artes del lenguaje de inglés (Spanish) (PDF) Del noveno al décimo segundo grado,",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-ca-cde-standards-portal",
+    "translation-evidence"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/95534571943f0054e899774ea203233885d460816310ee3e96d014cd9f973b42",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/95534571943f0054e899774ea203233885d460816310ee3e96d014cd9f973b42",
+   "notes": [
+    "cde.ca.gov/be/st/ss/ lists: CCSS for ELA adopted August 2010 (modified March 2013 publication version); CCSS for Mathematics adopted August 2010 and modified January 2013 (April 2014 electronic version); California NGSS; PE Model Content Standards adopted Jan 2005; Spanish-language PDFs of the ELA standards are published by CDE; the Conditions of Use page (retrieved) covers privacy/disclaimers only and states no reuse licence",
+    "cde.ca.gov standards page lists Spanish-language PDFs whose file names are parent_overview_*_es.pdf (parent overviews of the ELA/Math/Science standards, hosted on a CloudFront bucket) and 'Desarrollo de inglés (Spanish)' (eldspan.pdf, HEAD 404 on 2026-09-02) — NOT full Spanish editions of the standards themselves"
+   ]
+  },
+  "st-co-robots": {
+   "requestedUrl": "https://www.cde.state.co.us/robots.txt",
+   "finalUrl": "https://www.cde.state.co.us/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:43Z",
+   "etag": "\"88d-56aadfa6eb8c0\"",
+   "lastModified": "Wed, 25 Apr 2018 15:32:27 GMT",
+   "contentSha256": "278e83bcf567badfebcdea4d5d20ca9898e4449fe4eb2e3b5a08227b4ca9b762",
+   "contentLength": 2189,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/278e83bcf567badfebcdea4d5d20ca9898e4449fe4eb2e3b5a08227b4ca9b762",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/278e83bcf567badfebcdea4d5d20ca9898e4449fe4eb2e3b5a08227b4ca9b762"
+  },
+  "st-co-standards": {
+   "requestedUrl": "https://www.cde.state.co.us/standardsandinstruction/coloradostandards",
+   "finalUrl": "https://ed.cde.state.co.us/standardsandinstruction/standards",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:43Z",
+   "contentSha256": "8a3825a4cb93f86505caa165c7c86ce257fc3f89617f69080c3efeef5b6248dd",
+   "contentLength": 131250,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-co-cde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8a3825a4cb93f86505caa165c7c86ce257fc3f89617f69080c3efeef5b6248dd",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8a3825a4cb93f86505caa165c7c86ce257fc3f89617f69080c3efeef5b6248dd",
+   "notes": [
+    "redirected to ed.cde.state.co.us (robots.txt fetched for www.cde.state.co.us only); page states the State Board adopted the CCSS in August 2010 and CDE released the Colorado Academic Standards for Mathematics and Reading, Writing and Communicating in December 2010 incorporating the entire CCSS"
+   ]
+  },
+  "st-ct-policies": {
+   "requestedUrl": "https://portal.ct.gov/policies",
+   "finalUrl": "https://portal.ct.gov/policies",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:45Z",
+   "contentSha256": "806e02b7231ba8bd34ca171af14579a1e981d18fceebba130b1edc4057c58044",
+   "contentLength": 40062,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/806e02b7231ba8bd34ca171af14579a1e981d18fceebba130b1edc4057c58044",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/806e02b7231ba8bd34ca171af14579a1e981d18fceebba130b1edc4057c58044"
+  },
+  "st-ct-robots": {
+   "requestedUrl": "https://portal.ct.gov/robots.txt",
+   "finalUrl": "https://portal.ct.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:45Z",
+   "etag": "\"6daf20a0ab8fdc1:0\"",
+   "lastModified": "Tue, 27 Jan 2026 16:40:20 GMT",
+   "contentSha256": "a48b77ecb2303d4483fe619219075211227ad714e7c96b564ede5e6da0754199",
+   "contentLength": 1298,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a48b77ecb2303d4483fe619219075211227ad714e7c96b564ede5e6da0754199",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a48b77ecb2303d4483fe619219075211227ad714e7c96b564ede5e6da0754199"
+  },
+  "st-ct-standards": {
+   "requestedUrl": "https://portal.ct.gov/sde/ct-core-standards",
+   "finalUrl": "https://portal.ct.gov/sde/ct-core-standards",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:44Z",
+   "contentSha256": "070420192d2d4a973db02fd3d97c9495e90c1f8b4255a70696b3d68580e3dae5",
+   "contentLength": 33883,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "© 2016 CT.gov | Connecticut's Official State Website",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-ct-csde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/070420192d2d4a973db02fd3d97c9495e90c1f8b4255a70696b3d68580e3dae5",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/070420192d2d4a973db02fd3d97c9495e90c1f8b4255a70696b3d68580e3dae5",
+   "notes": [
+    "page: 'The Connecticut Core Standards, adopted by the State Board of Education in 2010' (CCSS ELA/Math) and points to thecorestandards.org as the new national CCSS website; portal.ct.gov/policies (retrieved) is a privacy notice with no reuse licence"
+   ]
+  },
+  "st-dc-robots": {
+   "requestedUrl": "https://osse.dc.gov/robots.txt",
+   "finalUrl": "https://osse.dc.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:46Z",
+   "lastModified": "Tue, 11 Aug 2026 00:52:09 GMT",
+   "contentSha256": "4cbd7524c776b95e1e7e1b7f2bedeee01048515cd6fe56ec8bc8977eee32fe69",
+   "contentLength": 2294,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4cbd7524c776b95e1e7e1b7f2bedeee01048515cd6fe56ec8bc8977eee32fe69",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4cbd7524c776b95e1e7e1b7f2bedeee01048515cd6fe56ec8bc8977eee32fe69"
+  },
+  "st-dc-standards": {
+   "requestedUrl": "https://osse.dc.gov/service/dc-educational-standards",
+   "finalUrl": "https://osse.dc.gov/service/dc-educational-standards",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:45Z",
+   "lastModified": "Tue, 01 Sep 2026 22:27:46 GMT",
+   "contentSha256": "7a98f3d1ac4dacfb8803191d4d210469778e1017ae09ecd2ccba6bf1de2acdd5",
+   "contentLength": 89694,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "retrieval:us-dc-osse-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7a98f3d1ac4dacfb8803191d4d210469778e1017ae09ecd2ccba6bf1de2acdd5",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7a98f3d1ac4dacfb8803191d4d210469778e1017ae09ecd2ccba6bf1de2acdd5",
+   "notes": [
+    "osse.dc.gov standards pages answered HTTP 404 (two URLs); dc.gov terms (retrieved) state that, except third-party or otherwise-noted content, 'content on this site is licensed under a Creative Commons Attribution 3.0 License' — whether that covers osse.dc.gov standards documents is unverified"
+   ]
+  },
+  "st-dc-standards-2": {
+   "requestedUrl": "https://osse.dc.gov/page/standards-and-learning",
+   "finalUrl": "https://osse.dc.gov/page/standards-and-learning",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:30:42Z",
+   "lastModified": "Tue, 01 Sep 2026 22:30:42 GMT",
+   "contentSha256": "91e7dfb6779de28108b20c35fcebd96e8430b7b6d007c8c54b5665623d89c74a",
+   "contentLength": 89684,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/91e7dfb6779de28108b20c35fcebd96e8430b7b6d007c8c54b5665623d89c74a",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/91e7dfb6779de28108b20c35fcebd96e8430b7b6d007c8c54b5665623d89c74a"
+  },
+  "st-dc-terms": {
+   "requestedUrl": "https://dc.gov/page/terms-and-conditions-use",
+   "finalUrl": "https://dc.gov/page/terms-and-conditions-use",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:46Z",
+   "lastModified": "Tue, 01 Sep 2026 18:59:22 GMT",
+   "contentSha256": "484a0ac8040c0d9f083bcceac19e03edc7c4aca646ca763ce3233a1e4a7279b7",
+   "contentLength": 75738,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "This does not apply to District or state produced material. Except for third party content that is copyright protected or for content otherwise noted, content on this site is licensed under a Creative Commons Attribution 3.0 License . Visitors to this site agree to grant a non-exclusive, irrevocable, royalty-free license to the rest of the world for their submissions to DC.gov",
+   "roles": [
+    "licence-snapshot",
+    "terms-page"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/484a0ac8040c0d9f083bcceac19e03edc7c4aca646ca763ce3233a1e4a7279b7",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/484a0ac8040c0d9f083bcceac19e03edc7c4aca646ca763ce3233a1e4a7279b7"
+  },
+  "st-de-home": {
+   "requestedUrl": "https://education.delaware.gov/",
+   "finalUrl": "https://education.delaware.gov/",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:30:41Z",
+   "contentSha256": "1064cdcd546bae1802c43e4ab5cbe6e16885cd0c327a7331118c91886dbb004d",
+   "contentLength": 5647,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/1064cdcd546bae1802c43e4ab5cbe6e16885cd0c327a7331118c91886dbb004d",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1064cdcd546bae1802c43e4ab5cbe6e16885cd0c327a7331118c91886dbb004d"
+  },
+  "st-de-robots": {
+   "requestedUrl": "https://education.delaware.gov/robots.txt",
+   "finalUrl": "https://education.delaware.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:45Z",
+   "contentSha256": "f1c73566a5c98392b184fe389b1ea93c205f270addb46afd874532155be43e76",
+   "contentLength": 1974,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f1c73566a5c98392b184fe389b1ea93c205f270addb46afd874532155be43e76",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f1c73566a5c98392b184fe389b1ea93c205f270addb46afd874532155be43e76"
+  },
+  "st-de-standards": {
+   "requestedUrl": "https://education.delaware.gov/educators/academic-support/standards/",
+   "finalUrl": "https://education.delaware.gov/educators/academic-support/standards/",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:45Z",
+   "contentSha256": "8838f6dc396b8bf7b8a0f4d71c27c31dc97fb6d5dfccdc11e7d426550f44af6f",
+   "contentLength": 5694,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-de-ddoe-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8838f6dc396b8bf7b8a0f4d71c27c31dc97fb6d5dfccdc11e7d426550f44af6f",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8838f6dc396b8bf7b8a0f4d71c27c31dc97fb6d5dfccdc11e7d426550f44af6f",
+   "notes": [
+    "education.delaware.gov answered HTTP 403 (Cloudflare challenge) for the standards page and the home page"
+   ]
+  },
+  "st-fl-cpalms-home": {
+   "requestedUrl": "https://www.cpalms.org/",
+   "finalUrl": "https://www.cpalms.org/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:30:42Z",
+   "contentSha256": "4c122d7e1950d6b543e0829b512767788bb5d4dc594daaf5ff7b14fabc8907c6",
+   "contentLength": 61924,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "© 2026 Florida State University. CPALMS is a trademark of Florida State University. Privacy Policy Terms of Use We and our partners use cookies to provide you w",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-fl-cpalms-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4c122d7e1950d6b543e0829b512767788bb5d4dc594daaf5ff7b14fabc8907c6",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4c122d7e1950d6b543e0829b512767788bb5d4dc594daaf5ff7b14fabc8907c6"
+  },
+  "st-fl-cpalms-terms": {
+   "requestedUrl": "https://www.cpalms.org/Public/Terms",
+   "finalUrl": "https://www.cpalms.org/Invalid?aspxerrorpath=/Public/Terms",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:46Z",
+   "contentSha256": "90b2d35cd5e08370ed20db81197dd9da1a4dbb421f71293fd5733ea49eb7b3e1",
+   "contentLength": 103,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/90b2d35cd5e08370ed20db81197dd9da1a4dbb421f71293fd5733ea49eb7b3e1",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/90b2d35cd5e08370ed20db81197dd9da1a4dbb421f71293fd5733ea49eb7b3e1"
+  },
+  "st-fl-robots": {
+   "requestedUrl": "https://www.fldoe.org/robots.txt",
+   "finalUrl": "https://www.fldoe.org/robots.txt",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:47Z",
+   "contentSha256": "7bc184a54fd0a3317719523da95dccfed2692496b17616aa2414520c31e6ae39",
+   "contentLength": 381,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7bc184a54fd0a3317719523da95dccfed2692496b17616aa2414520c31e6ae39",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7bc184a54fd0a3317719523da95dccfed2692496b17616aa2414520c31e6ae39"
+  },
+  "st-fl-standards": {
+   "requestedUrl": "https://www.fldoe.org/academics/standards/",
+   "finalUrl": "https://www.fldoe.org/academics/standards/",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:46Z",
+   "contentSha256": "cd98b826f42feb0d4b13212279c1f9a5e3c84dce618404ac8294d8439402cfa1",
+   "contentLength": 395,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-fl-fdoe-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/cd98b826f42feb0d4b13212279c1f9a5e3c84dce618404ac8294d8439402cfa1",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/cd98b826f42feb0d4b13212279c1f9a5e3c84dce618404ac8294d8439402cfa1",
+   "notes": [
+    "fldoe.org answered HTTP 403 (Akamai) for /academics/standards/ and robots.txt; B.E.S.T. standards are published through CPALMS (Florida State University; separate card us-fl-cpalms-portal)"
+   ]
+  },
+  "st-ga-gadoe": {
+   "requestedUrl": "https://www.gadoe.org/",
+   "finalUrl": "https://gadoe.org:443/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:30:58Z",
+   "etag": "\"k5inzgmql02bj8\"",
+   "contentSha256": "2718de748bb66f020dc294f1c0d6eac20a2d7fcd326a609f502ffbabbcf1e6e8",
+   "contentLength": 108296,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2718de748bb66f020dc294f1c0d6eac20a2d7fcd326a609f502ffbabbcf1e6e8",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2718de748bb66f020dc294f1c0d6eac20a2d7fcd326a609f502ffbabbcf1e6e8"
+  },
+  "st-ga-robots": {
+   "requestedUrl": "https://www.georgiastandards.org/robots.txt",
+   "finalUrl": "https://gadoe.org/georgiastandards-sunset/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:47Z",
+   "etag": "\"v22qf8qgx629qj\"",
+   "contentSha256": "28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab",
+   "contentLength": 105977,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab"
+  },
+  "st-ga-standards": {
+   "requestedUrl": "https://www.georgiastandards.org/Georgia-Standards/Pages/default.aspx",
+   "finalUrl": "https://gadoe.org/georgiastandards-sunset/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:47Z",
+   "etag": "\"v22qf8qgx629qj\"",
+   "contentSha256": "28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab",
+   "contentLength": 105977,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-ga-gadoe-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab",
+   "notes": [
+    "georgiastandards.org now redirects to gadoe.org/georgiastandards-sunset/ (client-rendered page, 58 characters of text) — GeorgiaStandards.org has been retired; gadoe.org home is also a client-rendered shell"
+   ]
+  },
+  "st-ga-standards-2": {
+   "requestedUrl": "https://gadoe.org/standards/",
+   "finalUrl": "https://gadoe.org/standards/",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:30:57Z",
+   "etag": "\"cfuivdc3tb4sb0\"",
+   "contentSha256": "36f296ff5de3ee2da65d778e03f19f3242c89d50b313b4896d6a9f3aef91c423",
+   "contentLength": 223374,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/36f296ff5de3ee2da65d778e03f19f3242c89d50b313b4896d6a9f3aef91c423",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/36f296ff5de3ee2da65d778e03f19f3242c89d50b313b4896d6a9f3aef91c423"
+  },
+  "st-hi-home": {
+   "requestedUrl": "https://hawaiipublicschools.org/",
+   "finalUrl": "https://hawaiipublicschools.org/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:30:42Z",
+   "lastModified": "Mon, 31 Aug 2026 08:32:45 GMT",
+   "contentSha256": "3740711208a02e9a972a901aceb2f0df1b8cf9f75f582150aa4108bc12defd0f",
+   "contentLength": 270159,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "© Hawaiʻi State Department of Education Privacy Policy | Terms | Accessibility | USDA Nondiscrimination Statement | ADA Notice",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-hi-hidoe-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3740711208a02e9a972a901aceb2f0df1b8cf9f75f582150aa4108bc12defd0f",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3740711208a02e9a972a901aceb2f0df1b8cf9f75f582150aa4108bc12defd0f",
+   "notes": [
+    "standards page HTTP 404; standardstoolkit.k12.hi.us unreachable through the proxy (CONNECT 502); authority home page retrieved instead"
+   ]
+  },
+  "st-hi-robots": {
+   "requestedUrl": "https://www.hawaiipublicschools.org/robots.txt",
+   "finalUrl": "https://hawaiipublicschools.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:48Z",
+   "lastModified": "Tue, 01 Sep 2026 21:13:57 GMT",
+   "contentSha256": "9c8fd67b67ae21ec44834b3e533aa9d60a87657555cf347b37e61b5b2f4d66ea",
+   "contentLength": 136,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9c8fd67b67ae21ec44834b3e533aa9d60a87657555cf347b37e61b5b2f4d66ea",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9c8fd67b67ae21ec44834b3e533aa9d60a87657555cf347b37e61b5b2f4d66ea"
+  },
+  "st-hi-standards": {
+   "requestedUrl": "https://www.hawaiipublicschools.org/teaching-and-learning/standards/",
+   "finalUrl": "https://hawaiipublicschools.org/teaching-and-learning/standards/",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:47Z",
+   "contentSha256": "eb87c0162bc4093ecb093dd459eb8e19fbcefc8ca1fd16c4edd5f0a27a42b453",
+   "contentLength": 165234,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/eb87c0162bc4093ecb093dd459eb8e19fbcefc8ca1fd16c4edd5f0a27a42b453",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/eb87c0162bc4093ecb093dd459eb8e19fbcefc8ca1fd16c4edd5f0a27a42b453"
+  },
+  "st-hi-toolkit": {
+   "requestedUrl": "https://standardstoolkit.k12.hi.us/",
+   "finalUrl": "https://standardstoolkit.k12.hi.us/",
+   "curlExit": 56,
+   "retrievedAtUtc": "2026-09-01T22:30:43Z",
+   "error": "curl: (56) CONNECT tunnel failed, response 502",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "st-ia-robots": {
+   "requestedUrl": "https://educate.iowa.gov/robots.txt",
+   "finalUrl": "https://educate.iowa.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:51Z",
+   "etag": "W/\"1788298089\"",
+   "lastModified": "Tue, 01 Sep 2026 21:28:09 GMT",
+   "contentSha256": "1da5c0fe7055b01e2f3feac0fcc8c7733599d5259e4eafa26be3ede6efa100b5",
+   "contentLength": 2050,
+   "mediaType": "text/plain; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/1da5c0fe7055b01e2f3feac0fcc8c7733599d5259e4eafa26be3ede6efa100b5",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1da5c0fe7055b01e2f3feac0fcc8c7733599d5259e4eafa26be3ede6efa100b5"
+  },
+  "st-ia-standards": {
+   "requestedUrl": "https://educate.iowa.gov/pk-12/standards",
+   "finalUrl": "https://educate.iowa.gov/pk-12/standards",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:51Z",
+   "lastModified": "Tue, 01 Sep 2026 19:30:46 GMT",
+   "contentSha256": "ffc14c0fb44e222acc1a28767a914ee18e6cd26997aa561af696a4971d6457fd",
+   "contentLength": 164279,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "© 2026 State of Iowa - Read our accessibility, data, privacy, and other policies .",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-ia-doe-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ffc14c0fb44e222acc1a28767a914ee18e6cd26997aa561af696a4971d6457fd",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ffc14c0fb44e222acc1a28767a914ee18e6cd26997aa561af696a4971d6457fd",
+   "notes": [
+    "Iowa Core standards page; policies linked, not fetched"
+   ]
+  },
+  "st-id-robots": {
+   "requestedUrl": "https://www.sde.idaho.gov/robots.txt",
+   "finalUrl": "https://www.sde.idaho.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:49Z",
+   "lastModified": "Tue, 01 Sep 2026 15:32:39 GMT",
+   "contentSha256": "56275776415dbbe78f0bd819a39a283bb5629ab1044bda6bf035ea5b32338811",
+   "contentLength": 491,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/56275776415dbbe78f0bd819a39a283bb5629ab1044bda6bf035ea5b32338811",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/56275776415dbbe78f0bd819a39a283bb5629ab1044bda6bf035ea5b32338811"
+  },
+  "st-id-standards": {
+   "requestedUrl": "https://www.sde.idaho.gov/academic/standards/",
+   "finalUrl": "https://www.sde.idaho.gov/about-us/departments/content-and-curriculum/idaho-content-standards/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:49Z",
+   "lastModified": "Tue, 01 Sep 2026 21:51:45 GMT",
+   "contentSha256": "ac2c56167f69a53eeeb2ec7797699535474c70162042d610137ea9ed8d73481f",
+   "contentLength": 180211,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-id-sde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ac2c56167f69a53eeeb2ec7797699535474c70162042d610137ea9ed8d73481f",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ac2c56167f69a53eeeb2ec7797699535474c70162042d610137ea9ed8d73481f",
+   "notes": [
+    "redirected to /about-us/departments/content-and-curriculum/idaho-content-standards/; lists ELA/Literacy, Mathematics, Science, Social Studies, Computer Science (K-8 computational thinking; 9-12 CS), Health, PE, World Languages; cites IDAPA 08.02.03.102; editions not dated on the page"
+   ]
+  },
+  "st-il-robots": {
+   "requestedUrl": "https://www.isbe.net/robots.txt",
+   "finalUrl": "https://www.isbe.net/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:50Z",
+   "etag": "\"{13BB3541-240C-4253-878F-57662C86B8C7},2618\"",
+   "lastModified": "Tue, 01 Sep 2026 11:12:21 GMT",
+   "contentSha256": "ed3a96184fb66bffa0db1fa9f1457a92750d3216626089055eec3b50c842010e",
+   "contentLength": 134,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ed3a96184fb66bffa0db1fa9f1457a92750d3216626089055eec3b50c842010e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ed3a96184fb66bffa0db1fa9f1457a92750d3216626089055eec3b50c842010e"
+  },
+  "st-il-standards": {
+   "requestedUrl": "https://www.isbe.net/Pages/Learning-Standards.aspx",
+   "finalUrl": "https://www.isbe.net/Pages/Learning-Standards.aspx",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:50Z",
+   "lastModified": "Tue, 01 Sep 2026 22:28:03 GMT",
+   "contentSha256": "888cef5fb9782154c965f13b6268566ff8f51553b25e708db11af03cf31c5b9d",
+   "contentLength": 141540,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-il-isbe-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/888cef5fb9782154c965f13b6268566ff8f51553b25e708db11af03cf31c5b9d",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/888cef5fb9782154c965f13b6268566ff8f51553b25e708db11af03cf31c5b9d",
+   "notes": [
+    "isbe.net Learning-Standards page (SharePoint); references the Revised IL Learning Standards for Social Science (2022 rollout); no copyright/licence statement found"
+   ]
+  },
+  "st-in-policies": {
+   "requestedUrl": "https://www.in.gov/core/policies.html",
+   "finalUrl": "https://www.in.gov/core/policies.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:50Z",
+   "contentSha256": "fec1c6eff79952640d08fd7a5cc340eebbd9615bab3d44a7da084c9d1ca30cf6",
+   "contentLength": 47300,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright © 2026 State of Indiana - All rights reserved. Recent Interactions Clear Interactions History Ask Indiana Read the Ask Indiana Terms & Conditions Close Ask AI",
+   "roles": [
+    "terms-page"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fec1c6eff79952640d08fd7a5cc340eebbd9615bab3d44a7da084c9d1ca30cf6",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fec1c6eff79952640d08fd7a5cc340eebbd9615bab3d44a7da084c9d1ca30cf6"
+  },
+  "st-in-robots": {
+   "requestedUrl": "https://www.in.gov/robots.txt",
+   "finalUrl": "https://www.in.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:51Z",
+   "etag": "W/dot:01ad78be-0742-42ec-8687-7e6412ca27ab:1788199436000:57",
+   "lastModified": "Mon, 31 Aug 2026 18:03:56 GMT",
+   "contentSha256": "742779b93a1cf23c6a0b5c43cb401d8df27e272f8dc83fcc8025e6494927129f",
+   "contentLength": 57,
+   "mediaType": "text/plain;charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/742779b93a1cf23c6a0b5c43cb401d8df27e272f8dc83fcc8025e6494927129f",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/742779b93a1cf23c6a0b5c43cb401d8df27e272f8dc83fcc8025e6494927129f"
+  },
+  "st-in-standards": {
+   "requestedUrl": "https://www.in.gov/doe/students/indiana-academic-standards/",
+   "finalUrl": "https://www.in.gov/doe/students/indiana-academic-standards/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:50Z",
+   "contentSha256": "4d19eb76aad9c536e2db0c4cf645c57050a77d094736f0c02d63a9861aa67e87",
+   "contentLength": 78241,
+   "mediaType": "text/html;charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright © 2026 State of Indiana - All rights reserved.",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-in-idoe-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4d19eb76aad9c536e2db0c4cf645c57050a77d094736f0c02d63a9861aa67e87",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4d19eb76aad9c536e2db0c4cf645c57050a77d094736f0c02d63a9861aa67e87",
+   "notes": [
+    "page lists Indiana Academic Standards editions: Mathematics (2023), Science & K-8 Computer Science (2023), Social Studies (2026), Personal Finance (2023), Fine Arts (2023), Health and Wellness (2023), Early Learning (2023); IN.gov policies page (retrieved) states 'Copyright © 2026 State of Indiana - All rights reserved.'"
+   ]
+  },
+  "st-ks-home": {
+   "requestedUrl": "https://www.ksde.gov/",
+   "finalUrl": "https://www.ksde.gov/",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:30:43Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "st-ks-robots": {
+   "requestedUrl": "https://www.ksde.gov/robots.txt",
+   "finalUrl": "https://www.ksde.gov/robots.txt",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:27:51Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "st-ks-standards": {
+   "requestedUrl": "https://www.ksde.gov/Agency/Division-of-Learning-Services/Career-Standards-and-Assessment-Services/CSAS-Home/Standards",
+   "finalUrl": "https://www.ksde.gov/Agency/Division-of-Learning-Services/Career-Standards-and-Assessment-Services/CSAS-Home/Standards",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:27:51Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "st-ky-robots": {
+   "requestedUrl": "https://kystandards.org/robots.txt",
+   "finalUrl": "https://kystandards.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:52Z",
+   "lastModified": "Tue, 01 Sep 2026 20:11:38 GMT",
+   "contentSha256": "56a009aef042825c03d1155055ee101a6992487244346c1cc522840d3195c6d8",
+   "contentLength": 131,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/56a009aef042825c03d1155055ee101a6992487244346c1cc522840d3195c6d8",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/56a009aef042825c03d1155055ee101a6992487244346c1cc522840d3195c6d8"
+  },
+  "st-ky-standards": {
+   "requestedUrl": "https://kystandards.org/",
+   "finalUrl": "https://kystandards.org/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:52Z",
+   "lastModified": "Tue, 01 Sep 2026 22:27:52 GMT",
+   "contentSha256": "df2e1683a67735acf4a2c8265db71929cb78a158121f0cf29d2acb72ee5867fa",
+   "contentLength": 112888,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "© Copyright | All Rights Reserved | Kentucky Department of Education PRIVACY | SECURITY | DISCLAIMER | ACCESSIBILITY | LANGUAGES Page load link Notice The following grade 5 health standard does not al",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-ky-kde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/df2e1683a67735acf4a2c8265db71929cb78a158121f0cf29d2acb72ee5867fa",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/df2e1683a67735acf4a2c8265db71929cb78a158121f0cf29d2acb72ee5867fa",
+   "notes": [
+    "kystandards.org (KDE standards site)"
+   ]
+  },
+  "st-la-robots": {
+   "requestedUrl": "https://doe.louisiana.gov/robots.txt",
+   "finalUrl": "https://doe.louisiana.gov/robots.txt",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:53Z",
+   "contentSha256": "c2f6ded54dffa1c78d21b25046fa77197be607b9dd05ad299eba7db94df4788c",
+   "contentLength": 137970,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c2f6ded54dffa1c78d21b25046fa77197be607b9dd05ad299eba7db94df4788c",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c2f6ded54dffa1c78d21b25046fa77197be607b9dd05ad299eba7db94df4788c"
+  },
+  "st-la-standards": {
+   "requestedUrl": "https://doe.louisiana.gov/academics/academic-standards",
+   "finalUrl": "https://doe.louisiana.gov/school-system-leaders/academic-strategy/louisiana-student-standards",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:53Z",
+   "contentSha256": "41ed212ec5f4a10f864eb4b83d633595f898112faf9a0aea0705c8a2897e9127",
+   "contentLength": 183082,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "r Computer Science K-12 Louisiana Student Standards for ELA K-12 Louisiana Student Standards for ELA (Spanish Translation) K-12 Louisiana Student Standards for Math K-12 Louisiana Student Standards for Math (Spanish Translation) K-12 Louisiana Student Standards for Science K-12 Louisiana Student Sta",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-la-ldoe-standards-portal",
+    "translation-evidence"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/41ed212ec5f4a10f864eb4b83d633595f898112faf9a0aea0705c8a2897e9127",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/41ed212ec5f4a10f864eb4b83d633595f898112faf9a0aea0705c8a2897e9127",
+   "notes": [
+    "redirected to doe.louisiana.gov/school-system-leaders/academic-strategy/louisiana-student-standards; robots.txt HTTP 404",
+    "doe.louisiana.gov academic-standards page lists official 'K-12 Louisiana Student Standards for ELA (Spanish Translation)' and '... Math (Spanish Translation)' PDFs (HEAD-checked only, see headOnlyAssets) — official translated editions exist; not carded in this wave"
+   ]
+  },
+  "st-ma-legal": {
+   "requestedUrl": "https://www.doe.mass.edu/legal.html",
+   "finalUrl": "https://www.doe.mass.edu/404error.aspx?aspxerrorpath=/legal.html",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:54Z",
+   "contentSha256": "e20e968b839e4a634bf7ac54e459956c69ed98ff3d12233c6feb3e6ce6395f17",
+   "contentLength": 40972,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e20e968b839e4a634bf7ac54e459956c69ed98ff3d12233c6feb3e6ce6395f17",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e20e968b839e4a634bf7ac54e459956c69ed98ff3d12233c6feb3e6ce6395f17"
+  },
+  "st-ma-legal-2": {
+   "requestedUrl": "https://www.doe.mass.edu/legal/",
+   "finalUrl": "https://www.doe.mass.edu/legal/",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:30:59Z",
+   "contentSha256": "7f4889b6a43ff6334716844d0fc9c736ace79e3fdf227d1fcc3decde9e2c16ee",
+   "contentLength": 41021,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7f4889b6a43ff6334716844d0fc9c736ace79e3fdf227d1fcc3decde9e2c16ee",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7f4889b6a43ff6334716844d0fc9c736ace79e3fdf227d1fcc3decde9e2c16ee"
+  },
+  "st-ma-robots": {
+   "requestedUrl": "https://www.doe.mass.edu/robots.txt",
+   "finalUrl": "https://www.doe.mass.edu/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:55Z",
+   "etag": "\"0e064e662cdd91:0\"",
+   "lastModified": "Sat, 12 Aug 2023 21:21:04 GMT",
+   "contentSha256": "fc1311357005140e0246710621c3bb347aa9d858a4bade0bf0046506ea607da6",
+   "contentLength": 872,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fc1311357005140e0246710621c3bb347aa9d858a4bade0bf0046506ea607da6",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fc1311357005140e0246710621c3bb347aa9d858a4bade0bf0046506ea607da6"
+  },
+  "st-ma-standards": {
+   "requestedUrl": "https://www.doe.mass.edu/frameworks/current.html",
+   "finalUrl": "https://www.doe.mass.edu/frameworks/current.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:54Z",
+   "contentSha256": "184628bc4b0226405b693bec538d89364d1b89d180296941c9e6762bd3cf7fc3",
+   "contentLength": 48429,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-ma-dese-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/184628bc4b0226405b693bec538d89364d1b89d180296941c9e6762bd3cf7fc3",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/184628bc4b0226405b693bec538d89364d1b89d180296941c9e6762bd3cf7fc3",
+   "notes": [
+    "doe.mass.edu/frameworks/current.html retrieved; /legal.html and /legal/ HTTP 404; no copyright/licence statement found on the frameworks page"
+   ]
+  },
+  "st-md-dcaa": {
+   "requestedUrl": "https://marylandpublicschools.org/about/Pages/DCAA/index.aspx",
+   "finalUrl": "https://marylandpublicschools.org/about/Pages/DCAA/index.aspx",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:30:44Z",
+   "contentSha256": "205c7c10237567d37657d137ac756af93fb9c6eb31ab1100be5ea9e7e3d0e081",
+   "contentLength": 1636,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/205c7c10237567d37657d137ac756af93fb9c6eb31ab1100be5ea9e7e3d0e081",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/205c7c10237567d37657d137ac756af93fb9c6eb31ab1100be5ea9e7e3d0e081"
+  },
+  "st-md-home": {
+   "requestedUrl": "https://marylandpublicschools.org/",
+   "finalUrl": "https://marylandpublicschools.org/Pages/Default.aspx",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:30:44Z",
+   "lastModified": "Tue, 01 Sep 2026 22:33:12 GMT",
+   "contentSha256": "ba70d01633f1472c136b09ffeeb2c8ff47c6b574c1accca4bbfe8c1fc5ce5f40",
+   "contentLength": 97986,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "© 2026 Maryland State Department of Education Contact Us Terms of Use Privacy Accessibility Non-Discrimination Statement Non-Discrimination in Education Select Language English Amharic Arabic Bengali",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-md-msde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ba70d01633f1472c136b09ffeeb2c8ff47c6b574c1accca4bbfe8c1fc5ce5f40",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ba70d01633f1472c136b09ffeeb2c8ff47c6b574c1accca4bbfe8c1fc5ce5f40",
+   "notes": [
+    "DCAA standards pages HTTP 404 (two URLs); MSDE home retrieved; Terms of Use linked, not fetched"
+   ]
+  },
+  "st-md-robots": {
+   "requestedUrl": "https://marylandpublicschools.org/robots.txt",
+   "finalUrl": "https://marylandpublicschools.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:54Z",
+   "contentSha256": "0fd70754c6376d09de4283c75229a20dcdf7b85b1eb70b837df7028010e9c683",
+   "contentLength": 1977,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/0fd70754c6376d09de4283c75229a20dcdf7b85b1eb70b837df7028010e9c683",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/0fd70754c6376d09de4283c75229a20dcdf7b85b1eb70b837df7028010e9c683"
+  },
+  "st-md-standards": {
+   "requestedUrl": "https://marylandpublicschools.org/about/Pages/DCAA/Standards.aspx",
+   "finalUrl": "https://marylandpublicschools.org/about/Pages/DCAA/Standards.aspx",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:54Z",
+   "contentSha256": "1b6d1888f071d300a2dac58cba9569405a0e5d18e152cf06b9fc1665cc2ba158",
+   "contentLength": 1640,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/1b6d1888f071d300a2dac58cba9569405a0e5d18e152cf06b9fc1665cc2ba158",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1b6d1888f071d300a2dac58cba9569405a0e5d18e152cf06b9fc1665cc2ba158"
+  },
+  "st-me-learning": {
+   "requestedUrl": "https://www.maine.gov/doe/learning",
+   "finalUrl": "https://www.maine.gov/doe/learning",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:30:43Z",
+   "etag": "\"1788274008\"",
+   "lastModified": "Tue, 01 Sep 2026 14:46:48 GMT",
+   "contentSha256": "16c1934550575a1ba9b4f8326a7587cf682fe9230e075b2950aeac6dfe47e942",
+   "contentLength": 56319,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright © 2026 All rights reserved. Maine.gov Site Policies Links to organizations and resources are for reference and information only and do not imply endorsement by the Maine Department of Educat",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-me-doe-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/16c1934550575a1ba9b4f8326a7587cf682fe9230e075b2950aeac6dfe47e942",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/16c1934550575a1ba9b4f8326a7587cf682fe9230e075b2950aeac6dfe47e942",
+   "notes": [
+    "/doe/learning/content HTTP 404; /doe/learning retrieved"
+   ]
+  },
+  "st-me-robots": {
+   "requestedUrl": "https://www.maine.gov/robots.txt",
+   "finalUrl": "https://www.maine.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:54Z",
+   "etag": "\"9e0-5e08b5982823f\"",
+   "lastModified": "Fri, 03 Jun 2022 13:46:30 GMT",
+   "contentSha256": "1a2af05a486596db1a4cbf39eee941d3ad6c31aed66ef9f1654525f37cf2fbd3",
+   "contentLength": 2528,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/1a2af05a486596db1a4cbf39eee941d3ad6c31aed66ef9f1654525f37cf2fbd3",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1a2af05a486596db1a4cbf39eee941d3ad6c31aed66ef9f1654525f37cf2fbd3"
+  },
+  "st-me-standards": {
+   "requestedUrl": "https://www.maine.gov/doe/learning/content",
+   "finalUrl": "https://www.maine.gov/doe/learning/content",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:53Z",
+   "etag": "\"1788301674\"",
+   "lastModified": "Tue, 01 Sep 2026 22:27:54 GMT",
+   "contentSha256": "a992e9254500e867bde595678f9e939a0551fcf8a3957aab24e9fa5be8dc1a57",
+   "contentLength": 46155,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a992e9254500e867bde595678f9e939a0551fcf8a3957aab24e9fa5be8dc1a57",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a992e9254500e867bde595678f9e939a0551fcf8a3957aab24e9fa5be8dc1a57"
+  },
+  "st-mi-policies": {
+   "requestedUrl": "https://www.michigan.gov/policies",
+   "finalUrl": "https://www.michigan.gov/policies",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:55Z",
+   "contentSha256": "fb256cdfee614c9f83196ae62119d2fd870aaa5c85ff642cf0e8cf43d5f4fa3a",
+   "contentLength": 378,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fb256cdfee614c9f83196ae62119d2fd870aaa5c85ff642cf0e8cf43d5f4fa3a",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fb256cdfee614c9f83196ae62119d2fd870aaa5c85ff642cf0e8cf43d5f4fa3a"
+  },
+  "st-mi-robots": {
+   "requestedUrl": "https://www.michigan.gov/robots.txt",
+   "finalUrl": "https://www.michigan.gov/robots.txt",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:55Z",
+   "contentSha256": "e09d6323258a82f1bf3cd8edb690aa1929568c75973335a1ed31a52ffb3e287f",
+   "contentLength": 384,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e09d6323258a82f1bf3cd8edb690aa1929568c75973335a1ed31a52ffb3e287f",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e09d6323258a82f1bf3cd8edb690aa1929568c75973335a1ed31a52ffb3e287f"
+  },
+  "st-mi-standards": {
+   "requestedUrl": "https://www.michigan.gov/mde/services/academic-standards",
+   "finalUrl": "https://www.michigan.gov/mde/services/academic-standards",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:55Z",
+   "contentSha256": "545a8f574e0ee5d52d927d61decd5d7d204ff56313dad4beb083433e42edda71",
+   "contentLength": 413,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-mi-mde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/545a8f574e0ee5d52d927d61decd5d7d204ff56313dad4beb083433e42edda71",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/545a8f574e0ee5d52d927d61decd5d7d204ff56313dad4beb083433e42edda71",
+   "notes": [
+    "michigan.gov answered HTTP 403 for the standards page, the policies page and robots.txt"
+   ]
+  },
+  "st-mn-robots": {
+   "requestedUrl": "https://education.mn.gov/robots.txt",
+   "finalUrl": "https://education.mn.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:56Z",
+   "etag": "\"6c-604c7b63110ee\"",
+   "lastModified": "Thu, 07 Sep 2023 16:54:21 GMT",
+   "contentSha256": "ca92ab6436d7c6290f481218e393452d88b4bfeef9e58cf66743dc64c2120249",
+   "contentLength": 108,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ca92ab6436d7c6290f481218e393452d88b4bfeef9e58cf66743dc64c2120249",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ca92ab6436d7c6290f481218e393452d88b4bfeef9e58cf66743dc64c2120249"
+  },
+  "st-mn-standards": {
+   "requestedUrl": "https://education.mn.gov/MDE/dse/stds/",
+   "finalUrl": "https://education.mn.gov/MDE/dse/stds/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:55Z",
+   "contentSha256": "daed9454924fb0502e766fc4c5d97237f283526e227a8ded51c817d8420cded4",
+   "contentLength": 118358,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-mn-mde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/daed9454924fb0502e766fc4c5d97237f283526e227a8ded51c817d8420cded4",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/daed9454924fb0502e766fc4c5d97237f283526e227a8ded51c817d8420cded4",
+   "notes": [
+    "education.mn.gov answered HTTP 200 with a Radware bot-challenge loader page (108 characters of text) — standards page effectively UNRETRIEVED"
+   ]
+  },
+  "st-mo-robots": {
+   "requestedUrl": "https://dese.mo.gov/robots.txt",
+   "finalUrl": "https://dese.mo.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:57Z",
+   "etag": "\"1787950113\"",
+   "lastModified": "Fri, 28 Aug 2026 20:48:33 GMT",
+   "contentSha256": "6c7562183b5dd492acd49172ae8df6e628d3d6b8b0f6cc16e103700fe364c3ab",
+   "contentLength": 1635,
+   "mediaType": "text/plain; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/6c7562183b5dd492acd49172ae8df6e628d3d6b8b0f6cc16e103700fe364c3ab",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6c7562183b5dd492acd49172ae8df6e628d3d6b8b0f6cc16e103700fe364c3ab"
+  },
+  "st-mo-standards": {
+   "requestedUrl": "https://dese.mo.gov/college-career-readiness/curriculum/missouri-learning-standards",
+   "finalUrl": "https://dese.mo.gov/college-career-readiness/curriculum/missouri-learning-standards",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:56Z",
+   "etag": "W/\"1788300486\"",
+   "lastModified": "Tue, 01 Sep 2026 22:08:06 GMT",
+   "contentSha256": "0718a514cafdbad6608848f237f98ad2f375f0ba1cf2aa364130ebd50039108f",
+   "contentLength": 86204,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-mo-dese-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/0718a514cafdbad6608848f237f98ad2f375f0ba1cf2aa364130ebd50039108f",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/0718a514cafdbad6608848f237f98ad2f375f0ba1cf2aa364130ebd50039108f",
+   "notes": [
+    "page: Show-Me Standards adopted January 1996; Missouri Learning Standards grade-level expectations; Computer Science standards approved by the State Board on May 14, 2019; Personal Finance crosswalk 2016/2017"
+   ]
+  },
+  "st-ms-home": {
+   "requestedUrl": "https://www.mdek12.org/",
+   "finalUrl": "https://www.mdek12.org/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:30:44Z",
+   "contentSha256": "fc4e0e13f980076a40cd77d6d723b391e364abd55f85cd0784263f53a1f1c647",
+   "contentLength": 92825,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright 2026",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-ms-mde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fc4e0e13f980076a40cd77d6d723b391e364abd55f85cd0784263f53a1f1c647",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fc4e0e13f980076a40cd77d6d723b391e364abd55f85cd0784263f53a1f1c647",
+   "notes": [
+    "CCR standards page redirected to http://mdek12.org (HTTP 502); MDE home retrieved; robots.txt HTTP 404"
+   ]
+  },
+  "st-ms-robots": {
+   "requestedUrl": "https://www.mdek12.org/robots.txt",
+   "finalUrl": "https://www.mdek12.org/robots.txt",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:56Z",
+   "contentSha256": "55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0",
+   "contentLength": 146,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0"
+  },
+  "st-ms-standards": {
+   "requestedUrl": "https://www.mdek12.org/OAE/college-and-career-readiness-standards",
+   "finalUrl": "http://mdek12.org/OAE/college-and-career-readiness-standards/",
+   "httpStatus": 502,
+   "retrievedAtUtc": "2026-09-01T22:27:56Z",
+   "contentSha256": "40c2149635ede9666f001c9d9135b0b4bf649986459e1c4c52e2c65e79f29d7d",
+   "contentLength": 183,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/40c2149635ede9666f001c9d9135b0b4bf649986459e1c4c52e2c65e79f29d7d",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/40c2149635ede9666f001c9d9135b0b4bf649986459e1c4c52e2c65e79f29d7d"
+  },
+  "st-mt-robots": {
+   "requestedUrl": "https://opi.mt.gov/robots.txt",
+   "finalUrl": "https://opi.mt.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:57Z",
+   "etag": "\"a0d92a353030dd1:0\"",
+   "lastModified": "Wed, 19 Aug 2026 23:12:29 GMT",
+   "contentSha256": "e4dd04f539b4d8c6ccd6e7a46d6aca1577d862abc8c96f708588a32c62f54d87",
+   "contentLength": 144,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e4dd04f539b4d8c6ccd6e7a46d6aca1577d862abc8c96f708588a32c62f54d87",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e4dd04f539b4d8c6ccd6e7a46d6aca1577d862abc8c96f708588a32c62f54d87"
+  },
+  "st-mt-standards": {
+   "requestedUrl": "https://opi.mt.gov/Educators/Teaching-Learning/K-12-Content-Standards",
+   "finalUrl": "https://opi.mt.gov/Educators/Teaching-Learning/K-12-Content-Standards/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:57Z",
+   "etag": "\"b88c7dd62f30dd1:0\"",
+   "lastModified": "Wed, 19 Aug 2026 23:09:51 GMT",
+   "contentSha256": "2d6d7d6810a7336f23404693bafd906c892224137fd870100c285a6d7b0b2e94",
+   "contentLength": 80544,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-mt-opi-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2d6d7d6810a7336f23404693bafd906c892224137fd870100c285a6d7b0b2e94",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2d6d7d6810a7336f23404693bafd906c892224137fd870100c285a6d7b0b2e94",
+   "notes": [
+    "K-12 Content Standards page; financial-literacy graduation requirement (press release January 2023)"
+   ]
+  },
+  "st-nc-robots": {
+   "requestedUrl": "https://www.dpi.nc.gov/robots.txt",
+   "finalUrl": "https://www.dpi.nc.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:05Z",
+   "etag": "\"1787874443:dtagent10343260715123811lUIV\"",
+   "lastModified": "Thu, 27 Aug 2026 23:47:22 GMT",
+   "contentSha256": "d8c9b3bbc32812ae6261cf6e2d621fa9e1beb9c6934f6123e28d390fc313aaae",
+   "contentLength": 1690,
+   "mediaType": "text/plain; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d8c9b3bbc32812ae6261cf6e2d621fa9e1beb9c6934f6123e28d390fc313aaae",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d8c9b3bbc32812ae6261cf6e2d621fa9e1beb9c6934f6123e28d390fc313aaae"
+  },
+  "st-nc-standards": {
+   "requestedUrl": "https://www.dpi.nc.gov/districts-schools/classroom-resources/academic-standards",
+   "finalUrl": "https://www.dpi.nc.gov/districts-schools/classroom-resources/office-teaching-and-learning",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:04Z",
+   "etag": "\"1788294535:dtagent10343260715123811lUIV\"",
+   "lastModified": "Tue, 01 Sep 2026 20:28:54 GMT",
+   "contentSha256": "d01e68db93187a966490d25d21d6b508e26e8a667b9079999c3e02c6591a870e",
+   "contentLength": 180954,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-nc-ncdpi-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d01e68db93187a966490d25d21d6b508e26e8a667b9079999c3e02c6591a870e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d01e68db93187a966490d25d21d6b508e26e8a667b9079999c3e02c6591a870e",
+   "notes": [
+    "redirected to the Office of Teaching and Learning page; states the adopted 2026 ELA Standard Course of Study K-12; 'Disclaimer & Terms of Use' linked, not fetched"
+   ]
+  },
+  "st-nd-robots": {
+   "requestedUrl": "https://www.nd.gov/robots.txt",
+   "finalUrl": "https://www.nd.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:07Z",
+   "etag": "\"7d5-6508ae0120505\"",
+   "lastModified": "Tue, 28 Apr 2026 20:14:15 GMT",
+   "contentSha256": "17f7b0b22f4a02e7b9d4b252bf47b78870c738d7f35dcfdb043b02470e347603",
+   "contentLength": 2005,
+   "mediaType": "text/plain; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/17f7b0b22f4a02e7b9d4b252bf47b78870c738d7f35dcfdb043b02470e347603",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/17f7b0b22f4a02e7b9d4b252bf47b78870c738d7f35dcfdb043b02470e347603"
+  },
+  "st-nd-standards": {
+   "requestedUrl": "https://www.nd.gov/dpi/districtsschools/academic-support/nd-content-standards",
+   "finalUrl": "https://www.nd.gov/dpi/districtsschools/academic-support/nd-content-standards",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:28:06Z",
+   "etag": "\"1788301686\"",
+   "lastModified": "Tue, 01 Sep 2026 22:28:06 GMT",
+   "contentSha256": "c25b252f7de3e17fa3694cf2cd1deb9311be60cc615c0cfad960e57afd7ffad6",
+   "contentLength": 226220,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c25b252f7de3e17fa3694cf2cd1deb9311be60cc615c0cfad960e57afd7ffad6",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c25b252f7de3e17fa3694cf2cd1deb9311be60cc615c0cfad960e57afd7ffad6"
+  },
+  "st-nd-standards-2": {
+   "requestedUrl": "https://www.nd.gov/dpi/education-programs/academic-support/nd-content-standards",
+   "finalUrl": "https://www.nd.gov/dpi/education-programs/academic-support/nd-content-standards",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:30:46Z",
+   "etag": "\"1788301847\"",
+   "lastModified": "Tue, 01 Sep 2026 22:30:47 GMT",
+   "contentSha256": "7de95c9804d790a87f88d96d43aeb286987df439cc2728f200ec342eb0c1737e",
+   "contentLength": 226226,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-nd-dpi-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7de95c9804d790a87f88d96d43aeb286987df439cc2728f200ec342eb0c1737e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7de95c9804d790a87f88d96d43aeb286987df439cc2728f200ec342eb0c1737e",
+   "notes": [
+    "both content-standards URLs answered HTTP 404 (nd.gov 404 page still lists subject areas)"
+   ]
+  },
+  "st-ne-robots": {
+   "requestedUrl": "https://www.education.ne.gov/robots.txt",
+   "finalUrl": "https://www.education.ne.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:58Z",
+   "contentSha256": "4ba03a51dba6ef0fb91f269498d6273aa21f8000f121ac31dc813efefc3d3c5e",
+   "contentLength": 494,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4ba03a51dba6ef0fb91f269498d6273aa21f8000f121ac31dc813efefc3d3c5e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4ba03a51dba6ef0fb91f269498d6273aa21f8000f121ac31dc813efefc3d3c5e"
+  },
+  "st-ne-standards": {
+   "requestedUrl": "https://www.education.ne.gov/contentareastandards/",
+   "finalUrl": "https://www.education.ne.gov/contentareastandards/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:58Z",
+   "contentSha256": "73ccf932382fc44bee9a0754b95ae8b9c7c5158cab1652095681df98dfbdb0be",
+   "contentLength": 87337,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-ne-nde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/73ccf932382fc44bee9a0754b95ae8b9c7c5158cab1652095681df98dfbdb0be",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/73ccf932382fc44bee9a0754b95ae8b9c7c5158cab1652095681df98dfbdb0be",
+   "notes": [
+    "page cites Nebraska Revised Statute 79-760.01 (reading, writing, mathematics, science, social studies mandated); CTE standards on a five-year revision cycle"
+   ]
+  },
+  "st-nh-robots": {
+   "requestedUrl": "https://www.education.nh.gov/robots.txt",
+   "finalUrl": "https://www.education.nh.gov/robots.txt",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:28:00Z",
+   "contentSha256": "d940d3c23d65743d8c372889025c265ac9f748b0ee49cb68ba0bcce8c41a7e85",
+   "contentLength": 392,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d940d3c23d65743d8c372889025c265ac9f748b0ee49cb68ba0bcce8c41a7e85",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d940d3c23d65743d8c372889025c265ac9f748b0ee49cb68ba0bcce8c41a7e85"
+  },
+  "st-nh-standards": {
+   "requestedUrl": "https://www.education.nh.gov/who-we-are/division-of-learner-support/bureau-of-instructional-support/academic-standards",
+   "finalUrl": "https://www.education.nh.gov/who-we-are/division-of-learner-support/bureau-of-instructional-support/academic-standards",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:28:00Z",
+   "contentSha256": "ebcf5f9d116c732fa6293728c13872d113bc4e142f7e4d6821cf5a99c51290b1",
+   "contentLength": 515,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-nh-doe-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ebcf5f9d116c732fa6293728c13872d113bc4e142f7e4d6821cf5a99c51290b1",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ebcf5f9d116c732fa6293728c13872d113bc4e142f7e4d6821cf5a99c51290b1",
+   "notes": [
+    "education.nh.gov answered HTTP 403 for the standards page and robots.txt"
+   ]
+  },
+  "st-nj-legal": {
+   "requestedUrl": "https://www.nj.gov/nj/legal.html",
+   "finalUrl": "https://www.nj.gov/nj/legal.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:00Z",
+   "etag": "\"3f1-687e2fe8\"",
+   "lastModified": "Mon, 21 Jul 2025 12:17:44 GMT",
+   "contentSha256": "bf620b5f633c20d3e1f251b990dd06c8b3e9946504d50fed22907a42f5516519",
+   "contentLength": 1221,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/bf620b5f633c20d3e1f251b990dd06c8b3e9946504d50fed22907a42f5516519",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/bf620b5f633c20d3e1f251b990dd06c8b3e9946504d50fed22907a42f5516519"
+  },
+  "st-nj-robots": {
+   "requestedUrl": "https://www.nj.gov/robots.txt",
+   "finalUrl": "https://www.nj.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:00Z",
+   "etag": "\"179-6a32c9fe\"",
+   "lastModified": "Wed, 17 Jun 2026 16:23:26 GMT",
+   "contentSha256": "ff9ce81f5dd01928fdffd1cca9176678f1d15d1671f6ee5658a063d5d234a421",
+   "contentLength": 377,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ff9ce81f5dd01928fdffd1cca9176678f1d15d1671f6ee5658a063d5d234a421",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ff9ce81f5dd01928fdffd1cca9176678f1d15d1671f6ee5658a063d5d234a421"
+  },
+  "st-nj-standards": {
+   "requestedUrl": "https://www.nj.gov/education/standards/",
+   "finalUrl": "https://www.nj.gov/education/standards/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:00Z",
+   "contentSha256": "8b0f424af63946794ec40d611c8bf8c9a4f96b7f5eb79be824a071dab28bcc53",
+   "contentLength": 37073,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright © State of New Jersey, 1996- Department of Education PO Box 500, Trenton, NJ 08625-0500, (609)376-3500 --> Back to top",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-nj-njdoe-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8b0f424af63946794ec40d611c8bf8c9a4f96b7f5eb79be824a071dab28bcc53",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8b0f424af63946794ec40d611c8bf8c9a4f96b7f5eb79be824a071dab28bcc53",
+   "notes": [
+    "nj.gov/education/standards/ retrieved; nj.gov/nj/legal.html is a script-driven redirect stub"
+   ]
+  },
+  "st-nm-ped": {
+   "requestedUrl": "https://web.ped.nm.gov/",
+   "finalUrl": "https://web.ped.nm.gov/",
+   "httpStatus": 202,
+   "retrievedAtUtc": "2026-09-01T22:30:45Z",
+   "contentSha256": "3968c4d3b0f6cab4e2e37044d06b75cbbcd8990f97a585ffb2a429f8c2a32ab5",
+   "contentLength": 169,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3968c4d3b0f6cab4e2e37044d06b75cbbcd8990f97a585ffb2a429f8c2a32ab5",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3968c4d3b0f6cab4e2e37044d06b75cbbcd8990f97a585ffb2a429f8c2a32ab5"
+  },
+  "st-nm-robots": {
+   "requestedUrl": "https://webnew.ped.state.nm.us/robots.txt",
+   "finalUrl": "https://webnew.ped.state.nm.us/robots.txt",
+   "curlExit": 35,
+   "retrievedAtUtc": "2026-09-01T22:28:01Z",
+   "error": "curl: (35) Recv failure: Connection reset by peer",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "st-nm-standards": {
+   "requestedUrl": "https://webnew.ped.state.nm.us/bureaus/instructional-materials/new-mexico-content-standards/",
+   "finalUrl": "https://webnew.ped.state.nm.us/bureaus/instructional-materials/new-mexico-content-standards/",
+   "curlExit": 56,
+   "retrievedAtUtc": "2026-09-01T22:28:00Z",
+   "error": "curl: (56) CONNECT tunnel failed, response 502",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "st-nm-standards-2": {
+   "requestedUrl": "https://web.ped.nm.gov/bureaus/instructional-materials/new-mexico-content-standards/",
+   "finalUrl": "https://web.ped.nm.gov/bureaus/instructional-materials/new-mexico-content-standards/",
+   "httpStatus": 202,
+   "retrievedAtUtc": "2026-09-01T22:30:45Z",
+   "contentSha256": "d7a2bffec26dff5311559aa847b00682b5a6ef441add080c96c8242f144c3d81",
+   "contentLength": 236,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-nm-ped-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d7a2bffec26dff5311559aa847b00682b5a6ef441add080c96c8242f144c3d81",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d7a2bffec26dff5311559aa847b00682b5a6ef441add080c96c8242f144c3d81",
+   "notes": [
+    "webnew.ped.state.nm.us failed TLS verification through the proxy; web.ped.nm.gov answered HTTP 202 with a bot-challenge page (236 bytes) — content standards page effectively UNRETRIEVED"
+   ]
+  },
+  "st-nv-robots": {
+   "requestedUrl": "https://doe.nv.gov/robots.txt",
+   "finalUrl": "https://doe.nv.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:59Z",
+   "etag": "\"89495427\"",
+   "lastModified": "Tue, 01 Sep 2026 16:48:13 GMT",
+   "contentSha256": "7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431",
+   "contentLength": 248438,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431"
+  },
+  "st-nv-standards": {
+   "requestedUrl": "https://doe.nv.gov/Standards_Instructional_Support/Nevada_Academic_Standards/",
+   "finalUrl": "https://doe.nv.gov/Standards_Instructional_Support/Nevada_Academic_Standards/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:59Z",
+   "etag": "\"89495427\"",
+   "lastModified": "Tue, 01 Sep 2026 16:48:13 GMT",
+   "contentSha256": "7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431",
+   "contentLength": 248438,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "©2023 State of Nevada All Rights Reserved Version 4.0 Instagram Facebook Twitter Youtube Linkedin search instagram facebook linkedin twitter youtube Combined Shape menu Instagram_logo_2016 linkedin-ap",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-nv-nde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431",
+   "notes": [
+    "robots.txt request redirected to the standards page itself (HTML), so crawl permissions are unverified"
+   ]
+  },
+  "st-ny-home": {
+   "requestedUrl": "https://www.nysed.gov/",
+   "finalUrl": "https://www.nysed.gov/",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:30:46Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "st-ny-robots": {
+   "requestedUrl": "https://www.nysed.gov/robots.txt",
+   "finalUrl": "https://www.nysed.gov/robots.txt",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:28:04Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "st-ny-standards": {
+   "requestedUrl": "https://www.nysed.gov/curriculum-instruction/learning-standards",
+   "finalUrl": "https://www.nysed.gov/curriculum-instruction/learning-standards",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:28:04Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "st-ny-standards-2": {
+   "requestedUrl": "https://www.nysed.gov/standards-instruction/learning-standards",
+   "finalUrl": "https://www.nysed.gov/standards-instruction/learning-standards",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:30:46Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "st-ny-terms": {
+   "requestedUrl": "https://www.nysed.gov/terms-use",
+   "finalUrl": "https://www.nysed.gov/terms-use",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:28:04Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "st-oh-robots": {
+   "requestedUrl": "https://education.ohio.gov/robots.txt",
+   "finalUrl": "https://education.ohio.gov/robots.txt",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:28:08Z",
+   "contentSha256": "ac05bd02976bad6d42b6c883d31bb160936fa4ba5dc049060d765a3bd487a1a5",
+   "contentLength": 25544,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ac05bd02976bad6d42b6c883d31bb160936fa4ba5dc049060d765a3bd487a1a5",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ac05bd02976bad6d42b6c883d31bb160936fa4ba5dc049060d765a3bd487a1a5"
+  },
+  "st-oh-standards": {
+   "requestedUrl": "https://education.ohio.gov/Topics/Learning-in-Ohio/OLS-Graphic-Sections/Learning-Standards",
+   "finalUrl": "https://education.ohio.gov/Topics/Learning-in-Ohio/OLS-Graphic-Sections/Learning-Standards",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:07Z",
+   "contentSha256": "19a540e895c7b8e21034db315f0d9c311d195e47f3f09be81c574c32f289f4d5",
+   "contentLength": 28878,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-oh-ode-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/19a540e895c7b8e21034db315f0d9c311d195e47f3f09be81c574c32f289f4d5",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/19a540e895c7b8e21034db315f0d9c311d195e47f3f09be81c574c32f289f4d5",
+   "notes": [
+    "Learning Standards page retrieved; robots.txt HTTP 404"
+   ]
+  },
+  "st-ok-robots": {
+   "requestedUrl": "https://sde.ok.gov/robots.txt",
+   "finalUrl": "https://oklahoma.gov/education.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:09Z",
+   "etag": "\"2645a-65a72a75a88df\"",
+   "lastModified": "Tue, 01 Sep 2026 21:32:20 GMT",
+   "contentSha256": "6139495944983348bc99f3d718cca05c21691f42f5187ec043316d0316c9e02c",
+   "contentLength": 156748,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/6139495944983348bc99f3d718cca05c21691f42f5187ec043316d0316c9e02c",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6139495944983348bc99f3d718cca05c21691f42f5187ec043316d0316c9e02c"
+  },
+  "st-ok-standards": {
+   "requestedUrl": "https://sde.ok.gov/oklahoma-academic-standards",
+   "finalUrl": "https://oklahoma.gov/education.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:08Z",
+   "etag": "\"2645a-65a72a75a88df\"",
+   "lastModified": "Tue, 01 Sep 2026 21:32:20 GMT",
+   "contentSha256": "6139495944983348bc99f3d718cca05c21691f42f5187ec043316d0316c9e02c",
+   "contentLength": 156748,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright © State of Oklahoma",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-ok-osde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/6139495944983348bc99f3d718cca05c21691f42f5187ec043316d0316c9e02c",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6139495944983348bc99f3d718cca05c21691f42f5187ec043316d0316c9e02c",
+   "notes": [
+    "sde.ok.gov/oklahoma-academic-standards redirected to the generic oklahoma.gov/education.html; the standards service page answered HTTP 404"
+   ]
+  },
+  "st-ok-standards-2": {
+   "requestedUrl": "https://oklahoma.gov/education/services/oklahoma-academic-standards.html",
+   "finalUrl": "https://oklahoma.gov/education/services/oklahoma-academic-standards.html",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:30:57Z",
+   "contentSha256": "f7f695e8b8ac51f41c12c44b3abe84a54da280613d3414ad460f5b2fb11cf012",
+   "contentLength": 761,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f7f695e8b8ac51f41c12c44b3abe84a54da280613d3414ad460f5b2fb11cf012",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f7f695e8b8ac51f41c12c44b3abe84a54da280613d3414ad460f5b2fb11cf012"
+  },
+  "st-or-robots": {
+   "requestedUrl": "https://www.oregon.gov/robots.txt",
+   "finalUrl": "https://www.oregon.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:11Z",
+   "etag": "\"{40755D10-5E1B-4896-B820-A5B92A49CCD6},35\"",
+   "lastModified": "Thu, 04 Dec 2025 16:15:10 GMT",
+   "contentSha256": "2ef1edea8e98db2a4acc9dab9163437dde690b60f4ac19954ea6260e62672683",
+   "contentLength": 7989,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2ef1edea8e98db2a4acc9dab9163437dde690b60f4ac19954ea6260e62672683",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2ef1edea8e98db2a4acc9dab9163437dde690b60f4ac19954ea6260e62672683"
+  },
+  "st-or-standards": {
+   "requestedUrl": "https://www.oregon.gov/ode/educator-resources/standards/Pages/default.aspx",
+   "finalUrl": "https://www.oregon.gov/ode/educator-resources/standards/Pages/default.aspx",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:10Z",
+   "lastModified": "Tue, 01 Sep 2026 22:28:11 GMT",
+   "contentSha256": "def0fbbb2405439b47eeab489975faa63623a532607361652089e2c2ce692423",
+   "contentLength": 117056,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-or-ode-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/def0fbbb2405439b47eeab489975faa63623a532607361652089e2c2ce692423",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/def0fbbb2405439b47eeab489975faa63623a532607361652089e2c2ce692423",
+   "notes": [
+    "page: State Board adopted the K-12 English Language Arts and Literacy Standards in June 2026, to be implemented in the 2028-29 school year; Oregon is monitoring updates to the National Arts Standards"
+   ]
+  },
+  "st-pa-pde": {
+   "requestedUrl": "https://www.education.pa.gov/Teachers%20-%20Administrators/Curriculum/Pages/default.aspx",
+   "finalUrl": "https://www.pa.gov/agencies/education/programs-and-services/instruction/elementary-and-secondary-education/curriculum",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:12Z",
+   "etag": "\"38282-65a7251961fc2\"",
+   "lastModified": "Tue, 01 Sep 2026 21:08:21 GMT",
+   "contentSha256": "25f33210d0325f70c91ad7584f97d4587f7740dbf8ff5cf776cf3dd888118336",
+   "contentLength": 230018,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/25f33210d0325f70c91ad7584f97d4587f7740dbf8ff5cf776cf3dd888118336",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/25f33210d0325f70c91ad7584f97d4587f7740dbf8ff5cf776cf3dd888118336"
+  },
+  "st-pa-robots": {
+   "requestedUrl": "https://www.pdesas.org/robots.txt",
+   "finalUrl": "https://www.pdesas.org/robots.txt",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:28:14Z",
+   "contentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "st-pa-standards": {
+   "requestedUrl": "https://www.pdesas.org/Standard/View",
+   "finalUrl": "https://www.pdesas.org/Standard/View",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:12Z",
+   "contentSha256": "1493d65272682fca908d0354d34e57b0c8958180d741556102cecee2fe2b15fb",
+   "contentLength": 207529,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright © 2026 Commonwealth of Pennsylvania Help Contact Us Terms of Use FAQ Please wait... Insert Template Cancel Insert Information Close",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-pa-pde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/1493d65272682fca908d0354d34e57b0c8958180d741556102cecee2fe2b15fb",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1493d65272682fca908d0354d34e57b0c8958180d741556102cecee2fe2b15fb",
+   "notes": [
+    "pdesas.org Standards Aligned System standards viewer retrieved; pa.gov curriculum page also retrieved ('Copyright © 2026 Commonwealth of Pennsylvania. All rights reserved.'); pdesas robots.txt HTTP 404 (0 bytes)"
+   ]
+  },
+  "st-ri-home": {
+   "requestedUrl": "https://ride.ri.gov/instruction-assessment",
+   "finalUrl": "https://ride.ri.gov/instruction-assessment",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:30:46Z",
+   "etag": "W/\"1788301168\"",
+   "lastModified": "Tue, 01 Sep 2026 22:19:28 GMT",
+   "contentSha256": "0bc8aa3c0fe5ee5290fe42ed7193d59436d0851392c6eaa3d529e3ade7d2a421",
+   "contentLength": 89783,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "© 2026 RI.gov. This page last updated on December 10th, 2025. Accessibility, data, and privacy policies | Top of page",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-ri-ride-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/0bc8aa3c0fe5ee5290fe42ed7193d59436d0851392c6eaa3d529e3ade7d2a421",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/0bc8aa3c0fe5ee5290fe42ed7193d59436d0851392c6eaa3d529e3ade7d2a421",
+   "notes": [
+    "standards page HTTP 404; instruction-assessment landing retrieved"
+   ]
+  },
+  "st-ri-robots": {
+   "requestedUrl": "https://ride.ri.gov/robots.txt",
+   "finalUrl": "https://ride.ri.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:15Z",
+   "etag": "\"1787644130\"",
+   "lastModified": "Tue, 25 Aug 2026 07:48:50 GMT",
+   "contentSha256": "0f90090edbf395cb9111a18dd8b32de09b1a65b74190182ca0c7c9659d7f7c96",
+   "contentLength": 1668,
+   "mediaType": "text/plain; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/0f90090edbf395cb9111a18dd8b32de09b1a65b74190182ca0c7c9659d7f7c96",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/0f90090edbf395cb9111a18dd8b32de09b1a65b74190182ca0c7c9659d7f7c96"
+  },
+  "st-ri-standards": {
+   "requestedUrl": "https://ride.ri.gov/instruction-assessment/instruction/standards",
+   "finalUrl": "https://ride.ri.gov/instruction-assessment/instruction/standards",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:28:14Z",
+   "contentSha256": "a2c3d6874753a44852287e3b1dab42c0bccb4583c827ad43eab84aa1cf8d643b",
+   "contentLength": 84647,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a2c3d6874753a44852287e3b1dab42c0bccb4583c827ad43eab84aa1cf8d643b",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a2c3d6874753a44852287e3b1dab42c0bccb4583c827ad43eab84aa1cf8d643b"
+  },
+  "st-sc-robots": {
+   "requestedUrl": "https://ed.sc.gov/robots.txt",
+   "finalUrl": "https://ed.sc.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:15Z",
+   "etag": "\"9bf0eaf8883bdb1:0\"",
+   "lastModified": "Wed, 20 Nov 2024 20:15:41 GMT",
+   "contentSha256": "ab0061a6b437e7ba2869047c22523560dab1963eed2434a4bcc3d5801dbb7c80",
+   "contentLength": 166,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ab0061a6b437e7ba2869047c22523560dab1963eed2434a4bcc3d5801dbb7c80",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ab0061a6b437e7ba2869047c22523560dab1963eed2434a4bcc3d5801dbb7c80"
+  },
+  "st-sc-standards": {
+   "requestedUrl": "https://ed.sc.gov/instruction/standards/",
+   "finalUrl": "https://ed.sc.gov/instruction/standards/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:15Z",
+   "contentSha256": "b43a229128465c55f4cc824c89499d231b8977d7d7eaba6013004fb12a054a84",
+   "contentLength": 56075,
+   "mediaType": "text/html;charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "© 2026 South Carolina Department of Education All other trademarks are the property of their respective holders.",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-sc-scde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b43a229128465c55f4cc824c89499d231b8977d7d7eaba6013004fb12a054a84",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b43a229128465c55f4cc824c89499d231b8977d7d7eaba6013004fb12a054a84",
+   "notes": [
+    "ed.sc.gov/instruction/standards/ retrieved"
+   ]
+  },
+  "st-sd-robots": {
+   "requestedUrl": "https://doe.sd.gov/robots.txt",
+   "finalUrl": "https://doe.sd.gov/robots.txt",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:28:16Z",
+   "contentSha256": "dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f",
+   "contentLength": 1245,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f"
+  },
+  "st-sd-standards": {
+   "requestedUrl": "https://doe.sd.gov/contentstandards/",
+   "finalUrl": "https://doe.sd.gov/contentstandards/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:15Z",
+   "contentSha256": "e01d927c29f6e28fbc64b73f7bc960b72a9c86f748e9f194472427eae988d6b7",
+   "contentLength": 16258,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "© 2026 South Dakota Department of Education | Request Public Records | Accessibility Policy | Disclaimer | Privacy Policy",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-sd-doe-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e01d927c29f6e28fbc64b73f7bc960b72a9c86f748e9f194472427eae988d6b7",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e01d927c29f6e28fbc64b73f7bc960b72a9c86f748e9f194472427eae988d6b7",
+   "notes": [
+    "page lists adoption years: Computer Science (2025), Educational Technology (2021), ELA (2025; prior 2018), Fine Arts (2022), Health (2026; prior 2018), Mathematics (2026), Oceti Sakowin Essential Understandings (2025; prior 2018), Personal Finance"
+   ]
+  },
+  "st-tn-home": {
+   "requestedUrl": "https://www.tn.gov/education.html",
+   "finalUrl": "https://www.tn.gov/education.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:30:47Z",
+   "contentSha256": "21fd8a63c8bd7d1347d3ad0f7445ee6d1008e14100e3a46d8745eba4d05edab9",
+   "contentLength": 55808,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/21fd8a63c8bd7d1347d3ad0f7445ee6d1008e14100e3a46d8745eba4d05edab9",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/21fd8a63c8bd7d1347d3ad0f7445ee6d1008e14100e3a46d8745eba4d05edab9"
+  },
+  "st-tn-robots": {
+   "requestedUrl": "https://www.tn.gov/robots.txt",
+   "finalUrl": "https://www.tn.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:18Z",
+   "etag": "\"17-59e6c65ac4ac0\"",
+   "lastModified": "Thu, 13 Feb 2020 03:08:03 GMT",
+   "contentSha256": "3348315e79172a5942f995674e050b7fecfe64796ae8ec3f0ea7a6b4f066fb96",
+   "contentLength": 23,
+   "mediaType": "text/plain; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3348315e79172a5942f995674e050b7fecfe64796ae8ec3f0ea7a6b4f066fb96",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3348315e79172a5942f995674e050b7fecfe64796ae8ec3f0ea7a6b4f066fb96"
+  },
+  "st-tn-standards": {
+   "requestedUrl": "https://www.tn.gov/education/best-for-all/academic-standards.html",
+   "finalUrl": "https://www.tn.gov/education/best-for-all/academic-standards.html",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:28:17Z",
+   "contentSha256": "e7655be26796019a0b6ff622595e0b016121fb48cf2973f606623cd3df11e09b",
+   "contentLength": 45531,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e7655be26796019a0b6ff622595e0b016121fb48cf2973f606623cd3df11e09b",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e7655be26796019a0b6ff622595e0b016121fb48cf2973f606623cd3df11e09b"
+  },
+  "st-tn-standards-2": {
+   "requestedUrl": "https://www.tn.gov/education/districts/academic-standards.html",
+   "finalUrl": "https://www.tn.gov/education/districts/academic-standards.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:30:46Z",
+   "contentSha256": "82ecba0363d717103aceb8f853e344507bb955b044779e50f56cf23f62d7cb27",
+   "contentLength": 81221,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-tn-tdoe-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/82ecba0363d717103aceb8f853e344507bb955b044779e50f56cf23f62d7cb27",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/82ecba0363d717103aceb8f853e344507bb955b044779e50f56cf23f62d7cb27",
+   "notes": [
+    "best-for-all/academic-standards.html HTTP 404; districts/academic-standards.html retrieved"
+   ]
+  },
+  "st-tx-copyright": {
+   "requestedUrl": "https://tea.texas.gov/about-tea/welcome-and-overview/copyright",
+   "finalUrl": "https://tea.texas.gov/about-tea/welcome-and-overview/copyright",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:28:18Z",
+   "etag": "\"1788301699\"",
+   "lastModified": "Tue, 01 Sep 2026 22:28:19 GMT",
+   "contentSha256": "342607cfa89814e9ceae6eea6576adea7d4727b95960e7a909433e3da974f75a",
+   "contentLength": 142350,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/342607cfa89814e9ceae6eea6576adea7d4727b95960e7a909433e3da974f75a",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/342607cfa89814e9ceae6eea6576adea7d4727b95960e7a909433e3da974f75a"
+  },
+  "st-tx-robots": {
+   "requestedUrl": "https://tea.texas.gov/robots.txt",
+   "finalUrl": "https://tea.texas.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:19Z",
+   "etag": "\"1787762082\"",
+   "lastModified": "Wed, 26 Aug 2026 16:34:42 GMT",
+   "contentSha256": "baa4501c248461255fedc4605307d756227b51b27d7ca0376435d70ae2d13f61",
+   "contentLength": 2093,
+   "mediaType": "text/plain; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/baa4501c248461255fedc4605307d756227b51b27d7ca0376435d70ae2d13f61",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/baa4501c248461255fedc4605307d756227b51b27d7ca0376435d70ae2d13f61"
+  },
+  "st-tx-site-policies": {
+   "requestedUrl": "https://tea.texas.gov/about-tea/other-services/site-policies",
+   "finalUrl": "https://tea.texas.gov/about-tea/other-services/site-policies",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:30:53Z",
+   "etag": "\"1788301854\"",
+   "lastModified": "Tue, 01 Sep 2026 22:30:54 GMT",
+   "contentSha256": "b1663d1a6a27dff1f29c20913d781bd55f832a2b87e1a1f0c8f6b660a8ebefb9",
+   "contentLength": 142348,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b1663d1a6a27dff1f29c20913d781bd55f832a2b87e1a1f0c8f6b660a8ebefb9",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b1663d1a6a27dff1f29c20913d781bd55f832a2b87e1a1f0c8f6b660a8ebefb9"
+  },
+  "st-tx-teks": {
+   "requestedUrl": "https://tea.texas.gov/academics/curriculum-standards/teks/texas-essential-knowledge-and-skills",
+   "finalUrl": "https://tea.texas.gov/academics/curriculum-standards/teks/texas-essential-knowledge-and-skills",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:28:18Z",
+   "etag": "\"1788301097\"",
+   "lastModified": "Tue, 01 Sep 2026 22:18:17 GMT",
+   "contentSha256": "592b2b2ba9e3de27fc2778b6b2f1164289e1b2b185f7e2cc42f81d181cef484d",
+   "contentLength": 142382,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-tx-tea-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/592b2b2ba9e3de27fc2778b6b2f1164289e1b2b185f7e2cc42f81d181cef484d",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/592b2b2ba9e3de27fc2778b6b2f1164289e1b2b185f7e2cc42f81d181cef484d",
+   "notes": [
+    "tea.texas.gov answered HTTP 404 for every TEKS and site-policy URL tried (5 URLs); TEKS are codified in 19 Texas Administrative Code (Part II) — the codified text's reuse terms were not retrieved"
+   ]
+  },
+  "st-tx-teks-2": {
+   "requestedUrl": "https://tea.texas.gov/academics/curriculum-standards/teks",
+   "finalUrl": "https://tea.texas.gov/academics/curriculum-standards/teks",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:30:47Z",
+   "etag": "\"1788301847\"",
+   "lastModified": "Tue, 01 Sep 2026 22:30:47 GMT",
+   "contentSha256": "70103ac75ef4704fd114e7a181d721e567190b45cdec43a07ee2f1dbc6f585c5",
+   "contentLength": 142345,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/70103ac75ef4704fd114e7a181d721e567190b45cdec43a07ee2f1dbc6f585c5",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/70103ac75ef4704fd114e7a181d721e567190b45cdec43a07ee2f1dbc6f585c5"
+  },
+  "st-tx-teks-review": {
+   "requestedUrl": "https://tea.texas.gov/academics/curriculum-standards/teks-review",
+   "finalUrl": "https://tea.texas.gov/academics/curriculum-standards/teks-review",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:30:47Z",
+   "etag": "\"1788301848\"",
+   "lastModified": "Tue, 01 Sep 2026 22:30:48 GMT",
+   "contentSha256": "fcfa867e507977bf934e683d09e58fa4c15df620719ef98dddbe538217a58bd1",
+   "contentLength": 142352,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fcfa867e507977bf934e683d09e58fa4c15df620719ef98dddbe538217a58bd1",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fcfa867e507977bf934e683d09e58fa4c15df620719ef98dddbe538217a58bd1"
+  },
+  "st-ut-core-2": {
+   "requestedUrl": "https://www.schools.utah.gov/curr/core",
+   "finalUrl": "https://www.schools.utah.gov/curr/core",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:30:55Z",
+   "contentSha256": "80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880",
+   "contentLength": 196,
+   "mediaType": "text/html; charset=iso-8859-1",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880"
+  },
+  "st-ut-curr": {
+   "requestedUrl": "https://schools.utah.gov/curr",
+   "finalUrl": "https://schools.utah.gov/curr/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:30:56Z",
+   "contentSha256": "3b1afd776fcc6b5527333c714d4987c915cc739b2eb9b8cc1f7b29358edd422f",
+   "contentLength": 43985,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "© 2016-2026 Utah State Board of Education Site Map Accessibility and Nondiscrimination Contact Us ©",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-ut-usbe-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3b1afd776fcc6b5527333c714d4987c915cc739b2eb9b8cc1f7b29358edd422f",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3b1afd776fcc6b5527333c714d4987c915cc739b2eb9b8cc1f7b29358edd422f",
+   "notes": [
+    "/curr/core HTTP 404 (two hosts); /curr/ retrieved"
+   ]
+  },
+  "st-ut-robots": {
+   "requestedUrl": "https://schools.utah.gov/robots.txt",
+   "finalUrl": "https://schools.utah.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:20Z",
+   "etag": "\"b6-64a18974d48d8\"",
+   "lastModified": "Thu, 05 Feb 2026 19:22:18 GMT",
+   "contentSha256": "209beecb8d082d3074f6e3975e344baafe406f29dfb82776acdd629928c09f46",
+   "contentLength": 182,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/209beecb8d082d3074f6e3975e344baafe406f29dfb82776acdd629928c09f46",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/209beecb8d082d3074f6e3975e344baafe406f29dfb82776acdd629928c09f46"
+  },
+  "st-ut-standards": {
+   "requestedUrl": "https://schools.utah.gov/curr/core",
+   "finalUrl": "https://schools.utah.gov/curr/core",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:28:20Z",
+   "contentSha256": "80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880",
+   "contentLength": 196,
+   "mediaType": "text/html; charset=iso-8859-1",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880"
+  },
+  "st-va-robots": {
+   "requestedUrl": "https://www.doe.virginia.gov/robots.txt",
+   "finalUrl": "https://www.doe.virginia.gov/robots.txt",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:28:23Z",
+   "contentSha256": "c3f3629a4dd39de51f283c3ef558c6c94d092950b767196884a79152978c1f41",
+   "contentLength": 430,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c3f3629a4dd39de51f283c3ef558c6c94d092950b767196884a79152978c1f41",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c3f3629a4dd39de51f283c3ef558c6c94d092950b767196884a79152978c1f41"
+  },
+  "st-va-standards": {
+   "requestedUrl": "https://www.doe.virginia.gov/teaching-learning-assessment/k-12-standards-instruction",
+   "finalUrl": "https://www.doe.virginia.gov/teaching-learning-assessment/k-12-standards-instruction",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:28:22Z",
+   "contentSha256": "a10c113678ca9a68b857031b33e1f008091c92afd3cdbe0e5c7dcddeb7fe34c1",
+   "contentLength": 495,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-va-vdoe-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a10c113678ca9a68b857031b33e1f008091c92afd3cdbe0e5c7dcddeb7fe34c1",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a10c113678ca9a68b857031b33e1f008091c92afd3cdbe0e5c7dcddeb7fe34c1",
+   "notes": [
+    "doe.virginia.gov answered HTTP 403 for the standards page, the terms-of-use page and robots.txt"
+   ]
+  },
+  "st-va-terms": {
+   "requestedUrl": "https://www.doe.virginia.gov/about-vdoe/terms-of-use",
+   "finalUrl": "https://www.doe.virginia.gov/about-vdoe/terms-of-use",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:28:23Z",
+   "contentSha256": "835ef410c3799da98c5e872646ea0ab2ab97d1a21d132072c2b2b370524aa19a",
+   "contentLength": 455,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/835ef410c3799da98c5e872646ea0ab2ab97d1a21d132072c2b2b370524aa19a",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/835ef410c3799da98c5e872646ea0ab2ab97d1a21d132072c2b2b370524aa19a"
+  },
+  "st-vt-legal": {
+   "requestedUrl": "https://education.vermont.gov/",
+   "finalUrl": "https://education.vermont.gov/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:30:59Z",
+   "etag": "W/\"98f3fa28d95e8edd9efa72a9b3fdef6b-gzip\"",
+   "lastModified": "Tue, 01 Sep 2026 22:25:18 GMT",
+   "contentSha256": "8ad0d87523c5ead6f540cba2c0b888a41c966a1418d5af11aa42c56dafd38a07",
+   "contentLength": 72866,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8ad0d87523c5ead6f540cba2c0b888a41c966a1418d5af11aa42c56dafd38a07",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8ad0d87523c5ead6f540cba2c0b888a41c966a1418d5af11aa42c56dafd38a07"
+  },
+  "st-vt-robots": {
+   "requestedUrl": "https://education.vermont.gov/robots.txt",
+   "finalUrl": "https://education.vermont.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:22Z",
+   "lastModified": "Sun, 23 Aug 2026 07:03:30 GMT",
+   "contentSha256": "48d82e9739c003366d3a0e4247e46eb4933db7747d8aef5ffd44a73f3e2d5bb5",
+   "contentLength": 268,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/48d82e9739c003366d3a0e4247e46eb4933db7747d8aef5ffd44a73f3e2d5bb5",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/48d82e9739c003366d3a0e4247e46eb4933db7747d8aef5ffd44a73f3e2d5bb5"
+  },
+  "st-vt-standards": {
+   "requestedUrl": "https://education.vermont.gov/student-learning/content-areas",
+   "finalUrl": "https://education.vermont.gov/learning/content-areas",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:20Z",
+   "etag": "W/\"2ce9184260c38a727f544d29941a9579-gzip\"",
+   "lastModified": "Tue, 01 Sep 2026 22:28:21 GMT",
+   "contentSha256": "1471b4fb00da4a488c7ba499cfc4cef907210de6bb47e681aad3b69fc4152c53",
+   "contentLength": 71497,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright © 2026 State of Vermont All rights reserved. | Web Policies Accessibility Privacy",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-vt-aoe-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/1471b4fb00da4a488c7ba499cfc4cef907210de6bb47e681aad3b69fc4152c53",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1471b4fb00da4a488c7ba499cfc4cef907210de6bb47e681aad3b69fc4152c53",
+   "notes": [
+    "page lists Vermont's adopted frameworks: CCSS Math, CCSS ELA, NGSS, ISTE Standards, C3 Framework, Jump$tart National Standards for Personal Finance Education, ACTFL (world languages)"
+   ]
+  },
+  "st-wa-robots": {
+   "requestedUrl": "https://ospi.k12.wa.us/robots.txt",
+   "finalUrl": "https://ospi.k12.wa.us/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:24Z",
+   "etag": "W/\"6a974ace-7eb\"",
+   "lastModified": "Tue, 01 Sep 2026 21:59:42 GMT",
+   "contentSha256": "773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
+   "contentLength": 2027,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d"
+  },
+  "st-wa-standards": {
+   "requestedUrl": "https://ospi.k12.wa.us/student-success/learning-standards-instructional-materials",
+   "finalUrl": "https://ospi.k12.wa.us/student-success/learning-standards-instructional-materials",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:23Z",
+   "etag": "W/\"1788301552\"",
+   "lastModified": "Tue, 01 Sep 2026 22:25:52 GMT",
+   "contentSha256": "05d6be3cc39a4c3da84d82bc29b039c9a346fe406b544d520c11ddfb585b7f9b",
+   "contentLength": 447233,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-wa-ospi-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/05d6be3cc39a4c3da84d82bc29b039c9a346fe406b544d520c11ddfb585b7f9b",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/05d6be3cc39a4c3da84d82bc29b039c9a346fe406b544d520c11ddfb585b7f9b",
+   "notes": [
+    "ospi.k12.wa.us learning-standards page retrieved (447,233 bytes); no Creative Commons or copyright statement found in the page text"
+   ]
+  },
+  "st-wi-robots": {
+   "requestedUrl": "https://dpi.wi.gov/robots.txt",
+   "finalUrl": "https://dpi.wi.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:25Z",
+   "etag": "W/\"6a8e115f-7eb\"",
+   "lastModified": "Tue, 25 Aug 2026 22:04:15 GMT",
+   "contentSha256": "773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
+   "contentLength": 2027,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d"
+  },
+  "st-wi-standards": {
+   "requestedUrl": "https://dpi.wi.gov/standards",
+   "finalUrl": "https://dpi.wi.gov/standards",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:25Z",
+   "etag": "\"1788298636\"",
+   "lastModified": "Tue, 01 Sep 2026 21:37:16 GMT",
+   "contentSha256": "fc9807111b6574ea945dd9b95b5e509be1b9bfb1c4a2b0542c31e6462089987e",
+   "contentLength": 132453,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-wi-dpi-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fc9807111b6574ea945dd9b95b5e509be1b9bfb1c4a2b0542c31e6462089987e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fc9807111b6574ea945dd9b95b5e509be1b9bfb1c4a2b0542c31e6462089987e",
+   "notes": [
+    "page lists standards editions: Science (Adopted 2017, Reviewed 2025), Social Studies (Adopted 2018, Reviewed 2025), Computer Science (2025), Art & Design (2019), Business & IT (2024), Agriculture/Food/Natural Resources (2024), Family & Consumer Sciences (2024), Health Education (2026)"
+   ]
+  },
+  "st-wv-robots": {
+   "requestedUrl": "https://wvde.us/robots.txt",
+   "finalUrl": "https://wvde.us/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:24Z",
+   "etag": "W/\"6a91ab5d-85d\"",
+   "lastModified": "Fri, 28 Aug 2026 15:38:05 GMT",
+   "contentSha256": "8e8cb58d810473a52cce903be5ffb73d948eef981bbd101cffbf8dc2c02fcf4e",
+   "contentLength": 2141,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8e8cb58d810473a52cce903be5ffb73d948eef981bbd101cffbf8dc2c02fcf4e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8e8cb58d810473a52cce903be5ffb73d948eef981bbd101cffbf8dc2c02fcf4e"
+  },
+  "st-wv-standards": {
+   "requestedUrl": "https://wvde.us/academics/",
+   "finalUrl": "https://wvde.us/academics",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:24Z",
+   "etag": "W/\"1788293358\"",
+   "lastModified": "Tue, 01 Sep 2026 20:09:18 GMT",
+   "contentSha256": "de216b95de6368c841991387ac0bc4d1853f1785fc7efc2f86138bc3e7714eec",
+   "contentLength": 73066,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "© 2026 Copyright West Virginia Department of Education",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-wv-wvde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/de216b95de6368c841991387ac0bc4d1853f1785fc7efc2f86138bc3e7714eec",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/de216b95de6368c841991387ac0bc4d1853f1785fc7efc2f86138bc3e7714eec",
+   "notes": [
+    "wvde.us/academics retrieved; Terms of Use linked, not fetched"
+   ]
+  },
+  "st-wy-robots": {
+   "requestedUrl": "https://edu.wyoming.gov/robots.txt",
+   "finalUrl": "https://edu.wyoming.gov/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:25Z",
+   "lastModified": "Tue, 01 Sep 2026 18:53:11 GMT",
+   "contentSha256": "25071f5b0914bca7e9691c150823e33921fe03b7d921e663c636b1f23d820690",
+   "contentLength": 189,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/25071f5b0914bca7e9691c150823e33921fe03b7d921e663c636b1f23d820690",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/25071f5b0914bca7e9691c150823e33921fe03b7d921e663c636b1f23d820690"
+  },
+  "st-wy-standards": {
+   "requestedUrl": "https://edu.wyoming.gov/for-district-leadership/standards-and-assessment/",
+   "finalUrl": "https://edu.wyoming.gov/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:28:25Z",
+   "lastModified": "Tue, 01 Sep 2026 22:25:15 GMT",
+   "contentSha256": "f07f6dabf5d4b04c425b82d8f84c938582166f1c78825b25f7b4221a2ce8d56a",
+   "contentLength": 655099,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "© Wyoming Department of Education. All rights reserved. Site by West Edge . Page load link Go to Top",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:us-wy-wde-standards-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f07f6dabf5d4b04c425b82d8f84c938582166f1c78825b25f7b4221a2ce8d56a",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f07f6dabf5d4b04c425b82d8f84c938582166f1c78825b25f7b4221a2ce8d56a",
+   "notes": [
+    "standards URLs redirected to edu.wyoming.gov home (655,099 bytes)"
+   ]
+  },
+  "st-wy-standards-2": {
+   "requestedUrl": "https://edu.wyoming.gov/for-district-leadership/standards-and-assessment/standards/",
+   "finalUrl": "https://edu.wyoming.gov/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:30:58Z",
+   "lastModified": "Tue, 01 Sep 2026 22:25:15 GMT",
+   "contentSha256": "d458db68ce74d27e5871e2647b3610bd7becefa32e19637da73bc565f16db98b",
+   "contentLength": 655099,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d458db68ce74d27e5871e2647b3610bd7becefa32e19637da73bc565f16db98b",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d458db68ce74d27e5871e2647b3610bd7becefa32e19637da73bc565f16db98b"
+  }
+ }
+}

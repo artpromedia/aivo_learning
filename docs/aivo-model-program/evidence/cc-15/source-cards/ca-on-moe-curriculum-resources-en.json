@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-on-moe-curriculum-resources-en",
+  "version": "site-2026-09-01-unretrieved",
+  "level": "collection",
+  "title": "Ontario Curriculum and Resources (dcp.edu.gov.on.ca, English) — page body NOT retrieved (Content-Length 6,297,304 bytes > 5 MB cap); Crown copyright — King's Printer for Ontario (ontario.ca copyright information page, updated 2022-09-29); retrievalEvidence is NOT content evidence (0 bytes retrieved; contentSha256 = sha256 of the empty string)",
+  "authority": {
+    "name": "Ontario Ministry of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "King's Printer for Ontario (Crown copyright) — DCP-specific terms unverified",
+  "jurisdictionPath": [
+    "CA",
+    "CA-ON"
+  ],
+  "language": "en-CA",
+  "sourceUrl": "https://www.dcp.edu.gov.on.ca/en/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:03:32Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.dcp.edu.gov.on.ca/en/",
+    "contentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "contentLength": 0,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/on-dcp-home/not-retrieved-over-5mb-cap-zero-bytes",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "etag": "W/\"6016d8-ZQu3ANdcxklXjKpBzot3SG4MIu8\"",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Crown copyright — King's Printer for Ontario: non-commercial reproduction only, no changes; commercial reproduction only under a King's Printer licence (ontario.ca default; DCP host terms not retrieved)",
+    "url": "https://www.ontario.ca/page/copyright-information",
+    "snapshot": {
+      "sha256": "14fe41bcec5b7d1de2e6cebae4470ea3bc3ce8702c5c03fea3f975ec5dd3a996",
+      "retrievedAtUtc": "2026-09-01T23:03:35Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/on-copyright",
+        "sha256": "14fe41bcec5b7d1de2e6cebae4470ea3bc3ce8702c5c03fea3f975ec5dd3a996"
+      }
+    },
+    "termsEffectiveFrom": "2022-09-29",
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "dcp.edu.gov.on.ca/robots.txt answered HTTP 404 (no robots file); every DCP page answers with Content-Length > 6.29 MB (HEAD-measured 6,297,304 / 6,297,373 / 6,459,240 bytes), above the mission's 5 MB per-page cap, so no page body was retrieved (curl exit 63, 0 bytes). Site-specific terms of use, if any, are unverified; ontario.ca Crown-copyright default (non-commercial, no changes, commercial use only under King's Printer licence) is the nearest published terms. | HEAD probe 2026-09-01T23:11:13Z on https://www.dcp.edu.gov.on.ca/en/: HTTP 200, Content-Length 6,297,304, ETag W/\"6016d8-U0DgGUM0YlLnrQ8wEoGjfljk7io\". retrievalEvidence.httpStatus 200 reflects the response headers of the GET only; contentLength 0 and contentSha256 e3b0c442… (sha256 of zero bytes) record that NO body was retrieved (curl exit 63 at --max-filesize 5000000, 2026-09-01T23:03:32Z) — do not treat as content evidence; the evidenceObjectRef points at zero bytes. CC-11 finding: the card schema has no explicit 'not retrieved / over cap' retrieval state (review fix 2026-09-02)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "DCP site-specific terms of use not retrieved (page exceeds 5 MB cap); third-party material inside curriculum documents unknown",
+      "status": "unresolved",
+      "scope": "all"
+    },
+    {
+      "description": "Retrieval evidence is not content evidence: no page body was retrieved (response above the 5 MB per-page cap); the recorded digest is of zero bytes; the page's content, embedded assets and any site-specific terms remain unobserved",
+      "status": "unresolved",
+      "scope": "entire page body — unretrieved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1.1",
+    "extractedAtUtc": "2026-09-02T00:41:55Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_restricted",
+      "robots.unclear",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,175 @@
+{
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "workedOnTopOf": "901c65d661271d7ec100679356c99720e249e3df",
+  "branch": "claude/implement-prompts-2uba3c",
+  "mission": "CC-10 (scorecard authority + gateway bounds part) — revision r3 after the second independent review (of r2)",
+  "generatedAtUtc": "2026-09-02T00:27:15Z",
+  "utcStart": "2026-09-01T19:55:22Z",
+  "r2ContinuationUtcStart": "2026-09-01T23:35:22Z",
+  "utcEnd": "2026-09-02T00:27:15Z",
+  "promotionAuthority": "model-serving-svc:binding-registration",
+  "qualifiedCampaignStates": [
+    "qualified",
+    "registered",
+    "shadow",
+    "staging",
+    "canary",
+    "production"
+  ],
+  "migration": {
+    "forward": "packages/db/drizzle/0249_model_scorecards_data_origin.sql",
+    "down": "packages/db/drizzle/down/0249_model_scorecards_data_origin.down.sql",
+    "journaled": {
+      "idx": 249,
+      "version": "7",
+      "when": 1788000200015,
+      "tag": "0249_model_scorecards_data_origin",
+      "breakpoints": true
+    },
+    "reversibilityHarness": {
+      "k6_0249_to_0254": "PASS (schema == fresh HEAD-6, 0 differences)",
+      "k7_0248_to_0254": "FAIL — 12 differences, all model_binding_invariant_exceptions left by down/0248 (CC-09 owner, F17)"
+    }
+  },
+  "tokenBound": {
+    "rule": "UTF-8 byte count of every forwarded string (values, keys, media text, scalars); tokens <= bytes for every byte-level tokenizer",
+    "measuredAgainst": "tiktoken 0.14.0 cl100k_base (local measurement only; not a dependency)",
+    "cl100kCorpusRealTokenCounts": {
+      "prose": 1321,
+      "code": 1500,
+      "base64": 2948,
+      "hex": 3936,
+      "lowercase-hill-climb": 3301,
+      "lowercase-periodic": 3900,
+      "uppercase-greedy": 4000,
+      "mixed-case-greedy": 4000,
+      "digit-letter-greedy": 4000,
+      "whitespace-greedy": 4000,
+      "punctuation-greedy": 4000,
+      "digits": 1334,
+      "cjk": 4200,
+      "emoji": 4000,
+      "cyrillic": 1200,
+      "arabic": 2500,
+      "combining": 4000,
+      "zero-width": 1000
+    },
+    "adversarialWorstTokensPerChar": {
+      "lowercase greedy": 0.667,
+      "lowercase hill-climb L=12": 1.0,
+      "lowercase period-2/3": 1.0,
+      "uppercase greedy": 0.99,
+      "mixed-case greedy": 1.0,
+      "whitespace greedy": 1.0,
+      "punctuation greedy": 1.0,
+      "printable greedy": 1.0
+    },
+    "boundOverRealRange": {
+      "min": 1.0,
+      "prose": 5.6
+    }
+  },
+  "testRuns": {
+    "pure (env -u DATABASE_URL, whole service)": {
+      "passed": 572,
+      "failed": 0,
+      "skipped": 104
+    },
+    "db (aivo_cc10_gateway_r3, whole service, one process)": {
+      "passed": 676,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 31.7,
+      "collected": 676
+    },
+    "db suites with the authority suite first (5 files)": {
+      "passed": 174,
+      "failed": 0,
+      "skipped": 0
+    },
+    "db readiness suite alone, twice": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "leftoverDirectRows": 0
+    },
+    "e2e alone (same registry)": {
+      "passed": 1,
+      "failed": 0,
+      "seconds": 3.9,
+      "branch": "fail-closed: campaign stays evaluating; ledger rows offline/shadow/staging verified+real passed=false; 0 aivo-educore traffic bindings"
+    },
+    "collected": {
+      "test_gateway_bounds": 92,
+      "test_overload_and_cancellation": 29,
+      "test_scorecard_authority": 136,
+      "test_readiness": 6
+    }
+  },
+  "gates": {
+    "ruff check src tests": "All checks passed!",
+    "ruff format --check (20 touched files)": "20 files already formatted",
+    "python -m mypy (services/model-serving-svc)": "Success: no issues found in 24 source files",
+    "ci gate scripts (placeholder-exports, not-wired-exports, prod-gaps, fabricated-reads, model-program-truth, main-brain-invariants, adaptive-no-bypass)": "7/7 PASS, 0 findings",
+    "packages/db generate-down-migrations --check": "all 272 migrations have a down file",
+    "migration reversibility harness": "not re-run in r3 (0249 files byte-identical to r1; reviewer re-ran K=6 PASS on the current tree); K=7 still blocked by 0248's down file (F17, CC-09)"
+  },
+  "throwawayDatabasesDropped": [
+    "aivo_cc10_gateway_r3",
+    "aivo_cc10_scorecards_<hex> (per DB-CHECK test, fixture-dropped)",
+    "r2: aivo_cc10_gateway_r2, aivo_cc10_gateway_e2e"
+  ],
+  "fileDigests": {
+    "packages/db/drizzle/0249_model_scorecards_data_origin.sql": "sha256:5431b270b613b99b6a57f9fa68811cac41aa8d0099373218052293232683555c",
+    "packages/db/drizzle/down/0249_model_scorecards_data_origin.down.sql": "sha256:2c5fa36c136ff7f359424ec437691724aabf76bf6e1c091e9d7cc62bf959470e",
+    "services/model-serving-svc/src/model_serving_svc/admission.py": "sha256:f658e3ab59f7adc95a6366051e2ec8f9c67713f6e1497644e8a67a9701a686ec",
+    "services/model-serving-svc/src/model_serving_svc/scorecard_authority.py": "sha256:da37fea739f108aed516609a20ac462b37d5a0a65d93597de427d873139edf79",
+    "services/model-serving-svc/src/model_serving_svc/contracts.py": "sha256:4e01449a66a59b054cb32325ec974fa68def05b5154d4afea7bda296567d7e2f",
+    "services/model-serving-svc/src/model_serving_svc/db.py": "sha256:a04649d38a5120a3c98e99536bba87da6bd07f9945aad9915d61b8f6d47f6f84",
+    "services/model-serving-svc/src/model_serving_svc/model_program.py": "sha256:a2ee19c1e6291832b8e0bd799ee439a2af3d5ad254409e01d70db55ea289ba87",
+    "services/model-serving-svc/src/model_serving_svc/observability.py": "sha256:6aace2fc3a8a45ddd8b05050b4b7d795c0bb7eb11ff8b502853fbfaaaccbcc97",
+    "services/model-serving-svc/src/model_serving_svc/request_controls.py": "sha256:d88ff861f8668b9a6d730a77759264bc20f67556d2e9ca8d66844c273e3ab669",
+    "services/model-serving-svc/src/model_serving_svc/routes/deployments.py": "sha256:7f3a777de019520764731fe041cda899e1417d862a985f96ae1bdeacd30d4256",
+    "services/model-serving-svc/src/model_serving_svc/routes/invoke.py": "sha256:fffc76e3d64f321ede59d97c1348b5197804ee7198c0a6c78fc42db37506ce4c",
+    "services/model-serving-svc/src/model_serving_svc/routes/readiness.py": "sha256:a0625835e4f76068db9c994e01073f4800e7de10ad6d93552a15379006753417",
+    "services/model-serving-svc/tests/conftest.py": "sha256:ed257b095ab1e3dce00ddbdd3a2196ddc55a5247d99de0762669f514c26b5e54",
+    "services/model-serving-svc/tests/test_gateway_bounds.py": "sha256:cb6315a0168b7a7ad9c9bfd5d683aa85c9ac137d76df8d7141eb9618815e5646",
+    "services/model-serving-svc/tests/test_overload_and_cancellation.py": "sha256:3e4f1f5808cfb6cbf58082adf8e0248ad483b40e0212da4008dd4f066e7be52a",
+    "services/model-serving-svc/tests/test_scorecard_authority.py": "sha256:59afb8cbdebddb089c5256066cf273ee89dbc094316cb912ec22eb9c376c4aea",
+    "services/model-serving-svc/tests/test_e2e_model_program.py": "sha256:d7190933fb0190de6750eb32a299cf1444a5adf7babe9b7e99e8461c1fd0001d",
+    "services/model-serving-svc/tests/test_gateway.py": "sha256:afd931255474b23f5d9cc984a7f07594d2195e7bb03841bcf9914c7e3031e2f2",
+    "services/model-serving-svc/tests/test_readiness.py": "sha256:99df4779b0f01afc74f22703cf3a91c9cb8e659c1e21546ba6e94cbe0f11185a",
+    "services/model-serving-svc/tests/test_receipt_gate.py": "sha256:87d6cfc6fafe809b09b98cb3b01074f7f0a3e4eebb53839d88ba93d3e54cbc07",
+    "services/model-serving-svc/tests/test_model_program_api.py": "sha256:c1a3369bd406b7efaeb9e46356207050204a6f4ebedef6fb7b8199da9020334a",
+    "services/model-serving-svc/tests/test_serving_isolation.py": "sha256:641360227d3afefa045240b991ec5dec3f837e0c8f364217334d4beeaa81d510",
+    "docs/aivo-model-program/evidence/cc-10/verification-gateway-scorecard.md": "sha256:fa316cb2cf2ca316050c5f9986e7e7ee94f841a92f805b2cf36976112a93ab27"
+  },
+  "r3ContinuationUtcStart": "2026-09-02T00:11:24Z",
+  "reviewR3": {
+    "F18_dataUrlPromptBypass": {
+      "severity": "P1",
+      "defect": "measure_body classified any string starting with 'data:' as inline media (media bytes only), so a data:-prefixed prompt / messages[].content bypassed the prompt and context bounds up to the 1 MiB body cap while being forwarded verbatim",
+      "fix": "every string outside the body's own media subtrees counts in full with token_bound (a data: URL is additionally sized as media — both bounds); media/schema keys are recognised on the body's own keys only; a data: URL under a text key inside a media item counts as text and media (F21)",
+      "proof": [
+        "test_gateway_bounds.py::test_data_url_prompt_cannot_bypass_the_token_bound[prompt|messages-content|messages-content-parts|nested-images-key] (default limits, 422 input-tokens-exceeded, registry never reached)",
+        "test_gateway_bounds.py::test_data_url_prompt_cannot_bypass_the_context_bound",
+        "test_gateway_bounds.py::test_data_url_outside_a_media_subtree_is_prompt_text_and_media",
+        "test_gateway_bounds.py::test_media_and_schema_keys_are_recognised_on_the_body_only",
+        "test_gateway_bounds.py::test_every_text_path_is_bounded_whatever_the_text_looks_like (10 body shapes)"
+      ]
+    },
+    "F19_readinessReader": {
+      "severity": "P2",
+      "fix": "routes/readiness.py derives servable from TRAFFIC_BINDING_SQL + traffic_binding_issues (serve_posture); refusals as scorecard-authority-refused:<issue>; unprovisioned ledger -> scorecard-ledger-unavailable, nothing servable",
+      "proof": [
+        "test_scorecard_authority.py::test_readiness_posture_is_the_authority_verdict",
+        "test_scorecard_authority.py::test_readiness_reports_nothing_servable_when_the_ledger_is_unprovisioned",
+        "test_readiness.py::test_a_traffic_binding_the_authority_refuses_is_reported_unservable (DB)"
+      ]
+    },
+    "F20_governanceWording": {
+      "severity": "P2",
+      "fix": "docstrings and evidence now state the real guarantee behind training_campaigns.scorecard: the program-govern-scoped, blocker-gated evaluating -> qualified transition (a different scope from register/promote); the two-person rule covers draft -> approved only; a two-person rule on qualification is a HOLD for the model_program route owner"
+    }
+  }
+}

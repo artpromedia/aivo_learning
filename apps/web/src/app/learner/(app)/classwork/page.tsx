@@ -1,14 +1,18 @@
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth/session";
-import { ClassworkFeedClient } from "@/components/learner/ClassworkFeedClient";
 
 /**
- * My Classwork (Classroom Sync L1, ADR 0044): the learner's unified feed of
- * classwork imported from their school's classroom provider, with the AIVO
- * practice status kept strictly separate from the source submission truth.
+ * /learner/classwork redirects to /learner/work (design handoff D10).
+ *
+ * Classwork is no longer its own learner destination: synced classwork, AIVO
+ * homework and quizzes are one list now, because three lists made the learner
+ * hold "where do I look?" in their head before they could start anything.
+ *
+ * The route itself stays, because links to it do: teacher and parent
+ * messages, notification deep links, saved bookmarks and the mobile
+ * route-parity table all resolve through this redirect. The item detail at
+ * /learner/classwork/[itemId] is unchanged and still the destination every
+ * feed row opens.
  */
 export default async function LearnerClassworkPage() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/signin");
-  return <ClassworkFeedClient learnerId={user.id} />;
+  redirect("/learner/work");
 }

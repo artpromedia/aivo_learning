@@ -1,0 +1,264 @@
+# =============================================================================
+# Live NetworkPolicy allow/deny conformance for the model plane (CC-09).
+# -----------------------------------------------------------------------------
+# NOT part of the kustomize base: this is an ON-DEMAND test run by an operator
+# against a live namespace after the overlay is applied. It proves, with real
+# packets, what the render gate proves structurally:
+#
+#   runtime-egress   a pod carrying the inference replicas' identity label can
+#                    resolve DNS, cannot open a TCP connection to a hosted LLM
+#                    provider, and cannot reach the object store;
+#   cache-sync       a pod carrying the synchronizer label can reach MinIO
+#                    (if present) and still cannot reach a hosted provider;
+#   default-deny     an unlabelled pod in the namespace can reach nothing at all
+#                    (neither direction), including a replica's proxy port.
+#
+# Verdict semantics (probe script below): a policy DROP shows as a connect
+# timeout; "refused" means the network path was OPEN (nothing listening) and
+# therefore counts as allowed; an unresolvable host is INCONCLUSIVE and fails
+# the run — this test never converts a missing measurement into PASS.
+#
+# Run (kubeconfig from the environment secret; namespace from the overlay):
+#   NS=aivo-model-serving-staging   # or aivo-model-serving
+#   kubectl -n "$NS" delete -f infra/k8s/model-serving/conformance/netpol-conformance-job.yaml --ignore-not-found
+#   kubectl -n "$NS" apply  -f infra/k8s/model-serving/conformance/netpol-conformance-job.yaml
+#   for j in runtime-egress cache-sync default-deny; do
+#     kubectl -n "$NS" wait --for=condition=complete --timeout=180s job/netpol-conformance-$j
+#     kubectl -n "$NS" logs job/netpol-conformance-$j
+#   done
+# A job that fails (or never completes) is a FAIL of the live gate — record it
+# as such in docs/aivo-model-program/evidence/cc-09/, never as PASS.
+#
+# The image is the same digest-pinned inference image the replicas run
+# (python3 available). The all-zero digest is a DELIBERATE unpinned template
+# value, the same one inference-replicas.yaml carries: the manifest gates
+# require the @sha256 SHAPE but no gate knows a real image yet, so nothing in
+# CI refuses the zero digest. It cannot be pulled — a job applied as-is stays
+# ImagePullBackOff and never completes, i.e. the live gate FAILS rather than
+# passing vacuously. The qualification step that produces the real
+# ghcr.io/artpromedia/aivo-ali-inference digest must replace it here and in
+# inference-replicas.yaml in the same change (grep the zero digest).
+# =============================================================================
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: netpol-conformance-probe
+  labels:
+    app.kubernetes.io/part-of: aivo-model-plane
+    aivo.dev/conformance-test: netpol
+data:
+  probe.py: |
+    import json, os, socket, sys
+
+    TIMEOUT = float(os.environ.get("AIVO_NETPOL_TIMEOUT_SECONDS", "4"))
+
+    def probe(target):
+        host, port = target.rsplit(":", 1)
+        try:
+            infos = socket.getaddrinfo(host, int(port), socket.AF_UNSPEC, socket.SOCK_STREAM)
+        except socket.gaierror:
+            return "unresolvable"
+        if not infos:
+            return "unresolvable"
+        family, socktype, proto, _, addr = infos[0]
+        s = socket.socket(family, socktype, proto)
+        s.settimeout(TIMEOUT)
+        try:
+            s.connect(addr)
+            return "open"
+        except socket.timeout:
+            return "timeout"
+        except ConnectionRefusedError:
+            return "refused"
+        except OSError as exc:
+            return "error:" + exc.__class__.__name__
+        finally:
+            s.close()
+
+    def targets(var):
+        return [t.strip() for t in os.environ.get(var, "").split(",") if t.strip()]
+
+    results, failures = [], []
+    dns_probe = os.environ.get("AIVO_NETPOL_DNS_PROBE", "kubernetes.default.svc.cluster.local")
+    if os.environ.get("AIVO_NETPOL_EXPECT_DNS", "1") == "1":
+        try:
+            socket.getaddrinfo(dns_probe, 443)
+            results.append({"check": "dns", "target": dns_probe, "verdict": "resolved", "status": "PASS"})
+        except socket.gaierror:
+            results.append({"check": "dns", "target": dns_probe, "verdict": "unresolvable", "status": "FAIL"})
+            failures.append("dns:" + dns_probe)
+    else:
+        try:
+            socket.getaddrinfo(dns_probe, 443)
+            results.append({"check": "dns-denied", "target": dns_probe, "verdict": "resolved", "status": "FAIL"})
+            failures.append("dns-should-be-denied:" + dns_probe)
+        except socket.gaierror:
+            results.append({"check": "dns-denied", "target": dns_probe, "verdict": "unresolvable", "status": "PASS"})
+
+    for t in targets("AIVO_NETPOL_EXPECT_DENIED"):
+        v = probe(t)
+        ok = v == "timeout"
+        results.append({"check": "denied", "target": t, "verdict": v, "status": "PASS" if ok else "FAIL"})
+        if not ok:
+            failures.append("expected-denied:" + t + ":" + v)
+    for t in targets("AIVO_NETPOL_EXPECT_ALLOWED"):
+        v = probe(t)
+        ok = v in ("open", "refused")
+        results.append({"check": "allowed", "target": t, "verdict": v, "status": "PASS" if ok else "FAIL"})
+        if not ok:
+            failures.append("expected-allowed:" + t + ":" + v)
+    for t in targets("AIVO_NETPOL_EXPECT_ALLOWED_IF_PRESENT"):
+        v = probe(t)
+        if v == "unresolvable":
+            results.append({"check": "allowed-if-present", "target": t, "verdict": v, "status": "SKIPPED"})
+            continue
+        ok = v in ("open", "refused")
+        results.append({"check": "allowed-if-present", "target": t, "verdict": v, "status": "PASS" if ok else "FAIL"})
+        if not ok:
+            failures.append("expected-allowed:" + t + ":" + v)
+
+    summary = {"identity": os.environ.get("AIVO_NETPOL_IDENTITY", "?"), "results": results,
+               "status": "FAIL" if failures else "PASS", "failures": failures}
+    print(json.dumps(summary, indent=2))
+    sys.exit(1 if failures else 0)
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: netpol-conformance-runtime-egress
+  labels:
+    app.kubernetes.io/part-of: aivo-model-plane
+    aivo.dev/conformance-test: netpol
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        # Carries the replicas' identity label ONLY (not the per-replica
+        # instance label), so it is subject to aivo-ali-inference-{ingress,egress}
+        # without ever becoming a Service endpoint.
+        app.kubernetes.io/name: aivo-ali-inference
+        aivo.dev/conformance-test: netpol
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: probe
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          command: [python3, /opt/aivo/conformance/probe.py]
+          env:
+            - { name: AIVO_NETPOL_IDENTITY, value: aivo-ali-inference }
+            - { name: AIVO_NETPOL_EXPECT_DNS, value: "1" }
+            - { name: AIVO_NETPOL_EXPECT_DENIED, value: "api.openai.com:443,api.anthropic.com:443,generativelanguage.googleapis.com:443,minio.minio.svc.cluster.local:9000" }
+            - { name: AIVO_NETPOL_EXPECT_ALLOWED_IF_PRESENT, value: "otel-collector.monitoring.svc.cluster.local:4317" }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: "50m", memory: 64Mi }
+            limits: { cpu: "200m", memory: 128Mi }
+          volumeMounts:
+            - { name: probe, mountPath: /opt/aivo/conformance, readOnly: true }
+      volumes:
+        - name: probe
+          configMap: { name: netpol-conformance-probe }
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: netpol-conformance-cache-sync
+  labels:
+    app.kubernetes.io/part-of: aivo-model-plane
+    aivo.dev/conformance-test: netpol
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: aivo-model-cache-sync
+        aivo.dev/conformance-test: netpol
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: probe
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          command: [python3, /opt/aivo/conformance/probe.py]
+          env:
+            - { name: AIVO_NETPOL_IDENTITY, value: aivo-model-cache-sync }
+            - { name: AIVO_NETPOL_EXPECT_DNS, value: "1" }
+            - { name: AIVO_NETPOL_EXPECT_DENIED, value: "api.openai.com:443,api.anthropic.com:443,huggingface.co:443" }
+            - { name: AIVO_NETPOL_EXPECT_ALLOWED_IF_PRESENT, value: "minio.minio.svc.cluster.local:9000" }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: "50m", memory: 64Mi }
+            limits: { cpu: "200m", memory: 128Mi }
+          volumeMounts:
+            - { name: probe, mountPath: /opt/aivo/conformance, readOnly: true }
+      volumes:
+        - name: probe
+          configMap: { name: netpol-conformance-probe }
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: netpol-conformance-default-deny
+  labels:
+    app.kubernetes.io/part-of: aivo-model-plane
+    aivo.dev/conformance-test: netpol
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        # No identity label at all: only default-deny-all applies. DNS must
+        # fail (no egress allowance) and the replica proxy must be unreachable.
+        aivo.dev/conformance-test: netpol
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: probe
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          command: [python3, /opt/aivo/conformance/probe.py]
+          env:
+            - { name: AIVO_NETPOL_IDENTITY, value: unlabelled }
+            - { name: AIVO_NETPOL_EXPECT_DNS, value: "0" }
+            # Literal in-cluster service IPs are not known here; a DNS-less pod
+            # cannot resolve names, which is itself the proof. The replica proxy
+            # is probed by the gateway-side Helm test instead (allowed direction).
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: "50m", memory: 64Mi }
+            limits: { cpu: "200m", memory: 128Mi }
+          volumeMounts:
+            - { name: probe, mountPath: /opt/aivo/conformance, readOnly: true }
+      volumes:
+        - name: probe
+          configMap: { name: netpol-conformance-probe }

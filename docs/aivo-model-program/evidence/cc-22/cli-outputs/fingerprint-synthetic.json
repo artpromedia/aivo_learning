@@ -1,0 +1,32 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "fingerprint",
+    "--items",
+    "<scratch>/synthetic-items.jsonl",
+    "--out",
+    "<scratch>/synthetic-index.json",
+    "--source-family",
+    "synthetic-fixture"
+  ],
+  "environment": "with the synthetic fingerprint key",
+  "exitCode": 0,
+  "note": "harness proof under a SYNTHETIC key generated for this run (id AIVO_EVALUATION_FINGERPRINT_KEY_V1, value never recorded); the real key is not provisioned here \u2014 BLOCKED_REAL_ENV",
+  "stderr": "",
+  "stdout": {
+    "command": "fingerprint",
+    "embeddingHook": null,
+    "fingerprintKeyId": "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
+    "fingerprints": 2,
+    "indexDigest": "sha256:198220dbf43632b6793d1e81397093be95ec565f61633620c0fde7845194dcd1",
+    "issues": [],
+    "out": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc22fix3/synthetic-index.json",
+    "outcome": "written",
+    "sourceFamily": "synthetic-fixture",
+    "sourceFamilyRules": {},
+    "vectorFingerprints": 0,
+    "vectorsNote": "no vectors: the embedding gate is NOT_APPLICABLE against this index",
+    "vectorsStoreKey": null
+  }
+}

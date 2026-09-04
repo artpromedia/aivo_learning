@@ -1,0 +1,103 @@
+{
+  "$schema": "./iep-legacy-writers.allowlist.schema.json",
+  "note": "Legacy IEP-shaped WRITERS outside services/iep-svc (design handoff S6/S8; red-team P0-06/P0-09). Every entry names the gate that retires it. scripts/check-iep-canonical-plane.mjs rule H fails at P0 when a non-listed file writes a legacy IEP table. Never extend without a retirement gate.",
+  "canonicalWriter": "services/iep-svc",
+  "legacyTables": [
+    "iep_profiles",
+    "iep_goals",
+    "iep_services",
+    "iep_present_levels",
+    "iep_team_members",
+    "iep_revisions",
+    "iep_plaafp",
+    "iep_accommodations",
+    "iep_meetings",
+    "iep_signatures",
+    "iep_generations",
+    "iep_versions",
+    "iep_tasks",
+    "iep_notification_outbox",
+    "iep_comments",
+    "iep_reports",
+    "iep_amendments",
+    "iep_share_links",
+    "iep_notes"
+  ],
+  "writers": [
+    {
+      "path": "apps/web/src/server/services/iep/",
+      "gate": "assertLegacyIepWritesAllowed (410 iep-legacy-write-retired when iep_canonical_cutover is ON)",
+      "retires": "IepCreateWizard, /api/iep/** legacy writers"
+    },
+    {
+      "path": "apps/web/src/app/api/iep/",
+      "gate": "route handlers delegate to the guarded service layer",
+      "retires": "legacy Living IEP routes"
+    },
+    {
+      "path": "apps/web/src/server/services/compliance/dataRights.ts",
+      "gate": "data-rights erasure only \u2014 deletes, never authors",
+      "retires": "n/a (erasure path)"
+    },
+    {
+      "path": "services/assessment-svc/src/routes/iep-authoring.ts",
+      "gate": "registerLegacyIepWriteGate (410 IEP_LEGACY_WRITER_RETIRED when iep_canonical_cutover is ON)",
+      "retires": "drafts / goals / services authoring"
+    },
+    {
+      "path": "services/assessment-svc/src/routes/iep-collab.ts",
+      "gate": "registerLegacyIepWriteGate",
+      "retires": "team / comments / revisions / signatures"
+    },
+    {
+      "path": "services/assessment-svc/src/routes/iep-updates.ts",
+      "gate": "registerLegacyIepWriteGate",
+      "retires": "notes / reports / amendments"
+    },
+    {
+      "path": "services/assessment-svc/src/routes/iep-parent-share.ts",
+      "gate": "registerLegacyIepWriteGate",
+      "retires": "parent share links"
+    },
+    {
+      "path": "services/assessment-svc/src/routes/iep-evaluations.ts",
+      "gate": "evaluation EVIDENCE stays with assessment-svc (CANONICAL_OWNERSHIP.md) \u2014 it never writes plans, versions, drafts, signatures or parent-share records",
+      "retires": "n/a (bounded-context owner of evaluations)"
+    },
+    {
+      "path": "services/assessment-svc/src/routes/iep-documents.ts",
+      "gate": "document ingestion evidence; finalize hands off to the canonical plane",
+      "retires": "legacy ingestion POSTs already 410 unconditionally"
+    },
+    {
+      "path": "services/family-svc/src/routes/iep.ts",
+      "gate": "LEGACY_BURNDOWN (reads); family writes 410 via identity-svc cutover",
+      "retires": "legacy family IEP composite"
+    },
+    {
+      "path": "packages/db/",
+      "gate": "schema + migrations only",
+      "retires": "n/a"
+    },
+    {
+      "path": "services/iep-svc/",
+      "gate": "THE canonical writer",
+      "retires": "n/a"
+    },
+    {
+      "path": "services/brain-svc/src/brain_svc/jobs/iep_progress_sync.py",
+      "gate": "LEGACY_BURNDOWN \u2014 mastery\u2192legacy iep_goals.current_progress sync; retired when the canonical progress engine (iep-svc progress snapshots) replaces legacy goal reads; never touches sped_*",
+      "retires": "legacy goal progress percent"
+    },
+    {
+      "path": "services/family-svc/src/routes/therapist.ts",
+      "gate": "care-team contribution on the LEGACY family goal list (iep_goals) \u2014 family-svc writes 410 via the identity-svc cutover flag for cut-over tenants; canonical goals are authored only through iep-svc section.author",
+      "retires": "legacy therapist goal contribution"
+    },
+    {
+      "path": "apps/web/src/server/services/special-needs/service.ts",
+      "gate": "web-local speech-trial progress bump on the LEGACY web iep_goals mirror (data-plane store #1); guarded upstream by the tenant cutover for legacy writes \u2014 reads only after cutover",
+      "retires": "legacy speech-goal progress bump"
+    }
+  ]
+}

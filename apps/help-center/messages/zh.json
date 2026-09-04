@@ -12,7 +12,8 @@
       "articles": "篇文章",
       "backToHome": "返回帮助首页",
       "contactSupport": "联系支持团队",
-      "signIn": "登录"
+      "signIn": "登录",
+      "breadcrumb": "面包屑导航"
     },
     "nav": {
       "home": "帮助首页",
@@ -27,7 +28,11 @@
       "signIn": "登录",
       "contact": "联系支持团队",
       "homeAria": "AIVO 帮助中心首页",
-      "primaryAria": "主导航"
+      "primaryAria": "主导航",
+      "openMenu": "打开菜单",
+      "closeMenu": "关闭菜单",
+      "menu": "菜单",
+      "mobileNavAria": "帮助"
     },
     "search": {
       "label": "搜索帮助中心",
@@ -268,6 +273,205 @@
       "title": "我们找不到该页面",
       "body": "该页面可能已移动，或链接已过期。请尝试搜索或浏览某个类别。",
       "browse": "浏览热门类别"
+    }
+  },
+  "language": {
+    "switcher": {
+      "triggerLabel": "语言：{locale}",
+      "title": "语言",
+      "searchPlaceholder": "搜索语言",
+      "count": "{count} 种语言",
+      "current": "当前",
+      "footer": "更改本网站的语言。",
+      "emptyTitle": "没有与“{query}”匹配的结果",
+      "emptyHelp": "试试用该语言自己的名称搜索——Español、中文、العربية。",
+      "announceChanged": "界面语言现在是{locale}。"
+    },
+    "status": {
+      "certified": "已认证",
+      "lessonsOnly": "仅限课程",
+      "beingAdded": "即将推出",
+      "notReleased": "尚未发布",
+      "unavailableForOrg": "您的学校未启用",
+      "accountRestricted": "此账户不可用",
+      "tempUnavailable": "暂时不可用"
+    }
+  },
+  "admin": {
+    "meta": {
+      "title": "帮助中心管理"
+    },
+    "access": {
+      "title": "需要授权",
+      "body": "帮助中心管理仅限平台管理员、支持内容编辑和市场内容编辑使用。",
+      "signedInNoAccess": "已以 {role} 身份登录——该角色没有内容管理权限。",
+      "signIn": "登录"
+    },
+    "chrome": {
+      "brand": "帮助管理",
+      "navAria": "管理",
+      "dashboard": "仪表盘",
+      "articles": "文章",
+      "reports": "报告",
+      "requests": "请求",
+      "newDraft": "新建草稿",
+      "viewSite": "查看网站"
+    },
+    "errors": {
+      "sessionExpired": "会话已过期。请重新登录。",
+      "notAllowed": "不允许：您没有 {permission} 权限。",
+      "generic": "出了点问题。",
+      "draftNotFound": "未找到草稿。",
+      "archivedLocked": "已归档的文章无法编辑；请先恢复一个版本。",
+      "submitOnlyDraft": "只有草稿才能提交审核。",
+      "approveOnlyInReview": "只有审核中的文章才能批准。",
+      "alreadyPublished": "该文章已发布。",
+      "publishNeedsApproval": "发布前请先提交审核并获得批准。",
+      "versionNotFound": "未找到版本。"
+    },
+    "status": {
+      "draft": "草稿",
+      "inReview": "审核中",
+      "published": "已发布",
+      "archived": "已归档"
+    },
+    "dashboard": {
+      "title": "仪表盘",
+      "subtitle": "一目了然地查看已发布目录、编辑草稿和内容健康状况。",
+      "publishedCatalog": "已发布目录",
+      "publishedArticles": "已发布文章",
+      "feedbackEntries": "反馈条目",
+      "noResultSearches": "无结果搜索",
+      "supportRequests": "支持请求",
+      "editorialDrafts": "编辑草稿",
+      "publishedDrafts": "已发布（草稿）",
+      "contentHealth": "内容健康",
+      "viewReports": "查看报告",
+      "healthPass": "所有内容完整性检查均通过。",
+      "healthIssues": "{count, plural, other {有 # 个内容完整性问题待处理。}}"
+    },
+    "articles": {
+      "title": "文章",
+      "summary": "{count, plural, other {共 # 个条目。}}已发布的种子目录在此为只读；编辑草稿可完全编辑。",
+      "search": "搜索",
+      "searchPlaceholder": "标题或别名",
+      "statusLabel": "状态",
+      "categoryLabel": "分类",
+      "all": "全部",
+      "filter": "筛选",
+      "reset": "重置",
+      "colTitle": "标题",
+      "colCategory": "分类",
+      "colStatus": "状态",
+      "colSource": "来源",
+      "sourceCatalog": "目录",
+      "sourceDraft": "草稿",
+      "manage": "管理",
+      "view": "查看"
+    },
+    "newDraft": {
+      "title": "新建草稿",
+      "intro": "创建一篇草稿文章。它从<strong>草稿</strong>开始，经过审核后才能发布。",
+      "fieldTitle": "标题",
+      "fieldSlug": "别名（slug）",
+      "slugPlaceholder": "小写字母加连字符",
+      "fieldSummary": "摘要",
+      "fieldCategory": "分类",
+      "audiences": "受众",
+      "fieldBody": "正文",
+      "bodyPlaceholder": "文章正文。支持与目录相同的内联链接：[标签](article:slug)。",
+      "submit": "创建草稿"
+    },
+    "draft": {
+      "back": "← 文章",
+      "msgCreated": "草稿已创建。",
+      "msgSubmit": "已提交审核。",
+      "msgApprove": "已批准。",
+      "msgPublish": "已发布。搜索索引已失效。",
+      "msgArchive": "已归档。",
+      "msgRestored": "已将早期版本恢复为新草稿。",
+      "msgDone": "完成。",
+      "submit": "提交审核",
+      "approve": "批准",
+      "publish": "发布",
+      "archive": "归档",
+      "restore": "恢复",
+      "publisherNote": "您的角色可以编辑和审核，但不能发布——由发布者（市场或平台管理员）完成发布。",
+      "versionHistory": "版本历史",
+      "colVersion": "v",
+      "colAction": "操作",
+      "colStatus": "状态",
+      "colBy": "操作人",
+      "actionCreated": "已创建",
+      "actionUpdated": "已更新",
+      "actionSubmitted": "已提交审核",
+      "actionApproved": "已批准",
+      "actionPublished": "已发布",
+      "actionArchived": "已归档",
+      "actionRestored": "已从 v{version} 恢复"
+    },
+    "reports": {
+      "title": "报告",
+      "subtitle": "内容完整性、读者反馈、搜索缺口与重定向。",
+      "contentIntegrity": "内容完整性",
+      "brokenLinks": "失效的内部链接",
+      "brokenLinksEmpty": "没有失效链接。",
+      "stale": "超过审核期限",
+      "staleEmpty": "没有过期文章。",
+      "reviewBy": "应在 {date} 前审核",
+      "missingOwners": "缺少负责人",
+      "missingOwnersEmpty": "每篇文章都有负责人。",
+      "draftsPublic": "公开暴露的草稿",
+      "draftsPublicEmpty": "没有公开的草稿。",
+      "emptyCategories": "空分类",
+      "emptyCategoriesEmpty": "每个分类都有内容。",
+      "unresolvedPopular": "未解决的热门问题",
+      "unresolvedPopularEmpty": "所有热门问题均可解决。",
+      "readerFeedback": "读者反馈",
+      "total": "总计",
+      "helpful": "有帮助",
+      "notHelpful": "没帮助",
+      "noResultTitle": "无结果搜索报告",
+      "noResultEmpty": "尚未记录无结果搜索。",
+      "redirects": "重定向",
+      "colFrom": "从",
+      "colTo": "到",
+      "colType": "类型"
+    },
+    "requests": {
+      "accessDenied": "支持请求分诊仅限平台管理员和支持人员。",
+      "title": "支持请求",
+      "intro": "{count, plural, other {最近 # 条请求。}}附件仅在恶意软件扫描结果为安全后才能下载——隔离中、扫描失败和已感染的文件仅显示状态。",
+      "empty": "暂无支持请求。",
+      "colRequest": "请求",
+      "colSubject": "主题",
+      "colFrom": "来自",
+      "colStatus": "状态",
+      "colAttachments": "附件",
+      "scanClean": "安全",
+      "scanInfected": "已感染",
+      "scanInfectedTip": "检测到恶意软件——已销毁存储的文件。不存在可下载内容。",
+      "scanFailed": "扫描失败",
+      "scanFailedTip": "多次尝试后仍无法完成恶意软件扫描。文件保持隔离——不可下载。",
+      "scanPending": "等待扫描",
+      "scanPendingTip": "正在等待恶意软件扫描结果。文件保持隔离——扫描结果为安全前不可下载。",
+      "ticket": "工单 {id}",
+      "received": "已接收",
+      "none": "无",
+      "download": "下载"
+    },
+    "audiences": {
+      "public": "所有人",
+      "learner": "学习者",
+      "parent": "家长",
+      "caregiver": "看护人",
+      "teacher": "教师",
+      "therapist": "治疗师",
+      "school_admin": "学校管理员",
+      "sped_lead": "特殊教育负责人",
+      "district_admin": "学区管理员",
+      "platform_admin": "平台管理员",
+      "support": "支持团队"
     }
   }
 }

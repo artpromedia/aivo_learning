@@ -34,12 +34,6 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const AUDITOR = path.join(ROOT, "scripts", "check-route-intent-contract.mjs");
 
-// ---------------------------------------------------------------------------
-// One temp copy of exactly the tree slice the auditor reads.
-// ---------------------------------------------------------------------------
-const SCRATCH = fs.mkdtempSync(path.join(os.tmpdir(), "route-intent-audit-"));
-after(() => { try { fs.rmSync(SCRATCH, { recursive: true, force: true }); } catch { /* best effort */ } });
-
 const COPY_SET = [
   "apps/mobile/App.tsx",
   "apps/mobile/src/linking.ts",
@@ -63,7 +57,31 @@ const COPY_SET = [
   // W3 workspace: hosts the homework-session send/complete capabilities the
   // equivalence table points at.
   "apps/web/src/components/learner/homework/HomeworkWorkspace.tsx",
+  // Quiz runner: hosts the learner-quiz-submit write capability.
+  "apps/web/src/components/learner/work/QuizRunnerClient.tsx",
 ];
+
+// Every web evidence file the auditor's capability table declares literally
+// (`web: ["apps/web/src/...", ...]`) must be inside the copied slice, or the
+// pristine copy fails for a reason that has nothing to do with the planted
+// defects. Checked before anything is created, so a table edit fails HERE,
+// by name, and leaves nothing behind. (Directories the auditor walks by role
+// are covered by the app-dir entries above; this check is about the table.)
+const auditorSource = fs.readFileSync(AUDITOR, "utf8");
+const declaredWebEvidence = [...auditorSource.matchAll(/web:\s*\[\s*"(apps\/web\/src\/[^"]+)"/g)].map((m) => m[1]);
+for (const rel of new Set(declaredWebEvidence)) {
+  const covered = COPY_SET.some((entry) => rel === entry || rel.startsWith(`${entry}/`));
+  if (!covered) {
+    throw new Error(`COPY_SET does not cover "${rel}" — add it so the pristine baseline can pass`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// One temp copy of exactly the tree slice the auditor reads.
+// ---------------------------------------------------------------------------
+const SCRATCH = fs.mkdtempSync(path.join(os.tmpdir(), "route-intent-audit-"));
+after(() => { try { fs.rmSync(SCRATCH, { recursive: true, force: true }); } catch { /* best effort */ } });
+
 for (const rel of COPY_SET) {
   const src = path.join(ROOT, rel);
   const dst = path.join(SCRATCH, rel);

@@ -62,6 +62,18 @@ export interface BuildAffiliationPayloadInput {
   gradeLevel?: string;
   classroomHint?: string;
   queryKind?: string | null;
+  /**
+   * Education-context CTX fields (the hub's full "Update learning context"
+   * editor). Closed-vocabulary ids; "" is an EXPLICIT clear (the identity
+   * command maps empty → null), undefined leaves the stored value alone.
+   */
+  curriculumFramework?: string;
+  scheduleRhythm?: string;
+  /** ISO date a context CHANGE takes effect (end-dates live subject
+   *  programs; provenance preserved in history). */
+  effectiveFrom?: string;
+  /** Hybrid subject→source map (school|home). Sent only when provided. */
+  subjectSourcePolicies?: Record<string, string>;
 }
 
 export interface ConfirmAffiliationPayload {
@@ -75,6 +87,10 @@ export interface ConfirmAffiliationPayload {
   academicYear?: string;
   gradeLevel?: string;
   classroomHint?: string;
+  curriculumFramework?: string;
+  scheduleRhythm?: string;
+  effectiveFrom?: string;
+  subjectSourcePolicies?: Record<string, string>;
   evidence?: {
     candidates: number;
     pickedRank: number | null;
@@ -113,13 +129,34 @@ export function hasSchoolBinding(input: {
   );
 }
 
+/** Shared context fields (both bound and non-bound modes carry them). */
+function contextFields(input: BuildAffiliationPayloadInput): Partial<ConfirmAffiliationPayload> {
+  return {
+    // "" rides through as an explicit clear (identity maps empty → null);
+    // undefined stays omitted so stored values survive a partial PATCH.
+    ...(input.curriculumFramework !== undefined
+      ? { curriculumFramework: input.curriculumFramework }
+      : {}),
+    ...(input.scheduleRhythm !== undefined ? { scheduleRhythm: input.scheduleRhythm } : {}),
+    ...(input.effectiveFrom?.trim() ? { effectiveFrom: input.effectiveFrom.trim() } : {}),
+    ...(input.subjectSourcePolicies !== undefined
+      ? { subjectSourcePolicies: input.subjectSourcePolicies }
+      : {}),
+  };
+}
+
 export function buildAffiliationPayload(
   input: BuildAffiliationPayloadInput,
 ): ConfirmAffiliationPayload {
   // Non-school-bound modes never carry school identity (invariant 5:
   // homeschool / not_in_school / unknown record only the mode).
   if (!input.schoolBound) {
-    return { schoolingMode: input.schoolingMode, confirmed: true };
+    return {
+      schoolingMode: input.schoolingMode,
+      confirmed: true,
+      ...(input.academicYear?.trim() ? { academicYear: input.academicYear.trim() } : {}),
+      ...contextFields(input),
+    };
   }
 
   const candidate = validCandidate(input.pickedCandidate);
@@ -166,6 +203,7 @@ export function buildAffiliationPayload(
     ...(academicYear ? { academicYear } : {}),
     ...(gradeLevel ? { gradeLevel } : {}),
     ...(classroomHint ? { classroomHint } : {}),
+    ...contextFields(input),
     evidence: {
       candidates: input.candidateCount ?? 0,
       pickedRank,

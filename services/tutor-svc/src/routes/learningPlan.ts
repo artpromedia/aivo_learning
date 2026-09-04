@@ -1,0 +1,540 @@
+/**
+ * Learning-plan routes (14-Tutor Agentic Completeness, Prompt 0A §§A/C/6).
+ *
+ * The pre-session planner, the server-authoritative replan, and the
+ * post-session outcome updater for agent sessions:
+ *
+ *   POST /api/tutor/agent/session/:sessionId/plan     — compose + persist v1
+ *   GET  /api/tutor/agent/session/:sessionId/plan     — read latest version
+ *   POST /api/tutor/agent/session/:sessionId/replan   — revise (new version)
+ *   POST /api/tutor/agent/session/:sessionId/outcome  — outcome record
+ *
+ * Layering: these routes NEVER call a model. Plans come from the
+ * deterministic planner over reviewed packs and signed graphs; revisions
+ * come from the replan composer over the pedagogy taxonomy; outcome
+ * records aggregate deterministic scorer results. The turn agent stays
+ * bounded inside the plan through the existing orchestrator guard chain.
+ *
+ * Visibility: adults and service callers read the full document
+ * (provenance included); learners read the learner-safe projection —
+ * stages, goal, and the clinical-language-free "Why this?".
+ */
+import type { FastifyInstance, FastifyRequest } from "fastify";
+import { and, desc, eq } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+import { tutorLearningPlans, tutorOutcomeRecords, tutorSessions } from "@aivo/db";
+import { getSeededPack, type ContentPack } from "@aivo/content-pack";
+import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
+import {
+  type TutorLearningPlanV2,
+  type TutorPlanRevision,
+  type TutorReplanRequest,
+  TUTOR_PLAN_REVISION_REASONS,
+} from "@aivo/aivo-intelligence-contracts";
+import { getTutorDefinition } from "../modes/registry.js";
+import { getTutorAgentProfile } from "../agent/profiles.js";
+import { getPedagogyPack } from "../agent/pedagogy/registry.js";
+import { getStarterContentPack } from "../content-packs/index.js";
+import {
+  AdaptiveStateError,
+  buildAdaptiveStateV2,
+} from "../agent/adaptive-state.js";
+import { composeLearningPlan, PlannerError } from "../agent/planner.js";
+import { applyPlanRevision, composePlanRevision } from "../agent/replan.js";
+import {
+  composeOutcomeRecord,
+  summarizeMastery,
+  OutcomeError,
+  type MisconceptionObservationInput,
+  type SegmentObservationInput,
+} from "../agent/outcome-updater.js";
+import type { AgentSessionState } from "../agent/orchestrator.js";
+import { isScaffoldAllowedByEnv } from "../lib/learnerContext.js";
+import { loadAuthorizedLearner } from "../lib/scope.js";
+import { emitTutorAudit } from "../lib/audit.js";
+
+const REVISION_REASONS = new Set<string>(TUTOR_PLAN_REVISION_REASONS);
+
+/** Learner-safe projection of a plan (no provenance, no hypotheses). */
+export function learnerPlanView(plan: TutorLearningPlanV2): Record<string, unknown> {
+  return {
+    planId: plan.planId,
+    planVersion: plan.planVersion,
+    goal: plan.objective.statement,
+    contextAnchor: plan.contextAnchor.label,
+    whyThis: plan.whyThis.learnerExplanation,
+    stages: plan.segments.map((s) => ({
+      segmentId: s.segmentId,
+      stage: s.stage,
+      responseMethodOptions: s.responseMethodOptions,
+    })),
+  };
+}
+
+function isLearnerCaller(request: FastifyRequest): boolean {
+  return (request as { auth?: { role?: string } }).auth?.role === "LEARNER";
+}
+
+/** Resolve the content pack a plan composes from, honestly sourced. */
+function resolvePlanContentPack(
+  tutorKey: string,
+  requestedPackId: string | undefined,
+  gradeBand: string | undefined,
+): { pack: ContentPack; source: string } | null {
+  if (requestedPackId) {
+    const pack = getSeededPack(requestedPackId);
+    return pack ? { pack, source: `seeded:${requestedPackId}` } : null;
+  }
+  const def = getTutorDefinition(tutorKey);
+  for (const ref of def?.defaultContentPackRefs ?? []) {
+    const pack = getSeededPack(ref);
+    if (pack && (!gradeBand || pack.gradeBand === gradeBand)) {
+      return { pack, source: `default:${ref}` };
+    }
+  }
+  const starter = getStarterContentPack(tutorKey);
+  if (starter && (!gradeBand || starter.gradeBand === gradeBand)) {
+    return { pack: starter, source: "starter" };
+  }
+  // Grade-mismatched starter is better than nothing ONLY when no band was
+  // pinned; a pinned band with no matching pack is an honest refusal.
+  if (starter && !gradeBand) return { pack: starter, source: "starter" };
+  return null;
+}
+
+async function loadAgentSession(db: any, sessionId: string) {
+  const [session] = await db
+    .select()
+    .from(tutorSessions)
+    .where(and(eq(tutorSessions.id, sessionId), eq(tutorSessions.sessionType, "agent_lesson")));
+  return session ?? null;
+}
+
+/** Latest plan version row for a session (any status). */
+async function loadLatestPlanRow(db: any, sessionId: string) {
+  const [row] = await db
+    .select()
+    .from(tutorLearningPlans)
+    .where(eq(tutorLearningPlans.sessionId, sessionId))
+    .orderBy(desc(tutorLearningPlans.planVersion), desc(tutorLearningPlans.createdAt))
+    .limit(1);
+  return row ?? null;
+}
+
+/** Recent misconception evidence for a learner+tutor (previous sessions). */
+async function loadRecentMisconceptions(
+  db: any,
+  learnerId: string,
+  tutorKey: string,
+): Promise<Array<{ misconceptionId: string; skillId: string; lastObservedAt: string }>> {
+  try {
+    const rows = await db
+      .select()
+      .from(tutorOutcomeRecords)
+      .where(
+        and(
+          eq(tutorOutcomeRecords.learnerId, learnerId),
+          eq(tutorOutcomeRecords.tutorKey, tutorKey),
+        ),
+      )
+      .orderBy(desc(tutorOutcomeRecords.createdAt))
+      .limit(3);
+    const out: Array<{ misconceptionId: string; skillId: string; lastObservedAt: string }> = [];
+    for (const row of rows) {
+      const doc = row.document as {
+        misconceptionEvidence?: Array<{
+          misconceptionId: string;
+          skillId: string;
+          status: string;
+          observedAt: string;
+        }>;
+      };
+      for (const m of doc.misconceptionEvidence ?? []) {
+        if (m.status === "suspected" || m.status === "confirmed") {
+          out.push({
+            misconceptionId: m.misconceptionId,
+            skillId: m.skillId,
+            lastObservedAt: m.observedAt,
+          });
+        }
+      }
+    }
+    return out.slice(0, 6);
+  } catch {
+    return [];
+  }
+}
+
+export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void {
+  // ── POST /plan — compose the pre-session learning plan ────────────────
+  app.post("/api/tutor/agent/session/:sessionId/plan", async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const body = (request.body ?? {}) as Record<string, unknown>;
+    const session = await loadAgentSession(db, sessionId);
+    if (!session) return reply.code(404).send({ error: "Agent session not found" });
+    if (session.completedAt) return reply.code(409).send({ error: "agent session is closed" });
+    const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
+    if (!authedLearner) return;
+
+    // Idempotency: one plan per session — return the existing latest.
+    const existing = await loadLatestPlanRow(db, sessionId);
+    if (existing) {
+      const doc = existing.document as unknown as TutorLearningPlanV2;
+      return {
+        created: false,
+        plan: isLearnerCaller(request) ? learnerPlanView(doc) : doc,
+      };
+    }
+
+    const agentState = (session.agentState ?? null) as AgentSessionState | null;
+    const tutorKey = agentState?.tutorKey ?? "";
+    const def = getTutorDefinition(tutorKey);
+    const pedagogyPack = getPedagogyPack(tutorKey);
+    const profile = getTutorAgentProfile(tutorKey);
+    if (!def || !pedagogyPack || !profile || !agentState) {
+      return reply
+        .code(409)
+        .send({ error: `session tutor "${tutorKey}" is not plannable (no definition/pedagogy pack)` });
+    }
+
+    const brainContext = (session.brainContext ?? {}) as Record<string, unknown>;
+    const gradeBand =
+      (typeof body.gradeBand === "string" && body.gradeBand) ||
+      (typeof brainContext.grade_band === "string" ? (brainContext.grade_band as string) : undefined);
+    const resolved = resolvePlanContentPack(
+      tutorKey,
+      typeof body.contentPackId === "string" ? body.contentPackId : undefined,
+      gradeBand,
+    );
+    if (!resolved) {
+      return reply.code(409).send({
+        error: `no reviewed content pack available for ${tutorKey}${gradeBand ? ` at grade band ${gradeBand}` : ""}`,
+        code: "CONTENT_UNAVAILABLE",
+      });
+    }
+
+    try {
+      const adaptiveState = buildAdaptiveStateV2({
+        brainContext,
+        functioningLevel: agentState.negotiatedLevel as TutorFunctioningLevel,
+        def,
+        aiPersonalizationConsent: agentState.consent.aiPersonalization,
+        recentMisconceptions: await loadRecentMisconceptions(db, session.learnerId, tutorKey),
+      });
+      const plan = composeLearningPlan({
+        tutorKey: tutorKey as never,
+        def,
+        pedagogyPack,
+        contentPack: resolved.pack,
+        adaptiveState,
+        tenantId: session.tenantId,
+        learnerId: session.learnerId,
+        tutorProfileVersion: profile.profileVersion,
+        objectiveSkillIds: Array.isArray(body.objectiveSkillIds)
+          ? (body.objectiveSkillIds as string[]).filter((s) => typeof s === "string").slice(0, 4)
+          : undefined,
+        allowScaffold: isScaffoldAllowedByEnv(),
+      });
+      await db.insert(tutorLearningPlans).values({
+        planId: plan.planId,
+        planVersion: plan.planVersion,
+        tenantId: session.tenantId,
+        learnerId: session.learnerId,
+        sessionId,
+        tutorKey,
+        status: "active",
+        document: plan,
+      });
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_LEARNING_PLAN_CREATED",
+        tenantId: session.tenantId,
+        learnerId: session.learnerId,
+        sessionId,
+        details: {
+          planId: plan.planId,
+          contentPackSource: resolved.source,
+          pedagogyPackVersion: pedagogyPack.packVersion,
+          segments: plan.segments.length,
+        },
+      });
+      return {
+        created: true,
+        plan: isLearnerCaller(request) ? learnerPlanView(plan) : plan,
+      };
+    } catch (err) {
+      if (err instanceof PlannerError) {
+        const status = err.code === "band_not_authored" || err.code === "band_not_declared" ? 409 : 422;
+        return reply.code(status).send({ error: err.message, code: err.code });
+      }
+      if (err instanceof AdaptiveStateError) {
+        return reply.code(422).send({ error: err.message, code: "adaptive_state_invalid" });
+      }
+      throw err;
+    }
+  });
+
+  // ── GET /plan — read the latest version ───────────────────────────────
+  app.get("/api/tutor/agent/session/:sessionId/plan", async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const session = await loadAgentSession(db, sessionId);
+    if (!session) return reply.code(404).send({ error: "Agent session not found" });
+    const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
+    if (!authedLearner) return;
+    const row = await loadLatestPlanRow(db, sessionId);
+    if (!row) return reply.code(404).send({ error: "no learning plan for this session" });
+    const doc = row.document as unknown as TutorLearningPlanV2;
+    return {
+      status: row.status,
+      plan: isLearnerCaller(request) ? learnerPlanView(doc) : doc,
+    };
+  });
+
+  // ── POST /replan — server-authoritative revision ──────────────────────
+  app.post("/api/tutor/agent/session/:sessionId/replan", async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const body = (request.body ?? {}) as Record<string, unknown>;
+    const session = await loadAgentSession(db, sessionId);
+    if (!session) return reply.code(404).send({ error: "Agent session not found" });
+    if (session.completedAt) return reply.code(409).send({ error: "agent session is closed" });
+    const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
+    if (!authedLearner) return;
+
+    const targetSegmentId = typeof body.targetSegmentId === "string" ? body.targetSegmentId : "";
+    const reason = typeof body.reason === "string" ? body.reason : "";
+    const basePlanVersion = typeof body.basePlanVersion === "number" ? body.basePlanVersion : NaN;
+    if (!targetSegmentId || !REVISION_REASONS.has(reason) || !Number.isInteger(basePlanVersion)) {
+      return reply.code(400).send({
+        error: "targetSegmentId, a known reason, and integer basePlanVersion are required",
+      });
+    }
+
+    const row = await loadLatestPlanRow(db, sessionId);
+    if (!row) return reply.code(404).send({ error: "no learning plan for this session" });
+    const plan = row.document as unknown as TutorLearningPlanV2;
+    const agentState = (session.agentState ?? null) as AgentSessionState | null;
+    const tutorKey = agentState?.tutorKey ?? plan.tutorKey;
+    const pedagogyPack = getPedagogyPack(tutorKey);
+    const packRef = plan.fallback.contentPackRef;
+    const contentPack = getSeededPack(packRef.packId) ?? getStarterContentPack(tutorKey);
+    if (!pedagogyPack || !contentPack) {
+      return reply.code(409).send({ error: `revision material unavailable for "${tutorKey}"` });
+    }
+
+    const replanRequest: TutorReplanRequest = {
+      requestId: randomUUID(),
+      planId: plan.planId,
+      basePlanVersion,
+      targetSegmentId,
+      reason: reason as TutorReplanRequest["reason"],
+      misconceptionId:
+        typeof body.misconceptionId === "string" ? body.misconceptionId : undefined,
+      requestedBy:
+        body.requestedBy === "deterministic_engine" || body.requestedBy === "adult"
+          ? body.requestedBy
+          : "turn_agent",
+    };
+    const revision: TutorPlanRevision = composePlanRevision({
+      plan,
+      request: replanRequest,
+      contentPack,
+      pedagogyPack,
+    });
+    if (revision.disposition !== "refused") {
+      const revised = applyPlanRevision(plan, revision, replanRequest);
+      await db.insert(tutorLearningPlans).values({
+        planId: revised.planId,
+        planVersion: revised.planVersion,
+        tenantId: session.tenantId,
+        learnerId: session.learnerId,
+        sessionId,
+        tutorKey,
+        status: "active",
+        document: revised,
+        revision,
+      });
+      await db
+        .update(tutorLearningPlans)
+        .set({ status: "superseded" })
+        .where(
+          and(
+            eq(tutorLearningPlans.planId, plan.planId),
+            eq(tutorLearningPlans.planVersion, plan.planVersion),
+          ),
+        );
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_LEARNING_PLAN_REVISED",
+        tenantId: session.tenantId,
+        learnerId: session.learnerId,
+        sessionId,
+        details: {
+          planId: plan.planId,
+          newPlanVersion: revision.newPlanVersion,
+          disposition: revision.disposition,
+          reason: replanRequest.reason,
+          misconceptionId: replanRequest.misconceptionId ?? null,
+        },
+      });
+    }
+    return { revision };
+  });
+
+  // ── POST /outcome — post-session outcome record ───────────────────────
+  app.post("/api/tutor/agent/session/:sessionId/outcome", async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const body = (request.body ?? {}) as Record<string, unknown>;
+    const session = await loadAgentSession(db, sessionId);
+    if (!session) return reply.code(404).send({ error: "Agent session not found" });
+    const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
+    if (!authedLearner) return;
+
+    const row = await loadLatestPlanRow(db, sessionId);
+    if (!row) return reply.code(404).send({ error: "no learning plan for this session" });
+    const plan = row.document as unknown as TutorLearningPlanV2;
+
+    // Idempotency: one outcome record per session.
+    const [existing] = await db
+      .select()
+      .from(tutorOutcomeRecords)
+      .where(eq(tutorOutcomeRecords.sessionId, sessionId))
+      .limit(1);
+    if (existing) {
+      return { created: false, outcomeRecordId: existing.id };
+    }
+
+    const observations = parseObservations(body.observations);
+    const misconceptions = parseMisconceptions(body.misconceptions, plan.tutorKey);
+    const supportsUsed = Array.isArray(body.supportsUsed)
+      ? (body.supportsUsed as unknown[])
+          .filter((s): s is string => typeof s === "string")
+          .slice(0, 40)
+      : [];
+
+    try {
+      const record = composeOutcomeRecord({
+        plan,
+        sessionId,
+        observations,
+        misconceptions,
+        supportsUsed,
+      });
+      const anchoredAt = new Date(record.retentionSchedule.anchoredAt ?? Date.now());
+      const firstInterval = record.retentionSchedule.intervals[0];
+      const nextReviewAt = firstInterval
+        ? new Date(anchoredAt.getTime() + firstInterval.afterDays * 24 * 60 * 60 * 1000)
+        : null;
+      const [inserted] = await db
+        .insert(tutorOutcomeRecords)
+        .values({
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+          sessionId,
+          tutorKey: record.tutorKey,
+          planId: record.planId,
+          planVersion: record.planVersion,
+          document: record,
+          nextReviewAt,
+        })
+        .returning();
+      await db
+        .update(tutorLearningPlans)
+        .set({ status: "completed" })
+        .where(
+          and(
+            eq(tutorLearningPlans.planId, plan.planId),
+            eq(tutorLearningPlans.planVersion, plan.planVersion),
+          ),
+        );
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_OUTCOME_RECORD_WRITTEN",
+        tenantId: session.tenantId,
+        learnerId: session.learnerId,
+        sessionId,
+        details: {
+          outcomeRecordId: inserted?.id ?? null,
+          planId: record.planId,
+          masteryEvidence: record.masteryEvidence.length,
+          transferEvidence: record.transferEvidence.length,
+          misconceptionEvidence: record.misconceptionEvidence.length,
+        },
+      });
+      return {
+        created: true,
+        outcomeRecordId: inserted?.id ?? null,
+        masterySummary: summarizeMastery(record, plan),
+        nextReviewAt: nextReviewAt?.toISOString() ?? null,
+      };
+    } catch (err) {
+      if (err instanceof OutcomeError) {
+        return reply.code(422).send({ error: err.message, code: "outcome_invalid" });
+      }
+      throw err;
+    }
+  });
+}
+
+/* --------------------------- body parsing ----------------------------- */
+
+function parseObservations(raw: unknown): SegmentObservationInput[] {
+  if (!Array.isArray(raw)) return [];
+  const out: SegmentObservationInput[] = [];
+  for (const entry of raw.slice(0, 100)) {
+    if (entry === null || typeof entry !== "object") continue;
+    const o = entry as Record<string, unknown>;
+    if (typeof o.segmentId !== "string" || typeof o.isCorrect !== "boolean") continue;
+    out.push({
+      segmentId: o.segmentId,
+      isCorrect: o.isCorrect,
+      hintsUsed: typeof o.hintsUsed === "number" ? Math.max(0, Math.floor(o.hintsUsed)) : undefined,
+      scaffoldsUsed:
+        typeof o.scaffoldsUsed === "number" ? Math.max(0, Math.floor(o.scaffoldsUsed)) : undefined,
+      responseMethod: typeof o.responseMethod === "string" ? o.responseMethod : undefined,
+      score:
+        typeof o.score === "number" && o.score >= 0 && o.score <= 1 ? o.score : undefined,
+      observationDigest:
+        typeof o.observationDigest === "string" ? o.observationDigest.slice(0, 64) : "unreported",
+      observedAt:
+        typeof o.observedAt === "string" ? o.observedAt : new Date().toISOString(),
+    });
+  }
+  return out;
+}
+
+function parseMisconceptions(raw: unknown, tutorKey: string): MisconceptionObservationInput[] {
+  if (!Array.isArray(raw)) return [];
+  const out: MisconceptionObservationInput[] = [];
+  for (const entry of raw.slice(0, 40)) {
+    if (entry === null || typeof entry !== "object") continue;
+    const m = entry as Record<string, unknown>;
+    if (
+      typeof m.misconceptionId !== "string" ||
+      !m.misconceptionId.startsWith(`${tutorKey}.`) ||
+      typeof m.skillId !== "string"
+    ) {
+      continue;
+    }
+    const status =
+      m.status === "confirmed" || m.status === "remediated" || m.status === "ruled_out"
+        ? m.status
+        : "suspected";
+    out.push({
+      misconceptionId: m.misconceptionId,
+      skillId: m.skillId,
+      segmentId: typeof m.segmentId === "string" ? m.segmentId : undefined,
+      observationDigest:
+        typeof m.observationDigest === "string" ? m.observationDigest.slice(0, 64) : "unreported",
+      confidence:
+        typeof m.confidence === "number" && m.confidence >= 0 && m.confidence <= 1
+          ? m.confidence
+          : 0.5,
+      status,
+      observedAt: typeof m.observedAt === "string" ? m.observedAt : new Date().toISOString(),
+    });
+  }
+  return out;
+}

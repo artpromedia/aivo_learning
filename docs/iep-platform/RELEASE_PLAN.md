@@ -101,6 +101,21 @@ parity with canonical record; transfer/migration history preservation;
 cross-tenant denial; unassigned-provider denial; model-failure safe
 fallback; dead-letter replay recovery; release rollback without corruption.
 
+### Design-handoff journey lane (2026-09, `e2e/iep-canonical`)
+
+Standalone Playwright lane against a real scratch Postgres and a spawned
+iep-svc (no mocks, SQL seeding for identity only, JWTs minted per persona).
+Covers, with positive AND negative journeys: SPED lead bootstraps the first
+case manager (S1) · classroom teacher denied every legal write with the
+stable code (S1 negatives) · draft → sections → activation gate blocked on
+unassigned responsibilities → assign → activate → receipt (S2/S10/S12) ·
+teacher projection shows the active version only, acknowledgment yields a
+receipt (S7/S12) · provider outside the prescription window denied (S3) ·
+same-tenant wrong-campus queue read denied, aggregates included (S4) ·
+legacy writer 410 under the cutover flag (S8) · BFF empty-bag token grants
+nothing (S2). Run: `pnpm --filter e2e-iep-canonical test` with
+`AIVO_TEST_DATABASE_URL` set (see `e2e/iep-canonical/README`).
+
 ## Blocking CI (wired at Stage 0–1)
 
 one canonical writer · no legacy IEP writes · schema parity · migration
@@ -118,6 +133,14 @@ coverage · mobile/web parity · accessibility.
   named human approves it.
 - Ed-Fi SEDM is early access upstream; adapter is feature-gated and pinned.
 - Vendor migration adapters require verified specs or customer fixtures.
+- Design-handoff remaining external gates (2026-09): (a) the eligibility
+  decision record contract between assessment-svc and iep-svc (blocks
+  Surface C / slice S13); (b) a district-approved compliance pack with a
+  reporting cadence (blocks the progress due-date engine, slice S11 — the
+  queue keeps its honest "needs configuration" state until then); (c) real-
+  infrastructure CI wiring for the `e2e/iep-canonical` lane; (d) tenant
+  flag flips (`iep_canonical_cutover`) stay OFF by default and district
+  replacement is never marked GA by this program.
 - Medicaid billing is a separate optional subsystem; no claim values without
   jurisdiction fee schedules; no Medicaid-compliance claim without
   jurisdiction-specific review.

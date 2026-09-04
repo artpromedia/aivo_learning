@@ -186,15 +186,21 @@ def _published_assignment(**over):
         "effective_to": None,
         "precedence": 0,
         "assignment_status": "active",
+        "tenant_id": "t1",
         "version_id": "ver-1",
         "version_status": "PUBLISHED",
         "version_title": "Grade 4 Mathematics",
         "version_subject": "math",
         "academic_year": "2025-2026",
         "course_name": "Grade 4 Mathematics",
+        "version_tenant_id": "t1",
+        "source_tenant_id": "t1",
         "authority_type": "school",
         "authority_ref": "sch-9",
         "assigned_by": "admin-1",
+        # WS2 eligibility: institutional sources require a dated human
+        # `verified` decision — the fixture is the verified happy path.
+        "verification_status": "verified",
     }
     base.update(over)
     return base
@@ -218,6 +224,9 @@ def _learner(**over):
         "zip_code": "94110",
         "country": "US",
         "region": "CA",
+        # WS2 scope-membership: school/district tiers require a CONFIRMED
+        # affiliation — mere school_id presence is not affiliation.
+        "affiliation_status": "confirmed",
     }
     base.update(over)
     return base
@@ -264,10 +273,12 @@ def test_in_school_active_term_uses_current_unit_and_school_sync():
     assert ctx["degradationReason"] is None
 
 
-def test_teacher_uploaded_plan_overrides_school_and_district():
-    # The legacy weekly-focus fallback still wins the teacher tier over the
-    # published school assignment — but only for a subject-matched, current
-    # upload (the pre-alignment any-subject/any-date behavior is gone).
+def test_teacher_uploaded_plan_overrides_school_and_district(monkeypatch):
+    # Reconciliation-window mode (post-sunset the legacy tier is opt-in
+    # only): the legacy weekly-focus fallback still wins the teacher tier
+    # over the published school assignment — but only for a subject-matched,
+    # current upload (the pre-alignment any-subject/any-date behavior is gone).
+    monkeypatch.setenv("AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK", "on")
     db = FakeDB(
         learner=_learner(school_id="sch-9"),
         plan={"id": "p1", "plan_start": "2025-08-25", "framework": "CCSS",

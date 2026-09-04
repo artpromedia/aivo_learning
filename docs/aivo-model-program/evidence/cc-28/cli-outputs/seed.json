@@ -1,0 +1,35 @@
+{
+  "outcome": "seeded",
+  "plan": {
+    "approvals": [
+      "educational_data",
+      "legal_rights"
+    ],
+    "artifacts": [
+      "attribution-bundle.json",
+      "bill-of-data.json",
+      "dataset-card.json",
+      "excluded-source-ledger.json",
+      "known-limitations.json"
+    ],
+    "bytes": 20813,
+    "clockSource": "wall-clock",
+    "family": "aivo_educore_sft",
+    "indexes": [
+      "record_index"
+    ],
+    "manifestKind": "aivo.release.aivo-educore-sft/1",
+    "previousReleaseId": null,
+    "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+    "seedDigest": "sha256:4e2a373f45b396d16476ad9a40d0f59ba9a5c6a726a7483bbc89856671a7d47b",
+    "shards": 2,
+    "sourceRefs": 2
+  },
+  "result": {
+    "approvalState": "approved",
+    "idempotent": false,
+    "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+    "seedDigest": "sha256:4e2a373f45b396d16476ad9a40d0f59ba9a5c6a726a7483bbc89856671a7d47b",
+    "seeded": true
+  }
+}

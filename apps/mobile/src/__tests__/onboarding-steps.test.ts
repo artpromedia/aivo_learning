@@ -19,21 +19,30 @@ import {
 
 /**
  * First-run onboarding — web-sequence parity (defect: mobile skipped the
- * School, Plan and Contributors stations).
+ * Plan and Contributors stations), updated for the CTX non-duplication
+ * mandate: the school station LEFT the sequence — the Parent Assessment's
+ * education-context step owns the initial capture, and SchoolStep survives
+ * as the full editor plus the assessment-embedded `collect` variant.
  *
  * Pins:
- *  (a) the 8-station order addLearner → school → plan → assessment →
- *      contributors → baseline → review → pin, in BOTH the screen's Phase
- *      union and the shared progress lib;
+ *  (a) the 8-station order addLearner → plan → assessment → contributors →
+ *      officialRecord → baseline → review → pin, in BOTH the screen's Phase
+ *      union and the shared progress lib — and NO school station / no
+ *      SchoolStep render inside onboarding (one mode-ask surface);
  *  (b) the plan station's three real activation rails (Free / StoreKit /
  *      Stripe Checkout);
  *  (c) the contributors station's saga contract (invite+require, therapist
  *      discipline, honest 207-partial handling);
- *  (d) the school station's persisting identity-svc write (confirmAffiliation);
- *  (e) the durable-progress lib: keyed by user AND learner, and revalidated
- *      against real server reads before a stored cursor is honored;
+ *  (d) SchoolStep's persisting identity-svc write (confirmAffiliation) in
+ *      editor mode, and the collect variant that never writes;
+ *  (e) the durable-progress lib: keyed by user AND learner, revalidated
+ *      against real server reads, with pre-CTX "school" cursors migrating
+ *      to "plan";
  *  (f) required-toggle default FALSE (web emptyInviteForm parity — NOT the
- *      CareTeam screen's required-by-default).
+ *      CareTeam screen's required-by-default);
+ *  (g) the education-context assessment step: closed vocabularies, embedded
+ *      collect-mode SchoolStep (mode supplied — no second selector), and no
+ *      canonical write from the step itself.
  */
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -54,7 +63,6 @@ test("(a) the Phase union runs the full web sequence in order", () => {
   const phases = [...match![1].matchAll(/"([a-zA-Z]+)"/g)].map((m) => m[1]);
   assert.deepEqual(phases, [
     "addLearner",
-    "school",
     "plan",
     "assessment",
     "contributors",
@@ -63,9 +71,7 @@ test("(a) the Phase union runs the full web sequence in order", () => {
     "review",
     "pin",
   ]);
-  // The new stations sit BETWEEN the pre-existing ones.
-  assert.ok(phases.indexOf("school") > phases.indexOf("addLearner"));
-  assert.ok(phases.indexOf("plan") > phases.indexOf("school"));
+  assert.ok(phases.indexOf("plan") > phases.indexOf("addLearner"));
   assert.ok(phases.indexOf("plan") < phases.indexOf("assessment"));
   assert.ok(phases.indexOf("contributors") > phases.indexOf("assessment"));
   // The official-record station sits between contributors and the baseline.
@@ -73,15 +79,23 @@ test("(a) the Phase union runs the full web sequence in order", () => {
   assert.ok(phases.indexOf("officialRecord") < phases.indexOf("baseline"));
 });
 
-test("(a) the progress lib pins the same 9 stations", () => {
+test("(a) CTX non-duplication: onboarding hosts NO school station or mode ask", () => {
+  // The assessment's education-context step is the ONE mode-ask surface —
+  // the flow must not render SchoolStep or carry a school phase.
+  assert.ok(!onboardingSrc.includes("<SchoolStep"), "onboarding must not render SchoolStep");
+  assert.doesNotMatch(onboardingSrc, /"school"/, "no school phase may exist");
+  assert.match(onboardingSrc, /advance\("plan", res\.data\.id\)/, "addLearner must advance straight to plan");
+});
+
+test("(a) the progress lib pins the same 8 stations", () => {
   assert.deepEqual(
     [...ONBOARDING_STEPS],
-    ["addLearner", "school", "plan", "assessment", "contributors", "officialRecord", "baseline", "review", "pin"],
+    ["addLearner", "plan", "assessment", "contributors", "officialRecord", "baseline", "review", "pin"],
   );
 });
 
-test("(a) the screen renders the new stations through the new step components", () => {
-  for (const needle of ["<SchoolStep", "<PlanStep", "<ContributorsStep", "<OfficialRecordStep"]) {
+test("(a) the screen renders the stations through the step components", () => {
+  for (const needle of ["<PlanStep", "<ContributorsStep", "<OfficialRecordStep"]) {
     assert.ok(onboardingSrc.includes(needle), `Onboarding.tsx must render ${needle}`);
   }
 });
@@ -235,6 +249,10 @@ test("(e) invalid stored JSON starts safely from the beginning", () => {
   assert.equal(parseStoredProgress(JSON.stringify({ step: "plan" }))?.step, "plan");
 });
 
+test("(e) a pre-CTX cursor stored at the retired school station resumes at plan", () => {
+  assert.equal(parseStoredProgress(JSON.stringify({ step: "school" }))?.step, "plan");
+});
+
 function fakeReads(overrides: Partial<Record<keyof ProgressReads, unknown>> = {}) {
   const calls: string[] = [];
   const ok = (data: unknown) => Promise.resolve({ status: "success", data });
@@ -302,7 +320,7 @@ test("(e) missing server truth re-opens the earliest unproven step", async () =>
   // Learner gone server-side → start over.
   const gone = fakeReads({ getLearner: () => Promise.resolve({ status: "error" }) });
   assert.equal(
-    await revalidateStoredStep("l1", { step: "school", freeChosen: false, entry: "full", updatedAt: "" }, gone.reads),
+    await revalidateStoredStep("l1", { step: "plan", freeChosen: false, entry: "full", updatedAt: "" }, gone.reads),
     "addLearner",
   );
 
@@ -464,4 +482,46 @@ test("(f) the contributors required toggle defaults to FALSE (web parity)", () =
   // the shared contract, never a literal.
   assert.doesNotMatch(contributorsSrc, /required:\s*true/);
   assert.doesNotMatch(contributorsSrc, /useState\(true\)/);
+});
+
+// ----------------------------------------------- (g) education-context step
+
+const eduStepSrc = read("../components/assessment/EducationContextStep.tsx");
+const assessmentFormSrc = read("../components/AssessmentForm.tsx");
+
+test("(g) SchoolStep grows the collect variant without losing the editor", () => {
+  // Collect variant: mode SUPPLIED, identity reported upward, nothing written.
+  assert.match(schoolSrc, /variant = "editor"/, "editor must stay the default");
+  assert.match(schoolSrc, /fixedMode/, "collect must take the supplied mode");
+  assert.match(schoolSrc, /onCollect/, "collect must report the binding upward");
+  assert.match(schoolSrc, /CollectedSchoolBinding/, "the collected shape must be typed");
+  // The mode chips and the confirm gate are editor-only (no second mode
+  // selector, no write path, inside the assessment).
+  assert.match(schoolSrc, /\{!collect \? \(\s*<>\s*<Text style=\{s\.title\}/, "header+mode chips must be editor-only");
+});
+
+test("(g) the education-context step uses closed vocabularies and never writes canonically", () => {
+  // Vocabularies come from the SHARED web constructs module — one source.
+  assert.match(eduStepSrc, /from "@\/lib\/assessment\/constructs"/);
+  assert.match(eduStepSrc, /EDUCATION_SCHOOLING_MODES/);
+  assert.match(eduStepSrc, /EDUCATION_SCHEDULE_RHYTHMS/);
+  // The embedded school details run in collect mode with the mode supplied.
+  assert.match(eduStepSrc, /variant="collect"/);
+  assert.match(eduStepSrc, /fixedMode=\{mode\}/);
+  // The step itself performs NO canonical write — the ONE projection inside
+  // the submit route persists the context.
+  assert.doesNotMatch(eduStepSrc, /confirmAffiliation/);
+  assert.doesNotMatch(eduStepSrc, /patchAssessmentSection/);
+});
+
+test("(g) the parent assessment opens with the education step and submits through the shared keys", () => {
+  assert.match(assessmentFormSrc, /respondentRole === "parent"/, "the edu step must be parent-only");
+  assert.match(assessmentFormSrc, /<EducationContextStep/);
+  assert.match(assessmentFormSrc, /EDU_SECTION_KEY, \.\.\.SECTION_KEYS/, "step keys must lead with educationContext");
+  assert.match(
+    assessmentFormSrc,
+    /api\.patchAssessmentSection\(learnerId, EDU_SECTION_KEY, eduBag\)/,
+    "the edu step must save through the same section PATCH",
+  );
+  assert.match(assessmentFormSrc, /validateEduBag/, "local mode-dependent validation must mirror the server's 422");
 });

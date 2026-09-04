@@ -112,6 +112,68 @@ export const SUPPORT_OPTIONS = [
 const n = (stem: string, name: string) => stem.replaceAll("{name}", name);
 
 /**
+ * Education-context capture (CTX program) — the Parent Assessment OWNS the
+ * initial structured education-context capture. Closed vocabularies only:
+ * these ids mirror identity-svc's affiliation command and
+ * @aivo/aivo-intelligence-contracts education-context.ts; free text can
+ * never populate a structured context field.
+ */
+export const EDUCATION_SCHOOLING_MODES = [
+  "in_school",
+  "homeschool",
+  "hybrid",
+  "not_in_school",
+  "unknown",
+] as const;
+
+export const EDUCATION_SCHEDULE_RHYTHMS = [
+  "traditional_year",
+  "year_round",
+  "semesters",
+  "trimesters",
+  "quarters",
+  "custom_cycles",
+  "rolling",
+] as const;
+
+export const EDUCATION_CURRICULUM_FRAMEWORKS = [
+  "us_common_core",
+  "state_standards",
+  "uk_national_curriculum",
+  "ib",
+  "classical",
+  "charlotte_mason",
+  "montessori",
+  "unit_studies",
+  "eclectic",
+  "other",
+] as const;
+
+/** Subject grid for the hybrid school/home split (EDU-SUBJECTS). */
+export const EDUCATION_SUBJECTS = [
+  "math",
+  "reading",
+  "writing",
+  "science",
+  "social_studies",
+  "arts",
+  "world_languages",
+  "physical_education",
+] as const;
+
+/** Modes that can carry school identity (district/school binding). */
+export const EDUCATION_SCHOOL_BOUND_MODES: ReadonlySet<string> = new Set(["in_school", "hybrid"]);
+
+/**
+ * Academic-year chips for EDU-YEAR (stored as the plain `YYYY-YYYY` string).
+ * The school year is treated as rolling over in June.
+ */
+export function academicYearOptions(now = new Date()): string[] {
+  const y = now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1;
+  return [`${y}-${y + 1}`, `${y + 1}-${y + 2}`];
+}
+
+/**
  * Core constructs — asked of EVERY adult role with role-specific stems.
  * Construct ids (STR/INT/COM/ACC/EF/REG) are the profile join keys.
  */
@@ -322,15 +384,108 @@ function accessIntakeSections(name: string): ConstructSection[] {
 }
 
 /**
+ * Education-context section — PARENT ONLY, first section (CTX program).
+ * This is the ONE onboarding surface that asks the schooling mode; every
+ * other surface (Curriculum Hub, assistants, builder) READS the canonical
+ * learner context this projects into. EDU-SCHOOL / EDU-SUBJECTS are stored
+ * as structured JSON cells written by the embedded affiliation form and the
+ * hybrid subject grid — never free text; when a mode makes them
+ * inapplicable the UI records `not_applicable` explicitly so nothing is
+ * silently skipped. EDU-YEAR / EDU-SCHOOL / EDU-SUBJECTS use type "text"
+ * so their dynamic values render verbatim (custom UI constrains them to
+ * the closed vocabularies above).
+ */
+function educationContextSection(name: string): ConstructSection {
+  return {
+    key: "educationContext",
+    eyebrow: "Learning context",
+    title: n("Where {name}'s learning happens.", name),
+    sub: n(
+      "This anchors {name}'s plan: who sets the curriculum, the school year rhythm, and any school connection. You confirm it — Aivo never guesses.",
+      name,
+    ),
+    info: "You can update this any time from the Curriculum hub — no need to redo the assessment.",
+    coach: "Answer for right now. If things are in flux, “I'm not sure yet” is an honest answer and nothing gets locked in.",
+    questions: [
+      {
+        id: "EDU-MODE", label: "Schooling mode", type: "single", domain: "education_context",
+        stem: n("How is {name} schooled right now?", name),
+        opts: [...EDUCATION_SCHOOLING_MODES],
+        optLabels: {
+          in_school: "Enrolled in a school",
+          homeschool: "Homeschooled",
+          hybrid: "A mix of school and home",
+          not_in_school: "Not in school right now",
+          unknown: "I'm not sure yet",
+        },
+      },
+      {
+        id: "EDU-YEAR", label: "Academic year", type: "text", domain: "education_context",
+        stem: "Which academic year is this?",
+      },
+      {
+        id: "EDU-RHYTHM", label: "Schedule rhythm", type: "single", domain: "education_context",
+        stem: n("What rhythm does {name}'s learning year follow?", name),
+        opts: [...EDUCATION_SCHEDULE_RHYTHMS],
+        optLabels: {
+          traditional_year: "Traditional school year",
+          year_round: "Year-round",
+          semesters: "Semesters",
+          trimesters: "Trimesters",
+          quarters: "Quarters",
+          custom_cycles: "Our own cycles",
+          rolling: "Rolling — no fixed terms",
+        },
+      },
+      {
+        id: "EDU-FRAME", label: "Curriculum framework (optional)", type: "single",
+        domain: "education_context", optional: true,
+        stem: "Do you follow a particular curriculum framework?",
+        opts: [...EDUCATION_CURRICULUM_FRAMEWORKS],
+        optLabels: {
+          us_common_core: "Common Core (US)",
+          state_standards: "Our state's standards",
+          uk_national_curriculum: "UK National Curriculum",
+          ib: "International Baccalaureate",
+          classical: "Classical",
+          charlotte_mason: "Charlotte Mason",
+          montessori: "Montessori",
+          unit_studies: "Unit studies",
+          eclectic: "Eclectic — we mix",
+          other: "Other",
+        },
+      },
+      {
+        id: "EDU-SCHOOL", label: "School connection", type: "text", domain: "education_context",
+        stem: n("Which school or district is {name} connected to?", name),
+      },
+      {
+        id: "EDU-SUBJECTS", label: "Subject sources", type: "text", domain: "education_context",
+        stem: "For each subject, who leads it — the school or home?",
+      },
+      {
+        id: "EDU-CONFIRM", label: "Confirmation", type: "single", domain: "education_context",
+        stem: "Does this reflect your current arrangement?",
+        opts: ["confirm_accurate"],
+        optLabels: { confirm_accurate: "Yes — I confirm this is accurate" },
+      },
+    ],
+  };
+}
+
+/**
  * The role instrument: core constructs (role stems) + role module (+ access
  * intake for parent/caregiver). Same construct ids across roles; different
- * wording; comparable semantics.
+ * wording; comparable semantics. The parent instrument OPENS with the
+ * education-context section — the single initial capture surface for the
+ * canonical learner context (CTX non-duplication mandate).
  */
 export function roleInstrument(role: AssessorRole, learnerName = "your learner"): ConstructSection[] {
+  const education = role === "parent" ? [educationContextSection(learnerName)] : [];
   const core = coreSections(role, learnerName);
   const mods = roleModuleSections(role, learnerName);
   const access = role === "parent" || role === "caregiver" ? accessIntakeSections(learnerName) : [];
-  return [...core, ...mods, ...access];
+  return [...education, ...core, ...mods, ...access];
 }
 
 /** Provenance labels per role (fixed badge vocabulary, design README). */

@@ -1,18 +1,22 @@
 "use client";
 
 /**
- * W3 §5.11/§6 — the homework help ladder card, rendered STRICTLY from the
- * shared contract (`ladderForProblem`). Each rung's `kind` is rendered
- * truthfully:
- *   reread      → the problem's OWN text re-presented larger (+ read-aloud);
- *   prompt      → the authored subject-agnostic thinking prompt (i18n);
- *   scaffold    → the assignment's REAL per-problem scaffolding line (a
- *                 problem without one never reaches this rung — the shared
- *                 contract drops it);
- *   review_chat → the review-together move: the button opens the real chat.
+ * W3 §5.11/§6, restyled for design handoff D10 board 4a: the homework help
+ * ladder card, rendered STRICTLY from the shared contract
+ * (`ladderForProblem`). Each rung's `kind` is rendered truthfully:
+ *   reread      the problem's OWN text re-presented larger (+ read-aloud);
+ *   prompt      the authored subject-agnostic thinking prompt (i18n);
+ *   scaffold    the assignment's REAL per-problem scaffolding line (a
+ *               problem without one never reaches this rung, because the
+ *               shared contract drops it);
+ *   review_chat the review-together move: the button opens the real chat.
  *
- * THE LADDER NEVER CONTAINS AN ANSWER — the closed kind vocabulary is the
- * guardrail; this card renders kinds, it never invents hint text.
+ * THE LADDER NEVER CONTAINS AN ANSWER. The closed kind vocabulary is the
+ * guardrail: this card renders kinds, it never invents hint text, and D10
+ * restyles the card without touching that vocabulary. The four kinds are the
+ * same four packages/lesson-shell publishes, and the rung header plus the
+ * kind label are both visible so a learner knows how far up the ladder they
+ * are and what kind of help they are looking at.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -26,7 +30,7 @@ export interface HintLadderCardProps {
   steps: readonly HomeworkHintStepSpec[];
   /** 1-based display step (position within `steps`). */
   step: number;
-  /** The problem's own text — the reread rung re-presents it, verbatim. */
+  /** The problem's own text: the reread rung re-presents it, verbatim. */
   problemText: string;
   /** The problem's real scaffolding line (present iff the scaffold rung is). */
   scaffolding?: string;
@@ -56,29 +60,37 @@ export function HintLadderCard({
 
   return (
     <section
-      aria-label={t("region")}
+      // The region names the rung count, so a screen reader hears how far up
+      // the ladder this is before the hint itself.
+      aria-label={`${t("region")}, ${t("header", { n: clamped, total })}`}
       data-testid="homework-hint-ladder"
       data-hint-step={clamped}
-      className="rounded-[18px] px-4 py-3.5"
+      data-hint-kind={spec.kind}
+      className="rounded-[18px] px-4 py-4"
       style={{ background: "#FFFBEB", border: "1.5px solid #FDE68A" }}
     >
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-[11.5px] font-extrabold tracking-[0.05em]" style={{ color: "#8A5A00" }}>
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        {/* Board 4a rung header: HELP n OF total, then the rung's own name. */}
+        <span
+          className="rounded-pill px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em]"
+          style={{ background: "#FDE68A", color: "#713F12" }}
+          data-testid="homework-hint-rung"
+        >
           {t("header", { n: clamped, total })}
         </span>
-        <span className="text-[11px] font-bold" style={{ color: "#8A5A00" }}>
+        <span className="text-[12.5px] font-extrabold" style={{ color: "#8A5A00" }} data-testid="homework-hint-kind">
           {t(`steps.${spec.key}.name`)}
         </span>
       </div>
 
-      <div className="mt-2">
+      <div className="mt-2.5">
         {spec.kind === "reread" && (
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <p className="text-[12.5px] font-semibold" style={{ color: "#713F12" }}>
                 {t(`steps.${spec.key}.lead`)}
               </p>
-              {/* The rung's content IS the problem — re-presented larger. */}
+              {/* The rung's content IS the problem, re-presented larger. */}
               <p
                 className="mt-1 font-heading font-semibold"
                 style={{
@@ -117,7 +129,7 @@ export function HintLadderCard({
             <p className="text-[12.5px] font-semibold" style={{ color: "#713F12" }}>
               {t(`steps.${spec.key}.lead`)}
             </p>
-            {/* The assignment's REAL scaffolding line — never invented here. */}
+            {/* The assignment's REAL scaffolding line, never invented here. */}
             <p className="mt-1 text-[13.5px] font-bold leading-[1.55]" style={{ color: "#713F12" }}>
               {scaffolding}
             </p>
@@ -131,7 +143,7 @@ export function HintLadderCard({
         )}
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3.5 flex flex-wrap gap-2">
         <button
           type="button"
           onClick={atTop ? onReview : onNext}

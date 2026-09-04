@@ -1,0 +1,83 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "cmu-datashop-507-oli-engineering-statics-fall-2011",
+  "version": "fall-2011",
+  "level": "collection",
+  "title": "OLI Engineering Statics - Fall 2011 (PSLC DataShop dataset 507, project 'OLI Engineering Statics') — the 'Statics2011' knowledge-tracing benchmark",
+  "authority": {
+    "name": "Carnegie Mellon University — PSLC DataShop / Open Learning Initiative",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Carnegie Mellon University (OLI) under PSLC DataShop terms",
+  "jurisdictionPath": [
+    "US",
+    "US-PA"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://pslcdatashop.web.cmu.edu/DatasetInfo?datasetId=507",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:46Z",
+    "httpStatus": 200,
+    "finalUrl": "https://pslcdatashop.web.cmu.edu/DatasetInfo?datasetId=507",
+    "contentSha256": "bb792c3521233e9bb7750beed74b66836583cfdaea97a161aa8aa8aa22697a9d",
+    "contentLength": 38386,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-21/retrieval/bb792c3521233e9bb7750beed74b66836583cfdaea97a161aa8aa8aa22697a9d",
+      "sha256": "bb792c3521233e9bb7750beed74b66836583cfdaea97a161aa8aa8aa22697a9d"
+    }
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "PSLC DataShop Terms of Use (effective 2012-01-16): research purposes only, not commercial; no de-anonymisation; no redistribution; account required",
+    "url": "https://pslcdatashop.web.cmu.edu/Terms",
+    "snapshot": {
+      "sha256": "ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8",
+      "retrievedAtUtc": "2026-09-01T23:05:44Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-21/licence/ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8",
+        "sha256": "ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8"
+      }
+    },
+    "termsEffectiveFrom": "2012-01-16",
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "attributionText": "Cite the dataset per the DataShop 'Preferred Citation for Secondary Analysis' / KDD Cup 2010 citation format (login required to read the per-dataset text).",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "note": "Downloads require a DataShop account and acceptance of the Terms of Use ('You must be logged in to download data'); robots.txt sets Crawl-delay only. Anonymous retrieval of dataset files is not offered.",
+      "url": "https://pslcdatashop.web.cmu.edu/robots.txt",
+      "snapshotSha256": "6aa4b9d349ac605ff2d4d8bfcb0177945bde40525bbe34c02cd7bb483966c00b"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "University engineering students (OLI Statics course) — NOT K-12; adult population; methodology benchmark only. Dataset-level metadata is login-gated (UNVERIFIED)."
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-21-discovery-curl/1",
+    "discoveredBy": "CC-21",
+    "extractedAtUtc": "2026-09-01T23:23:19Z",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "privacy.personal_data_possible",
+      "robots.disallows"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

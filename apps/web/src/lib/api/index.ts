@@ -26,7 +26,7 @@ import type {
   SpecialNeedsData, SlpDetail, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
   ScratchPadCreateResult, ScratchPadSessionDetail, ScratchPadAutosaveResult, ScratchPadSubmitResult,
   ScratchPadRecognizeResult, ScratchPadHistory,
-  LessonStageSession, BeatAdvanceInput, BeatAdvanceResult, StageSessionUsage, StageBeatUsage,
+  LessonStageSession, BeatAdvanceInput, BeatAdvanceResult, StageSessionUsage, StageBeatUsage, CompletionObservationReceipt,
   DeviceFleet, DeviceRowView, DevicePolicyView, DevicePolicyConfig, LockSessionView,
   DeviceEnrollmentView, DeviceEnrollmentMint, CheckoutOption, CheckoutResult,
   BktSeries, AnalyticsEmitResult, GenerateItemsResult,
@@ -66,6 +66,8 @@ import type {
 } from "./wire/focus";
 import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
 import type { HomeworkItemEvent, HomeworkItemProgress } from "@aivo/lesson-shell";
+import type { LessonCompletionObservation } from "@aivo/aivo-intelligence-contracts";
+import { buildCompletionRequestBody, type CompletionStats } from "@/lib/tutor-stage/completionObservation";
 import { adaptLearners, buildIep, adaptTeamMembers, type ParentDashboardWire, type IepProgressWire, type IepProfileWire, type MembersWire } from "./wire/family";
 
 /** Dev scenario switch — drives which fixture variant the mocks return. */
@@ -885,16 +887,30 @@ export async function advanceBeat(
   );
 }
 
+/**
+ * CC-08: session completion submits OBSERVATIONS, never mastery. The body is
+ * the beat counts (XP/quality signals) plus, when the runtime captured
+ * per-beat observations, the versioned `LessonCompletionObservation`
+ * (contractVersion "2": item responses, timings, attempt id, the server-
+ * issued content version, and a SHA-256 evidence hash). There is no field
+ * on this call by which the client can name a mastery value; the server
+ * refuses any that appears (400 CLIENT_MASTERY_REJECTED). When an
+ * observation is present the client-claimed `correctAnswers/attemptedAnswers`
+ * are stripped (buildCompletionRequestBody): the server re-grades every
+ * item itself, and client counts never influence mastery.
+ */
 export async function completeLessonStageSession(
   sessionId: ID,
-  stats: { beatsCompleted: number; beatsTotal: number; correctAnswers?: number; attemptedAnswers?: number },
-): Promise<Result<{ sessionId: string; status: string }>> {
-  return viaServiceWrite<{ sessionId: string; status: string }, { sessionId: string; status: string }>(
+  stats: CompletionStats,
+  observation?: LessonCompletionObservation,
+): Promise<Result<{ sessionId: string; status: string; observation?: CompletionObservationReceipt }>> {
+  type Wire = { sessionId: string; status: string; observation?: CompletionObservationReceipt };
+  return viaServiceWrite<Wire, Wire>(
     "learning",
     `/api/learning/sessions/${encodeURIComponent(sessionId)}/complete`,
-    { method: "POST", body: stats },
-    (w) => ({ sessionId: w.sessionId, status: w.status }),
-    () => unavailable<{ sessionId: string; status: string }>("LEARNING_SERVICE_UNCONFIGURED", "Learning session completion is unavailable.", "AIVO-LEARNING-503"),
+    { method: "POST", body: buildCompletionRequestBody(stats, observation) },
+    (w) => ({ sessionId: w.sessionId, status: w.status, ...(w.observation ? { observation: w.observation } : {}) }),
+    () => unavailable<Wire>("LEARNING_SERVICE_UNCONFIGURED", "Learning session completion is unavailable.", "AIVO-LEARNING-503"),
   );
 }
 
@@ -1677,6 +1693,235 @@ async function localBffCheckout(body: {
     },
   };
 }
+
+// ---------- Household multi-learner billing (graduated discount) ----------
+// Server-authoritative surfaces for the per-learner household model: one
+// individually attributable subscription per paid learner, positions ranked
+// by original paid activation, and the graduated additional-learner
+// discount. The client NEVER computes real positions or prices — it renders
+// the served summary/preview and consents to signed previews. There is no
+// local BFF fallback for these: without billing-svc the surfaces render an
+// honest unavailable state, never fabricated economics.
+
+export interface HouseholdDiscountTierWire {
+  paidLearnerPositionFrom: number;
+  paidLearnerPositionTo: number | null;
+  percentageOff: number;
+}
+
+export interface HouseholdBillingCatalog {
+  plans: {
+    id: string;
+    name: string;
+    amountCents: number | null;
+    annualAmountCents: number | null;
+    selfServeCheckout: boolean;
+  }[];
+  policy: { version: string; tiers: HouseholdDiscountTierWire[] } | null;
+}
+
+/**
+ * Plan list prices + the household discount ladder, served as configuration
+ * (`householdDiscountPolicy`) so no client embeds the percentages. Estimator
+ * use is PREVIEW ONLY.
+ */
+export const getHouseholdBillingCatalog = (): Promise<Result<HouseholdBillingCatalog>> =>
+  viaService<
+    {
+      plans?: { id: string; name: string; amountCents?: number | null; annualAmountCents?: number | null; selfServeCheckout?: boolean }[];
+      householdDiscountPolicy?: { version: string; tiers: HouseholdDiscountTierWire[] };
+    },
+    HouseholdBillingCatalog
+  >(
+    "billing", "/api/billing/plans",
+    (w) => ({
+      plans: (w.plans ?? []).map((p) => ({
+        id: p.id,
+        name: p.name,
+        amountCents: p.amountCents ?? null,
+        annualAmountCents: p.annualAmountCents ?? null,
+        selfServeCheckout: Boolean(p.selfServeCheckout),
+      })),
+      policy: w.householdDiscountPolicy
+        ? { version: w.householdDiscountPolicy.version, tiers: w.householdDiscountPolicy.tiers ?? [] }
+        : null,
+    }),
+    () => ok<HouseholdBillingCatalog>({ plans: [], policy: null }));
+
+export interface HouseholdSummaryRow {
+  learnerId: ID;
+  learnerSubscriptionId: string;
+  planId: string;
+  planVersion: string;
+  provider: string;
+  /** "aivo:household" | "apple" | "google" | "sponsor:<source>". */
+  providerOwnership: string;
+  billingInterval: string;
+  listAmountCents: number;
+  paidLearnerPosition: number | null;
+  discountPercent: number;
+  discountAmountCents: number;
+  netAmountCents: number;
+  status: string;
+  fundingSource: string;
+  renewalDate: string | null;
+  cancelAtPeriodEnd: boolean;
+}
+
+export interface HouseholdSummary {
+  householdId: string;
+  currency: string;
+  status: string;
+  discountPolicyVersion: string;
+  /** fresh | provider_reconciling | held_pending_verification (E3/E5). */
+  priceState: "fresh" | "provider_reconciling" | "held_pending_verification";
+  /** Monthly recurring bucket (…/mo); annual charges are reported apart. */
+  householdTotalCents: number;
+  annualHouseholdTotalCents: number;
+  /** E3: monthly savings held until the household is verified (else null). */
+  heldMonthlySavingsCents: number | null;
+  calculatedAt: string;
+  subscriptions: HouseholdSummaryRow[];
+}
+
+/**
+ * The caller's own household summary (server resolves — and lazily creates —
+ * the parent's household billing account). One row per learner subscription
+ * with the CURRENT server-calculated position/discount/net; `householdTotalCents`
+ * is a server field, the client never sums rows for display truth.
+ */
+export const getHouseholdSummary = (): Promise<Result<HouseholdSummary>> =>
+  viaService<HouseholdSummary, HouseholdSummary>(
+    "billing", "/api/billing/households/mine/summary",
+    (w) => w,
+    () =>
+      ok<HouseholdSummary>({
+        householdId: "",
+        currency: "USD",
+        status: "active",
+        discountPolicyVersion: "",
+        priceState: "fresh",
+        householdTotalCents: 0,
+        annualHouseholdTotalCents: 0,
+        heldMonthlySavingsCents: null,
+        calculatedAt: "",
+        subscriptions: [],
+      }));
+
+export interface LearnerPricePreview {
+  previewId: string;
+  checkoutAttemptId: string;
+  learnerId: ID;
+  planId: "pro" | "premium";
+  billingInterval: "monthly" | "annual";
+  currency: string;
+  listAmountCents: number;
+  paidLearnerPosition: number;
+  discountPercent: number;
+  discountAmountCents: number;
+  netAmountCents: number;
+  /** Household totals are per interval: unqualified = monthly (…/mo). */
+  currentHouseholdTotalCents: number;
+  currentHouseholdAnnualTotalCents: number;
+  projectedHouseholdTotalCents: number;
+  projectedHouseholdAnnualTotalCents: number;
+  policyVersion: string;
+  expiresAt: string;
+  /** E3: "applied", or "held_pending_verification" (charged at list). */
+  discountState: "applied" | "held_pending_verification";
+  heldDiscountPercent: number | null;
+  heldDiscountAmountCents: number | null;
+}
+
+/**
+ * Signed, expiring (24h) server price preview for adding ONE learner. The
+ * returned `previewId` is the ONLY thing checkout accepts alongside explicit
+ * consent — amounts, discounts, and positions are never client-supplied.
+ */
+export const getLearnerPricePreview = (
+  learnerId: ID,
+  args: {
+    planId: "pro" | "premium";
+    billingInterval: "monthly" | "annual";
+    /** Display-only: same server numbers, nothing persisted or signed. */
+    estimateOnly?: boolean;
+  },
+): Promise<Result<LearnerPricePreview>> =>
+  viaServiceWrite<LearnerPricePreview, LearnerPricePreview>(
+    "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/price-preview`,
+    { method: "POST", body: args },
+    (w) => w,
+    () => unavailable<LearnerPricePreview>("BILLING_SERVICE_UNCONFIGURED", "Household billing is unavailable right now. Please try again shortly.", "AIVO-HOUSEHOLD-503"));
+
+/**
+ * Consume a signed preview and start the provider checkout for exactly ONE
+ * learner. `termsAccepted` must be the parent's REAL consent click on the
+ * previewed price. Branch on `householdBillingErrorCode(result)`:
+ * QUOTE_STALE / PREVIEW_CONSUMED (re-quote, fresh consent — E6),
+ * DUPLICATE_SUBSCRIPTION (E1), PROVIDER_CANNOT_REPRESENT_DISCOUNT
+ * (fail-closed managed path).
+ */
+export const startHouseholdLearnerCheckout = (
+  learnerId: ID,
+  args: { previewId: string; termsAccepted: boolean; successUrl?: string; cancelUrl?: string },
+): Promise<Result<{ checkoutUrl?: string; sessionId?: string }>> =>
+  viaServiceWrite<{ checkoutUrl?: string; sessionId?: string }, { checkoutUrl?: string; sessionId?: string }>(
+    "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/checkout`,
+    { method: "POST", body: args },
+    (w) => ({ checkoutUrl: w.checkoutUrl, sessionId: w.sessionId }),
+    () => unavailable<{ checkoutUrl?: string; sessionId?: string }>("BILLING_SERVICE_UNCONFIGURED", "Checkout is unavailable right now. Please try again shortly.", "AIVO-HOUSEHOLD-503"));
+
+export interface LearnerCancellationPreview {
+  learnerId: ID;
+  learnerSubscriptionId: string;
+  currentLearnerAmountCents: number;
+  currentHouseholdTotalCents: number;
+  currentHouseholdAnnualTotalCents: number;
+  projectedHouseholdTotalCents: number;
+  projectedHouseholdAnnualTotalCents: number;
+  effectiveAt: string | null;
+  policyVersion: string;
+  projectedRemainingLearners: {
+    learnerId: ID;
+    fromPosition: number;
+    toPosition: number;
+    fromNetAmountCents: number;
+    toNetAmountCents: number;
+    deltaCents: number;
+  }[];
+}
+
+/** Server cancellation impact preview — fetched BEFORE any cancel confirm. */
+export const getLearnerCancellationPreview = (learnerId: ID): Promise<Result<LearnerCancellationPreview>> =>
+  viaServiceWrite<LearnerCancellationPreview, LearnerCancellationPreview>(
+    "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/cancellation-preview`,
+    { method: "POST", body: {} },
+    (w) => w,
+    () => unavailable<LearnerCancellationPreview>("BILLING_SERVICE_UNCONFIGURED", "Household billing is unavailable right now. Please try again shortly.", "AIVO-HOUSEHOLD-503"));
+
+/** Schedule the learner's subscription to end at period end (provider-confirmed). */
+export const cancelHouseholdLearnerSubscription = (
+  learnerId: ID,
+): Promise<Result<{ status: string; cancelAtPeriodEnd: boolean; effectiveAt?: string | null }>> =>
+  viaServiceWrite<
+    { status: string; cancelAtPeriodEnd: boolean; effectiveAt?: string | null },
+    { status: string; cancelAtPeriodEnd: boolean; effectiveAt?: string | null }
+  >(
+    "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/cancel`,
+    { method: "POST", body: {} },
+    (w) => w,
+    () => unavailable<{ status: string; cancelAtPeriodEnd: boolean; effectiveAt?: string | null }>("BILLING_SERVICE_UNCONFIGURED", "Household billing is unavailable right now. Please try again shortly.", "AIVO-HOUSEHOLD-503"));
+
+/** Undo a scheduled cancel while the period is still live. */
+export const restoreHouseholdLearnerSubscription = (
+  learnerId: ID,
+): Promise<Result<{ status: string; cancelAtPeriodEnd: boolean }>> =>
+  viaServiceWrite<{ status: string; cancelAtPeriodEnd: boolean }, { status: string; cancelAtPeriodEnd: boolean }>(
+    "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/restore`,
+    { method: "POST", body: {} },
+    (w) => w,
+    () => unavailable<{ status: string; cancelAtPeriodEnd: boolean }>("BILLING_SERVICE_UNCONFIGURED", "Household billing is unavailable right now. Please try again shortly.", "AIVO-HOUSEHOLD-503"));
+
 
 // ---------- AIVO Focus add-on (per-learner; server truth only) ----------
 
@@ -5675,6 +5920,9 @@ export interface LearnerAffiliation {
   affiliationStatus: string | null;
   classroomHint: string | null;
   subjectSourcePolicies: Record<string, string> | null;
+  /** Education-context CTX fields (identity affiliation snapshot). */
+  curriculumFramework?: string | null;
+  scheduleRhythm?: string | null;
   parentConfirmedAt?: string | null;
 }
 
@@ -5693,6 +5941,10 @@ export const confirmAffiliation = (
     subjectSourcePolicies?: Record<string, string>;
     evidence?: Record<string, unknown>;
     dispute?: boolean;
+    /** Education-context CTX fields — same command, extended payload. */
+    curriculumFramework?: string;
+    scheduleRhythm?: string;
+    effectiveFrom?: string;
   },
 ) =>
   viaServiceWrite<{ learnerId: string; affiliation: LearnerAffiliation; confirmed: boolean }, { learnerId: string; affiliation: LearnerAffiliation; confirmed: boolean } | null>(
@@ -5740,6 +5992,10 @@ export interface CurriculumHub {
     schoolId: string | null;
     externalSchool: Record<string, unknown> | null;
     academicYear: string | null;
+    /** Education-context CTX fields (prefill for the canonical editor). */
+    curriculumFramework?: string | null;
+    scheduleRhythm?: string | null;
+    subjectSourcePolicies?: Record<string, string> | null;
     status: string | null;
     confirmed: boolean;
     parentConfirmedAt: string | null;
@@ -5757,6 +6013,27 @@ export const getCurriculumHub = (learnerId: ID) =>
     (w) => (w && Array.isArray(w.subjects) ? w : null),
     () => unavailable<CurriculumHub | null>(
       "FAMILY_SERVICE_UNAVAILABLE", "Curriculum status is unavailable right now.", "AIVO-CURR-503"));
+
+/** The canonical resolved education context (CTX) — fact-by-fact states. */
+export interface ResolvedEducationContextWire {
+  learnerId: string;
+  schoolingMode: string | null;
+  academicYear: string | null;
+  curriculumFramework: string | null;
+  scheduleRhythm: string | null;
+  subjectSourcePolicies: Record<string, string>;
+  facts: Record<string, string>;
+  complete: boolean;
+  missing: string[];
+}
+
+export const getEducationContext = (learnerId: ID) =>
+  viaService<ResolvedEducationContextWire, ResolvedEducationContextWire | null>(
+    "family",
+    `/api/family/learners/${encodeURIComponent(learnerId)}/education-context`,
+    (w) => (w && w.learnerId ? w : null),
+    () => unavailable<ResolvedEducationContextWire | null>(
+      "FAMILY_SERVICE_UNAVAILABLE", "Learning context is unavailable right now.", "AIVO-CTX-503"));
 
 export interface CurriculumRequest {
   id: string;

@@ -85,7 +85,27 @@ export const GATES = [
   // write parity + success guards, nav intent persistence.
   { key: "route-intent:contract",  findings: ".sweep/findings-check-route-intent-contract.json" },
   { key: "i18n:audit",             findings: ".sweep/findings-i18n-audit.json" },
+  // Unified language system — @aivo/i18n-contract is the sole locale registry: fails on any
+  // re-declared supported-locale array or hand-rolled native-name map outside the contract.
+  { key: "i18n:single-registry",   findings: ".sweep/findings-check-locale-single-registry.json" },
+  // Switcher-adjacent chrome (web, help-center, platform-admin shell/auth) may not carry
+  // hard-coded user-facing copy; pre-existing console backlog is baselined, shrink-only.
+  { key: "i18n:surface-copy",      findings: ".sweep/findings-check-language-surface-copy.json" },
   { key: "adaptive:no-bypass",     findings: ".sweep/findings-check-adaptive-no-bypass.json" },
+  // Syllabus-sync WS16 — the canonical instructional-target plane must stay
+  // wired end to end (resolution before selection, planner preservation,
+  // provenance pins, one decision plane, web/mobile parity, legacy guard,
+  // honest claims, holiday launches through the shell).
+  { key: "curriculum-target:no-bypass", findings: ".sweep/findings-check-curriculum-target-no-bypass.json" },
+  // Planning-assistant WS18 — the governance boundary must stay structural:
+  // prohibited ops absent in every plane, strict closed actions, bounded
+  // loop, boundary re-validation, visible-only persistence, receipt-anchored
+  // applies, untrusted-source defense.
+  { key: "planning-assistant:no-unbounded-actions", findings: ".sweep/findings-check-planning-assistant-no-unbounded-actions.json" },
+  // CTX program — Parent Assessment owns initial education-context capture:
+  // one mode-ask surface, one canonical store, resolver-only reads,
+  // projection-before-submit, append-only history, assistants read-only.
+  { key: "education-context:non-duplication", findings: ".sweep/findings-check-education-context-non-duplication.json" },
   { key: "platform-admin:no-fixtures", findings: ".sweep/findings-check-platform-admin-no-fixtures.json" },
   // Gates from the parallel remediation line (PR #7) — every auditor keeps
   // its own evidence file; the union of both suites is the release floor.
@@ -110,6 +130,31 @@ export const GATES = [
   // import, P0 stale com.aivo.pad.app bundle id. Self-tests its own
   // detection power against scripts/ci/__fixtures__/focus-truth on every run.
   { key: "audit:focus-truth",      findings: ".sweep/findings-focus-truth.json" },
+  // Red-Team Foundation P0 — the machine-readable model-program truth file may
+  // not contradict code constants, committed artifacts, canonical docs,
+  // deployment manifests, or registry fixtures. A fabricated production-
+  // readiness claim fails the release gate.
+  { key: "audit:model-program-truth", findings: ".sweep/findings-model-program-truth.json" },
+  // Prompt-03 serving plane — manifests and the inference image must keep
+  // the posture the runbooks claim: digest-pinned images, no raw vLLM port,
+  // loopback-bound runtime, read-only serving cache, default-deny network.
+  { key: "audit:model-serving-manifests", findings: ".sweep/findings-model-serving-manifests.json" },
+  // CC-06 model plane — no hosted-provider SDK, provider endpoint, or model-runtime URL may
+  // exist in application code (apps/, services/, packages/, ml/) outside the explicit allowlist
+  // (ai-svc governed gateway, model-serving-svc boundary, ml runtime/eval-host modules, speech
+  // providers, build-time i18n tooling). Mutation-proof self-test.
+  { key: "audit:no-hosted-sdk-imports", findings: ".sweep/findings-check-no-hosted-sdk-imports.json" },
+  // CC-08 — canonical Brain/mastery write authority: only brain-svc/mastery-svc
+  // mutate canonical fields; no route accepts client mastery; mastery moves only
+  // on server-graded evidence; out-of-remit competing writers are ratcheted as HOLDs.
+  { key: "mastery:write-authority", findings: ".sweep/findings-check-mastery-write-authority.json" },
+  // CC-09 — every real deployment path (kustomize base+overlays, Helm) renders an active
+  // model-plane NetworkPolicy whose selectors match the real pods; default-deny both
+  // directions; hosted-provider egress denied. Mutation-proof self-test.
+  { key: "audit:network-policy-render", findings: ".sweep/findings-network-policy-render.json" },
+  // CC-10 — no large binaries / model weights tracked in Git outside a
+  // digest-pinned allowlist of the committed toy artifact (P2-NO-LARGE-WEIGHTS-GATE).
+  { key: "audit:no-large-weights", findings: ".sweep/findings-check-no-large-weights.json" },
   // FIRST-RELEASE SCOPE: AIVO Focus is excluded from the initial store
   // submission (packages/mobile-store-contract MOBILE_RELEASE_PROFILES). P0 on
   // a committed Focus module config (which would autolink the FamilyControls /
@@ -136,6 +181,12 @@ export const GATES = [
   // Public surfaces may state only registry-approved claims: no draft markers,
   // no prohibited wordings, no SOC 2 drift, no expired claims, in any locale.
   { key: "audit:public-claims",    findings: ".sweep/findings-check-public-claims.json" },
+  // Learner-safety structural guard (red-team defect classes from the learner
+  // experience redesign): level-1 functioningLevel fallbacks, retired
+  // hiddenSupportItems / support-floor filtering, banned learner vocabulary
+  // and em-dashes in learner.* EN copy, clinical identifiers serialized into
+  // client storage. Detection power is pinned by audit:mutation probes.
+  { key: "learner:safety",         findings: ".sweep/findings-learner-safety.json" },
   // Mutation tests validate that the auditors still detect planted defects.
   // Their process exit is the evidence; they intentionally emit no findings file.
   { key: "audit:mutation",         exitCodeGate: true },

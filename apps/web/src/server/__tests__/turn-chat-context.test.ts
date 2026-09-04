@@ -11,7 +11,24 @@ const generateMock = vi.fn(
   async (_opts: { system: string; prompt: string; maxTokens: number }) => ({
     text: "A quarter means one of four equal parts!",
     grounded: false,
-    model: "mock-model",
+    model: "hosted",
+    // Central routing receipt (CC-06) — a CONTRACT-VALID hosted-fallback answer, exactly as
+    // brain/llm.ts would return it: the opaque `hosted` family (never a vendor id) and NO
+    // version hash (a hosted answer carries none). aiSvcClient.parseAttribution accepts this shape.
+    attribution: {
+      route: "hosted-fallback" as const,
+      requestId: "req-mock",
+      schemaVersion: "aivo.brain-generate.v1",
+      receiptId: "66666666-6666-4666-8666-666666666666",
+      modelFamily: "hosted",
+      modelVersionHash: null,
+      promptVersion: "web-brain/v1",
+      fallbackClass: "self_hosted_unconfigured" as const,
+      fallbackReasonHash: null,
+      servingStage: null,
+      cacheHit: false,
+      tenantAuthorization: "verified-learner-scope" as const,
+    },
   }),
 );
 

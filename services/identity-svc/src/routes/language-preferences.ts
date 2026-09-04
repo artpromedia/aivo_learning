@@ -25,11 +25,14 @@
  *      English sentence explaining why their Spanish did not save.
  */
 import type { FastifyInstance } from "fastify";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import {
   appendAudit,
   auditEvents,
   enqueueAdaptiveEvent,
+  learnerAccessGrants,
+  learnerParents,
+  learners,
   organizationLanguagePolicies,
   tenants,
   userLanguagePreferences,
@@ -44,8 +47,10 @@ import {
   SUPPORTED_LOCALES,
   USER_SCOPE_FIELD,
   dirForLocale,
+  isLocalePublished,
   readinessByLocale,
   readinessForLocale,
+  type LanguagePreferenceCapabilities,
   type LocaleErrorCode,
   type LocaleOption,
   type SupportedLocale,
@@ -154,14 +159,64 @@ function localeOptions(policy: PolicyRow | null, displayLocale: SupportedLocale)
   } catch {
     display = null;
   }
-  return SUPPORTED_LOCALES.map((tag) => ({
-    tag,
-    nativeName: LOCALE_NATIVE_NAMES[tag],
-    displayName: display?.of(tag) ?? LOCALE_ENGLISH_NAMES[tag],
-    direction: dirForLocale(tag),
-    readiness: readinessForLocale(tag),
-    enabledForOrg: !restricted || policy!.allowedLocales.includes(tag),
-  }));
+  return SUPPORTED_LOCALES.map((tag) => {
+    const enabledForOrg = !restricted || policy!.allowedLocales.includes(tag);
+    return {
+      tag,
+      nativeName: LOCALE_NATIVE_NAMES[tag],
+      displayName: display?.of(tag) ?? LOCALE_ENGLISH_NAMES[tag],
+      direction: dirForLocale(tag),
+      readiness: readinessForLocale(tag),
+      enabledForOrg,
+      // The worded reason the row renders. Org policy outranks publication: "your school
+      // hasn't enabled this" is the sentence the person can act on.
+      disabledReason: !enabledForOrg ? "org" : isLocalePublished(tag) ? null : "released",
+    };
+  });
+}
+
+/**
+ * May this user manage a family's learning language?
+ *
+ * Computed from the authoritative guardianship ledger — the same rows
+ * `packages/db/learner-access` treats as guardianship: being a learner's primary parent
+ * (`learners.parent_id`), holding an ACCEPTED/ACTIVE co-parent seat (`learner_parents`), or
+ * holding an ACCEPTED `guardian` access grant. Role strings are deliberately not consulted:
+ * a teacher who is also a parent gets `true`, a district admin who guards nobody gets
+ * `false`, and the client can neither widen nor narrow this by lying about its shell.
+ */
+async function canManageFamilyLanguage(db: any, userId: string): Promise<boolean> {
+  const [asPrimary] = await db
+    .select({ id: learners.id })
+    .from(learners)
+    .where(eq(learners.parentId, userId))
+    .limit(1);
+  if (asPrimary) return true;
+
+  const [asSeat] = await db
+    .select({ id: learnerParents.id })
+    .from(learnerParents)
+    .where(
+      and(
+        eq(learnerParents.userId, userId),
+        inArray(learnerParents.status, ["ACCEPTED", "ACTIVE"]),
+      ),
+    )
+    .limit(1);
+  if (asSeat) return true;
+
+  const [asGrant] = await db
+    .select({ id: learnerAccessGrants.id })
+    .from(learnerAccessGrants)
+    .where(
+      and(
+        eq(learnerAccessGrants.userId, userId),
+        eq(learnerAccessGrants.relationship, "guardian"),
+        eq(learnerAccessGrants.status, "ACCEPTED"),
+      ),
+    )
+    .limit(1);
+  return Boolean(asGrant);
 }
 
 /**
@@ -175,6 +230,7 @@ function preferencesResponse(
   userId: string,
   stored: UserLanguagePreferencesRecord | null,
   policy: PolicyRow | null,
+  capabilities: LanguagePreferenceCapabilities,
 ) {
   const resolver = new EffectiveLanguageResolver({
     user: stored ?? undefined,
@@ -209,6 +265,10 @@ function preferencesResponse(
     },
     organizationPolicy: policy,
     options: localeOptions(policy, ui.locale),
+    // Server-computed guardianship capability. The family cascade UI renders only when this
+    // is true — and the cascade endpoints re-verify guardianship regardless, so hiding the
+    // UI is a courtesy, not the enforcement.
+    capabilities,
   };
 }
 
@@ -236,11 +296,14 @@ export async function registerLanguagePreferenceRoutes(app: FastifyInstance) {
       if (!row) {
         return fail(reply, 404, "LANGUAGE_PREFERENCES_NOT_FOUND", "User not found");
       }
-      const [stored, policy] = await Promise.all([
+      const [stored, policy, canManage] = await Promise.all([
         loadPreferences(db, user.sub),
         loadOrgPolicy(db, row.tenantId),
+        canManageFamilyLanguage(db, user.sub),
       ]);
-      return preferencesResponse(user.sub, stored, policy);
+      return preferencesResponse(user.sub, stored, policy, {
+        canManageFamilyLanguage: canManage,
+      });
     },
   );
 
@@ -423,7 +486,9 @@ export async function registerLanguagePreferenceRoutes(app: FastifyInstance) {
         });
       }
 
-      return preferencesResponse(user.sub, after, policy);
+      return preferencesResponse(user.sub, after, policy, {
+        canManageFamilyLanguage: await canManageFamilyLanguage(db, user.sub),
+      });
     },
   );
 

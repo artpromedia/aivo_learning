@@ -117,7 +117,7 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
               ? t("planFreeSummary")
               : t("planPaidSummary", { price: planMonthlyPrice(planForRole) })}
           </p>
-          <p className="mt-0.5 text-[12px] text-muted-faint">{t("planChangeNote")}</p>
+          <p className="mt-0.5 text-[12px] text-muted">{t("planChangeNote")}</p>
         </div>
       )}
 
@@ -143,11 +143,11 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
           placeholder={t("emailPh")}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
         />
-        <p className="mb-4 mt-1.5 text-[13px] text-muted-faint">{t("emailHelp")}</p>
+        <p className="mb-4 mt-1.5 text-[13px] text-muted">{t("emailHelp")}</p>
 
         <Label htmlFor="su-password">{t("password")}</Label>
         <PasswordInput id="su-password" name="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
-        <p className="mb-4 mt-1.5 text-[13px] text-muted-faint">{tPolicy("hint", { min: minLen })}</p>
+        <p className="mb-4 mt-1.5 text-[13px] text-muted">{tPolicy("hint", { min: minLen })}</p>
 
         <RoleSelect
           label={t("iam")}

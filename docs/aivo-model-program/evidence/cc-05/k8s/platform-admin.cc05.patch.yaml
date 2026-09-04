@@ -1,0 +1,38 @@
+# CC-05 — strategic-merge patch for the platform-admin Deployment (kustomize
+# `patches:` entry in infra/k8s/web/platform-admin/base/kustomization.yaml).
+# Two projected sources: one audience per scope the console proxy uses.
+# The TS proxy (apps/platform-admin/src/lib/platform-api/server.ts) must read
+# these files and send `Authorization: Bearer` to model-serving-svc — a
+# follow-up outside CC-05's code area; until then the console works only in
+# the gateway's `dual` window.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-platform-admin
+spec:
+  template:
+    spec:
+      containers:
+        - name: web-platform-admin
+          env:
+            - name: AIVO_WORKLOAD_TOKEN_FILE_MODEL_SERVING_READ
+              value: /var/run/secrets/aivo/workload-identity/model-serving-read
+            - name: AIVO_WORKLOAD_TOKEN_FILE_MODEL_SERVING_GOVERN
+              value: /var/run/secrets/aivo/workload-identity/model-serving-program-govern
+          volumeMounts:
+            - name: aivo-workload-identity
+              mountPath: /var/run/secrets/aivo/workload-identity
+              readOnly: true
+      volumes:
+        - name: aivo-workload-identity
+          projected:
+            defaultMode: 0440
+            sources:
+              - serviceAccountToken:
+                  audience: model-serving:read
+                  expirationSeconds: 600
+                  path: model-serving-read
+              - serviceAccountToken:
+                  audience: model-serving:program.govern
+                  expirationSeconds: 600
+                  path: model-serving-program-govern

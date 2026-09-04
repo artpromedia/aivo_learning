@@ -22,6 +22,7 @@ import type { IepGoalMeasurementPlan, IepGoalObservation } from "@aivo/iep-contr
 import { computeGoalProgress } from "../domain/progress/compute.js";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
+import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { contentHashOf } from "../lib/canonical-json.js";
@@ -174,10 +175,8 @@ export function registerProgressRoutes(app: FastifyInstance, db: Database): void
         return reply.status(400).send({ error: "Plan has no active version.", code: "no_active_version" });
       }
 
-      const access = await requireStaffOnLearner(db, claims, plan.learnerId, "iep_progress_report_create", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "progress.draft", { learnerId: plan.learnerId, planId: plan.id });
+      if (!access) return;
 
       const goalEntries: Record<string, unknown>[] = [];
       for (const g of body.goals) {
@@ -302,10 +301,8 @@ export function registerProgressRoutes(app: FastifyInstance, db: Database): void
         .where(and(eq(spedProgressReports.id, id), eq(spedProgressReports.tenantId, claims.tenantId ?? "")));
       if (!report) return reply.status(404).send({ error: "Not found" });
 
-      const access = await requireStaffOnLearner(db, claims, report.learnerId, "iep_progress_report_release", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "progress.release", { learnerId: report.learnerId, planId: report.planId });
+      if (!access) return;
       if (report.releasedAt) {
         return reply.status(409).send({ error: "Progress report already released.", code: "already_released" });
       }

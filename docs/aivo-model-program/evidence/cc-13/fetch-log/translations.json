@@ -1,0 +1,48 @@
+{
+ "shard": "translations",
+ "count": 2,
+ "fetches": {
+  "tr-ccss-espanol-sdcoe": {
+   "requestedUrl": "https://commoncore-espanol.sdcoe.net/",
+   "finalUrl": "https://www.sdcoe.net/common-core-espanol",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T01:32:17Z",
+   "contentSha256": "5f3505b69c184def03df3a59ff26ef5fbfdb9a407e317b3c8b79a6ddfd2dff76",
+   "contentLength": 22193,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "ñol for the Common Core State Standards in Language Arts and Mathematics Spanish Versions Go to CaCCSS en Español for the California Language Arts and Mathematics standards in English/Spanish format. The CCSSO and the CDE are involved only in granting permission to translate the standards into Spanish. The CCSSO and the CDE are not involved in any other component or development of the Common Core",
+   "roles": [
+    "translation-evidence"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/5f3505b69c184def03df3a59ff26ef5fbfdb9a407e317b3c8b79a6ddfd2dff76",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/5f3505b69c184def03df3a59ff26ef5fbfdb9a407e317b3c8b79a6ddfd2dff76",
+   "notes": [
+    "San Diego County Office of Education 'Common Core en Español' (redirected from commoncore-espanol.sdcoe.net): a CCSSO/CDE-permitted Spanish translation and linguistic augmentation of the CCSS ELA/Math standards, managed by SDCOE (not by the standards authority); page links a 'Public License' that was not fetched — no card issued; scope gap recorded in authority-graph-gaps.json"
+   ]
+  },
+  "tr-tx-tea-elar": {
+   "requestedUrl": "https://tea.texas.gov/academics/subject-areas/english-language-arts-and-reading",
+   "finalUrl": "https://tea.texas.gov/educators/subject-areas/english-language-arts-and-reading",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T01:32:17Z",
+   "etag": "W/\"1788288437-gzip\"",
+   "lastModified": "Tue, 01 Sep 2026 18:47:17 GMT",
+   "contentSha256": "ff173c193663b0fa2acc03bdbbb3436612344f9557f5d68cc2062137b120dc2e",
+   "contentLength": 176328,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "ls, kindergarten – grade 12. Vertical alignment: K-12 English language arts and reading TEKS, Adopted 2017 (PDF, 236KB) Vertical alignment: K-12 Spanish language arts and reading TEKS, Adopted 2017 (PDF, 236KB) English Language Proficiency Standards (ELPS) The State Board of Educ",
+   "roles": [
+    "translation-evidence"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ff173c193663b0fa2acc03bdbbb3436612344f9557f5d68cc2062137b120dc2e",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ff173c193663b0fa2acc03bdbbb3436612344f9557f5d68cc2062137b120dc2e",
+   "notes": [
+    "TEA ELAR subject page: 'Spanish language arts and reading TEKS, Adopted 2017' is a distinct Spanish-language standard (SLAR), not a translation of the English TEKS; footer '© Copyright 2026 Texas Education Agency. All Rights Reserved.' — no card issued"
+   ]
+  }
+ }
+}

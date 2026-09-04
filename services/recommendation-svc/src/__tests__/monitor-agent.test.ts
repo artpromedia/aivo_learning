@@ -3,8 +3,14 @@
  * rejection, identity pinning, authority limits, prompt-injection
  * resistance, and the activation ladder.
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { randomUUID } from "node:crypto";
+import { sql, type SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { createDb, modelScorecards, type Database } from "@aivo/db";
 import {
+  MONITOR_AGENT_VERSION,
+  agentScorecardPassed,
   buildAgentPrompt,
   monitorAgentMode,
   validateAgentOutput,
@@ -178,5 +184,156 @@ describe("activation ladder", () => {
     expect(monitorAgentMode()).toBe("active");
     process.env.AIVO_MONITOR_AGENT_SHADOW = "true";
     expect(monitorAgentMode()).toBe("shadow");
+  });
+});
+
+// ── CC-10 / migration 0249: only the authority's verified real-data rows count ──
+
+describe("agentScorecardPassed — the 0249 predicate (DB-less)", () => {
+  it("asks the ledger for a row that is verified on real data, never merely passed", async () => {
+    let captured: SQL | undefined;
+    const recording = {
+      select: () => ({
+        from: () => ({
+          where: (predicate: SQL) => {
+            captured = predicate;
+            return { orderBy: () => ({ limit: async () => [] }) };
+          },
+        }),
+      }),
+    };
+    expect(await agentScorecardPassed(recording as unknown as Database)).toBe(false);
+    expect(captured).toBeDefined();
+    const { sql: rendered, params } = new PgDialect().sqlToQuery(captured!);
+    // Every clause is a real column comparison with a bound parameter.
+    for (const column of [
+      "model_id",
+      "model_version",
+      "stage",
+      "passed",
+      "verification_state",
+      "data_origin",
+    ]) {
+      expect(rendered, column).toMatch(new RegExp(`"model_scorecards"\\."${column}" = \\$\\d+`));
+    }
+    expect(params).toEqual([
+      "monitor-agent",
+      MONITOR_AGENT_VERSION,
+      "production",
+      true,
+      "verified",
+      "real",
+    ]);
+  });
+});
+
+const DATABASE_URL = process.env.DATABASE_URL;
+const describeDb = DATABASE_URL ? describe : describe.skip;
+
+/**
+ * The constraint that refused a write. Drizzle wraps the driver error
+ * (`Failed query: …`) and keeps the PostgresError as `cause`, where
+ * postgres-js exposes `constraint_name`.
+ */
+async function refusedBy(write: Promise<unknown>): Promise<string> {
+  try {
+    await write;
+  } catch (error) {
+    const cause = (error as { cause?: { constraint_name?: string; message?: string } }).cause;
+    return cause?.constraint_name ?? cause?.message ?? (error as Error).message;
+  }
+  throw new Error("the write was accepted — the 0249 traffic CHECK is not enforced");
+}
+
+describeDb("agentScorecardPassed against the migrated ledger (Postgres)", () => {
+  let db: Database;
+  const marker = `cc10-${randomUUID().slice(0, 8)}`;
+  const digest = (fill: string) => `sha256:${fill.repeat(64)}`;
+  const production = (overrides: Partial<typeof modelScorecards.$inferInsert>) => ({
+    modelId: "monitor-agent",
+    modelVersion: MONITOR_AGENT_VERSION,
+    stage: "production",
+    metrics: { precision: 0.9 },
+    thresholds: { precision: 0.8 },
+    passed: true,
+    evaluatedAt: new Date("2026-08-01T00:00:00Z"),
+    artifactDigest: digest("a"),
+    ...overrides,
+  });
+  // Every pin the 0249 `model_scorecards_verified_pins_ck` demands of a
+  // verified row — the shape the promotion authority writes.
+  const verifiedPins = (origin: "real" | "synthetic" | "mixed") => ({
+    verificationState: "verified",
+    dataOrigin: origin,
+    scorecardId: `${marker}-${origin}`,
+    scorecardDigest: digest("b"),
+    datasetManifestDigests: [digest("c")],
+    evalSuiteVersion: "edu-eval/1.0.0",
+    evalSuiteDigest: digest("d"),
+    receiptDigest: digest("e"),
+    codeSha: "f".repeat(40),
+    runtimeImageDigest: digest("0"),
+    verifiedAt: new Date("2026-08-02T00:00:00Z"),
+    verifiedBy: "model-serving-svc:binding-registration",
+  });
+
+  beforeAll(() => {
+    db = createDb(DATABASE_URL!, { max: 1 });
+  });
+  afterAll(async () => {
+    await db.delete(modelScorecards).where(sql`${modelScorecards.scorecardId} LIKE ${marker + "%"}`);
+  });
+
+  it("the database itself refuses a NEW unverified passed production row (0249 CHECK)", async () => {
+    expect(
+      await refusedBy(
+        db.insert(modelScorecards).values(production({ scorecardId: `${marker}-new-legacy` })),
+      ),
+    ).toBe("model_scorecards_traffic_verified_real_ck");
+  });
+
+  it("a legacy passed row and a verified synthetic row do not count; a verified real row does", async () => {
+    class Rollback extends Error {}
+    const seen: boolean[] = [];
+    await db
+      .transaction(async (tx) => {
+        // Legacy rows predate the CHECK (it is NOT VALID for them): simulate
+        // one by lifting the constraint INSIDE this transaction only — DDL
+        // is transactional, the rollback below restores it untouched.
+        await tx.execute(
+          sql`ALTER TABLE model_scorecards DROP CONSTRAINT model_scorecards_traffic_verified_real_ck`,
+        );
+        const reader = tx as unknown as Database;
+
+        // 1. A passed production row that nobody verified (the 0249 backfill
+        //    state of every pre-existing row): NOT a licence for active mode.
+        await tx.insert(modelScorecards).values(
+          production({ scorecardId: `${marker}-legacy`, verificationState: "unverified_legacy" }),
+        );
+        seen.push(await agentScorecardPassed(reader));
+
+        // 2. Verified, passed, every pin present — but measured on SYNTHETIC
+        //    (then MIXED) data: still refused.
+        await tx.insert(modelScorecards).values(production(verifiedPins("synthetic")));
+        seen.push(await agentScorecardPassed(reader));
+        await tx.insert(modelScorecards).values(production(verifiedPins("mixed")));
+        seen.push(await agentScorecardPassed(reader));
+
+        // 3. The authority's own row — verified on real data — counts.
+        await tx.insert(modelScorecards).values(production(verifiedPins("real")));
+        seen.push(await agentScorecardPassed(reader));
+        throw new Rollback("leave the ledger and its constraint as found");
+      })
+      .catch((error: unknown) => {
+        if (!(error instanceof Rollback)) throw error;
+      });
+    expect(seen).toEqual([false, false, false, true]);
+
+    // The rollback restored the constraint: the same legacy insert is refused again.
+    expect(
+      await refusedBy(
+        db.insert(modelScorecards).values(production({ scorecardId: `${marker}-after` })),
+      ),
+    ).toBe("model_scorecards_traffic_verified_real_ck");
   });
 });

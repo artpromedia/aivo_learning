@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ck12-flexbooks",
+  "version": "curriculum-materials-license-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "CK-12 Foundation FlexBooks and curriculum materials — CK-12 Curriculum Materials License (custom): Educational Purposes only; explicitly prohibits use 'in order to build or train artificial intelligence or machine learning algorithms or models' and any commercial purpose",
+  "authority": {
+    "name": "CK-12 Foundation",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "CK-12 Foundation (plus Shutterstock/Getty licensed stock photos)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.ck12info.org/curriculum-materials-license/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:22Z",
+    "httpStatus": 200,
+    "finalUrl": "https://info.ck12.org/curriculum-materials-license",
+    "contentSha256": "f7182646f92eb7bdb44b1fa9510b5d910e0322d9af905e731068d3a524a835e0",
+    "contentLength": 138630,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f7182646f92eb7bdb44b1fa9510b5d910e0322d9af905e731068d3a524a835e0",
+      "sha256": "f7182646f92eb7bdb44b1fa9510b5d910e0322d9af905e731068d3a524a835e0"
+    },
+    "lastModified": "Thu, 20 Aug 2026 08:45:21 GMT",
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "CK-12 Curriculum Materials License — prohibited: '(i) for any commercial purposes ... (ii) in order to build or train artificial intelligence or machine learning algorithms or models'",
+    "url": "https://www.ck12info.org/curriculum-materials-license/",
+    "snapshot": {
+      "sha256": "f7182646f92eb7bdb44b1fa9510b5d910e0322d9af905e731068d3a524a835e0",
+      "retrievedAtUtc": "2026-09-01T22:27:22Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/f7182646f92eb7bdb44b1fa9510b5d910e0322d9af905e731068d3a524a835e0",
+        "sha256": "f7182646f92eb7bdb44b1fa9510b5d910e0322d9af905e731068d3a524a835e0"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "note": "ck12.org/robots.txt answered HTTP 403; the licence itself forbids automated collection ('using automated means') and AI training",
+      "url": "https://www.ck12.org/robots.txt",
+      "snapshotSha256": "de196c32bbfef1d7efbc09ef9914b32270c053bb1c05a68705a07c34b5f1a8c6"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Licensed stock photos (Shutterstock, Getty) may not be redistributed",
+      "scope": "images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.redistribution_unclear",
+      "licence.trademark_restricted",
+      "robots.disallows",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

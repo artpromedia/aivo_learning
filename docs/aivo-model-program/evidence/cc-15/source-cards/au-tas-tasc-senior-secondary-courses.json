@@ -1,0 +1,95 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "au-tas-tasc-senior-secondary-courses",
+  "version": "copyright-page-2026-09-01",
+  "level": "collection",
+  "title": "TASC (tasc.tas.gov.au) — senior secondary accredited course documents and certification (Years 11-12); Copyright and Disclaimer page: CC BY 4.0 unless indicated (Excluded Material); 'Exam papers remain the property of TASC'; only the terms page was fetched (course pages not yet carded)",
+  "authority": {
+    "name": "Office of Tasmanian Assessment, Standards and Certification (TASC)",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "Government of Tasmania (TASC); individuals/organisations for parts of exam papers",
+  "jurisdictionPath": [
+    "AU",
+    "AU-TAS"
+  ],
+  "language": "en-AU",
+  "sourceUrl": "https://www.tasc.tas.gov.au/copyright-and-disclaimer/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:08:42Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.tasc.tas.gov.au/copyright-and-disclaimer/",
+    "contentSha256": "71fa6e489ad8d6eac9364213f5d6e13138c08839c8ca8bd016f7fc2686383b0c",
+    "contentLength": 47225,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/tasc-copyright",
+      "sha256": "71fa6e489ad8d6eac9364213f5d6e13138c08839c8ca8bd016f7fc2686383b0c"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "name": "TASC Copyright notice: 'Copyright material available on the TASC website is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence unless indicated otherwise (Excluded Material)' — no effective date stated on the page",
+    "url": "https://www.tasc.tas.gov.au/copyright-and-disclaimer/",
+    "snapshot": {
+      "sha256": "71fa6e489ad8d6eac9364213f5d6e13138c08839c8ca8bd016f7fc2686383b0c",
+      "retrievedAtUtc": "2026-09-01T23:08:42Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/tasc-copyright",
+        "sha256": "71fa6e489ad8d6eac9364213f5d6e13138c08839c8ca8bd016f7fc2686383b0c"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Government of Tasmania, Tasmanian Assessment, Standards and Certification (TASC), [Date of access].",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "tasc.tas.gov.au robots.txt not fetched; the copyright page was reachable (HTTP 200)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "TASC logo and trade-mark protected material",
+      "status": "excluded",
+      "scope": "logos/marks"
+    },
+    {
+      "description": "Exam papers (property of TASC; parts may be held by third parties)",
+      "status": "excluded",
+      "scope": "exam papers"
+    },
+    {
+      "description": "Excluded Material 'as indicated'",
+      "status": "excluded",
+      "scope": "indicated items"
+    },
+    {
+      "description": "Course documents not fetched; third-party content within them unverified",
+      "status": "unresolved",
+      "scope": "course documents"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

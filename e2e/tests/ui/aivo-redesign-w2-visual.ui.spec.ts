@@ -67,16 +67,17 @@ test.describe("aivo redesign W2 lesson shell", () => {
       await signInAsLearner(context, baseURL!);
       const page = await context.newPage();
       await page.goto("/learner/stage/nova");
-      // Resume gate may offer keep-going — take it (real resume flow).
-      const keepGoing = page.getByRole("button", { name: /keep going/i });
+      // Resume gate may offer keep-going — take it (real resume flow), by
+      // stable id (semantic state contract), never translated copy.
+      const keepGoing = page.getByTestId("lesson-resume-keep-going");
       try {
         await keepGoing.waitFor({ timeout: 8_000 });
         await keepGoing.click();
       } catch {
         // No resume gate — the session opened directly.
       }
-      // Settled: the shell header's session chip is the readiness signal.
-      await page.locator('header [role="status"]').first().waitFor({ timeout: 60_000 });
+      // Settled: the shell's constant semantic root is the readiness signal.
+      await page.locator('[data-testid="lesson-shell-root"]').waitFor({ timeout: 60_000 });
       await page.evaluate(async () => {
         await document.fonts.ready;
         // Deterministic pixels: every image fully loaded + decoded — <img>
@@ -85,7 +86,7 @@ test.describe("aivo redesign W2 lesson shell", () => {
         const waits = Array.from(document.images).map((img) =>
           img.complete ? img.decode().catch(() => {}) : new Promise((done) => { img.onload = img.onerror = done; }),
         );
-        const bgUrls = new Set();
+        const bgUrls = new Set<string>();
         for (const el of document.querySelectorAll("*")) {
           const bg = getComputedStyle(el).backgroundImage;
           for (const m of bg.matchAll(/url\("?([^")]+)"?\)/g)) bgUrls.add(m[1]);
@@ -125,14 +126,14 @@ test.describe("aivo redesign W2 lesson shell", () => {
       await signInAsLearner(context, baseURL!, learnerId);
       const page = await context.newPage();
       await page.goto(`/learner/stage/${tutorSlug}`);
-      const keepGoing = page.getByRole("button", { name: /keep going/i });
+      const keepGoing = page.getByTestId("lesson-resume-keep-going");
       try {
         await keepGoing.waitFor({ timeout: 8_000 });
         await keepGoing.click();
       } catch {
         // No resume gate — the session opened directly.
       }
-      await page.locator('header [role="status"]').first().waitFor({ timeout: 60_000 });
+      await page.locator('[data-testid="lesson-shell-root"]').waitFor({ timeout: 60_000 });
       await page.evaluate(async () => {
         await document.fonts.ready;
         // Deterministic pixels: every image fully loaded + decoded — <img>
@@ -141,7 +142,7 @@ test.describe("aivo redesign W2 lesson shell", () => {
         const waits = Array.from(document.images).map((img) =>
           img.complete ? img.decode().catch(() => {}) : new Promise((done) => { img.onload = img.onerror = done; }),
         );
-        const bgUrls = new Set();
+        const bgUrls = new Set<string>();
         for (const el of document.querySelectorAll("*")) {
           const bg = getComputedStyle(el).backgroundImage;
           for (const m of bg.matchAll(/url\("?([^")]+)"?\)/g)) bgUrls.add(m[1]);

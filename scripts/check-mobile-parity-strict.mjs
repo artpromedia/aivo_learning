@@ -422,6 +422,12 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // capability.
   "LearnerDetail:api.getCurriculumHub",
   "LearnerDetail:api.listCurriculumRequests",
+  // (B, mirrored direction — same blind spot as the two entries above) CTX
+  // resolved-education-context read: web performs it in the curriculum page
+  // file, mobile performs the SAME api.getEducationContext inside
+  // components/CurriculumTab.tsx (the finish-setup note). Same capability on
+  // both platforms; checker blind spot, not missing capability.
+  "LearnerDetail:api.getEducationContext",
   // (A) ResourceDetail ↔ parent/caregiver resources/[slug]: the web detail
   // pages are static article renders — the library context (categories, the
   // guardian's durable saved list) arrives from the LIST page they sit under.

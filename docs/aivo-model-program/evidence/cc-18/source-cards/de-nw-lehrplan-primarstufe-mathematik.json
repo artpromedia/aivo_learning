@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-nw-lehrplan-primarstufe-mathematik",
+  "version": "primarstufe-neu",
+  "level": "document",
+  "parentSourceId": "de-nw-lehrplannavigator",
+  "parentVersion": "lehrplannavigator-2026",
+  "title": "Nordrhein-Westfalen — Lehrplannavigator Primarstufe (NEU): Lehrplan Mathematik (HTML page)",
+  "authority": {
+    "name": "Ministerium für Schule und Bildung Nordrhein-Westfalen / QUA-LiS NRW (Lehrplannavigator)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Land Nordrhein-Westfalen — MSB / QUA-LiS NRW",
+  "jurisdictionPath": [
+    "DE",
+    "DE-NW"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://lehrplannavigator.nrw.de/primarstufe-neu/lehrplannavigator-primarstufe-richtlinien-und-lehrplaene/mathematik",
+  "assetUrl": "https://lehrplannavigator.nrw.de/primarstufe-neu/lehrplannavigator-primarstufe-richtlinien-und-lehrplaene/mathematik",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:37:14Z",
+    "httpStatus": 200,
+    "finalUrl": "https://lehrplannavigator.nrw.de/primarstufe-neu/lehrplannavigator-primarstufe-richtlinien-und-lehrplaene/mathematik",
+    "contentSha256": "2444ebf47daf48029bcca64cbaa4057205ed14e6972b71d5be55670fc5b34a36",
+    "contentLength": 279917,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-nw-primar-mathe",
+      "sha256": "2444ebf47daf48029bcca64cbaa4057205ed14e6972b71d5be55670fc5b34a36"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "QUA-LiS NRW Impressum – Urheberrechtshinweis (see collection)",
+    "url": "https://lehrplannavigator.nrw.de/impressum",
+    "snapshot": {
+      "sha256": "1d52ce6d2b69688489a9447fc792f27d5ae4f449d16de56b7e9e3ab9473dde8e",
+      "retrievedAtUtc": "2026-09-01T22:33:08Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-nw-impressum",
+        "sha256": "1d52ce6d2b69688489a9447fc792f27d5ae4f449d16de56b7e9e3ab9473dde8e"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://lehrplannavigator.nrw.de/robots.txt",
+      "note": "content path allowed.",
+      "snapshotSha256": "17f7b0b22f4a02e7b9d4b252bf47b78870c738d7f35dcfdb043b02470e347603"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

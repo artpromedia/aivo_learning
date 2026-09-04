@@ -1,8 +1,10 @@
-import { FastifyInstance, FastifyRequest } from "fastify";
+import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { curriculumUploads, learners, learnerTeachers } from "@aivo/db";
 import { verifyJWT, JWTPayload } from "@aivo/security";
+import { createCounter, createLogger } from "@aivo/observability";
 import { emitTutorAudit } from "../lib/audit.js";
+import { legacyUploadsFallbackEnabled } from "../lib/curriculum-context.js";
 import {
   tutorsCurriculumParsePreviewSchema,
   tutorsCurriculumUploadSchema,
@@ -26,6 +28,54 @@ if (IS_PROD && !process.env.INTERNAL_AI_TOKEN) {
   );
 }
 const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
+
+// ── Legacy-write sunset (syllabus-sync WS7) ─────────────────────────────
+// The 2026-06-30 sunset has PASSED. By default the curriculum_uploads
+// write APIs now answer the documented terminal response (410 Gone with
+// the canonical-workspace migration pointer). A tenant still running its
+// reconciliation window (curriculum-legacy-reconcile.mjs) opts back in
+// explicitly with AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK=on — the same
+// flag that keeps the resolver's legacy read tier alive — and then the
+// routes stay functional with RFC 8594 Deprecation/Sunset headers and
+// per-call counters. DELETE stays available either way: removing legacy
+// rows is cleanup, never new legacy authority.
+const logger = createLogger("tutor-svc.curriculum");
+const legacyCurriculumWrites = createCounter("legacy_curriculum_write_requests_total", ["route"]);
+const LEGACY_WRITE_SUNSET = "Tue, 30 Jun 2026 00:00:00 GMT";
+const LEGACY_WRITE_DEPRECATION_LINK =
+  '<docs/curriculum-sync-holiday-learning/target-architecture.md>; rel="deprecation"';
+
+function markLegacyCurriculumWrite(reply: FastifyReply, route: string): void {
+  reply.header("Deprecation", "true");
+  reply.header("Sunset", LEGACY_WRITE_SUNSET);
+  reply.header("Link", LEGACY_WRITE_DEPRECATION_LINK);
+  legacyCurriculumWrites.increment(1, { route });
+  logger.warn("deprecated legacy curriculum_uploads write API called", {
+    route,
+    sunset: LEGACY_WRITE_SUNSET,
+  });
+}
+
+/**
+ * The documented terminal response (target-architecture.md §6): after the
+ * sunset the write APIs are gone for every caller — auth adds nothing, so
+ * the notice is answered before authentication. Returns true when the
+ * request was terminated.
+ */
+function sunsetLegacyCurriculumWrite(reply: FastifyReply, route: string): boolean {
+  if (legacyUploadsFallbackEnabled()) return false;
+  legacyCurriculumWrites.increment(1, { route: `${route}:sunset` });
+  reply.code(410).send({
+    error: "legacy_curriculum_uploads_sunset",
+    message:
+      "The legacy curriculum upload API was sunset on 2026-06-30. Use the canonical " +
+      "teacher workspace flow: POST /api/teacher/curriculum/documents (intake) → review → " +
+      "POST /api/teacher/curriculum/versions/:id/publish. Existing rows migrate via " +
+      "packages/db/scripts/curriculum-legacy-reconcile.mjs (--report, then --migrate).",
+    sunset: LEGACY_WRITE_SUNSET,
+  });
+  return true;
+}
 
 const VALID_SUBJECTS = new Set([
   "math",
@@ -174,6 +224,9 @@ async function parseWithAI(args: {
   hintedSubject?: string;
   hintedWeekStart?: string;
   hintedWeekEnd?: string;
+  /** CC-07 follow-up: the verified tenant ai-svc charges the OCR/parse
+   *  spend to. ai-svc refuses the call without one (typed 400). */
+  tenantId?: string | null;
 }): Promise<{ parsed: ParsedFocus; rawText: string }> {
   const res = await fetch(`${AI_SVC_URL}/api/ai/curriculum/parse`, {
     method: "POST",
@@ -188,6 +241,7 @@ async function parseWithAI(args: {
       hinted_subject: args.hintedSubject || null,
       hinted_week_start: args.hintedWeekStart || null,
       hinted_week_end: args.hintedWeekEnd || null,
+      tenant_id: args.tenantId || null,
     }),
   });
   if (!res.ok) {
@@ -276,6 +330,8 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
     "/api/tutors/curriculum/parse-preview",
     { schema: tutorsCurriculumParsePreviewSchema },
     async (request, reply) => {
+      markLegacyCurriculumWrite(reply, "parse-preview");
+      if (sunsetLegacyCurriculumWrite(reply, "parse-preview")) return reply;
       const authUser = await extractAuth(request);
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
 
@@ -304,6 +360,9 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
           hintedSubject: body.subject ? normalizeSubject(body.subject) : undefined,
           hintedWeekStart: body.weekStart,
           hintedWeekEnd: body.weekEnd,
+          // The caller's verified tenant (JWT claim); service callers carry
+          // no tenant and ai-svc refuses their preview rather than guessing.
+          tenantId: authUser.tenantId ?? null,
         });
         return {
           parsed: {
@@ -327,6 +386,8 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
     "/api/tutors/curriculum/upload",
     { schema: tutorsCurriculumUploadSchema },
     async (request, reply) => {
+      markLegacyCurriculumWrite(reply, "upload");
+      if (sunsetLegacyCurriculumWrite(reply, "upload")) return reply;
       const authUser = await extractAuth(request);
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
 
@@ -411,6 +472,9 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
             hintedSubject: subject !== "other" ? subject : undefined,
             hintedWeekStart: body.weekStart,
             hintedWeekEnd: body.weekEnd,
+            // The learner's tenant from the ownership check (authoritative
+            // learners.tenant_id), else the caller's verified claim.
+            tenantId: allowed.find((a) => a.tenantId)?.tenantId ?? authUser.tenantId ?? null,
           });
           parsed = result.parsed;
           rawText = result.rawText;

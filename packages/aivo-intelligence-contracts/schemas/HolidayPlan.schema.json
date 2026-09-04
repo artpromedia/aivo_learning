@@ -1,0 +1,372 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.5.0/HolidayPlan.schema.json",
+  "contractVersion": "1.5.0",
+  "$ref": "#/definitions/HolidayPlan",
+  "definitions": {
+    "HolidayPlan": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "learnerId": {
+          "$ref": "#/definitions/HolidayPlan/properties/id"
+        },
+        "breakRef": {
+          "type": "object",
+          "properties": {
+            "calendarId": {
+              "$ref": "#/definitions/HolidayPlan/properties/id"
+            },
+            "breakId": {
+              "$ref": "#/definitions/HolidayPlan/properties/id"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "startDate": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "endDate": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "timezone": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "calendarId",
+            "breakId",
+            "name",
+            "startDate",
+            "endDate",
+            "timezone"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "APPROVED",
+            "ACTIVE",
+            "PAUSED",
+            "ENDED"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "preferences": {
+          "type": "object",
+          "properties": {
+            "availableDays": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "preferredTimes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "morning",
+                  "midday",
+                  "afternoon",
+                  "evening"
+                ]
+              }
+            },
+            "maxMinutesPerDay": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "restDays": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "offlineDays": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "emphasizeSubjects": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "excludeSubjects": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "focus": {
+              "type": "string",
+              "enum": [
+                "review",
+                "maintain",
+                "prepare",
+                "balanced"
+              ]
+            }
+          },
+          "required": [
+            "availableDays",
+            "preferredTimes",
+            "maxMinutesPerDay",
+            "restDays",
+            "offlineDays",
+            "emphasizeSubjects",
+            "excludeSubjects",
+            "focus"
+          ],
+          "additionalProperties": false
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "activity",
+                  "rest",
+                  "offline"
+                ]
+              },
+              "activities": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/definitions/HolidayPlan/properties/id"
+                    },
+                    "subject": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "tutor": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "objectiveId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "objectiveText": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "activityType": {
+                      "type": "string",
+                      "enum": [
+                        "review",
+                        "practice",
+                        "preview",
+                        "game"
+                      ]
+                    },
+                    "minutes": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "whySelected": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "adaptationExpected": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "optional": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "planned",
+                        "completed",
+                        "skipped",
+                        "moved",
+                        "missed"
+                      ]
+                    },
+                    "sourceRef": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "unmastered_objective",
+                            "upcoming_unit",
+                            "lms_due",
+                            "maintenance"
+                          ]
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "subject",
+                    "tutor",
+                    "objectiveId",
+                    "objectiveText",
+                    "activityType",
+                    "minutes",
+                    "whySelected",
+                    "adaptationExpected",
+                    "optional",
+                    "status",
+                    "sourceRef"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "date",
+              "kind",
+              "activities"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "plannedMinutes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "activeDays": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "restDays": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "plannedMinutes",
+            "activeDays",
+            "restDays"
+          ],
+          "additionalProperties": false
+        },
+        "workloadWarning": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "approval": {
+          "type": "object",
+          "properties": {
+            "approvedBy": {
+              "$ref": "#/definitions/HolidayPlan/properties/id"
+            },
+            "approvedAt": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+            },
+            "reminderPreference": {
+              "type": "string",
+              "enum": [
+                "daily",
+                "day_before",
+                "none"
+              ]
+            }
+          },
+          "required": [
+            "approvedBy",
+            "approvedAt",
+            "reminderPreference"
+          ],
+          "additionalProperties": false
+        },
+        "provenance": {
+          "type": "object",
+          "properties": {
+            "recommendationInputs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "generatedAt": {
+              "$ref": "#/definitions/HolidayPlan/properties/approval/properties/approvedAt"
+            }
+          },
+          "required": [
+            "recommendationInputs",
+            "generatedAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "learnerId",
+        "breakRef",
+        "status",
+        "version",
+        "preferences",
+        "days",
+        "totals",
+        "provenance"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

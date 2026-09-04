@@ -1,5 +1,5 @@
 /**
- * Generic tutor-session route — drives any catalog tutor through the
+ * Generic tutor-session route: drives any catalog tutor through the
  * shared `@aivo/tutor-runtime` planner.
  *
  * `POST /api/tutors/:tutorKey/plan`
@@ -19,7 +19,7 @@
  *   Returns:
  *     SessionPlan from `@aivo/tutor-runtime`.
  *
- * The pack is supplied in the body for now — the curriculum/CMS work
+ * The pack is supplied in the body for now; the curriculum/CMS work
  * (Phase 4 of the rollout) will move pack loading server-side. Keeping
  * the interface push-based unblocks every downstream surface (web,
  * mobile, parent dashboards) without waiting on the CMS.
@@ -53,6 +53,7 @@ import {
   isScaffoldAllowedByEnv,
   negotiateFunctioningLevel,
 } from "../lib/learnerContext.js";
+import { resolveInterestContext } from "../lib/interestLoader.js";
 import { getStarterContentPack } from "../content-packs/index.js";
 import { ConsentError, verifyTutorConsent } from "../lib/familyConsent.js";
 import { isServiceCaller, loadAuthorizedLearner } from "../lib/scope.js";
@@ -89,13 +90,13 @@ interface PlanBody {
   dapeProfile?: DapeProfileSummary;
   /** BCP-47 base locale (e.g. "es", "fr") for the learner's selected UI
    *  language. The chat layer forwards this to ai-svc so persona system
-   *  prompts include a `Respond in {language}` directive. Optional —
+   *  prompts include a `Respond in {language}` directive. Optional,
    *  defaults to English when omitted. */
   locale?: string;
 }
 
 /** Hint to the caller that a tutor delegates part of its session to a
- *  separate, specialised endpoint. Today only Echo delegates — the live
+ *  separate, specialised endpoint. Today only Echo delegates: the live
  *  voice loop runs through the existing Speech Buddy session API. */
 interface TutorDelegate {
   kind: "speech-buddy";
@@ -112,10 +113,10 @@ interface PlanResponse extends SessionPlan {
   tutorDefinitionId: string;
   /** Echoed `dapeProfile` for downstream chat layers. Vigor only. */
   dapeProfile?: DapeProfileSummary;
-  /** Delegation marker — present only when the tutor partially defers
+  /** Delegation marker, present only when the tutor partially defers
    *  its session loop to a specialised endpoint. */
   delegate?: TutorDelegate;
-  /** Server-side agentic capability discovery (ADR 0003 §Coach — the
+  /** Server-side agentic capability discovery (ADR 0003 §Coach: the
    *  agentic path enters behind lesson-shell routes, never from a client).
    *  Present ONLY when the operator rollout flag `tutorAgenticMode`
    *  (AIVO_FEATURE_TUTOR_AGENTIC_MODE) is on AND the evidence gate
@@ -219,7 +220,7 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
       // The tutor's AUTHORED seeded pack (defaultContentPackRefs →
       // @aivo/content-pack SEEDED_PACKS) is the default planSession source.
       // Every seeded pack is guaranteed to clear the production-authoring
-      // floor — the registry throws at module load otherwise
+      // floor; the registry throws at module load otherwise
       // (assertSeedRegistryValid), so there is no runtime "real pack"
       // allowlist. `getSeededPack` additionally date-gates serving:
       // future-dated / unpublished packs are never returned. Starter packs
@@ -247,7 +248,7 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
       // demands consent and the caller hasn't already shipped a record
       // id, attempt to verify with family-svc (with a dev short-circuit
       // for tests). Tutor-specific consent flows (Speech Buddy live
-      // voice) still own their own verifier — this gate covers the
+      // voice) still own their own verifier; this gate covers the
       // text-and-image-first tutors (Harmony, Compass, Pixel, Vigor, …).
       let consentRecordId = body.consentRecordId;
       if (def.policy.requiresConsent && !consentRecordId && body.tenantId) {
@@ -268,7 +269,7 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         }
       }
 
-      // Policy gates first — fail fast before we build context.
+      // Policy gates first: fail fast before we build context.
       try {
         checkPolicy(def, {
           consentRecordId,
@@ -282,7 +283,14 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         throw err;
       }
 
-      // Negotiate a supported functioning level — this lets the runtime
+      // Interest context (design handoff D3). The body still wins when a
+      // service caller supplies a profile; otherwise the learner's own
+      // interest signals, their stop/pause controls and their sensory
+      // cautions are read here, which is what finally connects the interest
+      // engine to a real lesson. A failed read degrades to no theming.
+      const interest = await resolveInterestContext(db, body.learnerId, body.interestProfile);
+
+      // Negotiate a supported functioning level. This lets the runtime
       // serve a learner whose nominal level isn't on the tutor's list,
       // by stepping toward the most-supportive level the tutor offers.
       const baseCtx: LearnerContext = buildLearnerContext({
@@ -291,7 +299,7 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         masteryRecords: body.masteryRecords,
         recentOutcomes: body.recentOutcomes,
         recentlyCovered: body.recentlyCovered,
-        interestProfile: body.interestProfile,
+        interestProfile: interest.interestProfile,
         gradeBand: body.gradeBand,
       });
       const negotiated = negotiateFunctioningLevel(baseCtx.functioningLevel, def);
@@ -306,6 +314,7 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         const plan = planSession(def, ctx, contentPack, {
           maxActivities: body.maxActivities,
           allowScaffold: isScaffoldAllowedByEnv(),
+          themeOptions: interest.themeOptions,
         });
         const response: PlanResponse = {
           ...plan,
@@ -349,7 +358,7 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         return response;
       } catch (err) {
         if (err instanceof TutorPolicyError) {
-          // The coverage-matrix gates surface as 409 Conflict — the
+          // The coverage-matrix gates surface as 409 Conflict: the
           // request is well-formed but the tutor isn't yet in
           // production for this learner's grade band. The UI should
           // render an "Authoring in progress" surface rather than

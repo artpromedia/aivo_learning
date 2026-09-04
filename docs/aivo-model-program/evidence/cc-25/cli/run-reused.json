@@ -1,0 +1,90 @@
+{
+  "command": "run",
+  "counts": {
+    "exactDuplicates": 0,
+    "exclusions": 25,
+    "nearDuplicates": 0,
+    "objects": 6,
+    "objectsRefused": 0,
+    "ocrHooks": 1,
+    "quarantine": 16,
+    "referenceGraphEdges": 10,
+    "referenceGraphNodes": 12,
+    "referenceText": 35,
+    "removedSpans": 25,
+    "reviewQueue": 1,
+    "training": 28,
+    "units": 48
+  },
+  "derivedVersionId": "dv-b717d556ed46de5e404ca1dd769392b2",
+  "exitCode": 0,
+  "issues": [],
+  "objects": [
+    {
+      "classification": "REFERENCE_OR_RAG_ONLY",
+      "excludedSourceIds": [],
+      "exclusions": 1,
+      "issues": [],
+      "outcome": "normalized",
+      "rawObjectKey": "raw/2580a02542ab568b19f3a4f5e1003e7c67510fcc8c35f90b9184ae65a6dfa424",
+      "trainingEligible": false,
+      "units": 7
+    },
+    {
+      "classification": "TRAINING_CANDIDATE",
+      "excludedSourceIds": [],
+      "exclusions": 0,
+      "issues": [],
+      "outcome": "normalized",
+      "rawObjectKey": "raw/6de4af4ec54f3677e15f17c4f154c55827e727cf0ed4844684f817aa146cf18b",
+      "trainingEligible": true,
+      "units": 2
+    },
+    {
+      "classification": "TRAINING_CANDIDATE",
+      "excludedSourceIds": [],
+      "exclusions": 0,
+      "issues": [],
+      "outcome": "normalized",
+      "rawObjectKey": "raw/8cbbed3c59fb90e9f521b7ff33b60f53c9adf31892cda7449e73b81ad4348798",
+      "trainingEligible": true,
+      "units": 7
+    },
+    {
+      "classification": "TRAINING_CANDIDATE",
+      "excludedSourceIds": [
+        "fx-oer-fractions-lesson-bakery-photo"
+      ],
+      "exclusions": 20,
+      "issues": [],
+      "outcome": "normalized",
+      "rawObjectKey": "raw/a8221da245b3c8f7b60ab9c49c5b9dd9ed3ceee9de76fcbf8359e15b83975865",
+      "trainingEligible": true,
+      "units": 25
+    },
+    {
+      "classification": "TRAINING_CANDIDATE",
+      "excludedSourceIds": [],
+      "exclusions": 2,
+      "issues": [],
+      "outcome": "normalized",
+      "rawObjectKey": "raw/edcef88f4e4f888331721f676eb2a2ae21ff6a99afdf301f97089715f44ed3d2",
+      "trainingEligible": true,
+      "units": 3
+    },
+    {
+      "classification": "TRAINING_CANDIDATE",
+      "excludedSourceIds": [],
+      "exclusions": 2,
+      "issues": [],
+      "outcome": "normalized",
+      "rawObjectKey": "raw/f8d0748e139782f07e69206a80d0270ca67f324e52fd10eaaab9f1683913914e",
+      "trainingEligible": true,
+      "units": 4
+    }
+  ],
+  "outcome": "completed",
+  "reused": true,
+  "runDir": "<scratch>/cli-out/dv-b717d556ed46de5e404ca1dd769392b2",
+  "signed": true
+}

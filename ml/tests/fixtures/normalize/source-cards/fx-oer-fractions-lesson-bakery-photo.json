@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "fx-oer-fractions-lesson-bakery-photo",
+  "version": "2026-01",
+  "level": "embedded_asset",
+  "title": "Bakery photograph (third-party, all rights reserved)",
+  "authority": {
+    "name": "Fixture OER Collective (synthetic)",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Fixture Rights Owner (synthetic)",
+  "jurisdictionPath": [
+    "ZZ"
+  ],
+  "language": "en",
+  "sourceUrl": "https://fixture.example.invalid/fx-oer-fractions-lesson-bakery-photo",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/fx-oer-fractions-lesson-bakery-photo",
+    "contentSha256": "b446028f057681351895f5b99eefd5e9210a323d9f6167a757e968315a71a3ca",
+    "contentLength": 4096,
+    "mediaType": "image/jpeg",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/fx-oer-fractions-lesson-bakery-photo",
+      "sha256": "6c5efe54a8ae33e585aec2be01aee3b9bed5de7cba5c21f0e3d26f8eab146e40"
+    }
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "All rights reserved (photographer)",
+    "url": "https://fixture.example.invalid/licences/photo-terms",
+    "snapshot": {
+      "sha256": "c5d133846279d2b82200bf809ee338d0e4b6d54e8478f10d2008d97dfb512f3a",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/custom-terms",
+        "sha256": "6f679ea113735661c003a865c7046f41cdfef2c7076d36cd843947efd4d7144f"
+      }
+    },
+    "termsEffectiveFrom": "2024-09-01",
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "15707e95f443c79e8f98b8905f18ca579653d798bba8fcc2a073e9d425b6fc48"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-25-fixture-builder/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-25-fixture-builder",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "parentSourceId": "fx-oer-fractions-lesson",
+  "parentVersion": "2026-01",
+  "assetUrl": "https://fixture.example.invalid/assets/bakery.jpg"
+}

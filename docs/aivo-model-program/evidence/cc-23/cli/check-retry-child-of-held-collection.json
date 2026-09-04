@@ -1,0 +1,34 @@
+{
+  "cards": [
+    {
+      "file": "docs/aivo-model-program/evidence/cc-23/cli/check-retry-input-actfl-child-document.json",
+      "issues": [],
+      "matches": [],
+      "outcome": "not-a-retry",
+      "relativesExcluded": [
+        "actfl-world-readiness-standards"
+      ],
+      "sourceId": "actfl-world-readiness-standards-summary-pdf",
+      "version": "site-snapshot-2026-09-01"
+    }
+  ],
+  "command": "check-retry",
+  "fingerprintKinds": {
+    "hard": [
+      "evidence",
+      "content",
+      "asset"
+    ],
+    "soft": [
+      "authority-version",
+      "authority-title",
+      "host-title"
+    ]
+  },
+  "heldSources": 530,
+  "indexBasis": "fingerprints as recorded on the ledger rows (retryIdentity)",
+  "summary": {
+    "ok": 1,
+    "refused": 0
+  }
+}

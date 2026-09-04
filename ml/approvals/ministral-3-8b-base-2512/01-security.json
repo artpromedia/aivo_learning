@@ -1,0 +1,18 @@
+{
+  "decidedAt": "2026-08-29T00:00:00Z",
+  "fromState": "metadata_unverified",
+  "rationale": "Automated inspection returned no issues; verified directly against the bytes: weights are safetensors-only (4 HF shards; no pickle-family file and no .py anywhere in the snapshot); config.json declares no auto_map, so no remote-code hook exists; verify_cache re-hashed all 14 files and every digest matched. The 17.8GB consolidated.safetensors duplicate was recorded and NOT acquired (redundant beside the sharded weights). MATERIAL FINDINGS the reviewer must weigh: (1) VISION-LANGUAGE model (Mistral3ForConditionalGeneration, vision_config present, 218 of 531 tensors in the vision tower) \u2014 image/video parsing is additional attack surface; (2) tekken.json (Mistral-native tokenizer data) and params.json (Mistral-native config) are present in the snapshot as data files; the serving/training stack reads only the HF-format files. Cleared by the release authority in session 01Xgjg5X.",
+  "reviewKind": "security",
+  "reviewer": "ofemekapongofem@gmail.com",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:e9827be415c4c2be41ebe6a61a121be0bcff53990684f797b1107bf7bc0dadc0",
+    "signature": "dba4b069029e4a98692be08b66bec043fc150e735186b9686cf3a8783a8906b6",
+    "signedAt": "2026-08-29T02:35:40Z",
+    "signer": "ofemekapongofem@gmail.com"
+  },
+  "snapshotId": "snap-abe1f074b331f4f5",
+  "toState": "security_reviewed",
+  "weightsDigest": "sha256:3d32140f58e4782f50097f464c1444a4926da889209faa7cbe2b3a9248aca679"
+}

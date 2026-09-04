@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "wpi-assistments-2012-2013-school-data-with-affect",
+  "version": "2012-2013-school-data-with-affect",
+  "level": "collection",
+  "title": "ASSISTments 2012-2013 School Data with Affect — ~10 million problem logs with action-level 'actions' field, answer_text, teacher_id/school_id and sensor-free affect-detector predictions",
+  "authority": {
+    "name": "Worcester Polytechnic Institute — ASSISTments research group (with The ASSISTments Foundation)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Worcester Polytechnic Institute / The ASSISTments Foundation",
+  "jurisdictionPath": [
+    "US",
+    "US-MA"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://sites.google.com/site/assistmentsdata/datasets/2012-13-school-data-with-affect",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:35Z",
+    "httpStatus": 200,
+    "finalUrl": "https://sites.google.com/site/assistmentsdata/datasets/2012-13-school-data-with-affect",
+    "contentSha256": "c51823d7236a730e8bd8ea5b4a9b695500ede41a4178185d0fb425f9adad0e44",
+    "contentLength": 214098,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-21/retrieval/c51823d7236a730e8bd8ea5b4a9b695500ede41a4178185d0fb425f9adad0e44",
+      "sha256": "c51823d7236a730e8bd8ea5b4a9b695500ede41a4178185d0fb425f9adad0e44"
+    }
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "WPI IRB-approved 'Terms Of Use For Using Data' (ASSISTments public datasets): purpose-bound use, no redistribution, no re-identification, acknowledgement and open publication of data/algorithms required; silent on commercial use and model training",
+    "url": "https://sites.google.com/site/assistmentsdata/termsofuseforusingdata",
+    "snapshot": {
+      "sha256": "a1211cbe1965b30b14d3c5eefeee26dfa44690ebaedf0b0e1e4ee9c097c4db3f",
+      "retrievedAtUtc": "2026-09-01T23:09:47Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-21/licence/a1211cbe1965b30b14d3c5eefeee26dfa44690ebaedf0b0e1e4ee9c097c4db3f",
+        "sha256": "a1211cbe1965b30b14d3c5eefeee26dfa44690ebaedf0b0e1e4ee9c097c4db3f"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "attributionText": "Cite the exact dataset page URL and the ASSISTments reference paper named on that page; acknowledge the ASSISTments TestBed.",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "sites.google.com robots.txt disallows only /feeds and /*/_/ paths; the dataset pages are not disallowed. Dataset files themselves are hosted on Google Drive / WPI user pages and require a form sign-up for the 2017 release.",
+      "url": "https://sites.google.com/robots.txt",
+      "snapshotSha256": "016f9c8e0405a1a663e4698d00ab69a6b9192f1bec1b57ac894fe09135d60160"
+    }
+  },
+  "privacy": {
+    "childData": "present",
+    "personalData": "possible",
+    "note": "K-12 learners ('attempts that a child made'). Contains free-text answer_text and an 'actions' column with every learner action and timestamp (raw text — quarantine for any generative use), stable user_id/teacher_id/school_id (institution leakage), start/end absolute timestamps, and model-inferred AFFECT states (bored/confused/frustrated/concentrating) — sensitive inferred attributes that must never be a feature or label for AIVO models. Publisher warns released text may contain un-scrubbed PII."
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Question text and answers are withheld (request-only; not to be posted where students can find them); affect predictions are model outputs of the cited detector papers.",
+      "scope": "item content / affect detector outputs",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-21-discovery-curl/1",
+    "discoveredBy": "CC-21",
+    "extractedAtUtc": "2026-09-01T23:23:19Z",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "privacy.child_data_present",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

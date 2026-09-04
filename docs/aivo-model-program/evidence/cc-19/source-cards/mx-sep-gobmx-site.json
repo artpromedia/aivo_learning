@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "mx-sep-gobmx-site",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Secretaría de Educación Pública — sitio institucional en gob.mx (gob.mx/sep)",
+  "authority": {
+    "name": "Secretaría de Educación Pública (SEP), Mexico",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Secretaría de Educación Pública / Gobierno de México (gob.mx terms)",
+  "jurisdictionPath": [
+    "MX"
+  ],
+  "language": "es-MX",
+  "sourceUrl": "https://www.gob.mx/sep",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:03Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.gob.mx/sep",
+    "contentSha256": "86e5a3860088b9f22887f6922a267a73c9c419d20eea097992f2684dceac219b",
+    "contentLength": 87092,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/86e5a3860088b9f22887f6922a267a73c9c419d20eea097992f2684dceac219b",
+      "sha256": "86e5a3860088b9f22887f6922a267a73c9c419d20eea097992f2684dceac219b"
+    },
+    "etag": "W/\"ea2518edbf7ad0a4fba4bc2ff8f3b963\""
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "gob.mx Términos y Condiciones — 'Propiedad intelectual' clause (information is public unless rights are reserved; cite electronic location and date of consultation; third-party rights require the holders' authorisation)",
+    "url": "https://www.gob.mx/terminos",
+    "snapshot": {
+      "sha256": "44847ad3c8f634b8a749a43c98a6d10c509b546d08c6dd749dbf76b8725ae252",
+      "retrievedAtUtc": "2026-09-01T22:26:57Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/44847ad3c8f634b8a749a43c98a6d10c509b546d08c6dd749dbf76b8725ae252",
+        "sha256": "44847ad3c8f634b8a749a43c98a6d10c509b546d08c6dd749dbf76b8725ae252"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "attributionText": "Fuente: https://www.gob.mx/sep (consultado el 2026-09-01), conforme a los Términos y Condiciones de gob.mx.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "gob.mx robots.txt (retrieved, 150 bytes) lists Google agents with empty Disallow; no restriction on the pages fetched.",
+      "url": "https://www.gob.mx/robots.txt",
+      "snapshotSha256": "a432913fbea6a62be595decd01d85197431b1a6252f9440b01c4ecbc1d5056f3"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

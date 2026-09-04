@@ -351,13 +351,19 @@ function sanitizeCapability(raw: Record<string, unknown>): IosFocusCapabilityRes
 }
 
 function sanitizeShieldState(raw: Record<string, unknown>): IosShieldState {
+  const verifiedAt = asFiniteNumber(raw.verifiedAt);
   return {
     shieldActive: asBoolean(raw.shieldActive),
     scheduleActive: asBoolean(raw.scheduleActive),
     selection: sanitizeCountsOrNull(raw.selection),
     deadlineEpochMs: asFiniteNumber(raw.deadlineEpochMs),
-    verifiedAt: asFiniteNumber(raw.verifiedAt),
-    source: "os_query",
+    verifiedAt,
+    // `verifiedAt` is stamped by the native read-back of ManagedSettings.
+    // A payload without one was never queried (the iOS 15 literal branches
+    // resolve {shieldActive:false} with no read) — and "nobody asked" must
+    // never be dressed up as "the OS said clear". The settlement primitive
+    // treats "module_absent" as no answer, which routes fail-closed.
+    source: verifiedAt === null ? "module_absent" : "os_query",
   };
 }
 

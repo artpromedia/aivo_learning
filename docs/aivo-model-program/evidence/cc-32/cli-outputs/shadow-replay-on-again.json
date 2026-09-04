@@ -1,0 +1,26 @@
+{
+  "env": {
+    "AIVO_KT_SHADOW": "on",
+    "AIVO_TRAINING_RECEIPT_KEY_V1": "<synthetic test key, present>"
+  },
+  "exitCode": 0,
+  "invocation": "python ml/scripts/train_kt.py shadow-replay --artifact <redacted-path>/bundle --release <redacted-path>/release/releases/aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0 --store local:<redacted-path>/release/store --limit 8",
+  "output": {
+    "artifactDigest": "sha256:a471e8fc719c4245516bfd46ac656a5a866b671f1f5e7c3025361903b1e26db3",
+    "byOutcome": {
+      "estimated": 8
+    },
+    "byReasonCode": {
+      "estimated": 8
+    },
+    "cli": "train_kt/1.1.0",
+    "killSwitch": "on",
+    "modelId": "aivo-kt",
+    "replayDigest": "sha256:ceeebce0b4df0fc31448daef308734ae9e172a3f044fbac8e8436adbe3afdd22",
+    "servedBy": "deterministic",
+    "skillGraphVersion": "sha256:abababababababababababababababababababababababababababababababab",
+    "status": "REPLAYED",
+    "windows": 8
+  },
+  "stderrTail": ""
+}

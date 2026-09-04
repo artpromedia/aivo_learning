@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ng-nerdc-website",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "NERDC official website (nerdc.gov.ng) — landing/index pages for the New Revised Basic Education Curriculum (BEC), New Revised Senior Secondary Education Curriculum (SSEC), Revised 9-Year BEC Implementation Strategy, One Year Pre-Primary Curriculum, publications; footer '© Copyright NERDC All rights reserved.' — no open licence, no terms-of-use page found (faqs.html 404)",
+  "authority": {
+    "name": "Nigerian Educational Research and Development Council (NERDC) — authority_id ng-nerdc",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Nigerian Educational Research and Development Council (NERDC)",
+  "jurisdictionPath": [
+    "NG"
+  ],
+  "language": "en-NG",
+  "additionalLanguages": [
+    "ha",
+    "ig",
+    "yo",
+    "ar",
+    "fr"
+  ],
+  "sourceUrl": "https://nerdc.gov.ng/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:03:54Z",
+    "httpStatus": 200,
+    "finalUrl": "https://nerdc.gov.ng/",
+    "contentSha256": "3c182d82c0732becfee3517d53ec65ed131b138622ba53deaf232105c4b38026",
+    "contentLength": 124822,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/3c182d82c0732becfee3517d53ec65ed131b138622ba53deaf232105c4b38026",
+      "sha256": "3c182d82c0732becfee3517d53ec65ed131b138622ba53deaf232105c4b38026"
+    },
+    "lastModified": "Mon, 08 Jun 2026 19:54:55 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence stated — footer '© Copyright NERDC All rights reserved.'; Nigerian Copyright Act 2022 protects government works; explicit written grant required",
+    "url": "https://nerdc.gov.ng/",
+    "snapshot": {
+      "sha256": "3c182d82c0732becfee3517d53ec65ed131b138622ba53deaf232105c4b38026",
+      "retrievedAtUtc": "2026-09-01T23:03:54Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/3c182d82c0732becfee3517d53ec65ed131b138622ba53deaf232105c4b38026",
+        "sha256": "3c182d82c0732becfee3517d53ec65ed131b138622ba53deaf232105c4b38026"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://nerdc.gov.ng/robots.txt",
+      "snapshotSha256": "cc0b4e42510d49c6decd464123ecf3b14ae9b47f9b4ed2ee64893e2d6520a264",
+      "note": "nerdc.gov.ng/robots.txt answered HTTP 404 (no robots file published); only single-page terms/landing fetches were made"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Photographs of officials and partner/sponsor logos on the landing page are not curriculum text and carry no stated licence",
+      "scope": "landing-page images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

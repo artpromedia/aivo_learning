@@ -36,10 +36,30 @@ permissions:
 jobs:
   api-e2e:
     runs-on: ubuntu-latest
-    # Sized 35 before the W1-W6 redesign a11y/journey suites joined ui-chromium;
-    # run 32965540958 hit the cap with EVERY executed step green and the UI
-    # journeys cancelled mid-run. Dev-mode first-compiles dominate (~15m).
-    timeout-minutes: 50
+    # Sized 35 before the W1-W6 redesign a11y/journey suites joined ui-chromium,
+    # then 50; run 32965540958 hit the 35 cap and, after the learner-redesign
+    # a11y + sign-in journeys were added, runs 33289928739/33292022100 hit the
+    # 50 cap the same way — EVERY executed step green (or still running) and the
+    # UI journeys cancelled mid-shard-4 at ~48-51m, not a test failure. The
+    # redesign's many new learner routes (/learner, /learner/stage/[id],
+    # /learner/work, /learner/setup, /learner/calm, /learner/rewards, the PIN
+    # sign-in surfaces) each pay a one-time dev-mode first-compile, and four
+    # fresh-dev-server shards do not share that cache, so first-compiles now
+    # dominate well past 50m on a loaded runner (a single route was measured
+    # compiling in 163s). Raise the ceiling to fit the added surface; every
+    # sharded step still runs and asserts — nothing here is skipped or weakened.
+    timeout-minutes: 75
+    env:
+      # Store LISTING URLs for the web app under test. Playwright's webServer
+      # inherits this env, so every ui-chromium shard exercises the "both
+      # stores live" state of the App Store / Google Play actions (homepage
+      # band, footer, drawer, auth prompt) and the analytics contract in
+      # e2e/tests/ui/pricing-app-download.ui.spec.ts. Fixture-shaped values
+      # for the local server only — never the production listing, never
+      # navigated to, and never rendered by a deployed environment (staging /
+      # production read their own Variables through reusable-deploy.yml).
+      AIVO_APP_STORE_URL: https://apps.apple.com/us/app/aivo-learning/id6740000001
+      AIVO_PLAY_STORE_URL: https://play.google.com/store/apps/details?id=com.aivo.mobile
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,6 +81,13 @@ jobs:
         working-directory: e2e
         run: npm install --no-audit --no-fund
 
+      # The specs are transpiled by Playwright at run time, so a type error only
+      # surfaces as a failing (or silently skipped) journey. Typecheck them as a
+      # gate of their own, with the DOM lib the page.evaluate bodies rely on.
+      - name: Typecheck E2E specs
+        working-directory: e2e
+        run: npm run typecheck
+
       # The deterministic fixture manifest (journey-fixture.schema.json) is
       # consumable by Playwright: staging-lane specs read it through
       # e2e/utils/fixture-manifest.ts when JOURNEY_FIXTURE_MANIFEST points at a
@@ -74,8 +101,21 @@ jobs:
       # that unauthenticated/wrong-role access is denied. Naming them as their
       # own blocking step means a spec-file rename or config change can never
       # silently drop them from CI — the step fails on "no tests found".
+      # DB-NAMESPACE ISOLATION (teacher-locale contamination class): every independent
+      # Playwright invocation below gets its OWN PGlite namespace via E2E_DB_NAMESPACE
+      # (run id + run attempt + a stable step id — see e2e/utils/db-namespace.ts). Each
+      # invocation boots a fresh dev server that auto-migrates + seeds its own namespace, so
+      # no shard can inherit mutable database state from another shard — previously all
+      # invocations shared ONE fixed directory, and a durable account-language row written by
+      # language-picker (an early UI shard) made teacher-parity (UI shard 8) render Spanish
+      # against English assertions. The failure surfaced five invocations away from its
+      # cause: docs/e2e/teacher-locale-contamination-reproduction.md. run_id + run_attempt in
+      # the namespace also keeps concurrent runs apart on any non-ephemeral runner, and the
+      # scoped cleanup at the end of the job deletes ONLY this run's namespaces.
       - name: Negative RBAC + cross-tenant isolation suites (blocking)
         working-directory: e2e
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-rbac-isolation
         run: npx playwright test tests/auth-rbac.spec.ts tests/admin-rbac.spec.ts tests/cross-tenant.spec.ts
 
       # SHARDED ×4, deliberately: one `next dev` serving all 161 api tests
@@ -96,18 +136,26 @@ jobs:
       # further or move the heavy files into their own invocation.
       - name: Run API E2E — shard 1/4 (boots next dev + asserts RBAC + shapes)
         working-directory: e2e
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-api-shard-1
         run: npx playwright test --project=api --shard=1/4
 
       - name: Run API E2E — shard 2/4 (fresh dev server)
         working-directory: e2e
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-api-shard-2
         run: npx playwright test --project=api --shard=2/4
 
       - name: Run API E2E — shard 3/4 (fresh dev server)
         working-directory: e2e
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-api-shard-3
         run: npx playwright test --project=api --shard=3/4
 
       - name: Run API E2E — shard 4/4 (fresh dev server)
         working-directory: e2e
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-api-shard-4
         run: npx playwright test --project=api --shard=4/4
 
       # Canonical IEP legal-record lifecycle — REAL infrastructure (scratch
@@ -148,34 +196,109 @@ jobs:
           echo "::warning::--with-deps failed 3x; installing browser only (system libs already on the runner image)"
           npx playwright install chromium
 
-      # SHARDED ×4 like the api project above, for the same measured reason:
-      # one `next dev` serving the whole ui-chromium suite accumulates
-      # live-referenced compile memory across every page family (learner
-      # stages, homework capture, marketing, admin, family/IEP) until the VM
-      # dies. Runs 32977489286 (14:25), 32997766303 (18:36) and 33007618922
-      # (20:35, all 2026-08-26) each ended with "The runner has received a
-      # shutdown signal" DURING this step — after escalating 503/ECONNRESET
-      # storms from the starved dev server, with the executed tests green.
-      # Each shard is a separate invocation booting a FRESH dev server
-      # (reuseExistingServer is false under CI), so per-shard RSS stays
-      # bounded to its own page families. If a shard ever dies this way
-      # again, split further or move the heavy files into their own
-      # invocation.
-      - name: Real-browser UI-login journeys — shard 1/4 (blocking)
+      # The two HEAVIEST single-server loads run ISOLATED first, each on its
+      # own fresh dev server. The 8-way shard split below was still not
+      # enough once the learner-redesign a11y matrix and the PIN sign-in
+      # journey sorted into the SAME tail shard (sharding is file-granular):
+      # that one dev server paid first-compiles for every learner route
+      # family plus /signin/learner (~6k modules), degraded to 45–93s
+      # responses, and the VM was reclaimed mid-run — main run 33381643353
+      # and branch run 33388509234 both died there ("The runner has received
+      # a shutdown signal", exit 143), taking shard 8 and the district
+      # certification step down as skipped with them. Per the standing
+      # remedy ("move the heavy files into their own invocation"): each file
+      # runs here as its own named blocking step — an explicit path, so a
+      # rename fails loudly on "no tests found" instead of silently dropping
+      # a suite — and the sharded steps below exclude exactly these two
+      # files via E2E_UI_ISOLATE_HEAVY (playwright.config.ts), so nothing
+      # runs twice and nothing can fall out of CI. Isolation also restores
+      # the sign-in spec's documented cold-compile model: its 300s budget
+      # was sized for first-hit compiles on a FRESH server, not for landing
+      # on a server already carrying the whole learner route family.
+      - name: Learner redesign a11y matrix — isolated fresh dev server (blocking)
         working-directory: e2e
-        run: npx playwright test --project=ui-chromium --shard=1/4
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-learner-a11y
+        run: npx playwright test tests/ui/learner-redesign-a11y.ui.spec.ts --project=ui-chromium
 
-      - name: Real-browser UI-login journeys — shard 2/4 (fresh dev server)
+      - name: Learner PIN sign-in journey — isolated fresh dev server (blocking)
         working-directory: e2e
-        run: npx playwright test --project=ui-chromium --shard=2/4
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-learner-signin
+        run: npx playwright test tests/ui/learner-signin-journey.ui.spec.ts --project=ui-chromium
 
-      - name: Real-browser UI-login journeys — shard 3/4 (fresh dev server)
+      # SHARDED ×8 (was ×4), for the same measured reason plus the learner
+      # redesign's added surface: one `next dev` serving the whole ui-chromium
+      # suite accumulates live-referenced compile memory across every page
+      # family (learner stages, homework capture, marketing, admin, family/IEP)
+      # until the VM dies. Runs 32977489286 (14:25), 32997766303 (18:36) and
+      # 33007618922 (20:35, all 2026-08-26) each ended with "The runner has
+      # received a shutdown signal" DURING this step. After the redesign added
+      # many learner routes, four shards was no longer enough: shard 4 alone
+      # cold-compiled routes for 15-18m (a single route measured at 163s on a
+      # loaded runner) and runs 33289928739/33292022100/33294014188 lost it to
+      # per-action timeouts and job-clock/runner reclaim, every executed test
+      # still green. Each shard is a separate invocation booting a FRESH dev
+      # server (reuseExistingServer is false under CI), so per-shard RSS and
+      # first-compile load stay bounded to its own slice; the two heaviest
+      # files are isolated above and excluded here (E2E_UI_ISOLATE_HEAVY),
+      # keeping any one shard well short of the limits. If a shard ever dies
+      # this way again, split further or isolate the next-heaviest file.
+      - name: Real-browser UI-login journeys — shard 1/8 (blocking)
         working-directory: e2e
-        run: npx playwright test --project=ui-chromium --shard=3/4
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-1
+        run: npx playwright test --project=ui-chromium --shard=1/8
 
-      - name: Real-browser UI-login journeys — shard 4/4 (fresh dev server)
+      - name: Real-browser UI-login journeys — shard 2/8 (fresh dev server)
         working-directory: e2e
-        run: npx playwright test --project=ui-chromium --shard=4/4
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-2
+        run: npx playwright test --project=ui-chromium --shard=2/8
+
+      - name: Real-browser UI-login journeys — shard 3/8 (fresh dev server)
+        working-directory: e2e
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-3
+        run: npx playwright test --project=ui-chromium --shard=3/8
+
+      - name: Real-browser UI-login journeys — shard 4/8 (fresh dev server)
+        working-directory: e2e
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-4
+        run: npx playwright test --project=ui-chromium --shard=4/8
+
+      - name: Real-browser UI-login journeys — shard 5/8 (fresh dev server)
+        working-directory: e2e
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-5
+        run: npx playwright test --project=ui-chromium --shard=5/8
+
+      - name: Real-browser UI-login journeys — shard 6/8 (fresh dev server)
+        working-directory: e2e
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-6
+        run: npx playwright test --project=ui-chromium --shard=6/8
+
+      - name: Real-browser UI-login journeys — shard 7/8 (fresh dev server)
+        working-directory: e2e
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-7
+        run: npx playwright test --project=ui-chromium --shard=7/8
+
+      - name: Real-browser UI-login journeys — shard 8/8 (fresh dev server)
+        working-directory: e2e
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-8
+        run: npx playwright test --project=ui-chromium --shard=8/8
 
       # District dashboard RELEASE CERTIFICATION (2026-08 outage class):
       # the 14-step district-admin journey, the 13-scenario fault-injection
@@ -189,6 +312,7 @@ jobs:
         working-directory: e2e
         env:
           E2E_PORT: "3100"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-district-certification
           ADMIN_SVC_URL: http://127.0.0.1:4610
           IDENTITY_SVC_URL: http://127.0.0.1:4610
           COMMS_SVC_URL: http://127.0.0.1:4610
@@ -220,8 +344,23 @@ jobs:
           path: |
             e2e/playwright-report
             e2e/test-results
+            e2e/state-manifest
           retention-days: 14
           if-no-files-found: ignore
+
+      # Scoped, evidence-preserving cleanup: delete ONLY this run's PGlite namespaces
+      # (the "${{ github.run_id }}-${{ github.run_attempt }}-" prefix is unique per run+attempt). Deliberately NOT
+      # `rm -rf e2e/.aivo-e2e-runs` — on a non-ephemeral runner that glob-less form could
+      # delete a concurrent run's live database mid-write. The stable local default
+      # (e2e/.aivo-e2e-data) is a sibling tree and is never touched. Runs after the evidence
+      # upload so a post-mortem still has the manifests naming each namespace.
+      - name: Delete this run's PGlite namespaces (scoped cleanup)
+        if: always()
+        env:
+          # Env indirection, not inline ${{ }} in the run block: zizmor's template-injection
+          # audit is BLOCKING repo-wide, and the shell only ever sees a quoted variable.
+          NS_PREFIX: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: rm -rf "e2e/.aivo-e2e-runs/${NS_PREFIX}-"*
 
       # Cancellation is INFRASTRUCTURE, not a product failure: name it so the
       # closure aggregator (scripts/ci/e2e-closure.mjs) classifies the run as

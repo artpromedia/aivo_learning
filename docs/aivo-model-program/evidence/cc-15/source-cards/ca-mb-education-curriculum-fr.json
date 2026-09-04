@@ -1,0 +1,97 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-mb-education-curriculum-fr",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Programmes d'études, maternelle à la 12e année (edu.gov.mb.ca/m12/progetu, français — Français et Immersion française; Bureau de l'éducation française)",
+  "authority": {
+    "name": "Manitoba Education and Early Childhood Learning",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Gouvernement du Manitoba (droit d'auteur de la Couronne)",
+  "jurisdictionPath": [
+    "CA",
+    "CA-MB"
+  ],
+  "language": "fr-CA",
+  "sourceUrl": "https://www.edu.gov.mb.ca/m12/progetu/index.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:03:40Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.edu.gov.mb.ca/m12/progetu/index.html",
+    "contentSha256": "8e77b6172275bd83a2b4aca9b92c9a8412d760e71c0c4887c9bb5d31f72eb4cd",
+    "contentLength": 29313,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/mb-fr-home",
+      "sha256": "8e77b6172275bd83a2b4aca9b92c9a8412d760e71c0c4887c9bb5d31f72eb4cd"
+    },
+    "etag": "\"727f-64f70a1d0a180\"",
+    "lastModified": "Tue, 14 Apr 2026 19:30:30 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "OpenMB Information and Data Use Licence (Manitoba Crown copyright; copyright page linked from the curriculum footer states most publicly available Crown-copyright material is covered; commercial and non-commercial use; identifier NOT in the CC-11 enum)",
+    "url": "https://www.gov.mb.ca/legal/copyright.fr.html",
+    "snapshot": {
+      "sha256": "50ca4d7aa0ff9d2a8eebfe6acd1fb4faaca4c4225c78ff3c0a7dbfcd159f5bae",
+      "retrievedAtUtc": "2026-09-01T23:07:05Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/mb-openmb-pdf",
+        "sha256": "50ca4d7aa0ff9d2a8eebfe6acd1fb4faaca4c4225c78ff3c0a7dbfcd159f5bae"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains information from the Government of Manitoba, licensed under the OpenMB Information and Data Use License (Manitoba.ca/OpenMB)",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.edu.gov.mb.ca/robots.txt",
+      "snapshotSha256": "9cf0189af173efefdfa48e3fdffbc726afa8099ec3a0c87f0f424a04f29fdb51",
+      "note": "edu.gov.mb.ca/robots.txt disallows specific paths (/m12/eval/bulletin, /k12/mychild/promo, /edunew, ...); /k12/cur and /m12/progetu are not disallowed."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Official government symbols (Manitoba logo, visual identities, coat of arms, Manitoba Tartan, Golden Boy)",
+      "status": "excluded",
+      "scope": "logos/symbols"
+    },
+    {
+      "description": "Personal information",
+      "status": "excluded",
+      "scope": "any"
+    },
+    {
+      "description": "'Information that belongs to a third-party is governed by that third-party and can't be licensed by the government' — third-party material inside curriculum documents is not marked per item",
+      "status": "unresolved",
+      "scope": "each document"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

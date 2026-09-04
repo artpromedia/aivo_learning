@@ -13,7 +13,7 @@ export async function POST() {
   const store = await cookies();
   const challengeToken = store.get(MFA_CHALLENGE_COOKIE)?.value;
   if (!challengeToken) {
-    return NextResponse.json({ error: "Challenge expired. Sign in again." }, { status: 440 });
+    return NextResponse.json({ code: "CHALLENGE_EXPIRED" }, { status: 440 });
   }
 
   const url = process.env.IDENTITY_SVC_URL;
@@ -39,9 +39,9 @@ export async function POST() {
       body: JSON.stringify({ mfaToken: challengeToken }),
       signal: AbortSignal.timeout(10000),
     });
-    if (!res.ok) return NextResponse.json({ error: "Could not resend code." }, { status: res.status });
+    if (!res.ok) return NextResponse.json({ code: "RESEND_FAILED" }, { status: res.status });
     return NextResponse.json({ ok: true, resent: true });
   } catch {
-    return NextResponse.json({ error: "Verification service unreachable." }, { status: 502 });
+    return NextResponse.json({ code: "MFA_SERVICE_UNREACHABLE" }, { status: 502 });
   }
 }

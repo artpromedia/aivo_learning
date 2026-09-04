@@ -47,6 +47,20 @@ appId: com.aivo.mobile
 # the family this device just remembered.
 - tapOn:
     id: "auth-mode-learner"
+# One guarded re-tap before the hard wait: run 33672565116 ios-shard2 tapped
+# the toggle 522ms after the legacy door mounted; iOS swallowed the press
+# mid-transition and the flow burned its whole 15s wait staring at the adult
+# door (Maestro saw "hierarchy changed" from spinner churn, so its own retry
+# never fired). The toggle renders in BOTH modes and switchMode is
+# idempotent (Login.tsx), so re-tapping when the picker header is absent is
+# safe on every interleaving: registered-and-rendered skips it, a swallowed
+# press is healed, a registered-but-still-rendering press gets a no-op.
+- runFlow:
+    when:
+      notVisible: "Choose your profile"
+    commands:
+      - tapOn:
+          id: "auth-mode-learner"
 - extendedWaitUntil:
     visible: "Choose your profile"
     timeout: 15000
@@ -66,6 +80,17 @@ appId: com.aivo.mobile
     timeout: 20000
 - tapOn:
     id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"
+# One guarded re-tap before the hard wait: same swallowed-press class as the
+# mode toggle above (run 33775948432 ios-shard1 — auth-pin-screen never
+# mounted). The tile still being on screen means the press never registered;
+# once navigation starts the tile is gone and this no-ops.
+- runFlow:
+    when:
+      visible:
+        id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"
+    commands:
+      - tapOn:
+          id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"
 - extendedWaitUntil:
     visible:
       id: "auth-pin-screen"

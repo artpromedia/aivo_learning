@@ -18,11 +18,14 @@ from brain_svc.routes import (
     curriculum_context,
     curriculum_entities,
     health,
+    inbox,
     pacing,
+    planning_summary,
     playground,
     recommendations,
     snapshots,
 )
+from brain_svc.services import ai_svc_client
 
 _EXPECTED_404_RE = re.compile(
     r'"GET /api/brain/[0-9a-fA-F-]+(?:/review|/pre-clone-data|/next-action)? HTTP/[\d.]+" 404'
@@ -39,6 +42,7 @@ class _ExpectedNotFoundFilter(logging.Filter):
 
 
 logging.getLogger("uvicorn.access").addFilter(_ExpectedNotFoundFilter())
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -72,6 +76,7 @@ async def lifespan(app: FastAPI):
         if clone_worker_task is not None:
             clone_worker_task.cancel()
 
+
 app = FastAPI(
     title="AIVO Brain Service",
     version="1.0.0",
@@ -84,6 +89,12 @@ add_observability(app, "brain-svc")
 
 # Ad-hoc error paths answer the frozen ApiErrorEnvelope contract (GL-A9-3).
 install_error_envelope_handlers(app)
+
+# CC-07: brain-svc owns NO provider SDK/credential — every completion goes
+# through ai-svc's governed Brain generation route. Production/staging without
+# AI_SVC_URL + INTERNAL_AI_TOKEN is loud at boot (error log; hard refusal with
+# AIVO_BRAIN_GENERATION_REQUIRED=1) and every generation call refuses.
+ai_svc_client.assert_boot_configuration()
 
 _PRODUCTION_LIKE_ENVS = {"production", "staging"}
 
@@ -164,10 +175,13 @@ app.include_router(health.router, tags=["Health"])
 app.include_router(health.router, prefix="/api/brain", tags=["Health"])
 app.include_router(brain.router, prefix="/api/brain", tags=["Brain"])
 app.include_router(snapshots.router, prefix="/api/brain/snapshots", tags=["Snapshots"])
-app.include_router(recommendations.router, prefix="/api/brain/recommendations", tags=["Recommendations"])
+app.include_router(
+    recommendations.router, prefix="/api/brain/recommendations", tags=["Recommendations"]
+)
 app.include_router(analysis.router, prefix="/api/brain/analysis", tags=["AI Analysis"])
 app.include_router(curriculum.router, prefix="/api/brain/curriculum", tags=["Curriculum"])
 app.include_router(pacing.router, prefix="/api/brain/pacing", tags=["Pacing"])
+app.include_router(planning_summary.router, prefix="/api/brain", tags=["Planning Summary"])
 app.include_router(curriculum_context.router, prefix="/api/brain", tags=["Curriculum Context"])
 app.include_router(
     curriculum_entities.router,
@@ -176,3 +190,4 @@ app.include_router(
 )
 app.include_router(adaptation.router, prefix="/api/brain", tags=["Tutor Adaptation"])
 app.include_router(playground.router, prefix="/api/brain/playground", tags=["Playground"])
+app.include_router(inbox.router, prefix="/api/brain/inbox", tags=["Brain Inbox"])

@@ -1,0 +1,4 @@
+{
+  "outcome": "BLOCKED_REAL_ENV",
+  "reason": "local canonical store is BLOCKED_REAL_ENV without AIVO_TRAINING_RECEIPT_KEY_V<N>: a release receipt or approval is never accepted unverified (the service answers 503 for the same reason)"
+}

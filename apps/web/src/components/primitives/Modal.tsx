@@ -13,6 +13,11 @@ const sizes = {
 } as const;
 
 export interface ModalProps {
+  /** Stable id + machine-readable state on the dialog root (design/e2e-state-contracts). */
+  dataTestId?: string;
+  dataState?: string;
+  /** ARIA role override (e.g. "alertdialog" for destructive confirms). */
+  role?: "dialog" | "alertdialog";
   open: boolean;
   onClose: () => void;
   title?: React.ReactNode;
@@ -44,6 +49,9 @@ export function Modal({
   hideClose,
   className,
   initialFocus,
+  dataTestId,
+  dataState,
+  role = "dialog",
 }: ModalProps) {
   const [mounted, setMounted] = React.useState(false);
   const titleId = React.useId();
@@ -75,7 +83,9 @@ export function Modal({
       <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" aria-hidden />
       <div
         ref={panelRef}
-        role="dialog"
+        role={role}
+        data-testid={dataTestId}
+        data-state={dataState}
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         aria-describedby={description ? descId : undefined}

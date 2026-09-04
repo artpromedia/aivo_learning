@@ -86,7 +86,7 @@ export function SsoScreen() {
           onChange={(e) => setEmail(e.target.value)}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
         />
-        <p className="mb-5 mt-1.5 text-[13px] leading-snug text-muted-faint">{t("help")}</p>
+        <p className="mb-5 mt-1.5 text-[13px] leading-snug text-muted">{t("help")}</p>
         <Button type="submit" size="lg" shape="rounded" fullWidth loading={pending}>
           {t("cta")}
         </Button>

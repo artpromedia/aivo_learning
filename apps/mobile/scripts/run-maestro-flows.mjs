@@ -33,6 +33,31 @@ import { fileURLToPath } from "node:url";
 export const DEFAULT_PER_FLOW_TIMEOUT_SECONDS = 480;
 
 /**
+ * Parse `--flow-timeout "name=seconds,name2=seconds"` into { name: seconds }.
+ *
+ * Per-FLOW wall-clock overrides exist for the one measured case the uniform
+ * cap cannot fit: learner-lesson-complete walks the real staging lesson to
+ * its server-confirmed completion, and on the GitHub-hosted emulator that
+ * walk reached only stage 3 of 5 in exactly 480s (runs 33506173643 and
+ * 33535154147, exit 143, timedOut). A lane-wide raise would let every OTHER
+ * hung flow burn the same budget, so the exception is named per flow.
+ * Malformed entries fail loudly — a typo silently falling back to the
+ * default is how a budget fix evaporates without anyone noticing.
+ */
+export function parseFlowTimeoutOverrides(raw) {
+  const overrides = {};
+  for (const part of String(raw ?? "").split(/[\s,]+/).filter(Boolean)) {
+    const m = /^(.+?)=(\d+)$/.exec(part);
+    const seconds = m ? Number(m[2]) : NaN;
+    if (!m || !Number.isInteger(seconds) || seconds <= 0) {
+      throw new Error(`--flow-timeout entry "${part}" is not <flow>=<positive seconds>`);
+    }
+    overrides[basename(m[1], ".yaml")] = seconds;
+  }
+  return overrides;
+}
+
+/**
  * Failure-log signatures that identify an INFRASTRUCTURE failure even when a
  * (failure-free) JUnit was produced — the device or driver died, not an
  * assertion. Grounded in observed failure classes: run #93's
@@ -41,9 +66,20 @@ export const DEFAULT_PER_FLOW_TIMEOUT_SECONDS = 480;
 export const INFRA_SIGNATURES = [
   /IOSDriverTimeoutException/i,
   /MaestroDriverStartupException/i,
+  // Android driver/gRPC channel deaths (run 237: DeviceServerDiedException at
+  // 'deviceInfo' 769ms in — the flow never reached the app, yet Maestro wrote
+  // the exception into a JUnit <failure> node).
+  /DeviceServerDiedException/i,
+  /StatusRuntimeException:\s*UNAVAILABLE/i,
+  /Command failed \(tcp:\d+\): closed/i,
   /device .* not found/i,
   /device offline/i,
   /adb: no devices/i,
+  // iOS device/driver loss mid-handshake (run #82: "Device became unreachable
+  // during deviceInfo" while the XCUITest driver was still installing; run
+  // #76: DeviceUnreachable at setPermissions before any flow ran).
+  /Device became unreachable/i,
+  /DeviceUnreachable/i,
   /Unable to launch app/i,
   /Failed to install/i,
   /UiAutomator .*(crash|died|not responding)/i,
@@ -52,17 +88,40 @@ export const INFRA_SIGNATURES = [
 ];
 
 /**
+ * Failure signatures that identify STATE CONTAMINATION: the flow tripped
+ * inside the normalize-auth-state contract — a PREVIOUS flow's residue (a
+ * held invitation surviving iOS clearState, a restored session) left the
+ * device in a non-normalized auth state. The helper's labelled commands carry
+ * "normalize-auth-state" so the verdict names the leaking flow class, not
+ * the innocent flow that hit the residue (iOS run 33433327407:
+ * rbac-learner-denied-parent-billing failed on push-deeplink-open's held
+ * invitation).
+ */
+export const CONTAMINATION_SIGNATURES = [/normalize-auth-state/i];
+
+/**
  * Classify one finished attempt.
- *  - "passed"          exit 0 and a JUnit with no failure/error nodes.
- *  - "product-failure" a JUnit with failure/error nodes exists — the flow
+ *  - "passed"              exit 0 and a JUnit with no failure/error nodes.
+ *  - "product-failure"     a JUnit with failure/error nodes exists — the flow
  *    reached the app and an assertion said no. FINAL, never retried.
- *  - "infrastructure"  no verdict was produced (missing/empty JUnit,
+ *  - "state-contamination" the failure fired inside the normalize-auth-state
+ *    contract — residue from an earlier flow, not this flow's product verdict.
+ *    FINAL like a product failure (never auto-retried: the leak must be fixed).
+ *  - "infrastructure"      no verdict was produced (missing/empty JUnit,
  *    timeout kill before evidence, or an infra signature in the log).
  */
 export function classifyAttempt({ exitCode, timedOut, junitText, logText }) {
   const hasVerdict = typeof junitText === "string" && /<testcase[\s>]/.test(junitText);
   const hasFailure = hasVerdict && /<(failure|error)[\s>/]/.test(junitText);
-  if (hasFailure) return "product-failure";
+  if (hasFailure) {
+    // A <failure> node is a PRODUCT verdict only when the app actually said
+    // no. Maestro also funnels driver deaths into the same node — judge the
+    // failure text (and the attempt log) against the infra signatures first.
+    const evidence = `${junitText}\n${typeof logText === "string" ? logText : ""}`;
+    if (INFRA_SIGNATURES.some((re) => re.test(evidence))) return "infrastructure";
+    if (CONTAMINATION_SIGNATURES.some((re) => re.test(junitText))) return "state-contamination";
+    return "product-failure";
+  }
   if (exitCode === 0 && hasVerdict && !timedOut) return "passed";
   if (hasVerdict && exitCode === 0 && timedOut) return "infrastructure"; // killed while flushing
   if (hasVerdict && exitCode !== 0) {
@@ -175,6 +234,8 @@ export async function runFlows(opts) {
     suiteName,
     maestroBin = "maestro",
     perFlowTimeoutSeconds = DEFAULT_PER_FLOW_TIMEOUT_SECONDS,
+    /** { [flow basename]: seconds } — see parseFlowTimeoutOverrides. */
+    flowTimeoutOverrides = {},
     budgetSeconds = null,
     recoverCmd = null,
     extraArgs = [],
@@ -189,12 +250,17 @@ export async function runFlows(opts) {
   const persist = () => writeFileSync(mergedJunitPath, renderMergedJunit(records, { suiteName }));
   const runStart = Date.now();
 
-  journal({ kind: "run-start", suiteName, flows, perFlowTimeoutSeconds, budgetSeconds, at: new Date().toISOString() });
+  journal({ kind: "run-start", suiteName, flows, perFlowTimeoutSeconds, flowTimeoutOverrides, budgetSeconds, at: new Date().toISOString() });
 
   for (let i = 0; i < flows.length; i++) {
     const flow = flows[i];
+    // The budget guard measures against THIS flow's cap, not the lane
+    // default: an overridden flow must reserve its own (larger) slice, and
+    // an un-overridden flow must not be refused because some other flow is
+    // allowed to run long.
+    const flowTimeoutSeconds = flowTimeoutOverrides[basename(flow, ".yaml")] ?? perFlowTimeoutSeconds;
     const remainingBudget = budgetSeconds === null ? Infinity : budgetSeconds - (Date.now() - runStart) / 1000;
-    if (remainingBudget < perFlowTimeoutSeconds) {
+    if (remainingBudget < flowTimeoutSeconds) {
       // Honest exhaustion: everything not yet run is recorded as a failure.
       for (const skipped of flows.slice(i)) {
         const rec = {
@@ -227,7 +293,7 @@ export async function runFlows(opts) {
         flowPath,
         junitPath,
         logPath,
-        timeoutSeconds: perFlowTimeoutSeconds,
+        timeoutSeconds: flowTimeoutSeconds,
         extraArgs,
         env,
       });
@@ -240,8 +306,10 @@ export async function runFlows(opts) {
         final = { flow, status: "passed", classification, attempts: attempt, ...res };
         break;
       }
-      if (classification === "product-failure") {
-        // An assertion verdict exists — final, NEVER retried.
+      if (classification === "product-failure" || classification === "state-contamination") {
+        // An assertion verdict exists — final, NEVER retried. A
+        // state-contamination verdict is equally final: retrying would only
+        // re-trip on the same residue and hide the flow that leaked it.
         final = {
           flow,
           status: "failed",
@@ -314,6 +382,7 @@ if (isMain) {
     suiteName: arg("suite-name", "maestro"),
     maestroBin: arg("maestro-bin", "maestro"),
     perFlowTimeoutSeconds: Number(arg("per-flow-timeout", String(DEFAULT_PER_FLOW_TIMEOUT_SECONDS))),
+    flowTimeoutOverrides: parseFlowTimeoutOverrides(arg("flow-timeout", "")),
     budgetSeconds: budget === "" ? null : Number(budget),
     recoverCmd: arg("recover-cmd", "") || null,
   }).then(

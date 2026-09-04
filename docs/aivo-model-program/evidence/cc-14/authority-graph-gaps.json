@@ -1,0 +1,160 @@
+{
+  "mission": "CC-14",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "graphVersionRead": "cag-f75e67554498d8f4",
+  "rule": "Nothing here is an edit to the CC-12 artifact; these are proposals for the graph owner, each backed by fetched evidence in retrieval-log.json.",
+  "proposedAuthorities": [
+    {
+      "proposedId": "gb-nir-deni",
+      "displayName": "Department of Education (Northern Ireland)",
+      "authorityType": "constituent_nation",
+      "jurisdictionPath": [
+        "GB",
+        "GB-NIR"
+      ],
+      "parentAuthorityId": null,
+      "frameworkFamilyId": "gb-nir-nic",
+      "languages": [
+        "en-GB",
+        "ga"
+      ],
+      "reason": "The graph models only gb-nir-ccea. DE NI is the statutory authority consulting on the NI Curriculum 2028 and hosts the reachable (OGL v3) curriculum policy pages; CCEA (curriculum agency + exam board) is geo-blocked. Cards gb-nir-deni-* use this authority.",
+      "evidence": [
+        "deni-statutory-curriculum",
+        "deni-consult-2028",
+        "deni-crown-copyright-edu"
+      ]
+    },
+    {
+      "proposedId": "ie-doe",
+      "displayName": "Department of Education (Ireland)",
+      "authorityType": "national",
+      "jurisdictionPath": [
+        "IE"
+      ],
+      "parentAuthorityId": null,
+      "frameworkFamilyId": "ie-ncca-curriculum",
+      "languages": [
+        "en-IE",
+        "ga"
+      ],
+      "reason": "Ministry distinct from the NCCA (framework owner); needed to attribute gov.ie circulars/publications (card ie-doe-govie-department-of-education). Unretrieved (HTTP 403).",
+      "evidence": [
+        "govie-doe",
+        "govie-copyright"
+      ]
+    }
+  ],
+  "publisherRecordsNotAuthorities": [
+    {
+      "proposedId": "gb-eng-oak",
+      "displayName": "Oak National Academy (arm's-length body of DfE; open educational publisher)",
+      "note": "Not a curriculum authority — an OER publisher aligned to gb-eng-dfe. Cards use authority.kind=open_educational_publisher; the coverage CSV attributes Oak rows to gb-eng-dfe as framework owner. If the graph gains a publisher entity type, register Oak there; do not add it as an authority.",
+      "evidence": [
+        "oak-terms",
+        "oak-licensing-guide"
+      ]
+    }
+  ],
+  "proposedEditions": [
+    {
+      "authorityId": "gb-eng-dfe",
+      "proposedVersionId": "gb-eng-dfe:eyfs-2026",
+      "edition": "eyfs-2026",
+      "effectiveFrom": "2026-09-01",
+      "note": "EYFS statutory framework editions taking effect 1 September 2026 (separate framework from nc-2014; may warrant its own framework family).",
+      "evidence": [
+        "govuk-eyfs"
+      ]
+    },
+    {
+      "authorityId": "gb-eng-dfe",
+      "proposedVersionId": null,
+      "note": "Curriculum and Assessment Review final report (2025-11-05) — NOT an edition; record as a pending-revision signal only.",
+      "evidence": [
+        "govuk-car-final"
+      ]
+    },
+    {
+      "authorityId": "gb-nir-ccea",
+      "proposedVersionId": "gb-nir-ccea:nic-2028-draft",
+      "edition": "nic-2028-draft",
+      "effectiveFrom": null,
+      "note": "Draft NI Curriculum Framework 2028 under consultation; phased implementation from September 2028; must be marked draft/not-effective (evidence registered_only until documents are carded).",
+      "evidence": [
+        "deni-consult-2028"
+      ]
+    },
+    {
+      "authorityId": "gb-sct-es",
+      "proposedVersionId": null,
+      "note": "Keep cfe-2010; add sourceCardIds gb-sct-es-cfe-eos / gb-sct-es-cfe-benchmarks once decided. E&Os index revised 2026-04-27 with PDFs dated 2009/2010 — edition id should not change.",
+      "evidence": [
+        "es-eos2",
+        "es-benchmarks2"
+      ]
+    },
+    {
+      "authorityId": "gb-wls-hwb",
+      "proposedVersionId": null,
+      "note": "cfw-2022 confirmed (Curriculum and Assessment (Wales) Act 2021; roll-out 2022-09); statutory Codes dated 2021-11-15 (progression) and 2023-06-02 (statements of what matters). Languages en-GB + cy confirmed as separate editions.",
+      "evidence": [
+        "hwb-cfw-summary",
+        "govwales-swm-code",
+        "govwales-progression-code"
+      ]
+    },
+    {
+      "authorityId": "ie-ncca",
+      "proposedVersionId": null,
+      "note": "Edition remains 'unspecified' — no NCCA page was retrievable (HTTP 403 challenge); do not invent an edition.",
+      "evidence": [
+        "curriculumonline-home",
+        "ncca-terms"
+      ]
+    }
+  ],
+  "gradeSchemeEvidence": {
+    "GB-NIR-KS": {
+      "status": "declared-but-unmapped in grade_band_schemes.json",
+      "evidencedMapping": "Foundation Stage = P1-P2; KS1 = P3-P4; KS2 = P5-P7; KS3 = Years 8-10; KS4 = Years 11-12 (DE NI statutory-curriculum page)",
+      "ageAnchorsEvidenced": "compulsory education 'from age four to 16' (same page); per-year ages not stated — do not fabricate",
+      "evidence": [
+        "deni-statutory-curriculum"
+      ]
+    },
+    "GB-SCT-CFE": {
+      "status": "declared-but-unmapped",
+      "evidencedMapping": "Broad general education = ELC to end of S3 (early to fourth levels); senior phase = S4-S6 (ages 16-18 out of school)",
+      "ageAnchorsEvidenced": "senior phase ages 16-18 only; level-to-age anchors not on fetched pages",
+      "evidence": [
+        "es-bge",
+        "es-senior-phase",
+        "es-eos2"
+      ]
+    },
+    "GB-WLS-STEPS": {
+      "status": "declared-but-unmapped",
+      "evidencedMapping": "3-16 learning continuum under the Act; progression steps referenced in the Progression Code; 14-16 offer section",
+      "ageAnchorsEvidenced": "3-16 continuum only; step ages not on fetched pages",
+      "evidence": [
+        "hwb-cfw-summary",
+        "govwales-progression-code"
+      ]
+    },
+    "GB-KS": {
+      "status": "mapped",
+      "note": "no change"
+    },
+    "IE-CLASSES": {
+      "status": "mapped",
+      "note": "no NCCA page retrievable to re-verify"
+    }
+  },
+  "subjectsEvidence": {
+    "gb-sct-es": "curriculum areas evidenced on the E&Os page (see coverage CSV) — the graph's subjects remain [] until packs are ingested; do not declare from this evidence alone.",
+    "gb-wls-hwb": "six areas of learning and experience evidenced on Hwb — same caveat.",
+    "gb-nir-ccea": "areas of learning not verifiable (pages blocked).",
+    "ie-ncca": "not verifiable."
+  }
+}

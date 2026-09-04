@@ -177,3 +177,20 @@ jobs:
           # Probes the public hostRouting hosts from this runner (they resolve
           # publicly); --env only tightens production-specific assertions (HSTS).
           bash scripts/smoke/smoke-host-routing.sh --env "${ENVIRONMENT}"
+
+      # Store listing URLs (web App Store / Google Play actions). Runs in BOTH
+      # environments: a store that is intentionally absent (empty Variable) is
+      # a SKIP, never a failure — one-store availability is allowed by the
+      # product contract — but a configured URL must have a valid shape and
+      # must answer 2xx on its own store host (no redirect off-store, no 4xx/5xx).
+      # When a public base URL is known the rendered homepage is cross-checked
+      # so a badge can never point anywhere but the configured listing.
+      - name: Smoke — store listings (fail closed when configured)
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          AIVO_APP_STORE_URL: ${{ vars.AIVO_APP_STORE_URL || '' }}
+          AIVO_PLAY_STORE_URL: ${{ vars.AIVO_PLAY_STORE_URL || '' }}
+          STORE_LISTINGS_PAGE_URL: ${{ inputs.base-url != '' && format('{0}/', inputs.base-url) || '' }}
+        run: |
+          set -euo pipefail
+          bash scripts/smoke/smoke-store-listings.sh --env "${ENVIRONMENT}"

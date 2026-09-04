@@ -1,0 +1,13 @@
+{
+  "command": "verify",
+  "derivedVersionId": "dv-b717d556ed46de5e404ca1dd769392b2",
+  "exitCode": 1,
+  "issues": [
+    "record:removed_spans[0]:$.redacted:required"
+  ],
+  "outcome": "completed",
+  "recordsValidated": true,
+  "runDir": "<scratch>/record-out/dv-b717d556ed46de5e404ca1dd769392b2",
+  "schemaVersion": "1.2.0",
+  "verified": false
+}

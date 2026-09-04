@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "au-qld-qcaa-p-10-australian-curriculum",
+  "version": "unretrieved-2026-09-01",
+  "level": "collection",
+  "title": "Queensland Curriculum and Assessment Authority — P-10 Australian Curriculum implementation and QCAA support materials (qcaa.qld.edu.au/p-10) — NOT retrieved (HTTP 403 Cloudflare challenge on /, /p-10, /copyright, /robots.txt)",
+  "authority": {
+    "name": "Queensland Curriculum and Assessment Authority (QCAA)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "State of Queensland (QCAA) — terms not retrieved",
+  "jurisdictionPath": [
+    "AU",
+    "AU-QLD"
+  ],
+  "language": "en-AU",
+  "sourceUrl": "https://www.qcaa.qld.edu.au/p-10",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:08:39Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.qcaa.qld.edu.au/p-10",
+    "contentSha256": "6ea31ecca7eb33c7cdc28cf9ce2b18b90de62a02909a6a6db297bad3c2b3213f",
+    "contentLength": 5443,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/qld-qcaa-p10",
+      "sha256": "6ea31ecca7eb33c7cdc28cf9ce2b18b90de62a02909a6a6db297bad3c2b3213f"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms retrieved: every URL on the host answered HTTP 403 'Just a moment...' (Cloudflare challenge) with the mission User-Agent and with curl's default User-Agent; not circumvented",
+    "url": "https://www.qcaa.qld.edu.au/p-10",
+    "snapshot": {
+      "sha256": "6ea31ecca7eb33c7cdc28cf9ce2b18b90de62a02909a6a6db297bad3c2b3213f",
+      "retrievedAtUtc": "2026-09-01T23:08:39Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/qld-qcaa-p10",
+        "sha256": "6ea31ecca7eb33c7cdc28cf9ce2b18b90de62a02909a6a6db297bad3c2b3213f"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.qcaa.qld.edu.au/robots.txt",
+      "snapshotSha256": "358b05b591fb424f422aa0cb39965d494bf8a34c021f63cfcf008695ac23d10b",
+      "note": "robots.txt itself answered HTTP 403 (Cloudflare challenge)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Page not retrieved; curriculum documents and third-party material unverified",
+      "status": "unresolved",
+      "scope": "all"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

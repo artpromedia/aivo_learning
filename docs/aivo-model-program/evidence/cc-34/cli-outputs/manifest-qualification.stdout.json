@@ -1,0 +1,36 @@
+{
+  "manifestDigest": "sha256:8507c666d56805dfaf38f1d20aadf13261d3ffc1f52e2957402bd33cebcfb24e",
+  "mode": "qualification",
+  "packAssetProvenance": {
+    "cross_tenant_isolation": "fixture",
+    "kt_calibration": "fixture",
+    "policy_ope_support": "fixture",
+    "retrieval_quality": "fixture"
+  },
+  "receiptVerification": {
+    "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "issues": [
+      "verification-key-unavailable"
+    ],
+    "receiptDigest": "sha256:7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71",
+    "receiptKind": "training-receipt",
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "runBindingDigest": "sha256:d2f5059f5361dc879d129804b20f999ee079179a3f47755f04448e6c7a8005be",
+  "runId": "cc34-qualification-attempt",
+  "runtimeDescriptor": {
+    "cudaAvailable": false,
+    "device": "cpu",
+    "imageDigestSource": "none",
+    "kind": "local-process"
+  },
+  "startBlockers": [
+    "receipt:verification-key-unavailable",
+    "pack-assets-fixture:cross_tenant_isolation",
+    "pack-assets-fixture:kt_calibration",
+    "pack-assets-fixture:policy_ope_support",
+    "pack-assets-fixture:retrieval_quality",
+    "runtime:not-container-image:local-process",
+    "runtime:no-cuda-device"
+  ]
+}

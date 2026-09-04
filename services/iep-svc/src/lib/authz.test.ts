@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { spedServicePrescriptions, spedTeamMemberships } from "@aivo/db";
+import { schoolAdminAssignments, schools, spedIepVersions, spedServicePrescriptions, spedTeamMemberships } from "@aivo/db";
 import {
   requireComplianceAuthority,
   requireConsentDecisionAuthority,
   requireDistrictScope,
   requireGuardianOnLearner,
-  requireSchoolScope,
+  requireDurableSchoolScope,
   requireStaffOnLearner,
   requireTeamMembership,
   resolveIepLearnerAccess,
@@ -31,8 +31,11 @@ function chain<T>(rows: T[]) {
 }
 
 interface FakeData {
-  teamMemberships?: { role: string; planId: string }[];
-  servicePrescriptions?: { id: string }[];
+  teamMemberships?: { role: string; planId: string; expiresAt?: Date | null; canApprove?: boolean; advisory?: boolean }[];
+  /** Joined prescription→version rows, as the resolver's innerJoin returns them. */
+  servicePrescriptions?: { id: string; planId?: string; startDate?: string; endDate?: string | null; versionState?: string }[];
+  schoolAssignments?: { id: string }[];
+  schoolRows?: { id: string; tenantId: string }[];
   /** Throws if queried — proves a hard-deny short-circuits before these lookups. */
   forbidQueries?: boolean;
 }
@@ -44,11 +47,43 @@ function fakeDb(data: FakeData = {}) {
         from(table: unknown) {
           if (data.forbidQueries) throw new Error("authz.ts queried sped_* after a hard deny");
           if (table === spedTeamMemberships) {
-            return { where: () => chain(data.teamMemberships ?? []) };
+            return {
+              where: () =>
+                chain(
+                  (data.teamMemberships ?? []).map((m) => ({
+                    role: m.role,
+                    planId: m.planId,
+                    canReview: false,
+                    canApprove: m.canApprove ?? false,
+                    canConsent: false,
+                    signatureRequired: false,
+                    advisory: m.advisory ?? false,
+                    expiresAt: m.expiresAt ?? null,
+                  })),
+                ),
+            };
           }
           if (table === spedServicePrescriptions) {
-            return { where: () => chain(data.servicePrescriptions ?? []) };
+            return {
+              innerJoin: (joined: unknown) => {
+                if (joined !== spedIepVersions) throw new Error("provider lookup must join sped_iep_versions");
+                return {
+                  where: () =>
+                    chain(
+                      (data.servicePrescriptions ?? []).map((p) => ({
+                        id: p.id,
+                        planId: p.planId ?? "plan-1",
+                        startDate: p.startDate ?? "2020-01-01",
+                        endDate: p.endDate === undefined ? null : p.endDate,
+                        versionState: p.versionState ?? "active",
+                      })),
+                    ),
+                };
+              },
+            };
           }
+          if (table === schoolAdminAssignments) return { where: () => chain(data.schoolAssignments ?? []) };
+          if (table === schools) return { where: () => chain(data.schoolRows ?? []) };
           return { where: () => chain([]) };
         },
       };
@@ -321,13 +356,91 @@ describe("requireDistrictScope", () => {
   });
 });
 
-describe("requireSchoolScope", () => {
-  it("allows SPED_LEAD and SCHOOL_ADMIN for their school", () => {
-    expect(requireSchoolScope({ sub: ACTOR_ID, role: "SPED_LEAD" }, "school-1").allow).toBe(true);
-    expect(requireSchoolScope({ sub: ACTOR_ID, role: "SCHOOL_ADMIN" }, "school-1").allow).toBe(true);
+describe("requireDurableSchoolScope", () => {
+  const SCHOOL = "00000000-0000-4000-8000-0000000000e1";
+
+  it("allows SPED_LEAD / SCHOOL_ADMIN only with an active school_admin_assignments row for THAT school", async () => {
+    const assigned = await requireDurableSchoolScope(fakeDb({ schoolAssignments: [{ id: "a1" }] }), { sub: ACTOR_ID, tenantId: TENANT_ID, role: "SPED_LEAD" }, SCHOOL, { sensitivity: "aggregate" });
+    expect(assigned.allow).toBe(true);
+    expect(assigned.relationship).toBe("sped_lead");
+
+    const unassigned = await requireDurableSchoolScope(fakeDb({ schoolAssignments: [] }), { sub: ACTOR_ID, tenantId: TENANT_ID, role: "SCHOOL_ADMIN" }, SCHOOL, { sensitivity: "aggregate" });
+    expect(unassigned.allow).toBe(false);
+    expect(unassigned.reason).toBe("no_active_relationship");
   });
 
-  it("denies a bare teacher role", () => {
-    expect(requireSchoolScope({ sub: ACTOR_ID, role: "TEACHER" }, "school-1").allow).toBe(false);
+  it("denies a bare teacher role and a missing schoolId", async () => {
+    expect((await requireDurableSchoolScope(fakeDb(), { sub: ACTOR_ID, tenantId: TENANT_ID, role: "TEACHER" }, SCHOOL, { sensitivity: "aggregate" })).allow).toBe(false);
+    expect((await requireDurableSchoolScope(fakeDb(), { sub: ACTOR_ID, tenantId: TENANT_ID, role: "SPED_LEAD" }, "", { sensitivity: "aggregate" })).reason).toBe("invalid_input");
+  });
+
+  it("DISTRICT_ADMIN: own-tenant school aggregates need no reason; identified rows need one; another tenant's school is denied", async () => {
+    const own = fakeDb({ schoolRows: [{ id: SCHOOL, tenantId: TENANT_ID }] });
+    const agg = await requireDurableSchoolScope(own, { sub: ACTOR_ID, tenantId: TENANT_ID, role: "DISTRICT_ADMIN" }, SCHOOL, { sensitivity: "aggregate" });
+    expect(agg.allow).toBe(true);
+    expect(agg.reason).toBe("granted");
+
+    const identifiedNoReason = await requireDurableSchoolScope(own, { sub: ACTOR_ID, tenantId: TENANT_ID, role: "DISTRICT_ADMIN" }, SCHOOL, { sensitivity: "identified" });
+    expect(identifiedNoReason.allow).toBe(false);
+    expect(identifiedNoReason.reason).toBe("admin_requires_reason");
+
+    const identified = await requireDurableSchoolScope(own, { sub: ACTOR_ID, tenantId: TENANT_ID, role: "DISTRICT_ADMIN" }, SCHOOL, { sensitivity: "identified", supportReason: "ticket #9" });
+    expect(identified.allow).toBe(true);
+    expect(identified.reason).toBe("granted_support_access");
+
+    const foreign = fakeDb({ schoolRows: [{ id: SCHOOL, tenantId: "other-tenant" }] });
+    expect((await requireDurableSchoolScope(foreign, { sub: ACTOR_ID, tenantId: TENANT_ID, role: "DISTRICT_ADMIN" }, SCHOOL, { sensitivity: "aggregate" })).allow).toBe(false);
+    expect((await requireDurableSchoolScope(fakeDb({ schoolRows: [] }), { sub: ACTOR_ID, tenantId: TENANT_ID, role: "DISTRICT_ADMIN" }, SCHOOL, { sensitivity: "aggregate" })).allow).toBe(false);
+  });
+});
+
+describe("service-provider window (P0-03)", () => {
+  const NOW = new Date("2026-09-03T12:00:00Z");
+  const claims: AuthClaims = { sub: ACTOR_ID, tenantId: TENANT_ID, role: "THERAPIST" };
+  const noBase = baseResolverReturning({ allow: false, relationships: [], reason: "no_active_relationship" });
+
+  it("grants only for a prescription on the ACTIVE version whose window contains today", async () => {
+    const current = await resolveIepLearnerAccess(fakeDb({ servicePrescriptions: [{ id: "rx", startDate: "2026-08-01", endDate: "2027-06-30", versionState: "active" }] }), claims, LEARNER_ID, { resolveLearnerAccess: noBase, now: NOW });
+    expect(current.allow).toBe(true);
+    expect(current.relationship).toBe("service_provider");
+    expect(current.activePrescriptionIds).toEqual(["rx"]);
+  });
+
+  it.each([
+    ["future", { startDate: "2026-10-01", endDate: "2027-06-30", versionState: "active" }],
+    ["expired", { startDate: "2025-08-01", endDate: "2026-06-30", versionState: "active" }],
+    ["superseded version", { startDate: "2026-08-01", endDate: "2027-06-30", versionState: "superseded" }],
+    ["draft version", { startDate: "2026-08-01", endDate: "2027-06-30", versionState: "draft" }],
+  ])("denies a %s assignment", async (_label, rx) => {
+    const d = await resolveIepLearnerAccess(fakeDb({ servicePrescriptions: [{ id: "rx", ...rx }] }), claims, LEARNER_ID, { resolveLearnerAccess: noBase, now: NOW });
+    expect(d.allow).toBe(false);
+    expect(d.reason).toBe("no_active_relationship");
+  });
+});
+
+describe("team-membership expiry and family roster rows", () => {
+  const NOW = new Date("2026-09-03T12:00:00Z");
+  const noBase = baseResolverReturning({ allow: false, relationships: [], reason: "no_active_relationship" });
+
+  it("an expired case_manager row grants nothing", async () => {
+    const d = await resolveIepLearnerAccess(fakeDb({ teamMemberships: [{ role: "case_manager", planId: "plan-1", expiresAt: new Date("2026-01-01T00:00:00Z") }] }), { sub: ACTOR_ID, tenantId: TENANT_ID, role: "TEACHER" }, LEARNER_ID, { resolveLearnerAccess: noBase, now: NOW });
+    expect(d.allow).toBe(false);
+  });
+
+  it("a parent_guardian roster row does not create a staff team_member relationship", async () => {
+    const d = await resolveIepLearnerAccess(fakeDb({ teamMemberships: [{ role: "parent_guardian", planId: "plan-1" }] }), { sub: ACTOR_ID, tenantId: TENANT_ID, role: "PARENT" }, LEARNER_ID, {
+      resolveLearnerAccess: baseResolverReturning({ allow: true, relationship: "guardian", relationships: ["guardian"], reason: "granted" }),
+      now: NOW,
+    });
+    expect(d.allow).toBe(true);
+    expect(d.relationships).toEqual(["guardian"]);
+    expect(d.teamMemberships).toEqual([]);
+  });
+
+  it("exposes membership capability flags for the action policy", async () => {
+    const d = await resolveIepLearnerAccess(fakeDb({ teamMemberships: [{ role: "lea_representative", planId: "plan-1", canApprove: true }] }), { sub: ACTOR_ID, tenantId: TENANT_ID, role: "TEACHER" }, LEARNER_ID, { resolveLearnerAccess: noBase, now: NOW });
+    expect(d.allow).toBe(true);
+    expect(d.relationship).toBe("team_member");
+    expect(d.teamMemberships?.[0]).toMatchObject({ planId: "plan-1", role: "lea_representative", canApprove: true, advisory: false });
   });
 });

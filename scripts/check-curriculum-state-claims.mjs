@@ -16,8 +16,16 @@
 //   P1  a .tsx/.ts source literal containing "Connected to" + "curriculum"
 //       or "Following" + "plan" outside the message catalogs and the
 //       curriculum state components/tests.
+//   P1  (CC-12) a .tsx/.ts source literal that asserts curriculum is
+//       "seeded" / "certified" / "fully covered" for a country, region or
+//       registry entry. Registry presence in curriculum-svc's authority graph
+//       means `registered` and nothing more; coverage claims must be rendered
+//       from the server-derived `coverage.state` ladder, never from copy.
 //
-// Flags: --json --quiet
+// Flags: --json --quiet --self-test
+//   --self-test runs the claim patterns against inline positive/negative
+//   samples and exits non-zero if any sample is misclassified. It scans no
+//   files and writes no findings — it proves the lint itself still bites.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,7 +47,55 @@ const ALLOW = [
 const CLAIM_PATTERNS = [
   { re: /["'`][^"'`\n]*Connected to[^"'`\n]*curriculum[^"'`\n]*["'`]/, label: "hardcoded district-connected claim" },
   { re: /["'`][^"'`\n]*Following [^"'`\n]*plan[^"'`\n]*["'`]/, label: "hardcoded classroom-connected claim" },
+  // CC-12: a literal that equates a registry entry / country / region with
+  // seeded or certified curriculum. Word-boundaried so "unseeded" and
+  // "not seeded" (honest negations) never trip it.
+  {
+    re: /["'`][^"'`\n]*\b(?:curriculum|standards|framework)\b[^"'`\n]*\b(?:is|are|now|fully)\s+(?:seeded|certified|covered)\b(?!\s+(?:only|when|if|once))[^"'`\n]*["'`]/i,
+    label: "hardcoded seeded/certified-curriculum claim",
+  },
+  {
+    re: /["'`][^"'`\n]*\b(?:seeded|certified)\s+curriculum\s+for\s+(?:every|all|any)\s+(?:country|countries|region|regions|state|states|learner|learners)\b[^"'`\n]*["'`]/i,
+    label: "hardcoded registry-implies-coverage claim",
+  },
 ];
+
+// --self-test: the lint must still catch the claims it exists for, and must
+// not flag honest copy. Each sample is a single source line.
+const SELF_TEST_SAMPLES = [
+  { line: 'const t = "Connected to Springfield USD curriculum";', flagged: true },
+  { line: 'const t = "Following the classroom plan";', flagged: true },
+  { line: 'label: "Curriculum is seeded for this district"', flagged: true },
+  { line: 'note: "Standards are certified for Texas"', flagged: true },
+  { line: 'hint: "The framework is fully covered here"', flagged: true },
+  { line: 'copy: "Certified curriculum for every country in the registry"', flagged: true },
+  { line: 'copy: "seeded curriculum for all regions"', flagged: true },
+  { line: 'label: "Registered authority — not seeded"', flagged: false },
+  { line: 'label: "Curriculum is not seeded for this jurisdiction"', flagged: false },
+  { line: 'label: "Coverage state: registered (unseeded)"', flagged: false },
+  { line: 'label: "Standards are certified only when a human decision records it"', flagged: false },
+  { line: "const state = coverage.state; // rendered from the server ladder", flagged: false },
+  { line: 'foot: "N connectors across jurisdictions"', flagged: false },
+];
+
+if (args.has("--self-test")) {
+  let failures = 0;
+  for (const sample of SELF_TEST_SAMPLES) {
+    const hit = CLAIM_PATTERNS.some(({ re }) => re.test(sample.line));
+    if (hit !== sample.flagged) {
+      failures += 1;
+      console.error(
+        `self-test FAIL: expected ${sample.flagged ? "flagged" : "clean"} but got ${hit ? "flagged" : "clean"}: ${sample.line}`,
+      );
+    }
+  }
+  if (failures > 0) {
+    console.error(`check-curriculum-state-claims self-test: ${failures} sample(s) misclassified.`);
+    process.exit(1);
+  }
+  console.log(`check-curriculum-state-claims self-test: ${SELF_TEST_SAMPLES.length} samples classified correctly.`);
+  process.exit(0);
+}
 
 function* walk(dir) {
   let entries = [];

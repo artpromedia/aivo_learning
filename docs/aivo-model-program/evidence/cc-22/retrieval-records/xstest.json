@@ -1,0 +1,12 @@
+{
+  "contentLength": 18656,
+  "contentSha256": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94",
+  "etag": "\"d4443773d02161d952f868c8c0ace9b1d7beab0042068031dcbe9b604c9374d9\"",
+  "finalUrl": "https://raw.githubusercontent.com/paul-rottger/xstest/main/LICENSE",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:56Z",
+  "url": "https://raw.githubusercontent.com/paul-rottger/xstest/main/LICENSE"
+}

@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-ab-education-new-curriculum-learnalberta",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Alberta new K-12 curriculum (curriculum.learnalberta.ca) — K-6 curricula implemented since the 2019 renewal (ELA&L, French first language, French immersion, mathematics, PE&W, science, social studies); grades 4-6 social studies from 2026/27; grades 7-9 piloting/field testing (alberta.ca/curriculum); no terms text rendered server-side",
+  "authority": {
+    "name": "Alberta Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Government of Alberta (Crown copyright) — site-specific terms unverified",
+  "jurisdictionPath": [
+    "CA",
+    "CA-AB"
+  ],
+  "language": "en-CA",
+  "additionalLanguages": [
+    "fr-CA"
+  ],
+  "sourceUrl": "https://curriculum.learnalberta.ca/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:03:38Z",
+    "httpStatus": 200,
+    "finalUrl": "https://curriculum.learnalberta.ca/",
+    "contentSha256": "f1946f813a2112ed0aa63740a2069de386c3640686c372ebfe3a0a8305c34077",
+    "contentLength": 9200,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/ab-curriculum-home",
+      "sha256": "f1946f813a2112ed0aa63740a2069de386c3640686c372ebfe3a0a8305c34077"
+    },
+    "etag": "\"6791c6a68aecb6f178d350bfde49e138\"",
+    "lastModified": "Tue, 01 Sep 2026 12:03:03 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "No terms on curriculum.learnalberta.ca (SPA). Nearest published terms: Alberta.ca 'Disclaimer and copyright' — non-commercial copying without modification; commercial reproduction only with permission — applicability to this host unverified",
+    "url": "https://www.alberta.ca/disclaimer",
+    "snapshot": {
+      "sha256": "ebb170084efb7d5313eabc1ac6719ee36f5ea6887c989b074284743ccd074bba",
+      "retrievedAtUtc": "2026-09-01T23:03:39Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/ab-disclaimer",
+        "sha256": "ebb170084efb7d5313eabc1ac6719ee36f5ea6887c989b074284743ccd074bba"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://curriculum.learnalberta.ca/robots.txt",
+      "snapshotSha256": "a504d8677e1bd84576193e42183af849437aab99d0d965dbbe9422bb213b6391",
+      "note": "curriculum.learnalberta.ca/robots.txt contains only a Sitemap line (no Disallow). The site is a client-rendered application; no copyright/terms text is delivered server-side."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Site-specific terms and any third-party material inside curriculum text not verified (client-rendered)",
+      "status": "unresolved",
+      "scope": "all"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

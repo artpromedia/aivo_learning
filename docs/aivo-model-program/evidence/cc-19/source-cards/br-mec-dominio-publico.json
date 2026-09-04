@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "br-mec-dominio-publico",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Portal Domínio Público (MEC) — biblioteca digital de obras em domínio público",
+  "authority": {
+    "name": "Ministério da Educação (MEC), Brazil",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Item-level (public-domain works) — portal terms not retrievable",
+  "jurisdictionPath": [
+    "BR"
+  ],
+  "language": "pt-BR",
+  "sourceUrl": "https://www.dominiopublico.gov.br/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:52Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.dominiopublico.gov.br/",
+    "contentSha256": "bd412b22bd7d7964cd65f9a080c3fe9752b130cb1d5c0b8e5bc4e49552883b0e",
+    "contentLength": 5595,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/bd412b22bd7d7964cd65f9a080c3fe9752b130cb1d5c0b8e5bc4e49552883b0e",
+      "sha256": "bd412b22bd7d7964cd65f9a080c3fe9752b130cb1d5c0b8e5bc4e49552883b0e"
+    }
+  },
+  "licence": {
+    "identifier": "unknown",
+    "name": "UNRETRIEVED — portal answered HTTP 403 (Cloudflare JavaScript challenge) on the home page, the 'Missão' page and robots.txt. The snapshot digest is of the non-2xx response body actually received, NOT of any licence text (see evidence-store-status.json).",
+    "url": "https://www.dominiopublico.gov.br/",
+    "snapshot": {
+      "sha256": "bd412b22bd7d7964cd65f9a080c3fe9752b130cb1d5c0b8e5bc4e49552883b0e",
+      "retrievedAtUtc": "2026-09-01T22:29:52Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/bd412b22bd7d7964cd65f9a080c3fe9752b130cb1d5c0b8e5bc4e49552883b0e",
+        "sha256": "bd412b22bd7d7964cd65f9a080c3fe9752b130cb1d5c0b8e5bc4e49552883b0e"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt request itself answered HTTP 403 (Cloudflare challenge); robots status unknown.",
+      "url": "https://www.dominiopublico.gov.br/robots.txt",
+      "snapshotSha256": "283fe5c48086d45cca86604b5e2513ae0ff158d825d3ac7f5d39ec827c0a878e"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

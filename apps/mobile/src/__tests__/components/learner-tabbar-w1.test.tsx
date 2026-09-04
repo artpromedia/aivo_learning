@@ -2,11 +2,15 @@ import * as React from "react";
 import { render, screen, fireEvent } from "@testing-library/react-native";
 
 /**
- * Learner tab bar — Aivo redesign W1 §6. The bar derives from the ONE nav
- * registry: four labeled tabs (Home / Stages / Homework / Rewards after the
- * W1 tab swap — rewards took phone tab 4) plus the PINNED Calm regulation
- * control rendered from its own registry row (id "calm"), not from any
- * hand-maintained list.
+ * Learner tab bar, Aivo redesign W1 §6. The bar derives from the ONE nav
+ * registry: four labeled tabs (Home / Stages / My work / Rewards after the
+ * W1 tab swap, where rewards took phone tab 4) plus the PINNED Calm
+ * regulation control rendered from its own registry row (id "calm"), not
+ * from any hand-maintained list.
+ *
+ * Slot 3 is "work" rather than "homework" since design handoff D10: synced
+ * classwork and AIVO homework are one destination now, so the tab that used
+ * to open homework alone opens the merged list.
  */
 
 const mockNavigate = jest.fn();
@@ -31,7 +35,7 @@ beforeEach(() => mockNavigate.mockClear());
 
 test("the four labeled tabs are the registry's phone tabs — Rewards holds slot 4, Calm none", () => {
   const tabs = phoneTabs("learner", "native").map((d) => d.id);
-  expect(tabs).toEqual(["home", "tutors", "homework", "rewards"]);
+  expect(tabs).toEqual(["home", "tutors", "work", "rewards"]);
   // Calm is registry-owned but NOT a numbered tab (the pinned control).
   const calm = nativeDestinations("learner").find((d) => d.id === "calm");
   expect(calm?.phoneTab).toBeNull();

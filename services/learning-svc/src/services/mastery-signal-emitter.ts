@@ -18,6 +18,9 @@ import { enqueueAdaptiveEvent, type OutboxDeliveryRow } from "@aivo/db";
 
 const RECOMMENDATION_SVC_URL = process.env.RECOMMENDATION_SVC_URL ?? "http://localhost:3066";
 const MASTERY_SVC_URL = process.env.MASTERY_SVC_URL ?? "http://localhost:3067";
+// CC-08: brain-svc is the owner of brain_states; its command inbox is an
+// outbox audience like the other two (same default as lesson-shell.ts).
+const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 const SERVICE_NAME = "learning-svc";
 
 /** Structural slice of the Drizzle handle used for outbox enqueue. */
@@ -249,7 +252,9 @@ export async function deliverLearningOutboxRow(
       ? RECOMMENDATION_SVC_URL
       : row.audience === "mastery-svc"
         ? MASTERY_SVC_URL
-        : null;
+        : row.audience === "brain-svc"
+          ? BRAIN_SVC_URL
+          : null;
   if (!baseUrl || !row.targetPath) {
     return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: false };
   }
@@ -368,5 +373,51 @@ export async function emitMasteryObservations(input: {
     targetPath: "/api/mastery/observe",
     correlationId: input.correlationId,
     idempotencyKey: `mastery-observations:${stamp}:${input.learnerId}`,
+  });
+}
+
+/**
+ * CC-08: forward one VALIDATED completion observation batch to the owner's
+ * versioned intake (`POST /api/mastery/observations/intake`). One outbox
+ * row → one authenticated call; mastery-svc adjudicates the whole batch
+ * (idempotent on `<session>:<attempt>`, tamper-evident on the evidence
+ * hash) and applies each server-verifiable item through its own BKT/DKT
+ * path. Unverifiable items are carried for the intake ledger but never
+ * move the model (the owner drops them too). Flag-gated like the legacy
+ * observation sink: when the local model is off, nothing is sent.
+ */
+export async function emitMasteryObservationBatch(input: {
+  db: OutboxDbLike;
+  tenantId: string;
+  learnerId: string;
+  sessionId: string;
+  attemptId: string;
+  subject?: string;
+  sourceSurface?: string;
+  batch: Record<string, unknown>;
+  correlationId?: string;
+}): Promise<{ enqueued: boolean; id?: string }> {
+  if (!masteryModelEnabled()) return { enqueued: false };
+  return enqueueAdaptiveEvent(input.db, {
+    tenantId: input.tenantId,
+    learnerId: input.learnerId,
+    eventType: "learning.mastery_observation_batch",
+    aggregateType: "lesson_session",
+    aggregateId: input.sessionId,
+    payload: {
+      ...input.batch,
+      learnerId: input.learnerId,
+      tenantId: input.tenantId,
+      sessionId: input.sessionId,
+      attemptId: input.attemptId,
+      ...(input.subject ? { subject: input.subject } : {}),
+      sourceService: SERVICE_NAME,
+      ...(input.sourceSurface ? { sourceSurface: input.sourceSurface } : {}),
+    },
+    sourceService: SERVICE_NAME,
+    audience: "mastery-svc",
+    targetPath: "/api/mastery/observations/intake",
+    correlationId: input.correlationId,
+    idempotencyKey: `mastery-observation-batch:${input.sessionId}:${input.attemptId}`,
   });
 }

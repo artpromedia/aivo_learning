@@ -1,0 +1,39 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "flores-200",
+  "displayName": "FLORES-200",
+  "exactVersion": "facebookresearch/flores@main (FLORES-200: 204 languages, dev 997 / devtest 1,012 sentences)",
+  "publisher": "Meta AI (Facebook Research)",
+  "sourceCardId": "bench-flores-200",
+  "sourceCardVersion": "facebookresearch/flores@main (FLORES-200: 204 languages, dev 997 / devtest 1,012 sentences)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/flores-200.json",
+  "licenceIdentifier": "CC-BY-SA-4.0",
+  "itemLevelRights": {
+    "evaluationUse": "permitted",
+    "redistribution": "permitted",
+    "commercialUse": "permitted",
+    "privacy": "possible",
+    "citation": "required"
+  },
+  "citation": "NLLB Team 2022, No Language Left Behind (arXiv:2207.04672)",
+  "categories": [
+    "multilingual"
+  ],
+  "gradeBands": [
+    "6-8",
+    "9-12"
+  ],
+  "languages": [
+    "multi"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/flores-200/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "EVALUATION_ONLY",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Licence stated in README; the repository LICENSE path returned 404 — snapshot is the README."
+}

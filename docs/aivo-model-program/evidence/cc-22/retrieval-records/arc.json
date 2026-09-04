@@ -1,0 +1,12 @@
+{
+  "contentLength": 598046,
+  "contentSha256": "da5035f97f026e019c3982a26dd42801ed46fa41d7366d94974760078f2f0f1e",
+  "etag": "W/\"9201e-L/cXunuiVrYPJJH2CaRchyijSBw\"",
+  "finalUrl": "https://huggingface.co/datasets/allenai/ai2_arc",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/html",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:51Z",
+  "url": "https://allenai.org/data/arc"
+}

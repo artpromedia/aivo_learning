@@ -1,0 +1,86 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "bench-mathqa",
+  "version": "MathQA (2019): 37,297 problems derived from AQuA-RAT",
+  "level": "collection",
+  "title": "MathQA — public evaluation benchmark (exact version pinned)",
+  "authority": {
+    "name": "Aida Amini et al. (University of Washington / AI2)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Aida Amini et al. (University of Washington / AI2)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://math-qa.github.io/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:12:01Z",
+    "httpStatus": 200,
+    "finalUrl": "https://math-qa.github.io/",
+    "etag": "\"5cf42dcd-5977\"",
+    "lastModified": "Sun, 02 Jun 2019 20:13:01 GMT",
+    "contentSha256": "48c838dcae4846a78bb3c1d9d5be2f80cff47eb9fab638fb69ea211bd612b4d9",
+    "contentLength": 22903,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/mathqa.json",
+      "sha256": "11b8272e96bf67ed4cb31a72de81a869ac5b4e7c6c2419f52b0e43001828c6e4"
+    }
+  },
+  "licence": {
+    "identifier": "unknown",
+    "name": "No licence statement captured on the dataset page",
+    "url": "https://math-qa.github.io/",
+    "snapshot": {
+      "sha256": "48c838dcae4846a78bb3c1d9d5be2f80cff47eb9fab638fb69ea211bd612b4d9",
+      "retrievedAtUtc": "2026-09-01T23:12:01Z",
+      "evidenceObjectRef": {
+        "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/mathqa.json",
+        "sha256": "11b8272e96bf67ed4cb31a72de81a869ac5b4e7c6c2419f52b0e43001828c6e4"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://math-qa.github.io/"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none",
+    "note": "no learner, family or tenant data; benchmark items only"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Problems are AQuA-RAT items (Apache-2.0) re-annotated with operation programs",
+      "scope": "all items",
+      "licenceIdentifier": "Apache-2.0",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc22-benchmark-card-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:30:00Z",
+    "discoveredBy": "CC-22",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

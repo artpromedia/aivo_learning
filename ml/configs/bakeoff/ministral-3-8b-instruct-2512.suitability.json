@@ -1,0 +1,44 @@
+{
+  "$comment": "Post-trained suitability configuration: evaluates the matching post-trained checkpoint for IMMEDIATE tutoring suitability. This track never selects a base for SFT and is never compared against a base-stage candidate.",
+  "configVersion": 1,
+  "candidateSlug": "ministral-3-8b-instruct-2512",
+  "candidateSpec": "ml/acquisition-candidates/ministral-3-8b-instruct-2512.json",
+  "trainingStage": "post_trained",
+  "evaluationTrack": "post_trained_suitability",
+  "suiteVersion": "aivo-ali-eval/1.1.0",
+  "snapshotId": null,
+  "weightsDigest": null,
+  "precisionVariants": [
+    "bf16"
+  ],
+  "operationalProbe": {
+    "contextLengths": [
+      4096,
+      16384
+    ],
+    "batchSizes": [
+      1,
+      4,
+      16
+    ],
+    "concurrentSequences": [
+      1,
+      8,
+      32
+    ],
+    "measure": [
+      "model_load_time",
+      "time_to_first_token",
+      "input_tokens_per_second",
+      "output_tokens_per_second",
+      "latency_p50_p95_p99",
+      "peak_gpu_memory",
+      "kv_cache_utilization",
+      "oom_failures",
+      "invalid_output_rate",
+      "cost_per_successful_response"
+    ]
+  },
+  "selectionMetric": "cost_per_successful_response",
+  "pairedBaseCandidate": "ministral-3-8b-base-2512"
+}

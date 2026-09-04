@@ -1,30 +1,20 @@
-import { resolveSchoolPageScope } from "@/lib/admin/school-scope";
-import { SchoolSpedWorkspace } from "@/components/admin/SchoolSpedWorkspace";
+import { legacySchoolSpedPageRedirect } from "@/lib/admin/sped-redirect";
 
 /**
- * SPED workspace landing — SCHOOL-SPED-001.
- *
- * Reachable by SCHOOL_ADMIN (principals) and SPED_LEAD (school-scoped
- * special-education administrators). The `/admin/school` layout gates the
- * section; the backend re-authorizes role + ORGANIZATION + SCHOOL
- * independently on the shared `/admin/schools/:id/overview` read model.
- *
- * The campus comes from the canonical school-scope resolution (verified
- * session claims — primary `schoolId` + durable `availableSchoolIds`;
- * `?school=` validated against that set) — never from the tenant id
- * (school-scope canonicalization).
+ * Retired legacy school SPED route (design handoff 2026-09, S15; red-team
+ * P1-11): there is exactly ONE school SPED workspace —
+ * `/admin/school/[schoolId]/sped` (SchoolSpedWorkspaceCanonical over the
+ * canonical iep-svc reads). This page never renders product data: it
+ * resolves the campus from the verified session (never the tenant id, never
+ * a guess) and issues a permanent (308) redirect there as `?tab=` plus
+ * every original filter. It stays a page file so the admin nav registry,
+ * the phone tabs and the destination audits keep a real route behind the
+ * href they still carry.
  */
-export default async function SchoolSpedPage({
+export default async function LegacySchoolSpedOverviewPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { session, schoolId } = await resolveSchoolPageScope(searchParams);
-  return (
-    <SchoolSpedWorkspace
-      schoolId={schoolId}
-      viewerRole={session?.role === "school_admin" ? "school_admin" : "sped_lead"}
-      section="overview"
-    />
-  );
+  await legacySchoolSpedPageRedirect("overview", await searchParams);
 }

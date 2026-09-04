@@ -66,9 +66,21 @@ export type FamilyAuditEventType =
   | "THERAPY_NOTE_WRITTEN"
   | "THERAPY_DOCUMENT_UPLOADED"
   | "THERAPY_DOCUMENT_DOWNLOADED"
-  // Staging-only fixture mutation (test-helpers pro-entitlement converge) —
-  // audited like every product write; the route never exists in production.
+  // Planning assistant (teacher syllabus / parent holiday learning) — every
+  // session, turn, fallback, and human apply is audited; payloads carry ids
+  // and counts only, never model text or learner content.
+  | "PLANNING_ASSISTANT_SESSION_STARTED"
+  | "PLANNING_ASSISTANT_TURN_COMPLETED"
+  | "PLANNING_ASSISTANT_FALLBACK"
+  | "PLANNING_ASSISTANT_PROPOSAL_APPLIED"
+  | "PLANNING_ASSISTANT_SESSION_CANCELLED"
+  // Staging-only fixture mutations (test-helpers converge routes) — audited
+  // like every product write; the routes never exist in production.
   | "E2E_FIXTURE_PRO_ENTITLEMENT"
+  // Staging-only fixture teardown: an E2E-managed learner removed from the
+  // canonical roster during namespace convergence. Same contract as its
+  // sibling above — a real destructive write, so it is audited like one.
+  | "E2E_FIXTURE_LEARNER_REMOVED"
   | "ADMINISTRATIVE_OVERRIDE"
   | "CONSENT_RECORDED"
   | "CONSENT_WITHDRAWN"
@@ -134,7 +146,35 @@ export type FamilyAuditEventType =
   | "CURRICULUM_VERSION_SUPERSEDED"
   | "CURRICULUM_STANDARDS_VALIDATED"
   | "CURRICULUM_ASSIGNMENT_CREATED"
-  | "CURRICULUM_ASSIGNMENT_ENDED";
+  | "CURRICULUM_ASSIGNMENT_ENDED"
+  // Holiday-learning plans (syllabus-sync WS10/11) — parent-approved break
+  // plans. Lifecycle transitions (approve/activate/pause/resume/archive)
+  // audit through transitionHolidayPlan's audit-chain append with the SAME
+  // event-type strings; the route-level emits below cover the mutations the
+  // helper does not see (preferences, draft create/edit, replan, marks).
+  | "HOLIDAY_PREFERENCES_SAVED"
+  | "HOLIDAY_PLAN_CREATED"
+  // Family-defined learning period (education-contexts §F): a LEARNER-scope
+  // calendar break created by the parent for the generalized planner.
+  | "LEARNING_PERIOD_CREATED"
+  | "HOLIDAY_PLAN_EDITED"
+  | "HOLIDAY_PLAN_APPROVED"
+  | "HOLIDAY_PLAN_ACTIVATED"
+  | "HOLIDAY_PLAN_PAUSED"
+  | "HOLIDAY_PLAN_RESUMED"
+  | "HOLIDAY_PLAN_REPLANNED"
+  | "HOLIDAY_PLAN_ARCHIVED"
+  | "HOLIDAY_ITEM_MARKED"
+  // Learner self-service (design handoff D3/D4/D5). These are the first
+  // family-svc events whose actor is the LEARNER rather than an adult, so the
+  // details carry the action taken and never anything the learner typed: the
+  // interest slug, the closed action/reason key, and the request id.
+  | "LEARNER_INTEREST_ACTION"
+  | "ACCOMMODATION_CHANGE_REQUESTED"
+  | "ACCOMMODATION_CHANGE_CANCELLED"
+  | "ACCOMMODATION_CHANGE_APPROVED"
+  | "ACCOMMODATION_CHANGE_DECLINED"
+  | "LEARNER_ADULT_NOTIFY";
 
 export interface EmitFamilyAuditInput {
   db: any;

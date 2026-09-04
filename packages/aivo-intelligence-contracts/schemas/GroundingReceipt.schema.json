@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.4.0/GroundingReceipt.schema.json",
-  "contractVersion": "1.4.0",
+  "$id": "https://contracts.aivolearning.com/1.5.0/GroundingReceipt.schema.json",
+  "contractVersion": "1.5.0",
   "$ref": "#/definitions/GroundingReceipt",
   "definitions": {
     "GroundingReceipt": {

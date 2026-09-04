@@ -1,0 +1,68 @@
+{
+  "contract": {
+    "contractVersion": "kt-policy-data-contract/1.0.0",
+    "featureVersion": "aivo-policy-features/2.0.0",
+    "maxOutcomeWindowSeconds": 604800.0,
+    "minCandidates": 2,
+    "requireOutcomeWindow": true,
+    "requirePinnedVersions": true,
+    "requirePropensitySource": true
+  },
+  "futureFeatureProbe": {
+    "correlations": {
+      "barriers": -0.33026,
+      "fallback": 0.046645,
+      "informativeness": 0.826389,
+      "mastery": 0.394973,
+      "recency": -0.036866
+    },
+    "events": 182,
+    "flagged": [],
+    "threshold": 0.98
+  },
+  "kind": "aivo-policy-split/2",
+  "leakageIssues": [],
+  "releaseSplitsHonoured": {
+    "available": true,
+    "trainerSideByReleaseSplit": {
+      "eval": {
+        "validation": 48
+      },
+      "train": {
+        "train": 180,
+        "validation": 2
+      }
+    }
+  },
+  "split": {
+    "cutoffDecidedAt": "2026-07-01T03:12:00Z",
+    "evalDigest": "sha256:31fd805f324e3e69e07a408132ef37780c0a84584353ff518b32c083b136fb38",
+    "evalEvents": 48,
+    "evalLearners": 12,
+    "gapDropped": 0,
+    "gapSeconds": 0.0,
+    "leakageDropped": 0,
+    "outcomeClosureDropped": 10,
+    "tenantDisjoint": false,
+    "tenantLeakageDropped": 0,
+    "trainDigest": "sha256:2d4a335a0751b52fae7e660b512a17f01f90bd4ea4e6683db8e473f3aeb923fd",
+    "trainEvents": 182,
+    "trainLearners": 46
+  },
+  "trainingConfig": {
+    "baselineTemperature": 1.0,
+    "clip": 10.0,
+    "entropy": 0.01,
+    "epochs": 40,
+    "evalFraction": 0.2,
+    "gapSeconds": 0.0,
+    "hidden": 8,
+    "l2": 0.001,
+    "learnerDisjoint": true,
+    "learningRate": 0.05,
+    "outcomeClosure": true,
+    "seed": 7,
+    "tenantDisjoint": false,
+    "trainer": "aivo-policy-trainer/2.0.0"
+  }
+}

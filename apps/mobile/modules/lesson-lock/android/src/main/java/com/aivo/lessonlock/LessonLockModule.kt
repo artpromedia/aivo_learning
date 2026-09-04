@@ -408,16 +408,39 @@ class LessonLockModule : Module() {
     AsyncFunction("releaseFocus") { promise: Promise ->
       val activity: Activity? = appContext.currentActivity
       if (activity == null) {
-        promise.reject(NoActivityException())
+        // No foreground activity: stopLockTask() cannot be issued, but the
+        // OS can still be ASKED. A backgrounded release used to reject here
+        // and read as "call failed" upstream; the state-only answer lets the
+        // settlement primitive see the real lock state (usually NONE once
+        // the task left the foreground) instead of manufacturing recovery
+        // states for every release that happens while backgrounded.
+        val state = lockTaskModeState()
+        val verified = state == ActivityManager.LOCK_TASK_MODE_NONE
+        promise.resolve(
+          mapOf(
+            "released" to false,
+            "lockTaskModeState" to lockTaskModeStateString(state),
+            "verified" to verified,
+            "errorCode" to if (verified) null else "E_NO_ACTIVITY",
+            "recoverable" to !verified,
+            "timestampMs" to System.currentTimeMillis(),
+          ),
+        )
         return@AsyncFunction
       }
       activity.runOnUiThread {
         try {
           if (lockTaskActive()) activity.stopLockTask()
-          activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } catch (t: Throwable) {
           promise.reject(CodedException("E_LESSON_LOCK_STOP", t.message, t))
           return@runOnUiThread
+        }
+        // Outside the release try-block: a cosmetic clearFlags throw must
+        // never masquerade as a failed release.
+        try {
+          activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } catch (_: Throwable) {
+          /* keep-screen-on flag is cosmetic; the release verdict is the OS state */
         }
         awaitLockTaskState(
           timeoutMs = RELEASE_VERIFY_TIMEOUT_MS,

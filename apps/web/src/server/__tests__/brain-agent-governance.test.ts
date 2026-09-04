@@ -9,7 +9,9 @@
  *  - verdicts are cached in-process (15s per tutorKey) so a chatty learner
  *    costs one probe per window, not one per turn.
  *  - serving-receipt parity: LLM-served turns stamp hosted_fallback + the
- *    model id actually used; canned turns stamp deterministic_fallback + why.
+ *    opaque `hosted` family and the central routing receipt (CC-06 — the web
+ *    never holds a vendor model id); canned turns stamp deterministic_fallback
+ *    + why.
  *
  * All probes use a fake fetch — never a live call.
  */
@@ -20,7 +22,24 @@ const generateMock = vi.fn(
   async (_opts: { system: string; prompt: string; maxTokens: number }) => ({
     text: "A fraction is one part of a whole, like one slice of a pizza.",
     grounded: false,
-    model: "mock-model",
+    model: "hosted",
+    // Central routing receipt (CC-06) — a CONTRACT-VALID hosted-fallback answer, exactly as
+    // brain/llm.ts would return it: the opaque `hosted` family (never a vendor id) and NO
+    // version hash (a hosted answer carries none). aiSvcClient.parseAttribution accepts this shape.
+    attribution: {
+      route: "hosted-fallback" as const,
+      requestId: "req-mock",
+      schemaVersion: "aivo.brain-generate.v1",
+      receiptId: "55555555-5555-4555-8555-555555555555",
+      modelFamily: "hosted",
+      modelVersionHash: null,
+      promptVersion: "web-brain/v1",
+      fallbackClass: "self_hosted_unconfigured" as const,
+      fallbackReasonHash: null,
+      servingStage: null,
+      cacheHit: false,
+      tenantAuthorization: "verified-learner-scope" as const,
+    },
   }),
 );
 
@@ -239,7 +258,7 @@ describe("runTutorTurn — TAP-15 governance gate + serving receipt", () => {
     expect(d.utterance).toContain("fraction");
     const outcome = await outcomeOf(d.traceId);
     expect(outcome.servingMode).toBe("hosted_fallback");
-    expect(outcome.servingModel).toBe("mock-model");
+    expect(outcome.servingModel).toBe("hosted");
   });
 
   it("no TUTOR_SVC_URL → no probe at all; LLM-served turn stamps hosted_fallback + model id", async () => {
@@ -252,7 +271,17 @@ describe("runTutorTurn — TAP-15 governance gate + serving receipt", () => {
     expect(generateMock).toHaveBeenCalledTimes(1);
     const outcome = await outcomeOf(d.traceId);
     expect(outcome.servingMode).toBe("hosted_fallback");
-    expect(outcome.servingModel).toBe("mock-model");
+    expect(outcome.servingModel).toBe("hosted");
+    // The central routing receipt rides on the decision trace — opaque family, receipt id, no version hash.
+    expect(outcome.routing).toMatchObject({
+      route: "hosted-fallback",
+      modelFamily: "hosted",
+      receiptId: "55555555-5555-4555-8555-555555555555",
+      requestId: "req-mock",
+      fallbackClass: "self_hosted_unconfigured",
+      modelVersionHash: null,
+    });
+    expect(JSON.stringify(outcome)).not.toContain("mock-model");
     expect(outcome.governance).toBeUndefined();
   });
 

@@ -1,0 +1,36 @@
+{
+  "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+  "blocked": [
+    "vulnerability-scan:BLOCKED_REAL_ENV"
+  ],
+  "bundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+  "bundleDir": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/cache/aivo-educore",
+  "checks": {
+    "bundle-digest": "PASS",
+    "files": "FAIL",
+    "manifest": "PASS",
+    "mutable-refs": "PASS",
+    "provenance": "PASS",
+    "receipt": "PASS",
+    "registrable-stages": "PASS",
+    "revocations": "PASS",
+    "sbom": "PASS",
+    "scorecard": "PASS",
+    "signature": "PASS",
+    "vulnerability": "BLOCKED_REAL_ENV",
+    "weights": "FAIL"
+  },
+  "command": "verify",
+  "expectedBundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+  "issues": [
+    "bundle-file-tampered:model.safetensors",
+    "safetensors:model.safetensors:safetensors-trailing-bytes:model.safetensors:1"
+  ],
+  "kind": "bundle-verification/1",
+  "modelId": "aivo-educore",
+  "modelVersion": "0.1.0-cpu-real-data",
+  "registrableStages": [
+    "offline"
+  ],
+  "status": "FAIL"
+}

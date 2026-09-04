@@ -1,0 +1,8 @@
+{
+  "byteSize": 11358,
+  "canonicalUrl": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+  "fetchedAtUtc": "2026-09-02T07:42:57Z",
+  "normalizedSha256Constant": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+  "note": "APACHE_2_0_NORMALIZED_SHA256 in ml/src/aivo_ml/acquisition/upstream_recheck.py equals this file's sha256 (normalisation is the identity on the canonical text).",
+  "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+}

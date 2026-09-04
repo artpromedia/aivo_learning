@@ -1,0 +1,306 @@
+{
+ "generatedAtUtc": "2026-09-01T23:33:45Z",
+ "graphVersion": "cag-f75e67554498d8f4",
+ "note": "Authorities/editions CC-16 needed that the CC-12 graph does not register, plus proposed dated editions for the three registered national authorities (all currently 'unspecified' / registered_only). Proposed ids follow the graph's slug convention; nothing here is asserted into the graph.",
+ "proposedEditions": [
+  {
+   "authorityId": "ng-nerdc",
+   "proposedVersionId": "ng-nerdc:bec-9yr",
+   "edition": "9-Year Basic Education Curriculum (prior edition)",
+   "effectiveFrom": null,
+   "effectiveTo": null,
+   "evidence": "ng-nerdc-9-year-bec-jss1-3-subject-curricula; e-Curriculum portal: 'in use across the country since 2015' — dates UNVERIFIED",
+   "languages": [
+    "en-NG",
+    "ha",
+    "ig",
+    "yo",
+    "ar",
+    "fr"
+   ],
+   "sourceCardIds": [
+    "ng-nerdc-9-year-bec-jss1-3-subject-curricula",
+    "ng-nerdc-ecurriculum-portal"
+   ]
+  },
+  {
+   "authorityId": "ng-nerdc",
+   "proposedVersionId": "ng-nerdc:bec-ssec-2025",
+   "edition": "New Revised BEC + SSEC (2025)",
+   "effectiveFrom": null,
+   "effectiveTo": null,
+   "supersedesVersionId": "ng-nerdc:bec-9yr",
+   "evidence": "press release + offerings PDF created 2025-09-08; phased per cohort (P1/P4/JSS1/SS1) — calendar start UNVERIFIED",
+   "languages": [
+    "en-NG",
+    "ha",
+    "ig",
+    "yo",
+    "ar",
+    "fr"
+   ],
+   "sourceCardIds": [
+    "ng-nerdc-curriculum-offerings-2025",
+    "ng-nerdc-press-release-new-fg-curriculum-2025",
+    "ng-nerdc-revised-9-year-bec-implementation-strategy",
+    "ng-nerdc-revised-bec-2025-index",
+    "ng-nerdc-revised-ssec-2025-index"
+   ]
+  },
+  {
+   "authorityId": "za-dbe",
+   "proposedVersionId": "za-dbe:ncs-caps-2012",
+   "edition": "NCS Grades R–12 / CAPS (amendments effective January 2012) with 2020/2024/2025 amendments",
+   "effectiveFrom": "2012-01-01",
+   "effectiveTo": null,
+   "evidence": "za-dbe-caps-foundation page statement; amendments listed on CAPS index; circulars S9/S13/S19 of 2025",
+   "languages": [
+    "en-ZA",
+    "af",
+    "zu",
+    "xh",
+    "nr",
+    "nso",
+    "st",
+    "tn",
+    "ss",
+    "ve",
+    "ts",
+    "sfs"
+   ],
+   "sourceCardIds": [
+    "za-dbe-caps-ncs-grades-r-12",
+    "za-dbe-caps-foundation-phase",
+    "za-dbe-caps-intermediate-phase",
+    "za-dbe-caps-senior-phase",
+    "za-dbe-caps-fet-phase",
+    "za-dbe-national-circulars"
+   ],
+   "graphLanguageGap": "graph lists en-ZA, af, zu, xh only — CAPS is published in all 11 official languages (+ SASL); add nr, nso, st, tn, ss, ve, ts, sfs"
+  },
+  {
+   "authorityId": "ke-kicd",
+   "proposedVersionId": "ke-kicd:cbc-becf-2019",
+   "edition": "Competency Based Curriculum — BECF (2019 file; framework first issued 2017) incl. Senior School designs (Grade 10 from 2026)",
+   "effectiveFrom": null,
+   "effectiveTo": null,
+   "evidence": "BECF 2019 PDF (HEAD), NCP revised 2019-05-09, Grade 10/11 design pages; dates UNVERIFIED",
+   "languages": [
+    "en-KE",
+    "sw-KE"
+   ],
+   "sourceCardIds": [
+    "ke-kicd-basic-education-curriculum-framework-2019",
+    "ke-kicd-national-curriculum-policy-2019",
+    "ke-kicd-cbc-curriculum-designs-index"
+   ]
+  },
+  {
+   "authorityId": "ke-kicd",
+   "proposedVersionId": "ke-kicd:8-4-4",
+   "edition": "8-4-4 (legacy, Form 1–4 still served on KEC)",
+   "effectiveFrom": null,
+   "effectiveTo": null,
+   "evidence": "ke-kec-home lists Form 1–4 *8-4-4*",
+   "languages": [
+    "en-KE",
+    "sw-KE"
+   ],
+   "sourceCardIds": [
+    "ke-kec-kenya-education-cloud"
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "proposedAuthorityId": "ng-fme",
+   "displayName": "Federal Ministry of Education (Nigeria)",
+   "jurisdictionPath": [
+    "NG"
+   ],
+   "authorityType": "national",
+   "parentAuthorityId": null,
+   "selectable": false,
+   "version": {
+    "edition": "unspecified",
+    "evidence": "ng-fme-website-and-policies (policy, not curriculum)"
+   },
+   "languages": [
+    "en-NG"
+   ],
+   "usedByCards": [
+    "ng-fme-website-and-policies"
+   ]
+  },
+  {
+   "proposedAuthorityId": "ng-ubec",
+   "displayName": "Universal Basic Education Commission",
+   "jurisdictionPath": [
+    "NG"
+   ],
+   "authorityType": "coordination",
+   "parentAuthorityId": "ng-fme",
+   "selectable": false,
+   "version": {
+    "edition": "unspecified",
+    "evidence": "ng-ubec-website (robots ai-train=no)"
+   },
+   "languages": [
+    "en-NG"
+   ],
+   "usedByCards": [
+    "ng-ubec-website"
+   ]
+  },
+  {
+   "proposedAuthorityId": "ng-waec",
+   "displayName": "West African Examinations Council (Nigeria)",
+   "jurisdictionPath": [
+    "NG"
+   ],
+   "authorityType": "board",
+   "parentAuthorityId": null,
+   "selectable": false,
+   "version": {
+    "edition": "unspecified",
+    "evidence": "ng-waec-nigeria-website"
+   },
+   "languages": [
+    "en-NG"
+   ],
+   "usedByCards": [
+    "ng-waec-nigeria-website"
+   ]
+  },
+  {
+   "proposedAuthorityId": "ng-neco",
+   "displayName": "National Examinations Council (Nigeria)",
+   "jurisdictionPath": [
+    "NG"
+   ],
+   "authorityType": "board",
+   "parentAuthorityId": null,
+   "selectable": false,
+   "version": {
+    "edition": "unspecified",
+    "evidence": "ng-neco-website (JS shell)"
+   },
+   "languages": [
+    "en-NG"
+   ],
+   "usedByCards": [
+    "ng-neco-website"
+   ]
+  },
+  {
+   "proposedAuthorityId": "ng-la-moe (pattern ng-<iso>-moe)",
+   "displayName": "Lagos State Ministry of Education (example of 36 state ministries + FCT — implementers of NERDC curricula; state adaptations UNVERIFIED)",
+   "jurisdictionPath": [
+    "NG",
+    "NG-LA"
+   ],
+   "authorityType": "state",
+   "parentAuthorityId": "ng-nerdc",
+   "selectable": false,
+   "version": {
+    "edition": "unspecified",
+    "evidence": "education.lagosstate.gov.ng is a placeholder page over http — not discovered"
+   },
+   "languages": [
+    "en-NG",
+    "yo"
+   ],
+   "usedByCards": []
+  },
+  {
+   "proposedAuthorityId": "za-umalusi",
+   "displayName": "Umalusi (quality council, GENFET)",
+   "jurisdictionPath": [
+    "ZA"
+   ],
+   "authorityType": "regulator",
+   "parentAuthorityId": "za-dbe",
+   "selectable": false,
+   "version": {
+    "edition": "unspecified",
+    "evidence": "za-umalusi-website"
+   },
+   "languages": [
+    "en-ZA"
+   ],
+   "usedByCards": [
+    "za-umalusi-website"
+   ]
+  },
+  {
+   "proposedAuthorityId": "za-wc-wced (pattern za-<iso>-<ped>)",
+   "displayName": "Western Cape Education Department (example of 9 provincial education departments implementing CAPS; WCED ePortal hosts LTSM)",
+   "jurisdictionPath": [
+    "ZA",
+    "ZA-WC"
+   ],
+   "authorityType": "province",
+   "parentAuthorityId": "za-dbe",
+   "selectable": false,
+   "version": {
+    "edition": "unspecified",
+    "evidence": "wcedeportal.westerncape.gov.za answered HTTP 403 — not discovered"
+   },
+   "languages": [
+    "en-ZA",
+    "af",
+    "xh"
+   ],
+   "usedByCards": []
+  },
+  {
+   "proposedAuthorityId": "ke-moe",
+   "displayName": "Ministry of Education (Kenya)",
+   "jurisdictionPath": [
+    "KE"
+   ],
+   "authorityType": "national",
+   "parentAuthorityId": null,
+   "selectable": false,
+   "version": {
+    "edition": "unspecified",
+    "evidence": "ke-moe-website"
+   },
+   "languages": [
+    "en-KE",
+    "sw-KE"
+   ],
+   "usedByCards": [
+    "ke-moe-website"
+   ]
+  },
+  {
+   "proposedAuthorityId": "ke-knec",
+   "displayName": "Kenya National Examinations Council",
+   "jurisdictionPath": [
+    "KE"
+   ],
+   "authorityType": "board",
+   "parentAuthorityId": "ke-moe",
+   "selectable": false,
+   "version": {
+    "edition": "unspecified",
+    "evidence": "UNRETRIEVED (TLS chain failure)"
+   },
+   "languages": [
+    "en-KE",
+    "sw-KE"
+   ],
+   "usedByCards": []
+  }
+ ],
+ "publishersNotAuthorities": [
+  "Siyavula (Foundation / EdTech Enterprises)",
+  "MTN (IT/CAT rights holder per Siyavula)",
+  "Thunderbolt Kids (Siyavula NST) — UNRETRIEVED",
+  "Saide — African Storybook",
+  "Pratham StoryWeaver — UNRETRIEVED (403)",
+  "Kenyan commercial publishers listed in the KICD Orange Book (not enumerated)",
+  "Kenya Education Cloud (KICD platform, not an authority)"
+ ]
+}

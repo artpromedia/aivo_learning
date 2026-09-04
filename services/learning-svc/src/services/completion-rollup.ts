@@ -9,10 +9,21 @@
  *                (family-svc /engagement KPIs + the learner rewards page)
  *
  * This module derives a defensible subject-level mastery aggregate from the
- * session's REAL correctness evidence (explicit counts from the client, else
- * the beatProgress cursor persisted on every beat capture) and lands the
- * engagement rows. The mastery fold reuses the canonical EWMA from
- * @aivo/scoring (25% toward the observed accuracy) — never a fabricated jump.
+ * session's SERVER-GRADED correctness evidence and lands the engagement
+ * rows. The mastery fold reuses the canonical EWMA from @aivo/scoring (25%
+ * toward the observed accuracy) — never a fabricated jump.
+ *
+ * CC-08: brain_states is OWNED by brain-svc. This module no longer writes
+ * it — the fold is PROPOSED to brain-svc's command inbox through the
+ * transactional outbox (see proposeSessionMasteryToBrainState).
+ *
+ * CC-08 (review follow-up): mastery moves ONLY on evidence the server
+ * graded — `server_verified` (stage items re-graded against the answer keys
+ * the session served) or `lesson_shell` (server-graded shell steps). The
+ * client's `correctAnswers/attemptedAnswers` counts and the beat-progress
+ * telemetry cursor are ENGAGEMENT counts (XP / completion quality only):
+ * they are a different type here (`EngagementCounts`), cannot be passed to
+ * the fold, and the owner refuses them again on its side.
  *
  * Pure derivation functions are exported separately from the DB writers so
  * they unit-test without a database (same pattern as beat-progress.ts /
@@ -26,7 +37,16 @@ import {
   learnerStreaks,
   lessonSessions,
 } from "@aivo/db";
-import { moveMasteryScore } from "@aivo/scoring";
+import { canonicalSubjectKey, moveMasteryScore } from "@aivo/scoring";
+import {
+  MASTERY_EVIDENCE_SOURCES,
+  enqueueMasteryProjectionFoldCommand,
+  isMasteryEvidenceSource,
+  type BrainCommandReceipt,
+  type MasteryEvidenceSource,
+} from "./brain-command-emitter.js";
+
+export { MASTERY_EVIDENCE_SOURCES, isMasteryEvidenceSource, type MasteryEvidenceSource };
 
 interface LogLike {
   info: (obj: object, msg?: string) => void;
@@ -40,7 +60,26 @@ type DbLike = any;
 // Correctness evidence
 // ---------------------------------------------------------------------------
 
+/**
+ * Server-graded correctness — the ONLY thing that may move mastery. Built
+ * by the completion route from `validateCompletionObservations().verified`
+ * (stage) or by lesson-shell from its server-graded steps.
+ */
 export interface SessionCorrectness {
+  correct: number;
+  attempted: number;
+  /** correct / attempted, clamped to [0, 1]. */
+  ratio: number;
+  source: MasteryEvidenceSource;
+}
+
+/**
+ * Client-claimed engagement counts (legacy `correctAnswers/attemptedAnswers`
+ * body or the beat-progress telemetry cursor). Used for XP and completion
+ * quality ONLY — deliberately a distinct type from SessionCorrectness so it
+ * cannot be handed to the mastery fold by accident.
+ */
+export interface EngagementCounts {
   correct: number;
   attempted: number;
   /** correct / attempted, clamped to [0, 1]. */
@@ -54,16 +93,16 @@ function toCount(value: unknown): number | null {
 }
 
 /**
- * Resolve the session's real correctness evidence: the caller's explicit
- * counts win; otherwise fall back to the beatProgress cursor the
- * surface-telemetry route persisted per capture. Returns null when there is
- * no evidence at all (e.g. a lesson with no graded beats) — callers must not
- * invent a score in that case.
+ * Resolve the session's client-claimed ENGAGEMENT counts: the caller's
+ * explicit counts win; otherwise fall back to the beatProgress cursor the
+ * surface-telemetry route persisted per capture. Returns null when there are
+ * none (e.g. a lesson with no graded beats) — callers must not invent a
+ * score in that case. Never a mastery input (see EngagementCounts).
  */
 export function resolveSessionCorrectness(
   body: { correctAnswers?: unknown; attemptedAnswers?: unknown },
   beatProgress?: { captures?: unknown; correctCount?: unknown } | null,
-): SessionCorrectness | null {
+): EngagementCounts | null {
   const bodyAttempted = toCount(body.attemptedAnswers);
   const bodyCorrect = toCount(body.correctAnswers);
   if (bodyAttempted !== null && bodyAttempted > 0 && bodyCorrect !== null) {
@@ -122,6 +161,33 @@ export function familySubjectKey(subject: string): string {
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
   return slug.length > 0 ? slug : "general";
+}
+
+/** Brand tutor domains that carry a family projection key (alias-pinning tests). */
+export const BRAND_SUBJECT_DOMAINS: readonly string[] = Object.freeze(
+  Object.keys(DOMAIN_TO_FAMILY_SUBJECT),
+);
+
+/**
+ * The TWO subject keys one session carries (CC-08 review P1).
+ *   - `projectionKey`: `brain_states.mastery_levels[<family key>]` — the
+ *     vocabulary the family dashboard reads (`math`, `ela`, `sel`, …);
+ *   - `canonicalKey`: mastery-svc's `learner_skill_mastery.subject`
+ *     (@aivo/scoring canonicalSubjectKey: `math`, `reading`, `social`, …),
+ *     the key the observation batch is sent under.
+ * They coincide for math/science and differ for ELA (ela / reading), SEL
+ * (sel / social), history (history / social-studies) and others. The fold
+ * command carries BOTH so brain-svc looks up canonical precedence under the
+ * canonical key while writing the projection under the family key, and the
+ * reconciliation compares the right pair (scripts/reconcile-mastery-authority.mjs
+ * PROJECTION_SUBJECT_ALIASES is pinned against this function).
+ */
+export function projectionSubjectKeys(subject: string): {
+  projectionKey: string;
+  canonicalKey: string;
+} {
+  const projectionKey = familySubjectKey(subject);
+  return { projectionKey, canonicalKey: canonicalSubjectKey(subject) ?? projectionKey };
 }
 
 function clampPct(value: number): number {
@@ -207,16 +273,50 @@ export function applySessionMasteryFold(
 }
 
 /**
- * Fold the session's accuracy into the learner's latest brain_states row.
- * Update-only: brain rows are created by the brain-build pipeline, never
- * here. Returns null (logged) when no brain state exists yet.
+ * PROPOSE the session's accuracy fold to brain-svc (CC-08 — canonical
+ * write authority). learning-svc no longer writes brain_states: it reads
+ * the latest brain row (reads are fine), computes the same pure fold the
+ * owner will compute (so callers can project the expected movement into
+ * their own stores), and enqueues a `brain.mastery_projection.fold` command
+ * through the transactional outbox. brain-svc adjudicates: it replays the
+ * evidence ledger in observed order (duplicates / out-of-order converge),
+ * bumps `state_seq`, and — when mastery-svc already holds canonical rows
+ * for the subject — supersedes the fold with the canonical aggregate.
+ *
+ * Returns null (logged) when no brain state exists yet: brain rows are
+ * created by the brain-build pipeline, never here, and the owner would
+ * refuse the command (BRAIN_STATE_MISSING) anyway — and null (logged as a
+ * refusal) when the evidence source is not server-graded, so a caller that
+ * bypasses the type system still cannot turn client claims into mastery.
  */
-export async function writeSessionMasteryToBrainState(
+export async function proposeSessionMasteryToBrainState(
   db: DbLike,
   log: LogLike,
-  input: { learnerId: string; subject: string; topic?: string; correctness: SessionCorrectness },
-): Promise<MasteryFoldResult | null> {
-  const subjectKey = familySubjectKey(input.subject);
+  input: {
+    tenantId: string;
+    learnerId: string;
+    sessionId: string;
+    subject: string;
+    topic?: string;
+    correctness: SessionCorrectness;
+    observedAt?: Date;
+  },
+): Promise<(MasteryFoldResult & { command: BrainCommandReceipt }) | null> {
+  const { projectionKey: subjectKey, canonicalKey } = projectionSubjectKeys(input.subject);
+  if (!isMasteryEvidenceSource(input.correctness.source)) {
+    log.warn(
+      {
+        event: "completion_rollup.client_claimed_evidence_refused",
+        learnerId: input.learnerId,
+        sessionId: input.sessionId,
+        subjectKey,
+        source: input.correctness.source,
+        accepted: MASTERY_EVIDENCE_SOURCES,
+      },
+      "mastery fold refused: correctness was not graded by the server",
+    );
+    return null;
+  }
   const [brain] = await db
     .select({ id: brainStates.id, masteryLevels: brainStates.masteryLevels })
     .from(brainStates)
@@ -235,24 +335,36 @@ export async function writeSessionMasteryToBrainState(
     ratio: input.correctness.ratio,
     topic: input.topic,
   });
-  await db
-    .update(brainStates)
-    .set({ masteryLevels: fold.levels, updatedAt: new Date() })
-    .where(eq(brainStates.id, brain.id));
+  const command = await enqueueMasteryProjectionFoldCommand(db, {
+    tenantId: input.tenantId,
+    learnerId: input.learnerId,
+    sessionId: input.sessionId,
+    subjectKey,
+    canonicalSubjectKey: canonicalKey,
+    topic: input.topic,
+    correct: input.correctness.correct,
+    attempted: input.correctness.attempted,
+    source: input.correctness.source,
+    proposedSubjectAfter: fold.subjectAfter,
+    observedAt: input.observedAt ?? new Date(),
+  });
   log.info(
     {
-      event: "completion_rollup.mastery_folded",
+      event: "completion_rollup.mastery_fold_proposed",
       learnerId: input.learnerId,
       subjectKey,
+      canonicalSubjectKey: canonicalKey,
       before: fold.subjectBefore,
-      after: fold.subjectAfter,
+      proposedAfter: fold.subjectAfter,
       correct: input.correctness.correct,
       attempted: input.correctness.attempted,
       source: input.correctness.source,
+      commandKey: command.idempotencyKey,
+      enqueued: command.enqueued,
     },
-    "session correctness folded into brain-state mastery",
+    "session correctness proposed to brain-svc as a mastery-projection fold command",
   );
-  return fold;
+  return { ...fold, command };
 }
 
 // ---------------------------------------------------------------------------

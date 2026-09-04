@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "openstax-cc-by-4-titles",
+  "version": "cms-2026-09-01",
+  "level": "collection",
+  "title": "OpenStax titles whose CMS record states 'Creative Commons Attribution License' 4.0 (46 of 129 books on 2026-09-01; predominantly FIRST editions and Polish translations, e.g. Algebra and Trigonometry; American Government (1e/2e/3e); Anatomy and Physiology (1e); The AP Physics Collection; Astronomy (1e); Biology (1e); Chemistry (1e); Chemistry: Atoms First (1e); College Algebra (1e, with Corequisite Support); Col...); trademark/third-party statements UNVERIFIED (tos/licensing pages are a JavaScrip",
+  "authority": {
+    "name": "OpenStax (Rice University)",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Rice University / OpenStax (CC BY 4.0 per CMS license_name); third-party figure owners",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "additionalLanguages": [
+    "pl",
+    "es"
+  ],
+  "sourceUrl": "https://openstax.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:06Z",
+    "httpStatus": 200,
+    "finalUrl": "https://openstax.org/apps/cms/api/v2/pages/?type=books.Book&fields=title,license_name,license_version,license_url,slug&limit=100",
+    "contentSha256": "d54de70e75290e9c5a93968782aa3f31118bba88c67867aff018602782b3dc6d",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/d54de70e75290e9c5a93968782aa3f31118bba88c67867aff018602782b3dc6d",
+      "sha256": "d54de70e75290e9c5a93968782aa3f31118bba88c67867aff018602782b3dc6d"
+    },
+    "contentLength": 69278,
+    "mediaType": "application/json"
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "retrievedAtUtc": "2026-09-01T23:09:04Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+        "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://openstax.org/robots.txt",
+      "snapshotSha256": "254f55cf69abe88ba64e4e7c9308c44fd7b6627d70f77165594cdbee2d3c4068",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; openstax.org robots.txt retrieved; CMS API answered HTTP 200 JSON to a single GET; book content is served from the CMS/archive per book"
+    },
+    "name": "CC BY 4.0 per per-book CMS field license_name/license_version (46 books); no effective date in the CMS record",
+    "attributionText": "Access for free at https://openstax.org/ — OpenStax, Rice University, CC BY 4.0 (per-book attribution text required)."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "OpenStax books embed third-party figures/photographs under their own licences and carry OpenStax/Rice trademarks; per-book attribution sections must be parsed and third-party assets excluded by id",
+      "status": "unresolved",
+      "scope": "figures, photographs, marks"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,94 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-tx-tea-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Texas Education Agency — official K-12 academic standards portal (UNRETRIEVED: HTTP 404); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Texas Education Agency",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Texas Education Agency / State of Texas (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-TX"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://tea.texas.gov/academics/curriculum-standards/teks/texas-essential-knowledge-and-skills",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:28:18Z",
+    "httpStatus": 404,
+    "finalUrl": "https://tea.texas.gov/academics/curriculum-standards/teks/texas-essential-knowledge-and-skills",
+    "contentSha256": "592b2b2ba9e3de27fc2778b6b2f1164289e1b2b185f7e2cc42f81d181cef484d",
+    "contentLength": 142382,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/592b2b2ba9e3de27fc2778b6b2f1164289e1b2b185f7e2cc42f81d181cef484d",
+      "sha256": "592b2b2ba9e3de27fc2778b6b2f1164289e1b2b185f7e2cc42f81d181cef484d"
+    },
+    "etag": "\"1788301097\"",
+    "lastModified": "Tue, 01 Sep 2026 22:18:17 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Standards page UNRETRIEVED (HTTP 404); no terms located",
+    "url": "https://tea.texas.gov/academics/curriculum-standards/teks/texas-essential-knowledge-and-skills",
+    "snapshot": {
+      "sha256": "592b2b2ba9e3de27fc2778b6b2f1164289e1b2b185f7e2cc42f81d181cef484d",
+      "retrievedAtUtc": "2026-09-01T22:28:18Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/592b2b2ba9e3de27fc2778b6b2f1164289e1b2b185f7e2cc42f81d181cef484d",
+        "sha256": "592b2b2ba9e3de27fc2778b6b2f1164289e1b2b185f7e2cc42f81d181cef484d"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://tea.texas.gov/robots.txt",
+      "snapshotSha256": "baa4501c248461255fedc4605307d756227b51b27d7ca0376435d70ae2d13f61"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

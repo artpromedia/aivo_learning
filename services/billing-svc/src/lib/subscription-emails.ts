@@ -58,8 +58,8 @@ function baseLinks() {
 /**
  * Enqueue the confirmation email. No-op-safe to call from multiple webhook
  * handlers: the outbox unique index on idempotency_key collapses duplicates.
- * A trialing subscription renders trial terms (30 days, first-charge date,
- * cancel-before copy) instead of the paid confirmation.
+ * A trialing subscription renders trial terms (the catalog trial length,
+ * first-charge date, cancel-before copy) instead of the paid confirmation.
  */
 export async function enqueueSubscriptionConfirmation(
   db: any,

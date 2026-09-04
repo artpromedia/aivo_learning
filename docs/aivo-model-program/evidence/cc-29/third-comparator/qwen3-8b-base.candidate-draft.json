@@ -1,0 +1,122 @@
+{
+  "$comment": "DRAFT registry record for the recommended third comparator \u2014 NOT committed to ml/acquisition-candidates because model_type 'qwen3' has no verified entry in ARCHITECTURE_TARGET_MODULE_CANDIDATES (ml/src/aivo_ml/training/qlora.py, outside CC-29's write scope) and test_target_module_map_covers_every_committed_candidate_architecture would refuse it. Metadata captured 2026-09-02 at the HEAD revision; no bytes moved.",
+  "approvalState": "metadata_unverified",
+  "architectureFamily": "qwen3",
+  "architectureFamilyProvenance": {
+    "architectures": [
+      "Qwen3ForCausalLM"
+    ],
+    "correctedFrom": null,
+    "declaredModelType": "qwen3",
+    "resolvedAt": "2026-09-02",
+    "resolvedFrom": "https://huggingface.co/Qwen/Qwen3-8B-Base/raw/49e3418fbbbca6ecbdf9608b4d22e5a407081db4/config.json"
+  },
+  "candidateSlug": "qwen3-8b-base",
+  "contextLength": null,
+  "displayName": "Qwen3 8B Base (text-only comparator)",
+  "evaluationTrack": "base_bakeoff",
+  "licenseIdentifier": "unverified",
+  "metadataVerified": false,
+  "modelRef": "hf:Qwen/Qwen3-8B-Base",
+  "modelType": "dense_causal_lm",
+  "notes": [
+    "Why it is the credible third comparator: ungated, Apache-2.0, safetensors-only listing with no pickle/code, 8.19B dense TEXT-ONLY decoder (Qwen3ForCausalLM, 36 layers, 32,768 native context) from the same vendor lineage \u2014 it isolates what the two vision-language candidates pay for a vision tower the tutoring product does not need at first, and tests whether a standard dense attention stack (full QLoRA coverage) beats the 8/32-attention hybrid.",
+    "Blocking prerequisite: add \"qwen3\": (\"q_proj\", \"k_proj\", \"v_proj\", \"o_proj\", \"gate_proj\", \"up_proj\", \"down_proj\") to ARCHITECTURE_TARGET_MODULE_CANDIDATES and MODEL_TYPE_ARCHITECTURES[\"qwen3\"] = (\"Qwen3ForCausalLM\",) in candidate_registry.py, then register with a resolved revision through register-intent and recheck-upstream.",
+    "Previous generation (May 2025) relative to Qwen3.5 \u2014 a deliberate baseline, not a leaderboard pick."
+  ],
+  "parameterCountM": null,
+  "provider": "huggingface",
+  "revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+  "revisionProvenance": {
+    "method": "HEAD commit sha reported by the Hugging Face model API",
+    "resolvedAt": "2026-09-02",
+    "resolvedFrom": "https://huggingface.co/api/models/Qwen/Qwen3-8B-Base"
+  },
+  "specVersion": 2,
+  "tokenizerRef": null,
+  "trainingStage": "base",
+  "upstreamDeclaredLicense": "apache-2.0",
+  "upstreamGated": false,
+  "upstreamMetadata": {
+    "fileManifestPinned": [
+      {
+        "byteSize": 1519,
+        "lfsSha256": null,
+        "path": ".gitattributes"
+      },
+      {
+        "byteSize": 2938,
+        "lfsSha256": null,
+        "path": "README.md"
+      },
+      {
+        "byteSize": 729,
+        "lfsSha256": null,
+        "path": "config.json"
+      },
+      {
+        "byteSize": 138,
+        "lfsSha256": null,
+        "path": "generation_config.json"
+      },
+      {
+        "byteSize": 1671853,
+        "lfsSha256": null,
+        "path": "merges.txt"
+      },
+      {
+        "byteSize": 3996250744,
+        "lfsSha256": "9983f1b9ef2f60e7c3730d9bc11ada914e6ec630639b5b020a89bd158cd0446b",
+        "path": "model-00001-of-00005.safetensors"
+      },
+      {
+        "byteSize": 3993160032,
+        "lfsSha256": "9aa12339835bf7a093d3d0b0a0d2d77f8538301cfc7f8e7ec7a585858ebf7a1f",
+        "path": "model-00002-of-00005.safetensors"
+      },
+      {
+        "byteSize": 3959604768,
+        "lfsSha256": "c7dd5a191c8da555def0714550375b3c0117751add408fcdda0c2a79ac0186bc",
+        "path": "model-00003-of-00005.safetensors"
+      },
+      {
+        "byteSize": 3187841392,
+        "lfsSha256": "ad8b708792105133e03fe19e2d56c89c709f677f01285f8b3ede8947d59fd9fe",
+        "path": "model-00004-of-00005.safetensors"
+      },
+      {
+        "byteSize": 1244659840,
+        "lfsSha256": "fbf24915d47ea030bb68ab0b9488f4515a907185baa6dc26837c9c3f2326a550",
+        "path": "model-00005-of-00005.safetensors"
+      },
+      {
+        "byteSize": 32878,
+        "lfsSha256": null,
+        "path": "model.safetensors.index.json"
+      },
+      {
+        "byteSize": 7031645,
+        "lfsSha256": null,
+        "path": "tokenizer.json"
+      },
+      {
+        "byteSize": 9678,
+        "lfsSha256": null,
+        "path": "tokenizer_config.json"
+      },
+      {
+        "byteSize": 2776833,
+        "lfsSha256": null,
+        "path": "vocab.json"
+      }
+    ],
+    "hiddenSize": 4096,
+    "licenseFile": false,
+    "licenseRoleWouldBeSatisfiedBy": "model-card-front-matter-declaration (apache-2.0)",
+    "maxPositionEmbeddings": 32768,
+    "numHiddenLayers": 36,
+    "safetensorsParameterTotal": 8190735360,
+    "transformersVersionDeclared": "4.51.0",
+    "vocabSize": 151936
+  }
+}

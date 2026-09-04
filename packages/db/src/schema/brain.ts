@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, timestamp, jsonb, text, integer, real } from "drizzle-orm/pg-core";
+import { pgTable, uuid, varchar, timestamp, jsonb, text, integer, real, bigint } from "drizzle-orm/pg-core";
 import {
   brainApprovalStatusEnum,
   snapshotTriggerEnum,
@@ -67,6 +67,12 @@ export const brainStates = pgTable("brain_states", {
   learningProfileRevisionId: uuid("learning_profile_revision_id"),
   learningProfileVersion: integer("learning_profile_version"),
   bundleSnapshotId: uuid("bundle_snapshot_id"),
+  /**
+   * CC-08 (migration 0252): monotonic per-row sequence bumped by brain-svc
+   * on every inbox-applied command. Producers may pin it as
+   * `expectedStateSeq`; brain-svc records the applied value on the command.
+   */
+  stateSeq: bigint("state_seq", { mode: "number" }).notNull().default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

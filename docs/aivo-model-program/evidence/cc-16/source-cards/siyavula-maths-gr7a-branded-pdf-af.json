@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "siyavula-maths-gr7a-branded-pdf-af",
+  "version": "cc-by-nd-2026-08-04",
+  "level": "document",
+  "parentSourceId": "siyavula-branded-cc-by-nd-3-editions",
+  "parentVersion": "cc-by-nd-branded-2026-08-04",
+  "title": "Siyavula Wiskunde Graad 7A — branded PDF (CC-BY-ND), Afrikaans: Gr7A_Mathematics_Learner_Afr.pdf (HEAD only: 33,166,784 bytes, Last-Modified 2026-08-04) — no unbranded edition exists",
+  "authority": {
+    "name": "Siyavula (Siyavula Foundation / Siyavula EdTech Enterprises; open textbooks endorsed by DBE)",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Siyavula (with embedded sponsor and DBE marks)",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "af",
+  "sourceUrl": "https://www.siyavula.com/read",
+  "assetUrl": "https://www.siyavula.com/downloads/books/maths/Gr7A_Mathematics_Learner_Afr.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:17Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.siyavula.com/read/za/mathematics/grade-7",
+    "contentSha256": "95f6c77f3f05c00db84448ccd87ddb4d3263ecf7b1413cc1100713c261babce4",
+    "contentLength": 148871,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/95f6c77f3f05c00db84448ccd87ddb4d3263ecf7b1413cc1100713c261babce4",
+      "sha256": "95f6c77f3f05c00db84448ccd87ddb4d3263ecf7b1413cc1100713c261babce4"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Creative Commons Attribution-NoDerivs 3.0 Unported (identifier CC-BY-ND-3.0 is NOT in the card schema enum → recorded as custom-terms) — branded versions: 'you cannot adapt or change these versions of the textbooks, their content or covers in any way as t",
+    "url": "https://creativecommons.org/licenses/by-nd/3.0/legalcode",
+    "snapshot": {
+      "sha256": "699de9af13e21d0114206ef55af1e968fca901978236810f0da5d982ce427acf",
+      "retrievedAtUtc": "2026-09-01T23:06:22Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/699de9af13e21d0114206ef55af1e968fca901978236810f0da5d982ce427acf",
+        "sha256": "699de9af13e21d0114206ef55af1e968fca901978236810f0da5d982ce427acf"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.siyavula.com/robots.txt",
+      "snapshotSha256": "dd53c8365c63b750ac907c6171d22f59f30a86067bb02d6288ea075ca799e530",
+      "note": "siyavula.com/robots.txt disallows account/practice/assessment/API paths (e.g. /api, /practice, /dashboard, /@@textbook-catalogue) but not /read or /downloads/books; no AI-training signal"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Siyavula brands, sponsorship logos (corporate sponsors) and DBE endorsement marks embedded in every branded file — the stated reason for the ND restriction",
+      "scope": "covers, front matter, page furniture",
+      "status": "excluded"
+    },
+    {
+      "description": "Per-image third-party attributions — not enumerated",
+      "scope": "embedded images",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.no_derivatives",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

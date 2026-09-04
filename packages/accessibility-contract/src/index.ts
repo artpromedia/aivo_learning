@@ -1,5 +1,5 @@
 /**
- * Canonical accessibility preference contract — the single source of truth for
+ * Canonical accessibility preference contract: the single source of truth for
  * the learner accessibility model shared by web (apps/web-v2) and mobile
  * (apps/mobile).
  *
@@ -98,10 +98,21 @@ export interface AccessibilityProfile {
   calmAudioCues: boolean;
   // motion / feedback
   hapticsEnabled: boolean;
+  /**
+   * Celebrate quietly: a win is still recorded and still shown, it just
+   * arrives as a plain line instead of confetti, sound or motion. Never a
+   * reason to withhold recognition.
+   */
+  quietCelebration: boolean;
   // cognition / pacing
   shorterSteps: boolean;
   extraHints: boolean;
   breakReminders: boolean;
+  /**
+   * Wait longer before any prompt, nudge or auto-advance. The learner sets
+   * the pace; nothing here shortens a step or marks slowness.
+   */
+  extraWaitTime: boolean;
   // input / AAC
   keyboardOptimized: boolean;
   aacEnabled: boolean;
@@ -121,9 +132,11 @@ export const ACCESSIBILITY_FIELDS = [
   "readAloud",
   "calmAudioCues",
   "hapticsEnabled",
+  "quietCelebration",
   "shorterSteps",
   "extraHints",
   "breakReminders",
+  "extraWaitTime",
   "keyboardOptimized",
   "aacEnabled",
   "aacInputMethod",
@@ -142,9 +155,11 @@ export const ACCESSIBILITY_DEFAULTS: AccessibilityProfile = {
   readAloud: false,
   calmAudioCues: false,
   hapticsEnabled: false,
+  quietCelebration: false,
   shorterSteps: false,
   extraHints: false,
   breakReminders: false,
+  extraWaitTime: false,
   keyboardOptimized: false,
   aacEnabled: false,
   aacInputMethod: "touch",
@@ -157,7 +172,7 @@ export const ACCESSIBILITY_DEFAULTS: AccessibilityProfile = {
  * Canonical CSS custom-property names a learner surface stamps onto its
  * shell so the reading preferences declared on the {@link AccessibilityProfile}
  * (dyslexia-friendly font, larger text, looser spacing) take visible effect
- * *inside the content* — not just on the app chrome.
+ * *inside the content*, not just on the app chrome.
  *
  * These four variables are the single contract between the contract package
  * (which owns the field NAMES) and any renderer (web question card, lesson
@@ -185,7 +200,7 @@ export const LEARNER_PREF_CSS_VARS = {
  *  - `fontScale` is multiplicative so it composes with any base size a card
  *    already uses; AA reflow holds because nothing is pinned to viewport px.
  *  - The dyslexia value is the SENTINEL `"dyslexia"`, not a font stack, so
- *    the host (which knows which face it actually loaded — Atkinson
+ *    the host (which knows which face it actually loaded, Atkinson
  *    Hyperlegible on web) resolves it to a real `font-family` token. The
  *    contract must not hard-code a web font name it cannot guarantee is
  *    loaded on a given client.
@@ -244,3 +259,23 @@ export function accessibilityProfileToCssVars(
   }
   return vars;
 }
+
+/* ------------------ Required-support floor + layer merge ------------------ */
+
+/**
+ * The three-layer merge (defaults, persistent, session, then the required
+ * support floor forced back on) lives in the sibling `./merge` module and is
+ * re-exported here on purpose: it is zero-dependency like the rest of this
+ * entry, so React Native reaches it through the package root without ever
+ * resolving the Zod-carrying `./schema` entry.
+ *
+ * `./merge` imports the defaults back from this module, and reads them only
+ * inside function bodies, so the cycle is resolved long before either
+ * function can be called.
+ */
+export {
+  floorViolations,
+  mergeLearnerPreferences,
+  type LearnerPreferenceLayers,
+  type RequiredSupportFloor,
+} from "./merge.js";

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <style>
+    body { margin: 0; background: #EEF2F7; }
+    a { color: #7C3AED; text-decoration: none; }
+    a:hover { color: #5B21B6; text-decoration: underline; }
+  </style>
+</helmet>
+<div style="padding:40px;display:flex;flex-direction:column;gap:48px;font-family:var(--font-body);color:#1E293B">
+
+  <div data-screen-label="Surface F header" style="max-width:1480px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C3AED">Surface F · Hi-fi · Desktop 1440 + Mobile 390</div>
+    <h1 style="font-family:var(--font-heading);font-weight:700;font-size:30px;color:#0F172A;margin:6px 0 4px">Classroom teacher implementation workspace</h1>
+    <p style="font-size:14px;color:#64748B;margin:0;max-width:88ch">Persona: classroom teacher on an active roster. Reads only the <b>active-version implementation projection in class context</b> — no drafts, no legal deliberation, no authoring, transition, approval, signing, or activation affordances anywhere. Closes <b style="color:#B91C1C">P0-05 · P0-08</b>. Routes: <code style="font-family:var(--font-mono);font-size:12.5px">/teacher/implementation</code> and <code style="font-family:var(--font-mono);font-size:12.5px">/teacher/implementation/[learnerId]</code>. Sample data for design review.</p>
+  </div>
+
+  <section data-screen-label="F1 — Priority inbox (desktop)" style="display:flex;flex-direction:column;gap:16px;max-width:1480px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="background:#FFFBEB;color:#B45309;border:1px solid #FDE68A;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800">F1 · Priority inbox</span>
+      <code style="font-family:var(--font-mono);font-size:12px;color:#475569">/teacher/implementation</code>
+      <span style="background:#F1F5F9;color:#475569;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:800">Sample data</span>
+    </div>
+
+    <div style="width:1440px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:24px;box-shadow:0 10px 15px -3px rgba(15,23,42,.1),0 4px 6px -4px rgba(15,23,42,.05);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid #F1F5F9;padding:10px 18px">
+        <span style="width:10px;height:10px;border-radius:999px;background:#E2E8F0"></span><span style="width:10px;height:10px;border-radius:999px;background:#E2E8F0"></span><span style="width:10px;height:10px;border-radius:999px;background:#E2E8F0"></span>
+        <div style="flex:1;display:flex;justify-content:center"><span style="background:#F1F5F9;border-radius:999px;padding:4px 16px;font-size:11.5px;color:#64748B;font-family:var(--font-mono)">aivolearning.com/teacher/implementation</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;background:#fff;border-bottom:1px solid #F1F5F9;padding:12px 32px">
+        <img src="assets/aivo-logo-purple.png" alt="AIVO" style="height:26px;width:auto;display:block">
+        <nav style="display:flex;gap:4px;margin-left:16px;font-size:12.5px;font-weight:800">
+          <span style="color:#64748B;border-radius:999px;padding:6px 14px">My classes</span>
+          <span style="background:#F5F3FF;color:#6D28D9;border-radius:999px;padding:6px 14px">Implementation</span>
+          <span style="color:#64748B;border-radius:999px;padding:6px 14px">Gradebook</span>
+          <span style="color:#64748B;border-radius:999px;padding:6px 14px">Messages</span>
+        </nav>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+          <span style="display:inline-flex;align-items:center;gap:6px;background:#F1F5F9;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:800;color:#475569">Rm 114 · Grade 4<span style="display:inline-grid;place-items:center;width:16px;height:16px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10px">1</span></span>
+          <span style="width:30px;height:30px;border-radius:999px;background:#06B6D4;color:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:800">LC</span>
+        </div>
+      </div>
+
+      <div style="max-width:1080px;margin:0 auto;padding:24px 32px 40px;display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px">
+          <div>
+            <h2 style="font-family:var(--font-heading);font-weight:700;font-size:22px;color:#0F172A;margin:0">Implementation</h2>
+            <p style="font-size:13px;font-weight:600;color:#64748B;margin:2px 0 0">4 learners with active plans in your classes · everything here comes from the active legal version</p>
+          </div>
+          <span style="display:inline-flex;align-items:center;gap:6px;border:1px solid #E2E8F0;background:#fff;border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:800;color:#475569">Live · fetched 8:12 am · Refresh</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+          <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:16px;padding:14px 16px"><div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#92400E">Needs acknowledgment</div><div style="font-family:var(--font-heading);font-weight:700;font-size:19px;color:#92400E;margin-top:4px">3</div><div style="font-size:11.5px;color:#92400E;font-weight:600">from Maya R. v3 · activated Sep 1</div></div>
+          <div style="background:#fff;border:1px solid #F1F5F9;border-radius:16px;padding:14px 16px"><div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#64748B">Observations due</div><div style="font-family:var(--font-heading);font-weight:700;font-size:19px;color:#0F172A;margin-top:4px">2</div><div style="font-size:11.5px;color:#64748B;font-weight:600">1 reading probe overdue 2 days</div></div>
+          <div style="background:#fff;border:1px solid #F1F5F9;border-radius:16px;padding:14px 16px"><div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#64748B">Upcoming meetings</div><div style="font-family:var(--font-heading);font-weight:700;font-size:19px;color:#0F172A;margin-top:4px">1</div><div style="font-size:11.5px;color:#64748B;font-weight:600">Diego F. · Sep 18 · you participate</div></div>
+          <div style="background:#fff;border:1px solid #F1F5F9;border-radius:16px;padding:14px 16px"><div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#64748B">Open blockers</div><div style="font-family:var(--font-heading);font-weight:700;font-size:19px;color:#0F172A;margin-top:4px">1</div><div style="font-size:11.5px;color:#64748B;font-weight:600">case manager responded · review</div></div>
+        </div>
+
+        <section style="display:flex;flex-direction:column;gap:10px">
+          <div><h3 style="font-size:14px;font-weight:800;color:#0F172A;margin:0">Priority inbox<span style="display:inline-grid;place-items:center;width:16px;height:16px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10px;margin-left:8px;vertical-align:1px">2</span></h3><p style="font-size:12px;color:#94A3B8;margin:0">New and changed duties first, then due work — ordered by effective date and due date</p></div>
+
+          <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #FDE68A;border-radius:16px;padding:14px 16px">
+            <span style="width:34px;height:34px;border-radius:999px;background:#7C3AED;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800">MR</span>
+            <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:800;color:#0F172A">3 new responsibilities · Maya R. — version 3 activated Sep 1</div><div style="font-size:12px;color:#64748B">Extended time 1.5× · visual timer · small-group testing · effective Sep 22 · assigned by J. Whitfield (case manager)</div></div>
+            <span style="border:1px solid #FDE68A;background:#FFFBEB;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:800;color:#92400E">⚠ Acknowledge by Sep 8</span>
+            <span style="display:inline-flex;min-height:36px;align-items:center;background:#7C3AED;color:#fff;border-radius:999px;padding:0 16px;font-size:12px;font-weight:800">Review &amp; acknowledge</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #F1F5F9;border-radius:16px;padding:14px 16px">
+            <span style="width:34px;height:34px;border-radius:999px;background:#EC4899;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800">DF</span>
+            <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:800;color:#0F172A">Reading fluency probe · Diego F.</div><div style="font-size:12px;color:#64748B">Weekly · assigned to you · last recorded Aug 22 by you</div></div>
+            <span style="border:1px solid #FECACA;background:#FEF2F2;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:800;color:#B91C1C">⚠ Overdue 2 days</span>
+            <span style="display:inline-flex;min-height:36px;align-items:center;background:#7C3AED;color:#fff;border-radius:999px;padding:0 16px;font-size:12px;font-weight:800">Record probe</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #F1F5F9;border-radius:16px;padding:14px 16px">
+            <span style="width:34px;height:34px;border-radius:999px;background:#F59E0B;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800">!</span>
+            <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:800;color:#0F172A">Your blocker was answered · small-group testing · Maya R.</div><div style="font-size:12px;color:#64748B">J. Whitfield proposed a schedule change · your mitigation stays in place until Sep 22 · receipt BLK-2031</div></div>
+            <span style="display:inline-flex;min-height:36px;align-items:center;border:1px solid #E2E8F0;background:#fff;color:#334155;border-radius:999px;padding:0 16px;font-size:12px;font-weight:800">Review response</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #F1F5F9;border-radius:16px;padding:14px 16px">
+            <span style="width:34px;height:34px;border-radius:999px;background:#06B6D4;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800">AO</span>
+            <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:800;color:#0F172A">Comment from case manager · Amara O.</div><div style="font-size:12px;color:#64748B">"How is the sentence-starter support landing during writing block?" · 1 reply requested</div></div>
+            <span style="border:1px solid #E2E8F0;background:#F8FAFC;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:800;color:#475569">Due this week</span>
+            <span style="display:inline-flex;min-height:36px;align-items:center;border:1px solid #E2E8F0;background:#fff;color:#334155;border-radius:999px;padding:0 16px;font-size:12px;font-weight:800">Reply</span>
+          </div>
+        </section>
+
+        <section style="display:flex;flex-direction:column;gap:10px">
+          <div><h3 style="font-size:14px;font-weight:800;color:#0F172A;margin:0">Your learners<span style="display:inline-grid;place-items:center;width:16px;height:16px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10px;margin-left:8px;vertical-align:1px">3</span></h3></div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
+            <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #F1F5F9;border-radius:16px;padding:12px 14px"><span style="width:32px;height:32px;border-radius:999px;background:#7C3AED;color:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:800">MR</span><div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:800;color:#0F172A">Maya R. · v3 active Sep 22</div><div style="font-size:11.5px;color:#64748B">4 accommodations in your class · 1 measure assigned</div></div><span style="font-size:11.5px;font-weight:800;color:#6D28D9">Open →</span></div>
+            <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #F1F5F9;border-radius:16px;padding:12px 14px"><span style="width:32px;height:32px;border-radius:999px;background:#EC4899;color:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:800">DF</span><div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:800;color:#0F172A">Diego F. · v5 active Jan 2026</div><div style="font-size:11.5px;color:#64748B">2 accommodations · weekly probe · meeting Sep 18</div></div><span style="font-size:11.5px;font-weight:800;color:#6D28D9">Open →</span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:8px;max-width:1440px">
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">1</span><span>Access basis is active classroom membership; the canonical teacher projection replaces the family-svc composite — canonical-only plans appear, dates come from the plan (<b>P0-05</b>). Removing the roster relationship drops this view immediately (F5). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">2</span><span>Inbox composes only implementation objects: responsibilities, assigned observations, comments, blocker updates, meeting participation. No authoring, signing, or activation entry points exist for this persona (<b>P0-01</b>). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">3</span><span>Learner cards show active version + effective date and only this teacher's class context — no unrelated services, internal meeting notes, or drafts. <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+    </div>
+  </section>
+
+  <section data-screen-label="F2 — Learner view + mobile" style="display:flex;flex-direction:column;gap:16px;max-width:1480px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="background:#FFFBEB;color:#B45309;border:1px solid #FDE68A;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800">F2 · Learner implementation view — desktop + mobile probe entry</span>
+      <code style="font-family:var(--font-mono);font-size:12px;color:#475569">/teacher/implementation/[learnerId]</code>
+    </div>
+
+    <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+      <div style="width:1000px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:24px;box-shadow:0 10px 15px -3px rgba(15,23,42,.1),0 4px 6px -4px rgba(15,23,42,.05);overflow:hidden">
+        <div style="background:#fff;border-bottom:1px solid #F1F5F9;padding:14px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <span style="width:36px;height:36px;border-radius:999px;background:#7C3AED;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800">MR</span>
+          <div>
+            <div style="font-family:var(--font-heading);font-weight:700;font-size:16px;color:#0F172A">Maya R. <span style="font-family:var(--font-body);font-size:12px;font-weight:700;color:#64748B">your class: Grade 4 homeroom · Rm 114</span></div>
+            <div style="font-size:11.5px;color:#64748B;font-weight:600">Active version 3 · effective Sep 22, 2026 · case manager: J. Whitfield<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">4</span></div>
+          </div>
+          <span style="margin-left:auto;border:1px solid #E2E8F0;background:#fff;border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:800;color:#475569">Message case manager</span>
+        </div>
+
+        <div style="background:#FFFBEB;border-bottom:1px solid #FDE68A;padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:260px">
+            <div style="font-size:12.5px;font-weight:800;color:#92400E">3 responsibilities await your acknowledgment<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">5</span></div>
+            <div style="font-size:11.5px;color:#92400E">This confirms you've received and read these responsibilities. It isn't a signature, consent, or a promise of compliance.</div>
+          </div>
+          <span style="display:inline-flex;min-height:40px;align-items:center;background:#7C3AED;color:#fff;border-radius:999px;padding:0 18px;font-size:12.5px;font-weight:800">Acknowledge received</span>
+        </div>
+
+        <div style="padding:20px 24px 28px;display:flex;flex-direction:column;gap:14px">
+          <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#94A3B8">Accommodations in your class<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">6</span></div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
+            <div style="background:#fff;border:1px solid #F1F5F9;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:800;color:#0F172A">Extended time — 1.5×</span><span style="margin-left:auto;border-radius:999px;padding:1px 9px;font-size:10px;font-weight:800;background:#ECFDF5;color:#047857;border:1px solid #A7F3D0">Acknowledged Sep 2</span></div>
+              <div style="font-size:12px;color:#475569;line-height:1.55"><b>When:</b> all written assessments and multi-step independent work · <b>every occurrence</b></div>
+              <div style="font-size:12px;color:#64748B;line-height:1.55"><b>Example:</b> 30-min spelling check → plan 45 min; start Maya with the class, extend quietly at her desk.</div>
+            </div>
+            <div style="background:#fff;border:1px solid #F1F5F9;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:800;color:#0F172A">Visual timer for multi-step tasks</span><span style="margin-left:auto;border-radius:999px;padding:1px 9px;font-size:10px;font-weight:800;background:#FFFBEB;color:#92400E;border:1px solid #FDE68A">New in v3</span></div>
+              <div style="font-size:12px;color:#475569;line-height:1.55"><b>When:</b> any task with 3+ steps · classroom · <b>daily</b></div>
+              <div style="font-size:12px;color:#64748B;line-height:1.55"><b>Example:</b> place the timer where Maya can see it; reset per step, not per task.</div>
+            </div>
+          </div>
+
+          <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#94A3B8;margin-top:4px">Your assigned measure<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">7</span></div>
+          <div style="background:#fff;border:1px solid #F1F5F9;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:260px">
+              <div style="font-size:13px;font-weight:800;color:#0F172A">Task-initiation latency · goal 2</div>
+              <div style="font-size:12px;color:#64748B">Weekly · measurement plan v3 · unit: seconds to first step · last: 48s on Aug 28 (you)</div>
+            </div>
+            <span style="border:1px solid #E2E8F0;background:#F8FAFC;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:800;color:#475569">Next due Sep 5</span>
+            <span style="display:inline-flex;min-height:38px;align-items:center;background:#7C3AED;color:#fff;border-radius:999px;padding:0 16px;font-size:12px;font-weight:800">Record observation</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;border-top:1px solid #E2E8F0;padding-top:14px;flex-wrap:wrap">
+            <span style="display:inline-flex;min-height:38px;align-items:center;border:1px solid #FECACA;background:#FEF2F2;color:#B91C1C;border-radius:999px;padding:0 16px;font-size:12px;font-weight:800">I can't implement this<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:7px">8</span></span>
+            <span style="font-size:11.5px;color:#94A3B8">Reason, urgency, affected class, temporary mitigation → case manager notified · audit receipt · the written plan stays in force</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="width:390px;background:#0F172A;border-radius:40px;padding:10px;box-shadow:0 25px 50px -12px rgba(15,23,42,.35)">
+        <div style="background:#F8FAFC;border-radius:32px;overflow:hidden;display:flex;flex-direction:column">
+          <div style="background:#fff;padding:14px 18px 10px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #F1F5F9">
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#0F172A"><span>8:14</span><span>𝄪 ᯤ ▮</span></div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:16px;color:#6D28D9;font-weight:800">‹</span>
+              <div style="flex:1">
+                <div style="font-size:14px;font-weight:800;color:#0F172A">Record observation<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">9</span></div>
+                <div style="font-size:11px;color:#64748B;font-weight:600">Maya R. · task-initiation latency · plan v3</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:16px 18px 20px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;gap:8px">
+              <div style="flex:1;border:1px solid #E2E8F0;background:#fff;border-radius:14px;padding:10px 12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Date &amp; time</div><div style="font-size:13px;font-weight:800;color:#0F172A;margin-top:2px">Today · 8:14 am</div></div>
+              <div style="flex:1;border:1px solid #E2E8F0;background:#fff;border-radius:14px;padding:10px 12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Setting</div><div style="font-size:13px;font-weight:800;color:#0F172A;margin-top:2px">Classroom ▾</div></div>
+            </div>
+            <div style="border:2px solid #7C3AED;background:#fff;border-radius:14px;padding:12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#6D28D9">Value — seconds to first step</div><div style="font-family:var(--font-heading);font-size:30px;font-weight:700;color:#0F172A;margin-top:2px">36<span style="font-size:14px;color:#94A3B8;font-weight:600"> s</span></div></div>
+            <div style="border:1px solid #E2E8F0;background:#fff;border-radius:14px;padding:10px 12px;min-height:64px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Notes · optional</div><div style="font-size:12.5px;color:#334155;margin-top:3px">Started right after the visual timer reset — fastest this month.</div></div>
+            <div style="display:flex;align-items:center;gap:8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:8px 12px"><span style="font-size:11.5px;font-weight:800;color:#92400E">Saved as draft on this device — not sent yet · retrying…<span style="display:inline-grid;place-items:center;width:14px;height:14px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9px;margin-left:6px;vertical-align:1px">10</span></span></div>
+            <span style="display:inline-flex;min-height:48px;align-items:center;justify-content:center;background:#7C3AED;color:#fff;border-radius:999px;font-size:14px;font-weight:800">Save observation</span>
+            <div style="font-size:10.5px;color:#94A3B8;text-align:center">Wrong entry? Corrections are added to the record — nothing is erased.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:8px;max-width:1440px">
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">4</span><span>Header pins the exact active version + effective date + case-manager contact. If v4 activates or Maya leaves the roster, this page flips to the superseded/revoked state immediately (F5). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">5</span><span>One-tap acknowledgment with the exact receipt-not-consent copy; idempotent, per assignment, yields "Received {date} · Receipt {id}" (<b>P0-08</b>). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">6</span><span>Accommodation instruction cards speak classroom language: when, frequency, a concrete example — written for implementation, not legal reference. "New in v3" marks changes since the last acknowledged version. <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">7</span><span>Only measures assigned to this teacher appear; the server enforces assignment + measurement-plan version on submit. <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">8</span><span>"I can't implement this" is a first-class escalation: reason, urgency, affected class, temporary mitigation → case-manager notification + receipt. It never pauses the legal plan (<b>P0-08</b>). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">9</span><span>Mobile probe entry: ≤3 taps to save, 44px+ targets, date/setting prefilled, value keypad-first; notes optional. <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">10</span><span>Draft/offline honesty: an unsent entry says so explicitly and retries; success replaces it with a receipt. Corrections are append-only with a visible trail — no silent edits. <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1560}}"></script>
+</body>
+</html>

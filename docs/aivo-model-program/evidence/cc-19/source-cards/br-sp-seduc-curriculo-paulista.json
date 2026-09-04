@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "br-sp-seduc-curriculo-paulista",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Currículo Paulista — Secretaria da Educação do Estado de São Paulo (EFAPE portal)",
+  "authority": {
+    "name": "Secretaria da Educação do Estado de São Paulo (SEDUC-SP)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Governo do Estado de São Paulo / SEDUC-SP (with UNDIME-SP as co-organiser) — no licence statement located",
+  "jurisdictionPath": [
+    "BR",
+    "BR-SP"
+  ],
+  "language": "pt-BR",
+  "sourceUrl": "https://efape.educacao.sp.gov.br/curriculopaulista/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:56Z",
+    "httpStatus": 200,
+    "finalUrl": "https://efape.educacao.sp.gov.br/curriculopaulista/",
+    "contentSha256": "fb4125524c606f540fb71b7fc9e835908feaf4d4413ea96ec1921d5e3644c919",
+    "contentLength": 462610,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/fb4125524c606f540fb71b7fc9e835908feaf4d4413ea96ec1921d5e3644c919",
+      "sha256": "fb4125524c606f540fb71b7fc9e835908feaf4d4413ea96ec1921d5e3644c919"
+    },
+    "etag": "\"74124b56056b7c93aec3a7144160fbd1\"",
+    "lastModified": "Tue, 01 Sep 2026 21:52:46 GMT"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence or reproduction statement found on the retrieved source; only statutory context (Lei 9.610/1998 Art. 8 IV — official acts unprotected — and Art. 41) is on file. Whether the source is an 'ato oficial' is an open legal question.",
+    "url": "https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-publicacaooriginal-1-pl.html",
+    "snapshot": {
+      "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+      "retrievedAtUtc": "2026-09-01T22:29:49Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "efape.educacao.sp.gov.br robots.txt (retrieved): 'User-agent: * Disallow:' (no restrictions).",
+      "url": "https://efape.educacao.sp.gov.br/robots.txt",
+      "snapshotSha256": "dc5c1f767eff4402b673e50aac2cb7a005a31fa134b129a514878b1be4efa10f"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

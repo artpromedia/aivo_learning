@@ -164,15 +164,18 @@ def test_revoking_a_source_still_changes_the_digest():
 
 
 def test_shard_hashes_are_computed_from_bytes_not_accepted_from_a_caller(tmp_path):
-    (tmp_path / "s.jsonl").write_text('{"text":"hello"}\n', encoding="utf-8")
+    # write_bytes, not write_text: text mode newline-translates on Windows, so
+    # the on-disk size would not match the literal's length.
+    payload = b'{"text":"hello"}\n'
+    (tmp_path / "s.jsonl").write_bytes(payload)
     shard = shard_from_file(tmp_path, tmp_path / "s.jsonl")
     assert shard.path == "s.jsonl"
-    assert shard.bytes_ == len('{"text":"hello"}\n')
+    assert shard.bytes_ == len(payload)
 
     manifest = _manifest(_source(shards=(shard,)))
     assert verify_shards(manifest, tmp_path) == []
 
-    (tmp_path / "s.jsonl").write_text('{"text":"tampered"}\n', encoding="utf-8")
+    (tmp_path / "s.jsonl").write_bytes(b'{"text":"tampered"}\n')
     assert any("digest-mismatch" in i for i in verify_shards(manifest, tmp_path))
 
 

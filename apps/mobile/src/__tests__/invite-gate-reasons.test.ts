@@ -30,6 +30,26 @@ test("gate renders a branch for every reason and nothing generic", () => {
   assert.doesNotMatch(src, /TODO|not implemented/i);
 });
 
+test("doc-04 contract: universal back action in every gate branch + the accepted/persistence/sign-out states", () => {
+  const gate = read("src/screens/InviteGate.tsx");
+  // The ONE back action (auth-invite-back-to-sign-in) exists in the probing,
+  // sign-in and unavailable branches — a learner is never trapped behind the
+  // gate, even while the probe hangs.
+  const backCount = (gate.match(/auth-invite-back-to-sign-in/g) ?? []).length;
+  assert.ok(backCount >= 3, `back-to-sign-in must render in probing + signin + unavailable (found ${backCount})`);
+  // Acceptance is a visible state with one forward action, never a silent
+  // navigation; the ids are the doc-09 registry entries.
+  const accept = read("src/screens/AcceptInvite.tsx");
+  assert.match(accept, /auth-invite-accepted"/);
+  assert.match(accept, /auth-invite-accepted-continue/);
+  // Corrupt persisted sign-in state says so once on the sign-in screen…
+  const login = read("src/screens/Login.tsx");
+  assert.match(login, /auth-persistence-cleared-note/);
+  // …and sign-out has a visible in-progress state over the transition.
+  const app = read("App.tsx");
+  assert.match(app, /auth-signout-progress/);
+});
+
 test("every unavailable reason resolves to a title key", () => {
   for (const reason of ["invalid", "unknown", "expired", "consumed", "revoked", "rate_limited", "offline", "server_error"]) {
     assert.ok(UNAVAILABLE_TITLE[reason], `UNAVAILABLE_TITLE missing ${reason}`);

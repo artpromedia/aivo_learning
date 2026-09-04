@@ -160,7 +160,8 @@
       "emptyHelp": "Versuchen Sie den Namen der Sprache in ihrer eigenen Schreibweise, zum Beispiel „Deutsch“.",
       "retry": "Erneut versuchen",
       "announceChanged": "Die Sprache ist jetzt {locale}. Menüs und Schaltflächen wurden aktualisiert.",
-      "announceFailed": "Die Änderung konnte nicht gespeichert werden. Ihre Sprache ist weiterhin {locale}."
+      "announceFailed": "Die Änderung konnte nicht gespeichert werden. Ihre Sprache ist weiterhin {locale}.",
+      "footerPublic": "Ändert die Sprache dieser Website."
     },
     "status": {
       "certified": "Zertifiziert",
@@ -169,7 +170,10 @@
       "lessonsOnlyDescription": "Bereit für Menüs, Unterricht und Nachrichten. Tests bleiben in einer zertifizierten Sprache.",
       "beingAdded": "Wird ergänzt",
       "beingAddedDescription": "Wir bereiten diese Sprache noch vor.",
-      "unavailableForOrg": "An Ihrer Schule noch nicht verfügbar"
+      "unavailableForOrg": "An Ihrer Schule noch nicht verfügbar",
+      "notReleased": "Noch nicht veröffentlicht",
+      "accountRestricted": "Für dieses Konto nicht verfügbar",
+      "tempUnavailable": "Vorübergehend nicht verfügbar"
     },
     "prefs": {
       "title": "Sprache und Region",
@@ -288,7 +292,22 @@
       "title": "Neu starten, um den Wechsel zu {locale} abzuschließen",
       "body": "{locale} wird von rechts nach links geschrieben, deshalb muss die App neu starten, um alles umzustellen. Ihr Platz bleibt gespeichert.",
       "action": "Jetzt neu starten",
-      "later": "Später"
+      "later": "Später",
+      "bodyToRtl": "{locale} wird von rechts nach links gelesen. Aivo braucht einen kurzen Neustart, um das Layout zu spiegeln.",
+      "bodyToLtr": "{locale} wird von links nach rechts gelesen. Aivo braucht einen kurzen Neustart, um das Layout zu spiegeln.",
+      "now": "Jetzt neu starten",
+      "laterNote": "Die neue Sprache ist aktiv. Das Layout wird beim nächsten Neustart gespiegelt.",
+      "dev": "Automatischer Neustart ist in diesem Build nicht verfügbar – schließen Sie Aivo und öffnen Sie es erneut."
+    },
+    "auth": {
+      "keep": "Wir behalten {locale} nach Ihrer Anmeldung bei."
+    },
+    "learnerPicker": {
+      "title": "Meine Sprache",
+      "pick": "Wähle deine Sprache",
+      "locked": "Ein Erwachsener hat das für dich festgelegt",
+      "schoolLocked": "Deine Schule hat das festgelegt",
+      "current": "Du verwendest {locale}"
     }
   },
   "auth": {
@@ -328,7 +347,7 @@
       "trust": "AIVO genießt das Vertrauen von Schulbezirken im ganzen Land, um die Daten von Familien sicher zu schützen."
     },
     "profile": {
-      "title": "Wähle dein Profil",
+      "title": "Wer lernt heute?",
       "subtitle": "Wähle deinen Avatar und gib dann deine PIN ein.",
       "enterPin": "Gib deine PIN ein",
       "signin": "Anmelden",
@@ -337,9 +356,20 @@
       "encourageBody": "Lass dir Zeit. Wir helfen dir beim Lernen und Wachsen.",
       "clear": "Löschen",
       "badPin": "Diese PIN hat nicht funktioniert. Bitte erneut versuchen.",
-      "lockedTryLater": "Zu viele Versuche. Warte kurz und versuch es dann noch mal.",
-      "unavailable": "Wir können dich gerade nicht anmelden. Bitte versuch es bald noch mal.",
-      "addProfileNote": "Neue Profile richtet ein Erwachsener ein – „Profil hinzufügen“ führt zuerst zur Eltern-Anmeldung."
+      "lockedTryLater": "Die Anmeldung macht eine kleine Pause. Du kannst es bald noch mal versuchen oder einen Erwachsenen fragen.",
+      "unavailable": "Wir können dich gerade nicht anmelden. Das liegt nicht an deiner PIN. Versuch es bald noch mal.",
+      "addProfileNote": "Neue Profile richtet ein Erwachsener ein. „Profil hinzufügen“ führt zuerst zur Eltern-Anmeldung.",
+      "padLabel": "Zahlentasten",
+      "deleteDigit": "Letzte Zahl löschen",
+      "pinProgress": "{count} von {total} Zahlen eingegeben",
+      "pinIncomplete": "Gib alle {total} Zahlen ein und drück dann auf Anmelden.",
+      "pickFirst": "Wähl zuerst aus, wer lernt.",
+      "helpLine": "PIN vergessen? Frag deinen Erwachsenen. Hilfe geht immer.",
+      "help": {
+        "title": "Soll ein Erwachsener helfen?",
+        "body": "Ein Erwachsener kann dir eine neue PIN machen. Nichts geht verloren und deine Arbeit ist sicher.",
+        "cta": "Hier kann sich ein Erwachsener anmelden"
+      }
     },
     "admin": {
       "badge": "Administrator",
@@ -832,11 +862,11 @@
     "learner": {
       "who": "Wer lernt heute?",
       "pinPrompt": "Gib deine PIN ein, um zu starten.",
-      "wrong": "Diese PIN hat nicht gepasst. Versuch es noch einmal — du schaffst das!",
-      "locked": "Machen wir eine kleine Pause. Zu viele Versuche für den Moment — frag eine erwachsene Person, wenn du Hilfe brauchst.",
+      "wrong": "Diese PIN hat nicht gepasst. Versuch es noch mal, du schaffst das.",
+      "locked": "Machen wir eine kleine Pause. Die Anmeldung pausiert gerade, frag einen Erwachsenen, wenn du Hilfe brauchst.",
       "adultOnly": "Nur für Erwachsene",
-      "exitBody": "Damit geht das Gerät zurück an ein Elternteil, eine erziehungsberechtigte Person oder eine Lehrkraft. Der Lernfortschritt bleibt gespeichert.",
-      "exitCta": "Zur Erwachsenen-Anmeldung wechseln",
+      "exitBody": "Das beendet die Lernsitzung und kehrt zur Erwachsenen-Anmeldung zurück. Die Arbeit der Lernenden wird laufend gespeichert.",
+      "exitCta": "Lernsitzung beenden",
       "exitBack": "Zurück zum Lernen",
       "brandAlt": "Aivo Learning-Logo",
       "unaffected": "Ihr:e Lernende:r kann einfach weiterarbeiten. Die Anmeldung per PIN hängt von alldem nicht ab."
@@ -869,6 +899,10 @@
       "refCopied": "Referenz kopiert",
       "primary": "Noch einmal versuchen",
       "status": "Systemstatus prüfen"
+    },
+    "appPrompt": {
+      "title": "Lieber die AIVO-App?",
+      "subtitle": "Weiter auf iPhone, iPad oder Android."
     }
   },
   "onboarding": {
@@ -1386,7 +1420,15 @@
       "canceledNotice": "Der Bezahlvorgang wurde abgebrochen — Ihre Karte wurde nicht belastet. Wählen Sie einen Tarif, wann immer Sie bereit sind.",
       "trialNoCard": "Jetzt keine Karte erforderlich: Am Ende der Testphase entscheidest du, ob du weitermachst.",
       "trialBillingNoCard": "Es wird nichts abgerechnet, es sei denn, du fügst nach Ende der Testphase am {date} eine Zahlungsmethode hinzu.",
-      "consentLabelNoCard": "Ich verstehe, dass meine kostenlose Testphase jetzt beginnt und nichts berechnet wird, es sei denn, ich füge eine Zahlungsmethode hinzu, um nach dem {date} fortzufahren."
+      "consentLabelNoCard": "Ich verstehe, dass meine kostenlose Testphase jetzt beginnt und nichts berechnet wird, es sei denn, ich füge eine Zahlungsmethode hinzu, um nach dem {date} fortzufahren.",
+      "summaryTitle": "Bestellübersicht",
+      "summaryPlanLine": "{name} — {plan}, monatlich",
+      "summaryYourLearner": "Dein Kind",
+      "summaryDiscountLabel": "Rabatt für weitere Lernende",
+      "summaryFirstPaidNote": "— bezahlte:r Lernende:r {position}",
+      "summaryDiscountAuto": "wird automatisch nach Haushaltsposition angewendet",
+      "summaryTotalLabel": "Monatssumme deines Haushalts",
+      "ladderBody": "{name} ist ein Kind mit einem eigenen Abo. Füge später weitere Lernende hinzu — jede:r spart automatisch mehr, auf den Preis des eigenen Tarifs:"
     },
     "school": {
       "title": "Wo geht {name} zur Schule?",
@@ -1468,7 +1510,21 @@
       "statusVersion": "Quellversion: {version}",
       "statusCheckFailed": "Die Lehrplan-Verbindung konnte gerade nicht geprüft werden. Sie können sie jederzeit im Lehrplan-Tab einsehen.",
       "statusActionsHint": "Über den Lehrplan-Tab können Sie den Bezirkslehrplan anfordern, eine Lehrkraft einladen oder einen Stoffverteilungsplan hochladen.",
-      "statusContinue": "Weiter"
+      "statusContinue": "Weiter",
+      "context": {
+        "legend": "Lernkontext",
+        "frameworkLabel": "Lehrplanrahmen",
+        "rhythmLabel": "Jahresrhythmus",
+        "effectiveLabel": "Ab wann gilt diese Änderung?",
+        "effectiveHint": "Optional. Vergangene Einträge behalten ihren ursprünglichen Kontext — die Historie wird nie umgeschrieben.",
+        "none": "Keiner / unsicher",
+        "subjectsLegend": "Wer führt welches Fach?",
+        "subjectsHint": "Die Hybrid-Aufteilung — schulgeführt oder zuhausegeführt. Der Lehrplan-Builder liest das und fragt nicht erneut.",
+        "subjectsProgress": "{mapped} von {total} Fächern zugeordnet",
+        "subjectSchool": "Schule",
+        "subjectHome": "Zuhause",
+        "subjectsRequired": "Ordnen Sie mindestens ein Fach zu, um eine Hybrid-Regelung zu bestätigen."
+      }
     },
     "officialRecord": {
       "title": "Ein offizielles Dokument hinzufügen",
@@ -1486,7 +1542,10 @@
       "onFileGeneric": "Geprüfte Einträge aus dem offiziellen Dokument sind als Nachweis hinterlegt.",
       "onFileNote": "Dieser Nachweis fließt in das Lernprofil von {name} ein. Er ändert die Einstufung niemals von selbst — die Einstufung bleibt messbasiert.",
       "addAnother": "Ein weiteres Dokument hinzufügen",
-      "inReviewNote": "Ein zuvor hochgeladenes Dokument wartet noch auf die Prüfung der Aussagen. Wählen Sie es erneut aus, um die Details jetzt zu prüfen, oder überspringen Sie und schließen Sie es später ab."
+      "inReviewNote": "Ein früher hochgeladenes Dokument wartet noch auf Ihre Entscheidungen zu seinen Einträgen. Dieser Schritt kann diese Prüfung noch nicht wieder öffnen — laden Sie das Dokument erneut hoch, um die Einträge hier zu entscheiden, oder überspringen Sie und kommen Sie später zurück.",
+      "receiptEvidence": "{inserted} als neuer Beleg erfasst · {superseded} aktualisiert · {replayed} bereits vorhanden · {rejected} abgelehnt.",
+      "importedBadge": "Importierte Förderunterlage",
+      "notLegalIep": "Diese importierte Unterlage ist kein von AIVO erstellter rechtsgültiger IEP. Das Dokument der Schule bleibt der einzige rechtsgültige Plan; AIVO nutzt die von Ihnen freigegebenen Einträge als Lernbelege."
     }
   },
   "learner": {
@@ -1523,7 +1582,30 @@
         "pickTutor": "Wähle einen Tutor",
         "pickTutorBody": "Wähle aus, mit wem du lernen möchtest, und starte ein neues Abenteuer.",
         "pickTutorCta": "Lerne deine Tutoren kennen",
-        "orDifferentTutor": "oder wähle einen anderen Tutor"
+        "orDifferentTutor": "oder wähle einen anderen Tutor",
+        "kickerContinue": "Weiter mit {tutor}",
+        "kickerStart": "Starte mit {tutor}",
+        "kickerHomework": "Hausaufgaben zuerst",
+        "kickerPick": "Los geht's",
+        "startTitle": "Bereit für etwas Neues",
+        "homeworkTitle": "Deine Hausaufgabe wartet auf dich.",
+        "homeworkCta": "Hausaufgabe öffnen",
+        "stepOf": "Schritt {step} von {total}",
+        "savedAtStep": "Gespeichert bei Schritt {step}.",
+        "whyThis": "Warum das?",
+        "dueToday": "Heute fällig",
+        "dueTomorrow": "Morgen fällig",
+        "dueOn": "Fällig am {date}",
+        "duePast": "Fällig am {date}. Sie ist noch offen für dich.",
+        "readyOffline": "Offline bereit",
+        "needsInternet": "Braucht Internet",
+        "why": {
+          "resumeSaved": "Du hast hier bei Schritt {step} von {total} gespeichert.",
+          "dueSoon": "Diese Aufgabe ist bald fällig.",
+          "classGoal": "Daran arbeitet deine Klasse gerade.",
+          "nextSkill": "Das kommt als Nächstes für dich.",
+          "pickTutor": "Wähl jemanden zum Lernen aus, um loszulegen."
+        }
       },
       "homework": {
         "waiting": "{count, plural, one {# Aufgabe wartet} other {# Aufgaben warten}}"
@@ -1539,7 +1621,7 @@
         "rewardsStars": "{stars} ⭐ gesammelt"
       },
       "errorTitle": "Hoppla! Cloud konnte deine Abenteuer nicht finden",
-      "errorBody": "Keine Sorge — das passiert manchmal. Wir versuchen es einfach noch mal.",
+      "errorBody": "Keine Sorge, das passiert manchmal. Wir versuchen es einfach noch mal.",
       "errorRetry": "Noch mal versuchen",
       "errorHelp": "Frag einen Erwachsenen",
       "greetingMorning": "Guten Morgen, {name}",
@@ -1547,7 +1629,7 @@
       "greetingBack": "Willkommen zurück, {name}",
       "greetingHi": "Hallo, {name}",
       "subDefault": "Du machst das diese Woche richtig gut.",
-      "subOffline": "Offline — alles zählt trotzdem.",
+      "subOffline": "Offline unterwegs, alles zählt trotzdem.",
       "subEmpty": "Bereit, wenn du es bist. Ganz ohne Eile.",
       "subBack": "Wir machen da weiter, wo du aufgehört hast.",
       "offlineBanner": "Du bist offline. Deine Arbeit wird auf diesem Gerät gespeichert und später synchronisiert.",
@@ -1556,7 +1638,7 @@
       "missionKickerNew": "Vorschlag für dich",
       "savedChip": "Gespeichert, wo du aufgehört hast",
       "stageMeterAria": "Etappe {current} von {total}, {stage}",
-      "stageMeterLabel": "{stage} — {current} von {total} Etappen",
+      "stageMeterLabel": "{stage} · {current} von {total} Etappen",
       "ctaContinue": "Weiter mit {tutor}",
       "ctaResume": "Lektion fortsetzen",
       "ctaGo": "Los",
@@ -1597,7 +1679,24 @@
       "presymThen": "Danach",
       "presymPlay": "Mit {tutor} spielen",
       "presymHelp": "Hilfe",
-      "presymBreak": "Pause"
+      "presymBreak": "Pause",
+      "subOneThing": "Hier ist deine eine Sache für den Start heute.",
+      "offline": {
+        "banner": "Du bist offline. Deine Arbeit ist auf diesem Gerät sicher.",
+        "willSync": "Wir synchronisieren, wenn du wieder online bist."
+      },
+      "stale": {
+        "asOf": "Stand: {when}."
+      },
+      "alsoToday": {
+        "title": "Auch heute",
+        "open": "Öffnen",
+        "homeworkTitle": "Hausaufgabe: {subject}",
+        "dueToday": "Heute fällig",
+        "dueTomorrow": "Morgen fällig",
+        "dueOn": "Fällig am {date}",
+        "duePast": "Fällig am {date}. Sie ist noch offen für dich."
+      }
     },
     "stages": {
       "back": "Start",
@@ -1676,6 +1775,7 @@
       "metaRecent": "du hast {name} {when} besucht",
       "lockedNotInPlan": "{name} ist noch nicht in deinem Plan",
       "lockedExpansion": "{subject} mit {name} gehört zum Erweiterungspaket. Eine erwachsene Person in deinem Konto kann es aktivieren. Möchtest du sie fragen?",
+      "lockRaceBanner": "Gerade aktualisiert: {name} braucht jetzt eine Plan-Änderung.",
       "askGrownupCta": "Meine erwachsene Person fragen",
       "backToTutors": "Zurück zu meinen Tutoren",
       "lockSending": "Deine Nachricht wird gesendet…",
@@ -1786,7 +1886,165 @@
       "out": "aus…",
       "startBreathing": "Atmen starten",
       "subtitle": "Du kannst hier jederzeit pausieren.",
-      "title": "Nimm dir einen ruhigen Moment"
+      "title": "Nimm dir einen ruhigen Moment",
+      "return": "Wann immer du bereit bist, ganz ohne Eile.",
+      "done": "Ich bin fertig",
+      "hub": {
+        "title": "Ruheraum",
+        "home": "Startseite",
+        "subtitle": "Nimm dir, was du brauchst.",
+        "subtitleSaved": "Deine Lektion ist gespeichert. Nimm dir, was du brauchst.",
+        "toolsAria": "Ruhe-Werkzeuge",
+        "lowStimOn": "Reizarm an",
+        "lowStimOff": "Reizarm aus",
+        "returnLesson": "Zurück zu meiner Lektion",
+        "returnHome": "Zurück zur Startseite",
+        "offline": "Du bist offline. Jedes Werkzeug hier funktioniert trotzdem."
+      },
+      "tools": {
+        "breathe": {
+          "label": "Atmen",
+          "sub": "Ein und aus, ohne Anhalten"
+        },
+        "quietTimer": {
+          "label": "Stille Zeit",
+          "sub": "Sitz bei einem sanften Licht"
+        },
+        "grounding": {
+          "label": "Schau dich um",
+          "sub": "Finde 5 Dinge, die du siehst"
+        },
+        "move": {
+          "label": "Bewegen",
+          "sub": "Schüttel dich aus"
+        },
+        "stretch": {
+          "label": "Dehnen",
+          "sub": "Langsam und locker"
+        },
+        "calmAudio": {
+          "label": "Ruhige Klänge",
+          "sub": "Regen, Wellen, Summen"
+        },
+        "lowStim": {
+          "label": "Reizarm-Modus",
+          "sub": "Alles dimmen"
+        },
+        "aacNeed": {
+          "label": "Ich brauche…",
+          "sub": "Sag es uns mit Symbolen"
+        },
+        "getMyAdult": {
+          "label": "Meinen Erwachsenen holen",
+          "sub": "Sofort eine Nachricht senden"
+        }
+      },
+      "breathe": {
+        "title": "Atmen",
+        "in": "Einatmen",
+        "out": "Und aus",
+        "line": "Ein… und aus. Mehr nicht.",
+        "noTimer": "Kein Timer. Bleib, so lange du magst.",
+        "steppedNote": "Bewegung ist reduziert, darum ändert sich der Kreis in Stufen.",
+        "voiceOn": "Ich sage es mit dir",
+        "voiceOff": "Ohne Ton"
+      },
+      "quietTimer": {
+        "title": "Stille Zeit",
+        "body": "Sitz beim sanften Licht, so lange du magst.",
+        "noCount": "Nichts zählt mit. Nichts davon wird gespeichert.",
+        "stillNote": "Bewegung ist reduziert, darum bleibt das Licht ruhig."
+      },
+      "grounding": {
+        "title": "Schau dich um",
+        "s1": "Finde 5 Dinge, die du sehen kannst.",
+        "s2": "Finde 4 Dinge, die du anfassen kannst.",
+        "s3": "Finde 3 Dinge, die du hören kannst.",
+        "s4": "Finde 2 Dinge, die du riechen kannst.",
+        "s5": "Atme 1-mal langsam."
+      },
+      "move": {
+        "title": "Bewegen",
+        "s1": "Schüttel deine Hände aus.",
+        "s2": "Roll deine Schultern nach hinten.",
+        "s3": "Marschiere auf der Stelle oder tippe mit den Füßen.",
+        "s4": "Streck dich so hoch, wie du kannst.",
+        "s5": "Schüttel noch mal alles aus."
+      },
+      "stretch": {
+        "title": "Dehnen",
+        "s1": "Streck beide Arme nach oben, langsam und locker.",
+        "s2": "Neig deinen Kopf zur einen Seite, dann zur anderen.",
+        "s3": "Roll deine Schultern nach hinten, zweimal.",
+        "s4": "Lass deine Arme hängen und ruh dich aus."
+      },
+      "steps": {
+        "back": "Zurück",
+        "next": "Weiter",
+        "noRush": "Mach so viele, wie du magst. Früher aufhören ist völlig okay."
+      },
+      "sounds": {
+        "title": "Ruhige Klänge",
+        "pickAria": "Wähl einen Klang",
+        "play": "Klang abspielen",
+        "stop": "Klang stoppen",
+        "playingNow": "Ein Klang spielt.",
+        "silent": "Kein Klang spielt.",
+        "noAudio": "Dieses Gerät kann hier keinen Ton abspielen. Das Bild hält den Rhythmus.",
+        "rain": {
+          "label": "Regen",
+          "caption": "Gleichmäßiger Regen, sanft und ruhig, ganz ohne Donner."
+        },
+        "waves": {
+          "label": "Wellen",
+          "caption": "Langsame Wellen, die kommen und wieder gehen."
+        },
+        "hum": {
+          "label": "Summen",
+          "caption": "Ein tiefes, warmes Summen, das gleich bleibt."
+        }
+      },
+      "lowStim": {
+        "title": "Reizarm-Modus",
+        "body": "Das dimmt den Ruheraum und hält alles still.",
+        "on": "Reizarm an",
+        "off": "Reizarm aus",
+        "scope": "Das ändert nur den Ruheraum. Für alle Bildschirme geh zu Meine Lerneinstellungen."
+      },
+      "aac": {
+        "title": "Ich brauche…",
+        "groupAria": "Dinge, um die du bitten kannst",
+        "chosen": "Ich brauche {need}.",
+        "footer": "„Meinen Erwachsenen holen“ schickt immer sofort eine Nachricht an einen vertrauten Erwachsenen. Das hängt nie von Einstellungen ab.",
+        "needs": {
+          "aBreak": "Eine Pause",
+          "help": "Hilfe",
+          "bathroom": "Toilette",
+          "water": "Wasser",
+          "quiet": "Ruhe",
+          "feelBad": "Mir geht es nicht gut",
+          "getMyAdult": "Meinen Erwachsenen holen",
+          "imOkay": "Mir geht es wieder gut"
+        }
+      },
+      "adult": {
+        "title": "Meinen Erwachsenen holen",
+        "body": "Das schickt sofort eine Nachricht an einen vertrauten Erwachsenen. Du musst nie sagen, warum.",
+        "button": "Meinem Erwachsenen schreiben",
+        "tryAgain": "Noch mal versuchen",
+        "sending": "Deine Nachricht wird gesendet.",
+        "sent": "Dein Erwachsener hat die Nachricht.",
+        "sentSub": "Er oder sie kommt zu dir.",
+        "queuedOffline": "Du bist offline. Das wird gesendet, sobald du wieder online bist.",
+        "queuedWaiting": "Das ist noch nicht gesendet. Wir versuchen es weiter.",
+        "queuedNotSeen": "Noch hat es niemand gesehen. Wenn du jetzt jemanden brauchst, sag einem Erwachsenen in deiner Nähe Bescheid.",
+        "noAdult": "In deinem Konto ist noch kein Erwachsener eingerichtet.",
+        "noAdultSub": "Sag einem Erwachsenen in deiner Nähe Bescheid oder frag deine Lehrkraft.",
+        "failed": "Das wurde nicht gesendet.",
+        "failedSub": "Tipp auf Noch mal versuchen, oder sag einem Erwachsenen in deiner Nähe Bescheid.",
+        "pending": "{count, plural, one {# Nachricht wartet aufs Senden.} other {# Nachrichten warten aufs Senden.}}",
+        "alwaysWorks": "Dieser Knopf funktioniert immer, online und offline."
+      }
     },
     "rewards": {
       "back": "Startseite",
@@ -1886,7 +2144,49 @@
       "sending": "Wird gesendet…",
       "submitQuiz": "Quiz absenden  →",
       "answerPlaceholder": "Deine Antwort",
-      "submitError": "Hm, das hat nicht geklappt – versuchen wir es noch mal."
+      "submitError": "Hmm, das hat nicht geklappt. Versuchen wir es noch mal.",
+      "runner": {
+        "backToList": "Zurück zu meinen Quizzen",
+        "unavailableTitle": "Dieses Quiz ist gerade nicht offen",
+        "unavailableBody": "Versuch es gleich noch mal, oder geh zurück zu deinen Quizzen.",
+        "questionOf": "Frage {n} von {total}",
+        "progressLabel": "Fragen in diesem Quiz",
+        "noTimeLimit": "Kein Zeitlimit",
+        "noTimeLimitNote": "Es gibt keinen Timer. Nimm dir so viel Zeit, wie du brauchst.",
+        "breakCta": "Pause",
+        "breakTitle": "Kurze Pause",
+        "breakBody": "Dein Quiz wartet genau hier. Komm zurück, wenn du bereit bist.",
+        "breakBack": "Ich bin bereit weiterzumachen",
+        "finishLater": "Später fertig machen",
+        "finishLaterTitle": "Für später gespeichert",
+        "finishLaterBody": "Deine Antworten und Markierungen sind gespeichert. Du kannst dieses Quiz jederzeit weitermachen.",
+        "finishLaterUnsaved": "Deine Antworten sind nur auf diesem Bildschirm. Lass diesen Tab offen, oder versuch noch mal zu speichern.",
+        "saveRetry": "Noch mal speichern",
+        "resumed": "Willkommen zurück, deine Antworten sind genau so, wie du sie gelassen hast.",
+        "readAloud": "Lies mir diese Frage vor",
+        "flag": "Später noch mal ansehen",
+        "unflag": "Markierung entfernen",
+        "flagged": "Markiert zum Wiederkommen",
+        "flagAnnounced": "Frage {n} ist markiert zum Wiederkommen.",
+        "unflagAnnounced": "Frage {n} ist nicht mehr markiert.",
+        "prev": "Zurück",
+        "next": "Weiter",
+        "reviewCta": "Vor dem Abschicken prüfen",
+        "reviewTitle": "Bevor du fertig bist",
+        "reviewBody": "Nichts wird gesendet, bis du auf Fertig gehst.",
+        "reviewAnswered": "{count, plural, one {# Frage beantwortet} other {# Fragen beantwortet}}",
+        "reviewUnanswered": "{count, plural, one {# Frage noch ohne Antwort} other {# Fragen noch ohne Antwort}}",
+        "reviewFlagged": "{count, plural, one {# Frage von dir markiert} other {# Fragen von dir markiert}}",
+        "reviewGoBack": "Weitermachen",
+        "goToQuestion": "Zu Frage {n} gehen",
+        "resultTitle": "Dein Ergebnis",
+        "resultPoints": "{score} von {max} Punkten",
+        "answerYourAnswer": "Deine Antwort",
+        "trueLabel": "Wahr",
+        "falseLabel": "Falsch",
+        "savedNote": "Wird laufend gespeichert.",
+        "notSavedNote": "Noch nicht gespeichert. Deine Antworten sind nur auf diesem Bildschirm."
+      }
     },
     "lesson": {
       "stages": {
@@ -2031,7 +2331,7 @@
         "voiceCta": "Mit Tippen weitermachen",
         "baselineSub": "Ein kurzes Aufwärmen zeigt {tutor}, wo es losgeht. Keine Noten — wir lernen dich nur kennen.",
         "entitlementTitle": "Dieser Tutor wartet auf dich",
-        "entitlementSub": "Bitte eine erwachsene Person, {tutor} in eurem Familientarif freizuschalten.",
+        "entitlementSub": "Bitte eine erwachsene Person, {tutor} in deinem Tarif freizuschalten.",
         "weeklyLimitTitle": "Du hast diese Woche ALLES gelernt!",
         "weeklyLimitSub": "Dein Gehirn wächst auch, während du dich ausruhst.",
         "emptyCurriculumTitle": "Deine Lektionen werden gerade geplant",
@@ -2298,7 +2598,7 @@
         "keyWords": "Wichtige Wörter",
         "sceneOf": "Szene {current} von {total} · {label}",
         "remaining": "Noch {seconds} Sekunden",
-        "pausedLine": "Pause — lass dir Zeit",
+        "pausedLine": "Pausiert, lass dir Zeit",
         "completedLine": "Du bist bereit. Probieren wir es zusammen!",
         "watchAgain": "Nochmal ansehen",
         "settledLine": "Die Vorschau ist jederzeit verfügbar",
@@ -2308,7 +2608,7 @@
         "readPreview": "Vorschau lesen",
         "soundToggle": "Ton",
         "reportLink": "Stimmt etwas mit dieser Vorschau nicht?",
-        "reportBody": "Deine Lektion läuft weiter — das hilft uns nur, die Vorschau zu reparieren.",
+        "reportBody": "Deine Lektion läuft weiter, das hilft uns nur, die Vorschau zu reparieren.",
         "reportSend": "Senden",
         "reportCancel": "Abbrechen",
         "reportThanks": "Danke! Deine Lektion geht weiter.",
@@ -2322,7 +2622,18 @@
         "a11ySeek": "{position} von {duration}; Szene {current}, {label}",
         "contentLanguageNote": "Diese Vorschau ist auf Englisch",
         "fullscreen": "Vollbild",
-        "exitFullscreen": "Vollbild beenden"
+        "exitFullscreen": "Vollbild beenden",
+        "skipToLesson": "Zur Lektion springen",
+        "optionalIntro": "Freiwilliges Intro · zählt nicht zu deiner Lektion",
+        "sceneCount": "Szene {current} von {total}",
+        "sceneNumber": "Szene {n}",
+        "sceneStrip": "Szenen in dieser Vorschau",
+        "captionsOffChip": "Untertitel aus",
+        "reducedMotionOn": "Weniger Bewegung an",
+        "transcriptHeading": "Mitschrift",
+        "transcriptLine": "{n} · {text}",
+        "readTranscriptAloud": "Mitschrift vorlesen",
+        "stopTranscriptAloud": "Vorlesen stoppen"
       },
       "stagePlan": {
         "ready": "Willkommen + Gefühle-Check",
@@ -2359,7 +2670,12 @@
         "resumed": "▶ Fortgesetzt",
         "complete": "🎉 Fertig",
         "resumedBanner": "Schön, dass du wieder da bist! Du bist genau da, wo du aufgehört hast.",
-        "reconnectingBanner": "Verbindet neu… deine Arbeit ist sicher. Nichts geht verloren."
+        "reconnectingBanner": "Verbindet neu… deine Arbeit ist sicher. Nichts geht verloren.",
+        "error": {
+          "prepare": "Wir konnten diese Lektion nicht öffnen. Versuch es noch mal.",
+          "save": "Wir konnten diese Lektion noch nicht speichern. Versuch es noch mal.",
+          "answer": "Das wurde nicht gespeichert. Versuch es noch mal."
+        }
       },
       "feedbackOkTitle": "Du hast es rausgetüftelt!",
       "feedbackRetryTitle": "Gut gedacht — noch nicht ganz",
@@ -2388,13 +2704,31 @@
         "saveExitSub": "Komm später zurück",
         "hintHeader": "Tipp {n} von {total}",
         "nextHint": "Nächster Tipp",
-        "reviewWithTutor": "Meinen Versuch mit {tutor} ansehen"
+        "reviewWithTutor": "Meinen Versuch mit {tutor} ansehen",
+        "repeat": "Noch mal sagen",
+        "repeatSub": "Diesen Schritt noch mal anhören"
       },
       "presym": {
         "hearIt": "Anhören",
         "tapFor": "Tippe für {word}",
         "help": "Hilfe",
-        "break": "Pause"
+        "break": "Pause",
+        "tiles": {
+          "nova": "Mehr!",
+          "sage": "Geschichte",
+          "spark": "Platsch",
+          "chrono": "Tick",
+          "pixel": "Piep",
+          "echo": "Klang",
+          "harmony": "Warm",
+          "atlas": "Welt",
+          "cadence": "Bumm",
+          "vigor": "Los",
+          "lingua": "Hola",
+          "forge": "Dreh",
+          "compass": "Weiter",
+          "muse": "Farbe"
+        }
       },
       "myLesson": "Meine Lektion",
       "aacAria": "Schnelle Wörter",
@@ -2431,7 +2765,52 @@
         "howToStep4": "Laden Sie diese Seite neu und drücken Sie dann wieder auf das Mikrofon.",
         "howToNote": "AIVO kann das nicht selbst einschalten — ein Browser lässt nur einen Menschen das Mikrofon aktivieren."
       },
-      "hearWord": "„{word}“ anhören"
+      "hearWord": "„{word}“ anhören",
+      "languageFallback": "Diese Lektion ist gerade auf Englisch. Deine Sprache ist auf {language} eingestellt.",
+      "responseMethod": {
+        "title": "Wie möchtest du antworten?",
+        "intro": "Wähl irgendeinen Weg. Du kannst ihn jederzeit ändern.",
+        "close": "Schließen",
+        "current": "Wird gerade benutzt",
+        "notSaved": "Diese Lektion benutzt es jetzt. Für das nächste Mal wurde es nicht gespeichert.",
+        "adultSetUp": "Ein Erwachsener hat {method} für dich eingerichtet.",
+        "adultNote": "Du kannst trotzdem jederzeit so antworten, wie du magst.",
+        "adultChange": "Bitte einen Erwachsenen, es zu ändern",
+        "methods": {
+          "tap": {
+            "label": "Antippen",
+            "sub": "Große Knöpfe. Tippen oder scannen zum Auswählen."
+          },
+          "voice": {
+            "label": "Sag es",
+            "sub": "Sag deine Antwort laut."
+          },
+          "type": {
+            "label": "Tipp es",
+            "sub": "Tippe deine Antwort mit der Tastatur."
+          },
+          "move": {
+            "label": "Beweg es",
+            "sub": "Ziehen und ablegen, wenn ein Schritt Teile zum Bewegen hat."
+          },
+          "aac": {
+            "label": "AAC-Tafel",
+            "sub": "Antworte mit Symbolen. Schnelle Wörter bleiben auf dem Bildschirm."
+          },
+          "switch": {
+            "label": "Tasten-Steuerung",
+            "sub": "Ein oder zwei Tasten gehen durch die Auswahl."
+          },
+          "partner": {
+            "label": "Partner hilft",
+            "sub": "Ein Partner liest die Auswahl vor. Du gibst ein Zeichen. Deine Antwort zählt genauso."
+          },
+          "look": {
+            "label": "Schauen oder wählen",
+            "sub": "Große Felder. Egal wie du eins erreichst, es zählt."
+          }
+        }
+      }
     },
     "scratchPad": {
       "toolbarLabel": "Zeichenwerkzeuge",
@@ -2516,13 +2895,72 @@
       "supports": "Meine Hilfen",
       "settings": "Einstellungen",
       "classwork": "Meine Aufgaben",
-      "ariaLabel": "Navigation für Lernende"
+      "ariaLabel": "Navigation für Lernende",
+      "work": "Meine Aufgaben",
+      "setup": "Meine Einstellungen"
     },
     "whyLesson": {
       "chip": "Warum diese Lektion?",
       "classPlan": "Deine Klasse arbeitet an {unit} — diese Lektion hilft dir dabei! 🎯",
       "standards": "Das passt zu dem, was Kinder in Klassenstufe {grade} lernen — du schaffst das! 🌟",
-      "fallback": "Das ist genau richtig für den Punkt, an dem du gerade stehst — weiter so! 🚀"
+      "fallback": "Das ist genau richtig für den Punkt, an dem du gerade stehst — weiter so! 🚀",
+      "close": "Schließen",
+      "goalHeading": "Deine Klasse arbeitet an",
+      "pathHeading": "AIVO hat es leichter zugänglich gemacht durch",
+      "goalUnchanged": "AIVO hat die Darstellung an deine Art zu lernen angepasst. Das Lernziel ist gleich geblieben.",
+      "staleTitle": "Dieser Plan könnte etwas hinterherhinken.",
+      "staleBody": "AIVO aktualisiert sich, sobald deine Schule wieder verbunden ist. Das Ziel unten ist dein zuletzt gespeichertes Klassenziel.",
+      "offlineTitle": "Du bist offline.",
+      "offlineBody": "Diese Lektion ist aus deinem Plan auf deinem Gerät gespeichert. Alles, was du machst, wird aufbewahrt und später gesendet.",
+      "askTeacher": "Wenn deine Lektionen zu deiner Klasse passen sollen, kannst du deine Lehrkraft nach dem Klassenplan fragen.",
+      "askParent": "Du kannst deine Eltern bitten, deinen Klassenplan zu verbinden.",
+      "assignment": {
+        "heading": "Aus deinen Klassenaufgaben",
+        "due": "Fällig: {date}",
+        "note": "Hier zu üben gibt sie nicht ab. Wenn du bereit bist, gib sie über {provider} ab."
+      },
+      "holiday": {
+        "heading": "Dein Ferienplan",
+        "title": "{breakName}-Plan · Tag {day} von {length}",
+        "approved": "Deine Eltern haben diesen Plan genehmigt · heute ein bisschen Übung, dann bist du fertig!"
+      },
+      "degraded": {
+        "generic": {
+          "title": "Wir konnten deinen Klassenplan gerade nicht prüfen.",
+          "body": "Diese Lektion stammt aus deinem zuletzt gespeicherten Plan. AIVO prüft bald wieder."
+        },
+        "no_authoritative_curriculum_source": {
+          "title": "Wir haben deinen Klassenplan nicht gefunden",
+          "body": "AIVO hat diese Übung nach deiner Klassenstufe ausgewählt. Es ist trotzdem gutes Lernen!"
+        },
+        "learner_not_found": {
+          "title": "Wir konnten deinen Plan nicht prüfen",
+          "body": "AIVO hat diese Übung für dich ausgewählt. Es ist trotzdem gutes Lernen!"
+        },
+        "no_catalogue_units_for_grade": {
+          "title": "Der Plan deiner Klassenstufe ist noch nicht geladen",
+          "body": "AIVO hat Übungen gewählt, die zu deinem Stand passen."
+        },
+        "no_next_grade_catalogue_units": {
+          "title": "Die Vorschau der nächsten Klassenstufe ist noch nicht fertig",
+          "body": "AIVO hat Übungen gewählt, die deine Fähigkeiten stark halten."
+        },
+        "resolver_unavailable": {
+          "title": "Wir konnten deinen Klassenplan gerade nicht prüfen.",
+          "body": "Diese Lektion stammt aus deinem zuletzt gespeicherten Plan. AIVO prüft bald wieder."
+        },
+        "feature_disabled": {
+          "title": "Die Klassenplan-Prüfung ist gerade aus",
+          "body": "AIVO hat diese Übung nach dem ausgewählt, was du gelernt hast."
+        }
+      },
+      "contextHeading": {
+        "in_school": "Deine Klasse arbeitet gerade an",
+        "homeschool": "Teil deines Lernplans zuhause — den deine Familie erstellt hat",
+        "hybrid_school_subject": "Aus deinem Schulprogramm",
+        "hybrid_home_subject": "Aus deinem Lernplan zuhause",
+        "independent": "Aus deinen Lernzielen ausgewählt"
+      }
     },
     "waiting": {
       "title": "Ein Erwachsener macht gerade dein Lernabenteuer bereit!",
@@ -2534,7 +2972,9 @@
       "chip": {
         "on": "Focus ist an 🎯",
         "minutesLeft": "{minutes} Min. übrig",
-        "a11y": "Focus an, {tier}, noch {minutes} Minuten"
+        "a11y": "Focus an, {tier}, noch {minutes} Minuten",
+        "a11yState": "Fokus, {state}",
+        "a11yStateTime": "Fokus, {state}, noch {minutes} Min."
       },
       "guard": {
         "title": "Eins nach dem anderen 🎯",
@@ -2543,7 +2983,91 @@
         "askAdult": "Erwachsenen fragen",
         "askAdultHint": "Ein Erwachsener in der Nähe kann dir beim Fertigwerden helfen oder Focus in seiner eigenen AIVO-App beenden."
       },
-      "degraded": "Der Focus-Helfer hat sich ausgeschaltet — deine Lektion ist weiterhin geschützt."
+      "degraded": "Der Fokus ist pausiert, dieses Gerät hat den Schutz ausgeschaltet. Deine Arbeit ist sicher.",
+      "emergency": "Hol jetzt Hilfe",
+      "scope": {
+        "tab": "Fokus an, nur dieser Tab",
+        "appPinned": "Fokus an, diese App ist angeheftet",
+        "managedDevice": "Fokus an, dieses Gerät ist für Fokus eingerichtet",
+        "detail": {
+          "tab": "AIVO hält diesen Tab bei deiner Aktivität. Sonst ändert sich nichts.",
+          "appPinned": "Diese App ist am Bildschirm angeheftet und bleibt darum vorne. Sonst ändert sich nichts.",
+          "managedDevice": "Ein Erwachsener hat dieses Gerät für Fokus eingerichtet, darum bleibt es bei deiner Aktivität."
+        }
+      },
+      "state": {
+        "engaged": "Fokus ist an",
+        "break": "In der Pause",
+        "released": "Beendet",
+        "degraded": "Fokus pausiert",
+        "recovery": "Erwachsener gebraucht",
+        "quarantine": "Gesperrt",
+        "offlineExpiry": "Fokus läuft aus",
+        "adultRelease": "Von einem Erwachsenen beendet"
+      },
+      "card": {
+        "break": {
+          "title": "Du machst gerade Pause",
+          "body": "Der Fokus bleibt an, während du Pause machst. Deine Stelle in der Lektion ist gespeichert."
+        },
+        "released": {
+          "title": "Fokus ist jetzt aus",
+          "body": "Diese Fokus-Zeit ist zu Ende. Du kannst dich wieder frei in AIVO bewegen."
+        },
+        "degraded": {
+          "title": "Fokus ist pausiert",
+          "keepGoing": "Du kannst weitermachen. Deine Arbeit ist gespeichert."
+        },
+        "recovery": {
+          "title": "Ein Erwachsener muss den Fokus neu starten",
+          "body": "Der Fokus konnte auf diesem Gerät nicht neu starten. Deine Arbeit ist gespeichert und nichts ist verloren."
+        },
+        "quarantine": {
+          "title": "Dieses Gerät kann gerade keinen Fokus ausführen",
+          "body": "Du kannst auf einem anderen Gerät weiterlernen oder einen Erwachsenen um Hilfe bitten. Deine Arbeit ist gespeichert."
+        },
+        "offlineExpiry": {
+          "title": "Der Fokus hat zur Endzeit aufgehört",
+          "body": "Dieses Gerät konnte sich nicht melden, darum hat der Fokus zur geplanten Zeit aufgehört. Es kam keine Extra-Zeit dazu."
+        },
+        "adultRelease": {
+          "title": "Ein Erwachsener hat diese Fokus-Zeit beendet",
+          "body": "Du kannst dich wieder frei in AIVO bewegen."
+        },
+        "unknown": {
+          "title": "Wir konnten den Fokus nicht prüfen",
+          "body": "Du kannst weitermachen, und Hilfe ist immer da."
+        },
+        "startedAt": "Gestartet um {time}.",
+        "endedAt": "Beendet um {time}.",
+        "endedBy": "Beendet von {who}.",
+        "endedByAt": "Beendet von {who} um {time}.",
+        "adultCanRestart": "Ein Erwachsener kann den Fokus in seiner AIVO-App neu starten.",
+        "backToLesson": "Zurück zu meiner Lektion",
+        "goHome": "Zur Startseite",
+        "close": "Schließen"
+      },
+      "reason": {
+        "capability_not_verified": "Dieses Gerät hat nicht bestätigt, dass es den Fokus halten kann.",
+        "capability_downgraded": "Dieses Gerät hat einen Teil des Schutzes ausgeschaltet."
+      },
+      "by": {
+        "parent": "einem Erwachsenen zu Hause",
+        "caregiver": "einem Erwachsenen, der dir hilft",
+        "teacher": "deiner Lehrkraft",
+        "district_admin": "jemandem an deiner Schule",
+        "platform_support": "jemandem vom AIVO-Support"
+      },
+      "assist": {
+        "hint": "Du musst nie sagen, warum.",
+        "sending": "Deine Nachricht wird gesendet.",
+        "sent": "Dein Erwachsener hat die Nachricht.",
+        "queuedOffline": "Du bist offline. Das wird gesendet, sobald du wieder online bist.",
+        "queuedNotSeen": "Das ist noch nicht gesendet. Noch hat es niemand gesehen.",
+        "noAdult": "In deinem Konto ist noch kein Erwachsener eingerichtet.",
+        "failed": "Das wurde nicht gesendet. Du kannst es noch mal versuchen.",
+        "tryAgain": "Noch mal versuchen"
+      }
     },
     "classwork": {
       "title": "Meine Aufgaben",
@@ -2557,13 +3081,13 @@
       "notConnectedBody": "Sobald meine Schule ihr Klassenzimmer verbindet, erscheinen meine Aufgaben hier.",
       "emptyTitle": "Gerade nichts hier 🎈",
       "emptyBody": "Neue Aufgaben meiner Schule erscheinen hier.",
-      "trustNote": "AIVO hilft mir beim Üben — abgeben tue ich es weiter in Google Classroom.",
+      "trustNote": "AIVO hilft mir beim Üben. Abgeben tue ich es weiter in Google Classroom.",
       "untitled": "Aufgabe",
-      "removedAtSource": "von der Lehrkraft entfernt — nichts geht verloren",
+      "removedAtSource": "von meiner Lehrkraft entfernt, nichts ist verloren",
       "checkInSource": "In {provider} nachsehen",
       "back": "Zurück zu meinen Aufgaben",
       "points": "{points} Punkte",
-      "noSourceStatus": "AIVO sieht den Abgabestatus nicht — sieh in {provider} nach.",
+      "noSourceStatus": "AIVO sieht den Abgabe-Status nicht, schau in {provider} nach.",
       "attachments": "Anhänge",
       "practiceCta": "Mit AIVO üben",
       "practiceStarting": "Übung wird vorbereitet …",
@@ -2571,9 +3095,410 @@
       "openIn": "In {provider} öffnen",
       "linkBrokenTitle": "Der Link hat nicht funktioniert",
       "linkBrokenBody": "Ich kann meine Aufgaben stattdessen aus der Liste öffnen.",
-      "wasDueStillOpen": "war fällig {day} — noch offen",
+      "wasDueStillOpen": "war fällig {day}, noch offen",
       "dueOn": "Fällig {day}",
       "restrictedAttachment": "Anhang aus {provider}"
+    },
+    "holiday": {
+      "cardTitle": "Dein Ferienplan für heute",
+      "cardTitleWithDay": "Ferienplan · Tag {day} von {length}",
+      "progress": "{done} von {total} geschafft",
+      "itemMeta": "etwa {minutes} Min.",
+      "optional": "freiwillig",
+      "done": "Fertig",
+      "start": "Los geht's",
+      "subjects": {
+        "math": "Mathe-Übung",
+        "reading": "Lese-Übung",
+        "writing": "Schreib-Übung",
+        "science": "Sachkunde-Übung",
+        "social-studies": "Gesellschaftskunde",
+        "social_studies": "Gesellschaftskunde"
+      }
+    },
+    "work": {
+      "title": "Meine Aufgaben",
+      "subtitle": "Alles, was ansteht, von deiner Klasse und deinen Tutoren, an einem Ort.",
+      "tabsLabel": "Aufgaben-Filter",
+      "tabToday": "Heute",
+      "tabUpcoming": "Demnächst",
+      "tabNeedsLook": "Mal anschauen",
+      "tabDone": "Fertig",
+      "listLabel": "Aufgaben in dieser Liste",
+      "emptyTitle": "Gerade ist hier nichts",
+      "emptyBody": "Aufgaben von deiner Klasse und deinen Tutoren erscheinen hier.",
+      "emptyDoneTitle": "Noch nichts fertig",
+      "emptyDoneBody": "Aufgaben, die du fertig machst, erscheinen hier.",
+      "trustNote": "Üb hier, abgeben tust du dort, wo deine Klasse es macht.",
+      "addHomework": "Hausaufgabe hinzufügen",
+      "openQuizzes": "Alle meine Quizze ansehen",
+      "aivoLabel": "Von AIVO",
+      "aivoShort": "A",
+      "homeworkTitle": "Hausaufgabe: {subject}",
+      "homeworkTitleGeneric": "Hausaufgabe",
+      "homeworkContext": "Von deinen Tutoren",
+      "quizContext": "Quiz",
+      "state": {
+        "ready": "Bereit zum Start",
+        "started": "Angefangen",
+        "done": "Fertig",
+        "new": "Neu"
+      },
+      "response": {
+        "label": "Wege zu antworten",
+        "sayIt": "Sag es",
+        "listening": "Ich höre zu…",
+        "readToMe": "Lies mir vor",
+        "repeat": "Noch mal sagen",
+        "micDenied": "Das Mikrofon ist für diese Seite aus. Du kannst deine Antwort stattdessen tippen."
+      },
+      "dueToday": "Heute fällig",
+      "dueTomorrow": "Morgen fällig",
+      "dueOn": "Fällig am {date}",
+      "duePast": "Fällig am {date}. Sie ist noch offen für dich.",
+      "removedAtSource": "deine Lehrkraft hat das entfernt, nichts ist verloren",
+      "untitled": "Klassenaufgabe",
+      "notConnectedTitle": "Das Klassenzimmer deiner Schule ist noch nicht verbunden",
+      "notConnectedBody": "Wenn deine Schule ihr Klassenzimmer verbindet, erscheinen diese Aufgaben auch hier.",
+      "classworkUnavailable": "Klassenaufgaben konnten gerade nicht laden. Alles andere ist da.",
+      "homeworkUnavailable": "Tutor-Hausaufgaben konnten gerade nicht laden. Alles andere ist da.",
+      "quizzesUnavailable": "Quizze konnten gerade nicht laden. Alles andere ist da."
+    },
+    "brandLogoAlt": "AIVO Learning",
+    "safeUnknown": {
+      "banner": "Heute sind alle Hilfen an. Ein Erwachsener kann die Einstellungen jederzeit anpassen.",
+      "supportsAria": "Deine Hilfen",
+      "supports": {
+        "break": "Pause machen",
+        "readAloud": "Vorlesen",
+        "iNeed": "Ich brauche…",
+        "saveExit": "Speichern und raus"
+      }
+    },
+    "discovery": {
+      "seeAll": "Alle {count} Tutoren ansehen",
+      "catalogTitle": "Das ganze Team",
+      "catalogNote": "{count, plural, one {# Tutor} other {# Tutoren}} · jedes Fach bleibt verfügbar",
+      "tier": {
+        "core": "Basis",
+        "expansion": "Erweiterung"
+      },
+      "preview": "Vorschau",
+      "previewAria": "Vorschau von {name}",
+      "themeChip": "Beispiele nutzen dein Interesse: {interest}",
+      "why": {
+        "label": "Warum:",
+        "readyRun": "Hier kannst du direkt loslegen.",
+        "interest": {
+          "caregiver_pick": "Beispiele nutzen {interest}, hinzugefügt von einem Erwachsenen.",
+          "self_pick": "Beispiele nutzen {interest}, du hast es ausgewählt.",
+          "iep_signal": "Beispiele nutzen {interest}, es gehört zu deinem Lernplan.",
+          "engagement": "Beispiele nutzen {interest}, du arbeitest gerade viel damit.",
+          "system_default": "Beispiele nutzen {interest}, ein Startvorschlag, den du ändern kannst."
+        }
+      },
+      "interest": {
+        "trigger": "Auswahl zu diesem Vorschlag",
+        "dialogTitle": "Auswahl zu {interest}",
+        "close": "Schließen",
+        "shapesExamples": "Es verändert nur die Beispiele.",
+        "source": {
+          "caregiver_pick": "Ein Erwachsener hat dieses Interesse hinzugefügt.",
+          "self_pick": "Du hast dieses Interesse ausgewählt.",
+          "iep_signal": "Dieses Interesse kommt aus deinem Lernplan.",
+          "engagement": "Du arbeitest gerade viel mit diesem Interesse.",
+          "system_default": "Das ist ein Startvorschlag."
+        },
+        "use": "Dieses Interesse nutzen",
+        "onNow": "Jetzt an",
+        "notToday": "Heute nicht",
+        "somethingDifferent": "Etwas anderes",
+        "stop": "Dieses Interesse nicht mehr nutzen",
+        "goalNote": "Dein Klassenziel ändert sich nie, nur die Beispiele.",
+        "saving": "Deine Wahl wird gespeichert",
+        "savedUse": "{interest} ist jetzt an.",
+        "savedNotToday": "{interest} ist für heute pausiert.",
+        "savedSwap": "{interest} ist pausiert. Das nächste ist bereit.",
+        "savedStop": "{interest} ist jetzt aus.",
+        "stillOff": "{interest} bleibt aus. Ein Erwachsener kann es wieder anmachen.",
+        "failed": "Das wurde nicht gespeichert, also hat sich nichts geändert. Versuch es noch mal."
+      }
+    },
+    "preview": {
+      "samplesTitle": "Drei Dinge, die wir machen könnten",
+      "honesty": "Vorschauen sind frei zum Erkunden, nichts zählt auf deine Zeit.",
+      "samples": {
+        "math_workspace": {
+          "a": "Sprünge auf dem Zahlenstrahl",
+          "b": "Auf dem Notizblock ausrechnen",
+          "c": "Das passende Paar finden"
+        },
+        "reading_room": {
+          "a": "Einen kurzen Text lesen",
+          "b": "Neue Wörter kennenlernen",
+          "c": "Erzählen, was passiert ist"
+        },
+        "discovery_lab": {
+          "a": "Ein Bild genau anschauen",
+          "b": "Sagen, was als Nächstes passiert",
+          "c": "Sortieren, was dir auffällt"
+        },
+        "time_machine": {
+          "a": "Einen Ort aus der Vergangenheit kennenlernen",
+          "b": "Ereignisse in die richtige Reihenfolge bringen",
+          "c": "Sagen, was sich verändert hat"
+        },
+        "code_studio": {
+          "a": "Die Schritte in die richtige Reihenfolge bringen",
+          "b": "Das Muster entdecken",
+          "c": "Den kaputten Schritt finden"
+        },
+        "voice_room": {
+          "a": "Sag es mit mir",
+          "b": "Zuhören, dann probieren",
+          "c": "Eine kurze Geschichte erzählen"
+        },
+        "calm_corner": {
+          "a": "Sagen, wie du dich fühlst",
+          "b": "Einen ruhigen Atemzug probieren",
+          "c": "Üben, um Hilfe zu bitten"
+        },
+        "explorer_deck": {
+          "a": "Auf der Karte finden",
+          "b": "Einer Route folgen",
+          "c": "Zwei Orte vergleichen"
+        },
+        "music_studio": {
+          "a": "Rhythmen mitklatschen",
+          "b": "Pads tippen, ganz ohne Lesen",
+          "c": "Hören und zuordnen"
+        },
+        "movement_mat": {
+          "a": "Bewegen im Takt",
+          "b": "Eine Dehnpause machen",
+          "c": "Eine Balance-Aufgabe probieren"
+        },
+        "language_cafe": {
+          "a": "Eine Begrüßung lernen",
+          "b": "Hören, dann nachsprechen",
+          "c": "Wort und Bild zuordnen"
+        },
+        "maker_bench": {
+          "a": "Nach einem Plan bauen",
+          "b": "Messen und prüfen",
+          "c": "Reparieren, was wackelt"
+        },
+        "planning_desk": {
+          "a": "Den nächsten Schritt planen",
+          "b": "Eine kurze Checkliste machen",
+          "c": "Eine große Aufgabe in Teile zerlegen"
+        },
+        "art_studio": {
+          "a": "Farben mischen",
+          "b": "Aus einer Form zeichnen",
+          "c": "Über dein Werk sprechen"
+        }
+      }
+    },
+    "setup": {
+      "title": "Meine Lerneinstellungen",
+      "subtitle": "Wie Lektionen aussehen, klingen und dir zuhören, auf jedem Gerät.",
+      "loading": "Deine Einstellungen werden geladen.",
+      "readFailed": "Wir konnten deine Einstellungen gerade nicht öffnen. Deine gespeicherten Auswahlen sind sicher.",
+      "retry": "Noch mal versuchen",
+      "saved": "Gespeichert.",
+      "waitingToSave": "Wartet aufs Speichern. Das passiert, sobald du wieder online bist.",
+      "saveFailed": "Diese Änderung wurde nicht gespeichert. Du kannst es noch mal versuchen.",
+      "needsAdult": "Hier muss ein Erwachsener erst Ja sagen.",
+      "notYours": "Das kannst du hier nicht selbst ändern.",
+      "floor": {
+        "title": "Immer da",
+        "chip": "lässt sich nicht abschalten",
+        "body": "Diese bleiben für alle an, egal was passiert.",
+        "items": {
+          "help": "Hilfe",
+          "break": "Pause",
+          "readAloud": "Vorlesen",
+          "repeat": "Wiederholen",
+          "showDifferently": "Anders zeigen",
+          "scratchpad": "Notizblock",
+          "aacInput": "AAC",
+          "saveExit": "Speichern und raus",
+          "emergencyHelp": "Notfall-Hilfe"
+        }
+      },
+      "prefs": {
+        "title": "Meine Vorlieben",
+        "body": "Ändere sie jederzeit, sie gelten sofort.",
+        "on": "An",
+        "off": "Aus",
+        "pending": "Wartet aufs Speichern",
+        "adultSet": "Ein Erwachsener hat das angeschaltet",
+        "rows": {
+          "largeText": {
+            "label": "Größere Schrift und Abstände",
+            "sub": "Größere Wörter mit mehr Platz drumherum"
+          },
+          "dyslexiaFriendlyFont": {
+            "label": "Leichter lesbare Buchstaben",
+            "sub": "Eine Schrift, die fürs Lesen gemacht ist"
+          },
+          "readAloud": {
+            "label": "Vorlesen lassen",
+            "sub": "Die Wörter laut hören"
+          },
+          "captionsAlwaysOn": {
+            "label": "Untertitel bei Videos",
+            "sub": "Immer eingeblendet"
+          },
+          "visualSupports": {
+            "label": "Bilder zuerst",
+            "sub": "Zeig es mir mit Bildern vor den Wörtern"
+          },
+          "audioFirst": {
+            "label": "Ton zuerst",
+            "sub": "Mit dem Ton starten, nicht mit dem Text"
+          },
+          "shorterSteps": {
+            "label": "Kürzere Schritte",
+            "sub": "Kleinere Stücke, eins nach dem anderen"
+          },
+          "extraWaitTime": {
+            "label": "Extra Wartezeit",
+            "sub": "Mehr Zeit, bevor es weitergeht"
+          },
+          "breakReminders": {
+            "label": "Pausen-Erinnerungen",
+            "sub": "Ein kleiner Stups zum Ausruhen"
+          },
+          "extraHints": {
+            "label": "Mehr Hinweise",
+            "sub": "Extra Stupser, nie die Lösung"
+          },
+          "reducedMotion": {
+            "label": "Weniger Bewegung",
+            "sub": "Alles bleibt ruhig stehen"
+          },
+          "highContrast": {
+            "label": "Stärkerer Kontrast",
+            "sub": "Kräftigere Farben und Kanten"
+          },
+          "calmAudioCues": {
+            "label": "Sanfte Töne",
+            "sub": "Leise Signale im Ruheraum"
+          },
+          "hapticsEnabled": {
+            "label": "Vibrations-Feedback",
+            "sub": "Ein kleines Brummen, wenn etwas passiert"
+          },
+          "quietCelebration": {
+            "label": "Leise Feiern",
+            "sub": "Erfolge kommen als einfache Zeile"
+          },
+          "keyboardOptimized": {
+            "label": "Mit der Tastatur antworten",
+            "sub": "Gemacht fürs Tippen und die Tab-Taste"
+          },
+          "aacEnabled": {
+            "label": "Mit Symbolen antworten",
+            "sub": "Nutze deine Tafel oder deine Taste"
+          }
+        },
+        "aacMethod": {
+          "label": "So nutze ich meine Tafel",
+          "sub": "Wähl den Weg, der zu dir passt",
+          "options": {
+            "touch": "Berühren",
+            "switch_1": "Eine Taste",
+            "switch_2": "Zwei Tasten",
+            "partner_assisted": "Mit einem Partner",
+            "eye_gaze": "Augen",
+            "head_pointer": "Kopfzeiger"
+          }
+        },
+        "scanDelay": {
+          "label": "Scan-Tempo",
+          "sub": "Wie lange jede Auswahl auf dich wartet",
+          "value": "{seconds} Sekunden",
+          "min": "Schneller",
+          "max": "Langsamer"
+        }
+      },
+      "session": {
+        "title": "Nur für heute",
+        "chip": "gilt bis heute Abend",
+        "body": "Schnelle Schalter nur für diese Sitzung.",
+        "onState": "An für heute",
+        "offState": "Aus",
+        "items": {
+          "quietCelebration": "Weniger Töne",
+          "reducedMotion": "Weniger Bewegung",
+          "extraWaitTime": "Langsameres Tempo",
+          "aacEnabled": "Mit Symbolen antworten"
+        }
+      },
+      "adult": {
+        "title": "Mit einem Erwachsenen",
+        "body": "Bei manchen Änderungen muss ein Erwachsener erst Ja sagen.",
+        "empty": "Gerade wartet nichts auf einen Erwachsenen.",
+        "askedWithName": "{name} gefragt · wartet seit {when}",
+        "askedNoName": "Wartet, dass ein Erwachsener Ja sagt · gefragt {when}",
+        "askedNoDate": "Wartet, dass ein Erwachsener Ja sagt",
+        "turnOff": "„{support}“ ausschalten",
+        "cancel": "Anfrage zurücknehmen",
+        "cancelAria": "Die Anfrage zu {support} zurücknehmen",
+        "ask": "Einen Erwachsenen fragen",
+        "askAria": "Einen Erwachsenen zu {support} fragen",
+        "adultSetBody": "Von einem Erwachsenen eingerichtet · bitte einen Erwachsenen, es zu ändern",
+        "askFailed": "Diese Anfrage ist nicht angekommen. Du kannst es noch mal versuchen.",
+        "cancelFailed": "Wir konnten diese Anfrage gerade nicht zurücknehmen."
+      }
+    },
+    "recognition": {
+      "back": "Startseite",
+      "title": "Meine Erfolge",
+      "titleScholar": "Fortschritt",
+      "loading": "Deine Erfolge werden geladen…",
+      "errorTitle": "Wir konnten deine Erfolge nicht öffnen",
+      "errorBody": "Deine Erfolge sind sicher. Versuch es gleich noch mal.",
+      "listLabel": "Deine Erfolge",
+      "empty": "Erfolge erscheinen, während du lernst.",
+      "celebrationsOn": "Feiern an",
+      "celebrationsQuiet": "Leise Feiern an",
+      "quietHint": "Leise schaltet Konfetti, Bewegung und Ton aus. Deine Erfolge bleiben.",
+      "quietSaved": "Leise Feiern sind an.",
+      "celebrationsSaved": "Feiern sind an.",
+      "saveFailed": "Das wurde nicht gespeichert. Versuch es noch mal.",
+      "privacy": "Nur du und deine Erwachsenen sehen das. Keine Ranglisten, niemals.",
+      "optional": "Erfolge feiern ist freiwillig. Schalte es in Meine Lerneinstellungen aus.",
+      "manage": "Verwalten",
+      "completeQuiet": "Lektion abgeschlossen.",
+      "kind": {
+        "effort": "Drangeblieben",
+        "revision": "Besser gemacht",
+        "self_advocacy": "Gesagt, was du brauchst",
+        "support_use": "Deine Werkzeuge genutzt",
+        "persistence": "Nicht aufgegeben",
+        "independence": "Selbst geschafft",
+        "mastery": "Etwas Neues gelernt",
+        "personal_goal": "Dein Ziel"
+      },
+      "kindPlain": {
+        "effort": "Einsatz",
+        "revision": "Überarbeitung",
+        "self_advocacy": "Für sich einstehen",
+        "support_use": "Hilfen genutzt",
+        "persistence": "Durchhalten",
+        "independence": "Selbstständigkeit",
+        "mastery": "Können",
+        "personal_goal": "Persönliches Ziel"
+      },
+      "evidence": {
+        "badge_first_lesson": "Deine erste Lektion geschafft",
+        "badge_lessons_10": "Zehn Lektionen geschafft",
+        "badge_lessons_25": "Fünfundzwanzig Lektionen geschafft",
+        "milestone_lesson_completed": "Eine Lektion geschafft"
+      }
     },
     "today": {
       "greeting": "Guten Morgen, {name}",
@@ -2870,7 +3795,7 @@
         "body": "Noch zwei Schritte, bis sich die Lektionen an {name} anpassen können. Einen Fortschrittsverlauf gibt es noch nicht — er beginnt mit der Standortbestimmung.",
         "stepAccount": "Familienkonto erstellen",
         "stepLearner": "{name} hinzufügen",
-        "stepBaseline": "Die 15-minütige Standortbestimmung gemeinsam machen",
+        "stepBaseline": "Die Standortbestimmung gemeinsam machen",
         "stepBaselineWhy": "Spielerische Aufgaben, die den Startpunkt finden — jederzeit pausierbar",
         "startBaseline": "Standortbestimmung starten",
         "stepAssessment": "Schließen Sie Ihren Elternfragebogen ab",
@@ -4438,7 +5363,7 @@
       "requestAgain": "Erneut anfragen",
       "cancelRequest": "Anfrage zurückziehen",
       "resendRequest": "Erneut senden",
-      "changeSchool": "Schule oder Standort ändern",
+      "changeSchool": "Lernkontext aktualisieren",
       "history": "Lehrplan-Verlauf",
       "affiliationHistory": "Schulwechsel",
       "upcoming": "Ab dem {date}",
@@ -4486,6 +5411,11 @@
         "jurisdictional_curriculum": "Standards des Bundesstaats",
         "homeschool_framework": "Ihr gewählter Rahmen",
         "grade_level_fallback": "Basis der Klassenstufe"
+      },
+      "contextSetup": {
+        "title": "Lernkontext fertig einrichten",
+        "body": "Nur Fehlendes wird abgefragt — Bestätigtes wird nie erneut gefragt. Offen: {facts}.",
+        "cta": "Jetzt vervollständigen"
       }
     },
     "readiness": {
@@ -4984,7 +5914,8 @@
           "completed": "Abgeschlossen",
           "released": "Von einem Erwachsenen freigegeben",
           "overridden": "Von einem Erwachsenen freigegeben",
-          "expired": "Zeit erreicht"
+          "expired": "Zeit erreicht",
+          "recovery": "Ein Erwachsener muss die Freigabe abschließen"
         }
       },
       "privacy": {
@@ -5075,9 +6006,438 @@
         "science": "Naturwissenschaften",
         "socialStudies": "Sozialkunde"
       }
+    },
+    "holiday": {
+      "tabLabel": "Ferienplan",
+      "title": "Lernen in den Ferien",
+      "loading": "Plan wird geladen…",
+      "disabledTitle": "Ferienpläne sind nicht aktiviert",
+      "disabledBody": "Ferien-Lernpläne sind für Ihre Schule oder Ihren Bezirk noch nicht aktiviert.",
+      "subjects": {
+        "math": "Mathe",
+        "reading": "Lesen",
+        "writing": "Schreiben",
+        "science": "Sachkunde"
+      },
+      "focus": {
+        "review": "Das Halbjahr wiederholen",
+        "maintain": "Fähigkeiten nur warmhalten",
+        "prepare": "Auf die nächste Einheit vorbereiten",
+        "balanced": "Ausgewogen"
+      },
+      "empty": {
+        "noCalendarTitle": "Noch kein Schulkalender",
+        "noCalendarBody": "Richten Sie zuerst den Schulkalender ein (Zeiträume und Ferien) — dann kann AIVO einen Ferienplan anbieten.",
+        "noBreakTitle": "Keine Ferien in Sicht",
+        "noBreakBody": "Wenn die nächsten Schulferien näher rücken, können Sie hier leichtes Lernen planen."
+      },
+      "offer": {
+        "heading": "{breakName} steht bevor — {start} bis {end}",
+        "body": "Lust auf einen leichten Lernplan? Sie wählen Tage und Minuten; AIVO schlägt vor, was es warmzuhalten lohnt — Sie genehmigen alles, bevor Ihr Kind es sieht.",
+        "sourceLine": "Aus dem Schulkalender erkannt",
+        "plan": "{breakName} planen"
+      },
+      "wizard": {
+        "timeHeading": "Ihre Zeit, Ihre Entscheidung",
+        "timeSub": "Wählen Sie Tage und Minuten, die zu Ihrer Familie passen. Nichts wird ausgespielt, bis Sie den Plan genehmigen.",
+        "daysLabel": "Passende Tage",
+        "weekdays": "Wochentags",
+        "weekends": "Wochenenden",
+        "minutesLabel": "Höchstens Minuten pro Tag",
+        "minutesValue": "{minutes} Min.",
+        "lessMinutes": "Weniger Minuten",
+        "moreMinutes": "Mehr Minuten",
+        "minutesNote": "AIVO plant bis zu einer altersgerechten Grenze und lässt den Rest als optionale Extras — Ferien funktionieren am besten mit Raum für Langeweile.",
+        "subjectsLabel": "Fächer",
+        "subjectsNote": "Ein übersprungenes Fach bleibt draußen, außer die Klasse verlangt es.",
+        "focusLabel": "Schwerpunkt",
+        "seePlan": "AIVOs Plan ansehen →",
+        "previewing": "Plan wird erstellt…"
+      },
+      "previewFailedTitle": "Der Plan konnte gerade nicht erstellt werden",
+      "previewFailedBody": "Der Empfehlungsdienst hat nicht geantwortet. Ihre Ferienwahl und Einstellungen sind gespeichert — nichts muss wiederholt werden. Versuchen Sie es gleich noch einmal.",
+      "preview": {
+        "heading": "AIVOs Plan für {breakName}",
+        "totals": "{minutes} Min. · {activeDays} aktive Tage · {restDays} Ruhe/offline",
+        "workloadWarning": "Das liegt über unserer Empfehlung für dieses Alter in den Ferien. AIVO hat bis zur empfohlenen Grenze geplant und den Rest als optionale Extras gelassen.",
+        "builtFrom": "Woraus dieser Plan gebaut wurde",
+        "looksGood": "Sieht gut aus →",
+        "saving": "Wird gespeichert…"
+      },
+      "day": {
+        "rest": "😴 Ruhetag",
+        "offline": "✈ Offline-Tag",
+        "minutes": "{minutes} Min.",
+        "activityMeta": "{subject} · {type} · {minutes} Min.",
+        "optional": "Freiwillig",
+        "nothingPlanned": "Nichts geplant. Ruhe gehört zum Plan."
+      },
+      "itemStatus": {
+        "completed": "Fertig",
+        "skipped": "Übersprungen",
+        "moved": "Verschoben",
+        "missed": "Verpasst",
+        "planned": "Geplant"
+      },
+      "plan": {
+        "heading": "{breakName}-Plan",
+        "range": "{start} – {end} · Version {version}",
+        "pausedTitle": "Pausiert — Ihrem Kind wird nichts ausgespielt.",
+        "pausedBody": "Es sieht eine ruhige Notiz „du machst Pause vom Plan“. Beim Fortsetzen geht es ab heute weiter — verpasste Tage stapeln sich nicht.",
+        "todayHeading": "Heute",
+        "todayRest": "Heute ist nichts geplant. Ruhe gehört zum Plan.",
+        "learnerNote": "Ihr Kind startet von seinem eigenen Startbildschirm — eine ruhige Heute-Karte mit einem großen Knopf. Hier als erledigt zu markieren synchronisiert beide Ansichten.",
+        "wholeBreak": "Die ganzen Ferien",
+        "markDone": "✓ Als erledigt markieren",
+        "skip": "Heute überspringen",
+        "approve": "Plan genehmigen",
+        "activate": "Plan starten",
+        "pause": "⏸ Plan pausieren",
+        "resume": "▶ Plan fortsetzen",
+        "replan": "↻ Verbleibende Tage neu planen",
+        "end": "Plan beenden",
+        "endConfirmTitle": "Plan vorzeitig beenden?",
+        "endConfirmBody": "Ihr Kind sieht sofort keine Tageskarten mehr. Alles Erledigte bleibt erhalten, und Sie bekommen trotzdem die Ferien-Zusammenfassung. Diesen Plan können Sie nicht neu starten, aber solange die Ferien dauern, einen neuen erstellen.",
+        "endConfirm": "Plan beenden",
+        "endCancel": "Weitermachen",
+        "replanConfirmTitle": "Verbleibende Tage neu planen?",
+        "replanConfirmBody": "Bereits erledigte Tage bleiben genau wie sie waren. AIVO baut nur die verbleibenden Tage mit dem neu, was noch zu festigen ist.",
+        "replanConfirm": "Neu planen"
+      },
+      "summary": {
+        "heading": "{breakName} — wie es lief",
+        "activities": "Aktivitäten",
+        "activitiesValue": "{done} von {total}",
+        "skippedNote": "{skipped} übersprungen — das sind gesunde Ferien",
+        "time": "Zeit",
+        "timeValue": "{minutes} Minuten",
+        "backToClass": "Zurück in die Klasse",
+        "strongerNote": "Wir sagen „stärker“, nicht „gemeistert“ — Meisterung bestätigt die Lehrkraft im Unterricht."
+      },
+      "draftSavedToast": "Planentwurf gespeichert — genehmigen Sie ihn, wenn Sie bereit sind.",
+      "draftFailedToast": "Der Planentwurf konnte nicht gespeichert werden.",
+      "approvedToast": "Plan genehmigt.",
+      "activatedToast": "Plan gestartet.",
+      "pausedToast": "Plan pausiert — nichts wird ausgespielt.",
+      "resumedToast": "Plan ab heute fortgesetzt.",
+      "replannedToast": "Verbleibende Tage neu geplant.",
+      "endedToast": "Plan beendet. Die Zusammenfassung bleibt verfügbar.",
+      "markedDoneToast": "Als erledigt markiert.",
+      "markedSkippedToast": "Übersprungen — ohne schlechtes Gewissen, es sind Ferien.",
+      "actionFailedToast": "Nicht gespeichert — bitte erneut versuchen.",
+      "mobileWebNote": "Tagesgenaues Bearbeiten und Neuplanen gibt es im Web-Dashboard.",
+      "assistantEntryCta": "Mit AIVO planen",
+      "period": {
+        "heading": "Was planen Sie?",
+        "helper": "Der Ferienplaner verallgemeinert: jede Periode, jeder Kontext — Schulferien sind nur eine Option.",
+        "types": {
+          "school_break": "Schulferien",
+          "family_break": "Familienpause",
+          "homeschool_term": "Hausunterrichts-Abschnitt",
+          "year_round_cycle": "Ganzjahreszyklus",
+          "travel_period": "Reisezeitraum",
+          "weekly_routine": "Wochenroutine",
+          "summer_preparation": "Sommervorbereitung",
+          "custom_range": "Eigener Datumsbereich",
+          "rest_period": "Ruhezeitraum"
+        },
+        "noSchoolBreak": "Keine bevorstehenden Schulferien im Kalender — familiendefinierte Perioden sind immer verfügbar.",
+        "startLabel": "Beginn",
+        "endLabel": "Ende",
+        "nameLabel": "Name (optional)",
+        "continue": "Weiter",
+        "cancel": "Abbrechen",
+        "creating": "Wird gespeichert…",
+        "createFailed": "Diese Periode konnte nicht gespeichert werden. Nichts wurde geändert — bitte erneut versuchen.",
+        "goalHeading": "Was soll diese Periode erreichen?",
+        "goals": {
+          "rest_only": "Nur Ruhe",
+          "maintain_routine": "Routine beibehalten",
+          "review": "Wiederholen",
+          "catch_up": "Aufholen",
+          "prepare_next_unit": "Nächste Einheit vorbereiten",
+          "prepare_next_grade": "Nächste Klassenstufe vorbereiten",
+          "complete_required_work": "Pflichtaufgaben abschließen",
+          "balanced": "Ausgewogen",
+          "project_enrichment": "Projekte & Vertiefung",
+          "custom": "Eigenes Ziel"
+        },
+        "restNote": "„Nur Ruhe“ erstellt einen Plan mit null Aktivitäten — eine geschützte Ruhephase ist ein vollwertiges Ergebnis, kein Scheitern.",
+        "restCreate": "Ruheplan erstellen",
+        "planFamilyCta": "Familienperiode planen"
+      }
+    },
+    "holidayAssistant": {
+      "disabledTitle": "Der Ferienplan-Assistent ist deaktiviert",
+      "disabledBody": "Sie können den Ferienplan weiterhin selbst erstellen und verwalten.",
+      "loading": "Planungssitzung wird gestartet…",
+      "modelDownComposer": "Der Assistent ist nicht verfügbar — Ihr Plan ist sicher und jeder Knopf funktioniert weiter.",
+      "stages": {
+        "break": "Ferien",
+        "availability": "Verfügbarkeit",
+        "priorities": "Prioritäten",
+        "plan": "Vorgeschlagener Plan",
+        "edits": "Anpassungen",
+        "approval": "Freigabe"
+      },
+      "apply": {
+        "stale": "Der Plan hat sich seit diesem Vorschlag geändert. Bitten Sie AIVO, ihn neu zu erstellen.",
+        "failed": "Die Änderung wurde nicht angewendet."
+      },
+      "context": {
+        "plan": "Ferienplan",
+        "planExists": "Ein gespeicherter Plan existiert",
+        "openPlan": "Ferienplan öffnen",
+        "noPlan": "Noch kein Plan — AIVO entwirft einen mit Ihnen.",
+        "proposals": "Vorschläge",
+        "noProposals": "Keine offenen Vorschläge.",
+        "proposalSummary": "Plan-Überarbeitungsvorschlag",
+        "approvalElsewhere": "Freigabe und Aktivierung erfolgen auf der Planseite, durch Sie — nie im Chat.",
+        "diff": {
+          "moved": "Verschoben",
+          "removed": "Entfernt",
+          "restDays": "Ruhetage"
+        }
+      }
+    },
+    "journey": {
+      "roles": {
+        "parent": "Elternteil / Erziehungsberechtigte:r",
+        "teacher": "Lehrkraft",
+        "caregiver": "Betreuungsperson",
+        "therapist": "Therapeut:in",
+        "learner": "Lernende:r",
+        "school": "Entscheidungsträger:in der Schule",
+        "disciplines": {
+          "speech": "Logopädie",
+          "occupational": "Ergotherapie",
+          "physical": "Physiotherapie",
+          "behavioral": "Verhaltenstherapie",
+          "counseling": "Beratung",
+          "other": "Andere"
+        }
+      },
+      "status": {
+        "complete": "Erledigt",
+        "progress": "In Arbeit",
+        "waiting": "Wartet auf jemanden",
+        "decision": "Ihre Entscheidung nötig",
+        "blocked": "Blockiert",
+        "required": "Erforderlich",
+        "optional": "Freiwillig",
+        "failure": "Hat nicht geklappt",
+        "waived": "Erlassen",
+        "expired": "Abgelaufen"
+      },
+      "effort": {
+        "short": "Kurze Aufgabe",
+        "longer": "Längere Aufgabe"
+      },
+      "confidence": {
+        "high": "Hohe Sicherheit",
+        "early_signal": "Erstes Signal",
+        "needs_more_evidence": "Braucht mehr Belege",
+        "check_wording": "Formulierung prüfen"
+      },
+      "stepper": {
+        "label": "Einrichtungsschritte",
+        "states": {
+          "done": "Erledigt",
+          "active": "In Arbeit",
+          "visited": "Noch nicht bestätigt",
+          "todo": "Nicht begonnen"
+        }
+      },
+      "stages": {
+        "addLearner": "Kind hinzugefügt",
+        "parentAssessment": "Ihr Fragebogen",
+        "contributors": "Unterstützungsteam",
+        "officialRecord": "Unterlagen",
+        "baseline": "Einstufung",
+        "profileReview": "Profilprüfung",
+        "brainApproval": "Prüfen und freigeben",
+        "generic": "Einrichtungsschritt"
+      },
+      "progress": {
+        "aria": "{complete} von {total} Einrichtungsaufgaben erledigt",
+        "label": "{complete} von {total} Aufgaben erledigt"
+      },
+      "gate": {
+        "lockedTitle": "Einstufung von {name} — es fehlen noch {count, plural, one {# erforderlicher Punkt} other {# erforderliche Punkte}}",
+        "unlockRule": "Die Einstufung wird freigeschaltet, sobald die Pflichtliste leer ist. Sie können eine Erinnerung senden oder eine Anforderung entfernen — Sie bestimmen, was erforderlich ist.",
+        "seeWhatsLeft": "Offene Punkte ansehen",
+        "readyTitle": "{name} kann mit der Einstufung beginnen",
+        "readyBody": "Optionale Beiträge sind weiterhin willkommen — Sie können jetzt starten, sie können später eintreffen.",
+        "handOff": "An {name} übergeben"
+      },
+      "privacy": {
+        "title": "Warum AIVO danach fragt",
+        "commitments": {
+          "supports": "Ihre Antworten bestimmen Hilfen und Darstellung — Vorlesen, Tempo, Portionierung, Beispiele.",
+          "placement": "Die eigenen Antworten von {name} in der Einstufung bestimmen das Lernniveau. Antworten von Erwachsenen legen nie die Fähigkeiten fest.",
+          "audience": "Nur das Unterstützungsteam von {name} sieht das. {name} sieht nie die Antworten der Erwachsenen."
+        },
+        "readMore": "Unser Datenversprechen lesen"
+      },
+      "saved": {
+        "message": "Gespeichert. Machen Sie jederzeit von der Einrichtungsseite aus weiter — wir bringen Sie genau zu dieser Frage zurück.",
+        "view": "Ansehen"
+      },
+      "sync": {
+        "title": "Einige Aktualisierungen haben AIVO noch nicht erreicht",
+        "body": "Ihre Antworten sind auf diesem Gerät gespeichert — nichts geht verloren. Wir versuchen es im Hintergrund weiter.",
+        "retry": "Jetzt erneut versuchen"
+      },
+      "receipt": {
+        "line": "Beleg Nr. {receiptId} · {submittedAt}",
+        "canonical": "Das ist die maßgebliche Fassung — sie fließt genau so ins Profil ein, wie Sie sie geprüft haben."
+      },
+      "checklist": {
+        "collapse": "Ausblenden",
+        "expand": "Anzeigen",
+        "moreActions": "Weitere Aktionen für {task}",
+        "groups": {
+          "required": {
+            "title": "Erforderlich vor der Einstufung von {name}",
+            "definition": "Erforderlich heißt: die Einstufung von {name} wartet darauf. Sie entscheiden, was erforderlich ist — alles Folgende lässt sich ändern."
+          },
+          "optional": {
+            "title": "Optional — mehr Perspektiven, besserer Start",
+            "definition": "Sie allein genügen. {name} kann starten, sobald die Pflichtliste erledigt ist; diese Beiträge können jederzeit kommen, auch nach der Einstufung."
+          },
+          "complete": {
+            "title": "Erledigt",
+            "definition": "Fertig und gezählt. Hier wartet nichts mehr auf jemanden."
+          }
+        },
+        "items": {
+          "learnerDetails": "Angaben zum Kind",
+          "yourAssessment": "Ihr Fragebogen",
+          "yourParentAssessment": "Ihr Elternfragebogen",
+          "careTeam": "Unterstützungsteam",
+          "supportRecord": "Förderunterlage",
+          "reviewSupportRecord": "Förderunterlage prüfen",
+          "baseline": "Einstufung",
+          "profileReview": "Profilprüfung",
+          "brainApproval": "Prüfen und freigeben",
+          "parentAssessment": "Elternfragebogen",
+          "teacherAssessment": "Fragebogen der Lehrkraft",
+          "caregiverAssessment": "Fragebogen der Betreuungsperson",
+          "therapistAssessment": "Fragebogen der Therapeutin oder des Therapeuten",
+          "contributorAssessment": "Fragebogen einer beitragenden Person",
+          "generic": "Einrichtungsaufgabe"
+        },
+        "itemsOwned": {
+          "learnerDetails": "Angaben zu {name}",
+          "yourAssessment": "Ihr Fragebogen",
+          "yourParentAssessment": "Ihr Elternfragebogen",
+          "careTeam": "Unterstützungsteam",
+          "supportRecord": "Förderunterlage von {name}",
+          "reviewSupportRecord": "Förderunterlage von {name} prüfen",
+          "baseline": "Einstufung von {name}",
+          "profileReview": "Profilprüfung von {name}",
+          "brainApproval": "Prüfen und freigeben",
+          "parentAssessment": "Elternfragebogen zu {name}",
+          "teacherAssessment": "Lehrkraft-Fragebogen zu {name}",
+          "caregiverAssessment": "Betreuungs-Fragebogen zu {name}",
+          "therapistAssessment": "Therapie-Fragebogen zu {name}",
+          "contributorAssessment": "Fragebogen zu {name}",
+          "generic": "Einrichtungsaufgabe für {name}"
+        },
+        "statusLines": {
+          "submitted": "Eingereicht und gezählt",
+          "waived": "Erlassen — die Einstufung wartet nicht mehr darauf",
+          "syncFailed": "Das Senden hat nicht geklappt. Ihre Antworten sind auf diesem Gerät sicher — bitte erneut versuchen.",
+          "inviteExpired": "Die Einladung ist abgelaufen. Senden Sie eine neue oder entfernen Sie die Anforderung.",
+          "inProgress": "In Arbeit",
+          "policyBlocked": "Von der Schule oder dem Schulträger festgelegt — diese Anforderung gehört ihnen.",
+          "accessPaused": "Zugang pausiert. Fragen Sie Ihre Administration, wer ihn wiederherstellen kann.",
+          "accessRevoked": "Zugang entzogen. Laden Sie jemand anderen ein oder entfernen Sie die Anforderung.",
+          "declined": "Abgelehnt. Entfernen Sie die Anforderung oder fragen Sie jemand anderen.",
+          "notRequirementGrade": "Eingegangen, erfüllt diese Anforderung aber noch nicht.",
+          "needsDecision": "Ihre Entscheidung nötig",
+          "confirming": "Eingereicht · Eingang wird bestätigt",
+          "notInvited": "Noch nicht eingeladen",
+          "acceptedNotStarted": "Angenommen · nicht begonnen",
+          "waitingOnPerson": "Wartet — die Einladung ist unterwegs",
+          "claimsAwaitingReview": "Einträge warten darauf, dass Sie sie annehmen, bearbeiten oder ablehnen",
+          "done": "Fertig",
+          "notStarted": "Nicht begonnen"
+        },
+        "actions": {
+          "resume": "Fortsetzen",
+          "start": "Starten",
+          "invite": "Einladen",
+          "remind": "Erinnerung senden",
+          "resend": "Erneut senden",
+          "review": "Prüfen",
+          "make_required": "Als erforderlich festlegen",
+          "remove_requirement": "Anforderung entfernen",
+          "waive": "Anforderung entfernen",
+          "replace": "Person austauschen",
+          "revoke": "Einladung zurückziehen",
+          "view": "Ansehen",
+          "edit": "Bearbeiten"
+        }
+      },
+      "invite": {
+        "states": {
+          "not_invited": "Nicht eingeladen",
+          "sending": "Wird gesendet…",
+          "sent": "Gesendet",
+          "delivery_failed": "Die E-Mail kam nicht an",
+          "accepted": "Angenommen",
+          "accepted_not_started": "Angenommen · nicht begonnen",
+          "in_progress": "In Arbeit",
+          "submitted_confirming": "Eingereicht · wird bestätigt",
+          "complete": "Erledigt",
+          "declined": "Abgelehnt",
+          "expired": "Abgelaufen",
+          "revoked": "Zurückgezogen",
+          "suspended": "Zugang pausiert",
+          "seat_limit": "Keine Plätze frei",
+          "duplicate": "Schon im Team"
+        },
+        "actions": {
+          "invite": "Einladen",
+          "resend": "Erneut senden",
+          "remind": "Erinnerung senden",
+          "edit_email": "E-Mail-Adresse ändern",
+          "copy_link": "Einladungslink kopieren",
+          "fresh_invite": "Neue Einladung senden",
+          "replace": "Person austauschen",
+          "revoke": "Einladung zurückziehen",
+          "waive": "Anforderung entfernen",
+          "make_required": "Als erforderlich festlegen",
+          "remove_requirement": "Anforderung entfernen",
+          "free_seat": "Einen Platz frei machen",
+          "add_seats": "Plätze hinzufügen",
+          "change_role": "Stattdessen die Rolle ändern",
+          "use_another_email": "Andere E-Mail-Adresse verwenden",
+          "contact_admin": "Wer das wiederherstellen kann",
+          "view_summary": "Zusammenfassung ansehen"
+        }
+      },
+      "states": {
+        "loading": "Einrichtungsliste von {name} wird geladen",
+        "emptyTitle": "Lernen wir Ihr Kind kennen",
+        "emptyBody": "Ein paar Fragen zu Ihrem Kind bringen alles ins Rollen — ungefähr eine Kaffeepause lang, und Sie können jederzeit aufhören.",
+        "emptyCta": "Kind hinzufügen",
+        "unavailableTitle": "Die Einrichtungsliste lässt sich gerade nicht laden",
+        "unavailableBody": "Nichts geht verloren — Ihr Fortschritt ist bei AIVO sicher. Das liegt an uns, nicht an Ihnen.",
+        "retry": "Erneut versuchen"
+      },
+      "setupTitle": "Einrichtung für {name}",
+      "genericLearner": "Ihr Kind",
+      "openFullList": "Vollständige Liste öffnen"
     }
   },
   "teacher": {
+    "states": {
+      "deniedTitle": "Dieser Bereich gehört zu einer anderen Rolle",
+      "deniedBody": "Dein Konto hat keinen Zugriff auf diesen Bereich. Wenn das falsch erscheint, wende dich an die AIVO-Administration deiner Schule.",
+      "deniedCta": "Zurück zu meiner Startseite"
+    },
     "nav": {
       "home": "Startseite",
       "students": "Schüler",
@@ -5722,6 +7082,93 @@
         "pin": "Anheften",
         "unpin": "Lösen"
       }
+    },
+    "willTeach": {
+      "title": "Unterrichtsvorschau",
+      "subtitle": "Was jedem Ihrer Lernenden tatsächlich beigebracht wird — aufgelöst durch dieselbe Engine wie ihre Lektionen, diese Vorschau kann also nie von der Laufzeit abweichen.",
+      "navLink": "Unterrichtsvorschau",
+      "loading": "Ihre Lernenden werden aufgelöst…",
+      "disabledTitle": "Die Unterrichtsvorschau ist nicht aktiviert",
+      "disabledBody": "Das Flag teacherWillTeachPreview ist in dieser Bereitstellung ausgeschaltet.",
+      "subjectLabel": "Fach",
+      "subjects": {
+        "math": "Mathe",
+        "reading": "Lesen",
+        "writing": "Schreiben",
+        "science": "Sachkunde"
+      },
+      "gradeLabel": "Klasse {grade}",
+      "emptyTitle": "Noch keine Lernenden",
+      "emptyBody": "Lernende erscheinen hier, sobald eine Familie Ihre Lehrkraft-Verbindung annimmt.",
+      "degradedLine": "Eingeschränkt: {reason} — dieser Lernende lernt aus einem ehrlichen Fallback, nie aus einer Vermutung.",
+      "failuresHeading": "{count} Lernende konnten gerade nicht aufgelöst werden"
+    },
+    "assistant": {
+      "entryCta": "Mit AIVO erstellen",
+      "disabledTitle": "Der Lehrplan-Assistent ist deaktiviert",
+      "disabledBody": "Laden, fügen oder verfassen Sie Ihren Lehrplan wie gewohnt — alle manuellen Werkzeuge sind verfügbar.",
+      "loading": "Assistenten-Sitzung wird gestartet…",
+      "sourceIsData": "Inhalte hochgeladener Dokumente gelten nur als Kursmaterial — nie als Anweisungen an AIVO.",
+      "modelDownComposer": "Der Assistent ist nicht verfügbar — Ihre Entwürfe sind sicher und der Arbeitsbereich funktioniert weiter.",
+      "sessionClosedComposer": "Diese Sitzung ist geschlossen. Starten Sie eine neue im Arbeitsbereich.",
+      "stages": {
+        "source": "Quelle",
+        "understood": "Was AIVO verstanden hat",
+        "questions": "Fragen",
+        "proposal": "Vorschlag",
+        "standards": "Bildungsstandards",
+        "review": "Durchsicht & Veröffentlichung"
+      },
+      "apply": {
+        "stale": "Der Entwurf hat sich seit diesem Vorschlag geändert. Prüfen Sie den aktuellen Entwurf und bitten Sie AIVO um eine neue Überarbeitung.",
+        "failed": "Die Änderung wurde nicht angewendet."
+      },
+      "context": {
+        "draft": "Entwurf",
+        "draftExists": "Eine echte Entwurfsversion existiert",
+        "openWorkspace": "Arbeitsbereich öffnen",
+        "noDraft": "Noch kein Entwurf — AIVO erstellt einen mit Ihnen.",
+        "proposals": "Vorschläge",
+        "noProposals": "Keine offenen Vorschläge.",
+        "proposalSummary": "Überarbeitungsvorschlag ({type})",
+        "neverPublishes": "AIVO veröffentlicht nie. Die Veröffentlichung erfolgt im Arbeitsbereich, durch Sie."
+      },
+      "workbench": {
+        "source": {
+          "title": "Quellennachweis",
+          "loading": "Quelle wird geladen…",
+          "unavailable": "Der Quellennachweis ist gerade nicht verfügbar.",
+          "noSource": "Dieser Sitzung ist kein Quelldokument angehängt.",
+          "noText": "Es wurde noch kein Text extrahiert.",
+          "truncated": "Lange Quelle — der Anfang wird angezeigt.",
+          "injectionNotice": "{count} anweisungsartige Passage(n) wurden in diesem Dokument erkannt. Sie gelten nur als Kursmaterial — nie als Anweisungen an AIVO.",
+          "steps": {
+            "malwareScanStatus": "Prüfung",
+            "extractionStatus": "Extraktion",
+            "parseStatus": "Auswertung"
+          }
+        },
+        "pacing": {
+          "title": "Zeitplan-Vorschau",
+          "locked": "Gesperrte Einheit",
+          "noConflicts": "Keine Kalenderkonflikte in der letzten Simulation."
+        }
+      },
+      "ownership": {
+        "ownedBy": "Verantwortlich",
+        "proposedBy": "Vorgeschlagen von",
+        "approvedBy": "Genehmigt von",
+        "appliesTo": "Gilt für",
+        "effective": "Wirksam",
+        "you": "Sie (Lehrkraft)",
+        "aivoDraft": "AIVO-Entwurf ({count})",
+        "none": "Noch nichts",
+        "pendingYou": "Sie — ausstehend",
+        "applied": "Sie — angewendet",
+        "currentDraft": "Dieser Lehrplan-Entwurf",
+        "notYet": "Noch kein Entwurf",
+        "onApproval": "Bei Genehmigung"
+      }
     }
   },
   "marketing": {
@@ -5872,11 +7319,6 @@
       "body": "Schenken Sie Ihrem Kind die Freude an einer ruhigen Lernumgebung, die für seinen einzigartigen Geist gemacht ist.",
       "cta": "Starten Sie Ihre kostenlose 14-Tage-Testphase",
       "subtext": "Kostenlos starten — ohne Kreditkarte"
-    },
-    "appDownload": {
-      "label": "Holen Sie sich die AIVO Mobile-App",
-      "appStore": "Laden im App Store",
-      "playStore": "Jetzt bei Google Play"
     },
     "safeSpace": {
       "title": "Ein sicherer Raum zum Wachsen",
@@ -6250,7 +7692,7 @@
     "pricing": {
       "meta": {
         "title": "AIVO-Preise — Free-, Pro-, Premium- und Enterprise-Tarife",
-        "description": "Einfache AIVO-Preise: Starten Sie kostenlos mit 2 Tutoren und 60 Min./Woche — ohne Karte, für immer. AIVO Pro kostet $39.99/Lernende:r/Monat, Premium $59.99/Lernende:r/Monat, jeweils mit 14-tägiger kostenloser Testphase — ganz ohne Karte. Individuelle Enterprise-Tarife für Schulen und Schulbezirke.",
+        "description": "Einfache AIVO-Preise: Starten Sie kostenlos mit {freeTutors} Tutoren und {minutes} Min./Woche — ohne Karte, für immer. AIVO Pro kostet {proPrice}/Lernende:r/Monat, Premium {premiumPrice}/Lernende:r/Monat, jeweils mit {days}-tägiger kostenloser Testphase — ganz ohne Karte. Individuelle Enterprise-Tarife für Schulen und Schulbezirke.",
         "keywords": "AIVO-Preise, Preise Sonderpädagogik-Software, Kosten Lern-App, kostenloser Tarif, AIVO Pro, AIVO Premium, Preise für Schulen und Schulbezirke"
       },
       "breadcrumb": "Preise",
@@ -6259,107 +7701,19 @@
       "hero": {
         "eyebrow": "Preise",
         "title": "Einfache Tarife für Familien und Schulen",
-        "sub": "Starten Sie mit Free — ohne Karte, für immer. Bezahltarife enthalten eine 14-tägige kostenlose Testphase — ganz ohne Karte. Jederzeit wechseln oder kündigen."
+        "sub": "Starten Sie mit Free — ohne Karte, für immer. Bezahltarife enthalten eine {days}-tägige kostenlose Testphase — ganz ohne Karte. Jederzeit wechseln oder kündigen."
       },
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Was kostet AIVO?",
-        "a": "AIVO Free kostet für immer 0 $: 2 Tutoren — Sage (Lesen & Schreiben) und Nova (Mathe) — und 60 gebündelte Lernminuten pro Woche, ganz ohne Kreditkarte. AIVO Pro kostet 39,99 $ pro Lernendem und Monat mit unbegrenztem Lesen & Schreiben + Mathe plus 2 zusätzlichen Fächern Ihrer Wahl. AIVO Premium kostet 59,99 $ pro Lernendem und Monat mit allen 16 Fächern und allen 14 KI-Tutoren. Jeder Plan gilt pro Lernendem: Jeder Lernende hat sein eigenes Abonnement, und Sie können beliebig viele Lernende hinzufügen. Pro und Premium starten mit einer 14-tägigen kostenlosen Testphase — ganz ohne Karte; am Ende der Testphase entscheiden Sie selbst, ob Sie eine Zahlungsmethode hinterlegen und weitermachen. Schulen und Bezirke erhalten individuelle Enterprise-Preise.",
+        "a": "AIVO Free kostet für immer {freePrice}: {freeTutors} Tutoren — Sage (Lesen & Schreiben) und Nova (Mathe) — und {minutes} gebündelte Lernminuten pro Woche, ganz ohne Kreditkarte. AIVO Pro kostet {proPrice} pro Lernendem und Monat mit unbegrenztem Lesen & Schreiben + Mathe plus {proSelectable} zusätzlichen Fächern Ihrer Wahl. AIVO Premium kostet {premiumPrice} pro Lernendem und Monat mit allen {subjects} Fächern und allen {tutors} KI-Tutoren. Jeder Plan gilt pro Lernendem: Jeder Lernende hat sein eigenes Abonnement, und Sie können beliebig viele Lernende hinzufügen. Pro und Premium starten mit einer {days}-tägigen kostenlosen Testphase — ganz ohne Karte; am Ende der Testphase entscheiden Sie selbst, ob Sie eine Zahlungsmethode hinterlegen und weitermachen. Schulen und Bezirke erhalten individuelle Enterprise-Preise.",
         "facts": [
-          "Free: 2 Tutoren (Sage & Nova), 60 Min./Woche — ohne Karte, für immer",
-          "Pro: $39.99/Lernende:r/Monat — Lesen, Schreiben und Mathe unbegrenzt, plus 2 Fächer Ihrer Wahl",
-          "Premium: $59.99/Lernende:r/Monat — alle 16 Fächer, alle 14 KI-Tutoren",
-          "14 Tage kostenlos testen bei Bezahltarifen — ohne Karte",
+          "Free: {freeTutors} Tutoren (Sage & Nova), {minutes} Min./Woche — ohne Karte, für immer",
+          "Pro: {proPrice}/Lernende:r/Monat — Lesen, Schreiben und Mathe unbegrenzt, plus {proSelectable} Fächer Ihrer Wahl",
+          "Premium: {premiumPrice}/Lernende:r/Monat — alle {subjects} Fächer, alle {tutors} KI-Tutoren",
+          "{days} Tage kostenlos testen bei Bezahltarifen — ohne Karte",
           "Enterprise: individuelle Preise für Schulen und Schulbezirke"
         ]
-      },
-      "popular": "Am beliebtesten",
-      "tiers": [
-        {
-          "name": "AIVO Free",
-          "plan": "free",
-          "for": "Kostenlos starten",
-          "price": "$0",
-          "per": "",
-          "features": [
-            "1 Lernenden-Profil",
-            "2 Tutoren: Sage (Lesen & Schreiben) und Nova (Mathe)",
-            "60 Lernminuten pro Woche (gemeinsames Kontingent)",
-            "Fortschritts-Dashboard",
-            "Keine Kreditkarte — niemals"
-          ],
-          "cta": "Mit Free starten",
-          "featured": false
-        },
-        {
-          "name": "AIVO Pro",
-          "plan": "pro",
-          "for": "Für gezielte Fortschritte",
-          "price": "$39.99",
-          "per": "/Lernende:r/Monat",
-          "features": [
-            "Unbegrenzt viele Lernende — Abrechnung pro Lernende:r",
-            "Lesen, Schreiben & Mathe unbegrenzt",
-            "2 zusätzliche Fächer Ihrer Wahl",
-            "14 Tage kostenlos testen — ohne Karte",
-            "Jederzeit kündbar"
-          ],
-          "cta": "14 Tage kostenlos testen",
-          "featured": true
-        },
-        {
-          "name": "AIVO Premium",
-          "plan": "premium",
-          "for": "Alles freigeschaltet",
-          "price": "$59.99",
-          "per": "/Lernende:r/Monat",
-          "features": [
-            "Unbegrenzt viele Lernende — Abrechnung pro Lernende:r",
-            "Alle 16 Fächer — alle 14 KI-Tutoren",
-            "Sprachtherapie & sozial-emotionales Lernen inklusive",
-            "14 Tage kostenlos testen — ohne Karte",
-            "Jederzeit kündbar"
-          ],
-          "cta": "14 Tage kostenlos testen",
-          "featured": false
-        },
-        {
-          "name": "AIVO Enterprise",
-          "for": "Für Schulen und Schulbezirke",
-          "price": "Individuell",
-          "per": "",
-          "features": [
-            "Lernenden-Plätze per Vertrag",
-            "SIS-Anbindung & SSO",
-            "Bezirks- und Schulverwaltung",
-            "Compliance & Berichte",
-            "Persönliche Erfolgsbetreuung"
-          ],
-          "cta": "Vertrieb kontaktieren",
-          "featured": false,
-          "contact": true
-        }
-      ],
-      "addon": {
-        "id": "focus",
-        "eyebrow": "Optionales Add-on",
-        "name": "AIVO Focus",
-        "tagline": "AIVO-Lernen ohne Ablenkung",
-        "description": "Ein unterstützender Fokusmodus, der Ihrem Kind hilft, bei seinen AIVO-Lektionen, Hausaufgaben und Quizzen zu bleiben — ehrlich dazu, was jedes Gerät kann, und nie eine Strafe.",
-        "price": "$9.99",
-        "per": "/Lernende:r/Monat",
-        "statements": [
-          "Preis pro Lernende:r — jede:r Lernende hat ein eigenes Focus-Abo",
-          "Funktioniert mit Free, Pro und Premium",
-          "Ändert keine Lerninhalte — keine neuen Tutoren, Fächer oder Minuten",
-          "Ein Abo deckt die verknüpften persönlichen Geräte der/des Lernenden ab",
-          "Das AIVO Pad enthält Focus auf dem Pad — nichts extra zu kaufen",
-          "Enterprise: enthalten, wenn der Vertrag Ihrer Schule oder Ihres Bezirks es vorsieht",
-          "Keine kostenlose Testphase — Focus startet sofort",
-          "Jederzeit kündbar, unabhängig vom Basistarif"
-        ],
-        "cta": "AIVO Focus hinzufügen",
-        "learnMore": "Mehr über AIVO Focus"
       },
       "includes": {
         "title": "In jedem Tarif enthalten",
@@ -6378,12 +7732,12 @@
         "sub": "Die praktischen Details, gleich vorweg.",
         "items": [
           {
-            "q": "Wie funktioniert die 14-tägige kostenlose Testphase?",
-            "a": "AIVO Pro und AIVO Premium enthalten eine 14-tägige kostenlose Testphase — ganz ohne Karte. Am Ende der Testphase entscheiden Sie selbst, ob Sie eine Zahlungsmethode hinterlegen und weitermachen; nichts geht automatisch in ein Bezahlabo über. Der Free-Tarif braucht nie eine Karte."
+            "q": "Wie funktioniert die {days}-tägige kostenlose Testphase?",
+            "a": "AIVO Pro und AIVO Premium enthalten eine {days}-tägige kostenlose Testphase — ganz ohne Karte. Am Ende der Testphase entscheiden Sie selbst, ob Sie eine Zahlungsmethode hinterlegen und weitermachen; nichts geht automatisch in ein Bezahlabo über. Der Free-Tarif braucht nie eine Karte."
           },
           {
             "q": "Brauche ich eine Kreditkarte?",
-            "a": "Für Free nicht — AIVO Free braucht nie eine Karte. Testphasen der Bezahltarife erfordern zwar von Anfang an eine Karte, abgebucht wird aber erst nach Ende der Testphase, und Sie können jederzeit vorher unter Einstellungen → Abrechnung kündigen."
+            "a": "Für Free nicht — AIVO Free braucht nie eine Karte. Auch die Testphasen der Bezahltarife starten ohne Karte. Am Ende der {days}-tägigen Testphase entscheiden Sie selbst, ob Sie eine Zahlungsmethode hinterlegen und weitermachen — abgebucht wird nur, wenn Sie das tun."
           },
           {
             "q": "Kann ich meinen Tarif wechseln oder kündigen?",
@@ -6403,14 +7757,50 @@
           }
         ]
       },
-      "disclaimer": "14 Tage kostenlos testen bei Bezahltarifen — ohne Karte. Auch der Free-Tarif braucht nie eine Karte.",
+      "disclaimer": "{days} Tage kostenlos testen bei Bezahltarifen — ohne Karte. Auch der Free-Tarif braucht nie eine Karte.",
       "finalCta": {
         "title": "Finden Sie den Tarif, der zu Ihrem Kind passt",
-        "body": "Starten Sie in wenigen Minuten mit Free — ohne Karte — oder testen Sie Pro oder Premium 14 Tage kostenlos. Schulen und Schulbezirke: Sprechen Sie mit unserem Team.",
+        "body": "Starten Sie in wenigen Minuten mit Free — ohne Karte — oder testen Sie Pro oder Premium {days} Tage kostenlos. Schulen und Schulbezirke: Sprechen Sie mit unserem Team.",
         "primary": "Kostenlos starten",
         "primaryHref": "/signup?plan=free",
         "secondary": "Mit unserem Team sprechen",
         "secondaryHref": "/contact"
+      },
+      "household": {
+        "eyebrow": "Haushaltsersparnis",
+        "title": "Jede:r weitere Lernende kostet weniger",
+        "body": "Jedes Kind bekommt ein eigenes Lernenden-Abo mit dem Tarif, den du für es wählst. Rabatte für weitere Lernende werden automatisch auf den Tarifpreis des jeweiligen Kindes angewendet.",
+        "priceOnlyNote": "Die Ersparnis ändert nur den Preis. Jede:r Lernende behält den eigenen Tarif, die Tutoren und die volle Unterstützung.",
+        "fullPrice": "voller Listenpreis",
+        "save": "spare {percent} %",
+        "positionRow": "Lernende:r {position}",
+        "estimatorTitle": "Schätze deine Haushaltssumme",
+        "estimatorSub": "Wähle je Lernende:r einen Tarif — Rabatte gelten automatisch nach Position.",
+        "monthly": "Monatlich",
+        "annual": "Jährlich",
+        "learnerLabel": "Lernende:r {index}",
+        "addLearner": "+ Weitere:n Lernende:n hinzufügen",
+        "removeLearner": "Lernende:n {index} entfernen",
+        "positionPill": "Bezahlte:r Lernende:r {position}",
+        "positionNote": "Position {position} der bezahlten Lernenden. Positionen können sich ändern, wenn bezahlte Lernende dazukommen oder gehen.",
+        "noDiscount": "Listenpreis",
+        "percentOff": "−{percent} %",
+        "totalLabelMonthly": "Monatssumme deines Haushalts",
+        "totalLabelAnnual": "Jahressumme deines Haushalts",
+        "savingsLabel": "Haushaltsersparnis",
+        "perMonth": "/Monat",
+        "perYear": "/Jahr",
+        "totalAria": "Summe deines Haushalts ({interval}): {total}. Haushaltsersparnis: {savings}.",
+        "rowAria": "{label}, individuelles Lernenden-Abo {plan}. Bezahlte:r Lernende:r {position}. Listenpreis {list}. Rabatt für weitere Lernende {percent} Prozent, minus {amount}. Netto {net}.",
+        "previewNote": "Die Preise im Rechner sind eine Vorschau. Der genaue Preis jedes Kindes wird beim Bezahlen bestätigt.",
+        "examplesTitle": "Beispielfamilien",
+        "exampleTwoPro": "Zwei Lernende mit {plan}",
+        "exampleMixed": "{planA} + {planB}",
+        "examplesNote": "Beispielsummen werden aus dem aktuellen Katalog und der aktuellen Richtlinie berechnet, in der Reihenfolge der bezahlten Aktivierung. Der genaue Preis jedes Lernenden wird beim Bezahlen bestätigt.",
+        "familyTotal": "Familiensumme",
+        "saves": "spart {amount}",
+        "annualRule": "Die jährliche Abrechnung enthält {months} Monate geschenkt",
+        "intervalAria": "Abrechnungszeitraum"
       }
     },
     "tutorsPage": {
@@ -9685,7 +11075,6 @@
         "title": "Drei Wege, ehrlich bepreist",
         "families": {
           "label": "Familien · pro Lernendem",
-          "mostChosen": "Von den meisten Familien gewählt",
           "degraded": "Tarifdetails werden geladen. Aktuelle Tarife und Bedingungen finden Sie auf der Preisseite.",
           "trial": "{days} Tage kostenlos testen · keine Karte zum Start · jederzeit kündbar",
           "annualPending": "Es werden monatliche Preise angezeigt. Jahrespreise erscheinen, sobald der Jahres-Checkout vollständig verfügbar ist.",
@@ -9693,7 +11082,14 @@
             "free": "{tutors} Tutoren · {minutes} aktive Minuten pro Woche · 1 Elternkonto",
             "pro": "Lesen + Mathe, plus {selectable} Fächer nach Wahl · unbegrenzte Zeit · Betreuungsteam mit {seats} Plätzen",
             "premium": "Alle {tutors} Tutoren, jedes Fach inkl. Sprache & SEL · größeres Betreuungsteam"
-          }
+          },
+          "heading": "Ein Tarif pro Lernendem. Mehr Ersparnis, wenn Ihre Familie wächst.",
+          "headingNoDiscount": "Ein Tarif pro Lernendem. Fügen Sie so viele Lernende hinzu, wie Sie möchten.",
+          "support": "Wählen Sie Free, Pro oder Premium für jeden Lernenden. Bezahlte Lernende erhalten automatisch einen höheren Familienrabatt je nach ihrer Position als bezahlte Lernende.",
+          "supportNoDiscount": "Wählen Sie Free, Pro oder Premium für jeden Lernenden. Jeder Lernende behält sein eigenes Abonnement, seine Tutoren und seinen Fortschritt.",
+          "listPriceTag": "Listenpreis · /Lernende:r/Monat",
+          "ladderTitle": "Familienersparnis, automatisch",
+          "ctaCompare": "Familientarife vergleichen"
         },
         "institutions": {
           "label": "Institutionen · Belege zuerst",
@@ -10316,7 +11712,7 @@
       "familyPricing": {
         "meta": {
           "title": "Familienpreise | Aivo Learning",
-          "description": "Kostenlos starten, upgraden, wenn es sich lohnt. Aivo-Familientarife mit ehrlichen Bedingungen: Preise und Testdetails stammen direkt aus dem aktuellen Tarifkatalog."
+          "description": "Kostenlos starten, upgraden, wenn es sich lohnt. Ein Tarif pro Lernendem mit ehrlichen Bedingungen: Preise, Testdetails und Familienersparnis stammen direkt aus dem aktuellen Tarifkatalog."
         },
         "breadcrumb": "Familienpreise",
         "hero": {
@@ -10325,51 +11721,13 @@
           "lede": "Jede Familie beginnt mit dem kostenlosen Tarif und erlebt echte Sitzungen, bevor es überhaupt um Bezahlung geht. Die Preise unten stammen aus dem aktuellen Tarifkatalog, niemals aus Marketingtexten.",
           "note": "Monatliche Tarife. Jederzeit kündbar."
         },
-        "degraded": "Tarifdetails sind vorübergehend nicht verfügbar. Mit Ihrem Konto ist alles in Ordnung – der Katalog konnte gerade nicht ausgelesen werden, und wir zeigen lieber nichts als eine falsche Zahl.",
-        "degradedCta": "Fragen Sie uns zu den Tarifen",
-        "mostChosen": "Am häufigsten gewählt",
-        "tryFree": "{name} {days} Tage kostenlos testen",
-        "startOn": "Mit {name} starten",
-        "cardRequired": "Für den Start der Testphase ist eine Karte erforderlich. Jederzeit kündbar.",
-        "noCardRequired": "Keine Karte erforderlich.",
-        "sibling": {
-          "title": "Geschwisterrabatt",
-          "body": "Ein genehmigter Geschwisterrabatt steht an der Kasse zur Verfügung. Die genauen Bedingungen werden dort angezeigt, wo Sie abonnieren – direkt aus der Aktionsquelle."
-        },
         "scholarship": {
           "title": "Bedarfsorientierter Zugang",
           "body": "Ein gefördertes Zugangsprogramm ist für Bewerbungen geöffnet. Entscheidungen folgen dem veröffentlichten Zeitplan, und die Bewerbung wirkt sich niemals auf Ihren kostenlosen Tarif aus."
         },
-        "catalogNote": "Preise und Testbedingungen werden aus der Plankatalog-Version {version} generiert. Falls diese Seite und der Bezahlvorgang jemals voneinander abweichen, gilt der Bezahlvorgang.",
         "close": {
           "title": "Beginnen Sie dort, wo jede Familie beginnt",
           "body": "Kostenlos, mit einem echten Lernprofil und echten Sitzungen. Entscheiden Sie über ein Upgrade erst, wenn Sie gesehen haben, dass es funktioniert."
-        },
-        "plans": {
-          "free": {
-            "points": [
-              "Adaptive Lernsitzungen in den Kernfächern",
-              "Das vollständige Aivo Adaptive Learner Profile",
-              "Fortschrittsberichte in verständlicher Sprache",
-              "Teameinladungen für die unterstützenden Erwachsenen"
-            ]
-          },
-          "pro": {
-            "points": [
-              "Mehr wöchentliche Lernzeit",
-              "Zusätzliche Fächer nach Wahl",
-              "Zielorientierte IEP-Übungen und Dokumentation",
-              "Vollständige Berichte mit Exportfunktion"
-            ]
-          },
-          "premium": {
-            "points": [
-              "Aivos vollständiges Unterrichtszeit-Kontingent",
-              "Jedes Fach und jeder Tutor",
-              "Das komplette Set an Kollaborationsplätzen",
-              "Prioritäts-Support"
-            ]
-          }
         },
         "sections": [
           {
@@ -11336,6 +12694,88 @@
         ],
         "sections": []
       }
+    },
+    "familyPricing": {
+      "plans": {
+        "free": {
+          "for": "Kostenlos starten",
+          "points": [
+            "Adaptive Lernsitzungen in den Kernfächern",
+            "Das vollständige Aivo Adaptive Learner Profile",
+            "Fortschrittsberichte in verständlicher Sprache",
+            "Teameinladungen für die unterstützenden Erwachsenen"
+          ]
+        },
+        "pro": {
+          "for": "Für gezielte Fortschritte",
+          "points": [
+            "Mehr wöchentliche Lernzeit",
+            "Zusätzliche Fächer nach Wahl",
+            "Zielorientierte IEP-Übungen und Dokumentation",
+            "Vollständige Berichte mit Exportfunktion"
+          ]
+        },
+        "premium": {
+          "for": "Alles freigeschaltet",
+          "points": [
+            "Aivos vollständiges Unterrichtszeit-Kontingent",
+            "Jedes Fach und jeder Tutor",
+            "Das komplette Set an Kollaborationsplätzen",
+            "Prioritäts-Support"
+          ]
+        }
+      },
+      "tryFree": "{name} {days} Tage kostenlos testen",
+      "startOn": "Mit {name} starten",
+      "cardRequired": "Für den Start der Testphase ist eine Karte erforderlich. Jederzeit kündbar.",
+      "noCardRequired": "Keine Karte erforderlich.",
+      "degraded": "Tarifdetails sind vorübergehend nicht verfügbar. Mit Ihrem Konto ist alles in Ordnung – der Katalog konnte gerade nicht ausgelesen werden, und wir zeigen lieber nichts als eine falsche Zahl.",
+      "degradedCta": "Fragen Sie uns zu den Tarifen",
+      "catalogNote": "Preise und Testbedingungen werden aus der Plankatalog-Version {version} generiert. Falls diese Seite und der Bezahlvorgang jemals voneinander abweichen, gilt der Bezahlvorgang.",
+      "focus": {
+        "eyebrow": "Optionales Add-on",
+        "tagline": "AIVO-Lernen ohne Ablenkung",
+        "description": "Ein unterstützender Fokusmodus, der Ihrem Kind hilft, bei seinen AIVO-Lektionen, Hausaufgaben und Quizzen zu bleiben — ehrlich dazu, was jedes Gerät kann, und nie eine Strafe.",
+        "statements": [
+          "Preis pro Lernende:r — jede:r Lernende hat ein eigenes Focus-Abo",
+          "Funktioniert mit Free, Pro und Premium",
+          "Ändert keine Lerninhalte — keine neuen Tutoren, Fächer oder Minuten",
+          "Ein Abo deckt die verknüpften persönlichen Geräte der/des Lernenden ab",
+          "Das AIVO Pad enthält Focus auf dem Pad — nichts extra zu kaufen",
+          "Enterprise: enthalten, wenn der Vertrag Ihrer Schule oder Ihres Bezirks es vorsieht",
+          "Keine kostenlose Testphase — Focus startet sofort",
+          "Jederzeit kündbar, unabhängig vom Basistarif"
+        ],
+        "cta": "AIVO Focus hinzufügen",
+        "learnMore": "Mehr über AIVO Focus"
+      },
+      "enterprise": {
+        "for": "Für Schulen und Schulbezirke",
+        "priceLabel": "Individuell",
+        "features": [
+          "Lernenden-Plätze per Vertrag",
+          "SIS-Anbindung & SSO",
+          "Bezirks- und Schulverwaltung",
+          "Compliance & Berichte",
+          "Persönliche Erfolgsbetreuung"
+        ],
+        "cta": "Vertrieb kontaktieren"
+      },
+      "degradedRetry": "Erneut versuchen",
+      "perLearnerNote": "Jeder Tarif gilt für genau einen Lernenden. Fügen Sie beliebig viele Lernende hinzu — jeder behält seinen eigenen Tarif, seine Tutoren, seinen Fortschritt und seine Personalisierung.",
+      "listNote": "Listenpreis — die Familienersparnis wird automatisch angewendet",
+      "perUnitMonth": "/Lernende:r/Monat",
+      "perUnitYear": "/Lernende:r/Jahr",
+      "annualPending": "Monatspreise angezeigt. Jahrespreise erscheinen, sobald die jährliche Zahlung verfügbar ist."
+    },
+    "appDownload": {
+      "prompt": "Lieber die App? Weiter auf iOS oder Android.",
+      "appStoreShort": "App Store",
+      "playStoreShort": "Google Play",
+      "appStoreAria": "AIVO Learning im Apple App Store laden",
+      "playStoreAria": "AIVO Learning bei Google Play holen",
+      "footerHeading": "App holen",
+      "drawerHeading": "App holen"
     }
   },
   "team": {
@@ -12772,6 +14212,7 @@
     "nav": {
       "activity": "Aktivitätsprotokoll",
       "analytics": "Analysen",
+      "evidence": "Nachweise",
       "billing": "Abrechnung",
       "blog": "Blog",
       "brain": "AIVO Brain",
@@ -14497,6 +15938,82 @@
       "savedAnnounce": "Ansicht „{label}“ gespeichert",
       "deletedAnnounce": "Ansicht „{label}“ gelöscht",
       "errorGeneric": "Etwas ist schiefgelaufen. Versuchen Sie es erneut."
+    },
+    "readiness": {
+      "title": "Bereitschaftszentrum",
+      "subtitle": "Serverseitig berechnete Wahrheit für die Klassen-Synchronisierung: was verbunden ist, was zugeordnet ist, was veraltet ist und was Lernende von klassenkonformen Lektionen abhält.",
+      "loading": "Bereitschaft wird geprüft…",
+      "disabledTitle": "Das Bereitschaftszentrum ist nicht aktiviert",
+      "disabledBody": "Das Flag districtReadinessCenter ist in dieser Bereitstellung ausgeschaltet.",
+      "noConnections": "Noch keine Verbindungen zu Unterrichtsanbietern.",
+      "goToIntegrations": "Integrationen einrichten →",
+      "checklistHeading": "Bereitschafts-Checkliste",
+      "overall": "{ready} von {total} bereit",
+      "generatedAt": "geprüft {time}",
+      "columns": {
+        "check": "Prüfung",
+        "state": "Status",
+        "detail": "Server-Detail"
+      },
+      "checks": {
+        "provider_auth": "Anbieter-Autorisierung",
+        "capabilities": "Fähigkeiten",
+        "course_mappings": "Kurszuordnungen",
+        "calendar": "Akademischer Kalender",
+        "curriculum_published": "Veröffentlichter Lehrplan",
+        "sync_freshness": "Synchronisierungs-Frische",
+        "review_backlog": "Offene Lehrkraft-Prüfungen",
+        "resolver_health": "Resolver-Gesundheit",
+        "queue_outbox": "Ereignis-Warteschlange",
+        "rollout": "Rollout-Flag",
+        "kill_switch": "Notausschalter",
+        "program_flags": "Programm-Feature-Flags"
+      },
+      "openConsole": "Konsole öffnen",
+      "retryFailed": "Fehlgeschlagene Syncs erneut anstoßen",
+      "retrying": "Wird wiederholt…",
+      "retryToast": "{retried} fehlgeschlagene Ressource(n) neu angestoßen, {skipped} übersprungen.",
+      "retryFailedToast": "Die Wiederholung startete nicht — bitte erneut versuchen.",
+      "reconnectHint": "Neu verbinden (OAuth) — in der Integrationskonsole",
+      "convergence": {
+        "heading": "Kurs-Konvergenz",
+        "emptyTitle": "Noch keine zugeordneten Kurse",
+        "emptyBody": "Bestätigen Sie Kurszuordnungen in der Integrationskonsole; Konvergenzzeilen erscheinen, sobald ein Kurs zugeordnet ist.",
+        "course": "Kurs",
+        "mapping": "Zuordnung",
+        "published": "Veröffentlicht",
+        "reviews": "Ausrichtungen",
+        "lastDiff": "Letzter Konvergenz-Diff",
+        "publishedYes": "Veröffentlicht ✓",
+        "draftPending": "Entwurf wartet auf Prüfung",
+        "reviewCounts": "{approved} genehmigt · {supplemental} ergänzend · {unreviewed} ungeprüft"
+      },
+      "import": {
+        "heading": "Schulkalender importieren",
+        "subtitle": "Laden Sie den ICS- oder CSV-Export des Bezirks hoch. Der Server analysiert ihn, zeigt genau, was veröffentlicht wird (und was mit Begründung übersprungen wurde), und veröffentlicht erst dann über dieselbe Kalender-Ebene wie die manuelle Eingabe.",
+        "district": "Bezirk",
+        "noDistricts": "Es ist noch keine Bezirkskennung hinterlegt — veröffentlichen Sie zuerst einen Lehrplan oder erfassen Sie Lernende mit einem Bezirk.",
+        "name": "Kalendername",
+        "namePlaceholder": "z. B. Bezirkskalender 2026–27",
+        "academicYear": "Schuljahr",
+        "fileLabel": "Kalenderdatei (.ics oder .csv)",
+        "preview": "Vorschau",
+        "previewing": "Wird analysiert…",
+        "publish": "Kalender veröffentlichen",
+        "publishing": "Wird veröffentlicht…",
+        "previewSummary": "{format}: {terms} Abschnitte · {breaks} Ferien · {skipped} übersprungen",
+        "previewFailedToast": "Die Datei konnte nicht analysiert werden",
+        "publishedToast": "Kalender veröffentlicht — {flagged} Lernpläne zum Neuausrichten markiert",
+        "publishFailedToast": "Der Kalender konnte nicht veröffentlicht werden",
+        "colName": "Name",
+        "colKind": "Art",
+        "colStart": "Beginn",
+        "colEnd": "Ende",
+        "kindTerm": "Abschnitt",
+        "termFallback": "Abschnitt {number}",
+        "breakFallback": "Ferien",
+        "skippedHeading": "Übersprungen (keine Schulschließungen)"
+      }
     }
   },
   "mobile": {
@@ -14539,7 +16056,8 @@
       "brain": "Hauptgehirn",
       "badgeLabel": "{label}, {count} neue",
       "classroomSync": "Klasse",
-      "classwork": "Aufgaben"
+      "classwork": "Aufgaben",
+      "work": "Meine Aufgaben"
     },
     "actions": {
       "close": "Schließen",
@@ -15998,6 +17516,7 @@
         "confirmingGooglePlay": "Bestätigung mit Google Play…",
         "confirmingAivo": "Bestätigung mit AIVO…",
         "storePriceLoading": "Store-Preis wird geladen…",
+        "storePriceUnavailable": "Store-Preis nicht verfügbar",
         "introOffer": "Einführungsangebot: {price}",
         "verifyFailedTokenKept": "Wir konnten deinen Kauf bei AIVO noch nicht bestätigen. Deine Google-Play-Zahlung ist sicher – die Prüfung wird automatisch wiederholt.",
         "noPreviousPurchasesGoogle": "Keine früheren Käufe für dieses Google-Konto gefunden.",
@@ -16192,7 +17711,7 @@
         "parentEmailPlaceholder": "eltern@email.com",
         "tabCurriculum": "Lehrplan",
         "curriculumConnectHint": "Verbinden Sie die Schule über AIVO im Web — dieser Tab aktualisiert sich automatisch, sobald alles eingerichtet ist.",
-        "curriculumChangeSchoolHint": "Um Schule oder Standort zu ändern, nutzen Sie AIVO im Web.",
+        "curriculumChangeSchoolHint": "Zum Aktualisieren des Lernkontexts — Beschulungsform, Schule, Fachquellen — nutzen Sie AIVO im Web.",
         "tabHomework": "Hausaufgaben",
         "tabGradebook": "Notenbuch",
         "editProfile": "Profil bearbeiten",
@@ -16384,7 +17903,9 @@
         "tapToStart": "Tippe auf dein Gesicht, um mit dem Lernen zu beginnen!",
         "noProfiles": "Bitte zuerst einen Erwachsenen, sich auf diesem Gerät anzumelden — dann erscheint dein Profil hier.",
         "secureBold": "Sichere Anmeldung, unterstützt von AIVO.",
-        "secureRest": " Deine Daten sind verschlüsselt und stets geschützt."
+        "secureRest": " Deine Daten sind verschlüsselt und stets geschützt.",
+        "persistenceCleared": "Wir haben die gespeicherte Anmeldung auf diesem Gerät zurückgesetzt. Dein Konto ist sicher — melde dich einfach neu an.",
+        "signingOut": "Abmeldung läuft…"
       },
       "specialNeeds": {
         "saveError": "Dieser Unterstützungsversuch konnte nicht gespeichert werden.",
@@ -16678,7 +18199,8 @@
           "webHint": "Um das Dokument hochzuladen und seine Angaben zu prüfen, öffnen Sie AIVO im Web und gehen Sie zu Onboarding → Offizielles Dokument. Dieser Bildschirm wird aktualisiert, sobald die Prüfung abgeschlossen ist.",
           "continue": "Weiter",
           "skip": "Ich habe keins / vorerst überspringen"
-        }
+        },
+        "continueToPlan": "Weiter zur Tarifauswahl"
       },
       "homework": {
         "genericError": "Hmm, das hat nicht geklappt – versuchen wir es noch mal.",
@@ -16805,6 +18327,9 @@
         "pendingInvitation": "Ausstehende Einladung",
         "accepting": "Wird angenommen…",
         "acceptCta": "Annehmen und Bewertung durchführen",
+        "acceptedTitle": "Du bist dabei! 🎉",
+        "acceptedSub": "Dein Zugang als {role} ist eingerichtet. Du kannst sofort loslegen.",
+        "acceptedCta": "Weiter",
         "declining": "Wird abgelehnt…",
         "declineCta": "Einladung ablehnen",
         "note": "Die einladende Familie steuert deinen Zugriff und kann ihn jederzeit ändern oder entfernen. Du siehst nur, was sie teilt.",
@@ -17497,6 +19022,9 @@
       "teacher": "Lehrkraft",
       "therapist": "Therapeut:in"
     },
+    "roleSwitcher": {
+      "title": "Rolle wechseln"
+    },
     "scenario": {
       "empty": "Leer",
       "error": "Fehler",
@@ -17620,7 +19148,26 @@
         "off": "AUS",
         "signOut": "Abmelden",
         "menu": "Menü",
-        "supportLevelA11y": "Unterstützungsstufe {level}"
+        "supportLevelA11y": "Unterstützungsstufe {level}",
+        "setupLink": "Meine Lern-Einstellungen",
+        "setupLinkSub": "Wähl deine Hilfen und wie deine Lektionen aussehen.",
+        "tierName": {
+          "early": "Sanfte Wiese",
+          "middle": "Lern-Baumhaus",
+          "high": "Fokus-Studio"
+        },
+        "tierBand": {
+          "early": "K–5",
+          "middle": "6–8",
+          "high": "9–12"
+        },
+        "helps": {
+          "myOwn": "Ich wähle meine Hilfen",
+          "aLittle": "Ein bisschen Hilfe an",
+          "some": "Einige Hilfen an",
+          "aLot": "Viele Hilfen an",
+          "every": "Alle Hilfen an"
+        }
       },
       "roleBits": {
         "generated": "Erstellt am {date}",
@@ -17705,7 +19252,14 @@
       "learnerMeta": {
         "age": "{age} Jahre",
         "ageUnknown": "Alter nicht angegeben",
-        "streak": "{streak}-Tage-Serie"
+        "streak": "{streak}-Tage-Serie",
+        "grade": {
+          "range": "Klasse {from}–{to}",
+          "single": "Klasse {grade}",
+          "kindergarten": "Kindergarten",
+          "kToTwo": "Klasse K–2",
+          "preK": "Vorschule"
+        }
       }
     },
     "recovery": {
@@ -18716,7 +20270,8 @@
       "openIep": "IEP öffnen",
       "reviewIn": "Überprüfung in {n} T",
       "subtitle": "Lebendige IEPs für Ihre Schüler – AIVO hält aktuelle Leistungsstände und Ziele auf dem neuesten Stand.",
-      "title": "IEP-Fallbestand"
+      "title": "IEP-Fallbestand",
+      "implementationCta": "Umsetzungs-Posteingang"
     },
     "exportPdf": "IEP exportieren (PDF)",
     "goals": {
@@ -18779,10 +20334,13 @@
         "accepted": "{count} angenommen",
         "create": "IEP-Entwurf erstellen",
         "pending": "{count} zu prüfen",
-        "rejected": "{count} abgelehnt"
+        "rejected": "{count} abgelehnt",
+        "finishBlocked": "{count, plural, one {# Eintrag braucht noch eine Entscheidung} other {# Einträge brauchen noch eine Entscheidung}}",
+        "finishNoAccepted": "Nehmen Sie mindestens einen Eintrag an, bevor Sie diese Unterlage hinzufügen."
       },
       "source": {
-        "title": "Quelldokument"
+        "title": "Quelldokument",
+        "unavailable": "Der extrahierte Text wird auf diesem Bildschirm nicht angezeigt. Jeder Eintrag unten zitiert, was AIVO im Dokument gefunden hat."
       },
       "step": {
         "created": "Entwurf erstellt",
@@ -19105,6 +20663,7 @@
       "recoDecline": "Ablehnen",
       "recoDecided": "Ihre Entscheidung ist festgehalten.",
       "noIep": "Für diese lernende Person liegt noch kein IEP vor. Sie werden benachrichtigt, sobald ein Entwurf zur Durchsicht bereitsteht.",
+      "noIepTitle": "{name} · noch kein IEP",
       "pickLearner": "Lernende Person auswählen"
     },
     "caregiverAdvisory": {
@@ -19229,7 +20788,18 @@
           "evidenceGaps": "Nachweislücken"
         },
         "caseManagerAssigned": "Zugewiesen",
-        "openLink": "Öffnen"
+        "openLink": "Öffnen",
+        "assignCta": "Fallmanager zuweisen",
+        "caseManagerUnassigned": "Braucht einen Fallmanager",
+        "unassignedHeading": "Fallbestand — braucht einen Fallmanager",
+        "unassignedIntro": "Lernende mit hinterlegtem Plan und ohne aktiven Fallmanager. Eine Zuweisung erstellt die planspezifische Berechtigung und benachrichtigt die zugewiesene Person.",
+        "unassignedCount": "{count, plural, one {# Lernender ohne Zuweisung} other {# Lernende ohne Zuweisung}}",
+        "tabsLabel": "Bereiche des Arbeitsbereichs",
+        "tabs": {
+          "overview": "Überblick",
+          "deadlines": "Fristen",
+          "caseload": "Fallbestand"
+        }
       },
       "providerWorkspace": {
         "title": "Arbeitsbereich für Leistungserbringer",
@@ -19284,6 +20854,45 @@
         "errorBootTitle": "Ihr Leistungs-Arbeitsbereich konnte nicht geladen werden",
         "errorUnreachable": "Das kanonische IEP-System konnte nicht erreicht werden.",
         "errorLogGeneric": "Diese Sitzung konnte nicht erfasst werden."
+      },
+      "receipt": {
+        "id": "Beleg",
+        "authority": "Berechtigungsgrundlage: {basis}"
+      },
+      "gate": {
+        "checksHeading": "Bereitschaftsprüfungen",
+        "checkPassed": "Bestanden",
+        "blockersHeading": "{count, plural, one {# Punkt blockiert} other {# Punkte blockieren}} die Aktivierung",
+        "openSection": "{section} öffnen →",
+        "sections": {
+          "accommodations": "Nachteilsausgleiche",
+          "services": "Leistungen",
+          "goals": "Ziele",
+          "other": "den zuständigen Abschnitt"
+        }
+      },
+      "assignCaseManager": {
+        "title": "Ersten Fallmanager zuweisen · {name}",
+        "titleReassign": "Fallmanager neu zuweisen · {name}",
+        "intro": "Benennt eine Mitarbeiterin oder einen Mitarbeiter als Fallmanager für den Plan dieses Lernenden. Ihre dauerhafte Schulzuweisung berechtigt dazu, und es wird mit Ihrem Namen erfasst.",
+        "person": "Fallmanager",
+        "loadingCandidates": "Personal dieser Schule wird geladen…",
+        "noCandidates": "An dieser Schule sind keine Personalidentitäten verfügbar",
+        "choose": "Eine Person aus dem Personal auswählen",
+        "caseloadCount": "Fallbestand {count}",
+        "effectiveDate": "Wirksamkeitsdatum",
+        "reason": "Grund · optional",
+        "note": "Erstellt eine planspezifische case_manager-Berechtigung · benachrichtigt die zugewiesene Person · Prüfbeleg wird ausgestellt. Eine Neuzuweisung ersetzt, löscht aber nie.",
+        "reassignNote": "Eine Neuzuweisung ersetzt die derzeitige Person ab dem Wirksamkeitsdatum — ihr Datensatz wird nie gelöscht.",
+        "personRequired": "Wählen Sie, wer Fallmanager wird.",
+        "confirm": "Zuweisung bestätigen",
+        "working": "Wird zugewiesen…",
+        "cancel": "Abbrechen",
+        "failed": "Die Zuweisung ist nicht durchgegangen. Es wurde nichts geändert.",
+        "success": "Fallmanager zugewiesen.",
+        "successCreatedPlan": "Fallmanager zugewiesen — für diesen Lernenden wurde ein Plankopf eröffnet.",
+        "receiptLabel": "Erfasst",
+        "done": "Fertig"
       }
     },
     "livingCanonical": {
@@ -19581,9 +21190,26 @@
         "blockedByGates": "Die Aktivierung wurde blockiert — die Bedingungen oben werden bei jedem Versuch neu ausgewertet und müssen alle erfüllt sein.",
         "activateFailed": "Der Aktivierungsaufruf ist nicht durchgegangen.",
         "activating": "Wird aktiviert…",
-        "activateCta": "Version {version} aktivieren (setzt das Wirksamkeitsdatum)",
+        "activateCta": "Version {version} aktivieren",
         "activateCtaNoVersion": "Aktivieren (setzt das Wirksamkeitsdatum)",
-        "activated": "Version {version} ist aktiv — erfasst vom IEP-Dienst."
+        "activated": "Version {version} ist aktiv — erfasst vom IEP-Dienst.",
+        "blockedHeading": "Die Aktivierung ist noch nicht verfügbar — {count, plural, one {# Bereitschaftsprüfung steht} other {# Bereitschaftsprüfungen stehen}} noch aus. Der Server setzt diese durch; das Erledigen jedes Punkts unten schaltet die Aktivierung frei.",
+        "reviewCta": "Aktivierung von Version {version} prüfen",
+        "reviewHeading": "Version {version} aktivieren?",
+        "review": {
+          "version": "Versionsnummer",
+          "hash": "Inhalts-Hash",
+          "effective": "Wirksam",
+          "delivers": "Übermittelt",
+          "deliversUnavailable": "Anzahl der Verantwortlichkeiten bis zur Aktivierung nicht verfügbar",
+          "deliversCount": "{count, plural, one {# Verantwortlichkeit} other {# Verantwortlichkeiten}} an das Personal",
+          "replaces": "Ersetzt",
+          "replacesActive": "Die derzeit aktive Version — sie wird zur Historie",
+          "replacesNone": "Nichts — dies ist die erste aktive Version"
+        },
+        "confirmCopy": "Sie aktivieren Version {version} ({hash8}), wirksam ab {startDate}. Sie wird zum geltenden rechtlichen Dokument und übermittelt {count} Verantwortlichkeiten an das Personal. Diese Aktion wird mit Ihrem Namen und Ihrer Berechtigungsgrundlage erfasst.",
+        "goBack": "Zurück",
+        "receiptLabel": "Aktiviert · {count, plural, one {# Verantwortlichkeit} other {# Verantwortlichkeiten}} übermittelt"
       },
       "compare": {
         "loading": "Versionen werden geladen…",
@@ -19963,7 +21589,9 @@
         "fullCaseloadNote": "für Erstellung und Dokumentimport.",
         "deniedTitle": "Diese Startseite ist für Lehrkräfte",
         "deniedBody": "Die Lehrkraft-Startseite zeigt die eigene Klassenliste und die IEP-Rollen einer Lehrkraft. Melden Sie sich mit einem Lehrkraft-Konto an, um sie zu sehen, oder nutzen Sie die Startseite Ihrer eigenen Rolle.",
-        "deniedAction": "Zu Ihrer Startseite"
+        "deniedAction": "Zu Ihrer Startseite",
+        "implementationLink": "Ihren Umsetzungs-Posteingang öffnen",
+        "implementationNote": "für Aufgaben der aktiven Version, Bestätigungen und Beobachtungen."
       },
       "provider": {
         "title": "Anbieter-Startseite",
@@ -19995,6 +21623,161 @@
         "deniedTitle": "Diese Startseite ist für Leistungserbringer",
         "deniedBody": "Die Anbieter-Startseite zeigt die eigenen verordneten Leistungen, das Sitzungsprotokoll und das Nachholverzeichnis eines Anbieters. Melden Sie sich als zugewiesener Anbieter an, um sie zu sehen, oder nutzen Sie die Startseite Ihrer eigenen Rolle.",
         "deniedAction": "Zu Ihrer Startseite"
+      }
+    },
+    "implement": {
+      "inbox": {
+        "title": "Umsetzung",
+        "subtitle": "{active, plural, one {# Lernender} other {# Lernende}} mit aktivem Plan in Ihren Klassen · {roster} in Ihrer Klassenliste",
+        "loadErrorTitle": "Ihr Umsetzungs-Posteingang konnte nicht geladen werden",
+        "kpi": {
+          "needsAcknowledgment": "Bestätigung erforderlich",
+          "assignedMeasures": "Von Ihnen erfasste Messungen",
+          "upcomingMeetings": "Anstehende Besprechungen",
+          "openBlockers": "Offene Hindernisse"
+        },
+        "queueTitle": "Prioritäts-Posteingang",
+        "queueSubtitle": "Zuerst neue und geänderte Aufgaben, dann beantwortete Hindernisse, dann Besprechungen — alles hier stammt aus der aktiven rechtlichen Version.",
+        "noRosterTitle": "Noch keine Lernenden in Ihrer Klassenliste",
+        "noRosterBody": "Sobald Lernende in Ihren Klassen eingeschrieben sind, erscheinen ihre aktiven IEP-Aufgaben hier.",
+        "noActiveTitle": "Keine aktiven IEP-Versionen in Ihren Klassen",
+        "noActiveBody": "Keiner der Lernenden in Ihrer Klassenliste hat derzeit eine aktive IEP-Version. Entwürfe erscheinen hier nie.",
+        "allClearTitle": "Nichts erfordert Ihre Aufmerksamkeit",
+        "allClearBody": "Jede Verantwortlichkeit ist bestätigt, keine Hindernisse sind offen, und keine Besprechungen stehen an.",
+        "item": {
+          "acknowledge": {
+            "title": "{count, plural, one {# neue Verantwortlichkeit} other {# neue Verantwortlichkeiten}} · {name}",
+            "detail": "Version {version} · übermittelt am {date}",
+            "pill": "Bestätigen",
+            "cta": "Prüfen & bestätigen"
+          },
+          "blocker": {
+            "openTitle": "Ihr Hindernis ist offen · {name}",
+            "answeredTitle": "Ihr Hindernis wurde beantwortet · {name}",
+            "receipt": "Beleg {id}",
+            "openPill": "Wartet auf den Fallmanager",
+            "answeredPill": "Prüfen",
+            "cta": "Antwort prüfen"
+          },
+          "meeting": {
+            "title": "IEP-Besprechung · {name}",
+            "detail": "{type} · {date} · Sie nehmen teil",
+            "pill": "Besprechung"
+          }
+        },
+        "learnersTitle": "Ihre Lernenden",
+        "learnersSubtitle": "Aktive Version, Wirksamkeitsdatum und nur Ihr Klassenkontext — keine Entwürfe, keine internen Notizen.",
+        "learnerCard": {
+          "version": "Version {version} · aktiv seit {date}",
+          "summary": "{accommodations, plural, one {# Nachteilsausgleich} other {# Nachteilsausgleiche}} in Ihrer Klasse · {measures, plural, one {# Messung} other {# Messungen}}, die Sie erfassen",
+          "open": "Öffnen →"
+        }
+      },
+      "learner": {
+        "revokedTitle": "Sie haben keinen Zugriff mehr auf den Plan dieses Lernenden",
+        "revokedBody": "Ihre Klassenlisten-Beziehung ist beendet, oder eine neuere Version hat das ersetzt, was Sie angesehen haben. Bis der Zugriff erneut gewährt wird, wird nichts angezeigt.",
+        "backToInbox": "Zurück zu Ihrem Umsetzungs-Posteingang",
+        "loadErrorTitle": "Die Umsetzungsansicht dieses Lernenden konnte nicht geladen werden",
+        "noActiveTitle": "Keine aktive Version",
+        "noActiveBody": "Dieser Lernende hat derzeit keine aktive IEP-Version. Entwürfe und Beratungen erscheinen hier nie; Aufgaben kommen an, sobald das Team eine Version in Kraft setzt.",
+        "versionLine": "Aktive Version {version} · wirksam ab {date}",
+        "caseManager": "Fallmanager: {name}",
+        "accommodationsHeading": "Nachteilsausgleiche in Ihrer Klasse",
+        "noAccommodationsTitle": "Keine Nachteilsausgleiche in Ihrem Klassenkontext",
+        "noAccommodationsBody": "Die aktive Version nennt keine Nachteilsausgleiche für Ihre Umgebung.",
+        "acknowledgedOn": "Bestätigt am {date}",
+        "awaitingAck": "Wartet auf Ihre Bestätigung",
+        "frequency": "Wie oft",
+        "settings": "Wo",
+        "contexts": "Wann",
+        "measuresHeading": "Ihre Messungen",
+        "noMeasuresTitle": "Keine Messungen, die Sie erfassen",
+        "noMeasuresBody": "Hier erscheinen nur Messungen, die Ihnen der Fallmanager zugeteilt hat.",
+        "measureMeta": "{cadence} · Messplan v{version} · Einheit: {unit}",
+        "measureNoPlan": "Noch kein Messplan für dieses Ziel",
+        "lastByMe": "Zuletzt: {value} am {date} (Sie)",
+        "corrected": "korrigiert",
+        "noneByMe": "Noch keine Beobachtungen von Ihnen erfasst",
+        "blockerHeading": "Etwas lässt sich nicht umsetzen?",
+        "blockerIntro": "Grund, Dringlichkeit, betroffene Klasse, vorübergehende Abhilfe → Ihr Fallmanager wird benachrichtigt und ein Beleg ausgestellt. Der schriftliche Plan bleibt in Kraft.",
+        "blockerNoDuties": "Sie haben in dieser Version keine Verantwortlichkeiten, zu denen Sie etwas melden könnten.",
+        "blockerState": {
+          "open": "Hindernis offen · wartet auf den Fallmanager",
+          "responded": "Fallmanager hat geantwortet",
+          "resolved": "Hindernis gelöst"
+        },
+        "acknowledge": {
+          "heading": "{count, plural, one {# Verantwortlichkeit wartet} other {# Verantwortlichkeiten warten}} auf Ihre Bestätigung",
+          "headingDone": "Verantwortlichkeiten bestätigt",
+          "statement": "Hiermit bestätigen Sie, dass Sie diese Verantwortlichkeiten erhalten und gelesen haben. Das ist keine Unterschrift, keine Einwilligung und kein Versprechen der Einhaltung.",
+          "cta": "Erhalt bestätigen",
+          "working": "Wird gesendet…",
+          "receiptLabel": "Erhalten",
+          "failed": "Die Bestätigung ist nicht durchgegangen. Es wurde nichts erfasst."
+        },
+        "observation": {
+          "cta": "Beobachtung erfassen",
+          "receiptLabel": "Erfasst",
+          "formLabel": "Beobachtung erfassen",
+          "date": "Datum",
+          "time": "Uhrzeit",
+          "setting": "Umgebung",
+          "settings": {
+            "classroom": "Klassenzimmer",
+            "small_group": "Kleingruppe",
+            "testing": "Prüfungssituation",
+            "other": "Sonstiges"
+          },
+          "value": "Wert — {unit}",
+          "notes": "Notizen · optional",
+          "invalidValue": "Geben Sie eine Zahl als Wert ein.",
+          "notSent": "der Dienst hat es nicht bestätigt",
+          "draftOnDevice": "Als Entwurf auf diesem Gerät gespeichert — noch nicht gesendet ({reason}). Versuchen Sie es erneut, wenn Sie bereit sind; nichts geht verloren.",
+          "save": "Beobachtung speichern",
+          "sending": "Wird gesendet…",
+          "retry": "Erneut versuchen",
+          "cancel": "Abbrechen",
+          "correctionsNote": "Falscher Eintrag? Korrekturen werden dem Datensatz hinzugefügt — nichts wird gelöscht."
+        },
+        "blocker": {
+          "trigger": "Das kann ich nicht umsetzen",
+          "formLabel": "Ein Umsetzungshindernis melden",
+          "which": "Welche Verantwortlichkeit",
+          "reasonCode": "Grund",
+          "reasons": {
+            "scheduling": "Stundenplan",
+            "staffing": "Personal",
+            "materials": "Materialien",
+            "training": "Schulung",
+            "conflict": "Konflikt mit einem anderen Bedarf",
+            "safety": "Sicherheit",
+            "other": "Sonstiges"
+          },
+          "urgency": "Dringlichkeit",
+          "urgencies": {
+            "today": "Heute",
+            "this_week": "Diese Woche",
+            "next_review": "Bis zur nächsten Überprüfung"
+          },
+          "context": "Betroffene Klasse oder Umgebung",
+          "contexts": {
+            "classroom": "Klassenzimmer",
+            "testing": "Prüfungssituation",
+            "transition": "Übergang",
+            "related_service": "Begleitende Leistung",
+            "other": "Sonstiges"
+          },
+          "reason": "Was im Weg steht",
+          "reasonRequired": "Beschreiben Sie, was im Weg steht, damit Ihr Fallmanager handeln kann.",
+          "mitigation": "Vorübergehende Abhilfe · optional",
+          "submit": "Meinen Fallmanager benachrichtigen",
+          "sending": "Wird gesendet…",
+          "cancel": "Abbrechen",
+          "failed": "Die Meldung ist nicht durchgegangen. Es wurde nichts erfasst.",
+          "confirmationNamed": "Ihr Fallmanager {name} wurde benachrichtigt. Nutzen Sie den aktuellen schriftlichen Plan weiter, wo Sie können — diese Meldung setzt ihn nicht aus.",
+          "receiptLabel": "Gemeldet"
+        },
+        "contentHash": "SHA-256-Hash · {hash}"
       }
     }
   },
@@ -20071,7 +21854,7 @@
       },
       "due": {
         "on": "Fällig {day}",
-        "past": "war fällig {day} — noch offen"
+        "past": "war fällig {day}, noch offen"
       },
       "source": {
         "ASSIGNED": "Zugewiesen",
@@ -20711,7 +22494,8 @@
       "coachDefault": "Beantworten Sie nur, was Sie selbst gesehen haben.",
       "continueCta": "Weiter",
       "syncFailedBlockedBody": "Wir konnten die Synchronisierung mit dem Betreuungsteam-Eintrag noch nicht bestätigen. Versuchen Sie es jetzt erneut oder kommen Sie später wieder — Ihre Antworten sind sicher gespeichert.",
-      "retrySync": "Synchronisierung wiederholen"
+      "retrySync": "Synchronisierung wiederholen",
+      "contextProjectionFailed": "Der Lernkontext konnte nicht im Familienprofil gespeichert werden, daher wurde nichts eingereicht. Bitte erneut versuchen."
     },
     "review": {
       "headerTitle": "{name}s Lernprofil",
@@ -20801,6 +22585,13 @@
             "eyebrow": "Zugangsprofil",
             "title": "Wie {name} am besten antwortet.",
             "sub": "Jede Antwortmethode ist eine vollwertige Antwort."
+          },
+          "educationContext": {
+            "eyebrow": "Lernkontext",
+            "title": "Wo {name}s Lernen stattfindet.",
+            "sub": "Das verankert {name}s Plan: wer den Lehrplan bestimmt, der Rhythmus des Schuljahres und jede Schulverbindung. Sie bestätigen es — Aivo rät niemals.",
+            "info": "Sie können dies jederzeit im Lehrplan-Hub aktualisieren — ohne die Einschätzung zu wiederholen.",
+            "coach": "Antworten Sie für den Ist-Zustand. Wenn sich gerade vieles ändert, ist „Ich weiß es noch nicht“ eine ehrliche Antwort und nichts wird festgeschrieben."
           }
         },
         "caregiver": {
@@ -20975,6 +22766,36 @@
             "method": {
               "label": "Antwortmethode",
               "stem": "Wie beantwortet {name} Fragen am liebsten?"
+            }
+          },
+          "educationContext": {
+            "EDU-MODE": {
+              "label": "Beschulungsform",
+              "stem": "Wie wird {name} derzeit beschult?"
+            },
+            "EDU-YEAR": {
+              "label": "Schuljahr",
+              "stem": "Um welches Schuljahr geht es?"
+            },
+            "EDU-RHYTHM": {
+              "label": "Jahresrhythmus",
+              "stem": "Welchem Rhythmus folgt {name}s Lernjahr?"
+            },
+            "EDU-FRAME": {
+              "label": "Lehrplanrahmen (optional)",
+              "stem": "Folgen Sie einem bestimmten Lehrplanrahmen?"
+            },
+            "EDU-SCHOOL": {
+              "label": "Schulverbindung",
+              "stem": "Mit welcher Schule oder welchem Bezirk ist {name} verbunden?"
+            },
+            "EDU-SUBJECTS": {
+              "label": "Fachquellen",
+              "stem": "Wer führt jedes Fach — die Schule oder das Zuhause?"
+            },
+            "EDU-CONFIRM": {
+              "label": "Bestätigung",
+              "stem": "Entspricht das Ihrer aktuellen Situation?"
             }
           }
         },
@@ -21262,7 +23083,37 @@
         "visual_supports": "Visuelle Hilfen",
         "reduced_choices": "Reduzierte Auswahl",
         "aac_always_available": "AAC immer verfügbar",
-        "sensory_breaks": "Sensorische Pausen"
+        "sensory_breaks": "Sensorische Pausen",
+        "in_school": "In einer Schule angemeldet",
+        "homeschool": "Hausunterricht",
+        "hybrid": "Eine Mischung aus Schule und Zuhause",
+        "not_in_school": "Derzeit ohne Schule",
+        "unknown": "Ich weiß es noch nicht",
+        "traditional_year": "Klassisches Schuljahr",
+        "year_round": "Ganzjährig",
+        "semesters": "Semester",
+        "trimesters": "Trimester",
+        "quarters": "Quartale",
+        "custom_cycles": "Eigene Zyklen",
+        "rolling": "Fortlaufend — ohne feste Abschnitte",
+        "us_common_core": "Common Core (USA)",
+        "state_standards": "Die Standards unseres Bundesstaats",
+        "uk_national_curriculum": "Britisches Nationalcurriculum",
+        "ib": "IB (International Baccalaureate)",
+        "classical": "Klassisch",
+        "charlotte_mason": "Charlotte Mason",
+        "montessori": "Montessori",
+        "unit_studies": "Themeneinheiten",
+        "eclectic": "Eklektisch — wir mischen",
+        "confirm_accurate": "Ja — ich bestätige, dass das stimmt",
+        "math": "Mathematik",
+        "reading": "Lesen",
+        "writing": "Schreiben",
+        "science": "Naturwissenschaften",
+        "social_studies": "Sachkunde",
+        "arts": "Kunst",
+        "world_languages": "Fremdsprachen",
+        "physical_education": "Sport"
       },
       "settings": {
         "home": "Zuhause",
@@ -21299,6 +23150,18 @@
         "steps": "Mit Schritt-für-Schritt-Hilfe",
         "physical": "Mit körperlicher Unterstützung"
       }
+    },
+    "educationSection": {
+      "schoolUnsure": "Ich bin unsicher — vorerst überspringen",
+      "schoolNaNote": "Für diese Wahl ist keine Schulverbindung nötig. Aivo stellt keine schulbezogenen Fragen, und nichts hier behauptet eine Schulanbindung.",
+      "subjectsHint": "Tippen Sie an, wer jedes Fach führt. Anbieter und Programme können Sie später im Lehrplan-Hub verfeinern — er fragt nicht erneut.",
+      "subjectsProgress": "{mapped} von {total} Fächern zugeordnet",
+      "subjectSchool": "Schule",
+      "subjectHome": "Zuhause",
+      "confirmLabel": "Ich bestätige, dass dies unserer aktuellen Situation entspricht.",
+      "notReady": "Ich bin noch nicht bereit zu bestätigen",
+      "confirmHint": "Mit Ihrer Bestätigung kann Aivo auf dieser Grundlage planen. Noch nicht bereit? Es bleibt sichtbar unbestätigt, bis Sie es sind — nichts wird geraten.",
+      "needsAnswer": "Antwort erforderlich"
     }
   },
   "nav": {
@@ -21363,6 +23226,37 @@
     },
     "restricted": {
       "body": "Dieser Teil wurde nicht für Sie freigegeben."
+    },
+    "curriculum": {
+      "READY_SCHOOL_SYNC": "Mit dem Klassenplan synchron",
+      "READY_LMS_FOCUS": "Fokus auf Klassenaufgaben",
+      "READY_PUBLISHED_CURRICULUM": "Veröffentlicht",
+      "HOLIDAY_PREP": "Ferien — Wiederholungsmodus",
+      "SUMMER_BRIDGE": "Sommerbrücke",
+      "STALE": "Veraltet",
+      "PENDING_REVIEW": "Prüfung nötig",
+      "SCHEDULED": "Geplant",
+      "EXPIRED": "Abgelaufen",
+      "NO_AUTHORITATIVE_SOURCE": "Kein Klassenplan",
+      "RESOLVER_UNAVAILABLE": "Planprüfung nicht verfügbar",
+      "CALENDAR_MISSING": "Kein Kalender",
+      "FEATURE_DISABLED": "Nicht aktiviert",
+      "PERMISSION_DENIED": "Kein Zugriff",
+      "PARTIAL_FAILURE": "Teilweise geladen",
+      "MAPPING_CONFLICT": "Zuordnungskonflikt",
+      "SOURCE_DISPUTED": "Quelle strittig",
+      "SOURCE_REVOKED": "Quelle widerrufen",
+      "SYNCING": "Synchronisiert",
+      "IDLE": "Aktuell",
+      "ERROR": "Synchronisierungsfehler",
+      "REAUTH_NEEDED": "Neuverbindung nötig",
+      "HOLIDAY_PLAN_DRAFT": "Entwurf",
+      "HOLIDAY_PLAN_APPROVED": "Genehmigt",
+      "HOLIDAY_PLAN_ACTIVE": "Aktiv",
+      "HOLIDAY_PLAN_PAUSED": "Pausiert",
+      "HOLIDAY_PLAN_ENDED": "Beendet",
+      "OFFLINE_WITH_CACHED_PLAN": "Offline — Plan gespeichert",
+      "OFFLINE_WITH_UNSYNCED_CHANGE": "Offline — wird später gesendet"
     },
     "data": {
       "live": "Live",
@@ -22167,6 +24061,133 @@
       "pace_slow": "Langsam und beständig",
       "pace_steady": "Ein gleichmäßiges Mitteltempo",
       "pace_fast": "Zügig — in Bewegung bleiben"
+    }
+  },
+  "provenance": {
+    "learner": {
+      "schoolPlan": "Aus dem Plan deiner Schule",
+      "standards": "Passend zu den Standards deiner Klassenstufe",
+      "homeschool": "Aus deinem Homeschool-Plan",
+      "gradeLevel": "Nach Klassenstufe ausgewählt",
+      "gradeLevelWithGrade": "Nach Klassenstufe ausgewählt · Klasse {grade}",
+      "holidayPlan": "Aus deinem Ferienplan",
+      "summerBridge": "Aus dem Plan fürs nächste Jahr"
+    },
+    "freshness": {
+      "today": "heute geprüft",
+      "daysAgo": "geprüft vor {days, plural, one {# Tag} other {# Tagen}}",
+      "staleDaysAgo": "zuletzt geprüft vor {days, plural, one {# Tag} other {# Tagen}}"
+    },
+    "staff": {
+      "published": "veröffentlicht am {date}"
+    }
+  },
+  "assistant": {
+    "shared": {
+      "authority": {
+        "ai": "KI-Vorschlag",
+        "verified": "Systemgeprüft",
+        "human": "Ihre Entscheidung",
+        "inferred": "Bestätigung nötig",
+        "missing": "Fehlt",
+        "conflict": "Konflikt"
+      },
+      "receipt": {
+        "saved": "Gespeichert",
+        "version": "Version {version}",
+        "changes": "{count} Änderung(en)",
+        "view": "Ansehen"
+      },
+      "fallback": {
+        "MODEL_UNAVAILABLE": {
+          "title": "Der Assistent ist gerade nicht verfügbar",
+          "body": "Ihre Sitzung und Entwürfe sind sicher. Alles funktioniert weiterhin manuell."
+        },
+        "SERVICE_UNAVAILABLE": {
+          "title": "Der Planungsdienst ist nicht erreichbar",
+          "body": "Nichts ging verloren. Erneut versuchen oder manuell fortfahren."
+        },
+        "SESSION_EXPIRED": {
+          "title": "Diese Assistenten-Sitzung ist abgelaufen",
+          "body": "Ihre gespeicherten Entwürfe sind unberührt. Starten Sie neu oder fahren Sie manuell fort."
+        },
+        "FEATURE_DISABLED": {
+          "title": "Der Assistent ist deaktiviert",
+          "body": "Der manuelle Ablauf ist vollständig verfügbar."
+        },
+        "retry": "Erneut versuchen",
+        "manual": "Manuell fortfahren"
+      },
+      "shell": {
+        "teacherTitle": "AIVO Lehrplan-Builder",
+        "parentTitle": "AIVO Ferienlern-Planer",
+        "context": "Einzelheiten",
+        "exit": "Beenden"
+      },
+      "conversation": {
+        "history": "Gesprächsverlauf",
+        "thinking": "AIVO arbeitet…",
+        "inputLabel": "Nachricht an den Assistenten",
+        "placeholder": "Antwort oder Anfrage eingeben…",
+        "send": "Senden"
+      },
+      "question": {
+        "change": "Ändern",
+        "answer": "Antworten"
+      },
+      "actionCard": {
+        "missingReceipt": "Diese Änderung hat keine Server-Quittung und gilt daher nicht als gespeichert."
+      },
+      "facts": {
+        "title": "Titel",
+        "subject": "Fach",
+        "grade_range": "Klassenstufe",
+        "academic_year": "Schuljahr",
+        "term_count": "Halbjahre",
+        "units": "Einheiten",
+        "objectives": "Lernziele",
+        "standards": "Bildungsstandards",
+        "pacing_dates": "Zeitplandaten",
+        "school_calendar": "Schulkalender"
+      },
+      "proposal": {
+        "title": "Vorgeschlagene Änderung",
+        "apply": "Änderung anwenden",
+        "applying": "Wird angewendet…",
+        "discard": "Verwerfen",
+        "nothingUntilApply": "Nichts ändert sich, bis Sie es anwenden."
+      },
+      "actions": {
+        "missingInfo": "Was noch fehlt",
+        "sourceSummary": "Was AIVO verstanden hat",
+        "proposal": "Vorschlag",
+        "workloadWarning": "Belastungswarnung",
+        "update": "Aktualisierung",
+        "present_standard_validation": "Standards-Prüfung",
+        "present_pacing_preview": "Zeitplan-Vorschau",
+        "present_teaching_preview": "Was AIVO unterrichten wird",
+        "present_learning_priorities": "Lernprioritäten",
+        "present_break": "Geprüfte Ferien",
+        "present_active_plan_summary": "Planfortschritt",
+        "present_ready_for_review": "Bereit zur Durchsicht",
+        "present_ready_for_approval": "Bereit zur Freigabe"
+      },
+      "educationContext": {
+        "title": "Lernkontext",
+        "incomplete": "Noch nicht vollständig bestätigt — der Assistent nutzt nur Bestätigtes und fragt nie erneut. Offen: {facts}.",
+        "editorCta": "Lernkontext aktualisieren",
+        "facts": {
+          "schooling_mode": "Beschulungsform",
+          "affiliation": "Schulverbindung",
+          "subject_sources": "Fachquellen",
+          "academic_year": "Schuljahr",
+          "curriculum_framework": "Lehrplanrahmen",
+          "schedule_rhythm": "Jahresrhythmus"
+        }
+      },
+      "ownership": {
+        "title": "Zuständigkeit"
+      }
     }
   },
   "teacherAdaptive": {

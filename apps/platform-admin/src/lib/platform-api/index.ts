@@ -243,13 +243,18 @@ export const updateCurriculumMapping = (id: string, input: Omit<CurriculumMappin
 export const deleteCurriculumMapping = (id: string) =>
   bffMutate("DELETE", `admin/api/admin-svc/curriculum/jurisdictions/${encodeURIComponent(id)}`);
 /** Dry-run: resolve a location to its district + governing framework. */
+import type { JurisdictionPreview } from "./curriculum-preview";
+export type { JurisdictionPreview } from "./curriculum-preview";
+
 export const previewJurisdiction = (input: {
   country: string;
   region?: string;
   postalCode?: string;
   districtId?: string;
+  /** Instruction language — required by multilingual editions (`language_selection_required`). */
+  language?: string;
 }) =>
-  bffMutate<{ districtId?: string; districtName?: string; frameworkCode?: string; frameworkName?: string }>(
+  bffMutate<JurisdictionPreview>(
     "POST",
     "admin/api/admin-svc/curriculum/jurisdictions/preview",
     input,

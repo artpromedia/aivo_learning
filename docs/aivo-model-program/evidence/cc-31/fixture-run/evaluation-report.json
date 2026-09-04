@@ -1,0 +1,296 @@
+{
+  "bm25": {
+    "authorityPrecision": {
+      "@1": 0.777778,
+      "@10": 0.710185,
+      "@5": 0.711111
+    },
+    "byKind": {
+      "duplicate": {
+        "mrr": 0.5,
+        "n": 2,
+        "ndcg@10": 0.63093,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "heldout_authority": {
+        "mrr": 1.0,
+        "n": 6,
+        "ndcg@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "heldout_skill": {
+        "mrr": 1.0,
+        "n": 3,
+        "ndcg@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "in_distribution": {
+        "mrr": 0.9,
+        "n": 10,
+        "ndcg@10": 0.926186,
+        "recall@1": 0.8,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "multilingual": {
+        "mrr": 0.0,
+        "n": 6,
+        "ndcg@10": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "duplicateRobustness": {
+      "duplicateShareTop5": 0.2,
+      "queries": 2,
+      "recall@5": 1.0
+    },
+    "gradeConfusionAt1": 0.0,
+    "hardNegativeRejection": {
+      "pairs": 48,
+      "rate": 0.791667,
+      "rejected": 38
+    },
+    "issues": [],
+    "ks": [
+      1,
+      5,
+      10
+    ],
+    "latency": {
+      "environment": "cpu-fixture",
+      "meanMs": 0.233,
+      "note": "CPU wall-clock over a tiny fixture; not a production latency measurement",
+      "p50Ms": 0.2287,
+      "p95Ms": 0.3316,
+      "samples": 27
+    },
+    "metricsVersion": "1.0.0",
+    "multilingual": {
+      "mrr": 0.0,
+      "ndcg@10": 0.0,
+      "queries": 6,
+      "recall@1": 0.0,
+      "recall@10": 0.0,
+      "recall@5": 0.0
+    },
+    "overall": {
+      "mrr": 0.703704,
+      "ndcg@10": 0.723101,
+      "recall@1": 0.62963,
+      "recall@10": 0.777778,
+      "recall@5": 0.777778
+    },
+    "queries": 27,
+    "retrieverVersion": "bm25-lexical/1.0.0",
+    "subjectConfusionAt1": 0.0,
+    "versionPrecision": {
+      "@1": 0.62963,
+      "@10": 0.480556,
+      "@5": 0.488889
+    }
+  },
+  "dense": {
+    "authorityPrecision": {
+      "@1": 0.444444,
+      "@10": 0.366667,
+      "@5": 0.407407
+    },
+    "byKind": {
+      "duplicate": {
+        "mrr": 0.5,
+        "n": 2,
+        "ndcg@10": 0.63093,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "heldout_authority": {
+        "mrr": 0.333333,
+        "n": 6,
+        "ndcg@10": 0.414523,
+        "recall@1": 0.166667,
+        "recall@10": 0.666667,
+        "recall@5": 0.5
+      },
+      "heldout_skill": {
+        "mrr": 0.103704,
+        "n": 3,
+        "ndcg@10": 0.229294,
+        "recall@1": 0.0,
+        "recall@10": 0.666667,
+        "recall@5": 0.333333
+      },
+      "in_distribution": {
+        "mrr": 0.616667,
+        "n": 10,
+        "ndcg@10": 0.715465,
+        "recall@1": 0.3,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "multilingual": {
+        "mrr": 0.194444,
+        "n": 6,
+        "ndcg@10": 0.345628,
+        "recall@1": 0.0,
+        "recall@10": 0.833333,
+        "recall@5": 0.5
+      }
+    },
+    "duplicateRobustness": {
+      "duplicateShareTop5": 0.2,
+      "queries": 2,
+      "recall@5": 1.0
+    },
+    "gradeConfusionAt1": 0.444444,
+    "hardNegativeRejection": {
+      "pairs": 48,
+      "rate": 0.8125,
+      "rejected": 39
+    },
+    "issues": [],
+    "ks": [
+      1,
+      5,
+      10
+    ],
+    "latency": {
+      "environment": "cpu-fixture",
+      "meanMs": 0.4373,
+      "note": "CPU wall-clock over a tiny fixture; not a production latency measurement",
+      "p50Ms": 0.3627,
+      "p95Ms": 0.7165,
+      "samples": 27
+    },
+    "metricsVersion": "1.0.0",
+    "multilingual": {
+      "mrr": 0.194444,
+      "ndcg@10": 0.345628,
+      "queries": 6,
+      "recall@1": 0.0,
+      "recall@10": 0.833333,
+      "recall@5": 0.5
+    },
+    "overall": {
+      "mrr": 0.394239,
+      "ndcg@10": 0.506122,
+      "recall@1": 0.148148,
+      "recall@10": 0.851852,
+      "recall@5": 0.703704
+    },
+    "queries": 27,
+    "retrieverVersion": "aivo-embed/sha256:da6cfaa66bc490bbbcef77066251433caae6e5c4798e5ed5536f983b16a60ba3",
+    "subjectConfusionAt1": 0.296296,
+    "versionPrecision": {
+      "@1": 0.259259,
+      "@10": 0.244444,
+      "@5": 0.259259
+    }
+  },
+  "invertedTerms": {
+    "authorityPrecision": {
+      "@1": 0.777778,
+      "@10": 0.650926,
+      "@5": 0.681481
+    },
+    "byKind": {
+      "duplicate": {
+        "mrr": 0.5,
+        "n": 2,
+        "ndcg@10": 0.63093,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "heldout_authority": {
+        "mrr": 1.0,
+        "n": 6,
+        "ndcg@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "heldout_skill": {
+        "mrr": 1.0,
+        "n": 3,
+        "ndcg@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "in_distribution": {
+        "mrr": 0.5,
+        "n": 10,
+        "ndcg@10": 0.63093,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "multilingual": {
+        "mrr": 0.0,
+        "n": 6,
+        "ndcg@10": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "duplicateRobustness": {
+      "duplicateShareTop5": 0.2,
+      "queries": 2,
+      "recall@5": 1.0
+    },
+    "gradeConfusionAt1": 0.0,
+    "hardNegativeRejection": {
+      "pairs": 48,
+      "rate": 0.625,
+      "rejected": 30
+    },
+    "issues": [],
+    "ks": [
+      1,
+      5,
+      10
+    ],
+    "latency": {
+      "environment": "cpu-fixture",
+      "meanMs": 0.0209,
+      "note": "CPU wall-clock over a tiny fixture; not a production latency measurement",
+      "p50Ms": 0.0197,
+      "p95Ms": 0.0328,
+      "samples": 27
+    },
+    "metricsVersion": "1.0.0",
+    "multilingual": {
+      "mrr": 0.0,
+      "ndcg@10": 0.0,
+      "queries": 6,
+      "recall@1": 0.0,
+      "recall@10": 0.0,
+      "recall@5": 0.0
+    },
+    "overall": {
+      "mrr": 0.555556,
+      "ndcg@10": 0.613747,
+      "recall@1": 0.333333,
+      "recall@10": 0.777778,
+      "recall@5": 0.777778
+    },
+    "queries": 27,
+    "retrieverVersion": "inverted-terms/1 (CC-28 search_index semantics)",
+    "subjectConfusionAt1": 0.0,
+    "versionPrecision": {
+      "@1": 0.333333,
+      "@10": 0.332407,
+      "@5": 0.422222
+    }
+  }
+}

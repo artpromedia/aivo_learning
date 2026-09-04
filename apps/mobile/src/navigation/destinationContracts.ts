@@ -33,8 +33,12 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     consumes: ["learnerId"],
     optionalQuery: ["change", "run"],
     fragments: ["recommendations", "overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook"],
-    subviews: ["overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook"],
-    evidence: ["useRouteIntent(", "intent?.subview", "detail?.id"],
+    // "holiday" is an alias subview (web /parent/learners/[id]/holiday):
+    // native entry lands on the curriculum tab where the plan card renders.
+    // "holiday-assistant" (web …/holiday/assistant) aliases there too — the
+    // native assistant is the inline HolidayAssistantSection on that tab.
+    subviews: ["overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook", "holiday", "holiday-assistant"],
+    evidence: ["useRouteIntent(", "intent?.subview", "SUBVIEW_ALIASES", "detail?.id"],
   },
   {
     component: "EditLearner",
@@ -90,12 +94,24 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useRouteIntent(", "params.learnerId"],
   },
   {
-    component: "TutorStage",
-    consumes: ["tutorId"],
-    optionalQuery: ["mode"],
+    // Classroom implementation view (design handoff 2026-09, Surface F2): a
+    // link to one learner's duties opens THAT learner's active-version view.
+    component: "TeacherImplementation",
+    consumes: ["learnerId"],
+    optionalQuery: [],
     fragments: [],
     subviews: [],
-    evidence: ["stageTutor", "intent?.mode"],
+    evidence: ["useRouteIntent(", "params.learnerId"],
+  },
+  {
+    component: "TutorStage",
+    consumes: ["tutorId"],
+    // ?holidayItem=<id> (syllabus-sync WS11): a holiday-card launch threads
+    // the plan item into the Lesson Shell prepare call.
+    optionalQuery: ["mode", "holidayItem"],
+    fragments: [],
+    subviews: [],
+    evidence: ["stageTutor", "intent?.mode", "holidayItem"],
   },
   {
     // Tutor discovery (Aivo redesign W1 §7.3): ?all=1 opens the full catalog
@@ -117,6 +133,19 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     fragments: [],
     subviews: [],
     evidence: ["useRouteIntent(", "params.tutorId"],
+  },
+  {
+    // Teacher curriculum workspace (ADR 0013) — segmented sections; subview
+    // "willteach" (web /teacher/will-teach, syllabus-sync S3) opens the
+    // will-teach preview segment deterministically.
+    component: "TeacherSyllabus",
+    consumes: [],
+    optionalQuery: [],
+    fragments: [],
+    // "assistant" (web /teacher/syllabus/assistant) aliases to the default
+    // section — the inline TeacherAssistantSection renders above the tabs.
+    subviews: ["requests", "mine", "published", "willteach", "assistant"],
+    evidence: ["useRouteIntent(", "requestedSectionOf", "willteach", "assistant"],
   },
   {
     component: "Quizzes",
@@ -286,6 +315,18 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     fragments: [],
     subviews: [],
     evidence: ["token"],
+  },
+  {
+    component: "Calm",
+    consumes: [],
+    // ?tool opens the regulation hub straight into one tool (a deep link from
+    // the lesson shell's "need a break?" offer); ?from labels where the visit
+    // started for the calm_opened analytics event, never rendered to the
+    // learner.
+    optionalQuery: ["tool", "from"],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "intent?.query.tool", "intent?.query.from"],
   },
 ];
 

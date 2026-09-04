@@ -1,0 +1,548 @@
+{
+  "$comment": "CC-01 inference-path map. Every generation/inference call from apps/web, apps/mobile, apps/platform-admin and services/* traced to its runtime, at the base SHA. Line numbers are from `git show <baseSha>:<path>`; the working tree was concurrently dirty (other missions) and was NOT used as evidence. 'governed' means the call passes through ai-svc's self-hosted-first routing (which alone talks to model-serving-svc) or is model-serving-svc itself.",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T20:20:00Z",
+  "missionId": "CC-01",
+  "greps": [
+    "grep -rn -E '@anthropic-ai/sdk|from openai|import openai|litellm|acompletion|ANTHROPIC_API_KEY|OPENAI_API_KEY|GEMINI_API_KEY' apps services packages ml infra scripts (non-test)",
+    "grep -rn -E 'api\\.anthropic\\.com|api\\.openai\\.com|generativelanguage\\.googleapis|/v1/chat/completions|/v1/messages|/v1/completions' apps services packages",
+    "git grep -n -E 'AI_SVC_URL|/api/ai/[a-z]' <base> -- services apps packages",
+    "git grep -n -E 'model-serving|MODEL_SERVING|ai-svc|AI_SVC_URL|/invoke' <base> -- apps services packages",
+    "git grep -n -iE 'DEEPL|translate\\.googleapis|AZURE_OPENAI|VERTEX|ollama|vllm|LORA_SERVING_URL|MODEL_RUNTIME_|AIVO_MODEL_GATEWAY_URL|HUGGINGFACE|replicate|cohere|mistral' <base> -- services apps packages"
+  ],
+  "summary": {
+    "hostedProviderEgressPaths": [
+      "web-brain-anthropic",
+      "web-i18n-translate-script",
+      "brain-svc-curriculum-engine",
+      "brain-svc-analysis",
+      "brain-svc-playground",
+      "speech-eval-svc-asr",
+      "ai-svc-baseline-image",
+      "stage-runtime-transcribe",
+      "tutor-svc-speech-buddy-and-tools (STT/TTS)",
+      "ai-svc hosted cascade fallback (all governed-orchestration rows when the self-hosted plane cannot serve)"
+    ],
+    "selfHostedGovernedPaths": [
+      "ai-svc-self-hosted-route",
+      "model-serving-invoke"
+    ],
+    "selfHostedUngovernedPaths": [
+      "web-brain-per-student-adapter (retired legacy opt-in)",
+      "mastery-svc-dkt-inprocess (acknowledged exception)"
+    ],
+    "aivoModelIdReachesHostedSdk": "NOT FOUND \u2014 ai-svc skips aivo-* ids before litellm (llm_gateway.py:311-319,486-490; self_hosted_route.py:105-113); brain-svc and apps/web chains contain hosted literals only",
+    "pathsWithoutRoutingReceipts": [
+      "web-brain-anthropic",
+      "web-brain-per-student-adapter",
+      "brain-svc-*",
+      "speech-eval-svc-asr",
+      "ai-svc-baseline-image",
+      "stage-runtime-transcribe",
+      "speech-buddy STT/TTS",
+      "ai-svc stream=True branch (no caller)"
+    ],
+    "pathsWithoutBudgetLedger": [
+      "brain-svc-*",
+      "speech-eval-svc-asr",
+      "stage-runtime-transcribe",
+      "speech-buddy STT/TTS",
+      "ai-svc calls that omit tenant_id: curriculum.py:161, baseline_presentation.py:344, term_syllabus_parser.py:255, vision/homework_adapter.py:264, vision/ocr_processor.py:128,175",
+      "model-serving-invoke (request_controls not wired)"
+    ],
+    "activeTrafficBindingsAtBase": 0
+  },
+  "paths": [
+    {
+      "pathId": "web-brain-anthropic",
+      "caller": "apps/web/src/server/brain/llm.ts:196-227 (tier 2) \u2014 callers: apps/web/src/server/brain/orchestrator.ts:167 (learner turn), apps/web/src/server/services/iep/drafter.ts:566,581 (IEP draft + repair), apps/web/src/server/services/iep/service.ts:604 (PWN draft)",
+      "clientOrSdk": "@anthropic-ai/sdk (dynamic import llm.ts:199; `new Anthropic()` llm.ts:200; dep apps/web/package.json:51)",
+      "route": "Anthropic Messages API (client.messages.create llm.ts:201; model ANTHROPIC_MODEL ?? claude-opus-4-8 llm.ts:16)",
+      "runtime": "hosted (Anthropic)",
+      "runtimeKind": "hosted",
+      "governedViaAiSvcToModelServing": "no",
+      "routingReceipts": "no (in-process llmTrace only: llm.ts:137-148; no ai_routing_receipts row)",
+      "budgetLedger": "yes (in-process per-tenant daily cap: llm.ts:159-167 checkBudget/addSpend; NOT the ai-svc ledger)",
+      "learnerFacing": true,
+      "callerAuth": "web BFF session (orchestrator: consent gate orchestrator.ts:78)",
+      "classification": "PROHIBITED_PATH \u2014 direct hosted-provider SDK in a client app, outside ai-svc self-hosted-first routing and the model-serving gateway; pinned as tracked legacy debt by scripts/check-tutor-agent-gates.mjs:90-93",
+      "notes": "Gated by ANTHROPIC_API_KEY presence (llm.ts:78-80). Learner profile card sent as cached system prefix (llm.ts:64-76).",
+      "gapRefs": [
+        "P0-WEB-BRAIN-THIRD-INFERENCE-PATH"
+      ]
+    },
+    {
+      "pathId": "web-brain-per-student-adapter",
+      "caller": "apps/web/src/server/brain/llm.ts:100-112 (tier 1) via apps/web/src/server/brain/orchestrator.ts:164 resolveAdapter \u2192 apps/web/src/server/services/brain/personalization.ts:371-384",
+      "clientOrSdk": "plain fetch (llm.ts:103)",
+      "route": "POST ${LORA_SERVING_URL}/v1/chat/completions (OpenAI-compatible; model = per-learner adapter id personalization.ts:383)",
+      "runtime": "self-hosted-legacy (LORA_SERVING_URL; NOT model-serving-svc)",
+      "runtimeKind": "self-hosted-ungoverned",
+      "governedViaAiSvcToModelServing": "no",
+      "routingReceipts": "no",
+      "budgetLedger": "yes (in-process; cost forced 0 llm.ts:187)",
+      "learnerFacing": true,
+      "callerAuth": "web BFF session",
+      "classification": "RETIRED_LEGACY_OPT_IN \u2014 returns null unless AIVO_PER_STUDENT_LORA=legacy-opt-in AND LORA_SERVING_URL AND a ready+eval-passed adapter (personalization.ts:375-383)",
+      "notes": "Per-learner weights path; prohibited by invariant; retired by default (PER_STUDENT_LORA_MIGRATION.md). Adapter eval probe personalization.ts:416 also hits ${LORA_SERVING_URL}/v1/completions.",
+      "gapRefs": [
+        "P0-WEB-BRAIN-THIRD-INFERENCE-PATH"
+      ]
+    },
+    {
+      "pathId": "web-iep-drafter-ai-svc",
+      "caller": "apps/web/src/server/services/iep/drafter.ts:493-524 (tier 1 when AI_SVC_URL set)",
+      "clientOrSdk": "fetch (drafter.ts:506)",
+      "route": "POST ${AI_SVC_URL}/api/ai/iep/draft (x-internal-auth + bearer drafter.ts:510-511)",
+      "runtime": "ai-svc \u2192 llm_gateway.generate_completion (services/ai-svc/src/ai_svc/routes/generate.py:1131 /iep/draft)",
+      "runtimeKind": "governed-orchestration",
+      "governedViaAiSvcToModelServing": "yes (ai-svc self-hosted-first: llm_gateway.py:263-319 try_self_hosted \u2192 model-serving /api/model-serving/v1/{model}/invoke self_hosted_route.py:412-416; hosted cascade fallback)",
+      "routingReceipts": "yes (emit_routing_receipt llm_gateway.py:296,368)",
+      "budgetLedger": "yes when tenant_id supplied (llm_gateway.py:233-236,364-365)",
+      "learnerFacing": false,
+      "callerAuth": "AI_SVC_TOKEN / X-Internal-Auth (generate.py:61-71)",
+      "classification": "SANCTIONED \u2014 ai-svc orchestration",
+      "notes": "Falls back to the direct Anthropic tier (web-brain-anthropic) when AI_SVC_URL is unset (drafter.ts:6-9).",
+      "gapRefs": []
+    },
+    {
+      "pathId": "web-i18n-translate-script",
+      "caller": "apps/web/scripts/i18n/translate.ts:1,79-80 (build-time MT backfill; .github/workflows/i18n-mt.yml:37-44)",
+      "clientOrSdk": "@anthropic-ai/sdk (static import translate.ts:1)",
+      "route": "Anthropic Messages API",
+      "runtime": "hosted (Anthropic)",
+      "runtimeKind": "hosted",
+      "governedViaAiSvcToModelServing": "no",
+      "routingReceipts": "no",
+      "budgetLedger": "no",
+      "learnerFacing": false,
+      "callerAuth": "CI secret ANTHROPIC_API_KEY",
+      "classification": "TOOLING \u2014 not a runtime path; UI strings only, no learner data",
+      "notes": "Inert until ANTHROPIC_API_KEY is set in CI (i18n-mt.yml:5).",
+      "gapRefs": []
+    },
+    {
+      "pathId": "tutor-svc-chat",
+      "caller": "services/tutor-svc/src/routes/chat.ts:521",
+      "clientOrSdk": "fetch",
+      "route": "POST ${AI_SVC_URL}/api/ai/tutor/chat",
+      "runtime": "ai-svc generate.py:267 /tutor/chat \u2192 generate_chat_completion (generate.py:304)",
+      "runtimeKind": "governed-orchestration",
+      "governedViaAiSvcToModelServing": "yes",
+      "routingReceipts": "yes (llm_gateway.py:533-545)",
+      "budgetLedger": "yes (tenant_id=req.brain_context.tenant_id generate.py:307)",
+      "learnerFacing": true,
+      "callerAuth": "X-Internal-Auth (generate.py:61-71)",
+      "classification": "SANCTIONED",
+      "notes": "Non-stream path only; stream=True branch (llm_gateway.py:506-507) has no receipt/ledger but no caller passes stream.",
+      "gapRefs": [
+        "NEW-AI-SVC-STREAM-PATH-UNRECEIPTED"
+      ]
+    },
+    {
+      "pathId": "tutor-svc-agent-turn",
+      "caller": "services/tutor-svc/src/routes/agentSession.ts:289 (turn), :308 (parent-summary)",
+      "clientOrSdk": "fetch",
+      "route": "POST ${AI_SVC_URL}/api/ai/tutor-agent/turn, /parent-summary",
+      "runtime": "ai-svc routes/tutor_agent.py \u2192 agent/loop.py:219, agent/parent_summary.py:115 \u2192 generate_completion",
+      "runtimeKind": "governed-orchestration",
+      "governedViaAiSvcToModelServing": "yes",
+      "routingReceipts": "yes",
+      "budgetLedger": "yes (tenant_id passed: agent/loop.py, parent_summary.py)",
+      "learnerFacing": true,
+      "callerAuth": "X-Internal-Auth (tutor_agent.py:23-38)",
+      "classification": "SANCTIONED",
+      "notes": "Agent WRITE tools then execute in tutor-svc (see write-authority-map: tutor-agent-file-evidence-mastery).",
+      "gapRefs": [
+        "NEW-TUTOR-AGENT-MODEL-WRITES-GRADEBOOK"
+      ]
+    },
+    {
+      "pathId": "tutor-svc-homework",
+      "caller": "services/tutor-svc/src/routes/homework.ts:328 (ocr), :381 (adapt), :813 (chat)",
+      "clientOrSdk": "fetch",
+      "route": "POST ${AI_SVC_URL}/api/ai/homework/{ocr,adapt,chat}",
+      "runtime": "ai-svc routes/homework.py:110,127,144 \u2192 vision/ocr_processor.py:128,175, vision/homework_adapter.py:264, homework.py:204 \u2192 generate_completion",
+      "runtimeKind": "governed-orchestration",
+      "governedViaAiSvcToModelServing": "yes",
+      "routingReceipts": "yes",
+      "budgetLedger": "partial (homework.py:204 passes tenant_id; ocr_processor.py:128,175 and homework_adapter.py:264 pass NO tenant_id \u2192 no budget check/record for those calls)",
+      "learnerFacing": true,
+      "callerAuth": "X-Internal-Auth (homework.py:43-53)",
+      "classification": "SANCTIONED (budget attribution gap on OCR/adapt)",
+      "notes": "",
+      "gapRefs": [
+        "NEW-AI-SVC-CALLS-WITHOUT-TENANT-BUDGET"
+      ]
+    },
+    {
+      "pathId": "tutor-svc-curriculum-parse",
+      "caller": "services/tutor-svc/src/routes/curriculum.ts:228",
+      "clientOrSdk": "fetch",
+      "route": "POST ${AI_SVC_URL}/api/ai/curriculum/parse",
+      "runtime": "ai-svc routes/curriculum.py:161 \u2192 generate_completion (no tenant_id)",
+      "runtimeKind": "governed-orchestration",
+      "governedViaAiSvcToModelServing": "yes",
+      "routingReceipts": "yes",
+      "budgetLedger": "no (curriculum.py:161 passes no tenant_id)",
+      "learnerFacing": false,
+      "callerAuth": "X-Internal-Auth (curriculum.py:20-27)",
+      "classification": "SANCTIONED (no budget attribution)",
+      "notes": "",
+      "gapRefs": [
+        "NEW-AI-SVC-CALLS-WITHOUT-TENANT-BUDGET"
+      ]
+    },
+    {
+      "pathId": "tutor-svc-speech-buddy-and-tools",
+      "caller": "services/tutor-svc/src/lib/aiSvc.ts:36,130; services/tutor-svc/src/lib/tutorTools.ts:58 (/api/ai/tools/code-run, image-out, audio-out)",
+      "clientOrSdk": "fetch",
+      "route": "POST ${AI_SVC_URL}/api/ai/speech-buddy/sessions, /api/ai/tools/*",
+      "runtime": "ai-svc routes/speech_buddy.py \u2192 speech_buddy/planner.py:254, llm_judge.py:140 (generate_completion, tenant_id yes); stt.py:88 litellm.atranscription; tts.py:121 litellm.aspeech",
+      "runtimeKind": "mixed",
+      "governedViaAiSvcToModelServing": "yes for LLM turns; NO for STT/TTS (direct litellm media calls, not through llm_gateway routing)",
+      "routingReceipts": "yes for LLM turns; no for STT/TTS",
+      "budgetLedger": "yes for LLM turns; no for STT/TTS (no ledger in stt.py/tts.py)",
+      "learnerFacing": true,
+      "callerAuth": "x-internal-key (speech_buddy.py:37-55)",
+      "classification": "SANCTIONED (LLM) / UNGOVERNED MEDIA (STT/TTS)",
+      "notes": "STT/TTS are opt-in via SPEECH_BUDDY_STT_PROVIDER/TTS_PROVIDER.",
+      "gapRefs": [
+        "NEW-AI-SVC-MEDIA-PATHS-UNGOVERNED"
+      ]
+    },
+    {
+      "pathId": "learning-svc-content-generation",
+      "caller": "services/learning-svc/src/services/content-generator.ts:94 (/generate), :139 (/tutor/chat)",
+      "clientOrSdk": "fetch",
+      "route": "POST ${AI_SVC_URL}/api/ai/generate, /api/ai/tutor/chat",
+      "runtime": "ai-svc generate.py:139,267 \u2192 generate_completion / generate_chat_completion",
+      "runtimeKind": "governed-orchestration",
+      "governedViaAiSvcToModelServing": "yes",
+      "routingReceipts": "yes",
+      "budgetLedger": "yes (tenant_id from brain_context)",
+      "learnerFacing": true,
+      "callerAuth": "INTERNAL_AI_TOKEN (content-generator.ts:13-17)",
+      "classification": "SANCTIONED",
+      "notes": "",
+      "gapRefs": []
+    },
+    {
+      "pathId": "family-svc-planning-and-term-parse",
+      "caller": "services/family-svc/src/lib/planning-assistant/orchestrator.ts:190; services/family-svc/src/lib/curriculum-parse.ts:75",
+      "clientOrSdk": "fetch",
+      "route": "POST ${AI_SVC_URL}/api/ai/planning-assistant/turn, /api/ai/curriculum/parse-term",
+      "runtime": "ai-svc planning/loop.py:143 (tenant_id yes); services/term_syllabus_parser.py:255 (no tenant_id)",
+      "runtimeKind": "governed-orchestration",
+      "governedViaAiSvcToModelServing": "yes",
+      "routingReceipts": "yes",
+      "budgetLedger": "partial (term_syllabus_parser.py:255 passes no tenant_id)",
+      "learnerFacing": false,
+      "callerAuth": "X-Internal-Auth",
+      "classification": "SANCTIONED",
+      "notes": "",
+      "gapRefs": [
+        "NEW-AI-SVC-CALLS-WITHOUT-TENANT-BUDGET"
+      ]
+    },
+    {
+      "pathId": "assessment-svc-baseline-and-iep",
+      "caller": "services/assessment-svc/src/routes/learner-baseline.ts:924,1499,1658; services/assessment-svc/src/routes/iep-evaluations.ts:365; services/assessment-svc/src/services/baseline-item-presenter.ts:339; baseline-personalizer.ts:264",
+      "clientOrSdk": "fetch",
+      "route": "POST ${AI_SVC_URL}/api/ai/generate-baseline, /generate-discovery-chapter, /evaluation-evidence-summary, /baseline/present-item",
+      "runtime": "ai-svc generate.py:434,635,892 and routes/baseline_presentation.py:344 (no tenant_id)",
+      "runtimeKind": "governed-orchestration",
+      "governedViaAiSvcToModelServing": "yes",
+      "routingReceipts": "yes",
+      "budgetLedger": "partial (baseline_presentation.py:344 passes no tenant_id)",
+      "learnerFacing": true,
+      "callerAuth": "X-Internal-Auth / require_auth (baseline_presentation.py)",
+      "classification": "SANCTIONED",
+      "notes": "",
+      "gapRefs": [
+        "NEW-AI-SVC-CALLS-WITHOUT-TENANT-BUDGET"
+      ]
+    },
+    {
+      "pathId": "iep-svc-agent-turn",
+      "caller": "services/iep-svc/src/lib/ai-client.ts:20,32",
+      "clientOrSdk": "fetch",
+      "route": "POST ${AI_SVC_URL}/api/ai/iep-agent/turn",
+      "runtime": "ai-svc routes/iep_agent.py:169 \u2192 generate_completion (tenant_id yes)",
+      "runtimeKind": "governed-orchestration",
+      "governedViaAiSvcToModelServing": "yes",
+      "routingReceipts": "yes",
+      "budgetLedger": "yes",
+      "learnerFacing": false,
+      "callerAuth": "X-Internal-Auth",
+      "classification": "SANCTIONED",
+      "notes": "",
+      "gapRefs": []
+    },
+    {
+      "pathId": "engagement-svc-lesson-plans",
+      "caller": "services/engagement-svc/src/routes/lessonPlans.ts:136",
+      "clientOrSdk": "fetch",
+      "route": "POST ${AI_SVC_URL}/api/ai/generate",
+      "runtime": "ai-svc generate.py:139",
+      "runtimeKind": "governed-orchestration",
+      "governedViaAiSvcToModelServing": "yes",
+      "routingReceipts": "yes",
+      "budgetLedger": "yes",
+      "learnerFacing": false,
+      "callerAuth": "X-Internal-Auth",
+      "classification": "SANCTIONED",
+      "notes": "",
+      "gapRefs": []
+    },
+    {
+      "pathId": "admin-svc-draft-packs-script",
+      "caller": "services/admin-svc/scripts/generate-draft-packs.ts:60-64",
+      "clientOrSdk": "fetch",
+      "route": "POST ${AI_SVC_URL}/api/ai/generate",
+      "runtime": "ai-svc generate.py:139",
+      "runtimeKind": "governed-orchestration",
+      "governedViaAiSvcToModelServing": "yes",
+      "routingReceipts": "yes",
+      "budgetLedger": "yes",
+      "learnerFacing": false,
+      "callerAuth": "X-Internal-Auth",
+      "classification": "TOOLING (operator script)",
+      "notes": "",
+      "gapRefs": []
+    },
+    {
+      "pathId": "stage-runtime-transcribe",
+      "caller": "packages/stage-runtime/src/useSpeechInput.ts:244 (browser) \u2192 same-origin /api/ai/transcribe",
+      "clientOrSdk": "fetch",
+      "route": "POST /api/ai/transcribe",
+      "runtime": "ai-svc routes/transcribe.py:105 litellm.atranscription (Whisper via hosted provider)",
+      "runtimeKind": "hosted-media",
+      "governedViaAiSvcToModelServing": "no (direct litellm media call; not through llm_gateway routing)",
+      "routingReceipts": "no",
+      "budgetLedger": "no (no ledger in transcribe.py)",
+      "learnerFacing": true,
+      "callerAuth": "require_auth JWT (transcribe.py:82)",
+      "classification": "UNGOVERNED MEDIA \u2014 hosted STT of learner audio without routing receipt or budget",
+      "notes": "",
+      "gapRefs": [
+        "NEW-AI-SVC-MEDIA-PATHS-UNGOVERNED"
+      ]
+    },
+    {
+      "pathId": "ai-svc-baseline-image",
+      "caller": "services/ai-svc/src/ai_svc/routes/baseline_images.py:103-118 \u2192 services/image_generator.py:293",
+      "clientOrSdk": "litellm.aimage_generation (image_generator.py:287-293)",
+      "route": "GET /api/ai/baseline-image?concept=&tenant_id= (UNAUTHENTICATED; tenant from query/header)",
+      "runtime": "hosted image provider (OPENAI_API_KEY image_generator.py:251)",
+      "runtimeKind": "hosted-media",
+      "governedViaAiSvcToModelServing": "no",
+      "routingReceipts": "no routing receipt (safety audit log only image_generator.py:343-379)",
+      "budgetLedger": "yes (get_ledger().check/record image_generator.py:462-479) but attributed to a CLIENT-ASSERTED tenant_id",
+      "learnerFacing": true,
+      "callerAuth": "none (baseline_images.py:103-118)",
+      "classification": "UNGOVERNED MEDIA + TENANT SPOOF",
+      "notes": "Shared cache volume keyed without tenant (image_generator.py:62-64,186-196).",
+      "gapRefs": [
+        "P2-BASELINE-IMAGE-TENANT-SPOOF",
+        "P2-SHARED-MEDIA-CACHE",
+        "NEW-AI-SVC-MEDIA-PATHS-UNGOVERNED"
+      ]
+    },
+    {
+      "pathId": "ai-svc-quality-gate-judge",
+      "caller": "services/ai-svc/src/ai_svc/services/quality_gate.py:264",
+      "clientOrSdk": "llm_gateway.generate_completion",
+      "route": "internal (LLM-as-judge inside the quality gate)",
+      "runtime": "ai-svc routing (self-hosted-first then hosted)",
+      "runtimeKind": "governed-orchestration",
+      "governedViaAiSvcToModelServing": "yes",
+      "routingReceipts": "yes",
+      "budgetLedger": "yes (tenant_id passed)",
+      "learnerFacing": true,
+      "callerAuth": "n/a (internal)",
+      "classification": "SANCTIONED",
+      "notes": "",
+      "gapRefs": []
+    },
+    {
+      "pathId": "ai-svc-self-hosted-route",
+      "caller": "services/ai-svc/src/ai_svc/services/self_hosted_route.py:359-420 (try_self_hosted)",
+      "clientOrSdk": "httpx.AsyncClient (self_hosted_route.py:412)",
+      "route": "POST ${AIVO_MODEL_GATEWAY_URL}/api/model-serving/v1/{model_id}/invoke with x-service-token=INTERNAL_SERVICE_TOKEN (self_hosted_route.py:384,414)",
+      "runtime": "model-serving-svc invoke.py:82-151 \u2192 AIVO_MODEL_RUNTIME_<ID>_URL (egress-checked invoke.py:124)",
+      "runtimeKind": "self-hosted-governed",
+      "governedViaAiSvcToModelServing": "yes (this IS the governed hop)",
+      "routingReceipts": "yes (emit_routing_receipt llm_gateway.py:296-308 with artifact_digest + stage)",
+      "budgetLedger": "yes (cost 0 recorded)",
+      "learnerFacing": true,
+      "callerAuth": "static INTERNAL_SERVICE_TOKEN (invoke.py:71-79)",
+      "classification": "SANCTIONED \u2014 the single governed self-hosted boundary",
+      "notes": "Active only when AIVO_SELF_HOSTED_MODELS / AIVO_SELF_HOSTED_DEFAULT_MODEL configured; at base zero traffic bindings exist so every call answers UnavailableStateEnvelope (invoke.py:111-112).",
+      "gapRefs": [
+        "P0-AUTH-STATIC-TOKEN",
+        "P2-INVOKE-UNBOUNDED"
+      ]
+    },
+    {
+      "pathId": "brain-svc-curriculum-engine",
+      "caller": "services/brain-svc/src/brain_svc/routes/curriculum.py:39-44 (/{learner_id}/pull-standards \u2192 writes brain_states.curriculum_alignment :92-110), :124 (/scope-sequence), :187 (/topic-sequence); routes/pacing.py:32 generate_scope_sequence \u2192 services/curriculum_engine.py:138,220,262",
+      "clientOrSdk": "litellm.acompletion via services/brain-svc/src/brain_svc/services/llm_gateway.py:76",
+      "route": "brain-svc MODEL_PRIORITY hosted chain (llm_gateway.py:16-23: anthropic/gemini/openai)",
+      "runtime": "hosted (Anthropic \u2192 Gemini \u2192 OpenAI)",
+      "runtimeKind": "hosted",
+      "governedViaAiSvcToModelServing": "no (brain-svc has its own litellm gateway; never consults self_hosted_route or model-serving)",
+      "routingReceipts": "no",
+      "budgetLedger": "no (no ledger; per-call log line only llm_gateway.py:94-98)",
+      "learnerFacing": true,
+      "callerAuth": "require_auth JWT (curriculum.py:44,129; parent/learner-bound)",
+      "classification": "PROHIBITED_PATH \u2014 learner-bound generation outside the governed plane; LLM output written to brain_states after catalogue-code validation only (curriculum_engine.py:152)",
+      "notes": "AIVO family ids never enter this chain (hosted literals only), so the id-invariant holds; the single-boundary/receipt/budget invariants do not.",
+      "gapRefs": [
+        "P1-BRAIN-SVC-HOSTED-GATEWAY",
+        "P1-COMPETING-MASTERY-WRITERS"
+      ]
+    },
+    {
+      "pathId": "brain-svc-analysis",
+      "caller": "services/brain-svc/src/brain_svc/routes/analysis.py:55 (/{learner_id}/ai-summary \u2192 :118), :148 (/ai-regression-analysis \u2192 :216)",
+      "clientOrSdk": "litellm.acompletion via brain-svc llm_gateway.py:76",
+      "route": "brain-svc MODEL_PRIORITY hosted chain",
+      "runtime": "hosted",
+      "runtimeKind": "hosted",
+      "governedViaAiSvcToModelServing": "no",
+      "routingReceipts": "no",
+      "budgetLedger": "no",
+      "learnerFacing": true,
+      "callerAuth": "require_auth JWT",
+      "classification": "PROHIBITED_PATH \u2014 learner-bound generation outside the governed plane",
+      "notes": "",
+      "gapRefs": [
+        "P1-BRAIN-SVC-HOSTED-GATEWAY"
+      ]
+    },
+    {
+      "pathId": "brain-svc-playground",
+      "caller": "services/brain-svc/src/brain_svc/routes/playground.py:57-63,103,113 (POST /api/brain/playground; PLATFORM_ADMIN/DISTRICT_ADMIN only)",
+      "clientOrSdk": "litellm.acompletion (playground.py:103,113)",
+      "route": "MODEL_MAP hosted models (playground.py:25-38: gpt-5.5, claude-*, gemini/*)",
+      "runtime": "hosted",
+      "runtimeKind": "hosted",
+      "governedViaAiSvcToModelServing": "no",
+      "routingReceipts": "no",
+      "budgetLedger": "no (no ledger, no cap beyond maxTokens<=4000 playground.py:54)",
+      "learnerFacing": false,
+      "callerAuth": "require_auth + ADMIN_ROLES (playground.py:40,62)",
+      "classification": "OPERATOR TOOLING \u2014 hosted egress with access control but no budget/receipt/isolation",
+      "notes": "",
+      "gapRefs": [
+        "P1-BRAIN-SVC-HOSTED-GATEWAY"
+      ]
+    },
+    {
+      "pathId": "speech-eval-svc-asr",
+      "caller": "services/speech-eval-svc/src/services/asr-provider.ts:186-217 (OpenAiWhisperProvider: OPENAI_API_KEY :192; AzureSpeechProvider :203-212)",
+      "clientOrSdk": "direct HTTPS to provider (OpenAI Whisper / Azure Speech)",
+      "route": "provider transcription API",
+      "runtime": "hosted (OpenAI / Azure)",
+      "runtimeKind": "hosted-media",
+      "governedViaAiSvcToModelServing": "no",
+      "routingReceipts": "no",
+      "budgetLedger": "no",
+      "learnerFacing": true,
+      "callerAuth": "speech-eval-svc route auth",
+      "classification": "UNGOVERNED MEDIA \u2014 learner audio to a hosted provider outside ai-svc; no receipt, no budget",
+      "notes": "NullProvider when ASR_PROVIDER unset (asr-provider.ts:214-216).",
+      "gapRefs": [
+        "NEW-SPEECH-EVAL-DIRECT-HOSTED-ASR"
+      ]
+    },
+    {
+      "pathId": "model-serving-invoke",
+      "caller": "services/model-serving-svc/src/model_serving_svc/routes/invoke.py:82-151 (/v1/{model_id}/invoke), :198-255 (/v1/{model_id}/shadow-invoke)",
+      "clientOrSdk": "httpx.AsyncClient (invoke.py:130,189,231)",
+      "route": "POST ${AIVO_MODEL_RUNTIME_<MODEL_ID>_URL}/invoke (egress-checked: egress.py:31-55 denylist + allowlist)",
+      "runtime": "self-hosted runtime (vLLM/ONNX/aivo_ml.runtime) \u2014 NONE configured at base",
+      "runtimeKind": "self-hosted-governed",
+      "governedViaAiSvcToModelServing": "yes (is the boundary)",
+      "routingReceipts": "yes (deployment/artifact/stage receipt in every response invoke.py:143-151)",
+      "budgetLedger": "no (request_controls.AdmissionController exists request_controls.py:154 but is not imported by invoke.py)",
+      "learnerFacing": true,
+      "callerAuth": "static INTERNAL_SERVICE_TOKEN only (invoke.py:71-79,88,210); internal_context.require_internal_context (internal_context.py:335) is not wired",
+      "classification": "SANCTIONED BOUNDARY with open auth + bounds gaps",
+      "notes": "Serves only when an active canary/production binding exists (invoke.py:99-112); zero exist at base (MODEL_PROGRAM_TRUTH.json productionPromotionStatus.activeTrafficBindings=0).",
+      "gapRefs": [
+        "P0-AUTH-STATIC-TOKEN",
+        "P2-INVOKE-UNBOUNDED"
+      ]
+    },
+    {
+      "pathId": "mastery-svc-dkt-inprocess",
+      "caller": "services/mastery-svc/src/mastery_svc/services/mastery_store.py:174-200 (_maybe_apply_dkt) \u2192 services/dkt.py:170-212 (torch.load + LSTM predict)",
+      "clientOrSdk": "in-process torch (dkt.py:41-46,182,204)",
+      "route": "n/a (no network; checkpoint path via env, weights_only=False dkt.py:182)",
+      "runtime": "in-process model (mastery-svc pod)",
+      "runtimeKind": "self-hosted-inprocess",
+      "governedViaAiSvcToModelServing": "no (not model-serving-svc; explicitly allowlisted exception scripts/check-tutor-agent-gates.mjs:119)",
+      "routingReceipts": "no (artifact_digest carried on the prediction dkt.py:93,212)",
+      "budgetLedger": "no",
+      "learnerFacing": true,
+      "callerAuth": "internal (observe route require_auth mastery.py:48-52)",
+      "classification": "ACKNOWLEDGED EXCEPTION \u2014 in-process knowledge-tracing model shaping learner_skill_mastery, gated by AIVO_MASTERY_MODEL_ENABLED (config.py:16-19), DKT_MIN_OBS, dark-launch, and a model_scorecards row with no data_origin (dkt.py:131-148)",
+      "notes": "Second self-hosted inference path outside model-serving-svc; needs a human decision vs aivo-kt (CC-32).",
+      "gapRefs": [
+        "P1-SCORECARD-TABLE-NO-ORIGIN",
+        "NEW-MASTERY-SVC-INPROCESS-DKT",
+        "NEW-TORCH-LOAD-PICKLE"
+      ]
+    },
+    {
+      "pathId": "mobile-none",
+      "caller": "apps/mobile/src/** \u2014 no generation call sites",
+      "clientOrSdk": "n/a",
+      "route": "n/a (mobile talks to the web BFF / tutor-svc REST; grep for /api/ai|chat|transcribe|openai|anthropic|litellm in apps/mobile/src returned no call sites)",
+      "runtime": "n/a",
+      "runtimeKind": "none",
+      "governedViaAiSvcToModelServing": "n/a",
+      "routingReceipts": "n/a",
+      "budgetLedger": "n/a",
+      "learnerFacing": false,
+      "callerAuth": "n/a",
+      "classification": "NONE FOUND",
+      "notes": "",
+      "gapRefs": []
+    },
+    {
+      "pathId": "platform-admin-none",
+      "caller": "apps/platform-admin/src/** \u2014 no generation call sites (only READS: apps/platform-admin/src/lib/serve-mode/server.ts:56 ai-svc /health/llm; lib/platform-api/model-readiness.ts model-serving readiness)",
+      "clientOrSdk": "n/a",
+      "route": "n/a",
+      "runtime": "n/a",
+      "runtimeKind": "none",
+      "governedViaAiSvcToModelServing": "n/a",
+      "routingReceipts": "n/a",
+      "budgetLedger": "n/a",
+      "learnerFacing": false,
+      "callerAuth": "n/a",
+      "classification": "NONE FOUND",
+      "notes": "",
+      "gapRefs": []
+    },
+    {
+      "pathId": "other-services-none",
+      "caller": "services/{homework-svc,problem-session-svc,science-solver-svc,math-recognizer-svc,subject-brain-svc,research-svc,comms-svc,curriculum-svc,reports-svc,integration-svc,i18n-svc}/src \u2014 no provider SDK, litellm, AI_SVC_URL or /api/ai call sites (grep at base)",
+      "clientOrSdk": "n/a",
+      "route": "n/a",
+      "runtime": "n/a",
+      "runtimeKind": "none",
+      "governedViaAiSvcToModelServing": "n/a",
+      "routingReceipts": "n/a",
+      "budgetLedger": "n/a",
+      "learnerFacing": false,
+      "callerAuth": "n/a",
+      "classification": "NONE FOUND",
+      "notes": "responsible-ai-svc and data-governance-svc matches were name/URL references only (RESPONSIBLE_AI_SVC_URL evaluators), not generation.",
+      "gapRefs": []
+    }
+  ]
+}

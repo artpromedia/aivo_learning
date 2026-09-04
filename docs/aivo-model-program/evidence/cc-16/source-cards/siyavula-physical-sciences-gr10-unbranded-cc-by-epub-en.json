@@ -1,0 +1,96 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "siyavula-physical-sciences-gr10-unbranded-cc-by-epub-en",
+  "version": "cc-by-epub-2026-08-04",
+  "level": "document",
+  "parentSourceId": "siyavula-unbranded-cc-by-3-editions",
+  "parentVersion": "cc-by-unbranded-2026-08-04",
+  "title": "Siyavula Physical Sciences Grade 10 — unbranded ePUB (CC-BY), English: Gr10_PhysicalSciences_Learner_Eng_CC-BY.epub (HEAD only: 31,675,351 bytes, Last-Modified 2026-08-04)",
+  "authority": {
+    "name": "Siyavula (Siyavula Foundation / Siyavula EdTech Enterprises; open textbooks endorsed by DBE)",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Siyavula",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en-ZA",
+  "sourceUrl": "https://www.siyavula.com/read",
+  "assetUrl": "https://www.siyavula.com/downloads/books/science/Gr10_PhysicalSciences_Learner_Eng_CC-BY.epub",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:17Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.siyavula.com/read/za/mathematics/grade-10",
+    "contentSha256": "8c8a9e3476471a8d5cc092ca4412a3ed64b1cf0328d42ada9f042452cf45712d",
+    "contentLength": 158393,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/8c8a9e3476471a8d5cc092ca4412a3ed64b1cf0328d42ada9f042452cf45712d",
+      "sha256": "8c8a9e3476471a8d5cc092ca4412a3ed64b1cf0328d42ada9f042452cf45712d"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-3.0",
+    "name": "Creative Commons Attribution 3.0 Unported — /read: 'CC-BY (unbranded versions) … share, adapt, transform, modify or build upon in any way, with the only requirement being to give appropriate credit to Siyavula'; trademarks excluded by Siyavula T&C",
+    "url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+    "snapshot": {
+      "sha256": "1575ec5fc503cb90e64fc44656704698266747597fe45ca56b0f38d7dfbec782",
+      "retrievedAtUtc": "2026-09-01T23:06:22Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/1575ec5fc503cb90e64fc44656704698266747597fe45ca56b0f38d7dfbec782",
+        "sha256": "1575ec5fc503cb90e64fc44656704698266747597fe45ca56b0f38d7dfbec782"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "attributionText": "Siyavula open textbook (unbranded edition), licensed CC BY 3.0 Unported; 'From siyavula.com'; Siyavula/Everything Maths/Everything Science marks excluded",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.siyavula.com/robots.txt",
+      "snapshotSha256": "dd53c8365c63b750ac907c6171d22f59f30a86067bb02d6288ea075ca799e530",
+      "note": "siyavula.com/robots.txt disallows account/practice/assessment/API paths (e.g. /api, /practice, /dashboard, /@@textbook-catalogue) but not /read or /downloads/books; no AI-training signal"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Siyavula, Everything Maths, Everything Science, Intelligent Practice marks and any sponsor/DBE logos — excluded (T&C: no logos/brand marks in remixes except for attribution)",
+      "scope": "trademarks/logos",
+      "licenceIdentifier": "custom-terms",
+      "status": "excluded"
+    },
+    {
+      "description": "Embedded videos, simulations and presentations from external sources 'are not necessarily covered by this license' (book page footer) — excluded from any payload",
+      "scope": "embedded external media",
+      "status": "excluded"
+    },
+    {
+      "description": "Images/figures carry per-image attributions ('List of image attributions' section per book) — per-image licences not yet enumerated",
+      "scope": "embedded images",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

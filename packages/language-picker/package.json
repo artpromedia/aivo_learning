@@ -1,0 +1,27 @@
+{
+  "name": "@aivo/language-picker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared accessible language picker primitive. One keyboard/focus/screen-reader implementation of the AIVO language listbox (APG combobox+listbox hybrid: search, roving aria-activedescendant, worded status chips, per-row lang attributes, 44px targets, logical CSS) consumed by apps/help-center and apps/platform-admin. Data-agnostic by design: options come from @aivo/i18n-contract (public rows or an account payload overlay), strings arrive already translated from the host app's catalogs, and persistence/navigation stay with the host — so the picker can never become a second locale registry or a second persistence path.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aivo/i18n-contract": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.17",
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}

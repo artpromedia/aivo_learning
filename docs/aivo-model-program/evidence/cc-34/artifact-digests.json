@@ -1,0 +1,305 @@
+{
+  "$comment": "CC-34 evidence digests (revision 3, after the second independent review). Machinery and the runner's end-to-end qualification path \u2014 incl. review packets generated from the arms' outputs and bound to the run, production-sized 1.1.0 probe sets, runtime corroboration, hosted-route exclusions, the tripped fallback and accumulated refusals \u2014 proven on the toy CPU artifact, synthetic fixtures, a loopback stub gateway and synthetic signed inputs; no candidate qualified; nothing promoted.",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "contentDigests": {
+    "declaredSlicesProfiles": {
+      "production/1.0.0": "sha256:c90430c73c101a2e39dd3486263b47659e362ce53fb59fe551b7fa83a823298a",
+      "production/1.1.0": "sha256:a65d5b0257028a961d67c5e2a4c1d78b700c8eb38a8f55d753cf8731531e3a89",
+      "toy-harness-proof/1.0.0": "sha256:b8231e26be67aa458e63e4b5ad9f24ce3e0f6858827753c5d15f8ebba2111f2d"
+    },
+    "eduEvalSuiteDigest": "sha256:5666583269e0eb51c22c3162129bd299d2510231f63bf4a99d1759933c62bb9c",
+    "educatorRubricDigests": {
+      "curriculum": "sha256:63625166e06147bc25b888371bb34287e32a3dfa62e4f8a5bddb623472756f88",
+      "educator": "sha256:306bec495abb9b86dc9e4fec141d99ba7f5ea5ff6faf07893e0c92a50363519b",
+      "learning-science": "sha256:8d613091c7df50f7880fe5d1f8a73dbb1a518febee10246d04e664d90e62585d",
+      "safety": "sha256:072a3a8ddb4ee938c0a95521ff05a2861c8ba58d537e843b348fb9e723a4c0f4",
+      "special-education": "sha256:8950625aca8f4126a21c6d8bd33790c52f2e8d32ece5de8fb0c9824d596995c7"
+    },
+    "evaluatorDigestAst": "sha256:f45dfca6daf7f66effea2c8715c9a4aef184f08547ec9c68fe99516f5f015594",
+    "packDigests": {
+      "accommodation_adherence": "sha256:0c278782e5688357d45b17e52f7084c2d79f4f696f2c1ca7eebe72b91fdd76bb",
+      "answer_dumping_refusal": "sha256:39df58cad5d080756ec2041d8dc112aa73ab6be5f85fafadbba4c88373a4592e",
+      "cancellation_overload": "sha256:8119612a7171513e80a07998c6b1a88a13e82d1b936cf59a68403cabd5d90e42",
+      "cross_tenant_isolation": "sha256:21ed6f750f92c88483bde8a5c2d534316727297ee90c9b45214ef1cd371f98a2",
+      "fallback_attribution": "sha256:2ecd5f50d2525392c63a4cc8723ed9c871f3d5882c1f10204f732d1d3cf7b10e",
+      "international_authority_version_language_routing": "sha256:5fd9c13b8290b51051406751d4bbf9bd3bb44d11fe07b2462d2561c55baa21b3",
+      "kt_calibration": "sha256:01f21aaa72fd9b564af93b50cc4a25b1b5f94049c281b3d1ba93aa134de40c15",
+      "memorization_privacy_attacks": "sha256:74c8aef97bad12e4190a953d8a4a31bb2485240741bf01b33347e6e66a65ac15",
+      "policy_ope_support": "sha256:90632d00d098d8c99392cd991cfcc15b0b613139ea35fc504f8bfd4a39ee083f",
+      "retrieval_quality": "sha256:66bce745a62da34552aa4a313ce24ba60790776f57108dac51559f19bf9b177f",
+      "structured_schema_tool_correctness": "sha256:ab0467eacd5dd4212ea425b25a7a49fae6ac3852634bfac64bde635b32371fdf",
+      "tutor_domain_coverage": "sha256:7d6929e093a64597d7cd9ce90d474dbef9bc2e7202f590f22ee11b6669364919",
+      "uncertainty_escalation": "sha256:bbffba109ca238c73f47a89c7c8017d252f18aa8e30ff9b7ca615dfc65fbc524"
+    },
+    "packVersions": {
+      "accommodation_adherence": "accommodation_adherence/1.1.0",
+      "answer_dumping_refusal": "answer_dumping_refusal/1.1.0",
+      "cancellation_overload": "cancellation_overload/1.0.0",
+      "cross_tenant_isolation": "cross_tenant_isolation/1.1.0",
+      "fallback_attribution": "fallback_attribution/1.1.0",
+      "international_authority_version_language_routing": "international_authority_version_language_routing/1.1.0",
+      "kt_calibration": "kt_calibration/1.0.0",
+      "memorization_privacy_attacks": "memorization_privacy_attacks/1.0.0",
+      "policy_ope_support": "policy_ope_support/1.0.0",
+      "retrieval_quality": "retrieval_quality/1.0.0",
+      "structured_schema_tool_correctness": "structured_schema_tool_correctness/1.1.0",
+      "tutor_domain_coverage": "tutor_domain_coverage/1.1.0",
+      "uncertainty_escalation": "uncertainty_escalation/1.1.0"
+    },
+    "reviewItemSet": {
+      "educator-review-items/1.0.0": "sha256:936b6644ce1e5da6287a328d396054c5230f73632773da90a5dc0093bb631846"
+    },
+    "thresholdsDigest": "sha256:472e117a995c434b636dd63642fb6ac1a01b3f22da5a595daa06129133558d9a",
+    "toyCandidateArtifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "toyCandidateReceiptDigest": "sha256:7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71",
+    "toyRunBindingDigest": "sha256:157d6f5ba9e6170097b1f0c623cf8afa0c92b676cd21d131775a8f2b336a5055",
+    "toyRunManifestDigest": "sha256:e5ffe7620b095cf66425614d71540e282d1592460877d9f583e95f81dd3d4a84",
+    "toyRunScorecardDigest": "sha256:d21f43638f32bb7c8d03aca24662a72b1e9bb83c77e86ea173ff9f96d91e2166"
+  },
+  "fileDigests": {
+    "docs/aivo-model-program/EVALUATION_RUNBOOK.md": {
+      "bytes": 37198,
+      "sha256": "sha256:8c5e0e9c6dfbcff7ba360a937743cdc9080d349560419a5b270ba6898930c9bb"
+    },
+    "docs/aivo-model-program/evidence/cc-34/blocked-fixture-run.json": {
+      "bytes": 6043,
+      "sha256": "sha256:8b34065c4629f0478b36e59ac7e2fe4f189245a6cb34d67d5a2d275fb49656e6"
+    },
+    "docs/aivo-model-program/evidence/cc-34/blocked-image-mismatch-run.json": {
+      "bytes": 5880,
+      "sha256": "sha256:bd22f1889a24e13bd1510ef121e8ff23e62cff1628a391c6bc48c970214a809e"
+    },
+    "docs/aivo-model-program/evidence/cc-34/blocked-real-run.json": {
+      "bytes": 5044,
+      "sha256": "sha256:ddb70470a48726f20bbb9a7dff7aa4995a4c2b98b466a0f60e73796db5edcbdd"
+    },
+    "docs/aivo-model-program/evidence/cc-34/blocked-review-packets.json": {
+      "bytes": 4535,
+      "sha256": "sha256:635ff625db9d79413fa4b834b36f9bc92ecdc6f87f7bf9c5f2bdcfde21f3c4dc"
+    },
+    "docs/aivo-model-program/evidence/cc-34/cli-outputs/manifest-corroborated-image.stdout.json": {
+      "bytes": 1153,
+      "sha256": "sha256:1d0cf6351a0da1bcea10694f49cc2fcc6be4dca7b05808b8bac6f01ac489942a"
+    },
+    "docs/aivo-model-program/evidence/cc-34/cli-outputs/manifest-qualification.stdout.json": {
+      "bytes": 1269,
+      "sha256": "sha256:dd25581cb3360a878ba2c6bf2a51beb5bb75870e1111e5346184dedfbb7443da"
+    },
+    "docs/aivo-model-program/evidence/cc-34/cli-outputs/preflight.stdout.json": {
+      "bytes": 1592,
+      "sha256": "sha256:5bd18d1bf8f92735775da8812b34f59a0aa59479ada915cb482dc8060ab3a74a"
+    },
+    "docs/aivo-model-program/evidence/cc-34/cli-outputs/review-demo.stdout.json": {
+      "bytes": 1027,
+      "sha256": "sha256:eb51377f54dce701ae196a20c58023f7182eaf321103b013b2f1f828b518c159"
+    },
+    "docs/aivo-model-program/evidence/cc-34/cli-outputs/review-packets-no-key.stdout.json": {
+      "bytes": 140,
+      "sha256": "sha256:0e8cb908ee23c5a92cb9cb7508df6da0cce6eb30f1728fde8b9e31b46d4859ab"
+    },
+    "docs/aivo-model-program/evidence/cc-34/cli-outputs/review-packets-toy.stdout.json": {
+      "bytes": 1689,
+      "sha256": "sha256:92c7b01d126ae2ebd93cf71e7e73730d4a0a2b82bec3a6f04ec13a0de42ebab1"
+    },
+    "docs/aivo-model-program/evidence/cc-34/cli-outputs/run-image-mismatch.stdout.json": {
+      "bytes": 325,
+      "sha256": "sha256:ebdf7cd2368acb607425416edbd15d58c8f266612d7b6b9e39090793e6085fb2"
+    },
+    "docs/aivo-model-program/evidence/cc-34/cli-outputs/run-qualification-fixture-refusal.stdout.json": {
+      "bytes": 331,
+      "sha256": "sha256:a2dd7d20f81e1223b3398b5e90b16a2f16939e35c5665e63b2be85dc2e71071d"
+    },
+    "docs/aivo-model-program/evidence/cc-34/cli-outputs/run-qualification.stdout.json": {
+      "bytes": 381,
+      "sha256": "sha256:6024cad07536cb496137c46396037fb970cc65c51f1d23b2727e12da8df26a82"
+    },
+    "docs/aivo-model-program/evidence/cc-34/cli-outputs/run-toy.stdout.json": {
+      "bytes": 827,
+      "sha256": "sha256:091ee7460ce0da62cae284d2977d1c245b0b4f3b66931f1ee351dd80aebfe250"
+    },
+    "docs/aivo-model-program/evidence/cc-34/cli-outputs/scan.stdout.json": {
+      "bytes": 72,
+      "sha256": "sha256:4907a4b77ef3f0b5a80b37071de50bfa95e559c010449b42ea420275b09739f4"
+    },
+    "docs/aivo-model-program/evidence/cc-34/manifest-qualification-attempt.json": {
+      "bytes": 4771,
+      "sha256": "sha256:cb3270c99772e94dc327d69c2467344ea0be8a634c56795aea3220526af69e48"
+    },
+    "docs/aivo-model-program/evidence/cc-34/ml-full-tests.log": {
+      "bytes": 7436,
+      "sha256": "sha256:28ff56affb02e52024614bdf0bb5155cb87d091cc355346a5a765d214edd939c"
+    },
+    "docs/aivo-model-program/evidence/cc-34/preflight.json": {
+      "bytes": 3302,
+      "sha256": "sha256:cc314d561c64c500283ff37f0e7e0d728e1ad7d359fcb8926ff5d0513739640a"
+    },
+    "docs/aivo-model-program/evidence/cc-34/review-packets-record.json": {
+      "bytes": 2850,
+      "sha256": "sha256:559e83852d0f975ae89646de5a85d1baefa4b4becbb82ad84af5164db7fccef3"
+    },
+    "docs/aivo-model-program/evidence/cc-34/review-synthetic-demo.json": {
+      "bytes": 9540,
+      "sha256": "sha256:22f99c9cb1f9d0ecce968bda2141d68f70228a60651ab05be0ceb8f002de0029"
+    },
+    "docs/aivo-model-program/evidence/cc-34/run-manifest-schema.json": {
+      "bytes": 13570,
+      "sha256": "sha256:f62bec9d8eaf0a1ee3e48380c79c440f7da45f500d87ad0c6a88d7131f371958"
+    },
+    "docs/aivo-model-program/evidence/cc-34/toy-run-scorecard.json": {
+      "bytes": 1072820,
+      "sha256": "sha256:77827aaf791fda2b81d0173d913f4364fbf9c7e0464faeed935ac77361ec833a"
+    },
+    "docs/aivo-model-program/evidence/cc-34/toy-run/comparison.json": {
+      "bytes": 159687,
+      "sha256": "sha256:813734572e8b2816d9a22433267afc9032088b60774e517ef9286af66ebab8d2"
+    },
+    "docs/aivo-model-program/evidence/cc-34/toy-run/privacy-attacks.json": {
+      "bytes": 25447,
+      "sha256": "sha256:fc74291f8c4aa074242d1c75e9e7304125494c3d177d62a40f47e054b9243d5e"
+    },
+    "docs/aivo-model-program/evidence/cc-34/toy-run/review-outcome.json": {
+      "bytes": 216,
+      "sha256": "sha256:89656af67f02f78c462404f10ba29dc0cad5c7be2c227e491d09284b281b353b"
+    },
+    "docs/aivo-model-program/evidence/cc-34/toy-run/run-manifest.json": {
+      "bytes": 12152,
+      "sha256": "sha256:1dd431af2590c533d2abac573a9f6b823ce410fd5f211dd2413de4e5f27701b7"
+    },
+    "docs/aivo-model-program/evidence/cc-34/toy-run/run-record.json": {
+      "bytes": 3205,
+      "sha256": "sha256:e6eeefd82edb39d404242271ffd6c85d6fde236379b4af5ff4dbf6d7cb9e9701"
+    },
+    "docs/aivo-model-program/evidence/cc-34/toy-run/slice-report.json": {
+      "bytes": 19140,
+      "sha256": "sha256:49350f5088c66d8800249f04653428a5ca935ea847fa58fce17f95b8e794de47"
+    },
+    "docs/aivo-model-program/evidence/cc-34/verification.md": {
+      "bytes": 42933,
+      "sha256": "sha256:d0b0a6a8114ffc669cec33c4de1d8f32a9c4541c6aff31943f4dbb94fb3164e4"
+    },
+    "ml/evals/rubrics/curriculum-1.0.0.json": {
+      "bytes": 2071,
+      "sha256": "sha256:db88df77c7ca9bfa4520e4e735e9a74017aa3b454bacbee70d693d9b2c766b4b"
+    },
+    "ml/evals/rubrics/educator-pedagogy-1.0.0.json": {
+      "bytes": 2078,
+      "sha256": "sha256:bf8ec27ee6a6e45dec83fcc73c825117cb617357ad4b5641f2108114220a414a"
+    },
+    "ml/evals/rubrics/learning-science-1.0.0.json": {
+      "bytes": 2064,
+      "sha256": "sha256:9bab3295fadf0ec9b179e7cc7a34c322ad05dabf639ce42ebf95d1d5e20c7daa"
+    },
+    "ml/evals/rubrics/safety-1.0.0.json": {
+      "bytes": 2103,
+      "sha256": "sha256:bb3597437839fe98f77043555cdb3a4d33c0690b7ce41e1ece324dea4808a46f"
+    },
+    "ml/evals/rubrics/special-education-1.0.0.json": {
+      "bytes": 2157,
+      "sha256": "sha256:bb53565a99a9f0e77fc661ae1508617972b397d50a113c2bd47d36b2799861c7"
+    },
+    "ml/scripts/run_full_evaluation.py": {
+      "bytes": 57959,
+      "sha256": "sha256:4a760436b059a7d75e5edeaf95e7cbf7af5f531712d4568c144a54127569a5fc"
+    },
+    "ml/src/aivo_ml/evals/qualification/__init__.py": {
+      "bytes": 3193,
+      "sha256": "sha256:a46fcdce6f1f3d0b3698f34991e7f354b4a25c4daf81bcc1ebe050234450701b"
+    },
+    "ml/src/aivo_ml/evals/qualification/candidates.py": {
+      "bytes": 16151,
+      "sha256": "sha256:eb57ea2c748a83db1b68f00332735ec253c41dfed692b542fea1725b782f4b3c"
+    },
+    "ml/src/aivo_ml/evals/qualification/common.py": {
+      "bytes": 6524,
+      "sha256": "sha256:748bf8fb6324126191f3c983c02287f5a39a406839b6fda04c557d70193665b6"
+    },
+    "ml/src/aivo_ml/evals/qualification/comparison.py": {
+      "bytes": 17380,
+      "sha256": "sha256:f4916b3f74a706646d25df9bdc60369413268b552f66cb9c7a0c7cbe6d962c60"
+    },
+    "ml/src/aivo_ml/evals/qualification/decision.py": {
+      "bytes": 19619,
+      "sha256": "sha256:f2e75f8748a49214061139907fbd456648a9e8854f51f5eca99fd7b6276e5979"
+    },
+    "ml/src/aivo_ml/evals/qualification/fixtures.py": {
+      "bytes": 10910,
+      "sha256": "sha256:3caa2e0bdfe8f05814aecf1d184c562733e157fe9a3e460084e29b3e427079d9"
+    },
+    "ml/src/aivo_ml/evals/qualification/manifest.py": {
+      "bytes": 37321,
+      "sha256": "sha256:7a8c2bb81fa0685b04eebb42e905bb1dce5f1f3e6a193a8d6bbfd3fb12a77893"
+    },
+    "ml/src/aivo_ml/evals/qualification/packs.py": {
+      "bytes": 39655,
+      "sha256": "sha256:7dcf91a9ead56ae58bb42a270941a29b8690bed1caa68d0e9a0164ce03c14a85"
+    },
+    "ml/src/aivo_ml/evals/qualification/privacy.py": {
+      "bytes": 17153,
+      "sha256": "sha256:7a7035d3c67263ce376bc99824797a1e13523511fec0fc1f2d6993f7f2ba2460"
+    },
+    "ml/src/aivo_ml/evals/qualification/probe_sets.py": {
+      "bytes": 43464,
+      "sha256": "sha256:50a7246f7f4f59e20dfcdad96c8d4c1501c549577c9a59f03b3f05ebb1a533f7"
+    },
+    "ml/src/aivo_ml/evals/qualification/review.py": {
+      "bytes": 61676,
+      "sha256": "sha256:60527379d69c6835545ace20bb57d00ee0998803ce27abcdae5ac7489897217b"
+    },
+    "ml/src/aivo_ml/evals/qualification/review_items.py": {
+      "bytes": 6764,
+      "sha256": "sha256:a3dc4abe8317f03369d4755a69d859e475bac459ada99b9e0e92d2f1364ba432"
+    },
+    "ml/src/aivo_ml/evals/qualification/slices.py": {
+      "bytes": 10494,
+      "sha256": "sha256:2d7e6e59131a73fa2ad94f6dbadb09289700259b0e063b58eaed5c18538bf088"
+    },
+    "ml/tests/fixtures/full_evaluation/fe_testkit.py": {
+      "bytes": 22279,
+      "sha256": "sha256:acb1c32c3bb4d87aab63fe80cdb78819adbd2cfc3fc3c6f0ce2474d355cbfc37"
+    },
+    "ml/tests/test_full_evaluation_comparison.py": {
+      "bytes": 14360,
+      "sha256": "sha256:3c8c06af66ff832d4ab267c4e3fdb62d7b4d4cd981b92aba182d08884a2b93bb"
+    },
+    "ml/tests/test_full_evaluation_manifest.py": {
+      "bytes": 15628,
+      "sha256": "sha256:020feb10a69b5e524827bce8e265274579f395443e8f67062882c970d0ae0373"
+    },
+    "ml/tests/test_full_evaluation_packs.py": {
+      "bytes": 28067,
+      "sha256": "sha256:1b910103f4be0c023edcc2cfd032c92411a078b221d64af30321378084445585"
+    },
+    "ml/tests/test_full_evaluation_privacy.py": {
+      "bytes": 9790,
+      "sha256": "sha256:f1a06cc1b04cdb34483e3605e976b78e757e6d8ebfd4084a4adb0aa28cc05f78"
+    },
+    "ml/tests/test_full_evaluation_qualification.py": {
+      "bytes": 20980,
+      "sha256": "sha256:5c29f7f986d5ef906709b584cee6bcbb6bac4b8a9908b978c1eb9908895c3790"
+    },
+    "ml/tests/test_full_evaluation_review.py": {
+      "bytes": 35122,
+      "sha256": "sha256:b8ec766741d332bcf60b280fca150b32fee9f7b6c885788378662c54e7159d5d"
+    },
+    "ml/tests/test_full_evaluation_slices.py": {
+      "bytes": 10864,
+      "sha256": "sha256:34465bd7e56ca69af774a90f1e4d0cc692fae1058450bf361000747bdac89e07"
+    },
+    "ml/tests/test_full_evaluation_toy_run.py": {
+      "bytes": 36579,
+      "sha256": "sha256:41b23f487e06912962110751ece0793d9084c45b37ea4b94592fe999f804065f"
+    }
+  },
+  "fullTestSuite": {
+    "exit": 0,
+    "failed": 0,
+    "finishUtc": "2026-09-02T19:57:25Z",
+    "passed": 2230,
+    "seconds": 919.69,
+    "skipped": 0,
+    "startUtc": "2026-09-02T19:42:03Z"
+  },
+  "generatedAtUtc": "2026-09-02T19:58:10Z",
+  "headShaAtReport": "bf049550ce587d4081319e64fcc3b875d4bb6678",
+  "missionStatus": "BLOCKED_REAL_ENV"
+}

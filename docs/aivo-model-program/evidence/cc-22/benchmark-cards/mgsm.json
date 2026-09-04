@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "bench-mgsm",
+  "version": "google-research/url-nlp@main mgsm/ (250 GSM8K problems × 10 languages)",
+  "level": "collection",
+  "title": "MGSM — public evaluation benchmark (exact version pinned)",
+  "authority": {
+    "name": "Google Research",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "Google Research",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "mul",
+  "sourceUrl": "https://github.com/google-research/url-nlp/tree/main/mgsm",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:12:36Z",
+    "httpStatus": 200,
+    "finalUrl": "https://raw.githubusercontent.com/google-research/url-nlp/main/mgsm/README.md",
+    "etag": "\"3286bc268dc1dc3945a16ca833264eacb520ca9a6ae2db616d27f7730193b687\"",
+    "contentSha256": "1739f020c71250a9b664b3bbad88c70c288ce82b6049599c7691ddd42e6b420b",
+    "contentLength": 734,
+    "mediaType": "text/plain",
+    "evidenceObjectRef": {
+      "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/mgsm.json",
+      "sha256": "ee0441a653622df0369a4a90cb36ef40d7fcd054eee6f5507f0a220bc77a6195"
+    }
+  },
+  "licence": {
+    "identifier": "unknown",
+    "name": "No licence statement captured in the mgsm README (repository LICENSE path returned 404)",
+    "url": "https://raw.githubusercontent.com/google-research/url-nlp/main/mgsm/README.md",
+    "snapshot": {
+      "sha256": "1739f020c71250a9b664b3bbad88c70c288ce82b6049599c7691ddd42e6b420b",
+      "retrievedAtUtc": "2026-09-01T23:12:36Z",
+      "evidenceObjectRef": {
+        "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/licence-snapshots/mgsm.txt",
+        "sha256": "1739f020c71250a9b664b3bbad88c70c288ce82b6049599c7691ddd42e6b420b"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://raw.githubusercontent.com/google-research/url-nlp/main/mgsm/README.md"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none",
+    "note": "no learner, family or tenant data; benchmark items only"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Human translations of GSM8K items (MIT)",
+      "scope": "all items",
+      "licenceIdentifier": "MIT",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc22-benchmark-card-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:30:00Z",
+    "discoveredBy": "CC-22",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

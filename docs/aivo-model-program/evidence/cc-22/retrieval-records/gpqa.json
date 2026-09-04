@@ -1,0 +1,12 @@
+{
+  "contentLength": 1070,
+  "contentSha256": "09c64e279464e54aa88696bcb73dc77722f905a028313c48a17e16572db00d8a",
+  "etag": "\"b2911742fc9ca3caf96df6f3cd48ba437111d240c0bf98f3f865e4dc386f7f7d\"",
+  "finalUrl": "https://raw.githubusercontent.com/idavidrein/gpqa/main/LICENSE",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:55Z",
+  "url": "https://raw.githubusercontent.com/idavidrein/gpqa/main/LICENSE"
+}

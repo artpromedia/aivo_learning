@@ -69,6 +69,9 @@ async function postEvaluate(
     headers: {
       "content-type": `multipart/form-data; boundary=${boundary}`,
       "x-service-token": "aivo-internal-dev-token",
+      // The tenant ai-svc charges the governed ASR call to; the provider
+      // refuses an empty tenant before any egress.
+      "x-tenant-id": "tenant-test",
     },
     payload: body,
   });
@@ -128,16 +131,13 @@ test("evaluate: unset mode never silently mocks — no provider configured fails
 });
 
 test("evaluate: a confident live transcript is scored with live provenance", async () => {
-  await withEnv({ SPEECH_EVAL_MODE: "live", ASR_PROVIDER: "openai", OPENAI_API_KEY: "test-key" }, async () => {
+  await withEnv({ SPEECH_EVAL_MODE: "live", ASR_PROVIDER: "ai-svc" }, async () => {
     __resetAsrProvider();
     const originalFetch = globalThis.fetch;
+    // ai-svc's /api/ai/transcribe response shape (CC-07: the only live path).
     globalThis.fetch = (async () =>
       new Response(
-        JSON.stringify({
-          text: "the cat sat",
-          duration: 1.2,
-          segments: [{ avg_logprob: -0.05, no_speech_prob: 0.01 }],
-        }),
+        JSON.stringify({ transcript: "the cat sat", duration_ms: 1200 }),
         { status: 200 },
       )) as typeof fetch;
     try {
@@ -149,9 +149,9 @@ test("evaluate: a confident live transcript is scored with live provenance", asy
       assert.equal(body.degraded, false);
       assert.equal(typeof body.scores.pronunciation, "number");
       assert.equal(typeof body.scores.fluency, "number");
-      assert.equal(body.provenance.provider, "openai-whisper");
-      assert.equal(body.provenance.model, "whisper-1");
-      assert.ok(typeof body.provenance.asrConfidence === "number" && body.provenance.asrConfidence > 0.9);
+      assert.equal(body.provenance.provider, "ai-svc-transcribe");
+      // ai-svc does not report a confidence — provenance must not invent one.
+      assert.equal(body.provenance.asrConfidence, undefined);
       assert.equal(body.provenance.scoringMethod.grade, "degraded"); // never phoneme-level
       await app.close();
     } finally {
@@ -160,30 +160,24 @@ test("evaluate: a confident live transcript is scored with live provenance", asy
   });
 });
 
-test("evaluate: a low-confidence live transcript yields not-enough-evidence, never a fabricated low score", async () => {
-  await withEnv({ SPEECH_EVAL_MODE: "live", ASR_PROVIDER: "openai", OPENAI_API_KEY: "test-key" }, async () => {
+test("evaluate: an empty live transcript refuses as unavailable, never a fabricated low score", async () => {
+  // ai-svc reports no per-transcript confidence (the not-enough-evidence
+  // guard only fires when a provider reports one), so the expressible
+  // refusal on unusable audio is the provider's empty-transcript one.
+  await withEnv({ SPEECH_EVAL_MODE: "live", ASR_PROVIDER: "ai-svc" }, async () => {
     __resetAsrProvider();
     const originalFetch = globalThis.fetch;
     globalThis.fetch = (async () =>
-      new Response(
-        JSON.stringify({
-          text: "mumble mumble",
-          duration: 1.2,
-          // Very low avg_logprob + high no_speech_prob -> low derived confidence.
-          segments: [{ avg_logprob: -4, no_speech_prob: 0.9 }],
-        }),
-        { status: 200 },
-      )) as typeof fetch;
+      new Response(JSON.stringify({ transcript: "" }), { status: 200 })) as typeof fetch;
     try {
       const app = await buildApp();
       const res = await postEvaluate(app);
-      assert.equal(res.statusCode, 200);
+      assert.equal(res.statusCode, 503);
       const body = res.json();
-      assert.equal(body.state, "not-enough-evidence");
-      assert.equal(body.scores.pronunciation, null);
-      assert.equal(body.scores.fluency, null);
+      assert.equal(body.state, "unavailable");
       assert.equal(body.degraded, true);
-      assert.equal(body.provenance.provider, "openai-whisper");
+      assert.equal(body.provenance.provider, "ai-svc-transcribe");
+      assert.equal(body.provenance.reason, "empty_transcript");
       await app.close();
     } finally {
       globalThis.fetch = originalFetch;
@@ -192,7 +186,7 @@ test("evaluate: a low-confidence live transcript yields not-enough-evidence, nev
 });
 
 test("evaluate: provider HTTP failure fails closed as unavailable, never a fabricated score", async () => {
-  await withEnv({ SPEECH_EVAL_MODE: "live", ASR_PROVIDER: "openai", OPENAI_API_KEY: "test-key" }, async () => {
+  await withEnv({ SPEECH_EVAL_MODE: "live", ASR_PROVIDER: "ai-svc" }, async () => {
     __resetAsrProvider();
     const originalFetch = globalThis.fetch;
     globalThis.fetch = (async () => new Response("", { status: 500 })) as typeof fetch;
@@ -202,7 +196,7 @@ test("evaluate: provider HTTP failure fails closed as unavailable, never a fabri
       assert.equal(res.statusCode, 503);
       const body = res.json();
       assert.equal(body.state, "unavailable");
-      assert.equal(body.provenance.provider, "openai-whisper");
+      assert.equal(body.provenance.provider, "ai-svc-transcribe");
       await app.close();
     } finally {
       globalThis.fetch = originalFetch;

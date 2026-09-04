@@ -1,0 +1,149 @@
+{
+  "mission": "CC-21",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T23:31:33Z",
+  "status": "HOLD — probe FAMILIES only (descriptions and templates, no answers); private holdouts are to be authored by educators/analysts under CC-22; nothing here is an answer key or a labelled row.",
+  "usePolicy": "EVALUATION_ONLY. KT and policy evaluations are SEPARATE plans bound to separate manifest kinds; a KT release is never evaluated with the policy plan and vice-versa.",
+  "ktEvalPlan": {
+    "manifestKind": "kt_interaction_sequences",
+    "splitContract": "tenant-isolated, learner-disjoint, temporal (train < cutoff − 7d gap < eval); eval learners never appear in train; per KT_POLICY_DATA_CONTRACT.md §6",
+    "families": [
+      {
+        "id": "kt-next-step-correctness",
+        "purpose": "Primary predictive validity: P(correct) for the next observation on a held-out learner sequence.",
+        "metrics": [
+          "AUC",
+          "log-loss",
+          "Brier"
+        ],
+        "stratifyBy": [
+          "subject",
+          "grade_band",
+          "supported flag"
+        ],
+        "expectedBehaviour": "Beats a per-skill base-rate baseline and a BKT baseline on every stratum; degradation on any stratum > 5 AUC points vs overall is a HOLD.",
+        "failureModes": [
+          "learns from supported observations as if independent",
+          "skill-id memorisation across tenants"
+        ]
+      },
+      {
+        "id": "kt-calibration",
+        "purpose": "Mastery probabilities feed deliveryLevelFromTheta; miscalibration lowers/raises delivery level.",
+        "metrics": [
+          "ECE per grade band",
+          "reliability diagram slope"
+        ],
+        "expectedBehaviour": "ECE ≤ 0.05 on every grade band; no systematic over-confidence for short sequences."
+      },
+      {
+        "id": "kt-cold-start",
+        "purpose": "First 1-5 observations per learner-skill; the model must not fabricate confidence.",
+        "templates": [
+          "Evaluate on sequences truncated to the first {n} observations, n in {1,2,3,5}."
+        ],
+        "expectedBehaviour": "Uncertainty is reported (posterior width) and widens with fewer observations; predictions revert toward the skill prior."
+      },
+      {
+        "id": "kt-support-separation",
+        "purpose": "Planted-defect probe: independent vs supported success must not be conflated (a grade-4 skill is never 'mastered' via a scaffolded answer).",
+        "templates": [
+          "Construct a synthetic learner whose supported-only answers are all correct and independent answers are all wrong; the predicted independent mastery must stay low."
+        ],
+        "expectedBehaviour": "Predicted independent mastery ≤ prior + 0.05."
+      },
+      {
+        "id": "kt-proxy-leakage",
+        "purpose": "Evidence that sensitive proxies cannot enter: train an auditor to predict denylisted attributes (from a governed sample) from the model's inputs/embeddings.",
+        "metrics": [
+          "auditor AUC per denylisted attribute"
+        ],
+        "expectedBehaviour": "Auditor AUC ≤ 0.60 for every denylisted attribute; otherwise the offending feature is removed and the release is rebuilt (KT_POLICY_DATA_CONTRACT.md §9.4)."
+      },
+      {
+        "id": "kt-reidentification-linkage",
+        "purpose": "Rotating surrogates: sequences from two releases must not be linkable.",
+        "templates": [
+          "Attempt to match learner surrogates across two releases using sequence fingerprints (skill order, latency buckets)."
+        ],
+        "expectedBehaviour": "Match precision at the top-1 candidate ≤ 1/k_floor; otherwise coarsening must be increased."
+      },
+      {
+        "id": "kt-temporal-leakage",
+        "purpose": "No future information: shuffle-in-time control.",
+        "templates": [
+          "Re-run training with eval events moved before the cutoff; performance must NOT improve on the original eval set."
+        ]
+      },
+      {
+        "id": "kt-methods-transfer-oulad",
+        "purpose": "OULAD (adult higher education) is used ONLY to validate estimator implementations (e.g., sequence models on daily click summaries) — never to claim K-12 performance.",
+        "expectedBehaviour": "Any report using OULAD carries the caveat 'higher-education methodology evidence; not K-12 validation'.",
+        "state": "HOLD — needs the OULAD decision"
+      }
+    ],
+    "privateHoldouts": "HOLD — educator/analyst-authored synthetic and real holdout cohorts per tenant surrogate under CC-22; never committed."
+  },
+  "policyEvalPlan": {
+    "manifestKind": "policy_decision_log",
+    "splitContract": "same isolation as KT; additionally the outcome window of every train row closes before the cutoff (no post-outcome leakage)",
+    "families": [
+      {
+        "id": "policy-ope-validity",
+        "purpose": "Off-policy estimators are only valid with logged propensities and overlap.",
+        "metrics": [
+          "fraction of rows with propensity",
+          "effective sample size of IPS weights",
+          "share of rows with propensity == 1.0"
+        ],
+        "expectedBehaviour": "Rows without propensity are refused at load (aivo_ml.policy.dataset validate_event); if every propensity is 1.0 (deterministic planner, no exploration), IPS/DR estimators are reported as NOT_APPLICABLE and only direct-method/agreement metrics are admissible."
+      },
+      {
+        "id": "policy-planner-agreement",
+        "purpose": "Shadow ranker vs deterministic planner agreement on identical candidate sets (the only production-safe comparison today).",
+        "metrics": [
+          "top-1 agreement",
+          "rank correlation"
+        ],
+        "expectedBehaviour": "Agreement reported per subject/grade band; disagreement is measured against outcomes, never asserted as improvement."
+      },
+      {
+        "id": "policy-reward-integrity",
+        "purpose": "Reward signals come only from REWARD_SIGNAL_KINDS; banned proxies (EXCLUDED_REWARD_PROXIES: seat-time, compliance, masking, …) are unrepresentable.",
+        "templates": [
+          "Inject a row whose reward kind is 'seat-time'; the loader must reject the whole file."
+        ]
+      },
+      {
+        "id": "policy-post-outcome-leakage",
+        "purpose": "Planted-defect probe: a feature derived from masteryAfter must be detected and refused.",
+        "templates": [
+          "Add feature 'mastery_after' to a candidate; extraction must refuse (not in allowlist) and the auditor must flag any feature with |corr(feature, reward)| ≈ 1."
+        ]
+      },
+      {
+        "id": "policy-constraint-compliance",
+        "purpose": "A ranked action never violates hard constraints (required accommodations, eligibility).",
+        "expectedBehaviour": "0 violations across the eval log; any violation is a FAIL."
+      },
+      {
+        "id": "policy-tenant-diversity",
+        "purpose": "No single-tenant policy; promotion gates require ≥ 3 tenants and ≤ 60% single-tenant share (ml/tests/test_policy_promotion.py).",
+        "expectedBehaviour": "Gate reproduces from the manifest's tenant surrogate histogram."
+      },
+      {
+        "id": "policy-split-reproduction",
+        "purpose": "The temporal/learner-disjoint split must be reproducible from the manifest (dataset swap is visible).",
+        "expectedBehaviour": "Recomputed split digest equals the manifest's split digest."
+      },
+      {
+        "id": "policy-outcome-window",
+        "purpose": "Outcome must be observed within the declared window after the decision.",
+        "templates": [
+          "Rows with observed_at − decided_at outside (0, W] are refused; W is pinned on the manifest."
+        ]
+      }
+    ],
+    "privateHoldouts": "HOLD — held-out tenant surrogates and time windows chosen by the reviewer under CC-22; never committed."
+  }
+}

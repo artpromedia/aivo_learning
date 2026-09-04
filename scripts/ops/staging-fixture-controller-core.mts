@@ -29,18 +29,32 @@
  * Nothing here prints or embeds a secret: credentials/PINs/tokens travel only
  * through the injected env record and leave as `sha256:<12 hex>` fingerprints.
  */
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   FIXTURE_ALIASES,
   ALIAS_ENV_BRIDGE,
   FIXTURE_SCHEMA_VERSION,
   isSecretEnvName,
   assertValidManifest,
+  contentChecksum,
+  resolvedEnvChecksum,
   type FixtureAlias,
   type FixtureEntry,
+  type FixtureGrantReport,
+  type FixtureMutableLease,
+  type FixturePostcondition,
+  type FixtureRosterReport,
+  type FixtureStateHashes,
+  type FixtureSubjectSelectionReport,
   type FixtureVerification,
   type JourneyFixtureManifest,
 } from "../../e2e/fixtures/schema.ts";
+import {
+  FixtureLeaseManager,
+  leaseOwner as buildLeaseOwner,
+  sanitizeLane,
+  type LeaseStore,
+} from "./fixture-lease.mts";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // required-state.yaml (canonical contract) — targeted subset parser
@@ -73,13 +87,29 @@ export function parseYamlSubset(text: string): { [k: string]: YamlNode } {
   const flowList = (s: string): string[] =>
     s.slice(1, -1).split(",").map((p) => unquote(p)).filter((p) => p.length > 0);
 
+  // A list item is a MAP item (`- alias: learner.alpha` + deeper `key: value`
+  // lines) only when its first token is a strict key — no spaces, no slashes
+  // before the colon. Every prose item in this document ("POST /api/auth/token
+  // succeeds…", "authenticated parent exists…") fails that test and keeps the
+  // wrapped-scalar behavior it has always had.
+  const STRICT_KEY = /^[A-Za-z_][A-Za-z0-9_.-]*:(\s|$)/;
+
   let i = 0;
   function parseBlock(indent: number): YamlNode {
     // List block?
     if (i < lines.length && lines[i].indent === indent && lines[i].body.startsWith("- ")) {
-      const out: string[] = [];
+      const out: YamlNode[] = [];
       while (i < lines.length && lines[i].indent === indent && lines[i].body.startsWith("- ")) {
-        let item = lines[i].body.slice(2).trim();
+        const itemBody = lines[i].body.slice(2).trim();
+        if (STRICT_KEY.test(itemBody)) {
+          // Sequence-of-mappings: re-present the item's first line as an
+          // ordinary map entry at the continuation indent (`- ` is exactly two
+          // columns wide) and let the map branch consume the whole item.
+          lines[i] = { indent: indent + 2, body: itemBody };
+          out.push(parseBlock(indent + 2));
+          continue;
+        }
+        let item = itemBody;
         i++;
         // Continuation lines: deeper indent, not a new list item at this level.
         while (i < lines.length && lines[i].indent > indent && !lines[i].body.startsWith("- ")) {
@@ -119,6 +149,72 @@ export function parseYamlSubset(text: string): { [k: string]: YamlNode } {
   return root;
 }
 
+/** One EXACT roster row from `canonical.roster.learners` / `canonical.foreignRoster.learners`. */
+export interface CanonicalLearnerSpec {
+  alias: FixtureAlias;
+  /** The stored display name; its last token is the E2E namespace marker. */
+  name: string;
+  gradeBand: string;
+  onboarding: "complete" | "setup_needed" | "any";
+}
+
+/**
+ * The machine-readable EXACT contract (`canonical:` in required-state.yaml).
+ * The prose `aliases:` blocks say what each identity MEANS; this says what
+ * must be TRUE, so convergence is an equality check over the E2E namespace
+ * rather than a subset check that tolerated stale learners.
+ */
+export interface CanonicalContract {
+  /** Namespace marker: a learner is E2E-managed iff its display name ends with this token. */
+  learnerNameMarker: string;
+  /** Derived-account local-part tags (reported, never printed as addresses). */
+  accountTags: string[];
+  roster: { rosterCount: number; learners: CanonicalLearnerSpec[] };
+  foreignRoster: { rosterCount: number; learners: CanonicalLearnerSpec[] };
+  grants: {
+    learner: string;
+    relationship: string;
+    status: string;
+    grantCount: number;
+    requiredPermissions: string[];
+    withheldSection: string;
+  };
+  entitlement: { subject: string; planId: string; chargeable: boolean; catalogPlanIds: string[] };
+  subjectSelection: {
+    subject: string;
+    /** EXACT selected set (ids or display names), not a floor. */
+    selectedSubjectIds: string[];
+    targetUnselected: boolean;
+    resetBefore: string[];
+  };
+  roleMemberships: Record<string, string>;
+  /**
+   * The EXACT lesson tutor the learner lesson journeys drive
+   * (`canonical.lessonTutor`), or null when the contract omits it. Published
+   * as MAESTRO_LESSON_TUTOR_SLUG so flows tap tutors-card-<slug> instead of a
+   * broad "Meet .*" first-match, and so the health gate can prove the slug is
+   * UNLOCKED through the learner-facing entitlement endpoint.
+   */
+  lessonTutor: { slug: string; learner: string } | null;
+  /**
+   * parent.primary's stored interface language (`canonical.accountLanguage`),
+   * or null when the contract omits it. The app re-applies the SERVER-stored
+   * uiLocale on every sign-in and no UI/API deletes the row, so residue from
+   * an interrupted language flow re-poisons every later English copy assert
+   * until something heals it — that something is converge.
+   */
+  accountLanguage: { uiLocale: string } | null;
+  /** Records the contract intentionally allows to vary — never counted, never removed. */
+  allowedToVary: string[];
+}
+
+/** `mutableLeases:` — exclusive, expiring ownership of the mutable identities. */
+export interface MutableLeaseContract {
+  resources: string[];
+  ttlMinutes: number;
+  staleTakeover: boolean;
+}
+
 export interface RequiredState {
   schemaVersion: number;
   revision: string;
@@ -128,6 +224,8 @@ export interface RequiredState {
   platforms: string[];
   ttlMinutes: number;
   inviteTtlMinutes: number;
+  canonical: CanonicalContract;
+  mutableLeases: MutableLeaseContract;
   aliases: Record<string, { kind: string; converge: string[]; verify: string[] }>;
 }
 
@@ -163,7 +261,151 @@ export function parseRequiredState(text: string): RequiredState {
     platforms: (leases?.platforms as string[] | undefined) ?? ["shared"],
     ttlMinutes: Number(leases?.ttlMinutes ?? 120),
     inviteTtlMinutes: Number(leases?.inviteTtlMinutes ?? 30),
+    canonical: parseCanonical(doc.canonical as { [k: string]: YamlNode } | undefined),
+    mutableLeases: parseMutableLeases(doc.mutableLeases as { [k: string]: YamlNode } | undefined),
     aliases,
+  };
+}
+
+/** Parse (and FAIL CLOSED on) the exact canonical contract. */
+function parseCanonical(node: { [k: string]: YamlNode } | undefined): CanonicalContract {
+  if (!node || typeof node !== "object") {
+    throw new Error(
+      "required-state.yaml is missing the `canonical:` block — refusing to run: without the exact contract " +
+        "convergence would silently degrade to the subset check that tolerated stale E2E learners",
+    );
+  }
+  const str = (v: YamlNode | undefined, fallback = ""): string =>
+    typeof v === "string" ? v : fallback;
+  const list = (v: YamlNode | undefined): string[] => (Array.isArray(v) ? v.map((x) => String(x)) : []);
+  const map = (v: YamlNode | undefined): { [k: string]: YamlNode } =>
+    v && typeof v === "object" && !Array.isArray(v) ? (v as { [k: string]: YamlNode }) : {};
+
+  const ns = map(node.namespace);
+  const marker = str(ns.learnerNameMarker);
+  if (!marker) {
+    throw new Error(
+      "required-state.yaml canonical.namespace.learnerNameMarker is empty — refusing to run: without a namespace " +
+        "marker the controller cannot tell an E2E-managed learner from real staging data, and must never guess",
+    );
+  }
+
+  const learners = (v: YamlNode | undefined): CanonicalLearnerSpec[] =>
+    (Array.isArray(v) ? v : []).map((raw) => {
+      const m = map(raw as YamlNode);
+      const alias = str(m.alias);
+      const name = str(m.name);
+      if (!alias || !name) {
+        throw new Error(`required-state.yaml canonical roster row must carry alias + name (got alias="${alias}" name="${name}")`);
+      }
+      if (!(FIXTURE_ALIASES as readonly string[]).includes(alias)) {
+        throw new Error(`required-state.yaml canonical roster names unknown alias "${alias}"`);
+      }
+      const onboarding = str(m.onboarding, "any");
+      if (!["complete", "setup_needed", "any"].includes(onboarding)) {
+        throw new Error(`required-state.yaml canonical roster row ${alias}: onboarding must be complete|setup_needed|any`);
+      }
+      return {
+        alias: alias as FixtureAlias,
+        name,
+        gradeBand: str(m.gradeBand),
+        onboarding: onboarding as CanonicalLearnerSpec["onboarding"],
+      };
+    });
+
+  const rosterNode = map(node.roster);
+  const foreignNode = map(node.foreignRoster);
+  const grantsNode = map(node.grants);
+  const entNode = map(node.entitlement);
+  const subNode = map(node.subjectSelection);
+  const roles = map(node.roleMemberships);
+
+  const roster = { rosterCount: Number(str(rosterNode.rosterCount, "0")), learners: learners(rosterNode.learners) };
+  // FAIL CLOSED: every canonical name must itself live in the E2E namespace.
+  // A contract row outside it could never be resolved (the roster search only
+  // looks at E2E-managed learners) and could never be repaired — it would just
+  // fail every run with a confusing "missing alias" instead of naming the real
+  // problem, which is the contract.
+  const foreignRosterRows = learners(foreignNode.learners);
+  for (const spec of [...roster.learners, ...foreignRosterRows]) {
+    const tokens = spec.name.trim().split(/\s+/).filter(Boolean);
+    if (tokens.length < 2 || tokens[tokens.length - 1].toLowerCase() !== marker.toLowerCase()) {
+      throw new Error(
+        `required-state.yaml canonical roster row ${spec.alias} has name "${spec.name}", which does not end in the ` +
+          `namespace marker "${marker}" — a canonical learner must be inside the E2E-managed namespace, or convergence ` +
+          "could neither resolve nor repair it",
+      );
+    }
+  }
+  if (roster.learners.length === 0 || roster.rosterCount !== roster.learners.length) {
+    throw new Error(
+      `required-state.yaml canonical.roster is inconsistent: rosterCount=${roster.rosterCount} but ${roster.learners.length} learner row(s) — ` +
+        "the exact roster count IS the contract and must match the rows exactly",
+    );
+  }
+
+  const roleMemberships: Record<string, string> = {};
+  for (const [k, v] of Object.entries(roles)) roleMemberships[k] = String(v);
+
+  return {
+    learnerNameMarker: marker,
+    accountTags: list(ns.accountTags),
+    roster,
+    foreignRoster: {
+      rosterCount: Number(str(foreignNode.rosterCount, "0")),
+      learners: foreignRosterRows,
+    },
+    grants: {
+      learner: str(grantsNode.learner, "learner.alpha"),
+      relationship: str(grantsNode.relationship, "caregiver"),
+      status: str(grantsNode.status, "ACCEPTED"),
+      grantCount: Number(str(grantsNode.grantCount, "1")),
+      requiredPermissions: list(grantsNode.requiredPermissions),
+      withheldSection: str(grantsNode.withheldSection, "reports"),
+    },
+    entitlement: {
+      subject: str(entNode.subject, "learner.alpha"),
+      planId: str(entNode.planId, "pro"),
+      chargeable: str(entNode.chargeable, "false") === "true",
+      catalogPlanIds: list(entNode.catalogPlanIds),
+    },
+    subjectSelection: {
+      subject: str(subNode.subject, "learner.alpha"),
+      selectedSubjectIds: list(subNode.selectedSubjectIds),
+      targetUnselected: str(subNode.targetUnselected, "true") !== "false",
+      resetBefore: list(subNode.resetBefore),
+    },
+    roleMemberships,
+    lessonTutor: (() => {
+      const lt = map(node.lessonTutor);
+      const slug = str(lt.slug);
+      if (!slug) return null;
+      if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(slug)) {
+        throw new Error(`required-state.yaml canonical.lessonTutor.slug "${slug}" must be a lowercase slug`);
+      }
+      return { slug, learner: str(lt.learner, "learner.alpha") };
+    })(),
+    accountLanguage: (() => {
+      const lang = map(node.accountLanguage);
+      const uiLocale = str(lang.uiLocale);
+      return uiLocale ? { uiLocale } : null;
+    })(),
+    allowedToVary: list(node.allowedToVary),
+  };
+}
+
+function parseMutableLeases(node: { [k: string]: YamlNode } | undefined): MutableLeaseContract {
+  const resources = Array.isArray(node?.resources) ? (node!.resources as string[]).map(String) : [];
+  if (resources.length === 0) {
+    throw new Error(
+      "required-state.yaml is missing `mutableLeases.resources` — refusing to run: every mutable identity must be " +
+        "leasable, or two lanes could mutate the same fixture concurrently",
+    );
+  }
+  return {
+    resources,
+    ttlMinutes: Number(node?.ttlMinutes ?? 20),
+    staleTakeover: String(node?.staleTakeover ?? "true") !== "false",
   };
 }
 
@@ -252,6 +494,172 @@ export function defaultNamespace(platform: string, env: Record<string, string | 
   return `${platform}-local-${(env.USER ?? "operator").toLowerCase().replace(/[^a-z0-9-]/g, "-")}`;
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// The E2E-managed NAMESPACE — the boundary every destructive step respects
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * A learner is E2E-MANAGED iff its stored display name's LAST token is the
+ * contract's namespace marker ("Alpha E2E", "Foreign E2E"). This is the single
+ * definition every removal path consults: anything outside it — a real family's
+ * learner sharing the fixture parent, a name that merely CONTAINS "e2e", an
+ * empty name — is `allowedToVary` and is never counted, repaired, or deleted.
+ *
+ * Deliberately strict about the containment case: "E2E Notes" and "my-e2e-kid"
+ * are NOT E2E-managed. Widening the marker would put real data inside the blast
+ * radius of a purge, so the test never widens: it compares the final token
+ * exactly (case-insensitively, since the roster round-trips display casing).
+ */
+export function isE2EManagedName(displayName: string, marker: string): boolean {
+  const tokens = String(displayName ?? "").trim().split(/\s+/).filter(Boolean);
+  if (tokens.length < 2 || !marker) return false;
+  return tokens[tokens.length - 1].toLowerCase() === marker.trim().toLowerCase();
+}
+
+/**
+ * Deterministic survivor among duplicates of one canonical alias: the
+ * lexicographically smallest id. Deterministic matters more than "oldest" here —
+ * every lane must pick the SAME survivor from the same roster, or two lanes
+ * would repair in opposite directions and fight forever.
+ */
+export function pickCanonicalSurvivor<T extends { id: string }>(candidates: T[]): T {
+  return [...candidates].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))[0];
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// State projection + hashing (before / canonical / after)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The projection that gets hashed. It carries only CONTRACTUAL facts about the
+ * E2E namespace — never ids, which are re-minted on every content re-arm by
+ * design, and never anything from outside the namespace. Two runs that converge
+ * the same staging to the same contract therefore produce the same hash, which
+ * is exactly the idempotence claim the manifest makes.
+ */
+export interface StateProjection {
+  roster: Array<{ name: string; gradeBand: string; onboarding: string }>;
+  rosterCount: number;
+  extraE2EManaged: string[];
+  foreignRosterCount: number;
+  grants: { acceptedCaregiverGrants: number; withheldKey: string; baselineHeld: boolean };
+  entitlement: { planId: string };
+  subjectSelection: { selected: string[] };
+  roles: Record<string, string>;
+}
+
+export function emptyProjection(): StateProjection {
+  return {
+    roster: [],
+    rosterCount: 0,
+    extraE2EManaged: [],
+    foreignRosterCount: 0,
+    grants: { acceptedCaregiverGrants: 0, withheldKey: "", baselineHeld: false },
+    entitlement: { planId: "" },
+    subjectSelection: { selected: [] },
+    roles: {},
+  };
+}
+
+/** Stable, key-sorted, list-sorted serialization → `sha256:<16 hex>`. */
+export function hashProjection(p: StateProjection): string {
+  const stable = {
+    roster: [...p.roster]
+      .map((r) => ({ gradeBand: r.gradeBand, name: r.name, onboarding: r.onboarding }))
+      .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)),
+    rosterCount: p.rosterCount,
+    extraE2EManaged: [...p.extraE2EManaged].sort(),
+    foreignRosterCount: p.foreignRosterCount,
+    grants: p.grants,
+    entitlement: p.entitlement,
+    subjectSelection: { selected: [...p.subjectSelection.selected].sort() },
+    roles: Object.fromEntries(Object.entries(p.roles).sort(([a], [b]) => (a < b ? -1 : 1))),
+  };
+  return `sha256:${createHash("sha256").update(JSON.stringify(stable), "utf8").digest("hex").slice(0, 16)}`;
+}
+
+/** Component names of a projection, in a stable order. */
+export const PROJECTION_COMPONENTS = [
+  "roster",
+  "rosterCount",
+  "extraE2EManaged",
+  "foreignRosterCount",
+  "grants",
+  "entitlement",
+  "subjectSelection",
+  "roles",
+] as const;
+
+/**
+ * Restrict a projection to the components a run actually EXERCISED. A run
+ * scoped with `--only` (every CI lane is) never reads the subsystems it was not
+ * asked about, so comparing their empty defaults against the contract would
+ * manufacture a divergence the run has no evidence for. Unevaluated components
+ * take the canonical value, and the manifest names which components WERE
+ * evaluated — the hash then means "everything this run looked at is canonical",
+ * which is exactly what a lane needs to know.
+ */
+export function scopeProjection(
+  observed: StateProjection,
+  canonical: StateProjection,
+  evaluated: ReadonlySet<string>,
+): StateProjection {
+  const out = { ...observed } as StateProjection;
+  for (const component of PROJECTION_COMPONENTS) {
+    if (!evaluated.has(component)) {
+      (out[component] as StateProjection[typeof component]) = canonical[component];
+    }
+  }
+  return out;
+}
+
+/** Components whose observed value differs from the canonical one — names only. */
+export function diffProjections(observed: StateProjection, canonical: StateProjection): string[] {
+  return PROJECTION_COMPONENTS.filter(
+    (component) => JSON.stringify(sortComponent(observed[component])) !== JSON.stringify(sortComponent(canonical[component])),
+  );
+}
+
+function sortComponent(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return [...value].map(sortComponent).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1));
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+        .map(([k, v]) => [k, sortComponent(v)]),
+    );
+  }
+  return value;
+}
+
+/**
+ * The INTENDED canonical projection, derived from the contract alone — no
+ * observation, no network. It changes only when required-state.yaml changes, so
+ * a manifest whose `after` hash equals it is provably at the intended state.
+ */
+export function canonicalProjection(c: CanonicalContract): StateProjection {
+  return {
+    roster: c.roster.learners.map((l) => ({
+      name: l.name,
+      gradeBand: l.gradeBand,
+      onboarding: l.onboarding === "complete" ? "complete" : l.onboarding === "setup_needed" ? "setup_needed" : "any",
+    })),
+    rosterCount: c.roster.rosterCount,
+    extraE2EManaged: [],
+    foreignRosterCount: c.foreignRoster.rosterCount,
+    grants: {
+      acceptedCaregiverGrants: c.grants.grantCount,
+      withheldKey: caregiverSectionPermissionKey(c.grants.withheldSection),
+      baselineHeld: true,
+    },
+    entitlement: { planId: c.entitlement.planId },
+    subjectSelection: { selected: [...c.subjectSelection.selectedSubjectIds] },
+    roles: { ...c.roleMemberships },
+  };
+}
+
 /**
  * Self-check before a manifest is written anywhere: scan the serialized JSON
  * for the VALUE of every secret-named env var (length ≥ 4 — shorter values
@@ -263,9 +671,52 @@ export function scanForSecretLeaks(serialized: string, env: Record<string, strin
   for (const [name, value] of Object.entries(env)) {
     if (!value || value.length < 4) continue;
     if (!isSecretEnvName(name)) continue;
-    if (serialized.includes(value)) leaked.push(name);
+    if (secretAppearsInSerialization(serialized, value)) leaked.push(name);
   }
   return leaked;
+}
+
+/**
+ * Does a secret value appear in the serialization AS A TOKEN?
+ *
+ * A long or non-numeric secret anywhere in the output is a leak, full stop —
+ * raw substring containment stays authoritative for those. A SHORT ALL-DIGIT
+ * secret (the learner-PIN shape) needs one refinement: manifests are dense
+ * with digit runs — epoch-ms expiries, generations, hex state hashes — and a
+ * 4-digit PIN occurs INSIDE one of them by pure coincidence (≈1 in a few
+ * hundred values), so the self-check failed on unrelated tests whenever the
+ * wall clock cooperated. For that shape the match must stand alone: digits
+ * embedded in a longer alphanumeric run are the surrounding value's content,
+ * not the PIN. A real leak — `"pin":"4321"`, `PIN=4321`, `learner-4321` —
+ * always sits on non-alphanumeric boundaries and is still refused.
+ */
+function secretAppearsInSerialization(serialized: string, value: string): boolean {
+  return secretTokenIndex(serialized, value) !== -1;
+}
+
+/**
+ * UUID-shaped spans are blinded (same length, index-stable) before the
+ * short-digit scan: a v4 uuid's third group always starts with "4", so any
+ * learner PIN beginning with 4 matches a leaseId group about once per 4096
+ * uuids — hyphen-delimited, so boundary checks alone cannot tell it from a
+ * real `pin-4321`. Digits inside a random uuid are the uuid's, not the PIN.
+ * Long/non-digit secrets still scan the raw serialization: a leased token
+ * that IS a uuid appearing verbatim must stay a refusal.
+ */
+const UUID_SHAPE_RE = /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/g;
+
+/** Index of the occurrence that counts as a leak (see above), or -1. */
+export function secretTokenIndex(serialized: string, value: string): number {
+  const shortDigitSecret = value.length <= 7 && /^[0-9]+$/.test(value);
+  if (!shortDigitSecret) return serialized.indexOf(value);
+  // Blind with an alphanumeric filler: digit matches cannot occur inside the
+  // span, and text flush against a uuid keeps its original boundary reading.
+  const scanSpace = serialized.replace(UUID_SHAPE_RE, (m) => "u".repeat(m.length));
+  const isAlnum = (ch: string | undefined) => ch !== undefined && /[0-9A-Za-z]/.test(ch);
+  for (let idx = scanSpace.indexOf(value); idx !== -1; idx = scanSpace.indexOf(value, idx + 1)) {
+    if (!isAlnum(scanSpace[idx - 1]) && !isAlnum(scanSpace[idx + value.length])) return idx;
+  }
+  return -1;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -418,6 +869,13 @@ export interface ControllerApi {
   grants?: {
     list(session: Session, learnerId: string): Promise<GrantRecord[]>;
     patchPermissions(session: Session, grantId: string, permissions: string[]): Promise<void>;
+    /**
+     * DELETE /api/access/grants/:id — the parent's OWN revoke route, used only
+     * to repair DUPLICATE grants (a second ACCEPTED caregiver grant for the same
+     * holder on the same learner). Absent, duplicates are reported and the run
+     * fails rather than being tolerated.
+     */
+    revoke?(session: Session, grantId: string): Promise<void>;
   };
   billing?: {
     /** GET /api/billing/plans (billing-svc via BFF) — catalog plan ids. */
@@ -431,6 +889,25 @@ export interface ControllerApi {
     /** PUT /api/billing/learners/:id/subjects — subject IDS; deselect for reset re-arm. */
     putSubjects(session: Session, learnerId: string, subjectIds: string[]): Promise<void>;
   };
+  /**
+   * NAMESPACE-GUARDED roster repair. The ONLY capability that can remove a
+   * learner, and it exists solely to make the roster EXACT: unexpected
+   * E2E-managed learners and duplicate canonical ones.
+   *
+   * Two independent guards, because a bug here deletes real family data:
+   *   1. core refuses to call it for any learner whose display name is not
+   *      E2E-managed (isE2EManagedName), and
+   *   2. the route itself re-checks the marker server-side and answers 409
+   *      `not_in_e2e_namespace` for anything else — the caller is never trusted.
+   * Absent, extras/duplicates are REPORTED and the verb fails; they are never
+   * silently tolerated (that tolerance was the original defect).
+   */
+  roster?: {
+    removeLearner(
+      session: Session,
+      input: { learnerId: string; expectedName: string; nameMarker: string },
+    ): Promise<{ removed: boolean; detail: string }>;
+  };
   resources?: {
     /** GET /api/parent/resources — canonical guide slugs present for this deploy. */
     slugs(session: Session): Promise<string[]>;
@@ -438,6 +915,22 @@ export interface ControllerApi {
   audit?: {
     /** Best-effort POST /api/audit — staging audit ingestion (session-scoped). */
     post(session: Session, event: { action: string; resource: string; subjectId: string }): Promise<boolean>;
+  };
+  /**
+   * The account's own language preferences — the SAME self-scoped product
+   * route the app reads on sign-in (`/api/account/language-preferences`).
+   * The route's store is TRANSPORT-KEYED (web cookie → identity-svc store;
+   * native Bearer, the device's transport → web-local twin), so the heal
+   * calls these once per transport session — the implementation only relays
+   * whatever `session` it is handed. Optional like every capability group:
+   * absent while the contract declares `canonical.accountLanguage`, the run
+   * emits an honest failing postcondition instead of a silent pass.
+   */
+  language?: {
+    /** GET — the STORED uiLocale ("" when nothing is stored yet). */
+    read(session: Session): Promise<{ uiLocale: string; stored: boolean }>;
+    /** PATCH {uiLocale} — explicit self-source write, exactly like the settings sheet. */
+    set(session: Session, uiLocale: string): Promise<void>;
   };
   // ── Staging fixture-control routes (/api/__test__/* via the BFF) ──────────
   /**
@@ -464,6 +957,10 @@ export interface ControllerApi {
     homeworkAssignment(input: { learnerId: string; subject?: string; problems?: string[]; replaceExisting?: boolean }): Promise<{ assignmentId: string; status: "READY"; problemCount: number }>;
     /** learning-svc POST /api/__test__/lesson-session → 201 CONTENT_READY (not-started) session for the learner. */
     lessonSession(input: { learnerId: string; subject?: string; tutorSku?: string; tenantId?: string }): Promise<{ sessionId: string; status: "CONTENT_READY" }>;
+    /** learning-svc POST /api/__test__/brain-state → 200 reused / 201 appended APPROVED brain_states row (lesson-shell gate). */
+    brainState(input: { learnerId: string; tenantId?: string }): Promise<{ brainStateId: string; approvalStatus: string; reused: boolean }>;
+    /** learning-svc POST /api/__test__/baseline-profile → 200 reused / 201 minimal learner_profiles row (lesson-shell baseline gate — the canonical store, NOT the web mirror). */
+    baselineProfile(input: { learnerId: string; tenantId?: string }): Promise<{ profileId: string; baselineCompletedAt: string | null; reused: boolean }>;
     /**
      * web POST /api/__test__/learner-readiness — establishes (direction
      * "ready") or removes (direction "setup_needed") the GENUINE
@@ -485,6 +982,26 @@ export interface ControllerApi {
      * it). The controller converges BOTH stores.
      */
     proEntitlementLocal(input: { learnerId: string; planId?: "pro" | "premium" }): Promise<{ planId: string; status: string | null }>;
+    /**
+     * family-svc POST /api/__test__/e2e-learner-remove — NAMESPACE-GUARDED
+     * removal of one E2E-managed learner (a duplicate, or one the contract does
+     * not describe). The route re-derives the stored name and answers 409
+     * `not_in_e2e_namespace` for anything whose last token is not the marker,
+     * so the caller's claim is never taken on trust. Optional: absent, extras
+     * are REPORTED and the verb fails rather than tolerating them.
+     */
+    removeLearner?(input: { learnerId: string; expectedName: string; nameMarker: string }): Promise<{ removed: boolean; detail: string }>;
+    /**
+     * family-svc POST /api/__test__/fixture-lease — the shared, ATOMIC store
+     * behind the exclusive mutable-identity leases. `read` returns the current
+     * record + version; `cas` writes only if the slot is still at the version
+     * the caller read, inside one statement, so runners on different machines
+     * still arbitrate through a single authority.
+     */
+    lease?(
+      op: "read" | "cas",
+      body: { resource: string; expectedVersion?: string | null; record?: unknown },
+    ): Promise<{ record?: unknown; version?: string | null; ok?: boolean }>;
   };
 }
 
@@ -562,8 +1079,8 @@ function isRouteDark(err: unknown): err is FixtureRouteDarkError {
  * + fresh per-suite invite leases, with every alias verified in the SAME
  * pass. `renew` stays invitation-lease-only and is never a provisioning verb.
  */
-export type Verb = "provision" | "verify" | "reset" | "renew" | "cleanup" | "converge";
-export const VERBS: readonly Verb[] = ["provision", "verify", "reset", "renew", "cleanup", "converge"];
+export type Verb = "provision" | "verify" | "reset" | "renew" | "cleanup" | "converge" | "preflight";
+export const VERBS: readonly Verb[] = ["provision", "verify", "reset", "renew", "cleanup", "converge", "preflight"];
 
 export interface ControllerOptions {
   verb: Verb;
@@ -581,12 +1098,47 @@ export interface ControllerOptions {
    * that into exit 2 with the valid list).
    */
   only?: readonly FixtureAlias[];
+  /**
+   * The consuming LANE (`android-shard2`, `ios-preflight`, `seed`). Shards of
+   * one job and platforms of one run are distinct lanes, so the lease owner
+   * derived from it is unique per consumer. Defaults to the platform.
+   */
+  lane?: string;
+  /**
+   * The EXACT deployed release SHA this run converges against (the plan job's
+   * resolved release). Recorded in the manifest as `releaseSha`; consumers
+   * refuse a manifest for any other release. Absent (local runs), the
+   * manifest carries the all-zeros SHA, which no CI adoption ever matches.
+   */
+  releaseSha?: string;
+  /**
+   * Restrict the exclusive mutable-identity leases this run acquires to a
+   * SUBSET of required-state.yaml's mutableLeases.resources (a lane preflight
+   * holds only what its shard's flows touch). Unknown names throw before any
+   * API call. Absent = the full contract set (the seeding verbs cycle it).
+   */
+  leaseResources?: readonly string[];
+  /**
+   * How long a refused lease acquisition may WAIT for the current holder to
+   * release before failing (bounded serialization between concurrent runs —
+   * a PR lane racing the nightly waits here instead of failing instantly).
+   * 0/absent = fail on first refusal.
+   */
+  leaseWaitSeconds?: number;
   now?: () => Date;
 }
 
 export interface ControllerDeps {
   api: ControllerApi;
   log?: (line: string) => void;
+  /**
+   * Atomic store behind the exclusive mutable-identity leases. The CLI wires
+   * the staging fixture-lease route (one authority every runner shares); the
+   * unit tests wire InMemoryLeaseStore. Absent, a verb that REQUIRES exclusivity
+   * (preflight) fails honestly with the `lease-store:` class rather than
+   * pretending it holds a lease it never acquired.
+   */
+  leaseStore?: LeaseStore;
 }
 
 export interface AuditEvent {
@@ -595,11 +1147,23 @@ export interface AuditEvent {
   base: string;
   namespace: string;
   platform: string;
+  /** The consuming lane (shard/platform) — the lease owner's distinguishing half. */
+  lane: string;
   revision: string;
   owner: string;
   aliasesTouched: string[];
   verified: number;
   failed: number;
+  /** Exact-convergence accounting, so an audit line alone answers "what changed?". */
+  rosterExtrasRemoved: number;
+  duplicatesRepaired: number;
+  subjectSelectionReset: boolean;
+  leasesHeld: string[];
+  leasesReleased: string[];
+  beforeStateHash: string;
+  afterStateHash: string;
+  canonicalStateHash: string;
+  postconditionsFailed: string[];
   outcome: "converged" | "failed";
 }
 
@@ -616,6 +1180,14 @@ export interface ControllerResult {
    * to the 0600 file named by --secrets-out.
    */
   leasedSecrets: Record<string, string>;
+  /**
+   * Named postconditions this run asserted. Any `fail` here is ALSO a blocking
+   * failure on a blocking verb — the preflight's whole job is to stop a lane
+   * before Maestro starts whenever the canonical contract cannot be established.
+   */
+  postconditions: FixturePostcondition[];
+  /** Exclusive mutable-identity leases this run holds (or was refused). */
+  leases: FixtureMutableLease[];
   audit: AuditEvent;
 }
 
@@ -668,6 +1240,18 @@ const BLOCKING_SCOPE: Record<Verb, "all" | readonly FixtureAlias[]> = {
   // Full convergence: every selected alias must come out verified — a failed
   // or unresolved selected alias blocks device execution (delta gap C).
   converge: "all",
+  // Per-lane reconvergence immediately before a mutable flow. It re-establishes
+  // the EXACT canonical state for the identities a device flow will mutate, so
+  // its blocking scope is those identities plus the roster they hang off. A
+  // failure here stops the lane BEFORE Maestro starts — which is the point:
+  // an Android mutation must never be inherited by iOS.
+  preflight: [
+    "parent.primary",
+    "learner.alpha",
+    "learner.beta",
+    "learner.setup_incomplete",
+    "billing.pro_upgrade_subject",
+  ],
 };
 
 function verified(detail: string): FixtureVerification {
@@ -719,7 +1303,117 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   const verb = opts.verb;
   // Account/learner creation happens only on the provisioning verbs — renew
   // is invitation-lease-only by contract and never creates durable state.
+  // `preflight` provisions nothing NEW: it re-establishes the exact canonical
+  // state of identities that already exist (and fails if they do not), so a
+  // lane can never quietly mint a fresh roster seconds before Maestro.
   const mutating = verb === "provision" || verb === "converge";
+  /** Verbs that REPAIR the E2E namespace to exactness (remove extras, fix duplicates). */
+  const convergesNamespace = mutating || verb === "preflight";
+  /** Verbs that re-arm the MUTABLE state (subject selection) to the canonical set. */
+  const convergesMutable = mutating || verb === "reset" || verb === "preflight";
+
+  const canonical = state.canonical;
+  const marker = canonical.learnerNameMarker;
+  const lane = sanitizeLane(opts.lane ?? opts.platform);
+
+  // ── Exact-convergence accounting (manifest + audit) ───────────────────────
+  const postconditions: FixturePostcondition[] = [];
+  const postcondition = (name: string, ok: boolean, detail: string): boolean => {
+    postconditions.push({ name, status: ok ? "pass" : "fail", detail });
+    return ok;
+  };
+  const observedBefore = emptyProjection();
+  const observedAfter = emptyProjection();
+  const seenBefore = new Set<string>();
+  /**
+   * Record an observation. The BEFORE projection keeps each component's FIRST
+   * reading this run — which is genuinely pre-mutation, because every subsystem
+   * reads its own state before it writes — while AFTER always keeps the latest.
+   */
+  const observe = <K extends keyof StateProjection>(component: K, value: StateProjection[K]): void => {
+    if (!seenBefore.has(component as string)) {
+      seenBefore.add(component as string);
+      (observedBefore[component] as StateProjection[K]) = value;
+    }
+    (observedAfter[component] as StateProjection[K]) = value;
+  };
+
+  /** Role memberships PROVEN this run (by a real sign-in), alias → role. */
+  const observedRoles: Record<string, string> = {};
+  /**
+   * Wire → contract dialect. The web deliberately maps identity-svc's
+   * UPPERCASE role enum to its lowercase Role union (apps/web
+   * lib/auth/identity.ts ROLE_MAP), so /api/auth/token answers `role=parent`
+   * for the account the contract calls PARENT. The two dialects carry the
+   * same fact; the contract speaks identity-svc, so observations are
+   * normalized to it before any comparison or projection.
+   */
+  const contractRoleDialect = (role: string): string => role.trim().toUpperCase();
+  /**
+   * Wire → contract dialect for grade bands. The parent roster serves the
+   * web's DISPLAY vocabulary ("K-2", "3-5", from learner-dto gradeBand())
+   * while the contract speaks AddLearner tokens (k2, g35). Same fact, two
+   * spellings — normalize before comparison/projection; an unrecognized
+   * band passes through verbatim so genuine drift still diverges.
+   */
+  const normalizeGradeBandDialect = (band: string | undefined): string | undefined => {
+    if (band === undefined) return undefined;
+    const map: Record<string, string> = {
+      "pre-k": "preK",
+      "prek": "preK",
+      "k-2": "k2",
+      "k2": "k2",
+      "3-5": "g35",
+      "g35": "g35",
+      "6-8": "g68",
+      "g68": "g68",
+      "9-12": "g912",
+      "g912": "g912",
+    };
+    return map[band.trim().toLowerCase()] ?? band;
+  };
+  /**
+   * The aliases whose role a real sign-in actually established this run.
+   *
+   * Roles have no separate BEFORE state, and that is not an omission: the
+   * controller never mutates a role membership — it proves one by signing in,
+   * which is a read. `before === after` for this component is the honest
+   * answer, unlike the grant and roster components, which this run does change
+   * and which therefore snapshot ahead of their first write.
+   */
+  const provenRoleAliases = new Set<string>();
+
+  /**
+   * Which exact-convergence reports this run actually EVALUATED. A verb scoped
+   * with `--only` never reads the subsystems it was not asked about, and a
+   * manifest that reported "0 of 1 grants" for a subsystem nobody looked at
+   * would read as a failure that never happened. Unevaluated reports are simply
+   * absent from the manifest.
+   */
+  const evaluatedReports = { roster: false, grants: false, subjectSelection: false };
+
+  const rosterReport: FixtureRosterReport = {
+    expectedCount: canonical.roster.rosterCount,
+    actualCount: 0,
+    aliasesResolved: [],
+    extraFound: [],
+    extraRemoved: 0,
+    duplicatesRepaired: 0,
+    nonE2ePreserved: 0,
+    exact: false,
+  };
+  const grantReport: FixtureGrantReport = {
+    expectedCount: canonical.grants.grantCount,
+    actualCount: 0,
+    duplicatesRepaired: 0,
+    exact: false,
+  };
+  const subjectReport: FixtureSubjectSelectionReport = {
+    planId: "",
+    selected: [],
+    targetUnselected: false,
+    reset: false,
+  };
 
   // --only: validate against the contract BEFORE any API call.
   if (opts.only) {
@@ -802,6 +1496,238 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
+  // ── EXCLUSIVE leases over the MUTABLE identities ──────────────────────────
+  // Acquired AFTER the parent session, because a lease is tenant-scoped: the
+  // manager refuses a record minted under a different tenant even when it is
+  // expired, so one tenant's lane can never take another tenant's identity.
+  //
+  // TWO LEASE DISCIPLINES, and the difference matters:
+  //
+  //   HOLD  (`preflight`) — the lane keeps the lease across the device flow that
+  //         follows. That IS the exclusivity the flow depends on; the lane's own
+  //         cleanup step releases it, and an abandoned one expires.
+  //   CYCLE (`provision` / `reset` / `converge`) — the shared seeding pass holds
+  //         the lease only while it writes and RELEASES it before returning. It
+  //         must: the seeding job finishes long before the lane jobs start, and
+  //         a lease left behind by it would refuse every lane preflight until
+  //         the TTL ran out — turning a green plane red on nothing but timing.
+  //
+  // Either way, a lane that is REFUSED writes nothing.
+  const leaseEntries: FixtureMutableLease[] = [];
+  let leaseManager: FixtureLeaseManager | null = null;
+  let leaseBlocked: string | null = null;
+  const leaseOwnerId = buildLeaseOwner(lane, env);
+  // The lease scope: a lane preflight holds only what its shard's flows touch
+  // (--lease-resources); the seeding verbs cycle the full contract set.
+  if (opts.leaseResources) {
+    const unknown = opts.leaseResources.filter((r) => !state.mutableLeases.resources.includes(r));
+    if (unknown.length > 0) {
+      throw new Error(
+        `--lease-resources names resource(s) outside required-state.yaml mutableLeases.resources: ${unknown.join(", ")} — ` +
+          `valid resources: ${state.mutableLeases.resources.join(", ")}`,
+      );
+    }
+  }
+  const leaseScope =
+    opts.leaseResources && opts.leaseResources.length > 0
+      ? [...opts.leaseResources]
+      : [...state.mutableLeases.resources];
+  if (convergesMutable || verb === "cleanup") {
+    if (!deps.leaseStore) {
+      if (verb === "preflight") {
+        leaseBlocked =
+          "lease-store: no lease store wired for this run — preflight reconverges an identity a device flow is about to " +
+          "mutate and MUST hold it exclusively (wire the staging fixture-lease route, or pass --lease-dir for a local run)";
+        postcondition("lease.exclusive", false, leaseBlocked);
+      } else {
+        postcondition(
+          "lease.exclusive",
+          true,
+          `no lease store wired; verb=${verb} runs in the serialized seeding lane (workflow concurrency group ` +
+            "`staging-fixtures-mutation`), which carries the isolation for this pass",
+        );
+      }
+    } else if (session) {
+      leaseManager = new FixtureLeaseManager({
+        store: deps.leaseStore,
+        owner: leaseOwnerId,
+        tenantId: session.tenantId,
+        ttlMinutes: state.mutableLeases.ttlMinutes,
+        staleTakeover: state.mutableLeases.staleTakeover,
+        // A LIVE clock in production (a bounded wait below must see real
+        // expiry movement); the tests' injected clock stays deterministic.
+        now: opts.now ?? (() => new Date()),
+      });
+      if (verb === "cleanup") {
+        // IDEMPOTENT release: a lease we never held, or already released, is a
+        // no-op success. Another lane's live lease is left strictly alone.
+        let contended = 0;
+        for (const resource of leaseScope) {
+          const outcome = await leaseManager.release(resource);
+          if (outcome.reason === "contended") contended++;
+          leaseEntries.push({
+            resource,
+            // A lease this lane actually gave back is `released`, never
+            // `refused` — the CLI and the manifest were reporting a clean
+            // release with a ✗ and a status meaning "someone else owns it".
+            status: outcome.released ? "released" : outcome.reason === "contended" ? "held" : "refused",
+            detail: outcome.released
+              ? "released by this lane"
+              : outcome.reason === "not-held"
+                ? "nothing to release (already released or never acquired) — idempotent"
+                : outcome.reason === "contended"
+                  ? "RELEASE FAILED: the record moved under every attempt — this lane's lease stands until it expires"
+                  : `left alone: held by ${outcome.heldBy?.owner ?? "another lane"}`,
+          });
+        }
+        postcondition(
+          "lease.released",
+          contended === 0,
+          contended === 0
+            ? `release is idempotent; ${leaseScope.length} resource(s) reconciled`
+            : `${contended} lease(s) could not be released — they stand until they expire, and the next lane recovers them`,
+        );
+      } else {
+        // Bounded wait for a HELD lease: another live run (a concurrent PR,
+        // the nightly) may legitimately hold a resource for its device
+        // window. Waiting here — instead of failing on first refusal — is
+        // the serialization the lease pool exists to provide; the deadline
+        // keeps a wedged holder from consuming this run's whole budget
+        // (its lease then expires and the next attempt takes over).
+        const waitDeadline = Date.now() + Math.max(0, opts.leaseWaitSeconds ?? 0) * 1000;
+        const acquireWithWait = async (resource: string) => {
+          let outcome = await leaseManager!.acquire(resource);
+          while (!outcome.acquired && outcome.reason === "held" && Date.now() < waitDeadline) {
+            log(`[lease] ${resource} held by ${outcome.heldBy.owner} — waiting (until ${new Date(waitDeadline).toISOString()})`);
+            await new Promise((resolve) => setTimeout(resolve, 15_000));
+            outcome = await leaseManager!.acquire(resource);
+          }
+          return outcome;
+        };
+        for (const resource of leaseScope) {
+          const outcome = await acquireWithWait(resource);
+          if (outcome.acquired) {
+            leaseEntries.push({
+              resource,
+              status: "held",
+              acquisition: outcome.reason,
+              leaseId: outcome.lease.leaseId,
+              expiresAt: outcome.lease.expiresAt,
+              detail: `held by lane ${lane} until ${outcome.lease.expiresAt} (${outcome.reason})`,
+            });
+            log(`[lease] ${resource} → held (${outcome.reason}) by ${leaseOwnerId}`);
+          } else {
+            leaseEntries.push({ resource, status: "refused", detail: outcome.detail });
+            leaseBlocked = `lease-held: ${outcome.detail}`;
+            log(`[lease] ${resource} → REFUSED: ${outcome.detail}`);
+          }
+        }
+        if (leaseBlocked !== null) {
+          // Partial acquisition is worse than none: this run will not mutate,
+          // so anything it did take must go back immediately rather than
+          // blocking the lane that legitimately owns the rest.
+          for (const { resource, outcome } of await leaseManager.releaseAll()) {
+            const entry = leaseEntries.find((l) => l.resource === resource && l.status === "held");
+            if (entry) {
+              entry.status = outcome.released ? "released" : "refused";
+              entry.detail = outcome.released
+                ? "released immediately: another resource in this set is held elsewhere, so this run mutates nothing"
+                : `could not release after a partial acquisition (${outcome.reason})`;
+            }
+          }
+        }
+        postcondition(
+          "lease.exclusive",
+          leaseBlocked === null,
+          leaseBlocked ??
+            `exclusive lease held on ${leaseEntries.length} mutable resource(s) by lane ${lane}`,
+        );
+      }
+    } else {
+      // No session ⇒ no tenant ⇒ nothing safe to lease. The parent.primary
+      // failure below is the real cause; do not stack a second confusing one.
+      postcondition("lease.exclusive", false, "blocked: parent.primary session unavailable — a lease cannot be tenant-scoped without it");
+      leaseBlocked = "lease-blocked: parent.primary session unavailable";
+    }
+  }
+  /**
+   * A refused lease makes every MUTATION unsafe: another live lane owns the
+   * identity. The run continues read-only so the manifest still explains the
+   * state honestly, but nothing is written.
+   */
+  const mayMutateLeased = leaseBlocked === null;
+
+  // ── parent.primary interface language (canonical.accountLanguage) ─────────
+  // The app re-applies the SERVER-stored uiLocale on every sign-in and the row
+  // survives every clearState, so a language flow that died between committing
+  // العربية and restoring English poisons every later English copy assert on
+  // this account — across runs, forever (run 33321090261: 30 flows on all five
+  // shards failed on «مرحبًا بعودتك» while the ids kept passing). Converge and
+  // preflight heal it; verify-only verbs report the drift without writing.
+  //
+  // TRANSPORT-KEYED STORES (run 33355540887's onion layer): the product route
+  // picks its repository from the REQUEST — a web cookie session carries an
+  // accessToken and resolves the identity-svc store, while the app's native
+  // Bearer transport (no cookie) resolves the WEB-LOCAL twin keyed by the
+  // identity user id. The Maestro device reconciles through the Bearer path,
+  // so its poison lives ONLY in the web-local store and a cookie-session read
+  // honestly answers "no stored row" while the device keeps rendering Arabic.
+  // Heal under BOTH transports; each store is its own fact in the detail.
+  if (session && canonical.accountLanguage && sel("parent.primary")) {
+    const want = canonical.accountLanguage.uiLocale;
+    if (!api.language) {
+      postcondition(
+        "parent.uiLocale",
+        false,
+        `capability-absent: contract requires uiLocale=${want} but this entrypoint wired no ControllerApi.language — the stored locale can be neither read nor healed`,
+      );
+    } else {
+      const facts: string[] = [];
+      let langOk = true;
+      const healOne = async (label: string, s: Session): Promise<void> => {
+        const before = await api.language!.read(s);
+        const drifted = before.stored && before.uiLocale !== want;
+        if (!drifted) {
+          facts.push(`${label}: ${before.stored ? `uiLocale=${want} as required` : "no stored row"}`);
+          return;
+        }
+        if (!convergesMutable) {
+          langOk = false;
+          facts.push(`${label}: drifted uiLocale=${before.uiLocale}, want ${want} — verb=${verb} never writes; run converge (or a lane preflight) to heal`);
+          return;
+        }
+        await api.language!.set(s, want);
+        const after = await api.language!.read(s);
+        if (after.uiLocale === want) {
+          facts.push(`${label}: healed ${before.uiLocale} → ${want} (re-read confirms)`);
+        } else {
+          langOk = false;
+          facts.push(`${label}: HEAL FAILED — PATCH accepted but the re-read answers ${after.uiLocale || "(none)"}, want ${want}`);
+        }
+      };
+      try {
+        // Native first — it is the transport the device actually reconciles
+        // under, and a mint failure here is a finding (the app signs in this
+        // exact way), never a silent skip.
+        try {
+          const native = await api.family.tokenSession(parentEmail, parentPassword);
+          await healOne("native(bearer→web-local store)", native);
+        } catch (err) {
+          langOk = false;
+          facts.push(`native: token session mint failed — ${err instanceof Error ? err.message : String(err)}`);
+        }
+        await healOne("web(cookie→identity store)", session);
+        postcondition("parent.uiLocale", langOk, facts.join(" · "));
+      } catch (err) {
+        postcondition(
+          "parent.uiLocale",
+          false,
+          `language-preferences read/heal failed: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+    }
+  }
+
   let setupIncompleteId = "";
   if (session) {
     // learners alpha + beta (+ the deliberately pre-Setup third learner):
@@ -811,14 +1737,152 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     // hardcoded boolean and never overrides a status field (final delta gap A).
     try {
       let roster = await api.family.listLearners(session);
-      const canonical = await api.family.canonicalLearnerIds(session);
+      const canonicalIds = await api.family.canonicalLearnerIds(session);
+
+      // ── EXACT E2E-NAMESPACE CONVERGENCE ─────────────────────────────────
+      // The old check asked "are the required learners PRESENT?" — a SUBSET
+      // test that happily passed with stale E2E learners still on the roster,
+      // so a device flow could greet, tap, or hand off to a learner no
+      // contract described. The question is now an EQUALITY: the E2E-managed
+      // namespace must contain the canonical roster and NOTHING else, each
+      // alias exactly once.
+      //
+      // The blast radius is the namespace and only the namespace: anything
+      // whose display name is not E2E-managed is counted as preserved and
+      // never touched, so a real family sharing the fixture parent is safe by
+      // construction (canonical.allowedToVary spells this out).
+      const displayOf = (l: LearnerRecord): string => rosterDisplayName(l) || l.firstName || "";
+      const e2eManagedIn = (list: LearnerRecord[]): LearnerRecord[] =>
+        list.filter((l) => isE2EManagedName(displayOf(l), marker));
+      const requiredByName = new Map(
+        canonical.roster.learners.map((spec) => [spec.name.toLowerCase(), spec] as const),
+      );
+      /**
+       * The hashed roster projection: contractual facts only (name, grade band,
+       * onboarding), never ids. `gradeBand` falls back to the contract exactly
+       * as the per-alias expectedState below does — some roster wires omit it,
+       * and grade drift is asserted per-alias rather than through the hash.
+       * The wire's DISPLAY dialect ("3-5", "K-2") is normalized to the
+       * contract's token vocabulary (g35, k2) before hashing — same dialect
+       * rule as roles: a genuinely different band still diverges through it.
+       */
+      const projectRoster = (list: LearnerRecord[]) =>
+        e2eManagedIn(list)
+          .map((l) => {
+            const spec = requiredByName.get(displayOf(l).toLowerCase());
+            return spec
+              ? {
+                  name: spec.name,
+                  gradeBand: normalizeGradeBandDialect(l.gradeBand) ?? spec.gradeBand,
+                  onboarding: l.setupComplete === true ? "complete" : "setup_needed",
+                }
+              : null;
+          })
+          .filter((r): r is { name: string; gradeBand: string; onboarding: string } => r !== null);
+      const extraNamesIn = (list: LearnerRecord[]): string[] =>
+        e2eManagedIn(list)
+          .filter((l) => !requiredByName.has(displayOf(l).toLowerCase()))
+          .map((l) => displayOf(l));
+
+      // BEFORE snapshot — the roster exactly as this run found it.
+      observe("roster", projectRoster(roster));
+      observe("rosterCount", e2eManagedIn(roster).length);
+      observe("extraE2EManaged", extraNamesIn(roster));
+      rosterReport.nonE2ePreserved = roster.length - e2eManagedIn(roster).length;
+      // What was found BEFORE any repair. The counts below are derived by
+      // comparing this against the final roster re-read — never by trusting a
+      // removal call's own "removed: true". The route answers that for an
+      // ALREADY-ABSENT learner, which is the right answer for a canonical row
+      // and the wrong one for a web-local ghost the web roster still lists:
+      // trusting it counted such a ghost as both removed AND still present.
+      const extrasBeforeRepair = extraNamesIn(roster);
+      const duplicatesBeforeRepair = canonical.roster.learners.reduce((n, spec) => {
+        const count = e2eManagedIn(roster).filter((l) => displayOf(l).toLowerCase() === spec.name.toLowerCase()).length;
+        return n + Math.max(0, count - 1);
+      }, 0);
+
+      /**
+       * Remove one E2E-managed learner. Guarded twice over: core refuses to
+       * call the capability for anything outside the namespace (so a bug in the
+       * caller cannot reach real data), and the route re-checks the marker
+       * server-side. `removed:false` is reported, never swallowed.
+       */
+      const removals: Array<{ name: string; reason: string; removed: boolean; detail: string }> = [];
+      const removeE2EManaged = async (learner: LearnerRecord, reason: string): Promise<boolean> => {
+        const name = displayOf(learner);
+        if (!isE2EManagedName(name, marker)) {
+          // Unreachable by construction — kept as the last line of defence.
+          removals.push({ name, reason, removed: false, detail: `REFUSED: "${name}" is outside the E2E namespace` });
+          return false;
+        }
+        if (!api.roster?.removeLearner) {
+          removals.push({
+            name,
+            reason,
+            removed: false,
+            detail: "no roster-repair capability wired (family-svc POST /api/__test__/e2e-learner-remove)",
+          });
+          return false;
+        }
+        try {
+          const res = await api.roster.removeLearner(session!, {
+            learnerId: learner.id,
+            expectedName: name,
+            nameMarker: marker,
+          });
+          removals.push({ name, reason, removed: res.removed, detail: res.detail });
+          if (res.removed) log(`[roster] removed ${reason} E2E-managed learner "${name}"`);
+          return res.removed;
+        } catch (err) {
+          removals.push({ name, reason, removed: false, detail: err instanceof Error ? err.message : String(err) });
+          return false;
+        }
+      };
+
+      const repairNamespace = convergesNamespace && sel("learner.alpha") && mayMutateLeased;
+      if (repairNamespace) {
+        // 1. DUPLICATES of a canonical alias: keep the deterministic survivor
+        //    (smallest id — every lane picks the same one, so two lanes never
+        //    repair in opposite directions), remove the surplus.
+        for (const spec of canonical.roster.learners) {
+          const matches = e2eManagedIn(roster).filter((l) => displayOf(l).toLowerCase() === spec.name.toLowerCase());
+          if (matches.length <= 1) continue;
+          // The survivor must be one family-svc actually knows about. The roster
+          // read is the WEB app's, which can list web-local ghost rows the
+          // canonical store has never seen (the same split `findCanonical`
+          // screens for). Picking purely by smallest id could therefore keep a
+          // ghost and delete the REAL learner — with its plan assignment, quiz
+          // submissions and teacher link — after which the alias stops
+          // resolving entirely. Prefer canonical rows; fall back to the whole
+          // set only when none of the duplicates is canonical.
+          const canonicalMatches = matches.filter((l) => canonicalIds.has(l.id));
+          const survivor = pickCanonicalSurvivor(canonicalMatches.length > 0 ? canonicalMatches : matches);
+          for (const dup of matches.filter((l) => l.id !== survivor.id)) {
+            await removeE2EManaged(dup, "duplicate");
+          }
+        }
+        // 2. EXTRA E2E-managed learners the contract does not describe.
+        for (const extra of e2eManagedIn(roster).filter((l) => !requiredByName.has(displayOf(l).toLowerCase()))) {
+          await removeE2EManaged(extra, "unexpected");
+        }
+        if (removals.length > 0) roster = await api.family.listLearners(session);
+      }
+      // rosterReport.extraFound / .actualCount / .exact are computed ONCE, from
+      // the final roster re-read below, so a partial repair can never be
+      // reported as a finished one.
+
       // The roster splits stored names (firstName "E2E", lastName "Alpha"), so
       // a bare firstName comparison against "E2E Alpha" NEVER matched — every
       // converge minted a fresh pair (21 orphans on the fixture parent) and
       // renew, which cannot create, could never resolve alpha for the
       // collaboration lease (run #181: "blocked: learner.alpha unresolved").
-      const findCanonical = (list: LearnerRecord[], name: string): LearnerRecord | undefined =>
-        list.find((l) => (l.firstName === name || rosterDisplayName(l) === name) && canonical.has(l.id));
+      // With the namespace now exact, this resolves the SURVIVOR deterministically.
+      const findCanonical = (list: LearnerRecord[], name: string): LearnerRecord | undefined => {
+        const matches = list.filter(
+          (l) => (l.firstName === name || rosterDisplayName(l) === name) && canonicalIds.has(l.id),
+        );
+        return matches.length > 0 ? pickCanonicalSurvivor(matches) : undefined;
+      };
 
       for (const which of ["alpha", "beta", "setup"] as const) {
         const alias: FixtureAlias =
@@ -828,16 +1892,23 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // Ready-state learners must be genuinely past Setup; the setup alias
         // must stay genuinely pre-Setup — never the same learner as both.
         const wantReady = which !== "setup";
+        // roster.exact is NAMESPACE-WIDE — it demands every contract learner
+        // regardless of --only — so the repair permission must be namespace-wide
+        // too: a lane that owns the roster (repairNamespace) may create/repair a
+        // contract learner its --only never named, or the invariant would be
+        // unsatisfiable by construction for scoped runs against drifted staging
+        // (run 33234254612: setup_incomplete missing, excluded, converge failed).
+        const rosterScoped = sel(alias) || repairNamespace;
         let learner = findCanonical(roster, name);
         let action: FixtureEntry["action"] = "reused";
-        if (!learner && mutating && sel(alias)) {
+        if (!learner && mutating && rosterScoped) {
           learner = await api.family.createLearner(session, { firstName: name, gradeBand: band });
           const after = await api.family.canonicalLearnerIds(session);
           if (!after.has(learner.id)) {
             put(alias, "created", failedV(`learner ${learner.id} created but NOT visible to family-svc (web-local fallback) — fix IDENTITY_SVC_URL on the web deployment`));
             continue;
           }
-          canonical.add(learner.id);
+          canonicalIds.add(learner.id);
           action = "created";
           log(`[${alias}] created canonical learner ${learner.id} (${band})`);
         }
@@ -860,7 +1931,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         }
         let setup = observed?.setupComplete === true;
 
-        if (setup !== wantReady && mutating && sel(alias)) {
+        // Readiness drift is a REPAIR of evidence rows that already exist, not a
+        // creation — so `preflight` heals it too (that is exactly what a
+        // lane-local reconvergence is for). It still never creates a learner.
+        if (setup !== wantReady && convergesNamespace && rosterScoped && mayMutateLeased) {
           // Converge the evidence rows through the trusted fixture route,
           // then re-read the ordinary roster and judge from THAT alone.
           if (!api.fixtures?.learnerReadiness) {
@@ -891,7 +1965,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         }
 
         const expected: Record<string, string | number | boolean> = {
-          gradeBand: learner.gradeBand ?? band,
+          gradeBand: normalizeGradeBandDialect(learner.gradeBand) ?? band,
           setupComplete: setup,
           dobSemantics: "explicit-unknown-age", // POST /api/parent/learners carries no DOB; contract allows explicit unknown-age
         };
@@ -912,9 +1986,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             alias,
             action,
             failedV(
-              mutating && sel(alias)
+              convergesNamespace && rosterScoped
                 ? "learner readiness fixture ran but the ordinary roster still reports setup_needed — the evidence rows (learner_assessments/learner_baselines) did not converge; inspect the web deployment"
-                : `setup incomplete (submitted parent assessment + baseline evidence missing) and verb=${verb} does not converge readiness (run provision or converge)`,
+                : `setup incomplete (submitted parent assessment + baseline evidence missing) and verb=${verb} does not converge readiness (run provision, preflight, or converge)`,
             ),
             { learnerId: learner.id },
             expected,
@@ -924,7 +1998,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             alias,
             action,
             failedV(
-              mutating && sel(alias)
+              convergesNamespace && rosterScoped
                 ? "setup-incomplete learner still reads setup complete after evidence removal — an active IEP or foreign evidence row keeps it active; inspect the web store"
                 : `learner drifted to setup-complete and verb=${verb} does not repair (run provision or converge)`,
             ),
@@ -948,17 +2022,116 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       // meaningful — re-read when this run created one).
       const tok = await api.family.tokenSignIn(parentEmail, parentPassword);
       const me = await api.family.usersMe(session);
-      const createdThisRun = [entries.get("learner.alpha"), entries.get("learner.beta")].some((e) => e?.action === "created");
-      const finalRoster = createdThisRun ? await api.family.listLearners(session) : roster;
-      const rosterIds = new Set(finalRoster.map((l) => l.id));
-      const rosterOk = (!alphaId || rosterIds.has(alphaId)) && (!betaId || rosterIds.has(betaId));
+      // Re-read whenever this run changed the roster AT ALL. Checking only
+      // alpha and beta missed the setup learner's create-then-`continue` path
+      // (created, but not yet visible to family-svc), which left the AFTER
+      // snapshot describing a roster this run had already changed.
+      const createdThisRun = canonical.roster.learners.some(
+        (spec) => entries.get(spec.alias)?.action === "created",
+      );
+      const finalRoster =
+        createdThisRun || removals.length > 0 ? await api.family.listLearners(session) : roster;
+
+      // ── EXACT roster postconditions (the replacement for the subset test) ──
+      const finalE2E = e2eManagedIn(finalRoster);
+      const finalExtras = extraNamesIn(finalRoster);
+      evaluatedReports.roster = true;
+      rosterReport.actualCount = finalE2E.length;
+      rosterReport.nonE2ePreserved = finalRoster.length - finalE2E.length;
+      rosterReport.aliasesResolved = canonical.roster.learners
+        .filter((spec) => finalE2E.some((l) => displayOf(l).toLowerCase() === spec.name.toLowerCase()))
+        .map((spec) => spec.alias);
+      // Everything unexpected this run SAW, and how many of them actually went
+      // away — measured, not reported by the removal calls themselves.
+      rosterReport.extraFound = extrasBeforeRepair;
+      rosterReport.extraRemoved = Math.max(0, extrasBeforeRepair.length - finalExtras.length);
+      const duplicatesRemaining = canonical.roster.learners.reduce((n, spec) => {
+        const count = finalE2E.filter((l) => displayOf(l).toLowerCase() === spec.name.toLowerCase()).length;
+        return n + Math.max(0, count - 1);
+      }, 0);
+      rosterReport.duplicatesRepaired = Math.max(0, duplicatesBeforeRepair - duplicatesRemaining);
+      // `exact` mirrors assertValidManifest's own rule: the count matches AND
+      // every extra that was found was actually removed.
+      rosterReport.exact =
+        rosterReport.actualCount === rosterReport.expectedCount &&
+        rosterReport.extraFound.length === rosterReport.extraRemoved;
+
+      observe("roster", projectRoster(finalRoster));
+      observe("rosterCount", finalE2E.length);
+      observe("extraE2EManaged", finalExtras);
+
+      const unresolvedAliases = canonical.roster.learners
+        .map((spec) => spec.alias)
+        .filter((a) => !rosterReport.aliasesResolved.includes(a));
+      const duplicateNames = canonical.roster.learners
+        .map((spec) => ({
+          spec,
+          count: finalE2E.filter((l) => displayOf(l).toLowerCase() === spec.name.toLowerCase()).length,
+        }))
+        .filter((x) => x.count > 1);
+
+      postcondition(
+        "roster.exact",
+        rosterReport.actualCount === rosterReport.expectedCount,
+        rosterReport.actualCount === rosterReport.expectedCount
+          ? `exactly ${rosterReport.expectedCount} E2E-managed learner(s) under parent.primary`
+          : `E2E-managed roster is ${rosterReport.actualCount}, contract requires exactly ${rosterReport.expectedCount}` +
+            (unresolvedAliases.length > 0 ? ` (missing: ${unresolvedAliases.join(", ")})` : "") +
+            (finalExtras.length > 0 ? ` (unexpected: ${finalExtras.join(", ")})` : ""),
+      );
+      postcondition(
+        "roster.no-extra-e2e-managed",
+        finalExtras.length === 0,
+        finalExtras.length === 0
+          ? rosterReport.extraRemoved > 0
+            ? `${rosterReport.extraRemoved} stale E2E-managed learner(s) removed; none remain`
+            : "no unexpected E2E-managed learners"
+          : `unexpected E2E-managed learner(s) remain: ${finalExtras.join(", ")} — ` +
+            (convergesNamespace
+              ? api.roster?.removeLearner
+                ? "the roster-repair route did not remove them"
+                : "no roster-repair capability is wired, so they cannot be converged away (they are NOT tolerated)"
+              : `verb=${verb} does not repair the namespace (run converge or preflight)`),
+      );
+      postcondition(
+        "roster.no-duplicates",
+        duplicateNames.length === 0,
+        duplicateNames.length === 0
+          ? rosterReport.duplicatesRepaired > 0
+            ? `${rosterReport.duplicatesRepaired} duplicate canonical learner(s) repaired; each alias resolves exactly once`
+            : "each canonical alias resolves exactly once"
+          : `duplicate canonical learner(s): ${duplicateNames.map((d) => `${d.spec.alias}×${d.count}`).join(", ")}`,
+      );
+      // The safety boundary, asserted rather than assumed: nothing outside the
+      // namespace was ever handed to the removal capability.
+      const outsideNamespaceTouched = removals.filter((r) => !isE2EManagedName(r.name, marker));
+      postcondition(
+        "roster.non-e2e-preserved",
+        outsideNamespaceTouched.length === 0,
+        outsideNamespaceTouched.length === 0
+          ? `${rosterReport.nonE2ePreserved} record(s) outside the E2E namespace observed and left untouched`
+          : `REFUSED removal(s) outside the E2E namespace: ${outsideNamespaceTouched.map((r) => r.name).join(", ")}`,
+      );
+
+      const rosterOk = rosterReport.exact && unresolvedAliases.length === 0 && duplicateNames.length === 0;
+      if (tok.ok) observedRoles["parent.primary"] = contractRoleDialect(tok.role ?? "PARENT");
       if (tok.ok && me.ok && rosterOk && alphaId && betaId) {
         put(
           "parent.primary",
           parentAction,
-          verified(`native token sign-in ok (${tok.detail}); users/me ok; roster lists learner.alpha+learner.beta`),
+          verified(
+            `native token sign-in ok (${tok.detail}); users/me ok; E2E-managed roster is EXACT ` +
+              `(${rosterReport.actualCount}/${rosterReport.expectedCount}: ${rosterReport.aliasesResolved.join(", ")}; ` +
+              `${rosterReport.nonE2ePreserved} non-E2E record(s) preserved)`,
+          ),
           { userId: session.userId, tenantId: session.tenantId },
-          { role: "PARENT", mfaArmed: false, rosterCount: finalRoster.length },
+          {
+            role: "PARENT",
+            mfaArmed: false,
+            rosterCount: finalRoster.length,
+            e2eRosterCount: rosterReport.actualCount,
+            expectedRosterCount: rosterReport.expectedCount,
+          },
         );
       } else {
         put(
@@ -967,9 +2140,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           failedV(
             `${tok.ok ? "" : `native token sign-in failed: ${tok.detail}; `}` +
               `${me.ok ? "" : `users/me failed: ${me.detail}; `}` +
-              `${rosterOk && alphaId && betaId ? "" : "roster does not list both required learners"}`,
+              `${rosterOk && alphaId && betaId ? "" : `E2E-managed roster is not exact: ${postconditions.filter((pc) => pc.status === "fail" && pc.name.startsWith("roster.")).map((pc) => pc.detail).join("; ") || "required learners unresolved"}`}`,
           ),
           { userId: session.userId, tenantId: session.tenantId },
+          { e2eRosterCount: rosterReport.actualCount, expectedRosterCount: rosterReport.expectedCount },
         );
       }
     } catch (err) {
@@ -1053,6 +2227,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const fs = await api.family.login(foreignEmail, foreignPassword);
       const froster = await api.family.listLearners(fs);
       const fcanon = await api.family.canonicalLearnerIds(fs);
+      // Counted in its OWN tenant and never merged into the primary roster —
+      // the foreign family is a separate exact contract (canonical.foreignRoster).
+      observe(
+        "foreignRosterCount",
+        froster.filter((l) => isE2EManagedName(rosterDisplayName(l) || l.firstName || "", marker)).length,
+      );
       // Same split-roster-name reality as the primary family: "Foreign E2E"
       // reads back as firstName "Foreign" — match the composed name, or
       // every converge mints another orphan foreign learner.
@@ -1062,6 +2242,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       if (!flearner && mutating && sel("learner.foreign")) {
         flearner = await api.family.createLearner(fs, { firstName: ALIAS_NAMES.foreign, gradeBand: "g35" });
         action = "created";
+        // Re-observe AFTER the create: the pre-read above is the honest BEFORE
+        // snapshot, and without this the AFTER hash would carry a count this
+        // run has already changed.
+        observe(
+          "foreignRosterCount",
+          (await api.family.listLearners(fs)).filter((l) =>
+            isE2EManagedName(rosterDisplayName(l) || l.firstName || "", marker),
+          ).length,
+        );
       }
       if (!flearner) {
         put("learner.foreign", "reused", failedV("no canonical foreign learner exists and this verb does not create (run provision)"));
@@ -1160,6 +2349,67 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       }
     } catch (err) {
       put("lesson_run.beta_not_started", "reused", failedV(darkOr(err, "lesson-session fixture convergence errored")));
+    }
+  }
+
+  // brain.approved — learning-svc POST /api/__test__/brain-state for BOTH
+  // ready learners: the lesson-shell prepare gate refuses missing_brain, and
+  // run 237 proved every fixture learner had zero brain_states rows.
+  if (!api.fixtures) {
+    fixturesDark("brain.approved");
+  } else if (!sel("brain.approved")) {
+    /* excluded by --only */
+  } else if (!session || !alphaId || !betaId) {
+    put("brain.approved", "reused", failedV("blocked: learner.alpha/learner.beta unresolved"));
+  } else if (!contentConvergeVerb) {
+    put("brain.approved", "reused", failedV(`fixture route POST /api/__test__/brain-state is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
+  } else {
+    try {
+      const results = [] as Array<{ learnerId: string; approvalStatus: string; reused: boolean }>;
+      for (const learnerId of [alphaId, betaId]) {
+        const r = await api.fixtures.brainState({ learnerId, ...(session.tenantId ? { tenantId: session.tenantId } : {}) });
+        results.push({ learnerId, approvalStatus: r.approvalStatus, reused: r.reused });
+      }
+      const bad = results.filter((r) => r.approvalStatus !== "approved" && r.approvalStatus !== "amended");
+      if (bad.length === 0) {
+        put("brain.approved", contentAction, verified(`approved brain_states for alpha+beta (${results.map((r) => (r.reused ? "reused" : "appended")).join("/")})`), { alphaLearnerId: alphaId, betaLearnerId: betaId }, { approvalStatus: "approved" });
+      } else {
+        put("brain.approved", "reused", failedV(`brain-state fixture answered but did not converge (${bad.map((b) => `${b.learnerId.slice(0, 8)}=${b.approvalStatus}`).join(", ")})`));
+      }
+    } catch (err) {
+      put("brain.approved", "reused", failedV(darkOr(err, "brain-state fixture convergence errored")));
+    }
+  }
+
+  // baseline.completed — learning-svc POST /api/__test__/baseline-profile for
+  // BOTH ready learners: the lesson-shell prepare gate refuses
+  // baseline_required without a learner_profiles row — the canonical
+  // assessment-svc artifact — and the web learner-readiness evidence only
+  // covers the WEB mirror's learner_baselines (android shard-3 run
+  // 33412259339: the stage rendered the warm-up gate instead of Step 1).
+  if (!api.fixtures) {
+    fixturesDark("baseline.completed");
+  } else if (!sel("baseline.completed")) {
+    /* excluded by --only */
+  } else if (!session || !alphaId || !betaId) {
+    put("baseline.completed", "reused", failedV("blocked: learner.alpha/learner.beta unresolved"));
+  } else if (!contentConvergeVerb) {
+    put("baseline.completed", "reused", failedV(`fixture route POST /api/__test__/baseline-profile is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
+  } else {
+    try {
+      const results = [] as Array<{ learnerId: string; baselineCompletedAt: string | null; reused: boolean }>;
+      for (const learnerId of [alphaId, betaId]) {
+        const r = await api.fixtures.baselineProfile({ learnerId, ...(session.tenantId ? { tenantId: session.tenantId } : {}) });
+        results.push({ learnerId, baselineCompletedAt: r.baselineCompletedAt, reused: r.reused });
+      }
+      const bad = results.filter((r) => !r.baselineCompletedAt);
+      if (bad.length === 0) {
+        put("baseline.completed", contentAction, verified(`learner_profiles baseline rows for alpha+beta (${results.map((r) => (r.reused ? "reused" : "created")).join("/")})`), { alphaLearnerId: alphaId, betaLearnerId: betaId }, { baselined: true });
+      } else {
+        put("baseline.completed", "reused", failedV(`baseline-profile fixture answered but did not converge (${bad.map((b) => `${b.learnerId.slice(0, 8)}=null`).join(", ")})`));
+      }
+    } catch (err) {
+      put("baseline.completed", "reused", failedV(darkOr(err, "baseline-profile fixture convergence errored")));
     }
   }
 
@@ -1336,13 +2586,17 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       try {
         let sub = await api.billing.subjects(session, alphaId);
         let action: FixtureEntry["action"] = "reused";
+        // BEFORE snapshot of the one piece of state a device flow rewrites.
+        observe("entitlement", { planId: sub.planId });
+        observe("subjectSelection", { selected: sub.selected.map(subjectName).sort() });
 
         // 1. ENTITLEMENT: the subjects surface only exists on an ACTIVE Pro
         //    plan. When the ordinary read reports anything else, converge the
         //    non-chargeable staging entitlement in BOTH stores (canonical
         //    family/billing assignment + web-local mirror), then RE-READ the
         //    ordinary API — never assume, never fake the read.
-        if (sub.planId !== "pro" && (verb === "provision" || verb === "reset" || verb === "converge") && sel("billing.pro_upgrade_subject")) {
+        const wantPlan = canonical.entitlement.planId;
+        if (sub.planId !== wantPlan && convergesMutable && sel("billing.pro_upgrade_subject") && mayMutateLeased) {
           if (!api.fixtures?.proEntitlement || !api.fixtures?.proEntitlementLocal) {
             put(
               "billing.pro_upgrade_subject",
@@ -1363,52 +2617,157 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           action = "created";
           log(`[billing.pro_upgrade_subject] entitlement converged — ordinary read now reports planId=${sub.planId}`);
         }
-        if (sub.planId !== "pro") {
+        if (sub.planId !== wantPlan) {
+          // Observed AFTER the convergence attempt: this run may well have
+          // written, and the AFTER snapshot must describe what the ordinary
+          // read reports now, not what it reported before the write.
+          observe("entitlement", { planId: sub.planId });
+          postcondition(
+            "entitlement.exact",
+            false,
+            `learner.alpha reports planId=${sub.planId}, contract requires ${wantPlan} (non-chargeable staging entitlement)`,
+          );
           put(
             "billing.pro_upgrade_subject",
             action,
             failedV(
-              (verb === "provision" || verb === "reset" || verb === "converge") && sel("billing.pro_upgrade_subject")
+              convergesMutable && sel("billing.pro_upgrade_subject")
                 ? `entitlement converged but the ordinary subjects read still reports planId=${sub.planId} — the live plan assignment did not take effect`
-                : `learner.alpha is on planId=${sub.planId} (subject selection needs an ACTIVE Pro plan) and verb=${verb} does not converge the entitlement (run provision or converge)`,
+                : `learner.alpha is on planId=${sub.planId} (subject selection needs an ACTIVE ${wantPlan} plan) and verb=${verb} does not converge the entitlement (run provision, preflight, or converge)`,
             ),
             {},
             { planId: sub.planId },
           );
         } else {
-          // 2. SUBJECT: the flow needs one eligible, currently UNSELECTED Pro
-          //    subject. MAESTRO_PRO_SUBJECT is a display NAME (the flow taps
-          //    it); the write API takes ids — match either, case-insensitive.
+          postcondition("entitlement.exact", true, `learner.alpha holds the non-chargeable ${wantPlan} entitlement (ordinary billing read)`);
+          // 2. SUBJECT SELECTION — the ONE mutable fixture, converged to an
+          //    EXACT set rather than nudged.
+          //
+          //    The old code only deselected the PREFERRED subject when it
+          //    happened to be selected. That left every OTHER selection a
+          //    device flow had made in place, and it ran only on the shared
+          //    seeding verbs — so an Android run that saved a subject and died
+          //    before its revert step handed that state straight to iOS. The
+          //    canonical set (`canonical.subjectSelection.selectedSubjectIds`,
+          //    empty by default) is now written whenever the live selection
+          //    differs, on every verb that re-arms mutable state — including
+          //    `preflight`, which runs seconds before the flow on EACH
+          //    platform. The flow therefore always starts with the intended
+          //    subject unselected, on Android and on iOS, in every shard and
+          //    on every rerun.
+          //
+          //    MAESTRO_PRO_SUBJECT is a display NAME (the flow taps it); the
+          //    write API takes ids — match either, case-insensitively.
           const preferred = (env.MAESTRO_PRO_SUBJECT ?? "").trim().toLowerCase();
           const matches = (o: SubjectOption): boolean =>
             preferred.length > 0 && (o.id.toLowerCase() === preferred || o.name.toLowerCase() === preferred);
-          const selectedPreferred = sub.selected.find(matches);
-          if (selectedPreferred && (verb === "provision" || verb === "reset" || verb === "converge") && sel("billing.pro_upgrade_subject")) {
-            await api.billing.putSubjects(
-              session,
-              alphaId,
-              sub.selected.filter((o) => !matches(o)).map((o) => o.id),
-            );
+          const wanted = canonical.subjectSelection.selectedSubjectIds.map((v) => v.trim().toLowerCase());
+          const isWanted = (o: SubjectOption): boolean =>
+            wanted.includes(o.id.toLowerCase()) || wanted.includes(o.name.toLowerCase());
+          const desiredIds = sub.selectable.filter(isWanted).map((o) => o.id);
+          const liveIds = sub.selected.map((o) => o.id);
+          const differs =
+            liveIds.length !== desiredIds.length || liveIds.some((id) => !desiredIds.includes(id));
+          const mayResetSubjects = convergesMutable && sel("billing.pro_upgrade_subject") && mayMutateLeased;
+          if (differs && mayResetSubjects) {
+            await api.billing.putSubjects(session, alphaId, desiredIds);
             sub = await api.billing.subjects(session, alphaId);
+            subjectReport.reset = true;
             if (action === "reused") action = "reset";
+            log(
+              `[billing.pro_upgrade_subject] subject selection reset to the canonical set ` +
+                `[${desiredIds.join(", ") || "(none selected)"}] — was [${liveIds.join(", ") || "(none)"}]`,
+            );
           }
+
           const selectedIds = new Set(sub.selected.map((o) => o.id));
           const candidates = sub.selectable.filter((o) => !selectedIds.has(o.id));
-          const target = candidates.find(matches) ?? candidates[0];
-          if (target) {
+
+          // THE TARGET IS THE CONFIGURED SUBJECT when one is configured — the
+          // exact subject the flow taps. Falling back to "any unselected one"
+          // whenever the configured subject happened to be SELECTED was how the
+          // check made itself unfalsifiable: `target` came from `candidates`,
+          // which is by definition the unselected set, so `targetUnselected`
+          // could never be false. Worse, the silent retarget then published a
+          // DIFFERENT subject into resolvedEnv than the flow would tap.
+          const configured = preferred.length > 0
+            ? [...sub.selectable, ...sub.selected].find(matches) ?? null
+            : null;
+          const target = configured ?? candidates[0] ?? null;
+
+          // The contract's own equality check, re-read from the ordinary API.
+          const finalIds = sub.selected.map((o) => o.id);
+          const selectionExact =
+            finalIds.length === desiredIds.length && finalIds.every((id) => desiredIds.includes(id));
+          // Falsifiable: when MAESTRO_PRO_SUBJECT names a subject that is
+          // currently SELECTED, this is false and the lane stops.
+          const targetUnselected = target !== null && !selectedIds.has(target.id);
+          const configuredMissing = preferred.length > 0 && configured === null;
+
+          evaluatedReports.subjectSelection = true;
+          subjectReport.planId = sub.planId;
+          subjectReport.selected = sub.selected.map(subjectName).sort();
+          subjectReport.targetSubject = target ? subjectName(target) : undefined;
+          subjectReport.targetUnselected = targetUnselected;
+          observe("subjectSelection", { selected: subjectReport.selected });
+          observe("entitlement", { planId: sub.planId });
+
+          postcondition(
+            "subject-selection.exact",
+            selectionExact,
+            selectionExact
+              ? `selected set matches the contract exactly [${subjectReport.selected.join(", ") || "(none selected)"}]` +
+                (subjectReport.reset ? " (re-armed this run)" : "")
+              : `selected set [${subjectReport.selected.join(", ") || "(none)"}] ≠ contract ` +
+                `[${canonical.subjectSelection.selectedSubjectIds.join(", ") || "(none)"}]` +
+                (mayResetSubjects
+                  ? " — the subjects write did not take effect"
+                  : mayMutateLeased
+                    ? ` — verb=${verb} does not re-arm mutable state (run preflight, reset, or converge)`
+                    : " — this lane does not hold the subject lease, so nothing was written"),
+          );
+          postcondition(
+            "subject-selection.target-unselected",
+            targetUnselected && !configuredMissing && canonical.subjectSelection.targetUnselected,
+            configuredMissing
+              ? `the configured subject "${env.MAESTRO_PRO_SUBJECT}" is not in this deploy's eligible catalogue ` +
+                `[${sub.selectable.map(subjectName).join(", ") || "(empty)"}] — the flow would tap a chip that does not render`
+              : targetUnselected
+                ? `"${subjectName(target!)}" is eligible and UNSELECTED — the Pro subject-selection flow can start` +
+                  (configured ? " (this is the exact subject the flow taps)" : " (no subject configured; first eligible one reported)")
+                : target === null
+                  ? "no eligible Pro subject exists at all — the flow has nothing to tap"
+                  : `"${subjectName(target)}" is already SELECTED: the flow would open with its target chosen ` +
+                    "(a previous platform's mutation inherited, or this run could not re-arm it)",
+          );
+
+          if (target && selectionExact && targetUnselected && !configuredMissing) {
             put(
               "billing.pro_upgrade_subject",
               action,
-              verified(`subject "${subjectName(target)}" reads eligible and unselected on an ACTIVE Pro plan (ordinary subjects read)`),
+              verified(
+                `subject "${subjectName(target)}" reads eligible and unselected on an ACTIVE Pro plan; ` +
+                  `selection matches the canonical set exactly (ordinary subjects read)`,
+              ),
               { subject: subjectName(target), subjectId: target.id },
-              { eligible: true, selected: false, planId: "pro" },
+              {
+                eligible: true,
+                selected: false,
+                planId: "pro",
+                selectionExact: true,
+                selectionReset: subjectReport.reset,
+              },
             );
           } else {
             put(
               "billing.pro_upgrade_subject",
               action,
-              failedV("no eligible unselected Pro subject remains (all selected or none selectable)"),
-              {},
+              failedV(
+                target || configuredMissing
+                  ? `subject selection did not converge: ${postconditions.filter((pc) => pc.status === "fail" && pc.name.startsWith("subject-selection.")).map((pc) => pc.detail).join("; ")}`
+                  : "no eligible Pro subject exists to select (none selectable on this plan)",
+              ),
+              target ? { subject: subjectName(target), subjectId: target.id } : {},
               { selectableCount: sub.selectable.length, selectedCount: sub.selected.length, planId: sub.planId },
             );
           }
@@ -1474,14 +2833,61 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           put(which.alias, action, failedV("unimplemented-api: grants capability not wired — cannot read or converge the caregiver grant"), res.userId ? { userId: res.userId } : {}, { role: which.role });
           continue;
         }
-        const findGrant = (list: GrantRecord[]): GrantRecord | undefined =>
-          list.find(
+        const canonicalGrants = (list: GrantRecord[]): GrantRecord[] =>
+          list.filter(
             (g) =>
-              g.relationship === "caregiver" &&
-              (g.status ?? "") === "ACCEPTED" &&
+              g.relationship === canonical.grants.relationship &&
+              (g.status ?? "") === canonical.grants.status &&
               (!caregiverUserId || !g.userId || g.userId === caregiverUserId),
           );
-        let grant = findGrant(await api.grants.list(session, alphaId));
+        const findGrant = (list: GrantRecord[]): GrantRecord | undefined => {
+          const matches = canonicalGrants(list);
+          return matches.length > 0 ? pickCanonicalSurvivor(matches) : undefined;
+        };
+        const grantsAtFirstRead = await api.grants.list(session, alphaId);
+        // BEFORE snapshot, taken at the first read — ahead of any duplicate
+        // revocation or permission PATCH this run performs. Without it the
+        // grant component's `before` would be a copy of its `after`, and the
+        // audit line would claim a pre-run state nothing had actually read.
+        observe("grants", {
+          acceptedCaregiverGrants: canonicalGrants(grantsAtFirstRead).length,
+          withheldKey: caregiverSectionPermissionKey(
+            env.MAESTRO_CAREGIVER_UNGRANTED_SECTION ?? canonical.grants.withheldSection,
+          ),
+          baselineHeld: canonical.grants.requiredPermissions.every((key) =>
+            canonicalGrants(grantsAtFirstRead).some((g) => g.permissions.includes(key)),
+          ),
+        });
+        let grant = findGrant(grantsAtFirstRead);
+
+        // ── EXACT grant convergence: repair DUPLICATES ─────────────────────
+        // A retried acceptance (or a hand-run invitation) can leave a SECOND
+        // ACCEPTED caregiver grant for the same holder on the same learner.
+        // Two grants means two permission sets, and the caregiver-restriction
+        // journey then asserts against whichever one the read happened to
+        // return first. The contract says exactly `grantCount`, so the surplus
+        // is revoked — deterministically, keeping the same survivor findGrant
+        // resolves.
+        if (grant && convergesNamespace && sel("caregiver.primary") && mayMutateLeased) {
+          const duplicates = canonicalGrants(await api.grants.list(session, alphaId)).filter((g) => g.id !== grant!.id);
+          for (const dup of duplicates) {
+            if (!api.grants.revoke) {
+              log(`[caregiver.primary] duplicate grant ${dup.id} found but no revoke capability is wired`);
+              break;
+            }
+            try {
+              await api.grants.revoke(session, dup.id);
+              grantReport.duplicatesRepaired++;
+              log(`[caregiver.primary] revoked duplicate ACCEPTED caregiver grant ${dup.id}`);
+            } catch (err) {
+              log(`[caregiver.primary] duplicate grant ${dup.id} could not be revoked: ${err instanceof Error ? err.message : String(err)}`);
+            }
+          }
+          if (grantReport.duplicatesRepaired > 0) {
+            grant = findGrant(await api.grants.list(session, alphaId));
+            if (action === "reused") action = "repaired";
+          }
+        }
         if (!grant && mutating) {
           const invite = await api.family.createCaregiverInvite(session, alphaId, email);
           const caregiverSession = await api.family.tokenSession(email, password);
@@ -1504,6 +2910,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           continue;
         }
         caregiverGrant = grant;
+        observedRoles[which.alias] = which.role;
         put(
           which.alias,
           action,
@@ -1541,6 +2948,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           action = res.created ? "created" : "repaired";
         }
         if (listed) {
+          observedRoles[which.alias] = which.role;
           put(
             which.alias,
             action,
@@ -1579,6 +2987,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       }
       const tok = await api.family.tokenSignIn(teacherEmail, teacherPassword);
       if (tok.ok) {
+        observedRoles["teacher.primary"] = contractRoleDialect(tok.role ?? "TEACHER");
         put("teacher.primary", action, verified(`teacher sign-in ok (${tok.detail})`), {}, { role: "TEACHER" });
       } else {
         put("teacher.primary", action, failedV(`teacher sign-in failed: ${tok.detail}`));
@@ -1622,7 +3031,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       if (!grant) {
         put("caregiver.restricted", "reused", failedV("no ACCEPTED caregiver grant on learner.alpha to restrict (caregiver.primary converges it on provision/converge)"));
       } else if (grant.permissions.includes(withheldKey)) {
-        if ((verb === "provision" || verb === "reset" || verb === "converge") && sel("caregiver.restricted")) {
+        if (convergesMutable && sel("caregiver.restricted") && mayMutateLeased) {
           await api.grants.patchPermissions(session, grant.id, grant.permissions.filter((p) => p !== withheldKey));
           const after = (await api.grants.list(session, alphaId)).find((g) => g.id === grant.id);
           if (after && !after.permissions.includes(withheldKey) && after.permissions.includes(CAREGIVER_BASELINE_PERMISSION)) {
@@ -1641,6 +3050,91 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     } catch (err) {
       put("caregiver.restricted", "reused", failedV(`caregiver-restriction convergence errored: ${err instanceof Error ? err.message : String(err)}`));
     }
+  }
+
+  // ── EXACT grant + role postconditions ─────────────────────────────────────
+  // Both are EQUALITIES against the contract, evaluated after every relationship
+  // has had its chance to converge.
+  if (api.grants && session && alphaId && sel("caregiver.primary")) {
+    try {
+      const live = (await api.grants.list(session, alphaId)).filter(
+        (g) =>
+          g.relationship === canonical.grants.relationship &&
+          (g.status ?? "") === canonical.grants.status &&
+          (!caregiverUserId || !g.userId || g.userId === caregiverUserId),
+      );
+      evaluatedReports.grants = true;
+      grantReport.actualCount = live.length;
+      grantReport.withheldKey = caregiverSectionPermissionKey(
+        env.MAESTRO_CAREGIVER_UNGRANTED_SECTION ?? canonical.grants.withheldSection,
+      );
+      grantReport.exact = live.length === grantReport.expectedCount;
+      const survivor = live.length > 0 ? pickCanonicalSurvivor(live) : null;
+      const missingRequired = canonical.grants.requiredPermissions.filter(
+        (key) => !(survivor?.permissions ?? []).includes(key),
+      );
+      observe("grants", {
+        acceptedCaregiverGrants: live.length,
+        withheldKey: grantReport.withheldKey,
+        baselineHeld: missingRequired.length === 0,
+      });
+      postcondition(
+        "grants.exact",
+        grantReport.exact,
+        grantReport.exact
+          ? `exactly ${grantReport.expectedCount} ACCEPTED ${canonical.grants.relationship} grant on learner.alpha` +
+            (grantReport.duplicatesRepaired > 0 ? ` (${grantReport.duplicatesRepaired} duplicate(s) revoked)` : "")
+          : `${live.length} ACCEPTED ${canonical.grants.relationship} grant(s) on learner.alpha, contract requires exactly ` +
+            `${grantReport.expectedCount}` +
+            (live.length > grantReport.expectedCount
+              ? api.grants.revoke
+                ? " — the surplus could not be revoked"
+                : " — no grant-revoke capability is wired, so duplicates cannot be repaired"
+              : ""),
+      );
+      postcondition(
+        "grants.required-scopes",
+        missingRequired.length === 0,
+        missingRequired.length === 0
+          ? `grant carries every required scope (${canonical.grants.requiredPermissions.join(", ")}) and withholds ${grantReport.withheldKey}`
+          : `grant is missing required scope(s): ${missingRequired.join(", ")}`,
+      );
+    } catch (err) {
+      postcondition("grants.exact", false, `grant accounting failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  // Role memberships: every alias the contract names must have PROVEN its role
+  // through a real sign-in this run (an unselected alias is exempt — it was
+  // deliberately out of scope, not silently skipped).
+  {
+    const expectedRoles = Object.entries(canonical.roleMemberships).filter(([alias]) =>
+      sel(alias as FixtureAlias),
+    );
+    const wrong = expectedRoles.filter(([alias, role]) => (observedRoles[alias] ?? role) !== role);
+    const unproven = expectedRoles.filter(([alias]) => !observedRoles[alias]);
+    const proven = expectedRoles.filter(([alias]) => observedRoles[alias]);
+    // Only an actually-PROVEN role is evidence — and only the proven ones go
+    // into the projection. Filling in the contract's own expectation for an
+    // alias nobody signed in as would make the component equal canonical by
+    // construction, so `state.converged` could pass on roles this run never
+    // exercised. The canonical side is narrowed to the same set below.
+    if (proven.length > 0) {
+      observe("roles", Object.fromEntries(proven.map(([alias]) => [alias, observedRoles[alias]])));
+      for (const [alias] of proven) provenRoleAliases.add(alias);
+    }
+    postcondition(
+      "roles.exact",
+      wrong.length === 0,
+      wrong.length === 0
+        ? proven.length === 0
+          ? `no role membership was exercised by this run${
+              expectedRoles.length > 0 ? ` (${expectedRoles.map(([a]) => a).join(", ")} were not signed in)` : ""
+            } — nothing to contradict, and nothing proven either`
+          : `role memberships proven by a real sign-in: ${proven.map(([a, r]) => `${a}=${r}`).join(", ")}` +
+            (unproven.length > 0 ? `; ${unproven.map(([a]) => a).join(", ")} not exercised by this verb` : "")
+        : `role mismatch: ${wrong.map(([alias, role]) => `${alias} expected ${role}, signed in as ${observedRoles[alias]}`).join("; ")}`,
+    );
   }
 
   // ── generic fingerprints: env secrets per alias bridge ─────────────────────
@@ -1712,9 +3206,19 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   });
   putResolvedEnv("quiz.assigned_unsubmitted", { MAESTRO_QUIZ_ID: rid("quiz.assigned_unsubmitted", "quizId") });
   putResolvedEnv("homework.ready", { MAESTRO_ASSIGNMENT_ID: rid("homework.ready", "assignmentId") });
+  // The EXACT not-started lesson run this generation provisioned: the health
+  // gate re-reads THIS session id (never "any ready run"), and a consumed run
+  // therefore fails preflight before a simulator boots.
+  putResolvedEnv("lesson_run.beta_not_started", { MAESTRO_LESSON_RUN_ID: rid("lesson_run.beta_not_started", "sessionId") });
   putResolvedEnv("resource.article", { MAESTRO_RESOURCE_SLUG: rid("resource.article", "slug") ?? resourceSlug });
   putResolvedEnv("caregiver.restricted", { MAESTRO_CAREGIVER_UNGRANTED_SECTION: withheldSection });
-  putResolvedEnv("billing.pro_upgrade_subject", { MAESTRO_PRO_SUBJECT: rid("billing.pro_upgrade_subject", "subject") });
+  putResolvedEnv("billing.pro_upgrade_subject", {
+    MAESTRO_PRO_SUBJECT: rid("billing.pro_upgrade_subject", "subject"),
+    // The contract-selected lesson tutor. Emitted only when the entitlement
+    // alias VERIFIED (putResolvedEnv's own gate), so a flow can never tap a
+    // tutor slug whose entitlement state this run did not converge.
+    MAESTRO_LESSON_TUTOR_SLUG: canonical.lessonTutor?.slug,
+  });
 
   // ── manifest assembly ──────────────────────────────────────────────────────
   const ordered: FixtureEntry[] = [];
@@ -1725,7 +3229,14 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   const cleanupStatus: JourneyFixtureManifest["cleanup"] =
-    verb === "provision" || verb === "converge"
+    verb === "preflight"
+      ? {
+          status: "pending",
+          detail:
+            "lane holds its exclusive mutable-identity lease for the flow that follows — run cleanup when the lane finishes " +
+            "(an abandoned lease expires on its own and the next lane recovers it)",
+        }
+      : verb === "provision" || verb === "converge"
       ? { status: "pending", detail: "lease active — run cleanup after the consuming suite" }
       : verb === "verify"
         ? { status: "not-required", detail: "read-only verification" }
@@ -1735,15 +3246,136 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             ? { status: "renewed", detail: "per-suite tokens re-leased; lease expiry extended" }
             : { status: "complete", detail: "lease released; per-run artifacts removed; durable family accounts preserved" };
 
+  // ── CYCLE the lease (every converging verb except preflight) ──────────────
+  // Held only across this run's writes. `preflight` deliberately keeps its
+  // lease — the device flow it precedes is the reason it took one.
+  if (leaseManager && verb !== "preflight" && verb !== "cleanup") {
+    for (const { resource, outcome } of await leaseManager.releaseAll()) {
+      const entry = leaseEntries.find((l) => l.resource === resource && l.status === "held");
+      if (!entry) continue;
+      entry.status = outcome.released ? "released" : "held";
+      entry.detail = outcome.released
+        ? `held across this ${verb}'s writes, then released for the lanes that follow`
+        : `RELEASE FAILED after this ${verb} (${outcome.reason}) — the lease stands until it expires at ${entry.expiresAt}`;
+      if (!outcome.released) {
+        postcondition(
+          "lease.released",
+          false,
+          `could not release "${resource}" after ${verb} (${outcome.reason}) — lane preflights will be refused until it expires`,
+        );
+      }
+    }
+  }
+
+  // ── State hashes: before / intended-canonical / after ─────────────────────
+  // `canonical` comes from the contract alone, so it moves only when
+  // required-state.yaml moves. `after === canonical` IS the convergence claim,
+  // and two runs against the same converged staging must produce the same
+  // `after` — that is the idempotence the lanes depend on.
+  // Role memberships are PER-IDENTITY, so a run scoped with `--only` is
+  // measured against the scoped contract: an alias this run was told not to
+  // touch has no role to prove, and holding it against the full contract would
+  // manufacture a divergence. Every OTHER component (the roster above all) is
+  // namespace-wide and is never scoped down — a lane restricted to a few
+  // aliases must still find the whole E2E namespace exact.
+  const canonicalProj = canonicalProjection(canonical);
+  canonicalProj.roles = Object.fromEntries(
+    Object.entries(canonicalProj.roles).filter(
+      ([alias]) => sel(alias as FixtureAlias) && provenRoleAliases.has(alias),
+    ),
+  );
+  const canonicalHash = hashProjection(canonicalProj);
+  const scopedBefore = scopeProjection(observedBefore, canonicalProj, seenBefore);
+  const scopedAfter = scopeProjection(observedAfter, canonicalProj, seenBefore);
+  const afterHash = hashProjection(scopedAfter);
+  const stateHashes: FixtureStateHashes = {
+    before: hashProjection(scopedBefore),
+    canonical: canonicalHash,
+    after: afterHash,
+    converged: afterHash === canonicalHash,
+  };
+  const evaluated = PROJECTION_COMPONENTS.filter((c) => seenBefore.has(c));
+  const divergent = diffProjections(scopedAfter, canonicalProj);
+  // A run that OBSERVED nothing cannot claim convergence: the hashes would match
+  // only because every component fell back to the canonical value. On a verb
+  // that converges something, "I read nothing" is a failure, not a pass.
+  const observedSomething = evaluated.length > 0;
+  const convergenceProven = stateHashes.converged && (observedSomething || !(convergesNamespace || convergesMutable));
+  postcondition(
+    "state.converged",
+    convergenceProven,
+    !observedSomething
+      ? `this run read no contractual state, so convergence is UNPROVEN (the hashes match only because every ` +
+        `component fell back to the canonical value) — see the alias failures above for why nothing could be read`
+      : stateHashes.converged
+      ? `observed E2E-namespace state matches the intended canonical state (${canonicalHash}); ` +
+        `components evaluated: ${evaluated.join(", ") || "(none — this verb read nothing contractual)"}`
+      : `observed state ${afterHash} ≠ intended canonical state ${canonicalHash} — divergent component(s): ` +
+        `${divergent.join(", ")} ` +
+        (verb === "verify" || verb === "renew"
+          ? `(verb=${verb} only reads; run converge or preflight to repair)`
+          : "(see the failing postconditions above for the exact divergence)"),
+  );
+
+  const failedPostconditions = postconditions.filter((pc) => pc.status === "fail");
+
+  // The release this manifest was converged against. Local runs without a
+  // resolved release carry the all-zeros SHA, which no CI adoption matches —
+  // fail-closed by construction, never a silent pass on the wrong release.
+  const releaseSha = /^[0-9a-f]{40}$/.test((opts.releaseSha ?? "").toLowerCase())
+    ? (opts.releaseSha as string).toLowerCase()
+    : "0".repeat(40);
+  // Identity block: IDs only. The learner ids come from the entries so a
+  // failed alias never contributes a stale id.
+  const learnerIds: Record<string, string> = {};
+  for (const [alias, key] of [
+    ["learner.alpha", "learnerId"],
+    ["learner.beta", "learnerId"],
+    ["learner.setup_incomplete", "learnerId"],
+    ["learner.foreign", "learnerId"],
+  ] as const) {
+    const value = entries.get(alias)?.resolvedIds[key];
+    if (entries.get(alias)?.verification.status === "verified" && value) learnerIds[alias] = value;
+  }
+
   const manifest: JourneyFixtureManifest = {
     schemaVersion: FIXTURE_SCHEMA_VERSION,
     fixtureRevision: revision,
+    releaseSha,
+    // Fixture generation: strictly increasing per producing run; unique with
+    // lease.leaseId + owner. Consumers record it in lane-result.json.
+    generation: now.getTime(),
     environment,
-    lease,
+    lease: {
+      ...lease,
+      leaseId: randomUUID(),
+      issuedAt: nowIso,
+      lane,
+      leaseOwner: leaseOwnerId,
+      ...(leaseEntries.length > 0 ? { mutable: leaseEntries } : {}),
+    },
     owner,
     generatedAt: nowIso,
+    ...(session
+      ? {
+          identity: {
+            ...(session.tenantId ? { tenantId: session.tenantId } : {}),
+            ...(session.userId ? { parentUserId: session.userId } : {}),
+            ...(Object.keys(learnerIds).length > 0 ? { learnerIds } : {}),
+          },
+        }
+      : {}),
+    checksums: {
+      requiredState: contentChecksum(opts.requiredStateText),
+      resolvedEnv: resolvedEnvChecksum(Object.keys(resolvedEnv).length > 0 ? resolvedEnv : undefined),
+    },
     entries: ordered,
     ...(Object.keys(resolvedEnv).length > 0 ? { resolvedEnv } : {}),
+    stateHashes,
+    ...(evaluatedReports.roster ? { roster: rosterReport } : {}),
+    ...(evaluatedReports.grants ? { grants: grantReport } : {}),
+    ...(evaluatedReports.subjectSelection ? { subjectSelection: subjectReport } : {}),
+    postconditions,
     cleanup: cleanupStatus,
   };
 
@@ -1758,8 +3390,24 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     if (value && value.length >= 4 && serializedManifest.includes(value)) leaks.push(`leased:${name}`);
   }
   if (leaks.length > 0) {
+    // Name WHERE each leak sits — with every known secret value masked — so a
+    // refusal is diagnosable instead of an opaque verdict. Nothing secret is
+    // echoed: the snippet passes through the same masking as the scan inputs.
+    const allSecretValues = [...Object.values(env), ...Object.values(leasedSecrets)].filter(
+      (v): v is string => typeof v === "string" && v.length >= 4,
+    );
+    const details = leaks.map((name) => {
+      const raw = name.startsWith("leased:") ? leasedSecrets[name.slice("leased:".length)] : env[name];
+      if (!raw) return `${name}: (value unavailable)`;
+      const tokenAt = secretTokenIndex(serializedManifest, raw);
+      const at = tokenAt !== -1 ? tokenAt : serializedManifest.indexOf(raw);
+      if (at < 0) return `${name}: (occurrence not re-locatable)`;
+      let ctx = serializedManifest.slice(Math.max(0, at - 60), Math.min(serializedManifest.length, at + raw.length + 60));
+      for (const v of allSecretValues) ctx = ctx.split(v).join("∎".repeat(v.length));
+      return `${name} at char ${at}: …${ctx.replace(/\n/g, "\\n")}…`;
+    });
     throw new Error(
-      `SECRET LEAK REFUSAL: serialized manifest contains the value of secret env var(s) [${leaks.join(", ")}] — refusing to emit it`,
+      `SECRET LEAK REFUSAL: serialized manifest contains the value of secret env var(s) [${leaks.join(", ")}] — refusing to emit it\n  ${details.join("\n  ")}`,
     );
   }
 
@@ -1767,7 +3415,20 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     .filter((e) => e.verification.status === "failed")
     .map((e) => ({ alias: e.alias, detail: (e.verification as { detail: string }).detail }));
   const scope = BLOCKING_SCOPE[verb];
-  const blockingFailures = scope === "all" ? failures : failures.filter((f) => scope.includes(f.alias));
+  const aliasBlocking = scope === "all" ? failures : failures.filter((f) => scope.includes(f.alias));
+  // A failed POSTCONDITION blocks every verb that converges anything: the
+  // contract could not be established, so the lane must stop BEFORE Maestro.
+  // Read-only verbs report them without blocking (they were never asked to
+  // repair), except a refused lease, which is always a hard stop.
+  const postconditionsBlock = convergesNamespace || convergesMutable;
+  const blockingPostconditions = failedPostconditions
+    .filter((pc) => postconditionsBlock || pc.name.startsWith("lease."))
+    .map((pc) => ({ alias: "parent.primary" as FixtureAlias, detail: `postcondition ${pc.name} FAILED — ${pc.detail}` }));
+  const seenBlocking = new Set(aliasBlocking.map((f) => `${f.alias}:${f.detail}`));
+  const blockingFailures = [
+    ...aliasBlocking,
+    ...blockingPostconditions.filter((f) => !seenBlocking.has(`${f.alias}:${f.detail}`)),
+  ];
 
   const audit: AuditEvent = {
     timestamp: nowIso,
@@ -1775,11 +3436,21 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     base: opts.base,
     namespace: opts.namespace,
     platform: opts.platform,
+    lane,
     revision,
     owner,
     aliasesTouched: ordered.filter((e) => e.action !== "reused").map((e) => e.alias),
     verified: ordered.filter((e) => e.verification.status === "verified").length,
     failed: failures.length,
+    rosterExtrasRemoved: rosterReport.extraRemoved,
+    duplicatesRepaired: rosterReport.duplicatesRepaired + grantReport.duplicatesRepaired,
+    subjectSelectionReset: subjectReport.reset,
+    leasesHeld: leaseEntries.filter((l) => l.status === "held").map((l) => l.resource),
+    leasesReleased: leaseEntries.filter((l) => l.status === "released").map((l) => l.resource),
+    beforeStateHash: stateHashes.before,
+    afterStateHash: stateHashes.after,
+    canonicalStateHash: stateHashes.canonical,
+    postconditionsFailed: failedPostconditions.map((pc) => pc.name),
     outcome: blockingFailures.length === 0 ? "converged" : "failed",
   };
 
@@ -1797,5 +3468,5 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  return { manifest, serializedManifest, failures, blockingFailures, leasedSecrets, audit };
+  return { manifest, serializedManifest, failures, blockingFailures, leasedSecrets, postconditions, leases: leaseEntries, audit };
 }

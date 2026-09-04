@@ -1,21 +1,35 @@
 "use client";
 
 /**
- * Tutor discovery — Aivo redesign W1 §7.3 (design_handoff_aivo_redesign).
- * Section order matches the prototype exactly: Continue-with card → Made for
- * you today → Recently visited → intent chips → All tutors (collapsible for
- * younger/higher-support profiles, always open on ?all=1).
+ * Tutor discovery, boards 1e and 1f (Aivo redesign W1 §7.3, handoff slice D3).
+ * Section order matches the prototype exactly: Continue-with card, Made for
+ * you, Recently visited, intent chips, then the whole 14-tutor team
+ * (collapsible for younger/higher-support profiles, always open on ?all=1).
  *
  * Truthfulness rules:
  *   · The tutor list is the server's entitlement read ordered by the
- *     backend-authoritative shell registry — never a hand-written list.
+ *     backend-authoritative shell registry, never a hand-written list.
  *   · "For you" badges come from REAL ready lesson runs; "Recent" from real
- *     run history. No invented recommendation reasons.
+ *     run history. No invented recommendation reasons: a recommendation card's
+ *     why line names the ready run that produced it, and the interest half of
+ *     that line is the server's honest reasonCode (who put this interest
+ *     here), never a guess about what the learner might enjoy.
+ *   · Interest personalization requires resolution.state === "known". A
+ *     pending, cached or forbidden profile read gets NO interest theming and
+ *     NO interest controls: identity integrity comes first, and theming a
+ *     surface for a learner we have not established is exactly the mistake the
+ *     stop control exists to undo.
+ *   · recCount is honored literally, including 0. An empty recommendation row
+ *     is hidden, never padded with a card the profile did not ask for.
  *   · An "unavailable" presentation exists only when the wire marks a tutor
- *     unavailable (none does today — recorded in the dependency ledger);
+ *     unavailable (none does today, recorded in the dependency ledger);
  *     nothing is ever shown as resting without a real signal.
  *   · Registry failure renders the truthful recovery card (retry + real
  *     last-attempt time), never a fabricated catalog.
+ *
+ * Routing is load-bearing and singular vs plural carries it: a recommendation
+ * or catalog card links to /learner/stages/{tutorId} (the PREVIEW), a resume
+ * links to /learner/stage/{tutorId} (the lesson SHELL).
  */
 
 import * as React from "react";
@@ -24,24 +38,52 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTutorShell } from "@aivo/lesson-shell";
 import { TutorAvatar } from "@aivo/learner-ui";
-import type { LessonRun, Tutor } from "@/lib/contracts/types";
+import type { LessonRun, Result, Tutor } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { listLessonShellTutors } from "@/lib/api/lesson-shell";
+import {
+  actOnLearnerInterest,
+  getLearnerInterests,
+  interestEntryFor,
+  usableInterestTheme,
+  type LearnerInterestAction,
+  type LearnerInterestsPayload,
+  type LearnerInterestTheme,
+} from "@/lib/api/learner-interests";
 import { useResult } from "@/lib/api/useResult";
+import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
+import { trackLearnerEvent } from "@/lib/learner-analytics";
+import { TUTOR_IDS } from "@aivo/ui-state-contracts";
 import { openHelp } from "@/lib/help";
 import { EmptyState } from "@/components/states/EmptyState";
 import {
-  ageBandFromGradeBand,
-  learnerHomePresentation,
-  SUPPORT_PROFILE_BY_LEVEL,
-  type LearnerSupportLevel,
-} from "@/components/home/contract";
+  INTEREST_EMOJI,
+  InterestControlSheet,
+  type InterestActionOutcome,
+  type InterestControlSubject,
+} from "@/components/learner/discovery/InterestControlSheet";
 
 const tutorAvatarSrc = (id: string) => `/images/tutors/${id}.png`;
 const tutorTint = (id: string) => getTutorShell(id)?.tint ?? "var(--brand-wash, #F3EEFE)";
 
-/** W1 §7.3.4 — intent chip → canonical tutor (deterministic navigation). */
+/**
+ * The stand-in for "we deliberately did not ask". Same device
+ * useLearnerPresentation uses for an inherited read: a settled Result that
+ * stays in the loading state, so no interest content renders and no request
+ * is made.
+ */
+const INTERESTS_NOT_ASKED: Result<LearnerInterestsPayload> = { status: "loading" };
+
+/** Which confirmation line each control earns once the server has answered. */
+const ACTION_NOTICE_KEY: Readonly<Record<LearnerInterestAction, string>> = {
+  use: "savedUse",
+  not_today: "savedNotToday",
+  swap: "savedSwap",
+  stop: "savedStop",
+};
+
+/** W1 §7.3.4: intent chip to canonical tutor (deterministic navigation). */
 const INTENTS: { key: string; emoji: string; tutorId: string }[] = [
   { key: "intentNumbers", emoji: "🔢", tutorId: "nova" },
   { key: "intentRead", emoji: "📖", tutorId: "sage" },
@@ -67,14 +109,19 @@ function relativeDay(iso?: string): string {
 
 export function StagesClient({ learnerId }: { learnerId: string }) {
   const t = useTranslations("learner.stages");
-  const tt = useTranslations("tutors");
+  const td = useTranslations("learner.discovery");
   const tc = useTranslations("common");
   const th = useTranslations("learner.lesson.homework");
   const params = useSearchParams();
   const allView = params.get("all") === "1";
   const narrow = useMediaFlag("(max-width: 699px)", false);
 
-  const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
+  // The ONE seam between "what did the profile read say" and how this surface
+  // presents itself. A pending, failed or forbidden read resolves to
+  // cached_safe or safe_unknown, never to the least-supported rendering.
+  const presentation = useLearnerPresentation(learnerId);
+  const { ageBand, resolution } = presentation;
+
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);
   const shellRegistry = useResult(() => listLessonShellTutors(), []);
   const runs = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
@@ -85,15 +132,88 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
     if (tutors.status === "error" || tutors.status === "success") setLastTriedAt(new Date());
   }, [tutors.status]);
 
-  const level: LearnerSupportLevel =
-    learner.status === "success" && learner.data ? learner.data.functioningLevel : 1;
-  const profile = SUPPORT_PROFILE_BY_LEVEL[level];
-  const ageBand = ageBandFromGradeBand(
-    learner.status === "success" ? learner.data?.gradeBand : undefined,
-  );
-  const p = learnerHomePresentation(profile, ageBand, { narrow });
+  const p = presentation.homePresentation({ narrow });
+  const mode = p.mode;
 
-  const lessonRuns = runs.status === "success" ? (runs.data ?? []) : [];
+  /* ---------------- interest personalization (D3) ---------------- */
+
+  // Gate 1: the request itself. Personalization waits for identity integrity,
+  // so outside "known" this surface does not even ask for the interest list.
+  const personalizationAllowed = resolution.state === "known";
+  const interestsRead = useResult<LearnerInterestsPayload>(
+    () => (personalizationAllowed ? getLearnerInterests() : Promise.resolve(INTERESTS_NOT_ASKED)),
+    [personalizationAllowed],
+  );
+  // The action POST answers with the whole re-ranked list, so it replaces the
+  // read outright. That is what makes a "stop" visible in the same frame
+  // instead of after a round trip nobody waited for.
+  const [interestsAfterAction, setInterestsAfterAction] =
+    React.useState<LearnerInterestsPayload | null>(null);
+  React.useEffect(() => {
+    if (!personalizationAllowed) setInterestsAfterAction(null);
+  }, [personalizationAllowed]);
+
+  const interests =
+    interestsAfterAction ?? (interestsRead.status === "success" ? interestsRead.data : undefined);
+  // Gate 2: the render. Both gates are checked, so a stale payload left over
+  // from a "known" frame can never theme a safe_unknown one.
+  const theme: LearnerInterestTheme | null = personalizationAllowed
+    ? usableInterestTheme(interests)
+    : null;
+
+  const [sheetSubject, setSheetSubject] = React.useState<InterestControlSubject | null>(null);
+  const [actionNotice, setActionNotice] = React.useState<string | null>(null);
+
+  const openInterestSheet = React.useCallback(() => {
+    if (!theme) return;
+    const entry = interestEntryFor(interests, theme.slug);
+    setActionNotice(null);
+    setSheetSubject({
+      slug: theme.slug,
+      label: theme.label,
+      state: entry?.state ?? "active",
+      active: entry?.active ?? true,
+      reasonCode: entry?.reasonCode ?? theme.reasonCode,
+    });
+  }, [theme, interests]);
+
+  const runInterestAction = React.useCallback(
+    async (action: LearnerInterestAction): Promise<InterestActionOutcome> => {
+      const subject = sheetSubject;
+      if (!subject) return { ok: false };
+      const res = await actOnLearnerInterest(subject.slug, action);
+      if (res.status !== "success" || !res.data) return { ok: false };
+      const payload = res.data;
+      setInterestsAfterAction(payload);
+      const entry = interestEntryFor(payload, subject.slug);
+      setSheetSubject({
+        slug: subject.slug,
+        label: subject.label,
+        state: entry?.state ?? subject.state,
+        active: entry?.active ?? false,
+        reasonCode: entry?.reasonCode ?? subject.reasonCode,
+      });
+      // "use" on an interest an adult turned off succeeds and changes nothing
+      // the learner can see. The sheet says so rather than closing on a lie.
+      const stillOff = action === "use" && !(entry?.active ?? false);
+      setActionNotice(
+        stillOff
+          ? null
+          : td(`interest.${ACTION_NOTICE_KEY[action]}` as never, { interest: subject.label }),
+      );
+      return { ok: true, stillOff };
+    },
+    [sheetSubject, td],
+  );
+
+  const closeInterestSheet = React.useCallback(() => setSheetSubject(null), []);
+
+  // Memoized so the derived rows below keep a stable identity between renders
+  // (the interest sheet re-renders this tree on every action).
+  const lessonRuns = React.useMemo(
+    () => (runs.status === "success" ? (runs.data ?? []) : []),
+    [runs.status, runs.data],
+  );
   const inProgress = lessonRuns.find((r) => r.status === "in_progress");
   const readyTutorIds = new Set(
     lessonRuns.filter((r) => r.status === "ready").map((r) => r.tutorId as string),
@@ -132,7 +252,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
   }, [tutors, shellRegistry]);
 
   const discTitle =
-    profile === "low_verbal" || profile === "non_verbal"
+    mode === "low_verbal" || mode === "non_verbal"
       ? t("titleSimple")
       : ageBand === "prek2"
         ? t("titleYoung")
@@ -142,9 +262,30 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
   const tutorCols = narrow ? "1fr" : "repeat(3, 1fr)";
   const recCols = narrow ? "1fr" : "repeat(3, 1fr)";
 
-  const madeForYou = lessonRuns
-    .filter((r) => r.status === "ready" && r !== inProgress)
-    .slice(0, Math.max(p.recCount, 1));
+  // recCount is the profile's answer, and 0 is a real answer. A profile that
+  // asked for no recommendation cards gets none, and the row disappears rather
+  // than being padded to look occupied.
+  const madeForYou = React.useMemo(
+    () => lessonRuns.filter((r) => r.status === "ready" && r !== inProgress).slice(0, p.recCount),
+    [lessonRuns, inProgress, p.recCount],
+  );
+
+  /* Report the reason the learner is actually shown, once per distinct row. */
+  const reasonReported = React.useRef<string | null>(null);
+  const shownReason = theme?.reasonCode ?? "ready_run";
+  React.useEffect(() => {
+    if (madeForYou.length === 0) {
+      reasonReported.current = null;
+      return;
+    }
+    const signature = `${shownReason}:${madeForYou.length}`;
+    if (reasonReported.current === signature) return;
+    reasonReported.current = signature;
+    trackLearnerEvent("recommendation_reason_shown", {
+      why: shownReason,
+      count: madeForYou.length,
+    });
+  }, [madeForYou.length, shownReason]);
 
   return (
     <main
@@ -156,7 +297,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
         className="mx-auto flex max-w-[980px] flex-col"
         style={{ padding: `${narrow ? 16 : 26}px ${narrow ? 16 : 26}px 90px`, gap: p.vars.gap }}
       >
-        {/* Header row — back, title, read aloud (W1 §7.3). */}
+        {/* Header row: back, title, read aloud (W1 §7.3). */}
         <div className="flex items-center gap-3.5">
           <Link
             href="/learner"
@@ -189,7 +330,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
           </button>
         </div>
 
-        {/* Weekly usage limit — real entitlement read, only when limited. */}
+        {/* Weekly usage limit: a real entitlement read, only when limited. */}
         {usage.status === "success" && usage.data?.usageLimited && usage.data.remainingSeconds != null && (
           <div
             role="status"
@@ -211,7 +352,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
 
         {/* Loading skeleton (W1 §7.3 discLoading). */}
         {tutors.status === "loading" && (
-          <div role="status" aria-label={t("loadingTutors")}>
+          <div role="status" aria-label={t("loadingTutors")} data-testid={TUTOR_IDS.rootFor("loading")} data-state="loading">
             <div className="grid gap-3" style={{ gridTemplateColumns: recCols }}>
               {Array.from({ length: 6 }).map((_, i) => (
                 <div
@@ -234,9 +375,13 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
           </div>
         )}
 
-        {/* Registry unavailable (W1 §7.3 discEmpty) — truthful recovery. */}
+        {/* Registry unavailable (W1 §7.3 discEmpty): truthful recovery. */}
         {tutors.status === "error" && (
           <div
+            role="alert"
+            aria-live="polite"
+            data-testid={TUTOR_IDS.rootFor("registry-unavailable")}
+            data-state="registry-unavailable"
             className="mx-auto flex w-full max-w-[520px] flex-col items-center gap-3 bg-white px-6 py-[34px] text-center"
             style={{
               borderRadius: p.vars.radius,
@@ -256,6 +401,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
             <div className="mt-1 flex flex-wrap justify-center gap-2.5">
               <button
                 type="button"
+                data-testid={TUTOR_IDS.retry}
                 onClick={tutors.reload}
                 className="inline-flex min-h-12 items-center rounded-pill px-6 text-[14.5px] font-extrabold text-white"
                 style={{ background: "var(--aivo-primary, #7C3AED)" }}
@@ -283,12 +429,15 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
         )}
 
         {tutors.status === "success" && (tutors.data?.length ?? 0) === 0 && (
-          <EmptyState title={t("empty")} body={t("emptyBody")} illustration="coach" />
+          <div role="status" data-testid={TUTOR_IDS.rootFor("empty")} data-state="empty">
+            <EmptyState title={t("empty")} body={t("emptyBody")} illustration="coach" />
+          </div>
         )}
 
         {tutors.status === "success" && (tutors.data?.length ?? 0) > 0 && (
-          <>
-            {/* 1 · Continue with… (W1 §7.3 body §1) — real in-progress run. */}
+          <div className="contents" data-testid={TUTOR_IDS.rootFor("ready")} data-state="ready">
+            {/* 1 · Continue with… (W1 §7.3 body §1), a real in-progress run.
+                The resume link is the SHELL route (singular "stage"). */}
             {inProgress && (
               <section aria-label={t("continueWith")}>
                 <h3 className="mb-2 font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink, #1F1B16)" }}>
@@ -314,6 +463,8 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
                     </span>
                   </span>
                   <span
+                    data-testid={TUTOR_IDS.startCta}
+                    data-cta-kind="continue"
                     className="inline-flex min-h-12 shrink-0 items-center rounded-pill px-5 text-[14px] font-extrabold text-white"
                     style={{ background: "var(--aivo-primary, #7C3AED)" }}
                   >
@@ -323,15 +474,50 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
               </section>
             )}
 
-            {/* 2 · Made for you today — real ready runs (W1 §7.3 body §2). */}
+            {/* 2 · Made for you (board 1e), from real ready runs. Hidden
+                outright when the profile asked for no cards or none are
+                ready: an empty row is never padded. */}
             {madeForYou.length > 0 && (
-              <section aria-label={t("madeToday")}>
-                <h3 className="mb-2 font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink, #1F1B16)" }}>
-                  {t("madeToday")}
-                </h3>
+              <section aria-label={t("madeToday")} data-testid="made-for-you">
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <h3 className="font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink, #1F1B16)" }}>
+                    {t("madeToday")}
+                  </h3>
+                  {/* Only when an interest is genuinely in rotation for a
+                      learner whose profile read landed. */}
+                  {theme && (
+                    <span
+                      data-testid="interest-theme-chip"
+                      className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-[12px] font-extrabold"
+                      style={{ background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }}
+                    >
+                      {INTEREST_EMOJI[theme.slug] && <span aria-hidden>{INTEREST_EMOJI[theme.slug]}</span>}
+                      {td("themeChip", { interest: theme.label })}
+                    </span>
+                  )}
+                </div>
+                {/* What the last interest control actually did. Empty until a
+                    server answer says otherwise. */}
+                <p
+                  role="status"
+                  aria-live="polite"
+                  data-testid="interest-action-notice"
+                  className="mb-2 min-h-[1.1rem] text-[12.5px] font-bold"
+                  style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+                >
+                  {actionNotice}
+                </p>
                 <div className="grid gap-3" style={{ gridTemplateColumns: madeForYou.length > 1 ? recCols : "1fr" }}>
                   {madeForYou.map((run) => (
-                    <MadeForYouCard key={run.id} run={run} radius={p.vars.radius} />
+                    <MadeForYouCard
+                      key={run.id}
+                      run={run}
+                      radius={p.vars.radius}
+                      hitTarget={p.vars.hitTarget}
+                      theme={theme}
+                      sheetOpen={sheetSubject !== null}
+                      onOpenInterestSheet={openInterestSheet}
+                    />
                   ))}
                 </div>
               </section>
@@ -402,14 +588,16 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
               </section>
             )}
 
-            {/* 5 · All tutors (W1 §7.3 body §5). */}
-            <section aria-label={t("allTutors")}>
-              <div className="mb-2 flex items-center justify-between gap-3">
+            {/* 5 · The whole team (board 1f). Every entitled tutor stays
+                first-class here: nothing is hidden by subject or by tier, and
+                the count line names how many there really are. */}
+            <section aria-label={td("catalogTitle")} data-testid="tutor-catalog">
+              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3">
                 <h3 className="font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink, #1F1B16)" }}>
-                  {t("allTutors")}
+                  {td("catalogTitle")}
                 </h3>
                 <span className="text-[12.5px] font-bold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
-                  {t("tutorCount", { count: orderedTutors.length })}
+                  {td("catalogNote", { count: orderedTutors.length })}
                 </span>
               </div>
               {collapsed ? (
@@ -423,7 +611,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
                       color: "#5B4B8A",
                     }}
                   >
-                    {t("showAll")}
+                    {td("seeAll", { count: orderedTutors.length })}
                   </button>
                 </div>
               ) : (
@@ -442,7 +630,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
               )}
             </section>
 
-            {/* Homework mode entry — never entitlement-gated (mode, not a tutor). */}
+            {/* Homework mode entry: never entitlement-gated (a mode, not a tutor). */}
             <Link
               href="/learner/homework"
               className="flex items-center gap-4 rounded-[24px] px-5 py-4 transition-transform hover:-translate-y-0.5"
@@ -460,9 +648,20 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
                 </span>
               </span>
             </Link>
-          </>
+          </div>
         )}
       </div>
+
+      {/* One sheet for the one interest the row is themed with. Escape, the
+          close button and the backdrop all leave that interest untouched. */}
+      {sheetSubject && (
+        <InterestControlSheet
+          open
+          interest={sheetSubject}
+          onClose={closeInterestSheet}
+          onAction={runInterestAction}
+        />
+      )}
     </main>
   );
 }
@@ -471,35 +670,114 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
 /* Cards                                                               */
 /* ------------------------------------------------------------------ */
 
-function MadeForYouCard({ run, radius }: { run: LessonRun; radius: number }) {
-  const t = useTranslations("learner.home");
+/**
+ * A "Made for you" card (board 1e).
+ *
+ * The card is NOT one big link: the overflow control is a real button and a
+ * button inside a link is not a thing browsers or assistive technology can
+ * make sense of. The preview link owns navigation, the overflow button owns
+ * the interest controls, and both are reachable by keyboard in that order.
+ *
+ * The why line is assembled from what is actually known:
+ *   · this run is ready, which is the whole reason the card exists, and
+ *   · when an interest is in rotation, WHO put that interest there, from the
+ *     server's reasonCode.
+ * Neither half is a guess, and when there is no interest the second half is
+ * simply absent rather than replaced with something friendlier.
+ */
+function MadeForYouCard({
+  run,
+  radius,
+  hitTarget,
+  theme,
+  sheetOpen,
+  onOpenInterestSheet,
+}: {
+  run: LessonRun;
+  radius: number;
+  /** The register's minimum interactive target. Board 1e's sizes are floors. */
+  hitTarget: number;
+  theme: LearnerInterestTheme | null;
+  sheetOpen: boolean;
+  onOpenInterestSheet: () => void;
+}) {
+  const td = useTranslations("learner.discovery");
+  const tt = useTranslations("tutors");
   const shell = getTutorShell(run.tutorId);
-  const verbKey =
-    run.tutorId === "sage" ? "recRead" : run.tutorId === "spark" ? "recExplore" : run.tutorId === "compass" ? "recPlan" : "recStart";
+  const tutorName = shell?.name ?? run.tutorId;
+
   return (
-    <Link
-      href={`/learner/stages/${run.tutorId}`}
-      className="flex items-start gap-3 bg-white p-3.5 shadow-[0_2px_8px_rgba(31,27,22,0.05)] transition-shadow hover:shadow-[0_8px_22px_rgba(31,27,22,0.10)]"
+    <article
+      data-testid="made-for-you-card"
+      className="relative flex items-start gap-3 bg-white p-3.5 shadow-[0_2px_8px_rgba(31,27,22,0.05)]"
       style={{ borderRadius: radius, border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }}
     >
+      {/* Board 1e puts the overflow control at the card's top right. It exists
+          only when there is an interest to control. */}
+      {theme && (
+        <button
+          type="button"
+          onClick={onOpenInterestSheet}
+          aria-label={td("interest.trigger")}
+          aria-haspopup="dialog"
+          aria-expanded={sheetOpen}
+          data-testid="interest-overflow"
+          className="absolute right-2.5 top-2.5 grid place-items-center rounded-full bg-white text-[17px] leading-none"
+          style={{
+            // Board 1e draws it at 36px; a register that asks for bigger
+            // targets wins, because the board size is a floor, not a cap.
+            width: Math.max(36, hitTarget),
+            height: Math.max(36, hitTarget),
+            border: "1px solid var(--learner-warm-control-border, #E4DCD2)",
+            color: "var(--learner-warm-ink-soft, #6B6459)",
+          }}
+        >
+          <span aria-hidden>⋯</span>
+        </button>
+      )}
+
       <TutorAvatar
-        name={shell?.name ?? run.tutorId}
+        name={tutorName}
         src={tutorAvatarSrc(run.tutorId)}
         tintColor={tutorTint(run.tutorId)}
-        size={52}
+        size={46}
       />
-      <span className="min-w-0">
-        <span className="block text-[14.5px] font-extrabold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
+
+      <div className="min-w-0 flex-1 pr-9">
+        <h4 className="text-[14.5px] font-extrabold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
           {run.title}
-        </span>
-        <span className="block text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
-          {shell?.promise ?? ""}
-        </span>
-        <span className="mt-0.5 block text-[12.5px] font-extrabold" style={{ color: shell?.color ?? "var(--aivo-primary, #7C3AED)" }}>
-          {t(verbKey as never)} <span aria-hidden>→</span>
-        </span>
-      </span>
-    </Link>
+        </h4>
+        <p className="text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+          {tutorName} · {tt(`subjects.${run.subject}` as never)}
+        </p>
+
+        <p
+          data-testid="made-for-you-why"
+          className="mt-2 rounded-[12px] px-2.5 py-2 text-[12px] font-semibold leading-snug"
+          style={{ background: "var(--learner-warm-soft-bg, #FAF7F2)", color: "var(--learner-warm-ink-soft, #6B6459)" }}
+        >
+          <span className="font-extrabold">{td("why.label")}</span> {td("why.readyRun")}
+          {/* Interest attribution, only from the server's own reasonCode. */}
+          {theme?.reasonCode
+            ? ` ${td(`why.interest.${theme.reasonCode}` as never, { interest: theme.label })}`
+            : ""}
+        </p>
+
+        <Link
+          href={`/learner/stages/${run.tutorId}`}
+          aria-label={td("previewAria", { name: tutorName })}
+          onClick={() => trackLearnerEvent("recommendation_accepted", { tutor: run.tutorId })}
+          className="mt-2.5 inline-flex items-center rounded-pill bg-white px-4 text-[13.5px] font-extrabold"
+          style={{
+            minHeight: Math.max(44, hitTarget),
+            border: `1.5px solid ${shell?.color ?? "var(--aivo-primary, #7C3AED)"}55`,
+            color: shell?.color ?? "var(--aivo-primary, #7C3AED)",
+          }}
+        >
+          {td("preview")} <span aria-hidden>&nbsp;→</span>
+        </Link>
+      </div>
+    </article>
   );
 }
 
@@ -517,6 +795,7 @@ function TutorCard({
   radius: number;
 }) {
   const t = useTranslations("learner.stages");
+  const td = useTranslations("learner.discovery");
   const tt = useTranslations("tutors");
   const shell = getTutorShell(tutor.id);
   const locked = !tutor.unlocked;
@@ -538,6 +817,7 @@ function TutorCard({
   return (
     <Link
       href={`/learner/stages/${tutor.id}`}
+      data-testid={`tutors-card-${tutor.id}`}
       aria-label={locked ? t("cardLocked", { name: tutor.name, subject: tt(`subjects.${tutor.subject}` as never) }) : t("cardAria", { name: tutor.name, subject: tt(`subjects.${tutor.subject}` as never) })}
       className="flex items-start gap-3 p-3.5 text-left transition-shadow hover:shadow-[0_8px_22px_rgba(31,27,22,0.10)]"
       style={{
@@ -568,13 +848,30 @@ function TutorCard({
             </span>
           )}
         </span>
-        <span className="block text-xs font-bold" style={{ color: shell?.color ?? "var(--aivo-primary, #7C3AED)" }}>
-          {tt(`subjects.${tutor.subject}` as never)}
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-bold" style={{ color: shell?.color ?? "var(--aivo-primary, #7C3AED)" }}>
+            {tt(`subjects.${tutor.subject}` as never)}
+          </span>
+          {/* Board 1f tier chip. It names which pack a tutor belongs to; it is
+              never a claim about the learner, and it never hides a card. An
+              unrecognised tier renders no chip rather than a key. */}
+          {(tutor.tier === "core" || tutor.tier === "expansion") && (
+            <span
+              className="rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold uppercase"
+              style={{ color: "var(--learner-warm-ink-soft, #6B6459)", background: "var(--learner-warm-soft-bg, #FAF7F2)" }}
+            >
+              {td(`tier.${tutor.tier}` as never)}
+            </span>
+          )}
         </span>
         <span className="block text-[12.5px] font-semibold leading-snug" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
           {promise}
         </span>
+        {/* Entitlement state contract (doc 03/09): exactly ONE of
+            tutors-card-<slug>-unlocked / -locked mounts per card — an
+            invisible hook on the EXISTING verb line, mobile testID parity. */}
         <span
+          data-testid={`tutors-card-${tutor.id}-${locked ? "locked" : "unlocked"}`}
           className="mt-1 block text-[12.5px] font-extrabold"
           style={{ color: locked ? "var(--learner-warm-ink-soft, #6B6459)" : shell?.color ?? "var(--aivo-primary, #7C3AED)" }}
         >

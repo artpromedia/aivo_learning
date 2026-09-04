@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ng-nerdc-lmis-curriculum-portal",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "NERDC LMIS portal (lmis.nerdcportals.com.ng) — the only online host of the New Revised BEC/SSEC per-level curricula (jss_1 … sss_3). Plain GET answers HTTP 403 while returning an HTML subject-offering table ('NEW REVISED BASIC EDUCATION CURRICULUM - JSS 1 Subject Offering': English Studies, Mathematics, Hausa, Igbo, Yoruba, PHE, CRS, IS, Nigerian History, Social and Citizenship Studies, CCA, Arabic, French, Intermediate Science …); documents are behind 'Click to View' — access terms not publishe",
+  "authority": {
+    "name": "Nigerian Educational Research and Development Council (NERDC) — authority_id ng-nerdc",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Nigerian Educational Research and Development Council (NERDC)",
+  "jurisdictionPath": [
+    "NG"
+  ],
+  "language": "en-NG",
+  "additionalLanguages": [
+    "ha",
+    "ig",
+    "yo",
+    "ar",
+    "fr"
+  ],
+  "sourceUrl": "https://lmis.nerdcportals.com.ng/jss_1",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:07:31Z",
+    "httpStatus": 403,
+    "finalUrl": "https://lmis.nerdcportals.com.ng/jss_1/",
+    "contentSha256": "5cdc0e60fd2be688bbf1069d4e59cb03202c3fa2f3d8767978871800bb2af285",
+    "contentLength": 3386,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/5cdc0e60fd2be688bbf1069d4e59cb03202c3fa2f3d8767978871800bb2af285",
+      "sha256": "5cdc0e60fd2be688bbf1069d4e59cb03202c3fa2f3d8767978871800bb2af285"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence or terms page found; HTTP 403 on the curriculum pages; NERDC copyright presumed (all rights reserved on nerdc.gov.ng)",
+    "url": "https://lmis.nerdcportals.com.ng/jss_1/",
+    "snapshot": {
+      "sha256": "5cdc0e60fd2be688bbf1069d4e59cb03202c3fa2f3d8767978871800bb2af285",
+      "retrievedAtUtc": "2026-09-01T23:07:31Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/5cdc0e60fd2be688bbf1069d4e59cb03202c3fa2f3d8767978871800bb2af285",
+        "sha256": "5cdc0e60fd2be688bbf1069d4e59cb03202c3fa2f3d8767978871800bb2af285"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://lmis.nerdcportals.com.ng/robots.txt",
+      "snapshotSha256": "e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f",
+      "note": "lmis.nerdcportals.com.ng/robots.txt: 'User-agent: * / Disallow:' (empty — nothing disallowed); the curriculum pages themselves answer HTTP 403 to a plain GET"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

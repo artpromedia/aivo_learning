@@ -1,0 +1,61 @@
+{
+  "args": [
+    "train",
+    "--release",
+    "<redacted-path>/release/releases/aivo_policy_logged_decisions/fx-policy-logged-decisions/1.0.0",
+    "--store",
+    "local:<redacted-path>/release/store",
+    "--epochs",
+    "40",
+    "--hidden",
+    "8",
+    "--gap-days",
+    "0",
+    "--out",
+    "<redacted-path>/a",
+    "--reward-config",
+    "<redacted-path>/reward-synthetic.json",
+    "--execute",
+    "--data-origin",
+    "synthetic"
+  ],
+  "exit": 0,
+  "expectedExit": 0,
+  "name": "12-train-execute-fixture",
+  "ok": true,
+  "output": {
+    "cli": "train_policy/1.0.0",
+    "cost": {
+      "basis": "unavailable: no hourly rate (RunPod Pod pricing is BLOCKED_REAL_ENV here)",
+      "usd": null
+    },
+    "environment": "cpu-fixture (never a PASS for a GPU/production gate)",
+    "epochsCompleted": 40,
+    "failureReason": null,
+    "mlpFinalLoss": 0.4968988,
+    "modelId": "aivo-policy",
+    "modelVersion": "aivo-policy-ranker/2.0.0+392f81b8ffcb",
+    "modelsDigest": "sha256:392f81b8ffcb3bee098732bfa07198263c4b28fa6d04cc7892bc84d5b2bf849e",
+    "receiptSigned": true,
+    "runDir": "<redacted-path>/a/run",
+    "runStatus": "completed",
+    "split": {
+      "cutoffDecidedAt": "2026-07-01T03:12:00Z",
+      "evalDigest": "sha256:31fd805f324e3e69e07a408132ef37780c0a84584353ff518b32c083b136fb38",
+      "evalEvents": 48,
+      "evalLearners": 12,
+      "gapDropped": 0,
+      "gapSeconds": 0.0,
+      "leakageDropped": 0,
+      "outcomeClosureDropped": 10,
+      "tenantDisjoint": false,
+      "tenantLeakageDropped": 0,
+      "trainDigest": "sha256:2d4a335a0751b52fae7e660b512a17f01f90bd4ea4e6683db8e473f3aeb923fd",
+      "trainEvents": 182,
+      "trainLearners": 46
+    },
+    "status": "TRAINED",
+    "wallSeconds": 2.421
+  },
+  "stderrTail": ""
+}

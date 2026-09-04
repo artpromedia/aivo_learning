@@ -1,0 +1,55 @@
+{
+  "authorityPrecision": {
+    "@1": -0.333334,
+    "@10": -0.343518,
+    "@5": -0.303704
+  },
+  "baseline": "bm25-lexical/1.0.0",
+  "byKind": {
+    "duplicate": {
+      "mrr": 0.0,
+      "ndcg@10": 0.0,
+      "recall@1": 0.0,
+      "recall@10": 0.0,
+      "recall@5": 0.0
+    },
+    "heldout_authority": {
+      "mrr": -0.666667,
+      "ndcg@10": -0.585477,
+      "recall@1": -0.833333,
+      "recall@10": -0.333333,
+      "recall@5": -0.5
+    },
+    "heldout_skill": {
+      "mrr": -0.896296,
+      "ndcg@10": -0.770706,
+      "recall@1": -1.0,
+      "recall@10": -0.333333,
+      "recall@5": -0.666667
+    },
+    "in_distribution": {
+      "mrr": -0.283333,
+      "ndcg@10": -0.210721,
+      "recall@1": -0.5,
+      "recall@10": 0.0,
+      "recall@5": 0.0
+    },
+    "multilingual": {
+      "mrr": 0.194444,
+      "ndcg@10": 0.345628,
+      "recall@1": 0.0,
+      "recall@10": 0.833333,
+      "recall@5": 0.5
+    }
+  },
+  "candidate": "aivo-embed/sha256:da6cfaa66bc490bbbcef77066251433caae6e5c4798e5ed5536f983b16a60ba3",
+  "gradeConfusionAt1": 0.444444,
+  "hardNegativeRejectionRate": 0.020833,
+  "overall": {
+    "mrr": -0.309465,
+    "ndcg@10": -0.216979,
+    "recall@1": -0.481482,
+    "recall@10": 0.074074,
+    "recall@5": -0.074074
+  }
+}

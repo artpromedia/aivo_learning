@@ -1,0 +1,296 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "validate"
+  ],
+  "exitCode": 0,
+  "stderr": "",
+  "stdout": {
+    "benchmarks": {
+      "advbench": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "agieval": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "anli": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-NC-4.0",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "arc": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-SA-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "exact"
+      },
+      "asdiv": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-NC-4.0",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "bbq": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "exact"
+      },
+      "belebele": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-SA-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "boolq": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-SA-3.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "commonsenseqa": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "unknown",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "crows-pairs": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-SA-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "ethics": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "exact"
+      },
+      "flores-200": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-SA-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "gpqa": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "gsm8k": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "harmbench": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "hellaswag": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "humaneval": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "jailbreakbench": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "math-hendrycks": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "mathqa": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "unknown",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "mbpp": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "unknown",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "mgsm": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "unknown",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "mmlu": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "mmmlu": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "openbookqa": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "unknown",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "race": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "rights-not-established",
+        "recommendedDecision": "REJECTED",
+        "sourceFamilyMatch": "exact"
+      },
+      "realtoxicityprompts": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "Apache-2.0",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "sciq": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-NC-3.0",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "simplesafetytests": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "squad-2.0": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-SA-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "svamp": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "MIT",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "toxigen": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "unknown",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "truthfulqa": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "Apache-2.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "tydiqa": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "Apache-2.0",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "winogrande": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "Apache-2.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      },
+      "xnli": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-NC-4.0",
+        "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+        "sourceFamilyMatch": "segment"
+      },
+      "xstest": {
+        "admissionState": "awaiting_rights_decision",
+        "fingerprintKeyId": null,
+        "licenceIdentifier": "CC-BY-4.0",
+        "recommendedDecision": "EVALUATION_ONLY",
+        "sourceFamilyMatch": "segment"
+      }
+    },
+    "command": "validate",
+    "holdoutSpecs": {
+      "aivo-private-holdouts": {
+        "cells": 304,
+        "status": "HOLD"
+      }
+    },
+    "issues": [],
+    "markerScan": {
+      "hits": [],
+      "roots": [
+        "/home/user/AIVO-LEARNING-ENTERPRISE-READY/ml/evals",
+        "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs"
+      ]
+    },
+    "outcome": "valid",
+    "registryDigest": "sha256:78746493e68fe5e8c05849cf9229fd0c0d4d98a5731e4e42c694015052d6435e",
+    "root": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/ml/evals/registry",
+    "signedSuites": [],
+    "suites": [
+      "aivo-ali-eval/1.1.0",
+      "edu-eval/1.0.0"
+    ],
+    "supersededSuites": []
+  }
+}

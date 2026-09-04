@@ -12,6 +12,7 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any
 
+from ..services.budget_caps import TenantBudgetRequired, require_tenant_budget
 from ..services.llm_gateway import VISION_MODEL_PRIORITY, generate_completion
 from .subject_detector import DetectedSubject, detect_subject
 
@@ -96,11 +97,20 @@ async def process_ocr(
     image_base64: str | None = None,
     text_input: str | None = None,
     mime_type: str = "image/jpeg",
+    tenant_id: str | None = None,
 ) -> ExtractedDocument:
     """Extract structured content from a homework image or pasted text.
 
     For images: sends to vision-capable LLM for OCR extraction.
     For pasted text: parses directly and detects subject.
+
+    CC-07 follow-up: the vision call egresses the learner's homework image
+    to a hosted provider, so it is charged to ``tenant_id`` — REQUIRED for
+    every path that reaches the model (image, and PDF without extractable
+    text). Pasted text and text-bearing PDFs never call the model and need
+    no tenant. A missing tenant raises :class:`TenantBudgetRequired`
+    (typed, before any provider call) rather than the generic failure
+    document, so the route can answer with the contract envelope.
     """
     if text_input and not image_base64:
         return await _process_text_input(text_input)
@@ -109,7 +119,9 @@ async def process_ocr(
         return ExtractedDocument(raw_text="No input provided")
 
     if mime_type == "application/pdf":
-        return await _process_pdf(image_base64)
+        return await _process_pdf(image_base64, tenant_id=tenant_id)
+
+    tenant = require_tenant_budget(tenant_id, purpose="homework.ocr")
 
     user_content = [
         {
@@ -131,6 +143,7 @@ async def process_ocr(
             max_tokens=3000,
             temperature=0.2,
             model_chain=VISION_MODEL_PRIORITY,
+            tenant_id=tenant,
         )
 
         doc = _parse_vision_response(result["content"])
@@ -142,23 +155,25 @@ async def process_ocr(
         return doc
 
     except Exception as e:
-        logger.error(f"OCR processing failed: {e}")
+        logger.error("OCR processing failed: %s", e)
         return ExtractedDocument(raw_text=f"OCR processing failed: {e!s}")
 
 
-async def _process_pdf(pdf_base64: str) -> ExtractedDocument:
+async def _process_pdf(pdf_base64: str, *, tenant_id: str | None = None) -> ExtractedDocument:
     """Extract text from a PDF and process as text input.
 
     Uses pypdf for text extraction. If text extraction yields
     content, processes as text. Otherwise falls back to sending
-    individual pages as images to vision model.
+    individual pages as images to vision model (tenant required).
     """
     try:
         import io
+
         pdf_bytes = base64.b64decode(pdf_base64)
 
         try:
             from pypdf import PdfReader
+
             reader = PdfReader(io.BytesIO(pdf_bytes))
             pages_text = []
             for page in reader.pages[:10]:
@@ -172,6 +187,7 @@ async def _process_pdf(pdf_base64: str) -> ExtractedDocument:
         except ImportError:
             logger.warning("pypdf not available, falling back to LLM text extraction")
 
+        tenant = require_tenant_budget(tenant_id, purpose="homework.ocr")
         result = await generate_completion(
             system_prompt=_OCR_SYSTEM_PROMPT,
             user_prompt=[
@@ -189,6 +205,7 @@ async def _process_pdf(pdf_base64: str) -> ExtractedDocument:
             max_tokens=3000,
             temperature=0.2,
             model_chain=VISION_MODEL_PRIORITY,
+            tenant_id=tenant,
         )
 
         doc = _parse_vision_response(result["content"])
@@ -197,8 +214,10 @@ async def _process_pdf(pdf_base64: str) -> ExtractedDocument:
         doc.detected_subject = await detect_subject(combined)
         return doc
 
+    except TenantBudgetRequired:
+        raise
     except Exception as e:
-        logger.error(f"PDF processing failed: {e}")
+        logger.error("PDF processing failed: %s", e)
         return ExtractedDocument(raw_text=f"PDF processing failed: {e!s}")
 
 
@@ -213,6 +232,7 @@ async def _process_text_input(text: str) -> ExtractedDocument:
 def _extract_problems_from_text(text: str) -> list[ExtractedProblem]:
     """Simple problem extraction from pasted text."""
     import re
+
     problems = []
     lines = text.strip().split("\n")
     current_problem = ""
@@ -222,29 +242,35 @@ def _extract_problems_from_text(text: str) -> list[ExtractedProblem]:
         match = re.match(r"^(\d+)[.)]\s*(.*)", line.strip())
         if match:
             if current_problem and current_number > 0:
-                problems.append(ExtractedProblem(
-                    number=current_number,
-                    problem_text=current_problem.strip(),
-                    problem_type="SHORT_ANSWER",
-                ))
+                problems.append(
+                    ExtractedProblem(
+                        number=current_number,
+                        problem_text=current_problem.strip(),
+                        problem_type="SHORT_ANSWER",
+                    )
+                )
             current_number = int(match.group(1))
             current_problem = match.group(2)
         else:
             current_problem += " " + line.strip()
 
     if current_problem and current_number > 0:
-        problems.append(ExtractedProblem(
-            number=current_number,
-            problem_text=current_problem.strip(),
-            problem_type="SHORT_ANSWER",
-        ))
+        problems.append(
+            ExtractedProblem(
+                number=current_number,
+                problem_text=current_problem.strip(),
+                problem_type="SHORT_ANSWER",
+            )
+        )
 
     if not problems and text.strip():
-        problems.append(ExtractedProblem(
-            number=1,
-            problem_text=text.strip(),
-            problem_type="SHORT_ANSWER",
-        ))
+        problems.append(
+            ExtractedProblem(
+                number=1,
+                problem_text=text.strip(),
+                problem_type="SHORT_ANSWER",
+            )
+        )
 
     return problems
 
@@ -264,14 +290,16 @@ def _parse_vision_response(response_text: str) -> ExtractedDocument:
 
     problems: list[ExtractedProblem] = []
     for p in data.get("problems", []):
-        problems.append(ExtractedProblem(
-            number=p.get("number", len(problems) + 1),
-            problem_text=p.get("text", ""),
-            problem_type=p.get("type", "SHORT_ANSWER"),
-            extracted_choices=p.get("choices", []),
-            detected_equations_latex=p.get("equations_latex", []),
-            student_answer=p.get("student_answer"),
-        ))
+        problems.append(
+            ExtractedProblem(
+                number=p.get("number", len(problems) + 1),
+                problem_text=p.get("text", ""),
+                problem_type=p.get("type", "SHORT_ANSWER"),
+                extracted_choices=p.get("choices", []),
+                detected_equations_latex=p.get("equations_latex", []),
+                student_answer=p.get("student_answer"),
+            )
+        )
 
     return ExtractedDocument(
         raw_text=data.get("printed_text", ""),

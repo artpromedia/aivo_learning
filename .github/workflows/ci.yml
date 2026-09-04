@@ -277,6 +277,36 @@ jobs:
       - name: Certification-marker invariants gate
         run: node scripts/ci/check-certification-marker-invariants.mjs
 
+      # CC-06: model-serving-svc is the single governed self-hosted inference
+      # boundary. No hosted-provider SDK import or runtime inference URL may
+      # exist outside the governed modules (llm_gateway / model-serving
+      # client seams). --self-test proves the scanner detects every planted
+      # shape before the real tree is judged; the node test pins its parser.
+      - name: No hosted SDK / runtime URL outside governed modules (CC-06)
+        run: |
+          node scripts/check-no-hosted-sdk-imports.mjs --self-test
+          node scripts/check-no-hosted-sdk-imports.mjs
+          node --test scripts/__tests__/check-no-hosted-sdk-imports.test.mjs
+
+      # CC-08: only the owning deterministic services mutate canonical
+      # Brain/mastery fields and no route accepts client-supplied mastery.
+      # Self-test (22 mutation cases) first, then the repository scan, then
+      # the gate's own node test.
+      - name: Mastery write-authority gate (CC-08)
+        run: |
+          node scripts/check-mastery-write-authority.mjs --self-test
+          node scripts/check-mastery-write-authority.mjs
+          node --test scripts/__tests__/check-mastery-write-authority.test.mjs
+
+      # CC-10: model weights never enter Git — large binaries outside LFS /
+      # the content-addressed artifact store are refused (allowlist entries
+      # need a reason). Self-test, repo scan, then the gate's node test.
+      - name: no-large-weights gate (self-test + repo scan + node test) (CC-10)
+        run: |
+          node scripts/ci/check-no-large-weights.mjs --self-test
+          node scripts/ci/check-no-large-weights.mjs
+          node --test scripts/ci/__tests__/check-no-large-weights.test.mjs
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 
@@ -450,6 +480,12 @@ jobs:
       - name: Migrate schema (0214/0215 ride the chain)
         run: pnpm --filter @aivo/db run db:migrate
 
+      # CC-11: the TrainingSourceCard contract's JSON Schema artifacts must
+      # match src/schema.ts. The generator imports dist/, so build first —
+      # schemas:check against a stale or missing dist is not a check.
+      - name: curriculum-source-contract schema artifacts in sync — built first, the generator imports dist/ (CC-11)
+        run: pnpm --filter @aivo/curriculum-source-contract build && pnpm --filter @aivo/curriculum-source-contract schemas:check
+
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
@@ -458,6 +494,7 @@ jobs:
           cache-dependency-path: |
             services/model-serving-svc/requirements.txt
             ml/requirements.txt
+            services/brain-svc/requirements.txt
 
       - name: Install model-serving + aivo-ml (CPU torch for the E2E)
         run: |
@@ -467,15 +504,184 @@ jobs:
           # Separate invocation on purpose: ml/requirements.txt pins the
           # torch CPU wheel index, which is file-global per invocation.
           pip install -r ml/requirements.txt
+          # CC-11: the source-card routes import aivo_ml.corpus.source_cards
+          # lazily (503 without it). An EDITABLE install binds aivo_ml to this
+          # checkout's ml/src, never to a build-time copy that could go stale.
+          pip install -e ml
 
+      # CC-05 adds the workload-identity / negative-auth suites and the
+      # cross-replica shared-state DDL + real-Postgres suites (test_shared_state_db
+      # is DATABASE_URL-gated and only runs here). CC-11 adds the DB-backed
+      # source-card registry API suite (migration 0250 rides the chain).
       - name: Model-program governance + receipt gate + E2E (real migrated schema)
         run: |
           ( cd services/model-serving-svc && python -m pytest -q \
               tests/test_model_program_api.py \
+              tests/test_source_cards_api.py \
               tests/test_receipt_gate.py \
               tests/test_gateway.py \
               tests/test_readiness.py \
+              tests/test_config_validator.py \
+              tests/test_workload_identity.py \
+              tests/test_auth_negative_suite.py \
+              tests/test_shared_state_ddl.py \
+              tests/test_shared_state_db.py \
               tests/test_e2e_model_program.py )
+
+      - name: Production config validator — fail-closed preflight (P0)
+        run: |
+          # The validator must prove its own detection power, then certify the
+          # committed config. Both invocations must exit 0.
+          ( cd services/model-serving-svc && PYTHONPATH=src \
+              python -m model_serving_svc.config_validator --self-test )
+          ( cd services/model-serving-svc && PYTHONPATH=src \
+              python -m model_serving_svc.config_validator )
+
+      - name: Model-program truth gate — no fabricated readiness claims (P0)
+        run: |
+          node scripts/ci/check-model-program-truth.mjs --self-test
+          pnpm audit:model-program-truth
+
+      # CC-22: evaluation suites are frozen by version. A semantic
+      # probe/threshold/rubric/evaluator change without a new suite version,
+      # a content-bearing or unkeyed registry manifest, or a private-holdout
+      # marker anywhere in Git fails CI (formatting-only evaluator edits do
+      # not trip the AST digest). The script binds aivo_ml from ml/src itself.
+      - name: Evaluation registry gate — frozen suite versions, keyed indexes, no eval content in Git (CC-22)
+        run: |
+          python ml/scripts/eval_registry.py validate
+          python ml/scripts/eval_registry.py suite-record edu-eval --check
+          python ml/scripts/eval_registry.py suite-record aivo-ali --check
+          python ml/scripts/eval_registry.py scan-markers ml/evals docs ml/artifacts ml/datasets
+
+      # CC-08 DB proofs against the migrated schema (0252 rides the chain):
+      # the reconciliation dry-run reports planted Brain/mastery divergence
+      # and mutates nothing; brain-svc's owner-command inbox against a real
+      # Postgres; recommendation-svc's effect persistence and brain-command
+      # delivery (DATABASE_URL-gated — describe.skip anywhere else). brain-svc
+      # runs under its own declared toolchain, installed AFTER the
+      # model-serving-svc suites above so their pinned pytest is untouched.
+      # CC-28: the dataset-release registry (release families, two-person
+      # approvals, receipt-bound seeds) against the migrated schema — 0256
+      # rides the chain applied above. Runs BEFORE the brain-svc toolchain
+      # install below so model-serving-svc's pinned pytest is untouched.
+      # CC-36: capacity/cost/canary machinery — pure-stdlib pytest suite over
+      # load-tests/ fakes (no network, no cluster); runs on the pytest already
+      # installed for the model-serving suites above.
+      - name: load-tests — capacity, cost model and canary machinery (CC-36)
+        run: |
+          ( cd load-tests && python -m pytest -q )
+
+      - name: Dataset release registry — release families, approvals, receipt-bound seeds (CC-28, DB-backed)
+        run: |
+          ( cd services/model-serving-svc && python -m pytest -q tests/test_dataset_releases_api.py )
+
+      - name: Mastery write-authority DB proofs (CC-08)
+        env:
+          AIVO_CC08_RECONCILE_DATABASE_URL: ${{ env.DATABASE_URL }}
+        run: |
+          node --test scripts/__tests__/reconcile-mastery-authority.test.mjs
+          pip install -r services/brain-svc/requirements.txt -r services/brain-svc/requirements-dev.txt
+          ( cd services/brain-svc && python -m pytest -q tests/test_inbox_realdb.py )
+          ( cd services/recommendation-svc && npx vitest run src/__tests__/apply-persistence.test.ts src/__tests__/brain-command-delivery.test.ts )
+
+  # CC-09/CC-10 (infra): every deploy path must render an ACTIVE NetworkPolicy
+  # whose selectors match the real pods (model plane pods, gateway pods AND
+  # the gateway's closed caller set) — default-deny both ways, no
+  # hosted-provider egress, synchronizer endpoint = the policy's object-store
+  # peer, telemetry peers = the repo's own namespace facts, hardened security
+  # fields — and the model_deployment_bindings invariants must agree across
+  # the TS contracts, their JSON Schema, the Python twin and the PostgreSQL
+  # CHECKs/triggers (one golden corpus, migration 0248). Renders only; never
+  # contacts a cluster. The DB attack suite creates and drops its own
+  # throwaway databases through the service container's superuser.
+  model-plane-network-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aivo_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      # Same pinned tarballs as reusable-deploy.yml / security.yml: the
+      # upstream install_kustomize.sh does live GitHub-API release discovery
+      # that intermittently yields no tarball; a direct, version-pinned
+      # download is deterministic. helm ships on the ubuntu-latest runner.
+      - name: Install kustomize + kubeconform (helm ships on the runner)
+        run: |
+          set -euo pipefail
+          curl -sSfL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.6.0/kustomize_v5.6.0_linux_amd64.tar.gz" | tar -xz
+          sudo mv kustomize /usr/local/bin/
+          curl -sSfL "https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz" | tar -xz kubeconform
+          chmod +x kubeconform && sudo mv kubeconform /usr/local/bin/
+          kustomize version && kubeconform -v && helm version --short
+
+      # Renders every deploy target this pipeline owns (web + platform-admin
+      # kustomize overlays, the aivo-service chart, the model plane overlays
+      # and the model gateway with its per-env values) and validates the
+      # output with kubeconform; the NetworkPolicy set must be in the
+      # rendered set.
+      - name: Kubernetes deploy-target render + kubeconform (incl. model plane + gateway)
+        run: pnpm ci:k8s-validate
+
+      # Semantic NetworkPolicy gate on the RENDERED objects. --self-test first
+      # proves each mutation (missing peer, ipBlock egress, namespace drift,
+      # security-field regression) is detected before the real render is
+      # judged; the node test pins the gate's YAML parser and resolvers.
+      - name: NetworkPolicy semantic render gate (self-test first, then gate)
+        run: |
+          pnpm audit:network-policy-render:selftest
+          pnpm audit:network-policy-render
+
+      - name: NetworkPolicy render gate unit tests
+        run: pnpm audit:network-policy-render:test
+
+      # Model-serving manifests + RunPod deployment configs: no mutable tags,
+      # no inline secrets, no secret values in refs, hardened pod posture.
+      - name: Model-serving manifest + RunPod posture gate
+        run: |
+          pnpm audit:model-serving-manifests:selftest
+          pnpm audit:model-serving-manifests
+
+      # One golden corpus, four enforcement layers: the TS contract
+      # refinements, the generated JSON Schema (allOf/if-then), the Python
+      # twin (parity test lives in model-serving-svc) and the PostgreSQL
+      # CHECKs + triggers from 0248 (53 attack cases incl. rollback-target
+      # deletion/renaming and re-activation of a quarantined row).
+      - name: Binding invariants — contracts, JSON Schema, PostgreSQL (one golden corpus)
+        env:
+          AIVO_CC09_PG_ADMIN_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+        run: |
+          pnpm --filter @aivo/aivo-intelligence-contracts build
+          pnpm --filter @aivo/aivo-intelligence-contracts schemas:check
+          ( cd packages/aivo-intelligence-contracts && npx vitest run src/binding-invariants.test.ts src/artifacts.test.ts )
+          ( cd packages/db && npx vitest run src/__tests__/binding-invariants.db.test.ts )
 
   # Fail-closed completeness guard for the matrix above: EVERY services/* that
   # ships a pyproject.toml must be in the python-validate matrix (and the
@@ -605,12 +811,32 @@ jobs:
           cache: pip
           cache-dependency-path: services/curriculum-svc/requirements.txt
 
-      - name: Curriculum Postgres store roundtrip (real migrated schema)
+      # CC-26 extends this step with the reviewed-crosswalk suites: the
+      # Postgres driver path against the migrated curriculum_crosswalks table
+      # (0254; test_crosswalks_pg imports the CC-12 graph rows itself) and the
+      # store/migration-cycle suite, which creates and drops its own throwaway
+      # databases through the superuser derived from CURRICULUM_DATABASE_URL.
+      # Both would skip in the infra-free python-validate matrix; here a
+      # missing driver/server is a FAILURE (the env declares Postgres present).
+      - name: Curriculum Postgres store roundtrip + crosswalk suites (real migrated schema)
         env:
           CURRICULUM_DATABASE_URL: postgres://postgres:postgres@localhost:5432/aivo_ci
         run: |
           python -m pip install -r services/curriculum-svc/requirements.txt -r services/curriculum-svc/requirements-dev.txt
-          ( cd services/curriculum-svc && python -m pytest -q tests/test_authoring.py::test_postgres_store_roundtrip )
+          ( cd services/curriculum-svc && python -m pytest -q \
+              tests/test_authoring.py::test_postgres_store_roundtrip \
+              tests/test_crosswalks_pg.py \
+              tests/test_crosswalks_store.py )
+
+      # CC-12 / CC-26 drift gates (need the curriculum-svc toolchain the step
+      # above installed): the generated curriculum authority graph and the
+      # resolver golden cases must be regenerated in the same change as their
+      # inputs; the state-claims scanner must still detect every planted
+      # claim; the committed crosswalk golden cases must match the module.
+      - name: Curriculum authority graph + golden cases (CC-12) and crosswalk golden cases (CC-26) in sync
+        run: |
+          pnpm check:curriculum-authority
+          ( cd services/curriculum-svc && PYTHONPATH=src python -m curriculum_svc.crosswalk_golden --check )
 
       # ai-svc's fleet-wide budget ledger (GL-A9-2) and routing receipts
       # (GL-A9-1) write the ai_tenant_budget_ledger / ai_routing_receipts
@@ -619,10 +845,15 @@ jobs:
       # real row semantics (ON CONFLICT upsert, row locks, jsonb), so they
       # run here instead of import-skipping in the infra-free
       # python-validate matrix.
-      - name: ai-svc fleet budget ledger + routing receipts (real migrated schema)
+      # CC-10 adds the baseline-image tenant/learner relationship lookup: the
+      # SQL against the REAL migrated learners/learner_* tables (incl. a
+      # planted wrong-tenant caregiver row) is proven here on every PR instead
+      # of being a permanent visible skip; it skips with a printed reason
+      # anywhere without the migrated schema.
+      - name: ai-svc fleet budget ledger + routing receipts + tenant/learner relationship lookup (real migrated schema)
         run: |
           python -m pip install -r services/ai-svc/requirements.txt -r services/ai-svc/requirements-dev.txt
-          ( cd services/ai-svc && python -m pytest -q tests/test_budget_fleet.py tests/test_routing_receipts.py )
+          ( cd services/ai-svc && python -m pytest -q tests/test_budget_fleet.py tests/test_routing_receipts.py tests/test_tenant_media_authorization.py )
 
   agent-eval:
     # The source-branch push is the pre-merge live gate. Skip the duplicate PR

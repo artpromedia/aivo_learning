@@ -1,0 +1,18 @@
+{
+  "decidedAt": "2026-08-28T22:30:00Z",
+  "fromState": "security_reviewed",
+  "rationale": "License reviewed against the FROZEN text captured in the immutable snapshot, not upstream metadata. LICENSE is the verbatim Apache License 2.0 (202 lines; licenseTextDigest sha256:e9fae279b4ed4ba862213b8648c5813868e81a9907e857c866776691ed1ca660). Apache-2.0 sits on the permissive allowlist, permits commercial use and derivative works, and imposes no derivative-naming requirement, so it does not conflict with the closed aivo-* model-family contract enforced in model-serving-svc. Cleared by the release authority in session 01Xgjg5X.",
+  "reviewKind": "legal",
+  "reviewer": "ofemekapongofem@gmail.com",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:4e0cfb99b0081e2112b32c7515f09a3fcb98dc845a84287e8a204d4c076400b6",
+    "signature": "f1f98e433822e45866a884465f909878376bd10147f09d49ff16dc940e6d35f4",
+    "signedAt": "2026-08-29T01:41:18Z",
+    "signer": "ofemekapongofem@gmail.com"
+  },
+  "snapshotId": "snap-70c5dc93c740cafc",
+  "toState": "license_reviewed",
+  "weightsDigest": "sha256:1c4b6ad7919ad8873b79bd031b8f693b9078539b230f781eaf3228b017e666f1"
+}

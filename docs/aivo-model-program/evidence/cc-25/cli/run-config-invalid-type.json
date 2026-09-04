@@ -1,0 +1,4 @@
+{
+  "exitCode": 2,
+  "stderr": "REFUSED: config:invalid-type:dedup_threshold:expected:float:got:str"
+}

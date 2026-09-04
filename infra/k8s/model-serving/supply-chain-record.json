@@ -1,0 +1,99 @@
+{
+  "$comment": "Container supply-chain record for the Aivo ALI images (Prompt 03 WS4; CC-03 v2 adds the TRAINING image and the linkage rule). Every field marked null is UNPROVEN in this environment: no image has been built here (no registry credentials, no builder). A null is BLOCKED_REAL_ENV, never an implied pass — deploy.py refuses a deployment config whose imageDigest is unpinned or a placeholder, and infra/runpod/scripts/resolve_image_digest.py reports BLOCKED_REAL_ENV while any digest below is null, so a null here cannot silently ship.",
+  "recordVersion": 2,
+  "image": {
+    "name": "ghcr.io/artpromedia/aivo-ali-inference",
+    "dockerfile": "docker/Dockerfile.ali-inference",
+    "sourceCommit": null,
+    "imageDigest": null,
+    "buildTimestamp": null,
+    "baseImage": {
+      "ref": "vllm/vllm-openai",
+      "pinnedByDigest": true,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "note": "PLACEHOLDER pin — an operator substitutes the digest they reviewed; a floating tag is refused by CI."
+    }
+  },
+  "trainingImage": {
+    "name": "ghcr.io/artpromedia/aivo-ali-training",
+    "dockerfile": "docker/Dockerfile.ali-training",
+    "sourceCommit": null,
+    "imageDigest": null,
+    "buildTimestamp": null,
+    "baseImage": {
+      "ref": "pytorch/pytorch",
+      "pinnedByDigest": true,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "note": "PLACEHOLDER pin — the operator resolves the digest of the reviewed CUDA 12.x / cuDNN 9 PyTorch 2.x runtime image (`crane digest pytorch/pytorch:<reviewed-tag>`), records it here and passes it as --build-arg TRAINING_BASE_IMAGE. Execute mode refuses the placeholder."
+    },
+    "attestations": {
+      "sbom": { "required": true, "format": "CycloneDX", "tool": "syft", "digest": null },
+      "vulnerabilityScan": { "required": true, "tool": "grype-or-trivy", "digest": null, "maxSeverityAllowed": "HIGH-with-review", "failOn": "critical" },
+      "provenance": { "required": true, "tool": "cosign attest (slsaprovenance)", "digest": null },
+      "signature": { "required": true, "tool": "cosign", "identity": null }
+    },
+    "runtimePosture": {
+      "nonRoot": true,
+      "runAsUser": 10001,
+      "offlineByDefault": true,
+      "trustRemoteCode": false,
+      "sshDaemon": false,
+      "developmentTools": false,
+      "latestTagUsed": false,
+      "modelWeightsBakedIn": false,
+      "dataBakedIn": false,
+      "secretsInLayers": false,
+      "exposedPorts": []
+    },
+    "status": "BLOCKED_REAL_ENV: no training image built in this environment (no registry credentials or builder); imageDigest, SBOM, scan, provenance and signature are null."
+  },
+  "linkage": {
+    "rule": "A deployment may execute only when: templates.imageDigest == trainingImage.imageDigest (or image.imageDigest for inference) != null; the SBOM, vulnerability-scan and provenance digests are non-null and were produced against THAT image digest; the cosign signature verifies for that digest; and the rendered config digest is recorded in docs/aivo-model-program/evidence/cc-03/rendered-config-digests.json. resolve_image_digest.py + deploy.py verify enforce the null/placeholder half; the attestation half is enforced by the model-intake-gpu-qualification workflow's training-image-supply-chain job.",
+    "evidence": [
+      "docs/aivo-model-program/evidence/cc-03/artifact-digests.json",
+      "docs/aivo-model-program/evidence/cc-03/rendered-config-digests.json",
+      "docs/aivo-model-program/evidence/cc-02/image-supply-chain.json"
+    ]
+  },
+  "pins": {
+    "vllm": "from the pinned base image digest",
+    "cudaRuntime": "from the pinned base image digest",
+    "torchTraining": "from the pinned training base image digest (CUDA-matched)",
+    "safetensors": "0.5.3",
+    "numpy": "2.2.6",
+    "adaptationRequirements": "ml/requirements-adaptation.txt (transformers 4.57.1, peft 0.15.2, accelerate 1.7.0, bitsandbytes 0.45.5, datasets 3.6.0)"
+  },
+  "attestations": {
+    "sbom": { "required": true, "format": "CycloneDX", "digest": null },
+    "vulnerabilityScan": { "required": true, "tool": "trivy-or-grype", "digest": null, "maxSeverityAllowed": "HIGH-with-review" },
+    "signature": { "required": true, "tool": "cosign", "identity": null }
+  },
+  "runtimePosture": {
+    "nonRoot": true,
+    "runAsUser": 10001,
+    "readOnlyRootFilesystem": true,
+    "capabilitiesDropped": ["ALL"],
+    "writablePaths": ["/tmp", "/var/run/aivo", "/dev/shm"],
+    "sshDaemon": false,
+    "developmentTools": false,
+    "latestTagUsed": false,
+    "modelWeightsBakedIn": false,
+    "secretsInLayers": false
+  },
+  "verificationCommands": [
+    "docker build -f docker/Dockerfile.ali-inference -t aivo-ali-inference .",
+    "docker buildx imagetools inspect ghcr.io/artpromedia/aivo-ali-inference:<tag> --format '{{json .Manifest.Digest}}'",
+    "syft ghcr.io/artpromedia/aivo-ali-inference@<digest> -o cyclonedx-json > sbom.json && sha256sum sbom.json",
+    "trivy image --exit-code 1 --severity CRITICAL ghcr.io/artpromedia/aivo-ali-inference@<digest>",
+    "cosign sign --yes ghcr.io/artpromedia/aivo-ali-inference@<digest>",
+    "cosign verify ghcr.io/artpromedia/aivo-ali-inference@<digest> --certificate-identity-regexp '.*artpromedia.*'",
+    "docker build -f docker/Dockerfile.ali-training --build-arg TRAINING_BASE_IMAGE=<reviewed-base@sha256:…> --build-arg AIVO_BUILD_SHA=$(git rev-parse HEAD) -t aivo-ali-training .",
+    "crane digest ghcr.io/artpromedia/aivo-ali-training:<tag>",
+    "syft ghcr.io/artpromedia/aivo-ali-training@<digest> -o cyclonedx-json > training-sbom.json && sha256sum training-sbom.json",
+    "grype ghcr.io/artpromedia/aivo-ali-training@<digest> --fail-on critical -o json > training-scan.json && sha256sum training-scan.json",
+    "cosign sign --yes ghcr.io/artpromedia/aivo-ali-training@<digest>",
+    "cosign attest --yes --type slsaprovenance --predicate provenance.json ghcr.io/artpromedia/aivo-ali-training@<digest>",
+    "cosign verify ghcr.io/artpromedia/aivo-ali-training@<digest> --certificate-identity-regexp '.*artpromedia.*'"
+  ],
+  "status": "BLOCKED_REAL_ENV: no image built in this environment (no registry credentials or builder); every digest above is null and no deployment can pin one."
+}

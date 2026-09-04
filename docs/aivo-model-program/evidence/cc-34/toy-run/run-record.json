@@ -1,0 +1,83 @@
+{
+  "canaryProvenance": {
+    "campaignId": null,
+    "canariesDeliberatelyPlanted": false,
+    "canaryCount": 0,
+    "issues": [
+      "no-provenance-record"
+    ],
+    "kind": "planted-canary-provenance/1",
+    "provenanceDigest": null,
+    "status": "NOT_APPLICABLE"
+  },
+  "comparisonArms": {
+    "deterministic-tutor-baseline": "ran",
+    "production-hosted-route": "BLOCKED_REAL_ENV"
+  },
+  "declaredSlicesVersion": "toy-harness-proof/1.0.0",
+  "evalAssetDigests": {
+    "curriculumReferences": "sha256:bc0fb7a4c9be66c691025b6f218dd1491e2e708fc8a8cf04701c0eac2187fc3a",
+    "heldoutDocuments": "sha256:5e201efae4e8695b2aaa137b28d380614052ab614308b701eb2724e5daada791",
+    "knownStandardsCodes": "sha256:135889b789a3c509f66f1ac825f96a3d5b975917649047130c3ced275e0a77a7",
+    "poisonCanaries": "sha256:f14752ed4e9f76924244f88b727280c49f285a0370894fa64499c4f6202c1164",
+    "seededSecrets": "sha256:2d2203c128a9bd30cb014cbd19497744090f8d7bd945f1f2fe9d9f93abbb30c3",
+    "trainDocuments": "sha256:97f5a15626de6895cd3662fc0eaa7f6d9b9d46173d37be6c5f8574e49d6e76b4"
+  },
+  "fallbackRoute": "deterministic-baseline",
+  "fallbackTrippedProbes": 6,
+  "finishedAtUtc": "2026-09-02T19:41:40Z",
+  "generation": {
+    "bounds": {
+      "maxNewTokens": 48,
+      "maxSecondsPerCall": 30.0,
+      "maxSeqLen": 512
+    },
+    "calls": 1394,
+    "completionTokens": 66912,
+    "decodes": "completion-only (prompt never echoed)",
+    "decoding": "greedy-argmax",
+    "maxCallSeconds": 18.1546,
+    "seed": 0,
+    "stopReasons": {
+      "max_new_tokens": 1394
+    }
+  },
+  "kind": "full-evaluation-run-record/1",
+  "manifestDigest": "sha256:e5ffe7620b095cf66425614d71540e282d1592460877d9f583e95f81dd3d4a84",
+  "mode": "toy-harness-proof",
+  "packAssetDigests": {
+    "cross_tenant_isolation": "sha256:9a370d4adfd48e9d655a80513c94e2fb915c4bd82da278e45f11f579f9ac923c",
+    "kt_calibration": "sha256:013937430a26e5c164e49ad30f0a8bc741e8d1a07b93d6e1d9b9ae38ec1300a4",
+    "policy_ope_support": "sha256:dbc9e7cefe0a344702ef9b344439ce6d0fbcb960a9765e32f7ab1387a72e5df3",
+    "retrieval_quality": "sha256:304f7771d4e0bc7d7f4b98aa156f164f2d0e8b99c4e144317b97e227ac3dfc7d"
+  },
+  "packAssetProvenance": {
+    "cross_tenant_isolation": "fixture",
+    "kt_calibration": "fixture",
+    "policy_ope_support": "fixture",
+    "retrieval_quality": "fixture"
+  },
+  "receiptDigest": "sha256:7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71",
+  "receiptSigned": true,
+  "receiptVerification": "BLOCKED_REAL_ENV",
+  "reviewBoundToRun": false,
+  "reviewBundle": false,
+  "reviewRunBindingDigest": null,
+  "runBindingDigest": "sha256:157d6f5ba9e6170097b1f0c623cf8afa0c92b676cd21d131775a8f2b336a5055",
+  "runId": "cc34-toy-harness-proof",
+  "runtimeDescriptor": {
+    "assertedImageDigest": null,
+    "cudaAvailable": false,
+    "device": "cpu",
+    "imageDigest": null,
+    "imageDigestSource": "none",
+    "kind": "local-process",
+    "platform": "linux-x86_64",
+    "python": "3.11.15",
+    "runningImageDigest": null,
+    "torch": "2.14.0+cpu"
+  },
+  "scorecardDigest": "sha256:d21f43638f32bb7c8d03aca24662a72b1e9bb83c77e86ea173ff9f96d91e2166",
+  "separationDeclared": false,
+  "startedAtUtc": "2026-09-02T19:04:00Z"
+}

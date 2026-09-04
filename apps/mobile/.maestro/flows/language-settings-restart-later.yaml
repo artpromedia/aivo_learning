@@ -1,0 +1,64 @@
+# "Later" → discoverable reminder (unified-i18n Wave 8): a signed-in parent
+# switches to العربية, defers the restart, and Settings keeps a visible,
+# re-offering reminder until the direction matches. Switching back to English
+# clears both the pending direction and the reminder — and restores the
+# account record, so the shared fixture leaves this flow unchanged.
+#
+# After the switch every interaction is by stable id (the UI is Arabic; the
+# copy audit verifies literals against the ENGLISH catalog).
+appId: com.aivo.mobile
+name: language-settings-restart-later
+tags:
+  - language
+  - i18n
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- tapOn:
+    id: "nav-tab-more"
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      id: "language-row-uiLocale"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "language-row-uiLocale"
+- tapOn:
+    id: "language-option-ar"
+# Direction flip → the actionable prompt (in Arabic).
+- extendedWaitUntil:
+    visible:
+      id: "restart-prompt"
+    timeout: 20000
+- tapOn:
+    id: "restart-later"
+# Deferred — the discoverable reminder stays on the settings screen…
+- extendedWaitUntil:
+    visible:
+      id: "restart-reminder"
+    timeout: 15000
+# …and its re-offer button reopens the prompt.
+- tapOn:
+    id: "restart-reoffer"
+- extendedWaitUntil:
+    visible:
+      id: "restart-prompt"
+    timeout: 15000
+- tapOn:
+    id: "restart-later"
+# --- Restore English: the pending direction clears and the reminder goes. ---
+- tapOn:
+    id: "language-row-uiLocale"
+- tapOn:
+    id: "language-option-en"
+- extendedWaitUntil:
+    visible: "My interface language"
+    timeout: 20000
+- assertNotVisible:
+    id: "restart-reminder"

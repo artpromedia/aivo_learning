@@ -342,6 +342,52 @@ test("lesson-session: 422 when no tenant is resolvable; 400 without learnerId", 
   }
 });
 
+test("baseline-profile: creates the canonical learner_profiles row, converges on repeat, guards auth/ids", { skip: SKIP }, async () => {
+  const { app, db } = await makeApp(ENABLED);
+  const { learnerProfiles } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  try {
+    const { tenantId, learnerId } = await seedLearner(db);
+
+    // Auth guard: flat 404 without/with a wrong header (never leaks existence).
+    for (const headers of [undefined, { "x-fixture-auth": "nope" }]) {
+      const res = await app.inject({ method: "POST", url: "/api/__test__/baseline-profile", headers, payload: { learnerId } });
+      assert.equal(res.statusCode, 404);
+      assert.deepEqual(res.json(), { error: "Not found" });
+    }
+
+    // First call creates ONE minimal row — the lesson-shell prepare gate keys
+    // on row presence (baseline_completed_at is NOT NULL with default).
+    const first = await app.inject({ method: "POST", url: "/api/__test__/baseline-profile", headers: AUTH, payload: { learnerId, tenantId } });
+    assert.equal(first.statusCode, 201);
+    const firstBody = first.json() as { profileId: string; baselineCompletedAt: string | null; reused: boolean };
+    assert.ok(firstBody.profileId);
+    assert.ok(firstBody.baselineCompletedAt, "gate signal present");
+    assert.equal(firstBody.reused, false);
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const rows = await (db as any).select().from(learnerProfiles).where(eq(learnerProfiles.learnerId, learnerId));
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].tenantId, tenantId);
+    assert.ok(rows[0].baselineCompletedAt instanceof Date);
+
+    // Second call reuses (200) — never a duplicate (learner_id is unique).
+    const second = await app.inject({ method: "POST", url: "/api/__test__/baseline-profile", headers: AUTH, payload: { learnerId, tenantId } });
+    assert.equal(second.statusCode, 200);
+    const secondBody = second.json() as { profileId: string; reused: boolean };
+    assert.equal(secondBody.reused, true);
+    assert.equal(secondBody.profileId, firstBody.profileId);
+
+    // Caller errors: unknown learner 422, missing learnerId 400.
+    const unknown = await app.inject({ method: "POST", url: "/api/__test__/baseline-profile", headers: AUTH, payload: { learnerId: "11111111-1111-1111-1111-111111111111" } });
+    assert.equal(unknown.statusCode, 422);
+    const noLearner = await app.inject({ method: "POST", url: "/api/__test__/baseline-profile", headers: AUTH, payload: {} });
+    assert.equal(noLearner.statusCode, 400);
+  } finally {
+    await closeAll(app, db);
+  }
+});
+
 test("registration: FIXTURE_AUTH_TOKEN unset → nothing registered, exactly one warn", { skip: SKIP }, async () => {
   // No auth hook here so a 404 proves "route absent", not "hook rejected".
   const { app, db, warns } = await makeApp(

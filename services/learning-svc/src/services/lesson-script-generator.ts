@@ -40,6 +40,7 @@ import {
   recordLessonGenerationLatency,
 } from "../lib/metrics.js";
 import { lessonScriptMode } from "./lesson-script-mode.js";
+import { INSTRUCTIONAL_CONTENT_LOCALES } from "./instructional-locale.js";
 import { LESSON_PROMPT_VERSION, MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
 import {
   extractCitedSourceChunks,
@@ -211,6 +212,19 @@ function extractJson(content: string): string {
   return fenced ? fenced[1]! : trimmed;
 }
 
+/**
+ * The locale a generated script may be STORED under: the requested one when
+ * the pipeline can author it, English otherwise. One registry
+ * ({@link INSTRUCTIONAL_CONTENT_LOCALES}) decides, so the serve decision and
+ * the cache key can never disagree about which languages exist.
+ */
+export function generatedScriptLocaleFor(requested: string | null | undefined): string {
+  const normalized = String(requested ?? "").trim().toLowerCase();
+  return (INSTRUCTIONAL_CONTENT_LOCALES as readonly string[]).includes(normalized)
+    ? normalized
+    : "en";
+}
+
 function templateId(cell: LeveledCell): string {
   const slug = cell.skillCode.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   return `gen-${cell.tutorSlug}-${slug}-g${cell.gradeTarget}-d${cell.deliveryLevel}`;
@@ -323,10 +337,26 @@ function summarizeHardFailures(receipt: GroundingReceipt): string {
  */
 export async function resolveLeveledTemplate(
   store: ScriptStore,
-  cell: LeveledCell,
+  requestedCell: LeveledCell,
   log: LogLike,
   generate: Generate = generateLessonContent,
 ): Promise<ResolveLeveledOutcome> {
+  // The cache key's `locale` is a claim about the language of the stored
+  // words, and generation authors English only. Clamping here means the claim
+  // is true no matter what a caller passes: a cell asking for a locale the
+  // pipeline cannot write is served (and cached) as the English cell it
+  // actually is, rather than seeding a Spanish-labelled row full of English.
+  // Callers state the real language to the learner through the prepare
+  // response's `languageState`.
+  const servedLocale = generatedScriptLocaleFor(requestedCell.locale);
+  if (servedLocale !== requestedCell.locale) {
+    log.info?.(
+      { event: "lesson_gen.locale_clamped", requested: requestedCell.locale, served: servedLocale },
+      "generation cannot author the requested locale; using the English cell",
+    );
+  }
+  const cell: LeveledCell = { ...requestedCell, locale: servedLocale };
+
   if (lessonScriptMode() === "authored_only") {
     recordLessonGenerationFailure("flag_off");
     return { outcome: "failed", reason: "flag_off", detail: "lesson script mode is authored_only" };

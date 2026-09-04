@@ -1,0 +1,83 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-openschoolbc-resources",
+  "version": "site-2025",
+  "level": "collection",
+  "title": "Open School BC (openschool.bc.ca) — Province of BC educational resource publisher; footer '© 2025 Government of British Columbia' linking gov.bc.ca Copyright (all rights reserved; written permission required)",
+  "authority": {
+    "name": "Open School BC (Province of British Columbia)",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "Province of British Columbia (Crown copyright)",
+  "jurisdictionPath": [
+    "CA",
+    "CA-BC"
+  ],
+  "language": "en-CA",
+  "sourceUrl": "https://www.openschool.bc.ca/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:12:13Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.openschool.bc.ca/",
+    "contentSha256": "919187a695046f196267c6cbc376914f95490e4a47af7963fb99cc2cc8039828",
+    "contentLength": 12702,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/openschoolbc-home",
+      "sha256": "919187a695046f196267c6cbc376914f95490e4a47af7963fb99cc2cc8039828"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "gov.bc.ca Copyright: 'All rights reserved ... may not be reproduced or redistributed without the prior written permission of the Province of British Columbia'",
+    "url": "https://www2.gov.bc.ca/gov/content/home/copyright",
+    "snapshot": {
+      "sha256": "cec9f4c25b494d1af91be85fbd1f1f4f2a8ead495b3145ab0812574f02f5b734",
+      "retrievedAtUtc": "2026-09-01T23:03:37Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/bc-copyright",
+        "sha256": "cec9f4c25b494d1af91be85fbd1f1f4f2a8ead495b3145ab0812574f02f5b734"
+      }
+    },
+    "termsEffectiveFrom": "2026-03-16",
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "openschool.bc.ca/robots.txt answered HTTP 404 (no robots file)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Individual resources (many sold) carry their own notices; none carded",
+      "status": "unresolved",
+      "scope": "all"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_restricted",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

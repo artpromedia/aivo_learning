@@ -1,0 +1,115 @@
+{
+  "$id": "aivo:normalize:RemovedSpan:1.2.0",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "contractVersion": "1.2.0",
+  "definitions": {
+    "Detector": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "AIVO normalized-record schema RemovedSpan (CC-25), generated from aivo_ml.corpus.normalize.schemas; do not edit by hand.",
+  "properties": {
+    "charEnd": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "charStart": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "derivedVersionId": {
+      "pattern": "^dv-[0-9a-f]{32}$",
+      "type": "string"
+    },
+    "detector": {
+      "$ref": "#/definitions/Detector"
+    },
+    "itemPath": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "navigation",
+        "cookie_banner",
+        "site_chrome",
+        "licence_boilerplate",
+        "project_boilerplate",
+        "running_header",
+        "running_footer",
+        "page_number",
+        "ocr_noise",
+        "scraper_artifact"
+      ],
+      "type": "string"
+    },
+    "page": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "pipelineVersion": {
+      "type": "string"
+    },
+    "rawObjectKey": {
+      "type": "string"
+    },
+    "rawObjectSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "redacted": {
+      "type": "boolean"
+    },
+    "removedSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "removedText": {
+      "type": "string"
+    },
+    "sourceCardId": {
+      "type": "string"
+    },
+    "sourceCardVersion": {
+      "type": "string"
+    },
+    "spanId": {
+      "pattern": "^ns-[0-9a-f]{24}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "spanId",
+    "kind",
+    "detector",
+    "rawObjectSha256",
+    "rawObjectKey",
+    "sourceCardId",
+    "sourceCardVersion",
+    "page",
+    "itemPath",
+    "charStart",
+    "charEnd",
+    "removedSha256",
+    "removedText",
+    "redacted",
+    "pipelineVersion",
+    "derivedVersionId"
+  ],
+  "type": "object"
+}

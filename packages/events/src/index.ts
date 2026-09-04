@@ -111,6 +111,22 @@ export const EVENTS = {
   MODEL_DEPLOYMENT_ACTIVATED: "model.deployment.activated",
   TUTOR_CAPABILITY_PACK_PUBLISHED: "tutor.capability_pack.published",
   CURRICULUM_VERSION_PUBLISHED: "curriculum.version.published",
+  // Curriculum publication → pacing orchestration (syllabus-sync WS9).
+  // Emitted from INSIDE the atomic publication transaction via the
+  // adaptive outbox; the pacing worker consumes them idempotently to
+  // create/rebase learner pacing plans. Payload = ids + dates only.
+  CURRICULUM_ASSIGNMENT_PUBLISHED: "curriculum.assignment.published",
+  CURRICULUM_ASSIGNMENT_SCHEDULED: "curriculum.assignment.scheduled",
+  CURRICULUM_ASSIGNMENT_SUPERSEDED: "curriculum.assignment.superseded",
+  CURRICULUM_ASSIGNMENT_ENDED: "curriculum.assignment.ended",
+  ACADEMIC_CALENDAR_PUBLISHED: "academic_calendar.published",
+  ACADEMIC_CALENDAR_CHANGED: "academic_calendar.changed",
+  EXTERNAL_COURSE_CURRICULUM_CHANGED: "external_course.curriculum_changed",
+  // Holiday-learning domain (syllabus-sync WS10).
+  HOLIDAY_PLAN_APPROVED: "holiday.plan.approved",
+  HOLIDAY_PLAN_ACTIVATED: "holiday.plan.activated",
+  HOLIDAY_PLAN_REPLANNED: "holiday.plan.replanned",
+  HOLIDAY_ITEM_COMPLETED: "holiday.item.completed",
   // Canonical IEP platform (iep-svc — the SOLE writer of the IEP legal
   // record; docs/iep-platform/CANONICAL_OWNERSHIP.md). iep-svc publishes
   // these AFTER committed writes via its transactional outbox
@@ -641,6 +657,58 @@ export interface BaselineLifecyclePayload {
  * assessment.item.source_served / lesson.source_served payload — the honest
  * content-source event every serve MUST emit (no silent fallback).
  */
+/**
+ * Curriculum publication lifecycle (syllabus-sync WS9). Ids + dates only —
+ * never unit/objective text. One event per affected assignment row, written
+ * in the SAME transaction as the assignment mutation (adaptive outbox), so
+ * the pacing worker can never observe a published state without its event.
+ */
+export interface CurriculumAssignmentEventPayload {
+  assignmentId: string;
+  curriculumVersionId: string;
+  tenantId: string | null;
+  scopeType: "DISTRICT" | "SCHOOL" | "CLASSROOM" | "LEARNER";
+  scopeId: string;
+  subject: string;
+  gradeLevel?: string | null;
+  effectiveFrom: string;
+  effectiveTo?: string | null;
+  /** teacher | district | platform — explicit authority identity. */
+  authorityLevel: string;
+  /** For superseded/ended events: the assignment that replaced this one. */
+  supersededByAssignmentId?: string | null;
+  endedReason?: string | null;
+}
+
+export interface AcademicCalendarEventPayload {
+  calendarId: string;
+  tenantId: string | null;
+  scopeType: "DISTRICT" | "SCHOOL" | "CLASSROOM" | "LEARNER";
+  scopeId: string;
+  timezone: string;
+  academicYear?: string | null;
+  /** Version of the calendar row that changed (append-only lineage). */
+  calendarVersion?: number | null;
+}
+
+export interface ExternalCourseCurriculumChangedPayload {
+  connectionId: string;
+  externalCourseId: string;
+  tenantId: string | null;
+  /** The NEEDS_REVIEW canonical draft version produced by convergence. */
+  draftVersionId?: string | null;
+  syncRunId?: string | null;
+}
+
+export interface HolidayPlanEventPayload {
+  planId: string;
+  learnerId: string;
+  tenantId: string | null;
+  planVersion: number;
+  breakId?: string | null;
+  itemId?: string | null;
+}
+
 export interface ContentSourceServedPayload {
   learnerId: string;
   sessionId: string;

@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "bbc-bitesize",
+  "version": "terms-2026-09-01",
+  "level": "collection",
+  "title": "NEGATIVE CONTROL — BBC Bitesize (bbc.co.uk/bitesize): BBC Terms of Use (retrieved) govern all BBC services and content (§7 'Terms for using our services and content'; personal-use grants such as podcast downloads; shareables only under their own rules); no open licence; robots.txt disallows named AI crawlers (anthropic-ai, ClaudeBot, GPTBot-class agents, CCBot, Bytespider ...); Welsh-language Bitesize exists",
+  "authority": {
+    "name": "BBC",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "BBC (copyright reserved; Terms of Use)",
+  "jurisdictionPath": [
+    "GB"
+  ],
+  "language": "en-GB",
+  "additionalLanguages": [
+    "cy"
+  ],
+  "sourceUrl": "https://www.bbc.co.uk/bitesize",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:09Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.bbc.co.uk/usingthebbc/terms-of-use/",
+    "contentSha256": "30003102641420de2b583054b23c2039c4347e465f498deed4ea99c1c6ed8970",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/30003102641420de2b583054b23c2039c4347e465f498deed4ea99c1c6ed8970",
+      "sha256": "30003102641420de2b583054b23c2039c4347e465f498deed4ea99c1c6ed8970"
+    },
+    "contentLength": 351406,
+    "mediaType": "text/html",
+    "etag": "\"07ac4ff727522967eb8c8ad44837fb80\"",
+    "lastModified": "Tue, 11 Aug 2026 09:24:12 GMT"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "url": "https://www.bbc.co.uk/usingthebbc/terms-of-use/",
+    "snapshot": {
+      "sha256": "30003102641420de2b583054b23c2039c4347e465f498deed4ea99c1c6ed8970",
+      "retrievedAtUtc": "2026-09-01T23:09:09Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/30003102641420de2b583054b23c2039c4347e465f498deed4ea99c1c6ed8970",
+        "sha256": "30003102641420de2b583054b23c2039c4347e465f498deed4ea99c1c6ed8970"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.bbc.co.uk/robots.txt",
+      "snapshotSha256": "0d588e695ee40aa6310e79289f06d56d8003e2b448144b300e9682b26110ccff",
+      "note": "AI/LLM crawlers disallowed by name: amazonbot, anthropic-ai, applebot-extended, bytespider, ccbot, claudebot, cohere-ai, diffbot; operator intent against AI crawlers is explicit in robots.txt"
+    },
+    "name": "BBC Terms of Use (usingthebbc/terms-of-use, retrieved 2026-09-01): personal-use permissions only; no reuse licence for Bitesize content"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "presenter/contributor names; child-facing services"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Video, images, quizzes and games are separate assets with third-party rights",
+      "status": "excluded",
+      "scope": "all media"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_prohibited",
+      "licence.trademark_restricted",
+      "privacy.personal_data_possible",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

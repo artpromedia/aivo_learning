@@ -1,0 +1,32 @@
+{
+  "manifestDigest": "sha256:6b566355a9c4df6d19904642bc7f63276347ebb0e2668dc86041f6064e987031",
+  "mode": "qualification",
+  "packAssetProvenance": {
+    "cross_tenant_isolation": "fixture",
+    "kt_calibration": "fixture",
+    "policy_ope_support": "fixture",
+    "retrieval_quality": "fixture"
+  },
+  "receiptVerification": {
+    "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "issues": [],
+    "receiptDigest": "sha256:7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71",
+    "receiptKind": "training-receipt",
+    "status": "PASS"
+  },
+  "runBindingDigest": "sha256:d98a5c9a3a4fa04774c9994f049c021426813f358d9af05d9e41124336719a41",
+  "runId": "cc34-corroborated-image-attempt",
+  "runtimeDescriptor": {
+    "cudaAvailable": false,
+    "device": "cpu",
+    "imageDigestSource": "corroborated:env+operator-asserted",
+    "kind": "oci-image"
+  },
+  "startBlockers": [
+    "pack-assets-fixture:cross_tenant_isolation",
+    "pack-assets-fixture:kt_calibration",
+    "pack-assets-fixture:policy_ope_support",
+    "pack-assets-fixture:retrieval_quality",
+    "runtime:no-cuda-device"
+  ]
+}

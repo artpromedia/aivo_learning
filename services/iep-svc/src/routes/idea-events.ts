@@ -30,6 +30,7 @@ import { spedIdeaEvents, spedIepPlans, type Database } from "@aivo/db";
 import type { IdeaEvent } from "@aivo/iep-contracts";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
+import { authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { evaluateTimeline } from "../domain/compliance/timeline.js";
@@ -79,10 +80,9 @@ export function registerIdeaEventRoutes(app: FastifyInstance, db: Database): voi
       const { learnerId } = req.params as { learnerId: string };
       const body = req.body as { eventType: string; occurredAt: string; note?: string; planId?: string };
 
-      const access = await requireStaffOnLearner(db, claims, learnerId, "iep_idea_event_create", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow || !access.learner) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "timeline.record", { learnerId: learnerId });
+      if (!access) return;
+      if (!access.learner) return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: "IEP_CAPABILITY_REQUIRED" });
       const learner = access.learner;
       if (!learner.schoolId) {
         return reply.status(400).send({ error: "Learner has no school assignment; an IDEA event requires one.", code: "no_school_assignment" });

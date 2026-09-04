@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "common-pile-comma-v0.1-training-dataset",
+  "version": "comma-v0.1-2025-06-06",
+  "level": "document",
+  "title": "Comma v0.1 training dataset (common-pile/comma_v0.1_training_dataset) — consolidated 'filtered' Common Pile mixture with per-source up/down-weighting used to train Comma v0.1-1T/2T; contains cccc (91.4B effective tokens), github_archive, stackv2 and other families excluded above — NOT admissible as a whole",
+  "authority": {
+    "name": "Common Pile (r-three / EleutherAI and collaborators; Hugging Face organisation common-pile)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Original authors/publishers per item",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://huggingface.co/common-pile",
+  "assetUrl": "https://huggingface.co/datasets/common-pile/comma_v0.1_training_dataset",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:05Z",
+    "httpStatus": 200,
+    "finalUrl": "https://huggingface.co/datasets/common-pile/comma_v0.1_training_dataset/raw/main/README.md",
+    "contentSha256": "d6460380f9d8cb851105a59e09570d8ddc1d31ca1802537df16f458ee81f2866",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/d6460380f9d8cb851105a59e09570d8ddc1d31ca1802537df16f458ee81f2866",
+      "sha256": "d6460380f9d8cb851105a59e09570d8ddc1d31ca1802537df16f458ee81f2866"
+    },
+    "contentLength": 5454,
+    "mediaType": "text/plain; charset=utf-8",
+    "etag": "\"534f9c945ec787f1b797b39d0012f352e8123e57\""
+  },
+  "licence": {
+    "identifier": "unknown",
+    "url": "https://huggingface.co/datasets/common-pile/comma_v0.1_training_dataset/raw/main/README.md",
+    "snapshot": {
+      "sha256": "d6460380f9d8cb851105a59e09570d8ddc1d31ca1802537df16f458ee81f2866",
+      "retrievedAtUtc": "2026-09-01T23:09:05Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/d6460380f9d8cb851105a59e09570d8ddc1d31ca1802537df16f458ee81f2866",
+        "sha256": "d6460380f9d8cb851105a59e09570d8ddc1d31ca1802537df16f458ee81f2866"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://huggingface.co/robots.txt",
+      "snapshotSha256": "045c12bc2b5f1820752a5c149d2c96030ecfb8f32c42dd034cead715be277193",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; huggingface.co robots.txt retrieved: no User-agent * disallow covers /datasets/common-pile/*; dataset files are served through the HF Hub API/`datasets` library under the HF Terms of Service (retrieved); rate limits per HF Hub policy; DELETION/REVOCATION POSTURE (evidenced): (1) aggregator route — family README License Issues: \"If you believe you have found an instance of incorrect licensing in this dataset, please start a discussion on this repository\" (GitHub r-three/common-pile discussions; cp-readme-<family>) — a reporting route with NO stated removal commitment, SLA or propagation to the *_filtered / Comma datasets; (2) host route — Hugging Face Terms of Service (cp-hf-tos): \"We comply with the Digital Millennium Copyright Act Policy\" (complaints to the HF DMCA contact; address withheld from evidence) and \"We may remove your Content at any time, at our sole discretion\" — a rights-holder takedown route, not a data-subject route; (3) origin-level opt-out/takedown — per family — see the family cards (UNEVIDENCED unless a family card names a retrieved origin page); (4) licence layer: identifier unresolved — no revocation semantics can be stated; (5) personal data — paper §4.1 (cp-arxiv-html): regex PII redaction of e-mail addresses, phone numbers and IP addresses only; no per-person removal route is stated; (6) AIVO-side capability — per-document licence field in metadata is stated by 12 of the 30 family READMEs (the others state none) — item identification must come from record metadata at acquisition; a card revoke propagates per TRAINING_SOURCE_CARD.md §6; origin re-derivation, never the HF mirror, is the rights basis"
+    },
+    "name": "Mixture of per-family licences; no dataset-level licence stated in the README front matter; volume: paper Table 4 filtered total 233,817,169 docs / 1838.3 GB (before mixing weights); HF size_categories:100M<n<1B"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "present",
+    "note": "inherits ubuntu_irc/github_archive/caselaw/regulations personal data"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Per-item rights rest on aggregator metadata: README 'License Issues' section: license laundering and inaccurate metadata can cause us to erroneously assign the incorrect license to some documents. Original-source lineage must be re-established at origin (source URL / id in each record's metadata) before any item enters a manifest; the wrapper never overrides item licences",
+      "status": "unresolved",
+      "scope": "every item (aggregator-attributed licence)"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T01:54:04Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "privacy.personal_data_present",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "parentSourceId": "common-pile-v0.1",
+  "parentVersion": "v0.1-2025-06-06"
+}

@@ -316,4 +316,226 @@ export const WRITING_PRODUCTION_ITEMS: readonly Item[] = [
       "choice_grid",
     ),
   },
+
+  // ---- Sprint 12: high-school depth (grades 9-12, CCSS Writing HS) ----
+  // Grade 9
+  {
+    id: "writing.9.w.1.precise-claim",
+    skillId: "ccss-writing.9.W.1",
+    variants: [
+      {
+        id: "writing.9.w.1.precise-claim@1.0.0",
+        itemId: "writing.9.w.1.precise-claim",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "For an argument essay on school start times, which thesis states a precise, defensible claim?",
+          choices: [
+            "School start times are an interesting topic that affects many people.",
+            "Our district should shift high-school start times to 8:30 a.m., because later starts improve adolescent sleep and attendance.",
+            "Everyone knows schools start far too early.",
+            "This essay will discuss the issue of school start times.",
+          ],
+          correctAnswer:
+            "Our district should shift high-school start times to 8:30 a.m., because later starts improve adolescent sleep and attendance.",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "writing.9.w.2.explanatory-structure",
+    skillId: "ccss-writing.9.W.2",
+    variants: [
+      {
+        id: "writing.9.w.2.explanatory-structure@1.0.0",
+        itemId: "writing.9.w.2.explanatory-structure",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "A student is drafting an explanatory essay on how three renewable energy sources generate electricity. Which organizational plan best fits the task?",
+          choices: [
+            "A section for each energy source explaining its generation process, followed by a comparison of the three",
+            "A chronological narrative of the student's visit to a local power plant",
+            "An argument ranking the sources from best to worst, ending with a call to action",
+            "A single long paragraph mixing details about all three sources in the order they come to mind",
+          ],
+          correctAnswer:
+            "A section for each energy source explaining its generation process, followed by a comparison of the three",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+
+  // Grade 10
+  {
+    id: "writing.10.w.5.contrast-transition",
+    skillId: "ccss-writing.10.W.5",
+    variants: [
+      {
+        id: "writing.10.w.5.contrast-transition@1.0.0",
+        itemId: "writing.10.w.5.contrast-transition",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "Draft: 'Recycling programs reduce landfill waste. Curbside pickup makes participation easy. Many residents still throw recyclables in the trash.' Which revision of the final sentence best signals its contrast with the first two?",
+          choices: [
+            "Even so, many residents still throw recyclables in the trash.",
+            "Similarly, many residents still throw recyclables in the trash.",
+            "As a result, many residents still throw recyclables in the trash.",
+            "First, many residents still throw recyclables in the trash.",
+          ],
+          correctAnswer: "Even so, many residents still throw recyclables in the trash.",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "writing.10.w.7.narrow-research-question",
+    skillId: "ccss-writing.10.W.7",
+    variants: [
+      {
+        id: "writing.10.w.7.narrow-research-question@1.0.0",
+        itemId: "writing.10.w.7.narrow-research-question",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "A student's working research question is 'What is the history of medicine?' Which revision narrows it enough for a two-week research project?",
+          choices: [
+            "How did the introduction of penicillin change the treatment of bacterial infections in the decade after World War II?",
+            "What is the history of medicine around the world?",
+            "Why has medicine been important to people throughout history?",
+            "What are all the diseases that humans have ever faced?",
+          ],
+          correctAnswer:
+            "How did the introduction of penicillin change the treatment of bacterial infections in the decade after World War II?",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+
+  // Grade 11
+  {
+    id: "writing.11.w.5.revise-concision",
+    skillId: "ccss-writing.11.W.5",
+    variants: [
+      {
+        id: "writing.11.w.5.revise-concision@1.0.0",
+        itemId: "writing.11.w.5.revise-concision",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "Which revision best tightens this sentence without changing its meaning: 'Due to the fact that the committee was in disagreement about the budget, a decision was not able to be reached at this point in time.'",
+          choices: [
+            "Because the committee disagreed about the budget, it could not reach a decision.",
+            "The committee, being in disagreement about the budget at this point in time, was unable to arrive at a decision.",
+            "A decision was not reached due to the fact of budget disagreement by the committee.",
+            "The committee argued about many different things and never decided anything at all.",
+          ],
+          correctAnswer: "Because the committee disagreed about the budget, it could not reach a decision.",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "writing.11.w.1.counterclaim-rebuttal",
+    skillId: "ccss-writing.11.W.1",
+    variants: [
+      {
+        id: "writing.11.w.1.counterclaim-rebuttal@1.0.0",
+        itemId: "writing.11.w.1.counterclaim-rebuttal",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "An essay supporting a nighttime e-scooter curfew must address the counterclaim that curfews strand late-shift workers. Which response treats the counterclaim most fairly while still advancing the argument?",
+          choices: [
+            "Acknowledge the burden on late-shift workers and propose a commuter exemption, while showing that most late-night injuries involve recreational riders",
+            "Dismiss the counterclaim on the grounds that people who ride scooters at night are simply irresponsible",
+            "Omit the counterclaim entirely so readers are never exposed to the opposing view",
+            "Concede the entire counterclaim and withdraw the thesis to avoid controversy",
+          ],
+          correctAnswer:
+            "Acknowledge the burden on late-shift workers and propose a commuter exemption, while showing that most late-night injuries involve recreational riders",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+
+  // Grade 12
+  {
+    id: "writing.12.w.8.source-authority",
+    skillId: "ccss-writing.12.W.8",
+    variants: [
+      {
+        id: "writing.12.w.8.source-authority@1.0.0",
+        itemId: "writing.12.w.8.source-authority",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "For a policy paper on microplastics in drinking water, which source carries the most authority for establishing current contamination levels?",
+          choices: [
+            "A peer-reviewed study published this year in an environmental-science journal",
+            "A national newspaper's opinion column arguing for stricter water regulation",
+            "A water-filter manufacturer's white paper on contamination risks",
+            "A widely shared social-media infographic summarizing news headlines",
+          ],
+          correctAnswer: "A peer-reviewed study published this year in an environmental-science journal",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "writing.12.w.8.paraphrase-citation",
+    skillId: "ccss-writing.12.W.8",
+    variants: [
+      {
+        id: "writing.12.w.8.paraphrase-citation@1.0.0",
+        itemId: "writing.12.w.8.paraphrase-citation",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "A source states: 'Urban tree canopies can lower summer surface temperatures by up to 12 degrees Celsius.' Which use of this material in a research paper avoids plagiarism?",
+          choices: [
+            "Paraphrasing it as 'shade from city trees can cut summer surface temperatures by as much as 12 degrees' and citing the source",
+            "Copying the sentence word for word without quotation marks or a citation",
+            "Using it without citation because everyone already knows trees cool cities",
+            "Changing 'lower' to 'reduce' so the sentence counts as original and needs no citation",
+          ],
+          correctAnswer:
+            "Paraphrasing it as 'shade from city trees can cut summer surface temperatures by as much as 12 degrees' and citing the source",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
 ];

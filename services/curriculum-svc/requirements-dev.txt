@@ -10,3 +10,6 @@ anyio>=4.14.2
 # httpx2 (the service itself pins no httpx variant), so the test-client
 # dependency lives here, not in requirements.txt.
 httpx2>=2.5.0
+# Contract-parity and crosswalk golden tests validate against the shared JSON Schemas
+# (tests/test_authority_contract_parity.py, tests/test_crosswalks_golden.py).
+jsonschema>=4.20

@@ -40,16 +40,25 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // server-authoritative runner the parent onboarding flow uses; only the
     // identity source and the completion landing differ.
     baseline: { mobileScreen: "baseline", component: "LearnerBaseline" },
-    calm: { mobileScreen: "calm", component: "Calm" },
+    calm: { mobileScreen: "calm", component: "Calm", queryKeys: ["tool", "from"] },
+    // /learner/homework stays the CAPTURE/intake surface (design handoff D10):
+    // the merged "My work" feed links to it, it never replaced it.
     homework: { mobileScreen: "homework", component: "Homework" },
     // Guided homework-session surface (web /learner/homework/[assignmentId],
     // HomeworkSessionClient). The assignment-SPECIFIC session screen consumes
     // the assignmentId — never the generic intake with the id dropped.
     "homework/[assignmentId]": { mobileScreen: "homework-session", component: "HomeworkSession" },
-    // Classroom Sync (ADR 0044): unified external-classwork feed + item
-    // detail. The item screen consumes the itemId — a specific classwork link
-    // never lands on the generic feed.
-    classwork: { mobileScreen: "classwork", component: "Classwork" },
+    // "My work" (design handoff D10, board 4b): synced classwork, AIVO
+    // homework and teacher quizzes merged into ONE feed, the registry's
+    // learner tab 3. Same reads as web WorkFeedClient via the shared
+    // lib/api/learner-work module.
+    work: { mobileScreen: "work", component: "LearnerMyWork" },
+    // Classroom Sync (ADR 0044) + D10 merge: web /learner/classwork now
+    // REDIRECTS to /learner/work, so the parity row keeps old deep links
+    // alive by resolving to the merged feed. The item detail is unchanged:
+    // the item screen consumes the itemId — a specific classwork link never
+    // lands on the generic feed.
+    classwork: { mobileScreen: "work", component: "LearnerMyWork" },
     "classwork/[itemId]": { mobileScreen: "classwork-item", component: "ClassworkItem" },
     // Keep-It-Fresh delayed retrieval (MOBILE-PARITY-01, LEARNER-RETENTION-03,
     // web /learner/review/[checkId]). The check-SPECIFIC screen consumes the
@@ -60,11 +69,16 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // by consuming intent.params.id.
     quizzes: { mobileScreen: "quizzes", component: "Quizzes" },
     rewards: { mobileScreen: "rewards", component: "Rewards" },
-    settings: { mobileScreen: "settings", component: "Settings" },
+    // My Learning Setup (design handoff D4, board 3a): the learner's own
+    // preference surface. Web /learner/settings now redirects to
+    // /learner/setup, so BOTH rows resolve to the dedicated native screen and
+    // old settings deep links survive the move.
+    setup: { mobileScreen: "setup", component: "LearnerSetup" },
+    settings: { mobileScreen: "setup", component: "LearnerSetup" },
     "special-needs": { mobileScreen: "special-needs", component: "SpecialNeeds" },
     // ?mode=homework re-enters the tutor stage in homework mode; the query is
     // preserved in the intent and consumed by TutorStage.
-    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode"] },
+    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode", "holidayItem"] },
     // Tutor discovery (Aivo redesign W1 §7.3). ?all=1 is the always-open
     // full-catalog view — the query travels in the intent and Tutors uses it
     // to bypass the profile-gated collapse, exactly like the web route.
@@ -90,6 +104,17 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // family plan switch). ?learnerId preselects the learner whose plan is
     // managed and ?plan preselects the target plan — both consumed by Billing.
     "billing/upgrade": { mobileScreen: "billing", component: "Billing", queryKeys: ["learnerId", "plan"] },
+    // Household billing center (web /parent/billing, design 04): one row per
+    // learner subscription with the server-computed positions and the
+    // additional learner discount. The mobile Billing screen renders the SAME
+    // canonical subscription state (the household summary is server-
+    // authoritative for both surfaces); ?learnerId preselects the learner.
+    billing: { mobileScreen: "billing", component: "Billing", queryKeys: ["learnerId"] },
+    // Add-another-learner journey (web /parent/billing/add-learner, design
+    // 03). Mobile lands on the Billing screen: paid-plan purchases on mobile
+    // ride the STORE rails (never Stripe checkout), so the web journey's
+    // quote/consent steps have no mobile twin by design.
+    "billing/add-learner": { mobileScreen: "billing", component: "Billing", queryKeys: ["learnerId"] },
     // Post-checkout Stripe redirect landing — mobile returns to the same billing
     // screen, which reflects the updated plan once the webhook activates it.
     "billing/success": { mobileScreen: "billing", component: "Billing", queryKeys: ["learnerId", "plan"] },
@@ -124,6 +149,14 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // Real parent gradebook tab (P-16): teacher-graded assignment rows via the
     // shared gradebook read model — not the lesson-run history.
     "learners/[learnerId]/gradebook": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "gradebook" },
+    // Syllabus-sync S4/S5: the parent holiday plan lives on the curriculum
+    // tab natively (the hub card + plan controls render there) — subview
+    // "holiday" is the distinct entry LearnerDetail aliases into that tab.
+    "learners/[learnerId]/holiday": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "holiday" },
+    // Planning assistant (WS14): the native twin is the inline
+    // HolidayAssistantSection on the same curriculum tab — no separate
+    // screen, so the assistant route aliases into the holiday subview.
+    "learners/[learnerId]/holiday/assistant": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "holiday-assistant" },
     // Homework history tab; ?run opens the exact lesson-run when supplied.
     "learners/[learnerId]/homework": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "homework", queryKeys: ["run"] },
     // Classroom Sync (ADR 0044): read-only classwork mirror for the parent.
@@ -216,6 +249,13 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "classroom-sync": { mobileScreen: "classroom-sync", component: "TeacherClassroomSync" },
     gradebook: { mobileScreen: "gradebook", component: "TeacherGradebook" },
     iep: { mobileScreen: "iep", component: "TeacherIep" },
+    // Classroom implementation (design handoff 2026-09, Surface F): the
+    // teacher's priority inbox and the per-learner class-context view, both
+    // composed over the canonical teacher projection. The learner view
+    // consumes intent.params.learnerId, so a link to one learner opens THAT
+    // learner, never the generic inbox.
+    implementation: { mobileScreen: "implementation", component: "TeacherImplementation" },
+    "implementation/[learnerId]": { mobileScreen: "implementation", component: "TeacherImplementation" },
     "learners/provision": { mobileScreen: "provision", component: "ProvisionLearner" },
     messages: { mobileScreen: "messages", component: "Messages" },
     quizzes: { mobileScreen: "quizzes", component: "TeacherQuizzes" },
@@ -230,6 +270,12 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "students/[learnerId]/adaptive": { mobileScreen: "adaptive", component: "BrainInsights" },
     "students/[learnerId]/work": { mobileScreen: "learner-work", component: "LearnerWork" },
     syllabus: { mobileScreen: "syllabus", component: "TeacherSyllabus" },
+    // Planning assistant (WS14): the native twin is the inline
+    // TeacherAssistantSection at the top of the syllabus screen.
+    "syllabus/assistant": { mobileScreen: "syllabus", component: "TeacherSyllabus", subview: "assistant" },
+    // Syllabus-sync S3: the will-teach preview renders as a TeacherSyllabus
+    // section natively (same reads, same resolver truth).
+    "will-teach": { mobileScreen: "syllabus", component: "TeacherSyllabus", subview: "willteach" },
   },
   therapist: {
     "": { mobileScreen: "home", component: "TherapistHome" },

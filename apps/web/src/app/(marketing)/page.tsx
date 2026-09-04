@@ -14,6 +14,7 @@ import { WedgeSection } from "@/components/marketing/home/WedgeSection";
 import { EvidenceTrustSection } from "@/components/marketing/home/EvidenceTrustSection";
 import { ChoosePathSection } from "@/components/marketing/home/ChoosePathSection";
 import { FinalCtaSection } from "@/components/marketing/home/FinalCtaSection";
+import { HomepageAppDownload } from "@/components/marketing/app-download/HomepageAppDownload";
 
 /**
  * Marketing homepage — eight sections, fixed order.
@@ -79,7 +80,7 @@ export default async function HomePage() {
       <WedgeSection />
       <EvidenceTrustSection />
       <ChoosePathSection />
-      <FinalCtaSection />
+      <FinalCtaSection appDownload={<HomepageAppDownload />} />
     </>
   );
 }

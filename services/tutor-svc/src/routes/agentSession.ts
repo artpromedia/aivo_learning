@@ -14,12 +14,12 @@
 import type { FastifyInstance } from "fastify";
 import { and, asc, desc, eq, gt, or, sql } from "drizzle-orm";
 import {
-  gradebookEntries,
   tutorSessions,
   tutorDecisionTraces,
   tutorSessionEvidence,
   tutorMemories,
   tutorAgentOutcomes,
+  tutorLearningPlans,
 } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { internalServiceHeaders } from "@aivo/security";
@@ -39,6 +39,8 @@ import { executeWriteTool, type WriteToolDeps } from "../agent/write-tools.js";
 import { executeRememberTool, type MemoryDeps } from "../agent/memory.js";
 import { getTutorDefinition } from "../modes/registry.js";
 import { getTutorAgentProfile } from "../agent/profiles.js";
+import { getPedagogyPack } from "../agent/pedagogy/registry.js";
+import { renderPedagogyContext } from "../agent/pedagogy-context.js";
 import { resolveTutorAgentGate } from "../agent/tutor-controls.js";
 import {
   admitByLifecycle,
@@ -69,6 +71,7 @@ import { getActiveCurriculumFocus } from "./curriculum.js";
 import {
   fetchCurriculumContext,
   isAuthoritativeCurriculumContext,
+  legacyUploadsFallbackEnabled,
   toCurriculumFocus,
 } from "../lib/curriculum-context.js";
 import { TUTOR_SKU_TO_KEY } from "./chat.js";
@@ -323,14 +326,21 @@ async function defaultComposeParentNote(
 
 const RECOMMENDATION_SVC_URL = process.env.RECOMMENDATION_SVC_URL ?? "http://localhost:3066";
 
-function clamp01(n: number): number {
-  return Math.max(0, Math.min(1, n));
-}
-
-/** Drizzle-backed write-tool deps (S11). */
+/** Drizzle-backed write-tool deps (S11).
+ *
+ *  CC-07 follow-up (NEW-TUTOR-AGENT-MODEL-WRITES-GRADEBOOK): the former
+ *  supplemental-mastery dep that UPDATEd gradebook_entries.mastery_score
+ *  from the model's delta is deleted. The model's signal is persisted on the
+ *  tutor_session_evidence row ONLY — `tutor_session_evidence.mastery_delta`
+ *  now holds the PROPOSED delta (status `proposed`) and no code path applies
+ *  it. Official mastery moves only through learning-svc / mastery-svc
+ *  server-verified grading or a human decision. */
 export function makeWriteToolDeps(db: any): WriteToolDeps {
   return {
     async insertEvidence(row) {
+      if (row.status !== "proposed") {
+        throw new Error(`evidence row status must be "proposed" (got ${String(row.status)})`);
+      }
       await db.insert(tutorSessionEvidence).values({
         tenantId: row.tenantId,
         sessionId: row.sessionId,
@@ -338,28 +348,9 @@ export function makeWriteToolDeps(db: any): WriteToolDeps {
         skillId: row.skillId,
         kind: row.kind,
         note: row.note,
-        masteryDelta: row.masteryDelta,
+        // Column semantics: the model's PROPOSED delta. Never applied.
+        masteryDelta: row.proposedMasteryDelta,
       });
-    },
-    async applySupplementalMastery(input) {
-      // Supplemental means it NUDGES an existing assessment; it never
-      // creates baseline truth. No gradebook row → evidence only.
-      const [entry] = await db
-        .select()
-        .from(gradebookEntries)
-        .where(
-          and(
-            eq(gradebookEntries.tenantId, input.tenantId),
-            eq(gradebookEntries.learnerId, input.learnerId),
-            eq(gradebookEntries.skill, input.skillId),
-          ),
-        );
-      if (!entry) return;
-      const next = clamp01((Number(entry.masteryScore) || 0) + input.delta);
-      await db
-        .update(gradebookEntries)
-        .set({ masteryScore: next, updatedAt: new Date() })
-        .where(eq(gradebookEntries.id, entry.id));
     },
     async proposeRecommendation(input) {
       // ADR 0011: /propose requires a verified SERVICE identity — the
@@ -512,13 +503,23 @@ export function registerAgentSessionRoutes(
       (async (learnerId: string, subject: string) => {
         // Shared-resolver first (assignment-backed precedence), legacy
         // weekly-focus upload only when the resolver has nothing
-        // authoritative — same adoption as chat/homework sessions.
+        // authoritative AND the WS4 legacy-fallback flag is still on —
+        // same adoption as chat/homework sessions.
         try {
           const context = await fetchCurriculumContext(learnerId, subject);
           if (context && isAuthoritativeCurriculumContext(context)) {
             return toCurriculumFocus(context);
           }
-          return await getActiveCurriculumFocus(db, learnerId, subject);
+          if (!legacyUploadsFallbackEnabled()) return null;
+          const focus = await getActiveCurriculumFocus(db, learnerId, subject);
+          if (focus) {
+            logger.info("tutor_legacy_curriculum_focus_used", {
+              learnerId,
+              subject,
+              surface: "agent_session_open",
+            });
+          }
+          return focus;
         } catch {
           return null;
         }
@@ -767,10 +768,47 @@ export function registerAgentSessionRoutes(
     const authedLearner = await loadAuthorizedLearner(db, request, reply, learnerId);
     if (!authedLearner) return;
 
+    // 14-Tutor program: bind the tutor's versioned pedagogy pack and the
+    // session's active learning plan (when one exists) into the turn
+    // context. Best-effort — a missing pack/plan never blocks the turn,
+    // and richer context never widens the guard chain.
+    const contextBlocks: string[] = [];
+    try {
+      const [sessionRow] = await db
+        .select()
+        .from(tutorSessions)
+        .where(eq(tutorSessions.id, sessionId));
+      const state = (sessionRow?.agentState ?? null) as AgentSessionState | null;
+      const pack = state ? getPedagogyPack(state.tutorKey) : undefined;
+      if (pack) {
+        const [planRow] = await db
+          .select()
+          .from(tutorLearningPlans)
+          .where(eq(tutorLearningPlans.sessionId, sessionId))
+          .orderBy(desc(tutorLearningPlans.planVersion))
+          .limit(1);
+        const plan = (planRow?.document ?? null) as {
+          misconceptionHypotheses: never[];
+          representationLadder: never[];
+          objective: never;
+        } | null;
+        const gradeBand =
+          typeof (sessionRow?.brainContext as Record<string, unknown> | null)?.grade_band ===
+          "string"
+            ? ((sessionRow!.brainContext as Record<string, unknown>).grade_band as string)
+            : undefined;
+        const block = renderPedagogyContext({ pack, gradeBand, plan });
+        if (block) contextBlocks.push(block);
+      }
+    } catch {
+      // context enrichment is never load-bearing
+    }
+
     const result = await orchestrator.runTurn({
       sessionId,
       learnerId,
       observation,
+      contextBlocks,
       getDefinition: getTutorDefinition,
       // Envelope bindings: which profile/policy/prompt versions decided
       // this turn, persisted on every decision trace.

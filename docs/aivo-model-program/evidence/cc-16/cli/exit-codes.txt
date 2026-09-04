@@ -1,0 +1,3 @@
+python ml/scripts/source_cards.py --json validate docs/aivo-model-program/evidence/cc-16/source-cards/ → exit=0
+python ml/scripts/source_cards.py validate --strict docs/aivo-model-program/evidence/cc-16/source-cards/ → exit=0
+node scripts/ci/check-no-large-weights.mjs --quiet → exit=0

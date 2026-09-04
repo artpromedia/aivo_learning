@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ph-deped-k-to-12-basic-education-curriculum",
+  "version": "k-to-12-2013",
+  "level": "collection",
+  "title": "DepEd 'K to 12 Basic Education Curriculum' page (deped.gov.ph/k-to-12/about/k-to-12-basic-education-curriculum/) — HTTP 403 (WAF); legacy framework (RA 10533, 2013) still governing grades not yet transitioned to MATATAG",
+  "authority": {
+    "name": "Department of Education, Republic of the Philippines (DepEd)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Government of the Republic of the Philippines — Department of Education",
+  "jurisdictionPath": [
+    "PH"
+  ],
+  "language": "en-PH",
+  "additionalLanguages": [
+    "fil"
+  ],
+  "sourceUrl": "https://www.deped.gov.ph/k-to-12/about/k-to-12-basic-education-curriculum/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:48:15Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.deped.gov.ph/k-to-12/about/k-to-12-basic-education-curriculum/",
+    "contentSha256": "37072c21a71e73745921e2a391d95be0ef9677389af243853a5456969b8aa78f",
+    "contentLength": 345,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/ph-deped-k12-curriculum",
+      "sha256": "37072c21a71e73745921e2a391d95be0ef9677389af243853a5456969b8aa78f"
+    },
+    "etag": "\"6a8d0faf-159\"",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Not retrievable (HTTP 403); Republic Act 8293 (IP Code) §176.1 (text from lawphil.net mirror; officialgazette.gov.ph blocked by a Cloudflare challenge): 'No copyright shall subsist in any work of the Government of the Philippines. However, prior approval ",
+    "url": "https://www.deped.gov.ph/privacy-policy/",
+    "snapshot": {
+      "sha256": "37072c21a71e73745921e2a391d95be0ef9677389af243853a5456969b8aa78f",
+      "retrievedAtUtc": "2026-09-01T23:48:16Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/ph-deped-privacy",
+        "sha256": "37072c21a71e73745921e2a391d95be0ef9677389af243853a5456969b8aa78f"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.deped.gov.ph/robots.txt",
+      "snapshotSha256": "37072c21a71e73745921e2a391d95be0ef9677389af243853a5456969b8aa78f",
+      "note": "robots.txt HTTP 403"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Curriculum guides (CGs) and MELCs not retrieved",
+      "status": "unresolved",
+      "scope": "all documents"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.model_training_unclear",
+      "licence.noncommercial",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

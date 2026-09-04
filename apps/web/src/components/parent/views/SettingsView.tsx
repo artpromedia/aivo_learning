@@ -37,7 +37,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { PaymentFailed } from "@/components/states/Banners";
 import { ConfirmDialog } from "@/components/states/ConfirmDialog";
-import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { LanguagePreferencesPanel } from "@/components/i18n/LanguagePreferencesPanel";
 import { useParentLearners } from "../ParentLearnerContext";
 import { PadDepositsPanel } from "../PadDepositsPanel";
 import { FocusAddonCard } from "../FocusAddonCard";
@@ -225,13 +225,10 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
           </div>
         </Modal>
         <div className="my-5 h-px bg-subtle" />
-        <div className="mb-3.5 font-heading text-[15px] font-bold text-ink">{t("langRegionTitle")}</div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <div className="mb-1.5 text-xs font-bold text-muted-faint">{t("language")}</div>
-            <LanguageSwitcher />
-          </div>
-        </div>
+        {/* The full three-scope panel (interface / notification / content), each row saving
+            on select — and the family-language card, which renders itself only when the
+            preferences payload carries the server-computed guardianship capability. */}
+        <LanguagePreferencesPanel />
       </Panel>
 
       <FamilyOverviewCard />
@@ -595,6 +592,22 @@ function BillingTab({ tenantId, name, learnerId }: { tenantId: string; name: str
       {view === "overview" && (
         <>
           <BillingOverview b={b} planInfo={planInfo} planLabel={planLabel} name={name} go={setView} tenantId={tenantId} reloadBilling={billing.reload} />
+          {/* Household billing center — the per-learner subscription table
+              (one row per learner, positions + the additional learner
+              discount). Lives on its own page; this card is the way in. */}
+          <Link
+            href="/parent/billing"
+            className="flex items-center justify-between rounded-card border border-subtle bg-card p-[22px] shadow-card transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none"
+          >
+            <span>
+              <span className="block font-heading text-base font-bold text-ink">Household billing center</span>
+              <span className="mt-0.5 block text-[13px] text-muted">
+                One row per learner subscription — each learner keeps their own plan, and additional
+                learners earn an automatic discount.
+              </span>
+            </span>
+            <ArrowRight className="size-[18px] shrink-0 text-primary" aria-hidden />
+          </Link>
           {/* AIVO Focus add-on — per-learner, separate from the plan card
               above; purchase/cancel never touches the base plan. */}
           {learnerId && <FocusAddonCard learnerId={learnerId} tenantId={tenantId} />}
@@ -885,7 +898,11 @@ function ManagePlan({ b, tenantId, back, learnerId, goCancel, onPlanChanged }: {
               <div className="font-heading text-base font-bold text-ink">{p.name}</div>
               <div className="mt-1.5 font-heading text-[26px] font-bold text-ink">${p.pricePerMonth}<span className="text-[13px] font-semibold text-muted">{t("perMo")}</span></div>
               {p.trialDays > 0 && !hasLiveSubscription && (
-                <div className="mt-1 text-[11.5px] font-bold text-sky-700">{p.trialDays}-day free trial — card required, not charged until the trial ends</div>
+                <div className="mt-1 text-[11.5px] font-bold text-sky-700">
+                  {p.requiresPaymentMethodForTrial
+                    ? `${p.trialDays}-day free trial — card required, not charged until the trial ends`
+                    : `${p.trialDays}-day free trial — no card required`}
+                </div>
               )}
               <ul className="mb-4 mt-3 flex flex-col gap-1.5">
                 {p.features.map((f) => (

@@ -1,0 +1,73 @@
+{
+ "mission": "CC-20",
+ "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+ "generatedAtUtc": "2026-09-02T02:30:22Z",
+ "graphVersionSeen": "cag-f75e67554498d8f4",
+ "existingAuthoritiesUsed": [
+  "za-dbe (Siyavula CAPS alignment)",
+  "de-kmk / Länder (Klexikon, Serlo, de.wikibooks — coordination only)",
+  "fr-men (Vikidia, fr.wikibooks)",
+  "us-ed (US federal works, federal context)",
+  "ca-cmec (OGL-Canada framework)",
+  "gb-eng-dfe (BBC Bitesize England content)",
+  "in-ncert (StoryWeaver — India, national context)"
+ ],
+ "note": "The CC-12 graph is a CURRICULUM authority graph; open publishers, foundations and dataset maintainers are not authorities and are carded with authority.kind from the CC-11 closed list. The gaps below are jurisdiction/entity codes this mission needed for jurisdictionPath and coverage attribution.",
+ "proposedAuthorities": [
+  {
+   "proposedId": "eu-commission",
+   "displayName": "European Commission (EU-owned content, CC BY 4.0 reuse decision)",
+   "authorityType": "coordination",
+   "jurisdictionPath": [
+    "EU"
+   ],
+   "parentAuthorityId": null,
+   "languages": [
+    "en",
+    "fr",
+    "de"
+   ],
+   "selectable": false,
+   "reason": "jurisdictionPath [\"EU\"] used on eu-commission-reuse-cc-by-4; no EU/supranational entry exists in the graph countries",
+   "evidence": "eu-legal-notice retrieved (commission.europa.eu/legal-notice_en)"
+  },
+  {
+   "proposedId": "global-non-curriculum",
+   "displayName": "Global / non-curriculum publisher context (placeholder jurisdiction GLOBAL)",
+   "authorityType": "platform",
+   "jurisdictionPath": [
+    "GLOBAL"
+   ],
+   "parentAuthorityId": null,
+   "languages": [
+    "en"
+   ],
+   "selectable": false,
+   "reason": "jurisdictionPath [\"GLOBAL\"] used for global-digital-library and geogebra-materials whose publisher jurisdiction is not evidenced on the fetched pages",
+   "evidence": "gdl-p2-1, geogebra-license retrieved without a governing-law statement"
+  },
+  {
+   "proposedId": "ca-federal-open-government",
+   "displayName": "Government of Canada — Open Government (OGL-Canada 2.0 framework, non-curricular)",
+   "authorityType": "federal_context",
+   "jurisdictionPath": [
+    "CA"
+   ],
+   "parentAuthorityId": null,
+   "languages": [
+    "en-CA",
+    "fr-CA"
+   ],
+   "selectable": false,
+   "reason": "CA has only ca-cmec (coordination) and provinces; the federal licence framework has no non-selectable federal context row like us-ed",
+   "evidence": "ogl-ca-2 retrieved"
+  }
+ ],
+ "vocabularyGapsReportedToCC11": [
+  "licence.identifier lacks ODC-By-1.0 (FineWeb/C4/Dolma wrappers) — recorded as custom-terms",
+  "licence.identifier lacks Open Parliament Licence (uk_hansard) — recorded as custom-terms",
+  "licence.identifier lacks CC-BY-SA-3.0 as a Wikimedia legacy per-post version marker (present in vocabulary, but per-item version splitting has no field)",
+  "authority.kind lacks a government/legislature/supranational kind — research_institution used as CC-13 did",
+  "PD-class termsEffectiveFrom semantics (R4): public-domain cards have no licensor terms date; CC-13 and CC-20 carry the Project Gutenberg Release Date from the retrieved bibliographic record (the date PG began offering the item under the PG License; collections carry the latest member Release Date) so the CC-11 terms-window check can run — CC-11 should either bless this convention for identifier public-domain or make termsEffectiveFrom optional-with-basis for it; if CC-11 rules that no window may be recorded, these cards fall to HOLD via terms.no_effective_from (never an HTTP header)"
+ ]
+}

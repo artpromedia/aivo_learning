@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
 import { AcceptInviteView } from "@/components/invite/AcceptInviteView";
+import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
+import { AuthAppPrompt } from "@/components/auth/AuthAppPrompt";
 import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
 import { InviteAccept } from "@/components/auth/clerk/InviteAccept";
 
@@ -32,13 +34,30 @@ export default async function AcceptInvitePage({
     // the identity match server-side; mismatch offers sign-out/switch-account
     // and NEVER mutates the invitation.
     return (
-      <main className="auth-stage min-h-screen px-4 py-10 sm:py-16">
+      <main className="auth-stage min-h-screen px-4 py-6 sm:py-10">
+        {/* This route lives OUTSIDE the (auth) group, so it mounts the auth-zone language
+            control itself. A change re-renders in place; the invitation token in the path
+            and the session both survive. */}
+        <div className="mx-auto flex w-full max-w-[1040px] justify-end pb-4">
+          <AuthLanguageControl />
+        </div>
         <AuthScreenShell>
           <InviteAccept token={token} currentEmail={session.email ?? null} />
         </AuthScreenShell>
+        {/* Same one-time auth-zone module the (auth) layout mounts, mirrored here
+            because this route sits outside the group. */}
+        <AuthAppPrompt />
       </main>
     );
   }
 
-  return <AcceptInviteView token={token} currentEmail={session.email ?? null} />;
+  return (
+    <div>
+      {/* Flow row, not an overlay — same rationale as accept-invite's InviteGate. */}
+      <div className="flex justify-end px-4 pt-4">
+        <AuthLanguageControl />
+      </div>
+      <AcceptInviteView token={token} currentEmail={session.email ?? null} />
+    </div>
+  );
 }

@@ -11,7 +11,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   RANKER_VERSION,
-  loadTrainedRanker,
+  RETIRED_LEGACY_WEIGHTS_ENV,
   rankInShadow,
   shadowEvaluationSummary,
   type RankableCandidate,
@@ -143,86 +143,76 @@ describe("shadowEvaluationSummary", () => {
   });
 });
 
-describe("trained aivo-policy artifact consumption (MTO Phase 9 — still shadow-only)", () => {
-  const artifact = JSON.stringify({
+describe("the MTO Phase 9 env injection is RETIRED (CC-33 review F13): unsigned weights never score", () => {
+  // The old route: unsigned, unpinned, unversioned weights straight from
+  // AIVO_POLICY_RANKER_WEIGHTS_JSON. It is ignored now — the only learned
+  // route is the content-addressed export verified by loadShadowArtifact.
+  const legacy = JSON.stringify({
     kind: "aivo-policy-linear-ranker",
     version: "aivo-policy-ranker/1.0.0+abc123def456",
     weights: { informativeness: 2.0, recency: -1.0, fallback: -0.5, barriers: -0.25, mastery: 0 },
     featureNames: ["barriers", "fallback", "informativeness", "mastery", "recency"],
   });
   const cleanup = () => {
-    delete process.env.AIVO_POLICY_RANKER_WEIGHTS_JSON;
+    delete process.env[RETIRED_LEGACY_WEIGHTS_ENV];
     delete process.env.AIVO_POLICY_RANKER;
   };
 
-  it("uses the trained weights and reports the artifact version", () => {
-    process.env.AIVO_POLICY_RANKER_WEIGHTS_JSON = artifact;
+  it("a value under the retired variable leaves the seam on the heuristic prior", () => {
+    process.env[RETIRED_LEGACY_WEIGHTS_ENV] = legacy;
     try {
       const result = rankInShadow(
         [cand("skill-a"), cand("skill-b")],
         "skill-b",
         { masteryBySkill: new Map([["skill-a", 0.5], ["skill-b", 0.95]]) },
       );
-      assert.equal(result.rankerVersion, "aivo-policy-ranker/1.0.0+abc123def456");
-      // informativeness(0.5)=1 × w=2 ⇒ skill-a outranks skill-b.
-      assert.equal(result.shadowSelected, "skill-a");
-      assert.equal(result.agreesWithProduction, false);
-      const top = result.scores[0]!;
-      assert.equal(top.components.informativeness, 2);
-    } finally {
-      cleanup();
-    }
-  });
-
-  it("kill switch AIVO_POLICY_RANKER=off falls back to the heuristic", () => {
-    process.env.AIVO_POLICY_RANKER_WEIGHTS_JSON = artifact;
-    process.env.AIVO_POLICY_RANKER = "off";
-    try {
-      const result = rankInShadow([cand("skill-a")], "skill-a", {
-        masteryBySkill: new Map([["skill-a", 0.5]]),
-      });
       assert.equal(result.rankerVersion, RANKER_VERSION);
+      assert.equal(result.rankerSource, "heuristic");
+      assert.equal(result.artifactSha256, null);
+      assert.equal(result.artifactRefusal, "artifact-not-configured");
+      // Heuristic components only — no injected weight is visible anywhere.
+      for (const score of result.scores) {
+        assert.ok(!("feature:informativeness" in score.components));
+      }
     } finally {
       cleanup();
     }
   });
 
-  it("refuses unknown feature names in the artifact (fail-safe to heuristic)", () => {
-    process.env.AIVO_POLICY_RANKER_WEIGHTS_JSON = JSON.stringify({
-      kind: "aivo-policy-linear-ranker",
-      version: "v",
-      weights: { informativeness: 1, iep_status: 5 },
-      featureNames: [],
+  it("the retired variable is not read for scoring: a poisoned value changes nothing", () => {
+    const baseline = rankInShadow([cand("skill-a"), cand("skill-b")], "skill-a", {
+      masteryBySkill: new Map([["skill-a", 0.5], ["skill-b", 0.9]]),
     });
-    try {
-      const result = rankInShadow([cand("skill-a")], "skill-a", {
-        masteryBySkill: new Map([["skill-a", 0.5]]),
-      });
-      assert.equal(result.rankerVersion, RANKER_VERSION);
-    } finally {
-      cleanup();
-    }
-  });
-
-  it("refuses malformed or wrong-kind JSON (fail-safe to heuristic)", () => {
-    for (const bad of ["not json", JSON.stringify({ kind: "other", version: "v", weights: {} })]) {
-      process.env.AIVO_POLICY_RANKER_WEIGHTS_JSON = bad;
+    for (const injected of ["not json", legacy, JSON.stringify({ kind: "other", weights: { iep_status: 5 } })]) {
+      process.env[RETIRED_LEGACY_WEIGHTS_ENV] = injected;
       try {
-        assert.equal(loadTrainedRanker(), null);
+        const result = rankInShadow([cand("skill-a"), cand("skill-b")], "skill-a", {
+          masteryBySkill: new Map([["skill-a", 0.5], ["skill-b", 0.9]]),
+        });
+        assert.deepEqual(result, baseline);
       } finally {
         cleanup();
       }
     }
   });
 
-  it("abstains on no usable signal exactly like the heuristic (no invented ranking)", () => {
-    process.env.AIVO_POLICY_RANKER_WEIGHTS_JSON = artifact;
+  it("the kill switch still governs the heuristic-only seam identically", () => {
+    process.env[RETIRED_LEGACY_WEIGHTS_ENV] = legacy;
+    process.env.AIVO_POLICY_RANKER = "off";
     try {
-      const result = rankInShadow([cand("skill-a"), cand("skill-b")], "skill-a", {});
-      assert.equal(result.shadowSelected, null);
-      assert.equal(result.abstainReason, "no-usable-features");
+      const result = rankInShadow([cand("skill-a")], "skill-a", {
+        masteryBySkill: new Map([["skill-a", 0.5]]),
+      });
+      assert.equal(result.rankerVersion, RANKER_VERSION);
+      assert.equal(result.rankerSource, "heuristic");
     } finally {
       cleanup();
     }
+  });
+
+  it("no export of the seam loads or scores the retired weights", async () => {
+    const mod = await import("../src/services/shadow-ranker.js");
+    assert.ok(!("loadTrainedRanker" in mod));
+    assert.ok(!("LEGACY_WEIGHTS_ENV" in mod));
   });
 });

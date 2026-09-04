@@ -1,0 +1,46 @@
+{
+  "note": "structural PASS proves the bytes load with sockets disabled and no code executed; the transformers load of a REAL candidate must run on the Pod (BLOCKED_REAL_ENV where transformers is absent)",
+  "outcome": "BLOCKED_REAL_ENV",
+  "snapshotDir": "<snapshot-root>/Acme/TinyLlama/dddddddddddddddddddddddddddddddddddddddd",
+  "structural": {
+    "details": {
+      "architectures": [
+        "LlamaForCausalLM"
+      ],
+      "modelType": "llama",
+      "shards": 2,
+      "tensorsLoaded": 18
+    },
+    "error": null,
+    "loader": "structural",
+    "networkProbe": "refused",
+    "outcome": "PASS",
+    "remoteCodeAllowed": false,
+    "socketsDisabled": true,
+    "steps": [
+      "network:refused",
+      "config:llama",
+      "tokenizer:tokenizers:10-tokens",
+      "weights:safetensors:18-tensors:2-shards",
+      "manifest:verified:9-files"
+    ],
+    "versions": {
+      "safetensors": "0.8.0",
+      "tokenizers": "0.23.1",
+      "torch": "2.14.0+cpu"
+    }
+  },
+  "transformers": {
+    "details": {},
+    "error": "transformers not installed; offline load cannot be verified here",
+    "loader": "transformers",
+    "networkProbe": "refused",
+    "outcome": "BLOCKED_REAL_ENV",
+    "remoteCodeAllowed": false,
+    "socketsDisabled": true,
+    "steps": [
+      "network:refused"
+    ],
+    "versions": {}
+  }
+}

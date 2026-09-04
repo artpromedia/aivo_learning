@@ -5,25 +5,37 @@
  * or whatever had been written to SecureStore, and a parent who had chosen Spanish on the web
  * had no way to see or change that choice here. This section is the mobile half of the same
  * account-scoped record the web writes — three user scopes, plus the family cascade for
- * guardians and a per-learner list showing which children carry their own language.
+ * guardians (offered only when the server-computed capability says so) and the actionable
+ * RTL restart flow.
  *
- * Two behaviours are contractual rather than cosmetic:
+ * Behaviours that are contractual rather than cosmetic:
  *
  *   • **A server change applies to the running app immediately.** No "restart to see this",
- *     except for the one case the OS genuinely requires — the native RTL flip, which is
- *     surfaced as its own explained, actionable prompt rather than a silent half-applied
- *     layout.
- *   • **Every touch target is at least 44×44** and every row states its status in WORDS, not
- *     colour alone.
+ *     except the one case the OS genuinely requires — the native RTL flip, which is now an
+ *     ACTIONABLE prompt (components/RestartPrompt) plus a discoverable reminder banner, never
+ *     inert text.
+ *   • **Every touch target is at least 44×44** and every row states its status in WORDS —
+ *     including the new per-row disabled reasons (`disabledReason` → `language.status.*`).
+ *   • **Exactly one announcement per change**: the polite "Saved" line (in the NEW language,
+ *     because the app already switched) on success, the assertive error box (in the OLD
+ *     language, because the app did not switch) on failure. No toasts.
+ *   • **Scope isolation**: each row writes only its own field; nothing here can touch
+ *     another scope.
  */
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { Card } from "@mobile/components/ui";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { useAccountLocale } from "@mobile/useAccountLocale";
-import type { SupportedLocale } from "@aivo/i18n-contract";
+import { publicLocaleOptions, type LocaleOption, type SupportedLocale } from "@aivo/i18n-contract";
 import type { UserLocaleField } from "@/lib/api/locale";
+import { LanguageSheet, PreAuthLanguageControl } from "@mobile/components/LanguageSheet";
+import {
+  RestartPrompt,
+  clearStaleRestartPending,
+  restartNeededFor,
+} from "@mobile/components/RestartPrompt";
 
 /** Minimum accessible target, per WCAG 2.2 AA. Applied to every row and button below. */
 const TAP = 44;
@@ -50,33 +62,49 @@ const ERROR_CODES = new Set([
 
 export function LanguageSettings({
   userId,
-  /** True for a guardian — only they see the family learning language action. */
-  canSetFamilyLanguage = false,
   /** Opens the family cascade flow. Absent = the action is not offered. */
   onOpenFamilyLanguage,
   /** Mirrors the chosen locale into SecureStore. */
   cacheLocale,
 }: {
   userId?: string | null;
-  canSetFamilyLanguage?: boolean;
   onOpenFamilyLanguage?: (locale: SupportedLocale) => void;
   cacheLocale?: (locale: SupportedLocale) => Promise<void>;
 }) {
   const t = useTranslations("language");
-  const { locale: activeLocale, setLocale, dir, needsRestart } = useLocale();
-  const account = useAccountLocale({ userId, setLocale, cacheLocale });
-  const [expanded, setExpanded] = React.useState<UserLocaleField | null>(null);
+  const { locale: activeLocale, setLocale, needsRestart } = useLocale();
+  const account = useAccountLocale({ userId, setLocale, activeLocale, cacheLocale });
+  const [openSheet, setOpenSheet] = React.useState<UserLocaleField | null>(null);
+  const [restartOpen, setRestartOpen] = React.useState(false);
 
-  const options = account.data?.options ?? [];
+  // Rows exist BEFORE the account answers and can never be empty: the bundled
+  // registry is the floor, the authenticated payload overlays it.
+  const options: readonly LocaleOption[] = account.data?.options?.length
+    ? account.data.options
+    : publicLocaleOptions(activeLocale);
   const nameOf = (locale: string | null | undefined) =>
     options.find((o) => o.tag === locale)?.nativeName ?? locale ?? "";
   const currentName = nameOf(account.data?.effective.uiLocale ?? activeLocale);
+
+  // The pending-direction reminder self-heals: once the native layout matches
+  // the active locale again (the restart happened), clear the stale flag.
+  React.useEffect(() => {
+    if (!needsRestart) void clearStaleRestartPending();
+  }, [needsRestart]);
 
   const errorText = account.errorCode
     ? t(`error.${ERROR_CODES.has(account.errorCode) ? account.errorCode : "UNKNOWN"}`, {
         locale: currentName,
       })
     : null;
+
+  const commitOption = async (field: UserLocaleField, option: LocaleOption) => {
+    setOpenSheet(null);
+    const flips = field === "uiLocale" && restartNeededFor(option.tag);
+    const ok = await account.save(field, option.tag);
+    // Prompt only after the preference is PERSISTED (server first, cache after).
+    if (ok && flips) setRestartOpen(true);
+  };
 
   return (
     <Card style={{ marginTop: 14 }}>
@@ -90,11 +118,18 @@ export function LanguageSettings({
         </View>
       ) : null}
 
-      {/* Signed out: the device cache is the only store available, and the section says so
-          rather than implying the choice will follow the person to another device. */}
+      {/* Signed out / account unreachable: the device cache is the only store
+          available — say so, and still offer a WORKING interface-language
+          control (the same anonymous picker the pre-auth surfaces mount). */}
       {!account.loading && !account.data ? (
         <View style={s.note} accessibilityRole="text">
           <Text style={s.noteText}>{t("prefs.signedOutNote")}</Text>
+          <View style={s.noteControl}>
+            <PreAuthLanguageControl
+              testIdPrefix="settings-device-language"
+              testID="settings-device-language-trigger"
+            />
+          </View>
         </View>
       ) : null}
 
@@ -103,7 +138,7 @@ export function LanguageSettings({
             const raw = account.data!.preferences[row.field] as SupportedLocale | null;
             const saving = account.savingField === row.field;
             const saved = account.savedField === row.field;
-            const open = expanded === row.field;
+            const open = openSheet === row.field;
             const shownValue = raw
               ? nameOf(raw)
               : row.nullable
@@ -118,8 +153,9 @@ export function LanguageSettings({
                   // what this row holds before opening it.
                   accessibilityLabel={`${t(`prefs.${row.labelKey}`)}. ${shownValue}`}
                   accessibilityHint={t(`prefs.${row.helpKey}`)}
-                  onPress={() => setExpanded(open ? null : row.field)}
+                  onPress={() => setOpenSheet(open ? null : row.field)}
                   style={s.row}
+                  testID={`language-row-${row.field}`}
                 >
                   <View style={s.rowText}>
                     <Text style={s.rowTitle}>{t(`prefs.${row.labelKey}`)}</Text>
@@ -136,7 +172,9 @@ export function LanguageSettings({
                   </View>
                 </Pressable>
 
-                {/* Status in WORDS, never colour alone. */}
+                {/* Status in WORDS, never colour alone. ONE polite announcement
+                    per completed change — in the new language, because the app
+                    has already switched. */}
                 {saved ? (
                   <Text style={s.savedText} accessibilityLiveRegion="polite">
                     {t("prefs.saved")}
@@ -145,62 +183,26 @@ export function LanguageSettings({
                   <Text style={s.hintText}>{t("prefs.followsInterface")}</Text>
                 ) : null}
 
-                {open ? (
-                  <ScrollView style={s.picker} nestedScrollEnabled>
-                    {row.nullable ? (
-                      <Pressable
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected: raw === null }}
-                        onPress={() => {
-                          void account.save(row.field, null);
-                          setExpanded(null);
-                        }}
-                        style={[s.option, raw === null && s.optionSelected]}
-                      >
-                        <Text style={s.optionName}>{t("prefs.useInterface")}</Text>
-                      </Pressable>
-                    ) : null}
-                    {options.map((option) => {
-                      const selected = option.tag === raw;
-                      return (
-                        <Pressable
-                          key={option.tag}
-                          accessibilityRole="radio"
-                          accessibilityState={{ selected, disabled: !option.enabledForOrg }}
-                          disabled={!option.enabledForOrg}
-                          onPress={() => {
-                            void account.save(row.field, option.tag);
-                            setExpanded(null);
-                          }}
-                          style={[
-                            s.option,
-                            selected && s.optionSelected,
-                            !option.enabledForOrg && s.optionDisabled,
-                          ]}
-                        >
-                          <View style={{ flex: 1 }}>
-                            {/* Native name is primary and never localized. No flags. */}
-                            <Text style={s.optionName}>{option.nativeName}</Text>
-                            <Text style={s.optionMeta}>
-                              {option.displayName} · {option.tag}
-                            </Text>
-                          </View>
-                          <Text style={s.optionStatus}>
-                            {selected
-                              ? t("switcher.current")
-                              : !option.enabledForOrg
-                                ? t("status.unavailableForOrg")
-                                : option.readiness === "certified"
-                                  ? t("status.certified")
-                                  : option.readiness === "lessons_only"
-                                    ? t("status.lessonsOnly")
-                                    : t("status.beingAdded")}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </ScrollView>
-                ) : null}
+                <LanguageSheet
+                  visible={open}
+                  onClose={() => setOpenSheet(null)}
+                  currentLocale={raw}
+                  options={options}
+                  onSelect={(option) => void commitOption(row.field, option)}
+                  title={t(`prefs.${row.labelKey}`)}
+                  followInterfaceRow={
+                    row.nullable
+                      ? {
+                          selected: raw === null,
+                          onSelect: () => {
+                            setOpenSheet(null);
+                            void account.save(row.field, null);
+                          },
+                        }
+                      : null
+                  }
+                  testIdPrefix={`language-sheet-${row.field}`}
+                />
               </View>
             );
           })
@@ -221,8 +223,9 @@ export function LanguageSettings({
 
       {/* The family learning language is its own action with its own verb — choosing what
           language a child is TAUGHT in is a different decision from choosing the language of
-          your own menus, and one control doing both is how the two get confused. */}
-      {canSetFamilyLanguage && account.data && onOpenFamilyLanguage ? (
+          your own menus. Offered ONLY on the server-computed guardianship capability
+          (absent capabilities = deny), never on a client role string. */}
+      {account.capabilities.canManageFamilyLanguage && account.data && onOpenFamilyLanguage ? (
         <View style={s.familyBlock}>
           <Text style={s.rowTitle}>{t("family.title")}</Text>
           <Text style={s.rowSub}>{t("family.help")}</Text>
@@ -230,6 +233,7 @@ export function LanguageSettings({
             accessibilityRole="button"
             onPress={() => onOpenFamilyLanguage(account.data!.effective.uiLocale)}
             style={s.primaryButton}
+            testID="family-language-action"
           >
             <Text style={s.primaryButtonText}>{t("family.action")}</Text>
           </Pressable>
@@ -237,17 +241,25 @@ export function LanguageSettings({
       ) : null}
 
       {/* The one case a restart is genuinely unavoidable: React Native applies the native RTL
-          flip only on relaunch. Explained and actionable, in the language just chosen — never
-          a silent half-applied layout, and never an untranslated "Restart required". */}
-      {needsRestart ? (
-        <View style={s.restartBox} accessibilityLiveRegion="polite">
+          flip only on relaunch. The prompt is ACTIONABLE (components/RestartPrompt); until the
+          direction matches, this discoverable reminder re-offers it. The UI meanwhile keeps
+          rendering in the CURRENT direction — that is exactly what laterNote says. */}
+      {needsRestart && !restartOpen ? (
+        <View style={s.restartBox} testID="restart-reminder">
           <Text style={s.restartTitle}>{t("restart.title", { locale: currentName })}</Text>
-          <Text style={s.restartBody}>{t("restart.body", { locale: currentName })}</Text>
-          <Text style={s.restartHint} accessibilityRole="text">
-            {dir === "rtl" ? t("restart.action") : t("restart.later")}
-          </Text>
+          <Text style={s.restartBody}>{t("restart.laterNote")}</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setRestartOpen(true)}
+            style={s.restartButton}
+            testID="restart-reoffer"
+          >
+            <Text style={s.restartButtonText}>{t("restart.now")}</Text>
+          </Pressable>
         </View>
       ) : null}
+
+      <RestartPrompt visible={restartOpen} onDismiss={() => setRestartOpen(false)} />
     </Card>
   );
 }
@@ -265,30 +277,13 @@ const s = StyleSheet.create({
   },
   rowSpaced: { borderTopWidth: 1, borderTopColor: C.border, marginTop: 4, paddingTop: 4 },
   rowText: { flex: 1, minWidth: 0 },
+  // flex-end is LOGICAL in React Native — it mirrors under RTL.
   rowValue: { minWidth: 96, alignItems: "flex-end" },
   rowTitle: { fontWeight: "800", fontSize: 14, color: C.ink },
   rowSub: { fontSize: 12.2, color: C.muted, marginTop: 2, lineHeight: 16 },
-  valueText: { fontWeight: "700", fontSize: 13.5, color: C.primary, textAlign: "right" },
+  valueText: { fontWeight: "700", fontSize: 13.5, color: C.primary },
   savedText: { fontSize: 12, fontWeight: "700", color: C.successInk, marginTop: 2 },
   hintText: { fontSize: 12, color: C.muted, marginTop: 2 },
-  picker: { maxHeight: 260, marginTop: 6 },
-  option: {
-    minHeight: TAP,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    borderColor: C.border,
-    marginBottom: 8,
-  },
-  optionSelected: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
-  optionDisabled: { opacity: 0.6, borderStyle: "dashed" },
-  optionName: { fontWeight: "800", fontSize: 14.5, color: C.ink },
-  optionMeta: { fontSize: 12, color: C.muted, marginTop: 1, writingDirection: "ltr" },
-  optionStatus: { fontSize: 11.5, fontWeight: "700", color: C.muted, maxWidth: 120, textAlign: "right" },
   note: {
     borderWidth: 1,
     borderColor: C.border,
@@ -297,6 +292,7 @@ const s = StyleSheet.create({
     marginBottom: 12,
   },
   noteText: { fontSize: 13, color: C.slateMuted, lineHeight: 18 },
+  noteControl: { marginTop: 10, alignItems: "flex-start" },
   errorBox: {
     marginTop: 12,
     borderWidth: 1,
@@ -329,7 +325,8 @@ const s = StyleSheet.create({
   },
   restartTitle: { fontWeight: "800", fontSize: 14.5, color: C.ink },
   restartBody: { fontSize: 13, color: C.slateMuted, marginTop: 4, lineHeight: 18 },
-  restartHint: { fontWeight: "700", fontSize: 13, color: C.primary, marginTop: 8, minHeight: 22 },
+  restartButton: { minHeight: TAP, justifyContent: "center", marginTop: 6 },
+  restartButtonText: { fontWeight: "800", fontSize: 13.5, color: C.primary },
 });
 
 export default LanguageSettings;

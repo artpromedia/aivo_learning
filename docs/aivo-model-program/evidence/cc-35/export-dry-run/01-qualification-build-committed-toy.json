@@ -1,0 +1,47 @@
+{
+  "bundleDigest": null,
+  "bundleDir": null,
+  "command": "build",
+  "exportReceipt": {
+    "artifactDigest": null,
+    "blocked": [
+      "receipt:verification-key-unavailable"
+    ],
+    "builder": {
+      "id": "ml/scripts/export_bundle.py",
+      "version": "1"
+    },
+    "bundleDigest": null,
+    "bundleDir": null,
+    "codeSha": "e0803bb93e7351adee808c3a1db3a6d5076fd19a",
+    "containerDigest": "not-recorded:bare-host-run",
+    "finishedAt": "2026-09-02T20:48:54Z",
+    "invocationId": "1f402f34db90437995362a896ba271f3",
+    "issues": [
+      "scorecard-not-passing:FAIL",
+      "scorecard-mode-not-qualification:toy-harness-proof",
+      "receipt-not-verifiable-here: qualification export needs the receipt key"
+    ],
+    "kind": "bundle-export-receipt/1",
+    "mode": "qualification",
+    "outcome": "refused",
+    "proofLimitations": [],
+    "receiptDigest": null,
+    "registrableStages": [],
+    "runDir": "artifacts/aivo-educore-v0.1.0",
+    "scorecardDigest": null,
+    "signature": null,
+    "signatureStatus": "BLOCKED_REAL_ENV",
+    "startedAt": "2026-09-02T20:48:54Z"
+  },
+  "issues": [
+    "scorecard-not-passing:FAIL",
+    "scorecard-mode-not-qualification:toy-harness-proof",
+    "receipt-not-verifiable-here: qualification export needs the receipt key"
+  ],
+  "operatorCommand": "export AIVO_TRAINING_RECEIPT_KEY_V<N>=\u2026 on the export host and re-run `python ml/scripts/export_bundle.py build \u2026` so the receipt verifies and the bundle is signed",
+  "outcome": "refused",
+  "proofLimitations": [],
+  "registrableStages": null,
+  "signingKeyHeld": false
+}
