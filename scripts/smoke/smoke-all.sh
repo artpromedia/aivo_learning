@@ -122,6 +122,36 @@ for name in "${CANDIDATES[@]}"; do
   prereqs="$(jq -r --arg n "${name}" \
     '.components[]|select(.name==$n)|(.deployPrerequisites // [])|map("\(.kind)/\(.name)")|join(" ")' \
     "${COMPONENTS_JSON}")"
+  smoke_mode="$(jq -r --arg n "${name}" '.components[]|select(.name==$n)|.smokeMode // empty' "${COMPONENTS_JSON}")"
+
+  # smokeMode=netpol-deny: the service's NetworkPolicy admits a CLOSED caller
+  # set and this probe pod is deliberately not in it (values-*-model-serving-svc
+  # header: no test pod may ever carry a caller label). The REQUIRED check
+  # INVERTS: any HTTP answer proves the fail-closed ingress leaks. Actual
+  # health is certified by the deploy gate — the readiness probe on the
+  # namespaced health route gates `rollout status`, so an unhealthy gateway
+  # can never have reached this step. curl 6 (no DNS = no Service) still
+  # distinguishes a deploy HOLD on missing prerequisites from a proven deny.
+  if [ "${smoke_mode}" = "netpol-deny" ]; then
+    # No public route to probe (ingressHost null); external mode has nothing to prove.
+    [ -n "${BASE_URL}" ] && continue
+    [ -n "${k8s}" ] || { REQUIRED_FAIL+=("${name}: no k8sDeployment for in-cluster URL"); continue; }
+    url="http://${k8s}.${NAMESPACE}.svc.cluster.local:${port}${health}"
+    curl_rc=0
+    code="$(curl -sS --max-time "${TIMEOUT}" -o /dev/null -w '%{http_code}' "${url}" 2>/dev/null)" || curl_rc=$?
+    [ "${curl_rc}" -eq 0 ] || code="000"
+    if [ "${curl_rc}" -eq 6 ] && [ -n "${prereqs}" ]; then
+      HELD+=("${name}: ${url} has no Service (component held on ${prereqs})")
+      echo "HELD ${name} -> ${url} [no Service — deploy held on ${prereqs}]" >&2
+    elif [ "${code}" = "000" ]; then
+      PASSED+=("${name}")
+      echo "PASS ${name} netpol-closed ingress -> ${url} [no route from unauthorized pod, as required]"
+    else
+      REQUIRED_FAIL+=("${name}: netpol-deny expected NO answer from ${url} but got HTTP ${code} — the closed caller set leaks")
+      echo "FAIL ${name} netpol-deny -> ${url} [${code}] (an unauthorized pod could connect)" >&2
+    fi
+    continue
+  fi
 
   if [ -n "${BASE_URL}" ]; then
     url="${BASE_URL%/}${health}"

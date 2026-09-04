@@ -624,7 +624,8 @@
         "SERVICE_NAME": "model-serving-svc"
       },
       "port": 3000,
-      "health": "/health",
+      "health": "/api/model-serving/health",
+      "smokeMode": "netpol-deny",
       "deploy": "helm",
       "helmChart": "infra/helm/aivo-service",
       "k8sDeployment": "model-serving-svc",

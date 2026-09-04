@@ -101,6 +101,11 @@
         "buildArgs": { "type": "object" },
         "port": { "type": ["integer", "null"] },
         "health": { "type": ["string", "null"] },
+        "smokeMode": {
+          "type": "string",
+          "enum": ["netpol-deny"],
+          "description": "netpol-deny: in-cluster smoke must PROVE the closed-caller NetworkPolicy blocks it (any HTTP answer fails); health is certified by the readiness probe gating rollout."
+        },
         "deploy": {
           "type": "string",
           "enum": ["helm", "kustomize-web", "kustomize-overlay", "eas"]
