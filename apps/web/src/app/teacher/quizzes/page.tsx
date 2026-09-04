@@ -50,6 +50,9 @@ export default function TeacherQuizzesPage() {
   }, []);
   const [deleteFor, setDeleteFor] = React.useState<TeacherQuiz | null>(null);
   const [deletedBanner, setDeletedBanner] = React.useState<string | null>(null);
+  // Monotonic ticket: every delete success asks for ONE heading-focus pass,
+  // performed by the effect below — never by a timer (see there).
+  const [headingFocusTicket, setHeadingFocusTicket] = React.useState(0);
   const headingRef = React.useRef<HTMLHeadingElement>(null);
   const bannerTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -57,16 +60,25 @@ export default function TeacherQuizzesPage() {
   // on THIS page or one carried over from the workspace page (F1).
   const showDeletedBanner = React.useCallback((quizTitle: string) => {
     setDeletedBanner(quizTitle);
-    // Deferred: when called from the delete dialog's success handler the
-    // page (this heading included) is still `inert` under the open overlay,
-    // so a synchronous focus() is silently ignored — and the trap's own
-    // close-time restore would then land on the opener inside the row the
-    // reload is about to remove. After the frame the dialog has unmounted
-    // and inertness is released, so the heading focus sticks.
-    requestAnimationFrame(() => headingRef.current?.focus());
+    setHeadingFocusTicket((n) => n + 1);
     if (bannerTimer.current) clearTimeout(bannerTimer.current);
     bannerTimer.current = setTimeout(() => setDeletedBanner(null), 5000);
   }, []);
+  // Heading focus is COMMIT-ORDERED, not timer-ordered. The delete dialog's
+  // success handler runs in a promise continuation, so React commits the
+  // dialog's unmount in a later task; a requestAnimationFrame scheduled from
+  // that handler could fire BEFORE that commit, while this heading was still
+  // `inert` under the overlay — the focus() was silently swallowed, the
+  // focus trap then restored focus to the row's menu button, and the reload
+  // removed that row, collapsing focus to <body> (E2E run 2242, AC-03/05).
+  // A passive effect cannot lose that race: React runs the unmounting
+  // dialog's trap cleanup (inertness released, focus restored to the opener)
+  // before this effect in the same commit, so the heading focus is always
+  // the last move and always lands.
+  React.useEffect(() => {
+    if (headingFocusTicket === 0) return;
+    headingRef.current?.focus();
+  }, [headingFocusTicket]);
   React.useEffect(() => {
     try {
       const carried = sessionStorage.getItem(QUIZ_DELETED_BANNER_KEY);

@@ -356,9 +356,13 @@ test.describe("honest states without family-svc (no stubs)", () => {
     ).toBeVisible();
     // family-svc unreachable → the area root is UNAVAILABLE (5xx/network split,
     // never denied) with its id-addressed retry — asserted by state, not copy.
+    // Budget: this is the shard's FIRST hit of the BFF catch-all route, which a
+    // cold dev server compiles on demand (~12s in CI after the page's own
+    // ~17s compile — run 2242's shard 8 saw 16.8s); the default 15s expect
+    // window started before that compile and the honest state arrived late.
     await expect(
       page.getByTestId("teacher-quizzes-root-unavailable"),
-    ).toHaveAttribute("data-state", "unavailable");
+    ).toHaveAttribute("data-state", "unavailable", { timeout: 45_000 });
     await expect(page.getByTestId("teacher-quizzes-retry")).toBeVisible();
 
     // The create WRITE fails honestly: the dialog re-gates to save-failed with
