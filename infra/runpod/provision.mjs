@@ -171,6 +171,10 @@ function printPlan(state, missing) {
 
 async function applyMissing(state, missing) {
   const created = [];
+  // Private registry (e.g. GHCR): the credential is created once in the
+  // RunPod console (Settings → Container Registry Auth); only its id rides
+  // here. Optional — omit for public images.
+  const registryAuthId = process.env.RUNPOD_REGISTRY_AUTH_ID;
 
   for (const spec of missing.volumes) {
     const volume = await api("POST", "/networkvolumes", {
@@ -198,6 +202,7 @@ async function applyMissing(state, missing) {
       networkVolumeId: volume?.id,
       ports: spec.ports,
       env: resolveEnv(spec.env),
+      ...(registryAuthId ? { containerRegistryAuthId: registryAuthId } : {}),
       ...(fleet.defaults.dataCenterIds?.length
         ? { dataCenterIds: fleet.defaults.dataCenterIds }
         : {}),
@@ -215,6 +220,7 @@ async function applyMissing(state, missing) {
         containerDiskInGb: spec.template.containerDiskInGb,
         env: resolveEnv(spec.template.env),
         isServerless: true,
+        ...(registryAuthId ? { containerRegistryAuthId: registryAuthId } : {}),
       });
       state.templates.set(templateName, template);
       created.push(`template ${templateName} → ${template.id}`);
