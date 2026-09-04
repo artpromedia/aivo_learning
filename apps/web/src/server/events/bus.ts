@@ -16,21 +16,35 @@ import {
 
 export type Subscriber = (db: Db, event: AivoEvent) => Promise<void> | void;
 
-const subscribers = new Map<EventName, Subscriber[]>();
+/**
+ * Bus state is process-wide (globalThis), NOT module-scoped: `next dev`
+ * can instantiate a fresh copy of this module per on-demand route
+ * compilation, and with the db/bootstrap singleton also process-wide the
+ * transport is only wired ONCE — a module-scoped bus in a later copy would
+ * publish with no transport (events never reach JetStream) and no
+ * subscribers. Same pattern as db/client.ts.
+ */
+interface BusState {
+  subscribers: Map<EventName, Subscriber[]>;
+  transport: EventTransport | null;
+}
+const state: BusState = ((globalThis as { __aivoWebBus?: BusState }).__aivoWebBus ??= {
+  subscribers: new Map(),
+  transport: null,
+});
 
 export function subscribe(type: EventName, handler: Subscriber): void {
-  const list = subscribers.get(type) ?? [];
+  const list = state.subscribers.get(type) ?? [];
   list.push(handler);
-  subscribers.set(type, list);
+  state.subscribers.set(type, list);
 }
 
 /** Active distributed transport, or null for in-process only (the default). */
-let transport: EventTransport | null = null;
 export function setTransport(t: EventTransport | null): void {
-  transport = t;
+  state.transport = t;
 }
 export function getActiveTransport(): EventTransport | null {
-  return transport;
+  return state.transport;
 }
 
 export interface PublishInput<T = Record<string, unknown>> {
@@ -47,7 +61,7 @@ export interface PublishInput<T = Record<string, unknown>> {
  * cross-instance redelivery shares one code path.
  */
 export async function dispatchLocal(db: Db, event: AivoEvent): Promise<void> {
-  for (const handler of subscribers.get(event.type) ?? []) {
+  for (const handler of state.subscribers.get(event.type) ?? []) {
     try {
       await handler(db, event);
     } catch (err) {
@@ -79,9 +93,9 @@ export async function publish<T extends Record<string, unknown>>(db: Db, input: 
   };
 
   // Best-effort mirror to the distributed transport (cross-instance fan-out). Never breaks publish.
-  if (transport) {
+  if (state.transport) {
     try {
-      await transport.publish(subjectFor(event.type), encodeEvent(event as AivoEvent));
+      await state.transport.publish(subjectFor(event.type), encodeEvent(event as AivoEvent));
     } catch (err) {
       console.error(`[events] transport publish for ${event.type} failed:`, err);
     }
@@ -97,7 +111,7 @@ export async function publish<T extends Record<string, unknown>>(db: Db, input: 
  * is shared) and does NOT re-publish (no loop). De-dupes by event id so at-least-once delivery is
  * idempotent for local handlers.
  */
-export async function bridgeFromTransport(db: Db, t: EventTransport | null = transport): Promise<void> {
+export async function bridgeFromTransport(db: Db, t: EventTransport | null = state.transport): Promise<void> {
   if (!t) return;
   const seen = new Set<string>();
   const remember = (id: string): boolean => {
@@ -117,5 +131,5 @@ export async function bridgeFromTransport(db: Db, t: EventTransport | null = tra
 
 /** Test/bootstrap helper — clear all subscribers (avoids cross-test bleed). */
 export function _resetSubscribers(): void {
-  subscribers.clear();
+  state.subscribers.clear();
 }

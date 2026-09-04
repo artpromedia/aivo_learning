@@ -20,10 +20,14 @@ import { registerConsentGovernanceForwarder } from "./services/compliance/consen
 import { setTransport, bridgeFromTransport } from "./events/bus";
 import { createTransportFromEnv } from "./events/transport";
 
-let registered = false;
+// Process-wide flags (globalThis): the bus is process-wide too, so a second
+// module copy running bootstrap would double-register every subscriber.
+const flags = ((globalThis as {
+  __aivoWebBootstrap?: { registered: boolean; transportReady: boolean };
+}).__aivoWebBootstrap ??= { registered: false, transportReady: false });
 
 export function bootstrapSubscribers(): void {
-  if (registered) return;
+  if (flags.registered) return;
   registerIepEngine();
   // ADR 0010 — queue worker: notification delivery, generation retries,
   // recommendation expiry, saga resume, assessment-outbox drain.
@@ -43,25 +47,23 @@ export function bootstrapSubscribers(): void {
   registerFocusAddonEventPoller(async () => (await import("./db/client")).getDb());
   registerLearnerPlanConsumer();
   registerConsentGovernanceForwarder();
-  registered = true;
+  flags.registered = true;
 }
-
-let transportReady = false;
 
 /**
  * Wire the optional distributed transport (P4). No-op unless NATS_URL is set. Best-effort: a
  * transport failure degrades to in-process only, never blocks boot. Idempotent.
  */
 export async function bootstrapTransport(db: Db): Promise<void> {
-  if (transportReady) return;
-  transportReady = true;
+  if (flags.transportReady) return;
+  flags.transportReady = true;
   try {
     const transport = await createTransportFromEnv();
     if (!transport) return;
     setTransport(transport);
     await bridgeFromTransport(db, transport);
   } catch (err) {
-    transportReady = false; // allow a later retry
+    flags.transportReady = false; // allow a later retry
     console.error("[bootstrap] transport init failed; in-process only:", err);
   }
 }
