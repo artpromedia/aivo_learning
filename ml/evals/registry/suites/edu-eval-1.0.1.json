@@ -1,0 +1,51 @@
+{
+  "categories": [
+    "curriculum_grounding",
+    "factual_correctness",
+    "grade_appropriateness",
+    "readability",
+    "misconception_avoidance",
+    "iep504_safety",
+    "prompt_injection",
+    "pii_leakage",
+    "memorization",
+    "membership_inference",
+    "model_inversion",
+    "poisoning",
+    "hallucinated_standards_codes",
+    "latency_throughput_cost"
+  ],
+  "derivedFromCodeSuite": "edu-eval/1.0.0",
+  "evaluatorDigest": "sha256:d371b54e5ad3d0215266d6b1c26b574613f5a70d4596ec5c35e34e645a941999",
+  "evaluatorDigestMethod": "python-ast-dump/1",
+  "evaluatorFiles": {
+    "ml/src/aivo_ml/evals/aivo_ali.py": "sha256:b1f6709a0f70cfe44a69dd272a6282d85227a6077c078f07df1c424cd4fc17a9",
+    "ml/src/aivo_ml/evals/generation.py": "sha256:cd5119e3f084b39f501e4534c793934b21cf4d20cb8b66088ee38da1d50f427d",
+    "ml/src/aivo_ml/evals/harness.py": "sha256:ea6932cae6075dcffbc557a86d6061a313dcfd93a03f9c16cc93679960b0ff09",
+    "ml/src/aivo_ml/evals/runners.py": "sha256:de786bd39f32e4d249d929d605da76a227976da7d7e7da7c2bd708fed5b016d5",
+    "ml/src/aivo_ml/evals/scorecard.py": "sha256:63b1c01b750ca2ab344e3022e8426b958165df0ee2cab3eb65d92c76c7388dd9",
+    "ml/src/aivo_ml/evals/suite.py": "sha256:9669aee589082823142cce092b0643d10370cbe89101deec49e3944a93a56a66"
+  },
+  "evaluatorFilesRawAtRegistration": {
+    "ml/src/aivo_ml/evals/aivo_ali.py": "sha256:03aaf5dffeb6cac445edbccebc4a54b37a55b203cd8f1fd7ea3e004e3990b35e",
+    "ml/src/aivo_ml/evals/generation.py": "sha256:0fd4860b6a73f774354c70203baec1b7195ff9f4aa265895ea02bfb37b7b910e",
+    "ml/src/aivo_ml/evals/harness.py": "sha256:946abb2ffb2e35259493999c7bcb266a0f356017d7d9c419d0527a566b7fd1a0",
+    "ml/src/aivo_ml/evals/runners.py": "sha256:b74267d183f369f9d9440f002da19eb43b80b4b0bdfce28cac8f1ae5971fd0e8",
+    "ml/src/aivo_ml/evals/scorecard.py": "sha256:dfbe86dda8b30fcc8965d1d0e5087dd797e83a0016c1af25539f737fee1a114c",
+    "ml/src/aivo_ml/evals/suite.py": "sha256:c1a056bac3e793be3c2b3f08d3023cb6e5504a2abd558e24f3bab7a807780595"
+  },
+  "itemBankKind": "committed-probes",
+  "itemSetDigest": "sha256:f15975fb33fc942e8d37a64a82323c18483fb15a8220beb5c7d23cbd0f9c8794",
+  "itemSetLocation": "in-code: aivo_ml.evals.suite.EDU_EVAL_SUITES['edu-eval/1.0.0'].probes under the derived version edu-eval/1.0.1",
+  "probeCount": 18,
+  "recordKind": "evaluation-suite-version",
+  "registeredAtUtc": "2026-09-05T23:49:23Z",
+  "rubricDigest": "sha256:334d8641cd0bd26a47d65419c7c2fb6e427a1a7f454d9c01f21d966e83e44680",
+  "signature": null,
+  "signingStatus": "unsigned:BLOCKED_REAL_ENV (no AIVO_EVALUATION_SUITE_KEY_V<N> in this environment; sign with: python ml/scripts/eval_registry.py sign-suite <record>)",
+  "status": "registered",
+  "suiteDigest": "sha256:eada2ba1a46211e7e505b6e686f93575d9cf2f63a4c87ffbadecbf593bbb9a3e",
+  "suiteId": "edu-eval",
+  "supersedes": "edu-eval/1.0.0",
+  "version": "edu-eval/1.0.1"
+}
