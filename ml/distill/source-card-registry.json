@@ -1,0 +1,137 @@
+{
+  "classificationsDigest": "sha256:82d639bc7019d6a6e6d18c59587ef2dd632abc3ab9f24bd0c24c4b38e4ec268e",
+  "registryVersion": "1.0.0",
+  "revisions": [
+    {
+      "card": {
+        "authority": {
+          "kind": "aivo_internal",
+          "name": "AIVO ML (governed distillation run)"
+        },
+        "automation": {
+          "discoveredBy": "CC-28",
+          "extractedAtUtc": "2026-09-05T02:19:52Z",
+          "extractor": "aivo-distill-teacher-gen/2",
+          "issues": [
+            "licence.attribution_required"
+          ],
+          "suggestedClassification": "TRAINING_CANDIDATE"
+        },
+        "cardContractVersion": "1.0.0",
+        "decisions": [
+          {
+            "cardDigest": "sha256:ddfdb64f125069ea39f807ec713b458806c1cffd4a29dc4cb6cb502bfdb6007c",
+            "classification": "TRAINING_CANDIDATE",
+            "decidedAtUtc": "2026-09-05T21:57:47Z",
+            "decidedBy": "patrick.ukata",
+            "decidedByRole": "legal-compliance",
+            "eventId": "scd-25ff09a89bdb48aba973ef908216c080",
+            "kind": "classify",
+            "rationale": "The system complies with legal standards",
+            "signature": {
+              "alg": "hmac-sha256",
+              "keyVersion": 1,
+              "payloadSha256": "sha256:b37a7aa593d8066363d43fc29f75a2061d59d89739087639d5afabe702bca72d",
+              "signature": "36aa6aca59916370ad1d37a9b59f919a29505ec9885a938f9ad2b3cf76d8a13f",
+              "signedAt": "2026-09-05T21:58:17Z",
+              "signer": "patrick.ukata"
+            },
+            "sourceId": "ministral3-instruct-distill-v2",
+            "version": "2026-09"
+          },
+          {
+            "cardDigest": "sha256:ddfdb64f125069ea39f807ec713b458806c1cffd4a29dc4cb6cb502bfdb6007c",
+            "classification": "TRAINING_CANDIDATE",
+            "decidedAtUtc": "2026-09-05T21:59:22Z",
+            "decidedBy": "admin",
+            "decidedByRole": "platform-admin",
+            "eventId": "scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "kind": "classify",
+            "rationale": "system satisfies all standards and safety policies",
+            "signature": {
+              "alg": "hmac-sha256",
+              "keyVersion": 1,
+              "payloadSha256": "sha256:a394d01cf3a057483131bfb6d107423acb40289e75a3106e814698e4c9b42ef9",
+              "signature": "3d99bfd4dd08ef3cc2a63be3d50245db710b297e0264745ef57f524338e07e36",
+              "signedAt": "2026-09-05T21:59:58Z",
+              "signer": "admin"
+            },
+            "sourceId": "ministral3-instruct-distill-v2",
+            "version": "2026-09"
+          }
+        ],
+        "jurisdictionPath": [
+          "US"
+        ],
+        "language": "en",
+        "level": "collection",
+        "licence": {
+          "attribution": "required",
+          "attributionText": "Teacher model: Ministral-3-8B-Instruct-2512 (c) Mistral AI, Apache License 2.0. Outputs are synthetic AIVO tutoring text.",
+          "commercialUse": "permitted",
+          "identifier": "Apache-2.0",
+          "modelTraining": "permitted",
+          "name": "Apache License 2.0",
+          "noDerivatives": "does_not_apply",
+          "redistribution": "permitted",
+          "robotsOrApiTerms": {
+            "note": "No robots/API term disallows this use: the weights were fetched through the sanctioned Hugging Face API by the governed acquisition rail (receipt acq-7c7b17921fddb1fd). The declared model licence is Apache-2.0 from the frozen model card front-matter (no standalone LICENSE file ships in the repository).",
+            "status": "does_not_apply",
+            "url": "https://huggingface.co/terms-of-service"
+          },
+          "shareAlike": "does_not_apply",
+          "snapshot": {
+            "evidenceObjectRef": {
+              "sha256": "2f37208c16b180cfcc12f94c1a61dd720c5d8106ec3802d7e20c6818dcde5044",
+              "uri": "file:///workspace/model-cache/models/huggingface/mistralai/Ministral-3-8B-Instruct-2512/5b26027e7b19eeb4b7352e1fed3926375dd2cb4d/README.md"
+            },
+            "retrievedAtUtc": "2026-09-05T02:19:52Z",
+            "sha256": "2f37208c16b180cfcc12f94c1a61dd720c5d8106ec3802d7e20c6818dcde5044"
+          },
+          "termsEffectiveFrom": "2004-01-01",
+          "trademarkRestrictions": "does_not_apply",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0"
+        },
+        "privacy": {
+          "childData": "none",
+          "note": "Fully synthetic tutoring dialogues generated from a curated prompt bank; no learner data or personal data enters the generation path.",
+          "personalData": "none"
+        },
+        "retrievalEvidence": {
+          "contentSha256": "2f37208c16b180cfcc12f94c1a61dd720c5d8106ec3802d7e20c6818dcde5044",
+          "evidenceObjectRef": {
+            "sha256": "2f37208c16b180cfcc12f94c1a61dd720c5d8106ec3802d7e20c6818dcde5044",
+            "uri": "file:///workspace/model-cache/models/huggingface/mistralai/Ministral-3-8B-Instruct-2512/5b26027e7b19eeb4b7352e1fed3926375dd2cb4d/README.md"
+          },
+          "finalUrl": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512/tree/5b26027e7b19eeb4b7352e1fed3926375dd2cb4d",
+          "httpStatus": 200,
+          "retrievedAtUtc": "2026-09-05T02:19:52Z"
+        },
+        "review": {},
+        "rightsOwner": "AIVO Learning (synthetic outputs; teacher weights Apache-2.0)",
+        "sourceId": "ministral3-instruct-distill-v2",
+        "sourceUrl": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512",
+        "thirdPartyExclusions": [],
+        "title": "Synthetic tutoring SFT pairs distilled from Ministral-3-8B-Instruct-2512 (prompt bank v2)",
+        "version": "2026-09"
+      },
+      "registry": {
+        "approvers": [
+          "patrick.ukata",
+          "admin"
+        ],
+        "cardDigest": "sha256:ddfdb64f125069ea39f807ec713b458806c1cffd4a29dc4cb6cb502bfdb6007c",
+        "classification": "TRAINING_CANDIDATE",
+        "discoveredBy": "CC-28",
+        "evidenceDigest": "sha256:5ac3b0bf7f06065d72c47a7cda5de70ed030ec2913017a07250a53dc33202a83",
+        "importedAtUtc": "2026-09-05T21:57:47Z",
+        "importedBy": "cli:decide-source-card",
+        "revision": 1,
+        "sourceId": "ministral3-instruct-distill-v2",
+        "state": "decided",
+        "trainingEligible": true,
+        "version": "2026-09"
+      }
+    }
+  ]
+}
