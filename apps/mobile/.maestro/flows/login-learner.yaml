@@ -16,8 +16,13 @@ tags:
       PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
       PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
 # W1 learner home: the registry tab bar (Learn/Rewards labels — the tutors
-# tab reads "Learn" after the W1 tab swap, mobile.nav.stages) plus the
-# mission card's secondary action prove the session landed in the kid space.
+# tab reads "Learn" after the W1 tab swap, mobile.nav.stages) plus the kid
+# shell's tab bar id prove the session landed in the kid space. The old
+# third assert (the mission card's "Choose something different") was
+# composition-specific: the Day-One gate (PR #103, run 33944780948) renders
+# the Today plan instead whenever the adaptive plan is servable, so the
+# shell contract id is the honest cross-composition anchor.
 - assertVisible: "Learn"
 - assertVisible: "Rewards"
-- assertVisible: "Choose something different"
+- assertVisible:
+    id: "learner-tabbar"

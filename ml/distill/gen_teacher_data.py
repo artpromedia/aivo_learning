@@ -18,12 +18,15 @@ training pod at /workspace/distill/gen_teacher_data.py.
 """
 from __future__ import annotations
 
-import argparse, hashlib, json, time
-from datetime import datetime, timezone
+import argparse
+import hashlib
+import json
+import time
+from datetime import UTC, datetime
 from pathlib import Path
 
 import torch
-from transformers import MistralCommonBackend, Mistral3ForConditionalGeneration
+from transformers import Mistral3ForConditionalGeneration, MistralCommonBackend
 
 TEACHER_DIR = Path("/workspace/model-cache/models/huggingface/mistralai/Ministral-3-8B-Instruct-2512/5b26027e7b19eeb4b7352e1fed3926375dd2cb4d")
 PROVENANCE = {
@@ -47,7 +50,7 @@ def main() -> int:
     ap.add_argument("--only-ids", default="", help="comma-separated prompt ids to (re)generate")
     args = ap.parse_args()
 
-    prompts = [json.loads(l) for l in Path(args.prompts).read_text().splitlines() if l.strip()]
+    prompts = [json.loads(line) for line in Path(args.prompts).read_text().splitlines() if line.strip()]
     if args.only_ids:
         wanted = {i.strip() for i in args.only_ids.split(",") if i.strip()}
         prompts = [p for p in prompts if p.get("id") in wanted]
@@ -63,7 +66,8 @@ def main() -> int:
     gen_params = {"max_new_tokens": args.max_new_tokens, "temperature": args.temperature,
                   "do_sample": args.temperature > 0, "seed": args.seed}
 
-    out = Path(args.out_dir); out.mkdir(parents=True, exist_ok=True)
+    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
     train_f = (out / "train.jsonl").open("a")
     val_f = (out / "validation.jsonl").open("a")
     done = 0
@@ -99,15 +103,17 @@ def main() -> int:
             "slice": "general",
             "provenance": {**PROVENANCE, "promptId": p.get("id"), "category": p.get("category"),
                             "params": gen_params,
-                            "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
+                            "generatedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")},
         }
         # deterministic split by prompt-id hash, not order
         h = int(hashlib.sha256(str(p.get("id", p["prompt"])).encode()).hexdigest(), 16)
         target = val_f if (h % 1000) < args.validation_share * 1000 else train_f
-        target.write(json.dumps(record, ensure_ascii=False) + "\n"); target.flush()
+        target.write(json.dumps(record, ensure_ascii=False) + "\n")
+        target.flush()
         done += 1
         print(f"[{done}/{len(prompts)}] {p.get('id')} ({len(response)} chars, {time.time()-t0:.0f}s elapsed)", flush=True)
-    train_f.close(); val_f.close()
+    train_f.close()
+    val_f.close()
     print("done:", done, "records ->", out)
     return 0
 

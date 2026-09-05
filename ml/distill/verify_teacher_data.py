@@ -111,7 +111,7 @@ def main() -> int:
     try:
         specs = {
             row["id"]: row
-            for row in (json.loads(l) for l in Path(args.prompts).read_text(encoding="utf-8").splitlines() if l.strip())
+            for row in (json.loads(line) for line in Path(args.prompts).read_text(encoding="utf-8").splitlines() if line.strip())
         }
     except (OSError, json.JSONDecodeError, KeyError) as err:
         print(f"cannot load prompts: {err}", file=sys.stderr)
@@ -126,7 +126,7 @@ def main() -> int:
     for records_path in args.records:
         path = Path(records_path)
         try:
-            lines = [l for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+            lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
         except OSError as err:
             print(f"cannot read {path}: {err}", file=sys.stderr)
             return 2
@@ -148,10 +148,10 @@ def main() -> int:
                 clean_lines.append(line)
         if clean_dir:
             (clean_dir / path.name).write_text(
-                "".join(l + "\n" for l in clean_lines), encoding="utf-8")
+                "".join(line + "\n" for line in clean_lines), encoding="utf-8")
             if rejected_lines:
                 (clean_dir / f"{path.stem}.rejected.jsonl").write_text(
-                    "".join(l + "\n" for l in rejected_lines), encoding="utf-8")
+                    "".join(line + "\n" for line in rejected_lines), encoding="utf-8")
 
     print(f"verified {total} records: {total - rejected} clean, {rejected} rejected")
     if args.report:
