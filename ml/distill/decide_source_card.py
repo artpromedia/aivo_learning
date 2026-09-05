@@ -22,6 +22,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -60,6 +62,10 @@ def main() -> int:
     keyring = keyring_from_env()
     if keyring is None:
         return fail("no AIVO_TRAINING_RECEIPT_KEY_V<N> in the environment — a decision is never recorded unsigned")
+    key_value = next(v for k, v in os.environ.items() if k.startswith("AIVO_TRAINING_RECEIPT_KEY_V") and v)
+    # a pasted placeholder ('<key>') signs garbage the release then refuses
+    if not re.fullmatch(r"[0-9a-fA-F]{64,}", key_value):
+        return fail("AIVO_TRAINING_RECEIPT_KEY_V<N> does not look like the real key (expected hex) — paste the value from Vault, not a placeholder")
     if "@" in args.reviewer:
         return fail(
             "card decisions require an OPAQUE reviewer id, not an email "
