@@ -38,6 +38,26 @@
             },
             "sourceId": "ministral3-instruct-distill-v2",
             "version": "2026-09"
+          },
+          {
+            "cardDigest": "sha256:ddfdb64f125069ea39f807ec713b458806c1cffd4a29dc4cb6cb502bfdb6007c",
+            "classification": "TRAINING_CANDIDATE",
+            "decidedAtUtc": "2026-09-05T21:42:46Z",
+            "decidedBy": "admin@aivolearning.com",
+            "decidedByRole": "platform-admin",
+            "eventId": "scd-85592c219d384d8c883ac77be2a46e2c",
+            "kind": "classify",
+            "rationale": "System meets all standards",
+            "signature": {
+              "alg": "hmac-sha256",
+              "keyVersion": 1,
+              "payloadSha256": "sha256:5afc1b8b12e7f293f13656ab1f1559d81b8b215400e0deb11dbf807b10aaaf0c",
+              "signature": "3bb45060642ac490b16a25543a922bf58524f3041c2a8e27a59d91a222f047a6",
+              "signedAt": "2026-09-05T21:43:11Z",
+              "signer": "admin@aivolearning.com"
+            },
+            "sourceId": "ministral3-instruct-distill-v2",
+            "version": "2026-09"
           }
         ],
         "jurisdictionPath": [
@@ -97,18 +117,19 @@
       },
       "registry": {
         "approvers": [
-          "patrick.ukata@gmail.com"
+          "patrick.ukata@gmail.com",
+          "admin@aivolearning.com"
         ],
         "cardDigest": "sha256:ddfdb64f125069ea39f807ec713b458806c1cffd4a29dc4cb6cb502bfdb6007c",
-        "classification": null,
+        "classification": "TRAINING_CANDIDATE",
         "discoveredBy": "CC-28",
         "evidenceDigest": "sha256:5ac3b0bf7f06065d72c47a7cda5de70ed030ec2913017a07250a53dc33202a83",
         "importedAtUtc": "2026-09-05T21:21:06Z",
         "importedBy": "cli:decide-source-card",
         "revision": 1,
         "sourceId": "ministral3-instruct-distill-v2",
-        "state": "pending_second_approval",
-        "trainingEligible": false,
+        "state": "decided",
+        "trainingEligible": true,
         "version": "2026-09"
       }
     }
