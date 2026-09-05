@@ -1,0 +1,76 @@
+{
+  "artifacts": {
+    "attribution-bundle.json": {
+      "digest": "sha256:e293a9952a1868049b025e833e5b229a51f00af3bbb961aaf6a7b5dc48fc58cf",
+      "storageKey": "released-shards/aivo-educore-sft/aivo-educore-sft-distill/03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5/e293a9952a1868049b025e833e5b229a51f00af3bbb961aaf6a7b5dc48fc58cf/attribution-bundle.json"
+    },
+    "bill-of-data.json": {
+      "digest": "sha256:98b165b22074a92eed820f3503ae748422d7f17379111cfb3c9aad12a76b53ba",
+      "storageKey": "released-shards/aivo-educore-sft/aivo-educore-sft-distill/03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5/98b165b22074a92eed820f3503ae748422d7f17379111cfb3c9aad12a76b53ba/bill-of-data.json"
+    },
+    "dataset-card.json": {
+      "digest": "sha256:c77dd1a43d90b3e170974c252c15cbe6baf9f591600ada41fe14672b6ed5b4cc",
+      "storageKey": "released-shards/aivo-educore-sft/aivo-educore-sft-distill/03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5/c77dd1a43d90b3e170974c252c15cbe6baf9f591600ada41fe14672b6ed5b4cc/dataset-card.json"
+    },
+    "excluded-source-ledger.json": {
+      "digest": "sha256:f30979f42f4d07e8bd89d314cc7f746cdea8be5390c8ed02266ef99e467524d9",
+      "storageKey": "released-shards/aivo-educore-sft/aivo-educore-sft-distill/03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5/f30979f42f4d07e8bd89d314cc7f746cdea8be5390c8ed02266ef99e467524d9/excluded-source-ledger.json"
+    },
+    "known-limitations.json": {
+      "digest": "sha256:aba8c8033be297188be91a856518ee32493accd73328cfb40585a8f66c692adf",
+      "storageKey": "released-shards/aivo-educore-sft/aivo-educore-sft-distill/03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5/aba8c8033be297188be91a856518ee32493accd73328cfb40585a8f66c692adf/known-limitations.json"
+    }
+  },
+  "clockSource": "wall-clock",
+  "datasetReceiptDigest": "sha256:6860c10d1adbe243fdab3d0d94957b191f6c69d3aa7b0b39bbd3f41962ab4d19",
+  "family": "aivo_educore_sft",
+  "indexes": [
+    {
+      "digest": "sha256:ee667745f5918e47cdd420930ccf08fcff1498d6724d37acbcbd80703803bc80",
+      "indexKind": "record_index",
+      "status": "built",
+      "storageKey": "released-shards/aivo-educore-sft/aivo-educore-sft-distill/03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5/ee667745f5918e47cdd420930ccf08fcff1498d6724d37acbcbd80703803bc80/record-index.json"
+    }
+  ],
+  "manifestKind": "aivo.release.aivo-educore-sft/1",
+  "outcome": "released",
+  "receiptKind": "aivo.release-receipt/1",
+  "releaseId": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
+  "releaseManifestBytesSha256": "5938fc7e81afec181a5af5cc723e95f4281a264a9104ebdbdfde5e60383e8c18",
+  "releaseManifestDigest": "sha256:49f4cfd8f63696b51a5e32686a5b0fa0e00497bd4d38e2ea5e701024fa53f9f0",
+  "releaseManifestKey": "released-shards/aivo-educore-sft/aivo-educore-sft-distill/03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5/5938fc7e81afec181a5af5cc723e95f4281a264a9104ebdbdfde5e60383e8c18/release-manifest.json",
+  "releasedAt": "2026-09-05T23:29:07Z",
+  "releaser": "aivo-release-cli",
+  "reportsDigest": "sha256:33a9ad7854b5e107e7d402c56125a8bfbbd6e2acd06c9c2f859ebb2309308a6f",
+  "shards": [
+    {
+      "byteSize": 266259,
+      "recordCount": 90,
+      "sha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "split": "train",
+      "storageKey": "released-shards/aivo-educore-sft/aivo-educore-sft-distill/03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5/f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa/train-00000.jsonl"
+    },
+    {
+      "byteSize": 15057,
+      "recordCount": 5,
+      "sha256": "ed6d64ad05a4a81e2c5f29431ec9dc5d8ef5917db905362e9ddd15253d1627a4",
+      "split": "validation",
+      "storageKey": "released-shards/aivo-educore-sft/aivo-educore-sft-distill/03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5/ed6d64ad05a4a81e2c5f29431ec9dc5d8ef5917db905362e9ddd15253d1627a4/validation-00000.jsonl"
+    }
+  ],
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:690c2698587b94a8bd625ae5366899c188af06fc79596dd15311ba5345cf9cf5",
+    "signature": "706a8fb6ad8f44268ba7a3e2fcf375f18ac8465b2d463f1e25a3842966e3a2d3",
+    "signedAt": "2026-09-05T23:29:07Z",
+    "signer": "aivo_ml.corpus.release_families"
+  },
+  "storagePrefix": "released-shards/aivo-educore-sft/aivo-educore-sft-distill/03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5/",
+  "store": {
+    "authoritative": false,
+    "kind": "local",
+    "rootDigest": "sha256:e7dbea3096ce6592b0eefa2a2613750e645c9ba3dd9fe4a2573c9141ed0d25ba"
+  },
+  "unsignedAllowed": false
+}

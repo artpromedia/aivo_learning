@@ -1,0 +1,7 @@
+{
+  "documentsWithIdentifiers": 0,
+  "hits": [],
+  "identifierClassesFound": [],
+  "rule": "direct AND indirect identifiers block release; a pseudonymous learner ID alone is not de-identification",
+  "scannedDocuments": 95
+}

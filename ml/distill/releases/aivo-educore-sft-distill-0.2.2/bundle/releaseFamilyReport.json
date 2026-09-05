@@ -1,0 +1,63 @@
+{
+  "caps": {
+    "authority": 1.0,
+    "generator": 1.0,
+    "gradeBand": 1.0,
+    "jurisdiction": 1.0,
+    "language": 1.0,
+    "source": 1.0,
+    "subject": 1.0,
+    "templateFamily": 0.5,
+    "tutor": 1.0
+  },
+  "clockSource": "wall-clock",
+  "family": {
+    "answerField": "referenceAnswer",
+    "familyId": "aivo_educore_sft",
+    "familyMember": "aivo-educore",
+    "freeTextAllowed": true,
+    "keyPrefix": "released-shards/aivo-educore-sft/",
+    "manifestKind": "aivo.release.aivo-educore-sft/1",
+    "passingClassifications": [
+      "TRAINING_CANDIDATE"
+    ],
+    "principalRo": null,
+    "principalRw": "aivo-model-training-rw",
+    "purposeClass": "training",
+    "recordKind": "sft_example",
+    "releasePurpose": "model_training",
+    "requiredGates": [
+      "provenance_digests",
+      "revocation_state",
+      "licence_effective_dates",
+      "pii_identifiers",
+      "child_data_policy",
+      "item_level_rights",
+      "third_party_exclusion",
+      "exact_near_dedup",
+      "language_distribution",
+      "grade_distribution",
+      "subject_distribution",
+      "jurisdiction_distribution",
+      "source_dominance",
+      "train_eval_leakage",
+      "answer_leakage",
+      "toxic_unsafe_content",
+      "memorization_risk",
+      "ocr_quality",
+      "benchmark_holdout_contamination"
+    ],
+    "sourceCardPurpose": "generative_training",
+    "splitScheme": "grouped",
+    "storeKind": "training",
+    "textFields": [
+      "prompt",
+      "response"
+    ]
+  },
+  "previousReleaseId": null,
+  "recordCount": 95,
+  "recordKind": "sft_example",
+  "releaseId": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
+  "releaser": "aivo-release-cli"
+}

@@ -1,0 +1,18 @@
+{
+  "approvalKind": "aivo.release-approval/1",
+  "approver": "patrick.ukata",
+  "decidedAt": "2026-09-05T23:32:18Z",
+  "kind": "legal_rights",
+  "rationale": "Reviewed the release manifest, rights ledger and licence evidence: fully synthetic teacher outputs under Apache-2.0, no personal or learner data, model_training permitted.",
+  "releaseId": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
+  "releaseManifestDigestSeen": "sha256:49f4cfd8f63696b51a5e32686a5b0fa0e00497bd4d38e2ea5e701024fa53f9f0",
+  "reportsDigestSeen": "sha256:33a9ad7854b5e107e7d402c56125a8bfbbd6e2acd06c9c2f859ebb2309308a6f",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:caaf2cec602f3ea565460f438f3e5f063407b2991a26c90f82f7cca5281e7230",
+    "signature": "b3d73cee4347d0701ad5dd7e39d8802e2c2a584caebcb9976241b1d5ed95153b",
+    "signedAt": "2026-09-05T23:32:24Z",
+    "signer": "patrick.ukata"
+  }
+}

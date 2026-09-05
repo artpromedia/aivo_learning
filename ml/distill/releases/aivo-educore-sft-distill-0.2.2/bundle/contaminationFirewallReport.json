@@ -1,0 +1,59 @@
+{
+  "blockedDocuments": [],
+  "documentsScanned": 95,
+  "embeddingComparisons": 0,
+  "embeddingGate": "not-applied",
+  "embeddingGateReadiness": "NOT_APPLICABLE",
+  "embeddingGateReason": "no-embedding-hook-and-no-vectors",
+  "embeddingHook": null,
+  "fingerprintKeyIds": [
+    null
+  ],
+  "fingerprints": 5,
+  "hitCounts": {},
+  "hitFingerprintIds": [],
+  "hits": [],
+  "indexDigest": "sha256:034e5d01b8b04670a3012ec3fdde1a25848468d909e44b94f64777bb7d045d08",
+  "indexDigests": [
+    "sha256:034e5d01b8b04670a3012ec3fdde1a25848468d909e44b94f64777bb7d045d08"
+  ],
+  "method": "aivo-contamination-firewall/4",
+  "outcome": "clean",
+  "registeredIndexScreen": "not-applied",
+  "registeredIndexScreenReadiness": "NOT_APPLICABLE",
+  "registeredIndexScreenReason": "no-registered-evaluation-index-supplied; the registry names no registered fingerprint index yet (no admitted benchmark, no released holdout set)",
+  "registryIndexIds": [],
+  "signalCoverage": {
+    "answerOnly": 0,
+    "canaryTokens": 0,
+    "embeddingVectors": 0,
+    "exactNormalized": 5,
+    "fingerprints": 5,
+    "ngram": 5,
+    "similarity": 5,
+    "skeleton": 3,
+    "template": 5
+  },
+  "thresholds": {
+    "answerContainment": 0.6,
+    "answerSkeletonContainment": 0.5,
+    "answerSkeletonContainmentNamed": 0.25,
+    "embeddingCosine": 0.9,
+    "minSimilarityTokens": 6,
+    "minhashJaccard": 0.5,
+    "ngramContainment": 0.5,
+    "ngramWidth": 13,
+    "paraphraseContainment": 0.5,
+    "paraphraseContainmentShort": 0.75,
+    "paraphraseNgramWidth": 3,
+    "shortItemTokens": 12,
+    "skeletonContainment": 0.8,
+    "skeletonMinElements": 4,
+    "skeletonMinNames": 1,
+    "skeletonMinWithName": 3,
+    "templateContainment": 0.6,
+    "templateMinTokens": 10,
+    "templateNgramWidth": 5
+  },
+  "thresholdsDigest": "sha256:16f6979b839c3cc4b396d3b8f82b9cc5f64c5a075200c1a024c87b5e2f8ca86b"
+}

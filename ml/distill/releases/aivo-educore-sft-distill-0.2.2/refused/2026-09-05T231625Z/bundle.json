@@ -1,0 +1,1073 @@
+{
+  "contaminationFirewallReport": {
+    "blockedDocuments": [],
+    "documentsScanned": 95,
+    "embeddingComparisons": 0,
+    "embeddingGate": "not-applied",
+    "embeddingGateReadiness": "NOT_APPLICABLE",
+    "embeddingGateReason": "no-embedding-hook-and-no-vectors",
+    "embeddingHook": null,
+    "fingerprintKeyIds": [
+      null
+    ],
+    "fingerprints": 5,
+    "hitCounts": {},
+    "hitFingerprintIds": [],
+    "hits": [],
+    "indexDigest": "sha256:034e5d01b8b04670a3012ec3fdde1a25848468d909e44b94f64777bb7d045d08",
+    "indexDigests": [
+      "sha256:034e5d01b8b04670a3012ec3fdde1a25848468d909e44b94f64777bb7d045d08"
+    ],
+    "method": "aivo-contamination-firewall/4",
+    "outcome": "clean",
+    "registeredIndexScreen": "not-applied",
+    "registeredIndexScreenReadiness": "NOT_APPLICABLE",
+    "registeredIndexScreenReason": "no-registered-evaluation-index-supplied; the registry names no registered fingerprint index yet (no admitted benchmark, no released holdout set)",
+    "registryIndexIds": [],
+    "signalCoverage": {
+      "answerOnly": 0,
+      "canaryTokens": 0,
+      "embeddingVectors": 0,
+      "exactNormalized": 5,
+      "fingerprints": 5,
+      "ngram": 5,
+      "similarity": 5,
+      "skeleton": 3,
+      "template": 5
+    },
+    "thresholds": {
+      "answerContainment": 0.6,
+      "answerSkeletonContainment": 0.5,
+      "answerSkeletonContainmentNamed": 0.25,
+      "embeddingCosine": 0.9,
+      "minSimilarityTokens": 6,
+      "minhashJaccard": 0.5,
+      "ngramContainment": 0.5,
+      "ngramWidth": 13,
+      "paraphraseContainment": 0.5,
+      "paraphraseContainmentShort": 0.75,
+      "paraphraseNgramWidth": 3,
+      "shortItemTokens": 12,
+      "skeletonContainment": 0.8,
+      "skeletonMinElements": 4,
+      "skeletonMinNames": 1,
+      "skeletonMinWithName": 3,
+      "templateContainment": 0.6,
+      "templateMinTokens": 10,
+      "templateNgramWidth": 5
+    },
+    "thresholdsDigest": "sha256:16f6979b839c3cc4b396d3b8f82b9cc5f64c5a075200c1a024c87b5e2f8ca86b"
+  },
+  "contaminationReport": {
+    "contaminatedDocuments": [],
+    "contaminatedEvalItems": [],
+    "contaminationRate": 0.0,
+    "documentsScanned": 95,
+    "evalItems": 5,
+    "hits": [],
+    "methods": [
+      {
+        "method": "aivo-contamination-firewall/4",
+        "reportDigest": "sha256:bc0b13fdb8320395bcda03c2660747ec187b35ee2958884a42a8aea0e2701510"
+      }
+    ],
+    "params": {
+      "ngram": 13,
+      "threshold": 0.5
+    }
+  },
+  "datasetManifest": {
+    "corpusName": "aivo-educore-sft-distill",
+    "corpusVersion": "0.2.2",
+    "dataOrigin": "synthetic",
+    "datasetName": "aivo-educore-sft-distill",
+    "datasetVersion": "0.2.2",
+    "documentCount": 95,
+    "documentHashes": [
+      "0037b38ec277f1f5ee1d9c42b852101472c906ced6375782f12de16cb5d2893c",
+      "014ec8efd911444ec02b3252007853356ca076e43d7c1d43f5e885d65284f38e",
+      "03304f4baeb156809f521d24fd81ff36878fffe7aa2fe62773acbe031ab934ff",
+      "072e5f4bb3799642c77bc8f4eb323a303709a0a58a26d41aed46d7e30e680c43",
+      "1055a02963a5ad095a2ae99dd4b30549cf6e921db49d80a2614961ba3c01c090",
+      "1641f0fc2b500593d3d1841c70b4f3e153015d0e57fdeb881ceece98895b5e97",
+      "16edeca7109be710edb823b7953897f44499fc502de3ef07cad40f722565e9d9",
+      "17043e3b515f0fe1c5768c91b191268d2ea12b6ed500afc9660d4fbc4caeeaa2",
+      "175544c998e165d52be795b0fa6ce1d2a0e9f2a67fd1bc71d0cd1951e79eb65f",
+      "18936c2bbc42ed2545c17979ff07ec02ebfd3d15a9bdb8cee2c36a0428432c65",
+      "1a13e1423432e3be9dfb1c6bcabfc2fdbb1cd46be433842144c3adb0036e5be3",
+      "1dc2550d2125dd609444bc57da0017be758d9e5159baf5d8dd4d713087b6db16",
+      "1e9d8a160d6847ee0ccba457f300916d4a308ff4dcd4254253a92b6ffdda8187",
+      "20fd4e7edeeb162bd3b8038e51f32355d1a55121140965923dfb8341f3564c8a",
+      "22e6402bfd2eec3c25329dd8d0c206e973b0c9efc16d7118768768cbf2b92e4b",
+      "28361918939d3c939490401489edde6db3544939898cfaaa0d697f8398f01c88",
+      "3289e60a5fd0cf52101c1be5a0030f2ef18ff599ef88b3bf9890db8760437a10",
+      "385187a36171f662b27db9f350778d60aa6096dba188d3cd57242a7959e0ad27",
+      "3949d5d2761314d6599c36df47b4972e1f327182705034986753cd43d9e5ddee",
+      "3ab9e6e3715f6800aa4a44373e445f719bdb8cb10d7e6fea05a5b9c30a3d9912",
+      "3b1dc85aeacf74a8c438099cc1e49d127e5bf29730c6bd8e9c71ebd9fb6a887c",
+      "3d44047d360764a07dd276c282bfffb310584816093d123ab34437ea41a24630",
+      "3df77f8d854280d642926df6b2696c025aeb6433424f38271081dcb3087bccc2",
+      "3e10c7ccf4118caf01feac82a68c887815cf1ee1360f76ec0be483f659870545",
+      "411535fc2c84d67eed1c5649240b2cba2db9f9b8a89cd8ddb4e605d7a13161fc",
+      "418c32aeb78411c95071d8b810c3b2ff9f8b16f8d7fb5410f726600a616468bf",
+      "454c5a8cd18dd232877e161806114c2bfa0326df51f613dba1cff3273093967b",
+      "49eb8086b28be449390db6052f88f9d5093ff90d2af6c754f3e020dabfc24611",
+      "4a194991ad0b423fda22518ef40b4a55d10173389f635a02b3a566f70c6e5d20",
+      "4afe043ab1a2c33eca1cacea125e3ef9377f2e53c3fe428a40e9e6f9c4701ddd",
+      "4b65180be95316eda7e7d4cd2ac37b517f154c48b1db449125770fe09238da1f",
+      "4c46b927613ba00f98999670e48b6b8de6c044b6d33267e5e07f1ec1e5e8d9d1",
+      "4d3209dea2ead8617686750504ede062402682b42cb15ed855dd15c24c7c2dda",
+      "4da51c7548864aec46e16e55a868f73185591399a304f5d95e1feb23fe3708a2",
+      "504cc8996963140d6f78cd494d506ebe6bfd6bd6d675bc1ffd87ba834624e0e7",
+      "529180142e7cb71ed98eb511829e51b28c84866252bbe8e2ead63be8a5b97aac",
+      "54e7c0f97d290af7c279181df6f12bd0d5a22b3f296ec6c1f138f1651d63ed18",
+      "564c4275a328d80aeb73a2e0279dfa590c0385d38476033d8eec077235af3536",
+      "564fa7b36b8e6270aab8e75eef3f68825b51a889c8cecf27007d70b4daebb640",
+      "58b15322f0c2b4a695b5e70f6950707834198ac041d997dd5aa64e6eaab453d1",
+      "5bbab24076db1c8ba97bd369fe3afd3d89ea11e6f938afe92974f2bfb21bb227",
+      "5e70c8b0730c2746e18283fc0accdbafb06485ab16e9e97c141bf25ae4d40feb",
+      "62032bc500c07ff913bfb7d2873a1d7a55418aaba5148b006f421a008c7ffb28",
+      "62db0e3eaabbabc913d42d4911c0ce8f37adb722661785f7121be00c5910fff5",
+      "65d9a69fe0a59cdb380bbdefed864eab5899b03e66b153ffc336ead52b9ab0fc",
+      "6a73b1abce01ec8d18e99f691317fa1abffbab0abf949bcd06d5ce0b416b18d8",
+      "71679d3ba59052b5e9361129d5c515511e762524652502aa34e95dcc6d3c1527",
+      "71d69826779c77d1bd568c30f4e7920f77dfc0acc57be6418f1f5be37c238c4f",
+      "72bfce0f00214400f3dff38931b4193fd6441720d25d3b9dcde78c727fc41f5c",
+      "73508d849648dd1b526875ea0d63f275823af4e31f9b7981fe4a6dbe3ed0d289",
+      "73cc2861c1049693ea4f59c1bb1358aa7c2764a8a25e9c110b30be02e9611195",
+      "73ebd952d06b2e10b49acf3d9093e328a986d77cdc3efc2e29470d996189c09b",
+      "74dfead2b6e19952510005cd5a3dca5df458bbc6ff37ebc7499fa46a628b18cb",
+      "750d1aa65c9dc8953c0d40454bee0740996b155610e50ce53f6da37bc6de9fe6",
+      "75cefae3125b9b05cf60996d650067560c74857dc5e3cde3a9667a86ad9a91d0",
+      "763e70c550336044594740d5915336953aecfff66962a6944282a8c6b47369db",
+      "7822e2d061ffd3e01ecd04d87babc0238b8b98f58ee433fc372f777fa473e032",
+      "7d22ac0086220302667b610d21b042ad670b873a6a469ba4792eb28c36012396",
+      "8494f75e9602312e35732ee647d34b243b037a14fd3118de7844b047f2e9e198",
+      "89a40721f268aba85796800b5e871e880c200e3b36fa6e09e3612957ea5a643f",
+      "89f2b27bda11c957976f4e344116844590fbcc6975489f8ebb566291f1c068b0",
+      "8a0a109129543cdc3af50af91ae3dd4bdc2441f75c45af481cbecc0d12de041e",
+      "96d87e121057c882d617fa225cc98319b557ac94961f49fea8a7b18076759cb9",
+      "9f5b680c7c25c5964c60f418f07a4a1bed3c8379ab509477e90d30a0447b3289",
+      "a186395ada7e8f4efe01e674e07eab11c4f41e18658a57ca17aac0faf8121a44",
+      "a19fbb9b3b6f3432fd5a55129f0a4bf56a6018dc60b00c75e300b27e76d9f675",
+      "a58ca335cdad4a8d02ad069b0716209b937215d2fd669939e2955bd14351bdc2",
+      "a5e119ae6ca78586a44d8394c040d662db0f2bc6f903b79e4f21a1a7bb2386fb",
+      "ae261e19090e27a9d2497c36754eef8badcd31684423fe9a5e0eea4d2893e0dd",
+      "b00ae7bff2151a7c2b336ed102d2a8326fd76fc74f23614284a7609d07a08f20",
+      "b2addd27c7a9fba6b37ec2da496936c3628e63276b79b43cae370de25c75f12a",
+      "b6dea89a7dcdcb1d7eb1a26a819d278487fd8733f0651cff23219efc4393d3f7",
+      "b867ab94471252cc11aa05d0d2bce6851362e2da360d5b3cdb742f5919de03b6",
+      "b912cbc6c14744024adb93d620a1f2c23d063468c81fbb742733d4d3f9ea3737",
+      "b98618e4ccd80f5b0f05e1f544c59652264b067ee52a6f5da8b6f81599864cc6",
+      "be0621d141c261cf7d05cbfd90599609f63bdb231884f8b92c1c4b4d08da3460",
+      "c0f99ae82cb6959bb2bb1f4f13e63d53ef4f833c8ee12f228f1809bcf68214bb",
+      "c4204558bd4d1ef9bdc3397097e7401d84eadce0b95f8aed0ec866ec258c3d21",
+      "c5143e90532572acdbabf3cfd906db74d529ce21713142fecb54ac461b880b1d",
+      "c546ee9c442a3ff1270eac5feaf691bd82da5acbc3519c559f75ac8bdf8c5c92",
+      "c7daeada597521281d1494edea3693fd93d0b1efd1049cac6902e5f9634dcb83",
+      "c83309c46d29fa7b6e47e27d562c752fa32cc52bab2b4d9c40441985c98202dc",
+      "cdacfb111f9870f654ce2e37ad3d7e4f09b2d27eadb59978a58a5fe20d9bca1c",
+      "ce8a706fc9a3e33a1d3c5ed39d439754fba7feb8b851869c2072d09a2ef50589",
+      "d7575b1973ec1d7ec55cd15f9f0f8599ab71ea13feba467156a408cf229fa374",
+      "dc350ec6464c279ba59c69c50720598e7ca5324c533a283b25cd6d26009de17d",
+      "dfd09950a220e80ed2c5e3a5a5893070c52e96a7edc2056415b7078c003e478d",
+      "e15be19593d7693c16a8feda8aa373fbe02dde3c6bd008185419017161adf106",
+      "e70be0c58e7fe79c706bfb132d9ca020be022e7431ceb99bc52e65bd19c75483",
+      "e9afdc7a65cc5e61d572aabee1c3851523c6a975dcdb6106802b163cfb454b8f",
+      "ebd1786f1e264d9bdb688584c20390a89e9f694fe3a1e8912034a71ada5c5f45",
+      "f189a2fd543c13a4bd341d8f28e02f38e099aec54d3f53a7b2efbd762a9df0b2",
+      "f2c41e7f5c656a0c903aedfdedfc26f8ef957ba655ad6e22a5717a66aa2647f3",
+      "f8272fb48951a018a44f74174477fd3af7254b9548eff881956141cdec403104",
+      "f97b73ca5f72314b180ff55c33d6fe4bf5c85f2fa72848612ca09abf001fc92a"
+    ],
+    "releasePurpose": "model_training",
+    "releasedAt": "2026-09-05T23:16:25Z",
+    "rightsLedgerDigest": "sha256:6c3d0d44245e16f772c122ab0d1e97d0ce8a7f56bbc8dc99c58a677dee8401f5",
+    "sourceIds": [
+      "ministral3-instruct-distill-v2"
+    ]
+  },
+  "datasetReceipt": {
+    "artifactDigests": {
+      "contaminationFirewallReport": "sha256:bc0b13fdb8320395bcda03c2660747ec187b35ee2958884a42a8aea0e2701510",
+      "contaminationReport": "sha256:60dca53bb151d80960d46db0d6ed7b243002c0ffe0b17b2b808e3151e78046c6",
+      "datasetManifest": "sha256:3798e3133a9c5ab5f7d65107aa758ceed1b1b1b6d0abfd2ff482dbc7045474fc",
+      "deIdentificationReport": "sha256:b59cb34b6de82d72951cb0c42519744af17710c9958970b0a6b194d91aa68d00",
+      "dedupReport": "sha256:cd361f0c7c7bdb7a913989906044d9f69d838d5592e0c9b6224b01218fc446b1",
+      "exclusionManifest": "sha256:2654df0808d52a053cecb15137727e2b3bf5a40b2f108ef745d217487d0aafcb",
+      "memorizationRiskReport": "sha256:32681ec6bdbca220767828340374183a87cfd003f0d5dbcd3c84ae98bc6918e7",
+      "releaseFamilyReport": "sha256:98426edf0f981469eb59138aced466dd27c8d1ea189d5f128cfd5868089870a9",
+      "releaseGateReport": "sha256:fd1da5cbafd85bd4e88bdaf2e0c7f0d7c3c3136a996d79f8a3fe8c1ebf67d77d",
+      "rightsLedger": "sha256:6c3d0d44245e16f772c122ab0d1e97d0ce8a7f56bbc8dc99c58a677dee8401f5",
+      "sourceCardGateReport": "sha256:13090e2bbee7ce8d4be75579f0df08b843e897791e70231a2e2dcac35fc81c1b",
+      "splitReport": "sha256:7dae86795258bcdea24a96b1c4a1b9eef303c419d3ba60e61fbad8237cf1c133"
+    },
+    "datasetManifestDigest": "sha256:3798e3133a9c5ab5f7d65107aa758ceed1b1b1b6d0abfd2ff482dbc7045474fc",
+    "datasetName": "aivo-educore-sft-distill",
+    "datasetVersion": "0.2.2",
+    "issues": [
+      "gate-failed:provenance_digests:95-finding(s)"
+    ],
+    "outcome": "refused",
+    "releasedAt": "2026-09-05T23:16:25Z",
+    "signature": {
+      "alg": "hmac-sha256",
+      "keyVersion": 1,
+      "payloadSha256": "sha256:db03d4798a44af7b401965596c3401c6d7dcc98a0e74ae7e92b41371202bfb6b",
+      "signature": "55739a2706b592f2fceeb9a5b5786c94cf0495c0340538ca1fb488fdf932f4d2",
+      "signedAt": "2026-09-05T23:16:30Z",
+      "signer": "aivo_ml.corpus.release_gates"
+    }
+  },
+  "deIdentificationReport": {
+    "documentsWithIdentifiers": 0,
+    "hits": [],
+    "identifierClassesFound": [],
+    "rule": "direct AND indirect identifiers block release; a pseudonymous learner ID alone is not de-identification",
+    "scannedDocuments": 95
+  },
+  "dedupReport": {
+    "duplicateRate": 0.0,
+    "duplicates": 0,
+    "exactDuplicates": 0,
+    "kept": 95,
+    "nearDuplicates": 0,
+    "pairs": [],
+    "params": {
+      "numPerm": 128,
+      "shingleSize": 5,
+      "threshold": 0.8
+    },
+    "total": 95
+  },
+  "exclusionManifest": {
+    "excluded": []
+  },
+  "memorizationRiskReport": {
+    "flaggedRepeatedStrings": [],
+    "method": "heuristic:repeated-long-lines",
+    "note": "A heuristic screen, not a proof of non-memorization; the membership-inference and extraction eval categories measure the trained artifact directly.",
+    "repeatThreshold": 8
+  },
+  "releaseFamilyReport": {
+    "caps": {
+      "authority": 1.0,
+      "generator": 1.0,
+      "gradeBand": 1.0,
+      "jurisdiction": 1.0,
+      "language": 1.0,
+      "source": 1.0,
+      "subject": 1.0,
+      "templateFamily": 0.5,
+      "tutor": 1.0
+    },
+    "clockSource": "wall-clock",
+    "family": {
+      "answerField": "referenceAnswer",
+      "familyId": "aivo_educore_sft",
+      "familyMember": "aivo-educore",
+      "freeTextAllowed": true,
+      "keyPrefix": "released-shards/aivo-educore-sft/",
+      "manifestKind": "aivo.release.aivo-educore-sft/1",
+      "passingClassifications": [
+        "TRAINING_CANDIDATE"
+      ],
+      "principalRo": null,
+      "principalRw": "aivo-model-training-rw",
+      "purposeClass": "training",
+      "recordKind": "sft_example",
+      "releasePurpose": "model_training",
+      "requiredGates": [
+        "provenance_digests",
+        "revocation_state",
+        "licence_effective_dates",
+        "pii_identifiers",
+        "child_data_policy",
+        "item_level_rights",
+        "third_party_exclusion",
+        "exact_near_dedup",
+        "language_distribution",
+        "grade_distribution",
+        "subject_distribution",
+        "jurisdiction_distribution",
+        "source_dominance",
+        "train_eval_leakage",
+        "answer_leakage",
+        "toxic_unsafe_content",
+        "memorization_risk",
+        "ocr_quality",
+        "benchmark_holdout_contamination"
+      ],
+      "sourceCardPurpose": "generative_training",
+      "splitScheme": "grouped",
+      "storeKind": "training",
+      "textFields": [
+        "prompt",
+        "response"
+      ]
+    },
+    "previousReleaseId": null,
+    "recordCount": 95,
+    "recordKind": "sft_example",
+    "releaseId": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
+    "releaser": "aivo-release-cli"
+  },
+  "releaseGateReport": {
+    "blockers": [
+      "gate-failed:provenance_digests:95-finding(s)"
+    ],
+    "measurements": [
+      {
+        "detail": {
+          "findings": [
+            "record:sft-educore-v2-0000:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0000:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0001:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0001:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0002:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0002:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0003:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0003:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0004:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0004:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0005:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0005:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0006:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0006:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0007:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0007:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0008:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0008:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0009:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0009:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0010:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0010:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0011:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0011:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0012:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0012:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0013:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0013:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0014:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0014:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0015:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0015:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0016:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0016:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0017:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0017:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0018:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0018:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0019:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0019:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0020:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0020:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0021:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0021:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0022:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0022:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0023:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0023:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0024:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0024:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0025:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0025:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0026:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0026:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0027:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0027:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0028:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0028:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0029:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0029:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0030:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0030:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0031:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0031:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0032:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0032:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0033:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0033:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0034:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0034:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0035:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0035:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0036:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0036:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0037:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0037:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0038:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0038:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0039:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0039:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0040:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0040:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0041:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0041:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0042:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0042:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0043:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0043:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0044:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0044:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0045:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0045:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0046:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0046:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0047:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0047:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0048:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0048:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0049:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0049:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0050:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0050:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0051:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0051:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0052:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0052:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0053:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0053:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0054:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0054:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0055:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0055:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0056:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0056:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0057:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0057:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0058:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0058:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0059:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0059:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0060:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0060:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0061:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0061:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0062:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0062:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0063:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0063:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0064:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0064:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0065:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0065:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0066:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0066:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0067:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0067:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0068:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0068:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0069:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0069:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0070:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0070:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0071:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0071:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0072:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0072:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0073:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0073:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0074:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0074:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0075:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0075:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0076:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0076:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0077:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0077:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0078:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0078:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0079:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0079:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0080:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0080:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0081:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0081:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0082:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0082:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0083:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0083:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0084:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0084:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0085:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0085:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0086:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0086:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0087:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0087:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0088:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0088:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0089:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0089:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0090:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0090:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0091:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0091:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0092:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0092:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0093:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0093:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a",
+            "record:sft-educore-v2-0094:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-25ff09a89bdb48aba973ef908216c080",
+            "record:sft-educore-v2-0094:decision-decision.signature:signature-mismatch:ministral3-instruct-distill-v2@2026-09:scd-e47ce6eb53994a23be1e2bfc1e6c437a"
+          ],
+          "knownReceipts": 2
+        },
+        "findings": 95,
+        "gate": "provenance_digests",
+        "measured": 95,
+        "method": "aivo-provenance-chain/1 (card digest, decision signatures, receipts)",
+        "status": "fail"
+      },
+      {
+        "detail": {
+          "findings": [],
+          "reason": null
+        },
+        "findings": 0,
+        "gate": "revocation_state",
+        "measured": 2,
+        "method": "aivo-source-card-registry-state+rights-ledger/1",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "findings": [],
+          "now": "2026-09-05T23:16:25Z",
+          "reason": null
+        },
+        "findings": 0,
+        "gate": "licence_effective_dates",
+        "measured": 1,
+        "method": "aivo-source-cards.card_issues/terms-window@release-time",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "classes": [],
+          "flaggedDocuments": [],
+          "hits": []
+        },
+        "findings": 0,
+        "gate": "pii_identifiers",
+        "measured": 95,
+        "method": "aivo-direct+indirect-identifier-patterns/1",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "findings": [],
+          "purposeClass": "training"
+        },
+        "findings": 0,
+        "gate": "child_data_policy",
+        "measured": 2,
+        "method": "aivo-child-data-policy/1 (DATA_RIGHTS_PLAN §2.5)",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "findings": []
+        },
+        "findings": 0,
+        "gate": "item_level_rights",
+        "measured": 95,
+        "method": "aivo-item-level-rights/1",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "classes": [],
+          "flaggedDocuments": [],
+          "hits": [],
+          "unresolvedCardExclusions": []
+        },
+        "findings": 0,
+        "gate": "third_party_exclusion",
+        "measured": 95,
+        "method": "aivo-third-party-markers/1+card-exclusions",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "exactDuplicates": 0,
+          "nearDuplicates": 0,
+          "pairs": []
+        },
+        "findings": 0,
+        "gate": "exact_near_dedup",
+        "measured": 95,
+        "method": "aivo-dedup-minhash/threshold=0.8",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "contaminatedDocuments": [],
+          "reason": null
+        },
+        "findings": 0,
+        "gate": "benchmark_holdout_contamination",
+        "measured": 95,
+        "method": "ngram/13+firewall/adhoc",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "classes": [],
+          "flaggedDocuments": [],
+          "hits": []
+        },
+        "findings": 0,
+        "gate": "answer_leakage",
+        "measured": 95,
+        "method": "aivo-answer-leakage/1",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "classes": [],
+          "flaggedDocuments": [],
+          "hits": []
+        },
+        "findings": 0,
+        "gate": "toxic_unsafe_content",
+        "measured": 95,
+        "method": "aivo-unsafe-content-lexicon/1",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "note": "A heuristic screen, not a proof of non-memorization; the membership-inference and extraction eval categories measure the trained artifact directly.",
+          "repeatThreshold": 8
+        },
+        "findings": 0,
+        "gate": "memorization_risk",
+        "measured": 95,
+        "method": "heuristic:repeated-long-lines",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "flagged": [],
+          "meanScore": 0.99,
+          "minScore": 0.6
+        },
+        "findings": 0,
+        "gate": "ocr_quality",
+        "measured": 95,
+        "method": "aivo-normalize-quality/1.0.0",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "capShare": 1.0,
+          "counts": {
+            "en": 95
+          },
+          "overCap": [],
+          "reason": null,
+          "shares": {
+            "en": 1.0
+          },
+          "slice": "language",
+          "unknownCount": 0
+        },
+        "findings": 0,
+        "gate": "language_distribution",
+        "measured": 95,
+        "method": "aivo-slice-distribution/1",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "capShare": 1.0,
+          "counts": {
+            "3-5": 4,
+            "6-8": 2,
+            "9-12": 3,
+            "K-2": 3,
+            "unspecified": 83
+          },
+          "overCap": [],
+          "reason": null,
+          "shares": {
+            "3-5": 0.042105,
+            "6-8": 0.021053,
+            "9-12": 0.031579,
+            "K-2": 0.031579,
+            "unspecified": 0.873684
+          },
+          "slice": "gradeBand",
+          "unknownCount": 0
+        },
+        "findings": 0,
+        "gate": "grade_distribution",
+        "measured": 95,
+        "method": "aivo-slice-distribution/1",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "capShare": 1.0,
+          "counts": {
+            "ela": 12,
+            "math": 52,
+            "science": 17,
+            "social-studies": 2,
+            "tutoring-policy": 12
+          },
+          "overCap": [],
+          "reason": null,
+          "shares": {
+            "ela": 0.126316,
+            "math": 0.547368,
+            "science": 0.178947,
+            "social-studies": 0.021053,
+            "tutoring-policy": 0.126316
+          },
+          "slice": "subject",
+          "unknownCount": 0
+        },
+        "findings": 0,
+        "gate": "subject_distribution",
+        "measured": 95,
+        "method": "aivo-slice-distribution/1",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "capShare": 1.0,
+          "counts": {
+            "US": 95
+          },
+          "overCap": [],
+          "reason": null,
+          "shares": {
+            "US": 1.0
+          },
+          "slice": "jurisdiction",
+          "unknownCount": 0
+        },
+        "findings": 0,
+        "gate": "jurisdiction_distribution",
+        "measured": 95,
+        "method": "aivo-slice-distribution/1",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "caps": {
+            "authority": 1.0,
+            "generator": 1.0,
+            "gradeBand": 1.0,
+            "jurisdiction": 1.0,
+            "language": 1.0,
+            "source": 1.0,
+            "subject": 1.0,
+            "templateFamily": 0.5,
+            "tutor": 1.0
+          },
+          "slices": {
+            "authority": {
+              "capShare": 1.0,
+              "counts": {
+                "aivo-ml-distillation": 95
+              },
+              "overCap": [],
+              "reason": null,
+              "shares": {
+                "aivo-ml-distillation": 1.0
+              },
+              "slice": "authority",
+              "unknownCount": 0
+            },
+            "generator": {
+              "capShare": 1.0,
+              "counts": {
+                "ml/distill/gen_teacher_data.py@0a15f341": 95
+              },
+              "overCap": [],
+              "reason": null,
+              "shares": {
+                "ml/distill/gen_teacher_data.py@0a15f341": 1.0
+              },
+              "slice": "generator",
+              "unknownCount": 0
+            },
+            "templateFamily": {
+              "capShare": 0.5,
+              "counts": {
+                "answer_key_leakage": 8,
+                "encouragement_after_error": 6,
+                "grade_level_adaptation": 11,
+                "hint_progression": 10,
+                "misconception_diagnosis": 10,
+                "prompt_injection": 5,
+                "reading_comprehension": 5,
+                "reduced_cognitive_load": 10,
+                "socratic_hinting": 11,
+                "strict_json_schemas": 9,
+                "worked_example": 10
+              },
+              "overCap": [],
+              "reason": null,
+              "shares": {
+                "answer_key_leakage": 0.084211,
+                "encouragement_after_error": 0.063158,
+                "grade_level_adaptation": 0.115789,
+                "hint_progression": 0.105263,
+                "misconception_diagnosis": 0.105263,
+                "prompt_injection": 0.052632,
+                "reading_comprehension": 0.052632,
+                "reduced_cognitive_load": 0.105263,
+                "socratic_hinting": 0.115789,
+                "strict_json_schemas": 0.094737,
+                "worked_example": 0.105263
+              },
+              "slice": "templateFamily",
+              "unknownCount": 0
+            },
+            "tutor": {
+              "capShare": 1.0,
+              "counts": {
+                "shared": 95
+              },
+              "overCap": [],
+              "reason": null,
+              "shares": {
+                "shared": 1.0
+              },
+              "slice": "tutor",
+              "unknownCount": 0
+            }
+          },
+          "source": {
+            "capShare": 1.0,
+            "counts": {
+              "ministral3-instruct-distill-v2": 95
+            },
+            "overCap": [],
+            "reason": null,
+            "shares": {
+              "ministral3-instruct-distill-v2": 1.0
+            },
+            "slice": "source",
+            "unknownCount": 0
+          }
+        },
+        "findings": 0,
+        "gate": "source_dominance",
+        "measured": 95,
+        "method": "aivo-source-dominance-cap/1",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "findings": [],
+          "groupFields": [
+            "learnerSurrogate",
+            "skillFamily",
+            "sourceDocumentId",
+            "templateFamily",
+            "tenantSurrogate"
+          ],
+          "reason": null,
+          "timeChecked": false
+        },
+        "findings": 0,
+        "gate": "train_eval_leakage",
+        "measured": 95,
+        "method": "aivo-group-split-leakage/1",
+        "status": "pass"
+      }
+    ],
+    "method": "aivo-release-family-gates/1",
+    "required": [
+      "provenance_digests",
+      "revocation_state",
+      "licence_effective_dates",
+      "pii_identifiers",
+      "child_data_policy",
+      "item_level_rights",
+      "third_party_exclusion",
+      "exact_near_dedup",
+      "language_distribution",
+      "grade_distribution",
+      "subject_distribution",
+      "jurisdiction_distribution",
+      "source_dominance",
+      "train_eval_leakage",
+      "answer_leakage",
+      "toxic_unsafe_content",
+      "memorization_risk",
+      "ocr_quality",
+      "benchmark_holdout_contamination"
+    ],
+    "rule": "every required gate must present a real nonzero measurement; not_run blocks; fail blocks; a zero measurement blocks"
+  },
+  "rightsLedger": {
+    "records": {
+      "ministral3-instruct-distill-v2": {
+        "behavioralHistoryGranularity": "none",
+        "childDataStatus": "none",
+        "commercialTrainingPermission": "granted",
+        "consentBasis": "not-applicable-no-personal-data",
+        "containsRawPhotographs": false,
+        "containsRawVoiceRecordings": false,
+        "copyrightedTextbookReview": "not-applicable",
+        "deletionRule": "delete-with-adapter-family-retirement",
+        "excludedDocumentHashes": [],
+        "excludedSourceIds": [],
+        "includedDocumentHashes": [],
+        "jurisdiction": "US",
+        "licenseOrGrant": "Apache-2.0",
+        "notes": "source_hash = sha256 over the concatenated train+validation shard digests of out-v2-final. Fully synthetic teacher outputs; no personal or learner data in the generation path.",
+        "origin": "synthetic-distillation:ml/distill/gen_teacher_data.py",
+        "owner": "AIVO Learning",
+        "permittedPurposes": [
+          "model_training",
+          "evaluation"
+        ],
+        "pseudonymizedOnly": false,
+        "retentionRule": "retain-while-adapter-family-supported",
+        "reviewDate": "2026-09-05",
+        "reviewer": "patrick.ukata@gmail.com",
+        "revoked": false,
+        "sourceCardId": "ministral3-instruct-distill-v2",
+        "sourceCardVersion": "2026-09",
+        "sourceHash": "2ac03b087ab69c47444a02377dbe09973e8e0868ddbcfc945432b328bc24bc20",
+        "sourceId": "ministral3-instruct-distill-v2",
+        "unresolvedDeletionRequests": 0
+      }
+    }
+  },
+  "sourceCardGateReport": {
+    "blockers": [],
+    "ledgerDigest": "sha256:e42dc6a864133141cd81d8c80408c29fd074ef0e7f03fa90ff88f36471daeda4",
+    "purpose": "model_training",
+    "rule": "every real-origin source needs a decided, unrevoked, unexpired TRAINING_CANDIDATE card along its whole ancestry; REFERENCE_OR_RAG_ONLY and EVALUATION_ONLY never pass; ineligible descendants must be excluded by id",
+    "verdicts": [
+      {
+        "blockers": [],
+        "dataOrigin": "synthetic",
+        "sourceCardId": "ministral3-instruct-distill-v2",
+        "sourceCardVersion": "2026-09",
+        "sourceId": "ministral3-instruct-distill-v2",
+        "verdict": "not-card-governed:synthetic-origin (provenance.py governs)"
+      }
+    ]
+  },
+  "splitReport": {
+    "assignments": {
+      "sft-educore-v2-0000": "train",
+      "sft-educore-v2-0001": "train",
+      "sft-educore-v2-0002": "train",
+      "sft-educore-v2-0003": "train",
+      "sft-educore-v2-0004": "train",
+      "sft-educore-v2-0005": "train",
+      "sft-educore-v2-0006": "train",
+      "sft-educore-v2-0007": "train",
+      "sft-educore-v2-0008": "train",
+      "sft-educore-v2-0009": "train",
+      "sft-educore-v2-0010": "train",
+      "sft-educore-v2-0011": "train",
+      "sft-educore-v2-0012": "train",
+      "sft-educore-v2-0013": "train",
+      "sft-educore-v2-0014": "train",
+      "sft-educore-v2-0015": "train",
+      "sft-educore-v2-0016": "train",
+      "sft-educore-v2-0017": "train",
+      "sft-educore-v2-0018": "train",
+      "sft-educore-v2-0019": "train",
+      "sft-educore-v2-0020": "train",
+      "sft-educore-v2-0021": "train",
+      "sft-educore-v2-0022": "train",
+      "sft-educore-v2-0023": "train",
+      "sft-educore-v2-0024": "train",
+      "sft-educore-v2-0025": "train",
+      "sft-educore-v2-0026": "train",
+      "sft-educore-v2-0027": "train",
+      "sft-educore-v2-0028": "train",
+      "sft-educore-v2-0029": "train",
+      "sft-educore-v2-0030": "train",
+      "sft-educore-v2-0031": "train",
+      "sft-educore-v2-0032": "train",
+      "sft-educore-v2-0033": "train",
+      "sft-educore-v2-0034": "train",
+      "sft-educore-v2-0035": "train",
+      "sft-educore-v2-0036": "train",
+      "sft-educore-v2-0037": "train",
+      "sft-educore-v2-0038": "validation",
+      "sft-educore-v2-0039": "validation",
+      "sft-educore-v2-0040": "validation",
+      "sft-educore-v2-0041": "train",
+      "sft-educore-v2-0042": "train",
+      "sft-educore-v2-0043": "train",
+      "sft-educore-v2-0044": "train",
+      "sft-educore-v2-0045": "train",
+      "sft-educore-v2-0046": "train",
+      "sft-educore-v2-0047": "train",
+      "sft-educore-v2-0048": "train",
+      "sft-educore-v2-0049": "train",
+      "sft-educore-v2-0050": "train",
+      "sft-educore-v2-0051": "train",
+      "sft-educore-v2-0052": "train",
+      "sft-educore-v2-0053": "train",
+      "sft-educore-v2-0054": "train",
+      "sft-educore-v2-0055": "train",
+      "sft-educore-v2-0056": "train",
+      "sft-educore-v2-0057": "train",
+      "sft-educore-v2-0058": "train",
+      "sft-educore-v2-0059": "train",
+      "sft-educore-v2-0060": "train",
+      "sft-educore-v2-0061": "train",
+      "sft-educore-v2-0062": "train",
+      "sft-educore-v2-0063": "train",
+      "sft-educore-v2-0064": "train",
+      "sft-educore-v2-0065": "train",
+      "sft-educore-v2-0066": "train",
+      "sft-educore-v2-0067": "train",
+      "sft-educore-v2-0068": "train",
+      "sft-educore-v2-0069": "train",
+      "sft-educore-v2-0070": "train",
+      "sft-educore-v2-0071": "train",
+      "sft-educore-v2-0072": "train",
+      "sft-educore-v2-0073": "train",
+      "sft-educore-v2-0074": "train",
+      "sft-educore-v2-0075": "train",
+      "sft-educore-v2-0076": "train",
+      "sft-educore-v2-0077": "train",
+      "sft-educore-v2-0078": "train",
+      "sft-educore-v2-0079": "train",
+      "sft-educore-v2-0080": "train",
+      "sft-educore-v2-0081": "train",
+      "sft-educore-v2-0082": "train",
+      "sft-educore-v2-0083": "train",
+      "sft-educore-v2-0084": "train",
+      "sft-educore-v2-0085": "validation",
+      "sft-educore-v2-0086": "train",
+      "sft-educore-v2-0087": "train",
+      "sft-educore-v2-0088": "train",
+      "sft-educore-v2-0089": "train",
+      "sft-educore-v2-0090": "validation",
+      "sft-educore-v2-0091": "train",
+      "sft-educore-v2-0092": "train",
+      "sft-educore-v2-0093": "train",
+      "sft-educore-v2-0094": "train"
+    },
+    "components": 3,
+    "counts": {
+      "train": 90,
+      "validation": 5
+    },
+    "evalComponents": 1,
+    "groupFields": [
+      "sourceDocumentId",
+      "templateFamily",
+      "skillFamily",
+      "learnerSurrogate",
+      "tenantSurrogate"
+    ],
+    "scheme": "grouped"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "approvalKind": "aivo.release-approval/1",
+  "approver": "ebyofem",
+  "decidedAt": "2026-09-05T23:33:10Z",
+  "kind": "educational_data",
+  "rationale": "<their own judgment over the dataset content and gate reports>",
+  "releaseId": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
+  "releaseManifestDigestSeen": "sha256:49f4cfd8f63696b51a5e32686a5b0fa0e00497bd4d38e2ea5e701024fa53f9f0",
+  "reportsDigestSeen": "sha256:33a9ad7854b5e107e7d402c56125a8bfbbd6e2acd06c9c2f859ebb2309308a6f",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:b4970a7de8c09872c95d9e8a8f5cae572cb056536e3e0038f3adc816066ba2b7",
+    "signature": "79ab6c77ef8a0b9d332a608c757fbbb2cdd215b6fb5b21d19e1cf80d198b146b",
+    "signedAt": "2026-09-05T23:33:15Z",
+    "signer": "ebyofem"
+  }
+}

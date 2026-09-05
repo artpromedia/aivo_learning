@@ -1,0 +1,30 @@
+{
+  "artifactDigests": {
+    "contaminationFirewallReport": "sha256:bc0b13fdb8320395bcda03c2660747ec187b35ee2958884a42a8aea0e2701510",
+    "contaminationReport": "sha256:60dca53bb151d80960d46db0d6ed7b243002c0ffe0b17b2b808e3151e78046c6",
+    "datasetManifest": "sha256:03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5",
+    "deIdentificationReport": "sha256:b59cb34b6de82d72951cb0c42519744af17710c9958970b0a6b194d91aa68d00",
+    "dedupReport": "sha256:cd361f0c7c7bdb7a913989906044d9f69d838d5592e0c9b6224b01218fc446b1",
+    "exclusionManifest": "sha256:2654df0808d52a053cecb15137727e2b3bf5a40b2f108ef745d217487d0aafcb",
+    "memorizationRiskReport": "sha256:32681ec6bdbca220767828340374183a87cfd003f0d5dbcd3c84ae98bc6918e7",
+    "releaseFamilyReport": "sha256:98426edf0f981469eb59138aced466dd27c8d1ea189d5f128cfd5868089870a9",
+    "releaseGateReport": "sha256:c683c63349446854b9a41d85c33cb4306e6a9ac37350852187886c7e4e0a9eae",
+    "rightsLedger": "sha256:6c3d0d44245e16f772c122ab0d1e97d0ce8a7f56bbc8dc99c58a677dee8401f5",
+    "sourceCardGateReport": "sha256:914d4d71f957e831b26c4be11b9ff54a7bcf7798f57a1ddd93fb72d55ff56acf",
+    "splitReport": "sha256:7dae86795258bcdea24a96b1c4a1b9eef303c419d3ba60e61fbad8237cf1c133"
+  },
+  "datasetManifestDigest": "sha256:03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5",
+  "datasetName": "aivo-educore-sft-distill",
+  "datasetVersion": "0.2.2",
+  "issues": [],
+  "outcome": "released",
+  "releasedAt": "2026-09-05T23:29:07Z",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:6860c10d1adbe243fdab3d0d94957b191f6c69d3aa7b0b39bbd3f41962ab4d19",
+    "signature": "24644cc382a8d110579fce1cc780c74a938e8ffc85e184d0a6cfc652b46755e9",
+    "signedAt": "2026-09-05T23:29:12Z",
+    "signer": "aivo_ml.corpus.release_gates"
+  }
+}

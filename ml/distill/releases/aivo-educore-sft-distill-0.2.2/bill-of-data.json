@@ -1,0 +1,43 @@
+{
+  "billOfDataKind": "aivo.bill-of-data/1",
+  "corpusManifestDigest": "sha256:e86ba26e3554f4e97c27db07a3ef75bcd9979264f234416353056cd28c064838",
+  "datasetManifestDigest": "sha256:03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5",
+  "datasetReceiptDigest": "sha256:6860c10d1adbe243fdab3d0d94957b191f6c69d3aa7b0b39bbd3f41962ab4d19",
+  "family": "aivo_educore_sft",
+  "generatedAt": "2026-09-05T23:29:07Z",
+  "manifestKind": "aivo.release.aivo-educore-sft/1",
+  "recordCount": 95,
+  "releaseId": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
+  "reportsDigest": "sha256:33a9ad7854b5e107e7d402c56125a8bfbbd6e2acd06c9c2f859ebb2309308a6f",
+  "rightsLedgerDigest": "sha256:6c3d0d44245e16f772c122ab0d1e97d0ce8a7f56bbc8dc99c58a677dee8401f5",
+  "sourceCardLedgerDigest": "sha256:891dfecb6721a0afe18b8704cca5b7a1cd966b240dabd809754e3928ae40d00a",
+  "sources": [
+    {
+      "approxBytes": 290151,
+      "attributionRequired": true,
+      "classification": "TRAINING_CANDIDATE",
+      "dataOrigin": "synthetic",
+      "deletionRule": "delete-with-adapter-family-retirement",
+      "jurisdiction": "US",
+      "licence": "Apache-2.0",
+      "licenceRef": null,
+      "permittedPurposes": [
+        "model_training",
+        "evaluation"
+      ],
+      "recordCount": 95,
+      "recordShare": 1.0,
+      "retentionRule": "retain-while-adapter-family-supported",
+      "revoked": false,
+      "rightsOwner": "AIVO Learning (synthetic outputs; teacher weights Apache-2.0)",
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shareAlike": false,
+      "sourceCardDigest": "sha256:ddfdb64f125069ea39f807ec713b458806c1cffd4a29dc4cb6cb502bfdb6007c",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "termsEffectiveFrom": "2004-01-01",
+      "termsEffectiveUntil": null,
+      "title": "Synthetic tutoring SFT pairs distilled from Ministral-3-8B-Instruct-2512 (prompt bank v2)"
+    }
+  ]
+}

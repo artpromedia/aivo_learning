@@ -1,0 +1,23 @@
+{
+  "attributionBundleKind": "aivo.attribution-bundle/1",
+  "attributions": [
+    {
+      "attributionRequired": true,
+      "attributionText": "Teacher model: Ministral-3-8B-Instruct-2512 (c) Mistral AI, Apache License 2.0. Outputs are synthetic AIVO tutoring text.",
+      "authority": "AIVO ML (governed distillation run)",
+      "licenceIdentifier": "Apache-2.0",
+      "licenceUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+      "rightsOwner": "AIVO Learning (synthetic outputs; teacher weights Apache-2.0)",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceUrl": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512"
+    }
+  ],
+  "corpusManifestDigest": "sha256:e86ba26e3554f4e97c27db07a3ef75bcd9979264f234416353056cd28c064838",
+  "datasetManifestDigest": "sha256:03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5",
+  "datasetReceiptDigest": "sha256:6860c10d1adbe243fdab3d0d94957b191f6c69d3aa7b0b39bbd3f41962ab4d19",
+  "note": "attribution strings are the licences' own required notices; a source whose licence requires attribution but records no text is a release blocker upstream (source-card validation)",
+  "releaseId": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
+  "reportsDigest": "sha256:33a9ad7854b5e107e7d402c56125a8bfbbd6e2acd06c9c2f859ebb2309308a6f",
+  "shareAlike": []
+}

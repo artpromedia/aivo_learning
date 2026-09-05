@@ -1,0 +1,16 @@
+{
+  "blockers": [],
+  "ledgerDigest": "sha256:891dfecb6721a0afe18b8704cca5b7a1cd966b240dabd809754e3928ae40d00a",
+  "purpose": "model_training",
+  "rule": "every real-origin source needs a decided, unrevoked, unexpired TRAINING_CANDIDATE card along its whole ancestry; REFERENCE_OR_RAG_ONLY and EVALUATION_ONLY never pass; ineligible descendants must be excluded by id",
+  "verdicts": [
+    {
+      "blockers": [],
+      "dataOrigin": "synthetic",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceId": "ministral3-instruct-distill-v2",
+      "verdict": "not-card-governed:synthetic-origin (provenance.py governs)"
+    }
+  ]
+}

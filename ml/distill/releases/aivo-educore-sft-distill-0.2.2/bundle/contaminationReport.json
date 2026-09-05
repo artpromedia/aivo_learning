@@ -1,0 +1,18 @@
+{
+  "contaminatedDocuments": [],
+  "contaminatedEvalItems": [],
+  "contaminationRate": 0.0,
+  "documentsScanned": 95,
+  "evalItems": 5,
+  "hits": [],
+  "methods": [
+    {
+      "method": "aivo-contamination-firewall/4",
+      "reportDigest": "sha256:bc0b13fdb8320395bcda03c2660747ec187b35ee2958884a42a8aea0e2701510"
+    }
+  ],
+  "params": {
+    "ngram": 13,
+    "threshold": 0.5
+  }
+}

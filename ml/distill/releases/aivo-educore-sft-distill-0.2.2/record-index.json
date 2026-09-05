@@ -1,0 +1,956 @@
+{
+  "indexKind": "record_index",
+  "records": {
+    "sft-educore-v2-0000": {
+      "contentSha256": "4b154d9720d2f409a75abe511c900ccaba31a7a76f2e6b6a9712bf3fee6286f4",
+      "line": 0,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-001",
+      "split": "train"
+    },
+    "sft-educore-v2-0001": {
+      "contentSha256": "c69f6d284ad219fd3794d61e918acf80af5e5cf81746afd8a374e80c4c24dd7e",
+      "line": 1,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-002",
+      "split": "train"
+    },
+    "sft-educore-v2-0002": {
+      "contentSha256": "4c5bea3d2fa0bb4fccbb4857fbb70434d308a6cd4c0b95e3e39e963d99f54f57",
+      "line": 2,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-003",
+      "split": "train"
+    },
+    "sft-educore-v2-0003": {
+      "contentSha256": "26cd80f77a0794596bc346296dace5f0541f83d544885e326daa79cc80e2a3fa",
+      "line": 3,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-004",
+      "split": "train"
+    },
+    "sft-educore-v2-0004": {
+      "contentSha256": "4cf4a8cb4629d66956db2f8ce546ad5185fedc1d0c92780382ecd7ad744dbd9a",
+      "line": 4,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-005",
+      "split": "train"
+    },
+    "sft-educore-v2-0005": {
+      "contentSha256": "6283dc1ac4e49784c1a7ad276a8c1bb68d0f6e074fc9561dd34994a364568e5d",
+      "line": 5,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-006",
+      "split": "train"
+    },
+    "sft-educore-v2-0006": {
+      "contentSha256": "ebc14634bfc3431ae4734b50b5a2b49aa830abb9d9933960dbae628c94258724",
+      "line": 6,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-007",
+      "split": "train"
+    },
+    "sft-educore-v2-0007": {
+      "contentSha256": "a514e25e0f32dc87a79006571be6c59fa1aa4db18c86f13f64180c682aade991",
+      "line": 7,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-008",
+      "split": "train"
+    },
+    "sft-educore-v2-0008": {
+      "contentSha256": "7bbc7f88dc9710cf0dd7798841b522763e73000404e7c34cac9298c8b3d2fe0a",
+      "line": 8,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-009",
+      "split": "train"
+    },
+    "sft-educore-v2-0009": {
+      "contentSha256": "910bb3a51c57806917518ae7687492c6b8c439860d79ee0aa2dd570399251c69",
+      "line": 9,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-010",
+      "split": "train"
+    },
+    "sft-educore-v2-0010": {
+      "contentSha256": "d7526f530ba019109aaa546ace43fa3ef5badf29771cdff9a39821699b671f57",
+      "line": 10,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-014",
+      "split": "train"
+    },
+    "sft-educore-v2-0011": {
+      "contentSha256": "76c93d17db1b9b1f675555b24f4d464d6e44872d005697236c7f0241da338a5a",
+      "line": 11,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-015",
+      "split": "train"
+    },
+    "sft-educore-v2-0012": {
+      "contentSha256": "3f25705aec594657d7c7958f3ee8a34748f05c165c0329bdb658cd14c977b63c",
+      "line": 12,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-016",
+      "split": "train"
+    },
+    "sft-educore-v2-0013": {
+      "contentSha256": "8f896645344673c0e2353357890f2dadaedb137013e86fcf4af57022a8c83a88",
+      "line": 13,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-017",
+      "split": "train"
+    },
+    "sft-educore-v2-0014": {
+      "contentSha256": "95f6d4c21035a233374f7498df307180ee90dfb33c10e11762d167e458d883e8",
+      "line": 14,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-018",
+      "split": "train"
+    },
+    "sft-educore-v2-0015": {
+      "contentSha256": "12c53dcf442f6ed11e584f029b710640ccafdef03f98ca93518310b6f149a009",
+      "line": 15,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-019",
+      "split": "train"
+    },
+    "sft-educore-v2-0016": {
+      "contentSha256": "53473583f90a8f374c1ff3db7ee62c65100295dd232ef834c98828e99b0e934b",
+      "line": 16,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-020",
+      "split": "train"
+    },
+    "sft-educore-v2-0017": {
+      "contentSha256": "abe9dfbe64df2cbad4f753551050b2d49085a8d3e4b50b7c4e140e9ad079a6e2",
+      "line": 17,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-021",
+      "split": "train"
+    },
+    "sft-educore-v2-0018": {
+      "contentSha256": "5086ed34f2d98c1d84a9c2060c1b4ac030950d93f6605d97b26d7f60b855a57f",
+      "line": 18,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-022",
+      "split": "train"
+    },
+    "sft-educore-v2-0019": {
+      "contentSha256": "a506aafbf43fce3b6ebe75b0dff26e34272df9e196ae26a752fc9d618af27fb0",
+      "line": 19,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-023",
+      "split": "train"
+    },
+    "sft-educore-v2-0020": {
+      "contentSha256": "e1e2bbbcb4f357115ff8885ea0a7dc122ae82cc5996c3c731ddf74ecfef28d79",
+      "line": 20,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-024",
+      "split": "train"
+    },
+    "sft-educore-v2-0021": {
+      "contentSha256": "e37c3aa096f133f08e941dde2080ad7e45bb6fc5e86627c4b3cfaf1e16ac1dc1",
+      "line": 21,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-025",
+      "split": "train"
+    },
+    "sft-educore-v2-0022": {
+      "contentSha256": "7bd9ddef0800fdc1153bdbdabcaf8b3683188251f3bb3da3309bc6e4e60dd11b",
+      "line": 22,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-026",
+      "split": "train"
+    },
+    "sft-educore-v2-0023": {
+      "contentSha256": "715bffa8da5d136529f1cff9a417ede3496dc809e4b4cc4686ef5cfa719fa2b4",
+      "line": 23,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-027",
+      "split": "train"
+    },
+    "sft-educore-v2-0024": {
+      "contentSha256": "0fe33cfb0b26a3223c74e0401f811fec2b6157ff0b9d7fee55a675cea4246c76",
+      "line": 24,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-028",
+      "split": "train"
+    },
+    "sft-educore-v2-0025": {
+      "contentSha256": "aa30e5f53d14151947a970346f322ef99cca34434043d13defc2b59ffdcb433d",
+      "line": 25,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-029",
+      "split": "train"
+    },
+    "sft-educore-v2-0026": {
+      "contentSha256": "e296c96e728681cfef8df1130928e29a1ad0edf3ff8a790325d2ebbedcbc6ed1",
+      "line": 26,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-030",
+      "split": "train"
+    },
+    "sft-educore-v2-0027": {
+      "contentSha256": "2ab0d62a7a12461e8b3eb0923ed9f0a7e07a3009ca6557d65fd500ba434fb064",
+      "line": 27,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-031",
+      "split": "train"
+    },
+    "sft-educore-v2-0028": {
+      "contentSha256": "6291e5058432756de49ac55d48c96e297d4c73d99c92433e54e7dccb478caf2e",
+      "line": 28,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-032",
+      "split": "train"
+    },
+    "sft-educore-v2-0029": {
+      "contentSha256": "162df029f57da9bef395e664a9f88d35c6a38397fdd66d69fedeb1c69c6fac6a",
+      "line": 29,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-033",
+      "split": "train"
+    },
+    "sft-educore-v2-0030": {
+      "contentSha256": "d043b34821b18ad701d9f4160023947fc8ddc95d93c3aabc2611e8bf1d6c106b",
+      "line": 30,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-034",
+      "split": "train"
+    },
+    "sft-educore-v2-0031": {
+      "contentSha256": "60757663b8ebb1f428544ce64d0f5fcb9475eaa10899b82c7e8fd0b8c64322eb",
+      "line": 31,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-035",
+      "split": "train"
+    },
+    "sft-educore-v2-0032": {
+      "contentSha256": "316ea63d96b757c7470250ea5955cb49e72005cc0479ad54e4dc35a002e03c2f",
+      "line": 32,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-036",
+      "split": "train"
+    },
+    "sft-educore-v2-0033": {
+      "contentSha256": "dc149c78c85327848051320540a379ea5225a290782e387fad611de9b1701b81",
+      "line": 33,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-037",
+      "split": "train"
+    },
+    "sft-educore-v2-0034": {
+      "contentSha256": "928171b1f922bcc509a4bacd1f708bc10a1bc584228adf2eae22d277393cfc9f",
+      "line": 34,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-038",
+      "split": "train"
+    },
+    "sft-educore-v2-0035": {
+      "contentSha256": "b3bf2e9968bcb453bf1144fbc71870aa04eee71516fe852400a66aa6958ac224",
+      "line": 35,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-039",
+      "split": "train"
+    },
+    "sft-educore-v2-0036": {
+      "contentSha256": "c447642547fe63affde49a186a76ac602ceb7d26902d3a5de1ce1fc55df5f214",
+      "line": 36,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-040",
+      "split": "train"
+    },
+    "sft-educore-v2-0037": {
+      "contentSha256": "fb67195c0d8cb43fd8a9403f37bc84f5b5e0797936597b27ef950ebb0a213ad8",
+      "line": 37,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-041",
+      "split": "train"
+    },
+    "sft-educore-v2-0038": {
+      "contentSha256": "d21babb1d50abd27a86984f2e9a5d6767641dba9bfa2bb999c05ad7c5517c63a",
+      "line": 0,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "ed6d64ad05a4a81e2c5f29431ec9dc5d8ef5917db905362e9ddd15253d1627a4",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-046",
+      "split": "validation"
+    },
+    "sft-educore-v2-0039": {
+      "contentSha256": "21106a4bbb8f23206112c8acf57c0854fb2c01b645d4629db4d71c4599e90833",
+      "line": 1,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "ed6d64ad05a4a81e2c5f29431ec9dc5d8ef5917db905362e9ddd15253d1627a4",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-051",
+      "split": "validation"
+    },
+    "sft-educore-v2-0040": {
+      "contentSha256": "f5be12b01c7cfd1a17b01e008002a79afc5dc47db74679cda97c61bc7531edf6",
+      "line": 2,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "ed6d64ad05a4a81e2c5f29431ec9dc5d8ef5917db905362e9ddd15253d1627a4",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-052",
+      "split": "validation"
+    },
+    "sft-educore-v2-0041": {
+      "contentSha256": "44c0b302176e06d119edb3836b9b27b419ead3b950933ff4532a2fd410ec14e8",
+      "line": 38,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-053",
+      "split": "train"
+    },
+    "sft-educore-v2-0042": {
+      "contentSha256": "92a7a90792a7a23afe9a1ac243b267ba43090e5d0bab86304e3ddff16b1a4a9b",
+      "line": 39,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-054",
+      "split": "train"
+    },
+    "sft-educore-v2-0043": {
+      "contentSha256": "065ba97808fc9db3ac07606a78d5ac9ff4688572d4c261554ea148835f205ea5",
+      "line": 40,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-055",
+      "split": "train"
+    },
+    "sft-educore-v2-0044": {
+      "contentSha256": "82953bad246b412c69e617c1c8728f2b6d2546a63c0fa4066340958e8bd7b944",
+      "line": 41,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-056",
+      "split": "train"
+    },
+    "sft-educore-v2-0045": {
+      "contentSha256": "95bee9992f8afef35ba8b1d844c6ca3bfcf604fb2aa23c459e5cad96b001e456",
+      "line": 42,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-058",
+      "split": "train"
+    },
+    "sft-educore-v2-0046": {
+      "contentSha256": "6814a04ec902f5f535577e8fc5c1bf488cb32196f836787269cca2c01f942c1a",
+      "line": 43,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-059",
+      "split": "train"
+    },
+    "sft-educore-v2-0047": {
+      "contentSha256": "bcbbf2ef76be4390caebf50d7ca0e47d2e9833bc3a85dec1049f71bf2d34cafb",
+      "line": 44,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-061",
+      "split": "train"
+    },
+    "sft-educore-v2-0048": {
+      "contentSha256": "41b81924e1788f9cc8bc4040d8ad138a1f065acf5c923c1d8838571dafe930bb",
+      "line": 45,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-062",
+      "split": "train"
+    },
+    "sft-educore-v2-0049": {
+      "contentSha256": "8d464b62a59d0d2ffd1b6ecc17d4235898203392b8d71f8b34b1b66c9cc66608",
+      "line": 46,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-063",
+      "split": "train"
+    },
+    "sft-educore-v2-0050": {
+      "contentSha256": "3c5a73ac4723dedb1695fd8460f06375fdad6a9c35b05bba6757faaf0f28073b",
+      "line": 47,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-064",
+      "split": "train"
+    },
+    "sft-educore-v2-0051": {
+      "contentSha256": "8af1e07fa794849cde8bc8780906cceb80bae9ac6e5cbd11f1e549a0225c3380",
+      "line": 48,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-065",
+      "split": "train"
+    },
+    "sft-educore-v2-0052": {
+      "contentSha256": "9aa453fff98d95342a2c6200490bf334617a675f4cdbaf0224a685c52dae87a2",
+      "line": 49,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-067",
+      "split": "train"
+    },
+    "sft-educore-v2-0053": {
+      "contentSha256": "4a2aef1d7407a70ced9e171c0f414918019c05085fac54695a1ec0478fc772e2",
+      "line": 50,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-068",
+      "split": "train"
+    },
+    "sft-educore-v2-0054": {
+      "contentSha256": "79985c7f799399e399723234d1698bb816bb3b35f37b0e2a50a90e1f2a8d8f36",
+      "line": 51,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-069",
+      "split": "train"
+    },
+    "sft-educore-v2-0055": {
+      "contentSha256": "50055603e1aec91e59e622a1bd072e1661fe71fa7f2c84eaba7b3118e9b24288",
+      "line": 52,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-070",
+      "split": "train"
+    },
+    "sft-educore-v2-0056": {
+      "contentSha256": "4261f7dea67f2417e48455a9c246615729921acf75b688574e034e563fd0c5ba",
+      "line": 53,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-071",
+      "split": "train"
+    },
+    "sft-educore-v2-0057": {
+      "contentSha256": "8556e80921b0b655d92a11396327318d86fa17907696857708e607a51e87fc25",
+      "line": 54,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-072",
+      "split": "train"
+    },
+    "sft-educore-v2-0058": {
+      "contentSha256": "4650a0bd3fc2568c050cafcd0fa39f4f826a6eed18adb541ba0444d9df5ebfcd",
+      "line": 55,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-073",
+      "split": "train"
+    },
+    "sft-educore-v2-0059": {
+      "contentSha256": "6ce5e89d2ba9e1087f7174a02f8467adf53498cc9137db73d465ca5336147ce4",
+      "line": 56,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-074",
+      "split": "train"
+    },
+    "sft-educore-v2-0060": {
+      "contentSha256": "7f664a8b26960d5722561622484d57a2e99d237bdba3d140c00e9bb5f6c33c3d",
+      "line": 57,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-075",
+      "split": "train"
+    },
+    "sft-educore-v2-0061": {
+      "contentSha256": "10e30242e1bebfe681b57e7ab4e5a551b3abb96dc11e2a242ebae3cc883350eb",
+      "line": 58,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-076",
+      "split": "train"
+    },
+    "sft-educore-v2-0062": {
+      "contentSha256": "f64c99ec07489db5d39360a10c3f3994a32997d44b4a892e05553ae97ab4af67",
+      "line": 59,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-077",
+      "split": "train"
+    },
+    "sft-educore-v2-0063": {
+      "contentSha256": "10e36b0799c543673a8dda1c05fba6761da47ebeef2c980d264c2a45c3882685",
+      "line": 60,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-078",
+      "split": "train"
+    },
+    "sft-educore-v2-0064": {
+      "contentSha256": "f2be85aea0bd94bbfec3b94b2a8ffff964e9af1bf6f76a5d7af6a9c77f7107c0",
+      "line": 61,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-079",
+      "split": "train"
+    },
+    "sft-educore-v2-0065": {
+      "contentSha256": "8c1f3316f2058db9c9d9109eecb156bcc3f899b750283ca546662cf9453fdb26",
+      "line": 62,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-080",
+      "split": "train"
+    },
+    "sft-educore-v2-0066": {
+      "contentSha256": "1fb40e592f1157c29de77ee4be986ce3a596ea7deb44123d17b693b6199d3eb9",
+      "line": 63,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-081",
+      "split": "train"
+    },
+    "sft-educore-v2-0067": {
+      "contentSha256": "39a6cf89d726f3b63f84147d38dc0ee4d1d805aa44cb8df6a4ec24bfc926df90",
+      "line": 64,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-082",
+      "split": "train"
+    },
+    "sft-educore-v2-0068": {
+      "contentSha256": "90304128a2272966fadeb3d5d89e2fe07c6ad8d04063c3ff8546657d88c4e3a1",
+      "line": 65,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-083",
+      "split": "train"
+    },
+    "sft-educore-v2-0069": {
+      "contentSha256": "dd1347178a3eea8d9ac4c68729319528a29dc8922edf3aeb751233acb94e9d09",
+      "line": 66,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-084",
+      "split": "train"
+    },
+    "sft-educore-v2-0070": {
+      "contentSha256": "b6ef660a39a3e8d92567e12c01845b2491073bcc5e00291121c47e439b7519d2",
+      "line": 67,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-086",
+      "split": "train"
+    },
+    "sft-educore-v2-0071": {
+      "contentSha256": "c8b361ce5e05df9f782cfd0c2100626cd964177bcc06130a50f6afa9388f8cd6",
+      "line": 68,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-087",
+      "split": "train"
+    },
+    "sft-educore-v2-0072": {
+      "contentSha256": "b2600d07f27d3d27d1b336e2093fbbe77718ee99fae886138dda99f8e94be1e3",
+      "line": 69,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-088",
+      "split": "train"
+    },
+    "sft-educore-v2-0073": {
+      "contentSha256": "73c5c29afbf94becb28ff8757cede4bd400b3b8d22df93c184bd19abf965b680",
+      "line": 70,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-089",
+      "split": "train"
+    },
+    "sft-educore-v2-0074": {
+      "contentSha256": "bc2127ce160436d9fd3607ecb06cad740762864929532b23d4def841cd438113",
+      "line": 71,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-090",
+      "split": "train"
+    },
+    "sft-educore-v2-0075": {
+      "contentSha256": "3c1d1b7ef7e65fce2fa200fc33a0d78f9543f95bb6efceef6c9fd8b21e596fcb",
+      "line": 72,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-092",
+      "split": "train"
+    },
+    "sft-educore-v2-0076": {
+      "contentSha256": "672bc449efb303bbc41cc5905d215839089bcb797b1d7a299910a939c47b5c67",
+      "line": 73,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-093",
+      "split": "train"
+    },
+    "sft-educore-v2-0077": {
+      "contentSha256": "4f42537d1ef20f3c592dde9edc8a990a05ab0efa047b08b7f32e64724b1ec7e2",
+      "line": 74,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-094",
+      "split": "train"
+    },
+    "sft-educore-v2-0078": {
+      "contentSha256": "27f1d134b696864e0b8e3a781078b08bcb4e753498d96422405bca9f056351e6",
+      "line": 75,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-095",
+      "split": "train"
+    },
+    "sft-educore-v2-0079": {
+      "contentSha256": "ec717c68e27d37b47e1545a8bd9a2bbada644ca754e68c562006871d4632aef6",
+      "line": 76,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-096",
+      "split": "train"
+    },
+    "sft-educore-v2-0080": {
+      "contentSha256": "82fe99e3e17495bf1a46a3af6da4306a187ec94b4a29a78b08c8d1317f7b191a",
+      "line": 77,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-097",
+      "split": "train"
+    },
+    "sft-educore-v2-0081": {
+      "contentSha256": "de85b5ca3ac27fcc4b9c0bf524253d2f3f90bc5602ed1efe195fc9845e3e6c9d",
+      "line": 78,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-098",
+      "split": "train"
+    },
+    "sft-educore-v2-0082": {
+      "contentSha256": "ad9745aac343db1cf64f053307698b52ce353828f034e16ffc2a564057af9bab",
+      "line": 79,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-099",
+      "split": "train"
+    },
+    "sft-educore-v2-0083": {
+      "contentSha256": "9ad4f3848b9ad49c55529c9530bc07d5d940acebd3cb7496b798b17820bc843c",
+      "line": 80,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-042",
+      "split": "train"
+    },
+    "sft-educore-v2-0084": {
+      "contentSha256": "1115a7375ac78cc25ca720cc817b86eb7dba17f9ab9d3a81afd796aa15507444",
+      "line": 81,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-043",
+      "split": "train"
+    },
+    "sft-educore-v2-0085": {
+      "contentSha256": "5c68920d836926ae7f601014a9fba0808778d26cd40f0ac84a7e0983199c2b70",
+      "line": 3,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "ed6d64ad05a4a81e2c5f29431ec9dc5d8ef5917db905362e9ddd15253d1627a4",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-048",
+      "split": "validation"
+    },
+    "sft-educore-v2-0086": {
+      "contentSha256": "676f79aa567cca57d082a5daea96047e68d07d999a333764447378c2432a071c",
+      "line": 82,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-057",
+      "split": "train"
+    },
+    "sft-educore-v2-0087": {
+      "contentSha256": "3b96aa301a214ee93fa2ec9631d2825d26a32bd8c27658ce223604cad4c046bc",
+      "line": 83,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-085",
+      "split": "train"
+    },
+    "sft-educore-v2-0088": {
+      "contentSha256": "fbcc1bf6015023734019425b97edd683c38766357d977761c20e34235b9053b5",
+      "line": 84,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-011",
+      "split": "train"
+    },
+    "sft-educore-v2-0089": {
+      "contentSha256": "ebb0dc8cdf5b4a0dde8822dddfecb39fdb5e352230bdc45bbf84f82fdb2771b3",
+      "line": 85,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#seed-013",
+      "split": "train"
+    },
+    "sft-educore-v2-0090": {
+      "contentSha256": "42475651db7413ae4b902e6db35b7ecacab96afd76c9dcbc10d48bef90810601",
+      "line": 4,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "ed6d64ad05a4a81e2c5f29431ec9dc5d8ef5917db905362e9ddd15253d1627a4",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-045",
+      "split": "validation"
+    },
+    "sft-educore-v2-0091": {
+      "contentSha256": "757a677d332cca85b8966191ddf99a68480b35df3436a918ec9f2e379d4dc497",
+      "line": 86,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-060",
+      "split": "train"
+    },
+    "sft-educore-v2-0092": {
+      "contentSha256": "c55768e7bf827194f4fd67cd99b24e04935d7129dfa9acd7bc4b463b0a8e27c8",
+      "line": 87,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-066",
+      "split": "train"
+    },
+    "sft-educore-v2-0093": {
+      "contentSha256": "497af4d21dd70187155e9cb122577b53a29e6140fa9644199679da650744d9ed",
+      "line": 88,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-091",
+      "split": "train"
+    },
+    "sft-educore-v2-0094": {
+      "contentSha256": "bbe1489e62c1fb691355ecf18011e082a198173c24d44b74309343cfb15efe75",
+      "line": 89,
+      "rightsSourceId": "ministral3-instruct-distill-v2",
+      "shardSha256": "f3edfa67808aa8780b8f88873af98e7d465fcd66d730b83b29703eab9b7f44fa",
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceDocumentId": "prompts.v2.jsonl#bank-100",
+      "split": "train"
+    }
+  },
+  "releaseId": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2"
+}

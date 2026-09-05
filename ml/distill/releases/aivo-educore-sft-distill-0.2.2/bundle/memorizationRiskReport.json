@@ -1,0 +1,6 @@
+{
+  "flaggedRepeatedStrings": [],
+  "method": "heuristic:repeated-long-lines",
+  "note": "A heuristic screen, not a proof of non-memorization; the membership-inference and extraction eval categories measure the trained artifact directly.",
+  "repeatThreshold": 8
+}

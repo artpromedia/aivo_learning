@@ -1,0 +1,7 @@
+{
+  "attribution-bundle.json": "sha256:e293a9952a1868049b025e833e5b229a51f00af3bbb961aaf6a7b5dc48fc58cf",
+  "bill-of-data.json": "sha256:98b165b22074a92eed820f3503ae748422d7f17379111cfb3c9aad12a76b53ba",
+  "dataset-card.json": "sha256:c77dd1a43d90b3e170974c252c15cbe6baf9f591600ada41fe14672b6ed5b4cc",
+  "excluded-source-ledger.json": "sha256:f30979f42f4d07e8bd89d314cc7f746cdea8be5390c8ed02266ef99e467524d9",
+  "known-limitations.json": "sha256:aba8c8033be297188be91a856518ee32493accd73328cfb40585a8f66c692adf"
+}

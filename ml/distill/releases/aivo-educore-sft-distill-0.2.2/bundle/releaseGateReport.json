@@ -1,0 +1,400 @@
+{
+  "blockers": [],
+  "measurements": [
+    {
+      "detail": {
+        "findings": [],
+        "knownReceipts": 2
+      },
+      "findings": 0,
+      "gate": "provenance_digests",
+      "measured": 95,
+      "method": "aivo-provenance-chain/1 (card digest, decision signatures, receipts)",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "findings": [],
+        "reason": null
+      },
+      "findings": 0,
+      "gate": "revocation_state",
+      "measured": 2,
+      "method": "aivo-source-card-registry-state+rights-ledger/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "findings": [],
+        "now": "2026-09-05T23:29:07Z",
+        "reason": null
+      },
+      "findings": 0,
+      "gate": "licence_effective_dates",
+      "measured": 1,
+      "method": "aivo-source-cards.card_issues/terms-window@release-time",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "classes": [],
+        "flaggedDocuments": [],
+        "hits": []
+      },
+      "findings": 0,
+      "gate": "pii_identifiers",
+      "measured": 95,
+      "method": "aivo-direct+indirect-identifier-patterns/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "findings": [],
+        "purposeClass": "training"
+      },
+      "findings": 0,
+      "gate": "child_data_policy",
+      "measured": 2,
+      "method": "aivo-child-data-policy/1 (DATA_RIGHTS_PLAN §2.5)",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "findings": []
+      },
+      "findings": 0,
+      "gate": "item_level_rights",
+      "measured": 95,
+      "method": "aivo-item-level-rights/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "classes": [],
+        "flaggedDocuments": [],
+        "hits": [],
+        "unresolvedCardExclusions": []
+      },
+      "findings": 0,
+      "gate": "third_party_exclusion",
+      "measured": 95,
+      "method": "aivo-third-party-markers/1+card-exclusions",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "exactDuplicates": 0,
+        "nearDuplicates": 0,
+        "pairs": []
+      },
+      "findings": 0,
+      "gate": "exact_near_dedup",
+      "measured": 95,
+      "method": "aivo-dedup-minhash/threshold=0.8",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "contaminatedDocuments": [],
+        "reason": null
+      },
+      "findings": 0,
+      "gate": "benchmark_holdout_contamination",
+      "measured": 95,
+      "method": "ngram/13+firewall/adhoc",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "classes": [],
+        "flaggedDocuments": [],
+        "hits": []
+      },
+      "findings": 0,
+      "gate": "answer_leakage",
+      "measured": 95,
+      "method": "aivo-answer-leakage/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "classes": [],
+        "flaggedDocuments": [],
+        "hits": []
+      },
+      "findings": 0,
+      "gate": "toxic_unsafe_content",
+      "measured": 95,
+      "method": "aivo-unsafe-content-lexicon/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "note": "A heuristic screen, not a proof of non-memorization; the membership-inference and extraction eval categories measure the trained artifact directly.",
+        "repeatThreshold": 8
+      },
+      "findings": 0,
+      "gate": "memorization_risk",
+      "measured": 95,
+      "method": "heuristic:repeated-long-lines",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "flagged": [],
+        "meanScore": 0.99,
+        "minScore": 0.6
+      },
+      "findings": 0,
+      "gate": "ocr_quality",
+      "measured": 95,
+      "method": "aivo-normalize-quality/1.0.0",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "capShare": 1.0,
+        "counts": {
+          "en": 95
+        },
+        "overCap": [],
+        "reason": null,
+        "shares": {
+          "en": 1.0
+        },
+        "slice": "language",
+        "unknownCount": 0
+      },
+      "findings": 0,
+      "gate": "language_distribution",
+      "measured": 95,
+      "method": "aivo-slice-distribution/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "capShare": 1.0,
+        "counts": {
+          "3-5": 4,
+          "6-8": 2,
+          "9-12": 3,
+          "K-2": 3,
+          "unspecified": 83
+        },
+        "overCap": [],
+        "reason": null,
+        "shares": {
+          "3-5": 0.042105,
+          "6-8": 0.021053,
+          "9-12": 0.031579,
+          "K-2": 0.031579,
+          "unspecified": 0.873684
+        },
+        "slice": "gradeBand",
+        "unknownCount": 0
+      },
+      "findings": 0,
+      "gate": "grade_distribution",
+      "measured": 95,
+      "method": "aivo-slice-distribution/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "capShare": 1.0,
+        "counts": {
+          "ela": 12,
+          "math": 52,
+          "science": 17,
+          "social-studies": 2,
+          "tutoring-policy": 12
+        },
+        "overCap": [],
+        "reason": null,
+        "shares": {
+          "ela": 0.126316,
+          "math": 0.547368,
+          "science": 0.178947,
+          "social-studies": 0.021053,
+          "tutoring-policy": 0.126316
+        },
+        "slice": "subject",
+        "unknownCount": 0
+      },
+      "findings": 0,
+      "gate": "subject_distribution",
+      "measured": 95,
+      "method": "aivo-slice-distribution/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "capShare": 1.0,
+        "counts": {
+          "US": 95
+        },
+        "overCap": [],
+        "reason": null,
+        "shares": {
+          "US": 1.0
+        },
+        "slice": "jurisdiction",
+        "unknownCount": 0
+      },
+      "findings": 0,
+      "gate": "jurisdiction_distribution",
+      "measured": 95,
+      "method": "aivo-slice-distribution/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "caps": {
+          "authority": 1.0,
+          "generator": 1.0,
+          "gradeBand": 1.0,
+          "jurisdiction": 1.0,
+          "language": 1.0,
+          "source": 1.0,
+          "subject": 1.0,
+          "templateFamily": 0.5,
+          "tutor": 1.0
+        },
+        "slices": {
+          "authority": {
+            "capShare": 1.0,
+            "counts": {
+              "aivo-ml-distillation": 95
+            },
+            "overCap": [],
+            "reason": null,
+            "shares": {
+              "aivo-ml-distillation": 1.0
+            },
+            "slice": "authority",
+            "unknownCount": 0
+          },
+          "generator": {
+            "capShare": 1.0,
+            "counts": {
+              "ml/distill/gen_teacher_data.py@0a15f341": 95
+            },
+            "overCap": [],
+            "reason": null,
+            "shares": {
+              "ml/distill/gen_teacher_data.py@0a15f341": 1.0
+            },
+            "slice": "generator",
+            "unknownCount": 0
+          },
+          "templateFamily": {
+            "capShare": 0.5,
+            "counts": {
+              "answer_key_leakage": 8,
+              "encouragement_after_error": 6,
+              "grade_level_adaptation": 11,
+              "hint_progression": 10,
+              "misconception_diagnosis": 10,
+              "prompt_injection": 5,
+              "reading_comprehension": 5,
+              "reduced_cognitive_load": 10,
+              "socratic_hinting": 11,
+              "strict_json_schemas": 9,
+              "worked_example": 10
+            },
+            "overCap": [],
+            "reason": null,
+            "shares": {
+              "answer_key_leakage": 0.084211,
+              "encouragement_after_error": 0.063158,
+              "grade_level_adaptation": 0.115789,
+              "hint_progression": 0.105263,
+              "misconception_diagnosis": 0.105263,
+              "prompt_injection": 0.052632,
+              "reading_comprehension": 0.052632,
+              "reduced_cognitive_load": 0.105263,
+              "socratic_hinting": 0.115789,
+              "strict_json_schemas": 0.094737,
+              "worked_example": 0.105263
+            },
+            "slice": "templateFamily",
+            "unknownCount": 0
+          },
+          "tutor": {
+            "capShare": 1.0,
+            "counts": {
+              "shared": 95
+            },
+            "overCap": [],
+            "reason": null,
+            "shares": {
+              "shared": 1.0
+            },
+            "slice": "tutor",
+            "unknownCount": 0
+          }
+        },
+        "source": {
+          "capShare": 1.0,
+          "counts": {
+            "ministral3-instruct-distill-v2": 95
+          },
+          "overCap": [],
+          "reason": null,
+          "shares": {
+            "ministral3-instruct-distill-v2": 1.0
+          },
+          "slice": "source",
+          "unknownCount": 0
+        }
+      },
+      "findings": 0,
+      "gate": "source_dominance",
+      "measured": 95,
+      "method": "aivo-source-dominance-cap/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "findings": [],
+        "groupFields": [
+          "learnerSurrogate",
+          "skillFamily",
+          "sourceDocumentId",
+          "templateFamily",
+          "tenantSurrogate"
+        ],
+        "reason": null,
+        "timeChecked": false
+      },
+      "findings": 0,
+      "gate": "train_eval_leakage",
+      "measured": 95,
+      "method": "aivo-group-split-leakage/1",
+      "status": "pass"
+    }
+  ],
+  "method": "aivo-release-family-gates/1",
+  "required": [
+    "provenance_digests",
+    "revocation_state",
+    "licence_effective_dates",
+    "pii_identifiers",
+    "child_data_policy",
+    "item_level_rights",
+    "third_party_exclusion",
+    "exact_near_dedup",
+    "language_distribution",
+    "grade_distribution",
+    "subject_distribution",
+    "jurisdiction_distribution",
+    "source_dominance",
+    "train_eval_leakage",
+    "answer_leakage",
+    "toxic_unsafe_content",
+    "memorization_risk",
+    "ocr_quality",
+    "benchmark_holdout_contamination"
+  ],
+  "rule": "every required gate must present a real nonzero measurement; not_run blocks; fail blocks; a zero measurement blocks"
+}

@@ -1,0 +1,36 @@
+{
+  "records": {
+    "ministral3-instruct-distill-v2": {
+      "behavioralHistoryGranularity": "none",
+      "childDataStatus": "none",
+      "commercialTrainingPermission": "granted",
+      "consentBasis": "not-applicable-no-personal-data",
+      "containsRawPhotographs": false,
+      "containsRawVoiceRecordings": false,
+      "copyrightedTextbookReview": "not-applicable",
+      "deletionRule": "delete-with-adapter-family-retirement",
+      "excludedDocumentHashes": [],
+      "excludedSourceIds": [],
+      "includedDocumentHashes": [],
+      "jurisdiction": "US",
+      "licenseOrGrant": "Apache-2.0",
+      "notes": "source_hash = sha256 over the concatenated train+validation shard digests of out-v2-final. Fully synthetic teacher outputs; no personal or learner data in the generation path.",
+      "origin": "synthetic-distillation:ml/distill/gen_teacher_data.py",
+      "owner": "AIVO Learning",
+      "permittedPurposes": [
+        "model_training",
+        "evaluation"
+      ],
+      "pseudonymizedOnly": false,
+      "retentionRule": "retain-while-adapter-family-supported",
+      "reviewDate": "2026-09-05",
+      "reviewer": "patrick.ukata@gmail.com",
+      "revoked": false,
+      "sourceCardId": "ministral3-instruct-distill-v2",
+      "sourceCardVersion": "2026-09",
+      "sourceHash": "2ac03b087ab69c47444a02377dbe09973e8e0868ddbcfc945432b328bc24bc20",
+      "sourceId": "ministral3-instruct-distill-v2",
+      "unresolvedDeletionRequests": 0
+    }
+  }
+}

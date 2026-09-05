@@ -1,0 +1,6 @@
+{
+  "issues": [
+    "gate-failed:provenance_digests:95-finding(s)"
+  ],
+  "releaseId": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2"
+}
