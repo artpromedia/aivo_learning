@@ -1,9 +1,17 @@
 {
-  "decidedAt": "REVIEWER-SETS-UTC-TIMESTAMP",
+  "decidedAt": "2026-09-05T19:08:42Z",
   "fromState": "benchmark_qualified",
-  "rationale": "DRAFT - the release reviewer must verify, edit and OWN this text before signing. This is the final rung: signing advances the snapshot to approved_for_adaptation, admitting it to governed QLoRA training (training_admission recomputes this ladder before any training work). The reviewer confirms: all three prior rungs are signed by three distinct humans, none of whom is the acquisition operator; the signatures verify under the active keyring; the intent record (ml/acquisition-candidates/qwen2.5-7b-instruct.json) and the snapshot agree on modelRef/revision; and the APPROVED_BASE_MODELS entry for hf:Qwen/Qwen2.5-7B-Instruct lands in the SAME commit as this signed rung (ml/src/aivo_ml/training/config.py names that rule).",
+  "rationale": "I completed the final release review and determined that this snapshot is eligible to advance to approved_for_adaptation, admitting it to governed QLoRA training. I understand that training_admission will independently recompute and validate the approval ladder before any training work begins. I confirmed that all three preceding review rungs were signed by three distinct human reviewers, none of whom was the acquisition operator, and that each signature verifies against the active keyring. I also confirmed that the intent record at ml/approvals/qwen2.5-7b-instruct/candidate-record.json and the immutable snapshot agree on modelRef and revision. Finally, I confirmed that the APPROVED_BASE_MODELS entry for hf:Qwen/Qwen2.5-7B-Instruct is included in the same commit as this signed release-review rung, as required by ml/src/aivo_ml/training/config.py.",
   "reviewKind": "release",
-  "reviewer": "REQUIRED - distinct human identity; the fourth distinct reviewer; not any prior rung's signer, not the acquisition operator",
+  "reviewer": "nnamdi@aivolearning.com",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:6f2bbb9c73275c049c8576eecf27a5b33952cbcf2045e56213df6e9f8a85f73f",
+    "signature": "7773bf32d4e3b2ac5c001463690680f4b5da8ef18835715a18cb5f0dbdb8ee47",
+    "signedAt": "2026-09-05T19:08:57Z",
+    "signer": "nnamdi@aivolearning.com"
+  },
   "snapshotId": "snap-5b9bf5ae07ab6056",
   "toState": "approved_for_adaptation",
   "weightsDigest": "sha256:88a2f3de006a0f9f2b3fbf327c104b9c1b3d336b194b2add1bb05393f096bb00"

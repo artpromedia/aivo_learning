@@ -29,7 +29,10 @@ from dataclasses import asdict, dataclass, field
 #: comes under. An empty registry is the honest default: a base appears
 #: here only after its terms were read and a benchmark was run. Nothing in
 #: the pipeline will adapt a base that is not on this list.
-APPROVED_BASE_MODELS: dict[str, str] = {}
+APPROVED_BASE_MODELS: dict[str, str] = {
+    # snap-5b9bf5ae07ab6056, CC-29 ladder signed in this same commit (rung 4/4)
+    "hf:Qwen/Qwen2.5-7B-Instruct": "Apache-2.0",
+}
 
 
 @dataclass(frozen=True)
