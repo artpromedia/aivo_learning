@@ -82,7 +82,14 @@ def main(argv: list[str] | None = None) -> int:
     record_path = rung_dir / NEXT_RUNG_FILE[state]
     if not record_path.exists():
         return fail(f"{record_path} not found — the rung draft is missing.")
-    record = json.loads(record_path.read_text(encoding="utf-8"))
+    try:
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return fail(
+            f"{record_path.name} is not valid JSON ({exc}) — a previous edit broke it. "
+            "Fix the syntax (the rationale must be ONE quoted string; use \\n for "
+            "line breaks) and re-run."
+        )
     if record.get("signature") is not None:
         print(f"{record_path.name} is already signed — skipping to the apply step.")
     else:
@@ -105,7 +112,21 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\nrung: {record['reviewKind']}  ({record['fromState']} -> {record['toState']})")
         open_in_editor(record_path, args.editor)
 
-        record = json.loads(record_path.read_text(encoding="utf-8"))
+        # a hand edit can break the JSON — reopen instead of crashing
+        while True:
+            try:
+                record = json.loads(record_path.read_text(encoding="utf-8"))
+                break
+            except json.JSONDecodeError as exc:
+                print(
+                    f"\n{record_path.name} is not valid JSON after your edit: {exc}\n"
+                    "The rationale must stay ONE quoted string — for line breaks type \\n "
+                    "inside the quotes; don't paste raw multi-line text.\n"
+                )
+                answer = input("press Enter to reopen the editor (or type 'abort'): ").strip()
+                if answer.lower() == "abort":
+                    return fail("aborted with invalid JSON — fix the file and re-run.")
+                open_in_editor(record_path, args.editor)
         rationale = str(record.get("rationale", ""))
         stale = [
             m for m in PLACEHOLDER_MARKERS if m in rationale or m in str(record.get("reviewer", ""))
