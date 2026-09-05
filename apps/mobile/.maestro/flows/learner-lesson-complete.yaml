@@ -35,8 +35,12 @@ tags:
       PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
       PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
       PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
-# W1 home: the mission card's secondary action always opens tutor discovery.
-- tapOn: "Choose something different"
+# Day-One gate (PR #103, run 33944780948): the home may render the Today
+# plan or the W1 fallback; the mission card's "Choose something different"
+# secondary action only exists on the fallback. The Learn tab reaches the
+# SAME tutor discovery surface from BOTH compositions, by contract id.
+- tapOn:
+    id: "nav-tab-tutors"
 # Discovery loaded: the screen title is always at the top of the viewport.
 - extendedWaitUntil:
     visible: "Choose a tutor"
