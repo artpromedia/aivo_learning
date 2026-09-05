@@ -44,7 +44,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/../.." >/dev/null 2>&1 && pwd)"
 COMPONENTS_JSON="${COMPONENTS_JSON:-${REPO_ROOT}/ci/components.json}"
-HELM_TIMEOUT="${HELM_TIMEOUT:-5m}"
+# 10m: a cold-node GHCR pull alone was measured at 3m32s (staging #720,
+# tutor-svc) and a 3-replica rolling update follows it; 5m timed out a
+# rollout whose pods were all healthy.
+HELM_TIMEOUT="${HELM_TIMEOUT:-10m}"
 ROLLOUT_TIMEOUT="${ROLLOUT_TIMEOUT:-300s}"
 
 MANIFEST=""
