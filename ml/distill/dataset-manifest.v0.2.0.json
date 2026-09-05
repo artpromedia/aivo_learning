@@ -1,0 +1,31 @@
+{
+  "description": "Distillation SFT dataset for the aivo-educore student (Qwen2.5-7B-Instruct): tutoring behaviors across 11 categories (socratic hinting, hint progression, answer-key-leakage refusal, prompt-injection resistance, strict JSON schemas, grade-level adaptation, reduced cognitive load, misconception diagnosis, worked examples, encouragement after error, reading comprehension).",
+  "name": "aivo-educore-sft-distill",
+  "sources": [
+    {
+      "data_origin": "synthetic",
+      "id": "ministral3-instruct-distill-v2",
+      "license": "Apache-2.0",
+      "license_ref": null,
+      "notes": "96 of 100 prompts: bank-044/047/049/050 EXCLUDED as consistent teacher policy failures across seeds 20260904+20260906 (see DROPPED.json) - retained in the prompt bank as adversarial eval probes for the student, never as training data. 9 first-pass rejects regenerated at seed 20260906 / 768 max-new-tokens; every record passed the mechanical correctness gate and carries per-record provenance (promptId, category, generation params, generatedAt) plus AdapterExample grouping fields (sourceDocumentId/templateFamily/skillFamily).",
+      "provenance": "teacher mistralai/Ministral-3-8B-Instruct-2512@5b26027e7b19eeb4b7352e1fed3926375dd2cb4d (acquisition receipt acq-5be7c88a97ce3363, snapshot snap-cdc891d2509799d5); generator ml/distill/gen_teacher_data.py + prompts ml/distill/prompts.v2.jsonl (repo commit 0a15f341); verified by ml/distill/verify_teacher_data.py (96/96 clean)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 162379,
+          "documents": 89,
+          "path": "train.jsonl",
+          "sha256": "a58eaf46df23d2d64c644a43162e6159537a4abbe4a3fe68eb8e4153d990de00"
+        },
+        {
+          "bytes": 14538,
+          "documents": 7,
+          "path": "validation.jsonl",
+          "sha256": "0b1889b5208dab8fe66c6e8c2863324f26f74a1d13e2b7786f027754cc06cfd5"
+        }
+      ],
+      "title": "Synthetic tutoring SFT pairs distilled from Ministral-3-8B-Instruct-2512 (prompt bank v2)"
+    }
+  ],
+  "version": "0.2.0"
+}
