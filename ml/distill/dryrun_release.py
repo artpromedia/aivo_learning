@@ -45,7 +45,7 @@ def main() -> int:
     # Two DEV decisions on a copy of the card (the real ones are two humans).
     keyring = SigningKeyring(keys={1: DEV_KEY}, active_version=1)
     ledger = SourceCardLedger(schema=load_card_schema())
-    [(card_path, card)] = list(load_cards_from_path(bundle / "source-cards"))
+    [(_card_path, card)] = list(load_cards_from_path(bundle / "source-cards"))
     outcome = ledger.import_card(card, "cli:dev-dry-run-importer", "2026-09-05T20:00:00Z")
     assert outcome.outcome == "created", outcome
     for who, role, when in (
@@ -94,7 +94,9 @@ def main() -> int:
         "--out", str(work / "release"),
     ]
     print("+", " ".join(cmd[1:]))
-    proc = subprocess.run(cmd, env=env, capture_output=True, text=True)
+    proc = subprocess.run(  # noqa: S603 — our own CLI over the rehearsal bundle
+        cmd, env=env, capture_output=True, text=True, check=False
+    )
     print(proc.stdout)
     if proc.stderr.strip():
         print(proc.stderr, file=sys.stderr)
