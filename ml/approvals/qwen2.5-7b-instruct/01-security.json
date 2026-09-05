@@ -1,0 +1,10 @@
+{
+  "decidedAt": "REVIEWER-SETS-UTC-TIMESTAMP",
+  "fromState": "metadata_unverified",
+  "rationale": "DRAFT - the security reviewer must verify, edit and OWN this text before signing. Facts pre-verified by the acquisition run (receipt in student-acquire.log, snapshot snap-5b9bf5ae07ab6056): weights are safetensors-only (4 shards, 13 files total; no .bin/.pt/.pth/.pkl/.ckpt/.h5/.msgpack and no .py anywhere in the snapshot); config.json (663 bytes, sha256 7463bb0e...) declares Qwen2ForCausalLM / model_type qwen2 with NO auto_map and NO custom_pipelines, so no remote-code hook exists and trust_remote_code remains unnecessary; tokenizer_config.json declares a tokenizer class in the reviewed set with the chat_template inline (no out-of-band template files); the acquisition policy inspection returned no issues; every file digest in fileManifest was computed from the acquired bytes. Text-only decoder matching the intent record (no vision tower - contrast with the Qwen3.5 bakeoff finding). The reviewer should independently re-run: python3 scripts/acquire_base_model.py verify --cache-dir /workspace/model-cache/models/huggingface/Qwen/Qwen2.5-7B-Instruct/a09a35458c702b33eeacc393d103063234e8bc28",
+  "reviewKind": "security",
+  "reviewer": "REQUIRED - distinct human identity; NOT the acquisition operator; signs no other rung",
+  "snapshotId": "snap-5b9bf5ae07ab6056",
+  "toState": "security_reviewed",
+  "weightsDigest": "sha256:88a2f3de006a0f9f2b3fbf327c104b9c1b3d336b194b2add1bb05393f096bb00"
+}

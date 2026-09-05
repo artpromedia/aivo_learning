@@ -1,0 +1,10 @@
+{
+  "decidedAt": "REVIEWER-SETS-UTC-TIMESTAMP",
+  "fromState": "security_reviewed",
+  "rationale": "DRAFT - the legal reviewer must review the FROZEN license text captured in the immutable snapshot (LICENSE, 11343 bytes, file sha256 832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e; snapshot licenseTextDigest sha256:8dc0556f478babc5c7acb40873aa843cd9832fd5796f152b7293bd5cb483df2f), NOT upstream metadata, and answer the operative-terms questions in ml/src/aivo_ml/acquisition/legal_review.py. Upstream declares Apache-2.0; if the frozen text differs from canonical Apache-2.0 the diff must be reviewed line by line (legal_review.py names this check). Points the reviewer must weigh for the ADAPTATION purpose specifically: Apache-2.0 permits derivative works and commercial use with attribution/NOTICE preservation and no derivative-naming requirement, so a QLoRA adapter over these weights does not conflict with the closed aivo-* model-family contract; the snapshot carries no NOTICE file (noticeDigest null).",
+  "reviewKind": "legal",
+  "reviewer": "REQUIRED - distinct human identity; not the security reviewer, not the acquisition operator",
+  "snapshotId": "snap-5b9bf5ae07ab6056",
+  "toState": "license_reviewed",
+  "weightsDigest": "sha256:88a2f3de006a0f9f2b3fbf327c104b9c1b3d336b194b2add1bb05393f096bb00"
+}

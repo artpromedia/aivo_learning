@@ -1,0 +1,10 @@
+{
+  "decidedAt": "REVIEWER-SETS-UTC-TIMESTAMP",
+  "fromState": "license_reviewed",
+  "rationale": "DRAFT - the educational reviewer must verify, edit and OWN this text before signing. Question this rung answers: is this snapshot suitable as the ADAPTATION TARGET for the aivo-educore tutoring adapter? Evidence available to weigh: (1) this exact revision (a09a3545) is what production serving already runs as aivo-educore (import_base artifact sha256:929b8f30...), so adaptation over it keeps the student weight-identical with the serving base; (2) the distillation dataset the adapter will train on (aivo-educore-sft-distill v0.2.0, manifest digest sha256:6baa08cd057b16b89a79f4be4024927a9128fed71c9e1e1b321b6cd5c6695863) passed the mechanical correctness gate 96/96 with 4 teacher-policy-failure prompts excluded and documented; (3) benchmark/suitability evidence for THIS snapshot against the versioned eval suite - the reviewer must name what was run and what the outcome was, or refuse the rung (without real execution the honest outcome is BLOCKED_REAL_ENV, not a signature).",
+  "reviewKind": "educational",
+  "reviewer": "REQUIRED - distinct human identity; not the security or legal reviewer, not the acquisition operator",
+  "snapshotId": "snap-5b9bf5ae07ab6056",
+  "toState": "benchmark_qualified",
+  "weightsDigest": "sha256:88a2f3de006a0f9f2b3fbf327c104b9c1b3d336b194b2add1bb05393f096bb00"
+}

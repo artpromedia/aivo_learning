@@ -1,0 +1,95 @@
+{
+  "approvalState": "metadata_unverified",
+  "candidateId": "qwen2.5-7b-instruct",
+  "capturedAt": "2026-09-05T13:01:46Z",
+  "capturedBy": "ml/src/aivo_ml/acquisition/service.py",
+  "capturedByCommit": "unknown",
+  "configDigest": "sha256:6a9596d1eb054c0c07338bc3beb3012301fb938d333dd8b21fcd3ffa90861abe",
+  "containerDigest": "not-recorded:bare-host-run",
+  "fileManifest": [
+    {
+      "byteSize": 11343,
+      "path": "LICENSE",
+      "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+    },
+    {
+      "byteSize": 6240,
+      "path": "README.md",
+      "sha256": "f366f33bbf6bcadbb7d87f0a21a7b65584a56b8d58b0743c77c88bee625b93a6"
+    },
+    {
+      "byteSize": 663,
+      "path": "config.json",
+      "sha256": "7463bb0ea78315365e6c6b74de4e73bbcc8359dfb0c5a737584e077d42c0b03c"
+    },
+    {
+      "byteSize": 243,
+      "path": "generation_config.json",
+      "sha256": "3a8f9087e486054c8a4a08dae2e5a3ba62e23da212b5b8c08bc42cb983c3459f"
+    },
+    {
+      "byteSize": 1671839,
+      "path": "merges.txt",
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+    },
+    {
+      "byteSize": 3945441440,
+      "lfsOid": "a1333e6293854747c481288ea83b348226af178dd565c49b6f9495ba1966aba7",
+      "path": "model-00001-of-00004.safetensors",
+      "sha256": "a1333e6293854747c481288ea83b348226af178dd565c49b6f9495ba1966aba7"
+    },
+    {
+      "byteSize": 3864726352,
+      "lfsOid": "f5d25a2772cb825164a2a2c0fb6d51a87e282abf21e4dd75bc5cfb3cd0ea6185",
+      "path": "model-00002-of-00004.safetensors",
+      "sha256": "f5d25a2772cb825164a2a2c0fb6d51a87e282abf21e4dd75bc5cfb3cd0ea6185"
+    },
+    {
+      "byteSize": 3864726424,
+      "lfsOid": "8efdec4c1bc12317ae1a38dc42b595ce777738a64deea3fcb8a0a91381bcdfd5",
+      "path": "model-00003-of-00004.safetensors",
+      "sha256": "8efdec4c1bc12317ae1a38dc42b595ce777738a64deea3fcb8a0a91381bcdfd5"
+    },
+    {
+      "byteSize": 3556377672,
+      "lfsOid": "1a72d403cdf0c1ec3cb7f289f17b394a01e64394c2e9b3c0f94dbce3faf879bd",
+      "path": "model-00004-of-00004.safetensors",
+      "sha256": "1a72d403cdf0c1ec3cb7f289f17b394a01e64394c2e9b3c0f94dbce3faf879bd"
+    },
+    {
+      "byteSize": 27752,
+      "path": "model.safetensors.index.json",
+      "sha256": "624bf7c47cd12468fdc16e38a47cf4f19e0415b859a223ba3c027eed2f0e1028"
+    },
+    {
+      "byteSize": 7031645,
+      "path": "tokenizer.json",
+      "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    },
+    {
+      "byteSize": 7305,
+      "path": "tokenizer_config.json",
+      "sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+    },
+    {
+      "byteSize": 2776833,
+      "path": "vocab.json",
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  ],
+  "fileManifestDigest": "sha256:c221bbb328240c8e368014f2629d5e3f7e736223019662b26d8ca1d498f2bbf9",
+  "immutableRevision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "licenseDeclaration": null,
+  "licenseTextDigest": "sha256:8dc0556f478babc5c7acb40873aa843cd9832fd5796f152b7293bd5cb483df2f",
+  "modelCardDigest": "sha256:79dcc41bd333b5adf5f2090be11e69a0b301e7371988f34b3f0404d6719999a6",
+  "modelRef": "hf:Qwen/Qwen2.5-7B-Instruct",
+  "noticeDigest": null,
+  "policyDigest": "sha256:e6f1ce393ac73c289a08c67d4168342d47855736bbd94705c4d06396d5f13ed1",
+  "processorDigest": null,
+  "provider": "huggingface",
+  "sbomDigest": "sha256:b85fae705b4c56dbdaae2d5e9b428c1a4ffa9b2aadf8a341ad44cf822a10d13d",
+  "snapshotId": "snap-5b9bf5ae07ab6056",
+  "tokenizerDigest": "sha256:1830c95a204e80230362758817a0ced31d635d43825d1208d598a1ec79a096bd",
+  "upstreamCommit": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "weightsDigest": "sha256:88a2f3de006a0f9f2b3fbf327c104b9c1b3d336b194b2add1bb05393f096bb00"
+}

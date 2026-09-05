@@ -1,0 +1,49 @@
+{
+  "specVersion": 2,
+  "candidateSlug": "qwen2.5-7b-instruct",
+  "modelRef": "hf:Qwen/Qwen2.5-7B-Instruct",
+  "provider": "huggingface",
+  "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "displayName": "Qwen2.5 7B Instruct (post-trained, aivo-educore adaptation target)",
+  "architectureFamily": "qwen2",
+  "modelType": "dense_causal_lm",
+  "trainingStage": "post_trained",
+  "evaluationTrack": "post_trained_suitability",
+  "parameterCountM": null,
+  "contextLength": null,
+  "tokenizerRef": null,
+  "licenseIdentifier": "unverified",
+  "approvalState": "metadata_unverified",
+  "metadataVerified": false,
+  "notes": [
+    "Intent-only spec: parameter count, context length and tokenizer identity are deliberately null \u2014 captured by acquisition tooling from the immutable snapshot, never asserted here.",
+    "PURPOSE: this candidate is the aivo-educore STUDENT \u2014 the CC-29 adaptation target for QLoRA over the aivo_educore_sft release family \u2014 not a bakeoff comparator. The pinned revision is deliberately the SAME revision production serving imported (import_base artifact sha256:929b8f30\u2026 over rev a09a3545), so the adapted student stays weight-identical with the serving plane's base.",
+    "Upstream metadata declares Apache-2.0 (card + LICENSE sibling). That declaration approves NOTHING: license_reviewed requires a legal review of the FROZEN license text captured in the immutable snapshot.",
+    "Acquisition requires an explicit full 40-hex commit sha; 'main'/'latest'/tags/short shas are refused by policy before any byte moves.",
+    "CC-29: config.json at the pinned revision declares model_type qwen2 / Qwen2ForCausalLM (text-only decoder, torch_dtype bfloat16, transformers_version 4.43.1); tokenizer_config.json carries the chat_template inline and a tokenizer class in the reviewed set \u2014 no out-of-band template files, no custom code.",
+    "The ladder to approved_for_adaptation (security \u2192 legal \u2192 educational \u2192 release, four distinct human reviewers) is the only path by which this snapshot may train the adapter; registration and acquisition assert nothing beyond identity and bytes."
+  ],
+  "revisionProvenance": {
+    "resolvedFrom": "https://huggingface.co/api/models/Qwen/Qwen2.5-7B-Instruct/revision/a09a3545",
+    "resolvedAt": "2026-09-05",
+    "method": "revision endpoint of the Hugging Face model API, queried with the production serving pin's short sha",
+    "note": "Resolved from the live registry against the production pin, never hand-written. This pins WHICH bytes acquisition will fetch; it asserts nothing about license, safety or quality. The snapshot digest, parameter count, context length and tokenizer identity are still captured from the acquired bytes, and the approval ladder is unchanged: this record remains metadata_unverified."
+  },
+  "upstreamDeclaredLicense": "apache-2.0",
+  "upstreamGated": false,
+  "architectureFamilyProvenance": {
+    "resolvedFrom": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/raw/a09a3545/config.json",
+    "resolvedAt": "2026-09-05",
+    "declaredModelType": "qwen2",
+    "architectures": [
+      "Qwen2ForCausalLM"
+    ],
+    "note": "architectureFamily equals the model_type in the checkpoint's own config.json, because that is the key the QLoRA target-module map is looked up by."
+  },
+  "upstreamWeightFormat": "bf16",
+  "upstreamWeightFormatProvenance": {
+    "resolvedFrom": "https://huggingface.co/api/models/Qwen/Qwen2.5-7B-Instruct/revision/a09a3545",
+    "resolvedAt": "2026-09-05",
+    "note": "safetensors parameter report: 7,615,616,512 BF16 parameters across 4 shards (~15.2 GB); no quantization_config in config.json. Native bf16 QLoRA (nf4 quantization at load) applies without a dequantization step."
+  }
+}
