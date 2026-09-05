@@ -1,9 +1,17 @@
 {
-  "decidedAt": "2026-09-05T16:20:28Z",
+  "decidedAt": "2026-09-05T16:39:30Z",
   "fromState": "metadata_unverified",
   "rationale": "The acquisition run recorded the following results in student-acquire.log for snapshot snap-5b9bf5ae07ab6056:\n\nThe snapshot contains 13 files, including four model-weight shards.\nAll model weights use the safetensors format.\nNo .bin, .pt, .pth, .pkl, .ckpt, .h5, or .msgpack files were detected.\nNo Python (.py) files were detected anywhere in the snapshot.\nconfig.json is 663 bytes with SHA-256 digest 7463bb0e.... It declares Qwen2ForCausalLM with model_type: qwen2 and contains neither auto_map nor custom_pipelines. No remote-code loading hook was identified; therefore, trust_remote_code is not required.\ntokenizer_config.json declares a tokenizer class from the reviewed allowlist and contains the chat template inline. No external or out-of-band template files are required.\nThe acquisition-policy inspection returned no issues.\nEvery digest in fileManifest was calculated directly from the acquired file bytes.\nThe model is a text-only decoder and is consistent with the approved intent record. It contains no vision tower, unlike the model identified in the Qwen3.5 bake-off finding.\n\nBefore signing, the security reviewer must independently rerun the following verification command, examine the complete output and file manifest, confirm that the results above remain accurate, and document any discrepancies:\n\npython3 scripts/acquire_base_model.py verify --cache-dir /workspace/model-cache/models/huggingface/Qwen/Qwen2.5-7B-Instruct/a09a35458c702b33eeacc393d103063234e8bc28\n\nReviewer attestation: I independently performed the required verification, reviewed the resulting evidence, resolved or documented any discrepancies, and confirm that this rationale accurately represents the security characteristics of the acquired snapshot.\n\nReviewer name: OFEM EKAPONG OFEM",
   "reviewKind": "security",
   "reviewer": "ofemekapongofem@gmail.com",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:be931193a12fcbe8be3848af3070fae65b242b12a4f4551d1e02132a97064361",
+    "signature": "7db4b966b5f51ca215902130539c81db2abc85a22770300c17cf8e03b83b3e5c",
+    "signedAt": "2026-09-05T16:39:53Z",
+    "signer": "ofemekapongofem@gmail.com"
+  },
   "snapshotId": "snap-5b9bf5ae07ab6056",
   "toState": "security_reviewed",
   "weightsDigest": "sha256:88a2f3de006a0f9f2b3fbf327c104b9c1b3d336b194b2add1bb05393f096bb00"
