@@ -348,7 +348,7 @@ def main() -> int:
             retention_rule="retain-while-adapter-family-supported",
             deletion_rule="delete-with-adapter-family-retirement",
             jurisdiction="US",
-            reviewer="pending-human-review",
+            reviewer="patrick.ukata@gmail.com",
             review_date="2026-09-05",
             source_hash=hashlib.sha256(
                 (shard_hashes["train.jsonl"] + shard_hashes["validation.jsonl"]).encode()
