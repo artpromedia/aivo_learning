@@ -14,6 +14,7 @@ import {
   signInWithClerkSmsCode,
   type MintableInviteRole,
 } from "../../utils/clerk-journey";
+import { pruneBootstrapClerkUsers } from "../../utils/clerk-user-prune";
 
 /**
  * WS-6 — the Clerk adult-auth journey matrix as real-browser evidence against
@@ -381,6 +382,10 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
     requireOrSkip(!CLERK_TEST_MODE, "Clerk test mode", "E2E_CLERK_TEST_MODE=1");
     const journey = "J6 new-parent bootstrap";
     const api = page.request;
+    // Sweep PREVIOUS runs' bootstrap users first: the per-run accretion below
+    // collides with the dev instance's 100-user cap (user_quota_exceeded,
+    // Deploy — Staging #724 — surfaced as an opaque exchange timeout).
+    await pruneBootstrapClerkUsers(EMAIL_DOMAIN);
     const email = clerkTestEmail(
       `boot-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     );
