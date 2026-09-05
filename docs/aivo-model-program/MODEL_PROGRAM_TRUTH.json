@@ -12,12 +12,16 @@
   "auditPrompt": "Red-Team Audit, Fresh-Main Reconciliation, and P0 Foundation (Prompt 01)",
   "overallProductionDecision": "HOLD",
   "baseModelApproval": {
-    "status": "HOLD",
-    "approvedBaseModels": [],
-    "note": "No base model is approved. APPROVED_BASE_MODELS is an empty dict; a track-a (from-approved-base) campaign cannot pass config validation until a base model is added with a completed compatibility + security + license review.",
+    "status": "PASS",
+    "approvedBaseModels": [
+      "hf:Qwen/Qwen2.5-7B-Instruct"
+    ],
+    "note": "hf:Qwen/Qwen2.5-7B-Instruct (revision a09a35458c702b33eeacc393d103063234e8bc28, snapshot snap-5b9bf5ae07ab6056, Apache-2.0) is approved_for_adaptation through the full CC-29 ladder: four DISTINCT human reviewers signed security -> legal -> educational -> release rungs (educational rung backed by an executed pre-adaptation baseline, 88/100 on the v2 prompt bank, evidence digest-pinned in ml/approvals/qwen2.5-7b-instruct/evidence/). The APPROVED_BASE_MODELS entry landed in the SAME commit as the signed release rung (dac936e3) per the config.py rule. Approval admits ADAPTATION ONLY - training still requires the CC-28 dataset release, pod qualification, eval pin and release authority.",
     "evidence": [
       "ml/src/aivo_ml/training/config.py:32",
-      "ml/src/aivo_ml/training/config.py:172"
+      "ml/src/aivo_ml/training/config.py:175",
+      "ml/approvals/qwen2.5-7b-instruct/00-snapshot.json",
+      "ml/approvals/qwen2.5-7b-instruct/04-release.json"
     ]
   },
   "realCorpusAvailability": {
