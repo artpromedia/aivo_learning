@@ -1,5 +1,5 @@
 {
-  "approvalState": "security_reviewed",
+  "approvalState": "license_reviewed",
   "approvals": [
     {
       "decidedAt": "2026-09-05T16:39:30Z",
@@ -17,6 +17,24 @@
       },
       "snapshotId": "snap-5b9bf5ae07ab6056",
       "toState": "security_reviewed",
+      "weightsDigest": "sha256:88a2f3de006a0f9f2b3fbf327c104b9c1b3d336b194b2add1bb05393f096bb00"
+    },
+    {
+      "decidedAt": "2026-09-05T17:35:59Z",
+      "fromState": "security_reviewed",
+      "rationale": "I based my legal review on the FROZEN license text preserved in the immutable snapshot (LICENSE, 11343 bytes, file sha256 832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e; snapshot licenseTextDigest sha256:8dc0556f478babc5c7acb40873aa843cd9832fd5796f152b7293bd5cb483df2f), rather than on upstream metadata, and addressed the operative-terms questions defined in ml/src/aivo_ml/acquisition/legal_review.py. I confirmed that the upstream source declares Apache-2.0 and that any difference between the frozen license text and the canonical Apache-2.0 text must be examined and documented line by line using the check identified in legal_review.py. For the ADAPTATION purpose, I determined that Apache-2.0 permits modification, derivative works, and commercial use, subject to its license-copy, attribution, modification-notice, and applicable NOTICE-preservation requirements. The license does not require a derivative work to retain the original model name. Accordingly, subject to compliance with those obligations, I determined that creating a QLoRA adapter from these weights does not conflict with the closed aivo-* model-family naming contract. I also confirmed that the frozen snapshot contains no NOTICE file (noticeDigest null).",
+      "reviewKind": "legal",
+      "reviewer": "patrick.ukata@gmail.com",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 1,
+        "payloadSha256": "sha256:60a68f155bbbb5e3f2d78ce10812f3684d44b2834b27229b1ef0941ce7bda0cc",
+        "signature": "1fdfa13a046e3aa94a6c4ee7a9fe3ac655cd4e8683fb295c99aa02d3429d8bf9",
+        "signedAt": "2026-09-05T17:36:13Z",
+        "signer": "patrick.ukata@gmail.com"
+      },
+      "snapshotId": "snap-5b9bf5ae07ab6056",
+      "toState": "license_reviewed",
       "weightsDigest": "sha256:88a2f3de006a0f9f2b3fbf327c104b9c1b3d336b194b2add1bb05393f096bb00"
     }
   ],
