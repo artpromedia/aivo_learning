@@ -60,6 +60,11 @@ def main() -> int:
     keyring = keyring_from_env()
     if keyring is None:
         return fail("no AIVO_TRAINING_RECEIPT_KEY_V<N> in the environment — a decision is never recorded unsigned")
+    if "@" in args.reviewer:
+        return fail(
+            "card decisions require an OPAQUE reviewer id, not an email "
+            "(card_issues: decidedBy:email-forbidden) — use e.g. 'patrick.ukata'"
+        )
 
     now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     schema = load_card_schema()
