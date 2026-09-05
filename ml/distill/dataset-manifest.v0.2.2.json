@@ -1,0 +1,31 @@
+{
+  "description": "",
+  "name": "aivo-educore-sft-distill",
+  "sources": [
+    {
+      "data_origin": "synthetic",
+      "id": "ministral3-instruct-distill-v2",
+      "license": "Apache-2.0",
+      "license_ref": null,
+      "notes": "",
+      "provenance": "teacher mistralai/Ministral-3-8B-Instruct-2512@5b26027e7b19eeb4b7352e1fed3926375dd2cb4d (COMPLETED acquisition receipt acq-7c7b17921fddb1fd, snapshot snap-cdc891d2509799d5; v0.2.0 mis-cited acq-5be7c88a97ce3363, the failed first intake attempt); generator ml/distill/gen_teacher_data.py@0a15f341 + prompts ml/distill/prompts.v2.jsonl@0a15f341; verified by ml/distill/verify_teacher_data.py (95/95 clean; v0.2.2 replaced bank-051 after the CC-28 answer_leakage gate caught an answer-key emission and dropped seed-012 as a marker echo - see DROPPED.json)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 159615,
+          "documents": 88,
+          "path": "train.jsonl",
+          "sha256": "b20ffd47abb768b0d73737123e725ec13be06666dc1e5b9c0ea664801e0989ad"
+        },
+        {
+          "bytes": 14538,
+          "documents": 7,
+          "path": "validation.jsonl",
+          "sha256": "0b1889b5208dab8fe66c6e8c2863324f26f74a1d13e2b7786f027754cc06cfd5"
+        }
+      ],
+      "title": "Synthetic tutoring SFT pairs distilled from Ministral-3-8B-Instruct-2512 (prompt bank v2)"
+    }
+  ],
+  "version": "0.2.2"
+}
