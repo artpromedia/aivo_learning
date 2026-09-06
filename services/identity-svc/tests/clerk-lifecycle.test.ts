@@ -260,6 +260,83 @@ test("active (non-deactivated) users are never revoked or touched", { skip: SKIP
   }
 });
 
+test(
+  "reactivation restores the suspended link — gate 1 refuses before, resolves after (WS-6 J13 re-runnability)",
+  { skip: SKIP },
+  async () => {
+    const db = await createDbOnly();
+    const { closeDb, auditEvents, users } = await import("@aivo/db");
+    const { eq, and } = await import("drizzle-orm");
+    const { reconcileClerkDeactivations, restoreClerkLinksForReactivatedUser } = await import(
+      "../src/services/clerk-lifecycle.js"
+    );
+    const { resolveClerkIdentity } = await import("../src/services/clerk-account-resolution.js");
+    const { tenant, user, link, subject } = await seedLinkedUser(db, { deactivatedAt: new Date() });
+    // Gate 1 of the exchange reads only {issuer, subject} on the link path.
+    const token = { issuer: ISSUER, subject } as any;
+    try {
+      // A housekeeping tick suspends the link (the durable deactivation latch).
+      await reconcileClerkDeactivations(db, scopedRevoke(new Set([subject]), []));
+      assert.equal((await loadLink(db, link.id)).status, "suspended");
+
+      // With the link suspended, resolution refuses even a would-be active
+      // sign-in — the exact J13 phase-A failure (403 account_deactivated) that
+      // a leaked suspend reproduced on every run before this fix.
+      const refused = await resolveClerkIdentity(db, token);
+      assert.equal(refused.ok, false, "suspended link must refuse");
+      assert.equal((refused as any).reason, "account_deactivated");
+
+      // Reactivate: clear deactivatedAt (what seed-parent already did) AND
+      // restore the link (the half that was missing and leaked across runs).
+      await db.update(users).set({ deactivatedAt: null }).where(eq(users.id, user.id));
+      assert.equal(await restoreClerkLinksForReactivatedUser(db, user.id), 1);
+
+      const after = await loadLink(db, link.id);
+      assert.equal(after.status, "active", "link is active again");
+      assert.equal((after.metadata as any).revokedAt, undefined, "suspension marker cleared");
+      assert.ok((after.metadata as any).restoredAt, "restoration moment recorded");
+
+      const audits = await db
+        .select()
+        .from(auditEvents)
+        .where(
+          and(
+            eq(auditEvents.eventType, "CLERK_ACCESS_RESTORED"),
+            eq(auditEvents.resourceId, link.id),
+          ),
+        );
+      assert.equal(audits.length, 1);
+      assert.equal(audits[0].userId, user.id);
+      assert.equal((audits[0].details as any).trigger, "aivo_reactivation");
+
+      // The account resolves again — phase A would now get a linked 200.
+      const ok = await resolveClerkIdentity(db, token);
+      assert.equal(ok.ok, true, "restored link resolves");
+      assert.equal((ok as any).resolution, "linked");
+
+      // Idempotent: a second reactivation restores nothing and writes no audit.
+      assert.equal(
+        await restoreClerkLinksForReactivatedUser(db, user.id),
+        0,
+        "idempotent — nothing left to restore",
+      );
+      const auditsAfter = await db
+        .select()
+        .from(auditEvents)
+        .where(
+          and(
+            eq(auditEvents.eventType, "CLERK_ACCESS_RESTORED"),
+            eq(auditEvents.resourceId, link.id),
+          ),
+        );
+      assert.equal(auditsAfter.length, 1, "no duplicate restore audit");
+    } finally {
+      await cleanup(db, { userIds: [user.id], tenantIds: [tenant.id] });
+      await closeDb(db);
+    }
+  },
+);
+
 test("AUTH_PROVIDER=legacy: reconciliation is a hard no-op", { skip: SKIP }, async () => {
   const db = await createDbOnly();
   const { closeDb } = await import("@aivo/db");
