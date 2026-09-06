@@ -7,8 +7,8 @@
   "gpuCount": 1,
   "imageRepository": "ghcr.io/artpromedia/aivo-ali-training",
   "imageDigest": "sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
-  "modelSnapshotDigest": null,
-  "snapshotObjectKey": null,
+  "modelSnapshotDigest": "sha256:88a2f3de006a0f9f2b3fbf327c104b9c1b3d336b194b2add1bb05393f096bb00",
+  "snapshotObjectKey": "snapshots/qwen2.5-7b-instruct/a09a35458c702b33eeacc393d103063234e8bc28/model.safetensors.index.json",
   "adapterDigests": [],
   "region": "us",
   "dataCenterIds": ["US-KS-2"],
@@ -33,7 +33,7 @@
   "secretRefs": [
     { "envVar": "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY", "secretName": "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY" },
     { "envVar": "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY", "secretName": "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY" },
-    { "envVar": "AIVO_TRAINING_RECEIPT_KEY_V1", "secretName": "AIVO_TRAINING_RECEIPT_KEY_V1" }
+    { "envVar": "AIVO_TRAINING_RECEIPT_KEY_V2", "secretName": "AIVO_TRAINING_RECEIPT_KEY_V2" }
   ],
   "env": {
     "AIVO_REPLICA_NAME": "aivo-ali-training-a100",

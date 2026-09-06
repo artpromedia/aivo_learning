@@ -188,6 +188,11 @@ class RunPodSdkClient:
                 return pod
         env = dict(spec.get("env") or {})
         env["AIVO_IDEMPOTENCY_KEY"] = idempotency_key
+        # private ghcr images need the account's registry credential by id
+        registry_auth_id = os.environ.get("RUNPOD_REGISTRY_AUTH_ID", "").strip()
+        extra: dict[str, Any] = (
+            {"container_registry_auth_id": registry_auth_id} if registry_auth_id else {}
+        )
         try:
             created = runpod.create_pod(
                 name=spec["name"],
@@ -200,6 +205,7 @@ class RunPodSdkClient:
                 volume_mount_path=spec.get("volumeMountPath", "/models"),
                 ports=",".join(str(p) for p in spec.get("ports", [])) or None,
                 env=env,
+                **extra,
             )
         except RunPodUnavailable:
             raise
