@@ -5,7 +5,7 @@
 #
 # The flow stays ON the settings screen for the whole Spanish round-trip so
 # every interaction after the switch is by stable id, and it restores English
-# (and the account record) before it ends.
+# (and the account record) before it ends — and, restore-first, at its start.
 appId: com.aivo.mobile
 name: language-settings-change
 tags:
@@ -27,6 +27,20 @@ tags:
     element:
       id: "language-row-uiLocale"
     direction: DOWN
+    timeout: 20000
+# --- Restore-first (nightly 2026-09-06, run 34009744164): the account is the
+# system of record, so a previous run killed between the Español save and the
+# English restore below leaves it Spanish for every later sign-in — and this
+# flow's own first English assertion. Establish the explicit English record
+# BEFORE asserting any English copy: idempotent and order-independent, the
+# same shape language-signin-reconciliation.yaml opens with. (seed-preflight
+# also resets the account server-side; this keeps the flow honest on its own.)
+- tapOn:
+    id: "language-row-uiLocale"
+- tapOn:
+    id: "language-option-en"
+- extendedWaitUntil:
+    visible: "Saved"
     timeout: 20000
 - tapOn:
     id: "language-row-uiLocale"
