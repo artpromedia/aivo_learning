@@ -933,7 +933,9 @@ def test_probe_matches_rotated_signing_keys_by_version(monkeypatch, tmp_path):
     a Pod on _V2 satisfies the requirement, and ANY serving-key version on
     a training Pod is forbidden."""
     monkeypatch.setattr(probe_mod, "torch_section", _cuda_ok)
-    env = {k: v for k, v in _pod_env().items() if k != "AIVO_TRAINING_RECEIPT_KEY_V1"}
+    env = {
+        k: v for k, v in _pod_env().items() if not k.startswith("AIVO_TRAINING_RECEIPT_KEY_V")
+    }
     missing = run_probe(_runner(), env, tmp_path, host_role="pod", read_file=_read_file)
     assert missing["requiredEnvPresenceOnly"]["AIVO_TRAINING_RECEIPT_KEY_V<N>"] is False
     assert "required-env-missing:1" in missing["statusReasons"] and missing["status"] == "HOLD"
@@ -2135,6 +2137,7 @@ def test_pod_side_security_checks_pass_on_a_clean_pod_and_fail_on_planted_defect
         "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
         "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
         "AIVO_TRAINING_RECEIPT_KEY_V1",
+        "AIVO_TRAINING_RECEIPT_KEY_V2",
     ]
     assert clean["checks"]["scopeReplayTamperRefusals"]["checks"]["credentialedRoundTrip"] is True
     assert clean["checks"]["rotationRevocationDrill"]["record"]["receiptDigestCount"] == 1
