@@ -17,9 +17,9 @@
   "trainingImage": {
     "name": "ghcr.io/artpromedia/aivo-ali-training",
     "dockerfile": "docker/Dockerfile.ali-training",
-    "sourceCommit": null,
-    "imageDigest": null,
-    "buildTimestamp": null,
+    "sourceCommit": "0f1ea9115b6f21d7afcaa281d38615294d5f82f5",
+    "imageDigest": "sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
+    "buildTimestamp": "2026-09-06",
     "baseImage": {
       "ref": "pytorch/pytorch",
       "pinnedByDigest": true,
@@ -27,10 +27,10 @@
       "note": "REVIEWED pin — pytorch/pytorch:2.8.0-cuda12.8-cudnn9-runtime resolved from the Docker Hub manifest list 2026-09-05 (commit 3605d41b); the same digest is the Dockerfile ARG default and the repo variable AIVO_TRAINING_BASE_IMAGE_DIGEST the supply-chain lane builds from (run 34006818862). A re-review updates all three together; execute mode refuses the placeholder."
     },
     "attestations": {
-      "sbom": { "required": true, "format": "CycloneDX", "tool": "syft", "digest": null },
-      "vulnerabilityScan": { "required": true, "tool": "grype-or-trivy", "digest": null, "maxSeverityAllowed": "HIGH-with-review", "failOn": "critical" },
-      "provenance": { "required": true, "tool": "cosign attest (slsaprovenance)", "digest": null },
-      "signature": { "required": true, "tool": "cosign", "identity": null }
+      "sbom": { "required": true, "format": "CycloneDX", "tool": "syft", "digest": "sha256:e541150e27ea1360f77027386a166e96c17991c8ea8657df62d4d15cee296a79" },
+      "vulnerabilityScan": { "required": true, "tool": "grype-or-trivy", "digest": "sha256:152b5ade0d43b8d81e31a7290aa2b0c3e8bdba7b6bd618e12fe8a750a59873d1", "maxSeverityAllowed": "HIGH-with-review", "failOn": "critical" },
+      "provenance": { "required": true, "tool": "cosign attest (slsaprovenance)", "digest": "sha256:6c4561d5fc5d255415c25ada6bc656ddc636bfed2b0dc8d4533322609092be56" },
+      "signature": { "required": true, "tool": "cosign", "identity": "keyless (Fulcio) \u2014 GitHub Actions OIDC, repo artpromedia/AIVO-LEARNING-ENTERPRISE-READY, run 34043811687; verified in-run" }
     },
     "runtimePosture": {
       "nonRoot": true,

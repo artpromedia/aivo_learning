@@ -1,0 +1,13 @@
+{
+  "baseImageDigest": "sha256:417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385",
+  "dockerfile": "docker/Dockerfile.ali-training",
+  "image": "ghcr.io/artpromedia/aivo-ali-training@sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
+  "imageDigest": "sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
+  "kind": "training-image-supply-chain-linkage",
+  "provenancePredicateDigest": "sha256:6c4561d5fc5d255415c25ada6bc656ddc636bfed2b0dc8d4533322609092be56",
+  "recordInto": "infra/k8s/model-serving/supply-chain-record.json trainingImage.* and the deployment template imageDigest",
+  "sbomDigest": "sha256:e541150e27ea1360f77027386a166e96c17991c8ea8657df62d4d15cee296a79",
+  "signature": "cosign keyless (Fulcio) \u2014 verified in this run",
+  "sourceCommit": "0f1ea9115b6f21d7afcaa281d38615294d5f82f5",
+  "vulnerabilityScanDigest": "sha256:152b5ade0d43b8d81e31a7290aa2b0c3e8bdba7b6bd618e12fe8a750a59873d1"
+}

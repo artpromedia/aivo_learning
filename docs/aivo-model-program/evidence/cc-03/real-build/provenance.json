@@ -1,0 +1,23 @@
+{
+  "buildType": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/model-intake-gpu-qualification",
+  "builder": {
+    "id": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/34043811687"
+  },
+  "invocation": {
+    "configSource": {
+      "uri": "git+https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
+      "digest": {
+        "sha1": "0f1ea9115b6f21d7afcaa281d38615294d5f82f5"
+      },
+      "entryPoint": "docker/Dockerfile.ali-training"
+    }
+  },
+  "materials": [
+    {
+      "uri": "pytorch/pytorch",
+      "digest": {
+        "sha256": "417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385"
+      }
+    }
+  ]
+}

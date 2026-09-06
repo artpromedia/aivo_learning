@@ -6,7 +6,7 @@
   "gpuProfile": "a100-pcie-80gb",
   "gpuCount": 1,
   "imageRepository": "ghcr.io/artpromedia/aivo-ali-training",
-  "imageDigest": null,
+  "imageDigest": "sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
   "modelSnapshotDigest": null,
   "snapshotObjectKey": null,
   "adapterDigests": [],
