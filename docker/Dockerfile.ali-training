@@ -60,6 +60,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # --- Adaptation deps, pinned exactly; torch comes from the pinned base. ---
 COPY ml/requirements-adaptation.txt /opt/aivo/ml/requirements-adaptation.txt
 
+# CVE-2025-15467: the pinned base ships conda openssl 3.5.2; grype fails the
+# supply-chain lane on it. Patch in our layer (minimum fixed build) rather
+# than un-pinning the reviewed base.
+RUN conda install -y "openssl>=3.5.5" \
+    && conda clean -afy \
+    && openssl version
+
 RUN python3 -m pip install --no-cache-dir -r /opt/aivo/ml/requirements-adaptation.txt \
     && rm -rf /root/.cache /tmp/* \
     # Fail the build if a dev/SSH surface exists in the runtime layer.
