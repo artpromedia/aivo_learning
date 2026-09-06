@@ -115,8 +115,13 @@ python3 infra/runpod/scripts/deploy.py sync --config infra/runpod/deployments/ai
 
 ## 4. Image pinning and supply chain
 
-`docker/Dockerfile.ali-training`: base pinned by digest (placeholder until
-reviewed), `ml/requirements-adaptation.txt` pinned exactly, offline
+`docker/Dockerfile.ali-training`: base pinned by the REVIEWED digest
+(pytorch 2.8.0-cuda12.8-cudnn9-runtime, `sha256:417bd75d…`, commit 3605d41b;
+the supply-chain lane builds from the repo variable
+`AIVO_TRAINING_BASE_IMAGE_DIGEST`, which run 34006818862 shows resolving to
+this same digest — CI does not cross-check the two, so a variable rotation
+must be mirrored in the ARG line), `ml/requirements-adaptation.txt` pinned
+exactly, offline
 (`HF_HUB_OFFLINE`, `TRANSFORMERS_OFFLINE`), `AIVO_TRUST_REMOTE_CODE=0`,
 non-root 10001, no sshd/compilers, no weights/data/secrets, no `EXPOSE`.
 The `model-intake-gpu-qualification` workflow's `training-image-supply-chain`
@@ -135,11 +140,13 @@ resulting digests into `supply-chain-record.json` (`trainingImage.*`) and
 the template `imageDigest`, then regenerate the rendered-config digests.
 On the Pod, `resolve_image_digest.py` then requires the digest-pinned
 reference, the registry and the measured control-plane record to name the
-same digest (`RUNPOD_POD_QUALIFICATION.md` §2 `image`). Until the reviewed
-base digest replaces the all-zero PLACEHOLDER in
-`docker/Dockerfile.ali-training`, `dockerfile_posture` reports
-`base-image-placeholder-digest` and the image step is `HOLD` on posture
-(never "clean"); any other posture issue is `FAIL`.
+same digest (`RUNPOD_POD_QUALIFICATION.md` §2 `image`). With the reviewed
+base digest in `docker/Dockerfile.ali-training`, `dockerfile_posture` is
+clean (`PASS`); should the pin ever revert to the all-zero PLACEHOLDER,
+`dockerfile_posture` reports `base-image-placeholder-digest` and the image
+step is `HOLD` on posture (never "clean"); any other posture issue is
+`FAIL`. The digest check only honours a `FROM`/`ARG` line — a `@sha256:`
+in a comment never counts.
 
 ## 5. Rotation and revocation runbook
 

@@ -179,12 +179,16 @@ python3 infra/runpod/scripts/resolve_image_digest.py --ref ghcr.io/artpromedia/a
   sha256 and its period; an export carrying any `SENSITIVE_KEYS` entry
   (`id`, `podId`, `publicIp`, `sshPort`, …), an IPv4 address or a
   credential shape is refused (`FAIL`), never partially copied.
-- `docker/Dockerfile.ali-training` still carries the all-zero PLACEHOLDER
-  base digest; `dockerfile_posture` reports it as
-  `base-image-placeholder-digest` and the image step records
-  `dockerfile-posture:HOLD` (never "clean"), `FAIL` for any other posture
-  issue. The image gate cannot pass until the reviewed base digest is
-  substituted (CC-03 operator action).
+- `docker/Dockerfile.ali-training` pins the REVIEWED base digest (CC-03,
+  pytorch 2.8.0-cuda12.8-cudnn9-runtime), so `dockerfile_posture` is clean
+  and the image step records `dockerfile-posture:PASS`. Posture alone never
+  lifts the verdict: the registry digest and a complete
+  `supply-chain-record.json` stay `BLOCKED_REAL_ENV` until the supply-chain
+  lane has run clean, and the measured Pod record until the qualification
+  runs on a real Pod. Reverting to the all-zero PLACEHOLDER
+  digest is reported as `base-image-placeholder-digest` →
+  `dockerfile-posture:HOLD` (never "clean"); any other posture issue is
+  `FAIL`.
 
 ## 5. Known HOLDs after CC-02 (not environment blockers)
 

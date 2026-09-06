@@ -6,11 +6,62 @@
 # The flow stays ON the settings screen for the whole Spanish round-trip so
 # every interaction after the switch is by stable id, and it restores English
 # (and the account record) before it ends.
+#
+# WHAT PROVES THE SWITCH (nightlies 33717427431, 33942633347, 34009744164 —
+# every full-suite run since 2026-09-03): the Settings row is a Pressable
+# with an accessibilityLabel, so iOS flattens it to ONE collapsed element
+# (`#language-row-uiLocale`) and its value text is not in the tree. The old
+# post-save wait for the row's "Español" could never succeed on iOS even
+# though the shell was visibly Spanish ("Guardado", "Cerrar sesión" in the
+# same hierarchy) — the flow died AFTER the server-first Español save and
+# BEFORE its English restore, and because the account is the system of
+# record (localeReconciliation.ts) every later flow in the shard, the sibling
+# shard and both iOS device lanes signed in to a Spanish shell and died at
+# "Welcome back". The proofs are now the elements iOS does expose: the saved
+# line the component renders OUTSIDE the row (prefs.saved: "Guardado" /
+# "Saved") and the shell's own sign-out label. The Spanish literals are
+# written as patterns ("Guardado.*"): the copy audit verifies literals
+# against the ENGLISH catalog only and treats patterns as unverifiable, the
+# same convention language-pin-gate.yaml uses for its Spanish title.
+#
+# RESTORE-ON-EXIT: onFlowComplete runs after the flow finishes, pass or
+# fail (Maestro hooks docs), so a flow that fails an assertion anywhere after
+# the Español save still puts the shared parent account back to English
+# before the next flow signs in. It does NOT run when the per-flow runner
+# kills a timed-out flow or the concurrency group cancels the job — the next
+# lane preflight / converge heal covers those. The blocks are conditional on
+# what is on screen and `optional`, so the hook can never turn a passing flow
+# red.
 appId: com.aivo.mobile
 name: language-settings-change
 tags:
   - language
   - i18n
+onFlowComplete:
+  # Sheet still open (died between opening the row and picking): pick English.
+  - runFlow:
+      optional: true
+      when:
+        visible:
+          id: "language-option-en"
+      commands:
+        - tapOn:
+            id: "language-option-en"
+  # On the settings screen with the sheet closed (the failure position of
+  # every nightly above): re-save English through the same row.
+  - runFlow:
+      optional: true
+      when:
+        visible:
+          id: "language-row-uiLocale"
+      commands:
+        - tapOn:
+            id: "language-row-uiLocale"
+        - tapOn:
+            id: "language-option-en"
+        - extendedWaitUntil:
+            visible: "Saved"
+            timeout: 20000
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml
@@ -34,11 +85,13 @@ tags:
 - assertVisible: "My interface language"
 - tapOn:
     id: "language-option-es"
-# Server write first, then the app follows: the row now shows the endonym and
-# the surrounding chrome is Spanish.
+# Server write first, then the app follows: the saved line (rendered outside
+# the collapsed row) and the shell's sign-out label are both Spanish now, and
+# the sheet that was titled in English is gone.
 - extendedWaitUntil:
-    visible: "Español"
+    visible: "Guardado.*"
     timeout: 20000
+- assertVisible: "Cerrar sesión.*"
 - assertNotVisible: "My interface language"
 # --- Restore: same row, back to English (also restores the account record). ---
 - tapOn:
@@ -46,6 +99,7 @@ tags:
 - tapOn:
     id: "language-option-en"
 - extendedWaitUntil:
-    visible: "My interface language"
+    visible: "Saved"
     timeout: 20000
-- assertVisible: "Saved"
+- assertVisible: "Sign out"
+- assertNotVisible: "Guardado.*"

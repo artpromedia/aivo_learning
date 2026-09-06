@@ -23,8 +23,8 @@
     "baseImage": {
       "ref": "pytorch/pytorch",
       "pinnedByDigest": true,
-      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "note": "PLACEHOLDER pin — the operator resolves the digest of the reviewed CUDA 12.x / cuDNN 9 PyTorch 2.x runtime image (`crane digest pytorch/pytorch:<reviewed-tag>`), records it here and passes it as --build-arg TRAINING_BASE_IMAGE. Execute mode refuses the placeholder."
+      "digest": "sha256:417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385",
+      "note": "REVIEWED pin — pytorch/pytorch:2.8.0-cuda12.8-cudnn9-runtime resolved from the Docker Hub manifest list 2026-09-05 (commit 3605d41b); the same digest is the Dockerfile ARG default and the repo variable AIVO_TRAINING_BASE_IMAGE_DIGEST the supply-chain lane builds from (run 34006818862). A re-review updates all three together; execute mode refuses the placeholder."
     },
     "attestations": {
       "sbom": { "required": true, "format": "CycloneDX", "tool": "syft", "digest": null },

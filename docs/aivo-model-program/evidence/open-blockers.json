@@ -36,12 +36,7 @@
     {
       "promptId": "CC-02",
       "status": "BLOCKED_REAL_ENV",
-      "blocker": "BLOCKED_REAL_ENV \u2014 CC-03 image build, immutable digest, SBOM, vulnerability scan, provenance, cosign signature (no AIVO_REGISTRY_TOKEN / AIVO_TRAINING_BASE_IMAGE_DIGEST); secret provisioning, rotation drill, restore drill, Pod sync --execute"
-    },
-    {
-      "promptId": "CC-02",
-      "status": "BLOCKED_REAL_ENV",
-      "blocker": "HOLD (operator, CC-03) \u2014 docker/Dockerfile.ali-training still pins the all-zero placeholder base digest: dockerfile_posture reports base-image-placeholder-digest and the image step records dockerfile-posture:HOLD (never clean) until the reviewed base digest is substituted"
+      "blocker": "BLOCKED_REAL_ENV \u2014 CC-03 image build, immutable digest, SBOM, vulnerability scan, provenance, cosign signature (AIVO_REGISTRY_TOKEN + AIVO_TRAINING_BASE_IMAGE_DIGEST present since run 34006818862: image built and pushed, SBOM produced, grype FAIL on CVE-2025-15467 in base openssl 3.5.2 at c52ac785, patched in the Dockerfile layer at 820b011e; a clean scan, cosign signature, provenance and linkage record are not yet recorded); secret provisioning, rotation drill, restore drill, Pod sync --execute"
     },
     {
       "promptId": "CC-02",
@@ -91,12 +86,7 @@
     {
       "promptId": "CC-03",
       "status": "BLOCKED_REAL_ENV",
-      "blocker": "BLOCKED_REAL_ENV \u2014 CC-03 image build, immutable digest, SBOM, vulnerability scan, provenance, cosign signature (no AIVO_REGISTRY_TOKEN / AIVO_TRAINING_BASE_IMAGE_DIGEST); secret provisioning, rotation drill, restore drill, Pod sync --execute"
-    },
-    {
-      "promptId": "CC-03",
-      "status": "BLOCKED_REAL_ENV",
-      "blocker": "HOLD (operator, CC-03) \u2014 docker/Dockerfile.ali-training still pins the all-zero placeholder base digest: dockerfile_posture reports base-image-placeholder-digest and the image step records dockerfile-posture:HOLD (never clean) until the reviewed base digest is substituted"
+      "blocker": "BLOCKED_REAL_ENV \u2014 CC-03 image build, immutable digest, SBOM, vulnerability scan, provenance, cosign signature (AIVO_REGISTRY_TOKEN + AIVO_TRAINING_BASE_IMAGE_DIGEST present since run 34006818862: image built and pushed, SBOM produced, grype FAIL on CVE-2025-15467 in base openssl 3.5.2 at c52ac785, patched in the Dockerfile layer at 820b011e; a clean scan, cosign signature, provenance and linkage record are not yet recorded); secret provisioning, rotation drill, restore drill, Pod sync --execute"
     },
     {
       "promptId": "CC-03",
@@ -1785,6 +1775,20 @@
       "resolvedBy": "9ec3b26",
       "resolvedAtUtc": "2026-09-02T07:05:00Z",
       "note": "ml/src/aivo_ml/evals/registry.py STORE_KINDS/STORE_IDENTITIES carry interaction_research; release_families reuses the upstream identity; stores.json regenerated; 228 ml tests."
+    },
+    {
+      "promptId": "CC-02",
+      "blocker": "HOLD (operator, CC-03) \u2014 docker/Dockerfile.ali-training still pins the all-zero placeholder base digest: dockerfile_posture reports base-image-placeholder-digest and the image step records dockerfile-posture:HOLD (never clean) until the reviewed base digest is substituted",
+      "resolvedBy": "3605d41b",
+      "resolvedAtUtc": "2026-09-06T00:01:22Z",
+      "note": "docker/Dockerfile.ali-training ARG TRAINING_BASE_IMAGE now pins the reviewed pytorch 2.8.0-cuda12.8-cudnn9-runtime digest sha256:417bd75d\u2026; dockerfile_posture is clean (PASS) and ml/tests/test_runpod_qualification.py derives the placeholder variant to keep proving HOLD."
+    },
+    {
+      "promptId": "CC-03",
+      "blocker": "HOLD (operator, CC-03) \u2014 docker/Dockerfile.ali-training still pins the all-zero placeholder base digest: dockerfile_posture reports base-image-placeholder-digest and the image step records dockerfile-posture:HOLD (never clean) until the reviewed base digest is substituted",
+      "resolvedBy": "3605d41b",
+      "resolvedAtUtc": "2026-09-06T00:01:22Z",
+      "note": "docker/Dockerfile.ali-training ARG TRAINING_BASE_IMAGE now pins the reviewed pytorch 2.8.0-cuda12.8-cudnn9-runtime digest sha256:417bd75d\u2026; dockerfile_posture is clean (PASS) and ml/tests/test_runpod_qualification.py derives the placeholder variant to keep proving HOLD."
     }
   ]
 }

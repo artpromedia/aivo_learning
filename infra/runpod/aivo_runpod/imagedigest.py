@@ -54,11 +54,14 @@ def is_digest_pinned(ref: str) -> bool:
 
 #: Static posture every AIVO Dockerfile must show (mirrors
 #: scripts/ci/check-model-serving-manifests.mjs scanDockerfile, extended for
-#: the training image).
+#: the training image; the digest rule here is STRICTER — it must sit on a
+#: FROM/ARG line, where the JS mirror still accepts the substring anywhere).
 def dockerfile_posture(text: str, require_offline: bool = True) -> list[str]:
     """Issue list over a Dockerfile's text; empty = posture holds."""
     issues: list[str] = []
-    if "@sha256:" not in text:
+    # The pin must sit on a FROM/ARG line itself: a `@sha256:` mentioned in
+    # a header comment (the build recipe) never counts as pinning the base.
+    if not re.search(r"^(FROM|ARG)\s+[^\n#]*@sha256:[0-9a-f]{64}\b", text, re.M):
         issues.append("base-image-not-pinned-by-digest")
     # `latest` through an ARG indirection (ARG X=img:latest / FROM ${X}) is
     # the same mutable pin, so ARG lines are scanned too.

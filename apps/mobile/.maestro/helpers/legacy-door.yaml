@@ -115,4 +115,26 @@ appId: com.aivo.mobile
     visible:
       id: "auth-legacy-screen"
     timeout: 20000
+# Door-language normalization (nightly 34009744164, iOS shard 2: login-parent
+# signed in during shard 1's legitimate Español window of
+# language-settings-change and cached es; every later flow met "Bienvenido
+# de nuevo" here). The door renders from the DEVICE cache — which a language
+# flow in ANOTHER shard can flip while this flow is between launch and
+# sign-in (reader shards hold no lease), and which on iOS survives
+# clearState (Keychain). A non-English door is state contamination, not this
+# flow's defect: put it back through the same pre-auth picker the language
+# flows use, by ids only, BEFORE the canary — labelled so the per-flow runner
+# classifies a failure here as contamination rather than blaming the flow.
+- runFlow:
+    label: "normalize-auth-state: door language → English via the pre-auth picker"
+    when:
+      notVisible: "Welcome back"
+    commands:
+      - tapOn:
+          id: "preauth-language-trigger"
+      - tapOn:
+          id: "language-option-en"
+      - extendedWaitUntil:
+          visible: "Welcome back"
+          timeout: 15000
 - assertVisible: "Welcome back"

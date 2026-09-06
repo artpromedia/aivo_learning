@@ -152,6 +152,7 @@ from aivo_ml.evals.qualification.slices import declared_slices_profile, slice_re
 from aivo_ml.evals.suite import EDU_EVAL_SUITE_V1, require_assets  # noqa: E402
 from aivo_ml.evals.suite_signing import EVALUATOR_FILES, evaluator_digest  # noqa: E402
 from aivo_ml.receipts import SigningKeyring, keyring_from_env  # noqa: E402
+from aivo_ml.training.config import APPROVED_BASE_MODELS  # noqa: E402
 
 CORPUS_ROOT = ML_ROOT / "datasets" / "licensed-corpus"
 TUTOR_DATA_ROOT = ML_ROOT / "datasets" / "tutor-agent"
@@ -380,7 +381,10 @@ def preflight_document() -> dict[str, Any]:
         },
         "approved-base-model": {
             "status": "HOLD",
-            "reason": "APPROVED_BASE_MODELS is empty (CC-29); no approved-base arm exists (arm-missing:approved-base)",
+            "reason": (
+                "no approved-base arm has been run (arm-missing:approved-base); approved bases "
+                f"(CC-29 signed ladder): {', '.join(sorted(APPROVED_BASE_MODELS)) or 'none'}"
+            ),
         },
         "bound-pack-assets": {
             "status": "HOLD",

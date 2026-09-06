@@ -105,6 +105,29 @@ SNAPSHOT_KEY = f"snapshots/aivo-educore/{REV40}/model.safetensors"
 DEPLOYMENTS_DIR = REPO_ROOT / "infra" / "runpod" / "deployments"
 EVIDENCE_CC03 = REPO_ROOT / "docs" / "aivo-model-program" / "evidence" / "cc-03"
 DOCKERFILE = REPO_ROOT / "docker" / "Dockerfile.ali-training"
+# The committed training Dockerfile pins its base by the REVIEWED digest
+# (CC-03: pytorch 2.8.0-cuda12.8-cudnn9-runtime, resolved 2026-09-05). The
+# tests below read that digest out of the ARG line rather than hard-coding
+# it, so a future re-review only edits the Dockerfile; the all-zero
+# PLACEHOLDER variant is DERIVED from the committed text to keep proving the
+# HOLD path (an unbuildable image is never "clean", never FAIL).
+_BASE_DIGEST_ARG_RE = re.compile(
+    r"^ARG\s+TRAINING_BASE_IMAGE=[^\n#]*@sha256:([0-9a-f]{64})\b", re.M
+)
+
+
+def committed_base_digest_hex(text: str) -> str:
+    match = _BASE_DIGEST_ARG_RE.search(text)
+    assert match, "Dockerfile.ali-training must pin TRAINING_BASE_IMAGE by @sha256:<64 hex>"
+    return match.group(1)
+
+
+def with_placeholder_base(text: str) -> str:
+    """The same Dockerfile with the reviewed base digest swapped for the
+    all-zero placeholder — the pre-review HOLD state."""
+    return text.replace(committed_base_digest_hex(text), "0" * 64)
+
+
 SCRIPT = REPO_ROOT / "infra" / "runpod" / "scripts" / "run_pod_qualification.sh"
 KEY_ENV = {"AIVO_TRAINING_RECEIPT_KEY_V1": "test-key-cc03"}
 
@@ -1436,10 +1459,12 @@ def test_resolve_image_cli_passes_only_when_reference_registry_and_pod_agree(tmp
         _tool_runner({"crane": CommandResult(0, DIGEST_A + "\n")}),
     )
     chain = _complete_supply_chain_record(tmp_path)
-    # A buildable Dockerfile: the committed one still carries the all-zero
-    # PLACEHOLDER base digest, which is HOLD by itself (see the posture test).
-    dockerfile = tmp_path / "Dockerfile.pinned"
-    dockerfile.write_text(DOCKERFILE.read_text(encoding="utf-8").replace("0" * 64, HEX64))
+    # The committed Dockerfile is the buildable one (reviewed base digest,
+    # posture PASS); its all-zero PLACEHOLDER variant is derived from it and
+    # must stay HOLD by itself (see the posture test).
+    dockerfile = DOCKERFILE
+    placeholder_dockerfile = tmp_path / "Dockerfile.placeholder"
+    placeholder_dockerfile.write_text(with_placeholder_base(DOCKERFILE.read_text(encoding="utf-8")))
     out, pod_record = tmp_path / "image.json", tmp_path / "pod.json"
 
     def run(ref, record, dockerfile_path=dockerfile):
@@ -1466,8 +1491,10 @@ def test_resolve_image_cli_passes_only_when_reference_registry_and_pod_agree(tmp
     assert rc == 0 and doc["status"] == "PASS" and doc["podRecordCrossCheck"]["status"] == "PASS"
     assert doc["referencePinned"] is True and doc["resolution"]["digest"] == DIGEST_A
     assert doc["dockerfilePostureStatus"] == "PASS" and doc["dockerfilePostureIssues"] == []
-    # the SAME all-green inputs with the committed placeholder Dockerfile are HOLD, not PASS
-    rc, doc = run(f"{TRAINING_REPO}@{DIGEST_A}", _control_plane_record(True, DIGEST_A), DOCKERFILE)
+    # the SAME all-green inputs with the placeholder-base Dockerfile are HOLD, not PASS
+    rc, doc = run(
+        f"{TRAINING_REPO}@{DIGEST_A}", _control_plane_record(True, DIGEST_A), placeholder_dockerfile
+    )
     assert rc == 3 and doc["status"] == "HOLD"
     assert doc["dockerfilePostureStatus"] == "HOLD"
     assert doc["dockerfilePostureIssues"] == ["base-image-placeholder-digest"]
@@ -1501,12 +1528,17 @@ def test_resolve_image_cli_passes_only_when_reference_registry_and_pod_agree(tmp
 
 def test_training_dockerfile_posture_holds_and_planted_defects_are_caught():
     text = DOCKERFILE.read_text(encoding="utf-8")
-    # The committed Dockerfile's ONLY posture issue is the all-zero placeholder
-    # base digest (an image that cannot be built) — HOLD, never clean, never FAIL.
-    assert dockerfile_posture(text) == ["base-image-placeholder-digest"]
-    assert posture_status(dockerfile_posture(text)) == "HOLD"
-    pinned = text.replace("0" * 64, HEX64)
-    assert dockerfile_posture(pinned) == [] and posture_status([]) == "PASS"
+    # The committed Dockerfile pins the REVIEWED base digest (never the
+    # all-zero placeholder, never a tag): posture is clean, PASS.
+    base_hex = committed_base_digest_hex(text)
+    assert base_hex != "0" * 64 and base_hex != HEX64
+    assert dockerfile_posture(text) == [] and posture_status([]) == "PASS"
+    # Reverting to the placeholder (an image that cannot be built) is the
+    # pre-review state: its ONLY issue is the placeholder digest — HOLD,
+    # never clean, never FAIL.
+    placeholder = with_placeholder_base(text)
+    assert dockerfile_posture(placeholder) == ["base-image-placeholder-digest"]
+    assert posture_status(dockerfile_posture(placeholder)) == "HOLD"
     assert posture_status(["base-image-placeholder-digest", "runtime-user-not-10001"]) == "FAIL"
     assert (
         "USER 10001:10001" in text
@@ -1515,7 +1547,10 @@ def test_training_dockerfile_posture_holds_and_planted_defects_are_caught():
     )
     assert not re.search(r"^EXPOSE", text, re.M) and "ml/requirements-adaptation.txt" in text
     assert "latest-base-image-tag" in dockerfile_posture(
-        text.replace("@sha256:" + "0" * 64, ":latest", 1)
+        text.replace("@sha256:" + base_hex, ":latest", 1)
+    )
+    assert "base-image-not-pinned-by-digest" in dockerfile_posture(
+        text.replace("@sha256:" + base_hex, ":2.8.0-cuda12.8-cudnn9-runtime", 1)
     )
     assert "runtime-user-not-10001" in dockerfile_posture(
         text.replace("USER 10001:10001", "USER root")
@@ -1548,8 +1583,10 @@ def test_resolve_image_cli_records_blocked_real_env_here(tmp_path):
     )
     doc = json.loads(out.read_text())
     assert doc["status"] == "BLOCKED_REAL_ENV"
-    assert doc["dockerfilePostureIssues"] == ["base-image-placeholder-digest"]
-    assert doc["dockerfilePostureStatus"] == "HOLD"
+    # posture is the one leg that CAN be measured off-Pod: clean on the
+    # committed Dockerfile, and never enough on its own to lift the verdict
+    assert doc["dockerfilePostureIssues"] == []
+    assert doc["dockerfilePostureStatus"] == "PASS"
     assert (
         doc["supplyChainRecord"]["status"] == "BLOCKED_REAL_ENV"
         and "imageDigest" in doc["supplyChainRecord"]["missing"]
@@ -1675,7 +1712,12 @@ def test_supply_chain_record_is_honest_about_the_training_image():
         training["dockerfile"] == "docker/Dockerfile.ali-training"
         and training["imageDigest"] is None
     )
-    assert training["baseImage"]["digest"] == PLACEHOLDER_DIGEST
+    # The base is the REVIEWED digest — the same value the committed
+    # Dockerfile ARG pins (3605d41b) — never a tag, never the placeholder.
+    assert training["baseImage"]["pinnedByDigest"] is True
+    assert training["baseImage"]["digest"] == "sha256:" + committed_base_digest_hex(
+        DOCKERFILE.read_text(encoding="utf-8")
+    )
     assert all(a["required"] for a in training["attestations"].values())
     assert all(
         a.get("digest", a.get("identity")) is None for a in training["attestations"].values()
