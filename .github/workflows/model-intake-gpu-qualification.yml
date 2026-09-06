@@ -219,7 +219,9 @@ jobs:
         run: |
           docker buildx prune -af || true
           docker system prune -af || true
-          df -h /
+          # syft/grype unpack the ~15GB image into TMPDIR — use the runner's big /mnt disk
+          sudo mkdir -p /mnt/scan-tmp && sudo chmod 1777 /mnt/scan-tmp
+          df -h / /mnt
       - name: Install syft + grype (release tarballs, sha256-verified; no remote script execution)
         run: |
           set -euo pipefail
@@ -239,12 +241,15 @@ jobs:
       - name: SBOM (CycloneDX) against the immutable digest
         env:
           IMAGE_REF: ${{ steps.build.outputs.ref }}
+          TMPDIR: /mnt/scan-tmp
         run: |
           syft "${IMAGE_REF}" -o cyclonedx-json > "$RUNNER_TEMP/training-sbom.cdx.json"
+          rm -rf /mnt/scan-tmp/* || true
           sha256sum "$RUNNER_TEMP/training-sbom.cdx.json"
       - name: Vulnerability scan (grype; fail on critical)
         env:
           IMAGE_REF: ${{ steps.build.outputs.ref }}
+          TMPDIR: /mnt/scan-tmp
         run: |
           status=0
           grype "${IMAGE_REF}" --fail-on critical -o json > "$RUNNER_TEMP/training-scan.json" || status=$?
