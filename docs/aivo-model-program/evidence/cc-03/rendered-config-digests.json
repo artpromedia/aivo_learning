@@ -8,7 +8,7 @@
         "execute-refused:model-snapshot-digest-null: a resolved sha256 digest is required",
         "execute-refused:snapshot-object-key-missing: the snapshot must come from the approved object store (base-snapshots layout)"
       ],
-      "fileSha256": "sha256:ac06e6dbb4fb5b62eaabcc6c7f57b74ac8180ae950e32b4cc373e71c9bcb7aa3",
+      "fileSha256": "sha256:9d7562e5b96698c5e498372de379566730a267f89e543fb938906fcc6008a5e8",
       "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@",
       "name": "aivo-ali-inference-a",
       "planIssues": [
@@ -26,7 +26,7 @@
         "execute-refused:model-snapshot-digest-null: a resolved sha256 digest is required",
         "execute-refused:snapshot-object-key-missing: the snapshot must come from the approved object store (base-snapshots layout)"
       ],
-      "fileSha256": "sha256:34ca2ac1c66c421b7f75f957c46f2b89fc7c5dfd8a3277104c9761490d5b7160",
+      "fileSha256": "sha256:fcb5df28403f8c0904c5b94ecdea37a573d55d5a321ead644a13e7ebf5e3752a",
       "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@",
       "name": "aivo-ali-inference-b",
       "planIssues": [
@@ -38,28 +38,21 @@
       "workload": "inference"
     },
     "infra/runpod/deployments/aivo-ali-training-a100.json": {
-      "configDigest": "sha256:3e5802c56c7a17435b7570bcd7c2b46bba88ba38fbd4c885045bb693dfa65791",
-      "executeIssues": [
-        "execute-refused:image-digest-null: a resolved sha256 digest is required",
-        "execute-refused:model-snapshot-digest-null: a resolved sha256 digest is required",
-        "execute-refused:snapshot-object-key-missing: the snapshot must come from the approved object store (base-snapshots layout)"
-      ],
-      "fileSha256": "sha256:19fce491d3d797e27070b01f8116caea7e1d7a450f7bdb7b66a1af8b04992a6c",
-      "imageReference": "ghcr.io/artpromedia/aivo-ali-training@",
+      "configDigest": "sha256:bef0464891cfed86a7ef51c69d8efd2dc404d8ae3a182dbd70bfa6b74f7911c2",
+      "executeIssues": [],
+      "fileSha256": "sha256:a30f68dfba03e7dede27681efb5d74250dd2af8b7109bab3cab0cb79c5a41ae1",
+      "imageReference": "ghcr.io/artpromedia/aivo-ali-training@sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
       "name": "aivo-ali-training-a100",
-      "planIssues": [
-        "image-digest-not-pinned: a sha256 digest is required (no tags)",
-        "model-snapshot-digest-not-pinned"
-      ],
+      "planIssues": [],
       "principal": "aivo-model-training-rw",
-      "renderedSpecDigest": "sha256:8570e3c6013a42f32d48c093297ea5c7e066c8e2ddee13c3e00427bf75cc501c",
+      "renderedSpecDigest": "sha256:6795f2cf43c69ef25a29199aee16c0526d1e941fe6be6d828ac91136985e33ce",
       "workload": "training"
     }
   },
-  "generatedAtUtc": "2026-09-01T22:50:33Z",
+  "generatedAtUtc": "2026-09-06T20:30:09Z",
   "kind": "runpod-rendered-config-digests",
   "note": "Digests of the TEMPLATES as committed (imageDigest/modelSnapshotDigest null on purpose). planIssues lists exactly why each template is refused until pinned; a template that validates clean here would be plannable, not deployed.",
   "regenerate": "python3 infra/runpod/scripts/deploy.py verify --all --allow-unpinned --base-sha <audited base SHA> --write-digests docs/aivo-model-program/evidence/cc-03/rendered-config-digests.json",
-  "runHeadSha": "0b4d036b24b5f163ac2cc6b14bd1df35eb258b5f",
+  "runHeadSha": "d20b21a90fc8de8589da1fdad45aa3fdb39fa0df",
   "setIssues": []
 }

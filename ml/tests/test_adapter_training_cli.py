@@ -52,8 +52,12 @@ def test_run_config_declares_every_pin_with_null_digests_where_unresolved():
             assert entry["status"] in ("HOLD", "BLOCKED_REAL_ENV"), name
     pins = RunPins.from_dict({k: v["value"] for k, v in run_config["pins"].items()})
     assert pins.shape_issues() == []
-    assert {"baseSnapshotDigest", "datasetReleaseId", "containerDigest", "codeSha"} <= set(
-        pins.unresolved()
+    # resolved by the signed CC-28/29/03 artifacts; only the Pod-read pins remain
+    unresolved = set(pins.unresolved())
+    assert {"codeSha", "cudaVersion", "torchVersion"} <= unresolved
+    assert not (
+        {"baseSnapshotDigest", "datasetReleaseId", "containerDigest", "tokenizerDigest"}
+        & unresolved
     )
     assert run_config["adapterPolicy"]["mergeIntoBase"] is False
     assert run_config["adapterPolicy"]["promotionCeiling"] == "offline"

@@ -43,7 +43,7 @@
     "TRANSFORMERS_OFFLINE": "1",
     "AIVO_CHECKPOINT_DIR": "/workspace/checkpoints",
     "AIVO_OBJECT_STORE_BUCKET": "bgdncihls3",
-    "AIVO_OBJECT_STORE_ENDPOINT": "https://s3api-us-ks-2.runpod.io"
+    "AIVO_OBJECT_STORE_ENDPOINT_HOST": "s3api-us-ks-2.runpod.io"
   },
   "idempotencyKey": "aivo-ali-training-a100-v2"
 }

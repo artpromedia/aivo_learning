@@ -108,9 +108,9 @@
       "resolvedBy": "ml/evals/registry/suites/edu-eval-1.0.1.json (evaluator-only derivation superseding 1.0.0; suite items/rubric unchanged)"
     },
     "evalSuiteDigest": {
-      "value": "sha256:5666583269e0eb51c22c3162129bd299d2510231f63bf4a99d1759933c62bb9c",
+      "value": "sha256:eada2ba1a46211e7e505b6e686f93575d9cf2f63a4c87ffbadecbf593bbb9a3e",
       "status": "PASS",
-      "resolvedBy": "EDU_EVAL_SUITE_V1.digest() \u2014 recomputed by preflight"
+      "resolvedBy": "get_suite('edu-eval/1.0.1').digest() \u2014 registry-derived from the 1.0.0 code suite; recomputed by preflight"
     }
   },
   "boundedExperiment": {

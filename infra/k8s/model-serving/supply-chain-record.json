@@ -45,7 +45,7 @@
       "secretsInLayers": false,
       "exposedPorts": []
     },
-    "status": "BLOCKED_REAL_ENV: no training image built in this environment (no registry credentials or builder); imageDigest, SBOM, scan, provenance and signature are null."
+    "status": "BUILT: signed image ghcr.io/artpromedia/aivo-ali-training@sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d from commit 0f1ea911 (run 34043811687); SBOM, critical-clean scan, SLSA provenance and cosign keyless signature verified in-run; digests recorded above."
   },
   "linkage": {
     "rule": "A deployment may execute only when: templates.imageDigest == trainingImage.imageDigest (or image.imageDigest for inference) != null; the SBOM, vulnerability-scan and provenance digests are non-null and were produced against THAT image digest; the cosign signature verifies for that digest; and the rendered config digest is recorded in docs/aivo-model-program/evidence/cc-03/rendered-config-digests.json. resolve_image_digest.py + deploy.py verify enforce the null/placeholder half; the attestation half is enforced by the model-intake-gpu-qualification workflow's training-image-supply-chain job.",

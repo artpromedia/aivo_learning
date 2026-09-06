@@ -580,10 +580,14 @@ def test_templates_are_refused_only_for_their_deliberately_null_digests():
     for path in _templates():
         config = load_config_file(path)
         issues = config.validate()
-        assert {i.split(":")[0] for i in issues} == {
-            "image-digest-not-pinned",
-            "model-snapshot-digest-not-pinned",
-        }, (path.name, issues)
+        if path.name == "aivo-ali-training-a100.json":
+            # fully pinned since CC-03: signed image digest + approved snapshot
+            assert issues == [], (path.name, issues)
+        else:
+            assert {i.split(":")[0] for i in issues} == {
+                "image-digest-not-pinned",
+                "model-snapshot-digest-not-pinned",
+            }, (path.name, issues)
         assert config.principal == PRINCIPALS[config.principal].principal_id
         assert config.workload in PRINCIPALS[config.principal].grantable_to_workloads
         assert not config.ports and not config.interruptible
@@ -639,7 +643,10 @@ def test_verify_all_reports_unpinned_templates_and_passes_the_template_gate(caps
             i.startswith(("image-digest-not-pinned", "model-snapshot-digest-not-pinned"))
             for i in row["planIssues"]
         )
-        assert any("execute-refused:image-digest-null" in i for i in row["executeIssues"])
+        if row["name"] == "aivo-ali-training-a100":
+            assert row["planIssues"] == [] and row["executeIssues"] == []
+        else:
+            assert any("execute-refused:image-digest-null" in i for i in row["executeIssues"])
     assert deploy.main(["verify", "--all", "--allow-unpinned"]) == 0
     assert json.loads(capsys.readouterr().out)["outcome"] == "ok"
 
@@ -819,6 +826,7 @@ def _pod_env():
         "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY": "AKIA0000000000000000",
         "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY": "supersecretvalue1234567890",
         "AIVO_TRAINING_RECEIPT_KEY_V1": "receipt-key-value-xyz",
+        "AIVO_TRAINING_RECEIPT_KEY_V2": "receipt-key-value-v2-abc",
         "AIVO_RUNTIME_IMAGE_DIGEST": DIGEST_A,
         "AIVO_MODEL_SNAPSHOT_DIGEST": DIGEST_B,
         "HOME": "/home/aivo",
@@ -1587,10 +1595,10 @@ def test_resolve_image_cli_records_blocked_real_env_here(tmp_path):
     # committed Dockerfile, and never enough on its own to lift the verdict
     assert doc["dockerfilePostureIssues"] == []
     assert doc["dockerfilePostureStatus"] == "PASS"
-    assert (
-        doc["supplyChainRecord"]["status"] == "BLOCKED_REAL_ENV"
-        and "imageDigest" in doc["supplyChainRecord"]["missing"]
-    )
+    # the supply-chain record is FILLED since the signed CC-03 build; the
+    # verdict stays BLOCKED_REAL_ENV off-Pod (registry + pod record legs)
+    assert doc["supplyChainRecord"]["status"] == "PASS"
+    assert doc["supplyChainRecord"]["missing"] == []
     assert doc["podRecordCrossCheck"]["status"] == "BLOCKED_REAL_ENV"
     assert "no control-plane record" in doc["podRecordCrossCheck"]["detail"]
     assert (
@@ -1708,10 +1716,12 @@ def test_supply_chain_record_is_honest_about_the_training_image():
         (REPO_ROOT / "infra/k8s/model-serving/supply-chain-record.json").read_text()
     )
     training = record["trainingImage"]
-    assert (
-        training["dockerfile"] == "docker/Dockerfile.ali-training"
-        and training["imageDigest"] is None
+    assert training["dockerfile"] == "docker/Dockerfile.ali-training"
+    # the REAL signed build (run 34043811687): digest pinned, attestations bound
+    assert training["imageDigest"] == (
+        "sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d"
     )
+    assert training["sourceCommit"] and training["buildTimestamp"]
     # The base is the REVIEWED digest — the same value the committed
     # Dockerfile ARG pins (3605d41b) — never a tag, never the placeholder.
     assert training["baseImage"]["pinnedByDigest"] is True
@@ -1720,9 +1730,9 @@ def test_supply_chain_record_is_honest_about_the_training_image():
     )
     assert all(a["required"] for a in training["attestations"].values())
     assert all(
-        a.get("digest", a.get("identity")) is None for a in training["attestations"].values()
+        a.get("digest", a.get("identity")) is not None for a in training["attestations"].values()
     )
-    assert training["status"].startswith("BLOCKED_REAL_ENV")
+    assert training["status"].startswith("BUILT")
     assert (
         training["runtimePosture"]["trustRemoteCode"] is False
         and training["runtimePosture"]["exposedPorts"] == []
