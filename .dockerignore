@@ -30,6 +30,11 @@
 # Not needed to build or run the web image
 e2e
 infra
+# …except the pod-side qualification code Dockerfile.ali-training bakes in (CC-03)
+!infra/runpod/aivo_runpod
+!infra/runpod/aivo_runpod/**
+!infra/runpod/scripts
+!infra/runpod/scripts/**
 design_handoff_aivo_lms
 frontend-starter
 apps/mobile
