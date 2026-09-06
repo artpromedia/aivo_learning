@@ -1,0 +1,22 @@
+{
+  "$comment": "DRAFT release authority for the FIRST governed adaptation run. UNSIGNED and configDigest null on purpose: the digest is QLoRAConfig.digest() of the FULLY RESOLVED config, recorded by train_qlora.py --preflight-out on the qualified Pod \u2014 the approver fills it, reviews the preflight it came from, and signs LAST (after CC-02 passes and the config freezes). Preflight refuses this document while unsigned, while the digest is null, or if the approver is not the pinned releaseAuthorityPrincipal.",
+  "kind": "adapter-release-authority/1",
+  "adapterName": "aivo-ali-pedagogy-v0.1",
+  "campaignId": "aivo-ali-pedagogy-v0.1-c01",
+  "configDigest": null,
+  "approver": "nnamdi@aivolearning.com",
+  "decidedAt": "APPROVER-SETS-UTC-TIMESTAMP",
+  "scope": {
+    "boundedRunFirst": "bounded-01 (200 steps) under the A100 template spend controls (maxTotalSpendUsd 60, 2.5 USD/h, 24h cap)",
+    "matrixAdmission": "hyperparameter matrix m01 only after the bounded run's signed completed receipt",
+    "promotionCeiling": "offline \u2014 no serving-plane exposure is authorized by this document"
+  },
+  "bindings": {
+    "baseSnapshot": "snap-5b9bf5ae07ab6056 (hf:Qwen/Qwen2.5-7B-Instruct, weights sha256:88a2f3de006a0f9f2b3fbf327c104b9c1b3d336b194b2add1bb05393f096bb00, approved_for_adaptation via four signed CC-29 rungs)",
+    "datasetRelease": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2 (CC-28, releaseManifestDigest sha256:49f4cfd8f63696b51a5e32686a5b0fa0e00497bd4d38e2ea5e701024fa53f9f0, legal_rights + educational_data approved)",
+    "trainingImage": "ghcr.io/artpromedia/aivo-ali-training@sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d (CC-03 signed build, run 34043811687)",
+    "podQualification": "PENDING \u2014 CC-02 evidence bundle from run_pod_qualification.sh on the training Pod must be PASS before signing"
+  },
+  "rationale": "APPROVER-OWNS-THIS-TEXT: authority is granted for the bounded experiment and matrix above, over exactly the frozen config digest, on the qualified Pod, and nothing else.",
+  "signature": null
+}

@@ -7,7 +7,7 @@
   "qloraConfig": "ml/configs/sft/aivo-ali-pedagogy-v0.1.json",
   "campaignId": "aivo-ali-pedagogy-v0.1-c01",
   "status": "BLOCKED_REAL_ENV",
-  "statusReason": "no approved base snapshot (CC-29 HOLD), no released SFT dataset (CC-28 realReleasesSeeded=0), no PASS Pod qualification (CC-02 BLOCKED_REAL_ENV), no pinned training image, no release-authority document, no GPU in this environment",
+  "statusReason": "base approved (CC-29 snap-5b9bf5ae07ab6056), SFT dataset released (CC-28 aivo-educore-sft-distill/0.2.2), training image pinned+signed (CC-03); REMAINING: PASS Pod qualification (CC-02) on the pinned image, signed release-authority document, signed edu-eval suite record, GPU host pins (codeSha/cuda/torch) read on the Pod",
   "adapterPolicy": {
     "scope": "shared-family-level",
     "perEntityDimensionsAllowed": false,
@@ -20,28 +20,28 @@
   },
   "pins": {
     "baseSnapshotDigest": {
-      "value": null,
-      "status": "HOLD",
-      "resolvedBy": "CC-29 approved_for_adaptation snapshot weightsDigest (ml/approvals/<slug>/00-snapshot.json after the four distinct signed rungs)"
+      "value": "sha256:88a2f3de006a0f9f2b3fbf327c104b9c1b3d336b194b2add1bb05393f096bb00",
+      "status": "PASS",
+      "resolvedBy": "CC-29 approved_for_adaptation snapshot snap-5b9bf5ae07ab6056 weightsDigest (ml/approvals/qwen2.5-7b-instruct/00-snapshot.json, four distinct signed rungs)"
     },
     "baseModelRef": {
-      "value": null,
-      "status": "HOLD",
-      "resolvedBy": "the winning candidate's modelRef, added to APPROVED_BASE_MODELS in the same commit as 04-release.json"
+      "value": "hf:Qwen/Qwen2.5-7B-Instruct",
+      "status": "PASS",
+      "resolvedBy": "APPROVED_BASE_MODELS entry landed in the same commit as 04-release.json (dac936e3)"
     },
     "datasetReleaseId": {
-      "value": null,
-      "status": "HOLD",
-      "resolvedBy": "CC-28 aivo_educore_sft release receipt releaseId (ml/scripts/release_dataset.py release + two approvals)"
+      "value": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
+      "status": "PASS",
+      "resolvedBy": "CC-28 release receipt (ml/distill/releases/aivo-educore-sft-distill-0.2.2/, legal_rights + educational_data approved)"
     },
     "datasetManifestDigest": {
-      "value": null,
-      "status": "HOLD",
-      "resolvedBy": "the released SFT dataset receipt datasetManifestDigest"
+      "value": "sha256:03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5",
+      "status": "PASS",
+      "resolvedBy": "the released SFT dataset receipt datasetManifestDigest (bundle/datasetReceipt.json)"
     },
     "tokenizerDigest": {
-      "value": null,
-      "status": "HOLD",
+      "value": "sha256:1830c95a204e80230362758817a0ced31d635d43825d1208d598a1ec79a096bd",
+      "status": "PASS",
       "resolvedBy": "the approved snapshot's tokenizerDigest"
     },
     "codeSha": {
@@ -50,9 +50,9 @@
       "resolvedBy": "git rev-parse HEAD of the commit checked out on the Pod at run time"
     },
     "containerDigest": {
-      "value": null,
-      "status": "BLOCKED_REAL_ENV",
-      "resolvedBy": "ghcr.io/artpromedia/aivo-ali-training@sha256:<digest> from infra/k8s/model-serving/supply-chain-record.json trainingImage (AIVO_RUNTIME_IMAGE_DIGEST inside the container)"
+      "value": "sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
+      "status": "PASS",
+      "resolvedBy": "ghcr.io/artpromedia/aivo-ali-training \u2014 infra/k8s/model-serving/supply-chain-record.json trainingImage (signed build, run 34043811687); preflight re-verifies AIVO_RUNTIME_IMAGE_DIGEST inside the container"
     },
     "cudaVersion": {
       "value": null,
@@ -98,14 +98,14 @@
       "resolvedBy": "this file"
     },
     "releaseAuthorityPrincipal": {
-      "value": null,
-      "status": "HOLD",
-      "resolvedBy": "the human release-authority principal who signs the adapter-release-authority/1 document (ml/scripts/sign_approval.py style; never a tool identity)"
+      "value": "nnamdi@aivolearning.com",
+      "status": "PASS",
+      "resolvedBy": "designated release authority (CC-29 release-rung signer); signs the adapter-release-authority/1 document over the frozen config digest \u2014 never a tool identity"
     },
     "evalSuiteVersion": {
-      "value": "edu-eval/1.0.0",
+      "value": "edu-eval/1.0.1",
       "status": "PASS",
-      "resolvedBy": "ml/src/aivo_ml/evals/suite.py (CC-04 frozen suite)"
+      "resolvedBy": "ml/evals/registry/suites/edu-eval-1.0.1.json (evaluator-only derivation superseding 1.0.0; suite items/rubric unchanged)"
     },
     "evalSuiteDigest": {
       "value": "sha256:5666583269e0eb51c22c3162129bd299d2510231f63bf4a99d1759933c62bb9c",
@@ -183,7 +183,7 @@
   },
   "postRun": {
     "fullAutomatedSuite": {
-      "suiteVersion": "edu-eval/1.0.0",
+      "suiteVersion": "edu-eval/1.0.1",
       "entry": "aivo_ml.training.adapter_run.evaluate_candidate -> aivo_ml.evals.runners.run_suite",
       "qualification": "HOLD by construction; the registry's real-data scorecard gate decides"
     },

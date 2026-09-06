@@ -7,7 +7,7 @@
   "baseSnapshotDir": null,
   "baseWeightsDigest": null,
   "baseApprovalState": null,
-  "datasetName": "aivo-ali-sft-pedagogy",
+  "datasetName": "aivo-educore-sft-distill",
   "datasetManifestDigest": null,
   "seed": 20260828,
   "lora": {
