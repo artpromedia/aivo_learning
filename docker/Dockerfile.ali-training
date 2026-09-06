@@ -28,15 +28,15 @@
 #   cosign sign --yes ghcr.io/artpromedia/aivo-ali-training@<digest>
 #   cosign attest --yes --predicate provenance.json --type slsaprovenance <ref@digest>
 #
-# NOTE: the base below is pinned to the digest an operator REVIEWED (a
-# CUDA 12.x / cuDNN 9 PyTorch 2.x runtime image whose torch build matches
-# the pinned bitsandbytes/peft versions); dockerfile_posture must stay clean
-# (PASS) on this file. Reverting the pin to the all-zero PLACEHOLDER digest
-# is the pre-review HOLD state: the build fails closed, execute mode in
-# infra/runpod refuses the placeholder digest, and CI checks that no
-# `latest` / floating tag appears here.
+# NOTE: the base below is pinned to the digest an operator REVIEWED (commit
+# 3605d41b: a CUDA 12.x / cuDNN 9 PyTorch 2.x runtime image whose torch
+# build matches the pinned bitsandbytes/peft versions); dockerfile_posture
+# must stay clean (PASS) on this file. Reverting the pin to the all-zero
+# PLACEHOLDER digest is the pre-review HOLD state: the build fails closed,
+# execute mode in infra/runpod refuses the placeholder digest, and CI checks
+# that no `latest` / floating tag appears here.
 
-# renovate: datasource=docker depName=pytorch/pytorch
+# Not renovate-managed: the base digest is bumped only by human review (CC-03).
 # pytorch/pytorch:2.8.0-cuda12.8-cudnn9-runtime — resolved 2026-09-05 via registry HEAD;
 # torch 2.8.0+cu128 matches the qualified pod runtime and the pinned bitsandbytes/peft.
 ARG TRAINING_BASE_IMAGE=pytorch/pytorch@sha256:417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385
@@ -61,12 +61,23 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # --- Adaptation deps, pinned exactly; torch comes from the pinned base. ---
 COPY ml/requirements-adaptation.txt /opt/aivo/ml/requirements-adaptation.txt
 
-# CVE-2025-15467: the pinned base ships conda openssl 3.5.2; grype fails the
-# supply-chain lane on it. Patch in our layer (minimum fixed build) rather
-# than un-pinning the reviewed base.
-RUN conda install -y "openssl>=3.5.5" \
+# CVE-2025-15467: the reviewed base ships conda-forge openssl 3.5.2
+# (h26f9b46_0) in /opt/conda — the binary grype catalogs at
+# /opt/conda/bin/openssl and the lane's only Critical (run 34006818862).
+# Patch it in OUR layer rather than un-pinning the reviewed base, and keep
+# the header contract: ONE package, pinned EXACTLY (version + build) from the
+# declared channel, every other installed package frozen, then ASSERT both
+# the CLI binary and the libssl python links against — a solve that quietly
+# kept 3.5.2 or moved python/libgcc fails the build. 3.5.8 is the newest
+# build on the 3.5 LTS line (supported to 2030-04; a floating ">=3.5.5"
+# resolved to the short-lived 3.6.4 in run 34007746596). The pin is bumped
+# only by review, alongside a clean lane run.
+RUN conda install -y --override-channels -c conda-forge --freeze-installed \
+        "openssl=3.5.8=h781a0a9_0" \
     && conda clean -afy \
-    && openssl version
+    && test "$(command -v openssl)" = /opt/conda/bin/openssl \
+    && openssl version | grep -qE '^OpenSSL 3\.5\.8( |$)' \
+    && python3 -c 'import ssl; assert ssl.OPENSSL_VERSION.startswith("OpenSSL 3.5.8 "), ssl.OPENSSL_VERSION'
 
 RUN python3 -m pip install --no-cache-dir -r /opt/aivo/ml/requirements-adaptation.txt \
     && rm -rf /root/.cache /tmp/* \
