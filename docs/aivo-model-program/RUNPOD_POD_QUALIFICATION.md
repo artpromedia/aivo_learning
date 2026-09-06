@@ -182,9 +182,10 @@ python3 infra/runpod/scripts/resolve_image_digest.py --ref ghcr.io/artpromedia/a
 - `docker/Dockerfile.ali-training` pins the REVIEWED base digest (CC-03,
   pytorch 2.8.0-cuda12.8-cudnn9-runtime), so `dockerfile_posture` is clean
   and the image step records `dockerfile-posture:PASS`. Posture alone never
-  lifts the verdict: the registry digest, the measured Pod record and a
-  complete `supply-chain-record.json` are still `BLOCKED_REAL_ENV` until the
-  supply-chain lane has run clean. Reverting to the all-zero PLACEHOLDER
+  lifts the verdict: the registry digest and a complete
+  `supply-chain-record.json` stay `BLOCKED_REAL_ENV` until the supply-chain
+  lane has run clean, and the measured Pod record until the qualification
+  runs on a real Pod. Reverting to the all-zero PLACEHOLDER
   digest is reported as `base-image-placeholder-digest` →
   `dockerfile-posture:HOLD` (never "clean"); any other posture issue is
   `FAIL`.

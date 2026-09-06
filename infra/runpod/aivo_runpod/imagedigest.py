@@ -54,7 +54,8 @@ def is_digest_pinned(ref: str) -> bool:
 
 #: Static posture every AIVO Dockerfile must show (mirrors
 #: scripts/ci/check-model-serving-manifests.mjs scanDockerfile, extended for
-#: the training image).
+#: the training image; the digest rule here is STRICTER — it must sit on a
+#: FROM/ARG line, where the JS mirror still accepts the substring anywhere).
 def dockerfile_posture(text: str, require_offline: bool = True) -> list[str]:
     """Issue list over a Dockerfile's text; empty = posture holds."""
     issues: list[str] = []

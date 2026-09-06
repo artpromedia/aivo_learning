@@ -1712,7 +1712,12 @@ def test_supply_chain_record_is_honest_about_the_training_image():
         training["dockerfile"] == "docker/Dockerfile.ali-training"
         and training["imageDigest"] is None
     )
-    assert training["baseImage"]["digest"] == PLACEHOLDER_DIGEST
+    # The base is the REVIEWED digest — the same value the committed
+    # Dockerfile ARG pins (3605d41b) — never a tag, never the placeholder.
+    assert training["baseImage"]["pinnedByDigest"] is True
+    assert training["baseImage"]["digest"] == "sha256:" + committed_base_digest_hex(
+        DOCKERFILE.read_text(encoding="utf-8")
+    )
     assert all(a["required"] for a in training["attestations"].values())
     assert all(
         a.get("digest", a.get("identity")) is None for a in training["attestations"].values()

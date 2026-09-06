@@ -116,8 +116,11 @@ python3 infra/runpod/scripts/deploy.py sync --config infra/runpod/deployments/ai
 ## 4. Image pinning and supply chain
 
 `docker/Dockerfile.ali-training`: base pinned by the REVIEWED digest
-(pytorch 2.8.0-cuda12.8-cudnn9-runtime, the same value as the repo variable
-`AIVO_TRAINING_BASE_IMAGE_DIGEST`), `ml/requirements-adaptation.txt` pinned
+(pytorch 2.8.0-cuda12.8-cudnn9-runtime, `sha256:417bd75d…`, commit 3605d41b;
+the supply-chain lane builds from the repo variable
+`AIVO_TRAINING_BASE_IMAGE_DIGEST`, which run 34006818862 shows resolving to
+this same digest — CI does not cross-check the two, so a variable rotation
+must be mirrored in the ARG line), `ml/requirements-adaptation.txt` pinned
 exactly, offline
 (`HF_HUB_OFFLINE`, `TRANSFORMERS_OFFLINE`), `AIVO_TRUST_REMOTE_CODE=0`,
 non-root 10001, no sshd/compilers, no weights/data/secrets, no `EXPOSE`.
