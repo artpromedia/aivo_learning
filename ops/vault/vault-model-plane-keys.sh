@@ -32,6 +32,8 @@ NS="${AIVO_VAULT_NS:-vault}"
 POD="${AIVO_VAULT_POD:-vault-0}"
 KV_PATH="${AIVO_VAULT_KV_PATH:-secret/aivo-prod/model-plane}"
 INIT_FILE="${AIVO_VAULT_INIT_FILE:-/root/vault-init.json}"
+# vault listens on TLS inside the pod; localhost-in-pod, so skip-verify is acceptable
+VADDR="${AIVO_VAULT_ADDR:-https://127.0.0.1:8200}"
 
 die() { echo "refused: $*" >&2; exit 1; }
 command -v kubectl >/dev/null || die "kubectl not found"
@@ -40,7 +42,7 @@ command -v jq >/dev/null || die "jq not found"
 VAULT_TOKEN="$(jq -r .root_token "${INIT_FILE}")"
 [ -n "${VAULT_TOKEN}" ] && [ "${VAULT_TOKEN}" != "null" ] || die "no root_token in ${INIT_FILE}"
 
-vlt() { kubectl exec -i -n "${NS}" "${POD}" -- env "VAULT_TOKEN=${VAULT_TOKEN}" VAULT_ADDR=http://127.0.0.1:8200 vault "$@"; }
+vlt() { kubectl exec -i -n "${NS}" "${POD}" -- env "VAULT_TOKEN=${VAULT_TOKEN}" "VAULT_ADDR=${VADDR}" VAULT_SKIP_VERIFY=true vault "$@"; }
 
 sealed="$(vlt status -format=json 2>/dev/null | jq -r .sealed || echo unknown)"
 [ "${sealed}" = "false" ] || die "vault ${POD} is sealed or unreachable (sealed=${sealed}); unseal with 3 shares from ${INIT_FILE} first"
