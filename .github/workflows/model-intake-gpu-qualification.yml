@@ -246,8 +246,19 @@ jobs:
         env:
           IMAGE_REF: ${{ steps.build.outputs.ref }}
         run: |
-          grype "${IMAGE_REF}" --fail-on critical -o json > "$RUNNER_TEMP/training-scan.json"
+          status=0
+          grype "${IMAGE_REF}" --fail-on critical -o json > "$RUNNER_TEMP/training-scan.json" || status=$?
           sha256sum "$RUNNER_TEMP/training-scan.json"
+          # name the criticals in the log — a bare exit 1 hides what must be fixed
+          jq -r '[.matches[] | select(.vulnerability.severity=="Critical")] | ("criticals: " + (length|tostring)), (.[] | "\(.vulnerability.id)  \(.artifact.name)@\(.artifact.version)  fix:\(.vulnerability.fix.versions // [] | join(",") | if .=="" then "none" else . end)")' \
+            "$RUNNER_TEMP/training-scan.json" | sort -u
+          exit "${status}"
+      - name: Upload scan report on failure (evidence of the refusal)
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: training-scan-failed
+          path: ${{ runner.temp }}/training-scan.json
       - uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
       - name: Sign + attest provenance (keyless), then verify
         env:
