@@ -28,11 +28,12 @@
 #   cosign sign --yes ghcr.io/artpromedia/aivo-ali-training@<digest>
 #   cosign attest --yes --predicate provenance.json --type slsaprovenance <ref@digest>
 #
-# NOTE: the FROM digest below is a PLACEHOLDER pin (all zeros). The build
-# fails closed until an operator substitutes the digest of the base image
-# they actually reviewed (a CUDA 12.x / cuDNN 9 PyTorch 2.x runtime image
-# whose torch build matches the pinned bitsandbytes/peft versions). Execute
-# mode in infra/runpod refuses the placeholder digest, and CI checks that no
+# NOTE: the base below is pinned to the digest an operator REVIEWED (a
+# CUDA 12.x / cuDNN 9 PyTorch 2.x runtime image whose torch build matches
+# the pinned bitsandbytes/peft versions); dockerfile_posture must stay clean
+# (PASS) on this file. Reverting the pin to the all-zero PLACEHOLDER digest
+# is the pre-review HOLD state: the build fails closed, execute mode in
+# infra/runpod refuses the placeholder digest, and CI checks that no
 # `latest` / floating tag appears here.
 
 # renovate: datasource=docker depName=pytorch/pytorch
