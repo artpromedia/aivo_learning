@@ -105,10 +105,21 @@ def test_track_is_derived_from_whether_a_base_model_is_set():
 
 
 def test_an_unapproved_base_model_is_refused():
-    # Nothing adapts a base whose terms were never read.
-    assert APPROVED_BASE_MODELS == {}
+    # Nothing adapts a base whose terms were never read. The registry is no
+    # longer empty (qwen2.5-7b-instruct's CC-29 ladder was signed in commit
+    # dac936e3, same commit as its entry); every entry must be a well-formed
+    # checkpoint ref with a recorded license, and an arbitrary checkpoint
+    # that is not on the list is still refused.
+    for ref, license_name in APPROVED_BASE_MODELS.items():
+        assert ref.startswith("hf:") and "/" in ref, ref
+        assert license_name.strip(), ref
+    assert "some-random-checkpoint" not in APPROVED_BASE_MODELS
     issues = _config(base_model="some-random-checkpoint", base_model_license="MIT").validate()
     assert any("not in APPROVED_BASE_MODELS" in i for i in issues)
+    # An approved base under its recorded terms is not refused for that reason.
+    for ref, license_name in APPROVED_BASE_MODELS.items():
+        issues = _config(base_model=ref, base_model_license=license_name).validate()
+        assert not any("not in APPROVED_BASE_MODELS" in i for i in issues)
 
 
 def test_config_digest_changes_with_any_hyperparameter():

@@ -14,7 +14,13 @@ from aivo_ml.evals import ModelScorecard, get_suite, qualification_blockers
 from aivo_ml.evals.aivo_ali import load_suite
 from aivo_ml.evals.harness import execute_items, load_seed_items
 from aivo_ml.evals.registry import EvaluationRegistry, default_registry_dir, suite_record_issues
-from aivo_ml.evals.suite import EDU_EVAL_SUITE_V1, CategoryResult, EvalSuite, derive_suite_version
+from aivo_ml.evals.suite import (
+    EDU_EVAL_SUITE_V1,
+    EDU_EVAL_SUITES,
+    CategoryResult,
+    EvalSuite,
+    derive_suite_version,
+)
 from aivo_ml.evals.suite_signing import (
     EVALUATOR_DIGEST_METHOD,
     EVALUATOR_FILES,
@@ -42,6 +48,22 @@ OTHER_KEYRING = SigningKeyring(keys={1: "another-key"}, active_version=1)
 ML_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = ML_ROOT.parent
 ARTIFACT_DIR = ML_ROOT / "artifacts" / "aivo-educore-v0.1.0"
+
+
+def _next_unregistered_edu_eval_version() -> str:
+    """The lowest edu-eval/1.0.<n> that is neither defined in code nor
+    committed to ml/evals/registry — the throw-away version these tests
+    derive into tmp_path, so registering another real derivation (as
+    de3b9e42 did for 1.0.1) never turns them red."""
+    taken = {v.rsplit("/", 1)[1] for v in EDU_EVAL_SUITES}
+    taken |= {
+        p.stem.removeprefix("edu-eval-")
+        for p in (default_registry_dir() / "suites").glob("edu-eval-*.json")
+    }
+    patch = 1
+    while f"1.0.{patch}" in taken:
+        patch += 1
+    return f"edu-eval/1.0.{patch}"
 
 
 def _committed(version: str) -> dict:
@@ -168,14 +190,18 @@ def test_probe_change_without_version_bump_is_refused():
 
 
 def test_derived_version_is_the_new_version_an_evaluator_change_needs(tmp_path):
-    derived = derive_suite_version(EDU_EVAL_SUITE_V1, "edu-eval/1.0.1")
-    assert derived.probes == EDU_EVAL_SUITE_V1.probes and derived.version == "edu-eval/1.0.1"
+    # edu-eval/1.0.1 is committed in ml/evals/registry/suites as the derivation
+    # of 1.0.0 (evaluator-only change); derive the NEXT free patch version.
+    fresh = _next_unregistered_edu_eval_version()
+    fresh_patch = fresh.rsplit("/", 1)[1]
+    derived = derive_suite_version(EDU_EVAL_SUITE_V1, fresh)
+    assert derived.probes == EDU_EVAL_SUITE_V1.probes and derived.version == fresh
     assert derived.item_set_digest() == EDU_EVAL_SUITE_V1.item_set_digest()
     assert derived.digest() != EDU_EVAL_SUITE_V1.digest()  # the version is part of the suite digest
     with pytest.raises(ValueError):
         derive_suite_version(EDU_EVAL_SUITE_V1, "edu-eval/1.0.0")  # exists in code
     with pytest.raises(ValueError):
-        derive_suite_version(EDU_EVAL_SUITE_V1, "other-suite/1.0.1")
+        derive_suite_version(EDU_EVAL_SUITE_V1, f"other-suite/{fresh_patch}")
     with pytest.raises(ValueError):
         derive_suite_version(EDU_EVAL_SUITE_V1, "edu-eval/1.0")
     previous = edu_eval_suite_record(EDU_EVAL_SUITE_V1, repo_root())
@@ -196,12 +222,22 @@ def test_derived_version_is_the_new_version_an_evaluator_change_needs(tmp_path):
     registry = EvaluationRegistry.load(registry_dir)
     assert registry.issues == []
     assert registry.effective_status("edu-eval/1.0.0") == "superseded"
-    assert registry.effective_status("edu-eval/1.0.1") == "registered"
+    assert registry.effective_status(fresh) == "registered"
     assert registry.summary()["supersededSuites"] == ["edu-eval/1.0.0"]
-    # get_suite resolves a derived version from the committed registry dir only
-    # when its record's suite digest matches the derivation (fail closed).
+    # get_suite resolves a derived version from the COMMITTED registry dir only:
+    # the fresh version lives in tmp_path, not in ml/evals/registry, so it
+    # fails closed ...
     with pytest.raises(KeyError):
-        get_suite("edu-eval/1.0.1")
+        get_suite(fresh)
+    # ... while the committed edu-eval/1.0.1 resolves to exactly the derivation
+    # its record's suiteDigest pins (a record that does not match the code it
+    # claims is not a suite).
+    committed = _committed("edu-eval/1.0.1")
+    registered = derive_suite_version(EDU_EVAL_SUITE_V1, "edu-eval/1.0.1")
+    assert committed["derivedFromCodeSuite"] == "edu-eval/1.0.0"
+    assert committed["supersedes"] == "edu-eval/1.0.0"
+    assert committed["suiteDigest"] == registered.digest()
+    assert get_suite("edu-eval/1.0.1") == registered
 
 
 def test_write_suite_record_is_idempotent_and_refuses_drift(tmp_path):
