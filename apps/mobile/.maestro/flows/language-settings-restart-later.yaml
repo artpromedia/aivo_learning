@@ -12,8 +12,10 @@
 # English restore; the shard cleanup then reported `drifted uiLocale=ar`, and
 # because the account is the system of record (localeReconciliation.ts)
 # every later sign-in in the run met an Arabic shell. onFlowComplete runs
-# pass or fail (Maestro hooks docs); the blocks are conditional on what is
-# on screen and `optional`, so they can never turn a passing flow red. The
+# pass or fail (Maestro hooks docs) but not after a timeout kill or a
+# concurrency cancel — the next lane preflight / converge heal covers those;
+# the blocks are conditional on what is on screen and `optional`, so they
+# can never turn a passing flow red. The
 # record is saved server-first before any restart prompt appears, so
 # dismissing a prompt is enough.
 appId: com.aivo.mobile

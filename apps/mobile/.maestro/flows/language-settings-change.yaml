@@ -25,10 +25,13 @@
 # same convention language-pin-gate.yaml uses for its Spanish title.
 #
 # RESTORE-ON-EXIT: onFlowComplete runs after the flow finishes, pass or
-# fail (Maestro hooks docs), so a flow that dies anywhere after the Español
-# save still puts the shared parent account back to English before the next
-# flow signs in. The blocks are conditional on what is on screen and
-# `optional`, so the hook can never turn a passing flow red.
+# fail (Maestro hooks docs), so a flow that fails an assertion anywhere after
+# the Español save still puts the shared parent account back to English
+# before the next flow signs in. It does NOT run when the per-flow runner
+# kills a timed-out flow or the concurrency group cancels the job — the next
+# lane preflight / converge heal covers those. The blocks are conditional on
+# what is on screen and `optional`, so the hook can never turn a passing flow
+# red.
 appId: com.aivo.mobile
 name: language-settings-change
 tags:
