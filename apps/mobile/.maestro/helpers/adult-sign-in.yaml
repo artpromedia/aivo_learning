@@ -36,8 +36,22 @@ appId: com.aivo.mobile
     id: ${ROLE_ID}
 # Copy canary BEFORE any keyboard comes up: the CTA label interpolates the
 # selected role, and asserting it here keeps the canary independent of the
-# soft keyboard occluding the button later.
-- assertVisible: "Sign in as ${ROLE_LABEL}"
+# soft keyboard occluding the button later. The card is a ScrollView
+# (auth-signed-out-root), and on the small a11y device (pixel_2 / API 30 at
+# font_scale 1.3) the CTA sits BELOW THE FOLD — every full-suite nightly
+# since 2026-09-03 (34009744164 job 101426274084: 0/5 smoke flows) died here
+# with an all-English hierarchy clipped above the button. Scroll to the
+# canary, then back to the inputs; where the card fits, both are no-ops.
+- scrollUntilVisible:
+    element:
+      text: "Sign in as ${ROLE_LABEL}"
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "auth-email-input"
+    direction: UP
+    timeout: 10000
 - tapOn:
     id: "auth-email-input"
 - inputText: ${EMAIL}

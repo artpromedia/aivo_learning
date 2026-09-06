@@ -332,7 +332,6 @@ jobs:
             scripts/ci/__tests__/check-pin-exposure.test.mjs \
             scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs \
             scripts/e2e/__tests__/boot-ios-simulator.test.mjs \
-            scripts/e2e/__tests__/staging-locale-reset.test.mjs \
             scripts/__tests__/staging-fixture-controller.test.mjs \
             scripts/__tests__/fixture-lease.test.mjs
           # PIN-exposure regression gate (security response P0 #4): the
@@ -829,34 +828,6 @@ jobs:
             ${{ runner.temp }}/journey-fixture-audit.jsonl
           retention-days: 30
           if-no-files-found: warn
-
-      # ACCOUNT-level fixture hygiene (nightly 2026-09-06, run 34009744164):
-      # the interface language is account state that WINS on every sign-in
-      # (apps/mobile/src/localeReconciliation.ts) and, cached in SecureStore,
-      # survives launchApp clearState on iOS (Keychain). One
-      # language-settings-change run killed between its Español save and its
-      # English restore left the shared parent Spanish, and every later flow
-      # that signed in died on English copy — Android smoke 0/5 ("Sign in as
-      # Parent" is visible), both iOS shards at "Welcome back". A device cannot
-      # delete a stored row (by design), so the reset is server-side, before
-      # any device evidence exists, and fail-closed: a seeded adult this suite
-      # signs in with that cannot be read back as English stops the run here.
-      - name: Reset seeded adults' interface language to English (fail-closed)
-        if: >-
-          github.event_name != 'pull_request' ||
-          github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          REQUIRED_FIXTURES: ${{ steps.detect.outputs.required_fixtures }}
-          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
-          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
-          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
-          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
-          MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
-          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
-          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
-          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
-          MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
-        run: node scripts/e2e/staging-locale-reset.mjs
 
       # SEMANTIC health, not just presence (directive Phase 2.7): the seeded
       # identities must actually authenticate against staging, learners must

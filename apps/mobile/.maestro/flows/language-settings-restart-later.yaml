@@ -6,11 +6,56 @@
 #
 # After the switch every interaction is by stable id (the UI is Arabic; the
 # copy audit verifies literals against the ENGLISH catalog).
+#
+# RESTORE-ON-EXIT (every full-suite nightly since 2026-09-03): this flow saved
+# Arabic to the shared parent account server-first and died before its
+# English restore; the shard cleanup then reported `drifted uiLocale=ar`, and
+# because the account is the system of record (localeReconciliation.ts)
+# every later sign-in in the run met an Arabic shell. onFlowComplete runs
+# pass or fail (Maestro hooks docs); the blocks are conditional on what is
+# on screen and `optional`, so they can never turn a passing flow red. The
+# record is saved server-first before any restart prompt appears, so
+# dismissing a prompt is enough.
 appId: com.aivo.mobile
 name: language-settings-restart-later
 tags:
   - language
   - i18n
+onFlowComplete:
+  - runFlow:
+      optional: true
+      when:
+        visible:
+          id: "restart-prompt"
+      commands:
+        - tapOn:
+            id: "restart-later"
+  - runFlow:
+      optional: true
+      when:
+        visible:
+          id: "language-option-en"
+      commands:
+        - tapOn:
+            id: "language-option-en"
+  - runFlow:
+      optional: true
+      when:
+        visible:
+          id: "language-row-uiLocale"
+      commands:
+        - tapOn:
+            id: "language-row-uiLocale"
+        - tapOn:
+            id: "language-option-en"
+        - runFlow:
+            optional: true
+            when:
+              visible:
+                id: "restart-prompt"
+            commands:
+              - tapOn:
+                  id: "restart-later"
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml
@@ -38,10 +83,13 @@ tags:
     timeout: 20000
 - tapOn:
     id: "restart-later"
-# Deferred — the discoverable reminder stays on the settings screen…
-- extendedWaitUntil:
-    visible:
+# Deferred — the discoverable reminder stays on the settings screen… below
+# the language rows inside the scrolling Settings card, so scroll to it
+# rather than waiting blind (the row itself needed scrollUntilVisible above).
+- scrollUntilVisible:
+    element:
       id: "restart-reminder"
+    direction: DOWN
     timeout: 15000
 # …and its re-offer button reopens the prompt.
 - tapOn:
@@ -57,8 +105,12 @@ tags:
     id: "language-row-uiLocale"
 - tapOn:
     id: "language-option-en"
+# Proof by the saved line the component renders OUTSIDE the row: on iOS the
+# row is one collapsed element whose title/value text is not in the tree
+# (see language-settings-change.yaml). English → the layout direction is
+# unchanged, so no restart prompt interposes.
 - extendedWaitUntil:
-    visible: "My interface language"
+    visible: "Saved"
     timeout: 20000
 - assertNotVisible:
     id: "restart-reminder"
