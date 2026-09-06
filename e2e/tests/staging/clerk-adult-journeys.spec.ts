@@ -668,8 +668,12 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
   // parent in once (creating the real link — the product-path equivalent of
   // the identity_link fixture, bound to the true issuer+subject), phase B
   // deactivates and proves the refusal. Restored in `finally` (seed-parent
-  // resets deactivatedAt) so the suite is re-runnable; the same reset runs
-  // FIRST to self-heal a crashed prior run.
+  // resets deactivatedAt AND restores the Clerk link the deactivation reconcile
+  // suspended) so the suite is re-runnable; the same reset runs FIRST to
+  // self-heal a crashed prior run. Before that restore existed, a suspended
+  // link leaked across runs — every later phase-A resolved the suspended link
+  // (exchange gate 1) and failed 403 before it could deactivate (the exact
+  // Deploy — Staging J13 regression this repair closes).
   // ───────────────────────────────────────────────────────────────────────────
   test("J13 deactivated account → 403, deactivated card, no session", async ({ page, context }) => {
     requireOrSkip(!FIXTURES, "fixture-route access", "E2E_FIXTURE_AUTH_TOKEN");
@@ -701,6 +705,9 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
         exchange,
         status: 403,
         error: "account_deactivated",
+        email,
+        expectedUsers: 1, // a refused deactivated sign-in writes no shadow row
+        expectedTenants: 1,
         subject: claims.sub,
         expectedLinks: 1, // the link remains; access does not
         sessionCookie: false,

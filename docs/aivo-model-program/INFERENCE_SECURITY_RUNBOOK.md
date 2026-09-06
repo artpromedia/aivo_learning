@@ -305,8 +305,10 @@ or namespace drift fails closed (traffic dropped), never open.
 * `web-platform-admin` is admitted, but no manifest delivers
   `MODEL_SERVING_SVC_URL` to it yet (`infra/k8s/web/platform-admin/**` and
   `infra/k8s/web/base/svc-urls-configmap.yaml` carry no such key) — the
-  console shows its honest "not configured" state until the key is added
-  alongside the `ci/components.json` entry for `model-serving-svc`.
+  console shows its honest "not configured" state until the key is added.
+  (The `ci/components.json` component for `model-serving-svc` now exists — a
+  python-service with a Helm deploy path; the `MODEL_SERVING_SVC_URL` wiring to
+  the admin console is the part that is still absent.)
 * `infra/k8s/training-campaign-job.yaml` points `AIVO_MODEL_PROGRAM_URL` at
   `http://model-serving-svc.aivo.svc.cluster.local/api/model-serving` — no
   namespace `aivo` exists (environments are `aivo-staging`/`aivo-prod`) and

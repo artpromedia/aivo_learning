@@ -33,6 +33,7 @@ import argon2 from "argon2";
 import crypto from "node:crypto";
 import { signJWT, hashOtpCode } from "@aivo/security";
 import { mintInviteToken } from "./district-invitations.js";
+import { restoreClerkLinksForReactivatedUser } from "../services/clerk-lifecycle.js";
 import {
   FIXTURE_AUTH_HEADER,
   fixtureAuthConfigured,
@@ -130,6 +131,16 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
           })
           .returning();
       }
+
+      // Reactivation is only complete when the Clerk identity link is restored
+      // too: clearing deactivatedAt above re-enables identifier matching, but a
+      // link that a housekeeping reconcile pass parked at "suspended" keeps
+      // gate 1 of the exchange refusing this account (403 account_deactivated).
+      // This is the inverse of reconcileClerkDeactivations and the half of the
+      // reset the WS-6 deactivated-account journey (J13) was missing — without
+      // it a suspended link leaks across runs and poisons every later phase-A
+      // sign-in. No-op for the many fixtures that never held a Clerk link.
+      await restoreClerkLinksForReactivatedUser(db, user.id);
 
       const accessToken = await signJWT({
         sub: user.id,

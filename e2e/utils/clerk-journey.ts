@@ -201,8 +201,11 @@ export function mintInvite(
 /**
  * Reactivation seam: /api/__test__/seed-parent resets deactivatedAt to null
  * for an existing PARENT fixture (same tenant — the `E2E Family <email>`
- * name both routes derive). The deactivated-account journey restores its
- * fixture through this in `finally` so the suite is re-runnable.
+ * name both routes derive) AND restores any Clerk identity link the
+ * deactivation reconcile suspended (the inverse of reconcileClerkDeactivations)
+ * — otherwise a suspended link leaks across runs and the exchange keeps
+ * refusing the reactivated account at gate 1. The deactivated-account journey
+ * restores its fixture through this in `finally` so the suite is re-runnable.
  */
 export async function reactivateParent(
   api: APIRequestContext,

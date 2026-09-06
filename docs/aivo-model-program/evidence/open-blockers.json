@@ -11,7 +11,7 @@
     {
       "promptId": "CC-01",
       "status": "PASS",
-      "blocker": "HOLD: overall production decision (zero traffic bindings, no approved base model, 0/14 eval categories run, all RunPod/image digests null)"
+      "blocker": "HOLD: overall production decision (zero traffic bindings, all RunPod/image digests null). Base model is approved_for_adaptation only (Qwen2.5-7B-Instruct, CC-29 four-reviewer ladder); the 14 eval categories ran on the toy-CPU harness (10 pass / 4 fail, BLOCKED_REAL_ENV); no production-grade artifact and no real GPU baseline exist"
     },
     {
       "promptId": "CC-01",
@@ -71,7 +71,7 @@
     {
       "promptId": "CC-02",
       "status": "BLOCKED_REAL_ENV",
-      "blocker": "HOLD (program) \u2014 no approved base snapshot and no released dataset receipt exist, so the signed dry run and smoke campaign have no inputs (CC-04/CC-11+)"
+      "blocker": "HOLD (program) \u2014 the approved base snapshot now exists (Qwen2.5-7B-Instruct approved_for_adaptation, CC-29) but no released dataset receipt exists, so the signed dry run and smoke campaign still have no corpus input (CC-04/CC-11+)"
     },
     {
       "promptId": "CC-02",
@@ -121,7 +121,7 @@
     {
       "promptId": "CC-03",
       "status": "BLOCKED_REAL_ENV",
-      "blocker": "HOLD (program) \u2014 no approved base snapshot and no released dataset receipt exist, so the signed dry run and smoke campaign have no inputs (CC-04/CC-11+)"
+      "blocker": "HOLD (program) \u2014 the approved base snapshot now exists (Qwen2.5-7B-Instruct approved_for_adaptation, CC-29) but no released dataset receipt exists, so the signed dry run and smoke campaign still have no corpus input (CC-04/CC-11+)"
     },
     {
       "promptId": "CC-03",
@@ -321,7 +321,7 @@
     {
       "promptId": "CC-09",
       "status": "HOLD",
-      "blocker": "HOLD: model-serving-svc is not a ci/components.json component (no image build, no release-manifest entry, no Helm release) \u2014 the gateway NetworkPolicy contract (values-<env>-model-serving-svc.yaml) is render-proven but cannot be live until the component exists (orchestrator snippet provided)."
+      "blocker": "HOLD: model-serving-svc is now a ci/components.json python-service component (image aivo-model-serving-svc, Helm deploy, port 3000) and the gateway NetworkPolicy contract (values-<env>-model-serving-svc.yaml) is render-proven \u2014 the build/deploy path exists. Serving an Aivo model end-to-end remains HOLD/BLOCKED_REAL_ENV: no qualified artifact, no built inference image, no live runtime replicas, zero traffic bindings."
     },
     {
       "promptId": "CC-09",
@@ -391,7 +391,7 @@
     {
       "promptId": "CC-10",
       "status": "HOLD",
-      "blocker": "HOLD: model-serving-svc is not a ci/components.json component (no image build, no release-manifest entry, no Helm release) \u2014 the gateway NetworkPolicy contract (values-<env>-model-serving-svc.yaml) is render-proven but cannot be live until the component exists (orchestrator snippet provided)."
+      "blocker": "HOLD: model-serving-svc is now a ci/components.json python-service component (image aivo-model-serving-svc, Helm deploy, port 3000) and the gateway NetworkPolicy contract (values-<env>-model-serving-svc.yaml) is render-proven \u2014 the build/deploy path exists. Serving an Aivo model end-to-end remains HOLD/BLOCKED_REAL_ENV: no qualified artifact, no built inference image, no live runtime replicas, zero traffic bindings."
     },
     {
       "promptId": "CC-10",
@@ -1437,7 +1437,7 @@
     {
       "promptId": "CC-30",
       "status": "BLOCKED_REAL_ENV",
-      "blocker": "HOLD: no approved base model (APPROVED_BASE_MODELS == {}; CC-29 ladders unsigned/non-distinct) \u2014 preflight base-snapshot HOLD"
+      "blocker": "HOLD: base model is approved_for_adaptation only (APPROVED_BASE_MODELS now contains hf:Qwen/Qwen2.5-7B-Instruct; CC-29 four-reviewer ladder signed) \u2014 the base-snapshot preflight is satisfied; real training and GPU qualification remain BLOCKED_REAL_ENV"
     },
     {
       "promptId": "CC-30",
@@ -1477,7 +1477,7 @@
     {
       "promptId": "CC-31",
       "status": "HOLD",
-      "blocker": "HOLD \u2014 no approved base/encoder (APPROVED_BASE_MODELS is empty); `train --base-model X` exits 1; the from-scratch tiny encoder ships only if a human decides so (MODEL_ACQUISITION_RUNBOOK.md)."
+      "blocker": "HOLD \u2014 no approved embedding ENCODER yet (APPROVED_BASE_MODELS now holds the adaptation base hf:Qwen/Qwen2.5-7B-Instruct, but no encoder is approved); `train --base-model X` for an unapproved encoder exits 1; the from-scratch tiny encoder ships only if a human decides so (MODEL_ACQUISITION_RUNBOOK.md)."
     },
     {
       "promptId": "CC-31",
@@ -1587,7 +1587,7 @@
     {
       "promptId": "CC-32",
       "status": "HOLD",
-      "blocker": "HOLD \u2014 human approvals (legal_rights, educational_data) for any real release; base-model approval list is empty (no base checkpoint may be named)"
+      "blocker": "HOLD \u2014 human approvals (legal_rights, educational_data) still required for any real release; base-model approval list now names the adaptation base (hf:Qwen/Qwen2.5-7B-Instruct, approved_for_adaptation), but a real release remains HOLD"
     },
     {
       "promptId": "CC-33",
@@ -1667,7 +1667,7 @@
     {
       "promptId": "CC-34",
       "status": "BLOCKED_REAL_ENV",
-      "blocker": "HOLD: approved-base comparison arm (APPROVED_BASE_MODELS empty, CC-29) \u2014 every scorecard carries arm-missing:approved-base and the comparison section can never be PASS without it"
+      "blocker": "HOLD: approved-base comparison arm not yet run (APPROVED_BASE_MODELS now holds hf:Qwen/Qwen2.5-7B-Instruct, CC-29, but no real evaluation of the approved base has executed \u2014 BLOCKED_REAL_ENV) \u2014 every scorecard still carries arm-missing:approved-base and the comparison section can never be PASS without it"
     },
     {
       "promptId": "CC-34",
