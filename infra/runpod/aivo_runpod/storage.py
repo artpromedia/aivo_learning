@@ -197,11 +197,24 @@ class S3ArtifactStore:
             import boto3  # lazy
         except ImportError as exc:
             raise ObjectStoreUnavailable("boto3 is not installed") from exc
+        extra: dict[str, Any] = {}
+        if self.endpoint_url:
+            # Non-AWS endpoints (RunPod S3 API) need path-style addressing and
+            # a SigV4 region derived from the host (s3api-<region>.runpod.io).
+            from botocore.config import Config  # lazy
+
+            host = self.endpoint_url.split("://", 1)[-1].split("/", 1)[0]
+            first_label = host.split(".", 1)[0]
+            region = first_label.removeprefix("s3api-") or "us-east-1"
+            extra["config"] = Config(
+                region_name=region, s3={"addressing_style": "path"}
+            )
         return boto3.client(
             "s3",
             endpoint_url=self.endpoint_url,
             aws_access_key_id=access,
             aws_secret_access_key=secret,
+            **extra,
         )
 
     def exists(self, key: str) -> bool:
