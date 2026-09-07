@@ -3,7 +3,7 @@
   "name": "aivo-ali-training-a100",
   "workload": "training",
   "cloudType": "SECURE_CLOUD",
-  "gpuProfile": "a100-pcie-80gb",
+  "gpuProfile": "a100-sxm-80gb",
   "gpuCount": 1,
   "imageRepository": "ghcr.io/artpromedia/aivo-ali-training",
   "imageDigest": "sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
@@ -11,12 +11,12 @@
   "snapshotObjectKey": "snapshots/qwen2.5-7b-instruct/a09a35458c702b33eeacc393d103063234e8bc28/model.safetensors.index.json",
   "adapterDigests": [],
   "region": "us",
-  "dataCenterIds": ["CA-MTL-3"],
+  "dataCenterIds": ["US-KS-2"],
   "costCeilingUsdPerHour": 2.5,
   "maxReplicas": 1,
   "replicaIndex": 0,
   "containerDiskGb": 80,
-  "volumeGb": 150,
+  "volumeGb": 100,
   "volumeMountPath": "/workspace",
   "volumeReadOnly": false,
   "volumeKind": "network-volume",
@@ -45,5 +45,5 @@
     "AIVO_OBJECT_STORE_BUCKET": "zwm555gmyp",
     "AIVO_OBJECT_STORE_ENDPOINT_HOST": "s3api-us-ks-2.runpod.io"
   },
-  "idempotencyKey": "aivo-ali-training-a100-v3"
+  "idempotencyKey": "aivo-ali-training-a100-v4"
 }
