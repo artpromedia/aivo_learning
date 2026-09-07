@@ -570,7 +570,14 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       {/* Multi-learner families: the same chip row every other guardian surface
           renders, so "whose data is this?" is answered on the screen itself. */}
       <LearnerSwitcher list={list} activeId={activeLearnerId} onPick={setActiveLearnerId} />
-      <Pressable onPress={() => setScreen("onboarding")} accessibilityRole="button" style={s.addBtn}>
+      <Pressable
+        onPress={() => setScreen("onboarding")}
+        accessibilityRole="button"
+        style={s.addBtn}
+        // Contract id: iOS flattens this Pressable to a single "＋ Add a learner"
+        // label, so the copy on its own never full-matches there.
+        testID="parent-add-learner"
+      >
         <Text style={s.addPlus}>＋</Text>
         <Text style={s.addText}>{t("addLearner")}</Text>
       </Pressable>

@@ -27,15 +27,23 @@ tags:
       PASSWORD: ${MAESTRO_THERAPIST_PASSWORD}
 
 # ── Home: caseload dashboard ─────────────────────────────────────────────────
+# The home composition is the dashboard (TherapistHome: header greeting +
+# primary action + today's sessions + watchlist); "Your caseload clients and
+# their goals at a glance." is the CASELOAD tab's subtitle and never renders
+# on home (every nightly since 2026-08-30 failed here on both platforms,
+# English shell). Anchor home on its shell id and the greeting.
 - extendedWaitUntil:
-    visible: "Your caseload clients and their goals at a glance."
+    visible:
+      id: "shell-body-therapist"
     timeout: 20000
+- assertVisible: "Welcome back"
 
 # ── Tab 2: Clients (caseload) ────────────────────────────────────────────────
 - tapOn: "Clients"
 - extendedWaitUntil:
     visible: "My caseload"
     timeout: 20000
+- assertVisible: "Your caseload clients and their goals at a glance."
 
 # ── Tab 3: Sessions ──────────────────────────────────────────────────────────
 - tapOn: "Sessions"

@@ -58,6 +58,49 @@ onFlowComplete:
             commands:
               - tapOn:
                   id: "restart-later"
+  # Signed in but NOT on the settings screen (nightly 34080823767: the
+  # mis-aimed re-offer tap put the flow on the parent home, in Arabic, and
+  # none of the blocks above matched — the account stayed Arabic for the
+  # rest of the run). Walk back to the row by ids only: the More menu and
+  # its Settings row carry contract ids because their labels are localized.
+  - runFlow:
+      optional: true
+      when:
+        visible:
+          id: "nav-tab-more"
+        notVisible:
+          id: "language-row-uiLocale"
+      commands:
+        - tapOn:
+            id: "nav-tab-more"
+        - tapOn:
+            id: "more-item-settings"
+        - scrollUntilVisible:
+            element:
+              id: "language-row-uiLocale"
+            direction: DOWN
+            timeout: 20000
+            centerElement: true
+        - tapOn:
+            id: "language-row-uiLocale"
+        - tapOn:
+            id: "language-option-en"
+        # ar → en flips the direction back, so the prompt re-appears; waiting
+        # for it also gives the server-first save time to land before the
+        # next flow's clearState kills the app.
+        - extendedWaitUntil:
+            visible:
+              id: "restart-prompt"
+            timeout: 15000
+            optional: true
+        - runFlow:
+            optional: true
+            when:
+              visible:
+                id: "restart-prompt"
+            commands:
+              - tapOn:
+                  id: "restart-later"
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml
@@ -88,11 +131,19 @@ onFlowComplete:
 # Deferred — the discoverable reminder stays on the settings screen… below
 # the language rows inside the scrolling Settings card, so scroll to it
 # rather than waiting blind (the row itself needed scrollUntilVisible above).
+# centerElement: the adult tab bar is position:absolute over the bottom of
+# the scroll content (navchrome.tsx), and Maestro counts an element under it
+# as 100% visible. Nightly 34080823767 (android shard 2): the reminder settled
+# at y=2048–2384 with its button at y=2229–2344, under the tab bar at
+# y=2211–2337, so the "restart-reoffer" tap at (539,2286) landed on the IEP
+# tab instead — the flow died on the next prompt wait, on the parent home,
+# with the account left Arabic. Centering scrolls it clear of the bar.
 - scrollUntilVisible:
     element:
       id: "restart-reminder"
     direction: DOWN
     timeout: 15000
+    centerElement: true
 # …and its re-offer button reopens the prompt.
 - tapOn:
     id: "restart-reoffer"

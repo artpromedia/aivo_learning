@@ -28,6 +28,14 @@ tags:
 ---
 - launchApp:
     clearState: true
+# iOS: the session lives in the Keychain, which clearState does not touch — a
+# flow that died signed in hands this launch its shell (nightly 34080823767,
+# ios shard 2: every clerk-* flow met the caregiver's Reports screen and
+# failed on auth-clerk-start-screen). The universal normalizer walks any
+# residue out through the app's own sign-out and hard-asserts the signed-out
+# root; it is a no-op on a clean launch and on Android (pm clear).
+- runFlow:
+    file: ../helpers/normalize-auth-state.yaml
 - extendedWaitUntil:
     visible:
       id: "auth-clerk-start-screen"

@@ -227,6 +227,10 @@ function MoreRow({ item, active, onPress }: { item: NavItem; active: boolean; on
       accessibilityState={{ selected: active }}
       accessibilityLabel={badge == null ? label : t("mobile.nav.badgeLabel", { label, count: badge })}
       style={[s.gridBtn, active ? { borderColor: C.primary, backgroundColor: C.primaryWash5 } : null]}
+      // Contract id per destination (more-item-settings, more-item-learners, …):
+      // the label is localized, so a flow — or a restore-on-exit hook running
+      // under an Arabic/Spanish shell — needs a language-independent handle.
+      testID={`more-item-${item.id}`}
     >
       <View style={[s.icoWrap, { backgroundColor: active ? C.primary : C.primaryWash3 }]}>
         <Icon name={item.icon} size={16} color={active ? "#fff" : C.primary} />

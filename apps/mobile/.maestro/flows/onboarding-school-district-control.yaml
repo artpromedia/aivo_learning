@@ -34,10 +34,16 @@ tags:
 # "More" destination sheet, never from the home dashboard.
 - tapOn: "More"
 - tapOn: "Learners"
+# The CTA by its contract testID — iOS flattens the Pressable to one "＋ Add a learner"
+# label (nightly 34080823767, ios shard 2), so the copy is asserted as a
+# pattern and the tap goes to the id.
 - extendedWaitUntil:
-    visible: "Add a learner"
+    visible:
+      id: "parent-add-learner"
     timeout: 20000
-- tapOn: "Add a learner"
+- assertVisible: ".*Add a learner.*"
+- tapOn:
+    id: "parent-add-learner"
 - extendedWaitUntil:
     visible: "Who are we supporting?"
     timeout: 20000

@@ -28,16 +28,24 @@ tags:
       PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
 
 # ── Home: the needs-attention dashboard ──────────────────────────────────────
+# The home composition is the dashboard (TeacherHome: header greeting +
+# primary action + task list); "Your students' progress at a glance." is the
+# ROSTER tab's subtitle and never renders on home (every nightly since
+# 2026-08-30 failed here on both platforms, English shell). Anchor home on
+# its shell id and the greeting the header renders.
 - extendedWaitUntil:
-    visible: "Your students' progress at a glance."
+    visible:
+      id: "shell-body-teacher"
     timeout: 20000
+- assertVisible: "Welcome back"
 
 # ── Tab 2: My class (roster) ─────────────────────────────────────────────────
 # Tabs carry visible labels, so they are tappable by name rather than by index.
 - tapOn: "My class"
 - extendedWaitUntil:
-    visible: "My class"
+    visible: "Your students' progress at a glance."
     timeout: 20000
+- assertVisible: "My class"
 
 # ── Tab 3: IEPs ──────────────────────────────────────────────────────────────
 - tapOn: "IEPs"
@@ -74,5 +82,7 @@ tags:
 - assertVisible: "Messages"
 - back
 - extendedWaitUntil:
-    visible: "Your students' progress at a glance."
+    visible:
+      id: "shell-body-teacher"
     timeout: 20000
+- assertVisible: "Welcome back"
