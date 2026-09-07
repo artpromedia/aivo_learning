@@ -907,7 +907,7 @@ def _execute_real_run(
             # trainable-state export; both safetensors, neither merged.
             peft_dir = out_dir / "peft"
             peft_dir.mkdir(parents=True, exist_ok=True)
-            peft_model.save_pretrained(peft_dir, safe_serialization=True)
+            peft_model.save_pretrained(str(peft_dir), safe_serialization=True)
             peft_file = peft_dir / "adapter_model.safetensors"
             peft_digest = (
                 "sha256:" + hashlib.sha256(peft_file.read_bytes()).hexdigest()
