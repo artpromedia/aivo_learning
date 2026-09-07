@@ -305,6 +305,10 @@ def classify_mount_source(fstype: str, source: str) -> str:
         "glusterfs",
         "lustre",
         "fuse.juicefs",
+        # RunPod US-KS-2 network volumes are MooseFS-backed.
+        "mfs",
+        "fuse.mfs",
+        "moosefs",
     ):
         return "network-volume"
     if fs in ("overlay", "tmpfs"):
