@@ -91,6 +91,11 @@ GPU_PROFILES: dict[str, dict[str, Any]] = {
         "vramBytes": 80 * 1024**3,
         "approved": True,
     },
+    "a100-sxm-80gb": {
+        "runpodId": "NVIDIA A100-SXM4-80GB",
+        "vramBytes": 80 * 1024**3,
+        "approved": True,
+    },
 }
 
 #: Recorded hypotheses — explicitly NOT proven decisions.
@@ -105,13 +110,15 @@ DEPLOYMENT_HYPOTHESES: dict[str, dict[str, Any]] = {
         "by measured cost per successful learner interaction.",
     },
     "training": {
-        "hypothesis": "one temporary A100 PCIe 80GB Pod",
-        "profiles": ["a100-pcie-80gb"],
+        "hypothesis": "one temporary A100 80GB Pod (PCIe or SXM)",
+        "profiles": ["a100-pcie-80gb", "a100-sxm-80gb"],
         "replicas": 1,
         "proven": False,
         "provenBy": None,
         "note": "A hypothesis, not a decision. Temporary by design; "
-        "terminated after each qualified campaign.",
+        "terminated after each qualified campaign. SXM added 2026-09-07: "
+        "same 80GB VRAM at equal price; PCIe secure stock was persistently "
+        "unobtainable.",
     },
 }
 

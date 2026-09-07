@@ -38,21 +38,21 @@
       "workload": "inference"
     },
     "infra/runpod/deployments/aivo-ali-training-a100.json": {
-      "configDigest": "sha256:eaf691898ace3b249b53c03ea5d2371149d3a949878fc30247dcd3a2324eacbf",
+      "configDigest": "sha256:58b14fc3b0ac9754d24caed7e687781f46188ef1473e04e8f02948d19c19925c",
       "executeIssues": [],
-      "fileSha256": "sha256:a6739717c393d22531519159b997db5e6380cac64f6e19c7a238c8283a584aed",
+      "fileSha256": "sha256:dbf4aa7f098894c05ed6c7a59fcd07cd8c49138a8b968812c573e4b29c503ed8",
       "imageReference": "ghcr.io/artpromedia/aivo-ali-training@sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
       "name": "aivo-ali-training-a100",
       "planIssues": [],
       "principal": "aivo-model-training-rw",
-      "renderedSpecDigest": "sha256:dae86b0167eabe8b605c0d68df41af8ed98a4ee0361968f297693b0daa726253",
+      "renderedSpecDigest": "sha256:61e9040b22e3f317eb6a130185ed0e471dba2224f02322bf1239003820210478",
       "workload": "training"
     }
   },
-  "generatedAtUtc": "2026-09-07T13:11:54Z",
+  "generatedAtUtc": "2026-09-07T13:49:32Z",
   "kind": "runpod-rendered-config-digests",
   "note": "Digests of the TEMPLATES as committed (imageDigest/modelSnapshotDigest null on purpose). planIssues lists exactly why each template is refused until pinned; a template that validates clean here would be plannable, not deployed.",
   "regenerate": "python3 infra/runpod/scripts/deploy.py verify --all --allow-unpinned --base-sha <audited base SHA> --write-digests docs/aivo-model-program/evidence/cc-03/rendered-config-digests.json",
-  "runHeadSha": "367bb9f1b63b506c63b7dfc25f27de9f959e0147",
+  "runHeadSha": "6f4779d03c995f6e6dca51a49dc1d34193f6171a",
   "setIssues": []
 }
