@@ -181,32 +181,52 @@ class RunPodSdkClient:
         return self._sdk
 
     def create_pod(self, spec: dict[str, Any], idempotency_key: str) -> dict[str, Any]:
-        runpod = self._api()
+        self._api()  # fail closed early when key/SDK are absent
         # Idempotency: a Pod already carrying this key is returned as-is.
         for pod in self.list_pods(str(spec.get("name", ""))):
             if pod.get("env", {}).get("AIVO_IDEMPOTENCY_KEY") == idempotency_key:
                 return pod
         env = dict(spec.get("env") or {})
         env["AIVO_IDEMPOTENCY_KEY"] = idempotency_key
-        # private ghcr images need the account's registry credential by id
+        # The SDK's create_pod cannot attach a registry credential or an
+        # existing network volume; the REST plane (rest.runpod.io/v1) can —
+        # the same call infra/runpod/provision.mjs drives.
+        payload: dict[str, Any] = {
+            "name": spec["name"],
+            "cloudType": spec.get("cloudType", "SECURE"),
+            "gpuTypeIds": [spec["gpuTypeId"]],
+            "gpuCount": spec.get("gpuCount", 1),
+            "imageName": spec["imageName"],
+            "containerDiskInGb": spec.get("containerDiskGb", 60),
+            "volumeMountPath": spec.get("volumeMountPath", "/models"),
+            "env": env,
+        }
+        network_volume = str(env.get("AIVO_OBJECT_STORE_BUCKET") or "").strip()
+        if network_volume:
+            payload["networkVolumeId"] = network_volume
+        elif spec.get("volumeGb"):
+            payload["volumeInGb"] = spec["volumeGb"]
+        if spec.get("dataCenterIds"):
+            payload["dataCenterIds"] = list(spec["dataCenterIds"])
+        if spec.get("ports"):
+            payload["ports"] = [str(p) for p in spec["ports"]]
         registry_auth_id = os.environ.get("RUNPOD_REGISTRY_AUTH_ID", "").strip()
-        extra: dict[str, Any] = (
-            {"container_registry_auth_id": registry_auth_id} if registry_auth_id else {}
-        )
+        if registry_auth_id:
+            payload["containerRegistryAuthId"] = registry_auth_id
         try:
-            created = runpod.create_pod(
-                name=spec["name"],
-                image_name=spec["imageName"],
-                gpu_type_id=spec["gpuTypeId"],
-                gpu_count=spec.get("gpuCount", 1),
-                cloud_type=spec.get("cloudType", "SECURE"),
-                container_disk_in_gb=spec.get("containerDiskGb", 60),
-                volume_in_gb=spec.get("volumeGb", 0),
-                volume_mount_path=spec.get("volumeMountPath", "/models"),
-                ports=",".join(str(p) for p in spec.get("ports", [])) or None,
-                env=env,
-                **extra,
+            import requests  # lazy; ships with the runpod SDK
+
+            response = requests.post(
+                "https://rest.runpod.io/v1/pods",
+                json=payload,
+                headers={"Authorization": f"Bearer {self._api_key()}"},
+                timeout=120,
             )
+            if response.status_code >= 400:
+                raise RunPodUnavailable(
+                    f"create_pod failed: HTTP {response.status_code}: {response.text[:300]}"
+                )
+            created = response.json()
         except RunPodUnavailable:
             raise
         except Exception as exc:  # SDK/transport failures are control-plane failures
