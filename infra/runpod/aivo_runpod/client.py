@@ -218,6 +218,11 @@ class RunPodSdkClient:
         registry_auth_id = os.environ.get("RUNPOD_REGISTRY_AUTH_ID", "").strip()
         if registry_auth_id:
             payload["containerRegistryAuthId"] = registry_auth_id
+        # operator qualification sessions need a long-lived container; the
+        # image's default CMD (safe probe) runs once and exits
+        start_cmd = os.environ.get("RUNPOD_DOCKER_START_CMD", "").strip()
+        if start_cmd:
+            payload["dockerStartCmd"] = ["bash", "-lc", start_cmd]
         try:
             import requests  # lazy; ships with the runpod SDK
 
