@@ -168,6 +168,14 @@ if [ "${PHASE}" = "post-restart" ]; then STORAGE_PHASE="post-restart"; fi
 STORAGE_ARGS=(--phase "${STORAGE_PHASE}" --checkpoint-dir "${CHECKPOINT_DIR}" \
   --out "${OUT}/storage-persistence.json" --host-role "${HOST_ROLE}")
 if [ -n "${LOCAL_STORE_ROOT}" ]; then STORAGE_ARGS+=(--local-store-root "${LOCAL_STORE_ROOT}"); fi
+# On a Pod the template pins the approved store; the round trip must target it,
+# not the default AWS bucket (scheme-less host per the no-URL template gate).
+if [ -z "${LOCAL_STORE_ROOT}" ] && [ -n "${AIVO_OBJECT_STORE_BUCKET:-}" ]; then
+  STORAGE_ARGS+=(--bucket "${AIVO_OBJECT_STORE_BUCKET}")
+  if [ -n "${AIVO_OBJECT_STORE_ENDPOINT_HOST:-}" ]; then
+    STORAGE_ARGS+=(--endpoint-url "https://${AIVO_OBJECT_STORE_ENDPOINT_HOST}")
+  fi
+fi
 run_step storage "${PY}" "${STEPS_DIR}/storage_persistence_test.py" "${STORAGE_ARGS[@]}"
 
 # §5 image supply chain -------------------------------------------------------
