@@ -11,7 +11,7 @@
   "snapshotObjectKey": "snapshots/qwen2.5-7b-instruct/a09a35458c702b33eeacc393d103063234e8bc28/model.safetensors.index.json",
   "adapterDigests": [],
   "region": "us",
-  "dataCenterIds": ["CA-MTL-3"],
+  "dataCenterIds": ["US-KS-2"],
   "costCeilingUsdPerHour": 2.5,
   "maxReplicas": 1,
   "replicaIndex": 0,
