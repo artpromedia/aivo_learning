@@ -201,7 +201,12 @@ class RunPodSdkClient:
             "volumeMountPath": spec.get("volumeMountPath", "/models"),
             "env": env,
         }
-        network_volume = str(env.get("AIVO_OBJECT_STORE_BUCKET") or "").strip()
+        # checkpoint volume must live in the Pod's DC; it may differ from the
+        # S3 store bucket (cross-DC snapshot fetch is over the public endpoint)
+        network_volume = (
+            os.environ.get("RUNPOD_NETWORK_VOLUME_ID", "").strip()
+            or str(env.get("AIVO_OBJECT_STORE_BUCKET") or "").strip()
+        )
         if network_volume:
             payload["networkVolumeId"] = network_volume
         elif spec.get("volumeGb"):
