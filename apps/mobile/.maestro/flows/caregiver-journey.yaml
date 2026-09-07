@@ -58,9 +58,12 @@ tags:
     timeout: 20000
 
 # ── Back unwinds the trail rather than closing the app ───────────────────────
-- back
+# …through helpers/nav-back.yaml (Maestro's `back` is a no-op on iOS).
+- runFlow:
+    file: ../helpers/nav-back.yaml
 - assertVisible: ".*Assignments.*"
-- back
+- runFlow:
+    file: ../helpers/nav-back.yaml
 - extendedWaitUntil:
     visible: ".*Progress.*"
     timeout: 20000

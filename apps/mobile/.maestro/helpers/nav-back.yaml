@@ -1,0 +1,24 @@
+# Unwind ONE step of the navigation trail, on either platform.
+#
+# Maestro 2.8.0 implements `back` as an empty method on iOS
+# (IOSDriver.backPress() {}), so a bare `- back` silently does nothing there
+# and the assertion after it either fails or passes against persistent chrome.
+# On Android this is the hardware key (AppContext's BackHandler → goBack());
+# on iOS it is the header BackButton (NavChromeBits.tsx, testID nav-back),
+# whose onPress calls the SAME goBack(), so both branches exercise the same
+# trail unwind. The button
+# renders only when the trail can go back, so a flow that reaches this at
+# the root fails here — loudly, by id — instead of silently staying put.
+appId: com.aivo.mobile
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "nav-back"

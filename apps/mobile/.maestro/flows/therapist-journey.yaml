@@ -31,12 +31,14 @@ tags:
 # primary action + today's sessions + watchlist); "Your caseload clients and
 # their goals at a glance." is the CASELOAD tab's subtitle and never renders
 # on home (every nightly since 2026-08-30 failed here on both platforms,
-# English shell). Anchor home on its shell id and the greeting.
+# English shell). Anchor home on the header greeting, which only the
+# dashboard branch renders; the shell id proves the role shell composed and
+# is present on every adult screen.
 - extendedWaitUntil:
-    visible:
-      id: "shell-body-therapist"
+    visible: "Welcome back"
     timeout: 20000
-- assertVisible: "Welcome back"
+- assertVisible:
+    id: "shell-body-therapist"
 
 # ── Tab 2: Clients (caseload) ────────────────────────────────────────────────
 - tapOn: "Clients"
@@ -76,9 +78,13 @@ tags:
     timeout: 20000
 
 # ── Back unwinds the trail rather than closing the app ───────────────────────
-- back
+# The trail unwinds through helpers/nav-back.yaml (Maestro's `back` is a
+# no-op on iOS).
+- runFlow:
+    file: ../helpers/nav-back.yaml
 - assertVisible: "Therapy and support notes for your caseload. Only assigned learners are shown."
-- back
+- runFlow:
+    file: ../helpers/nav-back.yaml
 - extendedWaitUntil:
     visible: "Scheduled and past therapy sessions with session notes."
     timeout: 20000

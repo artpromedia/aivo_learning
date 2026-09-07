@@ -30,6 +30,9 @@ export function BackButton({ tint }: { tint?: string }) {
       accessibilityLabel={t("back")}
       hitSlop={8}
       style={s.back}
+      // Contract id: Maestro's `back` is an empty method on iOS, so the flows
+      // unwind the trail through this control there (helpers/nav-back.yaml).
+      testID="nav-back"
     >
       <Icon name="chevronLeft" size={18} color={tint ?? C.primary} />
     </Pressable>
