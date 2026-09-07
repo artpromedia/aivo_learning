@@ -14,6 +14,14 @@ tags:
 ---
 - launchApp:
     clearState: true
+# iOS: the session lives in the Keychain, which clearState does not touch — a
+# flow that died signed in hands this launch its shell (nightly 34080823767,
+# ios shard 2: every clerk-* flow met the caregiver's Reports screen and
+# failed on auth-clerk-start-screen). The universal normalizer walks any
+# residue out through the app's own sign-out and hard-asserts the signed-out
+# root; it is a no-op on a clean launch and on Android (pm clear).
+- runFlow:
+    file: ../helpers/normalize-auth-state.yaml
 - extendedWaitUntil:
     visible:
       id: "auth-signed-out-root"
@@ -25,7 +33,10 @@ tags:
 - tapOn:
     id: "language-option-es"
 # Applied immediately: the trigger now carries the Spanish endonym.
-- assertVisible: "Español"
+# The trigger's native name: on iOS the pill is one collapsed element whose
+# text is its label ("Idioma: Español. Cambiar idioma" / "Language: English.
+# Change language"), so only a pattern can match on both platforms.
+- assertVisible: ".*Español.*"
 # --- Kill and relaunch WITHOUT clearing state: the choice must survive. ---
 - stopApp
 - launchApp
@@ -33,11 +44,11 @@ tags:
     visible:
       id: "auth-signed-out-root"
     timeout: 30000
-- assertVisible: "Español"
+- assertVisible: ".*Español.*"
 # Restore English so downstream flows meet the door in the language the
 # sign-in helpers assert.
 - tapOn:
     id: "preauth-language-trigger"
 - tapOn:
     id: "language-option-en"
-- assertVisible: "English"
+- assertVisible: ".*English.*"

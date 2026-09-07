@@ -28,6 +28,17 @@ tags:
 ---
 - launchApp:
     clearState: true
+# iOS: the session lives in the Keychain, which clearState does not touch — a
+# flow that died signed in hands this launch its shell (nightly 34080823767,
+# ios shard 2: the five clerk-* flows that run on iOS met the caregiver's
+# Reports screen and failed on auth-clerk-start-screen). This flow is tagged
+# clerk-live-network and is iOS-excluded today (e2e-plan.mjs
+# IOS_EXCLUDED_TAGS); it takes the same normalizer so the clerk-* launch
+# contract stays uniform and is already right when the tag is re-enabled.
+# The normalizer is a no-op on a clean launch and on Android (pm clear),
+# where this flow passed in the same run.
+- runFlow:
+    file: ../helpers/normalize-auth-state.yaml
 - extendedWaitUntil:
     visible:
       id: "auth-clerk-start-screen"

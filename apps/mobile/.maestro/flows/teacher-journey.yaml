@@ -28,16 +28,25 @@ tags:
       PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
 
 # ── Home: the needs-attention dashboard ──────────────────────────────────────
+# The home composition is the dashboard (TeacherHome: header greeting +
+# primary action + task list); "Your students' progress at a glance." is the
+# ROSTER tab's subtitle and never renders on home (every nightly since
+# 2026-08-30 failed here on both platforms, English shell). Anchor home on
+# the header greeting, which only the dashboard branch renders; the shell id
+# proves the role shell composed and is present on every adult screen.
 - extendedWaitUntil:
-    visible: "Your students' progress at a glance."
+    visible: "Welcome back"
     timeout: 20000
+- assertVisible:
+    id: "shell-body-teacher"
 
 # ── Tab 2: My class (roster) ─────────────────────────────────────────────────
 # Tabs carry visible labels, so they are tappable by name rather than by index.
 - tapOn: "My class"
 - extendedWaitUntil:
-    visible: "My class"
+    visible: "Your students' progress at a glance."
     timeout: 20000
+- assertVisible: "My class"
 
 # ── Tab 3: IEPs ──────────────────────────────────────────────────────────────
 - tapOn: "IEPs"
@@ -70,9 +79,19 @@ tags:
 # The shell used to hold a single `screen` string with no history: Android back
 # closed the app from any depth. Back from Gradebook must land on the tab the
 # More menu was opened from, and a second back must reach Home.
-- back
-- assertVisible: "Messages"
-- back
+# The trail unwinds through helpers/nav-back.yaml (Maestro's `back` is a
+# no-op on iOS). The post-back proofs are copy only the target screen
+# renders — "Messages" alone is the tab-bar label and would pass anywhere.
+- runFlow:
+    file: ../helpers/nav-back.yaml
 - extendedWaitUntil:
-    visible: "Your students' progress at a glance."
+    visible: "Your conversations with the care team."
     timeout: 20000
+- assertVisible: "Messages"
+- runFlow:
+    file: ../helpers/nav-back.yaml
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 20000
+- assertVisible:
+    id: "shell-body-teacher"

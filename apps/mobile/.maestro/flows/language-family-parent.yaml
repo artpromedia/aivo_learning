@@ -19,11 +19,18 @@ tags:
 - tapOn:
     id: "nav-tab-more"
 - tapOn: "Settings"
+# centerElement: the adult tab bar is position:absolute over the bottom of
+# the scroll content (navchrome.tsx) and Maestro counts an element under it
+# as 100% visible. Nightly 34080823767 (android shard 2): the scroll settled
+# with the button at y=2203–2319 under the tab bar (y=2211–2337), so the tap
+# at (540,2261) landed on the IEP tab and the sheet never opened. The flow
+# has died on this same sheet wait in every nightly since 2026-08-30.
 - scrollUntilVisible:
     element:
       id: "family-language-action"
     direction: DOWN
     timeout: 20000
+    centerElement: true
 - assertVisible: "Set the family learning language"
 - tapOn:
     id: "family-language-action"

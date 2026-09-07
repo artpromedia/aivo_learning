@@ -54,7 +54,9 @@ tags:
 - assertNotVisible: ".* problems · .*"
 
 # Leaving the restricted section returns to a surface the caregiver DOES hold.
-- back
+# (through helpers/nav-back.yaml — Maestro's `back` is a no-op on iOS)
+- runFlow:
+    file: ../helpers/nav-back.yaml
 - extendedWaitUntil:
     visible: "Hi there"
     timeout: 20000

@@ -31,7 +31,10 @@ tags:
     id: "preauth-language-trigger"
 - tapOn:
     id: "language-option-es"
-- assertVisible: "Español"
+# The trigger's native name: on iOS the pill is one collapsed element whose
+# text is its label ("Idioma: Español. Cambiar idioma" / "Language: English.
+# Change language"), so only a pattern can match on both platforms.
+- assertVisible: ".*Español.*"
 # --- Into the learner world: profile picker → PIN gate, all in Spanish. ---
 - tapOn:
     id: "auth-mode-learner"
@@ -60,4 +63,4 @@ tags:
     id: "preauth-language-trigger"
 - tapOn:
     id: "language-option-en"
-- assertVisible: "English"
+- assertVisible: ".*English.*"

@@ -58,6 +58,61 @@ onFlowComplete:
             commands:
               - tapOn:
                   id: "restart-later"
+  # Signed in but NOT on the settings screen (nightly 34080823767: the
+  # mis-aimed re-offer tap opened the IEP tab's learner picker
+  # (nav-tab-iep-review selected, "اختر متعلمًا"), in Arabic, and none of the
+  # blocks above matched — the account stayed Arabic for the rest of the
+  # run). Walk back to the row by ids only: the More menu and
+  # its Settings row carry contract ids because their labels are localized.
+  - runFlow:
+      optional: true
+      when:
+        visible:
+          id: "nav-tab-more"
+        notVisible:
+          id: "language-row-uiLocale"
+      commands:
+        - tapOn:
+            id: "nav-tab-more"
+        - tapOn:
+            id: "more-item-settings"
+        # The shell ScrollView is shared and unkeyed (App.tsx shell-body-<role>),
+        # so re-selecting Settings keeps its offset: a death below the row
+        # (reminder scrolled to the bottom, or centered) leaves the row ABOVE
+        # the viewport. Search up first, then down.
+        - scrollUntilVisible:
+            element:
+              id: "language-row-uiLocale"
+            direction: UP
+            timeout: 20000
+            centerElement: true
+            optional: true
+        - scrollUntilVisible:
+            element:
+              id: "language-row-uiLocale"
+            direction: DOWN
+            timeout: 20000
+            centerElement: true
+        - tapOn:
+            id: "language-row-uiLocale"
+        - tapOn:
+            id: "language-option-en"
+        # No restart prompt to expect here: I18nManager.isRTL is a launch-time
+        # snapshot and this flow only ever taps restart-later, so the native
+        # layout is still LTR and en → LTR needs no relaunch. "Saved" renders
+        # only after the server-first write resolved — the proof the record is
+        # English before the next flow's clearState kills the app.
+        - extendedWaitUntil:
+            visible: "Saved"
+            timeout: 20000
+        - runFlow:
+            optional: true
+            when:
+              visible:
+                id: "restart-prompt"
+            commands:
+              - tapOn:
+                  id: "restart-later"
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml
@@ -88,11 +143,20 @@ onFlowComplete:
 # Deferred — the discoverable reminder stays on the settings screen… below
 # the language rows inside the scrolling Settings card, so scroll to it
 # rather than waiting blind (the row itself needed scrollUntilVisible above).
+# centerElement: the adult tab bar is position:absolute over the bottom of
+# the scroll content (navchrome.tsx), and Maestro counts an element under it
+# as 100% visible. Nightly 34080823767 (android shard 2): the reminder settled
+# at y=2048–2384 with its button at y=2229–2344, under the tab bar at
+# y=2211–2337, so the "restart-reoffer" tap at (539,2286) landed on the IEP
+# tab instead — the flow died on the next prompt wait, on the IEP tab's
+# learner picker, with the account left Arabic. Centering scrolls it clear
+# of the bar.
 - scrollUntilVisible:
     element:
       id: "restart-reminder"
     direction: DOWN
     timeout: 15000
+    centerElement: true
 # …and its re-offer button reopens the prompt.
 - tapOn:
     id: "restart-reoffer"
