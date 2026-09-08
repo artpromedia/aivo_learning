@@ -43,8 +43,12 @@ onFlowComplete:
       id: "auth-signed-in-shell"
     timeout: 30000
 # --- 2. A data read while offline surfaces the shared error state. ---
-- tapOn: "More"
-- tapOn: "Progress"
+# Progress is one of the parent's PHONE TABS (nav-registry parent/progress,
+# nav-tab-progress in navchrome.tsx), not a More-sheet row: the sheet that
+# opened here held Learners … Settings and no "Progress" (nightly
+# 34184580919, android shard 1), so the tap died. Tap the tab by its id.
+- tapOn:
+    id: "nav-tab-progress"
 - extendedWaitUntil:
     visible: "Something went wrong"
     timeout: 20000

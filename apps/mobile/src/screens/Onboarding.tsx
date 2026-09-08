@@ -296,7 +296,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <View style={s.top}>
         <AivoWordmark />
-        <Pressable onPress={onCancel}><Text style={s.later}>{t("maybeLater")}</Text></Pressable>
+        <Pressable onPress={onCancel} testID="onboarding-maybe-later"><Text style={s.later}>{t("maybeLater")}</Text></Pressable>
       </View>
       <StationBar phase={phase} stages={stationStages} />
       <View style={s.card}>
@@ -431,7 +431,7 @@ function Header({ onCancel }: { onCancel: () => void }) {
   return (
     <View style={[s.top, { paddingHorizontal: 18, paddingTop: 14 }]}>
       <AivoWordmark />
-      <Pressable onPress={onCancel}><Text style={s.later}>{t("saveExit")}</Text></Pressable>
+      <Pressable onPress={onCancel} testID="onboarding-save-exit"><Text style={s.later}>{t("saveExit")}</Text></Pressable>
     </View>
   );
 }
