@@ -3,9 +3,9 @@ name: aivoos-ci
 # AivoOS integration-kit CI (os/aivoos + scripts/aivoos).
 #
 # What runs WHERE, and why:
-#   - Validation jobs (shellcheck/bash -n, sepolicy gate, hadolint, release
-#     evidence, source SBOM) run on ubuntu-latest on EVERY PR touching the
-#     kit — they need only the repo checkout.
+#   - Validation jobs (shellcheck/bash -n, smoke tiering self-test, sepolicy
+#     gate, hadolint, release evidence, source SBOM) run on ubuntu-latest on
+#     EVERY PR touching the kit — they need only the repo checkout.
 #   - The full AOSP image build + Cuttlefish boot (aosp-build job) is
 #     workflow_dispatch-ONLY on the self-hosted `aosp-build` runner label:
 #     an AOSP-15 sync/build needs ~350–400 GB disk and hours on 32+ cores,
@@ -16,6 +16,9 @@ name: aivoos-ci
 #
 # Smoke exit tiering (os/aivoos/test/smoke.sh): 0 = ship-gate green,
 # 2 = bring-up tier (surfaced as a warning, soft-fail), 1 = hard fail.
+# Ship tier REQUIRES the INSTRUMENTED lock-task engage+release suite (audit
+# F12) — this workflow forces INSTRUMENTED=1 and validates the structured
+# JSON report the script emits instead of trusting exit code 0 alone.
 
 on:
   pull_request:
@@ -69,6 +72,23 @@ jobs:
           for f in "${bash_scripts[@]}"; do bash -n "$f"; done
           shellcheck --shell=dash --severity=warning \
             os/aivoos/device/aivo/pad/provision/aivoos-provision.sh
+
+  smoke-selftest:
+    # Proves the smoke script's TIERING LOGIC itself (audit F12) without an
+    # emulator: a fake `adb` on PATH answers every gate query, and the suite
+    # asserts ship tier is reachable ONLY with INSTRUMENTED=1 + a locked
+    # engage probe + a verified post-force-stop release — and that
+    # INSTRUMENTED=0 caps at bring-up (exit 2), a missing release proof
+    # demotes, and a permissive/user-build violation hard-fails (exit 1).
+    # Also validates the structured report the Cuttlefish job later trusts.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Smoke tiering self-test (fake adb)
+        run: node --test os/aivoos/test/__tests__/smoke-tiering.test.mjs
 
   sepolicy-gate:
     runs-on: ubuntu-latest
@@ -216,9 +236,14 @@ jobs:
             -v /srv/aosp:/aosp \
             -v "$PWD/os/aivoos:/kit:ro" \
             aivoos-build /kit/build/build.sh "$LUNCH_TARGET"
-      - name: Boot Cuttlefish + smoke test (honest tiering)
+      - name: Boot Cuttlefish + smoke test (honest tiering, instrumented)
         env:
           LUNCH_TARGET: ${{ inputs.lunch_target }}
+          # Audit F12: the enforcement suite is MANDATORY — a smoke that
+          # never engaged and released lock task cannot read as ship-green.
+          INSTRUMENTED: "1"
+          SMOKE_REPORT: ${{ github.workspace }}/aivoos-smoke-report.json
+          AIVOOS_SOURCE_SHA: ${{ github.sha }}
         run: |
           set -uo pipefail
           variant="${LUNCH_TARGET##*-}"
@@ -229,8 +254,39 @@ jobs:
           scripts/aivoos/launch-cuttlefish.sh "$dist" --smoke --variant "$variant"
           code=$?
           set -e
+          # Gate on the STRUCTURED report, not the exit code alone: the
+          # report must exist, be bound to this commit, and agree with the
+          # exit tier — a ship exit with a non-ship report (or vice versa)
+          # is a broken gate and fails hard.
+          node -e '
+            const fs = require("fs");
+            const report = JSON.parse(fs.readFileSync(process.env.SMOKE_REPORT, "utf8"));
+            const code = Number(process.argv[1]);
+            const problems = [];
+            if (report.schema !== "aivoos-smoke-report/1") problems.push(`unknown schema ${report.schema}`);
+            if (report.sourceSha !== process.env.AIVOOS_SOURCE_SHA) problems.push(`report sha ${report.sourceSha} != ${process.env.AIVOOS_SOURCE_SHA}`);
+            if (report.instrumented !== 1) problems.push("instrumented suite did not run");
+            if (code === 0 && report.tier !== "ship") problems.push(`exit 0 but tier=${report.tier}`);
+            if (code !== 0 && report.tier === "ship") problems.push(`exit ${code} but tier=ship`);
+            if (code === 0) {
+              for (const id of ["lock_task_engaged", "lock_task_released"]) {
+                const step = (report.steps || []).find((s) => s.id === id);
+                if (!step || step.result !== "passed") problems.push(`ship tier without a passed ${id} step`);
+              }
+            }
+            if (problems.length) { console.error("smoke report validation failed:\n - " + problems.join("\n - ")); process.exit(1); }
+            console.log(`smoke report validated: tier=${report.tier} lockTask=${report.lockTask} release=${report.lockTaskRelease}`);
+          ' "$code"
           if [ "$code" = "2" ]; then
             echo "::warning::bring-up tier only — NOT ship-ready (see smoke report above)"
             exit 0
           fi
           exit "$code"
+      - name: Upload structured smoke report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aivoos-smoke-report
+          path: aivoos-smoke-report.json
+          retention-days: 90
+          if-no-files-found: ignore

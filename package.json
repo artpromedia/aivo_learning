@@ -140,6 +140,7 @@
     "evidence:launch:selftest": "node scripts/ci/check-evidence-launch.mjs --self-test",
     "evidence:launch:meta": "node --test scripts/__tests__/evidence-launch.test.mjs",
     "aivoos:sepolicy": "bash scripts/aivoos/check-sepolicy.sh",
+    "aivoos:smoke:selftest": "node --test os/aivoos/test/__tests__/smoke-tiering.test.mjs",
     "adaptive:no-bypass": "node scripts/check-adaptive-no-bypass.mjs",
     "curriculum-target:no-bypass": "node scripts/check-curriculum-target-no-bypass.mjs",
     "planning-assistant:no-unbounded-actions": "node scripts/check-planning-assistant-no-unbounded-actions.mjs",

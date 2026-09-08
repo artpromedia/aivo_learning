@@ -6,6 +6,12 @@ below is a `requiredSteps` entry in
 every id with `result: "passed"` and a timestamp, validated fail-closed by
 `pnpm focus:certification` (`scripts/focus/check-certification-evidence.mjs`).
 Print any single runbook with `pnpm focus:certification --runbook <target>`.
+When gating a release candidate, bind and age-check the evidence:
+`pnpm focus:certification --sha <candidate-sha>` fails any run whose
+`gitSha` is not exactly the candidate (a stale or mismatched proof is not
+evidence for this release), and runs older than the freshness window
+(`--max-age-days N` / `AIVO_EVIDENCE_MAX_AGE_DAYS`, default 30) are
+rejected regardless of result.
 
 Ground rules, non-negotiable:
 
