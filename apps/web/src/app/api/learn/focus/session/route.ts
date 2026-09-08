@@ -17,6 +17,10 @@ import {
   focusSessionsAwaitingRecovery,
   type FocusSessionView,
 } from "@/server/services/focus/sessions";
+import {
+  latestBrowserFocusSession,
+  type BrowserFocusSessionView,
+} from "@/server/services/focus/browserSessions";
 import { shellOf } from "@/server/services/lesson-shell/store";
 
 export const runtime = "nodejs";
@@ -57,6 +61,12 @@ export async function GET(req: Request) {
       return fail("FORBIDDEN", "No access to this learner", 403);
     }
 
+    // THIS browser's own session (audit F10): the web surface's chip and
+    // guard bind to it — never to a linked native device's projection. It is
+    // an additive sibling; `active`/`learnerFocus` keep their device-derived
+    // meaning for existing consumers and the remote-devices panel.
+    const browser = browserFocusWire(await latestBrowserFocusSession(db, auth.actor.tenantId, learnerId));
+
     const links = await db
       .select({ deviceId: s.learnerDeviceLinks.deviceId })
       .from(s.learnerDeviceLinks)
@@ -67,25 +77,67 @@ export async function GET(req: Request) {
           eq(s.learnerDeviceLinks.state, "active"),
         ),
       );
-    if (links.length === 0) return ok({ active: null, learnerFocus: null });
+    if (links.length === 0) return ok({ active: null, learnerFocus: null, browser, devices: [] });
 
     const devices = await db
       .select()
       .from(s.devices)
       .where(and(eq(s.devices.tenantId, auth.actor.tenantId), inArray(s.devices.id, links.map((l) => l.deviceId))));
+
+    // Remote attribution (audit F10): every linked device's LIVE session,
+    // named for the device it is actually on. This is what a remote-devices
+    // panel renders; it must never drive this browser's own badge or guard.
+    const remote: Array<{ deviceId: string; deviceName: string; platform: string; learnerFocus: LearnerFocusView }> = [];
+    let primary: { active: FocusSessionView; learnerFocus: LearnerFocusView } | null = null;
     for (const device of devices) {
       const session = await activeFocusSession(db, device);
       if (session && session.learnerId === learnerId) {
-        return ok({ active: session, learnerFocus: await learnerFocusView(db, device, session) });
+        const view = await learnerFocusView(db, device, session);
+        remote.push({ deviceId: device.id, deviceName: device.name, platform: device.platform, learnerFocus: view });
+        if (!primary) primary = { active: session, learnerFocus: view };
       }
     }
-    // No live session. The learner may still have just come out of one, and
-    // "you're free now" is a state the UI has to be able to show honestly, so
-    // the newest SETTLED session is reported with its own timestamps. It is a
-    // fact with a date attached, not a claim about right now: the client
-    // decides how long that fact stays worth showing.
-    return ok({ active: null, learnerFocus: await settledLearnerFocusView(db, auth.actor.tenantId, learnerId) });
+    if (primary) {
+      return ok({ active: primary.active, learnerFocus: primary.learnerFocus, browser, devices: remote });
+    }
+    // No live device session. The learner may still have just come out of
+    // one, and "you're free now" is a state the UI has to be able to show
+    // honestly, so the newest SETTLED session is reported with its own
+    // timestamps. It is a fact with a date attached, not a claim about right
+    // now: the client decides how long that fact stays worth showing.
+    return ok({
+      active: null,
+      learnerFocus: await settledLearnerFocusView(db, auth.actor.tenantId, learnerId),
+      browser,
+      devices: remote,
+    });
   });
+}
+
+/**
+ * The browser session in learner-facing vocabulary. Scope is ALWAYS "tab" —
+ * the ceiling a browser can honestly claim — and the ended states collapse
+ * to "released" (a browser session that hit its deadline simply ended; the
+ * offline_expiry wording belongs to devices that could not check in).
+ */
+function browserFocusWire(view: BrowserFocusSessionView | null): (LearnerFocusView & {
+  sessionId: string;
+  sessionRef: string;
+  sessionType: string;
+}) | null {
+  if (!view) return null;
+  return {
+    state: view.state === "active" ? "engaged" : "released",
+    scope: "tab",
+    engagedAt: view.startedAt,
+    expiresAt: view.localDeadline,
+    releasedBy: null,
+    degradedReason: null,
+    settledAt: view.settledAt,
+    sessionId: view.id,
+    sessionRef: view.sessionRef,
+    sessionType: view.sessionType,
+  };
 }
 
 // ---------------------------------------------------------------------------

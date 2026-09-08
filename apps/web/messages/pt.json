@@ -5713,9 +5713,11 @@
           "deviceLocked": "Dispositivo bloqueado no AIVO",
           "pinned": "Fixado no AIVO — um adulto pode sair com o desbloqueio deste dispositivo",
           "shields": "Protegendo os apps que você escolheu",
-          "guardOnly": "O Focus protege o próprio AIVO — os outros apps deste dispositivo continuam abertos"
+          "guardOnly": "O Focus protege o próprio AIVO — os outros apps deste dispositivo continuam abertos",
+          "scheduledEnd": "Término programado"
         },
         "timeLeft": "{minutes} min restantes",
+        "pastDeadline": "Passou do horário de término — aguardando o aparelho confirmar o fim do foco.",
         "meta": "{device} · {type} · iniciada {started}",
         "unknownDevice": "Dispositivo vinculado",
         "degradedNote": "Esta sessão está com proteção reduzida — a proteção da plataforma não estava disponível, então o Focus Guard está protegendo o próprio AIVO.",

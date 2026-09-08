@@ -35,7 +35,13 @@ type LearnerFocusWire = {
   degradedReason: string | null;
   settledAt: string | null;
 };
-type Payload = { active: Record<string, unknown> | null; learnerFocus: LearnerFocusWire | null };
+type Payload = {
+  active: Record<string, unknown> | null;
+  learnerFocus: LearnerFocusWire | null;
+  /** F10 siblings: THIS browser's session, and remote device attribution. */
+  browser: (LearnerFocusWire & { sessionId: string; sessionRef: string; sessionType: string }) | null;
+  devices: Array<{ deviceId: string; deviceName: string; platform: string; learnerFocus: LearnerFocusWire }>;
+};
 
 async function callFocus(learnerId: string) {
   const { GET } = await import("../../app/api/learn/focus/session/route");
@@ -445,6 +451,48 @@ describe("focus session: the eight learner states", () => {
       })
       .where(eq(s.focusSessions.id, session.id));
     expect((await focusOf(LEARNER)).learnerFocus!.state).toBe("adult_release");
+  });
+});
+
+describe("F10: browser sibling + remote attribution", () => {
+  it("a live device session rides `devices[]` attributed to its device; `browser` stays null without a browser session", async () => {
+    await startSession({});
+    const data = await focusOf(LEARNER);
+    expect(data.browser).toBeNull();
+    expect(data.devices).toHaveLength(1);
+    expect(data.devices[0].deviceId).toBe(deviceId);
+    expect(data.devices[0].learnerFocus.state).toBe("engaged");
+    // The device projection is still served for existing consumers…
+    expect(data.learnerFocus?.state).toBe("engaged");
+  });
+
+  it("a browser session appears as `browser` with scope tab and its ids, independent of device rows", async () => {
+    const { getDb } = await import("../db/client");
+    const s = await import("../db/schema");
+    const db = await getDb();
+    const [row] = await db
+      .insert(s.browserFocusSessions)
+      .values({
+        tenantId: T,
+        learnerId: LEARNER,
+        operationId: "op-browser-route-1",
+        browserContextId: "ctx-route-1",
+        sessionType: "tutor_lesson",
+        sessionRef: "lesson-route-1",
+        localDeadline: new Date(Date.now() + 30 * MINUTE),
+        state: "active",
+      })
+      .returning();
+    const data = await focusOf(LEARNER);
+    expect(data.browser).toMatchObject({
+      state: "engaged",
+      scope: "tab",
+      sessionId: row.id,
+      sessionRef: "lesson-route-1",
+    });
+    // …and a browser session never impersonates a device: the remote list is
+    // exactly the device rows, none of them this browser session.
+    expect(data.devices.every((d) => d.deviceId !== "")).toBe(true);
   });
 });
 

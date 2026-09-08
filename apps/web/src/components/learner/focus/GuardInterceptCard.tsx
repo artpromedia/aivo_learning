@@ -14,6 +14,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
+import { useFocusTrap } from "@aivo/overlay-kit";
 
 export interface GuardInterceptCardProps {
   open: boolean;
@@ -36,24 +37,24 @@ export function GuardInterceptCard({ open, onKeepGoing, onAskAdult }: GuardInter
 
   React.useEffect(() => setMounted(true), []);
   React.useEffect(() => {
-    if (!open) {
-      setAskedAdult(false);
-      return;
-    }
-    // Focus order: heading first (screen readers hear the message), then tab
-    // reaches "Keep going" as the first control.
-    requestAnimationFrame(() => headingRef.current?.focus());
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onKeepGoing();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onKeepGoing]);
+    if (!open) setAskedAdult(false);
+  }, [open]);
+
+  // Audit F11: the shared overlay contract — focus moves INTO the dialog
+  // (heading first, so screen readers hear the message before "Keep going"),
+  // Tab is contained, the page behind goes inert, Escape keeps the session,
+  // and focus RETURNS to the opener when the card closes. The trap wraps the
+  // whole portal layer so the keep-going backdrop stays clickable.
+  const trapRef = useFocusTrap<HTMLDivElement>({
+    active: open && mounted,
+    onClose: onKeepGoing,
+    initialFocus: headingRef,
+  });
 
   if (!open || !mounted) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[70] grid place-items-center p-4">
+    <div ref={trapRef} className="fixed inset-0 z-[70] grid place-items-center p-4">
       <button
         type="button"
         aria-hidden

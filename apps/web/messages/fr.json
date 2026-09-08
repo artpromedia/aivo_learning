@@ -5713,9 +5713,11 @@
           "deviceLocked": "Appareil verrouillé sur AIVO",
           "pinned": "Épinglé sur AIVO — un adulte peut quitter avec le déverrouillage de cet appareil",
           "shields": "Protège les apps que vous avez choisies",
-          "guardOnly": "Focus protège AIVO lui-même — les autres apps de cet appareil restent ouvertes"
+          "guardOnly": "Focus protège AIVO lui-même — les autres apps de cet appareil restent ouvertes",
+          "scheduledEnd": "Fin prévue"
         },
         "timeLeft": "{minutes} min restantes",
+        "pastDeadline": "L'heure de fin est dépassée — en attente de la confirmation de l'appareil.",
         "meta": "{device} · {type} · commencé {started}",
         "unknownDevice": "Appareil lié",
         "degradedNote": "Cette session fonctionne avec une protection réduite — la protection de la plateforme n'était pas disponible, le Focus Guard protège donc AIVO lui-même.",

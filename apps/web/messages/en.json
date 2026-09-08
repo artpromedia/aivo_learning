@@ -3684,9 +3684,11 @@
           "deviceLocked": "Device locked to AIVO",
           "pinned": "Pinned to AIVO — an adult can exit with this device's unlock",
           "shields": "Shielding the apps you chose",
-          "guardOnly": "Focus protects AIVO itself — other apps on this device stay open"
+          "guardOnly": "Focus protects AIVO itself — other apps on this device stay open",
+          "scheduledEnd": "Scheduled to end"
         },
         "timeLeft": "{minutes} min left",
+        "pastDeadline": "Past its end time — waiting for the device to confirm focus ended.",
         "meta": "{device} · {type} · started {started}",
         "unknownDevice": "Linked device",
         "degradedNote": "This session is running with reduced protection — the platform protection wasn't available, so the Focus Guard is protecting AIVO itself.",

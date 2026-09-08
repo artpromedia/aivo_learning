@@ -30,6 +30,7 @@ import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import { useStageSound } from "@/lib/lesson-shell/useStageSound";
 import { guardDecision } from "@/lib/focus/guard";
 import { useLearnerFocusSession } from "@/lib/focus/useLearnerFocusSession";
+import { useBrowserFocusSession } from "@/lib/focus/useBrowserFocusSession";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { GuardInterceptCard } from "@/components/learner/focus/GuardInterceptCard";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -203,6 +204,16 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   // the chip and the guard only appear while a session is genuinely active,
   // and exit works again the moment policy releases the session.
   const focusSession = useLearnerFocusSession(learnerId);
+  // THIS browser's own Focus session (audit F10): the shell owns its
+  // lifecycle — start on a live lesson session, terminal on complete/exit.
+  // The guard binds to it (locally first, then via the published store);
+  // a linked native device's session can no longer block or badge this tab.
+  const browserFocus = useBrowserFocusSession({
+    learnerId,
+    sessionType: mode === "homework" ? "homework" : "tutor_lesson",
+    sessionRef: view.sessionId ?? null,
+    active: Boolean(view.sessionId),
+  });
   const [guardOpen, setGuardOpen] = React.useState(false);
 
   // D0 presentation contract: the shared LearnerPresentationResolution drives
@@ -269,6 +280,17 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     }
   }, [sound, view.status]);
 
+  // Verified completion settles THIS browser's focus session (F10). Once per
+  // lesson: the settle is idempotent server-side, this just avoids re-posts.
+  const completeBrowserFocus = browserFocus.complete;
+  const focusCompletedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (view.status === "complete" && !focusCompletedRef.current) {
+      focusCompletedRef.current = true;
+      void completeBrowserFocus();
+    }
+  }, [view.status, completeBrowserFocus]);
+
   // ---- read-aloud word sweep (320 ms/word + tick, SPECS §3–4)
   const [readingWord, setReadingWord] = React.useState(-1);
   const sweepRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
@@ -308,18 +330,23 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   // moment the server session ends or its deadline passes.
   const handleExit = React.useCallback(async () => {
     if (exiting) return;
-    if (guardDecision(focusSession).block) {
+    // The guard reads THIS browser's session — the local handle first (it is
+    // fresher than the 60s poll), the published store as fallback (F10).
+    if (guardDecision(browserFocus.snapshot ?? focusSession).block) {
       setGuardOpen(true);
       return;
     }
     setExiting(true);
     try {
       await view.exitAndSave();
+      // Exit-and-save settles the browser focus session as released; the
+      // saved work is the lesson session's, already persisted above.
+      await browserFocus.exit();
     } finally {
       router.push("/learner/stages");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exiting, focusSession, router, view.exitAndSave]);
+  }, [exiting, focusSession, browserFocus.snapshot, browserFocus.exit, router, view.exitAndSave]);
 
   /**
    * "Get help now" (board 2a/3g). Never gated: it does NOT run the focus
@@ -575,6 +602,12 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         {view.onBreak && (
           <BreakOverlay onResume={() => void view.endBreak()} onEndSave={() => void handleExit()} saving={exiting} />
         )}
+        {/* Audit F11: this branch returns before the shared shell tail, so
+            the guard card must render HERE too — otherwise a protected
+            pre-symbolic learner's Save & exit sets guardOpen with nothing on
+            screen, a dead button on exactly the profile that can least
+            explain it. */}
+        <GuardInterceptCard open={guardOpen} onKeepGoing={() => setGuardOpen(false)} />
       </ShellStateRoot>
     );
   }

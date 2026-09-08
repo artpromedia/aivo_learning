@@ -5713,9 +5713,11 @@
           "deviceLocked": "デバイスは AIVO にロック中",
           "pinned": "AIVO に固定中——大人はこのデバイスのロック解除で終了できます",
           "shields": "選択したアプリをシールド中",
-          "guardOnly": "Focus は AIVO 自体を保護します——このデバイスの他のアプリは開いたままです"
+          "guardOnly": "Focus は AIVO 自体を保護します——このデバイスの他のアプリは開いたままです",
+          "scheduledEnd": "終了予定"
         },
         "timeLeft": "残り {minutes} 分",
+        "pastDeadline": "終了時刻を過ぎています — 端末からの終了確認を待っています。",
         "meta": "{device} · {type} · {started}開始",
         "unknownDevice": "リンク済みデバイス",
         "degradedNote": "このセッションは弱い保護で実行中です——プラットフォームの保護が利用できなかったため、Focus Guard が AIVO 自体を保護しています。",
