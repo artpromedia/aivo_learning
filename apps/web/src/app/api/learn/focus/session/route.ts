@@ -109,16 +109,18 @@ const LEARNER_FOCUS_STATES = [
   "recovery_required",
   "quarantine",
   "offline_expiry",
+  "release_requested",
   "adult_release",
 ] as const;
 type LearnerFocusState = (typeof LEARNER_FOCUS_STATES)[number];
 
 /**
  * How far the protection actually reaches. The UI writes its copy from THIS
- * and may never claim more: "tab" means only the in-app guard is real, so the
- * words are about staying in the activity, never about the device.
+ * and may never claim more. This route describes NATIVE device sessions, so
+ * its floor is "app" (the in-app guard on the device); "tab" is reserved for
+ * the browser-owned session, which is not what a linked device is running.
  */
-type LearnerFocusScope = "tab" | "app_pinned" | "managed_device";
+type LearnerFocusScope = "tab" | "app" | "app_pinned" | "apps_shielded" | "managed_device";
 
 /** Closed reasons a session is running with less protection than requested. */
 type LearnerFocusDegradedReason = "capability_not_verified" | "capability_downgraded";
@@ -143,14 +145,16 @@ interface LearnerFocusView {
 }
 
 /**
- * Verified capability -> the honest scope of protection.
+ * Verified capability -> the honest scope of protection (audit F10).
  *
- * The floor is "tab": an unverified or unavailable capability proves only the
- * in-app guard, so it reads exactly like in_app_focus_only. Screen pinning and
- * the iOS Family Controls family shield the app but are exitable from the
- * device, so they are "app_pinned" and never a device claim; only the
- * lock-capable tiers (AivoOS, managed lock task, supervised single app) are
- * "managed_device".
+ * The floor is "app": an unverified or unavailable capability on a device
+ * session proves only the in-app guard, so it reads exactly like
+ * in_app_focus_only. Screen pinning holds the app in front and is exitable,
+ * so it is "app_pinned". The iOS Family Controls family shields the apps a
+ * grown-up CHOSE — it does not pin AIVO and does not lock the device — so it
+ * is "apps_shielded", never pinning (that was the F10 overstatement). Only
+ * the lock-capable tiers (AivoOS, managed lock task, supervised single app)
+ * are "managed_device". "tab" belongs to the browser-owned session alone.
  */
 function scopeForCapability(capability: FocusCapability | null): LearnerFocusScope {
   switch (capability) {
@@ -159,11 +163,12 @@ function scopeForCapability(capability: FocusCapability | null): LearnerFocusSco
     case "ios_supervised_single_app":
       return "managed_device";
     case "android_screen_pinning":
+      return "app_pinned";
     case "ios_family_controls":
     case "ios_family_controls_guided_access":
-      return "app_pinned";
+      return "apps_shielded";
     default:
-      return "tab";
+      return "app";
   }
 }
 
@@ -288,8 +293,12 @@ async function learnerFocusView(
     .limit(1);
   if (challenge) return { ...base, state: "recovery_required", releasedBy: null };
 
+  // A PENDING adult release is release_requested, never adult_release: the
+  // session is still live and protection still holds, so no copy may say an
+  // adult ENDED it until the release verifies (audit F11). adult_release is
+  // reserved for the settled view below.
   const release = await releaseRequest(db, device.tenantId, device.id, session.id, true);
-  if (release) return { ...base, state: "adult_release", releasedBy: release.role };
+  if (release) return { ...base, state: "release_requested", releasedBy: release.role };
 
   if (degradedReason) return { ...base, state: "degraded", releasedBy: null };
 

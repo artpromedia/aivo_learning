@@ -2987,11 +2987,15 @@
       "emergency": "Pedir ajuda agora",
       "scope": {
         "tab": "Foco ligado, só nesta aba",
+        "app": "Foco ativado, só dentro do AIVO",
         "appPinned": "Foco ligado, este app está fixado",
+        "appsShielded": "Foco ativado, alguns apps estão protegidos",
         "managedDevice": "Foco ligado, este dispositivo está preparado para o foco",
         "detail": {
           "tab": "A AIVO mantém esta aba na sua atividade. Nada mais é mudado.",
+          "app": "O AIVO mantém sua atividade em primeiro plano dentro do app. Nada mais muda no aparelho.",
           "appPinned": "Este app está fixado na tela, então fica na frente. Nada mais é mudado.",
+          "appsShielded": "Os apps que um adulto escolheu ficam protegidos enquanto você se concentra. O AIVO não está fixado e o aparelho não está bloqueado.",
           "managedDevice": "Um adulto preparou este dispositivo para o foco, então ele fica na sua atividade."
         }
       },
@@ -3003,6 +3007,7 @@
         "recovery": "Precisa de um adulto",
         "quarantine": "Em espera",
         "offlineExpiry": "Foco terminando",
+        "releaseRequested": "Um adulto pediu para encerrar o foco",
         "adultRelease": "Encerrado por um adulto"
       },
       "card": {
@@ -3029,6 +3034,10 @@
         "offlineExpiry": {
           "title": "O foco terminou na hora marcada",
           "body": "Este dispositivo não conseguiu se conectar, então o foco terminou na hora que estava marcada. Nenhum tempo extra foi adicionado."
+        },
+        "releaseRequested": {
+          "title": "Um adulto pediu para encerrar o foco",
+          "body": "O foco está sendo encerrado com segurança. Seu trabalho está sendo salvo — você pode continuar até terminar."
         },
         "adultRelease": {
           "title": "Um adulto encerrou esta sessão de foco",

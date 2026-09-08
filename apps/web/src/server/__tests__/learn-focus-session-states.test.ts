@@ -179,24 +179,31 @@ describe("focus session: scope never claims more than the platform verified", ()
     expect(typeof view.expiresAt).toBe("string");
   });
 
-  it("screen pinning and the iOS Family Controls family are app_pinned, never a device claim", async () => {
+  it("screen pinning is app_pinned; the iOS Family Controls family is apps_shielded — never a device claim (F10)", async () => {
     const { getDb } = await import("../db/client");
     const s = await import("../db/schema");
     const { eq } = await import("drizzle-orm");
     const db = await getDb();
-    for (const capability of ["android_screen_pinning", "ios_family_controls", "ios_family_controls_guided_access"]) {
+    const expected: Record<string, string> = {
+      android_screen_pinning: "app_pinned",
+      // Family Controls shields the CHOSEN apps; it does not pin AIVO or
+      // hold the device — calling it pinning was the F10 overstatement.
+      ios_family_controls: "apps_shielded",
+      ios_family_controls_guided_access: "apps_shielded",
+    };
+    for (const [capability, scope] of Object.entries(expected)) {
       await db.delete(s.focusSessions).where(eq(s.focusSessions.deviceId, deviceId));
       await startSession({ requested: capability, verified: capability });
       const view = (await focusOf(LEARNER)).learnerFocus!;
-      expect(view.scope).toBe("app_pinned");
+      expect(view.scope).toBe(scope);
       expect(view.state).toBe("engaged");
     }
   });
 
-  it("in-app-only protection is tab, and is not degraded when that is what was asked for", async () => {
+  it("in-app-only protection on a device is scope app (tab belongs to the browser session), and is not degraded when asked for", async () => {
     await startSession({ requested: "in_app_focus_only", verified: "in_app_focus_only" });
     const view = (await focusOf(LEARNER)).learnerFocus!;
-    expect(view.scope).toBe("tab");
+    expect(view.scope).toBe("app");
     expect(view.state).toBe("engaged");
     expect(view.degradedReason).toBeNull();
   });
@@ -209,7 +216,7 @@ describe("focus session: the eight learner states", () => {
     expect(view.state).toBe("degraded");
     expect(view.degradedReason).toBe("capability_downgraded");
     // The scope follows what was VERIFIED, so the copy cannot overclaim.
-    expect(view.scope).toBe("tab");
+    expect(view.scope).toBe("app");
   });
 
   it("degraded: nothing was verified at all", async () => {
@@ -217,7 +224,7 @@ describe("focus session: the eight learner states", () => {
     const view = (await focusOf(LEARNER)).learnerFocus!;
     expect(view.state).toBe("degraded");
     expect(view.degradedReason).toBe("capability_not_verified");
-    expect(view.scope).toBe("tab");
+    expect(view.scope).toBe("app");
   });
 
   it("break: the lesson this session protects is paused", async () => {
@@ -293,7 +300,7 @@ describe("focus session: the eight learner states", () => {
     expect((await focusOf(LEARNER)).learnerFocus!.state).toBe("recovery_required");
   });
 
-  it("adult_release: an adult's release command is in flight, and names their role", async () => {
+  it("release_requested: an in-flight adult command is PENDING, names the role, and never says ended (F11)", async () => {
     const { getDb } = await import("../db/client");
     const s = await import("../db/schema");
     const db = await getDb();
@@ -307,8 +314,9 @@ describe("focus session: the eight learner states", () => {
       state: "requested",
     });
     const view = (await focusOf(LEARNER)).learnerFocus!;
-    expect(view.state).toBe("adult_release");
+    expect(view.state).toBe("release_requested");
     expect(view.releasedBy).toBe("parent");
+    expect(view.settledAt).toBeNull(); // still live — nothing has ended
   });
 
   it("a release command that FAILED released nothing and is not reported as one", async () => {

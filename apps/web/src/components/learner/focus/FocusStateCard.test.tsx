@@ -28,7 +28,12 @@ const MESSAGES: Record<string, string> = {
   "learner.focus.scope.tab": "Focus on, this tab only",
   "learner.focus.scope.appPinned": "Focus on, this app is pinned",
   "learner.focus.scope.managedDevice": "Focus on, this device is set up for focus",
+  "learner.focus.scope.app": "Focus on, inside AIVO only",
+  "learner.focus.scope.appsShielded": "Focus on, some apps are shielded",
   "learner.focus.scope.detail.tab": "AIVO keeps this tab on your activity. Nothing else is changed.",
+  "learner.focus.scope.detail.app": "AIVO keeps your activity in front inside the app. Nothing else is changed.",
+  "learner.focus.scope.detail.appsShielded":
+    "Apps a grown-up chose are shielded while you focus. AIVO itself is not pinned.",
   "learner.focus.scope.detail.appPinned":
     "This app is pinned to the screen, so it stays in front. Nothing else is changed.",
   "learner.focus.scope.detail.managedDevice":
@@ -40,6 +45,7 @@ const MESSAGES: Record<string, string> = {
   "learner.focus.state.recovery": "Adult needed",
   "learner.focus.state.quarantine": "Quarantined",
   "learner.focus.state.offlineExpiry": "Focus expiring",
+  "learner.focus.state.releaseRequested": "A grown-up asked to end focus",
   "learner.focus.state.adultRelease": "Adult release",
   "learner.focus.degraded": "Focus is paused, this device turned protection off. Your work is safe.",
   "learner.focus.card.break.title": "You are on a break",
@@ -57,6 +63,9 @@ const MESSAGES: Record<string, string> = {
   "learner.focus.card.offlineExpiry.title": "Focus finished at its end time",
   "learner.focus.card.offlineExpiry.body":
     "This device could not check in, so focus ended when it was set to end. No extra time was added.",
+  "learner.focus.card.releaseRequested.title": "A grown-up asked to end focus",
+  "learner.focus.card.releaseRequested.body":
+    "Focus is finishing up safely. Your work is being saved.",
   "learner.focus.card.adultRelease.title": "An adult ended this focus session",
   "learner.focus.card.adultRelease.body": "You can move around AIVO again.",
   "learner.focus.card.unknown.title": "We could not check focus",
@@ -172,6 +181,7 @@ describe("FocusStateCard: one card per state", () => {
       recovery_required: "Focus could not start again on this device.",
       quarantine: "You can keep learning on another device",
       offline_expiry: "This device could not check in",
+      release_requested: "Focus is finishing up safely.",
       adult_release: "You can move around AIVO again.",
     };
     for (const state of LEARNER_FOCUS_STATES) {

@@ -48,7 +48,7 @@ test("state, scope, reason and role vocabularies match the canonical module exac
     [...canonical.LEARNER_FOCUS_DEGRADED_REASONS],
   );
   assert.deepEqual([...mirror.ENDED_FOCUS_STATES], [...canonical.ENDED_FOCUS_STATES]);
-  assert.equal(mirror.LEARNER_FOCUS_STATES.length, 8);
+  assert.equal(mirror.LEARNER_FOCUS_STATES.length, 9);
   assert.equal(mirror.ENDED_FOCUS_VISIBLE_MS, canonical.ENDED_FOCUS_VISIBLE_MS);
 });
 

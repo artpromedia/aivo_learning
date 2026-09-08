@@ -67,6 +67,9 @@ export const FOCUS_STATE_TONE: Readonly<Record<LearnerFocusState, Tone>> = Objec
     fg: "var(--state-recovery-fg)",
   },
   offline_expiry: { bg: "var(--slate-100)", border: "var(--slate-200)", fg: "var(--slate-600)" },
+  // Still live: an adult asked, the device is settling — brand wash like the
+  // adult states, but the copy never says "ended" (audit F11).
+  release_requested: { bg: "var(--brand-wash)", border: "var(--session-resumed-border)", fg: "var(--brand-800)" },
   adult_release: { bg: "var(--brand-wash)", border: "var(--session-resumed-border)", fg: "var(--brand-800)" },
 });
 
@@ -79,6 +82,7 @@ export const FOCUS_STATE_EMOJI: Readonly<Record<LearnerFocusState, string>> = Ob
   recovery_required: "🔒",
   quarantine: "🚧",
   offline_expiry: "📡",
+  release_requested: "🔑",
   adult_release: "🔑",
 });
 
@@ -95,6 +99,7 @@ const TITLE_KEYS: Readonly<Record<LearnerFocusState, string>> = Object.freeze({
   recovery_required: "card.recovery.title",
   quarantine: "card.quarantine.title",
   offline_expiry: "card.offlineExpiry.title",
+  release_requested: "card.releaseRequested.title",
   adult_release: "card.adultRelease.title",
 });
 
@@ -107,6 +112,7 @@ const BODY_KEYS: Readonly<Record<LearnerFocusState, string>> = Object.freeze({
   recovery_required: "card.recovery.body",
   quarantine: "card.quarantine.body",
   offline_expiry: "card.offlineExpiry.body",
+  release_requested: "card.releaseRequested.body",
   adult_release: "card.adultRelease.body",
 });
 
