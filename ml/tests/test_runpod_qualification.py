@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -2569,10 +2570,28 @@ def test_deploy_cli_never_writes_receipts_inside_the_repository(tmp_path, monkey
     assert directory is None and refusal.startswith("receipts-dir-required")
     directory, refusal = deploy.resolve_receipts_dir("sync", None, False, False, {})
     assert directory is not None and refusal is None
-    assert "receipts/" in (REPO_ROOT / "infra" / "runpod" / ".gitignore").read_text()
+    gitignore = REPO_ROOT / "infra" / "runpod" / ".gitignore"
+    assert "receipts/" in gitignore.read_text()
+    # Prove the rule with git itself — in a scratch repository holding only
+    # that .gitignore, so the proof does not depend on the tree under test
+    # being a checkout (the Pod's repo-tests gate runs from a plain archive).
+    if shutil.which("git") is None:
+        pytest.skip("git is not installed on this host; the textual rule is asserted above")
+    scratch = tmp_path / "scratch-repo" / "infra" / "runpod"
+    scratch.mkdir(parents=True)
+    shutil.copyfile(gitignore, scratch / ".gitignore")
+    subprocess.run(
+        ["git", "init", "-q", str(tmp_path / "scratch-repo")], check=True, capture_output=True
+    )
     ignored = subprocess.run(
-        ["git", "check-ignore", "-q", "infra/runpod/receipts/x.json"],
-        cwd=REPO_ROOT,
+        [
+            "git",
+            "-C",
+            str(tmp_path / "scratch-repo"),
+            "check-ignore",
+            "-q",
+            "infra/runpod/receipts/x.json",
+        ],
         check=False,
         capture_output=True,
     )

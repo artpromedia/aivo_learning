@@ -101,6 +101,12 @@ def _run(*args: str, env: dict[str, str] | None = None) -> subprocess.CompletedP
         )
     }
     clean.update(env or {})
+    # The toy harness proof is the CPU proof: the runtime descriptor, the
+    # ``runtime-no-cuda-device`` blocker and the ``gpu`` preflight check the
+    # tests below pin are what a gateless host reports. The qualification Pod
+    # runs this suite beside a real A100, so the runner must not see it —
+    # hidden per subprocess, never from the tests that measure the device.
+    clean["CUDA_VISIBLE_DEVICES"] = ""
     return subprocess.run(
         [sys.executable, str(SCRIPT), *args],
         capture_output=True,

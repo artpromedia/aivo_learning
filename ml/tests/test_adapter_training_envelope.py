@@ -327,6 +327,38 @@ def test_target_module_refusal_and_dependency_block_carry_the_run_inputs(
     _assert_run_inputs_on(receipt, run_inputs.plan)
 
 
+def test_a_dependency_that_refuses_to_import_is_named_on_the_receipt(
+    tmp_path, monkeypatch, stubbed_import_surface
+):
+    """CC-02: on the Pod a user-site ``tokenizers`` shadowed the image's and
+    ``import transformers`` raised a version-conflict ImportError from inside
+    transformers — one with no ``name``. The receipt carries the conflict
+    itself, never ``dependency-unavailable:None``."""
+    conflict = (
+        "tokenizers>=0.22.0,<=0.23.0 is required for a normal functioning of this "
+        "module, but found tokenizers==0.23.1."
+    )
+
+    class RefusesTransformers:
+        def find_spec(self, name, path=None, target=None):
+            if name == "transformers":
+                raise ImportError(conflict)  # no `name`: raised by the package itself
+            return None
+
+    monkeypatch.delitem(sys.modules, "transformers")
+    monkeypatch.setattr(sys, "meta_path", [RefusesTransformers(), *sys.meta_path])
+    config = _config(tmp_path)
+    run_inputs = _run_inputs(config)
+    receipt = run_qlora(
+        config, dry_run=False, release_authority=True, keyring=KEYRING, run_inputs=run_inputs
+    )
+    assert receipt["status"] == "blocked_real_env"
+    assert receipt["issues"] == [
+        f"dependency-unavailable:{conflict}: real QLoRA training cannot run here"
+    ]
+    _assert_run_inputs_on(receipt, run_inputs.plan)
+
+
 def test_a_headless_base_is_refused_before_peft_attachment_and_before_the_loop(
     tmp_path, monkeypatch, stubbed_import_surface
 ):

@@ -36,6 +36,11 @@ def _env(monkeypatch=None) -> dict[str, str]:
 
     env = {k: v for k, v in os.environ.items() if not k.startswith("AIVO_TRAINING_RECEIPT_KEY_V")}
     env.pop("AIVO_RUNTIME_IMAGE_DIGEST", None)
+    # These tests pin what the CLI reports on a gateless rehearsal host (gpu
+    # BLOCKED_REAL_ENV, cudaAvailable False, a real run that can only end
+    # blocked). The qualification Pod runs this suite beside a real A100, so
+    # the child must not see it — hidden per subprocess, not suite-wide.
+    env["CUDA_VISIBLE_DEVICES"] = ""
     return env
 
 
@@ -164,7 +169,12 @@ def test_toy_run_proof_generator_is_committed_and_regenerates_the_evidence(tmp_p
     import subprocess
 
     out = tmp_path / "toy-cpu-run-proof.json"
-    env = {**os.environ, "AIVO_TRAINING_RECEIPT_KEY_V1": "a-real-looking-key-that-must-not-sign"}
+    env = {
+        **os.environ,
+        "AIVO_TRAINING_RECEIPT_KEY_V1": "a-real-looking-key-that-must-not-sign",
+        # a CPU toy-run proof: the generator must not see the Pod's A100
+        "CUDA_VISIBLE_DEVICES": "",
+    }
     proc = subprocess.run(  # our own script, fixed argv
         [sys.executable, str(ML_ROOT / "scripts" / "cc30_toy_run_proof.py"), "--out", str(out)],
         capture_output=True,

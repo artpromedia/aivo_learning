@@ -11,6 +11,7 @@ the receipt.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -715,7 +716,16 @@ def test_the_real_environment_is_refused_before_any_weight_is_touched():
         ),
         release_authority=None,
         keyring=None,
-        environment=EnvironmentProbe.read(tuple((pins.dependencies or {}).keys())),
+        # The REAL toolchain (torch/CUDA build, installed pins, build sha,
+        # container digest) with the accelerator pinned absent: the
+        # qualification Pod runs this suite beside a real A100, and a measured
+        # GPU would turn the "no GPU" half of this refusal into a different
+        # test rather than a failed one.
+        environment=replace(
+            EnvironmentProbe.read(tuple((pins.dependencies or {}).keys())),
+            cuda_available=False,
+            gpu_name=None,
+        ),
         requirements_file=ML_ROOT / "requirements-adaptation.txt",
     )
     report = run_preflight(inputs)

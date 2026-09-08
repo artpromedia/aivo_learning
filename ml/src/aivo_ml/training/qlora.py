@@ -530,11 +530,17 @@ def run_qlora(
         import torch  # noqa: F401
         import transformers  # noqa: F401
     except ImportError as exc:
+        # ``exc.name`` is None when the dependency IS installed but refuses to
+        # import — transformers raising a version conflict from inside its
+        # own import (CC-02: a user-site tokenizers shadowing the image's).
+        # The receipt names the conflict; "dependency-unavailable:None" would
+        # send the operator looking for a package that is present.
+        missing = exc.name or (str(exc).strip().splitlines() or [type(exc).__name__])[0]
         return _receipt(
             config,
             "blocked_real_env",
             started_at,
-            [f"dependency-unavailable:{exc.name}: real QLoRA training cannot run here"],
+            [f"dependency-unavailable:{missing}: real QLoRA training cannot run here"],
             keyring=keyring,
             allow_unsigned=allow_unsigned,
             extra=extra,
