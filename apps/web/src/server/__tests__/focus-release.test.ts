@@ -8,6 +8,11 @@
  * passcode compare on the legacy lock-session override path.
  */
 import { beforeEach, describe, expect, it } from "vitest";
+
+// This suite models an ENABLED deployment: the tenant rollout gate
+// (focusSessions, default OFF — dark launch) admits new v2 starts. Set
+// before the first start so the resolver's 30s tenant cache holds it.
+process.env.AIVO_FEATURE_FOCUS_SESSIONS = "1";
 import { and, eq } from "drizzle-orm";
 import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
@@ -15,7 +20,7 @@ import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
 import { _resetRateLimits } from "../core/ratelimit";
 import { upsertPolicy, PolicyConfig, listPolicies, verifyExitPasscode, hashExitPasscode } from "../services/devices/policy";
-import { startFocusSession } from "../services/focus/sessions";
+import { startFocusSession, settleFocusSession } from "../services/focus/sessions";
 import {
   requestRemoteRelease, deliverReleaseCommands, acknowledgeRelease, verifyRelease,
   issueRecoveryChallenge, verifyRecoveryChallenge, releaseRoleFor,
@@ -146,5 +151,71 @@ describe("legacy passcode migration (write-only + timing-safe)", () => {
     expect(verifyExitPasscode("0000", hashExitPasscode("2468"))).toBe(false);
     expect(verifyExitPasscode("2468", null)).toBe(false);
     expect(verifyExitPasscode("2468", "")).toBe(false);
+  });
+});
+
+describe("terminal \u21c4 release-command convergence (F05)", () => {
+  it("a VERIFIED terminal for the targeted session completes the open command with converged evidence", async () => {
+    const requested = await requestRemoteRelease(db, parent, { deviceId: pad.id });
+    if ("error" in requested) throw new Error("unexpected");
+    await deliverReleaseCommands(db, pad); // delivered onto the sync channel
+
+    // The device settles locally and its TERMINAL (same authenticated
+    // channel, real evidence) lands before any /verify callback.
+    const settled = await settleFocusSession(db, pad, {
+      protocolVersion: 2,
+      clientOperationId: OP,
+      serverSessionId: null,
+      outcome: "released",
+      reason: "adult_release_remote",
+      releaseVerified: true,
+      releaseEvidence: "released",
+      occurredAt: new Date().toISOString(),
+      start: null,
+    });
+    if ("error" in settled) throw new Error("unexpected");
+
+    const [command] = await db.select().from(s.focusReleaseCommands).where(eq(s.focusReleaseCommands.id, requested.release.id));
+    expect(command.state).toBe("completed");
+    expect(command.detail).toBe("converged_from_terminal");
+    expect(command.verifiedAt).not.toBeNull();
+    expect((await db.select().from(s.eventLog).where(eq(s.eventLog.type, "focus.release.verified"))).length).toBe(1);
+  });
+
+  it("an UNVERIFIED terminal never completes the command; a LATER verified one converges it", async () => {
+    const requested = await requestRemoteRelease(db, parent, { deviceId: pad.id });
+    if ("error" in requested) throw new Error("unexpected");
+    await deliverReleaseCommands(db, pad);
+
+    const unverified = await settleFocusSession(db, pad, {
+      protocolVersion: 2,
+      clientOperationId: OP,
+      serverSessionId: null,
+      outcome: "released",
+      reason: "adult_release_remote",
+      releaseVerified: false,
+      releaseEvidence: "unknown",
+      occurredAt: new Date().toISOString(),
+      start: null,
+    });
+    if ("error" in unverified) throw new Error("unexpected");
+    let [command] = await db.select().from(s.focusReleaseCommands).where(eq(s.focusReleaseCommands.id, requested.release.id));
+    expect(command.state).toBe("delivered"); // still open for the rail — no false Released
+
+    const upgraded = await settleFocusSession(db, pad, {
+      protocolVersion: 2,
+      clientOperationId: OP,
+      serverSessionId: null,
+      outcome: "released",
+      reason: "adult_release_remote",
+      releaseVerified: true,
+      releaseEvidence: "released",
+      occurredAt: new Date().toISOString(),
+      start: null,
+    });
+    if ("error" in upgraded) throw new Error("unexpected");
+    [command] = await db.select().from(s.focusReleaseCommands).where(eq(s.focusReleaseCommands.id, requested.release.id));
+    expect(command.state).toBe("completed");
+    expect(command.detail).toBe("converged_from_terminal");
   });
 });

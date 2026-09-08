@@ -44,12 +44,22 @@ export function shouldProtectSession(
   return entitlement.reconciliationDelayed && policy.reducedProtectionAllowed === "allow";
 }
 
+/** What a remote-release settlement actually achieved (machine outcome). */
+export interface FocusRemoteReleaseOutcome {
+  verified: boolean;
+  evidence: "released" | "held" | "unknown";
+}
+
 export interface FocusSyncMachinePort {
   activeClientOperationId(): string | null;
+  /** The server session id the machine currently carries (adopted ids). */
+  activeServerSessionId(): string | null;
   adoptServerView(
     view: { serverSessionId: string; clientOperationId: string } | null,
   ): Promise<void>;
-  adultRelease(kind: "remote"): Promise<void>;
+  /** Runs the settlement and reports the REAL platform outcome (null =
+   *  nothing to settle). */
+  adultRelease(kind: "remote"): Promise<FocusRemoteReleaseOutcome | null>;
   entitlementEnded(): Promise<void>;
   quarantine(): Promise<void>;
   isSessionActive(): boolean;
@@ -57,11 +67,26 @@ export interface FocusSyncMachinePort {
   retrySettlement(): Promise<void>;
 }
 
+/**
+ * The release-command rail (audit F05): ack = receipt, verify = the
+ * independently observed platform evidence. Implementations attempt the
+ * live call and DURABLY queue the op on failure (stable per-command ids),
+ * so a restart or offline window resumes instead of losing the rail.
+ */
+export interface FocusReleaseRailPort {
+  ack(releaseId: string): Promise<{ ok: boolean }>;
+  verify(
+    releaseId: string,
+    evidence: { releaseVerified: boolean; releaseEvidence: "released" | "held" | "unknown"; detail?: string },
+  ): Promise<{ ok: boolean }>;
+}
+
 export interface ApplySyncDeps {
   policyStore: FocusPolicyStore;
   entitlementStore: FocusEntitlementStore;
   cursorStore: FocusCursorStore;
   machine: FocusSyncMachinePort;
+  release: FocusReleaseRailPort;
   now(): number;
   onEvent?(event: FocusAgentEvent): void;
 }
@@ -95,6 +120,27 @@ export function buildFocusSyncRequest(input: {
     appliedPolicyVersion: input.appliedPolicyVersion,
     appliedPolicyChecksum: input.appliedPolicyChecksum,
   };
+}
+
+/**
+ * Foreground active-session sync cadence (audit F05): sync IS the
+ * release-delivery channel, so while a session is live and the app is
+ * foreground it polls on a 15-second TARGET. The target is a design goal
+ * for the healthy online case — observed delivery depends on network and
+ * platform scheduling, and background delivery is never promised beyond
+ * platform limits. Consecutive failures back off (30s, then 60s cap) with
+ * ±20% jitter so a fleet never thunders in lockstep.
+ */
+export const FOCUS_ACTIVE_SYNC_TARGET_MS = 15_000;
+export const FOCUS_ACTIVE_SYNC_MAX_MS = 60_000;
+
+export function nextActiveSyncDelayMs(consecutiveFailures: number, rand: () => number = Math.random): number {
+  const backoff = Math.min(
+    FOCUS_ACTIVE_SYNC_TARGET_MS * 2 ** Math.min(Math.max(consecutiveFailures, 0), 2),
+    FOCUS_ACTIVE_SYNC_MAX_MS,
+  );
+  const jitter = 0.9 + rand() * 0.2;
+  return Math.round(backoff * jitter);
 }
 
 /** Whether a stored entitlement still grants right now (validUntil-aware). */
@@ -156,7 +202,7 @@ export async function applyFocusSyncResponse(
     deps.onEvent?.({ kind: "command", command });
     switch (command.kind) {
       case "focus_release":
-        if (deps.machine.isSessionActive()) await deps.machine.adultRelease("remote");
+        await handleFocusReleaseCommand(command, deps);
         commandsHandled++;
         break;
       case "focus_policy_refresh":
@@ -176,4 +222,69 @@ export async function applyFocusSyncResponse(
   if (res.commandCursor !== null) await deps.cursorStore.set(res.commandCursor);
 
   return { policyAccepted, commandsHandled, entitlementGranted: res.entitlement.granted };
+}
+
+/**
+ * ONE remote-release command, worked end to end (audit F05):
+ *
+ *   1. ACK receipt on the per-command endpoint — receipt is a fact of its
+ *      own and never a release claim. (The cursor is delivery bookkeeping,
+ *      not an acknowledgement; the server's rail waits for THIS call.)
+ *   2. BIND to the target session: a command carrying a sessionId that is
+ *      not the machine's current server session is STALE (redelivered for
+ *      an earlier session) — it must never release the session that is
+ *      running now. It is reported verify(false, stale_session_target) so
+ *      the adult rail fails visibly instead of hanging; the server-side
+ *      terminal convergence completes it when the old session's verified
+ *      evidence already landed.
+ *   3. SETTLE through the machine (duplicates collapse onto the in-flight
+ *      settlement), then VERIFY with the independently observed platform
+ *      evidence — verified:false stays false, never normalized.
+ *
+ * Redelivery is the retry: a command stays on the sync channel until the
+ * ack lands, and every step here is idempotent.
+ */
+export async function handleFocusReleaseCommand(
+  command: FocusDeviceCommand,
+  deps: Pick<ApplySyncDeps, "machine" | "release">,
+): Promise<void> {
+  const targetSessionId =
+    typeof command.payload.sessionId === "string" && command.payload.sessionId.length > 0
+      ? command.payload.sessionId
+      : null;
+  const ack = await deps.release.ack(command.id);
+
+  const mine = deps.machine.activeServerSessionId();
+  if (targetSessionId !== null && targetSessionId !== mine) {
+    if (ack.ok) {
+      await deps.release.verify(command.id, {
+        releaseVerified: false,
+        releaseEvidence: "unknown",
+        detail: "stale_session_target",
+      });
+    }
+    return;
+  }
+
+  const outcome = deps.machine.isSessionActive()
+    ? await deps.machine.adultRelease("remote")
+    : null;
+  if (!ack.ok) return; // ack is queued durably; redelivery re-runs this rail
+  if (outcome) {
+    await deps.release.verify(command.id, {
+      releaseVerified: outcome.verified,
+      releaseEvidence: outcome.evidence,
+      ...(outcome.verified ? {} : { detail: "native_release_unverified" }),
+    });
+  } else {
+    // Nothing to settle on this device (the session is already gone). The
+    // verified terminal for the target — if one landed — completes the
+    // command server-side; otherwise this honest gap fails the rail
+    // visibly rather than leaving the adult watching a spinner.
+    await deps.release.verify(command.id, {
+      releaseVerified: false,
+      releaseEvidence: "unknown",
+      detail: "no_active_session",
+    });
+  }
 }

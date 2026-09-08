@@ -200,7 +200,10 @@ export type FocusReleaseReason =
   | "policy_disabled"
   | "device_removed"
   | "recovery"
-  | "quarantined";
+  | "quarantined"
+  /** Definitive server admission refusal settled the freshly applied
+   *  protection (audit F06) — never an offline retry. */
+  | "admission_denied";
 
 export const FOCUS_RELEASE_REASONS: readonly FocusReleaseReason[] = [
   "completed",
@@ -215,6 +218,7 @@ export const FOCUS_RELEASE_REASONS: readonly FocusReleaseReason[] = [
   "device_removed",
   "recovery",
   "quarantined",
+  "admission_denied",
 ];
 
 /**
@@ -328,6 +332,13 @@ export interface PersistedFocusSession {
   releaseAttempts: FocusReleaseAttemptRecord[];
   /** Open settlement intent, or null when no terminal path is running. */
   settlement: FocusSettlementRecord | null;
+  /**
+   * Who owns the NATIVE platform protection (audit F08): "machine" = the
+   * FocusSessionMachine asserts/releases it and demands release evidence;
+   * "external" = the legacy v1 Lesson Lock stack owns the lock and the
+   * machine only observes — its settlement covers the guard scope only.
+   */
+  nativeOwner: "machine" | "external";
 }
 
 /**
@@ -463,6 +474,9 @@ export function normalizePersistedFocusSession(
     nativeReleaseEvidence: evidence,
     releaseAttempts: attempts,
     settlement,
+    // Legacy records default to the FAIL-CLOSED owner: machine probes and
+    // demands evidence; assuming external would skip release obligations.
+    nativeOwner: r.nativeOwner === "external" ? "external" : "machine",
   };
 }
 

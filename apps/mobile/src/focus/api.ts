@@ -38,9 +38,21 @@ export const FOCUS_ROUTES = {
   sessionTerminal: "/api/devices/focus/sessions/terminal",
   /** POST FocusPairRequest → FocusPairResponse (BYOD pairing / re-attach). */
   pair: "/api/devices/focus/pair",
-  /** POST { deviceId, token, clientOperationId } → { verified } (offline QR). */
+  /**
+   * POST { deviceId, token, clientOperationId } → { verified }. The
+   * recovery QR is SERVER-verified (HMAC + single-use + TTL live on the
+   * server), so this rail requires connectivity — it is the ONLINE adult
+   * recovery path, never an offline unlock (audit F13). The genuinely
+   * offline rail is the local adult sign-in.
+   */
   recoveryVerify: "/api/devices/focus/recovery/verify",
 } as const;
+
+/** Per-command release rail paths (ack = received; verify = platform truth). */
+export const focusReleaseAckPath = (releaseId: string): string =>
+  `/api/devices/focus/release/${encodeURIComponent(releaseId)}/ack`;
+export const focusReleaseVerifyPath = (releaseId: string): string =>
+  `/api/devices/focus/release/${encodeURIComponent(releaseId)}/verify`;
 
 export interface FocusDeviceCredentials {
   deviceId: string;
@@ -57,7 +69,11 @@ export interface FocusApiDeps {
 
 export type FocusApiResult<T> =
   | { ok: true; data: T; status: number }
-  | { ok: false; transient: boolean; status: number };
+  /** `code` is the server's typed error code from the house `{error:{code}}`
+   *  envelope (null when the body carried none). Callers deciding between
+   *  "retry offline" and "definitively refused" MUST read it — flattening a
+   *  403 ENTITLEMENT_DENIED into a bare permanent failure was audit F06. */
+  | { ok: false; transient: boolean; status: number; code: string | null };
 
 /** Input to pairDevice — mirrors FocusPairRequest minus the transport fields
  *  the client owns (protocolVersion; deviceId + bearer ride automatically
@@ -93,7 +109,7 @@ async function devicePost<T>(
   body: Record<string, unknown>,
 ): Promise<FocusApiResult<T>> {
   const creds = deps.credentials();
-  if (!creds) return { ok: false, transient: false, status: 0 };
+  if (!creds) return { ok: false, transient: false, status: 0, code: null };
   let status = 0;
   let json: unknown = null;
   try {
@@ -115,14 +131,20 @@ async function devicePost<T>(
     status = res.status;
     json = await res.json().catch(() => null);
   } catch {
-    return { ok: false, transient: true, status: 0 };
+    return { ok: false, transient: true, status: 0, code: null };
   }
   if (status === 200 && json && typeof json === "object") {
     // Accept both bare payloads and the house `{ data: … }` envelope.
     const data = ((json as { data?: unknown }).data ?? json) as T;
     return { ok: true, data, status };
   }
-  return { ok: false, transient: transientStatus(status), status };
+  const errorCode = (json as { error?: { code?: unknown } } | null)?.error?.code;
+  return {
+    ok: false,
+    transient: transientStatus(status),
+    status,
+    code: typeof errorCode === "string" ? errorCode : null,
+  };
 }
 
 export interface FocusDeviceApi {
@@ -145,17 +167,33 @@ export interface FocusDeviceApi {
    */
   pairDevice(input: FocusPairInput): Promise<FocusPairResult>;
   /**
-   * Verify a signed OFFLINE recovery QR token (single use, 10-min TTL,
-   * bound to the active session's clientOperationId; repeated failures cool
-   * down server-side with a security audit event). Success authorizes an
-   * adult release without an adult sign-in on THIS device. The token is
-   * never persisted or logged here.
+   * Verify a signed recovery QR token with the SERVER (single use, 10-min
+   * TTL, bound to the active session's clientOperationId; repeated failures
+   * cool down server-side with a security audit event). ONLINE by
+   * construction — the HMAC verification lives on the server, so this rail
+   * needs connectivity and must never be presented as an offline unlock
+   * (audit F13). Success authorizes an adult release without an adult
+   * sign-in on THIS device. The token is never persisted or logged here.
    */
   verifyRecovery(
     deviceId: string,
     token: string,
     clientOperationId: string,
   ): Promise<FocusApiResult<{ verified: boolean }>>;
+  /**
+   * Acknowledge receipt of a remote release command (delivered →
+   * device_acknowledged). Receipt only — never a release claim.
+   */
+  ackRelease(releaseId: string): Promise<FocusApiResult<{ id: string; state: string }>>;
+  /**
+   * Submit the independently observed platform evidence for a release
+   * command. releaseVerified:false marks the command failed for the adult
+   * rail to retry — the honest verdict, never normalized to success.
+   */
+  verifyRelease(
+    releaseId: string,
+    evidence: { releaseVerified: boolean; releaseEvidence?: "released" | "held" | "unknown"; detail?: string },
+  ): Promise<FocusApiResult<{ id: string; state: string }>>;
 }
 
 export function createFocusDeviceApi(deps: FocusApiDeps): FocusDeviceApi {
@@ -170,6 +208,14 @@ export function createFocusDeviceApi(deps: FocusApiDeps): FocusDeviceApi {
         deviceId,
         token,
         clientOperationId,
+      }),
+    ackRelease: (releaseId) =>
+      devicePost<{ id: string; state: string }>(deps, focusReleaseAckPath(releaseId), {}),
+    verifyRelease: (releaseId, evidence) =>
+      devicePost<{ id: string; state: string }>(deps, focusReleaseVerifyPath(releaseId), {
+        releaseVerified: evidence.releaseVerified,
+        ...(evidence.releaseEvidence ? { releaseEvidence: evidence.releaseEvidence } : {}),
+        ...(evidence.detail ? { detail: evidence.detail } : {}),
       }),
 
     async pairDevice(input) {

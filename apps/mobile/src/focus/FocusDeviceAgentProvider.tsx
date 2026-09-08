@@ -62,6 +62,8 @@ import {
 } from "./contract.ts";
 import {
   createFocusDeviceApi,
+  focusReleaseAckPath,
+  focusReleaseVerifyPath,
   focusStartOpId,
   focusTerminalOpId,
   FOCUS_ROUTES,
@@ -87,6 +89,7 @@ import {
   applyFocusSyncResponse,
   buildFocusSyncRequest,
   entitlementGrantsNow,
+  nextActiveSyncDelayMs,
   type FocusAgentEvent,
 } from "./agentCore.ts";
 import { buildCapabilityReport } from "./capabilityReport.ts";
@@ -131,9 +134,12 @@ export interface FocusAgentContextValue {
    */
   retryRelease(): Promise<FocusSettlementOutcome>;
   /**
-   * Offline recovery: verify a signed single-use QR token with the server
-   * and, only on VERIFIED, release the active session. Returns whether the
-   * token verified — a false is a generic denial (never says why).
+   * ONLINE adult recovery (audit F13): verify a signed single-use QR token
+   * WITH THE SERVER — the HMAC check lives server-side, so this rail needs
+   * connectivity and must never be labeled an offline unlock. Only on
+   * VERIFIED does it release the active session. Returns whether the token
+   * verified — a false is a generic denial (never says why). The genuinely
+   * offline rail is adultReleaseLocal after a local adult sign-in.
    */
   redeemRecoveryToken(token: string): Promise<boolean>;
   /** Latest guard-blocked navigation attempt (surfaces render the card). */
@@ -149,6 +155,8 @@ export interface FocusSessionContextValue {
     sessionType: ProtectedSessionType;
     sessionRef: string;
     allowReducedProtection?: boolean;
+    /** "external" = the legacy v1 lock stack owns the OS lock (audit F08). */
+    nativeOwner?: "machine" | "external";
   }): Promise<FocusBeginResult>;
   complete(): Promise<void>;
   endEarly(): Promise<void>;
@@ -179,6 +187,7 @@ const IDLE_SNAPSHOT: FocusMachineSnapshot = {
   // a session existing, a flag being on, or a network being reachable.
   emergencyAvailable: true,
   emergencySettles: false,
+  orphanNativeEvidence: null,
 };
 
 const noopAsync = async () => {};
@@ -523,12 +532,20 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
   /* -------------------------------- sync -------------------------- */
 
   const refreshRequestedRef = React.useRef(false);
+  /** SERIALIZED: one sync at a time — the cadence timer, foreground events
+   *  and post-op syncs collapse onto the in-flight run instead of stacking. */
+  const syncInFlightRef = React.useRef(false);
+  /** Consecutive failed syncs — drives the cadence backoff (F05). */
+  const syncFailuresRef = React.useRef(0);
 
   const sync = React.useCallback(async (): Promise<void> => {
     const c = credsRef.current;
     if (!c) return; // unenrolled/unpaired: honestly nothing to sync
+    if (syncInFlightRef.current) return;
+    syncInFlightRef.current = true;
     try {
-      // Drain queued session ops first so the server's session echo is fresh.
+      // Drain queued session + release-rail ops first so the server's
+      // session echo and command states are fresh.
       await outbox
         .flush({ fetchFn: boundFetch, apiBase: apiUrl(""), authHeader: `Bearer ${c.enrollToken}` })
         .catch(() => {});
@@ -542,13 +559,18 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
         appliedPolicyChecksum: policyRef.current?.envelope.checksum ?? null,
       });
       const res = await api.sync(req);
-      if (!res.ok) return; // offline / server unhappy → cached state governs
+      if (!res.ok) {
+        syncFailuresRef.current += 1;
+        return; // offline / server unhappy → cached state governs
+      }
+      syncFailuresRef.current = 0;
       await applyFocusSyncResponse(res.data, {
         policyStore,
         entitlementStore,
         cursorStore,
         machine: {
           activeClientOperationId: () => snapshotRef.current.session?.clientOperationId ?? null,
+          activeServerSessionId: () => snapshotRef.current.session?.serverSessionId ?? null,
           adoptServerView: (view) => machine.adoptServerView(view),
           adultRelease: () => machine.adultRelease("remote"),
           entitlementEnded: () => machine.entitlementEnded(),
@@ -556,6 +578,49 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
           isSessionActive: () => snapshotRef.current.session !== null,
           retrySettlement: async () => {
             await machine.retrySettlement();
+          },
+        },
+        release: {
+          // The command rail (F05): live call first; failures queue DURABLY
+          // with stable per-command ids so a restart or offline window
+          // resumes the rail instead of losing it. Both endpoints are
+          // idempotent, so replays converge.
+          ack: async (releaseId) => {
+            const res = await api.ackRelease(releaseId);
+            if (res.ok) return { ok: true };
+            if (res.transient) {
+              await outbox.enqueue({
+                id: `focus-release-ack:${releaseId}`,
+                kind: "focus.release.ack",
+                endpoint: focusReleaseAckPath(releaseId),
+                method: "POST",
+                body: { deviceId: credsRef.current?.deviceId ?? "" },
+              });
+            }
+            return { ok: false };
+          },
+          verify: async (releaseId, evidence) => {
+            const res = await api.verifyRelease(releaseId, evidence);
+            if (res.ok) return { ok: true };
+            // Queue the NEWEST evidence (upsert, like terminals): also on a
+            // 409 ordering miss — the queued ack flushes first (FIFO) and
+            // the queued verify then lands.
+            if (res.transient || res.status === 409) {
+              await outbox.remove(`focus-release-verify:${releaseId}`);
+              await outbox.enqueue({
+                id: `focus-release-verify:${releaseId}`,
+                kind: "focus.release.verify",
+                endpoint: focusReleaseVerifyPath(releaseId),
+                method: "POST",
+                body: {
+                  deviceId: credsRef.current?.deviceId ?? "",
+                  releaseVerified: evidence.releaseVerified,
+                  releaseEvidence: evidence.releaseEvidence,
+                  ...(evidence.detail ? { detail: evidence.detail } : {}),
+                },
+              });
+            }
+            return { ok: false };
           },
         },
         now: () => Date.now(),
@@ -572,10 +637,14 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
       if (refreshRequestedRef.current) {
         refreshRequestedRef.current = false;
         // One follow-up refresh (never a loop): the command asked for it.
+        syncInFlightRef.current = false;
         await sync();
       }
     } catch {
+      syncFailuresRef.current += 1;
       /* degraded-network resilience: sync failures never crash the shell */
+    } finally {
+      syncInFlightRef.current = false;
     }
   }, [api, buildReport, cursorStore, entitlementStore, machine, outbox, policyStore]);
 
@@ -660,10 +729,37 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
     return () => clearInterval(timer);
   }, [sessionLive, machine]);
 
-  // After a session settles (live → gone), push the settlement to the server.
+  // F05: while a session is LIVE and the app is FOREGROUND, sync IS the
+  // release-delivery channel — an uninterrupted lesson must still receive a
+  // parent's release command. Polls on the 15s target with backoff+jitter
+  // (nextActiveSyncDelayMs); sync() itself is serialized, so this timer,
+  // foreground events and post-op syncs never stack. Background delivery is
+  // not promised beyond platform limits — the foreground/boot syncs cover
+  // the return path.
+  React.useEffect(() => {
+    if (!sessionLive) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const loop = () => {
+      timer = setTimeout(async () => {
+        if (cancelled) return;
+        if (AppState.currentState === "active") await sync().catch(() => {});
+        if (!cancelled) loop();
+      }, nextActiveSyncDelayMs(syncFailuresRef.current));
+    };
+    loop();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [sessionLive, sync]);
+
+  // Sync on BOTH session edges: a start registers/reconciles immediately
+  // (release commands bind to the server session id), and a settlement
+  // pushes its terminal + evidence without waiting for the next tick.
   const wasLiveRef = React.useRef(false);
   React.useEffect(() => {
-    if (wasLiveRef.current && !sessionLive) void sync();
+    if (wasLiveRef.current !== sessionLive) void sync();
     wasLiveRef.current = sessionLive;
   }, [sessionLive, sync]);
 
@@ -745,11 +841,14 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
       pairDevice,
       sync,
       emergencyRelease: () => machine.emergencyRelease(),
-      adultReleaseLocal: () => machine.adultRelease("local"),
+      adultReleaseLocal: async () => {
+        await machine.adultRelease("local");
+      },
       retryRelease: () => machine.retrySettlement(),
       redeemRecoveryToken: async (token: string) => {
-        // The token is used once and never stored/logged; verification is
-        // server-side (hash compare, TTL, attempt cooldown, audit).
+        // ONLINE rail: the token is used once and never stored/logged;
+        // verification is server-side (HMAC compare, TTL, attempt cooldown,
+        // audit), so this cannot work without connectivity (audit F13).
         const creds = credsRef.current;
         const active = machine.snapshot().session;
         if (!creds || !active) return false;

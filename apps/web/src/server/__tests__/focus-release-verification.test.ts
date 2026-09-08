@@ -20,6 +20,11 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
+
+// This suite models an ENABLED deployment: the tenant rollout gate
+// (focusSessions, default OFF — dark launch) admits new v2 starts. Set
+// before the first start so the resolver's 30s tenant cache holds it.
+process.env.AIVO_FEATURE_FOCUS_SESSIONS = "1";
 import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import * as s from "../db/schema";

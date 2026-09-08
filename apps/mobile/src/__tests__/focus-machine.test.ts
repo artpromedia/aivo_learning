@@ -80,7 +80,7 @@ interface Harness {
       capability: "managed_android_lock_task" | "android_screen_pinning" | "unavailable" | "in_app_focus_only";
     };
   };
-  net: { startOk: boolean; terminalOk: boolean };
+  net: { startOk: boolean; terminalOk: boolean; startDenialCode: string | null };
 }
 
 function makeHarness(overrides: {
@@ -119,7 +119,7 @@ function makeHarness(overrides: {
       capability: "managed_android_lock_task" as const,
     }),
   };
-  const net = { startOk: true, terminalOk: true };
+  const net = { startOk: true, terminalOk: true, startDenialCode: null as string | null };
 
   let uuidCounter = 0;
   const deps: FocusMachineDeps = {
@@ -151,6 +151,7 @@ function makeHarness(overrides: {
       async start(req) {
         log.push(`api.start:${req.clientOperationId}`);
         startCalls.push(req);
+        if (net.startDenialCode) return { ok: false, transient: false, code: net.startDenialCode };
         if (!net.startOk) return { ok: false, transient: true };
         return {
           ok: true,
@@ -567,4 +568,122 @@ test("begin is idempotent per sessionRef", async () => {
   const again = await h.machine.begin(beginInput);
   assert.equal(again.ok, true);
   assert.equal(h.startCalls.length, 1, "no duplicate registration");
+});
+
+/* ---------------- F06: definitive admission denial ------------------ */
+
+test("F06: a definitive server denial settles the engaged protection and refuses — never an offline session", async () => {
+  const h = makeHarness();
+  h.net.startDenialCode = "ENTITLEMENT_DENIED";
+  const res = await h.machine.begin({ learnerId: "liam", sessionType: "tutor_lesson", sessionRef: "s1" });
+  assert.deepEqual(res, { ok: false, refusal: "entitlement_denied" });
+  assert.ok(h.log.includes("native.release"), "the freshly engaged protection was released");
+  assert.ok(
+    ![...h.queue.keys()].some((k) => k.startsWith("focus-start:")),
+    "a DENIED start is never queued for offline replay",
+  );
+  const terminal = h.terminalCalls.at(-1);
+  assert.equal(terminal?.reason, "entitlement_ended");
+  assert.equal(terminal?.releaseVerified, true, "settled with real native evidence");
+  const snap = h.machine.snapshot();
+  assert.equal(snap.state, "idle");
+  assert.equal(h.stored.session, null, "no durable session survives a denied admission");
+});
+
+test("F06: kill-switch/rollout refusal (FOCUS_UNAVAILABLE) maps to server_denied + admission_denied", async () => {
+  const h = makeHarness();
+  h.net.startDenialCode = "FOCUS_UNAVAILABLE";
+  const res = await h.machine.begin({ learnerId: "liam", sessionType: "tutor_lesson", sessionRef: "s1" });
+  assert.deepEqual(res, { ok: false, refusal: "server_denied" });
+  const terminal = h.terminalCalls.at(-1);
+  assert.equal(terminal?.reason, "admission_denied");
+  assert.equal(h.machine.snapshot().state, "idle");
+});
+
+test("F06: an unknown error code stays on the queue-and-retry path (forward compat)", async () => {
+  const h = makeHarness();
+  h.net.startDenialCode = "SOME_FUTURE_CODE";
+  const res = await h.machine.begin({ learnerId: "liam", sessionType: "tutor_lesson", sessionRef: "s1" });
+  assert.equal(res.ok, true, "unknown codes are not treated as definitive denials");
+  assert.ok(
+    [...h.queue.keys()].some((k) => k.startsWith("focus-start:")),
+    "the start is queued for replay",
+  );
+  assert.equal(h.machine.snapshot().state, "active");
+});
+
+/* ---------------- F08: one native owner + orphan state -------------- */
+
+test("F08: an external-owner session observes the legacy lock but never engages or releases it", async () => {
+  const h = makeHarness();
+  h.android.lockState = () => ({
+    isDeviceOwner: true,
+    lockTaskModeState: "LOCK_TASK_MODE_LOCKED",
+    capability: "managed_android_lock_task",
+  });
+  const res = await h.machine.begin({
+    learnerId: "liam",
+    sessionType: "tutor_lesson",
+    sessionRef: "lesson-1",
+    nativeOwner: "external",
+  });
+  assert.equal(res.ok, true);
+  assert.equal(
+    res.ok ? res.verifiedCapability : null,
+    "managed_android_lock_task",
+    "the OBSERVED tier is displayed honestly",
+  );
+  assert.ok(
+    !h.log.some((l) => l.startsWith("native.engage")),
+    "the machine never asserted the owner's lock",
+  );
+
+  // Exit-and-save under the owner's keep policy: the v2 session settles its
+  // guard scope; the kept OS lock is NOT torn down behind the owner's back.
+  await h.machine.endEarly();
+  assert.ok(!h.log.includes("native.release"), "the kept legacy lock was not released (F08)");
+  const terminal = h.terminalCalls.at(-1);
+  assert.equal(terminal?.outcome, "released");
+  assert.equal(terminal?.releaseVerified, true, "guard scope settled verified");
+  assert.equal(h.machine.snapshot().state, "idle");
+  assert.equal(
+    h.android.lockState().lockTaskModeState,
+    "LOCK_TASK_MODE_LOCKED",
+    "the owner's lock still stands, exactly as its keep policy intends",
+  );
+});
+
+test("F08: cold start with EMPTY storage probes for orphan protection; emergency actually clears it", async () => {
+  const h = makeHarness();
+  h.android.lockState = () => ({
+    isDeviceOwner: false,
+    lockTaskModeState: h.log.includes("native.release")
+      ? ("LOCK_TASK_MODE_NONE" as const)
+      : ("LOCK_TASK_MODE_PINNED" as const),
+    capability: "android_screen_pinning",
+  });
+  await h.machine.recover();
+  const snap = h.machine.snapshot();
+  assert.equal(snap.orphanNativeEvidence, "held", "empty storage is not read as released");
+  assert.equal(snap.emergencySettles, true, "the emergency ask has real work to do");
+
+  const out = await h.machine.emergencyRelease();
+  assert.ok(h.log.includes("native.release"), "the orphan hold was actually released");
+  assert.equal(out.verified, true);
+  assert.equal(out.evidence, "released");
+  assert.equal(h.machine.snapshot().orphanNativeEvidence, null);
+});
+
+test("F08: an orphan hold that will NOT clear reports held — never claimed released", async () => {
+  const h = makeHarness();
+  h.android.lockState = () => ({
+    isDeviceOwner: false,
+    lockTaskModeState: "LOCK_TASK_MODE_PINNED",
+    capability: "android_screen_pinning",
+  });
+  await h.machine.recover();
+  const out = await h.machine.emergencyRelease();
+  assert.equal(out.verified, false);
+  assert.equal(out.evidence, "held");
+  assert.equal(h.machine.snapshot().orphanNativeEvidence, "held", "the surface keeps the recovery chrome");
 });

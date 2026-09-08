@@ -91,7 +91,10 @@ export type FocusBeginRefusal =
   | "authorization_required"
   | "capability_unavailable"
   | "reduced_protection_consent_required"
-  | "native_engage_failed";
+  | "native_engage_failed"
+  /** The server DEFINITIVELY refused admission (kill/rollout/link/ref) —
+   *  the freshly engaged protection was settled, never retried offline. */
+  | "server_denied";
 
 export type FocusBeginResult =
   | { ok: true; state: FocusSessionState; verifiedCapability: FocusCapability | null }
@@ -144,7 +147,16 @@ export type FocusMachineEvent =
   /** An idle transition was refused because native protection is unresolved. */
   | { kind: "idle_blocked"; evidence: FocusNativeReleaseEvidence | null }
   /** Durable storage refused to delete the record, so idle was not entered. */
-  | { kind: "durable_clear_failed"; state: FocusSessionState };
+  | { kind: "durable_clear_failed"; state: FocusSessionState }
+  /** The server definitively refused the start; protection was settled. */
+  | { kind: "start_denied"; code: string }
+  /**
+   * Platform protection observed HELD with no durable session record —
+   * an orphan (crashed process, wiped storage) or an intentional external/
+   * fleet kiosk policy. Observation only: nothing is cleared automatically;
+   * the emergency rail can release it on an explicit ask.
+   */
+  | { kind: "orphan_native_state"; evidence: FocusNativeReleaseEvidence };
 
 export interface FocusPolicySnapshot {
   config: FocusPolicyConfig;
@@ -222,7 +234,12 @@ export interface FocusMachineDeps {
   api: {
     start(
       req: FocusSessionStartRequest,
-    ): Promise<{ ok: true; data: FocusSessionStartResponse } | { ok: false; transient: boolean }>;
+    ): Promise<
+      | { ok: true; data: FocusSessionStartResponse }
+      /** `code` is the server's typed error code (null when unreadable) —
+       *  the machine must not flatten a definitive denial into "offline". */
+      | { ok: false; transient: boolean; code?: string | null }
+    >;
     terminal(
       req: FocusSessionTerminalRequest,
     ): Promise<{ ok: true; data: FocusSessionTerminalResponse } | { ok: false; transient: boolean }>;
@@ -280,6 +297,14 @@ export interface FocusMachineSnapshot {
    * ask still reaches help, it just has no protection left to release.
    */
   emergencySettles: boolean;
+  /**
+   * Native protection observed while NO durable session exists (cold-start
+   * probe): "held" = something is pinning/shielding this device with no
+   * record behind it — an orphan, or an intentional external kiosk policy.
+   * Surfaces render the recovery affordance from this instead of assuming
+   * empty storage means released. Null = nothing observed / not applicable.
+   */
+  orphanNativeEvidence: FocusNativeReleaseEvidence | null;
 }
 
 export class FocusTransitionError extends Error {
@@ -334,6 +359,8 @@ export class FocusSessionMachine {
   private breaksUsed = 0;
   private breakEndsAt: number | null = null;
   private reconciliationDelayed = false;
+  /** Cold-start observation of protection held with no durable record. */
+  private orphanNativeEvidence: FocusNativeReleaseEvidence | null = null;
   /** The in-flight settlement, so duplicate commands collapse onto ONE. */
   private settling: Promise<FocusSettlementOutcome> | null = null;
 
@@ -361,8 +388,12 @@ export class FocusSessionMachine {
       // ask would actually settle anything is a different question —
       // emergencySettles answers that.
       emergencyAvailable: true,
+      // An orphan HELD observation makes the emergency ask a real release
+      // even with no session: releaseOrphanNativeProtection() runs.
       emergencySettles:
-        FOCUS_EMERGENCY_SETTLING_STATES.includes(this.state) && this.session !== null,
+        (FOCUS_EMERGENCY_SETTLING_STATES.includes(this.state) && this.session !== null) ||
+        this.orphanNativeEvidence === "held",
+      orphanNativeEvidence: this.orphanNativeEvidence,
     };
   }
 
@@ -439,6 +470,14 @@ export class FocusSessionMachine {
     sessionRef: string;
     /** Parent-consented reduced-protection override (policy "ask"). */
     allowReducedProtection?: boolean;
+    /**
+     * Native ownership for this session (audit F08). "external" = another
+     * controller (the legacy v1 Lesson Lock stack) owns the OS lock: the
+     * machine observes the platform tier for honest display but never
+     * engages, re-engages or releases it, and settles the guard scope only.
+     * Default "machine".
+     */
+    nativeOwner?: "machine" | "external";
   }): Promise<FocusBeginResult> {
     // Idempotent per sessionRef: re-signalling an already-protected session
     // is a no-op success (screens re-render, effects re-fire).
@@ -510,12 +549,17 @@ export class FocusSessionMachine {
       return this.refuseToIdle("capability_unavailable");
     }
 
+    const nativeOwner: "machine" | "external" = input.nativeOwner ?? "machine";
+
     // iOS permission gate: shields required but Family Controls unapproved.
+    // Skipped for external-owner sessions — the owner runs its own gates.
     const authorizationSnapshot: Record<string, string | boolean | number | null> = {
       platform: this.deps.platform,
       reconciliationDelayed: this.reconciliationDelayed,
+      nativeOwner,
     };
     if (
+      nativeOwner === "machine" &&
       this.deps.platform === "ios" &&
       this.deps.nativeIos &&
       !guardOnlyRequested &&
@@ -571,9 +615,24 @@ export class FocusSessionMachine {
       nativeReleaseEvidence: null,
       releaseAttempts: [],
       settlement: null,
+      nativeOwner,
     };
     await this.deps.storage.save(this.session);
     this.notify();
+
+    if (nativeOwner === "external") {
+      // The legacy owner holds (or is engaging) the OS lock. Observe the
+      // platform tier for honest display — never assert or claim it — and
+      // register the session with the guard as this machine's own scope.
+      this.session = {
+        ...this.session,
+        verifiedCapability: this.observeExternalCapability(),
+      };
+      await this.transition("registering_server");
+      const denial = await this.registerServer();
+      if (denial) return denial;
+      return { ok: true, state: this.state, verifiedCapability: this.session?.verifiedCapability ?? null };
+    }
 
     if (guardOnlyRequested || !platformAvailable) {
       // Guard-only session (requested, or consented fallback): the internal
@@ -588,7 +647,8 @@ export class FocusSessionMachine {
         this.deps.onEvent?.({ kind: "degraded", cause: "engage_fallback" });
       }
       await this.transition("registering_server");
-      await this.registerServer();
+      const denial = await this.registerServer();
+      if (denial) return denial;
       return { ok: true, state: this.state, verifiedCapability: "in_app_focus_only" };
     }
 
@@ -614,7 +674,8 @@ export class FocusSessionMachine {
         this.session = { ...session, verifiedCapability: result.capability };
         await this.transition("platform_verified");
         await this.transition("registering_server");
-        await this.registerServer();
+        const denial = await this.registerServer();
+        if (denial) return denial;
         return { ok: true, state: this.state, verifiedCapability: result.capability };
       }
       const awaitingOsAnswer =
@@ -648,7 +709,8 @@ export class FocusSessionMachine {
           this.session = { ...session, verifiedCapability: "ios_family_controls" };
           await this.transition("platform_verified");
           await this.transition("registering_server");
-          await this.registerServer();
+          const denial = await this.registerServer();
+          if (denial) return denial;
           return { ok: true, state: this.state, verifiedCapability: "ios_family_controls" };
         }
       } catch {
@@ -673,7 +735,8 @@ export class FocusSessionMachine {
       this.degradedCause = "engage_fallback";
       this.deps.onEvent?.({ kind: "degraded", cause: "engage_fallback" });
       await this.transition("degraded");
-      await this.registerServer();
+      const denial = await this.registerServer();
+      if (denial) return denial;
       return { ok: true, state: this.state, verifiedCapability: "in_app_focus_only" };
     }
     // No fallback allowed: abandon honestly. The abandon runs the SAME
@@ -762,9 +825,39 @@ export class FocusSessionMachine {
     };
   }
 
-  private async registerServer(): Promise<void> {
+  /**
+   * Server error codes that are a DEFINITIVE admission refusal (audit F06):
+   * the server judged this start and said no — kill switch / rollout off,
+   * revoked or missing entitlement, wrong learner, invalid request. Each
+   * maps to the refusal the caller surfaces and the settlement reason the
+   * terminal records. Anything NOT in this map (transport failures, 5xx,
+   * unknown codes from a newer server) stays on the queue-and-retry path
+   * under the cached policy/entitlement lease.
+   */
+  private static readonly DEFINITIVE_START_DENIALS: Readonly<
+    Record<string, { refusal: FocusBeginRefusal; reason: FocusReleaseReason }>
+  > = {
+    ENTITLEMENT_DENIED: { refusal: "entitlement_denied", reason: "entitlement_ended" },
+    POLICY_DISABLED: { refusal: "policy_not_protected", reason: "policy_disabled" },
+    LEARNER_NOT_LINKED: { refusal: "server_denied", reason: "admission_denied" },
+    SESSION_REF_MISMATCH: { refusal: "server_denied", reason: "admission_denied" },
+    /** Kill switch / tenant rollout off (the route's FOCUS_UNAVAILABLE). */
+    FOCUS_UNAVAILABLE: { refusal: "server_denied", reason: "admission_denied" },
+    KILL_SWITCH: { refusal: "server_denied", reason: "admission_denied" },
+    INVALID: { refusal: "server_denied", reason: "admission_denied" },
+  };
+
+  /**
+   * Register the durable session with the server. Returns null when the
+   * session is registered or durably queued (the caller proceeds), or the
+   * refusal result when the server DEFINITIVELY denied admission — in which
+   * case the freshly applied protection has already been settled through
+   * the ONE settlement primitive (verified release or recovery_required),
+   * never left engaged under a refused admission (audit F06).
+   */
+  private async registerServer(): Promise<{ ok: false; refusal: FocusBeginRefusal } | null> {
     const session = this.session;
-    if (!session) return;
+    if (!session) return null;
     const req = this.buildStartRequest();
     const res = await this.deps.api.start(req);
     if (res.ok) {
@@ -775,10 +868,27 @@ export class FocusSessionMachine {
         state: this.state,
       };
     } else {
-      // Transient OR permanent: local protection already holds (ENGAGE
-      // FIRST) and the operation is durable — queue with the SAME id and
-      // let the flush/replay settle it. The start is NEVER dropped for a
-      // lost response; the server replays settled ops idempotently.
+      const denial =
+        !res.transient && res.code
+          ? FocusSessionMachine.DEFINITIVE_START_DENIALS[res.code]
+          : undefined;
+      if (denial) {
+        // The server judged this start and refused it. Local protection is
+        // already engaged (ENGAGE FIRST), so it is SETTLED — probed native
+        // release with real evidence; recovery_required if unverifiable —
+        // and the start is NOT queued: a definitive denial must never
+        // become an active offline session.
+        this.deps.onEvent?.({ kind: "start_denied", code: res.code as string });
+        await this.settle({ reason: denial.reason, outcome: "released" });
+        return this.refuse(denial.refusal);
+      }
+      // Transient (or unknown code): local protection already holds and the
+      // operation is durable — queue with the SAME id and let the
+      // flush/replay settle it. The start is NEVER dropped for a lost
+      // response; the server replays settled ops idempotently. Offline
+      // operation stays bounded by the cached policy lease (policy_stale
+      // refuses new starts once offlinePolicyLifetimeHours lapses) and the
+      // entitlement validUntil window.
       await this.deps.queue.enqueueStart(req);
       this.deps.onEvent?.({ kind: "queued", op: "start", clientOperationId: req.clientOperationId });
       this.session = {
@@ -793,6 +903,7 @@ export class FocusSessionMachine {
     } else if (this.state === "degraded") {
       this.notify(); // stays degraded (honest reduced protection), now registered/queued
     }
+    return null;
   }
 
   /**
@@ -895,6 +1006,12 @@ export class FocusSessionMachine {
   private mustProbePlatform(): boolean {
     const s = this.session;
     if (!s) return false;
+    // External ownership (audit F08): the OS lock belongs to the legacy v1
+    // controller — this session never asserted it and must neither release
+    // it nor block on its continued presence (a kept lesson-complete lock is
+    // the owner's INTENDED state, not a stranded child). The machine's own
+    // scope is the internal guard, which observed truth settles.
+    if (s.nativeOwner === "external") return false;
     if (s.platformAsserted) return true;
     return !FocusSessionMachine.guardOnly(this.effectiveCapability());
   }
@@ -1192,6 +1309,104 @@ export class FocusSessionMachine {
     }
   }
 
+  /**
+   * The protection tier OBSERVED on an external-owner session — display
+   * honesty only, never an assertion: the OS state the legacy owner holds
+   * right now, or in_app_focus_only when nothing (yet) is engaged/readable.
+   */
+  private observeExternalCapability(): FocusCapability {
+    if (this.deps.platform === "android") {
+      const lock = this.readLockState();
+      if (lock?.lockTaskModeState === "LOCK_TASK_MODE_LOCKED") {
+        return lock.isDeviceOwner ? "managed_android_lock_task" : "android_screen_pinning";
+      }
+      if (lock?.lockTaskModeState === "LOCK_TASK_MODE_PINNED") return "android_screen_pinning";
+    }
+    return "in_app_focus_only";
+  }
+
+  /**
+   * Cold-start orphan probe (no durable session): read the platform state
+   * once and record whether anything is HELD with no record behind it.
+   * Observation only — surfacing, never clearing (an intentional external
+   * kiosk policy looks identical from here).
+   */
+  private async detectOrphanNativeState(): Promise<void> {
+    let evidence: FocusNativeReleaseEvidence | null = null;
+    if (this.deps.platform === "android" && this.deps.nativeAndroid) {
+      const lock = this.readLockState();
+      if (
+        lock?.lockTaskModeState === "LOCK_TASK_MODE_PINNED" ||
+        lock?.lockTaskModeState === "LOCK_TASK_MODE_LOCKED"
+      ) {
+        evidence = "held";
+      }
+    } else if (this.deps.platform === "ios" && this.deps.nativeIos) {
+      try {
+        const state = await this.deps.nativeIos.getShieldState();
+        if (state.source !== "module_absent" && state.shieldActive) evidence = "held";
+      } catch {
+        /* unreadable → no observation; never invent one */
+      }
+    }
+    if (evidence === "held") {
+      this.orphanNativeEvidence = "held";
+      this.deps.onEvent?.({ kind: "orphan_native_state", evidence: "held" });
+      this.notify();
+    }
+  }
+
+  /**
+   * Emergency release of protection HELD with no durable session. Issues
+   * the native release and reports ONLY what an independent re-read then
+   * said — settled stays false (there was no operation to settle), and an
+   * unclearable hold comes back verified:false so the surface keeps the
+   * adult/recovery chrome up instead of claiming freedom.
+   */
+  private async releaseOrphanNativeProtection(): Promise<FocusSettlementOutcome> {
+    const done = (verified: boolean, evidence: FocusNativeReleaseEvidence, attempts: number) => {
+      this.orphanNativeEvidence = verified ? null : evidence;
+      this.notify();
+      return { settled: false, verified, evidence, attempts, state: this.state };
+    };
+
+    if (this.deps.platform === "android" && this.deps.nativeAndroid) {
+      const before = this.readLockState();
+      const heldBefore =
+        before?.lockTaskModeState === "LOCK_TASK_MODE_PINNED" ||
+        before?.lockTaskModeState === "LOCK_TASK_MODE_LOCKED";
+      if (!heldBefore) return done(true, "released", 0);
+      this.deps.onEvent?.({ kind: "orphan_native_state", evidence: "held" });
+      try {
+        await this.deps.nativeAndroid.release();
+      } catch {
+        /* the independent re-read below is the verdict either way */
+      }
+      const after = this.readLockState();
+      if (after?.lockTaskModeState === "LOCK_TASK_MODE_NONE") return done(true, "released", 1);
+      return done(false, after ? "held" : "unknown", 1);
+    }
+
+    if (this.deps.platform === "ios" && this.deps.nativeIos) {
+      try {
+        const state = await this.deps.nativeIos.getShieldState();
+        if (state.source === "module_absent" || !state.shieldActive) {
+          return done(true, "released", 0);
+        }
+        this.deps.onEvent?.({ kind: "orphan_native_state", evidence: "held" });
+        await this.deps.nativeIos.stopShieldedInterval().catch(() => null);
+        const after = await this.deps.nativeIos.getShieldState();
+        if (after.source !== "module_absent" && !after.shieldActive) return done(true, "released", 1);
+        return done(false, after.source === "module_absent" ? "unknown" : "held", 1);
+      } catch {
+        return done(false, "unknown", 1);
+      }
+    }
+
+    // No platform surface: nothing native can be held here.
+    return done(true, "released", 0);
+  }
+
   /** The safety valve: retain the session, surface the need for an adult. */
   private async routeToRecovery(): Promise<void> {
     if (this.state === "recovery_required") return;
@@ -1409,8 +1624,12 @@ export class FocusSessionMachine {
     await this.settle({ reason: "session_end", outcome: "released" });
   }
 
-  /** Adult release — authenticated identity (local) or remote command. */
-  async adultRelease(kind: "local" | "remote"): Promise<void> {
+  /**
+   * Adult release — authenticated identity (local) or remote command.
+   * Returns the REAL settlement outcome so the command rail can submit the
+   * platform evidence (audit F05), or null when there was nothing to settle.
+   */
+  async adultRelease(kind: "local" | "remote"): Promise<FocusSettlementOutcome | null> {
     // An adult release arriving while the machine is already in a release or
     // recovery state is not a no-op — it is the recovery rail working. It
     // resumes the OPEN settlement (same clientOperationId), which is exactly
@@ -1421,15 +1640,14 @@ export class FocusSessionMachine {
       this.state === "release_verification_failed" ||
       this.state === "releasing_platform"
     ) {
-      await this.retrySettlement();
-      return;
+      return this.retrySettlement();
     }
-    if (!this.isProtected()) return;
+    if (!this.isProtected()) return null;
     // The remote command rail (requested -> delivered) is expressed as
     // settlement WAYPOINTS rather than transitions taken before the call, so
     // a duplicate command collapses onto the in-flight settlement instead of
     // trying to walk the rail again from releasing_platform.
-    await this.settle({
+    return this.settle({
       reason: kind === "remote" ? "adult_release_remote" : "adult_release_local",
       outcome: "released",
       waypoints: kind === "remote" ? ["release_requested", "release_delivered"] : undefined,
@@ -1443,10 +1661,13 @@ export class FocusSessionMachine {
   async emergencyRelease(): Promise<FocusSettlementOutcome> {
     this.deps.onEvent?.({ kind: "emergency_release" });
     if (!this.session) {
-      // No durable session: there is nothing holding this learner, and the
-      // emergency interface stays mounted regardless (snapshot.emergency-
-      // Available). Never fabricate a settlement to look busy.
-      return { settled: false, verified: true, evidence: "released", attempts: 0, state: this.state };
+      // No durable session — but empty storage is NOT evidence of release
+      // (audit F08): a crashed process or wiped store can leave the OS
+      // still pinning/shielding with no record behind it. An emergency ask
+      // is the one moment clearing that is unambiguously right, so PROBE
+      // the platform and actually release anything found held, reporting
+      // only what the OS then said.
+      return this.releaseOrphanNativeProtection();
     }
     // Emergency runs the SAME primitive as every other terminal path. It
     // never abandons an unverified release, and it never clears the durable
@@ -1624,7 +1845,15 @@ export class FocusSessionMachine {
   async recover(): Promise<void> {
     if (this.state !== "idle" || this.session) return;
     const persisted = await this.deps.storage.load();
-    if (!persisted) return;
+    if (!persisted) {
+      // Empty storage is an observation gap, not a release: probe the
+      // platform for protection nobody has a record of (audit F08). HELD
+      // is surfaced (event + snapshot) and NOT cleared automatically — it
+      // may be an intentional external/fleet kiosk policy; the emergency
+      // rail clears it on an explicit ask.
+      await this.detectOrphanNativeState();
+      return;
+    }
     const now = this.deps.clock.now();
     this.session = persisted;
     this.state = persisted.state;
@@ -1718,6 +1947,20 @@ export class FocusSessionMachine {
   async reEngage(): Promise<void> {
     const session = this.session;
     if (!session) return;
+    // External owner re-engages its own lock (audit F08): the machine
+    // re-asserting here would make it a second controller of the same OS
+    // protection. Refresh the OBSERVED tier for honest display instead.
+    if (session.nativeOwner === "external") {
+      if (this.isProtected()) {
+        const observed = this.observeExternalCapability();
+        if (observed !== session.verifiedCapability) {
+          this.session = { ...session, verifiedCapability: observed, state: this.state };
+          await this.deps.storage.save(this.session);
+          this.notify();
+        }
+      }
+      return;
+    }
     const engagable =
       this.isProtected() || this.state === "engaging_platform_protection";
     if (!engagable) return;
