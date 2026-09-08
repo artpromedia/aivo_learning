@@ -28,8 +28,11 @@ billing state. Everything here binds to real controls in this repo:
   matching certification target; a step's hardware entry criterion is met
   only when its target's run is recorded and the gate accepts it.
 
-Cross-references: `docs/devices/aivoos-release-readiness.md` (AivoOS
-hardware evidence ledger), `docs/mobile-app/22-ios-family-controls.md`
+Cross-references: `docs/focus/qualification-report.md` (per-surface
+code-ready / build-ready / externally-approved / physically-qualified
+status and the concrete external blockers), `docs/release/focus-browser-matrix.json`
+(fail-closed browser certification matrix), `docs/devices/aivoos-release-readiness.md`
+(AivoOS hardware evidence ledger), `docs/mobile-app/22-ios-family-controls.md`
 (Apple entitlement, fail-closed), `docs/focus/privacy.md` (data inventory +
 store declarations), `docs/release/store-submission-checklist.md`
 (console-only actions).

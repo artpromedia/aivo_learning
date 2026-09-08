@@ -1,0 +1,42 @@
+{
+  "$comment": "AIVO Focus BROWSER certification matrix (audit F12 browser coverage). FAIL-CLOSED by construction: every named browser/OS lane ships 'result: pending' with no evidenceRef, and the qualification report (docs/focus/qualification-report.md) renders any lane that is not 'passed' with a fresh, candidate-bound evidenceRef as NOT physically-qualified. This ledger records COMPATIBILITY of the browser-owned Focus session (scope always 'tab') on real browsers/OSes — it is NOT viewport emulation, which the audit explicitly rejects as certification. Base-fallback lanes (no Fullscreen API / no Wake Lock) must still complete the journey. Do not baseline, waive, or pre-fill; a human flips a lane to 'passed' only WITH a verifiable evidenceRef (CI run URL for the automated engine journeys, or a recorded manual session for the physical matrix) captured at the candidate SHA. IDs/versions in this file do not prove a run happened.",
+  "candidateSha": null,
+  "freshnessPolicyDays": 30,
+  "automatedEngineJourneys": {
+    "$comment": "Cross-engine Playwright journeys of the browser-owned Focus session (start → guard blocks in-shell exit until absolute deadline → reconcile on wake → verified terminal). Run in CI on the three engines Playwright ships. Engine coverage is a FLOOR, not a substitute for the named physical matrix below.",
+    "chromium": { "result": "pending", "evidenceRef": null, "timestamp": null, "engineVersion": null },
+    "firefox": { "result": "pending", "evidenceRef": null, "timestamp": null, "engineVersion": null },
+    "webkit": { "result": "pending", "evidenceRef": null, "timestamp": null, "engineVersion": null }
+  },
+  "physicalBrowserMatrix": {
+    "$comment": "Named real browsers on real OSes. Record the EXACT browser + OS version observed at execution; test current and, where practical, previous major versions. 'baseFallback: true' lanes deliberately run with Fullscreen/Wake Lock unavailable and must still pass the base journey. iOS/iPadOS browsers are all WebKit under the hood (platform rule) — that is a published LIMIT, not a gap to hide.",
+    "desktop": {
+      "chrome_windows": { "result": "pending", "evidenceRef": null, "timestamp": null, "browserVersion": null, "osVersion": null },
+      "edge_windows": { "result": "pending", "evidenceRef": null, "timestamp": null, "browserVersion": null, "osVersion": null },
+      "firefox_windows": { "result": "pending", "evidenceRef": null, "timestamp": null, "browserVersion": null, "osVersion": null },
+      "chrome_macos": { "result": "pending", "evidenceRef": null, "timestamp": null, "browserVersion": null, "osVersion": null },
+      "safari_macos": { "result": "pending", "evidenceRef": null, "timestamp": null, "browserVersion": null, "osVersion": null },
+      "firefox_macos": { "result": "pending", "evidenceRef": null, "timestamp": null, "browserVersion": null, "osVersion": null }
+    },
+    "android": {
+      "chrome_android": { "result": "pending", "evidenceRef": null, "timestamp": null, "browserVersion": null, "osVersion": null },
+      "firefox_android": { "result": "pending", "evidenceRef": null, "timestamp": null, "browserVersion": null, "osVersion": null },
+      "samsung_internet_android": { "result": "pending", "evidenceRef": null, "timestamp": null, "browserVersion": null, "osVersion": null }
+    },
+    "ios": {
+      "safari_ios": { "result": "pending", "evidenceRef": null, "timestamp": null, "browserVersion": null, "osVersion": null, "engine": "webkit" },
+      "chrome_ios": { "result": "pending", "evidenceRef": null, "timestamp": null, "browserVersion": null, "osVersion": null, "engine": "webkit" },
+      "edge_ios": { "result": "pending", "evidenceRef": null, "timestamp": null, "browserVersion": null, "osVersion": null, "engine": "webkit" }
+    },
+    "baseFallbackLanes": {
+      "no_fullscreen_api": { "result": "pending", "evidenceRef": null, "timestamp": null, "detail": "Fullscreen API unavailable/denied — the browser Focus session still starts, guards in-shell exit, and settles; only the optional immersive affordance is absent." },
+      "no_wake_lock": { "result": "pending", "evidenceRef": null, "timestamp": null, "detail": "navigator.wakeLock unavailable — the session still holds its absolute server deadline; the screen may sleep, which does not release the session." }
+    }
+  },
+  "publishedLimits": [
+    "All iOS/iPadOS browsers run on WebKit; a Chrome/Edge-branded iOS browser is WebKit, not Blink — its Focus behavior equals Safari iOS and is certified as such.",
+    "The browser Focus session scope is always 'tab'; it never claims device-level protection and never counts toward Aivo Pad hardware inclusion.",
+    "Fullscreen and Wake Lock are OPTIONAL enhancements; where a browser lacks them the base journey (guard + absolute deadline + reconcile) is the certified behavior.",
+    "Viewport/device emulation is a development aid only and is never recorded here as a physical-matrix pass."
+  ]
+}
