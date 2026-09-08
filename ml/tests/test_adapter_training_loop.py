@@ -29,6 +29,9 @@ from aivo_ml.training.qlora import verify_target_modules
 from aivo_ml.training.stop_conditions import ExternalSignals, StopPolicy
 
 torch = pytest.importorskip("torch")
+# A CPU toy proves the MACHINERY: its receipts report the honest no-CUDA
+# evidence on every host, the qualification Pod's A100 included.
+pytestmark = pytest.mark.usefixtures("no_cuda")
 
 from aivo_ml.training.adapter_run import (  # noqa: E402
     ADAPTER_CONFIG_FILENAME,

@@ -53,6 +53,7 @@ import argparse
 import json
 import os
 import platform
+import re
 import subprocess
 import sys
 from collections.abc import Callable, Mapping
@@ -229,14 +230,41 @@ def now_utc() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+#: Pins the code sha where the tree is a plain archive rather than a checkout
+#: (the qualification Pod runs from a `git archive` with no .git).
+CODE_SHA_ENV = "AIVO_EVAL_CODE_SHA"
+_CODE_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
 def git_sha() -> str:
-    return subprocess.run(
-        ["git", "rev-parse", "HEAD"],  # noqa: S607 — repo tooling, no untrusted input
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
+    """The commit this tree is evaluated at: ``git rev-parse HEAD`` on a
+    checkout, or the explicit ``AIVO_EVAL_CODE_SHA`` pin where the tree is a
+    plain archive. Either way a full 40-hex commit or a refusal that names
+    the remedy — never a guessed or ``unknown`` binding on a manifest."""
+    pinned = (os.environ.get(CODE_SHA_ENV) or "").strip()
+    if pinned:
+        if not _CODE_SHA_RE.match(pinned):
+            raise SystemExit(f"{CODE_SHA_ENV} must be a 40-hex commit sha, got {pinned!r}")
+        return pinned
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "HEAD"],  # noqa: S607 — repo tooling, no untrusted input
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=10,
+        )
+        sha = out.stdout.strip() if out.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        sha = ""
+    if not _CODE_SHA_RE.match(sha):
+        raise SystemExit(
+            "codeSha unavailable: this tree is not a git checkout (git rev-parse HEAD failed) "
+            f"and {CODE_SHA_ENV} is unset; export {CODE_SHA_ENV}=<40-hex commit this tree was "
+            "extracted from>"
+        )
+    return sha
 
 
 def emit(payload: dict[str, Any]) -> None:

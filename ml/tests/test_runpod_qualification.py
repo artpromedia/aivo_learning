@@ -1776,13 +1776,22 @@ def test_repo_tests_records_why_unselected_gates_were_not_run(tmp_path):
         ]
     )
     doc = json.loads(out.read_text())
-    assert rc == 3 and doc["status"] == "HOLD"
-    assert doc["results"]["truth-gate"]["status"] == "PASS"
     for gate in ("pytest", "ruff", "mypy"):
         assert doc["results"][gate] == {
             "status": "HOLD",
             "detail": "not selected in this invocation: mypy fails on another mission's untracked file",
         }
+    if shutil.which("node") is None:
+        # The training image ships no node: the selected gates are recorded as
+        # BLOCKED_REAL_ENV naming the missing tool (never PASS), which outranks
+        # the unselected gates' HOLD.
+        assert rc == 2 and doc["status"] == "BLOCKED_REAL_ENV"
+        for gate in ("truth-gate", "manifests-gate"):
+            assert doc["results"][gate]["status"] == "BLOCKED_REAL_ENV"
+            assert doc["results"][gate]["detail"] == "tool not found: node"
+    else:
+        assert rc == 3 and doc["status"] == "HOLD"
+        assert doc["results"]["truth-gate"]["status"] == "PASS"
 
 
 def test_shell_script_refuses_an_unpinned_image_reference_on_a_pod(tmp_path):
@@ -1876,7 +1885,13 @@ def test_shell_script_runs_every_offline_step_and_never_passes_locally(tmp_path)
         assert doc["hostRole"] == "local-rehearsal" and doc["command"]
     capacity = json.loads((out / "capacity-probe.json").read_text())
     assert capacity["verifiedFit"] is False and capacity["estimatedOnly"] is True
-    assert capacity["probeReport"]["allocationTest"]["outcome"] == "BLOCKED_REAL_ENV"
+    # BLOCKED_REAL_ENV on a CPU host; a real VERIFIED_FIT beside an accelerator
+    # (the qualification Pod runs this suite) — neither lifts a rehearsal above
+    # the HOLD / BLOCKED_REAL_ENV asserted for every step record above.
+    assert capacity["probeReport"]["allocationTest"]["outcome"] in (
+        "BLOCKED_REAL_ENV",
+        "VERIFIED_FIT",
+    )
     text = "".join(p.read_text() for p in out.glob("*.json"))
     assert "test-key-cc03" not in text
     # the rehearsal checkpoint directory (a machine path) is nowhere in the bundle

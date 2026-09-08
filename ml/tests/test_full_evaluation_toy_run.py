@@ -31,6 +31,7 @@ from fe_testkit import (
     REPO_ROOT,
     REVIEW_KEYRING,
     SEPARATION,
+    SHA,
     D,
     receipt_digest_of,
     resign_toy_candidate,
@@ -107,6 +108,10 @@ def _run(*args: str, env: dict[str, str] | None = None) -> subprocess.CompletedP
     # runs this suite beside a real A100, so the runner must not see it —
     # hidden per subprocess, never from the tests that measure the device.
     clean["CUDA_VISIBLE_DEVICES"] = ""
+    # The manifest binds a code sha. The runner asks git for it on a checkout
+    # and refuses without one; the Pod runs this suite from a plain archive,
+    # so every child carries the synthetic pin (no test compares it to HEAD).
+    clean["AIVO_EVAL_CODE_SHA"] = SHA
     return subprocess.run(
         [sys.executable, str(SCRIPT), *args],
         capture_output=True,
@@ -115,6 +120,37 @@ def _run(*args: str, env: dict[str, str] | None = None) -> subprocess.CompletedP
         env=clean,
         check=False,
     )
+
+
+def test_the_code_sha_is_the_checkout_or_an_explicit_pin_never_a_guess(tmp_path):
+    """The Pod's repo-tests gate runs from a plain archive: without a checkout
+    the runner refuses by name (no manifest ever binds an ``unknown`` sha), a
+    malformed AIVO_EVAL_CODE_SHA is refused too, and a valid pin stands in
+    for ``git rev-parse HEAD``."""
+    not_a_repo = str(tmp_path / "not-a-repo")
+    out = tmp_path / "preflight.json"
+
+    def bare(**extra: str) -> subprocess.CompletedProcess[str]:
+        env = {k: v for k, v in os.environ.items() if k != "AIVO_EVAL_CODE_SHA"}
+        env.update({"GIT_DIR": not_a_repo, "CUDA_VISIBLE_DEVICES": "", **extra})
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), "preflight", "--out", str(out)],
+            capture_output=True,
+            text=True,
+            cwd=ML_ROOT,
+            env=env,
+            check=False,
+        )
+
+    refused = bare()
+    assert refused.returncode == 1 and "AIVO_EVAL_CODE_SHA" in refused.stderr
+    assert not out.exists()
+    malformed = bare(AIVO_EVAL_CODE_SHA="not-a-sha")
+    assert malformed.returncode == 1 and "40-hex" in malformed.stderr
+    assert not out.exists()
+    pinned = _run("preflight", "--out", str(out), env={"GIT_DIR": not_a_repo})
+    assert pinned.returncode == 0, pinned.stderr
+    assert json.loads(out.read_text())["codeSha"] == SHA
 
 
 @pytest.fixture(scope="module")

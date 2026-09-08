@@ -48,6 +48,10 @@ from aivo_ml.training.adapter_run import (  # noqa: E402
     trainable_state,
 )
 
+# The envelope copies the loop receipt's gpuEvidence verbatim: the CPU toy's
+# honest no-CUDA evidence must hold beside the qualification Pod's A100 too.
+pytestmark = pytest.mark.usefixtures("no_cuda")
+
 KEYRING = SigningKeyring(keys={1: "envelope-test-key"}, active_version=1)
 DIGEST_D = "sha256:" + "d" * 64
 DIGEST_B = "sha256:" + "b" * 64

@@ -290,7 +290,14 @@ def test_pod_qualification_missing_blocked_and_not_a_pod_are_each_refused(green)
         "pod-qualification-bundle-missing" in r for r in _reasons(report, "pod-qualification")
     )
 
-    inputs.pod_qualification = json.loads(CC02.read_text())  # the REAL committed bundle
+    # What a no-key local rehearsal of the driver writes: decision
+    # BLOCKED_REAL_ENV, host-role local-rehearsal, unsigned. Built here rather
+    # than read from docs/.../cc-02: the Pod driver rewrites that summary
+    # in-tree (hostRole pod, signed with the rotated key) the moment it runs,
+    # and the committed copy changes the day real Pod evidence is committed.
+    rehearsal = dict(_pod_qualification(decision="BLOCKED_REAL_ENV", host_role="local-rehearsal"))
+    rehearsal["signature"] = None
+    inputs.pod_qualification = rehearsal
     report = run_preflight(inputs)
     assert _statuses(report)["pod-qualification"] == "BLOCKED_REAL_ENV"
     reasons = _reasons(report, "pod-qualification")

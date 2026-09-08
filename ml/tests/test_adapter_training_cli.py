@@ -73,18 +73,19 @@ def test_legacy_dry_run_shape_is_unchanged():
     code, receipt = _cli("--config", str(SFT_CONFIG), "--allow-unsigned", env=_env())
     assert code == 1 and receipt["status"] == "dry_run"
     assert "preflight" not in receipt and "planDigest" not in receipt
-    # exactly the issue list the CC-02 qualification step recorded for this command
-    recorded = json.loads(
-        (
-            REPO_ROOT
-            / "docs"
-            / "aivo-model-program"
-            / "evidence"
-            / "cc-02"
-            / "qlora-dry-run-receipt.json"
-        ).read_text()
-    )["receipt"]["issues"]
-    assert receipt["issues"] == recorded
+    # exactly the issue list the CC-02 local-rehearsal qualification step recorded
+    # for this command (evidence/cc-02/qlora-dry-run-receipt.json, 2026-09-01) —
+    # pinned literally: the Pod driver regenerates that record in-tree with richer
+    # inputs (--snapshot-doc, --dataset-receipt), and a legacy-shape test must not
+    # move with it
+    assert receipt["issues"] == [
+        "dataset-not-released:None: training requires a dataset that passed every release gate",
+        "dataset-receipt-unsigned",
+        "invalid:baseWeightsDigest",
+        "invalid:datasetManifestDigest",
+        "unknown-architecture-family:",
+        "unknown-architecture-family:",
+    ]
 
 
 def test_dry_run_with_the_run_config_writes_an_honest_preflight_report(tmp_path):

@@ -36,9 +36,12 @@ is stripped is configuration, never toolchain:
 
 ``CUDA_VISIBLE_DEVICES``, ``HF_HUB_OFFLINE``, ``PYTHONPATH`` and the rest
 of the toolchain environment are left alone: a test whose assertions pin a
-gateless CPU host hides the accelerator for ITS OWN subprocess (see
-``test_full_evaluation_toy_run._run`` and ``test_adapter_training_cli._env``)
-rather than hiding a real GPU from the tests that measure it.
+gateless CPU host hides the accelerator for ITS OWN subprocess (the CLI
+helpers set ``CUDA_VISIBLE_DEVICES=""`` per child) or opts its module into
+the ``no_cuda`` fixture below, rather than hiding a real GPU from the tests
+that measure it. Likewise the evaluation runner's code sha: a checkout
+answers ``git rev-parse``, the Pod's archive does not, so the toy-run
+helper pins ``AIVO_EVAL_CODE_SHA`` per child instead of asking the host.
 
 The stripped NAMES (never values) are printed in the pytest header so the
 Pod's repo-tests log records what the suite refused to inherit.
@@ -91,3 +94,15 @@ def pytest_terminal_summary(terminalreporter: pytest.TerminalReporter) -> None:
 def pytest_unconfigure(config: pytest.Config) -> None:
     os.environ.update(_stripped)
     _stripped.clear()
+
+
+@pytest.fixture
+def no_cuda(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pin ``torch.cuda.is_available()`` to False for a test whose receipts
+    prove the CPU-toy MACHINERY (``gpuEvidence`` BLOCKED_REAL_ENV with null
+    fields, never numbers). Opt-in per module (``pytest.mark.usefixtures``),
+    never autouse: the tests that measure a real accelerator keep seeing it.
+    The production no-CUDA branch still runs — nothing is stubbed with a
+    canned record."""
+    torch = pytest.importorskip("torch")
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
