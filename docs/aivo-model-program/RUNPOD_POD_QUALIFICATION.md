@@ -51,7 +51,7 @@ tag is `HOLD`, `:latest` is `FAIL`); "Production inference readiness" is
 | `dry-run` | §7 | `ml/scripts/train_qlora.py` (no `--execute`) | `qlora-dry-run-receipt.json` | signed `dry_run` receipt whose only issue is `target-modules-unverified` (needs an approved snapshot doc + released dataset receipt) |
 | `smoke` | §8 | bounded `train_qlora.py --execute --release-authority` on fixtures | `smoke-campaign-receipt.json` | see §4 below — **HOLD**: no runner with checkpoint/cancel/resume exists yet |
 | `recovery` | §4/§8 | derived from `storage` post-restart + `smoke` | `recovery-test.json` | restart observed, digest verified, smoke resumed from its checkpoint |
-| `security` | §9 | `deploy.py verify --all` + **executed** Pod-side checks (`aivo_runpod.podsecurity`) | `security-identity-checks.json` | template identity invariants hold (local, real) **and**, on the Pod, every executed check PASS: **listening ports** (`/proc/net/tcp{,6}` LISTEN rows — every non-loopback listener must be covered by a declared `portPolicies` entry with `auth != none`), **shell history** (`$HISTFILE`, `~/.bash_history`, `~/.zsh_history`, … — zero lines with a credential shape, an inline `export *_KEY|*_TOKEN|…=`, `AIVO_POD_ID=`, or a secret VALUE from the environment; a COUNT is recorded, never a line), **outbound deny-by-default** (raw TCP connect and, if a proxy is configured, HTTP CONNECT to `api.openai.com:443` / `api.anthropic.com:443` must both fail; probed on the Pod only), **secret references** (known secret NAMES present must be held by the principal or receipt-signing, every template-referenced secret present, nothing forbidden; a foreign secret-named variable is HOLD by name on a Pod, a count off-Pod), **wrong-scope / replay / tamper refusals** (derived from `storage-persistence.json`: self-test refusals true + credentialed round trip PASS), and the **rotation/revocation drill** recorded in `object-storage-policy.json` `rotationAndRevocation.tested` (§7 below; `null` → HOLD). Off-Pod the checks are measured, labelled and never PASS |
+| `security` | §9 | `deploy.py verify --all` + **executed** Pod-side checks (`aivo_runpod.podsecurity`) | `security-identity-checks.json` | template identity invariants hold (local, real) **and**, on the Pod, every executed check PASS: **listening ports** (`/proc/net/tcp{,6}` LISTEN rows — every non-loopback listener must be covered by a declared `portPolicies` entry with `auth != none`), **shell history** (`$HISTFILE`, `~/.bash_history`, `~/.zsh_history`, … — zero lines with a credential shape, an inline `export *_KEY|*_TOKEN|…=`, `AIVO_POD_ID=`, or a secret VALUE from the environment; a COUNT is recorded, never a line), **outbound deny-by-default** (raw TCP connect and, if a proxy is configured, HTTP CONNECT to `api.openai.com:443` / `api.anthropic.com:443`; probed on the Pod only; **enforceability-aware** since podsecurity v2: both unreachable → PASS; reached while the Pod holds an enforcement mechanism — `CAP_NET_ADMIN` in `/proc/self/status`, an unprivileged user+network namespace, or a platform egress policy — or while one cannot be measured → **FAIL** (a misconfiguration); reached with provably **no** mechanism — RunPod's case: `CapEff 0`, `unshare` refused, no NetworkPolicy equivalent — → the signed operator **egress-posture record** decides (§7 below: missing / unaccepted / unsigned / unverifiable / review overdue → HOLD; malformed, mis-bound or tampered → FAIL; valid → PASS recorded as `acceptedRisk`), with the compensating controls re-measured on the Pod: any hosted-provider credential (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, …) → FAIL regardless, `HF_HUB_OFFLINE=1` / `TRANSFORMERS_OFFLINE=1` not in force → HOLD), **secret references** (known secret NAMES present must be held by the principal or receipt-signing, every template-referenced secret present, nothing forbidden; a foreign secret-named variable is HOLD by name on a Pod, a count off-Pod — except the four on the reviewed **benign allowlist** (`AIVO_IDEMPOTENCY_KEY`, `AIVO_MODEL_SNAPSHOT_OBJECT_KEY`, RunPod's injected `PUBLIC_KEY` and Pod-scoped `RUNPOD_API_KEY`), recorded by name with their justification; the forbidden set is untouched), **wrong-scope / replay / tamper refusals** (derived from `storage-persistence.json`: self-test refusals true + credentialed round trip PASS), and the **rotation/revocation drill** recorded in `object-storage-policy.json` `rotationAndRevocation.tested` (§7 below; `null` → HOLD). Off-Pod the checks are measured, labelled and never PASS |
 | `cost` | §10 | `--billing-export <json>` + smoke receipt `metrics` + control-plane record (`aivo_runpod.costevidence`) | `cost-lifecycle-evidence.json` | all **13** measurements DERIVED and present: hourly Pod / storage / egress cost, checkpoint-transfer, failed-run and total campaign cost, budget-alert / hard-stop / idle-shutdown / final-sync **observed** (billing export), startup model-load seconds, idle-vs-training utilisation, throughput (smoke receipt `metrics`); hourly rate ≤ `costCeilingUsdPerHour` and equal (±1 %) to the control plane's `costPerHourUsd`; total ≤ `maxTotalSpendUsd`; every control observed. An absent field is `null` → `BLOCKED_REAL_ENV` naming it; a violation, an unobserved control, a malformed export or an export carrying any id / IP / credential → `FAIL`. Only the 13 fields, the export's sha256 and its period are copied — never the raw export |
 | summary | §12 | `qualification_steps.py summary` | `qualification-summary.json`, `security-cost-checklist.md` | — |
 
@@ -258,3 +258,49 @@ campaign receipt's `metrics` block — a contract the smoke runner
 `null` → `HOLD` (drill not recorded); a future date, a check that is not
 `true`, a missing/malformed receipt digest, or a credential shape / IP in
 the record → `FAIL`.
+
+**Egress-posture record** — `infra/k8s/model-serving/egress-posture.json`,
+consumed by the §9 `outboundDenyByDefault` check when a canary is reached
+and the Pod provably holds **no** enforcement mechanism (the RunPod case,
+measured 2026-09-08 on the qualification Pod: `CapEff 0`, `unshare(CLONE_NEWUSER|
+CLONE_NEWNET)` refused, no NetworkPolicy equivalent — `evidence/cc-09/
+deploy-mechanism.json`). The committed record states the platform limit and
+names every compensating control with what enforces it; it is **not yet
+accepted** (`acceptance` null, `signature` null → `HOLD` by name). The
+program owner accepts it — off-Pod, with the training receipt keyring in
+the environment — and the record is signed in place:
+
+```bash
+python3 infra/runpod/scripts/qualification_steps.py operator-records --accept-egress-posture \
+  --accepted-by "<name>" --role program-owner --review-by 2027-03-08T00:00:00Z \
+  --rationale "<why the platform limit is accepted for this workload>"
+# validate both operator records off-Pod, before committing (exit 3 while one is pending):
+python3 infra/runpod/scripts/qualification_steps.py operator-records
+```
+
+```json
+{
+  "kind": "training-pod-egress-posture/1", "platform": "runpod", "workload": "training",
+  "templates": ["aivo-ali-training-a100"],
+  "egressControl": { "platformPolicy": "…", "podCapabilities": "…", "userNamespaces": "…" },
+  "compensatingControls": [ { "id": "no-hosted-provider-credentials", "enforcedBy": "…", "measuredOnPod": true }, "… (5 required ids)" ],
+  "acceptance": { "acceptedAtUtc": "<UTC>", "acceptedBy": "…", "role": "…", "reviewByUtc": "<UTC>", "rationale": "…" },
+  "signature": { "alg": "hmac-sha256", "keyVersion": 2, "…": "…" }
+}
+```
+
+Rules (`aivo_runpod.podsecurity.egress_posture_evaluation`): the record
+must be for **this** platform, workload and template, state all three
+`egressControl` facts, and name every required compensating control
+(`no-hosted-provider-credentials`, `offline-training-environment`,
+`no-hosted-llm-client-in-image`, `signed-receipts-on-every-exit`,
+`wrong-scope-replay-tamper-refusals`) with its enforcement — else `FAIL`;
+`acceptance` null or the signature absent / unverifiable on this host →
+`HOLD`; a signature the Pod's keyring rejects, a future acceptance, a
+review window that does not follow the acceptance, or a credential shape /
+IP anywhere → `FAIL`; `reviewByUtc` in the past → `HOLD` until re-accepted.
+An accepted posture never overrides a measured defect: reached egress with
+an enforcement mechanism available, or a hosted-provider credential on the
+Pod, is `FAIL` whatever the record says. `--accept-egress-posture` refuses
+to write an unsigned acceptance (no keyring → exit 2, nothing written) and
+refuses a malformed one before signing.

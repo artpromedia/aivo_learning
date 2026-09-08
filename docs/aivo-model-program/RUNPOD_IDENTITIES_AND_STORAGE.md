@@ -186,6 +186,50 @@ in a comment never counts.
    receipt digest / a credential shape or IP in the record is `FAIL`
    (`RUNPOD_POD_QUALIFICATION.md` §7).
 
+### 5a. Operator checklist — run the pending rotation AS the drill
+
+The drill has never been recorded (`tested: null` → the §9
+`rotationRevocationDrill` check is `HOLD`), and a rotation is already owed:
+the RunPod account API key, the object-store access/secret pair and the
+registry (ghcr) token used in the 2026-09-06/07 qualification sessions were
+exposed in chat / terminal history, and the RunPod console secrets
+`AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY` / `_SECRET_KEY` hold STALE values
+(the Pod-injected pair fails with `SignatureDoesNotMatch`). One human
+session clears both debts — nothing below is agent-runnable:
+
+1. **Object-store pair:** create a new access/secret pair for the training
+   principal (`aivo-model-training-rw`, write-once permissions only —
+   §1); update the RunPod console secrets under the SAME names; keep the
+   old pair alive for step 5, then revoke it.
+2. **Receipt key:** already rotated (`_V2` active, `_V1` verification-only
+   since 2026-09-06) — record the version numbers, nothing to create.
+3. **Control-plane key:** create a new RESTRICTED, Pod-scoped
+   `AIVO_RUNPOD_API_KEY` for the operator host; revoke the account-scoped
+   key that was exposed. It never enters a Pod (`FORBIDDEN_ON_TRAINING_POD`).
+4. **Registry token:** rotate the ghcr PAT used for the image push; revoke
+   the exposed one.
+5. **Prove the refusals, keep the receipts** (each produces a signed
+   receipt — record its `sha256:` in `receiptDigests`):
+   - `expiredOrRevokedKeyRefused`: with the OLD object-store pair, one
+     checkpoint upload (`storage_persistence_test.py --phase round-trip`)
+     → provider 403 → `FAIL` receipt, never a silent skip;
+   - `wrongScopeRefused`: `--principal aivo-model-inference-ro` writing a
+     checkpoint → `principal-may-not-write`;
+   - `replayRefused`: re-put of a modified object under an existing key →
+     `write-once-violation`;
+   - `missingSecretRefused`: the pair unset → `ObjectStoreUnavailable` →
+     `BLOCKED_REAL_ENV`;
+   - `rotationWindowHandledByRunningJob`: a job restarted from its last
+     checkpoint after the rotation (`--phase post-restart`) resumes and
+     uploads with the NEW pair.
+6. Record `rotationAndRevocation.tested` (schema in §5.6 / `RUNPOD_POD_
+   QUALIFICATION.md` §7) with `drilledAtUtc` = the UTC of step 5, every
+   check `true`, and the receipt digests — no key material, no IP, no
+   Pod id. Validate before committing:
+   `python3 infra/runpod/scripts/qualification_steps.py operator-records`
+   (exit 0 once the drill and the egress posture are both recorded and
+   signed; 3 while either is pending; 1 if either is malformed).
+
 ## 6. Backup
 
 - The **authoritative copy** of every artifact is the object store
@@ -226,5 +270,10 @@ reconstructable (`restorePath` in the policy file).
 - image build, digest resolution, SBOM/scan/provenance/signature
   (no registry credential, no builder);
 - secret provisioning, rotation drill, restore drill (no object store);
+- the egress posture: RunPod gives a Pod no way to deny outbound traffic
+  (no `CAP_NET_ADMIN`, no user namespace, no NetworkPolicy equivalent), so
+  the §9 `outboundDenyByDefault` check is `HOLD` until the program owner
+  signs `infra/k8s/model-serving/egress-posture.json`
+  (`RUNPOD_POD_QUALIFICATION.md` §7) — never PASS by itself;
 - Pod creation / sync (no `AIVO_RUNPOD_API_KEY`);
 - k8s replica mount of the training receipt key (§1a finding, other owner).
