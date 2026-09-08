@@ -299,7 +299,8 @@ def repo_tests(args: argparse.Namespace, host_role: str) -> int:
                 + (f": {skip_reason}" if skip_reason else ""),
             }
             continue
-        run = _run(argv, cwd)
+        # The full ml suite with hermetic subprocess isolation runs ~30min on a Pod.
+        run = _run(argv, cwd, timeout_s=5400.0 if name == "pytest" else 1800.0)
         entry: dict[str, Any] = {
             "command": f"(cd {cwd.relative_to(REPO_ROOT) if cwd != REPO_ROOT else '.'} && {' '.join(argv)})",
             "returncode": run["returncode"],
