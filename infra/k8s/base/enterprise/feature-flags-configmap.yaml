@@ -147,6 +147,10 @@ data:
   AIVO_FEATURE_PLANNING_ASSISTANT: "false"
   AIVO_FEATURE_SYLLABUS_ASSISTANT: "false"
   AIVO_FEATURE_HOLIDAY_LEARNING_ASSISTANT: "false"
+  # ADR 0024 dual-model routing (ai-svc). Disabled until the pool models clear
+  # the human approval ladder; the rollout stage and kill switch are separate
+  # env (docs/aivo-model-program/DUAL_MODEL_ROUTING_RUNBOOK.md).
+  AIVO_FEATURE_DUAL_MODEL_ROUTING: "false"
   # ── Personalized Lesson Explainer (ADR 0017) ─────────────────────────────
   # Dark launch: OFF until evaluation and operational readiness complete
   # (docs/personalized-lesson-explainer.md §rollout). Incident control:

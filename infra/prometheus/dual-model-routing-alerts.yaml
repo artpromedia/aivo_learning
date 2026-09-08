@@ -1,0 +1,216 @@
+#
+# ADR 0024 — dual-model routing alerts (ai-svc router + model-serving gateway).
+#
+# Every expression uses ONLY the closed label vocabularies the metrics are
+# recorded with (pool, task_type, outcome, stage, verdict, reason,
+# thinking_mode, mode, model_id, readiness_status) — never a tenant,
+# learner, session or revision. Severity routing follows aivo-slo-alerts.yaml:
+#
+#   page   → PagerDuty primary on-call
+#   ops    → Slack #aivo-ops
+#   triage → Slack #aivo-ai-safety (educational validation / review queue)
+#
+# Runbook: docs/aivo-model-program/DUAL_MODEL_ROUTING_RUNBOOK.md
+# Dashboard: infra/grafana/dual-model-routing.json
+#
+# Apply with:
+#   kubectl apply -f infra/prometheus/dual-model-routing-alerts.yaml
+#
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: aivo-dual-model-routing-alerts
+  namespace: aivo-monitoring
+  labels:
+    app.kubernetes.io/part-of: aivo
+    aivo.runbook: dual-model-routing
+spec:
+  groups:
+    - name: dual-model-routing.share
+      interval: 30s
+      rules:
+        # The operational target is a 70–85 % default-pool share of ROUTED
+        # (mode=active) decisions. Out of band for 30 minutes means either
+        # the complexity threshold drifted or the traffic mix changed — never
+        # a reason to downgrade high-impact tasks (the policy forbids it).
+        - alert: DualModelDefaultShareOutOfBand
+          expr: |
+            (
+              sum(rate(aivo_dual_model_decisions_total{mode="active",pool="default-tutoring"}[30m]))
+              /
+              sum(rate(aivo_dual_model_decisions_total{mode="active"}[30m]))
+            ) < 0.70
+            or
+            (
+              sum(rate(aivo_dual_model_decisions_total{mode="active",pool="default-tutoring"}[30m]))
+              /
+              sum(rate(aivo_dual_model_decisions_total{mode="active"}[30m]))
+            ) > 0.85
+          for: 30m
+          labels:
+            severity: ops
+            team: ai-svc
+          annotations:
+            summary: "Dual-model default-pool share outside the 70–85 % operational band for 30 minutes"
+            description: |
+              The share of routed requests served by the default tutoring pool left the
+              configured band (AIVO_DUAL_MODEL_DEFAULT_SHARE_TARGET). Compare the reason
+              codes on aivo_dual_model_decisions_total: a rise in complexity_above_threshold
+              suggests the threshold (AIVO_DUAL_MODEL_COMPLEXITY_THRESHOLD) needs review; a
+              rise in repeated_failure / prior_low_confidence is a quality signal, not a
+              routing one. Never widen the band by downgrading mandatory-advanced tasks.
+            runbook_url: "https://docs.aivolms.com/runbooks/dual-model-routing#default-share"
+
+    - name: dual-model-routing.reliability
+      interval: 30s
+      rules:
+        - alert: DualModelEscalationRateHigh
+          expr: |
+            (
+              sum(rate(aivo_dual_model_escalations_total[15m]))
+              /
+              sum(rate(aivo_dual_model_decisions_total{mode="active",pool="default-tutoring"}[15m]))
+            ) > 0.25
+          for: 15m
+          labels:
+            severity: ops
+            team: ai-svc
+          annotations:
+            summary: "More than 25 % of default-pool requests escalate to the advanced pool"
+            description: |
+              Escalations are bounded per request (one hop, one contract retry) but a
+              sustained rate means the default pool is failing validation or is
+              unavailable. Check aivo_dual_model_escalations_total by reason
+              (unavailable → the pool / gateway; a validation stage → the pool's output
+              quality) and the model-serving gateway's aivo_model_serving_state.
+            runbook_url: "https://docs.aivolms.com/runbooks/dual-model-routing#escalations"
+
+        - alert: DualModelFallbackRateHigh
+          expr: |
+            (
+              sum(rate(aivo_dual_model_fallback_total[15m]))
+              /
+              sum(rate(aivo_dual_model_decisions_total{mode="active"}[15m]))
+            ) > 0.10
+          for: 15m
+          labels:
+            severity: page
+            team: ai-svc
+          annotations:
+            summary: "More than 10 % of routed requests fell back out of the self-hosted pools"
+            description: |
+              Both pools failed to serve a validated answer for more than a tenth of routed
+              traffic. This is the signal to engage the kill switch
+              (AIVO_KILL_DUAL_MODEL_ROUTING=1) if the pools are unhealthy, or to hold the
+              rollout stage if validation is failing. Learner-visible impact is bounded by
+              the legacy chain, but hosted egress rises with every fallback.
+            runbook_url: "https://docs.aivolms.com/runbooks/dual-model-routing#fallbacks"
+
+        - alert: DualModelPoolUnavailable
+          expr: |
+            sum by (pool) (rate(aivo_dual_model_served_total{outcome="unavailable"}[10m])) > 0
+            and
+            sum by (pool) (rate(aivo_dual_model_served_total{outcome="served"}[10m])) == 0
+          for: 10m
+          labels:
+            severity: page
+            team: model-serving
+          annotations:
+            summary: "A dual-model pool served nothing for 10 minutes while requests were routed to it"
+            description: |
+              Check the gateway's GET /api/model-serving/model-registry (serving state and
+              reason codes per pool model), the pool Deployments' readiness (startup gate
+              step outcomes) and the self-hosted breaker / SLO halt counters on
+              GET /api/ai/routing/status.
+            runbook_url: "https://docs.aivolms.com/runbooks/dual-model-routing#pool-unavailable"
+
+    - name: dual-model-routing.validation
+      interval: 30s
+      rules:
+        - alert: DualModelReviewQueueGrowing
+          expr: |
+            sum(increase(aivo_dual_model_review_queued_total[1h])) > 5
+          for: 5m
+          labels:
+            severity: triage
+            team: ai-safety
+          annotations:
+            summary: "High-impact tasks are being queued for human review (> 5 in the last hour)"
+            description: |
+              Assessment generation / review, learning-path decisions or IEP adaptations
+              could not be served with a validated answer and are waiting for a human
+              (GET /api/ai/routing/review-queue?tenant_id=…). Nothing was downgraded; the
+              queue must be worked and the failing validation stage examined.
+            runbook_url: "https://docs.aivolms.com/runbooks/dual-model-routing#review-queue"
+
+        - alert: DualModelReviewNotDurable
+          expr: |
+            sum(increase(aivo_dual_model_review_queued_total{durable="false"}[15m])) > 0
+          for: 1m
+          labels:
+            severity: page
+            team: ai-svc
+          annotations:
+            summary: "A high-impact review could not be persisted (refused, not served)"
+            description: |
+              The review queue table is unreachable (DATABASE_URL / migration 0264). The
+              request was refused rather than served by a lesser model, so every such event
+              is a learner-visible failure until the database is back.
+            runbook_url: "https://docs.aivolms.com/runbooks/dual-model-routing#review-queue"
+
+        - alert: DualModelSafetyEscalations
+          expr: |
+            sum(increase(aivo_dual_model_validation_stage_total{stage="safety_escalation",verdict="fail"}[15m])) > 0
+          for: 1m
+          labels:
+            severity: triage
+            team: ai-safety
+          annotations:
+            summary: "A pool produced output the safety gate refused"
+            description: |
+              The safety stage failed on model output. The output was never served; the
+              moderation log (quality_gate) carries the event. Sustained failures on one
+              pool are a prompt / model regression to investigate before the rollout stage
+              advances.
+            runbook_url: "https://docs.aivolms.com/runbooks/dual-model-routing#validation"
+
+        - alert: DualModelValidationFailureRateHigh
+          expr: |
+            (
+              sum(rate(aivo_dual_model_validation_stage_total{verdict="fail"}[30m]))
+              /
+              sum(rate(aivo_dual_model_validation_stage_total{stage="schema"}[30m]))
+            ) > 0.20
+          for: 30m
+          labels:
+            severity: ops
+            team: ai-svc
+          annotations:
+            summary: "More than 20 % of validated outputs fail at least one stage"
+            description: |
+              Break down aivo_dual_model_validation_stage_total by stage and pool. A single
+              dominant stage (curriculum_grounding, deterministic_math, answer_leakage, …)
+              points at a prompt-family contract; a broad rise points at the pool.
+            runbook_url: "https://docs.aivolms.com/runbooks/dual-model-routing#validation"
+
+    - name: dual-model-routing.governance
+      interval: 60s
+      rules:
+        - alert: DualModelPoolServingBeforeApproval
+          expr: |
+            sum by (model_id) (aivo_model_serving_state{model_id=~"aivo-tutor|aivo-reasoner",outcome="live"}) > 0
+            and on (model_id)
+            sum by (model_id) (aivo_model_registry_readiness{model_id=~"aivo-tutor|aivo-reasoner",readiness_status!="approved"}) > 0
+          for: 1m
+          labels:
+            severity: page
+            team: model-serving
+          annotations:
+            summary: "A pool model reports LIVE while the registry's derived readiness is not approved"
+            description: |
+              The governed registry (ml/model-registry + the signed acquisition ladder)
+              does not show this model as approved, yet the gateway observes a live
+              runtime for it. Engage the model kill switch on the gateway and the
+              dual-model kill switch on ai-svc; a serving binding must never outrun the
+              human approval process.
+            runbook_url: "https://docs.aivolms.com/runbooks/dual-model-routing#governance"
