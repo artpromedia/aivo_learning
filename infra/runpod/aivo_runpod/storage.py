@@ -206,9 +206,7 @@ class S3ArtifactStore:
             host = self.endpoint_url.split("://", 1)[-1].split("/", 1)[0]
             first_label = host.split(".", 1)[0]
             region = first_label.removeprefix("s3api-") or "us-east-1"
-            extra["config"] = Config(
-                region_name=region, s3={"addressing_style": "path"}
-            )
+            extra["config"] = Config(region_name=region, s3={"addressing_style": "path"})
         return boto3.client(
             "s3",
             endpoint_url=self.endpoint_url,
