@@ -62,6 +62,7 @@ interface Harness {
   stored: { session: PersistedFocusSession | null };
   startCalls: FocusSessionStartRequest[];
   terminalCalls: FocusSessionTerminalRequest[];
+  engageBindings: Array<{ operationId: string; deadlineEpochMs: number | null } | undefined>;
   setPolicy(config: Partial<FocusPolicyConfig> | null): void;
   setEntitlement(e: FocusEntitlementResolution | null): void;
   android: {
@@ -97,6 +98,7 @@ function makeHarness(overrides: {
   const stored = { session: overrides.storedSession ?? null };
   const startCalls: FocusSessionStartRequest[] = [];
   const terminalCalls: FocusSessionTerminalRequest[] = [];
+  const engageBindings: Array<{ operationId: string; deadlineEpochMs: number | null } | undefined> = [];
 
   let policyConfig: FocusPolicyConfig | null =
     overrides.policy === null ? null : { ...BASE_POLICY, ...(overrides.policy ?? {}) };
@@ -135,8 +137,9 @@ function makeHarness(overrides: {
     nativeAndroid:
       (overrides.platform ?? "android") === "android"
         ? {
-            async engage(requested) {
+            async engage(requested, session) {
               log.push(`native.engage:${requested}`);
+              engageBindings.push(session);
               return android.engageResult();
             },
             async release() {
@@ -214,6 +217,7 @@ function makeHarness(overrides: {
     stored,
     startCalls,
     terminalCalls,
+    engageBindings,
     setPolicy(config) {
       policyConfig = config === null ? null : { ...BASE_POLICY, ...config };
     },
@@ -247,6 +251,26 @@ test("happy path: verified engage → registered → active; all transitions leg
     );
   }
   assert.ok(h.transitions.length >= 8, "expected a full transition trail");
+});
+
+test("the native engage carries the session binding: operation id + the session's absolute deadline (audit F09)", async () => {
+  const h = makeHarness();
+  const res = await h.machine.begin(beginInput);
+  assert.equal(res.ok, true);
+  const session = h.machine.snapshot().session;
+  assert.ok(session);
+  assert.equal(h.engageBindings.length, 1);
+  // The NATIVE layer must hold the same operation + deadline the machine
+  // persisted, so expiry cleanup survives a hung or dead JS runtime.
+  assert.deepEqual(h.engageBindings[0], {
+    operationId: session.clientOperationId,
+    deadlineEpochMs: session.localDeadline,
+  });
+  assert.ok(
+    typeof session.localDeadline === "number" && session.localDeadline > h.now.value,
+    "the bound deadline is the session's real future deadline",
+  );
+  await h.machine.complete();
 });
 
 test("ENGAGE FIRST: native protection engages before the server write; offline start queues with the same op id and is never deleted", async () => {

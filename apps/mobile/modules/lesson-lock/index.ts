@@ -29,9 +29,12 @@ import { requireOptionalNativeModule } from "expo-modules-core";
 
 import {
   engageFocusWith,
+  getCapabilitySnapshotWith,
   getLockStateWith,
   inferRequestedMode,
   normalizeLockStateEvent,
+  recordFocusTestResultWith,
+  reconcileNativeSessionWith,
   releaseFocusWith,
   startLessonLockWith,
   stopLessonLockWith,
@@ -39,12 +42,16 @@ import {
   type DeviceIdentity,
   type FocusCapability,
   type FocusEngageResult,
+  type FocusEngageSessionBinding,
   type FocusReleaseResult,
+  type FocusTestEvidence,
   type LessonLockMode,
   type LessonLockNativeModule,
   type LockState,
   type LockStateChangedEvent,
   type ManagedProvisioningState,
+  type NativeCapabilitySnapshot,
+  type NativeReconcileOutcome,
   type ProvisioningExtras,
 } from "./core";
 
@@ -54,12 +61,16 @@ export type {
   DeviceIdentity,
   FocusCapability,
   FocusEngageResult,
+  FocusEngageSessionBinding,
   FocusErrorCode,
   FocusReleaseResult,
+  FocusTestEvidence,
   LessonLockMode,
   LockState,
   LockStateChangedEvent,
   ManagedProvisioningState,
+  NativeCapabilitySnapshot,
+  NativeReconcileOutcome,
   ProvisioningExtras,
 } from "./core";
 
@@ -74,9 +85,49 @@ const native = requireOptionalNativeModule<LessonLockNativeModule>("LessonLock")
  * throws; failures come back as honest structured results. When
  * `requestedMode` is omitted the device's own tier is requested
  * (managed lock task for device owners, screen pinning otherwise).
+ *
+ * Pass the owning session's binding so the NATIVE layer holds the
+ * operationId + absolute deadline (audit F09): expiry cleanup then
+ * survives a hung or dead JS thread. Omitting it (or running against a
+ * stale native binary) leaves duration enforcement JS-side only.
  */
-export async function engageFocus(requestedMode?: FocusCapability): Promise<FocusEngageResult> {
-  return engageFocusWith(native, requestedMode ?? inferRequestedMode(native));
+export async function engageFocus(
+  requestedMode?: FocusCapability,
+  session?: FocusEngageSessionBinding,
+): Promise<FocusEngageResult> {
+  return engageFocusWith(native, requestedMode ?? inferRequestedMode(native), session);
+}
+
+/**
+ * Durable capability snapshot — a plain read, callable before any engage
+ * and after every cold start (audit F09). Null when the module is absent
+ * or predates the snapshot; callers then report test evidence as unknown.
+ */
+export function getCapabilitySnapshot(): NativeCapabilitySnapshot | null {
+  return getCapabilitySnapshotWith(native);
+}
+
+/**
+ * Persist the outcome of a REAL protection self-test, exactly as observed.
+ * The native store invalidates it when the app build, security patch, or
+ * device-owner status change. Null = could not be stored (treat the test
+ * as unrecorded — never as passed).
+ */
+export function recordFocusTestResult(
+  passed: boolean,
+  capability: FocusCapability,
+): FocusTestEvidence | null {
+  return recordFocusTestResultWith(native, passed, capability);
+}
+
+/**
+ * Settle the persisted native session against reality (expired deadline →
+ * release + session policy restore). The JS recovery path calls this even
+ * with empty JS storage (audit F08) so orphaned native protection is
+ * probed and cleaned from persisted native truth alone.
+ */
+export async function reconcileNativeSession(): Promise<NativeReconcileOutcome> {
+  return reconcileNativeSessionWith(native);
 }
 
 /**

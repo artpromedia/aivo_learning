@@ -61,6 +61,34 @@ private class NoActivityException :
  * The screen is kept awake while a lesson lock is active (a Pad that sleeps
  * mid-lesson invites fiddling with the power button).
  *
+ * SESSION vs FLEET POLICY (audit F08): MainActivity is
+ * android:lockTaskMode="if_whitelisted", so the allowlist itself is an
+ * engagement trigger — a package left on it after a session re-enters lock
+ * task on the next task launch with no owning session. Every engage
+ * snapshots the pre-existing lock-task policy (FocusSessionStore); every
+ * verified release restores it by removing ONLY what this module added. An
+ * organization's intentional permanent kiosk policy (the app was already
+ * allow-listed before we engaged) is never cleared.
+ *
+ * DURATION SAFETY (audit F09): the structured engage accepts a session
+ * binding (operationId + absolute deadline) persisted natively, so cleanup
+ * does not depend on JavaScript being alive. Three independent layers:
+ *  1. a main-looper watchdog (fires on time while the device is awake —
+ *     which a locked, screen-held-on session is);
+ *  2. an INEXACT while-idle alarm (no SCHEDULE_EXACT_ALARM assumption —
+ *     that special access is user-revocable on API 31+ and this app does
+ *     not rely on it; the OS may batch the alarm within its while-idle
+ *     window);
+ *  3. a reconcile pass on module create and every activity resume.
+ * Honest claim: release at the deadline while awake; within the OS alarm
+ * window while dozing; always before the next user interaction. Deadlines
+ * use elapsedRealtime within a boot; across a reboot the wall clock
+ * decides, and a wall clock that moved BACKWARDS past the engage moment
+ * expires the session — a clock change never extends a lock. If every
+ * layer is somehow defeated the OS-supported escapes remain: the unpin
+ * gesture (PINNED), the power menu (GLOBAL_ACTIONS kept), and the
+ * keyguard's emergency affordances.
+ *
  * FORBIDDEN TECHNIQUES: no AccessibilityService, no overlays, no
  * usage-access polling, no VPN, no device-admin loopholes. Enforcement is
  * Lock Task Mode or nothing; anything weaker is reported honestly as
@@ -130,15 +158,23 @@ class LessonLockModule : Module() {
    * Allow-list this package for lock task against our admin receiver and, on
    * API 28+, configure lock-task features per the emergency-call notes in the
    * class doc (GLOBAL_ACTIONS kept, KEYGUARD enabled). Device owner only.
+   *
+   * The pre-existing policy is snapshotted FIRST (audit F08) so a verified
+   * release can undo exactly what this call added — and only that. Adding
+   * ourselves to the existing list (instead of replacing it) keeps an
+   * organization's own kiosk allowlist intact for the session's duration.
    */
   private fun configureLockTaskPolicy() {
-    dpm().setLockTaskPackages(adminComponent(), arrayOf(context.packageName))
+    FocusSessionStore.capturePolicySnapshot(context, dpm(), adminComponent(), OUR_LOCK_TASK_FEATURES)
+    val current = try {
+      dpm().getLockTaskPackages(adminComponent()).toMutableList()
+    } catch (t: Throwable) {
+      mutableListOf()
+    }
+    if (!current.contains(context.packageName)) current.add(context.packageName)
+    dpm().setLockTaskPackages(adminComponent(), current.toTypedArray())
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-      dpm().setLockTaskFeatures(
-        adminComponent(),
-        DevicePolicyManager.LOCK_TASK_FEATURE_GLOBAL_ACTIONS or
-          DevicePolicyManager.LOCK_TASK_FEATURE_KEYGUARD,
-      )
+      dpm().setLockTaskFeatures(adminComponent(), OUR_LOCK_TASK_FEATURES)
     }
   }
 
@@ -242,6 +278,101 @@ class LessonLockModule : Module() {
     )
   }
 
+  /** Security patch level (API 23+); null when the build leaves it blank. */
+  private fun securityPatchString(): String? =
+    Build.VERSION.SECURITY_PATCH?.takeIf { it.isNotBlank() }
+
+  /* ---------------- native duration safety (audit F09) ---------------- */
+
+  private val mainHandler = Handler(Looper.getMainLooper())
+  private var expiryWatchdog: Runnable? = null
+
+  private fun disarmWatchdog() {
+    expiryWatchdog?.let { mainHandler.removeCallbacks(it) }
+    expiryWatchdog = null
+  }
+
+  /**
+   * Arm the in-process deadline check. postDelayed counts uptime, which can
+   * lag elapsedRealtime across deep sleep — harmless here because the
+   * callback re-evaluates the persisted deadline (performReconcile) instead
+   * of releasing blindly, and re-arms itself when time genuinely remains.
+   */
+  private fun armWatchdog(delayMs: Long) {
+    disarmWatchdog()
+    val check = Runnable { performReconcile() }
+    expiryWatchdog = check
+    mainHandler.postDelayed(check, delayMs.coerceAtLeast(0L))
+  }
+
+  /** A release the OS confirmed (NONE): undo session policy + timers. */
+  private fun settleReleasedSession() {
+    disarmWatchdog()
+    FocusSessionStore.cancelExpiryAlarm(context)
+    FocusSessionStore.restorePolicyIfOurs(context)
+    FocusSessionStore.clearSession(context)
+  }
+
+  /**
+   * Settle the persisted native session against reality (main thread).
+   * Expired → stop any lock task this process still holds, restore the
+   * policy, clear the record, and tell JS ('focusSessionExpired' + the
+   * ordinary state-change event). Un-expired with a deadline → (re-)arm the
+   * watchdog for this boot. Idempotent — safe from create, resume, the
+   * watchdog, the alarm receiver, and the JS reconcile call.
+   */
+  private fun performReconcile(): Map<String, Any?> {
+    val outcome = FocusSessionStore.reconcile(context)
+    var lockReleased = false
+    if (outcome.expired) {
+      disarmWatchdog()
+      val activity: Activity? = appContext.currentActivity
+      if (activity != null && lockTaskActive()) {
+        try {
+          activity.stopLockTask()
+          lockReleased = true
+        } catch (t: Throwable) {
+          /* the state read below reports whatever is really left */
+        }
+        try {
+          activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } catch (_: Throwable) {
+          /* cosmetic */
+        }
+      }
+      // Reporting must never break enforcement: this can run at module
+      // create, before the JS side is ready to hear anything.
+      try {
+        sendEvent(
+          "focusSessionExpired",
+          mapOf(
+            "operationId" to (outcome.operationId ?: ""),
+            "expiredAtMs" to System.currentTimeMillis(),
+          ),
+        )
+        notifyLockStateMaybeChanged()
+      } catch (t: Throwable) {
+        /* the released state is re-read by the next poll/resume */
+      }
+    } else if (outcome.hadRecord) {
+      outcome.remainingElapsedMs?.let { armWatchdog(it) }
+    } else {
+      disarmWatchdog()
+    }
+    return mapOf(
+      "hadRecord" to outcome.hadRecord,
+      "expired" to outcome.expired,
+      "policyRestored" to outcome.policyRestored,
+      "lockReleased" to lockReleased,
+      "operationId" to outcome.operationId,
+      "lockTaskModeState" to try {
+        lockTaskModeStateString(lockTaskModeState())
+      } catch (t: Throwable) {
+        null
+      },
+    )
+  }
+
   private fun buildEngageResult(
     requestedMode: String,
     deviceOwner: Boolean,
@@ -276,13 +407,73 @@ class LessonLockModule : Module() {
       "androidVersion" to androidVersionString(),
       "appBuild" to appBuildString(),
       "aivoosVersion" to aivoosVersion(),
+      "securityPatch" to securityPatchString(),
     )
+  }
+
+  /**
+   * Shared engage body. When a session binding is present it is persisted
+   * FIRST (fail-safe ordering: a crash between persist and assert leaves a
+   * record the create-time reconcile settles, never an untracked lock), the
+   * policy snapshot is taken inside configureLockTaskPolicy before any
+   * mutation, and — when the binding carries a deadline — the watchdog and
+   * the while-idle alarm are armed after the OS answers.
+   */
+  private fun engageInternal(
+    requestedMode: String,
+    sessionOptions: Map<String, Any?>?,
+    promise: Promise,
+  ) {
+    val activity: Activity? = appContext.currentActivity
+    if (activity == null) {
+      promise.reject(NoActivityException())
+      return
+    }
+    activity.runOnUiThread {
+      if (sessionOptions != null) {
+        FocusSessionStore.bindSession(
+          context,
+          sessionOptions["operationId"] as? String,
+          (sessionOptions["deadlineEpochMs"] as? Number)?.toLong(),
+        )
+      } else {
+        FocusSessionStore.markEngagedWithoutSession(context)
+      }
+      val deviceOwner = isDeviceOwner()
+      var engagementError: Throwable? = null
+      try {
+        if (deviceOwner) configureLockTaskPolicy()
+        if (!lockTaskActive()) activity.startLockTask()
+        activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+      } catch (t: Throwable) {
+        engagementError = t
+      }
+      FocusSessionStore.readSession(context)?.deadlineElapsedMs?.let { deadlineElapsed ->
+        armWatchdog(deadlineElapsed - SystemClock.elapsedRealtime())
+        FocusSessionStore.armExpiryAlarm(context, deadlineElapsed)
+      }
+      val wantLocked =
+        requestedMode == "aivoos_verified" || requestedMode == "managed_android_lock_task"
+      awaitLockTaskState(
+        timeoutMs = if (engagementError != null) 0L else ENGAGE_VERIFY_TIMEOUT_MS,
+        satisfied = { state ->
+          if (wantLocked) {
+            state == ActivityManager.LOCK_TASK_MODE_LOCKED
+          } else {
+            state != ActivityManager.LOCK_TASK_MODE_NONE
+          }
+        },
+      ) { state ->
+        promise.resolve(buildEngageResult(requestedMode, deviceOwner, state, engagementError))
+        notifyLockStateMaybeChanged()
+      }
+    }
   }
 
   override fun definition() = ModuleDefinition {
     Name("LessonLock")
 
-    Events("lockStateChanged")
+    Events("lockStateChanged", "focusSessionExpired")
 
     OnCreate {
       lastKnownState = try {
@@ -291,17 +482,31 @@ class LessonLockModule : Module() {
         null
       }
       LockStateBridge.listener = { notifyLockStateMaybeChanged() }
+      LockStateBridge.expiryListener = { mainHandler.post { performReconcile() } }
+      // Create-time reconcile (audit F08/F09): the process may be waking up
+      // owning a stale record — an expired session whose deadline passed
+      // while we were dead, or a policy snapshot from a crash mid-engage.
+      // if_whitelisted can have auto-relocked this launch before JS exists;
+      // this pass settles it from persisted native truth alone.
+      mainHandler.post { performReconcile() }
     }
 
     OnDestroy {
       LockStateBridge.listener = null
+      LockStateBridge.expiryListener = null
+      disarmWatchdog()
+      // The while-idle alarm is deliberately NOT cancelled here: it is the
+      // layer that survives this instance, and reconcile is idempotent.
     }
 
     // Poll-on-resume: the unpin gesture and system-initiated exits have no
     // public broadcast, so re-query whenever the activity returns to the
     // foreground (device-owner transitions additionally arrive immediately
-    // through LockStateBridge).
+    // through LockStateBridge). The reconcile ALSO runs here: a deadline
+    // that passed while the device dozed (watchdog delayed, alarm batched)
+    // is settled before the learner can interact with a stale lock.
     OnActivityEntersForeground {
+      performReconcile()
       notifyLockStateMaybeChanged()
     }
 
@@ -339,6 +544,79 @@ class LessonLockModule : Module() {
     }
 
     /**
+     * Durable capability snapshot (audit F09) — a plain read, callable
+     * BEFORE any engage and after every cold start, so the capability
+     * report never has to wait for an engagement to learn what this device
+     * is. OS identity strings here describe the build; they are never a
+     * substitute for trusted management provenance (the server derives that
+     * from enrollment, F07). focusTestEvidence is the persisted result of
+     * the last REAL protection self-test, and reads as null whenever the
+     * app build, security patch, or device-owner status changed since that
+     * test ran — stale evidence is absent evidence.
+     */
+    Function("getCapabilitySnapshot") {
+      val deviceOwner = try {
+        isDeviceOwner()
+      } catch (t: Throwable) {
+        false
+      }
+      val stateString: String? = try {
+        lockTaskModeStateString(lockTaskModeState())
+      } catch (t: Throwable) {
+        null
+      }
+      val patch = securityPatchString()
+      val build = appBuildString()
+      mapOf(
+        "isDeviceOwner" to deviceOwner,
+        "lockTaskPermitted" to try {
+          dpm().isLockTaskPermitted(context.packageName)
+        } catch (t: Throwable) {
+          false
+        },
+        "lockTaskModeState" to stateString,
+        "offeredCapability" to offeredCapability(stateString ?: "LOCK_TASK_MODE_NONE", deviceOwner),
+        "androidVersion" to androidVersionString(),
+        "securityPatch" to patch,
+        "appBuild" to build,
+        "aivoosVersion" to aivoosVersion(),
+        "deviceIdentity" to deviceIdentityMap(),
+        "focusTestEvidence" to FocusSessionStore.readTestEvidence(context, build, patch, deviceOwner),
+        "timestampMs" to System.currentTimeMillis(),
+      )
+    }
+
+    /**
+     * Persist the outcome of a REAL protection self-test (the value the
+     * test flow actually observed — this function upgrades nothing, audit
+     * F09). Evidence is keyed to the current app build + security patch +
+     * device-owner status and invalidates automatically when any of them
+     * change. Returns the evidence as the snapshot will now report it.
+     */
+    Function("recordFocusTestResult") { passed: Boolean, capability: String ->
+      val deviceOwner = try {
+        isDeviceOwner()
+      } catch (t: Throwable) {
+        false
+      }
+      val patch = securityPatchString()
+      val build = appBuildString()
+      FocusSessionStore.recordTestResult(context, passed, capability, build, patch, deviceOwner)
+      FocusSessionStore.readTestEvidence(context, build, patch, deviceOwner)
+    }
+
+    /**
+     * Settle persisted native session state against reality on demand (the
+     * JS recovery path calls this when its own storage is empty — audit
+     * F08: native state is probed even with no JS session). Runs on the
+     * main thread; resolves { hadRecord, expired, policyRestored,
+     * lockReleased, operationId, lockTaskModeState }.
+     */
+    AsyncFunction("reconcileNativeSession") { promise: Promise ->
+      mainHandler.post { promise.resolve(performReconcile()) }
+    }
+
+    /**
      * Provisioning verification for the managed (Android Enterprise QR)
      * setup flow: device-owner status, the exact admin component the OS
      * holds policies against, and whether this package is currently
@@ -362,39 +640,21 @@ class LessonLockModule : Module() {
      * awaitLockTaskState). Resolves a full result map even on engagement
      * failure (errorCode set, capability degraded to in_app_focus_only);
      * rejects only when there is no foreground activity to lock.
+     * Kept for stale JS bundles; new callers use engageFocusSession so the
+     * native layer holds the session binding (audit F09).
      */
     AsyncFunction("engageFocus") { requestedMode: String, promise: Promise ->
-      val activity: Activity? = appContext.currentActivity
-      if (activity == null) {
-        promise.reject(NoActivityException())
-        return@AsyncFunction
-      }
-      activity.runOnUiThread {
-        val deviceOwner = isDeviceOwner()
-        var engagementError: Throwable? = null
-        try {
-          if (deviceOwner) configureLockTaskPolicy()
-          if (!lockTaskActive()) activity.startLockTask()
-          activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        } catch (t: Throwable) {
-          engagementError = t
-        }
-        val wantLocked =
-          requestedMode == "aivoos_verified" || requestedMode == "managed_android_lock_task"
-        awaitLockTaskState(
-          timeoutMs = if (engagementError != null) 0L else ENGAGE_VERIFY_TIMEOUT_MS,
-          satisfied = { state ->
-            if (wantLocked) {
-              state == ActivityManager.LOCK_TASK_MODE_LOCKED
-            } else {
-              state != ActivityManager.LOCK_TASK_MODE_NONE
-            }
-          },
-        ) { state ->
-          promise.resolve(buildEngageResult(requestedMode, deviceOwner, state, engagementError))
-          notifyLockStateMaybeChanged()
-        }
-      }
+      engageInternal(requestedMode, null, promise)
+    }
+
+    /**
+     * Structured engage WITH the owning session's binding:
+     * { operationId: string, deadlineEpochMs: number|null }. The binding is
+     * persisted natively BEFORE the lock is asserted, so expiry/cleanup does
+     * not depend on JavaScript staying alive (class doc, DURATION SAFETY).
+     */
+    AsyncFunction("engageFocusSession") { requestedMode: String, options: Map<String, Any?>, promise: Promise ->
+      engageInternal(requestedMode, options, promise)
     }
 
     /**
@@ -416,6 +676,7 @@ class LessonLockModule : Module() {
         // states for every release that happens while backgrounded.
         val state = lockTaskModeState()
         val verified = state == ActivityManager.LOCK_TASK_MODE_NONE
+        if (verified) settleReleasedSession()
         promise.resolve(
           mapOf(
             "released" to false,
@@ -447,6 +708,11 @@ class LessonLockModule : Module() {
           satisfied = { it == ActivityManager.LOCK_TASK_MODE_NONE },
         ) { state ->
           val verified = state == ActivityManager.LOCK_TASK_MODE_NONE
+          // Verified releases settle the native session: session-added
+          // policy restored (audit F08 — no unowned re-lock on the next
+          // task launch), record + timers cleared. An unverified stop keeps
+          // the record: the protection is still standing.
+          if (verified) settleReleasedSession()
           promise.resolve(
             mapOf(
               // released = stopLockTask completed without throwing;
@@ -479,6 +745,10 @@ class LessonLockModule : Module() {
       }
       activity.runOnUiThread {
         try {
+          // Legacy engages carry no session binding, but the policy
+          // snapshot/restore contract still applies (audit F08): record
+          // that WE engaged so release can undo what we added.
+          FocusSessionStore.markEngagedWithoutSession(context)
           val mode = if (isDeviceOwner()) {
             configureLockTaskPolicy()
             if (!lockTaskActive()) activity.startLockTask()
@@ -507,6 +777,7 @@ class LessonLockModule : Module() {
         try {
           if (lockTaskActive()) activity.stopLockTask()
           activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+          if (!lockTaskActive()) settleReleasedSession()
           promise.resolve(null)
           notifyLockStateMaybeChanged()
         } catch (t: Throwable) {
@@ -518,6 +789,16 @@ class LessonLockModule : Module() {
 
   companion object {
     private const val POLL_INTERVAL_MS = 50L
+
+    /**
+     * The lock-task features THIS module sets while a session runs (see the
+     * emergency-call notes above). Also the fingerprint the policy restore
+     * compares against: features still equal to ours → restore the prior
+     * value; changed by a third party → their change wins.
+     */
+    private const val OUR_LOCK_TASK_FEATURES =
+      DevicePolicyManager.LOCK_TASK_FEATURE_GLOBAL_ACTIONS or
+        DevicePolicyManager.LOCK_TASK_FEATURE_KEYGUARD
 
     /**
      * Bounded verification windows. Whitelisted lock task settles fast;

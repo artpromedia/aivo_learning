@@ -41,7 +41,9 @@ import { autoEnroll } from "@mobile/lessonLock/enrollment";
 import {
   addLockStateListener,
   engageFocus,
+  getCapabilitySnapshot,
   getLockState,
+  reconcileNativeSession,
   releaseFocus,
   verifyManagedProvisioning,
 } from "../../modules/lesson-lock";
@@ -360,8 +362,11 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
       nativeAndroid:
         platform === "android"
           ? {
-              async engage(requested) {
-                const result = await engageFocus(requested);
+              async engage(requested, session) {
+                // The binding travels to the native layer (audit F09): the
+                // operation + deadline are persisted there, so expiry
+                // cleanup no longer depends on this JS runtime being alive.
+                const result = await engageFocus(requested, session);
                 if (result.aivoosVersion) aivoosVersionRef.current = result.aivoosVersion;
                 return {
                   verified: result.verified,
@@ -469,6 +474,15 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
     if (os === "android") {
       const lockState = getLockState();
       const provisioning = verifyManagedProvisioning();
+      // Durable native snapshot (audit F09): AivoOS version + security
+      // patch are read BEFORE any engage and after every cold start, and
+      // the focus-test evidence is the persisted result of the last REAL
+      // self-test — already invalidated natively when the build, patch, or
+      // management state changed. A stale native binary returns null here
+      // and the report honestly says "unknown", never "passed".
+      const nativeSnapshot = getCapabilitySnapshot();
+      const aivoosVersion = nativeSnapshot?.aivoosVersion ?? aivoosVersionRef.current;
+      if (aivoosVersion) aivoosVersionRef.current = aivoosVersion;
       return buildCapabilityReport({
         os,
         appVersion,
@@ -479,13 +493,13 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
           isDeviceOwner: lockState.isDeviceOwner,
           lockTaskModeState: lockState.lockTaskModeState,
           lockTaskPermitted: provisioning.lockTaskPermitted,
-          aivoosVersion: aivoosVersionRef.current,
-          padProvisioned: aivoosVersionRef.current !== null,
-          securityPatch: null,
+          aivoosVersion,
+          padProvisioned: aivoosVersion !== null,
+          securityPatch: nativeSnapshot?.securityPatch ?? null,
         },
         ios: null,
-        lastFocusTestAt: null,
-        lastFocusTestPassed: null,
+        lastFocusTestAt: nativeSnapshot?.focusTestEvidence?.testedAtMs ?? null,
+        lastFocusTestPassed: nativeSnapshot?.focusTestEvidence?.passed ?? null,
       });
     }
     if (os === "ios") {
@@ -671,6 +685,15 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
         if (cancelled) return;
         entitlementRef.current = storedEnt?.resolution ?? null;
         setEntitlement(storedEnt?.resolution ?? null);
+        // Native-first reconcile (audit F08/F09): settle the persisted
+        // NATIVE session record before the JS machine recovers — an
+        // expired deadline releases the lock and restores the session's
+        // policy from native truth alone, so the machine's own recovery
+        // (and its orphan probe) then reads honest state even when JS
+        // storage is empty.
+        if (Platform.OS === "android") {
+          await reconcileNativeSession().catch(() => null);
+        }
         // Recovery re-engages BEFORE any pending route intent is honored —
         // the guard blocks routed intents while recoveryPending is true.
         await machine.recover();

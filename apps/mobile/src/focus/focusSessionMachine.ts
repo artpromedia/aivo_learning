@@ -167,7 +167,17 @@ export interface FocusPolicySnapshot {
 }
 
 export interface FocusNativeAndroid {
-  engage(requested: FocusCapability): Promise<{
+  /**
+   * Assert platform protection. The session binding (operationId + the
+   * session's absolute deadline) travels to the NATIVE layer so expiry
+   * cleanup does not depend on this JS machine staying alive (audit F09);
+   * an adapter over a stale native binary may drop it, which degrades to
+   * the pre-existing JS-only duration enforcement, never to a claim.
+   */
+  engage(
+    requested: FocusCapability,
+    session?: { operationId: string; deadlineEpochMs: number | null },
+  ): Promise<{
     verified: boolean;
     capability: FocusCapability;
     lockTaskModeState: "LOCK_TASK_MODE_NONE" | "LOCK_TASK_MODE_PINNED" | "LOCK_TASK_MODE_LOCKED" | null;
@@ -663,10 +673,14 @@ export class FocusSessionMachine {
     if (this.deps.platform === "android" && this.deps.nativeAndroid) {
       // The assertion flag is persisted BEFORE the call: even a throwing
       // engage may have pinned the task, and the settlement must probe for
-      // anything that might have been asserted.
+      // anything that might have been asserted. The session binding rides
+      // along so the NATIVE layer holds the deadline too (audit F09).
       await this.markPlatformAsserted();
       const result = await this.deps.nativeAndroid
-        .engage(session.requestedCapability)
+        .engage(session.requestedCapability, {
+          operationId: session.clientOperationId,
+          deadlineEpochMs: session.localDeadline,
+        })
         .catch(() => null);
       if (result && result.verified) {
         // VERIFIED — possibly at a LOWER capability than requested (e.g.
@@ -1970,7 +1984,15 @@ export class FocusSessionMachine {
 
     if (this.deps.platform === "android" && this.deps.nativeAndroid) {
       await this.markPlatformAsserted();
-      const result = await this.deps.nativeAndroid.engage(capability).catch(() => null);
+      // Same binding as the first engage: a re-assert refreshes the native
+      // deadline record for the SAME operation (and a past-deadline
+      // re-assert self-releases through the native watchdog immediately).
+      const result = await this.deps.nativeAndroid
+        .engage(capability, {
+          operationId: session.clientOperationId,
+          deadlineEpochMs: session.localDeadline,
+        })
+        .catch(() => null);
       if (result && result.verified) {
         this.session = { ...session, verifiedCapability: result.capability, state: this.state };
         await this.deps.storage.save(this.session);
