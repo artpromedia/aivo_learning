@@ -88,6 +88,35 @@
   seam (`RANKER_VERSION` becomes a trained version); decisions logged, never
   acted on.
 
+### `aivo-tutor` — default tutoring pool (ADR 0024; stock checkpoint, not a build)
+
+- **Upstream:** `Qwen/Qwen3.5-35B-A3B` (MoE, ~3B active), served from the official FP8
+  checkpoint `Qwen/Qwen3.5-35B-A3B-FP8`; both revisions pinned in
+  `ml/acquisition-candidates/qwen3.5-35b-a3b*.json`, registry record
+  `ml/model-registry/aivo-tutor.json`.
+- **Role:** high-throughput everyday tutoring (conversation, hints, encouragement,
+  lesson delivery, practice, rewrites, accessibility, summaries, translation,
+  curriculum questions) for all 14 tutors; non-thinking by default; 32K serving
+  context, 32 sequences per replica, two replicas, 80 GB class.
+- **Governance:** `metadata_unverified`; ladder unsigned; FP8 serving needs bf16
+  parity evidence on `edu-eval/1.0.0` before a traffic stage. Rollback model
+  `aivo-educore`.
+
+### `aivo-reasoner` — advanced reasoning / multimodal / verification pool (ADR 0024; stock checkpoint)
+
+- **Upstream:** `Qwen/Qwen3.8-27B` (dense, bf16; official FP8 checkpoint registered
+  as the parity reference); revisions pinned in
+  `ml/acquisition-candidates/qwen3.8-27b*.json`, registry record
+  `ml/model-registry/aivo-reasoner.json`.
+- **Role:** visual homework and documents, complex STEM, multi-step reasoning,
+  misconception diagnosis, assessment generation and review, learning-path
+  proposals (never mastery writes), IEP adaptations, verification; thinking
+  mode for reasoning tasks (private reasoning dropped at the runtime boundary);
+  64K serving context, 16 sequences per replica, two replicas, 80 GB class,
+  never co-located with the default pool.
+- **Governance:** `metadata_unverified`; ladder unsigned. Rollback model
+  `aivo-educore`.
+
 ## Reserved members (no build authorized)
 
 | id | Why the name exists | What it would take to activate |
