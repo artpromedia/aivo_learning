@@ -9,3 +9,6 @@ anyio>=4.14.2
 # S3 transcript-store suites run against moto's in-process S3 — installed so
 # they RUN in CI instead of import-skipping (a skip is not a pass).
 moto>=5.0.0
+# ADR 0024: property-based tests for the deterministic routing policy and the
+# validation pipeline (tests/test_dual_model_routing_properties.py).
+hypothesis>=6.100

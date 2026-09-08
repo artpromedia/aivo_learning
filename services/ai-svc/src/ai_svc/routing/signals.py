@@ -1,0 +1,315 @@
+"""Signal builders: from a route's request to typed RoutingSignals and a
+RoutingContext, so routes stay thin and no learner identity ever enters a
+decision (only the opaque platform ids the receipt / review queue already
+carry travel beside it)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from .orchestrator import RoutingContext
+from .taxonomy import RoutingSignals, normalize_grade_band, tutor_key_from_sku
+
+#: brain_context keys routes already receive from tutor-svc / learning-svc.
+_GRADE_KEYS = ("grade", "grade_level", "gradeLevel", "grade_band", "gradeBand")
+
+
+def _grade(brain_context: dict[str, Any], *extra: Any) -> str | None:
+    for candidate in extra:
+        band = normalize_grade_band(candidate)
+        if band:
+            return band
+    for key in _GRADE_KEYS:
+        band = normalize_grade_band(brain_context.get(key))
+        if band:
+            return band
+    return normalize_grade_band(
+        brain_context.get("delivery_level")
+        or (brain_context.get("access_plan") or {}).get("delivery_level")
+    )
+
+
+def _journey(brain_context: dict[str, Any]) -> tuple[str, str]:
+    return (
+        str(brain_context.get("tenancy_kind") or brain_context.get("journey") or "other"),
+        str(brain_context.get("surface") or brain_context.get("client_surface") or "other"),
+    )
+
+
+def _curriculum_refs(context: dict[str, Any] | None) -> frozenset[str]:
+    if not isinstance(context, dict):
+        return frozenset()
+    refs: set[str] = {str(c) for c in (context.get("standards") or []) if c}
+    for objective in context.get("objectives") or []:
+        if isinstance(objective, dict):
+            refs.update(str(c) for c in (objective.get("standardCodes") or []) if c)
+    for skills in (
+        (context.get("subjects") or {}).values()
+        if isinstance(context.get("subjects"), dict)
+        else []
+    ):
+        for skill in skills or []:
+            if isinstance(skill, dict) and skill.get("id"):
+                refs.add(str(skill["id"]))
+    return frozenset(refs)
+
+
+def _accessibility(brain_context: dict[str, Any], functioning_level: str) -> bool:
+    return bool(brain_context.get("active_accommodations")) or functioning_level in (
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC",
+    )
+
+
+def for_tutor_chat(
+    *,
+    tutor_sku: str,
+    brain_context: dict[str, Any],
+    messages: list[dict[str, Any]],
+    functioning_level: str,
+    locale: str | None,
+    attempts_on_current_topic: int,
+    mastery_trend: str | None,
+    current_mastery: float | None,
+    learner_id: str | None,
+    delivery_level: str,
+) -> RoutingContext:
+    tutor_key = tutor_key_from_sku(tutor_sku)
+    from .taxonomy import TUTOR_SUBJECT
+
+    last = next((m for m in reversed(messages) if m.get("role") == "user"), None)
+    tenancy, surface = _journey(brain_context)
+    signals = RoutingSignals(
+        task_type="tutor_conversation",
+        tutor_key=tutor_key,
+        subject=TUTOR_SUBJECT.get(tutor_key or ""),
+        grade_band=_grade(brain_context),
+        functioning_level=functioning_level,
+        tenancy_kind=tenancy,
+        surface=surface,
+        locale=locale,
+        learner_message_chars=len(str(last.get("content") or "")) if last else 0,
+        turn_count=sum(1 for m in messages if m.get("role") == "user"),
+        repeated_failure_count=max(0, int(attempts_on_current_topic or 0)),
+        prior_low_confidence=bool(brain_context.get("prior_low_confidence")),
+        curriculum_conflict_unresolved=bool(brain_context.get("curriculum_conflict_unresolved")),
+        accessibility_needs=_accessibility(brain_context, functioning_level),
+        latency_sensitive=True,
+        mastery_trend=mastery_trend,
+        current_mastery=current_mastery,
+    )
+    return RoutingContext(
+        signals=signals,
+        delivery_level=delivery_level,
+        curriculum_refs=_curriculum_refs(brain_context.get("curriculum_context")),
+        expected_answer=(brain_context.get("current_problem") or {}).get("expected_answer")
+        if isinstance(brain_context.get("current_problem"), dict)
+        else None,
+        learner_ref=learner_id,
+        session_id=brain_context.get("session_id"),
+        tutor_sku=tutor_sku,
+        sensory_profile=brain_context.get("sensory_profile"),
+        accommodations=brain_context.get("active_accommodations"),
+        access_plan=brain_context.get("access_plan"),
+    )
+
+
+def for_content_generation(
+    *,
+    subject: str,
+    grade_target: str,
+    delivery_level: str,
+    functioning_level: str,
+    content_type: str,
+    brain_context: dict[str, Any],
+    curriculum_context: dict[str, Any] | None,
+    attempts_on_current_topic: int,
+    mastery_trend: str | None,
+    current_mastery: float | None,
+) -> RoutingContext:
+    kind = (content_type or "LESSON").upper()
+    task = (
+        "practice_generation"
+        if kind in ("PRACTICE", "QUIZ", "EXERCISE", "WORKSHEET")
+        else "lesson_delivery"
+    )
+    tenancy, surface = _journey(brain_context)
+    subject_key = subject.strip().lower().replace(" ", "_")
+    signals = RoutingSignals(
+        task_type=task,
+        subject=subject_key,
+        grade_band=_grade(brain_context, grade_target),
+        functioning_level=functioning_level,
+        tenancy_kind=tenancy,
+        surface=surface,
+        repeated_failure_count=max(0, int(attempts_on_current_topic or 0)),
+        curriculum_conflict_unresolved=bool(
+            (curriculum_context or {}).get("fallbackUsed")
+            or (curriculum_context or {}).get("degradationReason")
+        )
+        if isinstance(curriculum_context, dict)
+        else False,
+        accessibility_needs=_accessibility(brain_context, functioning_level),
+        latency_sensitive=False,
+        structured_output=True,
+        mastery_trend=mastery_trend,
+        current_mastery=current_mastery,
+    )
+    return RoutingContext(
+        signals=signals,
+        delivery_level=delivery_level,
+        curriculum_refs=_curriculum_refs(curriculum_context),
+        learner_ref=brain_context.get("learner_id"),
+        session_id=brain_context.get("session_id"),
+        sensory_profile=brain_context.get("sensory_profile"),
+        accommodations=brain_context.get("active_accommodations"),
+        access_plan=brain_context.get("access_plan"),
+    )
+
+
+def for_homework_chat(
+    *,
+    tutor_sku: str,
+    brain_context: dict[str, Any],
+    homework_context: dict[str, Any],
+    messages: list[dict[str, Any]],
+    functioning_level: str,
+    locale: str | None,
+    learner_id: str | None,
+    delivery_level: str,
+) -> RoutingContext:
+    ctx = for_tutor_chat(
+        tutor_sku=tutor_sku,
+        brain_context=brain_context,
+        messages=messages,
+        functioning_level=functioning_level,
+        locale=locale,
+        attempts_on_current_topic=int(homework_context.get("attempts") or 0),
+        mastery_trend=None,
+        current_mastery=None,
+        learner_id=learner_id,
+        delivery_level=delivery_level,
+    )
+    problems = homework_context.get("adapted_problems") or []
+    current = next((p for p in problems if isinstance(p, dict) and p.get("current")), None)
+    expected = current.get("expected_answer") if isinstance(current, dict) else None
+    ctx.signals = ctx.signals.model_copy(update={"task_type": "hint"})
+    ctx.expected_answer = str(expected) if expected not in (None, "") else None
+    return ctx
+
+
+def for_visual_homework(
+    *, mime_type: str, tenant_present: bool, images: list[Any]
+) -> RoutingContext:
+    task = "document_understanding" if mime_type == "application/pdf" else "visual_homework"
+    signals = RoutingSignals(
+        task_type=task,
+        has_images=task == "visual_homework",
+        has_documents=task == "document_understanding",
+        latency_sensitive=False,
+        structured_output=True,
+    )
+    return RoutingContext(signals=signals, images=list(images))
+
+
+def for_baseline(
+    *,
+    functioning_level: str,
+    grade_level: Any,
+    tenant_id: str | None,
+    learner_id: str | None,
+    curriculum_grounding: dict[str, Any] | None,
+    response_validator: Any,
+) -> RoutingContext:
+    signals = RoutingSignals(
+        task_type="assessment_generation",
+        grade_band=normalize_grade_band(grade_level),
+        functioning_level=functioning_level,
+        formal_assessment=True,
+        latency_sensitive=False,
+        structured_output=True,
+        accessibility_needs=functioning_level in ("SUPPORTED", "LOW_VERBAL", "NON_VERBAL"),
+    )
+    return RoutingContext(
+        signals=signals,
+        delivery_level="12",
+        curriculum_refs=_curriculum_refs(curriculum_grounding),
+        learner_ref=learner_id,
+        response_validator=response_validator,
+        # The baseline payload contract lives in services/baseline_schemas.py;
+        # the runtime is asked for a JSON object, the validator checks it.
+        response_schema={"type": "object"},
+        use_family_contract=False,
+    )
+
+
+def for_agent_turn(
+    *,
+    tutor_key: str,
+    model_tier: str,
+    functioning_level: str,
+    delivery_level: str,
+    learner_id: str | None,
+    session_id: str | None,
+    roundtrip: int,
+    tool_count: int,
+) -> RoutingContext:
+    task = {
+        "decision": "tutor_conversation",
+        "teach": "lesson_delivery",
+        "plan": "multi_step_reasoning",
+    }[model_tier]
+    from .taxonomy import TUTOR_SUBJECT
+
+    signals = RoutingSignals(
+        task_type=task,
+        tutor_key=tutor_key if tutor_key in TUTOR_SUBJECT else None,
+        subject=TUTOR_SUBJECT.get(tutor_key),
+        grade_band=normalize_grade_band(delivery_level),
+        functioning_level=functioning_level,
+        latency_sensitive=model_tier == "decision",
+        tool_use=tool_count > 0 or roundtrip > 0,
+        structured_output=True,
+    )
+    # The agent loop owns its own reply contract (agent/actions.py); the
+    # pipeline validates the learner-visible text, not the action envelope.
+    return RoutingContext(
+        signals=signals,
+        delivery_level=delivery_level,
+        learner_ref=learner_id,
+        session_id=session_id,
+        response_validator=lambda text: (
+            text if text.strip() else None,
+            [] if text.strip() else ["empty"],
+        ),
+        response_schema={"type": "object"},
+        use_family_contract=False,
+    )
+
+
+def for_brain(
+    *, purpose: str, tenant_id: str, learner_id: str | None, has_context: bool
+) -> RoutingContext:
+    task = {
+        "tutor_turn": "tutor_conversation",
+        "iep_draft": "iep_adaptation",
+        "iep_notice": "iep_adaptation",
+        "brain_generic": "summarization",
+    }.get(purpose, "summarization")
+    signals = RoutingSignals(
+        task_type=task,
+        high_impact_iep=task == "iep_adaptation",
+        latency_sensitive=purpose == "tutor_turn",
+        structured_output=False,
+    )
+    return RoutingContext(
+        signals=signals,
+        learner_ref=learner_id,
+        response_validator=lambda text: (
+            text if text.strip() else None,
+            [] if text.strip() else ["empty"],
+        ),
+        response_schema=None,
+        use_family_contract=False,
+    )

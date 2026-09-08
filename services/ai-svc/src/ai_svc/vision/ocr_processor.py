@@ -12,6 +12,7 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any
 
+from ..routing import signals as routing_signals
 from ..services.budget_caps import TenantBudgetRequired, require_tenant_budget
 from ..services.llm_gateway import VISION_MODEL_PRIORITY, generate_completion
 from .subject_detector import DetectedSubject, detect_subject
@@ -144,6 +145,11 @@ async def process_ocr(
             temperature=0.2,
             model_chain=VISION_MODEL_PRIORITY,
             tenant_id=tenant,
+            # ADR 0024: visual homework is a mandatory advanced-pool task; the
+            # hosted vision cascade above remains the configured fallback.
+            routing=routing_signals.for_visual_homework(
+                mime_type=mime_type, tenant_present=True, images=[]
+            ),
         )
 
         doc = _parse_vision_response(result["content"])
@@ -206,6 +212,9 @@ async def _process_pdf(pdf_base64: str, *, tenant_id: str | None = None) -> Extr
             temperature=0.2,
             model_chain=VISION_MODEL_PRIORITY,
             tenant_id=tenant,
+            routing=routing_signals.for_visual_homework(
+                mime_type="application/pdf", tenant_present=True, images=[]
+            ),
         )
 
         doc = _parse_vision_response(result["content"])
