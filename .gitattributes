@@ -14,14 +14,20 @@ ml/evals/**/*.json text eol=lf
 # The synthetic eval fixtures are digest-pinned images: never transform them.
 *.png binary
 
-# The ml test fixtures are digest-pinned INPUTS: the normalization source cards
-# pin retrievalEvidence.contentSha256 over the RAW bytes of
-# ml/tests/fixtures/normalize/raw/*, and the pipeline refuses an object whose
-# bytes the card does not describe. A Windows checkout — or a `git archive`
-# made under core.autocrlf=true, which applies the same conversion — rewrote
-# their newlines, and the CC-02 Pod's repo-tests gate refused every text
-# fixture as card-binding-mismatch (11 acceptance failures that never
-# reproduce on Linux). Pin the bytes; git's own heuristic keeps binaries out
-# of the conversion, and the fixture PDF is declared so it never enters it.
-ml/tests/fixtures/** text=auto eol=lf
-ml/tests/fixtures/**/*.pdf binary
+# Byte-pinned trees: the committed bytes ARE the contract, so git must never
+# convert them in either direction. The normalization source cards pin
+# retrievalEvidence.contentSha256 over the RAW bytes of
+# ml/tests/fixtures/normalize/raw/* (the pipeline refuses an object whose bytes
+# the card does not describe); every evidence bundle pins its sibling files'
+# sha256 in artifact-digests.json; the RunPod deployment templates are hashed
+# raw into the rendered-config evidence. A Windows checkout — or a `git
+# archive` made under core.autocrlf=true, which applies the same conversion —
+# rewrote the fixtures' newlines, and the CC-02 Pod's repo-tests gate refused
+# every text fixture as card-binding-mismatch (11 acceptance failures that
+# never reproduce on Linux). `-text` disables conversion on checkout, archive
+# AND add, so a file is stored and restored exactly as committed (a few
+# evidence CSVs are legitimately CRLF and stay that way); `text eol=lf` would
+# quietly renormalize those on the next commit and break their pinned digests.
+ml/tests/fixtures/** -text
+docs/aivo-model-program/evidence/** -text
+infra/runpod/deployments/** -text
