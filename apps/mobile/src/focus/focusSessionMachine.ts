@@ -220,7 +220,7 @@ export interface FocusNativeIos {
   getAuthorizationStatus(): Promise<
     "notDetermined" | "approved_child" | "approved_individual" | "denied" | "restricted"
   >;
-  startShieldedInterval(options: { deadlineEpochMs: number }): Promise<{
+  startShieldedInterval(options: { deadlineEpochMs: number; operationId?: string }): Promise<{
     shieldActive: boolean;
     scheduleActive: boolean;
     /** "module_absent" means nothing was queried — never read as truth. */
@@ -718,6 +718,9 @@ export class FocusSessionMachine {
         await this.markPlatformAsserted();
         const shield = await this.deps.nativeIos.startShieldedInterval({
           deadlineEpochMs: session.localDeadline,
+          // The native operation record binds delayed extension callbacks
+          // to THIS session (audit F04).
+          operationId: session.clientOperationId,
         });
         if (shield.source !== "module_absent" && shield.shieldActive) {
           this.session = { ...session, verifiedCapability: "ios_family_controls" };
@@ -2012,6 +2015,7 @@ export class FocusSessionMachine {
         await this.markPlatformAsserted();
         const reAsserted = await this.deps.nativeIos.startShieldedInterval({
           deadlineEpochMs: session.localDeadline,
+          operationId: session.clientOperationId,
         });
         // VERIFY the re-assertion. The old code issued the call and returned,
         // so an iOS shield that came back shieldActive:false left the session

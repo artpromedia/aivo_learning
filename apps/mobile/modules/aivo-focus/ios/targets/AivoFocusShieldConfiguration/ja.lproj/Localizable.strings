@@ -1,0 +1,6 @@
+/* AIVO Focus シールド文言（design doc 08）。サポーティブに、罰則的な表現は使わない。
+   セカンダリ操作はシールドを維持したままタップを記録するだけで、どこにも送信しない
+   （audit F13：文言は実際の動作を表す）。 */
+"focus.shield.subtitle" = "フォーカスモード 🎯";
+"focus.shield.primary" = "つづけよう";
+"focus.shield.secondary" = "近くの大人に聞いてね";

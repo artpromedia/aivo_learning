@@ -8,12 +8,17 @@ import UIKit
  *  - AIVO wordmark as the title (brand constant, identical in every locale),
  *  - supportive subtitle "Focus Mode 🎯" — supportive copy only, never
  *    punitive language,
- *  - primary button "Keep going" (closes the shielded app → back to AIVO),
- *  - secondary button "Ask an adult" (defers — the shield stays).
+ *  - primary button "Keep going" (.close: the shielded app closes and the
+ *    learner lands on the Home Screen — no shield action can launch AIVO,
+ *    so the copy promises no more than that),
+ *  - secondary button "Ask an adult nearby" (.defer: the shield stays; the
+ *    tap is recorded for the app to pick up later, nothing is sent anywhere
+ *    — audit F13: the copy describes the real effect, physical help).
  *
  * Button/subtitle strings come from the extension bundle's localized
- * strings (en.lproj/Localizable.strings); `value:` carries the canonical
- * English so a missing catalog can never blank the shield.
+ * strings ({en,ja,fr,pt,de}.lproj/Localizable.strings — kept in lockstep
+ * with the app's supported locales); `value:` carries the canonical English
+ * so a missing catalog can never blank the shield.
  *
  * PRIVACY: this extension renders system-provided shield context only; it
  * never reads, stores, or logs which app was being opened.
@@ -44,7 +49,11 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
       ),
       primaryButtonBackgroundColor: purple,
       secondaryButtonLabel: ShieldConfiguration.Label(
-        text: localized("focus.shield.secondary", "Ask an adult", "Shield secondary button: keep the shield, ask for help"),
+        text: localized(
+          "focus.shield.secondary",
+          "Ask an adult nearby",
+          "Shield secondary button: the shield stays up; help is the adult physically present"
+        ),
         color: .white
       )
     )

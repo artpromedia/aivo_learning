@@ -74,13 +74,23 @@ const EXTENSION_TARGETS = [
     bundleSuffix: "ShieldConfiguration",
     extensionPoint: "com.apple.ManagedSettingsUI.shield-configuration-service",
     sources: ["ShieldConfigurationExtension.swift"],
-    resources: ["en.lproj/Localizable.strings"],
+    // One catalog per supported app locale (audit F13) — keep in lockstep
+    // with apps/web/messages/*.json.
+    resources: [
+      "en.lproj/Localizable.strings",
+      "ja.lproj/Localizable.strings",
+      "fr.lproj/Localizable.strings",
+      "pt.lproj/Localizable.strings",
+      "de.lproj/Localizable.strings",
+    ],
   },
   {
     name: "AivoFocusShieldAction",
     bundleSuffix: "ShieldAction",
     extensionPoint: "com.apple.ManagedSettingsUI.shield-action-service",
-    sources: ["ShieldActionExtension.swift"],
+    // AivoFocusAppGroup.swift: the action extension records the adult-help
+    // tap into App Group storage (its only real capability — audit F13).
+    sources: ["ShieldActionExtension.swift", "AivoFocusAppGroup.swift"],
     resources: [],
   },
 ];
