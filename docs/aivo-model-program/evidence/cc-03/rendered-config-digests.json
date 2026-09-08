@@ -49,10 +49,10 @@
       "workload": "training"
     }
   },
-  "generatedAtUtc": "2026-09-07T13:55:16Z",
+  "generatedAtUtc": "2026-09-08T14:24:56Z",
   "kind": "runpod-rendered-config-digests",
   "note": "Digests of the TEMPLATES as committed (imageDigest/modelSnapshotDigest null on purpose). planIssues lists exactly why each template is refused until pinned; a template that validates clean here would be plannable, not deployed.",
   "regenerate": "python3 infra/runpod/scripts/deploy.py verify --all --allow-unpinned --base-sha <audited base SHA> --write-digests docs/aivo-model-program/evidence/cc-03/rendered-config-digests.json",
-  "runHeadSha": "b869ad2ed39701c5533115895bd3fb2db2436f38",
+  "runHeadSha": "17f82dff8a81e83343b811571fd42ae53b969785",
   "setIssues": []
 }
