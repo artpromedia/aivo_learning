@@ -25,3 +25,10 @@ ml/evals/**/*.json text eol=lf
 # of the conversion, and the fixture PDF is declared so it never enters it.
 ml/tests/fixtures/** text=auto eol=lf
 ml/tests/fixtures/**/*.pdf binary
+
+# Deployment templates and model-program evidence are digest-pinned over their
+# COMMITTED bytes (rendered-config-digests fileSha256, cc-23 artifact-digests,
+# CC-02 on-Pod checks). An autocrlf checkout or `git archive` must never
+# rewrite them; blobs are LF, so pinning LF keeps every surface byte-identical.
+infra/runpod/deployments/** text eol=lf
+docs/aivo-model-program/evidence/** text eol=lf
