@@ -32,6 +32,8 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 INFERENCE_MANIFEST = REPO_ROOT / "infra" / "k8s" / "model-serving" / "inference-replicas.yaml"
+#: ADR 0024: the two dual-model pools run the SAME gate with the same inputs.
+DUAL_MODEL_MANIFEST = REPO_ROOT / "infra" / "k8s" / "model-serving" / "dual-model-pools.yaml"
 
 REQUIRED_FLAGS: tuple[str, ...] = (
     "--manifest-digest",
@@ -313,3 +315,36 @@ def test_checked_in_manifest_is_the_one_the_gate_runs_from():
 
 def test_checked_in_inference_manifest_wires_the_gate():
     assert gate_wiring_issues(INFERENCE_MANIFEST.read_text()) == []
+
+
+# ── ADR 0024: the dual-model pool manifest runs the same gate ─────────────
+
+
+def test_checked_in_dual_model_pool_manifest_wires_the_gate():
+    text = DUAL_MODEL_MANIFEST.read_text()
+    documents = [d for d in yaml.safe_load_all(text) if isinstance(d, dict)]
+    deployments = [d for d in documents if d.get("kind") == "Deployment"]
+    assert {d["metadata"]["name"] for d in deployments} == {
+        "aivo-ali-inference-tutor-a",
+        "aivo-ali-inference-tutor-b",
+        "aivo-ali-inference-reasoner-a",
+        "aivo-ali-inference-reasoner-b",
+    }
+    assert gate_wiring_issues(text) == []
+    for deployment in deployments:
+        name = deployment["metadata"]["name"]
+        pod_spec = deployment["spec"]["template"]["spec"]
+        containers = _startup_validation_containers(pod_spec)
+        assert len(containers) == 1, name
+        args = [str(a) for a in containers[0].get("args") or []]
+        # Multimodal pools validate the processor/vision files too.
+        assert "--vision" in args, name
+        served = _flag_value(args, "--served-model-name")
+        assert served == deployment["metadata"]["labels"]["aivo.dev/model"], name
+        # The pool's own binding + approval ConfigMaps, never another replica's.
+        env_refs = {
+            e["valueFrom"]["configMapKeyRef"]["name"]
+            for e in containers[0].get("env") or []
+            if "configMapKeyRef" in (e.get("valueFrom") or {})
+        }
+        assert env_refs == {f"aivo-ali-binding-{name.removeprefix('aivo-ali-inference-')}"}, name

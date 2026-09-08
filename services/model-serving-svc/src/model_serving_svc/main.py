@@ -15,12 +15,14 @@ import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.responses import PlainTextResponse
 
 from model_serving_svc.routes import (
     dataset_releases,
     deployments,
     invoke,
     model_program,
+    model_registry,
     readiness,
     shadow_evaluation,
     source_cards,
@@ -64,6 +66,9 @@ app.include_router(dataset_releases.router, prefix="/api/model-serving", tags=["
 # CC-35: shadow evaluation — declare / compare / inspect / stop. The compare
 # route is the ONLY shadow-traffic entry and answers receipts, never outputs.
 app.include_router(shadow_evaluation.router, prefix="/api/model-serving", tags=["shadow"])
+# ADR 0024: the governed model registry as the gateway sees it (derived
+# readiness + live serving state per pool model).
+app.include_router(model_registry.router, prefix="/api/model-serving", tags=["model-registry"])
 
 
 def _health_payload() -> dict:
@@ -108,3 +113,15 @@ def root_health() -> dict:
 @app.get("/healthz", include_in_schema=False)
 def root_healthz() -> dict:
     return _health_payload()
+
+
+# ADR 0024 / CC-10 HOLD closed: the Prometheus text exposition of the
+# gateway's own counters and gauges (metrics.py). Every label set is checked
+# against the closed vocabulary at render time; no identifier, no content.
+# Unauthenticated like every other service's /metrics — the scrape peer is
+# pinned by NetworkPolicy, and the series carry aggregates only.
+@app.get("/metrics", include_in_schema=False)
+def root_metrics() -> PlainTextResponse:
+    from model_serving_svc.metrics import render_metrics
+
+    return PlainTextResponse(render_metrics(), media_type="text/plain; version=0.0.4")

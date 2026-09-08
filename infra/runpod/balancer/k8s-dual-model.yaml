@@ -1,0 +1,291 @@
+# =============================================================================
+# aivo-runtime-balancer-{tutor,reasoner} — the in-cluster fronts for the two
+# ADR 0024 pool replica pairs on Runpod (fleet.json: aivo-tutor-a/b,
+# aivo-reasoner-a/b). One balancer PER POOL: the gateway resolves ONE runtime
+# URL per model id, and the two pools scale, fail over and are rolled
+# independently — a shared balancer would couple them.
+# -----------------------------------------------------------------------------
+# Same design as k8s.yaml (the aivo-educore balancer): the pods carry
+# app.aivo.dev/role: model-runtime, so the gateway's default-deny egress
+# policy already allows gateway → balancer:8000 and egress.py's in-cluster
+# default allows the .svc.cluster.local hostnames — no allowlist entry, no
+# NetworkPolicy amendment. Each balancer holds ONLY its own pool's pod path
+# secrets (Vault-sourced via ESO, never a static Secret):
+#   vault kv put secret/aivo-prod/model-plane \
+#     AIVO_BALANCER_UPSTREAMS_TUTOR="a=https://<tutor-a>-8000.proxy.runpod.net/t/<token>,b=https://<tutor-b>-8000.proxy.runpod.net/t/<token>" \
+#     AIVO_BALANCER_UPSTREAMS_REASONER="a=https://<reasoner-a>-8000.proxy.runpod.net/t/<token>,b=https://<reasoner-b>-8000.proxy.runpod.net/t/<token>"
+#
+# Gateway env once this is applied (ai-svc reaches the pools through the
+# gateway only — docs/aivo-model-program/DUAL_MODEL_ROUTING_RUNBOOK.md):
+#   AIVO_MODEL_RUNTIME_AIVO_TUTOR_URL=http://aivo-runtime-balancer-tutor.aivo-prod.svc.cluster.local:8000
+#   AIVO_MODEL_RUNTIME_AIVO_REASONER_URL=http://aivo-runtime-balancer-reasoner.aivo-prod.svc.cluster.local:8000
+#   AIVO_MODEL_SHADOW_RUNTIME_AIVO_TUTOR_URL=http://aivo-runtime-balancer-tutor.aivo-prod.svc.cluster.local:8000/replica/b
+#
+# Apply: kubectl apply -f infra/runpod/balancer/k8s-dual-model.yaml
+# =============================================================================
+---
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: aivo-runtime-balancer-tutor-upstreams
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: aivo-runtime-balancer-tutor
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  refreshInterval: 5m
+  secretStoreRef: { kind: ClusterSecretStore, name: k8s-secret-store }
+  target: { name: aivo-runtime-balancer-tutor-upstreams, creationPolicy: Owner, deletionPolicy: Retain }
+  data:
+    - secretKey: AIVO_BALANCER_UPSTREAMS
+      remoteRef:
+        key: aivo-prod/model-plane
+        property: AIVO_BALANCER_UPSTREAMS_TUTOR
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aivo-runtime-balancer-tutor
+  namespace: aivo-prod
+  labels:
+    app: aivo-runtime-balancer-tutor
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: aivo-runtime-balancer-tutor
+  template:
+    metadata:
+      labels:
+        app: aivo-runtime-balancer-tutor
+        # The label the gateway's egress NetworkPolicy trusts as "an
+        # in-cluster model runtime" — that trust is exactly what this
+        # process is for.
+        app.aivo.dev/role: model-runtime
+      annotations:
+        # Stakater reloader: restart when the Vault-sourced upstream map
+        # rotates (new pod ids or tokens).
+        secret.reloader.stakater.com/reload: aivo-runtime-balancer-tutor-upstreams
+    spec:
+      containers:
+        - name: balancer
+          image: ghcr.io/artpromedia/aivo-runtime-balancer:latest # pin a tag at deploy time
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: aivo-runtime-balancer-tutor-upstreams
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          livenessProbe:
+            # /ping never depends on Runpod — a proxy outage must not
+            # restart-loop the balancer.
+            httpGet: { path: /ping, port: 8000 }
+            periodSeconds: 15
+          readinessProbe:
+            # /healthz probes every upstream (sequential, 5s each) — the
+            # timeout must cover the worst case for the pair.
+            httpGet: { path: /healthz, port: 8000 }
+            periodSeconds: 20
+            timeoutSeconds: 12
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aivo-runtime-balancer-tutor
+  namespace: aivo-prod
+  labels:
+    app: aivo-runtime-balancer-tutor
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  selector:
+    app: aivo-runtime-balancer-tutor
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: aivo-runtime-balancer-tutor
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: aivo-runtime-balancer-tutor
+spec:
+  podSelector:
+    matchLabels:
+      app: aivo-runtime-balancer-tutor
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Only the gateway calls runtimes — charter: application code never
+    # talks to a runtime directly. (Kubelet probes originate from the node,
+    # outside pod-selector policies, and keep working.)
+    - from:
+        - podSelector:
+            matchLabels:
+              app: model-serving-svc
+      ports:
+        - protocol: TCP
+          port: 8000
+  egress:
+    # DNS…
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # …and HTTPS to the Runpod proxy. Same caveat as the direct-wiring
+    # amendment: vanilla NetworkPolicy cannot express "*.proxy.runpod.net",
+    # so this is 443-to-internet with RFC1918 carved out; the name-level
+    # screen is that the balancer only dials the upstreams in its
+    # Vault-sourced map. Replace with toFQDNs when the CNI can.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+---
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: aivo-runtime-balancer-reasoner-upstreams
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: aivo-runtime-balancer-reasoner
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  refreshInterval: 5m
+  secretStoreRef: { kind: ClusterSecretStore, name: k8s-secret-store }
+  target: { name: aivo-runtime-balancer-reasoner-upstreams, creationPolicy: Owner, deletionPolicy: Retain }
+  data:
+    - secretKey: AIVO_BALANCER_UPSTREAMS
+      remoteRef:
+        key: aivo-prod/model-plane
+        property: AIVO_BALANCER_UPSTREAMS_REASONER
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aivo-runtime-balancer-reasoner
+  namespace: aivo-prod
+  labels:
+    app: aivo-runtime-balancer-reasoner
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: aivo-runtime-balancer-reasoner
+  template:
+    metadata:
+      labels:
+        app: aivo-runtime-balancer-reasoner
+        # The label the gateway's egress NetworkPolicy trusts as "an
+        # in-cluster model runtime" — that trust is exactly what this
+        # process is for.
+        app.aivo.dev/role: model-runtime
+      annotations:
+        # Stakater reloader: restart when the Vault-sourced upstream map
+        # rotates (new pod ids or tokens).
+        secret.reloader.stakater.com/reload: aivo-runtime-balancer-reasoner-upstreams
+    spec:
+      containers:
+        - name: balancer
+          image: ghcr.io/artpromedia/aivo-runtime-balancer:latest # pin a tag at deploy time
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: aivo-runtime-balancer-reasoner-upstreams
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          livenessProbe:
+            # /ping never depends on Runpod — a proxy outage must not
+            # restart-loop the balancer.
+            httpGet: { path: /ping, port: 8000 }
+            periodSeconds: 15
+          readinessProbe:
+            # /healthz probes every upstream (sequential, 5s each) — the
+            # timeout must cover the worst case for the pair.
+            httpGet: { path: /healthz, port: 8000 }
+            periodSeconds: 20
+            timeoutSeconds: 12
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aivo-runtime-balancer-reasoner
+  namespace: aivo-prod
+  labels:
+    app: aivo-runtime-balancer-reasoner
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  selector:
+    app: aivo-runtime-balancer-reasoner
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: aivo-runtime-balancer-reasoner
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: aivo-runtime-balancer-reasoner
+spec:
+  podSelector:
+    matchLabels:
+      app: aivo-runtime-balancer-reasoner
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Only the gateway calls runtimes — charter: application code never
+    # talks to a runtime directly. (Kubelet probes originate from the node,
+    # outside pod-selector policies, and keep working.)
+    - from:
+        - podSelector:
+            matchLabels:
+              app: model-serving-svc
+      ports:
+        - protocol: TCP
+          port: 8000
+  egress:
+    # DNS…
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # …and HTTPS to the Runpod proxy. Same caveat as the direct-wiring
+    # amendment: vanilla NetworkPolicy cannot express "*.proxy.runpod.net",
+    # so this is 443-to-internet with RFC1918 carved out; the name-level
+    # screen is that the balancer only dials the upstreams in its
+    # Vault-sourced map. Replace with toFQDNs when the CNI can.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443

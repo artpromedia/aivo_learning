@@ -177,6 +177,26 @@ hosted-provider denylist still always wins) and apply
 load spread, the failover and the single egress point — the balanced path
 is the production shape.
 
+## Dual-model pools (ADR 0024)
+
+`fleet.json` also declares `aivo-tutor-a/b` (Qwen3.5-35B-A3B official FP8, the
+default tutoring pool) and `aivo-reasoner-a/b` (Qwen3.8-27B bf16, the advanced
+reasoning pool) on NVIDIA A100 80GB PCIe — one card per pod, one pod per model,
+never co-located. Every pod pins `AIVO_VLLM_MODEL_REVISION` (a 40-hex commit;
+`start.sh` refuses to boot without it) and carries the pool's runtime bounds
+verbatim from `ml/runtime/pool_profiles.py` (thinking modes, output ceiling,
+image ceiling). Their `AIVO_ARTIFACT_DIGEST` stays `<set-me:…>` until the
+acquisition ladders are signed, so `provision.mjs apply` refuses them by design.
+
+One balancer per pool fronts each pair (`infra/runpod/balancer/k8s-dual-model.yaml`):
+
+```
+AIVO_MODEL_RUNTIME_AIVO_TUTOR_URL=http://aivo-runtime-balancer-tutor.aivo-prod.svc.cluster.local:8000
+AIVO_MODEL_RUNTIME_AIVO_REASONER_URL=http://aivo-runtime-balancer-reasoner.aivo-prod.svc.cluster.local:8000
+```
+
+Runbook: `docs/aivo-model-program/DUAL_MODEL_ROUTING_RUNBOOK.md`.
+
 ## Rolling releases (why two replicas is the feature)
 
 ```

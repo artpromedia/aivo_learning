@@ -1,0 +1,60 @@
+{
+  "$comment": "ADR 0024 advanced-reasoning pool replica A (aivo-reasoner: hf:Qwen/Qwen3.8-27B @ 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0, bf16). TEMPLATE: imageDigest / modelSnapshotDigest / snapshotObjectKey are null on purpose \u2014 `deploy.py plan` REFUSES this file until an operator fills the real pinned digests from the built image and the ladder-APPROVED acquired snapshot (nothing is approved today; see ml/approvals). Same posture as aivo-ali-inference-a/b: Secure Cloud, one 80 GB card, read-only cache, no public port, read-only serving principal, serving receipt key only, egress disabled, dynamic LoRA off. The AIVO_* bounds are the pool's runtime-bounds ConfigMap verbatim (ml/runtime/pool_profiles.py) \u2014 ml/tests/test_dual_model_runtime.py refuses drift. Secrets are NAMES only; RunPod substitutes values server-side.",
+  "name": "aivo-ali-inference-reasoner-a",
+  "workload": "inference",
+  "cloudType": "SECURE_CLOUD",
+  "gpuProfile": "a100-pcie-80gb",
+  "gpuCount": 1,
+  "imageRepository": "ghcr.io/artpromedia/aivo-ali-inference",
+  "imageDigest": null,
+  "modelSnapshotDigest": null,
+  "snapshotObjectKey": null,
+  "adapterDigests": [],
+  "region": "us",
+  "dataCenterIds": [
+    "US-KS-2"
+  ],
+  "costCeilingUsdPerHour": 2.5,
+  "maxReplicas": 2,
+  "replicaIndex": 0,
+  "containerDiskGb": 80,
+  "volumeGb": 300,
+  "volumeMountPath": "/models",
+  "volumeReadOnly": true,
+  "volumeKind": "network-volume",
+  "interruptible": false,
+  "ports": [],
+  "portPolicies": [],
+  "principal": "aivo-model-inference-ro",
+  "secretRefs": [
+    {
+      "envVar": "AIVO_RUNTIME_PROXY_TOKEN",
+      "secretName": "AIVO_RUNTIME_PROXY_TOKEN"
+    },
+    {
+      "envVar": "AIVO_TRAINING_RECEIPT_KEY_V1",
+      "secretName": "AIVO_SERVING_RECEIPT_KEY_V1"
+    }
+  ],
+  "env": {
+    "AIVO_REPLICA_NAME": "aivo-ali-inference-reasoner-a",
+    "AIVO_POOL": "advanced-reasoning",
+    "AIVO_MAX_MODEL_LEN": "65536",
+    "AIVO_MAX_NUM_BATCHED_TOKENS": "16384",
+    "AIVO_MAX_NUM_SEQS": "16",
+    "AIVO_MAX_OUTPUT_TOKENS": "4096",
+    "AIVO_MAX_PROMPT_CHARS": "196608",
+    "AIVO_MAX_IMAGES": "4",
+    "AIVO_MAX_IMAGE_BYTES": "4194304",
+    "AIVO_THINKING_MODES": "non_thinking,thinking",
+    "AIVO_DEFAULT_THINKING_MODE": "thinking",
+    "AIVO_REASONING_PARSER": "qwen3",
+    "AIVO_QUANTIZATION": "",
+    "AIVO_GPU_MEMORY_UTILIZATION": "0.92",
+    "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "0",
+    "AIVO_RUNTIME_EGRESS_DISABLED": "1",
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1"
+  },
+  "idempotencyKey": "aivo-ali-inference-reasoner-a-v1"
+}

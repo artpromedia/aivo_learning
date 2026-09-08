@@ -1,0 +1,632 @@
+"""ADR 0024 — the dual-model serving layer, end to end at the file level.
+
+Covers the pieces that must agree with each other and with the governed
+registry: the gateway-side runtime adapter (thinking modes, private-reasoning
+redaction, bounded inline images), the RunPod pod adapter (the same rules,
+stdlib-only, imported with a pool environment), the hardened vLLM argv
+(quantization / reasoning parser), the pool profiles derived from
+``ml/model-registry`` and the committed manifests that must match them
+(k8s runtime-bounds ConfigMaps + vLLM args, RunPod deployment templates,
+the RunPod fleet). Nothing here needs a GPU, a network or a credential.
+"""
+
+from __future__ import annotations
+
+import base64
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import pytest
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+for extra in (REPO_ROOT / "ml" / "runtime",):
+    if str(extra) not in sys.path:
+        sys.path.insert(0, str(extra))
+
+import adapter  # noqa: E402
+import pool_profiles  # noqa: E402
+import vllm_config  # noqa: E402
+
+POD_ADAPTER = REPO_ROOT / "infra" / "runpod" / "serving" / "adapter.py"
+POOL_MANIFEST = REPO_ROOT / "infra" / "k8s" / "model-serving" / "dual-model-pools.yaml"
+RUNPOD_DUAL = REPO_ROOT / "infra" / "runpod" / "deployments" / "dual-model"
+FLEET = REPO_ROOT / "infra" / "runpod" / "fleet.json"
+START_SH = REPO_ROOT / "infra" / "runpod" / "serving" / "start.sh"
+PNG_1PX = base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"\x00" * 64).decode()
+DATA_URL = f"data:image/png;base64,{PNG_1PX}"
+
+THINKING_BOUNDS = adapter.RuntimeBounds(
+    thinking_modes=("non_thinking", "thinking"), default_thinking_mode="non_thinking"
+)
+CTX = {"requestId": "r", "cacheSalt": "salt"}
+
+
+# ── Gateway-side adapter: thinking modes ────────────────────────────────
+
+
+def test_default_pool_never_emits_thinking_kwargs_and_refuses_a_thinking_ask():
+    bounds = adapter.RuntimeBounds()  # non_thinking only (the contract default)
+    _, payload = adapter.build_runtime_payload(
+        {"messages": [{"role": "user", "content": "hi"}]}, "aivo-tutor", bounds, CTX
+    )
+    assert "chat_template_kwargs" not in payload
+    with pytest.raises(adapter.AdapterRefused, match="thinking-mode-not-allowed:thinking"):
+        adapter.build_runtime_payload(
+            {
+                "messages": [{"role": "user", "content": "hi"}],
+                "runtimeOptions": {"thinking": "thinking"},
+            },
+            "aivo-tutor",
+            bounds,
+            CTX,
+        )
+
+
+@pytest.mark.parametrize(
+    ("ask", "expected"),
+    [(None, False), ("non_thinking", False), ("thinking", True)],
+)
+def test_thinking_capable_pool_states_the_mode_on_every_chat_call(ask, expected):
+    body = {"messages": [{"role": "user", "content": "prove it"}]}
+    if ask is not None:
+        body["runtimeOptions"] = {"thinking": ask}
+    _, payload = adapter.build_runtime_payload(body, "aivo-reasoner", THINKING_BOUNDS, CTX)
+    assert payload["chat_template_kwargs"] == {"enable_thinking": expected}
+    # the option block itself is never forwarded
+    assert "runtimeOptions" not in payload
+
+
+def test_unknown_thinking_mode_is_refused_not_coerced():
+    with pytest.raises(adapter.AdapterRefused, match="thinking-mode-unknown"):
+        adapter.build_runtime_payload(
+            {"prompt": "x", "runtimeOptions": {"thinking": "deep"}}, "m", THINKING_BOUNDS, CTX
+        )
+
+
+def test_gateway_output_cap_alias_is_honoured_and_clamped():
+    bounds = adapter.RuntimeBounds(max_output_tokens=300)
+    _, payload = adapter.build_runtime_payload(
+        {"prompt": "x", "maxNewTokens": 120}, "m", bounds, CTX
+    )
+    assert payload["max_tokens"] == 120
+    _, payload = adapter.build_runtime_payload(
+        {"prompt": "x", "maxNewTokens": 9999}, "m", bounds, CTX
+    )
+    assert payload["max_tokens"] == 300
+    with pytest.raises(adapter.AdapterRefused, match="invalid-maxOutputTokens"):
+        adapter.build_runtime_payload({"prompt": "x", "maxNewTokens": True}, "m", bounds, CTX)
+
+
+# ── Gateway-side adapter: private reasoning never leaves the runtime ───
+
+
+@pytest.mark.parametrize(
+    ("raw", "visible", "redacted"),
+    [
+        ("plain answer", "plain answer", False),
+        ("<think>secret plan</think>\n\nThe answer is 4.", "The answer is 4.", True),
+        ("<THINK>upper</THINK>  4", "4", True),
+        ("A<think>x</think>B<think>y</think>C", "ABC", True),
+        ("<think>budget ran out mid-thou", "", True),
+        ("stray </think> tag", "stray  tag", True),
+        ("", "", False),
+    ],
+)
+def test_strip_private_reasoning_variants(raw, visible, redacted):
+    assert adapter.strip_private_reasoning(raw) == (visible, redacted)
+
+
+def test_normalized_response_drops_reasoning_content_and_counts_it():
+    normalized = adapter.normalize_runtime_response(
+        {
+            "choices": [
+                {
+                    "message": {
+                        "content": "<think>never shown</think>Final: 42",
+                        "reasoning_content": "step 1 ... step 9",
+                    },
+                    "finish_reason": "stop",
+                }
+            ],
+            "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 50,
+                "total_tokens": 60,
+                "completion_tokens_details": {"reasoning_tokens": 37},
+            },
+        }
+    )
+    assert normalized["text"] == "Final: 42"
+    assert normalized["reasoningRedacted"] is True
+    assert normalized["usage"]["reasoningTokens"] == 37
+    flat = json.dumps(normalized)
+    assert "never shown" not in flat and "step 1" not in flat and "reasoning_content" not in flat
+
+
+def test_reasoning_presence_is_flagged_even_when_content_is_clean():
+    normalized = adapter.normalize_runtime_response(
+        {"choices": [{"message": {"content": "4", "reasoning": "because"}}], "usage": {}}
+    )
+    assert normalized == {
+        "text": "4",
+        "finishReason": None,
+        "reasoningRedacted": True,
+        "usage": {"inputTokens": 0, "outputTokens": 0, "totalTokens": 0, "reasoningTokens": 0},
+    }
+
+
+def test_private_reasoning_guard_refuses_a_leaking_result():
+    with pytest.raises(adapter.AdapterRefused, match="private-reasoning-would-leak"):
+        adapter.assert_no_private_reasoning({"text": "ok", "extra": {"thinking": "..."}})
+    with pytest.raises(adapter.AdapterRefused, match="private-reasoning-would-leak"):
+        adapter.assert_no_private_reasoning({"text": "<think>x</think>y"})
+    adapter.assert_no_private_reasoning({"text": "clean", "usage": {"reasoningTokens": 3}})
+
+
+# ── Gateway-side adapter: bounded inline images ─────────────────────────
+
+
+def test_images_attach_to_the_last_user_turn_as_data_url_parts():
+    body = {
+        "messages": [
+            {"role": "system", "content": "tutor"},
+            {"role": "user", "content": "what is this?"},
+        ],
+        "images": [DATA_URL, {"dataUrl": DATA_URL}, {"base64": PNG_1PX, "mimeType": "image/png"}],
+    }
+    endpoint, payload = adapter.build_runtime_payload(body, "aivo-reasoner", THINKING_BOUNDS, CTX)
+    assert endpoint == "/v1/chat/completions"
+    content = payload["messages"][-1]["content"]
+    assert content[0] == {"type": "text", "text": "what is this?"}
+    assert [part["type"] for part in content[1:]] == ["image_url"] * 3
+    assert payload["messages"][0] == {"role": "system", "content": "tutor"}
+
+
+def test_prompt_with_images_becomes_one_multimodal_user_turn():
+    _, payload = adapter.build_runtime_payload(
+        {"prompt": "read the worksheet", "images": [DATA_URL]}, "m", THINKING_BOUNDS, CTX
+    )
+    assert payload["messages"] == [
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "read the worksheet"},
+                {"type": "image_url", "image_url": {"url": DATA_URL}},
+            ],
+        }
+    ]
+    assert "prompt" not in payload
+
+
+@pytest.mark.parametrize(
+    ("image", "code"),
+    [
+        ("https://example.org/worksheet.png", "image-type-or-reference-refused"),
+        ("data:image/svg+xml;base64,PHN2Zz4=", "image-type-or-reference-refused"),
+        ("data:text/html;base64,PGh0bWw+", "image-type-or-reference-refused"),
+        ({"url": "http://169.254.169.254/"}, "image-not-inline"),
+        (42, "image-not-inline"),
+    ],
+)
+def test_remote_or_non_raster_images_are_refused(image, code):
+    with pytest.raises(adapter.AdapterRefused, match=code):
+        adapter.build_runtime_payload({"prompt": "x", "images": [image]}, "m", THINKING_BOUNDS, CTX)
+
+
+def test_oversized_image_is_refused_by_decoded_size():
+    bounds = adapter.RuntimeBounds(max_image_bytes=32)
+    with pytest.raises(adapter.AdapterRefused, match="image-too-large"):
+        adapter.build_runtime_payload({"prompt": "x", "images": [DATA_URL]}, "m", bounds, CTX)
+
+
+def test_images_without_a_user_turn_are_refused():
+    with pytest.raises(adapter.AdapterRefused, match="images-without-a-user-turn"):
+        adapter.build_runtime_payload(
+            {"messages": [{"role": "system", "content": "s"}], "images": [DATA_URL]},
+            "m",
+            THINKING_BOUNDS,
+            CTX,
+        )
+
+
+def test_identity_guard_still_covers_multimodal_payloads():
+    with pytest.raises(adapter.AdapterRefused, match="identity-claim-would-be-forwarded"):
+        adapter.build_runtime_payload(
+            {
+                "messages": [{"role": "user", "content": "x", "studentName": "Jane"}],
+                "images": [DATA_URL],
+            },
+            "m",
+            THINKING_BOUNDS,
+            CTX,
+        )
+
+
+# ── RunPod pod adapter: the same rules, stdlib-only ─────────────────────
+
+
+def _load_pod_adapter(monkeypatch, **env):
+    base = {
+        "AIVO_MODEL_ID": "aivo-reasoner",
+        "AIVO_MODEL_VERSION": "1.0.0+test",
+        "AIVO_ARTIFACT_DIGEST": "sha256:" + "a" * 64,
+        "AIVO_VLLM_MODEL": "Acme/Tiny",
+        "AIVO_THINKING_MODES": "non_thinking,thinking",
+        "AIVO_DEFAULT_THINKING_MODE": "thinking",
+        "AIVO_MAX_IMAGES": "4",
+        "AIVO_MAX_OUTPUT_TOKENS": "4096",
+        "AIVO_MAX_PROMPT_CHARS": "196608",
+    }
+    base.update(env)
+    for key, value in base.items():
+        monkeypatch.setenv(key, value)
+    spec = importlib.util.spec_from_file_location("aivo_pod_adapter_under_test", POD_ADAPTER)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_pod_adapter_redaction_is_in_parity_with_the_gateway_adapter(monkeypatch):
+    pod = _load_pod_adapter(monkeypatch)
+    corpus = [
+        "plain",
+        "<think>a</think>b",
+        "<THINK>A</THINK>\n\nB",
+        "x<think>1</think>y<think>2</think>z",
+        "<think>unterminated",
+        "stray </think> tag",
+        "",
+    ]
+    for text in corpus:
+        assert pod.strip_private_reasoning(text) == adapter.strip_private_reasoning(text), text
+    assert pod.REASONING_RESPONSE_KEYS == adapter.REASONING_RESPONSE_KEYS
+    assert pod.THINKING_MODES == adapter.THINKING_MODES
+    assert pod.IMAGE_DATA_URL_RE.pattern == adapter.IMAGE_DATA_URL_RE.pattern
+
+
+def test_pod_adapter_builds_thinking_requests_and_drops_reasoning(monkeypatch):
+    pod = _load_pod_adapter(monkeypatch)
+    payload, mode = pod.build_completion_request(
+        {
+            "messages": [{"role": "user", "content": "prove"}],
+            "images": [DATA_URL],
+            "maxNewTokens": 99999,
+        }
+    )
+    assert mode == "thinking"
+    assert payload["chat_template_kwargs"] == {"enable_thinking": True}
+    assert payload["max_tokens"] == 4096
+    assert payload["messages"][0]["content"][1]["type"] == "image_url"
+    payload, mode = pod.build_completion_request(
+        {"prompt": "hi", "runtimeOptions": {"thinking": "non_thinking"}}
+    )
+    assert mode == "non_thinking" and payload["chat_template_kwargs"] == {"enable_thinking": False}
+    result = pod.normalize_completion(
+        {
+            "choices": [
+                {
+                    "message": {
+                        "content": "<think>hidden</think>42",
+                        "reasoning_content": "hidden",
+                    },
+                    "finish_reason": "stop",
+                }
+            ],
+            "usage": {
+                "prompt_tokens": 1,
+                "completion_tokens": 9,
+                "completion_tokens_details": {"reasoning_tokens": 7},
+            },
+        },
+        "thinking",
+        0.5,
+    )
+    assert result["text"] == "42" and result["reasoningRedacted"] is True
+    assert result["usage"]["reasoningTokens"] == 7 and result["thinkingMode"] == "thinking"
+    assert result["artifactDigest"] == "sha256:" + "a" * 64
+    assert "hidden" not in json.dumps(result)
+
+
+def test_pod_adapter_refuses_disallowed_mode_and_images_on_a_text_only_pool(monkeypatch):
+    pod = _load_pod_adapter(
+        monkeypatch,
+        AIVO_THINKING_MODES="non_thinking",
+        AIVO_DEFAULT_THINKING_MODE="non_thinking",
+        AIVO_MAX_IMAGES="0",
+    )
+    with pytest.raises(ValueError, match="thinking-mode-not-allowed"):
+        pod.build_completion_request({"prompt": "x", "runtimeOptions": {"thinking": "thinking"}})
+    with pytest.raises(ValueError, match="images exceed the pool limit"):
+        pod.build_completion_request({"prompt": "x", "images": [DATA_URL]})
+    payload, _ = pod.build_completion_request({"prompt": "x"})
+    assert "chat_template_kwargs" not in payload
+
+
+def test_pod_adapter_refuses_to_start_with_an_inconsistent_thinking_posture(monkeypatch):
+    with pytest.raises(SystemExit):
+        _load_pod_adapter(
+            monkeypatch, AIVO_THINKING_MODES="non_thinking", AIVO_DEFAULT_THINKING_MODE="thinking"
+        )
+    with pytest.raises(SystemExit):
+        _load_pod_adapter(monkeypatch, AIVO_THINKING_MODES="deep")
+
+
+# ── Hardened vLLM argv: closed precision / parser vocabularies ──────────
+
+
+def _config(**over):
+    base = {
+        "model_snapshot_dir": "/models/current",
+        "served_model_name": "aivo-tutor",
+        "weights_digest": "sha256:" + "b" * 64,
+    }
+    base.update(over)
+    return vllm_config.VllmRuntimeConfig(**base)
+
+
+def test_fp8_and_reasoning_parser_are_emitted_and_validated():
+    config = _config(quantization="fp8", reasoning_parser="qwen3", vision_enabled=True)
+    args = config.to_args()
+    assert args[args.index("--quantization") + 1] == "fp8"
+    assert args[args.index("--reasoning-parser") + 1] == "qwen3"
+    assert "--tensor-parallel-size" not in args
+    assert vllm_config.validate_runtime_config(config) == []
+    report = vllm_config.runtime_posture_report(config)
+    assert report["quantization"] == "fp8" and report["reasoningParser"] == "qwen3"
+    assert vllm_config.runtime_posture_report(_config())["quantization"] is None
+
+
+@pytest.mark.parametrize(
+    ("over", "code"),
+    [
+        ({"quantization": "awq"}, "quantization-not-allowed:'awq'"),
+        ({"quantization": "int4"}, "quantization-not-allowed:'int4'"),
+        ({"reasoning_parser": "deepseek_r1"}, "reasoning-parser-not-allowed:'deepseek_r1'"),
+        ({"tensor_parallel_size": 0}, "tensor-parallel-size-invalid:0"),
+    ],
+)
+def test_vocabularies_outside_the_closed_sets_are_refused(over, code):
+    assert code in vllm_config.validate_runtime_config(_config(**over))
+
+
+def test_forbidden_flags_still_refused_beside_the_new_ones():
+    issues = vllm_config.validate_runtime_config(
+        _config(quantization="fp8", extra_args=("--trust-remote-code",))
+    )
+    assert "forbidden-arg:--trust-remote-code" in issues
+
+
+# ── Pool profiles: derived from the registry, never asserted ───────────
+
+
+@pytest.fixture(scope="module")
+def profiles():
+    return pool_profiles.load_pool_profiles(REPO_ROOT / "ml" / "model-registry")
+
+
+def test_registry_yields_exactly_the_two_isolated_pools(profiles):
+    assert set(profiles) == {"default-tutoring", "advanced-reasoning"}
+    tutor, reasoner = profiles["default-tutoring"], profiles["advanced-reasoning"]
+    assert (tutor.model_id, tutor.precision, tutor.quantization) == ("aivo-tutor", "fp8", "fp8")
+    assert (reasoner.model_id, reasoner.precision, reasoner.quantization) == (
+        "aivo-reasoner",
+        "bf16",
+        "",
+    )
+    assert tutor.max_model_len == 32768 and reasoner.max_model_len == 65536
+    assert (
+        tutor.default_thinking_mode == "non_thinking"
+        and reasoner.default_thinking_mode == "thinking"
+    )
+    assert tutor.multimodal and reasoner.multimodal
+    assert tutor.revision != reasoner.revision and len(tutor.revision) == 40
+    assert pool_profiles.pool_isolation_issues(profiles) == []
+
+
+def test_pool_runtime_configs_pass_the_hardening_validator(profiles):
+    for profile in profiles.values():
+        config = vllm_config.VllmRuntimeConfig(
+            **pool_profiles.runtime_config_kwargs(
+                profile,
+                "/models/current",
+                "sha256:" + "c" * 64,
+                model_version="1.0.0",
+                deployment_id="dep-x",
+                bundle_digest="sha256:" + "d" * 64,
+            )
+        )
+        assert vllm_config.validate_runtime_config(config) == [], profile.pool
+        assert config.quantization == profile.quantization
+        assert config.reasoning_parser == "qwen3"
+        bounds = adapter.RuntimeBounds(**pool_profiles.runtime_bounds_kwargs(profile))
+        assert bounds.max_output_tokens == profile.max_output_tokens
+        assert bounds.thinking_modes == profile.thinking_modes
+        assert bounds.max_images == 4
+
+
+def test_pool_profile_vocabularies_are_twins_of_the_runtime_layer():
+    assert pool_profiles.THINKING_MODES == adapter.THINKING_MODES
+    assert pool_profiles.ALLOWED_QUANTIZATIONS == vllm_config.ALLOWED_QUANTIZATIONS
+    assert pool_profiles.ALLOWED_REASONING_PARSERS == vllm_config.ALLOWED_REASONING_PARSERS
+
+
+def test_a_colocated_or_floating_record_is_refused(tmp_path):
+    src = REPO_ROOT / "ml" / "model-registry"
+    for path in src.glob("*.json"):
+        (tmp_path / path.name).write_text(path.read_text())
+    record = json.loads((tmp_path / "aivo-tutor.json").read_text())
+    record["servingProfile"]["colocateWithOtherPool"] = True
+    record["servingProfile"]["gpuProfiles"] = ["l40s-48gb"]
+    (tmp_path / "aivo-tutor.json").write_text(json.dumps(record))
+    with pytest.raises(pool_profiles.PoolProfileError) as excinfo:
+        pool_profiles.load_pool_profiles(tmp_path)
+    assert any("colocateWithOtherPool:must-be-false" in i for i in excinfo.value.issues)
+    assert any("gpu-profiles-outside-the-80gb-class" in i for i in excinfo.value.issues)
+
+
+def test_thinking_without_a_parser_is_refused():
+    record = json.loads((REPO_ROOT / "ml" / "model-registry" / "aivo-reasoner.json").read_text())
+    record["servingProfile"]["reasoningParser"] = ""
+    with pytest.raises(
+        pool_profiles.PoolProfileError, match="thinking-mode-without-a-reasoning-parser"
+    ):
+        pool_profiles.profile_from_record(record)
+
+
+# ── The committed manifests match the derived profiles ─────────────────
+
+
+@pytest.fixture(scope="module")
+def pool_docs():
+    return [d for d in yaml.safe_load_all(POOL_MANIFEST.read_text()) if isinstance(d, dict)]
+
+
+def test_k8s_runtime_bounds_configmaps_equal_the_derived_data(profiles, pool_docs):
+    by_name = {d["metadata"]["name"]: d for d in pool_docs if d.get("kind") == "ConfigMap"}
+    for short, pool in (("tutor", "default-tutoring"), ("reasoner", "advanced-reasoning")):
+        cm = by_name[f"aivo-ali-runtime-bounds-{short}"]
+        assert cm["data"] == pool_profiles.runtime_bounds_configmap(profiles[pool]), short
+        assert cm["metadata"]["labels"]["aivo.dev/pool"] == pool
+
+
+def test_k8s_pool_deployments_serve_the_registry_model_isolated_on_the_80gb_class(
+    profiles, pool_docs
+):
+    deployments = {d["metadata"]["name"]: d for d in pool_docs if d.get("kind") == "Deployment"}
+    assert set(deployments) == {
+        "aivo-ali-inference-tutor-a",
+        "aivo-ali-inference-tutor-b",
+        "aivo-ali-inference-reasoner-a",
+        "aivo-ali-inference-reasoner-b",
+    }
+    for name, deployment in deployments.items():
+        short = "tutor" if "tutor" in name else "reasoner"
+        profile = profiles["default-tutoring" if short == "tutor" else "advanced-reasoning"]
+        spec = deployment["spec"]["template"]["spec"]
+        labels = deployment["metadata"]["labels"]
+        assert (
+            labels["aivo.dev/pool"] == profile.pool and labels["aivo.dev/model"] == profile.model_id
+        )
+        vllm = next(c for c in spec["containers"] if c["name"] == "vllm")
+        args = vllm["args"]
+        assert f"--served-model-name={profile.model_id}" in args
+        assert ("--quantization=fp8" in args) == (profile.quantization == "fp8")
+        assert f"--reasoning-parser={profile.reasoning_parser}" in args
+        assert f"--limit-mm-per-prompt=image={profile.max_images}" in args
+        assert "--host=127.0.0.1" in args and "--disable-log-requests" in args
+        assert vllm["envFrom"] == [{"configMapRef": {"name": f"aivo-ali-runtime-bounds-{short}"}}]
+        assert vllm["resources"]["limits"]["nvidia.com/gpu"] == 1
+        # never two pool replicas on one node; only the 80 GB class
+        anti = spec["affinity"]["podAntiAffinity"]["requiredDuringSchedulingIgnoredDuringExecution"]
+        assert anti[0]["topologyKey"] == "kubernetes.io/hostname"
+        assert set(anti[0]["labelSelector"]["matchExpressions"][0]["values"]) == set(
+            pool_profiles.POOLS
+        )
+        node = spec["affinity"]["nodeAffinity"]["requiredDuringSchedulingIgnoredDuringExecution"]
+        products = node["nodeSelectorTerms"][0]["matchExpressions"][0]["values"]
+        assert products == ["NVIDIA-A100-PCIE-80GB", "NVIDIA-A100-SXM4-80GB"]
+        # each pool reads ITS OWN read-only cache
+        cache = next(v for v in spec["volumes"] if v["name"] == "model-cache")
+        assert cache["persistentVolumeClaim"] == {
+            "claimName": f"aivo-model-cache-{short}",
+            "readOnly": True,
+        }
+    pdbs = {d["metadata"]["name"]: d for d in pool_docs if d.get("kind") == "PodDisruptionBudget"}
+    assert {p["spec"]["selector"]["matchLabels"]["aivo.dev/pool"] for p in pdbs.values()} == set(
+        pool_profiles.POOLS
+    )
+
+
+def test_runpod_dual_model_templates_carry_the_derived_bounds(profiles):
+    configs = {p.name: json.loads(p.read_text()) for p in sorted(RUNPOD_DUAL.glob("*.json"))}
+    assert set(configs) == {
+        "aivo-ali-inference-tutor-a.json",
+        "aivo-ali-inference-tutor-b.json",
+        "aivo-ali-inference-reasoner-a.json",
+        "aivo-ali-inference-reasoner-b.json",
+    }
+    seen_dcs = {}
+    for name, config in configs.items():
+        pool = "default-tutoring" if "tutor" in name else "advanced-reasoning"
+        expected = pool_profiles.runtime_bounds_configmap(profiles[pool])
+        assert {k: config["env"][k] for k in expected} == expected, name
+        assert config["gpuProfile"] in pool_profiles.POOL_GPU_CLASS
+        assert config["gpuCount"] == 1 and config["cloudType"] == "SECURE_CLOUD"
+        assert config["volumeReadOnly"] is True and config["ports"] == []
+        assert (
+            config["imageDigest"] is None and config["modelSnapshotDigest"] is None
+        )  # unpinned template
+        seen_dcs.setdefault(pool, set()).add(tuple(config["dataCenterIds"]))
+    # the two replicas of a pool never share every data centre
+    assert all(len(dcs) == 2 for dcs in seen_dcs.values())
+
+
+def test_runpod_fleet_pins_revisions_and_mirrors_the_pool_bounds(profiles):
+    fleet = json.loads(FLEET.read_text())
+    pods = {p["name"]: p for p in fleet["pods"]}
+    for pod in pods.values():
+        assert len(pod["env"]["AIVO_VLLM_MODEL_REVISION"]) == 40, pod["name"]
+    for short, pool in (("tutor", "default-tutoring"), ("reasoner", "advanced-reasoning")):
+        profile = profiles[pool]
+        cm = pool_profiles.runtime_bounds_configmap(profile)
+        for replica in ("a", "b"):
+            env = pods[f"aivo-{short}-{replica}"]["env"]
+            assert env["AIVO_MODEL_ID"] == profile.model_id
+            assert env["AIVO_VLLM_MODEL"] == profile.model_ref
+            assert env["AIVO_VLLM_MODEL_REVISION"] == profile.revision
+            assert env["AIVO_VLLM_MAX_MODEL_LEN"] == cm["AIVO_MAX_MODEL_LEN"]
+            assert env["AIVO_VLLM_QUANTIZATION"] == cm["AIVO_QUANTIZATION"]
+            assert env["AIVO_VLLM_REASONING_PARSER"] == cm["AIVO_REASONING_PARSER"]
+            for key in (
+                "AIVO_MAX_OUTPUT_TOKENS",
+                "AIVO_THINKING_MODES",
+                "AIVO_DEFAULT_THINKING_MODE",
+                "AIVO_MAX_IMAGES",
+            ):
+                assert env[key] == cm[key], (short, key)
+            # nothing is approved: the artifact digest is an explicit blank the provisioner refuses
+            assert env["AIVO_ARTIFACT_DIGEST"].startswith("<set-me:")
+            assert pods[f"aivo-{short}-{replica}"]["gpuTypeId"] == "NVIDIA A100 80GB PCIe"
+            assert pods[f"aivo-{short}-{replica}"]["gpuCount"] == 1
+
+
+def test_pod_start_script_refuses_a_floating_revision():
+    text = START_SH.read_text()
+    assert "AIVO_VLLM_MODEL_REVISION:?" in text
+    assert '--revision "${AIVO_VLLM_MODEL_REVISION}"' in text
+    assert "^[0-9a-f]{40}$" in text
+    assert "--reasoning-parser" in text and "--limit-mm-per-prompt" in text
+
+
+# ── Load-test matrix: the pool axis ─────────────────────────────────────
+
+
+def test_pool_load_matrix_is_derived_from_the_registry_and_never_claims_a_pass():
+    sys.path.insert(0, str(REPO_ROOT / "load-tests" / "model-serving"))
+    import dual_model_matrix as dm
+
+    ladders = dm.ladders_from_registry(REPO_ROOT / "ml" / "model-registry")
+    assert set(ladders) == set(dm.POOLS)
+    tutor, reasoner = ladders["default-tutoring"], ladders["advanced-reasoning"]
+    assert tutor.sustained_capacity == 64 and reasoner.sustained_capacity == 32
+    assert [r for c, r in tutor.stages() if c == 100] == ["overflow"]
+    assert [r for c, r in reasoner.stages() if c == 25] == ["sustained"]
+    summary = dm.plan_summary(ladders)
+    assert summary["status"] == "BLOCKED_REAL_ENV" and summary["cells"] > 0
+    assert set(summary["cellsByPool"]) == set(dm.POOLS)
+    # every named Aivo workload is on exactly one pool and image work is advanced
+    assert set(dm.WORKLOAD_POOL) == set(dm.WORKLOADS)
+    for workload in (
+        "homework_image",
+        "worksheet_image",
+        "diagram_interpretation",
+        "math_reasoning_deterministic_verification",
+    ):
+        assert dm.WORKLOAD_POOL[workload] == "advanced-reasoning"
+    cells = dm.build_pool_matrix("a100-pcie-80gb", ladders)
+    assert all(c.output_length <= 2048 for c in cells if c.model == "aivo-tutor")
+    assert all(c.input_context <= 32768 for c in cells if c.model == "aivo-tutor")
