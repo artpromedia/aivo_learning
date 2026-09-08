@@ -80,6 +80,12 @@ export AIVO_POD_ID=…                    # never on a command line, never in Gi
 export AIVO_PRIVATE_EVIDENCE_DIR=/workspace/private-evidence   # OUTSIDE the repository (raw Pod record, lifecycle receipts)
 export AIVO_TRAINING_RECEIPT_KEY_V1=…   # from the receipt-signing principal (RunPod secret)
 
+# 0a. The tree on the Pod must carry the COMMITTED bytes: digest-pinned inputs (the normalization
+#     fixtures' source cards, ml/datasets, the deployment templates) are hashed raw, and a
+#     Windows checkout or `git archive` under core.autocrlf=true rewrites their newlines.
+#     Build the archive with `git -c core.autocrlf=false archive --format=tar.gz HEAD`; the
+#     .gitattributes pins (ml/tests/fixtures, ml/datasets, ml/evals, *.sh) hold either way.
+
 # 1. Phase 1 (pre-restart): §2–§10 in order; FAIL halts.
 bash infra/runpod/scripts/run_pod_qualification.sh \
   --out docs/aivo-model-program/evidence/cc-02 \

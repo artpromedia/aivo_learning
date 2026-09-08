@@ -13,3 +13,15 @@ ml/evals/**/*.json text eol=lf
 
 # The synthetic eval fixtures are digest-pinned images: never transform them.
 *.png binary
+
+# The ml test fixtures are digest-pinned INPUTS: the normalization source cards
+# pin retrievalEvidence.contentSha256 over the RAW bytes of
+# ml/tests/fixtures/normalize/raw/*, and the pipeline refuses an object whose
+# bytes the card does not describe. A Windows checkout — or a `git archive`
+# made under core.autocrlf=true, which applies the same conversion — rewrote
+# their newlines, and the CC-02 Pod's repo-tests gate refused every text
+# fixture as card-binding-mismatch (11 acceptance failures that never
+# reproduce on Linux). Pin the bytes; git's own heuristic keeps binaries out
+# of the conversion, and the fixture PDF is declared so it never enters it.
+ml/tests/fixtures/** text=auto eol=lf
+ml/tests/fixtures/**/*.pdf binary

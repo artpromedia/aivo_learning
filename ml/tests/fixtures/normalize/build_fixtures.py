@@ -467,6 +467,25 @@ def main(argv: list[str]) -> int:
     if check:
         if drift:
             print("fixture drift: " + ", ".join(drift))
+            # The cards pin the sha256 of the RAW bytes, so a checkout or a
+            # `git archive` made under core.autocrlf — which rewrites the
+            # newlines of every text fixture — drifts every card and golden
+            # view at once (the CC-02 Pod's repo-tests gate, 2026-09-08).
+            # Name that cause rather than leave a bare drift list.
+            converted = [
+                name
+                for name, media in FIXTURE_MEDIA.items()
+                if media != "application/pdf"
+                and (RAW / name).is_file()
+                and b"\r\n" in (RAW / name).read_bytes()
+            ]
+            if converted:
+                print(
+                    "newlines converted to CRLF in raw/"
+                    + ", raw/".join(converted)
+                    + ": the cards pin the sha256 of the raw bytes, so every drift above "
+                    "follows from the line endings — re-extract the tree with LF bytes"
+                )
             return 1
         print("fixtures in sync")
         return 0
