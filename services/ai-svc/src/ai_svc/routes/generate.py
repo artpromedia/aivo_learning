@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import re
+from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
@@ -11,6 +12,8 @@ from pydantic import BaseModel
 from ..audit import emit_ai_audit
 from ..log_redaction import content_digest
 from ..prompts.versions import prompt_version
+from ..routing import signals as routing_signals
+from ..routing.errors import HighImpactReviewQueued
 from ..services.baseline_generator import build_baseline_generation_prompt
 from ..services.baseline_schemas import (
     BaselineGenerationPayload,
@@ -170,6 +173,20 @@ async def generate_content(req: ContentRequest):
                 max_tokens=req.max_tokens,
                 tenant_id=req.brain_context.get("tenant_id"),
                 prompt_version=prompt_version("content_generation"),
+                # ADR 0024: lesson / practice content — default pool with
+                # complexity-based escalation, curriculum-grounded validation.
+                routing=routing_signals.for_content_generation(
+                    subject=req.subject,
+                    grade_target=req.grade_target,
+                    delivery_level=req.delivery_level,
+                    functioning_level=req.functioning_level,
+                    content_type=req.content_type,
+                    brain_context=req.brain_context,
+                    curriculum_context=req.curriculum_context,
+                    attempts_on_current_topic=req.attempts_on_current_topic,
+                    mastery_trend=req.mastery_trend,
+                    current_mastery=req.current_mastery,
+                ),
             )
         except BudgetExceeded as e:
             raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
@@ -311,6 +328,20 @@ async def tutor_chat(req: TutorChatRequest):
                 max_tokens=req.max_tokens,
                 tenant_id=req.brain_context.get("tenant_id"),
                 prompt_version=prompt_version("tutor_chat"),
+                # ADR 0024: everyday tutoring — the default pool, escalating on
+                # the policy's signals (repeated failure, complexity, …).
+                routing=routing_signals.for_tutor_chat(
+                    tutor_sku=req.tutor_sku,
+                    brain_context=req.brain_context,
+                    messages=req.messages,
+                    functioning_level=req.functioning_level,
+                    locale=req.locale,
+                    attempts_on_current_topic=req.attempts_on_current_topic,
+                    mastery_trend=req.mastery_trend,
+                    current_mastery=req.current_mastery,
+                    learner_id=req.brain_context.get("learner_id") or req.learner_id,
+                    delivery_level=chat_delivery_level,
+                ),
             )
         except BudgetExceeded as e:
             raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
@@ -519,21 +550,6 @@ async def generate_baseline(req: BaselineRequest):
     # validator below.
     response_format = {"type": "json_object"}
 
-    async def _call(extra_user: str = "") -> dict:
-        return await generate_completion(
-            system_prompt=system_prompt,
-            user_prompt=user_prompt + extra_user,
-            max_tokens=8000,
-            temperature=0.6,
-            response_format=response_format,
-            tenant_id=req.tenant_id,
-        )
-
-    try:
-        result = await _call()
-    except Exception as e:
-        raise HTTPException(status_code=503, detail=f"LLM baseline generation failed: {e!s}") from e
-
     def _parse_json(content: str) -> dict | None:
         raw = (content or "").strip()
         if raw.startswith("```"):
@@ -545,6 +561,48 @@ async def generate_baseline(req: BaselineRequest):
         except json.JSONDecodeError:
             return None
         return obj if isinstance(obj, dict) else None
+
+    def _baseline_validator(text: str) -> tuple[Any, list[str]]:
+        parsed_payload = _parse_json(text)
+        if parsed_payload is None:
+            return None, ["payload: response was not valid JSON"]
+        payload_model, payload_errors = validate_baseline_payload(parsed_payload)
+        if payload_model is None:
+            return None, payload_errors
+        if len(payload_model.questions) < 14:
+            return None, [f"payload: only {len(payload_model.questions)} valid questions"]
+        return payload_model, []
+
+    # ADR 0024: a baseline is a FORMAL ASSESSMENT — a mandatory advanced-pool,
+    # high-impact task. A validated answer is served; anything else is
+    # queued for a human (HighImpactReviewQueued), never salvaged from a
+    # lesser model.
+    routing = routing_signals.for_baseline(
+        functioning_level=functioning_level,
+        grade_level=grade_for_grounding,
+        tenant_id=req.tenant_id,
+        learner_id=(req.parent_assessment or {}).get("learnerId"),
+        curriculum_grounding=curriculum_grounding,
+        response_validator=_baseline_validator,
+    )
+
+    async def _call(extra_user: str = "") -> dict:
+        return await generate_completion(
+            system_prompt=system_prompt,
+            user_prompt=user_prompt + extra_user,
+            max_tokens=8000,
+            temperature=0.6,
+            response_format=response_format,
+            tenant_id=req.tenant_id,
+            routing=routing,
+        )
+
+    try:
+        result = await _call()
+    except HighImpactReviewQueued as e:
+        raise HTTPException(status_code=503, detail=e.envelope()) from e
+    except Exception as e:
+        raise HTTPException(status_code=503, detail=f"LLM baseline generation failed: {e!s}") from e
 
     parsed = _parse_json(result["content"])
     baseline_payload: BaselineGenerationPayload | None = None

@@ -10,6 +10,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
+from ..routing import signals as routing_signals
 from ..services.budget_caps import (
     BudgetExceeded,
     TenantBudgetRequired,
@@ -28,6 +29,7 @@ from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
 from ..vision.homework_adapter import adapt_homework
 from ..vision.ocr_processor import process_ocr
+from ..vision.upload_validation import validate_upload
 
 logger = logging.getLogger("ai-svc.homework")
 
@@ -126,6 +128,16 @@ _HOMEWORK_AGENT_SYSTEM_PROMPT = """You are the AIVO Homework Helper — a patien
 async def homework_ocr(body: OCRRequest):
     if not body.image_base64 and not body.text_input:
         raise HTTPException(status_code=400, detail="Either image_base64 or text_input is required")
+    if body.image_base64:
+        # ADR 0024: an upload is validated BEFORE any model sees it — MIME
+        # allowlist, size ceiling, base64 shape and the file signature of the
+        # declared type (a mislabelled file is refused, never sniffed).
+        verdict = validate_upload(body.image_base64, body.mime_type)
+        if not verdict.ok:
+            raise HTTPException(
+                status_code=verdict.status_code,
+                detail={"code": f"upload-{verdict.code}", "retryable": False},
+            )
 
     try:
         result = await process_ocr(
@@ -228,6 +240,17 @@ async def homework_chat(body: HomeworkChatRequest):
             max_tokens=body.max_tokens,
             temperature=0.7,
             tenant_id=body.brain_context.get("tenant_id"),
+            # ADR 0024: a homework reply is a HINT task (never the final answer).
+            routing=routing_signals.for_homework_chat(
+                tutor_sku=body.tutor_sku,
+                brain_context=body.brain_context,
+                homework_context=body.homework_context,
+                messages=body.messages,
+                functioning_level=body.functioning_level,
+                locale=body.locale,
+                learner_id=body.brain_context.get("learner_id") or body.learner_id,
+                delivery_level=str(body.brain_context.get("delivery_level") or "12"),
+            ),
         )
 
         # Homework replies are child-facing: run the same quality gate as

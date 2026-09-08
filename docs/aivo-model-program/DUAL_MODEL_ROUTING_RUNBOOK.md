@@ -1,0 +1,149 @@
+# Dual-model tutoring routing — operator runbook (ADR 0024)
+
+Owner: model program / ai-svc platform. Dashboard:
+`infra/grafana/dual-model-routing.json`. Alerts:
+`infra/prometheus/dual-model-routing-alerts.yaml`. Design: `docs/adr/0024-dual-model-tutoring-routing.md`.
+
+## 1. What is deployed today (honest state)
+
+| Piece | State |
+| --- | --- |
+| Registry records `ml/model-registry/aivo-tutor.json`, `aivo-reasoner.json` | committed; readiness DERIVED = `metadata_unverified` for both |
+| Acquisition candidates (bf16 + official FP8 for each model) | committed with pinned revisions + LFS weight digests; ladders UNSIGNED, no snapshot acquired |
+| k8s pool manifests `infra/k8s/model-serving/dual-model-pools.yaml` | committed; all digests are the all-zero UNRESOLVED marker → the startup gate refuses every Pod |
+| RunPod templates `infra/runpod/deployments/dual-model/*.json`, fleet pods `aivo-tutor-a/b`, `aivo-reasoner-a/b` | committed; `deploy.py plan` refuses (unpinned), provisioner refuses (`<set-me:…>`) |
+| ai-svc routing (`ai_svc/routing`) | committed; `AIVO_FEATURE_DUAL_MODEL_ROUTING` unset/false → legacy chain byte-for-byte |
+| Migrations 0263 (family ids) / 0264 (routing ledger + review queue) | committed; applied by `pnpm --filter @aivo/db db:migrate` |
+
+**Nothing serves a learner from either pool until a human signs the ladders.**
+
+## 2. Human governance actions (in order — tooling never advances a rung)
+
+1. `python3 ml/scripts/acquire_base_model.py acquire --candidate ml/acquisition-candidates/qwen3.5-35b-a3b-fp8.json --revision 9d1823d2dee688a6b25e77009dc727688c44936e --cache-root <dir> --operator <you>`
+   (the bf16 35B listing is ~67 GiB and needs an explicit `--max-total-bytes`; it is the parity reference, not the serving candidate).
+   Same for `qwen3.8-27b.json` at revision `1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0`.
+2. `verify` / `verify-offline` the acquired snapshots; `recheck-upstream` must stay `PASS` with no drift.
+3. Four distinct reviewers sign the rungs with `approve` (security → license → benchmark → `approved_for_adaptation`). A `benchmark_qualified` rung for the FP8 tutor variant needs the **bf16 parity evidence** on the curriculum evaluation suite (`edu-eval/1.0.0`).
+4. Register scorecards and bindings for `aivo-tutor` / `aivo-reasoner` through the model-serving gateway; traffic stages need a verified real-data scorecard and a rollback target (the existing ladder, unchanged).
+5. Only then fill the pinned digests into the binding ConfigMaps / RunPod templates and run the pool matrix (`load-tests/model-serving/dual_model_matrix.py`) against the real endpoints.
+
+## 3. Deploy
+
+```bash
+# database (both migrations are idempotent; down files exist)
+pnpm --filter @aivo/db db:migrate
+
+# model plane (kustomize base now includes dual-model-pools.yaml)
+kustomize build infra/k8s/overlays/model-serving/production | kubectl apply --server-side -f -
+kubectl -n aivo-model-serving get deploy -l aivo.dev/pool
+
+# per-replica approval documents (from the ledger export, never hand-edited)
+kubectl -n aivo-model-serving create configmap aivo-ali-snapshot-approval-tutor-a \
+  --from-file=snapshot.approved.json=<ledger export> --dry-run=client -o yaml | kubectl apply -f -
+# … tutor-b, reasoner-a, reasoner-b
+
+# RunPod alternative: fleet + per-pool balancers
+node infra/runpod/provision.mjs plan && node infra/runpod/provision.mjs apply
+kubectl apply -f infra/runpod/balancer/k8s-dual-model.yaml
+
+# gateway (Helm values already list the pool proxy Services in AIVO_MODEL_EGRESS_ALLOWLIST)
+AIVO_MODEL_RUNTIME_AIVO_TUTOR_URL=http://aivo-ali-inference-tutor-a.aivo-model-serving.svc.cluster.local:9090
+AIVO_MODEL_RUNTIME_AIVO_REASONER_URL=http://aivo-ali-inference-reasoner-a.aivo-model-serving.svc.cluster.local:9090
+
+# ai-svc
+AIVO_SELF_HOSTED_MODELS=aivo-tutor,aivo-reasoner   # the pools are self-hosted models
+AIVO_FEATURE_DUAL_MODEL_ROUTING=true
+AIVO_DUAL_MODEL_ROLLOUT_STAGE=internal_eval          # then shadow → staff_synthetic → pilot_tenants → percentage → ga
+```
+
+## 4. Verify
+
+```bash
+# registry validity + derived readiness (never asserted)
+cd ml && python -c "import json, aivo_ml.model_registry as r; print(json.dumps(r.validate_model_registry(), indent=1))"
+
+# gateway read model + metrics
+curl -H "x-service-token: $INTERNAL_SERVICE_TOKEN" $GATEWAY/api/model-serving/model-registry
+curl $GATEWAY/metrics | grep aivo_model_registry_readiness
+
+# ai-svc posture + review queue
+curl -H "X-Internal-Auth: $INTERNAL_AI_TOKEN" $AI_SVC/api/ai/routing/status
+curl -H "X-Internal-Auth: $INTERNAL_AI_TOKEN" "$AI_SVC/api/ai/routing/review-queue?tenant_id=<tenant>"
+
+# offline routing evaluation (machine-readable report)
+cd services/ai-svc && python -m ai_svc.routing.evaluation \
+  --corpus tests/fixtures/dual_model_eval_corpus.json --out /tmp/routing-evaluation.json
+
+# gates
+node scripts/ci/check-model-serving-manifests.mjs
+node scripts/ci/check-network-policy-render.mjs
+node scripts/ci/check-no-mock-inference.mjs
+bash scripts/ci/k8s-validate.sh
+```
+
+Watch on the dashboard: default-pool share inside 70–85 % (weighted by traffic),
+escalation rate, review-queue growth, validation stage failures, pool serving
+state vs derived readiness.
+
+## 5. Rollout ladder
+
+| Stage | Who is served by the router | Everyone else |
+| --- | --- | --- |
+| `disabled` | nobody | legacy chain, no decision |
+| `internal_eval` | synthetic evaluation traffic | shadow (decision recorded, never applied) |
+| `shadow` | nobody | shadow |
+| `staff_synthetic` | staff tenants (`AIVO_DUAL_MODEL_STAFF_TENANTS`), synthetic | shadow |
+| `pilot_tenants` | `AIVO_DUAL_MODEL_PILOT_TENANTS` (+ staff) | shadow |
+| `percentage` | stable tenant cohort < `AIVO_DUAL_MODEL_ROLLOUT_PERCENT` | shadow |
+| `ga` | everyone | — |
+
+Advance one rung at a time; each rung is an env change, no deploy.
+
+## 6. Rollback (instant, no deploy)
+
+```bash
+# 1. kill switch — every request returns to the legacy chain immediately
+AIVO_KILL_DUAL_MODEL_ROUTING=1
+# 2. or step the ladder down / disable the flag
+AIVO_DUAL_MODEL_ROLLOUT_STAGE=shadow      # keep recording decisions, serve nothing
+AIVO_FEATURE_DUAL_MODEL_ROUTING=false
+# 3. serving-side: the gateway's model kill switch and binding rollback (ROLLBACK_RUNBOOK.md)
+# 4. data: pnpm --filter @aivo/db db:migrate:down  (0264 exports the review queue + receipt columns first)
+```
+
+Verify: `GET /api/ai/routing/status` shows `killSwitch: true` / stage; the
+`aivo_dual_model_decisions_total{mode="off"}` counter rises; no
+`aivo_dual_model_served_total` increments.
+
+## 7. Alert playbooks
+
+* **DualModelDefaultShareOutOfBand** — compare reason codes on decisions; tune
+  `AIVO_DUAL_MODEL_COMPLEXITY_THRESHOLD` (0.50–0.95) only with evidence; never
+  move a mandatory-advanced task.
+* **DualModelEscalationRateHigh / DualModelFallbackRateHigh** — check pool
+  serving state on the gateway; if a pool is unhealthy engage the kill switch;
+  if validation is failing, hold the rollout stage and read the failing stage.
+* **DualModelPoolUnavailable** — startup-gate step outcomes on the Pods, the
+  gateway's binding for the model, the self-hosted breaker / SLO halt counters.
+* **DualModelReviewQueueGrowing** — work the queue (`review-queue` route);
+  a persistent failing stage is a prompt-family contract or model regression.
+* **DualModelReviewNotDurable** — the database is unreachable; every such
+  request was refused, not served. Restore the database first.
+* **DualModelSafetyEscalations** — the output was never served; investigate the
+  pool / family before advancing the ladder.
+* **DualModelPoolServingBeforeApproval** — a runtime is live for a model whose
+  derived readiness is not approved: engage BOTH kill switches and audit the
+  binding ledger. This must never happen; it is a governance breach.
+
+## 8. Privacy / security posture
+
+* Signals never carry learner identity; receipts and the review queue carry the
+  opaque platform ids only; metrics carry closed labels only.
+* Private reasoning is dropped by the vLLM parser, both runtime adapters and
+  ai-svc; only a token count is recorded.
+* Uploads are validated (MIME allowlist, 8 MiB decoded ceiling, base64 shape,
+  file signature) before any model call.
+* The review queue is tenant-scoped in SQL; rows expire (`expires_at`) and lose
+  their candidate output on expiry (`review_queue.expire_reviews`).
+* The pools have no egress and no dynamic LoRA; the gateway's allowlist and
+  NetworkPolicies were extended for the pool Services only.

@@ -29,6 +29,13 @@ export const AIVO_MODEL_FAMILY = [
   // same binding/receipt discipline as every other id.
   "aivo-math",
   "aivo-code",
+  // Dual-model routing pools (ADR 0024): `aivo-tutor` is the default
+  // tutoring pool, `aivo-reasoner` the advanced reasoning / multimodal /
+  // assessment / verification pool. Each is served as an `approved_stock`
+  // binding of a pinned upstream checkpoint; the two pools are deployed and
+  // scaled independently and neither is ever co-located with the other.
+  "aivo-tutor",
+  "aivo-reasoner",
 ] as const;
 export type AivoModelId = (typeof AIVO_MODEL_FAMILY)[number];
 

@@ -174,8 +174,18 @@ def emit_routing_receipt(
     cost_cents: int,
     cache_hit: bool,
     prompt_version: str | None = None,
+    routing: dict[str, Any] | None = None,
+    served_pool: str | None = None,
+    model_attribution: dict[str, Any] | None = None,
+    validation: dict[str, Any] | None = None,
+    escalation: dict[str, Any] | None = None,
 ) -> str:
-    """Persist + log the receipt; returns the receipt id. Never raises."""
+    """Persist + log the receipt; returns the receipt id. Never raises.
+
+    ADR 0024: ``routing`` / ``served_pool`` / ``model_attribution`` /
+    ``validation`` / ``escalation`` are the dual-model attribution columns
+    (migration 0264) — closed-key, content-free objects the database CHECKs
+    enforce; ``None`` leaves them NULL (the pre-0264 row shape)."""
     receipt_id = str(uuid.uuid4())
     prompt_sha = sha256_hex(system_prompt)
     response_sha = sha256_hex(response_content or "")
@@ -193,9 +203,12 @@ def emit_routing_receipt(
                         "INSERT INTO ai_routing_receipts "
                         "(receipt_id, tenant_id, requested_model, served_model, route, "
                         " prompt_sha256, prompt_version, response_sha256, prompt_tokens, "
-                        " completion_tokens, cost_cents, cache_hit, deployment) "
+                        " completion_tokens, cost_cents, cache_hit, deployment, "
+                        " routing, served_pool, model_attribution, validation, escalation) "
                         "VALUES (:rid, :tenant, :req, :served, CAST(:route AS jsonb), "
-                        " :psha, :pver, :rsha, :pt, :ct, :cost, :cache, :dep)"
+                        " :psha, :pver, :rsha, :pt, :ct, :cost, :cache, :dep, "
+                        " CAST(:routing AS jsonb), :pool, CAST(:attribution AS jsonb), "
+                        " CAST(:validation AS jsonb), CAST(:escalation AS jsonb))"
                     ),
                     {
                         "rid": receipt_id,
@@ -211,6 +224,13 @@ def emit_routing_receipt(
                         "cost": cost_cents,
                         "cache": cache_hit,
                         "dep": deployment,
+                        "routing": json.dumps(routing) if routing is not None else None,
+                        "pool": served_pool,
+                        "attribution": (
+                            json.dumps(model_attribution) if model_attribution is not None else None
+                        ),
+                        "validation": json.dumps(validation) if validation is not None else None,
+                        "escalation": json.dumps(escalation) if escalation is not None else None,
                     },
                 )
             durable = True
@@ -235,6 +255,12 @@ def emit_routing_receipt(
                 "cost_cents": cost_cents,
                 "cache_hit": cache_hit,
                 "deployment": deployment,
+                # ADR 0024 attribution (closed keys, no content).
+                "routing": routing,
+                "served_pool": served_pool,
+                "model_attribution": model_attribution,
+                "validation": validation,
+                "escalation": escalation,
             }
         )
     )
@@ -255,6 +281,69 @@ def emit_routing_receipt(
         },
     )
     return receipt_id
+
+
+def attach_routing_outcome(
+    receipt_id: str | None,
+    *,
+    routing: dict[str, Any],
+    served_pool: str | None,
+    model_attribution: dict[str, Any] | None = None,
+    validation: dict[str, Any] | None = None,
+    escalation: dict[str, Any] | None = None,
+) -> bool:
+    """ADR 0024: complete a receipt the legacy chain emitted with the routing
+    decision that preceded it (a shadow decision, or a fallback after the
+    pools could not serve). Same never-raises posture as ``attach_gate_outcome``."""
+    if not receipt_id:
+        return False
+    payload = {
+        "event": "routing_receipt_routing",
+        "receipt_id": receipt_id,
+        "routing": routing,
+        "served_pool": served_pool,
+        "escalation": escalation,
+    }
+    engine = _engine()
+    if engine is None:
+        logger.info(json.dumps({**payload, "durable": False}))
+        return False
+    try:
+        from sqlalchemy import text as sql_text
+
+        with engine.begin() as conn:
+            result = conn.execute(
+                sql_text(
+                    "UPDATE ai_routing_receipts SET routing = CAST(:routing AS jsonb), "
+                    "served_pool = :pool, model_attribution = CAST(:attribution AS jsonb), "
+                    "validation = CAST(:validation AS jsonb), "
+                    "escalation = CAST(:escalation AS jsonb) WHERE receipt_id = :rid RETURNING 1"
+                ),
+                {
+                    "routing": json.dumps(routing),
+                    "pool": served_pool,
+                    "attribution": (
+                        json.dumps(model_attribution) if model_attribution is not None else None
+                    ),
+                    "validation": json.dumps(validation) if validation is not None else None,
+                    "escalation": json.dumps(escalation) if escalation is not None else None,
+                    "rid": receipt_id,
+                },
+            )
+            durable = result.first() is not None
+    except Exception as exc:
+        logger.error(
+            json.dumps(
+                {
+                    "event": "routing_receipt_routing_persist_failed",
+                    "receipt_id": receipt_id,
+                    "error": type(exc).__name__,
+                }
+            )
+        )
+        durable = False
+    logger.info(json.dumps({**payload, "durable": durable}))
+    return durable
 
 
 def attach_gate_outcome(receipt_id: str | None, quality: dict[str, Any]) -> bool:

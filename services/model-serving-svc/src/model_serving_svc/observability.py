@@ -38,6 +38,12 @@ ALLOWED_METRIC_LABELS: tuple[str, ...] = (
     "gpu_profile",
     # CC-10: the closed SHED_REASONS vocabulary (request_controls.py).
     "shed_reason",
+    # ADR 0024: the serving pool (default-tutoring | advanced-reasoning |
+    # hosted-fallback | deterministic-fallback), the thinking mode a request
+    # ran in, and the registry's DERIVED readiness state — all closed sets.
+    "pool",
+    "thinking_mode",
+    "readiness_status",
 )
 
 #: The metric families the plane exports (names only; values at runtime).
@@ -60,6 +66,12 @@ METRIC_FAMILIES: tuple[str, ...] = (
     "aivo_cost_usd_total",
     "aivo_shadow_comparisons_total",
     "aivo_canary_stage_percent",
+    # ADR 0024: exported by GET /metrics (metrics.py) — the registry's derived
+    # readiness per model, the serving state the readiness plane derives, and
+    # the kill-switch posture. Gauges, never content.
+    "aivo_model_registry_readiness",
+    "aivo_model_serving_state",
+    "aivo_model_kill_switch_engaged",
 )
 
 #: Value/key shapes that indicate a raw identifier leaked into a label.

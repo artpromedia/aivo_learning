@@ -74,6 +74,11 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   planningAssistant: "AIVO_FEATURE_PLANNING_ASSISTANT",
   syllabusAssistant: "AIVO_FEATURE_SYLLABUS_ASSISTANT",
   holidayLearningAssistant: "AIVO_FEATURE_HOLIDAY_LEARNING_ASSISTANT",
+  // ADR 0024: deterministic dual-model routing in ai-svc (default tutoring
+  // pool + advanced reasoning pool). Disabled by default; the staged rollout
+  // is a separate ladder env (AIVO_DUAL_MODEL_ROLLOUT_STAGE) and the kill
+  // switch AIVO_KILL_DUAL_MODEL_ROUTING derives automatically.
+  dualModelRouting: "AIVO_FEATURE_DUAL_MODEL_ROUTING",
   // Personalized Lesson Explainer (ADR 0017): the optional ~90s pre-lesson
   // preview. Kill switch AIVO_KILL_LESSON_EXPLAINERS derives automatically.
   personalizedLessonExplainers: "AIVO_FEATURE_LESSON_EXPLAINERS",
@@ -341,6 +346,11 @@ export function resolveEnterpriseFlags(
     holidayLearningAssistant: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.holidayLearningAssistant,
+      false,
+    ),
+    dualModelRouting: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.dualModelRouting,
       false,
     ),
     personalizedLessonExplainers: readBooleanFromSource(
@@ -888,6 +898,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "The parent_holiday_learning assistant workflow: conversational holiday-plan drafting over the deterministic planner. Approval and activation stay separate authenticated commands, never assistant turns. Requires planningAssistant. OFF → assistant entry absent; the manual break/preferences/preview/approve flow (holidayPlans flag) unchanged; an ACTIVE plan keeps running.",
     surface: "ai",
     riskBand: "medium",
+    defaultValue: false,
+  },
+  dualModelRouting: {
+    key: "dualModelRouting",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.dualModelRouting,
+    label: "Dual-model tutoring routing",
+    description:
+      "ADR 0024: ai-svc routes each learner task deterministically to the default tutoring pool (aivo-tutor) or the advanced reasoning pool (aivo-reasoner) on the self-hosted plane, with educational validation and bounded escalation. OFF (default) → the legacy hosted-cascade chain serves exactly as before. The rollout ladder (AIVO_DUAL_MODEL_ROLLOUT_STAGE: disabled → internal_eval → shadow → staff_synthetic → pilot_tenants → percentage → ga) and the pools' own approval ladder still gate any real serving; the kill switch AIVO_KILL_DUAL_MODEL_ROUTING returns every request to the legacy chain instantly.",
+    surface: "ai",
+    riskBand: "high",
     defaultValue: false,
   },
   personalizedLessonExplainers: {

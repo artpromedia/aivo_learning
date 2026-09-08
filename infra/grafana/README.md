@@ -8,6 +8,7 @@ Three dashboards land in this directory:
 | `role-dashboards.json`         | BFF request rate by surface, therapist write rate, caregiver observation submissions, IEP draft lifecycle transitions, school-dashboard p95, active sessions by role.                                                                    |
 | `model-plane-egress.json`      | CC-09/CC-10 model-plane egress & NetworkPolicy — gateway egress denials (application half), Hubble policy drops and forwarded world egress from plane/gateway pods (network half), NetworkPolicy presence, live conformance job results. Alerts: `infra/prometheus/model-plane-egress-alerts.yaml`; runbook: `docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md` §9. |
 | `baseline-readiness-ops.json`  | ADR 0014 readiness + content-delivery domain — readiness evaluations/blocks by reason, requirement status heatmap, adult submission sync + canonical lag, item/lesson source-mode mix, fallback rates, clone park reasons, waivers, relationship outbox health. Alerts: `infra/prometheus/baseline-readiness-alerts.yaml`; runbook: `docs/runbooks/baseline-readiness-operations.md`. |
+| `dual-model-routing.json`      | ADR 0024 dual-model tutoring routing — decisions by pool/mode/reason, default-pool share vs the 70–85 % band, escalations by cause, the 13-stage educational validation pipeline, latency by pool, reasoning-token counts, human review queue, fallbacks, gateway-derived pool readiness. Alerts: `infra/prometheus/dual-model-routing-alerts.yaml`; runbook: `docs/aivo-model-program/DUAL_MODEL_ROUTING_RUNBOOK.md`. |
 
 ## Import
 

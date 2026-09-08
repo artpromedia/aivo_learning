@@ -5,6 +5,7 @@ static client; no network, no weights)."""
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -52,7 +53,8 @@ def test_committed_registry_validates_clean():
     report = validate_registry(REGISTRY)
     assert report["valid"], report
     assert report["rejectedCandidates"] == []
-    assert len(report["records"]) == 4
+    # 4 bake-off records (CC-29 pairs) + 4 serving-track records (CC-38).
+    assert len(report["records"]) == 8
     # The evidence path is repo-relative, never a host directory.
     assert report["registryDir"] == "ml/acquisition-candidates"
 
@@ -61,10 +63,62 @@ def test_committed_records_are_paired_across_stages():
     records, issues = load_registry(REGISTRY)
     assert issues == []
     for slug, record in records.items():
+        if record.get("pairedCandidate") is None:
+            # CC-38 serving-track records (ADR 0024): post-trained checkpoints
+            # registered for inference, not one half of a base/instruct pair.
+            assert record["servingIntent"]["familyId"] in SERVING_FAMILIES, slug
+            continue
         paired = records[record["pairedCandidate"]]
         assert paired["pairedCandidate"] == slug
         assert paired["trainingStage"] != record["trainingStage"]
         assert paired["architectureFamily"] == record["architectureFamily"]
+
+
+SERVING_FAMILIES = {"aivo-tutor", "aivo-reasoner"}
+SERVING_RECORDS = {
+    "qwen3.5-35b-a3b": ("aivo-tutor", "default-tutoring", "bf16", "qwen3_5_moe"),
+    "qwen3.5-35b-a3b-fp8": ("aivo-tutor", "default-tutoring", "fp8", "qwen3_5_moe"),
+    "qwen3.8-27b": ("aivo-reasoner", "advanced-reasoning", "bf16", "qwen3_5"),
+    "qwen3.8-27b-fp8": ("aivo-reasoner", "advanced-reasoning", "fp8", "qwen3_5"),
+}
+
+
+def test_committed_serving_track_records_are_pinned_unverified_and_unsigned():
+    """CC-38 / ADR 0024: the four dual-model serving candidates are registered
+    with pinned revisions and LFS-pinned weight digests, carry an explicit
+    servingIntent, and assert NOTHING a human has not signed — every one is
+    still metadata_unverified with no snapshot document."""
+    records, issues = load_registry(REGISTRY)
+    assert issues == []
+    for slug, (family, pool, precision, arch) in SERVING_RECORDS.items():
+        record = records[slug]
+        assert record["pairedCandidate"] is None, slug
+        assert record["trainingStage"] == "post_trained", slug
+        assert record["architectureFamily"] == arch, slug
+        assert record["approvalState"] == "metadata_unverified", slug
+        assert record["metadataVerified"] is False, slug
+        assert record["licenseIdentifier"] == "unverified", slug
+        intent = record["servingIntent"]
+        assert intent == {
+            "familyId": family,
+            "pool": pool,
+            "precision": precision,
+            "role": intent["role"],
+            "identityKind": "approved_stock",
+        }, slug
+        assert record["upstreamWeightFormat"] == precision, slug
+        assert re.fullmatch(r"[0-9a-f]{40}", record["revision"]), slug
+        recheck = record["upstreamRecheck"]
+        assert recheck["status"] == "PASS", slug
+        assert recheck["weightsDownloaded"] is False, slug
+        assert recheck["weightFilesDigestPinned"] is True, slug
+        assert recheck["config"]["quantizationConfig"] is (
+            None if precision == "bf16" else recheck["config"]["quantizationConfig"]
+        ), slug
+        if precision == "fp8":
+            assert recheck["config"]["quantizationConfig"]["quantMethod"] == "fp8", slug
+        # nothing signed: no snapshot document exists for any serving record
+        assert load_snapshot_document(slug) is None, slug
 
 
 def test_committed_records_pin_every_weight_shard_from_lfs_metadata():

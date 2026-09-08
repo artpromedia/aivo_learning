@@ -1,0 +1,343 @@
+{
+  "$$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/http_api/dashboard.md",
+  "title": "AIVO Dual-Model Routing",
+  "uid": "aivo-dual-model-routing",
+  "tags": [
+    "aivo",
+    "ai-svc",
+    "model-plane",
+    "adr-0024"
+  ],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "description": "ADR 0024 dual-model tutoring routing: decisions by pool/mode/reason, default-pool share against the 70-85 % operational band, escalations, the 13-stage educational validation pipeline, latency by pool, reasoning-token counts, the human review queue, fallbacks, and the gateway's derived pool readiness. Every label is a closed vocabulary (pool, task_type, outcome, stage, verdict, reason, mode, model_id, readiness_status) - never a tenant, learner, session or model revision. Alerts: infra/prometheus/dual-model-routing-alerts.yaml. Runbook: docs/aivo-model-program/DUAL_MODEL_ROUTING_RUNBOOK.md.",
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Default-pool share of routed decisions (30m)",
+      "description": "Operational target 70-85 % (AIVO_DUAL_MODEL_DEFAULT_SHARE_TARGET). Alert: DualModelDefaultShareOutOfBand. The band is monitored, never enforced by downgrading a mandatory-advanced task.",
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(aivo_dual_model_decisions_total{mode=\"active\",pool=\"default-tutoring\"}[30m])) / sum(rate(aivo_dual_model_decisions_total{mode=\"active\"}[30m]))",
+          "refId": "A",
+          "legendFormat": "share"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Routed requests by outcome (5m)",
+      "description": "served / fallback / review_queued / unavailable. A review_queued is a high-impact task waiting for a human, never a downgrade.",
+      "gridPos": {
+        "h": 5,
+        "w": 9,
+        "x": 6,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "sum by (outcome) (rate(aivo_dual_model_served_total[5m]))",
+          "refId": "A",
+          "legendFormat": "{{outcome}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Kill switch / rollout posture",
+      "description": "Decisions made in mode=off (flag disabled or kill switch). GET /api/ai/routing/status shows the live posture; the flag is AIVO_FEATURE_DUAL_MODEL_ROUTING, the kill switch AIVO_KILL_DUAL_MODEL_ROUTING.",
+      "gridPos": {
+        "h": 5,
+        "w": 9,
+        "x": 15,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "sum(aivo_dual_model_decisions_total{mode=\"off\"}) or vector(0)",
+          "refId": "A",
+          "legendFormat": "off decisions"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Decisions by pool and mode (5m)",
+      "description": "shadow decisions are recorded beside the legacy answer and never applied; active decisions are served by the pools.",
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "expr": "sum by (pool, mode) (rate(aivo_dual_model_decisions_total[5m]))",
+          "refId": "A",
+          "legendFormat": "{{pool}} / {{mode}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Reason codes on advanced-pool decisions (5m)",
+      "description": "The LAST reason code of each decision (closed vocabulary): task_mandatory_advanced, images_present, complexity_above_threshold, repeated_failure, ...",
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 5
+      },
+      "targets": [
+        {
+          "expr": "sum by (reason) (rate(aivo_dual_model_decisions_total{pool=\"advanced-reasoning\"}[5m]))",
+          "refId": "A",
+          "legendFormat": "{{reason}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Escalations by cause (5m)",
+      "description": "Default pool -> advanced pool hops, by the validation stage (or unavailable / malformed_output) that caused them. Alert: DualModelEscalationRateHigh.",
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 5
+      },
+      "targets": [
+        {
+          "expr": "sum by (reason) (rate(aivo_dual_model_escalations_total[5m]))",
+          "refId": "A",
+          "legendFormat": "{{reason}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Validation stage failures (5m)",
+      "description": "The 13-stage educational validation pipeline: schema, curriculum_grounding, deterministic_math, citations, reading_level, age_appropriateness, policy, unsupported_claims, hallucination_indicators, answer_leakage, accessibility, safety_escalation, pii. Alert: DualModelValidationFailureRateHigh / DualModelSafetyEscalations.",
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 12
+      },
+      "targets": [
+        {
+          "expr": "sum by (stage) (rate(aivo_dual_model_validation_stage_total{verdict=\"fail\"}[5m]))",
+          "refId": "A",
+          "legendFormat": "{{stage}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Routed latency p95 by pool (s)",
+      "description": "Per-request latency of the served pool call (routing + validation excluded). Budgets: tutoring 8 s, hints 6 s, reasoning 30 s, visual/document 45 s, assessment generation 60 s.",
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 12
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, pool) (rate(aivo_dual_model_latency_seconds_bucket[5m])))",
+          "refId": "A",
+          "legendFormat": "{{pool}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Private-reasoning tokens counted per pool (5m)",
+      "description": "A COUNT only: the reasoning tokens the advanced pool spent (thinking mode). The reasoning text itself never leaves the runtime layer (adapters drop it; ai-svc re-applies the same redaction).",
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 12
+      },
+      "targets": [
+        {
+          "expr": "sum by (pool) (rate(aivo_dual_model_reasoning_tokens_total[5m]))",
+          "refId": "A",
+          "legendFormat": "{{pool}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Human review queue: items queued (1h)",
+      "description": "High-impact tasks (assessment generation/review, learning-path decisions, IEP adaptations) that failed validation on the advanced pool. durable=false means the row could not be persisted and the request was refused. Alerts: DualModelReviewQueueGrowing, DualModelReviewNotDurable.",
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 19
+      },
+      "targets": [
+        {
+          "expr": "sum by (task_type, durable) (increase(aivo_dual_model_review_queued_total[1h]))",
+          "refId": "A",
+          "legendFormat": "{{task_type}} durable={{durable}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Fallbacks out of the pools (5m)",
+      "description": "Ordinary tasks both pools could not serve; the legacy chain answered (hosted egress). Alert: DualModelFallbackRateHigh.",
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 19
+      },
+      "targets": [
+        {
+          "expr": "sum by (task_type, kind) (rate(aivo_dual_model_fallback_total[5m]))",
+          "refId": "A",
+          "legendFormat": "{{task_type}} / {{kind}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Gateway: pool readiness (derived) and serving state",
+      "description": "model-serving-svc GET /metrics: readiness DERIVED from the acquisition registry + signed ladder (never asserted) and the live serving state from the readiness plane. Alert: DualModelPoolServingBeforeApproval pages when live outruns approval.",
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 19
+      },
+      "targets": [
+        {
+          "expr": "aivo_model_registry_readiness{model_id=~\"aivo-tutor|aivo-reasoner\"} or aivo_model_serving_state{model_id=~\"aivo-tutor|aivo-reasoner\",outcome=\"live\"}",
+          "refId": "A",
+          "legendFormat": "{{model_id}} {{readiness_status}}{{outcome}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

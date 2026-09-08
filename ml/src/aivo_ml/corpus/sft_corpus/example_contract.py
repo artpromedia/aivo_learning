@@ -140,6 +140,13 @@ AIVO_MODEL_FAMILY: tuple[str, ...] = (
     "aivo-vision",
     "aivo-asr",
     "aivo-tts",
+    # Subject specialists (ADR 0023).
+    "aivo-math",
+    "aivo-code",
+    # Dual-model routing pools (ADR 0024, CC-38): the default tutoring pool
+    # and the advanced reasoning / multimodal / assessment pool.
+    "aivo-tutor",
+    "aivo-reasoner",
 )
 
 #: Twin of TUTOR_SUBJECTS (vocabulary.ts).

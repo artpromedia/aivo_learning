@@ -162,7 +162,9 @@ export function scanManifest(name, doc) {
   }
 
   // Inference deployments mount the serving cache read-only.
-  if (kind === "Deployment" && /name:\s*aivo-ali-inference-[ab]\b/.test(doc)) {
+  // Every inference replica: the educore pair (-a/-b) AND the ADR 0024 pool
+  // replicas (-tutor-a/-b, -reasoner-a/-b).
+  if (kind === "Deployment" && /name:\s*aivo-ali-inference-[a-z0-9-]+\b/.test(doc)) {
     for (const m of doc.matchAll(/mountPath:\s*\/models\b[^\n]*/g)) {
       if (!/readOnly:\s*true/.test(m[0])) {
         add("MANIFEST-CACHE-WRITABLE", "/models mounted without readOnly: true");

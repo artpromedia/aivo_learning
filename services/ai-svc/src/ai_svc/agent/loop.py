@@ -13,6 +13,7 @@ the safety gate. Guarantees:
     gets a fallback WITHOUT an LLM call.
   - Every turn emits a decision-trace log record for the audit trail.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -138,9 +139,7 @@ def _gate_action_text(action: AgentAction, req: AgentTurnRequest) -> str | None:
             content_type="tutor_agent_action",
         )
         if not verdict.get("passed", False):
-            failing = [
-                g for g in verdict.get("gates", []) if not g.get("passed", True)
-            ]
+            failing = [g for g in verdict.get("gates", []) if not g.get("passed", True)]
             names = [g.get("gate", "unknown") for g in failing]
             detail = (
                 f"learner-visible text failed the quality gate ({', '.join(names) or 'gate'}); "
@@ -193,7 +192,22 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
     max_tokens = call_max_tokens(req.model_tier, req.token_envelope)
 
     # Lazy import so tests can inject a stand-in gateway module.
+    # ADR 0024: the tier names the task (decision → tutoring turn, teach →
+    # lesson segment, plan → multi-step reasoning); the router picks the
+    # pool, the loop keeps its own reply contract and gate.
+    from ai_svc.routing import signals as routing_signals
     from ai_svc.services.llm_gateway import generate_completion
+
+    routing = routing_signals.for_agent_turn(
+        tutor_key=req.tutor_key,
+        model_tier=req.model_tier,
+        functioning_level=req.functioning_level,
+        delivery_level=req.delivery_level,
+        learner_id=req.learner_id,
+        session_id=req.session_id,
+        roundtrip=req.roundtrip,
+        tool_count=len(req.allowed_tools),
+    )
 
     validation_feedback: str | None = None
     for attempt in (1, 2):
@@ -224,6 +238,7 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
                 model_chain=chain,
                 tenant_id=req.tenant_id,
                 response_format={"type": "json_object"},
+                routing=routing,
             )
         except Exception as exc:  # budget cap, every-model-failed, …
             logger.warning(
@@ -246,9 +261,15 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
         serving = TurnServing(
             mode="aivo_self_hosted" if completion.get("self_hosted") else "hosted_fallback",
             model=str(completion.get("model") or ""),
-            deployment_id=(str(completion["deployment_id"]) if completion.get("deployment_id") else None),
-            artifact_digest=(str(completion["artifact_digest"]) if completion.get("artifact_digest") else None),
-            serving_stage=(str(completion["serving_stage"]) if completion.get("serving_stage") else None),
+            deployment_id=(
+                str(completion["deployment_id"]) if completion.get("deployment_id") else None
+            ),
+            artifact_digest=(
+                str(completion["artifact_digest"]) if completion.get("artifact_digest") else None
+            ),
+            serving_stage=(
+                str(completion["serving_stage"]) if completion.get("serving_stage") else None
+            ),
             prompt_version=prompt_version("agent_turn"),
         )
 

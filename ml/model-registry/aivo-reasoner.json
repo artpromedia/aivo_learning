@@ -1,0 +1,158 @@
+{
+  "schemaVersion": "aivo.model-registry/1",
+  "modelId": "aivo-reasoner",
+  "displayName": "Qwen3.8 27B (advanced reasoning pool)",
+  "pool": "advanced-reasoning",
+  "identityKind": "approved_stock",
+  "upstream": {
+    "provider": "huggingface",
+    "organization": "Qwen",
+    "modelFamily": "Qwen3.8 27B"
+  },
+  "architecture": {
+    "type": "qwen3_5",
+    "className": "Qwen3_5ForConditionalGeneration",
+    "parameterCount": 27781427952,
+    "parameterCountSource": "safetensors metadata at the pinned revision (upstream recheck)",
+    "activeParameterCount": null,
+    "activeParameterDesignation": null,
+    "hiddenSize": 5120,
+    "numHiddenLayers": 64,
+    "numAttentionHeads": 24,
+    "numKeyValueHeads": 4,
+    "vocabSize": 248320,
+    "visionTower": true,
+    "note": "Dense hybrid layout: linear attention with a full-attention layer every fourth layer, 64 layers (config.json at the pinned revision)."
+  },
+  "modalities": [
+    "text",
+    "image",
+    "document"
+  ],
+  "contextWindow": {
+    "maxPositionEmbeddings": 262144,
+    "servingMaxModelLen": 65536,
+    "maxOutputTokens": 4096,
+    "note": "Reasoning and document tasks need longer context than tutoring turns; still bounded far below the model maximum."
+  },
+  "tokenizer": {
+    "className": "Qwen2Tokenizer",
+    "reviewed": true,
+    "chatTemplateLocation": "tokenizer_config.json",
+    "note": "chat_template.jinja is not acquired (runtime file set refuses it); the identical template inside tokenizer_config.json is what the runtime uses (CC-29 finding, re-verified by the CC-38 recheck: chatTemplateIdenticalInBothLocations)."
+  },
+  "processor": {
+    "files": [
+      "preprocessor_config.json",
+      "video_preprocessor_config.json"
+    ],
+    "note": "VLM processor configs are in the runtime accepted file set (RUNTIME_CONFIG_FILES)."
+  },
+  "license": {
+    "upstreamDeclared": "apache-2.0",
+    "licenseFileMatchesCanonicalApache2": true,
+    "copyrightLine": "Copyright 2026 Alibaba Cloud",
+    "reviewed": false,
+    "licenseTextDigest": null,
+    "note": "An upstream declaration approves nothing; `reviewed` flips only when the legal rung of the ladder is signed for the serving variant."
+  },
+  "provenance": {
+    "registryRecords": [
+      "ml/acquisition-candidates/qwen3.8-27b.json",
+      "ml/acquisition-candidates/qwen3.8-27b-fp8.json"
+    ],
+    "approvalLadder": "ml/approvals/qwen3.8-27b/ (absent: nothing signed)",
+    "resolvedAt": "2026-09-08"
+  },
+  "servingVariant": "bf16",
+  "variants": [
+    {
+      "precision": "bf16",
+      "quantization": "bf16",
+      "candidateSlug": "qwen3.8-27b",
+      "modelRef": "hf:Qwen/Qwen3.8-27B",
+      "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+      "pinnedManifestDigest": "sha256:aa6df2c8c523f5f7cf1e3822e91331c8f048996f182568468925b1d7769c8b54",
+      "weightFilesDigestPinned": true,
+      "safetensorsBytes": 55562855904.0,
+      "shards": 18,
+      "weightsDigest": null,
+      "artifactDigest": null,
+      "servingRole": "production-serving-candidate",
+      "readinessStatus": "metadata_unverified",
+      "recheckEvidence": "docs/aivo-model-program/evidence/cc-38/upstream-recheck/qwen3.8-27b.recheck.json"
+    },
+    {
+      "precision": "fp8",
+      "quantization": "fp8",
+      "candidateSlug": "qwen3.8-27b-fp8",
+      "modelRef": "hf:Qwen/Qwen3.8-27B-FP8",
+      "revision": "017b9c7af6b5689d5dd426a76e0bc077eb5ca20a",
+      "pinnedManifestDigest": "sha256:25c1c86b746c47578478a9c828ed365165cd49f81a4e445746a915e5684c13ae",
+      "weightFilesDigestPinned": true,
+      "safetensorsBytes": 30866866928,
+      "shards": 66,
+      "weightsDigest": null,
+      "artifactDigest": null,
+      "servingRole": "parity-reference",
+      "readinessStatus": "metadata_unverified",
+      "recheckEvidence": "docs/aivo-model-program/evidence/cc-38/upstream-recheck/qwen3.8-27b-fp8.recheck.json"
+    }
+  ],
+  "capabilities": [
+    "complex_stem",
+    "multi_step_reasoning",
+    "visual_homework",
+    "document_understanding",
+    "misconception_diagnosis",
+    "assessment_generation",
+    "assessment_review",
+    "learning_path_decision",
+    "iep_adaptation",
+    "verification",
+    "curriculum_question"
+  ],
+  "approvedDeploymentEnvironments": [],
+  "plannedDeploymentEnvironments": [
+    "staging",
+    "production"
+  ],
+  "healthStatus": "unknown",
+  "readinessStatus": "metadata_unverified",
+  "evaluation": {
+    "safetySuiteVersion": "edu-eval/1.0.0",
+    "safetyScorecardId": null,
+    "curriculumSuiteVersion": "edu-eval/1.0.0",
+    "curriculumScorecardId": null,
+    "routingEvaluationSuite": "aivo-routing-eval/1.0.0",
+    "parityGate": "fp8-vs-bf16 educational parity (ADR 0024)",
+    "note": "Scorecard ids are filled by the qualification run against real GPUs; BLOCKED_REAL_ENV here."
+  },
+  "rollbackModel": "aivo-educore",
+  "activationDate": null,
+  "deprecationState": "not_activated",
+  "servingProfile": {
+    "gpuProfiles": [
+      "a100-pcie-80gb",
+      "a100-sxm-80gb"
+    ],
+    "gpuProfileRationale": "~52 GiB of bf16 weights + KV cache for 16 concurrent sequences fits the 80 GB class; the FP8 variant (~29 GiB) is the 48 GB Ada/L40S profile, admitted only after the parity gate.",
+    "quantization": "bf16",
+    "maxModelLen": 65536,
+    "maxNumSeqs": 16,
+    "maxNumBatchedTokens": 16384,
+    "gpuMemoryUtilization": 0.92,
+    "thinkingModes": [
+      "non_thinking",
+      "thinking"
+    ],
+    "defaultThinkingMode": "thinking",
+    "reasoningParser": "qwen3",
+    "colocateWithOtherPool": false,
+    "independentScaling": true,
+    "replicas": {
+      "minimum": 2,
+      "failureDomains": 2
+    }
+  }
+}

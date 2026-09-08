@@ -37,6 +37,11 @@ FAMILY = (
     # actually climbs the ladder — both rows stay honestly never-deployed.
     "aivo-math",
     "aivo-code",
+    # Dual-model tutoring pools (ADR 0024, CC-38). Family membership reserves
+    # the ids and readiness rows; both stay honestly never-deployed until a
+    # signed approval ladder and a verified scorecard exist.
+    "aivo-tutor",
+    "aivo-reasoner",
 )
 
 

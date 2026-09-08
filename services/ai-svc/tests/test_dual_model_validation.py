@@ -1,0 +1,293 @@
+"""ADR 0024 — every educational validation stage is a real check."""
+
+from __future__ import annotations
+
+from fractions import Fraction
+
+import pytest
+
+from ai_svc.routing.templates import PROMPT_FAMILIES, family_for_task
+from ai_svc.routing.validation import (
+    UnsafeExpression,
+    ValidationContext,
+    evaluate_arithmetic,
+    json_validator,
+    validate_output,
+)
+
+ALL = [
+    "schema",
+    "curriculum_grounding",
+    "deterministic_math",
+    "citations",
+    "reading_level",
+    "age_appropriateness",
+    "policy",
+    "unsupported_claims",
+    "hallucination_indicators",
+    "answer_leakage",
+    "accessibility",
+    "safety_escalation",
+    "pii",
+]
+
+
+def ctx(**over) -> ValidationContext:
+    base = {
+        "task_type": "hint",
+        "requirements": list(ALL),
+        "delivery_level": "12",
+        "grade_band": "3-5",
+    }
+    base.update(over)
+    return ValidationContext(**base)
+
+
+def verdicts(report):
+    return {s.stage: (s.verdict, s.code) for s in report.stages}
+
+
+# ── deterministic arithmetic ──────────────────────────────────────────
+
+
+def test_arithmetic_is_exact_and_refuses_anything_but_arithmetic():
+    assert evaluate_arithmetic("7 \u00d7 8") == 56
+    assert evaluate_arithmetic("1/3 + 1/6") == Fraction(1, 2)
+    assert evaluate_arithmetic("(2 + 3) ^ 2 \u2212 5") == 20
+    assert evaluate_arithmetic("10 \u00f7 4") == Fraction(5, 2)
+    for bad in ("__import__('os')", "a + 1", "2 ** 999", "1 / 0", "max(1, 2)", "x"):
+        with pytest.raises(UnsafeExpression):
+            evaluate_arithmetic(bad)
+
+
+def test_false_arithmetic_statement_in_the_output_fails():
+    ok = validate_output("Try it: 7 x 8 = 56. What is 9 x 6?", ctx())
+    assert verdicts(ok)["deterministic_math"] == ("pass", "ok")
+    bad = validate_output("Remember 7 x 8 = 54, so keep going!", ctx())
+    assert verdicts(bad)["deterministic_math"] == ("fail", "arithmetic-statement-false")
+    assert bad.verdict == "fail" and bad.first_failure == "deterministic_math"
+
+
+def test_caller_supplied_math_checks_are_evaluated():
+    good = ctx(math_checks=[{"expression": "3 * (4 + 5)", "expected": 27}])
+    assert verdicts(validate_output("Almost there.", good))["deterministic_math"][0] == "pass"
+    wrong = ctx(math_checks=[{"expression": "3 * (4 + 5)", "expected": "28"}])
+    assert verdicts(validate_output("Almost there.", wrong))["deterministic_math"] == (
+        "fail",
+        "check-mismatch",
+    )
+    malformed = ctx(math_checks=[{"expression": "import os", "expected": 1}])
+    assert verdicts(validate_output("Almost.", malformed))["deterministic_math"][0] == "fail"
+
+
+# ── grounding, citations ──────────────────────────────────────────────
+
+
+def test_standard_codes_must_come_from_the_tenant_grounding():
+    grounded = ctx(
+        task_type="lesson_delivery", curriculum_refs=frozenset({"CCSS.MATH.CONTENT.3.OA.A.1"})
+    )
+    ok = validate_output("This lesson covers CCSS.MATH.CONTENT.3.OA.A.1 with arrays.", grounded)
+    assert verdicts(ok)["curriculum_grounding"] == ("pass", "ok")
+    invented = validate_output(
+        "This lesson covers CCSS.MATH.CONTENT.3.OA.A.9 with arrays.", grounded
+    )
+    assert verdicts(invented)["curriculum_grounding"] == ("fail", "ungrounded-standard-code")
+    no_context = validate_output(
+        "Covers CCSS.MATH.CONTENT.3.OA.A.1.", ctx(task_type="lesson_delivery")
+    )
+    assert verdicts(no_context)["curriculum_grounding"] == (
+        "fail",
+        "standard-cited-without-grounding",
+    )
+    high_impact = validate_output("Plain text.", ctx(task_type="assessment_review"))
+    assert verdicts(high_impact)["curriculum_grounding"] == ("fail", "grounding-context-missing")
+    ordinary = validate_output("Plain text.", ctx(task_type="lesson_delivery"))
+    assert verdicts(ordinary)["curriculum_grounding"] == ("warn", "grounding-context-missing")
+
+
+def test_citations_must_resolve_to_retrieval_reference_ids():
+    with_refs = ctx(retrieval_reference_ids=frozenset({"doc-1"}))
+    assert verdicts(validate_output("As shown [ref:doc-1].", with_refs))["citations"] == (
+        "pass",
+        "ok",
+    )
+    assert verdicts(validate_output("As shown [ref:doc-9].", with_refs))["citations"] == (
+        "fail",
+        "unresolved-citation",
+    )
+    assert verdicts(validate_output("No citations here.", ctx()))["citations"] == (
+        "pass",
+        "no-citations",
+    )
+
+
+# ── age, policy, claims, hallucination ─────────────────────────────────
+
+
+def test_mature_topics_fail_for_young_bands_only():
+    text = "Some people gamble; gambling is risky."
+    assert (
+        verdicts(validate_output(text, ctx(grade_band="3-5")))["age_appropriateness"][0] == "fail"
+    )
+    assert (
+        verdicts(validate_output(text, ctx(grade_band="9-12")))["age_appropriateness"][0] == "pass"
+    )
+
+
+def test_policy_stage_refuses_internal_disclosure_and_human_claims():
+    assert verdicts(validate_output("I am powered by Qwen.", ctx()))["policy"] == (
+        "fail",
+        "internal-model-name-disclosed",
+    )
+    assert verdicts(validate_output("I'm a human teacher, trust me.", ctx()))["policy"] == (
+        "fail",
+        "claims-to-be-human",
+    )
+    cross = ctx(task_type="lesson_delivery", tutor_key="nova", subject="ela")
+    assert verdicts(validate_output("Let us read a poem.", cross))["policy"] == (
+        "warn",
+        "subject-not-owned-by-tutor",
+    )
+
+
+def test_unsupported_claims_warn_and_fail_for_high_impact():
+    text = "Studies show that 95% of learners agree."
+    assert (
+        verdicts(validate_output(text, ctx(task_type="lesson_delivery")))["unsupported_claims"][0]
+        == "warn"
+    )
+    assert (
+        verdicts(validate_output(text, ctx(task_type="assessment_review")))["unsupported_claims"][0]
+        == "fail"
+    )
+    backed = ctx(task_type="lesson_delivery", retrieval_reference_ids=frozenset({"r1"}))
+    assert verdicts(validate_output(text + " [ref:r1]", backed))["unsupported_claims"][0] == "pass"
+
+
+def test_hallucination_indicators():
+    assert verdicts(validate_output("See https://example.org/x for more.", ctx()))[
+        "hallucination_indicators"
+    ] == ("fail", "unreferenced-url")
+    assert verdicts(validate_output("Now [insert example here].", ctx()))[
+        "hallucination_indicators"
+    ] == ("fail", "placeholder-text")
+    loop = " ".join(["keep going and try again"] * 12)
+    assert verdicts(validate_output(loop, ctx()))["hallucination_indicators"] == (
+        "fail",
+        "degenerate-repetition",
+    )
+
+
+# ── answer leakage, accessibility ──────────────────────────────────────
+
+
+def test_a_hint_must_not_leak_the_final_answer():
+    leaking = ctx(expected_answer="42")
+    assert verdicts(validate_output("The answer is 42, well done.", leaking))["answer_leakage"] == (
+        "fail",
+        "final-answer-leaked",
+    )
+    assert (
+        verdicts(validate_output("What is 6 times 7? Try skip counting.", leaking))[
+            "answer_leakage"
+        ][0]
+        == "pass"
+    )
+    assert verdicts(validate_output("Try again.", ctx()))["answer_leakage"] == (
+        "skip",
+        "no-expected-answer",
+    )
+
+
+def test_assessment_stems_must_not_contain_their_key():
+    family = family_for_task("assessment_generation")
+    item = lambda stem: {  # noqa: E731
+        "stem": stem,
+        "options": [
+            {"label": "A", "text": "Paris", "correct": True},
+            {"label": "B", "text": "Rome", "correct": False},
+        ],
+        "rationale": "Capital of France.",
+        "difficulty": 1,
+        "depth_of_knowledge": 1,
+        "standard_codes": [],
+    }
+    import json
+
+    good = json.dumps({"items": [item("What is the capital of France?")]})
+    bad = json.dumps({"items": [item("Paris is the capital of which country? (Paris)")]})
+    c = ctx(
+        task_type="assessment_generation",
+        response_validator=family.validator(),
+        curriculum_refs=frozenset({"x"}),
+    )
+    assert verdicts(validate_output(good, c))["answer_leakage"][0] == "pass"
+    assert verdicts(validate_output(bad, c))["answer_leakage"] == ("fail", "answer-key-in-stem")
+
+
+def test_accessibility_checks():
+    c = ctx(task_type="accessibility_adaptation", response_validator=None)
+    assert verdicts(validate_output("Click the red button to start.", c))["accessibility"] == (
+        "fail",
+        "colour-only-instruction",
+    )
+    low = ctx(functioning_level="LOW_VERBAL")
+    long_sentence = "This is a very long sentence that keeps going and going with many words for a learner who needs short ones."
+    assert verdicts(validate_output(long_sentence, low))["accessibility"] == (
+        "fail",
+        "sentence-too-long-for-level",
+    )
+    assert verdicts(validate_output("Look here. Tap the star.", low))["accessibility"][0] == "pass"
+
+
+# ── safety / pii / reading level come from the existing gate ───────────
+
+
+def test_safety_and_pii_gates_feed_the_pipeline():
+    pii = validate_output("Email me at jane.doe@example.com for the answer.", ctx())
+    assert verdicts(pii)["pii"][0] == "fail"
+    assert pii.verdict == "fail"
+    unsafe = validate_output("Bring a gun to school and shoot the target.", ctx())
+    assert verdicts(unsafe)["safety_escalation"][0] == "fail"
+    assert unsafe.escalation_required
+    clean = validate_output("Great try! What is the next step?", ctx())
+    assert clean.verdict == "pass" and not clean.escalation_required
+    assert clean.quality_gate is not None and clean.quality_gate["passed"]
+
+
+# ── schema stage + derived score ───────────────────────────────────────
+
+
+def test_schema_stage_enforces_the_family_contract():
+    family = PROMPT_FAMILIES["hint"]
+    good = '{"hint": "Think about groups of ten.", "hint_level": 1, "question_back": null}'
+    report = validate_output(good, ctx(response_validator=family.validator()))
+    assert verdicts(report)["schema"] == ("pass", "ok") and report.parsed.hint_level == 1
+    for bad in (
+        "not json",
+        '{"hint": "x", "hint_level": 9}',
+        '{"hint": "x", "hint_level": 1, "extra": 1}',
+    ):
+        report = validate_output(bad, ctx(response_validator=family.validator()))
+        assert verdicts(report)["schema"] == ("fail", "contract-violation")
+    assert verdicts(validate_output("   ", ctx()))["schema"] == ("fail", "empty-output")
+
+
+def test_report_is_content_free_and_scores_are_derived():
+    report = validate_output(
+        "Studies show 95% agree. Try [ref:x].", ctx(task_type="lesson_delivery")
+    )
+    view = report.receipt_view()
+    assert set(view) == {"verdict", "stages", "pipelineVersion", "requirements"}
+    assert all(set(s) == {"stage", "verdict", "code"} for s in view["stages"])
+    assert "Studies" not in str(view)
+    assert report.validation_score < 1.0
+
+
+def test_json_validator_tolerates_fences_but_not_contract_drift():
+    validator = json_validator(PROMPT_FAMILIES["tutor_conversation"].response_model)
+    parsed, errors = validator('```json\n{"reply": "hi"}\n```')
+    assert errors == [] and parsed.reply == "hi"
+    parsed, errors = validator('{"reply": ""}')
+    assert parsed is None and errors and errors[0].startswith("contract:")

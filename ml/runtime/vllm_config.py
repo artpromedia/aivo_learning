@@ -62,6 +62,16 @@ _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 #: Loopback only: the reverse proxy is the sole ingress.
 LOOPBACK_HOSTS: tuple[str, ...] = ("127.0.0.1", "localhost", "::1")
 
+#: ADR 0024 — the closed set of weight quantizations a pool may serve. FP8 is
+#: the preferred serving precision once parity with bf16 is demonstrated on
+#: the curriculum evaluation suite; anything else is a reviewed change here.
+ALLOWED_QUANTIZATIONS: tuple[str, ...] = ("", "fp8")
+
+#: ADR 0024 — the closed set of reasoning parsers. A parser makes vLLM split
+#: private reasoning (``reasoning_content``) from the visible answer so the
+#: adapters can DROP it structurally; ``qwen3`` covers both registered pools.
+ALLOWED_REASONING_PARSERS: tuple[str, ...] = ("", "qwen3")
+
 
 @dataclass(frozen=True)
 class PreloadedAdapter:
@@ -101,6 +111,15 @@ class VllmRuntimeConfig:
     #: Vision is opt-in per deployment; multimodal limits ride with it.
     vision_enabled: bool = False
     limit_mm_per_prompt_image: int = 4
+    #: ADR 0024 — pool serving precision ("" = the checkpoint's native dtype,
+    #: "fp8" = the official FP8 checkpoint / FP8 weight quantization) and the
+    #: reasoning parser that separates private reasoning from the answer.
+    quantization: str = ""
+    reasoning_parser: str = ""
+    #: One process per GPU is the posture (independent replicas are separate
+    #: Pods); a value above 1 is only for a single model that cannot fit one
+    #: card and is refused for the registered pools (pool_profiles.py).
+    tensor_parallel_size: int = 1
     extra_args: tuple[str, ...] = field(default_factory=tuple)
     #: CC-35 — version attribution on every response. When a runtime bundle
     #: is served, the bundle digest, model id/version and deployment id are
@@ -146,6 +165,12 @@ class VllmRuntimeConfig:
         ]
         if self.vision_enabled:
             args += ["--limit-mm-per-prompt", f"image={self.limit_mm_per_prompt_image}"]
+        if self.quantization:
+            args += ["--quantization", self.quantization]
+        if self.reasoning_parser:
+            args += ["--reasoning-parser", self.reasoning_parser]
+        if self.tensor_parallel_size > 1:
+            args += ["--tensor-parallel-size", str(self.tensor_parallel_size)]
         for adapter in self.preloaded_adapters:
             args += ["--lora-modules", f"{adapter.name}={adapter.path}"]
         args += list(self.extra_args)
@@ -248,6 +273,14 @@ def validate_runtime_config(
     for adapter in config.preloaded_adapters:
         issues.extend(adapter.validate())
 
+    # ADR 0024: closed serving-precision / reasoning-parser vocabularies.
+    if config.quantization not in ALLOWED_QUANTIZATIONS:
+        issues.append(f"quantization-not-allowed:{config.quantization!r}")
+    if config.reasoning_parser not in ALLOWED_REASONING_PARSERS:
+        issues.append(f"reasoning-parser-not-allowed:{config.reasoning_parser!r}")
+    if config.tensor_parallel_size < 1:
+        issues.append(f"tensor-parallel-size-invalid:{config.tensor_parallel_size}")
+
     # CC-35: a served bundle is digest-pinned and attributable on every response.
     if config.bundle_digest and not _DIGEST_RE.match(config.bundle_digest):
         issues.append("bundle-digest-invalid: a served bundle must be digest-pinned")
@@ -304,6 +337,10 @@ def runtime_posture_report(
             "maxNumSeqs": config.max_num_seqs,
             "maxOutputTokens": config.max_output_tokens,
         },
+        # ADR 0024: serving precision and the reasoning parser the pool runs.
+        "quantization": config.quantization or None,
+        "reasoningParser": config.reasoning_parser or None,
+        "tensorParallelSize": config.tensor_parallel_size,
         "apiKeyIsSoleControl": API_KEY_IS_SOLE_CONTROL,
         # CC-35: the bundle the replica serves and the attribution it stamps.
         "modelId": config.model_id or None,

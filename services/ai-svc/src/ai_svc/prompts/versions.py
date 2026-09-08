@@ -39,6 +39,20 @@ PROMPT_VERSIONS: dict[str, str] = {
     # (POST /api/ai/iep-agent/turn). Citation discipline, refusal
     # vocabulary, and audience rules for @aivo/iep-contracts ModelTurnResult.
     "iep_agent_turn": "iep-agent-turn/2026-08-13.1",
+    # routing/templates.py — ADR 0024 dual-model prompt families. Each family
+    # is a versioned response CONTRACT (the same pydantic model is the
+    # runtime's structured-output schema and the schema validation stage);
+    # bump a family whenever its instructions or its model change.
+    "dual_model.tutor_conversation": "dual-model/tutor-conversation/2026-09-08.1",
+    "dual_model.lesson_delivery": "dual-model/lesson-delivery/2026-09-08.1",
+    "dual_model.hint": "dual-model/hint/2026-09-08.1",
+    "dual_model.misconception_diagnosis": "dual-model/misconception-diagnosis/2026-09-08.1",
+    "dual_model.practice_generation": "dual-model/practice-generation/2026-09-08.1",
+    "dual_model.assessment_item_generation": "dual-model/assessment-item-generation/2026-09-08.1",
+    "dual_model.assessment_review": "dual-model/assessment-review/2026-09-08.1",
+    "dual_model.visual_homework": "dual-model/visual-homework/2026-09-08.1",
+    "dual_model.document_understanding": "dual-model/document-understanding/2026-09-08.1",
+    "dual_model.learning_path_proposal": "dual-model/learning-path-proposal/2026-09-08.1",
 }
 
 
