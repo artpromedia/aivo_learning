@@ -114,6 +114,7 @@ import { GuardianProgress } from "@mobile/screens/GuardianProgress";
 import { LearnerWork } from "@mobile/screens/LearnerWork";
 import { Billing } from "@mobile/screens/Billing";
 import { ParentFocus } from "@mobile/screens/ParentFocus";
+import { FocusDeviceSetup } from "@mobile/screens/FocusDeviceSetup";
 import { FocusBlockedCard } from "@mobile/components/FocusSessionChrome";
 import { ChangePassword } from "@mobile/screens/ChangePassword";
 import { Settings } from "@mobile/screens/Settings";
@@ -181,7 +182,7 @@ function ScreenBody({ screen, children }: { screen: string; children: React.Reac
 /** Learner app · header + card-driven nav on phone; left nav rail + capped 2-col on tablet.
  *  Background and chrome re-theme by age tier (Soft Meadow / Study Treehouse / Focus Studio). */
 function LearnerApp({ tablet }: { tablet: boolean }) {
-  const { screen, currentUser } = useApp();
+  const { screen, currentUser, setScreen } = useApp();
   const { theme, setPresentationMode } = useLearnerProfile();
   // Aivo redesign W1 §6: nav placement comes from the SHARED presentation
   // contract driven by the REAL learner profile (same read as the web
@@ -233,6 +234,14 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     // trails; every learner entry point (registry, header link, deep links
     // via routeParity "settings"/"setup") lands here.
     case "setup": body = <LearnerSetup tablet={tablet} />; break;
+    // FOCUS device setup (design 1d D01): an authorized adult pairs THIS
+    // learner device with the code from the parent's Focus Center. Renderable
+    // under the learner shell because setup happens ON the learner's device —
+    // the pairing code + the parent's confirmation on their own device is the
+    // authorization (never a parent password here).
+    case "focus-device-setup":
+      body = focusReleaseEnabled() ? <FocusDeviceSetup onDone={() => setScreen("home")} /> : <TodayGate tablet={tablet} />;
+      break;
     case "settings": body = <Settings tablet={tablet} />; break;
     case "special-needs": body = <SpecialNeeds tablet={tablet} />; break;
     case "surfaces": body = <LearnerSurfaces tablet={tablet} />; break;
@@ -456,6 +465,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     // sell. (Falling through here lands on the shell's unknown-screen branch -
     // the same honest surface any out-of-scope screen id gets.)
     focusReleaseEnabled() && (role === "parent" || role === "caregiver") && screen === "parent-focus" ? <ParentFocus tablet={tablet} /> :
+    focusReleaseEnabled() && screen === "focus-device-setup" ? <FocusDeviceSetup onDone={() => setScreen("settings")} /> :
     screen === "change-password" ? <ChangePassword tablet={tablet} /> :
     screen === "settings" ? <Settings tablet={tablet} /> :
     screen === "messages" ? <Messages /> :

@@ -108,7 +108,8 @@ export interface FocusBlockedEvent {
   at: number;
 }
 
-export type FocusPairOutcome = "paired" | "denied" | "network" | "invalid";
+export type { FocusPairOutcome, FocusPairResultView } from "./deviceSetupModel.ts";
+import type { FocusPairResultView } from "./deviceSetupModel.ts";
 
 export interface FocusAgentContextValue {
   /** Device credentials present (Pad-enrolled or BYOD-paired). */
@@ -116,8 +117,12 @@ export interface FocusAgentContextValue {
   deviceId: string | null;
   /** Latest honest capability self-report (null before first build). */
   capabilityReport: FocusCapabilityReport | null;
-  /** Redeem a pairing code → device identity (BYOD). */
-  pairDevice(code: string): Promise<FocusPairOutcome>;
+  /**
+   * Redeem a pairing code → device identity (BYOD). The learner first name
+   * (never more) rides along for the setup flow's "is this the right
+   * learner?" confirmation (audit F02).
+   */
+  pairDevice(code: string): Promise<FocusPairResultView>;
   /** Manual sync (also runs on mount/foreground/after session ops). */
   sync(): Promise<void>;
   /**
@@ -198,7 +203,7 @@ const DEFAULT_AGENT: FocusAgentContextValue = {
   enrolled: false,
   deviceId: null,
   capabilityReport: null,
-  pairDevice: async () => "network",
+  pairDevice: async () => ({ outcome: "network", learnerFirstName: null }),
   sync: noopAsync,
   emergencyRelease: async () => ({
     settled: false,
@@ -829,18 +834,19 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
   /* --------------------------- public API -------------------------- */
 
   const pairDevice = React.useCallback(
-    async (code: string): Promise<FocusPairOutcome> => {
+    async (code: string): Promise<FocusPairResultView> => {
       try {
         // Only real device surfaces can pair (the contract's PAIRABLE
         // vocabulary); web preview honestly cannot hold an identity.
         const platform =
           Platform.OS === "android" ? ("android" as const) : Platform.OS === "ios" ? ("ios" as const) : null;
-        if (!platform) return "invalid";
+        if (!platform) return { outcome: "invalid", learnerFirstName: null };
         const installationId = await loadOrCreateInstallationId();
-        if (!installationId) return "invalid"; // no secure storage → no identity to hold
+        // No secure storage → no identity to hold.
+        if (!installationId) return { outcome: "invalid", learnerFirstName: null };
         const report = await buildReport();
         const res = await api.pairDevice({ code, installationId, platform, capabilityReport: report });
-        if (!res.ok) return res.reason;
+        if (!res.ok) return { outcome: res.reason, learnerFirstName: null };
         // Fresh mint stores the new token; a re-attach round-trips the
         // existing credentials (the server preserved them) — saving is
         // idempotent either way.
@@ -848,9 +854,9 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
         credsRef.current = res.credentials;
         setCreds(res.credentials);
         await sync();
-        return "paired";
+        return { outcome: "paired", learnerFirstName: res.learnerFirstName };
       } catch {
-        return "network";
+        return { outcome: "network", learnerFirstName: null };
       }
     },
     [api, buildReport, sync],

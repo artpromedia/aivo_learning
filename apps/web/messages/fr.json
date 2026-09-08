@@ -5936,6 +5936,81 @@
         "identityRelease": "Les sessions sont déverrouillées avec la connexion de l'adulte lui-même ou un code de récupération à usage unique — il n'existe pas de code maître partagé.",
         "honestTiers": "Chaque étiquette de protection reflète une capacité réelle et testée de l'appareil. « Appareil verrouillé » n'apparaît que lorsque l'appareil lui-même a vérifié le verrouillage.",
         "noContentChange": "Focus ne change jamais les tuteurs, les matières, les minutes d'apprentissage ni quoi que ce soit d'autre du plan d'apprentissage."
+      },
+      "deviceSetup": {
+        "title": "Configurer Focus sur cet appareil",
+        "subtitle": "Saisissez le code du Centre Focus de l'adulte pour connecter cet appareil.",
+        "codeLabel": "Code de configuration",
+        "codePlaceholder": "ABC123",
+        "codeContinue": "Connecter cet appareil",
+        "connecting": "Connexion…",
+        "error": {
+          "invalidCode": "Ce code n'a pas fonctionné. Vérifiez-le et saisissez-le à nouveau.",
+          "denied": "Ce code ne peut pas être utilisé. Demandez-en un nouveau à l'adulte.",
+          "offline": "Impossible de joindre AIVO.",
+          "retrySame": "Vérifiez votre connexion et réessayez le même code."
+        },
+        "waiting": {
+          "title": "Est-ce l'appareil de {learner} ?",
+          "titleNoName": "Confirmer cet appareil",
+          "body": "L'adulte confirmera cet appareil depuis le sien. Une fois fait, vous pourrez configurer la protection.",
+          "continue": "Continuer"
+        },
+        "protection": {
+          "title": "Tester la protection Focus",
+          "bodyAndroid": "Nous allons activer Focus un instant puis le désactiver, pour montrer que ça marche.",
+          "bodyAndroidManaged": "Nous allons verrouiller cet appareil géré un instant puis le déverrouiller, pour montrer que Focus fonctionne.",
+          "bodyIos": "Donnez l'autorisation à AIVO, choisissez ce qu'il faut mettre en pause pendant les leçons, puis lancez une vérification rapide.",
+          "continue": "Continuer",
+          "skip": "Plus tard",
+          "testCta": "Lancer la vérification",
+          "testAgainCta": "Relancer la vérification",
+          "testing": "Vérification…",
+          "moduleAbsent": "Cet appareil peut garder la leçon au premier plan dans AIVO. La protection complète de l'appareil nécessite l'app AIVO sur un téléphone ou une tablette.",
+          "pad": {
+            "title": "AIVO Pad — protection intégrée",
+            "body": "Ceci est un AIVO Pad géré. Sa protection Focus est définie par l'inscription — rien à activer ici."
+          },
+          "ios": {
+            "authorize": {
+              "title": "Autoriser AIVO",
+              "body": "iOS demande à un adulte d'autoriser AIVO à mettre des apps en pause pendant les leçons.",
+              "childCta": "Autoriser (un parent approuve)",
+              "individualCta": "Autoriser sur cet appareil",
+              "working": "En attente d'iOS…",
+              "authorized": "Autorisation accordée ✓",
+              "denied": "Autorisation refusée. Un adulte peut l'accorder dans Réglages iOS.",
+              "restricted": "Temps d'écran est restreint sur cet appareil, AIVO ne peut donc pas configurer le blocage ici.",
+              "failed": "Cela ne s'est pas terminé. Veuillez réessayer."
+            },
+            "picker": {
+              "cta": "Choisir les apps et sites à mettre en pause",
+              "working": "Ouverture…",
+              "counts": "En pause : {apps} apps · {categories} catégories · {websites} sites",
+              "none": "Rien de choisi pour l'instant."
+            },
+            "testCta": "Lancer la vérification du blocage"
+          },
+          "result": {
+            "passed": "Focus s'est activé et désactivé proprement ✓",
+            "iosPassed": "Le blocage s'est activé et désactivé proprement ✓",
+            "cancelled": "Pas maintenant — Focus n'a pas été activé. Vous pourrez faire la vérification quand vous serez prêt.",
+            "engageFailed": "Focus n'a pas pu s'activer sur cet appareil. Il peut tout de même garder la leçon au premier plan dans AIVO.",
+            "releaseFailed": "Focus s'est activé mais ne s'est pas désactivé proprement. Relancez la vérification avant de l'utiliser.",
+            "ios": {
+              "readback": "iOS n'a pas confirmé l'activation du blocage. Veuillez réessayer.",
+              "schedule": "iOS n'a pas pu programmer la minuterie de sécurité. Veuillez réessayer.",
+              "extension": "Nous n'avons pas pu confirmer la réponse de l'assistant en arrière-plan. Veuillez réessayer.",
+              "clear": "Le blocage s'est activé mais ne s'est pas désactivé proprement. Réessayez avant de l'utiliser.",
+              "unknown": "La vérification ne s'est pas terminée. Veuillez réessayer."
+            }
+          }
+        },
+        "ready": {
+          "title": "Cet appareil est prêt",
+          "body": "Focus est configuré. Pendant les leçons, AIVO gardera cet appareil concentré.",
+          "done": "Terminé"
+        }
       }
     },
     "classwork": {
@@ -17918,7 +17993,8 @@
         "secureBold": "Connexion sécurisée assurée par AIVO.",
         "secureRest": " Vos informations sont chiffrées et toujours protégées.",
         "persistenceCleared": "Nous avons réinitialisé la connexion enregistrée sur cet appareil. Votre compte est en sécurité — reconnectez-vous.",
-        "signingOut": "Déconnexion…"
+        "signingOut": "Déconnexion…",
+        "focusDeviceSetupLink": "Configurer l'appareil d'un apprenant"
       },
       "specialNeeds": {
         "saveError": "Impossible d'enregistrer cette tentative de soutien.",
@@ -18074,7 +18150,9 @@
           "requestFailed": "Impossible d'envoyer la demande de suppression.",
           "cancelFailed": "Impossible d'annuler la demande de suppression.",
           "openSettings": "Demander la suppression du compte dans Réglages"
-        }
+        },
+        "focusDeviceSetupTitle": "Configurer cet appareil",
+        "focusDeviceSetupSub": "Associez cet appareil à un apprenant et testez sa protection Focus"
       },
       "play": {
         "quests": "Quêtes",

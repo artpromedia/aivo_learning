@@ -5936,6 +5936,81 @@
         "identityRelease": "Sitzungen werden mit der eigenen Anmeldung eines Erwachsenen oder einem Einmal-Wiederherstellungscode freigegeben — es gibt keinen geteilten Master-Code.",
         "honestTiers": "Jedes Schutz-Label spiegelt eine echte, getestete Gerätefähigkeit wider. „Gerät gesperrt“ erscheint nur, wenn das Gerät selbst die Sperre verifiziert hat.",
         "noContentChange": "Focus ändert nie Tutoren, Fächer, Lernminuten oder irgendetwas anderes am Lernplan."
+      },
+      "deviceSetup": {
+        "title": "Fokus auf diesem Gerät einrichten",
+        "subtitle": "Gib den Code aus dem Fokus-Center des Erwachsenen ein, um dieses Gerät zu verbinden.",
+        "codeLabel": "Einrichtungscode",
+        "codePlaceholder": "ABC123",
+        "codeContinue": "Dieses Gerät verbinden",
+        "connecting": "Verbinden…",
+        "error": {
+          "invalidCode": "Dieser Code hat nicht funktioniert. Bitte prüfen und erneut eingeben.",
+          "denied": "Dieser Code kann nicht verwendet werden. Bitte den Erwachsenen um einen neuen.",
+          "offline": "AIVO war nicht erreichbar.",
+          "retrySame": "Prüfe deine Verbindung und versuche denselben Code erneut."
+        },
+        "waiting": {
+          "title": "Ist das das Gerät von {learner}?",
+          "titleNoName": "Dieses Gerät bestätigen",
+          "body": "Der Erwachsene bestätigt dieses Gerät auf seinem eigenen Gerät. Danach kannst du den Schutz einrichten.",
+          "continue": "Weiter"
+        },
+        "protection": {
+          "title": "Fokus-Schutz testen",
+          "bodyAndroid": "Wir schalten Fokus kurz ein und gleich wieder aus, damit du siehst, dass er funktioniert.",
+          "bodyAndroidManaged": "Wir sperren dieses verwaltete Gerät kurz und entsperren es wieder, damit du siehst, dass Fokus funktioniert.",
+          "bodyIos": "Gib AIVO die Erlaubnis, wähle aus, was während der Lektionen pausiert wird, und führe eine kurze Prüfung durch.",
+          "continue": "Weiter",
+          "skip": "Später",
+          "testCta": "Prüfung starten",
+          "testAgainCta": "Erneut prüfen",
+          "testing": "Prüfe…",
+          "moduleAbsent": "Dieses Gerät kann die Lektion innerhalb von AIVO im Fokus halten. Vollständiger Geräteschutz braucht die AIVO-App auf einem Smartphone oder Tablet.",
+          "pad": {
+            "title": "AIVO Pad — Schutz integriert",
+            "body": "Dies ist ein verwaltetes AIVO Pad. Sein Fokus-Schutz wird durch die Registrierung festgelegt — hier gibt es nichts zu aktivieren."
+          },
+          "ios": {
+            "authorize": {
+              "title": "AIVO die Erlaubnis geben",
+              "body": "iOS bittet einen Erwachsenen, AIVO zu erlauben, Apps während der Lektionen zu pausieren.",
+              "childCta": "Erlauben (ein Elternteil bestätigt)",
+              "individualCta": "Auf diesem Gerät erlauben",
+              "working": "Warte auf iOS…",
+              "authorized": "Erlaubnis erteilt ✓",
+              "denied": "Erlaubnis wurde abgelehnt. Ein Erwachsener kann sie in den iOS-Einstellungen erteilen.",
+              "restricted": "Bildschirmzeit ist auf diesem Gerät eingeschränkt, daher kann AIVO hier keine Sperrung einrichten.",
+              "failed": "Das wurde nicht abgeschlossen. Bitte erneut versuchen."
+            },
+            "picker": {
+              "cta": "Apps & Websites zum Pausieren wählen",
+              "working": "Öffne…",
+              "counts": "Pausiert: {apps} Apps · {categories} Kategorien · {websites} Websites",
+              "none": "Noch nichts gewählt."
+            },
+            "testCta": "Schild-Prüfung starten"
+          },
+          "result": {
+            "passed": "Fokus wurde sauber ein- und ausgeschaltet ✓",
+            "iosPassed": "Die Sperrung wurde sauber ein- und ausgeschaltet ✓",
+            "cancelled": "Nicht jetzt — Fokus wurde nicht eingeschaltet. Du kannst die Prüfung machen, wenn du bereit bist.",
+            "engageFailed": "Fokus konnte auf diesem Gerät nicht eingeschaltet werden. Es kann die Lektion trotzdem in AIVO im Fokus halten.",
+            "releaseFailed": "Fokus wurde eingeschaltet, ließ sich aber nicht sauber wieder ausschalten. Bitte die Prüfung erneut machen, bevor du es nutzt.",
+            "ios": {
+              "readback": "iOS hat nicht bestätigt, dass die Sperrung aktiv wurde. Bitte erneut versuchen.",
+              "schedule": "iOS konnte den Sicherheits-Timer nicht planen. Bitte erneut versuchen.",
+              "extension": "Wir konnten die Antwort des Hintergrund-Helfers nicht bestätigen. Bitte erneut versuchen.",
+              "clear": "Die Sperrung wurde aktiv, ließ sich aber nicht sauber ausschalten. Bitte vor dem Nutzen erneut versuchen.",
+              "unknown": "Die Prüfung wurde nicht abgeschlossen. Bitte erneut versuchen."
+            }
+          }
+        },
+        "ready": {
+          "title": "Dieses Gerät ist bereit",
+          "body": "Fokus ist eingerichtet. Während der Lektionen hält AIVO dieses Gerät bei der Sache.",
+          "done": "Fertig"
+        }
       }
     },
     "classwork": {
@@ -17918,7 +17993,8 @@
         "secureBold": "Sichere Anmeldung, unterstützt von AIVO.",
         "secureRest": " Deine Daten sind verschlüsselt und stets geschützt.",
         "persistenceCleared": "Wir haben die gespeicherte Anmeldung auf diesem Gerät zurückgesetzt. Dein Konto ist sicher — melde dich einfach neu an.",
-        "signingOut": "Abmeldung läuft…"
+        "signingOut": "Abmeldung läuft…",
+        "focusDeviceSetupLink": "Gerät eines Lernenden einrichten"
       },
       "specialNeeds": {
         "saveError": "Dieser Unterstützungsversuch konnte nicht gespeichert werden.",
@@ -18074,7 +18150,9 @@
           "requestFailed": "Löschanfrage konnte nicht gesendet werden.",
           "cancelFailed": "Löschanfrage konnte nicht storniert werden.",
           "openSettings": "Kontolöschung in den Einstellungen beantragen"
-        }
+        },
+        "focusDeviceSetupTitle": "Dieses Gerät einrichten",
+        "focusDeviceSetupSub": "Dieses Gerät mit einem Lernenden koppeln und den Fokus-Schutz testen"
       },
       "play": {
         "quests": "Aufgaben",
