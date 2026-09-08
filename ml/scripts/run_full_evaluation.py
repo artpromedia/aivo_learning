@@ -27,6 +27,11 @@ Subcommands (exit 0 = done, 1 = refused / FAIL / HOLD, 2 = usage or BLOCKED_REAL
   scan            --scorecard PATH          the privacy scanner over a written scorecard
                   [--forbidden-file PATH]
 
+Every manifest and preflight binds the code sha: ``git rev-parse HEAD`` on a
+checkout, or ``AIVO_EVAL_CODE_SHA=<40-hex commit>`` where the tree is a plain
+archive (the qualification Pod runs from one). Without either the runner
+refuses and names the remedy — it never binds ``unknown``.
+
 HONESTY BOX
   * ``--mode qualification`` is the only mode whose scorecard could ever
     reach PASS, and it needs: a signed receipt verifiable HERE (the training
