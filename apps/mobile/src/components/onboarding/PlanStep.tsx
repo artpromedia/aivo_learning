@@ -372,7 +372,7 @@ export function PlanStep({
         <Text style={s.title}>{tb("planActive", { plan: activeName })}</Text>
         {lp?.priceLabel ? <Text style={s.sub}>{lp.priceLabel}</Text> : null}
         <View style={{ marginTop: 18 }}>
-          <GradientButton label={tp("freeDoneCta")} onPress={() => onDone({ freeChosen: false })} />
+          <GradientButton label={tp("freeDoneCta")} onPress={() => onDone({ freeChosen: false })} testID="onboarding-plan-continue-assessment" />
         </View>
       </View>
     );
@@ -403,7 +403,7 @@ export function PlanStep({
           ))}
         </View>
         <View style={{ marginTop: 18 }}>
-          <GradientButton label={tp("freeDoneCta")} onPress={() => onDone({ freeChosen: true })} />
+          <GradientButton label={tp("freeDoneCta")} onPress={() => onDone({ freeChosen: true })} testID="onboarding-plan-continue-assessment" />
         </View>
       </View>
     );
@@ -465,6 +465,7 @@ export function PlanStep({
                     accessibilityRole="radio"
                     accessibilityState={{ selected: on, checked: on }}
                     style={[s.plan, on && s.planOn]}
+                    testID={`onboarding-plan-${p.id}`}
                   >
                     <View style={s.planHead}>
                       <Text style={s.planName}>{p.name}</Text>
@@ -503,6 +504,7 @@ export function PlanStep({
                 <GradientButton
                   label={busy ? tp("freeActivating") : tp("freeCta")}
                   onPress={busy ? undefined : continueFree}
+                  testID="onboarding-plan-free-continue"
                 />
               </View>
             ) : null}
