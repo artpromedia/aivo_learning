@@ -24,7 +24,9 @@
             "aivo-asr",
             "aivo-tts",
             "aivo-math",
-            "aivo-code"
+            "aivo-code",
+            "aivo-tutor",
+            "aivo-reasoner"
           ]
         },
         "modelVersion": {
@@ -64,7 +66,9 @@
                 "aivo-asr",
                 "aivo-tts",
                 "aivo-math",
-                "aivo-code"
+                "aivo-code",
+                "aivo-tutor",
+                "aivo-reasoner"
               ]
             },
             "modelVersion": {
@@ -475,6 +479,60 @@
                 "properties": {
                   "modelId": {
                     "const": "aivo-code"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-tutor).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-tutor"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-tutor"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-reasoner).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-reasoner"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-reasoner"
                   }
                 }
               }

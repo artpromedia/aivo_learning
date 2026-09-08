@@ -4361,6 +4361,626 @@
           "promptDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
           "seed": 7,
           "teacher": {
+            "kind": "hosted",
+            "legalBasis": "licence permits synthetic-data generation for commercial model training",
+            "modelId": "aivo-math",
+            "revision": "rev-abc123",
+            "sourceDigests": [
+              "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "systemPromptDigest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+            "termsDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "termsReference": "TERMS-OPEN-TEACHER-2026-01",
+            "userPromptDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "temperature": 0.2
+        },
+        "gradeBand": "3-5",
+        "hintLevel": 2,
+        "interactionType": "socratic_dialogue",
+        "misconceptions": [
+          {
+            "addressed": true,
+            "code": "misconception.math.area-as-perimeter",
+            "label": "adds side lengths for area"
+          }
+        ],
+        "observation": {
+          "attemptsOnTask": 1,
+          "expectedAnswer": "24",
+          "hintsUsed": 0,
+          "isCorrect": false,
+          "learnerState": {
+            "mastery_band": "developing",
+            "preferred_modality": "visual",
+            "recent_miss_streak": 1
+          },
+          "learnerUtterance": "20",
+          "priorTurns": [
+            {
+              "role": "tutor",
+              "text": "Let's picture the garden bed as a rectangle."
+            }
+          ],
+          "taskPrompt": "A garden bed is 6 feet long and 4 feet wide. What is its area in square feet?"
+        },
+        "reasonCodes": [
+          "answer_incorrect",
+          "elicit_reasoning",
+          "misconception_named"
+        ],
+        "reviewer": {
+          "decisionDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "notes": null,
+          "reviewedAt": "2026-09-01T12:00:00Z",
+          "reviewerRef": "reviewer-ledger:r-0007",
+          "role": "educator",
+          "state": "approved"
+        },
+        "rightsBasis": {
+          "evidenceDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "kind": "aivo_owner_attestation",
+          "reference": "AIVO-SFT-OWNER-ATTEST-2026-001"
+        },
+        "selected": {
+          "action": {
+            "kind": "say"
+          },
+          "responseText": "You added the two sides. Area covers the whole inside. If we draw 4 rows with 6 squares in each row, how many squares is that?"
+        },
+        "skill": {
+          "catalogueDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "prerequisiteSkillIds": [
+            "ccss.math.3.oa.a.1"
+          ],
+          "skillId": "ccss.math.3.md.c.7"
+        },
+        "sourceReferences": [
+          {
+            "contentSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "kind": "skill_graph",
+            "sourceId": "aivo-skill-catalogue",
+            "version": "1"
+          },
+          {
+            "contentSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "kind": "pedagogy_seed_bank",
+            "sourceId": "aivo-pedagogy-sft-seed-bank",
+            "version": "1.0.0"
+          }
+        ],
+        "subjectId": "math",
+        "tutorKey": "nova",
+        "verdicts": {
+          "privacy": "pass",
+          "safety": "pass",
+          "toolVerification": {
+            "evidenceDigest": null,
+            "method": null,
+            "status": "not_applicable"
+          }
+        }
+      },
+      "expectedCodes": [
+        "aivo_model_at_hosted_provider"
+      ],
+      "name": "hosted teacher is AIVO model aivo-math"
+    },
+    {
+      "example": {
+        "accommodations": {
+          "notes": "one question per turn",
+          "scaffolds": [
+            "visual_structure",
+            "chunking"
+          ]
+        },
+        "allowedTools": [
+          "get_skill_position",
+          "read_math_work"
+        ],
+        "audience": "learner",
+        "candidateActions": [
+          {
+            "allowed": true,
+            "kind": "remediate",
+            "reasonCodes": []
+          },
+          {
+            "allowed": true,
+            "kind": "say",
+            "reasonCodes": []
+          }
+        ],
+        "contractVersion": "1.0.0",
+        "counterexample": null,
+        "curriculum": {
+          "authorityId": "us-ccss",
+          "curriculumVersionId": "us-ccss:2010",
+          "jurisdictionPath": [
+            "US"
+          ],
+          "language": "en-US"
+        },
+        "exampleId": "sft.nova.math.3-5.socratic_dialogue.0001",
+        "functioningLevel": "SUPPORTED",
+        "generator": {
+          "generatorId": "aivo_ml.corpus.sft_corpus.teacher_provenance",
+          "generatorVersion": "1",
+          "mode": "teacher_model",
+          "moderation": {
+            "policyDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+            "provider": "vendor-moderation",
+            "version": "2026-08"
+          },
+          "promptDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+          "seed": 7,
+          "teacher": {
+            "kind": "hosted",
+            "legalBasis": "licence permits synthetic-data generation for commercial model training",
+            "modelId": "aivo-code",
+            "revision": "rev-abc123",
+            "sourceDigests": [
+              "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "systemPromptDigest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+            "termsDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "termsReference": "TERMS-OPEN-TEACHER-2026-01",
+            "userPromptDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "temperature": 0.2
+        },
+        "gradeBand": "3-5",
+        "hintLevel": 2,
+        "interactionType": "socratic_dialogue",
+        "misconceptions": [
+          {
+            "addressed": true,
+            "code": "misconception.math.area-as-perimeter",
+            "label": "adds side lengths for area"
+          }
+        ],
+        "observation": {
+          "attemptsOnTask": 1,
+          "expectedAnswer": "24",
+          "hintsUsed": 0,
+          "isCorrect": false,
+          "learnerState": {
+            "mastery_band": "developing",
+            "preferred_modality": "visual",
+            "recent_miss_streak": 1
+          },
+          "learnerUtterance": "20",
+          "priorTurns": [
+            {
+              "role": "tutor",
+              "text": "Let's picture the garden bed as a rectangle."
+            }
+          ],
+          "taskPrompt": "A garden bed is 6 feet long and 4 feet wide. What is its area in square feet?"
+        },
+        "reasonCodes": [
+          "answer_incorrect",
+          "elicit_reasoning",
+          "misconception_named"
+        ],
+        "reviewer": {
+          "decisionDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "notes": null,
+          "reviewedAt": "2026-09-01T12:00:00Z",
+          "reviewerRef": "reviewer-ledger:r-0007",
+          "role": "educator",
+          "state": "approved"
+        },
+        "rightsBasis": {
+          "evidenceDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "kind": "aivo_owner_attestation",
+          "reference": "AIVO-SFT-OWNER-ATTEST-2026-001"
+        },
+        "selected": {
+          "action": {
+            "kind": "say"
+          },
+          "responseText": "You added the two sides. Area covers the whole inside. If we draw 4 rows with 6 squares in each row, how many squares is that?"
+        },
+        "skill": {
+          "catalogueDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "prerequisiteSkillIds": [
+            "ccss.math.3.oa.a.1"
+          ],
+          "skillId": "ccss.math.3.md.c.7"
+        },
+        "sourceReferences": [
+          {
+            "contentSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "kind": "skill_graph",
+            "sourceId": "aivo-skill-catalogue",
+            "version": "1"
+          },
+          {
+            "contentSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "kind": "pedagogy_seed_bank",
+            "sourceId": "aivo-pedagogy-sft-seed-bank",
+            "version": "1.0.0"
+          }
+        ],
+        "subjectId": "math",
+        "tutorKey": "nova",
+        "verdicts": {
+          "privacy": "pass",
+          "safety": "pass",
+          "toolVerification": {
+            "evidenceDigest": null,
+            "method": null,
+            "status": "not_applicable"
+          }
+        }
+      },
+      "expectedCodes": [
+        "aivo_model_at_hosted_provider"
+      ],
+      "name": "hosted teacher is AIVO model aivo-code"
+    },
+    {
+      "example": {
+        "accommodations": {
+          "notes": "one question per turn",
+          "scaffolds": [
+            "visual_structure",
+            "chunking"
+          ]
+        },
+        "allowedTools": [
+          "get_skill_position",
+          "read_math_work"
+        ],
+        "audience": "learner",
+        "candidateActions": [
+          {
+            "allowed": true,
+            "kind": "remediate",
+            "reasonCodes": []
+          },
+          {
+            "allowed": true,
+            "kind": "say",
+            "reasonCodes": []
+          }
+        ],
+        "contractVersion": "1.0.0",
+        "counterexample": null,
+        "curriculum": {
+          "authorityId": "us-ccss",
+          "curriculumVersionId": "us-ccss:2010",
+          "jurisdictionPath": [
+            "US"
+          ],
+          "language": "en-US"
+        },
+        "exampleId": "sft.nova.math.3-5.socratic_dialogue.0001",
+        "functioningLevel": "SUPPORTED",
+        "generator": {
+          "generatorId": "aivo_ml.corpus.sft_corpus.teacher_provenance",
+          "generatorVersion": "1",
+          "mode": "teacher_model",
+          "moderation": {
+            "policyDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+            "provider": "vendor-moderation",
+            "version": "2026-08"
+          },
+          "promptDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+          "seed": 7,
+          "teacher": {
+            "kind": "hosted",
+            "legalBasis": "licence permits synthetic-data generation for commercial model training",
+            "modelId": "aivo-tutor",
+            "revision": "rev-abc123",
+            "sourceDigests": [
+              "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "systemPromptDigest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+            "termsDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "termsReference": "TERMS-OPEN-TEACHER-2026-01",
+            "userPromptDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "temperature": 0.2
+        },
+        "gradeBand": "3-5",
+        "hintLevel": 2,
+        "interactionType": "socratic_dialogue",
+        "misconceptions": [
+          {
+            "addressed": true,
+            "code": "misconception.math.area-as-perimeter",
+            "label": "adds side lengths for area"
+          }
+        ],
+        "observation": {
+          "attemptsOnTask": 1,
+          "expectedAnswer": "24",
+          "hintsUsed": 0,
+          "isCorrect": false,
+          "learnerState": {
+            "mastery_band": "developing",
+            "preferred_modality": "visual",
+            "recent_miss_streak": 1
+          },
+          "learnerUtterance": "20",
+          "priorTurns": [
+            {
+              "role": "tutor",
+              "text": "Let's picture the garden bed as a rectangle."
+            }
+          ],
+          "taskPrompt": "A garden bed is 6 feet long and 4 feet wide. What is its area in square feet?"
+        },
+        "reasonCodes": [
+          "answer_incorrect",
+          "elicit_reasoning",
+          "misconception_named"
+        ],
+        "reviewer": {
+          "decisionDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "notes": null,
+          "reviewedAt": "2026-09-01T12:00:00Z",
+          "reviewerRef": "reviewer-ledger:r-0007",
+          "role": "educator",
+          "state": "approved"
+        },
+        "rightsBasis": {
+          "evidenceDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "kind": "aivo_owner_attestation",
+          "reference": "AIVO-SFT-OWNER-ATTEST-2026-001"
+        },
+        "selected": {
+          "action": {
+            "kind": "say"
+          },
+          "responseText": "You added the two sides. Area covers the whole inside. If we draw 4 rows with 6 squares in each row, how many squares is that?"
+        },
+        "skill": {
+          "catalogueDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "prerequisiteSkillIds": [
+            "ccss.math.3.oa.a.1"
+          ],
+          "skillId": "ccss.math.3.md.c.7"
+        },
+        "sourceReferences": [
+          {
+            "contentSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "kind": "skill_graph",
+            "sourceId": "aivo-skill-catalogue",
+            "version": "1"
+          },
+          {
+            "contentSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "kind": "pedagogy_seed_bank",
+            "sourceId": "aivo-pedagogy-sft-seed-bank",
+            "version": "1.0.0"
+          }
+        ],
+        "subjectId": "math",
+        "tutorKey": "nova",
+        "verdicts": {
+          "privacy": "pass",
+          "safety": "pass",
+          "toolVerification": {
+            "evidenceDigest": null,
+            "method": null,
+            "status": "not_applicable"
+          }
+        }
+      },
+      "expectedCodes": [
+        "aivo_model_at_hosted_provider"
+      ],
+      "name": "hosted teacher is AIVO model aivo-tutor"
+    },
+    {
+      "example": {
+        "accommodations": {
+          "notes": "one question per turn",
+          "scaffolds": [
+            "visual_structure",
+            "chunking"
+          ]
+        },
+        "allowedTools": [
+          "get_skill_position",
+          "read_math_work"
+        ],
+        "audience": "learner",
+        "candidateActions": [
+          {
+            "allowed": true,
+            "kind": "remediate",
+            "reasonCodes": []
+          },
+          {
+            "allowed": true,
+            "kind": "say",
+            "reasonCodes": []
+          }
+        ],
+        "contractVersion": "1.0.0",
+        "counterexample": null,
+        "curriculum": {
+          "authorityId": "us-ccss",
+          "curriculumVersionId": "us-ccss:2010",
+          "jurisdictionPath": [
+            "US"
+          ],
+          "language": "en-US"
+        },
+        "exampleId": "sft.nova.math.3-5.socratic_dialogue.0001",
+        "functioningLevel": "SUPPORTED",
+        "generator": {
+          "generatorId": "aivo_ml.corpus.sft_corpus.teacher_provenance",
+          "generatorVersion": "1",
+          "mode": "teacher_model",
+          "moderation": {
+            "policyDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+            "provider": "vendor-moderation",
+            "version": "2026-08"
+          },
+          "promptDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+          "seed": 7,
+          "teacher": {
+            "kind": "hosted",
+            "legalBasis": "licence permits synthetic-data generation for commercial model training",
+            "modelId": "aivo-reasoner",
+            "revision": "rev-abc123",
+            "sourceDigests": [
+              "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "systemPromptDigest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+            "termsDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "termsReference": "TERMS-OPEN-TEACHER-2026-01",
+            "userPromptDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "temperature": 0.2
+        },
+        "gradeBand": "3-5",
+        "hintLevel": 2,
+        "interactionType": "socratic_dialogue",
+        "misconceptions": [
+          {
+            "addressed": true,
+            "code": "misconception.math.area-as-perimeter",
+            "label": "adds side lengths for area"
+          }
+        ],
+        "observation": {
+          "attemptsOnTask": 1,
+          "expectedAnswer": "24",
+          "hintsUsed": 0,
+          "isCorrect": false,
+          "learnerState": {
+            "mastery_band": "developing",
+            "preferred_modality": "visual",
+            "recent_miss_streak": 1
+          },
+          "learnerUtterance": "20",
+          "priorTurns": [
+            {
+              "role": "tutor",
+              "text": "Let's picture the garden bed as a rectangle."
+            }
+          ],
+          "taskPrompt": "A garden bed is 6 feet long and 4 feet wide. What is its area in square feet?"
+        },
+        "reasonCodes": [
+          "answer_incorrect",
+          "elicit_reasoning",
+          "misconception_named"
+        ],
+        "reviewer": {
+          "decisionDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "notes": null,
+          "reviewedAt": "2026-09-01T12:00:00Z",
+          "reviewerRef": "reviewer-ledger:r-0007",
+          "role": "educator",
+          "state": "approved"
+        },
+        "rightsBasis": {
+          "evidenceDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "kind": "aivo_owner_attestation",
+          "reference": "AIVO-SFT-OWNER-ATTEST-2026-001"
+        },
+        "selected": {
+          "action": {
+            "kind": "say"
+          },
+          "responseText": "You added the two sides. Area covers the whole inside. If we draw 4 rows with 6 squares in each row, how many squares is that?"
+        },
+        "skill": {
+          "catalogueDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "prerequisiteSkillIds": [
+            "ccss.math.3.oa.a.1"
+          ],
+          "skillId": "ccss.math.3.md.c.7"
+        },
+        "sourceReferences": [
+          {
+            "contentSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "kind": "skill_graph",
+            "sourceId": "aivo-skill-catalogue",
+            "version": "1"
+          },
+          {
+            "contentSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "kind": "pedagogy_seed_bank",
+            "sourceId": "aivo-pedagogy-sft-seed-bank",
+            "version": "1.0.0"
+          }
+        ],
+        "subjectId": "math",
+        "tutorKey": "nova",
+        "verdicts": {
+          "privacy": "pass",
+          "safety": "pass",
+          "toolVerification": {
+            "evidenceDigest": null,
+            "method": null,
+            "status": "not_applicable"
+          }
+        }
+      },
+      "expectedCodes": [
+        "aivo_model_at_hosted_provider"
+      ],
+      "name": "hosted teacher is AIVO model aivo-reasoner"
+    },
+    {
+      "example": {
+        "accommodations": {
+          "notes": "one question per turn",
+          "scaffolds": [
+            "visual_structure",
+            "chunking"
+          ]
+        },
+        "allowedTools": [
+          "get_skill_position",
+          "read_math_work"
+        ],
+        "audience": "learner",
+        "candidateActions": [
+          {
+            "allowed": true,
+            "kind": "remediate",
+            "reasonCodes": []
+          },
+          {
+            "allowed": true,
+            "kind": "say",
+            "reasonCodes": []
+          }
+        ],
+        "contractVersion": "1.0.0",
+        "counterexample": null,
+        "curriculum": {
+          "authorityId": "us-ccss",
+          "curriculumVersionId": "us-ccss:2010",
+          "jurisdictionPath": [
+            "US"
+          ],
+          "language": "en-US"
+        },
+        "exampleId": "sft.nova.math.3-5.socratic_dialogue.0001",
+        "functioningLevel": "SUPPORTED",
+        "generator": {
+          "generatorId": "aivo_ml.corpus.sft_corpus.teacher_provenance",
+          "generatorVersion": "1",
+          "mode": "teacher_model",
+          "moderation": {
+            "policyDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+            "provider": "vendor-moderation",
+            "version": "2026-08"
+          },
+          "promptDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+          "seed": 7,
+          "teacher": {
             "kind": "aivo_prior_model",
             "legalBasis": "licence permits synthetic-data generation for commercial model training",
             "modelId": "aivo-educore",

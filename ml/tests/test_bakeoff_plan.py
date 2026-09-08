@@ -1129,7 +1129,16 @@ def test_plan_cli_build_sign_verify_and_refusals(tmp_path):
     legal = tmp_path / "legal"
     proc = _cli(PLAN_SCRIPT, "legal-request", "--out", str(legal), "--now", NOW)
     assert proc.returncode == 0
-    assert len(list(legal.glob("*.legal-review-request.json"))) == 4
+    # One request per REGISTERED candidate record — the bakeoff pair and, since
+    # ADR 0024, the two dual-model serving candidates (bf16 + FP8 each). The
+    # legal rung is owed for every base model that could ever serve, so the
+    # count follows the committed registry rather than a hard-coded four.
+    written = {
+        path.name.removesuffix(".legal-review-request.json")
+        for path in legal.glob("*.legal-review-request.json")
+    }
+    committed, load_issues = load_registry()
+    assert not load_issues and written == set(committed) and len(written) >= 4
     assert json.loads(proc.stdout)["decisionsRecorded"] == 0
 
 

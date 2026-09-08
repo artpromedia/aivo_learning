@@ -97,6 +97,12 @@ ARCHITECTURE_TARGET_MODULE_CANDIDATES: dict[str, tuple[str, ...]] = {
     # matched anything: both Ministral candidates declare `mistral3`, so a
     # QLoRA run against either was refused as an unknown family.
     "qwen3_5": ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
+    # CC-38: Qwen3.5 mixture-of-experts (``qwen3_5_moe``) — parity with
+    # candidate_registry.MODEL_TYPE_ARCHITECTURES / LORA_TARGET_MODULE_ALLOWLIST
+    # is test-pinned. Routed-expert projections are NOT on this list: a
+    # bare-name target list adapts attention + the shared expert only, which
+    # the registry's coverage report exposes as ``partial``.
+    "qwen3_5_moe": ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
     # Reviewed for the deferred third comparator Qwen/Qwen3-8B-Base (CC-29
     # owner decision): a dense text-only Qwen3ForCausalLM stack, the same
     # seven projections. Parity with

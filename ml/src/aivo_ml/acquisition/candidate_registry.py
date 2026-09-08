@@ -68,6 +68,13 @@ REGISTRY_STATES: tuple[str, ...] = ("metadata_unverified", REJECTED_STATE)
 #: architecture name and is refused.
 MODEL_TYPE_ARCHITECTURES: dict[str, tuple[str, ...]] = {
     "qwen3_5": ("Qwen3_5ForConditionalGeneration", "Qwen3_5ForCausalLM"),
+    # CC-38 (dual-model routing): the Qwen3.5 mixture-of-experts checkpoints
+    # (Qwen/Qwen3.5-35B-A3B and its FP8 twin) declare model_type
+    # ``qwen3_5_moe`` in config.json. Same hybrid linear/full-attention
+    # layout as ``qwen3_5`` plus routed experts; the dense projection names
+    # still cover attention and the shared expert. Reviewed as a stock
+    # transformers class (no custom code; ``Qwen3_5MoeForConditionalGeneration``).
+    "qwen3_5_moe": ("Qwen3_5MoeForConditionalGeneration", "Qwen3_5MoeForCausalLM"),
     # Reviewed for the deferred third comparator Qwen/Qwen3-8B-Base (CC-29
     # owner decision): dense text-only; parity with the training map's
     # ``qwen3`` entry is test-pinned.
@@ -95,6 +102,7 @@ _DENSE_PROJECTIONS: tuple[str, ...] = (
 #: host ever sees it.
 LORA_TARGET_MODULE_ALLOWLIST: dict[str, tuple[str, ...]] = {
     "qwen3_5": _DENSE_PROJECTIONS,
+    "qwen3_5_moe": _DENSE_PROJECTIONS,
     "qwen3": _DENSE_PROJECTIONS,
     "qwen2": _DENSE_PROJECTIONS,
     "mistral3": _DENSE_PROJECTIONS,

@@ -161,7 +161,19 @@ def cmd_acquire(args: argparse.Namespace) -> int:
         provider = LocalDirProvider(Path(args.local_root))
     else:
         provider = HuggingFaceProvider()
-    policy = AcquisitionPolicy()
+    # CC-38: the 64 GiB default quota is a policy field; a larger snapshot
+    # (the 35B-A3B bf16 listing is ~67 GiB) needs the operator to raise it
+    # EXPLICITLY on the command line — the policy still validates the value
+    # and the receipt records the policy that was in force.
+    policy = (
+        AcquisitionPolicy(max_total_bytes=args.max_total_bytes)
+        if args.max_total_bytes is not None
+        else AcquisitionPolicy()
+    )
+    policy_issues = policy.validate()
+    if policy_issues:
+        print(json.dumps({"outcome": "failed", "issues": policy_issues}, indent=2))
+        return 2
     registry_dir = Path(args.registry_dir) if args.registry_dir else CANDIDATES_DIR
     approvals_dir = Path(args.approvals_dir) if args.approvals_dir else APPROVALS_DIR
     # CC-29: the record is resolved by slug AND modelRef AND repository across
@@ -367,6 +379,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--operator", help="the human running the acquisition (recorded; may never approve it)"
+    )
+    p.add_argument(
+        "--max-total-bytes",
+        type=int,
+        default=None,
+        help="raise the acquisition quota for this run (explicit, validated, recorded)",
     )
     p.set_defaults(fn=cmd_acquire)
 
