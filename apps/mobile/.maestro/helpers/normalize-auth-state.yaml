@@ -72,15 +72,18 @@ appId: com.aivo.mobile
 # ── Signed-in residue (adult shell, learner shell, restored lesson) ────────
 # Parent onboarding wizard residue. The wizard (screens/Onboarding.tsx) is a
 # chromeless screen: App.tsx renders it WITHOUT the auth-signed-in-shell
-# chrome, and its top-level destination is persisted to SecureStore (nav
-# trail v2), which the iOS Keychain keeps across `launchApp clearState`. So a
-# flow that dies inside the wizard (nightly 34184580919, ios shard 2:
-# onboarding-school-district-control) leaves every later launch on "Step 1
-# of 8: Add learner", where neither the signed-out root nor the shell is
-# visible and the branches below cannot act — four flows failed that way.
-# Leave the wizard by its own exits (Maybe later on the add-learner phase,
-# Save & exit from every later phase — both setScreen("home")), which lands
-# on the parent home INSIDE the shell; the shell branch then signs out.
+# chrome, and its entry on the home stack is persisted with the nav trail to
+# SecureStore (nav v2), which the iOS Keychain keeps across
+# `launchApp clearState`. So a flow that dies inside the wizard (nightly
+# 34184580919, ios shard 2: onboarding-school-district-control) leaves every
+# later launch on "Step 1 of 8: Add learner", where neither the signed-out
+# root nor the shell is visible and the branches below cannot act — four
+# flows failed that way. Leave the wizard by its own exits (Maybe later on
+# the add-learner phase, Save & exit on the plan / contributors / official
+# record / assessment / baseline stations — both setScreen("home")), which
+# lands on the parent home INSIDE the shell; the shell branch then signs
+# out. The review and PIN stations render no exit, so residue parked there
+# still reaches the hard assert below and is classified as contamination.
 - runFlow:
     when:
       visible:

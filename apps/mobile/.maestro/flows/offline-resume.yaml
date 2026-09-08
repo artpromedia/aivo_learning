@@ -43,12 +43,17 @@ onFlowComplete:
       id: "auth-signed-in-shell"
     timeout: 30000
 # --- 2. A data read while offline surfaces the shared error state. ---
-# Progress is one of the parent's PHONE TABS (nav-registry parent/progress,
-# nav-tab-progress in navchrome.tsx), not a More-sheet row: the sheet that
-# opened here held Learners … Settings and no "Progress" (nightly
-# 34184580919, android shard 1), so the tap died. Tap the tab by its id.
+# "More → Progress" never matched: Progress is one of the parent's PHONE TABS
+# and the More sheet holds Learners … Settings (nightly 34184580919, android
+# shard 1). And Progress is the WRONG screen for this proof anyway: offline,
+# its roster read fails silently (LearnerPicker useGuardianLearners → no
+# active learner), its mastery read resolves to nothing, and DataState
+# renders the EMPTY state ("Nothing here yet"), never the error one. Messages
+# owns its read (Messages.tsx: listConversations through DataState), so
+# offline it renders ErrorState — "Something went wrong" + "Try again" — and
+# the retry re-runs that same read. Tap the tab by its contract id.
 - tapOn:
-    id: "nav-tab-progress"
+    id: "nav-tab-messages"
 - extendedWaitUntil:
     visible: "Something went wrong"
     timeout: 20000
@@ -62,4 +67,5 @@ onFlowComplete:
 - extendedWaitUntil:
     notVisible: "Something went wrong"
     timeout: 30000
-- assertVisible: "Progress"
+- assertNotVisible: "Try again"
+- assertVisible: "Your conversations with the care team."
