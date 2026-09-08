@@ -33,6 +33,7 @@ import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 import { useApp } from "@mobile/AppContext";
 import {
   loadDeviceCredentials,
+  loadOrCreateInstallationId,
   saveDeviceCredentials,
   type DeviceCredentials,
 } from "@mobile/lessonLock/deviceEnrollment";
@@ -711,9 +712,19 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
   const pairDevice = React.useCallback(
     async (code: string): Promise<FocusPairOutcome> => {
       try {
+        // Only real device surfaces can pair (the contract's PAIRABLE
+        // vocabulary); web preview honestly cannot hold an identity.
+        const platform =
+          Platform.OS === "android" ? ("android" as const) : Platform.OS === "ios" ? ("ios" as const) : null;
+        if (!platform) return "invalid";
+        const installationId = await loadOrCreateInstallationId();
+        if (!installationId) return "invalid"; // no secure storage → no identity to hold
         const report = await buildReport();
-        const res = await api.pairDevice(code, report);
+        const res = await api.pairDevice({ code, installationId, platform, capabilityReport: report });
         if (!res.ok) return res.reason;
+        // Fresh mint stores the new token; a re-attach round-trips the
+        // existing credentials (the server preserved them) — saving is
+        // idempotent either way.
         await saveDeviceCredentials(res.credentials);
         credsRef.current = res.credentials;
         setCreds(res.credentials);

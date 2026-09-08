@@ -14,14 +14,18 @@
  * credential is permanent-and-silent — an unenrolled/unpaired device makes
  * no device calls at all.
  */
-import type {
-  FocusCapabilityReport,
-  FocusSessionStartRequest,
-  FocusSessionStartResponse,
-  FocusSessionTerminalRequest,
-  FocusSessionTerminalResponse,
-  FocusSyncRequest,
-  FocusSyncResponse,
+import {
+  FOCUS_PAIRING_PROTOCOL_VERSION,
+  parseFocusPairResponse,
+  type FocusCapabilityReport,
+  type FocusPairRequest,
+  type FocusSessionStartRequest,
+  type FocusSessionStartResponse,
+  type FocusSessionTerminalRequest,
+  type FocusSessionTerminalResponse,
+  type FocusSyncRequest,
+  type FocusSyncResponse,
+  type PairableDevicePlatform,
 } from "./contract.ts";
 
 /** The protocol v2 route paths (server implemented in parallel — keep here). */
@@ -32,7 +36,7 @@ export const FOCUS_ROUTES = {
   sessionStart: "/api/devices/focus/sessions",
   /** POST FocusSessionTerminalRequest → FocusSessionTerminalResponse. */
   sessionTerminal: "/api/devices/focus/sessions/terminal",
-  /** POST { code, capabilityReport } → { deviceId, enrollToken } (BYOD pairing). */
+  /** POST FocusPairRequest → FocusPairResponse (BYOD pairing / re-attach). */
   pair: "/api/devices/focus/pair",
   /** POST { deviceId, token, clientOperationId } → { verified } (offline QR). */
   recoveryVerify: "/api/devices/focus/recovery/verify",
@@ -55,8 +59,25 @@ export type FocusApiResult<T> =
   | { ok: true; data: T; status: number }
   | { ok: false; transient: boolean; status: number };
 
+/** Input to pairDevice — mirrors FocusPairRequest minus the transport fields
+ *  the client owns (protocolVersion; deviceId + bearer ride automatically
+ *  when the device is already enrolled). */
+export interface FocusPairInput {
+  code: string;
+  /** Durable opaque installation identity (lessonLock/deviceEnrollment.ts). */
+  installationId: string;
+  platform: PairableDevicePlatform;
+  model?: string;
+  capabilityReport: FocusCapabilityReport;
+}
+
 export type FocusPairResult =
-  | { ok: true; credentials: FocusDeviceCredentials }
+  | {
+      ok: true;
+      credentials: FocusDeviceCredentials;
+      /** First name only, for the "is this X's device?" confirm screen. */
+      learnerFirstName: string | null;
+    }
   | { ok: false; reason: "denied" | "network" | "invalid" };
 
 const transientStatus = (status: number): boolean =>
@@ -113,11 +134,16 @@ export interface FocusDeviceApi {
     req: FocusSessionTerminalRequest,
   ): Promise<FocusApiResult<FocusSessionTerminalResponse>>;
   /**
-   * Redeem a learner-device pairing code (BYOD identity mint). NOT
-   * device-authenticated — the device has no credentials yet; the
-   * single-use code IS the authorization. Denials are generic by contract.
+   * Redeem a learner-device pairing code (the versioned FocusPairRequest →
+   * FocusPairResponse contract, runtime-validated both ways). A FRESH device
+   * is not device-authenticated — the single-use code IS the authorization —
+   * and receives its minted identity; an ALREADY-ENROLLED device re-attaches
+   * automatically (deviceId + bearer ride along) and keeps its existing
+   * credentials (the server answers deviceToken null). The wire `deviceToken`
+   * is stored under the existing enrollToken key — same value, two names.
+   * Denials are generic by contract.
    */
-  pairDevice(code: string, capabilityReport: FocusCapabilityReport): Promise<FocusPairResult>;
+  pairDevice(input: FocusPairInput): Promise<FocusPairResult>;
   /**
    * Verify a signed OFFLINE recovery QR token (single use, 10-min TTL,
    * bound to the active session's clientOperationId; repeated failures cool
@@ -146,14 +172,29 @@ export function createFocusDeviceApi(deps: FocusApiDeps): FocusDeviceApi {
         clientOperationId,
       }),
 
-    async pairDevice(code, capabilityReport) {
+    async pairDevice(input) {
+      const creds = deps.credentials();
+      const body: FocusPairRequest = {
+        protocolVersion: FOCUS_PAIRING_PROTOCOL_VERSION,
+        code: input.code,
+        installationId: input.installationId,
+        platform: input.platform,
+        ...(input.model !== undefined ? { model: input.model } : {}),
+        capabilityReport: input.capabilityReport,
+        // Re-attach: an enrolled device proves who it is; the server then
+        // preserves its identity/credentials instead of minting a fresh row.
+        ...(creds ? { deviceId: creds.deviceId } : {}),
+      };
       let status = 0;
       let json: unknown = null;
       try {
         const res = await deps.fetchFn(url(deps.apiBase, FOCUS_ROUTES.pair), {
           method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ code, capabilityReport }),
+          headers: {
+            "content-type": "application/json",
+            ...(creds ? { authorization: `Bearer ${creds.enrollToken}` } : {}),
+          },
+          body: JSON.stringify(body),
         });
         status = res.status;
         json = await res.json().catch(() => null);
@@ -163,13 +204,24 @@ export function createFocusDeviceApi(deps: FocusApiDeps): FocusDeviceApi {
       if (status !== 200) {
         return { ok: false, reason: transientStatus(status) ? "network" : "denied" };
       }
-      const data = ((json as { data?: unknown } | null)?.data ?? json) as
-        | { deviceId?: unknown; enrollToken?: unknown }
-        | null;
-      if (!data || typeof data.deviceId !== "string" || typeof data.enrollToken !== "string") {
-        return { ok: false, reason: "invalid" };
+      const payload = (json as { data?: unknown } | null)?.data ?? json;
+      const parsed = parseFocusPairResponse(payload);
+      if (!parsed.ok) return { ok: false, reason: "invalid" };
+      const v = parsed.value;
+      if (v.deviceToken !== null) {
+        // Freshly minted identity (or a lost-response retry rotation): the
+        // wire deviceToken becomes the stored enrollToken.
+        return {
+          ok: true,
+          credentials: { deviceId: v.deviceId, enrollToken: v.deviceToken },
+          learnerFirstName: v.learnerFirstName,
+        };
       }
-      return { ok: true, credentials: { deviceId: data.deviceId, enrollToken: data.enrollToken } };
+      // deviceToken null = the server preserved this device's existing
+      // credentials (re-attach). Without matching credentials on hand that
+      // answer is unusable — treat it as a malformed exchange, not success.
+      if (!creds || creds.deviceId !== v.deviceId) return { ok: false, reason: "invalid" };
+      return { ok: true, credentials: creds, learnerFirstName: v.learnerFirstName };
     },
   };
 }

@@ -34,7 +34,7 @@ beforeEach(async () => {
   const [fleet] = (await listPolicies(db, admin)).filter((p) => p.scope === "fleet");
   await upsertPolicy(db, admin, "fleet", PolicyConfig.parse({ ...fleet.config, focus: { enabled: true } }));
   const [row] = await db.select().from(s.devices).where(eq(s.devices.serial, "AIVO-0x39c4"));
-  await db.update(s.devices).set({ managementMode: "aivo_pad", platform: "aivoos", mdmProvider: "none" }).where(eq(s.devices.id, row.id));
+  await db.update(s.devices).set({ managementMode: "aivo_pad", platform: "aivoos", mdmProvider: "none", enrollmentProvenance: "admin_enrollment" }).where(eq(s.devices.id, row.id));
   [pad] = await db.select().from(s.devices).where(eq(s.devices.id, row.id));
   const started = await startFocusSession(db, pad, {
     protocolVersion: 2, clientOperationId: OP, learnerId: "noah", sessionType: "tutor_lesson",

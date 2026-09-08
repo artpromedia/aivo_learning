@@ -222,6 +222,10 @@ export async function redeemEnrollment(
       deviceClass: "aivo_pad",
       managementMode: "aivo_pad",
       mdmProvider: "none",
+      // THIS chain — an admin-minted code redeemed here — is the only
+      // provenance that can back Pad authority / hardware-included
+      // entitlement (audit F07). BYOD focus pairing writes byod_pairing.
+      enrollmentProvenance: "admin_enrollment",
     })
     .returning();
 

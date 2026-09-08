@@ -414,6 +414,13 @@
       "when": 1787820984901,
       "tag": "0058_adaptive_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1787821084901,
+      "tag": "0059_focus_pairing_trust",
+      "breakpoints": true
     }
   ]
 }

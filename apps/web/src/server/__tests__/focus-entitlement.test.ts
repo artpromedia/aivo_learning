@@ -38,7 +38,12 @@ afterEach(() => {
 
 const pad = async () => {
   const [row] = await db.select().from(s.devices).where(and(eq(s.devices.tenantId, T), eq(s.devices.serial, "AIVO-0x41a9")));
-  await db.update(s.devices).set({ managementMode: "aivo_pad", platform: "aivoos", mdmProvider: "none" }).where(eq(s.devices.id, row.id));
+  // Simulates the product of the ADMIN enrollment chain: mode + provenance
+  // together — a mode string alone is no longer authority (audit F07).
+  await db
+    .update(s.devices)
+    .set({ managementMode: "aivo_pad", platform: "aivoos", mdmProvider: "none", enrollmentProvenance: "admin_enrollment" })
+    .where(eq(s.devices.id, row.id));
   const [updated] = await db.select().from(s.devices).where(eq(s.devices.id, row.id));
   return updated;
 };
@@ -65,6 +70,29 @@ describe("resolver order", () => {
     expect(isVerifiedAivoPad(revoked)).toBe(false);
     const res = await resolveLearnerFocusEntitlement(db, { tenantId: T, learnerId: "liam", device: revoked });
     expect(res.granted).toBe(false);
+  });
+
+  it("an aivo_pad mode WITHOUT admin-enrollment provenance never grants inclusion (F07)", async () => {
+    const device = await pad();
+    for (const enrollmentProvenance of ["byod_pairing", "unknown"] as const) {
+      await db.update(s.devices).set({ enrollmentProvenance }).where(eq(s.devices.id, device.id));
+      const [claimed] = await db.select().from(s.devices).where(eq(s.devices.id, device.id));
+      expect(isVerifiedAivoPad(claimed)).toBe(false);
+      const res = await resolveLearnerFocusEntitlement(db, { tenantId: T, learnerId: "liam", device: claimed });
+      expect(res.granted).toBe(false); // no purchase either → fully denied
+    }
+  });
+
+  it("the REAL admin enrollment chain produces an includable Pad end-to-end", async () => {
+    const { createEnrollment, redeemEnrollment } = await import("../services/devices/enrollment");
+    const minted = await createEnrollment(db, { id: "adm-1", role: "district_admin", tenantId: T }, { apiBase: "" });
+    const redeemed = await redeemEnrollment(db, { code: minted.code, serial: "PAD-REAL-1" });
+    if ("error" in redeemed) throw new Error("unexpected enrollment denial");
+    const [device] = await db.select().from(s.devices).where(eq(s.devices.id, redeemed.deviceId));
+    expect(device.enrollmentProvenance).toBe("admin_enrollment");
+    expect(isVerifiedAivoPad(device)).toBe(true);
+    const res = await resolveLearnerFocusEntitlement(db, { tenantId: T, learnerId: "liam", device });
+    expect(res).toMatchObject({ granted: true, decision: "device_included" });
   });
 
   it("2 — enterprise contract inclusion from the projection", async () => {

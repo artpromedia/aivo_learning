@@ -29,7 +29,7 @@ beforeEach(async () => {
   await upsertPolicy(db, admin, "fleet", PolicyConfig.parse({ ...fleet.config, focus: { enabled: true, maxSessionMinutes: 45 } }));
   // Use the un-pooled offline device as a verified Aivo Pad (device_included).
   const [row] = await db.select().from(s.devices).where(eq(s.devices.serial, "AIVO-0x39c4"));
-  await db.update(s.devices).set({ managementMode: "aivo_pad", platform: "aivoos", mdmProvider: "none" }).where(eq(s.devices.id, row.id));
+  await db.update(s.devices).set({ managementMode: "aivo_pad", platform: "aivoos", mdmProvider: "none", enrollmentProvenance: "admin_enrollment" }).where(eq(s.devices.id, row.id));
   [pad] = await db.select().from(s.devices).where(eq(s.devices.id, row.id));
 });
 

@@ -10,8 +10,8 @@
  * | declined | expired_code | revoked | denied | duplicate_hardware.
  */
 import { randomBytes } from "node:crypto";
-import { and, eq } from "drizzle-orm";
-import { DEVICE_PAIRING_CODE, DEVICE_MANAGEMENT_MODES } from "@aivo/focus-contract";
+import { and, eq, ne } from "drizzle-orm";
+import { DEVICE_PAIRING_CODE, type FocusPairCapabilityReport, type PairableDevicePlatform } from "@aivo/focus-contract";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
@@ -124,28 +124,47 @@ export async function listPairings(db: Db, tenantId: string, learnerId: string):
   return out.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-/** Device capability subset persisted at pairing (counts only, never identities). */
+/**
+ * Device self-description at pairing (audit F02/F07 repair). Identity is the
+ * opaque `installationId` (personal devices cannot read a hardware serial);
+ * `platform` is the PAIRABLE vocabulary — `aivoos` is rejected at the
+ * contract edge because Pad identity comes only from admin enrollment. The
+ * capability report is TELEMETRY: persisted as a counts-only snapshot for
+ * the parent card, never a source of management authority or entitlement.
+ * There is deliberately no client-suppliable managementMode/serial.
+ */
 export interface PairingDeviceReport {
-  serial: string;
+  installationId: string;
   model?: string;
-  platform: "aivoos" | "android" | "ios";
-  managementMode: string;
-  capabilityReport?: {
-    capability?: string;
-    capabilityStatus?: string;
-    appVersion?: string;
-    osVersion?: string;
-    iosSelection?: { apps: number; categories: number; domains: number };
-  } | null;
+  platform: PairableDevicePlatform;
+  capabilityReport?: FocusPairCapabilityReport | null;
 }
 
 export interface RedeemPairingResult {
   pairingId: string;
   deviceId: string;
-  /** Returned exactly once for a NEWLY created device; null when the already-
-   *  enrolled device redeemed with its own credentials (reassignment path). */
+  /** Returned exactly once for a NEWLY created device (or a lost-response
+   *  retry rotation); null when the already-enrolled device redeemed with
+   *  its own credentials (re-attach path — credentials preserved). */
   deviceToken: string | null;
   state: "device_connected";
+  /** First name only, for the learner-device "is this X's device?" confirm. */
+  learnerFirstName: string | null;
+}
+
+/** Server-derived management mode for a fresh BYOD row. BYOD pairing can
+ *  NEVER mint managed authority (aivo_pad / android_device_owner /
+ *  ios_supervised) — that comes from the admin enrollment chain
+ *  (services/devices/enrollment.ts) or a real MDM bridge, with provenance. */
+const byodManagementMode = (platform: PairableDevicePlatform) =>
+  platform === "ios" ? ("ios_unsupervised" as const) : ("android_unmanaged" as const);
+
+async function learnerFirstName(db: Db, tenantId: string, learnerId: string): Promise<string | null> {
+  const [learner] = await db
+    .select({ firstName: s.learners.firstName })
+    .from(s.learners)
+    .where(and(eq(s.learners.id, learnerId), eq(s.learners.tenantId, tenantId)));
+  return learner?.firstName ?? null;
 }
 
 /**
@@ -155,6 +174,12 @@ export interface RedeemPairingResult {
  * reassignment path, still gated on parent confirmation. All failures are
  * ONE generic error (a prober can't distinguish wrong/expired/used codes or
  * duplicate hardware).
+ *
+ * Lost-response convergence: a code already in device_connected redeems
+ * again ONLY for the same device — the authenticated device it connected,
+ * or (fresh path) the same installationId, which gets its token ROTATED so
+ * the retry ends holding a working credential while a stolen earlier
+ * response goes dead. Any other caller gets the generic denial.
  */
 export async function redeemPairingCode(
   db: Db,
@@ -164,8 +189,58 @@ export async function redeemPairingCode(
   const [row] = await db.select().from(s.focusPairingCodes).where(eq(s.focusPairingCodes.codeHash, hashCode(input.code)));
   if (!row) return denied;
   const settled = await expireIfOverdue(db, row);
+
+  if (settled.state === "device_connected" && settled.deviceId) {
+    // Retry after a lost redemption response (pre-confirmation only).
+    if (input.existingDevice) {
+      if (input.existingDevice.id !== settled.deviceId) return denied;
+      // Idempotent replay for the authenticated re-attach: same result,
+      // credentials untouched.
+      return {
+        pairingId: settled.id,
+        deviceId: settled.deviceId,
+        deviceToken: null,
+        state: "device_connected",
+        learnerFirstName: await learnerFirstName(db, settled.tenantId, settled.learnerId),
+      };
+    }
+    const [connected] = await db.select().from(s.devices).where(eq(s.devices.id, settled.deviceId));
+    if (
+      !connected ||
+      connected.enrollmentProvenance !== "byod_pairing" ||
+      connected.installationId === "" ||
+      connected.installationId !== input.report.installationId
+    ) {
+      return denied;
+    }
+    // Same installation, response lost: rotate the token so exactly one
+    // credential works. Concurrent retries each rotate; the last write wins
+    // and an earlier response's token stops authenticating — the device
+    // simply retries again and converges (the code stays device_connected).
+    const rotated = `aivofocus_${randomBytes(24).toString("base64url")}`;
+    await db
+      .update(s.devices)
+      .set({ enrollTokenHash: hashEnrollToken(rotated) })
+      .where(eq(s.devices.id, connected.id));
+    await appendAudit(db, {
+      tenantId: settled.tenantId,
+      actorId: `device:${connected.id}`,
+      actorRole: "device",
+      action: "focus_pair_redeem",
+      resource: `focus/pairing/${settled.id}`,
+      subjectId: settled.learnerId,
+      details: { retriedRedemption: true, platform: connected.platform },
+    });
+    return {
+      pairingId: settled.id,
+      deviceId: connected.id,
+      deviceToken: rotated,
+      state: "device_connected",
+      learnerFirstName: await learnerFirstName(db, settled.tenantId, settled.learnerId),
+    };
+  }
+
   if (settled.state !== "code_minted") return denied;
-  if (!DEVICE_MANAGEMENT_MODES.includes(input.report.managementMode as (typeof DEVICE_MANAGEMENT_MODES)[number])) return denied;
 
   let device = input.existingDevice ?? null;
   let deviceToken: string | null = null;
@@ -190,12 +265,20 @@ export async function redeemPairingCode(
       return denied;
     }
   } else {
-    // Duplicate hardware identity: an enrolled, live device already claims
-    // this serial — a fresh row would fork the identity. Generic denial.
+    // Duplicate installation identity: an enrolled, live device already
+    // claims this installationId — a fresh row would fork the identity.
+    // Generic denial. ("" never matches: admin-enrolled hardware has no
+    // installationId, and the contract edge requires a nonempty one.)
     const [dupe] = await db
       .select()
       .from(s.devices)
-      .where(and(eq(s.devices.tenantId, settled.tenantId), eq(s.devices.serial, input.report.serial)));
+      .where(
+        and(
+          eq(s.devices.tenantId, settled.tenantId),
+          eq(s.devices.installationId, input.report.installationId),
+          ne(s.devices.installationId, ""),
+        ),
+      );
     if (dupe && dupe.enrollTokenHash !== "" && dupe.status !== "wiped") {
       await db
         .update(s.focusPairingCodes)
@@ -215,24 +298,30 @@ export async function redeemPairingCode(
     }
 
     deviceToken = `aivofocus_${randomBytes(24).toString("base64url")}`;
-    const rep = input.report.capabilityReport ?? {};
+    const rep = input.report.capabilityReport ?? null;
     [device] = await db
       .insert(s.devices)
       .values({
         tenantId: settled.tenantId,
         name: input.report.model?.trim() || "Family device",
-        serial: input.report.serial,
+        // BYOD identity is the opaque installationId; the hardware serial is
+        // honestly unknown (personal devices cannot read one).
+        serial: "",
+        installationId: input.report.installationId,
         status: "compliant",
         enrollTokenHash: hashEnrollToken(deviceToken),
         platform: input.report.platform,
-        deviceClass: input.report.platform === "aivoos" ? "aivo_pad" : "tablet",
-        managementMode: input.report.managementMode,
+        deviceClass: "tablet",
+        // SERVER-derived: BYOD pairing mints only unmanaged modes. The
+        // report's own managementMode/platform stay telemetry (audit F07).
+        managementMode: byodManagementMode(input.report.platform),
         mdmProvider: "none",
+        enrollmentProvenance: "byod_pairing",
         setupState: "device_connected",
-        focusCapability: typeof rep.capability === "string" ? rep.capability : "unavailable",
-        focusCapabilityStatus: typeof rep.capabilityStatus === "string" ? rep.capabilityStatus : "setup_incomplete",
-        appVersion: typeof rep.appVersion === "string" ? rep.appVersion : "",
-        osVersion: typeof rep.osVersion === "string" ? rep.osVersion : "",
+        focusCapability: rep?.capability ?? "unavailable",
+        focusCapabilityStatus: rep?.capabilityStatus ?? "setup_incomplete",
+        appVersion: rep?.appVersion ?? "",
+        osVersion: rep?.osVersion ?? "",
       })
       .returning();
   }
@@ -245,19 +334,21 @@ export async function redeemPairingCode(
   const reassignFrom = activeLink && activeLink.learnerId !== settled.learnerId ? activeLink.learnerId : null;
 
   // Counts-only capability snapshot (never tokens, names, or identities).
-  const rep = input.report.capabilityReport ?? {};
+  // managementMode is the row's SERVER-held mode (derived for fresh BYOD,
+  // persisted enrollment identity for a re-attaching device) — the parent
+  // confirmation card must never render a client claim as authority.
+  const rep = input.report.capabilityReport ?? null;
   const snapshot = {
-    platform: input.report.platform,
-    managementMode: input.report.managementMode,
-    capability: typeof rep.capability === "string" ? rep.capability : "unavailable",
-    iosSelection:
-      rep.iosSelection && typeof rep.iosSelection === "object"
-        ? {
-            apps: Number(rep.iosSelection.apps) || 0,
-            categories: Number(rep.iosSelection.categories) || 0,
-            domains: Number(rep.iosSelection.domains) || 0,
-          }
-        : null,
+    platform: device.platform,
+    managementMode: device.managementMode,
+    capability: rep?.capability ?? "unavailable",
+    iosSelection: rep?.iosSelection
+      ? {
+          apps: rep.iosSelection.apps,
+          categories: rep.iosSelection.categories,
+          domains: rep.iosSelection.domains,
+        }
+      : null,
   };
 
   const [claimed] = await db
@@ -284,9 +375,15 @@ export async function redeemPairingCode(
     action: "focus_pair_redeem",
     resource: `focus/pairing/${settled.id}`,
     subjectId: settled.learnerId,
-    details: { platform: input.report.platform, managementMode: input.report.managementMode, reassign: Boolean(reassignFrom) },
+    details: { platform: device.platform, managementMode: device.managementMode, reassign: Boolean(reassignFrom) },
   });
-  return { pairingId: claimed.id, deviceId: device.id, deviceToken, state: "device_connected" };
+  return {
+    pairingId: claimed.id,
+    deviceId: device.id,
+    deviceToken,
+    state: "device_connected",
+    learnerFirstName: await learnerFirstName(db, settled.tenantId, settled.learnerId),
+  };
 }
 
 export type ConfirmPairingError = "NOT_FOUND" | "NOT_CONNECTED" | "REASSIGN_CONFIRMATION_REQUIRED";

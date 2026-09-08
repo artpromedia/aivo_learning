@@ -147,6 +147,23 @@ export const DEVICE_MANAGEMENT_MODES: readonly DeviceManagementMode[] = [
   "ios_unsupervised",
 ];
 
+/**
+ * How a device row came to exist — the auditable provenance behind every
+ * managed-authority and hardware-inclusion decision (audit F07). ONLY
+ * `admin_enrollment` (the server-controlled provisioning chain: an
+ * admin-minted enrollment code redeemed at POST /api/devices/enroll) can
+ * back Aivo Pad / device-owner authority; `byod_pairing` rows carry
+ * whatever unmanaged mode the server derived at pairing; `unknown` marks
+ * rows that predate provenance (seeded/dev) and never grants authority.
+ */
+export type DeviceEnrollmentProvenance = "admin_enrollment" | "byod_pairing" | "unknown";
+
+export const DEVICE_ENROLLMENT_PROVENANCES: readonly DeviceEnrollmentProvenance[] = [
+  "admin_enrollment",
+  "byod_pairing",
+  "unknown",
+];
+
 /** Device platform vocabulary shared by fleet, pairing and session records. */
 export type FocusDevicePlatform = "aivoos" | "android" | "ios";
 

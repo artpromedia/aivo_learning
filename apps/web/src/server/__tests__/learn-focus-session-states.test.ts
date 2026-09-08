@@ -117,6 +117,7 @@ beforeAll(async () => {
       enrollTokenHash: "hash",
       managementMode: "aivo_pad",
       platform: "aivoos",
+      enrollmentProvenance: "admin_enrollment",
     })
     .returning();
   deviceId = device.id;

@@ -544,24 +544,80 @@ test("device API: bearer device token, envelope tolerance, transient taxonomy, c
   assert.deepEqual(permanent, { ok: false, transient: false, status: 403 });
 });
 
-test("pairing: success saves credentials shape; denial vs network vs invalid are distinct", async () => {
+test("pairing: the REAL wire contract — versioned request, deviceToken→enrollToken mapping, distinct failures", async () => {
+  const calls: Array<{ url: string; init: RequestInit }> = [];
   let nextStatus = 200;
-  let nextBody: unknown = { data: { deviceId: "dev-9", enrollToken: "tok-9" } };
-  const fetchFn = (async () =>
-    ({ status: nextStatus, json: async () => nextBody }) as Response) as typeof fetch;
-  const api = createFocusDeviceApi({ fetchFn, apiBase: "", credentials: () => null });
+  // The server's ACTUAL response shape (FocusPairResponse): deviceToken on
+  // the wire, never enrollToken — the legacy mock that answered enrollToken
+  // hid exactly the client/server mismatch audit F02 found.
+  let nextBody: unknown = {
+    data: { pairingId: "pair-1", deviceId: "dev-9", deviceToken: "tok-9", state: "device_connected", learnerFirstName: "Liam" },
+  };
+  const fetchFn = (async (url: string | URL | Request, init?: RequestInit) => {
+    calls.push({ url: String(url), init: init ?? {} });
+    return { status: nextStatus, json: async () => nextBody } as Response;
+  }) as typeof fetch;
+  let creds: { deviceId: string; enrollToken: string } | null = null;
+  const api = createFocusDeviceApi({ fetchFn, apiBase: "", credentials: () => creds });
   const report = buildCapabilityReport({ ...REPORT_BASE, os: "other", android: null, ios: null });
+  const input = {
+    code: "CODE1234",
+    installationId: "11111111-2222-4333-8444-555555555555",
+    platform: "android" as const,
+    capabilityReport: report,
+  };
 
-  const ok = await api.pairDevice("CODE1234", report);
-  assert.deepEqual(ok, { ok: true, credentials: { deviceId: "dev-9", enrollToken: "tok-9" } });
+  // Fresh device: no bearer, versioned body with the identity fields the
+  // route requires — and NO client-side managementMode/serial authority.
+  const ok = await api.pairDevice(input);
+  assert.deepEqual(ok, {
+    ok: true,
+    credentials: { deviceId: "dev-9", enrollToken: "tok-9" }, // wire deviceToken → stored enrollToken
+    learnerFirstName: "Liam",
+  });
+  const sent = JSON.parse(String(calls[0].init.body)) as Record<string, unknown>;
+  assert.equal(sent.protocolVersion, 2);
+  assert.equal(sent.code, "CODE1234");
+  assert.equal(sent.installationId, "11111111-2222-4333-8444-555555555555");
+  assert.equal(sent.platform, "android");
+  assert.ok(sent.capabilityReport, "telemetry report rides along");
+  assert.equal(sent.managementMode, undefined, "the client never claims management authority");
+  assert.equal(sent.serial, undefined, "personal devices have no readable serial");
+  assert.equal(sent.deviceId, undefined, "a fresh device has no identity to present");
+  assert.equal((calls[0].init.headers as Record<string, string>).authorization, undefined);
+
+  // Re-attach: an enrolled device presents deviceId + bearer; the server
+  // preserves its credentials (deviceToken null) and the client keeps them.
+  creds = { deviceId: "dev-9", enrollToken: "tok-9" };
+  nextBody = { data: { pairingId: "pair-2", deviceId: "dev-9", deviceToken: null, state: "device_connected", learnerFirstName: "Maya" } };
+  const reattached = await api.pairDevice(input);
+  assert.deepEqual(reattached, {
+    ok: true,
+    credentials: { deviceId: "dev-9", enrollToken: "tok-9" },
+    learnerFirstName: "Maya",
+  });
+  const reSent = JSON.parse(String(calls[1].init.body)) as Record<string, unknown>;
+  assert.equal(reSent.deviceId, "dev-9");
+  assert.equal((calls[1].init.headers as Record<string, string>).authorization, "Bearer tok-9");
+
+  // deviceToken null WITHOUT matching local credentials is unusable — a
+  // malformed exchange, never silent success.
+  creds = null;
+  assert.deepEqual(await api.pairDevice(input), { ok: false, reason: "invalid" });
+  creds = { deviceId: "other-device", enrollToken: "tok-x" };
+  assert.deepEqual(await api.pairDevice(input), { ok: false, reason: "invalid" });
+  creds = null;
 
   nextStatus = 403;
-  assert.deepEqual(await api.pairDevice("BAD", report), { ok: false, reason: "denied" });
+  assert.deepEqual(await api.pairDevice(input), { ok: false, reason: "denied" });
   nextStatus = 503;
-  assert.deepEqual(await api.pairDevice("X", report), { ok: false, reason: "network" });
+  assert.deepEqual(await api.pairDevice(input), { ok: false, reason: "network" });
   nextStatus = 200;
   nextBody = { data: { nope: true } };
-  assert.deepEqual(await api.pairDevice("X", report), { ok: false, reason: "invalid" });
+  assert.deepEqual(await api.pairDevice(input), { ok: false, reason: "invalid" });
+  // The retired v1 response shape is rejected, not coerced.
+  nextBody = { data: { deviceId: "dev-9", enrollToken: "tok-9" } };
+  assert.deepEqual(await api.pairDevice(input), { ok: false, reason: "invalid" });
 });
 
 test("sync request builder carries the applied policy identity and active op", () => {
