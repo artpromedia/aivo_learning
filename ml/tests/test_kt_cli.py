@@ -38,11 +38,15 @@ RELAXED = (
 
 
 def run(*args: str, env: dict[str, str] | None = None) -> tuple[int, dict, str]:
+    # These tests pin what the CLI reports on a gateless CPU host; the
+    # qualification Pod runs this suite beside a real A100, so the child must
+    # not see it — hidden per subprocess, never suite-wide.
+    child_env = {**(env if env is not None else KEYED_ENV), "CUDA_VISIBLE_DEVICES": ""}
     proc = subprocess.run(
         [sys.executable, str(CLI), *args],
         capture_output=True,
         text=True,
-        env=env if env is not None else KEYED_ENV,
+        env=child_env,
         check=False,
         timeout=600,
     )
@@ -400,9 +404,8 @@ def test_the_full_chain_on_the_fixture(world):
 def test_train_refuses_cuda_without_an_accelerator_before_touching_the_release(world):
     """``--device cuda`` here is BLOCKED_REAL_ENV (exit 2) — the CLI never
     downgrades a requested GPU run to the CPU, and it refuses before the
-    release is loaded or anything is written."""
-    import torch
-
+    release is loaded or anything is written. ``run()`` hides the accelerator
+    from the child, so this holds beside a real GPU too."""
     out_dir = world["root"] / "cuda-run"
     code, out, err = run(
         "train",
@@ -419,10 +422,7 @@ def test_train_refuses_cuda_without_an_accelerator_before_touching_the_release(w
         "--data-origin",
         "synthetic",
     )
-    if torch.cuda.is_available():
-        assert code in (0, 1) and out["status"] in ("TRAINED", "FAILED", "REFUSED"), err
-    else:
-        assert code == 2 and out["status"] == "BLOCKED_REAL_ENV", err
-        assert out["device"] == "cuda" and out["environment"] == "pod"
-        assert "cuda.is_available" in out["reason"]
-        assert not out_dir.exists()
+    assert code == 2 and out["status"] == "BLOCKED_REAL_ENV", err
+    assert out["device"] == "cuda" and out["environment"] == "pod"
+    assert "cuda.is_available" in out["reason"]
+    assert not out_dir.exists()

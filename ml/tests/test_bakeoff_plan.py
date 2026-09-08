@@ -1312,11 +1312,15 @@ def _parses_without_usage_error(argv: list[str], cwd: Path) -> None:
     assert "error: the following arguments are required" not in proc.stderr, (argv, proc.stderr)
 
 
-def test_operator_steps_are_executable_as_written(synthetic):
+def test_operator_steps_are_executable_as_written(synthetic, tmp_path):
     """Every operatorSteps command parses with the real parsers, the run
     step carries every flag an EXECUTED receipt needs, the select step
     uses the select parser's flag, and the vLLM argv is the approved one."""
     records, snapshots = synthetic
+    # External scripts run for real with the placeholder argv: their relative
+    # outputs (`<evidence>/…`) land here, never in the repository root.
+    scratch = tmp_path / "operator-steps"
+    scratch.mkdir()
     plan = _build(records, snapshots)
     plan_cli = _load_script_module(PLAN_SCRIPT)
     run_cli = _load_script_module(RUN_SCRIPT)
@@ -1378,7 +1382,7 @@ def test_operator_steps_are_executable_as_written(synthetic):
                 shape = (seg[1], *sorted(t for t in seg[2:] if t.startswith("--")))
                 if shape not in external_checked:
                     external_checked.add(shape)
-                    _parses_without_usage_error(seg[1:], REPO_ROOT)
+                    _parses_without_usage_error([str(REPO_ROOT / seg[1]), *seg[2:]], scratch)
                 if seg[1].endswith("capacity_probe.py"):
                     seen["probe"] += 1
                     assert step["capacityProbe"] in CAPACITY_PROBE_PRECISIONS

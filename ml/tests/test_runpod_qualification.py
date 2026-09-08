@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -1775,13 +1776,22 @@ def test_repo_tests_records_why_unselected_gates_were_not_run(tmp_path):
         ]
     )
     doc = json.loads(out.read_text())
-    assert rc == 3 and doc["status"] == "HOLD"
-    assert doc["results"]["truth-gate"]["status"] == "PASS"
     for gate in ("pytest", "ruff", "mypy"):
         assert doc["results"][gate] == {
             "status": "HOLD",
             "detail": "not selected in this invocation: mypy fails on another mission's untracked file",
         }
+    if shutil.which("node") is None:
+        # The training image ships no node: the selected gates are recorded as
+        # BLOCKED_REAL_ENV naming the missing tool (never PASS), which outranks
+        # the unselected gates' HOLD.
+        assert rc == 2 and doc["status"] == "BLOCKED_REAL_ENV"
+        for gate in ("truth-gate", "manifests-gate"):
+            assert doc["results"][gate]["status"] == "BLOCKED_REAL_ENV"
+            assert doc["results"][gate]["detail"] == "tool not found: node"
+    else:
+        assert rc == 3 and doc["status"] == "HOLD"
+        assert doc["results"]["truth-gate"]["status"] == "PASS"
 
 
 def test_shell_script_refuses_an_unpinned_image_reference_on_a_pod(tmp_path):
@@ -1875,7 +1885,13 @@ def test_shell_script_runs_every_offline_step_and_never_passes_locally(tmp_path)
         assert doc["hostRole"] == "local-rehearsal" and doc["command"]
     capacity = json.loads((out / "capacity-probe.json").read_text())
     assert capacity["verifiedFit"] is False and capacity["estimatedOnly"] is True
-    assert capacity["probeReport"]["allocationTest"]["outcome"] == "BLOCKED_REAL_ENV"
+    # BLOCKED_REAL_ENV on a CPU host; a real VERIFIED_FIT beside an accelerator
+    # (the qualification Pod runs this suite) — neither lifts a rehearsal above
+    # the HOLD / BLOCKED_REAL_ENV asserted for every step record above.
+    assert capacity["probeReport"]["allocationTest"]["outcome"] in (
+        "BLOCKED_REAL_ENV",
+        "VERIFIED_FIT",
+    )
     text = "".join(p.read_text() for p in out.glob("*.json"))
     assert "test-key-cc03" not in text
     # the rehearsal checkpoint directory (a machine path) is nowhere in the bundle
@@ -2569,10 +2585,28 @@ def test_deploy_cli_never_writes_receipts_inside_the_repository(tmp_path, monkey
     assert directory is None and refusal.startswith("receipts-dir-required")
     directory, refusal = deploy.resolve_receipts_dir("sync", None, False, False, {})
     assert directory is not None and refusal is None
-    assert "receipts/" in (REPO_ROOT / "infra" / "runpod" / ".gitignore").read_text()
+    gitignore = REPO_ROOT / "infra" / "runpod" / ".gitignore"
+    assert "receipts/" in gitignore.read_text()
+    # Prove the rule with git itself — in a scratch repository holding only
+    # that .gitignore, so the proof does not depend on the tree under test
+    # being a checkout (the Pod's repo-tests gate runs from a plain archive).
+    if shutil.which("git") is None:
+        pytest.skip("git is not installed on this host; the textual rule is asserted above")
+    scratch = tmp_path / "scratch-repo" / "infra" / "runpod"
+    scratch.mkdir(parents=True)
+    shutil.copyfile(gitignore, scratch / ".gitignore")
+    subprocess.run(
+        ["git", "init", "-q", str(tmp_path / "scratch-repo")], check=True, capture_output=True
+    )
     ignored = subprocess.run(
-        ["git", "check-ignore", "-q", "infra/runpod/receipts/x.json"],
-        cwd=REPO_ROOT,
+        [
+            "git",
+            "-C",
+            str(tmp_path / "scratch-repo"),
+            "check-ignore",
+            "-q",
+            "infra/runpod/receipts/x.json",
+        ],
         check=False,
         capture_output=True,
     )

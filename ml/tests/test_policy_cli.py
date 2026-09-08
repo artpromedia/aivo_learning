@@ -34,11 +34,15 @@ SHA = "1118c73a3d206b7e4e6f977187fa5679efc1ab5e"
 
 
 def run(*args: str, env: dict[str, str] | None = None) -> tuple[int, dict, str]:
+    # These tests pin what the CLI reports on a gateless CPU host; the
+    # qualification Pod runs this suite beside a real A100, so the child must
+    # not see it — hidden per subprocess, never suite-wide.
+    child_env = {**(env if env is not None else KEYED_ENV), "CUDA_VISIBLE_DEVICES": ""}
     proc = subprocess.run(
         [sys.executable, str(CLI), *args],
         capture_output=True,
         text=True,
-        env=env if env is not None else KEYED_ENV,
+        env=child_env,
         check=False,
         timeout=600,
     )
