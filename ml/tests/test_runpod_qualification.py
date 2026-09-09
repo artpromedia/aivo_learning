@@ -1341,6 +1341,41 @@ def test_s3_store_without_credentials_is_blocked_real_env(tmp_path, monkeypatch)
         S3ArtifactStore("b", principal="aivo-receipt-signing").exists(key)
 
 
+def test_provider_rejection_is_a_refusal_receipt_never_a_traceback(tmp_path, monkeypatch):
+    """A revoked/expired key must FAIL with a receipt (drill 2026-09-09: the
+    provider's SignatureDoesNotMatch escaped as an S3UploadFailedError
+    traceback); an unreachable endpoint stays BLOCKED_REAL_ENV."""
+    from aivo_runpod.cache_sync import ObjectStoreUnavailable
+
+    rejected = type("S3UploadFailedError", (Exception,), {})("signature does not match")
+    err = S3ArtifactStore._provider_error(rejected, "put", "checkpoints/x")
+    assert isinstance(err, StorageRefused) and "provider-refused:put" in str(err)
+    unreachable = type("EndpointConnectionError", (Exception,), {})("no route")
+    assert isinstance(
+        S3ArtifactStore._provider_error(unreachable, "get", "k"), ObjectStoreUnavailable
+    )
+    # end-to-end: a rejecting client yields a FAIL round-trip record
+    for name in ("AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY", "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY"):
+        monkeypatch.setenv(name, "revoked-drill-value")
+    probe = write_probe_object(tmp_path / "ckpt", size_bytes=1024)
+    key = f"checkpoints/camp/run/step-0/{probe['sha256']}/{PROBE_FILENAME}"
+
+    class _RejectingClient:
+        def head_object(self, **_):
+            raise rejected
+
+        def upload_file(self, *_, **__):
+            raise rejected
+
+    store = S3ArtifactStore("aivo-model-artifacts")
+    monkeypatch.setattr(S3ArtifactStore, "_client", lambda self: _RejectingClient())
+    record = round_trip(
+        store, key, probe_object_path(tmp_path / "ckpt", probe), tmp_path / "clean"
+    )
+    assert record["outcome"] == "FAIL"
+    assert any("provider-refused:put" in issue for issue in record["issues"])
+
+
 def test_storage_cli_phases_and_host_role_rule(tmp_path):
     ckpt, out = tmp_path / "ckpt", tmp_path / "storage.json"
     args = [

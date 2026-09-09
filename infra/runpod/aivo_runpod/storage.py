@@ -185,6 +185,24 @@ class S3ArtifactStore:
     endpoint_url: str | None = None
     principal: str = "aivo-model-training-rw"
 
+    @staticmethod
+    def _provider_error(exc: Exception, operation: str, key: str) -> Exception:
+        """A provider rejection (revoked/expired key, 403, bad signature) is a
+        REFUSAL with a receipt — never a traceback, never a silent skip; an
+        unreachable endpoint is BLOCKED_REAL_ENV. Classified by exception
+        name so boto3 stays a lazy import."""
+        name = type(exc).__name__
+        if name in (
+            "EndpointConnectionError",
+            "ConnectTimeoutError",
+            "ReadTimeoutError",
+            "ConnectionClosedError",
+            "NoCredentialsError",
+            "PartialCredentialsError",
+        ):
+            return ObjectStoreUnavailable(f"object-store-unreachable:{name}:{operation}:{key}")
+        return StorageRefused(f"provider-refused:{operation}:{key}:{name}")
+
     def _client(self) -> Any:
         names = PRINCIPAL_CREDENTIAL_ENV.get(self.principal)
         if names is None:
@@ -240,9 +258,14 @@ class S3ArtifactStore:
             if same:
                 return {"outcome": "already-present-identical", "key": key, "sha256": digest}
             raise StorageRefused(f"write-once-violation:{key}: object exists with different bytes")
-        client.upload_file(
-            str(source), self.bucket, key, ExtraArgs={"Metadata": {"sha256": digest}}
-        )
+        try:
+            client.upload_file(
+                str(source), self.bucket, key, ExtraArgs={"Metadata": {"sha256": digest}}
+            )
+        except (StorageRefused, ObjectStoreUnavailable):
+            raise
+        except Exception as exc:  # boto3/botocore surface many types
+            raise self._provider_error(exc, "put", key) from exc
         return {
             "outcome": "stored",
             "key": key,
@@ -255,7 +278,12 @@ class S3ArtifactStore:
         client = self._client()
         dest = Path(dest)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        client.download_file(self.bucket, key, str(dest))
+        try:
+            client.download_file(self.bucket, key, str(dest))
+        except (StorageRefused, ObjectStoreUnavailable):
+            raise
+        except Exception as exc:  # boto3/botocore surface many types
+            raise self._provider_error(exc, "get", key) from exc
         digest = _verify_downloaded(key, dest)
         return {"outcome": "fetched", "key": key, "sha256": digest, "byteSize": dest.stat().st_size}
 
