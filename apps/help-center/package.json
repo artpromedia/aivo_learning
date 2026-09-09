@@ -2,7 +2,7 @@
   "name": "@aivo/help-center",
   "version": "0.1.0",
   "private": true,
-  "description": "AIVO Learning Help Center \u2014 the production support site served at help.aivolearning.com.",
+  "description": "AIVO Learning Help Center — the production support site served at help.aivolearning.com.",
   "scripts": {
     "dev": "next dev --port 3100",
     "build": "next build",

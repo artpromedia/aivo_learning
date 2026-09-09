@@ -21,8 +21,8 @@
   "dependencies": {
     "@aivo/aac-bridge": "workspace:*",
     "@aivo/accessibility-contract": "workspace:*",
-    "@aivo/adaptive-states": "workspace:*",
     "@aivo/accessibility-evidence": "workspace:*",
+    "@aivo/adaptive-states": "workspace:*",
     "@aivo/admin-contracts": "workspace:*",
     "@aivo/aivo-intelligence-contracts": "workspace:*",
     "@aivo/billing-entitlements": "workspace:*",
