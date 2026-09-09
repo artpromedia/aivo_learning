@@ -87,6 +87,18 @@ spec:
       serviceAccountName: aivo-ali-inference
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 120
+      # Anti-affinity is enforced at the scheduling time of the pod that
+      # DECLARES it, so a rule on B alone is one-directional: with maxSurge 1,
+      # a rollout or reschedule of A creates a new A Pod that nothing keeps
+      # off B's node. Both replicas declare it, so the two failure domains
+      # hold whichever Pod is placed second.
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: aivo-ali-inference
+              topologyKey: kubernetes.io/hostname
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001

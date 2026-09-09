@@ -444,14 +444,21 @@ export function servingTopologyIssues(docs) {
       }
     }
   }
-  const hasRequiredAntiAffinity = deployments.some((d) => {
+  // EVERY replica must declare it, not merely one. Anti-affinity is enforced
+  // at the scheduling time of the pod that DECLARES it, so a rule on one
+  // Deployment is one-directional: the replica without it can still be placed
+  // onto the other's node on a rollout or reschedule. `.some()` also meant all
+  // four ADR 0024 pool Deployments could lose their rule and the gate would
+  // still pass on the strength of one unrelated Deployment.
+  for (const d of deployments) {
     const rules = asList(
       podTemplate(d).spec?.affinity?.podAntiAffinity?.requiredDuringSchedulingIgnoredDuringExecution,
     );
-    return rules.some((r) => String(r?.topologyKey ?? "").length > 0);
-  });
-  if (!hasRequiredAntiAffinity) {
-    issues.push("no-required-pod-anti-affinity: replicas may co-schedule onto one failure domain");
+    if (!rules.some((r) => String(r?.topologyKey ?? "").length > 0)) {
+      issues.push(
+        `no-required-pod-anti-affinity:${d.metadata?.name}: this replica may co-schedule onto another's failure domain`,
+      );
+    }
   }
   const pdbs = docs.filter((d) => d?.kind === "PodDisruptionBudget");
   const covering = pdbs.filter((p) => {
@@ -811,17 +818,15 @@ function runSelfTest() {
         template: {
           spec: {
             terminationGracePeriodSeconds: 120,
-            ...(letter === "b"
-              ? {
-                  affinity: {
-                    podAntiAffinity: {
-                      requiredDuringSchedulingIgnoredDuringExecution: [
-                        { topologyKey: "kubernetes.io/hostname" },
-                      ],
-                    },
-                  },
-                }
-              : {}),
+            // EVERY replica declares it — the rule is enforced at the
+            // scheduling time of the pod that declares it.
+            affinity: {
+              podAntiAffinity: {
+                requiredDuringSchedulingIgnoredDuringExecution: [
+                  { topologyKey: "kubernetes.io/hostname" },
+                ],
+              },
+            },
             initContainers: [
               {
                 name: "startup-validation",
