@@ -124,9 +124,10 @@
     "safetyScorecardId": null,
     "curriculumSuiteVersion": "edu-eval/1.0.0",
     "curriculumScorecardId": null,
+    "parityScorecardId": null,
     "routingEvaluationSuite": "aivo-routing-eval/1.0.0",
     "parityGate": "fp8-vs-bf16 educational parity (ADR 0024)",
-    "note": "Scorecard ids are filled by the qualification run against real GPUs; BLOCKED_REAL_ENV here."
+    "note": "Scorecard ids are filled by the qualification run against real GPUs; BLOCKED_REAL_ENV here. parityScorecardId records the ADR 0024 bf16-vs-FP8 evidence and is REQUIRED before this record may assert an approvedDeploymentEnvironment while servingVariant is a lossy re-encoding (validate_record)."
   },
   "rollbackModel": "aivo-educore",
   "activationDate": null,

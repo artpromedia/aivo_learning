@@ -24,6 +24,18 @@ Owner: model program / ai-svc platform. Dashboard:
    Same for `qwen3.8-27b.json` at revision `1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0`.
 2. `verify` / `verify-offline` the acquired snapshots; `recheck-upstream` must stay `PASS` with no drift.
 3. Four distinct reviewers sign the rungs with `approve` (security → license → benchmark → `approved_for_adaptation`). A `benchmark_qualified` rung for the FP8 tutor variant needs the **bf16 parity evidence** on the curriculum evaluation suite (`edu-eval/1.0.0`).
+   The parity gate is **machine-enforced** since the registry carries
+   `evaluation.parityScorecardId`: `validate_record` refuses a record that
+   asserts an `approvedDeploymentEnvironment` while `servingVariant` is a
+   lossy re-encoding (fp8 today) and no parity scorecard id is recorded, and
+   refuses a quantized serving variant with no `parity-reference` variant
+   declared. This applies to `aivo-tutor` (fp8) and not to `aivo-reasoner`
+   (bf16 — it IS the reference). The check asserts only that the evidence
+   EXISTS; what counts as parity stays with the suite and its human reviewer.
+   **Producing that evidence needs both checkpoints served on GPUs and is
+   `BLOCKED_REAL_ENV`; no parity evaluator is implemented yet** (the
+   comparison machinery in the evals package has arm/reference/KEY-metric
+   support but no precision-arm pair).
 4. Register scorecards and bindings for `aivo-tutor` / `aivo-reasoner` through the model-serving gateway; traffic stages need a verified real-data scorecard and a rollback target (the existing ladder, unchanged).
 5. Only then fill the pinned digests into the binding ConfigMaps / RunPod templates and run the pool matrix (`load-tests/model-serving/dual_model_matrix.py`) against the real endpoints.
 
