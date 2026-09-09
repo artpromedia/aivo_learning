@@ -21,6 +21,14 @@
 import * as React from "react";
 import type { LearnerFocusView, WebFocusSessionSnapshot } from "./guard";
 
+/** One linked device's live session, attributed to that device (F10). */
+export interface RemoteFocusDevice {
+  deviceId: string;
+  deviceName: string;
+  platform: string;
+  focus: LearnerFocusView;
+}
+
 /** Everything one completed read of the focus route says. */
 export interface LearnerFocusRead {
   /**
@@ -29,10 +37,20 @@ export interface LearnerFocusRead {
    * still reach a grown-up.
    */
   learnerId: string;
-  /** The transport snapshot the navigation guard reads. Null when nothing is live. */
+  /**
+   * The transport snapshot the navigation guard reads — THIS BROWSER's own
+   * session when one exists (audit F10); a linked native device's state can
+   * never block or badge this browser. Null when nothing is live here.
+   */
   session: WebFocusSessionSnapshot | null;
-  /** The learner-facing eight-state view, narrowed. Null when there is none. */
+  /** The learner-facing view for THIS surface, narrowed. Null when none. */
   focus: LearnerFocusView | null;
+  /**
+   * Linked devices' LIVE sessions, each attributed to its device. This is
+   * remote information for a remote-devices panel — never this surface's
+   * badge or guard.
+   */
+  remote: RemoteFocusDevice[];
   /**
    * True when the LAST completed read failed (transport, permission, or a body
    * that carried nothing usable). Surfaces use it to say "we could not check"
@@ -47,6 +65,7 @@ export const EMPTY_LEARNER_FOCUS_READ: LearnerFocusRead = Object.freeze({
   learnerId: "",
   session: null,
   focus: null,
+  remote: [],
   readFailed: false,
   loaded: false,
 });
@@ -75,6 +94,23 @@ export function learnerFocusSnapshot(): LearnerFocusRead {
 /** Reset the published reading. Used on unmount, on learner exit and in tests. */
 export function resetLearnerFocusSnapshot(): void {
   publishLearnerFocus(EMPTY_LEARNER_FOCUS_READ);
+}
+
+const refreshListeners = new Set<() => void>();
+
+/**
+ * Nudge the owning poll to re-read NOW (a browser session just started or
+ * settled and the 60s cadence would show it late). No-op when nobody polls.
+ */
+export function requestLearnerFocusRefresh(): void {
+  for (const listener of [...refreshListeners]) listener();
+}
+
+export function subscribeLearnerFocusRefresh(listener: () => void): () => void {
+  refreshListeners.add(listener);
+  return () => {
+    refreshListeners.delete(listener);
+  };
 }
 
 /**

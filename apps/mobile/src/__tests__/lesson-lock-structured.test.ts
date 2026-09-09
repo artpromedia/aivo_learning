@@ -15,11 +15,14 @@ import {
   LessonLockReleaseError,
   engageFocusWith,
   engagedCapabilityFor,
+  getCapabilitySnapshotWith,
   getLockStateWith,
   inferRequestedMode,
   normalizeLockStateEvent,
   normalizeLockTaskModeState,
   offeredCapabilityFor,
+  recordFocusTestResultWith,
+  reconcileNativeSessionWith,
   releaseFocusWith,
   startLessonLockWith,
   stateSatisfiesRequest,
@@ -508,4 +511,222 @@ test("legacy stopLessonLock never throws into lesson UI, even on typed release f
   });
   await stopLessonLockWith(native); // must not reject
   await stopLessonLockWith(null); // module absent → no-op
+});
+
+/* ------------------------------------------------------------------ */
+/* Native session binding (audit F09)                                  */
+/* ------------------------------------------------------------------ */
+
+test("a session binding routes through engageFocusSession verbatim", async () => {
+  const seen: unknown[] = [];
+  const native = fakeNative({
+    engageFocusSession: async (mode, options) => {
+      seen.push([mode, options]);
+      return rawEngage();
+    },
+    engageFocus: async () => {
+      throw new Error("plain engageFocus must not be used when a binding is given");
+    },
+  });
+  const result = await engageFocusWith(native, "android_screen_pinning", {
+    operationId: "op-123",
+    deadlineEpochMs: 1723000600000,
+  });
+  assert.equal(result.verified, true);
+  assert.deepEqual(seen, [
+    ["android_screen_pinning", { operationId: "op-123", deadlineEpochMs: 1723000600000 }],
+  ]);
+});
+
+test("no binding → the plain engageFocus path; engageFocusSession untouched", async () => {
+  const native = fakeNative({
+    engageFocusSession: async () => {
+      throw new Error("engageFocusSession must not be used without a binding");
+    },
+  });
+  const result = await engageFocusWith(native, "android_screen_pinning");
+  assert.equal(result.verified, true);
+});
+
+test("binding on a stale binary (no engageFocusSession) still engages via engageFocus", async () => {
+  // The native deadline safety is simply absent on an old binary — the
+  // engage itself must not be lost with it (JS-side duration enforcement
+  // remains, exactly as before the native layer learned deadlines).
+  const native = fakeNative();
+  delete (native as Record<string, unknown>).engageFocusSession;
+  const result = await engageFocusWith(native, "android_screen_pinning", {
+    operationId: "op-123",
+    deadlineEpochMs: 1723000600000,
+  });
+  assert.equal(result.verified, true);
+  assert.equal(result.lockTaskModeState, "LOCK_TASK_MODE_PINNED");
+});
+
+test("securityPatch travels with the engage result; absent → null", async () => {
+  const withPatch = await engageFocusWith(
+    fakeNative({ engageFocus: async () => rawEngage({ securityPatch: "2026-08-05" }) }),
+    "android_screen_pinning",
+  );
+  assert.equal(withPatch.securityPatch, "2026-08-05");
+  const without = await engageFocusWith(fakeNative(), "android_screen_pinning");
+  assert.equal(without.securityPatch, null);
+});
+
+/* ------------------------------------------------------------------ */
+/* Capability snapshot + durable test evidence (audit F09)             */
+/* ------------------------------------------------------------------ */
+
+function rawSnapshot(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    isDeviceOwner: true,
+    lockTaskPermitted: true,
+    lockTaskModeState: "LOCK_TASK_MODE_NONE",
+    offeredCapability: "managed_android_lock_task",
+    androidVersion: "14 (SDK 34)",
+    securityPatch: "2026-08-05",
+    appBuild: "1.0.0 (42)",
+    aivoosVersion: "aivoos-1.4.0",
+    deviceIdentity: { serial: "PAD-1", model: "AIVO Pad 11" },
+    focusTestEvidence: { testedAtMs: 1723000000000, passed: true, capability: "aivoos_verified" },
+    timestampMs: 1723000000002,
+    ...overrides,
+  };
+}
+
+test("capability snapshot: validated shape, evidence carried through", () => {
+  const snap = getCapabilitySnapshotWith(
+    fakeNative({ getCapabilitySnapshot: () => rawSnapshot() }),
+  );
+  assert.ok(snap);
+  assert.equal(snap.isDeviceOwner, true);
+  assert.equal(snap.securityPatch, "2026-08-05");
+  assert.equal(snap.aivoosVersion, "aivoos-1.4.0");
+  assert.deepEqual(snap.focusTestEvidence, {
+    testedAtMs: 1723000000000,
+    passed: true,
+    capability: "aivoos_verified",
+  });
+});
+
+test("snapshot offeredCapability is recomputed from state+owner, never trusted", () => {
+  const snap = getCapabilitySnapshotWith(
+    fakeNative({
+      getCapabilitySnapshot: () =>
+        rawSnapshot({
+          isDeviceOwner: false,
+          lockTaskModeState: "LOCK_TASK_MODE_NONE",
+          // Garbled native claim: a non-owner idle device offering managed.
+          offeredCapability: "managed_android_lock_task",
+        }),
+    }),
+  );
+  assert.equal(snap?.offeredCapability, "android_screen_pinning");
+});
+
+test("garbled test evidence never reads as a pass", () => {
+  const noTimestamp = getCapabilitySnapshotWith(
+    fakeNative({
+      getCapabilitySnapshot: () =>
+        rawSnapshot({ focusTestEvidence: { passed: true, capability: "aivoos_verified" } }),
+    }),
+  );
+  assert.equal(noTimestamp?.focusTestEvidence, null);
+  const passedString = getCapabilitySnapshotWith(
+    fakeNative({
+      getCapabilitySnapshot: () =>
+        rawSnapshot({ focusTestEvidence: { testedAtMs: 1, passed: "true", capability: "x" } }),
+    }),
+  );
+  assert.equal(passedString?.focusTestEvidence?.passed, false);
+  assert.equal(passedString?.focusTestEvidence?.capability, null);
+});
+
+test("snapshot is null on absent module, stale binary, or a throwing native", () => {
+  assert.equal(getCapabilitySnapshotWith(null), null);
+  const stale = fakeNative();
+  delete (stale as Record<string, unknown>).getCapabilitySnapshot;
+  assert.equal(getCapabilitySnapshotWith(stale), null);
+  assert.equal(
+    getCapabilitySnapshotWith(
+      fakeNative({
+        getCapabilitySnapshot: () => {
+          throw new Error("boom");
+        },
+      }),
+    ),
+    null,
+  );
+});
+
+test("recordFocusTestResult forwards the observed verdict and returns stored evidence", () => {
+  const seen: unknown[] = [];
+  const evidence = recordFocusTestResultWith(
+    fakeNative({
+      recordFocusTestResult: (passed, capability) => {
+        seen.push([passed, capability]);
+        return { testedAtMs: 1723000000003, passed, capability };
+      },
+    }),
+    false,
+    "managed_android_lock_task",
+  );
+  assert.deepEqual(seen, [[false, "managed_android_lock_task"]]);
+  // A FAILED test stays failed through every layer.
+  assert.deepEqual(evidence, {
+    testedAtMs: 1723000000003,
+    passed: false,
+    capability: "managed_android_lock_task",
+  });
+  // Unstorable evidence is null — treat as unrecorded, never as passed.
+  assert.equal(recordFocusTestResultWith(null, true, "aivoos_verified"), null);
+});
+
+/* ------------------------------------------------------------------ */
+/* Native session reconcile (audit F08)                                */
+/* ------------------------------------------------------------------ */
+
+test("reconcile passes the native outcome through validated", async () => {
+  const outcome = await reconcileNativeSessionWith(
+    fakeNative({
+      reconcileNativeSession: async () => ({
+        hadRecord: true,
+        expired: true,
+        policyRestored: true,
+        lockReleased: true,
+        operationId: "op-9",
+        lockTaskModeState: "LOCK_TASK_MODE_NONE",
+      }),
+    }),
+  );
+  assert.deepEqual(outcome, {
+    hadRecord: true,
+    expired: true,
+    policyRestored: true,
+    lockReleased: true,
+    operationId: "op-9",
+    lockTaskModeState: "LOCK_TASK_MODE_NONE",
+  });
+});
+
+test("reconcile: absent module / stale binary / garbled result → honest no-record", async () => {
+  const empty = {
+    hadRecord: false,
+    expired: false,
+    policyRestored: false,
+    lockReleased: false,
+    operationId: null,
+    lockTaskModeState: null,
+  };
+  assert.deepEqual(await reconcileNativeSessionWith(null), empty);
+  const stale = fakeNative();
+  delete (stale as Record<string, unknown>).reconcileNativeSession;
+  assert.deepEqual(await reconcileNativeSessionWith(stale), empty);
+  assert.deepEqual(
+    await reconcileNativeSessionWith(
+      fakeNative({
+        reconcileNativeSession: async () => ({ hadRecord: "yes", expired: 1 }) as never,
+      }),
+    ),
+    empty,
+  );
 });

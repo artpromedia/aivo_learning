@@ -61,6 +61,7 @@ import type {
   FocusPairingMintWire,
   FocusReleaseWire,
   FocusRecoveryWire,
+  BrowserFocusSessionViewWire,
   FocusSessionsWire,
   LearnerFocusSessionWire,
 } from "./wire/focus";
@@ -2046,6 +2047,42 @@ export const listFocusSessions = (learnerId: ID): Promise<Result<FocusSessionsWi
  */
 export const getLearnerActiveFocusSession = (learnerId: ID): Promise<Result<LearnerFocusSessionWire>> =>
   call<LearnerFocusSessionWire>(`/api/learn/focus/session?learnerId=${encodeURIComponent(learnerId)}`);
+
+/**
+ * THIS browser's own Focus session lifecycle (audit F10). Learner-cookie
+ * authenticated; a browser session's scope is always "tab" and never a
+ * device claim. Start is idempotent by the browser-minted operationId.
+ */
+export const startBrowserFocusSession = (input: {
+  learnerId: ID;
+  operationId: string;
+  browserContextId: string;
+  sessionType: string;
+  sessionRef: string;
+}): Promise<Result<{ session: BrowserFocusSessionViewWire; replayed: boolean }>> =>
+  call<{ session: BrowserFocusSessionViewWire; replayed: boolean }>(`/api/learn/focus/browser-session`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+
+export const reconcileBrowserFocusSession = (
+  id: string,
+  learnerId: ID,
+): Promise<Result<{ session: BrowserFocusSessionViewWire }>> =>
+  call<{ session: BrowserFocusSessionViewWire }>(
+    `/api/learn/focus/browser-session/${encodeURIComponent(id)}/reconcile`,
+    { method: "POST", body: JSON.stringify({ learnerId }) },
+  );
+
+export const settleBrowserFocusSession = (
+  id: string,
+  learnerId: ID,
+  outcome: "completed" | "released",
+): Promise<Result<{ session: BrowserFocusSessionViewWire }>> =>
+  call<{ session: BrowserFocusSessionViewWire }>(
+    `/api/learn/focus/browser-session/${encodeURIComponent(id)}/terminal`,
+    { method: "POST", body: JSON.stringify({ learnerId, outcome }) },
+  );
 
 // ---------- coupons (pilot access + promotions) ----------
 // billing-svc owns the coupon engine. Validation is a public endpoint (the BFF

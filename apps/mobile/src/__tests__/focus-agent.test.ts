@@ -22,9 +22,14 @@ import {
 } from "../focus/stores.ts";
 import {
   applyFocusSyncResponse,
+  handleFocusReleaseCommand,
+  nextActiveSyncDelayMs,
+  FOCUS_ACTIVE_SYNC_TARGET_MS,
+  FOCUS_ACTIVE_SYNC_MAX_MS,
   buildFocusSyncRequest,
   entitlementGrantsNow,
   shouldProtectSession,
+  type FocusReleaseRailPort,
   type FocusSyncMachinePort,
 } from "../focus/agentCore.ts";
 import { buildCapabilityReport } from "../focus/capabilityReport.ts";
@@ -182,11 +187,13 @@ function machinePort(overrides: Partial<FocusSyncMachinePort> = {}): {
   const calls: string[] = [];
   const port: FocusSyncMachinePort = {
     activeClientOperationId: () => null,
+    activeServerSessionId: () => null,
     async adoptServerView(view) {
       calls.push(`adopt:${view ? view.clientOperationId : "null"}`);
     },
     async adultRelease() {
       calls.push("release");
+      return { verified: true, evidence: "released" as const };
     },
     async entitlementEnded() {
       calls.push("entitlementEnded");
@@ -201,6 +208,30 @@ function machinePort(overrides: Partial<FocusSyncMachinePort> = {}): {
     ...overrides,
   };
   return { port, calls };
+}
+
+/** Release-rail recorder: every ack/verify is captured; both succeed. */
+function releaseRail(overrides: { ackOk?: boolean; verifyOk?: boolean } = {}): {
+  rail: FocusReleaseRailPort;
+  acks: string[];
+  verifies: Array<{ id: string; releaseVerified: boolean; releaseEvidence: string; detail?: string }>;
+} {
+  const acks: string[] = [];
+  const verifies: Array<{ id: string; releaseVerified: boolean; releaseEvidence: string; detail?: string }> = [];
+  return {
+    acks,
+    verifies,
+    rail: {
+      async ack(id) {
+        acks.push(id);
+        return { ok: overrides.ackOk ?? true };
+      },
+      async verify(id, evidence) {
+        verifies.push({ id, ...evidence });
+        return { ok: overrides.verifyOk ?? true };
+      },
+    },
+  };
 }
 
 test("a server-known strand for the device's OWN operation resumes the settlement", async () => {
@@ -220,7 +251,7 @@ test("a server-known strand for the device's OWN operation resumes the settlemen
         { serverSessionId: "srv-1", clientOperationId: "op-stranded", settledAt: null },
       ],
     }),
-    { ...stores, machine: port, now: () => 2_000_000 },
+    { ...stores, machine: port, release: releaseRail().rail, now: () => 2_000_000 },
   );
   assert.ok(calls.includes("retrySettlement"), "the machine resumes its open settlement");
 
@@ -237,6 +268,7 @@ test("a server-known strand for the device's OWN operation resumes the settlemen
       entitlementStore: createFocusEntitlementStore(kv2),
       cursorStore: createFocusCursorStore(kv2),
       machine: other.port,
+      release: releaseRail().rail,
       now: () => 2_000_000,
     },
   );
@@ -279,16 +311,21 @@ test("applyFocusSyncResponse: accepts verified policy, stores entitlement, acks 
     ],
     commandCursor: "cursor-9",
   });
+  const { rail, acks, verifies } = releaseRail();
   const outcome = await applyFocusSyncResponse(res, {
     policyStore,
     entitlementStore,
     cursorStore,
     machine: port,
+    release: rail,
     now: () => 2_000_000,
   });
   assert.equal(outcome.policyAccepted, true);
   assert.equal(outcome.commandsHandled, 4);
   assert.ok(calls.includes("release") && calls.includes("quarantine"));
+  // The release command rode the FULL rail: receipt ack, then evidence.
+  assert.deepEqual(acks, ["c1"]);
+  assert.deepEqual(verifies, [{ id: "c1", releaseVerified: true, releaseEvidence: "released" }]);
   assert.equal(await cursorStore.get(), "cursor-9", "cursor acked");
   assert.equal((await entitlementStore.load())?.resolution.granted, true);
 });
@@ -318,6 +355,7 @@ test("applyFocusSyncResponse: tampered policy rejected, entitlement loss mid-ses
     entitlementStore,
     cursorStore,
     machine: port,
+    release: releaseRail().rail,
     now: () => 2_000_000,
   });
   assert.equal(outcome.policyAccepted, false);
@@ -526,7 +564,7 @@ test("device API: bearer device token, envelope tolerance, transient taxonomy, c
 
   // No credentials → permanent-silent refusal, no network call (pre-login safe).
   const unenrolled = await api.startSession(req);
-  assert.deepEqual(unenrolled, { ok: false, transient: false, status: 0 });
+  assert.deepEqual(unenrolled, { ok: false, transient: false, status: 0, code: null });
   assert.equal(calls.length, 0);
 
   creds = { deviceId: "d1", enrollToken: "tok-1" };
@@ -538,30 +576,215 @@ test("device API: bearer device token, envelope tolerance, transient taxonomy, c
 
   nextStatus = 503;
   const transient = await api.startSession(req);
-  assert.deepEqual(transient, { ok: false, transient: true, status: 503 });
+  assert.deepEqual(transient, { ok: false, transient: true, status: 503, code: null });
   nextStatus = 403;
   const permanent = await api.startSession(req);
-  assert.deepEqual(permanent, { ok: false, transient: false, status: 403 });
+  assert.deepEqual(permanent, { ok: false, transient: false, status: 403, code: null });
 });
 
-test("pairing: success saves credentials shape; denial vs network vs invalid are distinct", async () => {
+test("pairing: the REAL wire contract — versioned request, deviceToken→enrollToken mapping, distinct failures", async () => {
+  const calls: Array<{ url: string; init: RequestInit }> = [];
   let nextStatus = 200;
-  let nextBody: unknown = { data: { deviceId: "dev-9", enrollToken: "tok-9" } };
-  const fetchFn = (async () =>
-    ({ status: nextStatus, json: async () => nextBody }) as Response) as typeof fetch;
-  const api = createFocusDeviceApi({ fetchFn, apiBase: "", credentials: () => null });
+  // The server's ACTUAL response shape (FocusPairResponse): deviceToken on
+  // the wire, never enrollToken — the legacy mock that answered enrollToken
+  // hid exactly the client/server mismatch audit F02 found.
+  let nextBody: unknown = {
+    data: { pairingId: "pair-1", deviceId: "dev-9", deviceToken: "tok-9", state: "device_connected", learnerFirstName: "Liam" },
+  };
+  const fetchFn = (async (url: string | URL | Request, init?: RequestInit) => {
+    calls.push({ url: String(url), init: init ?? {} });
+    return { status: nextStatus, json: async () => nextBody } as Response;
+  }) as typeof fetch;
+  let creds: { deviceId: string; enrollToken: string } | null = null;
+  const api = createFocusDeviceApi({ fetchFn, apiBase: "", credentials: () => creds });
   const report = buildCapabilityReport({ ...REPORT_BASE, os: "other", android: null, ios: null });
+  const input = {
+    code: "CODE1234",
+    installationId: "11111111-2222-4333-8444-555555555555",
+    platform: "android" as const,
+    capabilityReport: report,
+  };
 
-  const ok = await api.pairDevice("CODE1234", report);
-  assert.deepEqual(ok, { ok: true, credentials: { deviceId: "dev-9", enrollToken: "tok-9" } });
+  // Fresh device: no bearer, versioned body with the identity fields the
+  // route requires — and NO client-side managementMode/serial authority.
+  const ok = await api.pairDevice(input);
+  assert.deepEqual(ok, {
+    ok: true,
+    credentials: { deviceId: "dev-9", enrollToken: "tok-9" }, // wire deviceToken → stored enrollToken
+    learnerFirstName: "Liam",
+  });
+  const sent = JSON.parse(String(calls[0].init.body)) as Record<string, unknown>;
+  assert.equal(sent.protocolVersion, 2);
+  assert.equal(sent.code, "CODE1234");
+  assert.equal(sent.installationId, "11111111-2222-4333-8444-555555555555");
+  assert.equal(sent.platform, "android");
+  assert.ok(sent.capabilityReport, "telemetry report rides along");
+  assert.equal(sent.managementMode, undefined, "the client never claims management authority");
+  assert.equal(sent.serial, undefined, "personal devices have no readable serial");
+  assert.equal(sent.deviceId, undefined, "a fresh device has no identity to present");
+  assert.equal((calls[0].init.headers as Record<string, string>).authorization, undefined);
+
+  // Re-attach: an enrolled device presents deviceId + bearer; the server
+  // preserves its credentials (deviceToken null) and the client keeps them.
+  creds = { deviceId: "dev-9", enrollToken: "tok-9" };
+  nextBody = { data: { pairingId: "pair-2", deviceId: "dev-9", deviceToken: null, state: "device_connected", learnerFirstName: "Maya" } };
+  const reattached = await api.pairDevice(input);
+  assert.deepEqual(reattached, {
+    ok: true,
+    credentials: { deviceId: "dev-9", enrollToken: "tok-9" },
+    learnerFirstName: "Maya",
+  });
+  const reSent = JSON.parse(String(calls[1].init.body)) as Record<string, unknown>;
+  assert.equal(reSent.deviceId, "dev-9");
+  assert.equal((calls[1].init.headers as Record<string, string>).authorization, "Bearer tok-9");
+
+  // deviceToken null WITHOUT matching local credentials is unusable — a
+  // malformed exchange, never silent success.
+  creds = null;
+  assert.deepEqual(await api.pairDevice(input), { ok: false, reason: "invalid" });
+  creds = { deviceId: "other-device", enrollToken: "tok-x" };
+  assert.deepEqual(await api.pairDevice(input), { ok: false, reason: "invalid" });
+  creds = null;
 
   nextStatus = 403;
-  assert.deepEqual(await api.pairDevice("BAD", report), { ok: false, reason: "denied" });
+  assert.deepEqual(await api.pairDevice(input), { ok: false, reason: "denied" });
   nextStatus = 503;
-  assert.deepEqual(await api.pairDevice("X", report), { ok: false, reason: "network" });
+  assert.deepEqual(await api.pairDevice(input), { ok: false, reason: "network" });
   nextStatus = 200;
   nextBody = { data: { nope: true } };
-  assert.deepEqual(await api.pairDevice("X", report), { ok: false, reason: "invalid" });
+  assert.deepEqual(await api.pairDevice(input), { ok: false, reason: "invalid" });
+  // The retired v1 response shape is rejected, not coerced.
+  nextBody = { data: { deviceId: "dev-9", enrollToken: "tok-9" } };
+  assert.deepEqual(await api.pairDevice(input), { ok: false, reason: "invalid" });
+});
+
+/* ---------------------- remote release rail (F05) ------------------- */
+
+const releaseCommand = (payload: Record<string, string | number | boolean | null>) => ({
+  id: "cmd-1",
+  kind: "focus_release" as const,
+  state: "delivered" as const,
+  issuedAt: "t",
+  payload,
+});
+
+test("release rail: matching command acks receipt FIRST, settles, then verifies with real evidence", async () => {
+  const order: string[] = [];
+  const { port } = machinePort({
+    activeServerSessionId: () => "srv-1",
+    isSessionActive: () => true,
+    adultRelease: async () => {
+      order.push("settle");
+      return { verified: true, evidence: "released" as const };
+    },
+  });
+  const { rail, acks, verifies } = releaseRail();
+  const tracked: FocusReleaseRailPort = {
+    ack: async (id) => {
+      order.push("ack");
+      return rail.ack(id);
+    },
+    verify: async (id, e) => {
+      order.push("verify");
+      return rail.verify(id, e);
+    },
+  };
+  await handleFocusReleaseCommand(releaseCommand({ sessionId: "srv-1", requestedRole: "parent" }), {
+    machine: port,
+    release: tracked,
+  });
+  assert.deepEqual(order, ["ack", "settle", "verify"], "receipt → settle → evidence");
+  assert.deepEqual(acks, ["cmd-1"]);
+  assert.deepEqual(verifies, [{ id: "cmd-1", releaseVerified: true, releaseEvidence: "released" }]);
+});
+
+test("release rail: a STALE command for another session never releases the current one (F05)", async () => {
+  const { port, calls } = machinePort({
+    activeServerSessionId: () => "srv-CURRENT",
+    isSessionActive: () => true,
+  });
+  const { rail, acks, verifies } = releaseRail();
+  await handleFocusReleaseCommand(releaseCommand({ sessionId: "srv-OLD", requestedRole: "parent" }), {
+    machine: port,
+    release: rail,
+  });
+  assert.ok(!calls.includes("release"), "the running session was NOT released");
+  assert.deepEqual(acks, ["cmd-1"], "receipt is still acknowledged");
+  assert.deepEqual(verifies, [
+    { id: "cmd-1", releaseVerified: false, releaseEvidence: "unknown", detail: "stale_session_target" },
+  ]);
+});
+
+test("release rail: an UNVERIFIED settlement reports false/held — never normalized to success", async () => {
+  const { port } = machinePort({
+    activeServerSessionId: () => "srv-1",
+    isSessionActive: () => true,
+    adultRelease: async () => ({ verified: false, evidence: "held" as const }),
+  });
+  const { rail, verifies } = releaseRail();
+  await handleFocusReleaseCommand(releaseCommand({ sessionId: "srv-1", requestedRole: "parent" }), {
+    machine: port,
+    release: rail,
+  });
+  assert.deepEqual(verifies, [
+    { id: "cmd-1", releaseVerified: false, releaseEvidence: "held", detail: "native_release_unverified" },
+  ]);
+});
+
+test("release rail: no active session reports the honest gap; a failed ack defers verify to redelivery", async () => {
+  const idle = machinePort({ activeServerSessionId: () => null, isSessionActive: () => false });
+  const gap = releaseRail();
+  await handleFocusReleaseCommand(releaseCommand({ sessionId: null, requestedRole: "parent" }), {
+    machine: idle.port,
+    release: gap.rail,
+  });
+  assert.deepEqual(gap.verifies, [
+    { id: "cmd-1", releaseVerified: false, releaseEvidence: "unknown", detail: "no_active_session" },
+  ]);
+
+  // Ack failed (queued durably by the provider): the settlement still runs —
+  // a child is not left locked because a POST failed — but the verify waits
+  // for redelivery so it can never land before the acknowledgement.
+  const live = machinePort({ activeServerSessionId: () => "srv-1", isSessionActive: () => true });
+  const noAck = releaseRail({ ackOk: false });
+  await handleFocusReleaseCommand(releaseCommand({ sessionId: "srv-1", requestedRole: "parent" }), {
+    machine: live.port,
+    release: noAck.rail,
+  });
+  assert.ok(live.calls.includes("release"), "settlement still ran");
+  assert.deepEqual(noAck.verifies, [], "verify deferred until the ack lands");
+});
+
+test("active-session sync cadence: 15s target, capped backoff, bounded jitter (F05)", () => {
+  const mid = () => 0.5; // jitter factor exactly 1.0
+  assert.equal(nextActiveSyncDelayMs(0, mid), FOCUS_ACTIVE_SYNC_TARGET_MS);
+  assert.equal(nextActiveSyncDelayMs(1, mid), FOCUS_ACTIVE_SYNC_TARGET_MS * 2);
+  assert.equal(nextActiveSyncDelayMs(2, mid), FOCUS_ACTIVE_SYNC_MAX_MS);
+  assert.equal(nextActiveSyncDelayMs(99, mid), FOCUS_ACTIVE_SYNC_MAX_MS, "backoff caps");
+  assert.equal(nextActiveSyncDelayMs(0, () => 0), FOCUS_ACTIVE_SYNC_TARGET_MS * 0.9);
+  assert.equal(nextActiveSyncDelayMs(0, () => 1), Math.round(FOCUS_ACTIVE_SYNC_TARGET_MS * 1.1));
+});
+
+test("device API failures surface the server's typed error code (F06)", async () => {
+  const fetchFn = (async () =>
+    ({
+      status: 403,
+      json: async () => ({ status: "error", error: { code: "ENTITLEMENT_DENIED", message: "no" } }),
+    }) as Response) as typeof fetch;
+  const api = createFocusDeviceApi({
+    fetchFn,
+    apiBase: "",
+    credentials: () => ({ deviceId: "d1", enrollToken: "tok" }),
+  });
+  const res = await api.sync({
+    protocolVersion: 2,
+    capabilityReport: buildCapabilityReport({ ...REPORT_BASE, os: "other", android: null, ios: null }),
+    activeClientOperationId: null,
+    commandCursor: null,
+    appliedPolicyVersion: null,
+    appliedPolicyChecksum: null,
+  });
+  assert.deepEqual(res, { ok: false, transient: false, status: 403, code: "ENTITLEMENT_DENIED" });
 });
 
 test("sync request builder carries the applied policy identity and active op", () => {

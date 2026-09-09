@@ -22,7 +22,7 @@
  * single audit trail for v2); the v1 routes stay fully functional for old
  * Pad clients, which simply never send a clientOperationId.
  */
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import {
   isProtectedSessionType,
   isFocusCapability,
@@ -36,16 +36,20 @@ import {
   type FocusReleaseReason,
 } from "@aivo/focus-contract";
 import {
+  createTenantFlagResolver,
   killSwitchEnvVar,
   isFocusGloballyKilled,
   readBooleanFromSource,
+  resolveEnterpriseFlags,
   type EnterpriseFlagKey,
+  type TenantFlagResolver,
+  type TenantOverrides,
 } from "@aivo/feature-flags";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
-import { EVENTS, type FocusSessionEventPayload } from "../../events/types";
+import { EVENTS, type FocusReleaseEventPayload, type FocusSessionEventPayload } from "../../events/types";
 import { resolveLearnerFocusEntitlement } from "./entitlement";
 import { effectiveFocusPolicyForDevice, activeLinkedLearnerId, isManagedDevice } from "./policy";
 
@@ -272,6 +276,52 @@ export function focusStartKilled(
   return false;
 }
 
+/* ------------------------------------------------------------------ */
+/* Tenant rollout admission (audit F06/Code 3)                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Tenant-resolved rollout flags for the START path. The `focusSessions`
+ * rollout gate (default OFF) and the `focusSessionV2Protocol` migration
+ * kill-switch (default ON) both govern NEW starts — with the SAME
+ * exemptions as the kill switches: replays, terminals, lazy expiry, the
+ * recovery queue and sync reconciliation are never gated, because a control
+ * that could refuse a settlement would strand a child.
+ *
+ * Overrides resolve through the storage-agnostic tenant-flag resolver; the
+ * default loader is env-only (no override source wired yet), and a loader
+ * failure falls back to the env defaults rather than throwing the start.
+ */
+let focusRolloutLoader: (tenantId: string) => Promise<TenantOverrides | null | undefined> =
+  async () => null;
+let focusRolloutResolver: TenantFlagResolver | null = null;
+
+function getFocusRolloutResolver(): TenantFlagResolver {
+  if (!focusRolloutResolver) {
+    focusRolloutResolver = createTenantFlagResolver({ loadOverrides: focusRolloutLoader });
+  }
+  return focusRolloutResolver;
+}
+
+/** Wire a per-tenant override source (district settings); null restores env-only. */
+export function setFocusRolloutOverrideLoader(
+  loader: ((tenantId: string) => Promise<TenantOverrides | null | undefined>) | null,
+): void {
+  focusRolloutLoader = loader ?? (async () => null);
+  focusRolloutResolver = null;
+}
+
+/** True when the tenant's rollout does NOT admit new v2 Focus starts. */
+export async function focusStartRolloutDisabled(tenantId: string): Promise<boolean> {
+  try {
+    const flags = await getFocusRolloutResolver().resolveForTenant(tenantId);
+    return !flags.focusSessions || !flags.focusSessionV2Protocol;
+  } catch {
+    const flags = resolveEnterpriseFlags();
+    return !flags.focusSessions || !flags.focusSessionV2Protocol;
+  }
+}
+
 /**
  * Validate the session reference against the local lesson-shell store where
  * possible (follows the lock-sessions lessonRef posture: refs the web store
@@ -303,11 +353,13 @@ export async function startFocusSession(
 
   const serverTime = () => new Date().toISOString();
 
-  // Kill switch — NEW starts only, and never a replay: a device replaying an
-  // operation it already opened is not starting a session, it is finishing
-  // one, and refusing it would strand it. The replay branch runs first for
-  // exactly that reason.
-  const killedNewStart = focusStartKilled(req.requestedCapability, req.verifiedCapability);
+  // Kill switch + tenant rollout — NEW starts only, and never a replay: a
+  // device replaying an operation it already opened is not starting a
+  // session, it is finishing one, and refusing it would strand it. The
+  // replay branch runs first for exactly that reason.
+  const killSwitched = focusStartKilled(req.requestedCapability, req.verifiedCapability);
+  const rolloutOff = killSwitched ? false : await focusStartRolloutDisabled(device.tenantId);
+  const killedNewStart = killSwitched || rolloutOff;
 
   // Replay path: the operation already exists for this device.
   const [existing] = await db
@@ -336,7 +388,7 @@ export async function startFocusSession(
       subjectId: req.learnerId,
       outcome: "Blocked",
       details: {
-        reason: "kill_switch",
+        reason: rolloutOff ? "rollout_disabled" : "kill_switch",
         requestedCapability: req.requestedCapability,
         verifiedCapability: req.verifiedCapability,
       },
@@ -552,6 +604,75 @@ function terminalEvidence(req: FocusSessionTerminalRequest): FocusNativeReleaseE
 }
 
 /**
+ * Terminal ⇄ release-command convergence (audit F05). A terminal carrying
+ * VERIFIED release evidence arrives on the same authenticated device
+ * channel as the /release/:id/verify callback and proves the same fact —
+ * so open release commands targeting the settled session complete from it,
+ * instead of sitting delivered/acknowledged until the lazy timeout while
+ * the parent watches a spinner over a device that already released. Only
+ * verified evidence converges; commands never complete from a cursor, a
+ * dispatch, or an unverified terminal.
+ */
+async function convergeReleaseCommands(
+  db: Db,
+  device: s.DeviceRow,
+  session: Pick<s.FocusSessionRow, "id" | "learnerId" | "clientOperationId">,
+  at: Date,
+): Promise<void> {
+  const open = await db
+    .select()
+    .from(s.focusReleaseCommands)
+    .where(
+      and(
+        eq(s.focusReleaseCommands.tenantId, device.tenantId),
+        eq(s.focusReleaseCommands.deviceId, device.id),
+        eq(s.focusReleaseCommands.sessionId, session.id),
+        inArray(s.focusReleaseCommands.state, ["requested", "delivered", "device_acknowledged"]),
+      ),
+    );
+  for (const row of open) {
+    const [done] = await db
+      .update(s.focusReleaseCommands)
+      .set({
+        state: "completed",
+        detail: "converged_from_terminal",
+        verifiedAt: at,
+        completedAt: at,
+        ...(row.acknowledgedAt ? {} : { acknowledgedAt: at }),
+      })
+      .where(and(eq(s.focusReleaseCommands.id, row.id), eq(s.focusReleaseCommands.state, row.state)))
+      .returning();
+    if (!done) continue; // lost a concurrent transition — that path audits
+    await appendAudit(db, {
+      tenantId: device.tenantId,
+      ...deviceActor(device),
+      action: "focus_release_verify",
+      resource: `focus/release/${row.id}`,
+      subjectId: device.id,
+      details: {
+        verified: true,
+        convergedFromTerminal: true,
+        clientOperationId: session.clientOperationId,
+      },
+    });
+    const payload: FocusReleaseEventPayload = {
+      commandId: done.id,
+      deviceId: done.deviceId,
+      sessionId: done.sessionId,
+      requestedRole: done.requestedRole,
+      state: done.state,
+    };
+    await publish(db, {
+      type: EVENTS.FOCUS_RELEASE_VERIFIED,
+      tenantId: device.tenantId,
+      subjectId: session.learnerId,
+      source: "focus",
+      payload: payload as unknown as Record<string, unknown>,
+    });
+  }
+}
+
+/**
  * Settle a session by clientOperationId — works even when the start never
  * landed (reconstructed from the echoed start envelope). Idempotent and
  * out-of-order safe: once settled, the FIRST outcome is the truth and every
@@ -658,6 +779,7 @@ export async function settleFocusSession(
         },
       });
       await publishSettled(db, row, outcome, req.reason);
+      if (verified) await convergeReleaseCommands(db, device, row, endedAt);
     }
     return {
       response: {
@@ -707,6 +829,7 @@ export async function settleFocusSession(
       },
     });
     await publishSettled(db, updated, outcome, req.reason);
+    if (verified) await convergeReleaseCommands(db, device, updated, endedAt);
     return {
       response: {
         serverSessionId: updated.id,
@@ -769,6 +892,7 @@ export async function settleFocusSession(
           upgradedFrom: settled.releaseVerified === false ? "false" : "unknown",
         },
       });
+      await convergeReleaseCommands(db, device, current, endedAt);
     } else {
       const [reread] = await db
         .select()

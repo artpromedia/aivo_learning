@@ -16,6 +16,12 @@
         <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE" />
       </intent-filter>
     </receiver>
+    <!-- Session-deadline expiry backstop (audit F09): target of the inexact
+         while-idle alarm FocusSessionStore arms at engage. Internal only —
+         not exported; nothing outside this app can trigger it. -->
+    <receiver
+      android:name="com.aivo.lessonlock.FocusExpiryReceiver"
+      android:exported="false" />
     <!-- Modern (Android 12+) fully-managed provisioning handshake: declares
          the provisioning mode and reports policy compliance. Protected by
          BIND_DEVICE_ADMIN so only the system provisioning flow can launch it. -->

@@ -25,6 +25,18 @@ export const devices = pgTable(
     // ENROLLED DEVICE by presenting the raw token; "" = not provisioned →
     // device auth always denies (fail closed).
     enrollTokenHash: text("enroll_token_hash").notNull().default(""),
+    // Opaque app-installation identity for BYOD rows (personal devices can't
+    // read a hardware serial). Minted once on-device, sent at pairing; "" for
+    // admin-enrolled hardware (which carries a real serial instead). A
+    // reinstall that loses secure storage pairs as a NEW row — the old row
+    // stays for explicit parent removal.
+    installationId: text("installation_id").notNull().default(""),
+    // How this row came to exist (DeviceEnrollmentProvenance): admin_enrollment
+    // (server-controlled provisioning chain) | byod_pairing | unknown
+    // (pre-provenance/seeded). ONLY admin_enrollment can back Pad/managed
+    // authority or hardware-included entitlement — capability telemetry and
+    // pairing claims are never authority (audit F07).
+    enrollmentProvenance: text("enrollment_provenance").notNull().default("unknown"),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
     // ── AIVO Focus shared device model (Phase 6) — all additive. Vocabulary
     // comes from @aivo/focus-contract; the values are persisted at enrollment/

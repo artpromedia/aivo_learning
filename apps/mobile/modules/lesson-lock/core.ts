@@ -90,6 +90,17 @@ export interface DeviceIdentity {
   model: string;
 }
 
+/**
+ * The owning session's binding, persisted NATIVELY at engage (audit F09) so
+ * deadline cleanup does not depend on JavaScript staying alive. The deadline
+ * is the session's absolute wall-clock end (epoch ms); null = no native
+ * expiry (the caller enforces duration itself).
+ */
+export interface FocusEngageSessionBinding {
+  operationId: string;
+  deadlineEpochMs: number | null;
+}
+
 /** Structured engage result. lockTaskModeState null = could not be queried. */
 export interface FocusEngageResult {
   requestedMode: FocusCapability;
@@ -105,6 +116,49 @@ export interface FocusEngageResult {
   androidVersion: string | null;
   appBuild: string | null;
   aivoosVersion: string | null;
+  securityPatch: string | null;
+}
+
+/**
+ * Durable evidence of the last REAL protection self-test, as the native
+ * store reports it — already invalidated (null) when the app build,
+ * security patch, or device-owner status changed since the test ran.
+ * `passed` is whatever the test observed; nothing in this layer upgrades it.
+ */
+export interface FocusTestEvidence {
+  testedAtMs: number;
+  passed: boolean;
+  capability: FocusCapability | null;
+}
+
+/**
+ * Point-in-time capability snapshot (audit F09): a plain read available
+ * BEFORE any engage and after every cold start. OS identity strings
+ * describe the build — they are never management provenance (the server
+ * derives that from trusted enrollment).
+ */
+export interface NativeCapabilitySnapshot {
+  isDeviceOwner: boolean;
+  lockTaskPermitted: boolean;
+  lockTaskModeState: AndroidLockTaskModeState | null;
+  offeredCapability: FocusCapability;
+  androidVersion: string | null;
+  securityPatch: string | null;
+  appBuild: string | null;
+  aivoosVersion: string | null;
+  deviceIdentity: DeviceIdentity | null;
+  focusTestEvidence: FocusTestEvidence | null;
+  timestampMs: number;
+}
+
+/** Outcome of settling the persisted native session against reality. */
+export interface NativeReconcileOutcome {
+  hadRecord: boolean;
+  expired: boolean;
+  policyRestored: boolean;
+  lockReleased: boolean;
+  operationId: string | null;
+  lockTaskModeState: AndroidLockTaskModeState | null;
 }
 
 /** Structured release result. `released` = stop was issued without a native
@@ -156,9 +210,16 @@ export interface LessonLockNativeModule {
   clearProvisioningExtras(): void;
   getDeviceIdentity(): DeviceIdentity;
   engageFocus?(requestedMode: string): Promise<Record<string, unknown>>;
+  engageFocusSession?(
+    requestedMode: string,
+    options: { operationId: string | null; deadlineEpochMs: number | null },
+  ): Promise<Record<string, unknown>>;
   releaseFocus?(): Promise<Record<string, unknown>>;
   getLockState?(): Record<string, unknown>;
   verifyManagedProvisioning?(): Record<string, unknown>;
+  getCapabilitySnapshot?(): Record<string, unknown>;
+  recordFocusTestResult?(passed: boolean, capability: string): Record<string, unknown> | null;
+  reconcileNativeSession?(): Promise<Record<string, unknown>>;
   addListener?(
     eventName: "lockStateChanged",
     listener: (event: LockStateChangedEvent) => void,
@@ -282,6 +343,65 @@ export function reconcileEngageResult(
     androidVersion: asStringOrNull(raw.androidVersion),
     appBuild: asStringOrNull(raw.appBuild),
     aivoosVersion: asStringOrNull(raw.aivoosVersion),
+    securityPatch: asStringOrNull(raw.securityPatch),
+  };
+}
+
+function asFocusCapability(value: unknown): FocusCapability | null {
+  return typeof value === "string" && (FOCUS_CAPABILITY_VALUES as readonly string[]).includes(value)
+    ? (value as FocusCapability)
+    : null;
+}
+
+/** Validate a raw native focus-test evidence map; null when unusable. */
+export function normalizeFocusTestEvidence(raw: unknown): FocusTestEvidence | null {
+  const obj = raw as Record<string, unknown> | null;
+  if (!obj || typeof obj !== "object") return null;
+  if (typeof obj.testedAtMs !== "number" || !Number.isFinite(obj.testedAtMs)) return null;
+  return {
+    testedAtMs: obj.testedAtMs,
+    // Anything but an explicit true is a non-pass: garbled evidence must
+    // never read as a passed test.
+    passed: obj.passed === true,
+    capability: asFocusCapability(obj.capability),
+  };
+}
+
+/**
+ * Validate a raw native capability snapshot. The offered capability is
+ * recomputed here from the queried state + owner (defense in depth — a
+ * garbled native claim never outranks the state it travels with).
+ */
+export function normalizeCapabilitySnapshot(raw: unknown): NativeCapabilitySnapshot | null {
+  const obj = raw as Record<string, unknown> | null;
+  if (!obj || typeof obj !== "object") return null;
+  const owner = asBoolean(obj.isDeviceOwner);
+  const state = normalizeLockTaskModeState(obj.lockTaskModeState);
+  return {
+    isDeviceOwner: owner,
+    lockTaskPermitted: asBoolean(obj.lockTaskPermitted),
+    lockTaskModeState: state,
+    offeredCapability: offeredCapabilityFor(state, owner),
+    androidVersion: asStringOrNull(obj.androidVersion),
+    securityPatch: asStringOrNull(obj.securityPatch),
+    appBuild: asStringOrNull(obj.appBuild),
+    aivoosVersion: asStringOrNull(obj.aivoosVersion),
+    deviceIdentity: asDeviceIdentity(obj.deviceIdentity),
+    focusTestEvidence: normalizeFocusTestEvidence(obj.focusTestEvidence),
+    timestampMs: asTimestamp(obj.timestampMs),
+  };
+}
+
+/** Validate a raw native reconcile outcome; honest all-false when garbled. */
+export function normalizeReconcileOutcome(raw: unknown): NativeReconcileOutcome {
+  const obj = (raw ?? {}) as Record<string, unknown>;
+  return {
+    hadRecord: asBoolean(obj.hadRecord),
+    expired: asBoolean(obj.expired),
+    policyRestored: asBoolean(obj.policyRestored),
+    lockReleased: asBoolean(obj.lockReleased),
+    operationId: asStringOrNull(obj.operationId),
+    lockTaskModeState: normalizeLockTaskModeState(obj.lockTaskModeState),
   };
 }
 
@@ -352,6 +472,7 @@ function moduleAbsentEngageResult(
     androidVersion: null,
     appBuild: null,
     aivoosVersion: null,
+    securityPatch: null,
   };
 }
 
@@ -362,21 +483,43 @@ function moduleAbsentEngageResult(
  *    in_app_focus_only (the app continues; existing call sites keep working
  *    through the legacy path instead)
  *  - native rejection → in_app_focus_only with the typed code preserved
+ *
+ * When a session binding is provided AND the native binary exposes
+ * engageFocusSession, the binding (operationId + absolute deadline) is
+ * persisted natively so expiry/cleanup survives a hung or dead JS thread
+ * (audit F09). A stale binary silently lacks that safety — the engage still
+ * works through engageFocus, and duration enforcement remains JS-side only,
+ * exactly as it was before the native layer learned deadlines.
  */
 export async function engageFocusWith(
   native: LessonLockNativeModule | null,
   requestedMode?: FocusCapability,
+  session?: FocusEngageSessionBinding,
 ): Promise<FocusEngageResult> {
   const requested = requestedMode ?? inferRequestedMode(native);
   if (!native) return moduleAbsentEngageResult(requested, "unavailable");
-  if (typeof native.engageFocus !== "function") {
+  const engageSession = session && typeof native.engageFocusSession === "function"
+    ? native.engageFocusSession.bind(native)
+    : null;
+  const engagePlain =
+    typeof native.engageFocus === "function" ? native.engageFocus.bind(native) : null;
+  const call = engageSession
+    ? () =>
+        engageSession(requested, {
+          operationId: session?.operationId ?? null,
+          deadlineEpochMs: session?.deadlineEpochMs ?? null,
+        })
+    : engagePlain
+      ? () => engagePlain(requested)
+      : null;
+  if (!call) {
     return {
       ...moduleAbsentEngageResult(requested, "in_app_focus_only"),
       isDeviceOwner: safeIsDeviceOwner(native),
     };
   }
   try {
-    const raw = await native.engageFocus(requested);
+    const raw = await call();
     return reconcileEngageResult(requested, raw ?? {});
   } catch (err) {
     return {
@@ -392,6 +535,79 @@ export async function engageFocusWith(
       androidVersion: null,
       appBuild: null,
       aivoosVersion: null,
+      securityPatch: null,
+    };
+  }
+}
+
+/**
+ * Durable capability snapshot (audit F09): a plain read, safe before any
+ * engage and after every cold start. Null when the module is absent or the
+ * native binary predates the snapshot — callers then compose what they can
+ * from getLockState()/verifyManagedProvisioning() and report test evidence
+ * as unknown, never as passed.
+ */
+export function getCapabilitySnapshotWith(
+  native: LessonLockNativeModule | null,
+): NativeCapabilitySnapshot | null {
+  if (!native || typeof native.getCapabilitySnapshot !== "function") return null;
+  try {
+    return normalizeCapabilitySnapshot(native.getCapabilitySnapshot());
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Persist the outcome of a REAL protection self-test. `passed` is forwarded
+ * exactly as observed; the native store keys it to the current app build +
+ * security patch + device-owner status and invalidates it when they change.
+ * Returns the evidence as future snapshots will report it, or null when the
+ * native layer cannot store it (absent module / stale binary) — the caller
+ * must then treat the test as unrecorded, not as passed.
+ */
+export function recordFocusTestResultWith(
+  native: LessonLockNativeModule | null,
+  passed: boolean,
+  capability: FocusCapability,
+): FocusTestEvidence | null {
+  if (!native || typeof native.recordFocusTestResult !== "function") return null;
+  try {
+    return normalizeFocusTestEvidence(native.recordFocusTestResult(passed, capability));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Ask the native layer to settle its persisted session state against
+ * reality (expired deadline → release + policy restore). The honest
+ * no-native fallback reports "no record": there is nothing persisted to
+ * reconcile where there is no module.
+ */
+export async function reconcileNativeSessionWith(
+  native: LessonLockNativeModule | null,
+): Promise<NativeReconcileOutcome> {
+  if (!native || typeof native.reconcileNativeSession !== "function") {
+    return {
+      hadRecord: false,
+      expired: false,
+      policyRestored: false,
+      lockReleased: false,
+      operationId: null,
+      lockTaskModeState: null,
+    };
+  }
+  try {
+    return normalizeReconcileOutcome(await native.reconcileNativeSession());
+  } catch {
+    return {
+      hadRecord: false,
+      expired: false,
+      policyRestored: false,
+      lockReleased: false,
+      operationId: null,
+      lockTaskModeState: null,
     };
   }
 }

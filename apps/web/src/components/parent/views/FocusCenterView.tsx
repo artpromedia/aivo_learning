@@ -66,6 +66,27 @@ export function FocusCenterView({
     sessions.reload();
   };
 
+  // Audit F11: the "right now" panel must stay CURRENT without the parent
+  // reloading the page. Bounded, visibility-aware: one refresh a minute,
+  // only while this tab is visible, on top of the action-driven reloads.
+  const sessionsReload = sessions.reload;
+  const devicesReload = devices.reload;
+  React.useEffect(() => {
+    if (!learnerId) return;
+    const tick = () => {
+      if (document.visibilityState === "visible") {
+        sessionsReload();
+        devicesReload();
+      }
+    };
+    const interval = setInterval(tick, 60_000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [learnerId, sessionsReload, devicesReload]);
+
   if (status === "loading") return <Loading label={tc("states.loading")} />;
   if (status === "error") return <ErrorState retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   if (learners.length === 0 || !activeLearner) {
@@ -119,13 +140,21 @@ export function FocusCenterView({
             checkoutReturn={checkoutReturn}
             hasPadDevice={hasPadDevice}
           />
-          <FocusActiveSessionPanel
-            learnerId={learnerId}
-            learnerName={learnerName}
-            sessions={railSessions}
-            devices={deviceRows}
-            onChanged={reloadDeviceState}
-          />
+          {/* Audit F11: a loading or FAILED session read is never rendered
+              as "no active session" — unknown is its own state. */}
+          {sessions.status === "loading" && <Loading label={tc("states.loading")} />}
+          {sessions.status === "error" && (
+            <ErrorState onRetry={sessions.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+          )}
+          {sessions.status === "success" && (
+            <FocusActiveSessionPanel
+              learnerId={learnerId}
+              learnerName={learnerName}
+              sessions={railSessions}
+              devices={deviceRows}
+              onChanged={reloadDeviceState}
+            />
+          )}
           {devices.status === "loading" && <Loading label={tc("states.loading")} />}
           {devices.status === "error" && (
             <ErrorState onRetry={devices.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />

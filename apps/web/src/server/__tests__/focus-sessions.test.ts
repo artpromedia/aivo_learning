@@ -5,7 +5,12 @@
  * expiry, entitlement/policy fail-closed starts, session-ref validation, and
  * the lock_sessions mirror that keeps the v1 admin surfaces reading one feed.
  */
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+// This suite models an ENABLED deployment: the tenant rollout gate
+// (focusSessions, default OFF — dark launch) admits new v2 starts. Set
+// before the first start so the resolver's 30s tenant cache holds it.
+process.env.AIVO_FEATURE_FOCUS_SESSIONS = "1";
 import { and, eq } from "drizzle-orm";
 import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
@@ -13,7 +18,7 @@ import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
 import { upsertPolicy, PolicyConfig, listPolicies } from "../services/devices/policy";
 import { activeLockSession } from "../services/devices/lock-sessions";
-import { startFocusSession, settleFocusSession, activeFocusSession } from "../services/focus/sessions";
+import { startFocusSession, settleFocusSession, activeFocusSession, setFocusRolloutOverrideLoader } from "../services/focus/sessions";
 import { applyFocusAddonLifecycle } from "../services/billing/focusAddons";
 import type { FocusSessionStartRequest } from "@aivo/focus-contract";
 
@@ -29,7 +34,7 @@ beforeEach(async () => {
   await upsertPolicy(db, admin, "fleet", PolicyConfig.parse({ ...fleet.config, focus: { enabled: true, maxSessionMinutes: 45 } }));
   // Use the un-pooled offline device as a verified Aivo Pad (device_included).
   const [row] = await db.select().from(s.devices).where(eq(s.devices.serial, "AIVO-0x39c4"));
-  await db.update(s.devices).set({ managementMode: "aivo_pad", platform: "aivoos", mdmProvider: "none" }).where(eq(s.devices.id, row.id));
+  await db.update(s.devices).set({ managementMode: "aivo_pad", platform: "aivoos", mdmProvider: "none", enrollmentProvenance: "admin_enrollment" }).where(eq(s.devices.id, row.id));
   [pad] = await db.select().from(s.devices).where(eq(s.devices.id, row.id));
 });
 
@@ -192,5 +197,50 @@ describe("terminal settlement (out-of-order safe)", () => {
     const [row] = await db.select().from(s.focusSessions).where(eq(s.focusSessions.id, tooLong.response.serverSessionId));
     const cap = Date.now() + 45 * 60_000 + 6 * 60_000; // policy 45m + 5m tolerance + slack
     expect(new Date(row.localDeadline).getTime()).toBeLessThan(cap);
+  });
+});
+
+describe("tenant rollout admission (Code 3)", () => {
+  afterEach(() => setFocusRolloutOverrideLoader(null));
+
+  it("a tenant override turning focusSessions OFF refuses NEW starts (FOCUS_UNAVAILABLE, audited rollout_disabled)", async () => {
+    setFocusRolloutOverrideLoader(async () => ({ focusSessions: false }));
+    const res = await startFocusSession(db, pad, startReq({ clientOperationId: "op-rollout-1" }));
+    expect(res).toEqual({ error: "KILL_SWITCH" });
+    const blocked = await db
+      .select()
+      .from(s.auditEvents)
+      .where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "focus_session_start"), eq(s.auditEvents.outcome, "Blocked")));
+    expect(blocked.some((a) => (a.details as { reason?: string })?.reason === "rollout_disabled")).toBe(true);
+  });
+
+  it("replays and terminals are EXEMPT: an open operation finishes under a disabled rollout", async () => {
+    const started = await startFocusSession(db, pad, startReq({ clientOperationId: "op-rollout-2" }));
+    if ("error" in started) throw new Error(`unexpected ${started.error}`);
+
+    setFocusRolloutOverrideLoader(async () => ({ focusSessions: false }));
+    const replay = await startFocusSession(db, pad, startReq({ clientOperationId: "op-rollout-2" }));
+    if ("error" in replay) throw new Error("a replay must never be rollout-gated");
+    expect(replay.response.replayed).toBe(true);
+
+    const settled = await settleFocusSession(db, pad, {
+      protocolVersion: 2,
+      clientOperationId: "op-rollout-2",
+      serverSessionId: replay.response.serverSessionId,
+      outcome: "released",
+      reason: "adult_release_local",
+      releaseVerified: true,
+      releaseEvidence: "released",
+      occurredAt: new Date().toISOString(),
+      start: null,
+    });
+    if ("error" in settled) throw new Error("a terminal must never be rollout-gated");
+    expect(settled.response.settled).toBe(true);
+  });
+
+  it("the v2 protocol kill (focusSessionV2Protocol false) blocks new starts", async () => {
+    setFocusRolloutOverrideLoader(async () => ({ focusSessionV2Protocol: false }));
+    const res = await startFocusSession(db, pad, startReq({ clientOperationId: "op-rollout-3" }));
+    expect(res).toEqual({ error: "KILL_SWITCH" });
   });
 });

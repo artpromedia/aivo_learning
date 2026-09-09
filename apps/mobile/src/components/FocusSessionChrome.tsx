@@ -208,6 +208,7 @@ const FOCUS_STATE_TONE: Readonly<Record<LearnerFocusState, Tone>> = Object.freez
   recovery_required: { bg: C.stateRecoveryBg, border: C.dangerBorder, fg: C.stateRecoveryFg },
   quarantine: { bg: C.stateRecoveryBg, border: C.dangerBorder, fg: C.stateRecoveryFg },
   offline_expiry: { bg: C.slateBorderSoft, border: C.slateBorder, fg: C.slateInkMid },
+  release_requested: { bg: C.primaryWash, border: C.sessionResumedBorder, fg: C.sessionResumedFg },
   adult_release: { bg: C.primaryWash, border: C.sessionResumedBorder, fg: C.sessionResumedFg },
 });
 
@@ -219,6 +220,7 @@ const FOCUS_STATE_EMOJI: Readonly<Record<LearnerFocusState, string>> = Object.fr
   recovery_required: "🔒",
   quarantine: "🚧",
   offline_expiry: "📡",
+  release_requested: "🔑",
   adult_release: "🔑",
 });
 
@@ -231,6 +233,7 @@ const TITLE_KEYS: Readonly<Record<LearnerFocusState, string>> = Object.freeze({
   recovery_required: "card.recovery.title",
   quarantine: "card.quarantine.title",
   offline_expiry: "card.offlineExpiry.title",
+  release_requested: "card.releaseRequested.title",
   adult_release: "card.adultRelease.title",
 });
 
@@ -243,6 +246,7 @@ const BODY_KEYS: Readonly<Record<LearnerFocusState, string>> = Object.freeze({
   recovery_required: "card.recovery.body",
   quarantine: "card.quarantine.body",
   offline_expiry: "card.offlineExpiry.body",
+  release_requested: "card.releaseRequested.body",
   adult_release: "card.adultRelease.body",
 });
 

@@ -35,7 +35,13 @@ type LearnerFocusWire = {
   degradedReason: string | null;
   settledAt: string | null;
 };
-type Payload = { active: Record<string, unknown> | null; learnerFocus: LearnerFocusWire | null };
+type Payload = {
+  active: Record<string, unknown> | null;
+  learnerFocus: LearnerFocusWire | null;
+  /** F10 siblings: THIS browser's session, and remote device attribution. */
+  browser: (LearnerFocusWire & { sessionId: string; sessionRef: string; sessionType: string }) | null;
+  devices: Array<{ deviceId: string; deviceName: string; platform: string; learnerFocus: LearnerFocusWire }>;
+};
 
 async function callFocus(learnerId: string) {
   const { GET } = await import("../../app/api/learn/focus/session/route");
@@ -117,6 +123,7 @@ beforeAll(async () => {
       enrollTokenHash: "hash",
       managementMode: "aivo_pad",
       platform: "aivoos",
+      enrollmentProvenance: "admin_enrollment",
     })
     .returning();
   deviceId = device.id;
@@ -178,24 +185,31 @@ describe("focus session: scope never claims more than the platform verified", ()
     expect(typeof view.expiresAt).toBe("string");
   });
 
-  it("screen pinning and the iOS Family Controls family are app_pinned, never a device claim", async () => {
+  it("screen pinning is app_pinned; the iOS Family Controls family is apps_shielded — never a device claim (F10)", async () => {
     const { getDb } = await import("../db/client");
     const s = await import("../db/schema");
     const { eq } = await import("drizzle-orm");
     const db = await getDb();
-    for (const capability of ["android_screen_pinning", "ios_family_controls", "ios_family_controls_guided_access"]) {
+    const expected: Record<string, string> = {
+      android_screen_pinning: "app_pinned",
+      // Family Controls shields the CHOSEN apps; it does not pin AIVO or
+      // hold the device — calling it pinning was the F10 overstatement.
+      ios_family_controls: "apps_shielded",
+      ios_family_controls_guided_access: "apps_shielded",
+    };
+    for (const [capability, scope] of Object.entries(expected)) {
       await db.delete(s.focusSessions).where(eq(s.focusSessions.deviceId, deviceId));
       await startSession({ requested: capability, verified: capability });
       const view = (await focusOf(LEARNER)).learnerFocus!;
-      expect(view.scope).toBe("app_pinned");
+      expect(view.scope).toBe(scope);
       expect(view.state).toBe("engaged");
     }
   });
 
-  it("in-app-only protection is tab, and is not degraded when that is what was asked for", async () => {
+  it("in-app-only protection on a device is scope app (tab belongs to the browser session), and is not degraded when asked for", async () => {
     await startSession({ requested: "in_app_focus_only", verified: "in_app_focus_only" });
     const view = (await focusOf(LEARNER)).learnerFocus!;
-    expect(view.scope).toBe("tab");
+    expect(view.scope).toBe("app");
     expect(view.state).toBe("engaged");
     expect(view.degradedReason).toBeNull();
   });
@@ -208,7 +222,7 @@ describe("focus session: the eight learner states", () => {
     expect(view.state).toBe("degraded");
     expect(view.degradedReason).toBe("capability_downgraded");
     // The scope follows what was VERIFIED, so the copy cannot overclaim.
-    expect(view.scope).toBe("tab");
+    expect(view.scope).toBe("app");
   });
 
   it("degraded: nothing was verified at all", async () => {
@@ -216,7 +230,7 @@ describe("focus session: the eight learner states", () => {
     const view = (await focusOf(LEARNER)).learnerFocus!;
     expect(view.state).toBe("degraded");
     expect(view.degradedReason).toBe("capability_not_verified");
-    expect(view.scope).toBe("tab");
+    expect(view.scope).toBe("app");
   });
 
   it("break: the lesson this session protects is paused", async () => {
@@ -292,7 +306,7 @@ describe("focus session: the eight learner states", () => {
     expect((await focusOf(LEARNER)).learnerFocus!.state).toBe("recovery_required");
   });
 
-  it("adult_release: an adult's release command is in flight, and names their role", async () => {
+  it("release_requested: an in-flight adult command is PENDING, names the role, and never says ended (F11)", async () => {
     const { getDb } = await import("../db/client");
     const s = await import("../db/schema");
     const db = await getDb();
@@ -306,8 +320,9 @@ describe("focus session: the eight learner states", () => {
       state: "requested",
     });
     const view = (await focusOf(LEARNER)).learnerFocus!;
-    expect(view.state).toBe("adult_release");
+    expect(view.state).toBe("release_requested");
     expect(view.releasedBy).toBe("parent");
+    expect(view.settledAt).toBeNull(); // still live — nothing has ended
   });
 
   it("a release command that FAILED released nothing and is not reported as one", async () => {
@@ -436,6 +451,48 @@ describe("focus session: the eight learner states", () => {
       })
       .where(eq(s.focusSessions.id, session.id));
     expect((await focusOf(LEARNER)).learnerFocus!.state).toBe("adult_release");
+  });
+});
+
+describe("F10: browser sibling + remote attribution", () => {
+  it("a live device session rides `devices[]` attributed to its device; `browser` stays null without a browser session", async () => {
+    await startSession({});
+    const data = await focusOf(LEARNER);
+    expect(data.browser).toBeNull();
+    expect(data.devices).toHaveLength(1);
+    expect(data.devices[0].deviceId).toBe(deviceId);
+    expect(data.devices[0].learnerFocus.state).toBe("engaged");
+    // The device projection is still served for existing consumers…
+    expect(data.learnerFocus?.state).toBe("engaged");
+  });
+
+  it("a browser session appears as `browser` with scope tab and its ids, independent of device rows", async () => {
+    const { getDb } = await import("../db/client");
+    const s = await import("../db/schema");
+    const db = await getDb();
+    const [row] = await db
+      .insert(s.browserFocusSessions)
+      .values({
+        tenantId: T,
+        learnerId: LEARNER,
+        operationId: "op-browser-route-1",
+        browserContextId: "ctx-route-1",
+        sessionType: "tutor_lesson",
+        sessionRef: "lesson-route-1",
+        localDeadline: new Date(Date.now() + 30 * MINUTE),
+        state: "active",
+      })
+      .returning();
+    const data = await focusOf(LEARNER);
+    expect(data.browser).toMatchObject({
+      state: "engaged",
+      scope: "tab",
+      sessionId: row.id,
+      sessionRef: "lesson-route-1",
+    });
+    // …and a browser session never impersonates a device: the remote list is
+    // exactly the device rows, none of them this browser session.
+    expect(data.devices.every((d) => d.deviceId !== "")).toBe(true);
   });
 });
 

@@ -21,6 +21,11 @@ const LEDGER_REL = "docs/release/focus-certification-evidence.json";
 
 const realLedger = JSON.parse(fs.readFileSync(path.join(ROOT, LEDGER_REL), "utf8"));
 
+// Recent-by-construction so the freshness policy (audit F12) never turns
+// these fixtures into calendar time-bombs.
+const RUN_STARTED_AT = new Date(Date.now() - 2 * 3600_000).toISOString();
+const RUN_COMPLETED_AT = new Date(Date.now() - 3600_000).toISOString();
+
 function passingRun(capability) {
   return {
     buildId: "eas-build-01998877",
@@ -29,8 +34,8 @@ function passingRun(capability) {
     osVersion: "AivoOS 1.0.0-user",
     capability,
     result: "passed",
-    startedAt: "2026-08-30T10:00:00Z",
-    completedAt: "2026-08-30T11:00:00Z",
+    startedAt: RUN_STARTED_AT,
+    completedAt: RUN_COMPLETED_AT,
     evidenceRef: "https://ci.example/runs/12345",
     operator: "release-owner",
     steps: [],
@@ -38,7 +43,7 @@ function passingRun(capability) {
 }
 
 /** Run the gate against a COPY of the repo layout with a mutated ledger. */
-function runGate(mutate) {
+function runGate(mutate, extraArgs = []) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "focus-cert-"));
   fs.mkdirSync(path.join(dir, "docs", "release"), { recursive: true });
   fs.mkdirSync(path.join(dir, "docs", "focus"), { recursive: true });
@@ -52,10 +57,11 @@ function runGate(mutate) {
   mutate(ledger);
   fs.writeFileSync(path.join(dir, LEDGER_REL), JSON.stringify(ledger, null, 2));
   try {
-    execFileSync(process.execPath, [path.join(dir, "scripts", "focus", "check-certification-evidence.mjs"), "--quiet"], {
-      cwd: dir,
-      encoding: "utf8",
-    });
+    execFileSync(
+      process.execPath,
+      [path.join(dir, "scripts", "focus", "check-certification-evidence.mjs"), "--quiet", ...extraArgs],
+      { cwd: dir, encoding: "utf8", env: { ...process.env, AIVO_CANDIDATE_SHA: "" } },
+    );
     return 0;
   } catch (error) {
     return error.status ?? 1;
@@ -74,7 +80,7 @@ function completeAll(ledger) {
   };
   for (const [name, target] of Object.entries(ledger.targets)) {
     const run = passingRun(capabilities[name]);
-    run.steps = target.requiredSteps.map((id) => ({ id, result: "passed", at: "2026-08-30T10:30:00Z" }));
+    run.steps = target.requiredSteps.map((id) => ({ id, result: "passed", at: RUN_COMPLETED_AT }));
     target.run = run;
   }
 }
@@ -203,4 +209,33 @@ test("every runbook target prints from the committed procedure doc", () => {
       assert.ok(out.includes(`\`${id}\``), `runbook for ${target} is missing step ${id}`);
     }
   }
+});
+
+/* --------------- candidate binding + freshness (audit F12) --------------- */
+
+test("a complete ledger passes when bound to the SHA it certifies", () => {
+  assert.equal(runGate(completeAll, ["--sha", "a".repeat(40)]), 0);
+});
+
+test("a run for ANOTHER commit is rejected as mismatched proof when a candidate is named", () => {
+  assert.equal(runGate(completeAll, ["--sha", "b".repeat(40)]), 3);
+});
+
+test("a malformed candidate sha is a broken invocation, not a pass", () => {
+  assert.equal(runGate(completeAll, ["--sha", "not-a-sha"]), 1);
+});
+
+test("evidence older than the freshness policy is rejected; a wider explicit policy admits it", () => {
+  const stale = (ledger) => {
+    completeAll(ledger);
+    const past = new Date(Date.now() - 60 * 86_400_000).toISOString();
+    for (const target of Object.values(ledger.targets)) {
+      target.run.startedAt = past;
+      target.run.completedAt = past;
+      for (const step of target.run.steps) step.at = past;
+    }
+  };
+  assert.equal(runGate(stale), 3, "60-day-old proof fails the default 30-day policy");
+  assert.equal(runGate(stale, ["--max-age-days", "90"]), 0, "an explicit wider policy admits it");
+  assert.equal(runGate(completeAll, ["--max-age-days", "0"]), 1, "a nonsensical policy is refused");
 });

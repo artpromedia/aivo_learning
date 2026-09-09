@@ -1,0 +1,6 @@
+/* Textos do escudo AIVO Focus (design doc 08). Acolhedores, nunca punitivos.
+   A ação secundária apenas mantém o escudo e registra o toque — nada é
+   enviado a lugar algum (audit F13: o texto descreve o efeito real). */
+"focus.shield.subtitle" = "Modo Foco 🎯";
+"focus.shield.primary" = "Continuar";
+"focus.shield.secondary" = "Peça ajuda a um adulto por perto";

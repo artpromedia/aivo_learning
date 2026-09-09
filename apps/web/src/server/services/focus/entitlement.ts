@@ -35,11 +35,24 @@ import * as s from "../../db/schema";
 
 const GRANTING = new Set<AddOnSubscriptionStatus>(ADDON_GRANTING_STATUSES);
 
-/** A verified Aivo Pad: enrolled (token live), Pad-managed, not wiped/quarantined. */
-export function isVerifiedAivoPad(device: Pick<s.DeviceRow, "managementMode" | "enrollTokenHash" | "status" | "quarantined"> | null | undefined): boolean {
+/**
+ * A verified Aivo Pad: enrolled (token live), Pad-managed, not wiped/
+ * quarantined — AND created by the server-controlled provisioning chain
+ * (enrollment_provenance = admin_enrollment). The provenance check is the
+ * F07 repair: a managementMode string alone is not authority, because BYOD
+ * pairing historically persisted client-claimed modes; capability telemetry
+ * and pairing claims must never mint hardware-included entitlement.
+ */
+export function isVerifiedAivoPad(
+  device:
+    | Pick<s.DeviceRow, "managementMode" | "enrollmentProvenance" | "enrollTokenHash" | "status" | "quarantined">
+    | null
+    | undefined,
+): boolean {
   return Boolean(
     device &&
       device.managementMode === "aivo_pad" &&
+      device.enrollmentProvenance === "admin_enrollment" &&
       device.enrollTokenHash !== "" &&
       device.status !== "wiped" &&
       !device.quarantined,

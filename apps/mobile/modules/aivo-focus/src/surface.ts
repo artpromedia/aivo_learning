@@ -157,8 +157,22 @@ export interface IosFocusCapabilityResult {
   selection: FocusSelectionCounts | null;
   /** iOS 16+ with the FamilyControls stack present. */
   supportsFamilyControls: boolean;
+  /**
+   * Evidence of the last shield self-test, already invalidated natively when
+   * the selection or authorization mode changed since it ran — null then
+   * means "no valid test", never "assumed fine".
+   */
   lastShieldTestAt: number | null;
   lastShieldTestPassed: boolean | null;
+  /**
+   * The OS floor on UNATTENDED cleanup, in minutes (DeviceActivity's
+   * documented 15-minute minimum interval, +1 safety): with the app dead or
+   * suspended, a session shorter than this releases only when the OS
+   * interval ends. Surfaced so UI copy never promises a shorter unattended
+   * release than the platform supports (audit F04). Null on builds that
+   * predate the field.
+   */
+  independentCleanupMinimumMinutes: number | null;
 }
 
 export interface IosShieldState {
@@ -168,6 +182,12 @@ export interface IosShieldState {
   scheduleActive: boolean;
   selection: FocusSelectionCounts | null;
   deadlineEpochMs: number | null;
+  /**
+   * When the OS-registered cleanup interval ends (>= deadlineEpochMs): the
+   * moment release is guaranteed even if the app never runs again. Null
+   * when no session operation is recorded.
+   */
+  independentCleanupAtEpochMs: number | null;
   /** Epoch ms of the OS read-back this answer came from; null = no query. */
   verifiedAt: number | null;
   /** Where this answer came from — "module_absent" is honest unavailability. */
@@ -175,16 +195,29 @@ export interface IosShieldState {
 }
 
 export interface IosShieldTestResult {
-  /** True only when assert AND read-back verification both succeeded. */
+  /**
+   * FULL success only (audit F04): the OS reported the shields, the monitor
+   * was scheduled, the extension demonstrably responded, AND the restore
+   * was verified clear (unless a live session legitimately kept the
+   * shields). Any missing/unknown stage means false.
+   */
   passed: boolean;
   shieldAsserted: boolean;
   shieldVerified: boolean;
+  /** False when the DeviceActivity test schedule could not be registered. */
+  monitorScheduled: boolean;
   /**
    * True when the DeviceActivity monitor extension wrote its App Group
    * marker during the test window; null when the wait timed out (unknown —
    * the extension may still respond later; never coerced to a pass/fail).
    */
   extensionResponded: boolean | null;
+  /**
+   * True when the post-test clear was verified against the OS; null when a
+   * live session kept the shields (no clear was owed). False = the clear
+   * FAILED — protection that cannot release is a failed test.
+   */
+  clearVerified: boolean | null;
   checkedAt: number;
   failureCategory: string | null;
 }
@@ -199,6 +232,15 @@ export interface IosFocusReconciliation {
   scheduleActive: boolean;
   shieldActive: boolean;
   deadlineEpochMs: number | null;
+  /** OS-guaranteed unattended cleanup moment for the live session, if any. */
+  independentCleanupAtEpochMs: number | null;
+  /**
+   * Epoch ms of a "ask an adult nearby" tap the ShieldAction extension
+   * recorded while the app was away; null when none is pending. The app
+   * owns delivering/acting on it and clearing the marker — this read does
+   * not consume it.
+   */
+  adultHelpRequestedAtMs: number | null;
   lastIntervalStartAt: number | null;
   lastIntervalEndAt: number | null;
   lastShieldAssertAt: number | null;
@@ -220,7 +262,10 @@ export interface AivoFocusNativeModule {
   presentActivityPicker(): Promise<Record<string, unknown>>;
   getSelectionCounts(): Promise<Record<string, unknown> | null>;
   clearSelection(): Promise<void>;
-  startShieldedInterval(options: { deadlineEpochMs: number }): Promise<Record<string, unknown>>;
+  startShieldedInterval(options: {
+    deadlineEpochMs: number;
+    operationId?: string;
+  }): Promise<Record<string, unknown>>;
   stopShieldedInterval(): Promise<Record<string, unknown>>;
   getShieldState(): Promise<Record<string, unknown>>;
   runShieldTest(): Promise<Record<string, unknown>>;
@@ -244,7 +289,12 @@ export interface AivoFocusApi {
   presentActivityPicker(): Promise<FocusSelectionCounts>;
   getSelectionCounts(): Promise<FocusSelectionCounts | null>;
   clearSelection(): Promise<void>;
-  startShieldedInterval(options: { deadlineEpochMs: number }): Promise<IosShieldState>;
+  startShieldedInterval(options: {
+    deadlineEpochMs: number;
+    /** The owning session's operation id — persisted into the native
+     *  operation record so delayed extension callbacks stay attributable. */
+    operationId?: string;
+  }): Promise<IosShieldState>;
   /** Safe clearing with verify-after-clear; rejects if shields remain. */
   stopShieldedInterval(): Promise<IosShieldState>;
   getShieldState(): Promise<IosShieldState>;
@@ -347,6 +397,7 @@ function sanitizeCapability(raw: Record<string, unknown>): IosFocusCapabilityRes
     supportsFamilyControls: asBoolean(raw.supportsFamilyControls),
     lastShieldTestAt: asFiniteNumber(raw.lastShieldTestAt),
     lastShieldTestPassed: asBooleanOrNull(raw.lastShieldTestPassed),
+    independentCleanupMinimumMinutes: asFiniteNumber(raw.independentCleanupMinimumMinutes),
   };
 }
 
@@ -357,6 +408,7 @@ function sanitizeShieldState(raw: Record<string, unknown>): IosShieldState {
     scheduleActive: asBoolean(raw.scheduleActive),
     selection: sanitizeCountsOrNull(raw.selection),
     deadlineEpochMs: asFiniteNumber(raw.deadlineEpochMs),
+    independentCleanupAtEpochMs: asFiniteNumber(raw.independentCleanupAtEpochMs),
     verifiedAt,
     // `verifiedAt` is stamped by the native read-back of ManagedSettings.
     // A payload without one was never queried (the iOS 15 literal branches
@@ -368,11 +420,24 @@ function sanitizeShieldState(raw: Record<string, unknown>): IosShieldState {
 }
 
 function sanitizeShieldTest(raw: Record<string, unknown>): IosShieldTestResult {
+  const monitorScheduled = asBoolean(raw.monitorScheduled);
+  const extensionResponded = asBooleanOrNull(raw.extensionResponded);
   return {
-    passed: asBoolean(raw.passed),
+    // Defense in depth (audit F04): the surface re-derives the FULL-success
+    // gate from the stages it can see instead of trusting a bare native
+    // flag. A result from an older native binary — which reported passed on
+    // shield read-back alone and never emitted monitorScheduled — demotes
+    // to false here: an incomplete test is not a passed test, whichever
+    // side computed it. (clearVerified stays native-folded: its "null =
+    // session kept the shields" case is indistinguishable from a stale
+    // binary out here, so the native verdict is the strictest honest gate.)
+    passed:
+      asBoolean(raw.passed) && monitorScheduled && extensionResponded === true,
     shieldAsserted: asBoolean(raw.shieldAsserted),
     shieldVerified: asBoolean(raw.shieldVerified),
-    extensionResponded: asBooleanOrNull(raw.extensionResponded),
+    monitorScheduled,
+    extensionResponded,
+    clearVerified: asBooleanOrNull(raw.clearVerified),
     checkedAt: asFiniteNumber(raw.checkedAt) ?? Date.now(),
     failureCategory: typeof raw.failureCategory === "string" ? raw.failureCategory : null,
   };
@@ -390,6 +455,8 @@ function sanitizeReconciliation(raw: Record<string, unknown>): IosFocusReconcili
     scheduleActive: asBoolean(raw.scheduleActive),
     shieldActive: asBoolean(raw.shieldActive),
     deadlineEpochMs: asFiniteNumber(raw.deadlineEpochMs),
+    independentCleanupAtEpochMs: asFiniteNumber(raw.independentCleanupAtEpochMs),
+    adultHelpRequestedAtMs: asFiniteNumber(raw.adultHelpRequestedAtMs),
     lastIntervalStartAt: asFiniteNumber(raw.lastIntervalStartAt),
     lastIntervalEndAt: asFiniteNumber(raw.lastIntervalEndAt),
     lastShieldAssertAt: asFiniteNumber(raw.lastShieldAssertAt),
@@ -404,6 +471,7 @@ const MODULE_ABSENT_SHIELD_STATE: IosShieldState = {
   scheduleActive: false,
   selection: null,
   deadlineEpochMs: null,
+  independentCleanupAtEpochMs: null,
   verifiedAt: null,
   source: "module_absent",
 };
@@ -446,6 +514,7 @@ export function createAivoFocusApi(native: AivoFocusNativeModule | null): AivoFo
           supportsFamilyControls: false,
           lastShieldTestAt: null,
           lastShieldTestPassed: null,
+          independentCleanupMinimumMinutes: null,
         };
       }
       return call(async () => sanitizeCapability(await native.getCapability()));
@@ -484,7 +553,10 @@ export function createAivoFocusApi(native: AivoFocusNativeModule | null): AivoFo
       });
     },
 
-    async startShieldedInterval(options: { deadlineEpochMs: number }): Promise<IosShieldState> {
+    async startShieldedInterval(options: {
+      deadlineEpochMs: number;
+      operationId?: string;
+    }): Promise<IosShieldState> {
       const deadline = options?.deadlineEpochMs;
       if (typeof deadline !== "number" || !Number.isFinite(deadline)) {
         throw new AivoFocusError(
@@ -499,8 +571,18 @@ export function createAivoFocusApi(native: AivoFocusNativeModule | null): AivoFo
         );
       }
       if (!native) throw unavailable("startShieldedInterval");
+      const operationId =
+        typeof options.operationId === "string" && options.operationId.length > 0
+          ? options.operationId
+          : undefined;
       return call(async () =>
-        sanitizeShieldState(await native.startShieldedInterval({ deadlineEpochMs: deadline })),
+        sanitizeShieldState(
+          await native.startShieldedInterval(
+            operationId === undefined
+              ? { deadlineEpochMs: deadline }
+              : { deadlineEpochMs: deadline, operationId },
+          ),
+        ),
       );
     },
 

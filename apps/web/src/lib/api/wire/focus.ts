@@ -157,6 +157,25 @@ export interface LearnerFocusWire {
   settledAt: string | null;
 }
 
+/**
+ * THIS browser's own Focus session (audit F10). Scope is always "tab" — the
+ * ceiling a browser can honestly claim — and the ids let the client bind
+ * reconcile/terminal calls and per-activity ownership.
+ */
+export interface BrowserFocusWire extends LearnerFocusWire {
+  sessionId: string;
+  sessionRef: string;
+  sessionType: string;
+}
+
+/** One linked device's LIVE session, attributed to that device (audit F10). */
+export interface RemoteFocusDeviceWire {
+  deviceId: string;
+  deviceName: string;
+  platform: string;
+  learnerFocus: LearnerFocusWire;
+}
+
 /** GET /api/learn/focus/session?learnerId=: the learner-facing lightweight read. */
 export interface LearnerFocusSessionWire {
   active: FocusSessionWire | null;
@@ -164,6 +183,31 @@ export interface LearnerFocusSessionWire {
    * D8. Optional on the wire so an older server (or a topology with no Focus
    * data at all) is a normal answer rather than a parse failure: absent and
    * null both mean "no learner-facing focus state to show".
+   *
+   * NOTE (F10): this is the linked-DEVICE reading. The web surface's own
+   * chip and guard bind to `browser`; this feeds the remote-devices panel.
    */
   learnerFocus?: LearnerFocusWire | null;
+  /** THIS browser's session. Optional: an older server simply has none. */
+  browser?: BrowserFocusWire | null;
+  /** Every linked device's live session, attributed. Optional (older server). */
+  devices?: RemoteFocusDeviceWire[];
+}
+
+/** POST /api/learn/focus/browser-session responses. */
+export interface BrowserFocusSessionViewWire {
+  id: string;
+  learnerId: string;
+  operationId: string;
+  browserContextId: string;
+  sessionType: string;
+  sessionRef: string;
+  scope: "tab";
+  state: "active" | "settled";
+  outcome: "completed" | "released" | "expired" | null;
+  releaseReason: string | null;
+  startedAt: string;
+  localDeadline: string;
+  lastSeenAt: string;
+  settledAt: string | null;
 }

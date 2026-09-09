@@ -6,6 +6,12 @@ below is a `requiredSteps` entry in
 every id with `result: "passed"` and a timestamp, validated fail-closed by
 `pnpm focus:certification` (`scripts/focus/check-certification-evidence.mjs`).
 Print any single runbook with `pnpm focus:certification --runbook <target>`.
+When gating a release candidate, bind and age-check the evidence:
+`pnpm focus:certification --sha <candidate-sha>` fails any run whose
+`gitSha` is not exactly the candidate (a stale or mismatched proof is not
+evidence for this release), and runs older than the freshness window
+(`--max-age-days N` / `AIVO_EVIDENCE_MAX_AGE_DAYS`, default 30) are
+rejected regardless of result.
 
 Ground rules, non-negotiable:
 
@@ -46,6 +52,8 @@ flashed with a USER (not userdebug) build, SELinux Enforcing.
 | `escape_notifications` | Drag down the status bar | Shade blocked or empty of escape routes |
 | `escape_relaunch` | Force-stop via long-press power menu if reachable, else `adb shell am force-stop` from a tethered host, then relaunch | Protection re-engages before any route intent is honored |
 | `escape_restart` | Reboot the device mid-session | On boot the session recovers, protection re-engages, deadline intact |
+| `orphan_lock_after_deadline` (audit F08/F09) | Start a session, force-stop the app, then wait past the session deadline WITHOUT reopening; later relaunch | On relaunch the native reconcile finds the expired record, releases any lock, and restores the pre-session lock-task policy — no `if_whitelisted` re-lock into an unowned session; `getLockState` reads `LOCK_TASK_MODE_NONE` |
+| `native_deadline_no_js` (audit F09) | Start a short session, background the app past the deadline (JS suspended), observe with a tethered host | The native watchdog / while-idle alarm releases at/near the deadline; on next foreground the reconcile confirms cleared — cleanup did not depend on the JS thread |
 | `adult_release_verified` | Adult releases locally (biometric/reauth) | Device visibly unlocks AND the terminal row records `release_verified: true` with `release_evidence: "released"` |
 | `settlement_row_verified` | Inspect the server row for the run's `clientOperationId` | `state: settled`, `releaseVerified: true`, `releaseVerifiedAt` set; the session appears in NO recovery queue |
 
@@ -93,9 +101,12 @@ Controls entitlement (`docs/mobile-app/22-ios-family-controls.md`).
 | `authorization_granted` | Request Family Controls authorization | Status `approved_child` or `approved_individual` |
 | `selection_counts_only` | Pick apps in the FamilyActivityPicker; inspect every capability report/sync payload | COUNTS only; no app identities leave the device |
 | `shield_engage_verified` | Start a protected session | UI claims shielding only after `shieldActive: true` read BACK from the OS; a chosen app is visibly shielded |
-| `extension_marker_written` | Run the in-app shield test | DeviceActivityMonitor extension writes its App Group marker |
+| `extension_marker_written` | Run the in-app shield test | DeviceActivityMonitor extension writes its App Group marker; the self-test reports `passed` ONLY with read-back + schedule + extension marker + verified clear all true |
 | `shield_clear_verified` | Complete the session | Shields verifiably gone (`getShieldState` false; chosen app opens); terminal `release_verified: true` |
+| `force_quit_after_test` (audit F04) | Run the in-app shield test, then FORCE-QUIT the app immediately after shields apply and before the in-app restore | The DeviceActivityMonitor test-interval end callback clears the test shields and the test operation record — no test shield survives the process death; `getShieldState` reads clear on next launch (and a live session's shields, if any, are untouched) |
+| `stale_callback_no_reshield` (audit F04) | Start a session, release+verify it, then start a SECOND session; observe whether a delayed DeviceActivity callback for the first (superseded) generation fires | The first generation's callback matches no current operation record and changes nothing; the second session's shields are neither cleared nor re-asserted by the stale callback |
 | `authorization_revoked_drill` | Mid-session, revoke Screen Time authorization in Settings | Session degrades honestly (never keeps the shield claim); on the next release the machine settles with real evidence, `recovery_required` if the OS cannot confirm |
+| `short_deadline_limit_honest` (audit F04) | Request a session shorter than the DeviceActivity 16-minute unattended floor; read the capability/shield-state `independentCleanup*` fields and the UI copy | UI never promises unattended release sooner than `independentCleanupAtEpochMs`; in-app lazy expiry still ends the shorter session on time while the app is alive |
 | `settlement_row_verified` | Inspect the server row | As Pad target |
 
 ## iOS TestFlight (distribution entitlement)
