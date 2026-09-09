@@ -1381,6 +1381,15 @@ def test_storage_cli_phases_and_host_role_rule(tmp_path):
     assert (
         doc["phases"]["write"]["object"] == PROBE_FILENAME and "path" not in doc["phases"]["write"]
     )
+    # post-restart re-proves the §9e sections in the SAME record it rewrites
+    assert (
+        storage_persistence_test.main(["--phase", "post-restart", *args, "--host-role", "pod"])
+        == 3
+    )
+    doc = json.loads(out.read_text())
+    assert set(doc["phaseStatuses"]) == {"post-restart", "self-test", "round-trip"}
+    assert doc["phaseStatuses"]["self-test"] == "PASS"
+    assert doc["phaseStatuses"]["round-trip"] == "PASS"
     assert evidence_path("/workspace/checkpoints", "pod") == "/workspace/checkpoints"
     assert evidence_path("/workspace/checkpoints", "local-rehearsal") == "<checkpoint-dir>"
     assert evidence_path("/workspaces/x", "pod") == "<checkpoint-dir>"

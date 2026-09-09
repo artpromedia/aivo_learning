@@ -5,7 +5,9 @@ Phases (run in this order on the Pod):
   write          random NON-SECRET object → intended checkpoint path,
                  sha256 + boot id recorded (HOLD: awaiting restart)
   post-restart   after restarting the Pod/container with the approved
-                 method: same digest AND a changed boot id → PASS
+                 method: same digest AND a changed container instance → PASS;
+                 then re-proves self-test + round-trip so the ONE record
+                 carries every section the §9e security evidence reads
   round-trip     upload to the authoritative store under a content-
                  addressed checkpoint key, download into a CLEAN directory,
                  verify digest (BLOCKED_REAL_ENV without credentials)
@@ -152,7 +154,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     host_role = args.host_role or default_host_role(probe_environ())
-    phases = ["write", "self-test", "round-trip"] if args.phase == "all" else [args.phase]
+    # post-restart replaces the record wholesale, and §9e derives refusal
+    # evidence from the self-test + credentialed round trip — re-prove both
+    # so the post-restart record carries every section the security step reads.
+    if args.phase == "all":
+        phases = ["write", "self-test", "round-trip"]
+    elif args.phase == "post-restart":
+        phases = ["post-restart", "self-test", "round-trip"]
+    else:
+        phases = [args.phase]
     results: dict[str, Any] = {}
     for phase in phases:
         results[phase] = run_phase(args, phase, host_role)
