@@ -439,6 +439,7 @@ def record_verified_scorecard(session: Session, row: Mapping[str, Any]) -> str:
 TRAFFIC_BINDING_SQL = """
     SELECT b.deployment_id, b.model_id, b.model_version, b.artifact_digest, b.stage,
            b.receipt_status, b.receipt_digest, b.scorecard,
+           COALESCE(b.receipt ->> 'identityKind', 'aivo_derivative') AS identity_kind,
            s.verification_state AS sc_state, s.data_origin AS sc_origin,
            s.artifact_digest AS sc_artifact, s.model_id AS sc_model,
            s.model_version AS sc_version, s.passed AS sc_passed,
@@ -484,6 +485,19 @@ def traffic_binding_issues(row: Mapping[str, Any]) -> list[str]:
             if origin in EVALUATION_DATA_ORIGINS
             else "scorecard-origin-unknown"
         )
+    # An approved_stock binding NEVER has a model_scorecards row: registration
+    # exempts it from the scorecard authority on purpose, because that ledger
+    # cross-checks TRAINING evidence which definitionally does not exist for an
+    # unmodified upstream checkpoint (routes/deployments.py, approved_stock
+    # branch: "no model_scorecards ledger row is claimed"). Requiring one here
+    # was therefore not a gate but a deadlock: an approved_stock binding — the
+    # identity kind BOTH ADR 0024 pools use — could climb the whole ladder,
+    # register at production with receipt_status 'verified', and then be
+    # refused at serve time forever with `scorecard-not-in-ledger`.
+    # The checks above (traffic stage, verified receipt, a real-data scorecard
+    # REFERENCE) are the ones registration says still apply, and they do.
+    if str(row.get("identity_kind") or "aivo_derivative") == "approved_stock":
+        return issues
     state = row.get("sc_state")
     if state is None:
         issues.append("scorecard-not-in-ledger")

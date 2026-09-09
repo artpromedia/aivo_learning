@@ -491,8 +491,56 @@ def test_adapter_bundle_refuses_missing_unapproved_mutable_or_revoked_base(tmp_p
         base_snapshot=base_snapshot(),
         revocations=RevocationList.from_dict({"revokedBaseSnapshots": ["snap-base-0001"]}),
     )
-    mutable = attempt("mutable", base_snapshot=base_snapshot(revision="main"))
+    mutable = attempt("mutable", base_snapshot=base_snapshot(immutableRevision="main"))
     assert any("mutable-base-ref" in i for i in mutable)
+    # Legacy hand-written documents that carry only `revision` still resolve —
+    # and are still held to the immutability rule.
+    legacy_mutable = base_snapshot(revision="main")
+    del legacy_mutable["immutableRevision"]
+    assert any("mutable-base-ref" in i for i in attempt("legacy", base_snapshot=legacy_mutable))
+
+
+def test_adapter_bundle_accepts_the_real_signed_approval_snapshot(tmp_path):
+    """The ONLY approved base in the program must build an adapter bundle.
+
+    The canonical snapshot document emits ``immutableRevision``; the builder
+    read ``revision``, so every bundle built from the real signed CC-29
+    approval refused with ``base-snapshot-missing-field:revision`` while the
+    suite stayed green against a fixture shape acquisition never produces.
+    Binding the assertion to the committed artifact is what closes that gap.
+    """
+    approved = json.loads(
+        (
+            Path(__file__).resolve().parents[1]
+            / "approvals"
+            / "qwen2.5-7b-instruct"
+            / "00-snapshot.json"
+        ).read_text()
+    )
+    assert "revision" not in approved and approved["immutableRevision"]
+    assert approved["approvalState"] == "approved_for_adaptation"
+
+    run, receipt = adapter_run(tmp_path, KEYRING)
+    # bind the real document to THIS run, so only the revision key is under test
+    doc = dict(approved)
+    doc["snapshotId"] = receipt["baseSnapshotId"]
+    result = build_bundle(
+        BundleInputs(
+            run_dir=run,
+            mode="engineering-proof",
+            runtime_posture=cpu_runtime_posture(),
+            base_snapshot=doc,
+            versions=VERSIONS,
+            attribution_dir=attribution_dir(tmp_path),
+        ),
+        tmp_path / "real-base",
+        keyring=KEYRING,
+    )
+    assert not [i for i in result.issues if i.startswith("base-snapshot-missing-field")], (
+        result.issues
+    )
+    assert result.outcome == "completed", result.issues
+    assert result.manifest["baseSnapshot"]["revision"] == approved["immutableRevision"]
 
 
 def test_merged_adapter_is_refused(tmp_path):

@@ -58,10 +58,22 @@ keyring loaded from `AIVO_TRAINING_RECEIPT_KEY_V<N>` and marks the replica
 The runtime is unchanged; the key bytes differ; a replica receipt cannot
 verify against the training keyring and vice versa.
 
-**Finding (owner: k8s/model-serving):** `infra/k8s/model-serving/inference-replicas.yaml:122,282`
-still mounts `aivo-model-signing/receiptKeyV1` (the training key) into the
-k8s inference replicas. Apply the same split there (a distinct
-`aivo-serving-signing` secret under the same env var name).
+**Finding (owner: k8s/model-serving) — RESOLVED.** The k8s serving plane
+mounted `aivo-model-signing/receiptKeyV1` (the training keyring) into every
+replica. All nine sites now take the prescribed split — a distinct
+`aivo-serving-signing` Secret, key `receiptKeyV1`, under the same env var
+name — across `inference-replicas.yaml` (2), `dual-model-pools.yaml` (6: both
+ADR 0024 pools, which post-date the original finding) and `model-cache.yaml`
+(1, the ONE cache synchronizer). `ml/tests/test_startup_gate_deploy_wiring.py`
+`test_serving_plane_never_binds_the_training_signing_secret` is the
+planted-defect proof.
+
+**Operator action before any k8s serving deploy:** create the
+`aivo-serving-signing` Secret (key `receiptKeyV1`) holding the
+`AIVO_SERVING_RECEIPT_KEY_V1` material, and grant the serving
+ServiceAccounts read on it ONLY — they must lose read on
+`aivo-model-signing`. A replica receipt signed with the serving key does not
+verify against the training keyring, which is the point.
 
 ## 2. Immutable, content-addressed, write-once object keys
 
@@ -188,13 +200,28 @@ in a comment never counts.
 
 ### 5a. Operator checklist — run the pending rotation AS the drill
 
-The drill has never been recorded (`tested: null` → the §9
-`rotationRevocationDrill` check is `HOLD`), and a rotation is already owed:
-the RunPod account API key, the object-store access/secret pair and the
-registry (ghcr) token used in the 2026-09-06/07 qualification sessions were
-exposed in chat / terminal history, and the RunPod console secrets
-`AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY` / `_SECRET_KEY` hold STALE values
-(the Pod-injected pair fails with `SignatureDoesNotMatch`). One human
+**Status (2026-09-09, commit `8790309e`): the drill IS recorded.**
+`rotationAndRevocation.tested` carries `drilledAtUtc`
+`2026-09-09T14:02:21Z`, all five checks `true` and four `sha256:` receipt
+digests, so the §9 `rotationRevocationDrill` check no longer HOLDs. The
+receipts themselves are operator-held outside the repository — only their
+digests are committed (no key material, no IP, no Pod id), so the record is
+an operator attestation that steps 1, 2, 5 and 6 below were carried out; the
+repository can verify the record's shape, never re-derive the drill.
+
+Two items in this checklist produce **no receipt** and are therefore still
+attested only by the operator, not evidenced here: **step 3** (a new
+restricted, Pod-scoped control-plane key, revoking the exposed
+account-scoped one) and **step 4** (the ghcr PAT rotation). Confirm both
+before treating the 2026-09-06/07 exposure as closed.
+
+The checklist below stays as the procedure for the NEXT rotation. The debt
+it was originally written against: the RunPod account API key, the
+object-store access/secret pair and the registry (ghcr) token used in the
+2026-09-06/07 qualification sessions were exposed in chat / terminal
+history, and the RunPod console secrets
+`AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY` / `_SECRET_KEY` held STALE values
+(the Pod-injected pair failed with `SignatureDoesNotMatch`). One human
 session clears both debts — nothing below is agent-runnable:
 
 1. **Object-store pair:** create a new access/secret pair for the training

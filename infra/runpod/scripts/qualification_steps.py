@@ -9,9 +9,10 @@ exits 0 PASS · 1 FAIL · 2 BLOCKED_REAL_ENV · 3 HOLD):
   repo-tests      §6  truth gate, ml pytest, ruff, mypy with exact counts
   capacity        §7  ml/scripts/capacity_probe.py — PASS only on VERIFIED_FIT
   dry-run         §7  ml/scripts/train_qlora.py WITHOUT --execute
-  smoke           §8  bounded smoke campaign (BLOCKED without GPU; HOLD: no
-                      repository-owned QLoRA campaign runner with
-                      checkpoint/cancel/resume exists yet)
+  smoke           §8  bounded smoke campaign — PASS only on the Pod from the
+                      campaign's OWN signed `adapter-run-receipt/1` supplied
+                      with --smoke-receipt (BLOCKED without GPU; HOLD until
+                      the campaign has actually been run)
   recovery        §4/§8 restart/resume evidence (from the storage phases)
   security        §9  identity invariants (real, local) + EXECUTED Pod-side
                       checks (aivo_runpod.podsecurity: listeners vs port
@@ -514,17 +515,55 @@ def smoke(args: argparse.Namespace, host_role: str) -> int:
         "--snapshot <approved-snapshot> --snapshot-doc <snapshot.json> --dataset-receipt <released-receipt.json> "
         "--execute --release-authority  # bounded: maxSteps small, fixture dataset; then cancel (SIGINT) after the first checkpoint, restart, resume"
     )
-    blockers = [
-        "no repository-owned QLoRA smoke-campaign runner with checkpoint-every-N / SIGTERM→cancelled receipt / --resume-from exists "
-        "(ml/src/aivo_ml/training/qlora.py delegates the loop to a campaign runner that is not implemented) — HOLD for the ml owner",
-    ]
+    # The campaign's OWN signed receipt is the evidence. Until 2026-09-05 this
+    # step hard-coded "no repository-owned QLoRA smoke-campaign runner …
+    # exists"; the runner landed in ml/src/aivo_ml/training/adapter_run.py
+    # (checkpoint-every-N, SIGINT/SIGTERM → signed `cancelled` receipt,
+    # digest-verified --resume-from). Because that blocker was unconditional,
+    # `status` could never be PASS even on a fully qualified Pod — and §11
+    # `recovery` requires `smoke:PASS`, so BOTH mandatory gates were
+    # unreachable by construction and a regenerated summary would have
+    # re-asserted a false claim as fact.
+    receipt_path = Path(args.smoke_receipt) if args.smoke_receipt else None
+    receipt = _load_json(receipt_path) if receipt_path else None
+    blockers: list[str] = []
     if not cuda:
-        blockers.insert(0, "no CUDA device: the smoke campaign cannot run here")
+        blockers.append("no CUDA device: the smoke campaign cannot run here")
     if not (args.snapshot and args.dataset_receipt):
         blockers.append(
             "no approved snapshot / released dataset receipt supplied (none exists in the program yet)"
         )
-    status = "BLOCKED_REAL_ENV" if not cuda else "HOLD"
+    if receipt_path and receipt_path.resolve() == Path(args.out).resolve():
+        blockers.append(
+            "--smoke-receipt is this step's own --out: the campaign receipt is an INPUT "
+            "produced by train_qlora.py --execute, never this record"
+        )
+        receipt = None
+    receipt_status = (receipt or {}).get("status")
+    receipt_kind = (receipt or {}).get("kind")
+    if receipt is None:
+        blockers.append(
+            "no campaign receipt supplied (--smoke-receipt): run the bounded campaign, "
+            "then re-run this step against its signed receipt"
+        )
+    else:
+        if receipt_kind != "adapter-run-receipt/1":
+            blockers.append(f"campaign receipt kind is not adapter-run-receipt/1: {receipt_kind!r}")
+        if not (receipt.get("signature") or {}):
+            blockers.append("campaign receipt is UNSIGNED; an unsigned receipt is not evidence")
+        if receipt_status != "completed":
+            blockers.append(f"campaign receipt status is {receipt_status!r}, not 'completed'")
+
+    if not blockers and host_role == "pod":
+        status = "PASS"
+    elif receipt is not None and receipt_status in ("failed", "refused"):
+        status = "FAIL"
+    elif not cuda:
+        status = "BLOCKED_REAL_ENV"
+    else:
+        status = "HOLD"
+    if not blockers and host_role != "pod":
+        blockers.append(f"host-role:{host_role} — a smoke campaign is evidence only on the Pod")
     record = step_record(
         "smoke",
         status,
@@ -544,8 +583,19 @@ def smoke(args: argparse.Namespace, host_role: str) -> int:
             "spend ceiling and wall-clock stop",
             "Pod restart recovery",
         ],
-        receipt=None,
+        receipt=(receipt or {}).get("signature"),
         cudaAvailable=cuda,
+        campaignReceipt=(
+            {
+                "path": str(evidence_path(str(receipt_path), host_role)),
+                "kind": receipt_kind,
+                "status": receipt_status,
+                "runId": (receipt or {}).get("runId"),
+                "adapterName": (receipt or {}).get("adapterName"),
+            }
+            if receipt is not None
+            else None
+        ),
     )
     return _write(args, "smoke", record, "infra.runpod.qualification.smoke")
 

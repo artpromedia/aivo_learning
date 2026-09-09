@@ -15,7 +15,7 @@
     "parameterCount": 35953925552,
     "parameterCountSource": "safetensors metadata at the pinned revision (upstream recheck)",
     "activeParameterCount": null,
-    "activeParameterDesignation": "A3B \u2014 the upstream designation names ~3B ACTIVE parameters per token; the exact active count is not asserted here because it is not a metadata fact, and memory planning always uses the full weight set.",
+    "activeParameterDesignation": "A3B — the upstream designation names ~3B ACTIVE parameters per token; the exact active count is not asserted here because it is not a metadata fact, and memory planning always uses the full weight set.",
     "hiddenSize": 2048,
     "numHiddenLayers": 40,
     "numAttentionHeads": 16,
@@ -123,9 +123,10 @@
     "safetyScorecardId": null,
     "curriculumSuiteVersion": "edu-eval/1.0.0",
     "curriculumScorecardId": null,
+    "parityScorecardId": null,
     "routingEvaluationSuite": "aivo-routing-eval/1.0.0",
     "parityGate": "fp8-vs-bf16 educational parity (ADR 0024)",
-    "note": "Scorecard ids are filled by the qualification run against real GPUs; BLOCKED_REAL_ENV here."
+    "note": "Scorecard ids are filled by the qualification run against real GPUs; BLOCKED_REAL_ENV here. parityScorecardId records the ADR 0024 bf16-vs-FP8 evidence and is REQUIRED before this record may assert an approvedDeploymentEnvironment while servingVariant is a lossy re-encoding (validate_record)."
   },
   "rollbackModel": "aivo-educore",
   "activationDate": null,

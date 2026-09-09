@@ -372,9 +372,31 @@ def validate_record(
         for key in ("safetySuiteVersion", "curriculumSuiteVersion"):
             if not str(evals.get(key) or "").strip():
                 issues.append(f"evaluation.{key}:missing")
-        for key in ("safetyScorecardId", "curriculumScorecardId"):
+        for key in ("safetyScorecardId", "curriculumScorecardId", "parityScorecardId"):
             if evals.get(key) is not None and not str(evals.get(key)).strip():
                 issues.append(f"evaluation.{key}:empty")
+        # ADR 0024: "parity with bf16 must be demonstrated on the curriculum
+        # evaluation suite before an FP8 binding reaches a traffic stage."
+        # `parityGate` was a prose string nothing read, so a pool serving a
+        # lossy re-encoding could be asserted deployable with no parity
+        # evidence at all. The gate below asserts only that the evidence
+        # EXISTS and names a parity reference — what counts as parity (the
+        # thresholds) stays with the evaluation suite and its human reviewer.
+        if _serving_precision_needs_parity(record):
+            if not str(evals.get("parityGate") or "").strip():
+                issues.append("evaluation.parityGate:missing-for-a-quantized-serving-variant")
+            references = [
+                v
+                for v in record.get("variants") or []
+                if isinstance(v, Mapping) and v.get("servingRole") == "parity-reference"
+            ]
+            if not references:
+                issues.append("variants:no-parity-reference-for-a-quantized-serving-variant")
+            if approved_envs and not str(evals.get("parityScorecardId") or "").strip():
+                issues.append(
+                    "approvedDeploymentEnvironments:asserted-before-"
+                    "evaluation.parityScorecardId records the ADR 0024 parity evidence"
+                )
 
     rollback = record.get("rollbackModel")
     if rollback not in AIVO_MODEL_FAMILY:
@@ -426,6 +448,23 @@ def _every_variant_reviewed(
         if state == "rejected" or READINESS_STATES.index(state) < order:
             return False
     return True
+
+
+#: Precisions that ARE the reference — serving one of these needs no parity
+#: evidence because there is nothing to be equivalent to. Anything else
+#: (fp8, nf4, int8, awq, gptq, …) is a lossy re-encoding of the reference
+#: weights and must clear the ADR 0024 parity gate first.
+REFERENCE_PRECISIONS: frozenset[str] = frozenset({"bf16", "fp16", "fp32", "none", ""})
+
+
+def _serving_precision_needs_parity(record: Mapping[str, Any]) -> bool:
+    """True when the record serves a lossy re-encoding of its reference."""
+    serving = str(record.get("servingVariant") or "")
+    for variant in record.get("variants") or []:
+        if isinstance(variant, Mapping) and variant.get("precision") == serving:
+            quantization = str(variant.get("quantization") or variant.get("precision") or "")
+            return quantization.lower() not in REFERENCE_PRECISIONS
+    return False
 
 
 def _serving_variant_approved(

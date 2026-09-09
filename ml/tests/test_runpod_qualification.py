@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -574,11 +575,13 @@ def test_interruptible_capacity_and_nonportable_checkpoint_storage_are_refused()
 
 
 def _templates():
-    return sorted(DEPLOYMENTS_DIR.glob("*.json"))
+    # Mirrors deploy.py's discovery: every committed template, including
+    # deployments/dual-model/ (ADR 0024 pools) and deployments/benchmarks/.
+    return sorted(DEPLOYMENTS_DIR.rglob("*.json"))
 
 
 def test_templates_are_refused_only_for_their_deliberately_null_digests():
-    assert len(_templates()) == 3
+    assert len(_templates()) == 10
     for path in _templates():
         config = load_config_file(path)
         issues = config.validate()
@@ -2258,6 +2261,20 @@ def _policy_with_drill(**overrides):
     return policy
 
 
+def _policy_without_drill():
+    """The committed policy with the drill record REMOVED.
+
+    The §9f gate holds when ``rotationAndRevocation.tested`` is null. Until
+    the drill was recorded (8790309e) the committed policy WAS that case, so
+    the not-recorded fixtures simply loaded it. It now carries a real drill,
+    so the unrecorded case has to be constructed explicitly — otherwise the
+    tests silently stop exercising the HOLD branch they are named for.
+    """
+    policy = _policy()
+    policy["rotationAndRevocation"]["tested"] = None
+    return policy
+
+
 def _pod_checks(**kw):
     from aivo_runpod import podsecurity
 
@@ -2390,7 +2407,10 @@ def test_pod_side_security_checks_pass_on_a_clean_pod_and_fail_on_planted_defect
     assert _pod_checks(storage_record=None)["status"] == "BLOCKED_REAL_ENV"
 
     # rotation drill: not recorded → HOLD; malformed / future / unchecked → FAIL
-    assert _pod_checks(policy=_policy())["status"] == "HOLD"
+    assert _pod_checks(policy=_policy_without_drill())["status"] == "HOLD"
+    # …and the drill the repository actually ships (8790309e) is honoured: the
+    # committed record is well-formed, so it never holds the Pod on §9f.
+    assert _pod_checks(policy=_policy())["checks"]["rotationRevocationDrill"]["status"] == "PASS"
     future = _pod_checks(policy=_policy_with_drill(drilledAtUtc="2099-01-01T00:00:00Z"))
     assert future["status"] == "FAIL" and "drilledAtUtc-in-the-future" in future["detail"]
     unchecked = _pod_checks(policy=_policy_with_drill(checks={"expiredOrRevokedKeyRefused": True}))
@@ -2760,10 +2780,10 @@ def test_security_step_holds_on_reached_egress_until_the_owner_signs_the_posture
     bad_date = [a if a != "2027-03-08T00:00:00Z" else "next spring" for a in accept]
     assert qualification_steps.main(bad_date) == 1 and posture.read_text() == before
     # with the keyring: signed in place and verifiable; both records valid → exit 0,
-    # and the verdict is the worse of the two (the committed policy's null drill → 3)
+    # and the verdict is the worse of the two (an unrecorded drill → 3)
     assert qualification_steps.main(accept) == 0
     undrilled = tmp_path / "policy-undrilled.json"
-    undrilled.write_text(json.dumps(_policy()))
+    undrilled.write_text(json.dumps(_policy_without_drill()))
     validate = ["operator-records", "--egress-posture", str(posture)]
     assert qualification_steps.main([*validate, "--object-storage-policy", str(undrilled)]) == 3
     assert qualification_steps.main([*validate, "--object-storage-policy", str(policy)]) == 0
@@ -2808,6 +2828,128 @@ def _billing_export(**overrides):
     }
     doc.update(overrides)
     return doc
+
+
+def _campaign_receipt(**over):
+    doc = {
+        "kind": "adapter-run-receipt/1",
+        "status": "completed",
+        "runId": "bounded-01",
+        "adapterName": "aivo-ali-pedagogy-v0.1",
+        "signature": {"alg": "hmac-sha256", "keyVersion": 2, "signature": "ab" * 16},
+    }
+    doc.update(over)
+    return doc
+
+
+def _run_smoke(tmp_path, monkeypatch, *, cuda, host_role, receipt=None, pins=True, out=None):
+    """Drive the §8 smoke step with CUDA presence and inputs under test."""
+    import qualification_steps
+
+    class _FakeCuda:
+        @staticmethod
+        def is_available():
+            return cuda
+
+    monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(cuda=_FakeCuda()))
+    argv = ["smoke", "--host-role", host_role]
+    out_path = out or (tmp_path / "smoke-out.json")
+    argv += ["--out", str(out_path)]
+    if pins:
+        argv += ["--snapshot", "/models/approved", "--dataset-receipt", str(tmp_path / "ds.json")]
+    if receipt is not None:
+        path = tmp_path / "campaign.json"
+        path.write_text(json.dumps(receipt))
+        argv += ["--smoke-receipt", str(path)]
+    rc = qualification_steps.main(argv)
+    return rc, json.loads(out_path.read_text())
+
+
+def test_smoke_step_passes_only_from_a_signed_completed_campaign_receipt_on_a_pod(
+    tmp_path, monkeypatch
+):
+    """§8 must be REACHABLE and must refuse everything short of real evidence.
+
+    The step used to open its blocker list with an unconditional "no
+    repository-owned QLoRA smoke-campaign runner … exists". That claim is
+    false at HEAD (ml/src/aivo_ml/training/adapter_run.py) and, being
+    unconditional, made `status` PASS unreachable on any host — which also
+    made §11 `recovery` unreachable, since it requires `smoke:PASS`.
+    """
+    rc, doc = _run_smoke(
+        tmp_path, monkeypatch, cuda=True, host_role="pod", receipt=_campaign_receipt()
+    )
+    assert (rc, doc["status"]) == (0, "PASS"), doc["detail"]
+    assert doc["campaignReceipt"]["runId"] == "bounded-01"
+    # and the false claim is gone from every verdict
+    assert "not implemented" not in json.dumps(doc)
+
+    # No campaign run yet -> HOLD, never PASS.
+    _, hold = _run_smoke(tmp_path, monkeypatch, cuda=True, host_role="pod")
+    assert hold["status"] == "HOLD" and "no campaign receipt supplied" in hold["detail"]
+
+    # Off-Pod a perfect receipt is still not Pod evidence.
+    _, rehearsal = _run_smoke(
+        tmp_path,
+        monkeypatch,
+        cuda=True,
+        host_role="local-rehearsal",
+        receipt=_campaign_receipt(),
+    )
+    assert rehearsal["status"] == "HOLD" and "host-role:local-rehearsal" in rehearsal["detail"]
+
+    # No GPU is BLOCKED_REAL_ENV even with a completed receipt in hand.
+    _, nocuda = _run_smoke(
+        tmp_path, monkeypatch, cuda=False, host_role="pod", receipt=_campaign_receipt()
+    )
+    assert nocuda["status"] == "BLOCKED_REAL_ENV" and "no CUDA device" in nocuda["detail"]
+
+
+@pytest.mark.parametrize(
+    ("receipt", "status", "needle"),
+    [
+        (_campaign_receipt(status="cancelled"), "HOLD", "not 'completed'"),
+        (_campaign_receipt(status="failed"), "FAIL", "not 'completed'"),
+        ({k: v for k, v in _campaign_receipt().items() if k != "signature"}, "HOLD", "UNSIGNED"),
+        (_campaign_receipt(kind="training-receipt/1"), "HOLD", "not adapter-run-receipt/1"),
+    ],
+)
+def test_smoke_step_refuses_every_receipt_short_of_signed_and_completed(
+    tmp_path, monkeypatch, receipt, status, needle
+):
+    _, doc = _run_smoke(tmp_path, monkeypatch, cuda=True, host_role="pod", receipt=receipt)
+    assert doc["status"] == status and needle in doc["detail"], doc["detail"]
+
+
+def test_smoke_step_refuses_its_own_output_as_the_campaign_receipt(tmp_path, monkeypatch):
+    """The campaign receipt is an INPUT; reading --out would be circular."""
+    out = tmp_path / "smoke-campaign-receipt.json"
+    out.write_text(json.dumps(_campaign_receipt()))
+    import qualification_steps
+
+    monkeypatch.setitem(
+        sys.modules,
+        "torch",
+        types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda: True)),
+    )
+    rc = qualification_steps.main(
+        [
+            "smoke",
+            "--host-role",
+            "pod",
+            "--out",
+            str(out),
+            "--snapshot",
+            "/models/approved",
+            "--dataset-receipt",
+            str(tmp_path / "ds.json"),
+            "--smoke-receipt",
+            str(out),
+        ]
+    )
+    doc = json.loads(out.read_text())
+    assert rc != 0 and doc["status"] != "PASS"
+    assert "this step's own --out" in doc["detail"]
 
 
 def _smoke_with_metrics():

@@ -369,6 +369,49 @@ def test_activation_requires_an_approved_environment(candidates):
     )
 
 
+def test_a_quantized_serving_variant_may_not_be_deployed_without_parity_evidence(candidates):
+    """ADR 0024: FP8 must clear the bf16 parity gate before a traffic stage.
+
+    `parityGate` was prose that nothing read, so the tutoring pool — which
+    serves the official FP8 checkpoint — could have asserted an approved
+    deployment environment with no parity evidence at all. The gate asserts
+    only that the evidence EXISTS; the thresholds live in the evaluation
+    suite and its human reviewer.
+    """
+    record = _load(REGISTRY / "aivo-tutor.json")
+    assert record["servingVariant"] == "fp8"
+    record["approvedDeploymentEnvironments"] = ["production"]
+    issues = validate_record(record, candidates, APPROVALS)
+    assert any("evaluation.parityScorecardId" in i for i in issues), issues
+
+    # Recording the parity evidence clears exactly that issue.
+    record["evaluation"]["parityScorecardId"] = "sc-aivo-tutor-fp8-bf16-parity-0001"
+    assert not any(
+        "evaluation.parityScorecardId" in i for i in validate_record(record, candidates, APPROVALS)
+    )
+
+    # A bf16 serving variant IS the reference — the gate must not fire.
+    reasoner = _load(REGISTRY / "aivo-reasoner.json")
+    assert reasoner["servingVariant"] == "bf16"
+    reasoner["approvedDeploymentEnvironments"] = ["production"]
+    assert not any("parity" in i for i in validate_record(reasoner, candidates, APPROVALS))
+
+
+def test_a_quantized_serving_variant_needs_a_declared_parity_reference(candidates):
+    record = _load(REGISTRY / "aivo-tutor.json")
+    for variant in record["variants"]:
+        if variant.get("servingRole") == "parity-reference":
+            variant["servingRole"] = "production-serving-candidate"
+    issues = validate_record(record, candidates, APPROVALS)
+    assert "variants:no-parity-reference-for-a-quantized-serving-variant" in issues
+
+    record = _load(REGISTRY / "aivo-tutor.json")
+    record["evaluation"]["parityGate"] = ""
+    assert "evaluation.parityGate:missing-for-a-quantized-serving-variant" in validate_record(
+        record, candidates, APPROVALS
+    )
+
+
 def test_vocabularies_are_closed():
     assert POOLS == ("default-tutoring", "advanced-reasoning")
     assert PRECISIONS == ("bf16", "fp8")
