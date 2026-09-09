@@ -23,7 +23,7 @@
     "@simplewebauthn/browser": "^11.0.0",
     "jose": "^6.0.11",
     "lucide-react": "^0.469.0",
-    "next": "^15.5.0",
+    "next": "^15.5.24",
     "next-intl": "^3.26.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
