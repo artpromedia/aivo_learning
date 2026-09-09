@@ -54,6 +54,11 @@ PROBE_FILENAME = "aivo-persistence-probe.bin"
 PROBE_STATE_FILENAME = "aivo-persistence-probe.state.json"
 DEFAULT_PROBE_BYTES = 4 * 1024 * 1024
 BOOT_ID_PATH = Path("/proc/sys/kernel/random/boot_id")
+#: PID 1's start time distinguishes container instances on ONE host: a
+#: host-pinned RunPod stop/start never changes the host boot id, but it
+#: always makes a new PID 1 (and a new container hostname).
+PID1_STAT_PATH = Path("/proc/1/stat")
+HOSTNAME_PATH = Path("/proc/sys/kernel/hostname")
 
 #: Credential env names per storage principal (values read at CALL time only).
 PRINCIPAL_CREDENTIAL_ENV: dict[str, tuple[str, str]] = {
@@ -275,6 +280,35 @@ def boot_id_fingerprint() -> str | None:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest() if raw else None
 
 
+def read_pid1_start() -> str | None:
+    """PID 1's starttime (field 22 of /proc/1/stat, after the comm field)."""
+    try:
+        stat = PID1_STAT_PATH.read_text(encoding="utf-8")
+        fields = stat.rsplit(")", 1)[1].split()
+        return fields[19] if len(fields) > 19 else None
+    except (OSError, IndexError):
+        return None
+
+
+def read_container_hostname() -> str | None:
+    try:
+        return HOSTNAME_PATH.read_text(encoding="utf-8").strip() or None
+    except OSError:
+        return None
+
+
+def instance_fingerprint() -> str | None:
+    """sha256 over (boot id, PID-1 start, hostname): changes on a HOST
+    reboot AND on a container stop/start that keeps the host (RunPod
+    stopped Pods are host-pinned, so the boot id alone is blind to a real
+    Pod restart). Raw identifiers never land in evidence."""
+    boot = read_boot_id()
+    if not boot:
+        return None
+    parts = (boot, read_pid1_start() or "", read_container_hostname() or "")
+    return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
+
+
 def write_probe_object(directory: Path, size_bytes: int = DEFAULT_PROBE_BYTES) -> dict[str, Any]:
     """A random, NON-SECRET object at the intended checkpoint path.
 
@@ -305,6 +339,7 @@ def write_probe_object(directory: Path, size_bytes: int = DEFAULT_PROBE_BYTES) -
         "byteSize": size_bytes,
         "writtenAt": _now(),
         "bootIdSha256": boot_id_fingerprint(),
+        "instanceIdSha256": instance_fingerprint(),
         "secret": False,
         "note": "random os.urandom bytes; carries no data, no secret",
     }
@@ -351,7 +386,10 @@ def restart_verification(directory: Path) -> dict[str, Any]:
         probe_object_path(directory, state), state["sha256"], state.get("byteSize")
     )
     boot_before, boot_after = state.get("bootIdSha256"), boot_id_fingerprint()
-    restart_observed = bool(boot_before and boot_after and boot_before != boot_after)
+    boot_changed = bool(boot_before and boot_after and boot_before != boot_after)
+    inst_before, inst_after = state.get("instanceIdSha256"), instance_fingerprint()
+    instance_changed = bool(inst_before and inst_after and inst_before != inst_after)
+    restart_observed = boot_changed or instance_changed
     record: dict[str, Any] = {
         "kind": "checkpoint-persistence-restart-verification",
         "verifiedAt": _now(),
@@ -359,15 +397,20 @@ def restart_verification(directory: Path) -> dict[str, Any]:
         "byteSize": state.get("byteSize"),
         "issues": issues,
         "restartObserved": restart_observed,
-        "bootIdChanged": restart_observed,
+        "bootIdChanged": boot_changed,
+        "instanceChanged": instance_changed,
     }
     if issues:
         record["outcome"] = "FAIL"
     elif not restart_observed:
         record["outcome"] = "HOLD"
         record["detail"] = (
-            "digest verified but no restart observed (boot id unchanged): restart the "
-            "Pod/container with the approved method, then re-run --phase post-restart"
+            "digest verified but no restart observed (state predates instance "
+            "fingerprinting: re-run the write phase, restart, then --phase post-restart)"
+            if not inst_before
+            else "digest verified but no restart observed (boot id and container instance "
+            "unchanged): restart the Pod/container with the approved method, then re-run "
+            "--phase post-restart"
         )
     else:
         record["outcome"] = "PASS"

@@ -80,6 +80,7 @@ from aivo_runpod.redact import (  # noqa: E402
 )
 from aivo_runpod.storage import (  # noqa: E402
     PROBE_FILENAME,
+    PROBE_STATE_FILENAME,
     LocalDirArtifactStore,
     S3ArtifactStore,
     StorageRefused,
@@ -1275,13 +1276,48 @@ def test_restart_verification_needs_a_real_restart(tmp_path, monkeypatch):
     import aivo_runpod.storage as storage_mod
 
     monkeypatch.setattr(storage_mod, "read_boot_id", lambda: "boot-1")
+    monkeypatch.setattr(storage_mod, "read_pid1_start", lambda: "1000")
+    monkeypatch.setattr(storage_mod, "read_container_hostname", lambda: "host-a")
     write_probe_object(tmp_path / "ckpt", size_bytes=1024)
     assert restart_verification(tmp_path / "ckpt")["outcome"] == "HOLD"
+    # A host-pinned container stop/start: SAME boot id, new PID 1 + hostname.
+    monkeypatch.setattr(storage_mod, "read_pid1_start", lambda: "2000")
+    monkeypatch.setattr(storage_mod, "read_container_hostname", lambda: "host-b")
+    report = restart_verification(tmp_path / "ckpt")
+    assert report["outcome"] == "PASS"
+    assert report["instanceChanged"] is True and report["bootIdChanged"] is False
+    # A host reboot alone still counts.
+    monkeypatch.setattr(storage_mod, "read_pid1_start", lambda: "1000")
+    monkeypatch.setattr(storage_mod, "read_container_hostname", lambda: "host-a")
     monkeypatch.setattr(storage_mod, "read_boot_id", lambda: "boot-2")
     assert restart_verification(tmp_path / "ckpt")["outcome"] == "PASS"
     (tmp_path / "ckpt" / PROBE_FILENAME).write_bytes(b"corrupt")
     assert restart_verification(tmp_path / "ckpt")["outcome"] == "FAIL"
     assert restart_verification(tmp_path / "nowhere")["outcome"] == "FAIL"
+
+
+def test_restart_verification_legacy_state_without_instance_id_holds(tmp_path, monkeypatch):
+    import aivo_runpod.storage as storage_mod
+
+    monkeypatch.setattr(storage_mod, "read_boot_id", lambda: "boot-1")
+    write_probe_object(tmp_path / "ckpt", size_bytes=1024)
+    state_path = tmp_path / "ckpt" / PROBE_STATE_FILENAME
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    del state["instanceIdSha256"]
+    state_path.write_text(json.dumps(state), encoding="utf-8")
+    # Same boot id + no recorded instance: a fingerprint-algorithm change must
+    # never masquerade as a restart.
+    monkeypatch.setattr(storage_mod, "read_pid1_start", lambda: "9999")
+    report = restart_verification(tmp_path / "ckpt")
+    assert report["outcome"] == "HOLD" and "predates instance fingerprinting" in report["detail"]
+
+
+def test_moosefs_fuse_mounts_classify_as_network_volume():
+    assert probe_mod.classify_mount_source("fuse", "mfs#us-ks-2.example:9421") == "network-volume"
+    assert probe_mod.classify_mount_source("fuse.mfs", "mfs#h:9421") == "network-volume"
+    assert probe_mod.classify_mount_source("mfs", "anything") == "network-volume"
+    assert probe_mod.classify_mount_source("fuse", "portal") == "unknown"
+    assert probe_mod.classify_mount_source("overlay", "overlay") == "container-disk"
 
 
 def test_s3_store_without_credentials_is_blocked_real_env(tmp_path, monkeypatch):
