@@ -80,6 +80,14 @@ DEFAULT_ALLOWED_FILE_PATTERNS: tuple[str, ...] = (
 # Qwen3.5 carries the identical template inside tokenizer_config.json. The
 # upstream recheck records where each candidate's template lives.
 
+#: CC-38 listing finding (recorded decision, not a knob): ModelScope ships a
+#: ``configuration.json`` sidecar beside config.json in Qwen3.5 repositories.
+#: It matches the ``*.json`` allowlist pattern but is NOT in the runtime
+#: accepted file set (RUNTIME_CONFIG_FILES), so the Pod startup gate would
+#: refuse a snapshot carrying it as unexpected-file. Excluded at acquisition
+#: — skipped and recorded like any not-allowlisted file, never fatal.
+RUNTIME_REFUSED_SIDECAR_FILES: tuple[str, ...] = ("configuration.json",)
+
 #: SPDX identifiers a model card's YAML front matter may declare to satisfy
 #: the license role when the repository ships NO standalone LICENSE file
 #: (mistralai's 2512 repos are the motivating case: Apache-2.0, declared in
@@ -392,6 +400,11 @@ class AcquisitionPolicy:
                     break
         if issues:
             return issues
+        if name in RUNTIME_REFUSED_SIDECAR_FILES:
+            return [
+                f"file-not-allowlisted:{filename}: runtime-refused sidecar "
+                "(not in the Pod startup gate's accepted file set)"
+            ]
         if not any(fnmatch.fnmatch(name, p.lower()) for p in self.allowed_file_patterns):
             return [f"file-not-allowlisted:{filename}"]
         return []

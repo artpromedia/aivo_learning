@@ -140,6 +140,20 @@ def test_not_allowlisted_files_are_skipped_and_recorded_not_fatal(tmp_path):
     assert all(row["path"] != "training_args.yaml" for row in snapshot["fileManifest"])
 
 
+def test_modelscope_configuration_sidecar_is_excluded_and_recorded(tmp_path):
+    # CC-38 listing finding: Qwen3.5 repos ship a ModelScope configuration.json
+    # beside config.json; the runtime file set refuses it, so acquisition must too.
+    make_repo(
+        tmp_path / "repos",
+        extra={"configuration.json": json.dumps({"framework": "pytorch"})},
+    )
+    snapshot, receipt = run_acquire(tmp_path)
+    assert receipt.outcome == "completed"
+    assert any("not-acquired:not-allowlisted:configuration.json" in n for n in receipt.issues)
+    assert all(row["path"] != "configuration.json" for row in snapshot["fileManifest"])
+    assert any(row["path"] == "config.json" for row in snapshot["fileManifest"])
+
+
 def test_file_count_limit_is_enforced(tmp_path):
     make_repo(tmp_path / "repos")
     policy = AcquisitionPolicy(max_file_count=3)
