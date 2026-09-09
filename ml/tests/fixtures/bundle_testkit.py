@@ -181,7 +181,11 @@ def base_snapshot(**overrides: Any) -> dict[str, Any]:
     doc: dict[str, Any] = {
         "snapshotId": "snap-base-0001",
         "weightsDigest": "sha256:" + "1" * 64,
-        "revision": "e" * 40,
+        # The producer's key name (aivo_ml.acquisition.service:486). The
+        # fixture said `revision`, a shape acquisition never emits, which is
+        # why the builder reading `revision` passed every test while refusing
+        # the real signed snapshot.
+        "immutableRevision": "e" * 40,
         "provider": "huggingface",
         "modelRef": "hf:Acme/Tiny",
         "approvalState": "approved_for_adaptation",

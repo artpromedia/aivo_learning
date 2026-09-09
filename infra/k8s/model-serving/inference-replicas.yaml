@@ -134,9 +134,14 @@ spec:
             - name: AIVO_RUNTIME_IMAGE_DIGEST
               valueFrom:
                 configMapKeyRef: { name: aivo-ali-binding-a, key: imageDigest }
+            # Serving principal's OWN signing key (aivo-model-inference-ro) in its own
+            # Secret — the split RUNPOD_IDENTITIES_AND_STORAGE.md §1a prescribes, so a
+            # serving ServiceAccount never reads the training keyring. The env var keeps
+            # the TRAINING name: that is what the runtime keyring reads
+            # (ml/src/aivo_ml/receipts.py _KEY_ENV_RE). The SECRET is never the training key.
             - name: AIVO_TRAINING_RECEIPT_KEY_V1
               valueFrom:
-                secretKeyRef: { name: aivo-model-signing, key: receiptKeyV1 }
+                secretKeyRef: { name: aivo-serving-signing, key: receiptKeyV1 }
           securityContext: &hardened
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -311,8 +316,13 @@ spec:
               valueFrom: { configMapKeyRef: { name: aivo-ali-binding-b, key: manifestDigest } }
             - name: AIVO_RUNTIME_IMAGE_DIGEST
               valueFrom: { configMapKeyRef: { name: aivo-ali-binding-b, key: imageDigest } }
+            # Serving principal's OWN signing key (aivo-model-inference-ro) in its own
+            # Secret — the split RUNPOD_IDENTITIES_AND_STORAGE.md §1a prescribes, so a
+            # serving ServiceAccount never reads the training keyring. The env var keeps
+            # the TRAINING name: that is what the runtime keyring reads
+            # (ml/src/aivo_ml/receipts.py _KEY_ENV_RE). The SECRET is never the training key.
             - name: AIVO_TRAINING_RECEIPT_KEY_V1
-              valueFrom: { secretKeyRef: { name: aivo-model-signing, key: receiptKeyV1 } }
+              valueFrom: { secretKeyRef: { name: aivo-serving-signing, key: receiptKeyV1 } }
           securityContext: &hardened-b
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

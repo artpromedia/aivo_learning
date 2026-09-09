@@ -58,10 +58,22 @@ keyring loaded from `AIVO_TRAINING_RECEIPT_KEY_V<N>` and marks the replica
 The runtime is unchanged; the key bytes differ; a replica receipt cannot
 verify against the training keyring and vice versa.
 
-**Finding (owner: k8s/model-serving):** `infra/k8s/model-serving/inference-replicas.yaml:122,282`
-still mounts `aivo-model-signing/receiptKeyV1` (the training key) into the
-k8s inference replicas. Apply the same split there (a distinct
-`aivo-serving-signing` secret under the same env var name).
+**Finding (owner: k8s/model-serving) — RESOLVED.** The k8s serving plane
+mounted `aivo-model-signing/receiptKeyV1` (the training keyring) into every
+replica. All nine sites now take the prescribed split — a distinct
+`aivo-serving-signing` Secret, key `receiptKeyV1`, under the same env var
+name — across `inference-replicas.yaml` (2), `dual-model-pools.yaml` (6: both
+ADR 0024 pools, which post-date the original finding) and `model-cache.yaml`
+(1, the ONE cache synchronizer). `ml/tests/test_startup_gate_deploy_wiring.py`
+`test_serving_plane_never_binds_the_training_signing_secret` is the
+planted-defect proof.
+
+**Operator action before any k8s serving deploy:** create the
+`aivo-serving-signing` Secret (key `receiptKeyV1`) holding the
+`AIVO_SERVING_RECEIPT_KEY_V1` material, and grant the serving
+ServiceAccounts read on it ONLY — they must lose read on
+`aivo-model-signing`. A replica receipt signed with the serving key does not
+verify against the training keyring, which is the point.
 
 ## 2. Immutable, content-addressed, write-once object keys
 
