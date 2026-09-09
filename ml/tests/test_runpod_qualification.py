@@ -574,11 +574,13 @@ def test_interruptible_capacity_and_nonportable_checkpoint_storage_are_refused()
 
 
 def _templates():
-    return sorted(DEPLOYMENTS_DIR.glob("*.json"))
+    # Mirrors deploy.py's discovery: every committed template, including
+    # deployments/dual-model/ (ADR 0024 pools) and deployments/benchmarks/.
+    return sorted(DEPLOYMENTS_DIR.rglob("*.json"))
 
 
 def test_templates_are_refused_only_for_their_deliberately_null_digests():
-    assert len(_templates()) == 3
+    assert len(_templates()) == 10
     for path in _templates():
         config = load_config_file(path)
         issues = config.validate()

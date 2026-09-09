@@ -161,8 +161,24 @@ jobs:
           HAS_GPU_RUNNER: ${{ vars.AIVO_GPU_RUNNER_AVAILABLE || 'false' }}
           HAS_RUNPOD_KEY: ${{ secrets.AIVO_RUNPOD_API_KEY != '' }}
           HAS_STORE_KEY: ${{ secrets.AIVO_MODEL_OBJECT_STORE_ACCESS_KEY != '' }}
+          # The object-store credential is a PAIR. Checking only the access key
+          # let a half-provisioned identity clear this preflight and fail later
+          # against the Pod, where the failure is far more expensive to read.
+          HAS_STORE_SECRET: ${{ secrets.AIVO_MODEL_OBJECT_STORE_SECRET_KEY != '' }}
         run: |
-          if [ "${HAS_GPU_RUNNER}" = "true" ] && [ "${HAS_RUNPOD_KEY}" = "true" ] && [ "${HAS_STORE_KEY}" = "true" ]; then
+          if [ "${HAS_GPU_RUNNER}" = "true" ] && [ "${HAS_RUNPOD_KEY}" = "true" ] \
+             && [ "${HAS_STORE_KEY}" = "true" ] && [ "${HAS_STORE_SECRET}" = "true" ]; then
+            {
+              echo "## Dependencies present — qualification MAY run"
+              echo ""
+              echo "This job checks that the real-environment dependencies EXIST."
+              echo "It performs no probe, no Pod qualification and no capacity test,"
+              echo "so a green check here is **not** qualification evidence. The"
+              echo "qualification itself is the operator procedure in"
+              echo "\`docs/aivo-model-program/RUNPOD_POD_QUALIFICATION.md\`"
+              echo "(\`infra/runpod/scripts/run_pod_qualification.sh\`), whose signed"
+              echo "record is the only thing that qualifies a Pod."
+            } >> "$GITHUB_STEP_SUMMARY"
             echo "All real-environment dependencies present; qualification may run."
           else
             {
@@ -173,6 +189,7 @@ jobs:
               echo "| self-hosted GPU runner (var AIVO_GPU_RUNNER_AVAILABLE) | ${HAS_GPU_RUNNER} |"
               echo "| RunPod API key (secret AIVO_RUNPOD_API_KEY) | ${HAS_RUNPOD_KEY} |"
               echo "| object-store serving key (secret AIVO_MODEL_OBJECT_STORE_ACCESS_KEY) | ${HAS_STORE_KEY} |"
+              echo "| object-store serving secret (secret AIVO_MODEL_OBJECT_STORE_SECRET_KEY) | ${HAS_STORE_SECRET} |"
               echo ""
               echo "This is an honest blocker, not a pass. Operator commands to unblock:"
               echo '```'
