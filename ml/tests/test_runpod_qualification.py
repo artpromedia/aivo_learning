@@ -2258,6 +2258,20 @@ def _policy_with_drill(**overrides):
     return policy
 
 
+def _policy_without_drill():
+    """The committed policy with the drill record REMOVED.
+
+    The §9f gate holds when ``rotationAndRevocation.tested`` is null. Until
+    the drill was recorded (8790309e) the committed policy WAS that case, so
+    the not-recorded fixtures simply loaded it. It now carries a real drill,
+    so the unrecorded case has to be constructed explicitly — otherwise the
+    tests silently stop exercising the HOLD branch they are named for.
+    """
+    policy = _policy()
+    policy["rotationAndRevocation"]["tested"] = None
+    return policy
+
+
 def _pod_checks(**kw):
     from aivo_runpod import podsecurity
 
@@ -2390,7 +2404,10 @@ def test_pod_side_security_checks_pass_on_a_clean_pod_and_fail_on_planted_defect
     assert _pod_checks(storage_record=None)["status"] == "BLOCKED_REAL_ENV"
 
     # rotation drill: not recorded → HOLD; malformed / future / unchecked → FAIL
-    assert _pod_checks(policy=_policy())["status"] == "HOLD"
+    assert _pod_checks(policy=_policy_without_drill())["status"] == "HOLD"
+    # …and the drill the repository actually ships (8790309e) is honoured: the
+    # committed record is well-formed, so it never holds the Pod on §9f.
+    assert _pod_checks(policy=_policy())["checks"]["rotationRevocationDrill"]["status"] == "PASS"
     future = _pod_checks(policy=_policy_with_drill(drilledAtUtc="2099-01-01T00:00:00Z"))
     assert future["status"] == "FAIL" and "drilledAtUtc-in-the-future" in future["detail"]
     unchecked = _pod_checks(policy=_policy_with_drill(checks={"expiredOrRevokedKeyRefused": True}))
@@ -2760,10 +2777,10 @@ def test_security_step_holds_on_reached_egress_until_the_owner_signs_the_posture
     bad_date = [a if a != "2027-03-08T00:00:00Z" else "next spring" for a in accept]
     assert qualification_steps.main(bad_date) == 1 and posture.read_text() == before
     # with the keyring: signed in place and verifiable; both records valid → exit 0,
-    # and the verdict is the worse of the two (the committed policy's null drill → 3)
+    # and the verdict is the worse of the two (an unrecorded drill → 3)
     assert qualification_steps.main(accept) == 0
     undrilled = tmp_path / "policy-undrilled.json"
-    undrilled.write_text(json.dumps(_policy()))
+    undrilled.write_text(json.dumps(_policy_without_drill()))
     validate = ["operator-records", "--egress-posture", str(posture)]
     assert qualification_steps.main([*validate, "--object-storage-policy", str(undrilled)]) == 3
     assert qualification_steps.main([*validate, "--object-storage-policy", str(policy)]) == 0
