@@ -3037,7 +3037,7 @@
         },
         "releaseRequested": {
           "title": "Um adulto pediu para encerrar o foco",
-          "body": "O foco está sendo encerrado com segurança. Seu trabalho está sendo salvo — você pode continuar até terminar."
+          "body": "O foco está sendo encerrado com segurança. Seu trabalho está sendo salvo. Você pode continuar até terminar."
         },
         "adultRelease": {
           "title": "Um adulto encerrou esta sessão de foco",

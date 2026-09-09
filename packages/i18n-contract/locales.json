@@ -538,7 +538,8 @@
     "Confirmation",
     "Webhooks",
     "App Store",
-    "{planA} + {planB}"
+    "{planA} + {planB}",
+    "ABC123"
   ],
   "tutorNames": [
     "Nova",

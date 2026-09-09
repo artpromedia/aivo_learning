@@ -8,10 +8,14 @@
  *     snapshot to null, so `guardDecision` cannot block a learner because a
  *     fetch went wrong.
  *  2. THE TWO VOCABULARIES STAY APART. `session.state` keeps the transport
- *     lifecycle; the eight-state word only ever reaches `focus`.
+ *     lifecycle; the learner-facing state word only ever reaches `focus`.
  *  3. A FAILED READ IS A FAILED READ, not "focus is off".
  *  4. focus_state_changed reports a real transition, with a reason only where
  *     the evidence names one, and never on the first reading.
+ *  5. THIS BROWSER'S SESSION IS THE `browser` SIBLING (audit F10). A linked
+ *     native device's projection (`learnerFocus` / `devices[]`) can neither
+ *     guard nor badge this browser — it rides `remote`, attributed to its
+ *     device — and the browser's own scope is always "tab".
  */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -20,7 +24,7 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { Result } from "@/lib/contracts/types";
-import type { LearnerFocusSessionWire } from "@/lib/api/wire/focus";
+import type { LearnerFocusSessionWire, LearnerFocusWire } from "@/lib/api/wire/focus";
 
 const getLearnerActiveFocusSession = vi.fn<() => Promise<Result<LearnerFocusSessionWire>>>();
 vi.mock("@/lib/api", () => ({
@@ -41,38 +45,64 @@ import { useLearnerFocusRead } from "./useLearnerFocusSession";
 
 const FUTURE = new Date(Date.now() + 20 * 60_000).toISOString();
 
+/** The transport row the route returns beside the learner-facing readings. */
+function activeRow(): NonNullable<LearnerFocusSessionWire["active"]> {
+  return {
+    id: "s1",
+    clientOperationId: "op",
+    deviceId: "dev-1",
+    learnerId: "learner-1",
+    sessionType: "tutor_lesson",
+    sessionRef: "ref",
+    entitlementSource: "plan",
+    requestedCapability: "android_screen_pinning",
+    verifiedCapability: "android_screen_pinning",
+    policyVersion: 1,
+    policyChecksum: "c",
+    state: "active",
+    releaseVerified: null,
+    releaseEvidence: null,
+    releaseAttempts: 0,
+    quarantined: false,
+    recoveryRequired: false,
+    releaseVerifiedAt: null,
+    outcome: null,
+    releaseReason: null,
+    startedAt: new Date(Date.now() - 60_000).toISOString(),
+    localDeadline: FUTURE,
+    settledAt: null,
+  };
+}
+
+/** A learner-facing reading as a linked DEVICE reports it. */
+function deviceFocus(state: string, scope: string): LearnerFocusWire {
+  return {
+    state,
+    scope,
+    engagedAt: new Date(Date.now() - 60_000).toISOString(),
+    expiresAt: FUTURE,
+    releasedBy: null,
+    degradedReason: null,
+    settledAt: null,
+  };
+}
+
+/**
+ * The route's answer when THIS browser owns a session (F10): the reading the
+ * web surface binds to lives under `browser`, scope "tab". No device
+ * projection rides along.
+ */
 function payload(state: string, extra: Record<string, unknown> = {}): Result<LearnerFocusSessionWire> {
   return {
     status: "success",
     data: {
-      active: {
-        id: "s1",
-        clientOperationId: "op",
-        deviceId: "dev-1",
-        learnerId: "learner-1",
-        sessionType: "tutor_lesson",
+      active: activeRow(),
+      browser: {
+        sessionId: "s1",
         sessionRef: "ref",
-        entitlementSource: "plan",
-        requestedCapability: "android_screen_pinning",
-        verifiedCapability: "android_screen_pinning",
-        policyVersion: 1,
-        policyChecksum: "c",
-        state: "active",
-        releaseVerified: null,
-        releaseEvidence: null,
-        releaseAttempts: 0,
-        quarantined: false,
-        recoveryRequired: false,
-        releaseVerifiedAt: null,
-        outcome: null,
-        releaseReason: null,
-        startedAt: new Date(Date.now() - 60_000).toISOString(),
-        localDeadline: FUTURE,
-        settledAt: null,
-      },
-      learnerFocus: {
+        sessionType: "tutor_lesson",
         state,
-        scope: "app_pinned",
+        scope: "tab",
         engagedAt: new Date(Date.now() - 60_000).toISOString(),
         expiresAt: FUTURE,
         releasedBy: null,
@@ -80,6 +110,8 @@ function payload(state: string, extra: Record<string, unknown> = {}): Result<Lea
         settledAt: null,
         ...extra,
       },
+      learnerFocus: null,
+      devices: [],
     },
   };
 }
@@ -143,9 +175,10 @@ describe("useLearnerFocusRead", () => {
     await mount();
     expect(latest!.session!.state).toBe("active");
     expect(latest!.focus!.state).toBe("engaged");
-    expect(latest!.focus!.scope).toBe("app_pinned");
+    // A browser can only ever claim the tab (F10).
+    expect(latest!.focus!.scope).toBe("tab");
     expect(latest!.readFailed).toBe(false);
-    // And the guard reads the transport lifecycle, not the eight-state word.
+    // And the guard reads the transport lifecycle, not the learner-facing word.
     expect(guardDecision(latest!.session).block).toBe(true);
   });
 
@@ -168,14 +201,49 @@ describe("useLearnerFocusRead", () => {
     expect(guardDecision(latest!.session).block).toBe(false);
   });
 
-  it("treats a server with no learnerFocus as simply having none", async () => {
+  it("treats a server with no browser session as simply having none", async () => {
     getLearnerActiveFocusSession.mockResolvedValue({
       status: "success",
       data: { active: null },
     });
     await mount();
     expect(latest!.focus).toBeNull();
+    expect(latest!.session).toBeNull();
     expect(latest!.readFailed).toBe(false);
+  });
+
+  it("a linked DEVICE's projection never becomes this browser's focus or guard (F10)", async () => {
+    // The route also returns a linked Pad's live session. Before F10 that
+    // projection guarded and badged the web lesson as if this browser were
+    // the Pad; now it is attributed to its device and rides `remote` only.
+    getLearnerActiveFocusSession.mockResolvedValue({
+      status: "success",
+      data: {
+        active: activeRow(),
+        browser: null,
+        learnerFocus: deviceFocus("engaged", "managed_device"),
+        devices: [
+          {
+            deviceId: "pad-1",
+            deviceName: "Liam's Pad",
+            platform: "aivoos",
+            learnerFocus: deviceFocus("engaged", "managed_device"),
+          },
+        ],
+      },
+    });
+    await mount();
+    expect(latest!.session).toBeNull();
+    expect(latest!.focus).toBeNull();
+    expect(guardDecision(latest!.session).block).toBe(false);
+    expect(latest!.readFailed).toBe(false);
+    expect(latest!.remote).toHaveLength(1);
+    expect(latest!.remote[0]).toMatchObject({
+      deviceId: "pad-1",
+      deviceName: "Liam's Pad",
+      platform: "aivoos",
+      focus: { state: "engaged", scope: "managed_device" },
+    });
   });
 
   it("clears the published reading when the poll unmounts", async () => {

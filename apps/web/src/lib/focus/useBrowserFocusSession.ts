@@ -27,6 +27,7 @@
  *    a normal answer: learning continues unprotected, nothing blocks.
  */
 import * as React from "react";
+import type { FocusCapability as ContractFocusCapability } from "@aivo/focus-contract";
 import * as api from "@/lib/api";
 import type { BrowserFocusSessionViewWire } from "@/lib/api/wire/focus";
 import type { LearnerFocusView, WebFocusSessionSnapshot } from "./guard";
@@ -62,6 +63,14 @@ function durable(key: string): string {
   }
 }
 
+/**
+ * A browser session's protection IS the in-app guard; the vocabulary is
+ * deliberately the guard-only capability so no chip derived from a browser
+ * snapshot can ever exceed the tab claim. Typed against the contract so the
+ * literal is drift-locked (focus truth-lint rule B).
+ */
+const TAB_CAPABILITY: ContractFocusCapability = "in_app_focus_only";
+
 /** The guard's transport snapshot for a browser session (pure, tested). */
 export function browserGuardSnapshot(
   session: BrowserFocusSessionViewWire | null,
@@ -70,11 +79,8 @@ export function browserGuardSnapshot(
   return {
     state: session.state,
     sessionType: session.sessionType,
-    // A browser session's protection IS the in-app guard; the vocabulary
-    // is deliberately the guard-only capability so no chip derived from
-    // this snapshot can ever exceed the tab claim.
-    verifiedCapability: "in_app_focus_only",
-    requestedCapability: "in_app_focus_only",
+    verifiedCapability: TAB_CAPABILITY,
+    requestedCapability: TAB_CAPABILITY,
     localDeadline: session.localDeadline,
     deviceId: "",
   };

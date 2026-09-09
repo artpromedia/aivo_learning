@@ -258,6 +258,7 @@ jobs:
           # report must exist, be bound to this commit, and agree with the
           # exit tier — a ship exit with a non-ship report (or vice versa)
           # is a broken gate and fails hard.
+          # shellcheck disable=SC2016  # ${…} below are JS template literals inside node -e — they must NOT shell-expand
           node -e '
             const fs = require("fs");
             const report = JSON.parse(fs.readFileSync(process.env.SMOKE_REPORT, "utf8"));

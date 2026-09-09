@@ -19,6 +19,7 @@
  * through a tree of files this slice does not own.
  */
 import * as React from "react";
+import type { FocusCapability as ContractFocusCapability } from "@aivo/focus-contract";
 import * as api from "@/lib/api";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import {
@@ -37,6 +38,14 @@ import {
 } from "./focusView";
 
 const POLL_MS = 60_000;
+
+/**
+ * A browser session's protection IS the in-app guard: the guard-only
+ * capability, typed against the contract so the literal is drift-locked
+ * (focus truth-lint rule B) and no chip derived from it can exceed the tab
+ * claim.
+ */
+const TAB_CAPABILITY: ContractFocusCapability = "in_app_focus_only";
 
 export type { LearnerFocusRead } from "./focusView";
 
@@ -89,8 +98,8 @@ export function useLearnerFocusRead(learnerId: string): LearnerFocusRead {
         ? {
             state: browser.settledAt ? "settled" : "active",
             sessionType: browser.sessionType,
-            verifiedCapability: "in_app_focus_only",
-            requestedCapability: "in_app_focus_only",
+            verifiedCapability: TAB_CAPABILITY,
+            requestedCapability: TAB_CAPABILITY,
             localDeadline: browser.expiresAt,
             deviceId: "",
           }

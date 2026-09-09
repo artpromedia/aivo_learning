@@ -2992,8 +2992,12 @@
         "detail": {
           "tab": "AIVO 让这个标签页停在你的活动上。其他什么都没变。",
           "appPinned": "这个应用被固定在屏幕上，所以它会一直在前面。其他什么都没变。",
-          "managedDevice": "大人把这台设备设置成了专注模式，所以它会停在你的活动上。"
-        }
+          "managedDevice": "大人把这台设备设置成了专注模式，所以它会停在你的活动上。",
+          "app": "AIVO 会在应用内让你的活动保持在前台。设备上的其他内容不会改变。",
+          "appsShielded": "专注期间，大人选择的应用会被屏蔽。AIVO 本身没有固定，设备也没有锁定。"
+        },
+        "app": "专注已开启，仅限 AIVO 内",
+        "appsShielded": "专注已开启，部分应用已屏蔽"
       },
       "state": {
         "engaged": "专注开着",
@@ -3003,7 +3007,8 @@
         "recovery": "需要大人",
         "quarantine": "暂时停用",
         "offlineExpiry": "专注快到时间了",
-        "adultRelease": "大人已结束"
+        "adultRelease": "大人已结束",
+        "releaseRequested": "有大人请求结束专注"
       },
       "card": {
         "break": {
@@ -3045,7 +3050,11 @@
         "adultCanRestart": "大人可以在他们的 AIVO 应用里重新开始专注。",
         "backToLesson": "回到我的课",
         "goHome": "去主页",
-        "close": "关闭"
+        "close": "关闭",
+        "releaseRequested": {
+          "body": "专注模式正在安全结束。你的作业正在保存。你可以继续，直到完成。",
+          "title": "有大人请求结束专注"
+        }
       },
       "reason": {
         "capability_not_verified": "这台设备没能确认它可以保持专注。",
@@ -5704,7 +5713,8 @@
           "deviceLocked": "设备已锁定在 AIVO",
           "pinned": "已固定在 AIVO——成人可用本设备的解锁方式退出",
           "shields": "正在屏蔽您选择的应用",
-          "guardOnly": "Focus 保护的是 AIVO 本身——设备上的其他应用仍可打开"
+          "guardOnly": "Focus 保护的是 AIVO 本身——设备上的其他应用仍可打开",
+          "scheduledEnd": "计划结束"
         },
         "timeLeft": "剩余 {minutes} 分钟",
         "meta": "{device} · {type} · 开始于{started}",
@@ -5717,7 +5727,8 @@
           "quiz": "测验",
           "baseline_assessment": "基线评估",
           "assessment": "评估"
-        }
+        },
+        "pastDeadline": "已过结束时间，正在等待设备确认专注已结束。"
       },
       "release": {
         "railLabel": "解除进度",
@@ -5927,78 +5938,78 @@
         "noContentChange": "Focus 永远不会改变辅导老师、科目、学习时长或学习计划中的任何内容。"
       },
       "deviceSetup": {
-        "title": "Set up Focus on this device",
-        "subtitle": "Enter the code from the grown-up's Focus Center to connect this device.",
-        "codeLabel": "Setup code",
+        "title": "在此设备上设置专注",
+        "subtitle": "输入大人专注中心里的代码，以连接此设备。",
+        "codeLabel": "设置代码",
         "codePlaceholder": "ABC123",
-        "codeContinue": "Connect this device",
-        "connecting": "Connecting…",
+        "codeContinue": "连接此设备",
+        "connecting": "正在连接…",
         "error": {
-          "invalidCode": "That code didn't work. Check it and type it again.",
-          "denied": "This code can't be used. Ask the grown-up for a new one.",
-          "offline": "We couldn't reach AIVO.",
-          "retrySame": "Check your connection and try the same code again."
+          "invalidCode": "该代码无效。请检查后重新输入。",
+          "denied": "此代码无法使用。请向大人索取新代码。",
+          "offline": "无法连接到 AIVO。",
+          "retrySame": "请检查网络连接，然后用同一代码重试。"
         },
         "waiting": {
-          "title": "Is this {learner}'s device?",
-          "titleNoName": "Confirm this device",
-          "body": "The grown-up will confirm this device on their own device. When they do, you're ready to set up protection.",
-          "continue": "Continue"
+          "title": "这是 {learner} 的设备吗？",
+          "titleNoName": "确认此设备",
+          "body": "大人将在自己的设备上确认此设备。确认后，你就可以设置保护了。",
+          "continue": "继续"
         },
         "protection": {
-          "title": "Test Focus protection",
-          "bodyAndroid": "We'll turn Focus on for a moment and turn it right back off, so you can see it works.",
-          "bodyAndroidManaged": "We'll lock this managed device for a moment and unlock it, so you can see Focus works.",
-          "bodyIos": "Give AIVO permission, choose what to pause during lessons, then run a quick check.",
-          "continue": "Continue",
-          "skip": "Skip for now",
-          "testCta": "Run the check",
-          "testAgainCta": "Run the check again",
-          "testing": "Checking…",
-          "moduleAbsent": "This device can keep the lesson in focus inside AIVO. Full device protection needs the AIVO app on a phone or tablet.",
+          "title": "测试专注保护",
+          "bodyAndroid": "我们会短暂开启专注再立即关闭，让你看到它能正常工作。",
+          "bodyAndroidManaged": "我们会短暂锁定这台受管设备再解锁，让你看到专注能正常工作。",
+          "bodyIos": "授予 AIVO 权限，选择课程期间要暂停的内容，然后进行快速检查。",
+          "continue": "继续",
+          "skip": "暂时跳过",
+          "testCta": "开始检查",
+          "testAgainCta": "再次检查",
+          "testing": "正在检查…",
+          "moduleAbsent": "此设备可以在 AIVO 内让课程保持专注。完整的设备保护需要在手机或平板上安装 AIVO 应用。",
           "pad": {
-            "title": "AIVO Pad — protection built in",
-            "body": "This is a managed AIVO Pad. Its Focus protection is set by enrollment — there's nothing to turn on here."
+            "title": "AIVO Pad：内置保护",
+            "body": "这是一台受管的 AIVO Pad。它的专注保护由注册设置决定，这里无需开启任何内容。"
           },
           "ios": {
             "authorize": {
-              "title": "Give AIVO permission",
-              "body": "iOS asks a grown-up to allow AIVO to pause apps during lessons.",
-              "childCta": "Allow (a parent approves)",
-              "individualCta": "Allow on this device",
-              "working": "Waiting for iOS…",
-              "authorized": "Permission granted ✓",
-              "denied": "Permission was declined. A grown-up can allow it in iOS Settings.",
-              "restricted": "Screen Time is restricted on this device, so AIVO can't set up shielding here.",
-              "failed": "That didn't finish. Please try again."
+              "title": "授予 AIVO 权限",
+              "body": "iOS 会请大人允许 AIVO 在课程期间暂停应用。",
+              "childCta": "允许（由家长批准）",
+              "individualCta": "在此设备上允许",
+              "working": "正在等待 iOS…",
+              "authorized": "已授予权限 ✓",
+              "denied": "权限已被拒绝。大人可以在 iOS 设置中允许。",
+              "restricted": "此设备已限制屏幕使用时间，因此 AIVO 无法在此设置屏蔽。",
+              "failed": "未能完成。请重试。"
             },
             "picker": {
-              "cta": "Choose apps & websites to pause",
-              "working": "Opening…",
-              "counts": "Pausing {apps} apps · {categories} categories · {websites} websites",
-              "none": "Nothing chosen yet."
+              "cta": "选择要暂停的应用和网站",
+              "working": "正在打开…",
+              "counts": "正在暂停 {apps} 个应用 · {categories} 个类别 · {websites} 个网站",
+              "none": "尚未选择任何内容。"
             },
-            "testCta": "Run the shield check"
+            "testCta": "开始屏蔽检查"
           },
           "result": {
-            "passed": "Focus turned on and off cleanly ✓",
-            "iosPassed": "Shielding turned on and off cleanly ✓",
-            "cancelled": "Not now — Focus wasn't turned on. You can run the check when you're ready.",
-            "engageFailed": "Focus couldn't turn on on this device. It can still keep the lesson in focus inside AIVO.",
-            "releaseFailed": "Focus turned on but wouldn't turn back off cleanly. Please run the check again before using it.",
+            "passed": "专注已顺利开启并关闭 ✓",
+            "iosPassed": "屏蔽已顺利开启并关闭 ✓",
+            "cancelled": "暂不进行。专注未开启。准备好后可以再进行检查。",
+            "engageFailed": "无法在此设备上开启专注。它仍可以在 AIVO 内让课程保持专注。",
+            "releaseFailed": "专注已开启，但未能顺利关闭。使用前请再次检查。",
             "ios": {
-              "readback": "iOS didn't confirm the shield turned on. Please try again.",
-              "schedule": "iOS wouldn't schedule the safety timer. Please try again.",
-              "extension": "We couldn't confirm the background helper responded. Please try again.",
-              "clear": "The shield turned on but wouldn't turn back off cleanly. Please try again before using it.",
-              "unknown": "The check didn't finish. Please try again."
+              "readback": "iOS 未确认屏蔽已开启。请重试。",
+              "schedule": "iOS 无法安排安全计时器。请重试。",
+              "extension": "无法确认后台助手已响应。请重试。",
+              "clear": "屏蔽已开启，但未能顺利关闭。使用前请重试。",
+              "unknown": "检查未完成。请重试。"
             }
           }
         },
         "ready": {
-          "title": "This device is ready",
-          "body": "Focus is set up. During lessons, AIVO will keep this device on task.",
-          "done": "Done"
+          "title": "此设备已准备就绪",
+          "body": "专注已设置完成。课程期间，AIVO 会让此设备保持专注。",
+          "done": "完成"
         }
       }
     },
@@ -17983,7 +17994,7 @@
         "secureRest": " 您的信息已加密并始终受到保护。",
         "persistenceCleared": "我们已重置此设备上保存的登录信息。您的账户是安全的，请重新登录。",
         "signingOut": "正在退出登录…",
-        "focusDeviceSetupLink": "Set up a learner's device"
+        "focusDeviceSetupLink": "设置学习者的设备"
       },
       "specialNeeds": {
         "saveError": "无法保存该辅助尝试。",
@@ -18140,8 +18151,8 @@
           "cancelFailed": "无法取消删除请求。",
           "openSettings": "在设置中请求删除账户"
         },
-        "focusDeviceSetupTitle": "Set up this device",
-        "focusDeviceSetupSub": "Pair this device to a learner and test its Focus protection"
+        "focusDeviceSetupTitle": "设置此设备",
+        "focusDeviceSetupSub": "将此设备与学习者配对并测试其专注保护"
       },
       "play": {
         "quests": "任务",

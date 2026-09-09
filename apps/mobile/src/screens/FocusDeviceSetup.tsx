@@ -4,6 +4,7 @@ import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { GradientButton, OutlineButton } from "@mobile/components/ui";
 import { useFocusAgent } from "@mobile/focus/FocusDeviceAgentProvider";
+import type { FocusCapability } from "@mobile/focus/contract";
 import {
   INITIAL_SETUP_STEP,
   afterPairAttempt,
@@ -193,7 +194,9 @@ function AndroidProtectionCard({ onReady, sync }: { onReady: () => void; sync: (
     setTesting(true);
     setVerdict(null);
     try {
-      const requested = managed ? ("managed_android_lock_task" as const) : ("android_screen_pinning" as const);
+      // Typed against the contract mirror so the tier literals are
+      // drift-locked against the FocusCapability union (truth-lint rule B).
+      const requested: FocusCapability = managed ? "managed_android_lock_task" : "android_screen_pinning";
       // The test rides the SAME native duration safety as a session: a
       // bound operation with a short deadline, so an interrupted test
       // self-releases through the native watchdog/reconcile (F09).
