@@ -27,10 +27,29 @@
       "note": "REVIEWED pin — pytorch/pytorch:2.8.0-cuda12.8-cudnn9-runtime resolved from the Docker Hub manifest list 2026-09-05 (commit 3605d41b); the same digest is the Dockerfile ARG default and the repo variable AIVO_TRAINING_BASE_IMAGE_DIGEST the supply-chain lane builds from (run 34006818862). A re-review updates all three together; execute mode refuses the placeholder."
     },
     "attestations": {
-      "sbom": { "required": true, "format": "CycloneDX", "tool": "syft", "digest": "sha256:e541150e27ea1360f77027386a166e96c17991c8ea8657df62d4d15cee296a79" },
-      "vulnerabilityScan": { "required": true, "tool": "grype-or-trivy", "digest": "sha256:152b5ade0d43b8d81e31a7290aa2b0c3e8bdba7b6bd618e12fe8a750a59873d1", "maxSeverityAllowed": "HIGH-with-review", "failOn": "critical" },
-      "provenance": { "required": true, "tool": "cosign attest (slsaprovenance)", "digest": "sha256:6c4561d5fc5d255415c25ada6bc656ddc636bfed2b0dc8d4533322609092be56" },
-      "signature": { "required": true, "tool": "cosign", "identity": "keyless (Fulcio) \u2014 GitHub Actions OIDC, repo artpromedia/AIVO-LEARNING-ENTERPRISE-READY, run 34043811687; verified in-run" }
+      "sbom": {
+        "required": true,
+        "format": "CycloneDX",
+        "tool": "syft",
+        "digest": "sha256:e541150e27ea1360f77027386a166e96c17991c8ea8657df62d4d15cee296a79"
+      },
+      "vulnerabilityScan": {
+        "required": true,
+        "tool": "grype-or-trivy",
+        "digest": "sha256:152b5ade0d43b8d81e31a7290aa2b0c3e8bdba7b6bd618e12fe8a750a59873d1",
+        "maxSeverityAllowed": "HIGH-with-review",
+        "failOn": "critical"
+      },
+      "provenance": {
+        "required": true,
+        "tool": "cosign attest (slsaprovenance)",
+        "digest": "sha256:6c4561d5fc5d255415c25ada6bc656ddc636bfed2b0dc8d4533322609092be56"
+      },
+      "signature": {
+        "required": true,
+        "tool": "cosign",
+        "identity": "keyless (Fulcio) — GitHub Actions OIDC, repo artpromedia/AIVO-LEARNING-ENTERPRISE-READY, run 34043811687; verified in-run"
+      }
     },
     "runtimePosture": {
       "nonRoot": true,
@@ -64,16 +83,35 @@
     "adaptationRequirements": "ml/requirements-adaptation.txt (transformers 4.57.1, peft 0.15.2, accelerate 1.7.0, bitsandbytes 0.45.5, datasets 3.6.0)"
   },
   "attestations": {
-    "sbom": { "required": true, "format": "CycloneDX", "digest": null },
-    "vulnerabilityScan": { "required": true, "tool": "trivy-or-grype", "digest": null, "maxSeverityAllowed": "HIGH-with-review" },
-    "signature": { "required": true, "tool": "cosign", "identity": null }
+    "sbom": {
+      "required": true,
+      "format": "CycloneDX",
+      "digest": null
+    },
+    "vulnerabilityScan": {
+      "required": true,
+      "tool": "trivy-or-grype",
+      "digest": null,
+      "maxSeverityAllowed": "HIGH-with-review"
+    },
+    "signature": {
+      "required": true,
+      "tool": "cosign",
+      "identity": null
+    }
   },
   "runtimePosture": {
     "nonRoot": true,
     "runAsUser": 10001,
     "readOnlyRootFilesystem": true,
-    "capabilitiesDropped": ["ALL"],
-    "writablePaths": ["/tmp", "/var/run/aivo", "/dev/shm"],
+    "capabilitiesDropped": [
+      "ALL"
+    ],
+    "writablePaths": [
+      "/tmp",
+      "/var/run/aivo",
+      "/dev/shm"
+    ],
     "sshDaemon": false,
     "developmentTools": false,
     "latestTagUsed": false,
@@ -95,5 +133,5 @@
     "cosign attest --yes --type slsaprovenance --predicate provenance.json ghcr.io/artpromedia/aivo-ali-training@<digest>",
     "cosign verify ghcr.io/artpromedia/aivo-ali-training@<digest> --certificate-identity-regexp '.*artpromedia.*'"
   ],
-  "status": "BLOCKED_REAL_ENV: no image built in this environment (no registry credentials or builder); every digest above is null and no deployment can pin one."
+  "status": "MIXED. TRAINING image: BUILT and signed — trainingImage.imageDigest sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d (sourceCommit 0f1ea911, built 2026-09-06, reviewed base digest pinned) with its SBOM, scan, provenance and signature recorded under trainingImage.attestations. Those are ATTESTED, not re-verifiable in this environment: no cosign, syft, crane or registry credential is present, so run verificationCommands on a host that has them before trusting the digests. INFERENCE image: BLOCKED_REAL_ENV — image.sourceCommit, image.imageDigest and image.buildTimestamp are null, its base pin is the all-zero placeholder, and no workflow builds, scans or signs it yet. No deployment can pin an inference image, so the serving plane (including both ADR 0024 pools, whose templates reference ghcr.io/artpromedia/aivo-ali-inference) stays unshippable until it is built. Previously this field read 'every digest above is null', which had been false since 2026-09-06."
 }

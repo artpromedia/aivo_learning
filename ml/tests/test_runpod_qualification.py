@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -2827,6 +2828,128 @@ def _billing_export(**overrides):
     }
     doc.update(overrides)
     return doc
+
+
+def _campaign_receipt(**over):
+    doc = {
+        "kind": "adapter-run-receipt/1",
+        "status": "completed",
+        "runId": "bounded-01",
+        "adapterName": "aivo-ali-pedagogy-v0.1",
+        "signature": {"alg": "hmac-sha256", "keyVersion": 2, "signature": "ab" * 16},
+    }
+    doc.update(over)
+    return doc
+
+
+def _run_smoke(tmp_path, monkeypatch, *, cuda, host_role, receipt=None, pins=True, out=None):
+    """Drive the §8 smoke step with CUDA presence and inputs under test."""
+    import qualification_steps
+
+    class _FakeCuda:
+        @staticmethod
+        def is_available():
+            return cuda
+
+    monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(cuda=_FakeCuda()))
+    argv = ["smoke", "--host-role", host_role]
+    out_path = out or (tmp_path / "smoke-out.json")
+    argv += ["--out", str(out_path)]
+    if pins:
+        argv += ["--snapshot", "/models/approved", "--dataset-receipt", str(tmp_path / "ds.json")]
+    if receipt is not None:
+        path = tmp_path / "campaign.json"
+        path.write_text(json.dumps(receipt))
+        argv += ["--smoke-receipt", str(path)]
+    rc = qualification_steps.main(argv)
+    return rc, json.loads(out_path.read_text())
+
+
+def test_smoke_step_passes_only_from_a_signed_completed_campaign_receipt_on_a_pod(
+    tmp_path, monkeypatch
+):
+    """§8 must be REACHABLE and must refuse everything short of real evidence.
+
+    The step used to open its blocker list with an unconditional "no
+    repository-owned QLoRA smoke-campaign runner … exists". That claim is
+    false at HEAD (ml/src/aivo_ml/training/adapter_run.py) and, being
+    unconditional, made `status` PASS unreachable on any host — which also
+    made §11 `recovery` unreachable, since it requires `smoke:PASS`.
+    """
+    rc, doc = _run_smoke(
+        tmp_path, monkeypatch, cuda=True, host_role="pod", receipt=_campaign_receipt()
+    )
+    assert (rc, doc["status"]) == (0, "PASS"), doc["detail"]
+    assert doc["campaignReceipt"]["runId"] == "bounded-01"
+    # and the false claim is gone from every verdict
+    assert "not implemented" not in json.dumps(doc)
+
+    # No campaign run yet -> HOLD, never PASS.
+    _, hold = _run_smoke(tmp_path, monkeypatch, cuda=True, host_role="pod")
+    assert hold["status"] == "HOLD" and "no campaign receipt supplied" in hold["detail"]
+
+    # Off-Pod a perfect receipt is still not Pod evidence.
+    _, rehearsal = _run_smoke(
+        tmp_path,
+        monkeypatch,
+        cuda=True,
+        host_role="local-rehearsal",
+        receipt=_campaign_receipt(),
+    )
+    assert rehearsal["status"] == "HOLD" and "host-role:local-rehearsal" in rehearsal["detail"]
+
+    # No GPU is BLOCKED_REAL_ENV even with a completed receipt in hand.
+    _, nocuda = _run_smoke(
+        tmp_path, monkeypatch, cuda=False, host_role="pod", receipt=_campaign_receipt()
+    )
+    assert nocuda["status"] == "BLOCKED_REAL_ENV" and "no CUDA device" in nocuda["detail"]
+
+
+@pytest.mark.parametrize(
+    ("receipt", "status", "needle"),
+    [
+        (_campaign_receipt(status="cancelled"), "HOLD", "not 'completed'"),
+        (_campaign_receipt(status="failed"), "FAIL", "not 'completed'"),
+        ({k: v for k, v in _campaign_receipt().items() if k != "signature"}, "HOLD", "UNSIGNED"),
+        (_campaign_receipt(kind="training-receipt/1"), "HOLD", "not adapter-run-receipt/1"),
+    ],
+)
+def test_smoke_step_refuses_every_receipt_short_of_signed_and_completed(
+    tmp_path, monkeypatch, receipt, status, needle
+):
+    _, doc = _run_smoke(tmp_path, monkeypatch, cuda=True, host_role="pod", receipt=receipt)
+    assert doc["status"] == status and needle in doc["detail"], doc["detail"]
+
+
+def test_smoke_step_refuses_its_own_output_as_the_campaign_receipt(tmp_path, monkeypatch):
+    """The campaign receipt is an INPUT; reading --out would be circular."""
+    out = tmp_path / "smoke-campaign-receipt.json"
+    out.write_text(json.dumps(_campaign_receipt()))
+    import qualification_steps
+
+    monkeypatch.setitem(
+        sys.modules,
+        "torch",
+        types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda: True)),
+    )
+    rc = qualification_steps.main(
+        [
+            "smoke",
+            "--host-role",
+            "pod",
+            "--out",
+            str(out),
+            "--snapshot",
+            "/models/approved",
+            "--dataset-receipt",
+            str(tmp_path / "ds.json"),
+            "--smoke-receipt",
+            str(out),
+        ]
+    )
+    doc = json.loads(out.read_text())
+    assert rc != 0 and doc["status"] != "PASS"
+    assert "this step's own --out" in doc["detail"]
 
 
 def _smoke_with_metrics():
