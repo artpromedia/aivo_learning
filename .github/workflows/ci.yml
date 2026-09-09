@@ -535,7 +535,9 @@ jobs:
               tests/test_auth_negative_suite.py \
               tests/test_shared_state_ddl.py \
               tests/test_shared_state_db.py \
-              tests/test_e2e_model_program.py )
+              tests/test_e2e_model_program.py \
+              tests/test_approved_stock.py \
+              tests/test_scorecard_authority.py )
 
       - name: Production config validator — fail-closed preflight (P0)
         run: |
