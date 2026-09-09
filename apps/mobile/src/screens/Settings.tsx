@@ -495,6 +495,13 @@ function RoleAccess({ role, setScreen }: { role: string; setScreen: (screen: str
       ? [
           { title: t("accessibilitySurfacesTitle"), sub: t("accessibilitySurfacesSub"), screen: "surfaces", icon: "resources" },
           { title: t("specialNeedsTitle"), sub: t("specialNeedsSub"), screen: "special-needs", icon: "calm" },
+          // The learner DEVICE is where FOCUS pairing happens (an adult
+          // holding it enters the code from their own Focus Center); safe to
+          // expose under the learner role because the pairing code + the
+          // parent's confirmation on THEIR device is the authorization.
+          ...(focusReleaseEnabled()
+            ? [{ title: t("focusDeviceSetupTitle"), sub: t("focusDeviceSetupSub"), screen: "focus-device-setup", icon: "lock" }]
+            : []),
         ]
       : role === "parent"
       ? [
@@ -510,7 +517,14 @@ function RoleAccess({ role, setScreen }: { role: string; setScreen: (screen: str
           // the compliant pairing. The row and the declaration return together
           // with the `production-focus-future` profile.
           ...(focusReleaseEnabled()
-            ? [{ title: t("focusCenterTitle"), sub: t("focusCenterSub"), screen: "parent-focus", icon: "lock" }]
+            ? [
+                { title: t("focusCenterTitle"), sub: t("focusCenterSub"), screen: "parent-focus", icon: "lock" },
+                // FOCUS device setup (design 1d D01): the discoverable
+                // "set up THIS device for a learner" entry — pairing-code
+                // redemption + the on-device protection test. Ships with the
+                // same future profile as the Focus Center row above.
+                { title: t("focusDeviceSetupTitle"), sub: t("focusDeviceSetupSub"), screen: "focus-device-setup", icon: "lock" },
+              ]
             : []),
           { title: t("privacyCenterTitle"), sub: t("privacyCenterSub"), screen: "privacy", icon: "shield" },
           { title: t("recommendationsTitle"), sub: t("recommendationsSub"), screen: "notifications", icon: "messages" },

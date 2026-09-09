@@ -340,6 +340,11 @@ def test_curriculum_parse_charges_the_asserted_tenant(monkeypatch):
     assert calls and calls[0]["tenant_id"] == TENANT
 
 
+# ADR 0024: uploads are validated (MIME allowlist, size, file signature) BEFORE
+# the tenant/budget checks, so the fixture must be a real JPEG-signed payload.
+JPEG_B64 = __import__("base64").b64encode(b"\xff\xd8\xff\xe0" + b"\x00" * 16).decode()
+
+
 def test_homework_ocr_image_refuses_without_tenant_but_text_needs_none(monkeypatch):
     async def never(**_kwargs):
         raise AssertionError("vision model must not be reached without a tenant")
@@ -348,7 +353,7 @@ def test_homework_ocr_image_refuses_without_tenant_but_text_needs_none(monkeypat
     client = _client(homework_mod.router)
     res = client.post(
         "/api/ai/homework/ocr",
-        json={"image_base64": "aGVsbG8=", "mime_type": "image/jpeg"},
+        json={"image_base64": JPEG_B64, "mime_type": "image/jpeg"},
         headers=HEADERS,
     )
     assert res.status_code == 400, res.text
@@ -376,7 +381,7 @@ def test_homework_ocr_image_passes_the_tenant(monkeypatch):
     monkeypatch.setattr(ocr_mod, "detect_subject", no_subject)
     res = _client(homework_mod.router).post(
         "/api/ai/homework/ocr",
-        json={"image_base64": "aGVsbG8=", "mime_type": "image/jpeg", "tenant_id": TENANT},
+        json={"image_base64": JPEG_B64, "mime_type": "image/jpeg", "tenant_id": TENANT},
         headers=HEADERS,
     )
     assert res.status_code == 200, res.text

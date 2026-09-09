@@ -9,20 +9,29 @@ exits 0 PASS · 1 FAIL · 2 BLOCKED_REAL_ENV · 3 HOLD):
   repo-tests      §6  truth gate, ml pytest, ruff, mypy with exact counts
   capacity        §7  ml/scripts/capacity_probe.py — PASS only on VERIFIED_FIT
   dry-run         §7  ml/scripts/train_qlora.py WITHOUT --execute
-  smoke           §8  bounded smoke campaign (BLOCKED without GPU; HOLD: no
-                      repository-owned QLoRA campaign runner with
-                      checkpoint/cancel/resume exists yet)
+  smoke           §8  bounded smoke campaign — PASS only on the Pod from the
+                      campaign's OWN signed `adapter-run-receipt/1` supplied
+                      with --smoke-receipt (BLOCKED without GPU; HOLD until
+                      the campaign has actually been run)
   recovery        §4/§8 restart/resume evidence (from the storage phases)
   security        §9  identity invariants (real, local) + EXECUTED Pod-side
                       checks (aivo_runpod.podsecurity: listeners vs port
                       policies, shell-history secret count, egress
-                      deny-by-default, secret names vs principal,
-                      refusals from the storage step, rotation drill)
+                      deny-by-default — enforceability-aware: reached with
+                      no mechanism on the Pod HOLDs for the signed
+                      egress-posture record — secret names vs principal
+                      plus the reviewed benign allowlist, refusals from
+                      the storage step, rotation drill)
   cost            §10 the 13 actual cost/lifecycle measurements DERIVED
                       from --billing-export + the smoke receipt + the
                       control-plane record (aivo_runpod.costevidence);
                       BLOCKED naming what is absent, FAIL above a ceiling
   summary         §12 decision + security-cost-checklist.md
+  operator-records    validate the two operator-recorded §9 inputs off-Pod
+                      (object-storage-policy.json rotationAndRevocation
+                      .tested, egress-posture.json) and, with
+                      --accept-egress-posture, sign the posture record
+                      with the training receipt keyring (refused unsigned)
 """
 
 from __future__ import annotations
@@ -51,6 +60,7 @@ from aivo_runpod.qualification import (
     STEPS,
     build_summary,
     evidence_path,
+    now_utc,
     render_checklist_markdown,
     sign_if_possible,
     step_record,
@@ -63,12 +73,14 @@ from aivo_runpod.sync import load_config_file, verify_configs
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEPLOYMENTS_DIR = REPO_ROOT / "infra" / "runpod" / "deployments"
 OBJECT_STORAGE_POLICY = REPO_ROOT / "infra" / "k8s" / "model-serving" / "object-storage-policy.json"
+EGRESS_POSTURE = REPO_ROOT / "infra" / "k8s" / "model-serving" / "egress-posture.json"
 _PYTEST_SUMMARY_RE = re.compile(r"(\d+) (passed|failed|skipped|error|errors|xfailed|xpassed)")
 
 # Test seams for the §9 Pod-side checks: the real inputs on a Pod, injected
 # recorded outputs / planted defects in the unit tests.
 podsecurity_read_file = podsecurity.read_text_or_empty
 podsecurity_egress_probe = podsecurity.socket_egress_probe
+podsecurity_userns_probe = podsecurity.userns_egress_sandbox_probe
 
 
 def _load_json(path: Path) -> dict[str, Any] | None:
@@ -299,7 +311,8 @@ def repo_tests(args: argparse.Namespace, host_role: str) -> int:
                 + (f": {skip_reason}" if skip_reason else ""),
             }
             continue
-        run = _run(argv, cwd)
+        # The full ml suite with hermetic subprocess isolation runs ~30min on a Pod.
+        run = _run(argv, cwd, timeout_s=5400.0 if name == "pytest" else 1800.0)
         entry: dict[str, Any] = {
             "command": f"(cd {cwd.relative_to(REPO_ROOT) if cwd != REPO_ROOT else '.'} && {' '.join(argv)})",
             "returncode": run["returncode"],
@@ -502,17 +515,55 @@ def smoke(args: argparse.Namespace, host_role: str) -> int:
         "--snapshot <approved-snapshot> --snapshot-doc <snapshot.json> --dataset-receipt <released-receipt.json> "
         "--execute --release-authority  # bounded: maxSteps small, fixture dataset; then cancel (SIGINT) after the first checkpoint, restart, resume"
     )
-    blockers = [
-        "no repository-owned QLoRA smoke-campaign runner with checkpoint-every-N / SIGTERM→cancelled receipt / --resume-from exists "
-        "(ml/src/aivo_ml/training/qlora.py delegates the loop to a campaign runner that is not implemented) — HOLD for the ml owner",
-    ]
+    # The campaign's OWN signed receipt is the evidence. Until 2026-09-05 this
+    # step hard-coded "no repository-owned QLoRA smoke-campaign runner …
+    # exists"; the runner landed in ml/src/aivo_ml/training/adapter_run.py
+    # (checkpoint-every-N, SIGINT/SIGTERM → signed `cancelled` receipt,
+    # digest-verified --resume-from). Because that blocker was unconditional,
+    # `status` could never be PASS even on a fully qualified Pod — and §11
+    # `recovery` requires `smoke:PASS`, so BOTH mandatory gates were
+    # unreachable by construction and a regenerated summary would have
+    # re-asserted a false claim as fact.
+    receipt_path = Path(args.smoke_receipt) if args.smoke_receipt else None
+    receipt = _load_json(receipt_path) if receipt_path else None
+    blockers: list[str] = []
     if not cuda:
-        blockers.insert(0, "no CUDA device: the smoke campaign cannot run here")
+        blockers.append("no CUDA device: the smoke campaign cannot run here")
     if not (args.snapshot and args.dataset_receipt):
         blockers.append(
             "no approved snapshot / released dataset receipt supplied (none exists in the program yet)"
         )
-    status = "BLOCKED_REAL_ENV" if not cuda else "HOLD"
+    if receipt_path and receipt_path.resolve() == Path(args.out).resolve():
+        blockers.append(
+            "--smoke-receipt is this step's own --out: the campaign receipt is an INPUT "
+            "produced by train_qlora.py --execute, never this record"
+        )
+        receipt = None
+    receipt_status = (receipt or {}).get("status")
+    receipt_kind = (receipt or {}).get("kind")
+    if receipt is None:
+        blockers.append(
+            "no campaign receipt supplied (--smoke-receipt): run the bounded campaign, "
+            "then re-run this step against its signed receipt"
+        )
+    else:
+        if receipt_kind != "adapter-run-receipt/1":
+            blockers.append(f"campaign receipt kind is not adapter-run-receipt/1: {receipt_kind!r}")
+        if not (receipt.get("signature") or {}):
+            blockers.append("campaign receipt is UNSIGNED; an unsigned receipt is not evidence")
+        if receipt_status != "completed":
+            blockers.append(f"campaign receipt status is {receipt_status!r}, not 'completed'")
+
+    if not blockers and host_role == "pod":
+        status = "PASS"
+    elif receipt is not None and receipt_status in ("failed", "refused"):
+        status = "FAIL"
+    elif not cuda:
+        status = "BLOCKED_REAL_ENV"
+    else:
+        status = "HOLD"
+    if not blockers and host_role != "pod":
+        blockers.append(f"host-role:{host_role} — a smoke campaign is evidence only on the Pod")
     record = step_record(
         "smoke",
         status,
@@ -532,8 +583,19 @@ def smoke(args: argparse.Namespace, host_role: str) -> int:
             "spend ceiling and wall-clock stop",
             "Pod restart recovery",
         ],
-        receipt=None,
+        receipt=(receipt or {}).get("signature"),
         cudaAvailable=cuda,
+        campaignReceipt=(
+            {
+                "path": str(evidence_path(str(receipt_path), host_role)),
+                "kind": receipt_kind,
+                "status": receipt_status,
+                "runId": (receipt or {}).get("runId"),
+                "adapterName": (receipt or {}).get("adapterName"),
+            }
+            if receipt is not None
+            else None
+        ),
     )
     return _write(args, "smoke", record, "infra.runpod.qualification.smoke")
 
@@ -647,6 +709,8 @@ def security(args: argparse.Namespace, host_role: str) -> int:
         storage_record=_load_json(Path(args.evidence_dir) / "storage-persistence.json"),
         policy=_load_json(Path(args.object_storage_policy)),
         host_role=host_role,
+        egress_posture=_load_json(Path(args.egress_posture)),
+        userns_probe=podsecurity_userns_probe,
     )
     if not template_ok:
         status = "FAIL"
@@ -672,9 +736,98 @@ def security(args: argparse.Namespace, host_role: str) -> int:
         rotationDrillRunbook="RUNPOD_IDENTITIES_AND_STORAGE.md §5; record the drill in "
         "object-storage-policy.json rotationAndRevocation.tested "
         "{drilledAtUtc, checks{...}, receiptDigests[]}",
+        egressPostureRunbook="RUNPOD_POD_QUALIFICATION.md §7; a reached canary with no "
+        "enforcement mechanism on the Pod HOLDs until the program owner accepts the platform "
+        "limit: python3 infra/runpod/scripts/qualification_steps.py operator-records "
+        "--accept-egress-posture --accepted-by … --role … --review-by <UTC> --rationale … "
+        "(signed with the training receipt keyring; refused unsigned)",
         identityMatrix=identity_matrix()["accessMatrix"],
     )
     return _write(args, "security", record, "infra.runpod.qualification.security")
+
+
+def operator_records(args: argparse.Namespace, host_role: str) -> int:
+    """Validate — off-Pod, before committing — the two operator-recorded
+    inputs the §9 step consumes: the rotation drill in
+    object-storage-policy.json and the egress-posture record. With
+    ``--accept-egress-posture`` the posture record is accepted and SIGNED
+    in place with the training receipt keyring; without a keyring the
+    acceptance is refused, never written unsigned. Exit = the worse of the
+    two verdicts (HOLD while a record is pending, FAIL when malformed)."""
+    config = load_config_file(args.config)
+    environ = probe_environ()
+    posture_path = Path(args.egress_posture)
+    record = _load_json(posture_path)
+
+    def refuse(status: str, detail: str) -> int:
+        print(
+            json.dumps({"step": "operator-records", "status": status, "detail": detail}, indent=2)
+        )
+        return EXIT_CODES[status]
+
+    if args.accept_egress_posture:
+        if record is None:
+            return refuse("FAIL", f"{posture_path} is missing or not a JSON object")
+        required = (
+            ("--accepted-by", args.accepted_by),
+            ("--role", args.role),
+            ("--review-by", args.review_by),
+            ("--rationale", args.rationale),
+        )
+        missing = [flag for flag, value in required if not (value or "").strip()]
+        if missing:
+            return refuse("FAIL", "accepting requires " + ", ".join(missing))
+        body = {k: v for k, v in record.items() if k not in ("signature", "unsigned")}
+        body["acceptance"] = {
+            "acceptedAtUtc": now_utc(),
+            "acceptedBy": args.accepted_by.strip(),
+            "role": args.role.strip(),
+            "reviewByUtc": args.review_by.strip(),
+            "rationale": args.rationale.strip(),
+        }
+        # Every FAIL-class defect (structure, template binding, dates,
+        # credential shapes) is refused BEFORE anything is signed or written.
+        dry = podsecurity.egress_posture_evaluation(body, config, environ)
+        if dry["status"] == "FAIL":
+            return refuse("FAIL", "refusing to accept a malformed posture record: " + dry["detail"])
+        # Signed with the keyring in THIS environment — the one the Pod-side
+        # check verifies against — never an ambient key the step cannot see.
+        signed = podsecurity.sign_egress_posture(body, environ)
+        if signed is None:
+            return refuse(
+                "BLOCKED_REAL_ENV",
+                "no AIVO_TRAINING_RECEIPT_KEY_V<N> in the environment: an unsigned acceptance "
+                "is refused, nothing written",
+            )
+        posture_path.write_text(json.dumps(signed, indent=2) + "\n", encoding="utf-8")
+        record = signed
+    rotation = podsecurity.rotation_drill_check(_load_json(Path(args.object_storage_policy)))
+    posture = podsecurity.egress_posture_evaluation(record, config, environ)
+    status = podsecurity.worst([rotation["status"], posture["status"]])
+    print(
+        json.dumps(
+            {
+                "step": "operator-records",
+                "status": status,
+                "rotationRevocationDrill": {
+                    "status": rotation["status"],
+                    "detail": rotation["detail"],
+                    "file": str(args.object_storage_policy),
+                },
+                "egressPosture": {
+                    "status": posture["status"],
+                    "detail": posture["detail"],
+                    "acceptance": posture["acceptance"],
+                    "file": str(posture_path),
+                    "signedHere": bool(args.accept_egress_posture),
+                },
+                "note": "validated off-Pod: the §9 security step re-validates both on the Pod, "
+                "where the egress posture only matters if a canary is reached",
+            },
+            indent=2,
+        )
+    )
+    return EXIT_CODES[status]
 
 
 class _NullClient:
@@ -836,6 +989,7 @@ def main(argv: list[str] | None = None) -> int:
             "security",
             "cost",
             "summary",
+            "operator-records",
         ),
     )
     parser.add_argument("--out", help="step record path")
@@ -885,13 +1039,31 @@ def main(argv: list[str] | None = None) -> int:
         default=str(OBJECT_STORAGE_POLICY),
         help="security: policy file whose rotationAndRevocation.tested records the §5 drill",
     )
+    parser.add_argument(
+        "--egress-posture",
+        default=str(EGRESS_POSTURE),
+        help="security / operator-records: the signed operator egress-posture record a reached "
+        "canary with no enforcement mechanism on the Pod is judged against",
+    )
+    parser.add_argument(
+        "--accept-egress-posture",
+        action="store_true",
+        help="operator-records: fill `acceptance` and SIGN the egress-posture record in place "
+        "with the training receipt keyring (refused without one; nothing written unsigned)",
+    )
+    parser.add_argument("--accepted-by", default="", help="operator-records: who accepts")
+    parser.add_argument("--role", default="", help="operator-records: their program role")
+    parser.add_argument(
+        "--review-by", default="", help="operator-records: UTC deadline to re-review (…Z)"
+    )
+    parser.add_argument("--rationale", default="", help="operator-records: why it is accepted")
     args = parser.parse_args(argv)
     host_role = args.host_role or default_host_role(probe_environ())
     if args.step == "dry-run" and args.config == str(
         DEPLOYMENTS_DIR / "aivo-ali-training-a100.json"
     ):
         args.config = str(REPO_ROOT / "ml" / "configs" / "sft" / "aivo-ali-pedagogy-v0.1.json")
-    if args.step != "summary" and not args.out:
+    if args.step not in ("summary", "operator-records") and not args.out:
         parser.error("--out is required")
     handlers = {
         "control-plane": control_plane,
@@ -903,6 +1075,7 @@ def main(argv: list[str] | None = None) -> int:
         "security": security,
         "cost": cost,
         "summary": summary,
+        "operator-records": operator_records,
     }
     return handlers[args.step](args, host_role)
 

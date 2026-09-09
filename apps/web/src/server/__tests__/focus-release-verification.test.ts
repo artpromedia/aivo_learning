@@ -20,6 +20,11 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
+
+// This suite models an ENABLED deployment: the tenant rollout gate
+// (focusSessions, default OFF — dark launch) admits new v2 starts. Set
+// before the first start so the resolver's 30s tenant cache holds it.
+process.env.AIVO_FEATURE_FOCUS_SESSIONS = "1";
 import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import * as s from "../db/schema";
@@ -47,7 +52,7 @@ beforeEach(async () => {
   const [fleet] = (await listPolicies(db, admin)).filter((p) => p.scope === "fleet");
   await upsertPolicy(db, admin, "fleet", PolicyConfig.parse({ ...fleet.config, focus: { enabled: true, maxSessionMinutes: 45 } }));
   const [row] = await db.select().from(s.devices).where(eq(s.devices.serial, "AIVO-0x39c4"));
-  await db.update(s.devices).set({ managementMode: "aivo_pad", platform: "aivoos", mdmProvider: "none" }).where(eq(s.devices.id, row.id));
+  await db.update(s.devices).set({ managementMode: "aivo_pad", platform: "aivoos", mdmProvider: "none", enrollmentProvenance: "admin_enrollment" }).where(eq(s.devices.id, row.id));
   [pad] = await db.select().from(s.devices).where(eq(s.devices.id, row.id));
 });
 

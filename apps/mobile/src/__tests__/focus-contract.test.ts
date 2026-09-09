@@ -21,6 +21,7 @@ import * as canonicalCapability from "../../../../packages/focus-contract/dist/c
 import * as canonicalEntitlement from "../../../../packages/focus-contract/dist/entitlement.js";
 import * as canonicalPolicy from "../../../../packages/focus-contract/dist/policy.js";
 import * as canonicalProtocol from "../../../../packages/focus-contract/dist/protocol.js";
+import * as canonicalPairing from "../../../../packages/focus-contract/dist/pairing.js";
 import {
   ADDON_GRANTING_STATUSES,
   DEVICE_LOCK_CAPABLE,
@@ -28,6 +29,7 @@ import {
   FOCUS_CAPABILITIES,
   FOCUS_CAPABILITY_STATUSES,
   FOCUS_ENTITLEMENT_DENIED,
+  FOCUS_PAIRING_PROTOCOL_VERSION,
   FOCUS_POLICY_LIMITS,
   FOCUS_PROTOCOL_VERSION,
   FOCUS_RELEASE_REASONS,
@@ -35,8 +37,10 @@ import {
   FOCUS_SESSION_STATES,
   FOCUS_SESSION_TERMINAL_STATES,
   FOCUS_SESSION_TRANSITIONS,
+  PAIRABLE_DEVICE_PLATFORMS,
   PROTECTED_SESSION_TYPES,
   capabilityMayClaimDeviceLock,
+  parseFocusPairResponse,
 } from "../focus/contract.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -107,6 +111,40 @@ test("policy limits + protocol version mirror the canonical package", () => {
     JSON.parse(JSON.stringify(canonicalPolicy.FOCUS_POLICY_LIMITS)),
   );
   assert.equal(FOCUS_PROTOCOL_VERSION, canonicalProtocol.FOCUS_PROTOCOL_VERSION);
+});
+
+test("pairing wire contract mirrors the canonical package (values + parser behavior)", () => {
+  assert.equal(FOCUS_PAIRING_PROTOCOL_VERSION, canonicalPairing.FOCUS_PAIRING_PROTOCOL_VERSION);
+  assert.deepEqual(
+    [...PAIRABLE_DEVICE_PLATFORMS],
+    [...canonicalPairing.PAIRABLE_DEVICE_PLATFORMS],
+  );
+  // Behavioral drift-lock for the response validator: the mirror and the
+  // canonical parser must agree verdict-for-verdict on a fixture battery
+  // covering the accept path and every rejection reason.
+  const fixtures: unknown[] = [
+    { pairingId: "p1", deviceId: "d1", deviceToken: "tok", state: "device_connected", learnerFirstName: "Liam" },
+    { pairingId: "p1", deviceId: "d1", deviceToken: null, state: "device_connected", learnerFirstName: null },
+    { pairingId: "p1", deviceId: "d1", deviceToken: "tok", state: "device_connected", learnerFirstName: null, extra: 1 },
+    null,
+    [],
+    "nope",
+    {},
+    { pairingId: "", deviceId: "d1", deviceToken: null, state: "device_connected", learnerFirstName: null },
+    { pairingId: "p1", deviceId: 7, deviceToken: null, state: "device_connected", learnerFirstName: null },
+    { pairingId: "p1", deviceId: "d1", deviceToken: 7, state: "device_connected", learnerFirstName: null },
+    { pairingId: "p1", deviceId: "d1", deviceToken: null, state: "parent_confirmed", learnerFirstName: null },
+    { pairingId: "p1", deviceId: "d1", deviceToken: null, state: "device_connected", learnerFirstName: 7 },
+    // legacy v1 response shape (enrollToken) must be rejected, not coerced
+    { deviceId: "d1", enrollToken: "tok" },
+  ];
+  for (const fixture of fixtures) {
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(parseFocusPairResponse(fixture))),
+      JSON.parse(JSON.stringify(canonicalPairing.parseFocusPairResponse(fixture))),
+      `parseFocusPairResponse drifted for ${JSON.stringify(fixture)}`,
+    );
+  }
 });
 
 /* ---------------- App.tsx mount-order drift-lock ------------------- */

@@ -4,8 +4,12 @@ import os
 
 import litellm
 
+from ..routing.errors import HighImpactReviewQueued
+from ..routing.orchestrator import RoutedOutcome, RoutingContext, run_routed
+from ..routing.router import route as _route_decision
+from ..routing.taxonomy import RoutingDecision
 from .budget_caps import TenantBudgetRequired, get_ledger, require_tenant_budget
-from .routing_receipts import emit_routing_receipt
+from .routing_receipts import attach_routing_outcome, emit_routing_receipt
 from .self_hosted_route import (
     default_self_hosted_model,
     is_aivo_model,
@@ -255,7 +259,7 @@ def _log_completion(
     logger.info(json.dumps(payload))
 
 
-async def generate_completion(
+async def _generate_completion_legacy(
     system_prompt: str,
     user_prompt: str | list,
     temperature: float = 0.7,
@@ -265,6 +269,7 @@ async def generate_completion(
     tenant_id: str | None = None,
     response_format: dict | None = None,
     prompt_version: str | None = None,
+    _route_seed: list[dict] | None = None,
 ) -> dict:
     # Per-tenant daily budget cap (§5 ai-svc cost/reliability). Pre-flight
     # check: if the tenant has already burned through their daily cap, fail
@@ -300,7 +305,9 @@ async def generate_completion(
             return False
 
     last_error = None
-    route: list[dict] = []  # attempted chain with outcomes (GL-A9-1 receipt)
+    # Attempted chain with outcomes (GL-A9-1 receipt); ADR 0024 seeds it with
+    # the dual-model attempts that preceded a fallback into this chain.
+    route: list[dict] = list(_route_seed or [])
     for model in models_to_try:
         if model is None:
             continue
@@ -435,13 +442,14 @@ async def generate_completion(
     raise Exception(f"All models failed. Last error: {last_error}")
 
 
-async def generate_chat_completion(
+async def _generate_chat_completion_legacy(
     messages: list[dict],
     temperature: float = 0.7,
     max_tokens: int = 2000,
     preferred_model: str | None = None,
     tenant_id: str | None = None,
     prompt_version: str | None = None,
+    _route_seed: list[dict] | None = None,
 ):
     """Multi-turn completion. Request/response ONLY.
 
@@ -479,7 +487,9 @@ async def generate_chat_completion(
             return False
 
     last_error = None
-    route: list[dict] = []  # attempted chain with outcomes (GL-A9-1 receipt)
+    # Attempted chain with outcomes (GL-A9-1 receipt); ADR 0024 seeds it with
+    # the dual-model attempts that preceded a fallback into this chain.
+    route: list[dict] = list(_route_seed or [])
     for model in models_to_try:
         if model is None:
             continue
@@ -618,3 +628,200 @@ def _calculate_cost(model: str, prompt_tokens: int, completion_tokens: int) -> i
         completion_tokens / 1000 * costs["completion"]
     )
     return int(cost_dollars * 100)
+
+
+# ── ADR 0024: dual-model routing in front of the legacy chain ─────────────
+#
+# A route that knows its task passes a ``RoutingContext``; the router
+# decides (flag + rollout stage + policy) and, when the decision applies,
+# the orchestrator serves it through the self-hosted plane's pools with
+# validation and bounded escalation. Every other case — flag off, shadow
+# stage, a caller pinning another AIVO family, a fallback-eligible task the
+# pools could not serve — runs the legacy chain below EXACTLY as before,
+# and the decision (if any) is attached to the legacy receipt afterwards.
+# A high-impact task the pools could not serve is NEVER downgraded here: it
+# raises ``HighImpactReviewQueued`` for the route to answer safely.
+
+
+def _decide(
+    routing: RoutingContext | None, preferred_model: str | None, tenant_id: str | None
+) -> RoutingDecision | None:
+    if routing is None:
+        return None
+    from ..routing import flags
+
+    if (
+        preferred_model
+        and is_aivo_model(preferred_model)
+        and preferred_model not in (flags.default_model_id(), flags.advanced_model_id())
+    ):
+        # An explicit caller pin to another AIVO family is a contract, not a
+        # routing question.
+        return None
+    return _route_decision(
+        routing.signals,
+        tenant_id=tenant_id,
+        is_staff=routing.is_staff,
+        is_synthetic=routing.is_synthetic,
+    )
+
+
+def _routed_result(outcome: RoutedOutcome, requested_model: str | None) -> dict:
+    """The gateway's result shape for a served routed outcome. ``content`` is
+    the learner-visible prose for the prose families (the route layer serves
+    it exactly as it serves a legacy completion) and the validated JSON text
+    for structured families (their routes parse it as before)."""
+    from ..routing.templates import family_for_task
+
+    family = family_for_task(outcome.decision.task_type)
+    prose = family.learner_text(outcome.parsed)
+    return {
+        "content": prose if prose is not None else outcome.content,
+        "model": outcome.model,
+        "prompt_tokens": outcome.usage.get("prompt_tokens", 0),
+        "completion_tokens": outcome.usage.get("completion_tokens", 0),
+        "total_tokens": outcome.usage.get("prompt_tokens", 0)
+        + outcome.usage.get("completion_tokens", 0),
+        "cost_cents": 0,
+        "cache_hit": False,
+        "cache_read_tokens": 0,
+        "self_hosted": True,
+        "deployment_id": outcome.attribution.get("deploymentId"),
+        "artifact_digest": outcome.attribution.get("artifactDigest"),
+        "serving_stage": outcome.serving_stage,
+        "receipt_id": outcome.receipt_id,
+        "requested_model": requested_model,
+        # ADR 0024 attribution for the route layer (never for a learner client).
+        "served_pool": outcome.pool,
+        "routing": outcome.decision.receipt_view(),
+        "validation": outcome.validation.receipt_view() if outcome.validation else None,
+        "quality_gate": outcome.quality_gate,
+        "structured": (
+            outcome.parsed.model_dump() if hasattr(outcome.parsed, "model_dump") else None
+        ),
+        "escalation": outcome.escalation_view(),
+    }
+
+
+def _attach_legacy_outcome(
+    result: dict, decision: RoutingDecision, outcome: RoutedOutcome | None
+) -> dict:
+    served_pool = None if result.get("self_hosted") else "hosted-fallback"
+    escalation = (
+        outcome.escalation_view()
+        if outcome is not None
+        else {
+            "attempts": [],
+            "finalOutcome": "shadow" if decision.mode == "shadow" else "legacy",
+            "retryCount": 0,
+            "reviewQueued": False,
+            "reviewId": None,
+        }
+    )
+    attach_routing_outcome(
+        result.get("receipt_id"),
+        routing=decision.receipt_view(),
+        served_pool=served_pool,
+        escalation=escalation,
+    )
+    result["routing"] = decision.receipt_view()
+    result["served_pool"] = served_pool
+    result["escalation"] = escalation
+    return result
+
+
+async def generate_completion(
+    system_prompt: str,
+    user_prompt: str | list,
+    temperature: float = 0.7,
+    max_tokens: int = 2000,
+    preferred_model: str | None = None,
+    model_chain: list | None = None,
+    tenant_id: str | None = None,
+    response_format: dict | None = None,
+    prompt_version: str | None = None,
+    routing: RoutingContext | None = None,
+) -> dict:
+    decision = _decide(routing, preferred_model, tenant_id)
+    outcome: RoutedOutcome | None = None
+    if routing is not None and decision is not None and decision.applies:
+        outcome = await run_routed(
+            ctx=routing,
+            decision=decision,
+            system_prompt=system_prompt,
+            turns=[],
+            user_prompt=user_prompt,
+            temperature=temperature,
+            tenant_id=tenant_id,
+            requested_model=preferred_model,
+        )
+        if outcome.status == "served":
+            return _routed_result(outcome, preferred_model)
+        if decision.high_impact:
+            raise HighImpactReviewQueued(
+                task_type=decision.task_type,
+                review_id=outcome.review_id,
+                reason_codes=[*decision.reason_codes, *outcome.escalation_codes],
+            )
+    result = await _generate_completion_legacy(
+        system_prompt,
+        user_prompt,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        preferred_model=preferred_model,
+        model_chain=model_chain,
+        tenant_id=tenant_id,
+        response_format=response_format,
+        prompt_version=prompt_version,
+        _route_seed=outcome.route_entries() if outcome is not None else None,
+    )
+    if decision is not None and decision.mode != "off":
+        _attach_legacy_outcome(result, decision, outcome)
+    return result
+
+
+async def generate_chat_completion(
+    messages: list[dict],
+    temperature: float = 0.7,
+    max_tokens: int = 2000,
+    preferred_model: str | None = None,
+    tenant_id: str | None = None,
+    prompt_version: str | None = None,
+    routing: RoutingContext | None = None,
+):
+    decision = _decide(routing, preferred_model, tenant_id)
+    outcome: RoutedOutcome | None = None
+    if routing is not None and decision is not None and decision.applies:
+        system_text = next(
+            (str(m.get("content", "")) for m in messages if m.get("role") == "system"), ""
+        )
+        turns = [m for m in messages if m.get("role") != "system"]
+        outcome = await run_routed(
+            ctx=routing,
+            decision=decision,
+            system_prompt=system_text,
+            turns=turns,
+            temperature=temperature,
+            tenant_id=tenant_id,
+            requested_model=preferred_model,
+        )
+        if outcome.status == "served":
+            return _routed_result(outcome, preferred_model), outcome.model
+        if decision.high_impact:
+            raise HighImpactReviewQueued(
+                task_type=decision.task_type,
+                review_id=outcome.review_id,
+                reason_codes=[*decision.reason_codes, *outcome.escalation_codes],
+            )
+    result, model = await _generate_chat_completion_legacy(
+        messages,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        preferred_model=preferred_model,
+        tenant_id=tenant_id,
+        prompt_version=prompt_version,
+        _route_seed=outcome.route_entries() if outcome is not None else None,
+    )
+    if decision is not None and decision.mode != "off":
+        _attach_legacy_outcome(result, decision, outcome)
+    return result, model

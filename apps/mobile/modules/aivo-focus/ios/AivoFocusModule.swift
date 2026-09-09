@@ -26,6 +26,22 @@ import UIKit
  * JS, and nothing selection-related is ever logged.
  */
 public class AivoFocusModule: Module {
+  /**
+   * DeviceActivity's documented minimum interval length is 15 minutes; this
+   * module schedules cleanup intervals one minute past it. It is the floor
+   * on UNATTENDED cleanup (app dead/suspended): a shorter session still ends
+   * on time whenever the app is alive (stopShieldedInterval / reconcile lazy
+   * expiry), but if the app never runs again the OS-guaranteed release can
+   * be up to this many minutes after engage. Exposed to JS (capability +
+   * shield state) so UI copy can only ever promise what the OS delivers —
+   * never silently extend an advertised deadline. The exact observed timing
+   * must additionally be measured on hardware during certification.
+   */
+  static let minimumIndependentCleanupMinutes = 16
+  /// Shield self-test window: past this the test operation is expired and
+  /// every reconcile/callback path cleans it instead of honoring it.
+  static let shieldTestWindowMs: Double = 120_000
+
   private var guidedAccessObserver: NSObjectProtocol?
   private var pickerController: UIViewController?
   /// True only after the OS accepted an autonomous Single App Mode request
@@ -193,18 +209,54 @@ public class AivoFocusModule: Module {
           promise.reject("E_INVALID_ARGUMENT", "deadlineEpochMs must be in the future")
           return
         }
-        AivoFocusAppGroup.assertShields(from: selection)
-        guard AivoFocusAppGroup.shieldsCurrentlyActive() else {
-          promise.reject("E_SHIELD_FAILED", "The OS did not report shields active after asserting them")
-          return
-        }
+        // One durable operation record per engagement (audit F04): a
+        // generation-suffixed activity name makes every extension callback
+        // attributable to exactly this operation, and the record is written
+        // BEFORE the shields go up so even an immediate process death leaves
+        // an extension-reachable cleanup path.
+        let generation = AivoFocusAppGroup.nextGeneration()
+        let activityName = AivoFocusAppGroup.activityName(
+          kind: AivoFocusAppGroup.operationKindSession,
+          generation: generation
+        )
         // DeviceActivity enforces a minimum interval length (15 minutes);
         // clamp the schedule end and rely on stopShieldedInterval /
         // reconcile() lazy expiry for shorter sessions. Honest: the schedule
-        // is cleanup insurance, not the session deadline of record.
+        // is cleanup insurance, not the session deadline of record — and the
+        // resulting bound is EXPOSED (independentCleanupAtEpochMs) so no UI
+        // can promise a shorter unattended release than the OS guarantees.
         let deadlineDate = Date(timeIntervalSince1970: deadlineMs / 1000.0)
-        let scheduleEnd = max(deadlineDate, now.addingTimeInterval(16 * 60))
+        let scheduleEnd = max(
+          deadlineDate,
+          now.addingTimeInterval(Double(Self.minimumIndependentCleanupMinutes) * 60)
+        )
         let center = DeviceActivityCenter()
+        // Sweep superseded generations before starting the new one: at most
+        // one session interval of ours may be registered.
+        let stale = center.activities.filter {
+          $0.rawValue.hasPrefix(AivoFocusAppGroup.activityNamespace)
+            && $0.rawValue != activityName
+            && !$0.rawValue.hasPrefix(AivoFocusAppGroup.shieldTestActivityName)
+        }
+        if !stale.isEmpty { center.stopMonitoring(stale) }
+        AivoFocusAppGroup.writeOperation(
+          AivoFocusAppGroup.OperationRecord(
+            kind: AivoFocusAppGroup.operationKindSession,
+            generation: generation,
+            operationId: (options["operationId"] as? String) ?? "",
+            activityName: activityName,
+            deadlineEpochMs: deadlineMs,
+            scheduleEndEpochMs: scheduleEnd.epochMs,
+            startedAtEpochMs: now.epochMs,
+            selectionVersion: AivoFocusAppGroup.selectionVersion()
+          )
+        )
+        AivoFocusAppGroup.writeSchedule(deadlineEpochMs: deadlineMs, startedAtEpochMs: now.epochMs)
+        // INDEPENDENT CLEANUP FIRST (audit F04): the DeviceActivity interval
+        // is registered BEFORE any shield goes up. A process death at any
+        // later point leaves a registered interval whose end callback finds
+        // the operation record and cleans up — no ordering window in which a
+        // shield exists without its OS-guaranteed cleanup.
         var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
         events[DeviceActivityEvent.Name(AivoFocusAppGroup.usageEventName)] = DeviceActivityEvent(
           applications: selection.applicationTokens,
@@ -214,16 +266,26 @@ public class AivoFocusModule: Module {
         )
         do {
           try center.startMonitoring(
-            DeviceActivityName(AivoFocusAppGroup.sessionActivityName),
+            DeviceActivityName(activityName),
             during: self.oneShotSchedule(from: now, to: scheduleEnd),
             events: events
           )
         } catch {
-          AivoFocusAppGroup.clearShields()
+          // No cleanup registered → no shield may be asserted at all.
+          AivoFocusAppGroup.clearSessionOperation()
+          AivoFocusAppGroup.clearSchedule()
           promise.reject("E_SHIELD_FAILED", "DeviceActivity schedule failed: \(error.localizedDescription)")
           return
         }
-        AivoFocusAppGroup.writeSchedule(deadlineEpochMs: deadlineMs, startedAtEpochMs: now.epochMs)
+        AivoFocusAppGroup.assertShields(from: selection)
+        guard AivoFocusAppGroup.shieldsCurrentlyActive() else {
+          center.stopMonitoring([DeviceActivityName(activityName)])
+          AivoFocusAppGroup.clearShields()
+          AivoFocusAppGroup.clearSessionOperation()
+          AivoFocusAppGroup.clearSchedule()
+          promise.reject("E_SHIELD_FAILED", "The OS did not report shields active after asserting them")
+          return
+        }
         promise.resolve(self.shieldStateSnapshot())
       }
     }
@@ -243,16 +305,21 @@ public class AivoFocusModule: Module {
         return
       }
       DispatchQueue.main.async {
-        // Schedule first: the monitor extension re-asserts shields ONLY
-        // while a session schedule is recorded, so clearing it before the
-        // shields closes the race where a late DeviceActivity callback
-        // re-shields a device whose release was already verified.
+        // Records first: extension callbacks act only on operations whose
+        // record still stands, so dropping the records (and the legacy
+        // schedule) before the shields closes the race where a late
+        // DeviceActivity callback re-shields a device whose release was
+        // already verified.
+        AivoFocusAppGroup.clearSessionOperation()
+        AivoFocusAppGroup.clearTestOperation()
         AivoFocusAppGroup.clearSchedule()
         let center = DeviceActivityCenter()
-        center.stopMonitoring([
-          DeviceActivityName(AivoFocusAppGroup.sessionActivityName),
-          DeviceActivityName(AivoFocusAppGroup.shieldTestActivityName),
-        ])
+        // Sweep the whole namespace — the current generation-suffixed names,
+        // any superseded strays, and the legacy un-suffixed names alike.
+        let ours = center.activities.filter {
+          $0.rawValue.hasPrefix(AivoFocusAppGroup.activityNamespace)
+        }
+        if !ours.isEmpty { center.stopMonitoring(ours) }
         AivoFocusAppGroup.clearShields()
         guard !AivoFocusAppGroup.shieldsCurrentlyActive() else {
           promise.reject("E_SHIELD_FAILED", "verify-after-clear failed: the OS still reports active shields")
@@ -273,11 +340,21 @@ public class AivoFocusModule: Module {
     }
 
     /**
-     * Programmatic shield self-test: assert shields from the stored
-     * selection, verify via OS read-back, probe the monitor extension with a
-     * short test activity, then restore prior state. `passed` means "the OS
-     * accepted and reported the shields" — the parent-facing protection test
-     * additionally has a human open a shielded app (design doc 03).
+     * Programmatic shield self-test. FULL success (audit F04) requires every
+     * stage the claim depends on: the OS accepted and reported the shields,
+     * the DeviceActivity monitor was scheduled, the monitor EXTENSION
+     * demonstrably responded, and — when no real session keeps the shields —
+     * the restore was VERIFIED clear. Scheduling failure, a missing/unknown
+     * extension marker, or a failed clear can never total a pass; the
+     * failureCategory names the first thing that fell short.
+     *
+     * The test uses the SAME durable operation model as real sessions: a
+     * shield_test record with a generation-suffixed activity is written
+     * BEFORE any shield goes up, so an app death mid-test leaves an
+     * extension-reachable cleanup path (intervalDidEnd for the test activity
+     * clears the test record and, when no live session owns them, the
+     * shields). The parent-facing protection test additionally has a human
+     * open a shielded app (design doc 03).
      */
     AsyncFunction("runShieldTest") { (promise: Promise) in
       guard #available(iOS 16.0, *) else {
@@ -294,32 +371,66 @@ public class AivoFocusModule: Module {
           return
         }
         let center = DeviceActivityCenter()
-        let sessionName = DeviceActivityName(AivoFocusAppGroup.sessionActivityName)
-        let testName = DeviceActivityName(AivoFocusAppGroup.shieldTestActivityName)
-        let hadActiveSession = center.activities.contains(sessionName)
+        let hadActiveSession = AivoFocusAppGroup.liveSessionOperationExists()
         let testStart = Date()
+        let generation = AivoFocusAppGroup.nextGeneration()
+        let testActivityName = AivoFocusAppGroup.activityName(
+          kind: AivoFocusAppGroup.operationKindShieldTest,
+          generation: generation
+        )
+        let testName = DeviceActivityName(testActivityName)
+        let selectionVersion = AivoFocusAppGroup.selectionVersion()
+        let authMode =
+          AivoFocusAppGroup.defaults?.string(forKey: AivoFocusAppGroup.authorizationModeKey) ?? ""
 
-        AivoFocusAppGroup.assertShields(from: selection)
-        let shieldVerified = AivoFocusAppGroup.shieldsCurrentlyActive()
+        // Durable intent BEFORE any restriction changes (audit F04): the
+        // record's deadline bounds the test window; the schedule end is when
+        // the extension cleanup is OS-guaranteed even if this process dies
+        // on the next line.
+        AivoFocusAppGroup.writeOperation(
+          AivoFocusAppGroup.OperationRecord(
+            kind: AivoFocusAppGroup.operationKindShieldTest,
+            generation: generation,
+            operationId: "shield-test-\(generation)",
+            activityName: testActivityName,
+            deadlineEpochMs: testStart.epochMs + Self.shieldTestWindowMs,
+            scheduleEndEpochMs: testStart
+              .addingTimeInterval(Double(Self.minimumIndependentCleanupMinutes) * 60).epochMs,
+            startedAtEpochMs: testStart.epochMs,
+            selectionVersion: selectionVersion
+          )
+        )
 
-        var failureCategory: String? = shieldVerified ? nil : "shield_readback_failed"
+        var failureCategory: String?
         var monitorScheduled = true
         do {
           try center.startMonitoring(
             testName,
-            during: self.oneShotSchedule(from: testStart, to: testStart.addingTimeInterval(16 * 60)),
+            during: self.oneShotSchedule(
+              from: testStart,
+              to: testStart.addingTimeInterval(Double(Self.minimumIndependentCleanupMinutes) * 60)
+            ),
             events: [:]
           )
         } catch {
           monitorScheduled = false
-          if failureCategory == nil { failureCategory = "monitor_schedule_failed" }
+          failureCategory = "monitor_schedule_failed"
+        }
+
+        // Shields go up only AFTER the cleanup interval is registered (or
+        // its failure recorded — an unmonitored test still runs, it just
+        // cannot pass).
+        AivoFocusAppGroup.assertShields(from: selection)
+        let shieldVerified = AivoFocusAppGroup.shieldsCurrentlyActive()
+        if !shieldVerified && failureCategory == nil {
+          failureCategory = "shield_readback_failed"
         }
 
         Task {
           // The extension writes an App Group marker in intervalDidStart;
           // an already-started interval triggers it shortly after
           // startMonitoring. Timeout leaves the answer unknown (nil) — it is
-          // never coerced into a pass or a fail.
+          // never coerced into an answer, and an unknown answer is not a pass.
           var extensionResponded: Bool? = monitorScheduled ? false : nil
           if monitorScheduled {
             for _ in 0..<10 {
@@ -337,22 +448,51 @@ public class AivoFocusModule: Module {
             }
             center.stopMonitoring([testName])
           }
-          if !hadActiveSession {
+          // Restore: clear the test shields unless a live session still owns
+          // them, and VERIFY the clear — a test that cannot un-shield has
+          // failed the half of protection that matters most.
+          var clearVerified: Bool?
+          if hadActiveSession {
+            clearVerified = nil // not applicable — the session keeps its shields
+          } else {
             AivoFocusAppGroup.clearShields()
+            clearVerified = !AivoFocusAppGroup.shieldsCurrentlyActive()
+            if clearVerified != true && failureCategory == nil {
+              failureCategory = "clear_verify_failed"
+            }
           }
+          AivoFocusAppGroup.clearTestOperation()
+
           let passed = shieldVerified
+            && monitorScheduled
+            && extensionResponded == true
+            && (hadActiveSession || clearVerified == true)
+          // Evidence is keyed to the selection version and authorization
+          // mode it ran under — the capability snapshot stops reporting it
+          // the moment either changes (audit F04: stale evidence is absent
+          // evidence). `passed` is stored exactly as computed; nothing ever
+          // upgrades it.
           AivoFocusAppGroup.defaults?.set(
-            ["at": Date().epochMs, "passed": passed],
+            [
+              "at": Date().epochMs,
+              "passed": passed,
+              "selectionVersion": selectionVersion,
+              "authMode": authMode,
+            ],
             forKey: AivoFocusAppGroup.shieldTestKey
           )
           var result: [String: Any] = [
             "passed": passed,
             "shieldAsserted": true,
             "shieldVerified": shieldVerified,
+            "monitorScheduled": monitorScheduled,
             "checkedAt": Date().epochMs,
           ]
           if let extensionResponded = extensionResponded {
             result["extensionResponded"] = extensionResponded
+          }
+          if let clearVerified = clearVerified {
+            result["clearVerified"] = clearVerified
           }
           if let failureCategory = failureCategory {
             result["failureCategory"] = failureCategory
@@ -430,31 +570,64 @@ public class AivoFocusModule: Module {
       }
       DispatchQueue.main.async {
         let center = DeviceActivityCenter()
-        let sessionName = DeviceActivityName(AivoFocusAppGroup.sessionActivityName)
+        let nowMs = Date().epochMs
         var shieldActive = AivoFocusAppGroup.shieldsCurrentlyActive()
-        let deadline = AivoFocusAppGroup.readScheduleDeadlineMs()
         var cleared = false
-        if let deadline = deadline, Date().epochMs > deadline {
-          if shieldActive {
-            center.stopMonitoring([
-              sessionName,
-              DeviceActivityName(AivoFocusAppGroup.shieldTestActivityName),
-            ])
+
+        // Orphaned/expired TEST operation first (app died mid-test before
+        // the extension's cleanup interval fired): drop the record, stop its
+        // activity, and clear the shields only when no live session owns
+        // them (audit F04 — a test can never strip a real session).
+        if let test = AivoFocusAppGroup.readTestOperation(), nowMs > test.deadlineEpochMs {
+          center.stopMonitoring([DeviceActivityName(test.activityName)])
+          AivoFocusAppGroup.clearTestOperation()
+          if shieldActive && !AivoFocusAppGroup.liveSessionOperationExists() {
             AivoFocusAppGroup.clearShields()
             shieldActive = AivoFocusAppGroup.shieldsCurrentlyActive()
-            cleared = !shieldActive
+            cleared = cleared || !shieldActive
           }
+        }
+
+        // Lazy session expiry: shields found past the recorded deadline are
+        // cleared here even if the monitor extension never fired — no
+        // stranded child (design invariant 6).
+        let deadline = AivoFocusAppGroup.readSessionOperation()?.deadlineEpochMs
+          ?? AivoFocusAppGroup.readScheduleDeadlineMs()
+        if let deadline = deadline, nowMs > deadline {
+          if shieldActive {
+            let ours = center.activities.filter {
+              $0.rawValue.hasPrefix(AivoFocusAppGroup.activityNamespace)
+            }
+            if !ours.isEmpty { center.stopMonitoring(ours) }
+            AivoFocusAppGroup.clearShields()
+            shieldActive = AivoFocusAppGroup.shieldsCurrentlyActive()
+            cleared = cleared || !shieldActive
+          }
+          AivoFocusAppGroup.clearSessionOperation()
           AivoFocusAppGroup.clearSchedule()
         }
+
+        // The live session interval to report: the generation-suffixed name
+        // from the operation record, falling back to the legacy name.
+        let sessionActivityRaw = AivoFocusAppGroup.readSessionOperation()?.activityName
+          ?? AivoFocusAppGroup.sessionActivityName
         let marks = AivoFocusAppGroup.readReconcileState()
         var result: [String: Any] = [
-          "scheduleActive": center.activities.contains(sessionName),
+          "scheduleActive": center.activities.contains(DeviceActivityName(sessionActivityRaw)),
           "shieldActive": shieldActive,
           "clearedExpiredShield": cleared,
           "checkedAt": Date().epochMs,
         ]
-        if let deadline = AivoFocusAppGroup.readScheduleDeadlineMs() {
-          result["deadlineEpochMs"] = deadline
+        if let session = AivoFocusAppGroup.readSessionOperation() {
+          result["deadlineEpochMs"] = session.deadlineEpochMs
+          result["independentCleanupAtEpochMs"] = session.scheduleEndEpochMs
+        } else if let legacy = AivoFocusAppGroup.readScheduleDeadlineMs() {
+          result["deadlineEpochMs"] = legacy
+        }
+        // Surface (without consuming) any adult-help tap recorded by the
+        // ShieldAction extension — the app decides when to deliver + clear.
+        if let helpAt = AivoFocusAppGroup.readAdultHelpRequestedAtMs() {
+          result["adultHelpRequestedAtMs"] = helpAt
         }
         if let v = marks[AivoFocusAppGroup.markIntervalStart] { result["lastIntervalStartAt"] = v }
         if let v = marks[AivoFocusAppGroup.markIntervalEnd] { result["lastIntervalEndAt"] = v }
@@ -539,9 +712,20 @@ public class AivoFocusModule: Module {
     let authorization = authorizationStatusString()
     let counts = AivoFocusAppGroup.readSelectionCounts()
     let hasSelection = ((counts?["apps"] ?? 0) + (counts?["categories"] ?? 0) + (counts?["domains"] ?? 0)) > 0
+    // Shield-test evidence is reported ONLY while the world it ran against
+    // still stands (audit F04): a changed selection or authorization mode
+    // invalidates it — the snapshot then shows no test at all, and the
+    // status math below demands a fresh one before any "verified" claim.
+    // Evidence from an older build (no recorded selectionVersion) is
+    // likewise not carried forward.
     let shieldTest = AivoFocusAppGroup.defaults?.dictionary(forKey: AivoFocusAppGroup.shieldTestKey)
-    let lastShieldTestAt = shieldTest?["at"] as? Double
-    let lastShieldTestPassed = shieldTest?["passed"] as? Bool
+    let currentAuthMode =
+      AivoFocusAppGroup.defaults?.string(forKey: AivoFocusAppGroup.authorizationModeKey) ?? ""
+    let evidenceFresh =
+      (shieldTest?["selectionVersion"] as? Int) == AivoFocusAppGroup.selectionVersion()
+        && (shieldTest?["authMode"] as? String) == currentAuthMode
+    let lastShieldTestAt = evidenceFresh ? shieldTest?["at"] as? Double : nil
+    let lastShieldTestPassed = evidenceFresh ? shieldTest?["passed"] as? Bool : nil
 
     let capability: String
     let status: String
@@ -578,6 +762,7 @@ public class AivoFocusModule: Module {
       "authorization": authorization,
       "guidedAccess": guidedAccess,
       "supportsFamilyControls": true,
+      "independentCleanupMinimumMinutes": Self.minimumIndependentCleanupMinutes,
     ]
     if let counts = counts { result["selection"] = counts }
     if let lastShieldTestAt = lastShieldTestAt { result["lastShieldTestAt"] = lastShieldTestAt }
@@ -590,15 +775,23 @@ public class AivoFocusModule: Module {
   @available(iOS 16.0, *)
   private func shieldStateSnapshot() -> [String: Any] {
     let center = DeviceActivityCenter()
+    let sessionActivityRaw = AivoFocusAppGroup.readSessionOperation()?.activityName
+      ?? AivoFocusAppGroup.sessionActivityName
     var result: [String: Any] = [
       "shieldActive": AivoFocusAppGroup.shieldsCurrentlyActive(),
-      "scheduleActive": center.activities.contains(
-        DeviceActivityName(AivoFocusAppGroup.sessionActivityName)
-      ),
+      "scheduleActive": center.activities.contains(DeviceActivityName(sessionActivityRaw)),
       "verifiedAt": Date().epochMs,
     ]
     if let counts = AivoFocusAppGroup.readSelectionCounts() { result["selection"] = counts }
-    if let deadline = AivoFocusAppGroup.readScheduleDeadlineMs() { result["deadlineEpochMs"] = deadline }
+    if let session = AivoFocusAppGroup.readSessionOperation() {
+      result["deadlineEpochMs"] = session.deadlineEpochMs
+      // The OS-guaranteed unattended cleanup moment (>= the deadline; the
+      // DeviceActivity 15-minute minimum can push it later). Exposed so no
+      // UI over-promises a shorter unattended release than the OS provides.
+      result["independentCleanupAtEpochMs"] = session.scheduleEndEpochMs
+    } else if let deadline = AivoFocusAppGroup.readScheduleDeadlineMs() {
+      result["deadlineEpochMs"] = deadline
+    }
     return result
   }
 

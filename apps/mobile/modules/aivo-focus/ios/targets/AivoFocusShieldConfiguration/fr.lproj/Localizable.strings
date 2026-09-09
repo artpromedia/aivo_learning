@@ -1,0 +1,6 @@
+/* Textes du bouclier AIVO Focus (design doc 08). Bienveillants, jamais punitifs.
+   L'action secondaire ne fait que maintenir le bouclier et enregistrer l'appui —
+   rien n'est envoyé nulle part (audit F13 : le texte décrit l'effet réel). */
+"focus.shield.subtitle" = "Mode Concentration 🎯";
+"focus.shield.primary" = "Continuer";
+"focus.shield.secondary" = "Demande à un adulte près de toi";

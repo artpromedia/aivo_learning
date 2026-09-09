@@ -5,8 +5,8 @@
     "perApp": {
       "web": {
         "routes": 324,
-        "apis": 258,
-        "controls": 635
+        "apis": 261,
+        "controls": 638
       },
       "platform-admin": {
         "routes": 56,
@@ -19,16 +19,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 84,
-        "registered": 84,
+        "screens": 85,
+        "registered": 85,
         "controls": 305
       }
     },
     "repo": {
       "routes": 394,
-      "apis": 282,
-      "screens": 84,
-      "controls": 1481
+      "apis": 285,
+      "screens": 85,
+      "controls": 1484
     }
   },
   "apps": {
@@ -2625,6 +2625,27 @@
               "store": "services/learning-svc",
               "path": "/api/learning/sessions/${encodeURIComponent(sessionId)}",
               "auditWired": null
+            },
+            {
+              "name": "reconcileBrowserFocusSession",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/learn/focus/browser-session/${encodeURIComponent(id)}/reconcile",
+              "auditWired": false
+            },
+            {
+              "name": "settleBrowserFocusSession",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/learn/focus/browser-session/${encodeURIComponent(id)}/terminal",
+              "auditWired": false
+            },
+            {
+              "name": "startBrowserFocusSession",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/learn/focus/browser-session",
+              "auditWired": false
             },
             {
               "name": "submitScratchPad",
@@ -7502,6 +7523,24 @@
           "route": "/api/integrations/oauth/complete",
           "methods": [
             "GET"
+          ]
+        },
+        {
+          "route": "/api/learn/focus/browser-session",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/learn/focus/browser-session/[id]/reconcile",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/learn/focus/browser-session/[id]/terminal",
+          "methods": [
+            "POST"
           ]
         },
         {
@@ -13578,6 +13617,12 @@
               "path": "/api/users/learners/${encodeURIComponent(id)}"
             }
           ]
+        },
+        {
+          "screen": "FocusDeviceSetup",
+          "file": "apps/mobile/src/screens/FocusDeviceSetup.tsx",
+          "registered": true,
+          "controls": []
         },
         {
           "screen": "Gradebook",

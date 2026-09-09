@@ -46,6 +46,11 @@
     {
       "promptId": "CC-02",
       "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD (operator, program owner) \u2014 infra/k8s/model-serving/egress-posture.json is not yet accepted/signed: RunPod gives a training Pod no egress-control mechanism (CapEff 0, unshare refused, no NetworkPolicy equivalent, measured 2026-09-08), so the \u00a79 outboundDenyByDefault check (podsecurity v2, enforceability-aware) is HOLD by name until the owner accepts the posture (qualification_steps.py operator-records --accept-egress-posture; schema in RUNPOD_POD_QUALIFICATION.md \u00a77); reached egress with a mechanism available or a hosted-provider credential present stays FAIL"
+    },
+    {
+      "promptId": "CC-02",
+      "status": "BLOCKED_REAL_ENV",
       "blocker": "HOLD CC02-H1 (ml owner) \u2014 no repository-owned QLoRA smoke-campaign runner with checkpoint/cancel/resume and a receipt `metrics` block (ml/src/aivo_ml/training/qlora.py:498-501); CC-02 \u00a78 cannot run even on a GPU and \u00a710 lacks 3 of its 13 inputs"
     },
     {
@@ -92,6 +97,11 @@
       "promptId": "CC-03",
       "status": "BLOCKED_REAL_ENV",
       "blocker": "HOLD (operator) \u2014 object-storage-policy.json rotationAndRevocation.tested is null: the \u00a79 rotationRevocationDrill check is HOLD until the RUNPOD_IDENTITIES_AND_STORAGE.md \u00a75 drill is run and recorded (schema in RUNPOD_POD_QUALIFICATION.md \u00a77)"
+    },
+    {
+      "promptId": "CC-02",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD (operator, program owner) \u2014 infra/k8s/model-serving/egress-posture.json is not yet accepted/signed: RunPod gives a training Pod no egress-control mechanism (CapEff 0, unshare refused, no NetworkPolicy equivalent, measured 2026-09-08), so the \u00a79 outboundDenyByDefault check (podsecurity v2, enforceability-aware) is HOLD by name until the owner accepts the posture (qualification_steps.py operator-records --accept-egress-posture; schema in RUNPOD_POD_QUALIFICATION.md \u00a77); reached egress with a mechanism available or a hosted-provider credential present stays FAIL"
     },
     {
       "promptId": "CC-03",

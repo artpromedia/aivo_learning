@@ -2,7 +2,7 @@
   "name": "@aivo/platform-admin",
   "version": "0.1.0",
   "private": true,
-  "description": "AIVO internal Platform Admin control plane \u2014 served ONLY at admin.aivolearning.com behind Cloudflare Access. Physically separate from the customer-facing enterprise admin app (apps/web).",
+  "description": "AIVO internal Platform Admin control plane — served ONLY at admin.aivolearning.com behind Cloudflare Access. Physically separate from the customer-facing enterprise admin app (apps/web).",
   "scripts": {
     "dev": "next dev --port 3200",
     "build": "next build",
@@ -23,7 +23,7 @@
     "@simplewebauthn/browser": "^11.0.0",
     "jose": "^6.0.11",
     "lucide-react": "^0.469.0",
-    "next": "^15.5.0",
+    "next": "^15.5.24",
     "next-intl": "^3.26.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

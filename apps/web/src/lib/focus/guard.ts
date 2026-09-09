@@ -137,23 +137,36 @@ export const LEARNER_FOCUS_STATES = [
   "recovery_required",
   "quarantine",
   "offline_expiry",
+  /**
+   * An adult ASKED for the session to end and the device is settling it.
+   * Still a LIVE state: protection holds until the release verifies, and no
+   * copy may say an adult ended the session yet (audit F11) — that word
+   * belongs to adult_release, which only ever describes a SETTLED session.
+   */
+  "release_requested",
   "adult_release",
 ] as const;
 export type LearnerFocusState = (typeof LEARNER_FOCUS_STATES)[number];
 
 /**
  * How far the protection actually reaches, and therefore the CEILING on what
- * any copy may claim.
+ * any copy may claim (audit F10: each scope is named for exactly what it is).
  *
- *  · tab            the in-app guard, and nothing else. The words are about
- *                   staying in this tab, never about the device.
- *  · app_pinned     screen pinning or the iOS Family Controls family: the app
- *                   is held in front and is exitable from the device. It is
- *                   named for what it is and is never a device claim.
+ *  · tab            THIS browser tab's guard, and nothing else. The words are
+ *                   about staying in this tab, never about the device.
+ *  · app            the in-app guard on a native device (in-app focus only):
+ *                   AIVO keeps the activity in front inside the app; nothing
+ *                   OS-level is changed.
+ *  · app_pinned     Android screen pinning: the app is held in front and is
+ *                   exitable from the device. Never a device claim.
+ *  · apps_shielded  the iOS Family Controls family: apps a grown-up CHOSE are
+ *                   shielded while focus runs. AIVO itself is not pinned and
+ *                   the device is not locked — describing this as pinning was
+ *                   the F10 overstatement this scope exists to end.
  *  · managed_device an adult-managed device (AivoOS, managed lock task,
  *                   supervised single app).
  */
-export const LEARNER_FOCUS_SCOPES = ["tab", "app_pinned", "managed_device"] as const;
+export const LEARNER_FOCUS_SCOPES = ["tab", "app", "app_pinned", "apps_shielded", "managed_device"] as const;
 export type LearnerFocusScope = (typeof LEARNER_FOCUS_SCOPES)[number];
 
 /** Closed reasons a session runs with less protection than the policy asked for. */
@@ -294,18 +307,23 @@ export const FOCUS_STATE_LABEL_KEYS: Readonly<Record<LearnerFocusState, string>>
   recovery_required: "state.recovery",
   quarantine: "state.quarantine",
   offline_expiry: "state.offlineExpiry",
+  release_requested: "state.releaseRequested",
   adult_release: "state.adultRelease",
 });
 
 export const FOCUS_SCOPE_LABEL_KEYS: Readonly<Record<LearnerFocusScope, string>> = Object.freeze({
   tab: "scope.tab",
+  app: "scope.app",
   app_pinned: "scope.appPinned",
+  apps_shielded: "scope.appsShielded",
   managed_device: "scope.managedDevice",
 });
 
 export const FOCUS_SCOPE_DETAIL_KEYS: Readonly<Record<LearnerFocusScope, string>> = Object.freeze({
   tab: "scope.detail.tab",
+  app: "scope.detail.app",
   app_pinned: "scope.detail.appPinned",
+  apps_shielded: "scope.detail.appsShielded",
   managed_device: "scope.detail.managedDevice",
 });
 
@@ -345,6 +363,7 @@ export function focusStateChangeReason(
       return "recovery";
     case "quarantine":
       return "quarantine";
+    case "release_requested":
     case "adult_release":
       return "adult_release";
     case "offline_expiry":

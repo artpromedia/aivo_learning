@@ -4,8 +4,8 @@
  *
  * Runs against THROWAWAY PostgreSQL databases it creates itself
  * (aivo_cc09_bindings, aivo_cc09_bindings_legacy) from the admin URL in
- * AIVO_CC09_PG_ADMIN_URL (default: the local superuser). Applies 0201, 0215
- * and 0248 in order — each migration inside ONE transaction, exactly as the
+ * AIVO_CC09_PG_ADMIN_URL (default: the local superuser). Applies 0201, 0215,
+ * 0248 and 0263 in order — each migration inside ONE transaction, exactly as the
  * drizzle migrator does — then:
  *
  *   1. replays every `db`-layer case of the golden corpus
@@ -35,6 +35,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import postgres, { type Sql } from "postgres";
+import { splitSqlStatements } from "../sql-statements.js";
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 type Binding = Record<string, Json>;
@@ -82,6 +83,8 @@ const DB_LEGACY = "aivo_cc09_bindings_legacy";
 const APP_ROLE = "aivo_cc09_app";
 const MIGRATIONS = ["0201_model_deployment_bindings", "0215_binding_receipt_gate"];
 const M0248 = "0248_model_binding_invariants";
+// ADR 0024 / CC-38: widens the family CHECK + predicate to the full 14-id family (applied on top of 0248).
+const M0263 = "0263_model_family_dual_pools";
 const FK = "model_deployment_bindings_rollback_target_fk";
 const TRIGGERS = ["model_binding_rollback_target_guard", "model_binding_rollback_target_referenced_guard"];
 const CHECKS = [
@@ -121,9 +124,10 @@ async function applyMigration(sql: Sql, tag: string): Promise<void> {
 async function applyDown(sql: Sql, tag: string): Promise<void> {
   const text = fs.readFileSync(path.join(DRIZZLE, "down", `${tag}.down.sql`), "utf8");
   await sql.begin(async (tx) => {
-    for (const st of text.split(/;\s*\n/).map((s) => s.trim()).filter((s) => s && !/^(--.*\n?)+$/.test(s))) {
-      await tx.unsafe(st);
-    }
+    // The same dollar-quote-aware splitter migrate-down.ts uses in production,
+    // so a down file with a DO block or a function body is exercised exactly
+    // as the runner would execute it.
+    for (const st of splitSqlStatements(text)) await tx.unsafe(st);
   });
 }
 
@@ -263,6 +267,7 @@ beforeAll(async () => {
   main = postgres(dbUrl(DB_MAIN), quiet);
   for (const tag of MIGRATIONS) await applyMigration(main, tag);
   await applyMigration(main, M0248);
+  await applyMigration(main, M0263);
   await seed(main);
 }, 120_000);
 
@@ -524,6 +529,7 @@ describe("legacy preflight (throwaway database with a pre-existing invalid row)"
 describe("down migration", () => {
   it("removes every 0248 guard, drops the exceptions ledger (exported first by migrate-down), and re-applying is idempotent", async (ctx) => {
     if (!main) return ctx.skip(skipReason);
+    await applyDown(main, M0263);
     await applyDown(main, M0248);
     const down = await constraintState(main);
     for (const name of CHECKS) expect(down.has(name), name).toBe(false);
@@ -545,6 +551,7 @@ describe("down migration", () => {
     expect((await attempt(main, (tx) => deleteBinding(tx, "dep-aivo-kt-0.9.0-staging"))).accepted).toBe(true);
     // ...and re-applying restores every guard.
     await applyMigration(main, M0248);
+    await applyMigration(main, M0263);
     const up = await constraintState(main);
     for (const name of CHECKS) expect(up.get(name), name).toBe(true);
     expect(up.get(FK)).toBe(true);

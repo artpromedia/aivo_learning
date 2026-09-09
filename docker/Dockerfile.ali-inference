@@ -37,6 +37,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # The startup gate and runtime layer (stdlib + safetensors only).
 COPY ml/runtime/ /opt/aivo/ml/runtime/
+# ADR 0024: the governed model registry the pool profiles derive from
+# (ml/runtime/pool_profiles.py) — JSON records only, never weights.
+COPY ml/model-registry/ /opt/aivo/ml/model-registry/
 COPY ml/src/aivo_ml/ /opt/aivo/ml/src/aivo_ml/
 COPY ml/requirements-dev.txt /opt/aivo/ml/requirements-dev.txt
 

@@ -97,6 +97,8 @@ describe("resolveEnterpriseFlags", () => {
       planningAssistant: false,
       syllabusAssistant: false,
       holidayLearningAssistant: false,
+      // ADR 0024 dual-model routing: dark until the pool ladders are signed.
+      dualModelRouting: false,
       districtReadinessCenter: false,
       teacherWillTeachPreview: false,
       // Personalized Lesson Explainer (ADR 0017): dark launch, OFF until

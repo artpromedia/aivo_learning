@@ -200,7 +200,10 @@ export type FocusReleaseReason =
   | "policy_disabled"
   | "device_removed"
   | "recovery"
-  | "quarantined";
+  | "quarantined"
+  /** Definitive server admission refusal settled the freshly applied
+   *  protection (audit F06) — never an offline retry. */
+  | "admission_denied";
 
 export const FOCUS_RELEASE_REASONS: readonly FocusReleaseReason[] = [
   "completed",
@@ -215,6 +218,7 @@ export const FOCUS_RELEASE_REASONS: readonly FocusReleaseReason[] = [
   "device_removed",
   "recovery",
   "quarantined",
+  "admission_denied",
 ];
 
 /**
@@ -328,6 +332,13 @@ export interface PersistedFocusSession {
   releaseAttempts: FocusReleaseAttemptRecord[];
   /** Open settlement intent, or null when no terminal path is running. */
   settlement: FocusSettlementRecord | null;
+  /**
+   * Who owns the NATIVE platform protection (audit F08): "machine" = the
+   * FocusSessionMachine asserts/releases it and demands release evidence;
+   * "external" = the legacy v1 Lesson Lock stack owns the lock and the
+   * machine only observes — its settlement covers the guard scope only.
+   */
+  nativeOwner: "machine" | "external";
 }
 
 /**
@@ -463,6 +474,9 @@ export function normalizePersistedFocusSession(
     nativeReleaseEvidence: evidence,
     releaseAttempts: attempts,
     settlement,
+    // Legacy records default to the FAIL-CLOSED owner: machine probes and
+    // demands evidence; assuming external would skip release obligations.
+    nativeOwner: r.nativeOwner === "external" ? "external" : "machine",
   };
 }
 
@@ -835,4 +849,82 @@ export interface FocusSyncResponse {
     clientOperationId: string;
     settledAt: string | null;
   }>;
+}
+
+/* ------------------------------------------------------------------ */
+/* pairing.ts mirror (subset — the redeem wire contract the device     */
+/* engine speaks; audit F02/F07 repair)                                 */
+/* ------------------------------------------------------------------ */
+
+export const FOCUS_PAIRING_PROTOCOL_VERSION = 2 as const;
+
+/**
+ * Platforms a factory-fresh family device may claim when redeeming a code.
+ * `aivoos` is deliberately absent: Pad/managed identity comes ONLY from the
+ * server-controlled enrollment chain, never from a BYOD pairing claim.
+ */
+export const PAIRABLE_DEVICE_PLATFORMS = ["android", "ios"] as const;
+export type PairableDevicePlatform = (typeof PAIRABLE_DEVICE_PLATFORMS)[number];
+
+/**
+ * POST /api/devices/focus/pair request. BYOD identity rides
+ * `installationId` (an opaque UUID minted once on-device — see
+ * lessonLock/deviceEnrollment.ts for the reset/reinstall semantics);
+ * there is deliberately NO managementMode/serial field. `deviceId` +
+ * bearer credentials mark the authenticated re-attach path.
+ */
+export interface FocusPairRequest {
+  protocolVersion: typeof FOCUS_PAIRING_PROTOCOL_VERSION;
+  code: string;
+  installationId: string;
+  platform: PairableDevicePlatform;
+  model?: string;
+  capabilityReport?: FocusCapabilityReport | null;
+  deviceId?: string;
+}
+
+/**
+ * POST /api/devices/focus/pair response. `deviceToken` is the wire name of
+ * the device bearer credential (stored on-device under the existing
+ * `aivo.device.enrollToken` secure key — same value, two names); it is
+ * null when an already-enrolled device re-attached and its existing
+ * credentials were preserved.
+ */
+export interface FocusPairResponse {
+  pairingId: string;
+  deviceId: string;
+  deviceToken: string | null;
+  state: "device_connected";
+  learnerFirstName: string | null;
+}
+
+export type FocusPairParseResult<T> = { ok: true; value: T } | { ok: false; error: string };
+
+const isPairRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+const isPairBoundedString = (v: unknown, max: number, min = 1): v is string =>
+  typeof v === "string" && v.length >= min && v.length <= max;
+
+/** Validate a pairing redeem response (device edge — never trust `as`). */
+export function parseFocusPairResponse(value: unknown): FocusPairParseResult<FocusPairResponse> {
+  if (!isPairRecord(value)) return { ok: false, error: "body: not an object" };
+  if (!isPairBoundedString(value.pairingId, 64)) return { ok: false, error: "pairingId: not a string" };
+  if (!isPairBoundedString(value.deviceId, 64)) return { ok: false, error: "deviceId: not a string" };
+  if (value.deviceToken !== null && !isPairBoundedString(value.deviceToken, 256))
+    return { ok: false, error: "deviceToken: not a string or null" };
+  if (value.state !== "device_connected")
+    return { ok: false, error: "state: expected device_connected" };
+  if (value.learnerFirstName !== null && !isPairBoundedString(value.learnerFirstName, 80))
+    return { ok: false, error: "learnerFirstName: not a string or null" };
+  return {
+    ok: true,
+    value: {
+      pairingId: value.pairingId,
+      deviceId: value.deviceId,
+      deviceToken: value.deviceToken ?? null,
+      state: "device_connected",
+      learnerFirstName: value.learnerFirstName ?? null,
+    },
+  };
 }

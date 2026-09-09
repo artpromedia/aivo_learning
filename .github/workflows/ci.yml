@@ -288,6 +288,15 @@ jobs:
           node scripts/check-no-hosted-sdk-imports.mjs
           node --test scripts/__tests__/check-no-hosted-sdk-imports.test.mjs
 
+      # ADR 0024: no mock / fake / placeholder inference and no fabricated
+      # confidence in the production inference plane. Self-test first (every
+      # planted shape must be detected), then the tree, then the parser test.
+      - name: No mock inference in production paths (ADR 0024)
+        run: |
+          node scripts/ci/check-no-mock-inference.mjs --self-test
+          node scripts/ci/check-no-mock-inference.mjs
+          node --test scripts/__tests__/check-no-mock-inference.test.mjs
+
       # CC-08: only the owning deterministic services mutate canonical
       # Brain/mastery fields and no route accepts client-supplied mastery.
       # Self-test (22 mutation cases) first, then the repository scan, then
@@ -526,7 +535,9 @@ jobs:
               tests/test_auth_negative_suite.py \
               tests/test_shared_state_ddl.py \
               tests/test_shared_state_db.py \
-              tests/test_e2e_model_program.py )
+              tests/test_e2e_model_program.py \
+              tests/test_approved_stock.py \
+              tests/test_scorecard_authority.py )
 
       - name: Production config validator — fail-closed preflight (P0)
         run: |

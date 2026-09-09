@@ -37,3 +37,5 @@
 | Training-license allowlist fails closed | `corpus/manifest.py` | existing `test_corpus.py` |
 | Sync never feeds training | `trainingUseBlockers` consumed by no sync code | existing contract tests |
 | Planner remains deterministic decision-maker | `shadow-ranker.ts` logs only | Phase 9 keeps it; tests assert shadow-only |
+| Dual-model pools never co-located; readiness derived, never asserted (ADR 0024) | `aivo_ml.model_registry.validate_record`, `ml/runtime/pool_profiles.pool_isolation_issues`, `dual-model-pools.yaml` anti-affinity | `ml/tests/test_model_registry.py`, `ml/tests/test_dual_model_runtime.py` |
+| High-impact tasks never downgraded; private reasoning never leaves the runtime; learner clients never see routing internals (ADR 0024) | `ai_svc/routing/orchestrator.py`, `ml/runtime/adapter.py`, `infra/runpod/serving/adapter.py`, `taxonomy.assert_client_safe` | `services/ai-svc/tests/test_dual_model_*.py`, `scripts/ci/check-no-mock-inference.mjs` |

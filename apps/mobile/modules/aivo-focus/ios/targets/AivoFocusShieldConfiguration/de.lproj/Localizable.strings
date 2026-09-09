@@ -1,0 +1,7 @@
+/* AIVO-Focus-Schildtexte (design doc 08). Unterstützend, niemals strafend.
+   Die sekundäre Aktion hält nur den Schild aufrecht und merkt sich das
+   Antippen — es wird nichts gesendet (Audit F13: Text beschreibt die
+   tatsächliche Wirkung). */
+"focus.shield.subtitle" = "Fokusmodus 🎯";
+"focus.shield.primary" = "Weitermachen";
+"focus.shield.secondary" = "Frag einen Erwachsenen in deiner Nähe";

@@ -36,6 +36,16 @@
  * The EXECUTABLE PROCEDURES live in docs/focus/certification.md; print one
  * with `--runbook <target>` (step ids match requiredSteps exactly).
  *
+ * CANDIDATE BINDING + FRESHNESS (audit F12): a syntactically valid run is
+ * not evidence FOR THE RELEASE UNDER REVIEW unless it certifies that exact
+ * source. Pass `--sha <hex40>` (or env AIVO_CANDIDATE_SHA) and every run's
+ * gitSha must EQUAL it — a run for any other commit is rejected as
+ * stale/mismatched proof, however green it looks. Runs also age out:
+ * completedAt older than --max-age-days (default 30) is rejected, because
+ * hardware truth decays as OS updates, entitlements and builds move.
+ * Release qualification (Code 7) MUST invoke this gate with the candidate
+ * sha; the unbound mode remains for day-to-day ledger hygiene only.
+ *
  * Exit codes (mirrors scripts/aivoos/check-release-evidence.mjs):
  *   0 — every target certified: physical certification COMPLETE. This is
  *       evidence a release owner may cite when flipping
@@ -74,6 +84,16 @@ const EXPECTED_TARGETS = {
 const args = process.argv.slice(2);
 const QUIET = args.includes("--quiet");
 const runbookAt = args.indexOf("--runbook");
+
+/** Candidate binding (audit F12): --sha wins over env; empty = unbound. */
+const shaAt = args.indexOf("--sha");
+const CANDIDATE_SHA = (shaAt >= 0 ? args[shaAt + 1] : process.env.AIVO_CANDIDATE_SHA ?? "").trim();
+
+/** Freshness policy (audit F12): hardware evidence ages out. */
+const maxAgeAt = args.indexOf("--max-age-days");
+const MAX_AGE_DAYS = Number.parseFloat(
+  (maxAgeAt >= 0 ? args[maxAgeAt + 1] : process.env.AIVO_EVIDENCE_MAX_AGE_DAYS ?? "30") ?? "30",
+);
 
 const findings = [];
 const gap = (message, severity = "P1") =>
@@ -144,6 +164,15 @@ if (!ledger || typeof ledger !== "object" || typeof ledger.targets !== "object" 
 const HEX40 = /^[0-9a-f]{40}$/i;
 const iso = (value) => typeof value === "string" && Number.isFinite(Date.parse(value));
 
+if (CANDIDATE_SHA && !HEX40.test(CANDIDATE_SHA)) {
+  gap(`--sha/AIVO_CANDIDATE_SHA "${CANDIDATE_SHA}" is not a full 40-hex commit`, "P0");
+  fail(1, "candidate sha invalid");
+}
+if (!Number.isFinite(MAX_AGE_DAYS) || MAX_AGE_DAYS <= 0) {
+  gap(`--max-age-days must be a positive number (got ${JSON.stringify(MAX_AGE_DAYS)})`, "P0");
+  fail(1, "max-age policy invalid");
+}
+
 let pending = 0;
 let broken = 0;
 
@@ -192,6 +221,22 @@ for (const [name, expectedCapability] of Object.entries(EXPECTED_TARGETS)) {
     problems.push("evidenceRef required — a claim a human cannot verify is not evidence");
   }
   if (typeof run.operator !== "string" || run.operator.length === 0) problems.push("operator required");
+
+  // Candidate binding: proof is only proof FOR the release it certifies.
+  if (CANDIDATE_SHA && typeof run.gitSha === "string" && HEX40.test(run.gitSha) && run.gitSha.toLowerCase() !== CANDIDATE_SHA.toLowerCase()) {
+    problems.push(
+      `run certifies ${run.gitSha} but the candidate under review is ${CANDIDATE_SHA} — stale/mismatched proof is not evidence for this release`,
+    );
+  }
+  // Freshness: hardware truth decays; an old pass must be re-run.
+  if (iso(run.completedAt)) {
+    const ageDays = (Date.now() - Date.parse(run.completedAt)) / 86_400_000;
+    if (ageDays > MAX_AGE_DAYS) {
+      problems.push(
+        `run completed ${ageDays.toFixed(1)} days ago — older than the ${MAX_AGE_DAYS}-day freshness policy; re-run on hardware`,
+      );
+    }
+  }
 
   const steps = Array.isArray(run.steps) ? run.steps : [];
   const byId = new Map();

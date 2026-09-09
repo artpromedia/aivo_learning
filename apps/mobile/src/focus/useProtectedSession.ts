@@ -12,15 +12,19 @@
  *  - Protection engages ONLY when the synced Focus policy protects the
  *    session type AND entitlement grants (shouldProtectSession) — list and
  *    browsing screens stay at literal zero cost.
- *  - Tutor-stage session types ALSO delegate to the legacy Lesson Lock
- *    stack (useLessonLock) so the Aivo Pad v1 behavior — engage-first,
- *    offline pair-cancel, unlockOn: "lesson_complete" keep semantics,
- *    teacher override, Maestro-asserted pill copy — is preserved
- *    byte-for-byte while the v2 Focus session runs alongside.
- *  - exit() returns the LEGACY verdict ("released" | "kept"): under the Pad
- *    policy's unlockOn "lesson_complete" the device stays locked to AIVO
- *    after an exit-and-save (the learner lands on the in-app home) while
- *    the v2 focus session settles with reason "session_end".
+ *  - ONE NATIVE OWNER (audit F08): where the legacy Lesson Lock stack
+ *    governs (enrolled + lessonLock policy enabled — the managed Pad), it
+ *    owns the OS lock byte-for-byte — engage-first, offline pair-cancel,
+ *    unlockOn: "lesson_complete" keep semantics, teacher override — and
+ *    the v2 Focus session runs as an external-owner OBSERVER (server
+ *    registration, guard, honest display; never a second releaser).
+ *    Everywhere else the v2 machine owns the platform protection and the
+ *    legacy delegate is not invoked at all.
+ *  - exit() returns the OWNER's verdict ("released" | "kept"): under the
+ *    Pad policy's unlockOn "lesson_complete" the device stays locked to
+ *    AIVO after an exit-and-save (the learner lands on the in-app home)
+ *    while the v2 focus session settles its own guard scope with reason
+ *    "session_end" — without tearing down the kept lock.
  *  - No auto-release on unmount: guard-allowed excursions (scratch pad,
  *    calm space, accessibility supports) unmount the activity screen while
  *    the session legitimately continues. Ending is always explicit
@@ -90,6 +94,16 @@ export function useProtectedSession(input: UseProtectedSessionInput): ProtectedS
 
   const useLegacy = LEGACY_TYPES.has(sessionType);
   const protectV2 = shouldProtectSession(policy?.config ?? null, entitlement, sessionType);
+  // ONE native owner (audit F08). The legacy v1 Lesson Lock stack GOVERNS
+  // exactly when its own gate is on (enrolled + lessonLock policy enabled —
+  // the managed Pad). Then it owns engage/keep/release of the OS lock
+  // byte-for-byte (unlockOn "lesson_complete" keep semantics included) and
+  // the v2 session runs as an EXTERNAL-owner observer: server registration,
+  // guard, breaks and honest display, but never a second releaser of the
+  // shared lock. Everywhere else the v2 machine is the one owner and the
+  // legacy delegate is not invoked at all — two controllers independently
+  // releasing (or keeping) the same native lock was the F08 defect.
+  const legacyGoverns = useLegacy && legacy.enabled;
 
   const focusRef = React.useRef(focus);
   focusRef.current = focus;
@@ -100,26 +114,34 @@ export function useProtectedSession(input: UseProtectedSessionInput): ProtectedS
   // re-renders and effect re-runs are harmless.
   React.useEffect(() => {
     if (!active || !sessionRef || !learnerId) return;
-    if (useLegacy) {
-      // Pad v1 delegate: policy-gated inside the provider; no-op unenrolled.
+    if (legacyGoverns) {
       void legacyRef.current.beginLesson(learnerId, sessionRef);
     }
     if (protectV2) {
-      void focusRef.current.begin({ learnerId, sessionType, sessionRef });
+      void focusRef.current.begin({
+        learnerId,
+        sessionType,
+        sessionRef,
+        nativeOwner: legacyGoverns ? "external" : "machine",
+      });
     }
-  }, [active, sessionRef, learnerId, sessionType, useLegacy, protectV2]);
+  }, [active, sessionRef, learnerId, sessionType, legacyGoverns, protectV2]);
 
   const complete = React.useCallback(async () => {
-    if (useLegacy) await legacyRef.current.completeLesson();
+    if (legacyGoverns) await legacyRef.current.completeLesson();
     await focusRef.current.complete();
-  }, [useLegacy]);
+  }, [legacyGoverns]);
 
   const exit = React.useCallback(async (): Promise<"released" | "kept"> => {
+    // The OWNER decides the verdict. Under the legacy keep policy an
+    // exit-and-save honestly returns "kept" — and the v2 endEarly() below
+    // settles only its own guard scope (external owner), so the kept OS
+    // lock is no longer torn down behind the owner's back (audit F08).
     let verdict: "released" | "kept" = "released";
-    if (useLegacy) verdict = await legacyRef.current.endSession();
+    if (legacyGoverns) verdict = await legacyRef.current.endSession();
     await focusRef.current.endEarly();
     return verdict;
-  }, [useLegacy]);
+  }, [legacyGoverns]);
 
   const startBreak = React.useCallback(() => focusRef.current.startBreak(), []);
   const endBreak = React.useCallback(() => focusRef.current.endBreak(), []);

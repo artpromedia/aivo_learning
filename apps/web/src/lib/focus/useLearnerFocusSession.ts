@@ -19,6 +19,7 @@
  * through a tree of files this slice does not own.
  */
 import * as React from "react";
+import type { FocusCapability as ContractFocusCapability } from "@aivo/focus-contract";
 import * as api from "@/lib/api";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import {
@@ -31,10 +32,20 @@ import {
   EMPTY_LEARNER_FOCUS_READ,
   learnerFocusSnapshot,
   publishLearnerFocus,
+  subscribeLearnerFocusRefresh,
   type LearnerFocusRead,
+  type RemoteFocusDevice,
 } from "./focusView";
 
 const POLL_MS = 60_000;
+
+/**
+ * A browser session's protection IS the in-app guard: the guard-only
+ * capability, typed against the contract so the literal is drift-locked
+ * (focus truth-lint rule B) and no chip derived from it can exceed the tab
+ * claim.
+ */
+const TAB_CAPABILITY: ContractFocusCapability = "in_app_focus_only";
 
 export type { LearnerFocusRead } from "./focusView";
 
@@ -75,22 +86,38 @@ export function useLearnerFocusRead(learnerId: string): LearnerFocusRead {
         // off": the guard already fails open on it, and no surface may turn
         // an unknown into a claim.
         previous = null;
-        apply({ learnerId, session: null, focus: null, readFailed: true, loaded: true });
+        apply({ learnerId, session: null, focus: null, remote: [], readFailed: true, loaded: true });
         return;
       }
 
-      const active = res.data.active;
-      const session: WebFocusSessionSnapshot | null = active
+      // F10: THIS surface's session/focus come from the BROWSER session
+      // alone. A linked native device's projection can neither guard nor
+      // badge this browser — it rides `remote`, attributed to its device.
+      const browser = res.data.browser ?? null;
+      const session: WebFocusSessionSnapshot | null = browser
         ? {
-            state: active.state,
-            sessionType: active.sessionType,
-            verifiedCapability: active.verifiedCapability,
-            requestedCapability: active.requestedCapability,
-            localDeadline: active.localDeadline,
-            deviceId: active.deviceId,
+            state: browser.settledAt ? "settled" : "active",
+            sessionType: browser.sessionType,
+            verifiedCapability: TAB_CAPABILITY,
+            requestedCapability: TAB_CAPABILITY,
+            localDeadline: browser.expiresAt,
+            deviceId: "",
           }
         : null;
-      const focus = learnerFocusView(res.data.learnerFocus);
+      const focus = learnerFocusView(browser);
+
+      const remote: RemoteFocusDevice[] = [];
+      for (const entry of res.data.devices ?? []) {
+        const view = learnerFocusView(entry.learnerFocus);
+        if (view) {
+          remote.push({
+            deviceId: entry.deviceId,
+            deviceName: entry.deviceName,
+            platform: entry.platform,
+            focus: view,
+          });
+        }
+      }
 
       if (focus && previous && previous !== focus.state) {
         const reason = focusStateChangeReason(focus);
@@ -101,7 +128,7 @@ export function useLearnerFocusRead(learnerId: string): LearnerFocusRead {
         });
       }
       previous = focus ? focus.state : null;
-      apply({ learnerId, session, focus, readFailed: false, loaded: true });
+      apply({ learnerId, session, focus, remote, readFailed: false, loaded: true });
     };
 
     const tick = () => {
@@ -110,9 +137,13 @@ export function useLearnerFocusRead(learnerId: string): LearnerFocusRead {
     void load();
     const interval = setInterval(tick, POLL_MS);
     document.addEventListener("visibilitychange", tick);
+    // A browser session just started/settled somewhere on this page: re-read
+    // now instead of letting the 60s cadence show it late.
+    const unsubscribeRefresh = subscribeLearnerFocusRefresh(() => void load());
     return () => {
       alive = false;
       clearInterval(interval);
+      unsubscribeRefresh();
       document.removeEventListener("visibilitychange", tick);
       // Whoever polls next owns the store; if nobody does, it is empty rather
       // than holding a state no reader is refreshing.

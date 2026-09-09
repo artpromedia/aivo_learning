@@ -428,6 +428,46 @@ def _joined_row(**overrides):
     return row
 
 
+def test_approved_stock_serves_without_a_ledger_row_but_keeps_every_other_serve_gate():
+    """An approved_stock binding has no model_scorecards row, by design.
+
+    Registration exempts this identity kind from the scorecard authority
+    because that ledger cross-checks TRAINING evidence, which does not exist
+    for an unmodified upstream checkpoint. Serve-time nonetheless demanded the
+    row unconditionally, so an approved_stock binding — the kind BOTH ADR 0024
+    pools use — could register at production and then never serve.
+    """
+    stock = dict.fromkeys(("sc_state", "sc_origin", "sc_artifact", "sc_model"), None)
+    stock.update(sc_version=None, sc_passed=None, sc_receipt=None)
+    row = _joined_row(identity_kind="approved_stock", **stock)
+    assert authority.traffic_binding_issues(row) == []
+
+    # Every gate registration says still applies to it, still applies.
+    assert "binding-not-traffic-stage" in authority.traffic_binding_issues(
+        {**row, "stage": "offline"}
+    )
+    assert "binding-receipt-unverified" in authority.traffic_binding_issues(
+        {**row, "receipt_status": "pending"}
+    )
+    assert "binding-scorecard-missing" in authority.traffic_binding_issues(
+        {**row, "scorecard": None}
+    )
+    assert "scorecard-origin-not-real" in authority.traffic_binding_issues(
+        {**row, "scorecard": {"scorecardId": "sc_1", "dataOrigin": "synthetic"}}
+    )
+
+
+@pytest.mark.parametrize("identity_kind", [None, "aivo_derivative", "unknown_kind"])
+def test_only_approved_stock_is_exempt_from_the_ledger_row(identity_kind):
+    """Anything that is not explicitly approved_stock keeps the ledger gate —
+    including a NULL/absent identity kind, which must fail safe to the
+    stricter derivative path rather than skipping the check."""
+    row = _joined_row(identity_kind=identity_kind, sc_state=None)
+    assert "scorecard-not-in-ledger" in authority.traffic_binding_issues(row)
+    absent = {k: v for k, v in _joined_row(sc_state=None).items() if k != "identity_kind"}
+    assert "scorecard-not-in-ledger" in authority.traffic_binding_issues(absent)
+
+
 def test_serve_time_verdict_accepts_only_a_pin_for_pin_identical_verified_row():
     assert authority.traffic_binding_issues(_joined_row()) == []
     # char(71) padding from the database is not drift.

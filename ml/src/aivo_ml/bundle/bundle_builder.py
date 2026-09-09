@@ -486,7 +486,13 @@ def _base_snapshot_ref(
     ref = {
         "snapshotId": doc.get("snapshotId"),
         "weightsDigest": doc.get("weightsDigest"),
-        "revision": doc.get("revision"),
+        # The canonical snapshot document emits `immutableRevision`
+        # (aivo_ml.acquisition.service, scripts/acquire_base_model.py) — the
+        # signed CC-29 approval carries that key and no `revision` at all, so
+        # reading `revision` alone refused EVERY adapter bundle built from a
+        # real approved base with `base-snapshot-missing-field:revision`.
+        # `revision` stays accepted for older hand-written documents.
+        "revision": doc.get("immutableRevision") or doc.get("revision"),
         "provider": doc.get("provider"),
         "modelRef": doc.get("modelRef") or doc.get("repo"),
         "approvalState": doc.get("approvalState"),

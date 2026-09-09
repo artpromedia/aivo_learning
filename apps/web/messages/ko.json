@@ -2992,8 +2992,12 @@
         "detail": {
           "tab": "AIVO가 이 탭을 내 활동에 붙잡아 둬요. 다른 것은 바뀌지 않아요.",
           "appPinned": "이 앱이 화면에 고정되어 계속 앞에 있어요. 다른 것은 바뀌지 않아요.",
-          "managedDevice": "어른이 이 기기를 집중용으로 설정해서, 내 활동에 머물러요."
-        }
+          "managedDevice": "어른이 이 기기를 집중용으로 설정해서, 내 활동에 머물러요.",
+          "app": "AIVO가 앱 안에서 활동을 앞에 유지해요. 기기의 다른 것은 바뀌지 않아요.",
+          "appsShielded": "집중하는 동안 어른이 고른 앱이 차단돼요. AIVO 자체는 고정되지 않고 기기도 잠기지 않아요."
+        },
+        "app": "집중 켜짐, AIVO 안에서만",
+        "appsShielded": "집중 켜짐, 일부 앱이 차단됨"
       },
       "state": {
         "engaged": "집중 켜짐",
@@ -3003,7 +3007,8 @@
         "recovery": "어른 필요",
         "quarantine": "잠시 쓸 수 없음",
         "offlineExpiry": "집중 곧 끝남",
-        "adultRelease": "어른이 끝냄"
+        "adultRelease": "어른이 끝냄",
+        "releaseRequested": "어른이 집중 종료를 요청했어요"
       },
       "card": {
         "break": {
@@ -3045,7 +3050,11 @@
         "adultCanRestart": "어른이 자기 AIVO 앱에서 집중을 다시 시작할 수 있어요.",
         "backToLesson": "내 수업으로 돌아가기",
         "goHome": "홈으로 가기",
-        "close": "닫기"
+        "close": "닫기",
+        "releaseRequested": {
+          "body": "집중이 안전하게 마무리되고 있어요. 작업은 저장 중이에요. 끝날 때까지 계속할 수 있어요.",
+          "title": "어른이 집중 종료를 요청했어요"
+        }
       },
       "reason": {
         "capability_not_verified": "이 기기가 집중을 유지할 수 있다고 확인해 주지 않았어요.",
@@ -5704,7 +5713,8 @@
           "deviceLocked": "기기가 AIVO에 잠김",
           "pinned": "AIVO에 고정됨 — 어른이 이 기기의 잠금 해제로 종료할 수 있습니다",
           "shields": "선택하신 앱을 차단 중",
-          "guardOnly": "Focus는 AIVO 자체를 보호합니다 — 이 기기의 다른 앱은 계속 열 수 있습니다"
+          "guardOnly": "Focus는 AIVO 자체를 보호합니다 — 이 기기의 다른 앱은 계속 열 수 있습니다",
+          "scheduledEnd": "종료 예정"
         },
         "timeLeft": "{minutes}분 남음",
         "meta": "{device} · {type} · {started} 시작",
@@ -5717,7 +5727,8 @@
           "quiz": "퀴즈",
           "baseline_assessment": "기초 평가",
           "assessment": "평가"
-        }
+        },
+        "pastDeadline": "종료 시간이 지났어요. 기기가 집중 종료를 확인하기를 기다리는 중이에요."
       },
       "release": {
         "railLabel": "해제 진행 상황",
@@ -5925,6 +5936,81 @@
         "identityRelease": "세션은 어른 본인의 로그인이나 1회용 복구 코드로 해제됩니다 — 공유 마스터 비밀번호는 없습니다.",
         "honestTiers": "모든 보호 라벨은 실제로 테스트된 기기 기능을 반영합니다. \"기기 잠김\"은 기기 스스로 잠금을 검증했을 때만 표시됩니다.",
         "noContentChange": "Focus는 튜터, 과목, 학습 시간 등 학습 플랜의 어떤 것도 절대 바꾸지 않습니다."
+      },
+      "deviceSetup": {
+        "title": "이 기기에서 집중 설정하기",
+        "subtitle": "어른의 집중 센터에 있는 코드를 입력해 이 기기를 연결하세요.",
+        "codeLabel": "설정 코드",
+        "codePlaceholder": "ABC123",
+        "codeContinue": "이 기기 연결하기",
+        "connecting": "연결 중…",
+        "error": {
+          "invalidCode": "그 코드는 맞지 않아요. 확인하고 다시 입력하세요.",
+          "denied": "이 코드는 사용할 수 없어요. 어른에게 새 코드를 받으세요.",
+          "offline": "AIVO에 연결할 수 없었어요.",
+          "retrySame": "연결 상태를 확인하고 같은 코드로 다시 시도하세요."
+        },
+        "waiting": {
+          "title": "{learner}의 기기가 맞나요?",
+          "titleNoName": "이 기기 확인하기",
+          "body": "어른이 자신의 기기에서 이 기기를 확인할 거예요. 확인되면 보호를 설정할 수 있어요.",
+          "continue": "계속"
+        },
+        "protection": {
+          "title": "집중 보호 테스트",
+          "bodyAndroid": "집중을 잠깐 켰다가 바로 꺼서, 잘 작동하는지 보여 드릴게요.",
+          "bodyAndroidManaged": "이 관리 기기를 잠깐 잠갔다가 풀어서, 집중이 잘 작동하는지 보여 드릴게요.",
+          "bodyIos": "AIVO에 권한을 주고, 수업 중 잠시 멈출 것을 고른 다음, 간단한 확인을 실행하세요.",
+          "continue": "계속",
+          "skip": "지금은 건너뛰기",
+          "testCta": "확인 실행",
+          "testAgainCta": "다시 확인",
+          "testing": "확인 중…",
+          "moduleAbsent": "이 기기는 AIVO 안에서 수업에 집중할 수 있어요. 전체 기기 보호에는 휴대폰이나 태블릿의 AIVO 앱이 필요해요.",
+          "pad": {
+            "title": "AIVO Pad: 보호 기능 내장",
+            "body": "이 기기는 관리되는 AIVO Pad예요. 집중 보호는 등록으로 설정되며 여기서 켤 것은 없어요."
+          },
+          "ios": {
+            "authorize": {
+              "title": "AIVO에 권한 주기",
+              "body": "iOS가 어른에게 AIVO가 수업 중 앱을 잠시 멈추도록 허용할지 물어요.",
+              "childCta": "허용 (보호자가 승인)",
+              "individualCta": "이 기기에서 허용",
+              "working": "iOS 응답 대기 중…",
+              "authorized": "권한이 허용되었어요 ✓",
+              "denied": "권한이 거부되었어요. 어른이 iOS 설정에서 허용할 수 있어요.",
+              "restricted": "이 기기는 스크린 타임이 제한되어 있어 AIVO가 여기서 차단을 설정할 수 없어요.",
+              "failed": "완료되지 않았어요. 다시 시도하세요."
+            },
+            "picker": {
+              "cta": "잠시 멈출 앱과 웹사이트 고르기",
+              "working": "여는 중…",
+              "counts": "앱 {apps}개 · 카테고리 {categories}개 · 웹사이트 {websites}개 일시 중지 중",
+              "none": "아직 고른 것이 없어요."
+            },
+            "testCta": "차단 확인 실행"
+          },
+          "result": {
+            "passed": "집중이 깔끔하게 켜졌다 꺼졌어요 ✓",
+            "iosPassed": "차단이 깔끔하게 켜졌다 꺼졌어요 ✓",
+            "cancelled": "지금은 아니에요. 집중이 켜지지 않았어요. 준비되면 확인을 실행할 수 있어요.",
+            "engageFailed": "이 기기에서 집중을 켤 수 없었어요. 그래도 AIVO 안에서는 수업에 집중할 수 있어요.",
+            "releaseFailed": "집중이 켜졌지만 깔끔하게 꺼지지 않았어요. 사용하기 전에 확인을 다시 실행하세요.",
+            "ios": {
+              "readback": "iOS가 차단이 켜졌다고 확인하지 않았어요. 다시 시도하세요.",
+              "schedule": "iOS가 안전 타이머를 예약하지 못했어요. 다시 시도하세요.",
+              "extension": "백그라운드 도우미의 응답을 확인할 수 없었어요. 다시 시도하세요.",
+              "clear": "차단이 켜졌지만 깔끔하게 꺼지지 않았어요. 사용하기 전에 다시 시도하세요.",
+              "unknown": "확인이 완료되지 않았어요. 다시 시도하세요."
+            }
+          }
+        },
+        "ready": {
+          "title": "이 기기가 준비되었어요",
+          "body": "집중이 설정되었어요. 수업 중에 AIVO가 이 기기를 과제에 집중하게 할 거예요.",
+          "done": "완료"
+        }
       }
     },
     "classwork": {
@@ -17907,7 +17993,8 @@
         "secureBold": "AIVO가 제공하는 보안 로그인.",
         "secureRest": " 회원님의 정보는 암호화되어 항상 보호됩니다.",
         "persistenceCleared": "이 기기에 저장된 로그인 정보를 재설정했어요. 계정은 안전해요. 다시 로그인해 주세요.",
-        "signingOut": "로그아웃 중…"
+        "signingOut": "로그아웃 중…",
+        "focusDeviceSetupLink": "학습자 기기 설정하기"
       },
       "specialNeeds": {
         "saveError": "해당 지원 시도를 저장할 수 없습니다.",
@@ -18063,7 +18150,9 @@
           "requestFailed": "삭제 요청을 제출하지 못했습니다.",
           "cancelFailed": "삭제 요청을 취소하지 못했습니다.",
           "openSettings": "설정에서 계정 삭제 요청"
-        }
+        },
+        "focusDeviceSetupTitle": "이 기기 설정하기",
+        "focusDeviceSetupSub": "이 기기를 학습자와 연결하고 집중 보호를 테스트하세요"
       },
       "play": {
         "quests": "퀘스트",

@@ -3684,9 +3684,11 @@
           "deviceLocked": "Device locked to AIVO",
           "pinned": "Pinned to AIVO — an adult can exit with this device's unlock",
           "shields": "Shielding the apps you chose",
-          "guardOnly": "Focus protects AIVO itself — other apps on this device stay open"
+          "guardOnly": "Focus protects AIVO itself — other apps on this device stay open",
+          "scheduledEnd": "Scheduled to end"
         },
         "timeLeft": "{minutes} min left",
+        "pastDeadline": "Past its end time — waiting for the device to confirm focus ended.",
         "meta": "{device} · {type} · started {started}",
         "unknownDevice": "Linked device",
         "degradedNote": "This session is running with reduced protection — the platform protection wasn't available, so the Focus Guard is protecting AIVO itself.",
@@ -3905,6 +3907,81 @@
         "identityRelease": "Sessions are released with an adult's own sign-in or a single-use recovery code — there is no shared master passcode.",
         "honestTiers": "Every protection label reflects a real, tested device capability. \"Device locked\" only appears when the device itself verified the lock.",
         "noContentChange": "Focus never changes tutors, subjects, learning minutes, or anything else in the learning plan."
+      },
+      "deviceSetup": {
+        "title": "Set up Focus on this device",
+        "subtitle": "Enter the code from the grown-up's Focus Center to connect this device.",
+        "codeLabel": "Setup code",
+        "codePlaceholder": "ABC123",
+        "codeContinue": "Connect this device",
+        "connecting": "Connecting…",
+        "error": {
+          "invalidCode": "That code didn't work. Check it and type it again.",
+          "denied": "This code can't be used. Ask the grown-up for a new one.",
+          "offline": "We couldn't reach AIVO.",
+          "retrySame": "Check your connection and try the same code again."
+        },
+        "waiting": {
+          "title": "Is this {learner}'s device?",
+          "titleNoName": "Confirm this device",
+          "body": "The grown-up will confirm this device on their own device. When they do, you're ready to set up protection.",
+          "continue": "Continue"
+        },
+        "protection": {
+          "title": "Test Focus protection",
+          "bodyAndroid": "We'll turn Focus on for a moment and turn it right back off, so you can see it works.",
+          "bodyAndroidManaged": "We'll lock this managed device for a moment and unlock it, so you can see Focus works.",
+          "bodyIos": "Give AIVO permission, choose what to pause during lessons, then run a quick check.",
+          "continue": "Continue",
+          "skip": "Skip for now",
+          "testCta": "Run the check",
+          "testAgainCta": "Run the check again",
+          "testing": "Checking…",
+          "moduleAbsent": "This device can keep the lesson in focus inside AIVO. Full device protection needs the AIVO app on a phone or tablet.",
+          "pad": {
+            "title": "AIVO Pad — protection built in",
+            "body": "This is a managed AIVO Pad. Its Focus protection is set by enrollment — there's nothing to turn on here."
+          },
+          "ios": {
+            "authorize": {
+              "title": "Give AIVO permission",
+              "body": "iOS asks a grown-up to allow AIVO to pause apps during lessons.",
+              "childCta": "Allow (a parent approves)",
+              "individualCta": "Allow on this device",
+              "working": "Waiting for iOS…",
+              "authorized": "Permission granted ✓",
+              "denied": "Permission was declined. A grown-up can allow it in iOS Settings.",
+              "restricted": "Screen Time is restricted on this device, so AIVO can't set up shielding here.",
+              "failed": "That didn't finish. Please try again."
+            },
+            "picker": {
+              "cta": "Choose apps & websites to pause",
+              "working": "Opening…",
+              "counts": "Pausing {apps} apps · {categories} categories · {websites} websites",
+              "none": "Nothing chosen yet."
+            },
+            "testCta": "Run the shield check"
+          },
+          "result": {
+            "passed": "Focus turned on and off cleanly ✓",
+            "iosPassed": "Shielding turned on and off cleanly ✓",
+            "cancelled": "Not now — Focus wasn't turned on. You can run the check when you're ready.",
+            "engageFailed": "Focus couldn't turn on on this device. It can still keep the lesson in focus inside AIVO.",
+            "releaseFailed": "Focus turned on but wouldn't turn back off cleanly. Please run the check again before using it.",
+            "ios": {
+              "readback": "iOS didn't confirm the shield turned on. Please try again.",
+              "schedule": "iOS wouldn't schedule the safety timer. Please try again.",
+              "extension": "We couldn't confirm the background helper responded. Please try again.",
+              "clear": "The shield turned on but wouldn't turn back off cleanly. Please try again before using it.",
+              "unknown": "The check didn't finish. Please try again."
+            }
+          }
+        },
+        "ready": {
+          "title": "This device is ready",
+          "body": "Focus is set up. During lessons, AIVO will keep this device on task.",
+          "done": "Done"
+        }
       }
     },
     "classwork": {
@@ -5851,11 +5928,15 @@
       "emergency": "Get help now",
       "scope": {
         "tab": "Focus on, this tab only",
+        "app": "Focus on, inside AIVO only",
         "appPinned": "Focus on, this app is pinned",
+        "appsShielded": "Focus on, some apps are shielded",
         "managedDevice": "Focus on, this device is set up for focus",
         "detail": {
           "tab": "AIVO keeps this tab on your activity. Nothing else is changed.",
+          "app": "AIVO keeps your activity in front inside the app. Nothing else on the device is changed.",
           "appPinned": "This app is pinned to the screen, so it stays in front. Nothing else is changed.",
+          "appsShielded": "Apps a grown-up chose are shielded while you focus. AIVO itself is not pinned, and the device is not locked.",
           "managedDevice": "An adult set this device up for focus, so it stays on your activity."
         }
       },
@@ -5867,6 +5948,7 @@
         "recovery": "Adult needed",
         "quarantine": "Quarantined",
         "offlineExpiry": "Focus expiring",
+        "releaseRequested": "A grown-up asked to end focus",
         "adultRelease": "Adult release"
       },
       "card": {
@@ -5893,6 +5975,10 @@
         "offlineExpiry": {
           "title": "Focus finished at its end time",
           "body": "This device could not check in, so focus ended when it was set to end. No extra time was added."
+        },
+        "releaseRequested": {
+          "title": "A grown-up asked to end focus",
+          "body": "Focus is finishing up safely. Your work is being saved. You can keep going until it's done."
         },
         "adultRelease": {
           "title": "An adult ended this focus session",
@@ -18798,7 +18884,8 @@
         "secureBold": "Secure sign-in powered by AIVO.",
         "secureRest": " Your information is encrypted and always protected.",
         "persistenceCleared": "We reset your saved sign-in on this device. Your account is safe — sign in again.",
-        "signingOut": "Signing out…"
+        "signingOut": "Signing out…",
+        "focusDeviceSetupLink": "Set up a learner's device"
       },
       "specialNeeds": {
         "saveError": "Could not save that support attempt.",
@@ -18954,7 +19041,9 @@
           "requestFailed": "Couldn't submit the deletion request.",
           "cancelFailed": "Couldn't cancel the deletion request.",
           "openSettings": "Request account deletion in Settings"
-        }
+        },
+        "focusDeviceSetupTitle": "Set up this device",
+        "focusDeviceSetupSub": "Pair this device to a learner and test its Focus protection"
       },
       "play": {
         "quests": "Quests",

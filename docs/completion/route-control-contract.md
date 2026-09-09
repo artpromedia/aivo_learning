@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 324 | 258 | 635 |
+| apps/web | 324 | 261 | 638 |
 | apps/platform-admin | 56 | 14 | 471 |
 | apps/help-center | 14 | 10 | 70 |
-| apps/mobile | 84 (84 registered) | — | 305 |
-| **Repo** | **394 + 84 screens** | **282** | **1481** |
+| apps/mobile | 85 (85 registered) | — | 305 |
+| **Repo** | **394 + 85 screens** | **285** | **1484** |
 
 ## apps/web
 
@@ -167,7 +167,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/learner/settings` | learner | — |
 | `/learner/setup` | learner | getLearner (service → services/family-svc) |
 | `/learner/special-needs` | learner | getSlpDetail (next-local → web-bff)<br>getSpecialNeeds (next-local → web-bff)<br>recordSpecialNeeds (next-local → web-bff) |
-| `/learner/stage/[tutorId]` | learner | autosaveScratchPad (service → services/learning-svc)<br>createScratchPadSession (service → services/learning-svc)<br>getLearner (service → services/family-svc)<br>getLearnerActiveFocusSession (next-local → web-bff)<br>getLessonStageSession (service → services/learning-svc)<br>submitScratchPad (service → services/learning-svc)<br>tutorTurn (next-local → web-bff) |
+| `/learner/stage/[tutorId]` | learner | autosaveScratchPad (service → services/learning-svc)<br>createScratchPadSession (service → services/learning-svc)<br>getLearner (service → services/family-svc)<br>getLearnerActiveFocusSession (next-local → web-bff)<br>getLessonStageSession (service → services/learning-svc)<br>reconcileBrowserFocusSession (next-local → web-bff)<br>settleBrowserFocusSession (next-local → web-bff)<br>startBrowserFocusSession (next-local → web-bff)<br>submitScratchPad (service → services/learning-svc)<br>tutorTurn (next-local → web-bff) |
 | `/learner/stages` | learner | getLearner (service → services/family-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc) |
 | `/learner/stages/[tutorId]` | learner | getLearner (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc)<br>requestParentUpgrade (service → services/billing-svc) |
 | `/learner/surfaces` | learner | autosaveScratchPad (service → services/learning-svc)<br>captureSurface (service → services/learning-svc)<br>createScratchPadSession (service → services/learning-svc)<br>getLearnerSurfaces (service → services/learning-svc)<br>submitScratchPad (service → services/learning-svc) |
@@ -479,6 +479,7 @@ this contract — drift means an unreviewed surface shipped.
 | ClerkAuth | yes | — |
 | Complete | yes | awardXp (service → services/engagement-svc) |
 | EditLearner | yes | getLearner (service → services/family-svc)<br>updateLearner (service → services/identity-svc) |
+| FocusDeviceSetup | yes | — |
 | Gradebook | yes | getMasteryMap (service → services/family-svc)<br>listLessonRuns (service → services/family-svc) |
 | GuardianProgress | yes | getMasteryMap (service → services/family-svc) |
 | Homework | yes | getLearner (service → services/family-svc)<br>getLearnerEngagement (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc)<br>requestParentUpgrade (service → services/billing-svc)<br>uploadHomework (service → services/tutor-svc) |

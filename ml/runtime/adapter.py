@@ -18,7 +18,15 @@ What the adapter does:
   * clamps ``max_tokens`` to the runtime's Aivo ceiling, so a caller can
     never ask a Pod for an unbounded generation;
   * normalizes the vLLM response into the shape the gateway attributes,
-    carrying usage for cost accounting and NEVER echoing the prompt.
+    carrying usage for cost accounting and NEVER echoing the prompt;
+  * (ADR 0024) selects the pool's thinking mode per request — a mode the
+    pool does not allow is refused, never silently downgraded — and DROPS
+    every private-reasoning artefact (``reasoning_content``, ``<think>``
+    blocks) before the result leaves the runtime layer: private reasoning
+    never reaches a client, a log line or an analytics record;
+  * (ADR 0024) carries bounded inline images to the multimodal pools as
+    OpenAI content parts — data URLs of an allowlisted image type only,
+    never a remote reference the runtime would have to fetch.
 
 Stdlib + httpx (already a model-serving dependency).
 """
@@ -36,11 +44,39 @@ KNOWN_REQUEST_FIELDS: tuple[str, ...] = (
     "messages",
     "prompt",
     "maxOutputTokens",
+    # The gateway's injected output cap (admission.bounded_forward_body).
+    "maxNewTokens",
     "temperature",
     "topP",
     "stop",
     "responseSchema",
     "images",
+    # ADR 0024: {"thinking": "non_thinking" | "thinking"} — per-request mode
+    # selection within the pool's allowed set. Nothing else in the block is
+    # forwarded.
+    "runtimeOptions",
+)
+
+#: ADR 0024 — thinking modes (twin of ml/model-registry servingProfile.thinkingModes).
+THINKING_MODES: tuple[str, ...] = ("non_thinking", "thinking")
+
+#: Inline image references a multimodal pool accepts: a data URL of an
+#: allowlisted raster type. A remote URL is refused — the runtime has no
+#: egress, and a fetchable reference is an SSRF/exfiltration primitive.
+IMAGE_DATA_URL_RE = re.compile(r"^data:image/(?:png|jpeg|webp);base64,([A-Za-z0-9+/=\s]+)$")
+
+#: Private-reasoning artefacts. A terminated block is removed wherever it
+#: sits; an UNTERMINATED block (the generation budget ran out mid-thought)
+#: hides everything from the opening tag onward — a half-thought is still
+#: private reasoning. Case-insensitive; a stray closing tag is dropped too.
+_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+_THINK_OPEN_RE = re.compile(r"<think>.*\Z", re.DOTALL | re.IGNORECASE)
+_THINK_STRAY_CLOSE_RE = re.compile(r"</think>", re.IGNORECASE)
+
+#: Response keys a reasoning-capable runtime uses for private reasoning.
+#: Their VALUES are never read; their presence only sets the redaction flag.
+REASONING_RESPONSE_KEYS: frozenset[str] = frozenset(
+    {"reasoning_content", "reasoning", "thinking", "thought", "thoughts"}
 )
 
 #: Identity-shaped keys that must never reach the runtime. Anchored on
@@ -76,8 +112,91 @@ class RuntimeBounds:
     max_output_tokens: int = 1024
     max_input_chars: int = 60000
     max_images: int = 4
+    #: Decoded size ceiling per inline image (the gateway's admission bound
+    #: is the first line; this is the runtime's own, never looser).
+    max_image_bytes: int = 4 * 1024 * 1024
     default_temperature: float = 0.2
     default_top_p: float = 0.9
+    #: ADR 0024 — the thinking modes THIS pool may run and its default. A
+    #: request for a mode outside the set is refused (fail closed), never
+    #: silently downgraded to a cheaper mode.
+    thinking_modes: tuple[str, ...] = ("non_thinking",)
+    default_thinking_mode: str = "non_thinking"
+
+
+def strip_private_reasoning(text: str) -> tuple[str, bool]:
+    """Remove every private-reasoning artefact from model text.
+
+    Returns ``(visible_text, redacted)``. The redaction flag is the ONLY
+    trace that reasoning existed — the reasoning itself is discarded here
+    and is never carried in a result, a log line or a metric."""
+    if not text:
+        return "", False
+    cleaned, terminated = _THINK_BLOCK_RE.subn("", text)
+    cleaned, unterminated = _THINK_OPEN_RE.subn("", cleaned)
+    cleaned, stray = _THINK_STRAY_CLOSE_RE.subn("", cleaned)
+    redacted = (terminated + unterminated + stray) > 0
+    return (cleaned.strip() if redacted else cleaned), redacted
+
+
+def resolve_thinking_mode(body: dict[str, Any], bounds: RuntimeBounds) -> str:
+    """The thinking mode for one request: the caller's ask when the pool
+    allows it, else the pool default when nothing was asked. An ask the pool
+    does not allow is refused — a caller that needs private reasoning must be
+    routed to a pool that has it, not quietly served without it."""
+    options = body.get("runtimeOptions")
+    requested = options.get("thinking") if isinstance(options, dict) else None
+    if requested is None:
+        mode = bounds.default_thinking_mode
+    elif requested not in THINKING_MODES:
+        raise AdapterRefused([f"thinking-mode-unknown:{requested!r}"])
+    else:
+        mode = str(requested)
+    if mode not in bounds.thinking_modes:
+        raise AdapterRefused([f"thinking-mode-not-allowed:{mode}"])
+    return mode
+
+
+def _image_part(item: Any, bounds: RuntimeBounds, index: int) -> dict[str, Any]:
+    """One bounded inline image as an OpenAI content part."""
+    if isinstance(item, dict):
+        data_url = item.get("dataUrl")
+        if data_url is None and item.get("base64") and item.get("mimeType"):
+            data_url = f"data:{item['mimeType']};base64,{item['base64']}"
+    else:
+        data_url = item
+    if not isinstance(data_url, str):
+        raise AdapterRefused([f"image-not-inline:{index}"])
+    match = IMAGE_DATA_URL_RE.match(data_url.strip())
+    if match is None:
+        raise AdapterRefused([f"image-type-or-reference-refused:{index}"])
+    payload = re.sub(r"\s+", "", match.group(1))
+    decoded = (len(payload) * 3) // 4 - payload.count("=", -2)
+    if decoded > bounds.max_image_bytes:
+        raise AdapterRefused([f"image-too-large:{index}:{decoded}>{bounds.max_image_bytes}"])
+    return {"type": "image_url", "image_url": {"url": data_url.strip()}}
+
+
+def _messages_with_images(
+    messages: list[dict[str, Any]] | None,
+    prompt: Any,
+    images: list[Any],
+    bounds: RuntimeBounds,
+) -> list[dict[str, Any]]:
+    """Attach the images to the LAST user turn (or build one from ``prompt``)."""
+    parts = [_image_part(item, bounds, i) for i, item in enumerate(images)]
+    if not messages:
+        return [{"role": "user", "content": [{"type": "text", "text": str(prompt or "")}, *parts]}]
+    rebuilt = [dict(m) for m in messages]
+    for message in reversed(rebuilt):
+        if message.get("role") == "user":
+            content = message.get("content")
+            if isinstance(content, list):
+                message["content"] = [*content, *parts]
+            else:
+                message["content"] = [{"type": "text", "text": str(content or "")}, *parts]
+            return rebuilt
+    raise AdapterRefused(["images-without-a-user-turn"])
 
 
 # ── CC-35: version attribution on EVERY response ─────────────────────────
@@ -216,10 +335,18 @@ def build_runtime_payload(
         reasons.append(f"too-many-images:{len(images)}>{bounds.max_images}")
 
     requested = body.get("maxOutputTokens")
-    if requested is not None and (not isinstance(requested, int) or requested <= 0):
+    if requested is None:
+        requested = body.get("maxNewTokens")
+    if requested is not None and (
+        isinstance(requested, bool) or not isinstance(requested, int) or requested <= 0
+    ):
         reasons.append("invalid-maxOutputTokens")
     if reasons:
         raise AdapterRefused(reasons)
+
+    # ADR 0024: the thinking mode is resolved BEFORE any runtime call; a
+    # disallowed ask is a refusal, not a downgrade.
+    thinking_mode = resolve_thinking_mode(body, bounds)
 
     # Clamp: the runtime ceiling always wins over the caller's ask.
     max_tokens = min(int(requested or bounds.max_output_tokens), bounds.max_output_tokens)
@@ -241,12 +368,21 @@ def build_runtime_payload(
             "json_schema": {"name": "aivo_response", "schema": body["responseSchema"]},
         }
 
-    if messages:
+    if images and isinstance(images, list):
+        endpoint = "/v1/chat/completions"
+        payload["messages"] = _messages_with_images(messages, prompt, images, bounds)
+    elif messages:
         endpoint = "/v1/chat/completions"
         payload["messages"] = messages
     else:
         endpoint = "/v1/completions"
         payload["prompt"] = prompt
+
+    if endpoint == "/v1/chat/completions" and bounds.thinking_modes != ("non_thinking",):
+        # The pool runs a thinking-capable template: state the mode
+        # explicitly on EVERY chat call so a template default can never
+        # silently switch the pool into (or out of) private reasoning.
+        payload["chat_template_kwargs"] = {"enable_thinking": thinking_mode == "thinking"}
 
     assert_no_identity_leak(payload)
     return endpoint, payload
@@ -263,25 +399,58 @@ def normalize_runtime_response(
     choices = raw.get("choices") or []
     first = choices[0] if choices else {}
     text = ""
+    reasoning_present = False
     if isinstance(first, dict):
         message = first.get("message")
         if isinstance(message, dict):
             text = str(message.get("content") or "")
+            # ADR 0024: the runtime's separated private reasoning is DROPPED
+            # here — its presence is recorded as a flag, its content never is.
+            reasoning_present = any(message.get(key) for key in REASONING_RESPONSE_KEYS)
         elif first.get("text") is not None:
             text = str(first.get("text"))
+    text, redacted = strip_private_reasoning(text)
     usage = raw.get("usage") or {}
+    details = usage.get("completion_tokens_details") or {}
+    reasoning_tokens = details.get("reasoning_tokens") if isinstance(details, dict) else 0
     result: dict[str, Any] = {
         "text": text,
         "finishReason": (first or {}).get("finish_reason"),
+        "reasoningRedacted": bool(redacted or reasoning_present),
         "usage": {
             "inputTokens": int(usage.get("prompt_tokens") or 0),
             "outputTokens": int(usage.get("completion_tokens") or 0),
             "totalTokens": int(usage.get("total_tokens") or 0),
+            # A COUNT only: how much of the output budget was private reasoning.
+            "reasoningTokens": int(reasoning_tokens or 0),
         },
     }
+    assert_no_private_reasoning(result)
     if attribution is not None:
         return attribute_response(result, attribution, routing_receipt_id)
     return result
+
+
+def assert_no_private_reasoning(result: dict[str, Any]) -> None:
+    """Structural guard on a result about to leave the runtime layer: no
+    reasoning-shaped KEY and no ``<think>`` tag anywhere in it."""
+    offenders: list[str] = []
+
+    def walk(node: Any, path: str) -> None:
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if str(key) in REASONING_RESPONSE_KEYS:
+                    offenders.append(f"{path}.{key}")
+                walk(value, f"{path}.{key}")
+        elif isinstance(node, list):
+            for i, value in enumerate(node):
+                walk(value, f"{path}[{i}]")
+        elif isinstance(node, str) and ("<think>" in node.lower() or "</think>" in node.lower()):
+            offenders.append(path)
+
+    walk(result, "$")
+    if offenders:
+        raise AdapterRefused([f"private-reasoning-would-leak:{o}" for o in sorted(set(offenders))])
 
 
 async def invoke_runtime(

@@ -16,6 +16,15 @@ object LockStateBridge {
   @Volatile
   var listener: (() -> Unit)? = null
 
+  /**
+   * Deadline-expiry hand-off from FocusExpiryReceiver to the live module
+   * (which owns the Activity needed to stopLockTask and the JS event
+   * channel). Null while no module instance is alive — the receiver then
+   * reconciles the persisted state standalone instead.
+   */
+  @Volatile
+  var expiryListener: (() -> Unit)? = null
+
   fun notifyChanged() {
     listener?.invoke()
   }

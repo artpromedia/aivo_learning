@@ -150,7 +150,13 @@ function ActiveSessionRow({
   // its rails are exactly what the adult needs; its header says "needs an
   // adult", never a countdown for a session that already ended.
   const strandedRow = session.state === "settled" && session.recoveryRequired === true;
-  const claimKey = tierClaimKey(session.verifiedCapability);
+  // Audit F11: past the local deadline this snapshot has EXPIRED locally and
+  // only the device can say what actually happened — the row must not keep
+  // its lock headline or a dead countdown. Lazy expiry means the server
+  // agrees on its next read; until then, the honest word is "scheduled to
+  // end", not "locked for 0 more minutes".
+  const pastDeadline = !strandedRow && session.state === "active" && deadline <= now;
+  const claimKey = pastDeadline ? "claim.scheduledEnd" : tierClaimKey(session.verifiedCapability);
   const mayClaimLock = claimKey === "claim.deviceLocked";
   const degraded =
     session.verifiedCapability !== null &&
@@ -165,17 +171,25 @@ function ActiveSessionRow({
     <div className="rounded-xl border border-default p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          {mayClaimLock ? (
+          {pastDeadline ? (
+            <Timer className="size-4 text-amber-600" aria-hidden />
+          ) : mayClaimLock ? (
             <Lock className="size-4 text-emerald-600" aria-hidden />
           ) : (
             <Shield className="size-4 text-sky-600" aria-hidden />
           )}
           <span className="text-sm font-extrabold text-ink">{t(claimKey)}</span>
-          <span className="rounded-pill bg-surface px-2 py-0.5 text-[11px] font-extrabold text-muted-strong">{tierLabel}</span>
+          {!pastDeadline && (
+            <span className="rounded-pill bg-surface px-2 py-0.5 text-[11px] font-extrabold text-muted-strong">{tierLabel}</span>
+          )}
         </div>
         {strandedRow ? (
           <span role="status" className="inline-flex items-center gap-1.5 rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-800">
             <Timer className="size-3.5" aria-hidden /> {tAll("parent.focus.history.outcome.recovery")}
+          </span>
+        ) : pastDeadline ? (
+          <span role="status" className="inline-flex items-center gap-1.5 rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-800">
+            <Timer className="size-3.5" aria-hidden /> {t("pastDeadline")}
           </span>
         ) : (
           <span role="status" className="inline-flex items-center gap-1.5 rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">

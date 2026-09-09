@@ -28,6 +28,8 @@
 #       [--base-sha <audited base SHA>]   # defaults to git HEAD; the summary records both
 #       [--repo-tests-only truth-gate,pytest,ruff,mypy] [--repo-tests-skip-reason "<why the rest were not run>"]
 #       [--billing-export <runpod-billing-export.json>]   # §10: the operator's billing export for the Pod's lifetime
+#       [--egress-posture <signed-record.json>]   # §9c: the SIGNED operator egress-posture record (kept OUTSIDE the repo;
+#                                                 # the committed infra/k8s/model-serving/egress-posture.json stays unaccepted)
 #
 # Exit: 0 PASS · 1 FAIL (halted) · 2 BLOCKED_REAL_ENV · 3 HOLD · 4 refused.
 # =============================================================================
@@ -62,6 +64,7 @@ DRY_RUN_ARGS=()
 REPO_TESTS_ONLY=""
 REPO_TESTS_SKIP_REASON=""
 BILLING_EXPORT=""
+EGRESS_POSTURE=""
 PY="${PYTHON:-python3}"
 
 while [ $# -gt 0 ]; do
@@ -82,7 +85,8 @@ while [ $# -gt 0 ]; do
     --repo-tests-only) REPO_TESTS_ONLY="$2"; shift 2 ;;
     --repo-tests-skip-reason) REPO_TESTS_SKIP_REASON="$2"; shift 2 ;;
     --billing-export) BILLING_EXPORT="$2"; shift 2 ;;
-    -h|--help) sed -n '2,31p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    --egress-posture) EGRESS_POSTURE="$2"; shift 2 ;;
+    -h|--help) sed -n '2,33p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) printf 'unknown argument: %s\n' "$1" >&2; exit 4 ;;
   esac
 done
@@ -202,8 +206,11 @@ run_step recovery "${PY}" "${STEPS_DIR}/qualification_steps.py" recovery \
   --evidence-dir "${OUT}" --checkpoint-dir "${CHECKPOINT_DIR}" --out "${OUT}/recovery-test.json" --host-role "${HOST_ROLE}"
 
 # §9 security / identity + §10 cost -------------------------------------------
-run_step security "${PY}" "${STEPS_DIR}/qualification_steps.py" security \
-  --config "${CONFIG}" --evidence-dir "${OUT}" --out "${OUT}/security-identity-checks.json" --host-role "${HOST_ROLE}"
+SECURITY_ARGS=(--config "${CONFIG}" --evidence-dir "${OUT}" --out "${OUT}/security-identity-checks.json" --host-role "${HOST_ROLE}")
+# The SIGNED operator egress-posture record lives OUTSIDE the repository
+# (the committed record stays the unaccepted skeleton); pass it here.
+if [ -n "${EGRESS_POSTURE}" ]; then SECURITY_ARGS+=(--egress-posture "${EGRESS_POSTURE}"); fi
+run_step security "${PY}" "${STEPS_DIR}/qualification_steps.py" security "${SECURITY_ARGS[@]}"
 COST_ARGS=(cost --config "${CONFIG}" --evidence-dir "${OUT}" --out "${OUT}/cost-lifecycle-evidence.json" --host-role "${HOST_ROLE}")
 if [ -n "${BILLING_EXPORT}" ]; then COST_ARGS+=(--billing-export "${BILLING_EXPORT}"); fi
 run_step cost "${PY}" "${STEPS_DIR}/qualification_steps.py" "${COST_ARGS[@]}"

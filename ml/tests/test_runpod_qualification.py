@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -80,6 +81,7 @@ from aivo_runpod.redact import (  # noqa: E402
 )
 from aivo_runpod.storage import (  # noqa: E402
     PROBE_FILENAME,
+    PROBE_STATE_FILENAME,
     LocalDirArtifactStore,
     S3ArtifactStore,
     StorageRefused,
@@ -573,11 +575,13 @@ def test_interruptible_capacity_and_nonportable_checkpoint_storage_are_refused()
 
 
 def _templates():
-    return sorted(DEPLOYMENTS_DIR.glob("*.json"))
+    # Mirrors deploy.py's discovery: every committed template, including
+    # deployments/dual-model/ (ADR 0024 pools) and deployments/benchmarks/.
+    return sorted(DEPLOYMENTS_DIR.rglob("*.json"))
 
 
 def test_templates_are_refused_only_for_their_deliberately_null_digests():
-    assert len(_templates()) == 3
+    assert len(_templates()) == 10
     for path in _templates():
         config = load_config_file(path)
         issues = config.validate()
@@ -1275,13 +1279,48 @@ def test_restart_verification_needs_a_real_restart(tmp_path, monkeypatch):
     import aivo_runpod.storage as storage_mod
 
     monkeypatch.setattr(storage_mod, "read_boot_id", lambda: "boot-1")
+    monkeypatch.setattr(storage_mod, "read_pid1_start", lambda: "1000")
+    monkeypatch.setattr(storage_mod, "read_container_hostname", lambda: "host-a")
     write_probe_object(tmp_path / "ckpt", size_bytes=1024)
     assert restart_verification(tmp_path / "ckpt")["outcome"] == "HOLD"
+    # A host-pinned container stop/start: SAME boot id, new PID 1 + hostname.
+    monkeypatch.setattr(storage_mod, "read_pid1_start", lambda: "2000")
+    monkeypatch.setattr(storage_mod, "read_container_hostname", lambda: "host-b")
+    report = restart_verification(tmp_path / "ckpt")
+    assert report["outcome"] == "PASS"
+    assert report["instanceChanged"] is True and report["bootIdChanged"] is False
+    # A host reboot alone still counts.
+    monkeypatch.setattr(storage_mod, "read_pid1_start", lambda: "1000")
+    monkeypatch.setattr(storage_mod, "read_container_hostname", lambda: "host-a")
     monkeypatch.setattr(storage_mod, "read_boot_id", lambda: "boot-2")
     assert restart_verification(tmp_path / "ckpt")["outcome"] == "PASS"
     (tmp_path / "ckpt" / PROBE_FILENAME).write_bytes(b"corrupt")
     assert restart_verification(tmp_path / "ckpt")["outcome"] == "FAIL"
     assert restart_verification(tmp_path / "nowhere")["outcome"] == "FAIL"
+
+
+def test_restart_verification_legacy_state_without_instance_id_holds(tmp_path, monkeypatch):
+    import aivo_runpod.storage as storage_mod
+
+    monkeypatch.setattr(storage_mod, "read_boot_id", lambda: "boot-1")
+    write_probe_object(tmp_path / "ckpt", size_bytes=1024)
+    state_path = tmp_path / "ckpt" / PROBE_STATE_FILENAME
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    del state["instanceIdSha256"]
+    state_path.write_text(json.dumps(state), encoding="utf-8")
+    # Same boot id + no recorded instance: a fingerprint-algorithm change must
+    # never masquerade as a restart.
+    monkeypatch.setattr(storage_mod, "read_pid1_start", lambda: "9999")
+    report = restart_verification(tmp_path / "ckpt")
+    assert report["outcome"] == "HOLD" and "predates instance fingerprinting" in report["detail"]
+
+
+def test_moosefs_fuse_mounts_classify_as_network_volume():
+    assert probe_mod.classify_mount_source("fuse", "mfs#us-ks-2.example:9421") == "network-volume"
+    assert probe_mod.classify_mount_source("fuse.mfs", "mfs#h:9421") == "network-volume"
+    assert probe_mod.classify_mount_source("mfs", "anything") == "network-volume"
+    assert probe_mod.classify_mount_source("fuse", "portal") == "unknown"
+    assert probe_mod.classify_mount_source("overlay", "overlay") == "container-disk"
 
 
 def test_s3_store_without_credentials_is_blocked_real_env(tmp_path, monkeypatch):
@@ -1303,6 +1342,41 @@ def test_s3_store_without_credentials_is_blocked_real_env(tmp_path, monkeypatch)
 
     with pytest.raises(ObjectStoreUnavailable, match="principal-has-no-object-store-credential"):
         S3ArtifactStore("b", principal="aivo-receipt-signing").exists(key)
+
+
+def test_provider_rejection_is_a_refusal_receipt_never_a_traceback(tmp_path, monkeypatch):
+    """A revoked/expired key must FAIL with a receipt (drill 2026-09-09: the
+    provider's SignatureDoesNotMatch escaped as an S3UploadFailedError
+    traceback); an unreachable endpoint stays BLOCKED_REAL_ENV."""
+    from aivo_runpod.cache_sync import ObjectStoreUnavailable
+
+    rejected = type("S3UploadFailedError", (Exception,), {})("signature does not match")
+    err = S3ArtifactStore._provider_error(rejected, "put", "checkpoints/x")
+    assert isinstance(err, StorageRefused) and "provider-refused:put" in str(err)
+    unreachable = type("EndpointConnectionError", (Exception,), {})("no route")
+    assert isinstance(
+        S3ArtifactStore._provider_error(unreachable, "get", "k"), ObjectStoreUnavailable
+    )
+    # end-to-end: a rejecting client yields a FAIL round-trip record
+    for name in ("AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY", "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY"):
+        monkeypatch.setenv(name, "revoked-drill-value")
+    probe = write_probe_object(tmp_path / "ckpt", size_bytes=1024)
+    key = f"checkpoints/camp/run/step-0/{probe['sha256']}/{PROBE_FILENAME}"
+
+    class _RejectingClient:
+        def head_object(self, **_):
+            raise rejected
+
+        def upload_file(self, *_, **__):
+            raise rejected
+
+    store = S3ArtifactStore("aivo-model-artifacts")
+    monkeypatch.setattr(S3ArtifactStore, "_client", lambda self: _RejectingClient())
+    record = round_trip(
+        store, key, probe_object_path(tmp_path / "ckpt", probe), tmp_path / "clean"
+    )
+    assert record["outcome"] == "FAIL"
+    assert any("provider-refused:put" in issue for issue in record["issues"])
 
 
 def test_storage_cli_phases_and_host_role_rule(tmp_path):
@@ -1345,6 +1419,15 @@ def test_storage_cli_phases_and_host_role_rule(tmp_path):
     assert (
         doc["phases"]["write"]["object"] == PROBE_FILENAME and "path" not in doc["phases"]["write"]
     )
+    # post-restart re-proves the §9e sections in the SAME record it rewrites
+    assert (
+        storage_persistence_test.main(["--phase", "post-restart", *args, "--host-role", "pod"])
+        == 3
+    )
+    doc = json.loads(out.read_text())
+    assert set(doc["phaseStatuses"]) == {"post-restart", "self-test", "round-trip"}
+    assert doc["phaseStatuses"]["self-test"] == "PASS"
+    assert doc["phaseStatuses"]["round-trip"] == "PASS"
     assert evidence_path("/workspace/checkpoints", "pod") == "/workspace/checkpoints"
     assert evidence_path("/workspace/checkpoints", "local-rehearsal") == "<checkpoint-dir>"
     assert evidence_path("/workspaces/x", "pod") == "<checkpoint-dir>"
@@ -2066,8 +2149,18 @@ def test_proc_net_tcp_parsing_classifies_scope_and_never_records_an_address():
     assert "10.0.0.5" not in json.dumps(v4 + v6)
 
 
-def _reads(tcp=PROC_TCP_CLEAN, tcp6="", history=None):
-    files = {"/proc/net/tcp": tcp, "/proc/net/tcp6": tcp6}
+#: /proc/self/status of a capability-less Pod (what the qualification Pod
+#: measured) and of a process holding CAP_NET_ADMIN (bit 12).
+CAP_EFF_NONE = (
+    "Name:\tpython3\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\n"
+    "CapEff:\t0000000000000000\nCapBnd:\t0000000000000000\n"
+)
+CAP_EFF_NET_ADMIN = CAP_EFF_NONE.replace("CapEff:\t0000000000000000", "CapEff:\t0000000000001000")
+OFFLINE_ENV = {"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
+
+
+def _reads(tcp=PROC_TCP_CLEAN, tcp6="", history=None, status=CAP_EFF_NONE):
+    files = {"/proc/net/tcp": tcp, "/proc/net/tcp6": tcp6, "/proc/self/status": status}
     if history is not None:
         files["/home/aivo/.bash_history"] = history
     return lambda path: files.get(path, "")
@@ -2079,6 +2172,53 @@ def _denied(host, port, timeout_s, environ):
 
 def _reached(host, port, timeout_s, environ):
     return "reached", "tcp-connect-succeeded"
+
+
+def _userns_unavailable():
+    return "unavailable", "unshare:EPERM"
+
+
+def _userns_available():
+    return "available", "unshare-user-net-succeeded"
+
+
+def _pod_keyring():
+    from aivo_ml.receipts import SigningKeyring
+
+    env = _pod_env()
+    return SigningKeyring(
+        keys={1: env["AIVO_TRAINING_RECEIPT_KEY_V1"], 2: env["AIVO_TRAINING_RECEIPT_KEY_V2"]},
+        active_version=2,
+    )
+
+
+def _posture(**overrides):
+    """The committed (unaccepted) egress-posture skeleton, with overrides."""
+    record = json.loads((REPO_ROOT / "infra/k8s/model-serving/egress-posture.json").read_text())
+    record.update(overrides)
+    return record
+
+
+def _accepted_posture(signed=True, keyring=None, record=None, **acceptance):
+    """The skeleton accepted by a synthetic program owner and signed with
+    the Pod's own keyring (V2 active) unless another keyring is given."""
+    from aivo_ml.acquisition.receipts import sign_document
+
+    doc = _posture(**(record or {}))
+    doc["acceptance"] = {
+        "acceptedAtUtc": "2026-09-08T21:00:00Z",
+        "acceptedBy": "synthetic program owner",
+        "role": "program-owner",
+        "reviewByUtc": "2027-03-08T00:00:00Z",
+        "rationale": "synthetic acceptance for the unit test",
+        **acceptance,
+    }
+    if signed:
+        body = {k: v for k, v in doc.items() if k != "signature"}
+        doc["signature"] = sign_document(
+            body, "infra.runpod.egress-posture", keyring or _pod_keyring()
+        )
+    return doc
 
 
 def _storage_record(round_trip="PASS", **overrides):
@@ -2121,18 +2261,36 @@ def _policy_with_drill(**overrides):
     return policy
 
 
+def _policy_without_drill():
+    """The committed policy with the drill record REMOVED.
+
+    The §9f gate holds when ``rotationAndRevocation.tested`` is null. Until
+    the drill was recorded (8790309e) the committed policy WAS that case, so
+    the not-recorded fixtures simply loaded it. It now carries a real drill,
+    so the unrecorded case has to be constructed explicitly — otherwise the
+    tests silently stop exercising the HOLD branch they are named for.
+    """
+    policy = _policy()
+    policy["rotationAndRevocation"]["tested"] = None
+    return policy
+
+
 def _pod_checks(**kw):
     from aivo_runpod import podsecurity
 
     args = {
         "config": _training(),
-        "environ": {**_pod_env(), "HOME": "/home/aivo"},
+        "environ": {**_pod_env(), "HOME": "/home/aivo", **OFFLINE_ENV},
         "read_file": _reads(history="ls\ncd /workspace\npython3 -m pytest -q\n"),
         "egress_probe": _denied,
         "home": "/home/aivo",
         "storage_record": _storage_record(),
         "policy": _policy_with_drill(),
         "host_role": "pod",
+        # the Pod as measured: no CAP_NET_ADMIN (CAP_EFF_NONE above), no user
+        # namespace, no platform policy — and the owner-signed posture record
+        "userns_probe": _userns_unavailable,
+        "egress_posture": _accepted_posture(),
     }
     args.update(kw)
     return podsecurity.pod_side_checks(**args)
@@ -2193,9 +2351,22 @@ def test_pod_side_security_checks_pass_on_a_clean_pod_and_fail_on_planted_defect
         ".bash_history"
     ]
 
-    # planted: a hosted provider is reachable
-    egress = _pod_checks(egress_probe=_reached)
+    # planted: a hosted provider is reachable AND the Pod could enforce a
+    # deny (CAP_NET_ADMIN) — a misconfiguration, FAIL by name
+    egress = _pod_checks(
+        egress_probe=_reached, read_file=_reads(history="ls\n", status=CAP_EFF_NET_ADMIN)
+    )
     assert egress["status"] == "FAIL" and "egress-reached:api.openai.com" in egress["detail"]
+    assert "enforcement-available:cap-net-admin" in egress["detail"]
+    # reachable with provably NO mechanism: the owner-signed posture record
+    # makes it accepted risk (PASS, recorded as such); without it, HOLD
+    accepted = _pod_checks(egress_probe=_reached)
+    assert accepted["status"] == "PASS", accepted["detail"]
+    assert accepted["checks"]["outboundDenyByDefault"]["acceptedRisk"] is True
+    unrecorded = _pod_checks(egress_probe=_reached, egress_posture=None)
+    assert (
+        unrecorded["status"] == "HOLD" and "egress-posture-record-missing" in unrecorded["detail"]
+    )
 
     # planted: a SERVING credential on the training Pod; a referenced secret absent
     wrong = _pod_checks(
@@ -2236,7 +2407,10 @@ def test_pod_side_security_checks_pass_on_a_clean_pod_and_fail_on_planted_defect
     assert _pod_checks(storage_record=None)["status"] == "BLOCKED_REAL_ENV"
 
     # rotation drill: not recorded → HOLD; malformed / future / unchecked → FAIL
-    assert _pod_checks(policy=_policy())["status"] == "HOLD"
+    assert _pod_checks(policy=_policy_without_drill())["status"] == "HOLD"
+    # …and the drill the repository actually ships (8790309e) is honoured: the
+    # committed record is well-formed, so it never holds the Pod on §9f.
+    assert _pod_checks(policy=_policy())["checks"]["rotationRevocationDrill"]["status"] == "PASS"
     future = _pod_checks(policy=_policy_with_drill(drilledAtUtc="2099-01-01T00:00:00Z"))
     assert future["status"] == "FAIL" and "drilledAtUtc-in-the-future" in future["detail"]
     unchecked = _pod_checks(policy=_policy_with_drill(checks={"expiredOrRevokedKeyRefused": True}))
@@ -2260,10 +2434,15 @@ def test_security_step_passes_on_a_pod_and_fails_on_a_planted_listener(tmp_path,
     (evidence / "storage-persistence.json").write_text(json.dumps(_storage_record()))
     policy = tmp_path / "policy.json"
     policy.write_text(json.dumps(_policy_with_drill()))
+    posture = tmp_path / "egress-posture.json"
+    posture.write_text(json.dumps(_accepted_posture()))
     monkeypatch.setattr(
-        qualification_steps, "probe_environ", lambda: {**_pod_env(), "HOME": "/home/aivo"}
+        qualification_steps,
+        "probe_environ",
+        lambda: {**_pod_env(), "HOME": "/home/aivo", **OFFLINE_ENV},
     )
     monkeypatch.setattr(qualification_steps, "podsecurity_egress_probe", _denied)
+    monkeypatch.setattr(qualification_steps, "podsecurity_userns_probe", _userns_unavailable)
     monkeypatch.setattr(qualification_steps, "podsecurity_read_file", _reads(history="ls\n"))
     out = evidence / "security-identity-checks.json"
 
@@ -2279,6 +2458,8 @@ def test_security_step_passes_on_a_pod_and_fails_on_a_planted_listener(tmp_path,
                 str(evidence),
                 "--object-storage-policy",
                 str(policy),
+                "--egress-posture",
+                str(posture),
             ]
         ), json.loads(out.read_text())
 
@@ -2307,6 +2488,326 @@ def test_security_step_passes_on_a_pod_and_fails_on_a_planted_listener(tmp_path,
     assert rc == 2 and doc["status"] == "BLOCKED_REAL_ENV"
 
 
+def _egress(**kw):
+    from aivo_runpod import podsecurity
+
+    args = {
+        "probe": _reached,
+        "environ": {**_pod_env(), **OFFLINE_ENV},
+        "host_role": "pod",
+        "read_file": _reads(),
+        "userns_probe": _userns_unavailable,
+        "egress_posture": _accepted_posture(),
+        "config": _training(),
+    }
+    args.update(kw)
+    return podsecurity.egress_check(**args)
+
+
+def test_egress_check_is_enforceability_aware_and_needs_a_signed_posture_record():
+    """§9c (podsecurity v2): a reached canary is never PASS on its own. With
+    an enforcement mechanism available — or not measurable — it is FAIL by
+    name; with provably none it is the owner-signed egress-posture record
+    that decides (missing / unaccepted / unsigned / unverifiable here /
+    review overdue → HOLD; malformed, mis-bound or tampered → FAIL), and
+    its compensating controls are re-measured on the Pod."""
+    from datetime import UTC, datetime
+
+    from aivo_runpod import podsecurity
+
+    from aivo_ml.receipts import SigningKeyring
+
+    assert podsecurity.parse_cap_eff(CAP_EFF_NONE) == 0
+    assert podsecurity.parse_cap_eff(CAP_EFF_NET_ADMIN) >> 12 & 1 == 1
+    assert (
+        podsecurity.parse_cap_eff("") is None and podsecurity.parse_cap_eff("CapEff:\tzz") is None
+    )
+
+    # not reached: PASS whatever the record says; the inventory is still recorded
+    denied = _egress(probe=_denied, egress_posture=None)
+    assert denied["status"] == "PASS" and denied["acceptedRisk"] is False
+    assert (
+        denied["enforcement"]["enforceable"] is False and denied["enforcement"]["available"] == []
+    )
+
+    # reached + a mechanism available → FAIL naming the mechanism
+    for planted, name in (
+        ({"read_file": _reads(status=CAP_EFF_NET_ADMIN)}, "cap-net-admin"),
+        ({"userns_probe": _userns_available}, "user-namespaces"),
+        ({"platform_policy_available": True}, "platform-egress-policy"),
+    ):
+        doc = _egress(**planted)
+        assert doc["status"] == "FAIL", doc["detail"]
+        assert (
+            f"enforcement-available:{name}" in doc["detail"] and "egress-reached:" in doc["detail"]
+        )
+    # reached + not measurable → FAIL (unknown is not absent)
+    unknown = _egress(read_file=_reads(status=""))
+    assert (
+        unknown["status"] == "FAIL" and "enforceability-unknown:cap-net-admin" in unknown["detail"]
+    )
+    unknown = _egress(userns_probe=lambda: ("unknown", "fork:OSError"))
+    assert (
+        unknown["status"] == "FAIL"
+        and "enforceability-unknown:user-namespaces" in unknown["detail"]
+    )
+
+    # reached + provably no mechanism: the record decides
+    missing = _egress(egress_posture=None)
+    assert missing["status"] == "HOLD" and "egress-posture-record-missing" in missing["detail"]
+    assert (
+        "no-enforcement-mechanism:cap-net-admin,user-namespaces,platform-egress-policy"
+        in (missing["detail"])
+    )
+    skeleton = _egress(egress_posture=_posture())
+    assert skeleton["status"] == "HOLD" and "egress-posture-not-accepted" in skeleton["detail"]
+    unsigned = _egress(egress_posture=_accepted_posture(signed=False))
+    assert unsigned["status"] == "HOLD" and "egress-posture-unsigned" in unsigned["detail"]
+    foreign_key = _egress(
+        egress_posture=_accepted_posture(
+            keyring=SigningKeyring(keys={7: "not-a-key-this-pod-holds"}, active_version=7)
+        )
+    )
+    assert foreign_key["status"] == "FAIL" and "unknown-key-version:7" in foreign_key["detail"]
+    tampered = _accepted_posture()
+    tampered["acceptance"]["rationale"] = "edited after signing"
+    doc = _egress(egress_posture=tampered)
+    assert doc["status"] == "FAIL" and "payload-digest-mismatch" in doc["detail"]
+    no_keyring = _egress(
+        environ={
+            **{
+                k: v
+                for k, v in _pod_env().items()
+                if not k.startswith("AIVO_TRAINING_RECEIPT_KEY_V")
+            },
+            **OFFLINE_ENV,
+        }
+    )
+    assert no_keyring["status"] == "HOLD" and "signature-unverifiable" in no_keyring["detail"]
+    # bound to THIS template / workload, complete, and free of credentials + IPs
+    other = _egress(egress_posture=_accepted_posture(record={"templates": ["some-other-template"]}))
+    assert (
+        other["status"] == "FAIL"
+        and "posture-not-for-this-template:aivo-ali-training-a100" in (other["detail"])
+    )
+    serving = _egress(egress_posture=_accepted_posture(record={"workload": "inference"}))
+    assert (
+        serving["status"] == "FAIL"
+        and "posture-workload:'inference'!=training" in serving["detail"]
+    )
+    controls = [
+        c for c in _posture()["compensatingControls"] if c["id"] != "signed-receipts-on-every-exit"
+    ]
+    incomplete = _egress(
+        egress_posture=_accepted_posture(record={"compensatingControls": controls})
+    )
+    assert (
+        "posture-compensating-control-missing:signed-receipts-on-every-exit" in incomplete["detail"]
+    )
+    leaky = _egress(egress_posture=_accepted_posture(rationale="proxy at 10.0.0.5 is fine"))
+    assert leaky["status"] == "FAIL" and "ipv4-address-in-posture-record" in leaky["detail"]
+    assert "10.0.0.5" not in leaky["detail"]
+    # acceptance dates: future acceptance and an inverted review window are
+    # defects; an overdue review is a lapse (HOLD until re-accepted)
+    future = _egress(egress_posture=_accepted_posture(acceptedAtUtc="2099-01-01T00:00:00Z"))
+    assert future["status"] == "FAIL" and "acceptedAtUtc-in-the-future" in future["detail"]
+    inverted = _egress(egress_posture=_accepted_posture(reviewByUtc="2026-09-01T00:00:00Z"))
+    assert (
+        inverted["status"] == "FAIL" and "reviewByUtc-not-after-acceptedAtUtc" in inverted["detail"]
+    )
+    overdue = _egress(now=datetime(2027, 6, 1, tzinfo=UTC))
+    assert (
+        overdue["status"] == "HOLD"
+        and "egress-posture-review-overdue:2027-03-08" in overdue["detail"]
+    )
+    # the compensating controls are re-measured: a hosted-provider credential
+    # is FAIL whatever the record says; the offline flags must be in force
+    creds = _egress(environ={**_pod_env(), **OFFLINE_ENV, "OPENAI_API_KEY": "sk-" + "a" * 24})
+    assert creds["status"] == "FAIL"
+    assert "hosted-provider-credential-present:OPENAI_API_KEY" in creds["detail"]
+    assert "sk-aaaa" not in json.dumps(creds)
+    online = _egress(environ={**_pod_env(), "HF_HUB_OFFLINE": "1"})
+    assert online["status"] == "HOLD"
+    assert (
+        "compensating-control-not-in-force:offline-training-environment:TRANSFORMERS_OFFLINE"
+        in (online["detail"])
+    )
+    # the accepted path: PASS recorded as accepted risk, the acceptance summarised
+    ok = _egress()
+    assert ok["status"] == "PASS" and ok["acceptedRisk"] is True, ok["detail"]
+    assert ok["posture"]["acceptance"]["keyVersion"] == 2
+    assert ok["posture"]["acceptance"]["acceptedBy"] == "synthetic program owner"
+    assert "egress-reached:api.openai.com,api.anthropic.com" in ok["detail"]
+    assert "accepted-risk" in ok["detail"] and "review by 2027-03-08" in ok["detail"]
+    assert "receipt-key-value" not in json.dumps(ok)
+    # off-Pod: unchanged — never probed, never PASS
+    off = _egress(host_role="local-rehearsal")
+    assert (
+        off["status"] == "BLOCKED_REAL_ENV" and off["probes"] == [] and off["enforcement"] is None
+    )
+
+
+def test_committed_egress_posture_record_is_the_unaccepted_skeleton_for_the_training_template():
+    """The committed record binds the real training template, states every
+    platform limit and names every compensating control with what enforces
+    it — and is NOT yet accepted: the §9c check HOLDs on it by name, so the
+    program owner's signature is the only way to PASS."""
+    from aivo_runpod import podsecurity
+
+    record = _posture()
+    config = load_config_file(REPO_ROOT / "infra/runpod/deployments/aivo-ali-training-a100.json")
+    assert podsecurity.validate_egress_posture(record, config) == []
+    assert record["acceptance"] == dict.fromkeys(podsecurity.ACCEPTANCE_FIELDS)
+    assert record["signature"] is None
+    evaluation = podsecurity.egress_posture_evaluation(record, config, _pod_env())
+    assert evaluation["status"] == "HOLD" and "egress-posture-not-accepted" in evaluation["detail"]
+    measured = {c["id"] for c in record["compensatingControls"] if c["measuredOnPod"]}
+    assert measured == {
+        "no-hosted-provider-credentials",
+        "offline-training-environment",
+        "wrong-scope-replay-tamper-refusals",
+    }
+    assert "http" not in json.dumps(record).lower()  # no URL, no IP: sources by name only
+
+
+def test_secret_reference_check_records_the_reviewed_benign_names_with_justification():
+    """§9d: the four secret-NAMED variables every RunPod training Pod carries
+    that are not secrets (the template's idempotency tag and snapshot object
+    KEY, RunPod's injected SSH PUBLIC_KEY and Pod-scoped RUNPOD_API_KEY) are
+    PASS by name with a justification each — while the heuristic stays
+    strict for anything unlisted and the forbidden set is untouched."""
+    from aivo_runpod import podsecurity
+    from aivo_runpod.config import is_known_secret_name
+    from aivo_runpod.probe import is_secret_named
+
+    for name in podsecurity.BENIGN_SECRET_NAMED_ENV:
+        assert is_secret_named(name) and not is_known_secret_name(name), name
+    env = {
+        **_pod_env(),
+        "AIVO_IDEMPOTENCY_KEY": "qual-16-2026-09-08",
+        "AIVO_MODEL_SNAPSHOT_OBJECT_KEY": SNAPSHOT_KEY,
+        "PUBLIC_KEY": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleExampleExampleExampleExample",
+        "RUNPOD_API_KEY": "rpa_" + "x" * 24,
+    }
+    doc = podsecurity.secret_name_check(env, _training(), "pod")
+    assert doc["status"] == "PASS", doc["detail"]
+    assert doc["foreignSecretNamedCount"] == 0 and doc["benignSecretNamedCount"] == 4
+    assert sorted(doc["benignSecretNamedNames"]) == [
+        "AIVO_IDEMPOTENCY_KEY",
+        "AIVO_MODEL_SNAPSHOT_OBJECT_KEY",
+        "PUBLIC_KEY",
+        "RUNPOD_API_KEY",
+    ]
+    assert all(justification for justification in doc["benignSecretNamedNames"].values())
+    assert "4 benign secret-named variable(s)" in doc["detail"]
+    assert "rpa_xxxx" not in json.dumps(doc) and "AAAAC3" not in json.dumps(doc)
+    # the allowlist never launders the real control-plane key or a serving secret
+    forbidden = podsecurity.secret_name_check(
+        {**env, "AIVO_RUNPOD_API_KEY": "rpa_" + "y" * 24}, _training(), "pod"
+    )
+    assert forbidden["status"] == "FAIL"
+    assert "forbidden-secret-present:AIVO_RUNPOD_API_KEY" in forbidden["detail"]
+    # anything unlisted stays HOLD by name on a Pod, a count off-Pod
+    unlisted = podsecurity.secret_name_check({**env, "GH_TOKEN": "ghp_x"}, _training(), "pod")
+    assert unlisted["status"] == "HOLD" and unlisted["foreignSecretNamedNames"] == ["GH_TOKEN"]
+    off = podsecurity.secret_name_check(env, _training(), "local-rehearsal")
+    assert off["benignSecretNamedCount"] == 4 and isinstance(off["benignSecretNamedNames"], str)
+    assert "RUNPOD_API_KEY" not in json.dumps(off["benignSecretNamedNames"])
+
+
+def test_security_step_holds_on_reached_egress_until_the_owner_signs_the_posture(
+    tmp_path, monkeypatch
+):
+    """The CLI on the qualification Pod as measured (canaries reached, no
+    enforcement mechanism): HOLD (exit 3) on the committed skeleton;
+    `operator-records --accept-egress-posture` refuses to sign without the
+    keyring and signs with it; the security step then PASSes as accepted
+    risk, and a planted hosted-provider credential still FAILs."""
+    import qualification_steps
+
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    (evidence / "storage-persistence.json").write_text(json.dumps(_storage_record()))
+    policy = tmp_path / "policy.json"
+    policy.write_text(json.dumps(_policy_with_drill()))
+    posture = tmp_path / "egress-posture.json"
+    posture.write_text(json.dumps(_posture(), indent=2) + "\n")
+    pod_env = {**_pod_env(), "HOME": "/home/aivo", **OFFLINE_ENV}
+    monkeypatch.setattr(qualification_steps, "probe_environ", lambda: pod_env)
+    monkeypatch.setattr(qualification_steps, "podsecurity_egress_probe", _reached)
+    monkeypatch.setattr(qualification_steps, "podsecurity_userns_probe", _userns_unavailable)
+    monkeypatch.setattr(qualification_steps, "podsecurity_read_file", _reads(history="ls\n"))
+    out = evidence / "security-identity-checks.json"
+    common = ["--evidence-dir", str(evidence), "--object-storage-policy", str(policy)]
+    common += ["--egress-posture", str(posture)]
+
+    def security():
+        rc = qualification_steps.main(
+            ["security", "--out", str(out), "--host-role", "pod", *common]
+        )
+        return rc, json.loads(out.read_text())
+
+    rc, doc = security()
+    assert rc == 3 and doc["status"] == "HOLD", doc["detail"]
+    assert "egress-posture-not-accepted" in doc["podChecks"]["outboundDenyByDefault"]["detail"]
+    assert "operator-records --accept-egress-posture" in doc["egressPostureRunbook"]
+
+    accept = [
+        "operator-records",
+        "--accept-egress-posture",
+        "--accepted-by",
+        "synthetic program owner",
+        "--role",
+        "program-owner",
+        "--review-by",
+        "2027-03-08T00:00:00Z",
+        "--rationale",
+        "RunPod offers the workload no egress control; compensating controls re-measured",
+        *common,
+    ]
+    # no keyring here → refused, nothing written
+    before = posture.read_text()
+    monkeypatch.setattr(
+        qualification_steps,
+        "probe_environ",
+        lambda: {
+            k: v for k, v in pod_env.items() if not k.startswith("AIVO_TRAINING_RECEIPT_KEY_V")
+        },
+    )
+    assert qualification_steps.main(accept) == 2 and posture.read_text() == before
+    # a malformed acceptance is refused before anything is signed
+    monkeypatch.setattr(qualification_steps, "probe_environ", lambda: pod_env)
+    bad_date = [a if a != "2027-03-08T00:00:00Z" else "next spring" for a in accept]
+    assert qualification_steps.main(bad_date) == 1 and posture.read_text() == before
+    # with the keyring: signed in place and verifiable; both records valid → exit 0,
+    # and the verdict is the worse of the two (an unrecorded drill → 3)
+    assert qualification_steps.main(accept) == 0
+    undrilled = tmp_path / "policy-undrilled.json"
+    undrilled.write_text(json.dumps(_policy_without_drill()))
+    validate = ["operator-records", "--egress-posture", str(posture)]
+    assert qualification_steps.main([*validate, "--object-storage-policy", str(undrilled)]) == 3
+    assert qualification_steps.main([*validate, "--object-storage-policy", str(policy)]) == 0
+    signed = json.loads(posture.read_text())
+    assert (
+        signed["signature"]["keyVersion"] == 2 and signed["acceptance"]["role"] == "program-owner"
+    )
+    assert "unsigned" not in signed
+    rc, doc = security()
+    assert rc == 0 and doc["status"] == "PASS", doc["detail"]
+    assert doc["podChecks"]["outboundDenyByDefault"]["acceptedRisk"] is True
+    assert "accepted-risk" in doc["podChecks"]["outboundDenyByDefault"]["detail"]
+    # planted: a hosted-provider credential on the Pod — FAIL despite the signature
+    monkeypatch.setattr(
+        qualification_steps,
+        "probe_environ",
+        lambda: {**pod_env, "ANTHROPIC_API_KEY": "sk-" + "z" * 24},
+    )
+    rc, doc = security()
+    assert rc == 1 and doc["status"] == "FAIL"
+    assert "hosted-provider-credential-present:ANTHROPIC_API_KEY" in doc["detail"]
+    assert "sk-zzzz" not in out.read_text()
+
+
 def _billing_export(**overrides):
     doc = {
         "kind": "runpod-billing-export",
@@ -2327,6 +2828,128 @@ def _billing_export(**overrides):
     }
     doc.update(overrides)
     return doc
+
+
+def _campaign_receipt(**over):
+    doc = {
+        "kind": "adapter-run-receipt/1",
+        "status": "completed",
+        "runId": "bounded-01",
+        "adapterName": "aivo-ali-pedagogy-v0.1",
+        "signature": {"alg": "hmac-sha256", "keyVersion": 2, "signature": "ab" * 16},
+    }
+    doc.update(over)
+    return doc
+
+
+def _run_smoke(tmp_path, monkeypatch, *, cuda, host_role, receipt=None, pins=True, out=None):
+    """Drive the §8 smoke step with CUDA presence and inputs under test."""
+    import qualification_steps
+
+    class _FakeCuda:
+        @staticmethod
+        def is_available():
+            return cuda
+
+    monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(cuda=_FakeCuda()))
+    argv = ["smoke", "--host-role", host_role]
+    out_path = out or (tmp_path / "smoke-out.json")
+    argv += ["--out", str(out_path)]
+    if pins:
+        argv += ["--snapshot", "/models/approved", "--dataset-receipt", str(tmp_path / "ds.json")]
+    if receipt is not None:
+        path = tmp_path / "campaign.json"
+        path.write_text(json.dumps(receipt))
+        argv += ["--smoke-receipt", str(path)]
+    rc = qualification_steps.main(argv)
+    return rc, json.loads(out_path.read_text())
+
+
+def test_smoke_step_passes_only_from_a_signed_completed_campaign_receipt_on_a_pod(
+    tmp_path, monkeypatch
+):
+    """§8 must be REACHABLE and must refuse everything short of real evidence.
+
+    The step used to open its blocker list with an unconditional "no
+    repository-owned QLoRA smoke-campaign runner … exists". That claim is
+    false at HEAD (ml/src/aivo_ml/training/adapter_run.py) and, being
+    unconditional, made `status` PASS unreachable on any host — which also
+    made §11 `recovery` unreachable, since it requires `smoke:PASS`.
+    """
+    rc, doc = _run_smoke(
+        tmp_path, monkeypatch, cuda=True, host_role="pod", receipt=_campaign_receipt()
+    )
+    assert (rc, doc["status"]) == (0, "PASS"), doc["detail"]
+    assert doc["campaignReceipt"]["runId"] == "bounded-01"
+    # and the false claim is gone from every verdict
+    assert "not implemented" not in json.dumps(doc)
+
+    # No campaign run yet -> HOLD, never PASS.
+    _, hold = _run_smoke(tmp_path, monkeypatch, cuda=True, host_role="pod")
+    assert hold["status"] == "HOLD" and "no campaign receipt supplied" in hold["detail"]
+
+    # Off-Pod a perfect receipt is still not Pod evidence.
+    _, rehearsal = _run_smoke(
+        tmp_path,
+        monkeypatch,
+        cuda=True,
+        host_role="local-rehearsal",
+        receipt=_campaign_receipt(),
+    )
+    assert rehearsal["status"] == "HOLD" and "host-role:local-rehearsal" in rehearsal["detail"]
+
+    # No GPU is BLOCKED_REAL_ENV even with a completed receipt in hand.
+    _, nocuda = _run_smoke(
+        tmp_path, monkeypatch, cuda=False, host_role="pod", receipt=_campaign_receipt()
+    )
+    assert nocuda["status"] == "BLOCKED_REAL_ENV" and "no CUDA device" in nocuda["detail"]
+
+
+@pytest.mark.parametrize(
+    ("receipt", "status", "needle"),
+    [
+        (_campaign_receipt(status="cancelled"), "HOLD", "not 'completed'"),
+        (_campaign_receipt(status="failed"), "FAIL", "not 'completed'"),
+        ({k: v for k, v in _campaign_receipt().items() if k != "signature"}, "HOLD", "UNSIGNED"),
+        (_campaign_receipt(kind="training-receipt/1"), "HOLD", "not adapter-run-receipt/1"),
+    ],
+)
+def test_smoke_step_refuses_every_receipt_short_of_signed_and_completed(
+    tmp_path, monkeypatch, receipt, status, needle
+):
+    _, doc = _run_smoke(tmp_path, monkeypatch, cuda=True, host_role="pod", receipt=receipt)
+    assert doc["status"] == status and needle in doc["detail"], doc["detail"]
+
+
+def test_smoke_step_refuses_its_own_output_as_the_campaign_receipt(tmp_path, monkeypatch):
+    """The campaign receipt is an INPUT; reading --out would be circular."""
+    out = tmp_path / "smoke-campaign-receipt.json"
+    out.write_text(json.dumps(_campaign_receipt()))
+    import qualification_steps
+
+    monkeypatch.setitem(
+        sys.modules,
+        "torch",
+        types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda: True)),
+    )
+    rc = qualification_steps.main(
+        [
+            "smoke",
+            "--host-role",
+            "pod",
+            "--out",
+            str(out),
+            "--snapshot",
+            "/models/approved",
+            "--dataset-receipt",
+            str(tmp_path / "ds.json"),
+            "--smoke-receipt",
+            str(out),
+        ]
+    )
+    doc = json.loads(out.read_text())
+    assert rc != 0 and doc["status"] != "PASS"
+    assert "this step's own --out" in doc["detail"]
 
 
 def _smoke_with_metrics():

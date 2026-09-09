@@ -39,6 +39,12 @@ export type OutboxKind =
   // just because its response was lost (unlike the v1 pair-cancel).
   | "focus.start"
   | "focus.terminal"
+  // Remote-release command rail (audit F05): receipt ack and the
+  // platform-evidence verify are durable so a restart resumes them; ids are
+  // stable per command (focus-release-ack:<id> / focus-release-verify:<id>)
+  // and the endpoints are idempotent, so replays converge.
+  | "focus.release.ack"
+  | "focus.release.verify"
   // Personalized Lesson Explainer engagement events (ADR 0017) — best-effort
   // by contract; the durable queue only makes the best effort durable. The
   // server is idempotent on (sessionId, clientEventId), so replays are safe.

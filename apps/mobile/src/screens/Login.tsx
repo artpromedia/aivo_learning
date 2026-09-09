@@ -15,6 +15,8 @@ import {
   type FamilyMemoryOutcome,
 } from "@mobile/familyDevice";
 import { PinGate } from "@mobile/screens/PinGate";
+import { FocusDeviceSetup } from "@mobile/screens/FocusDeviceSetup";
+import { focusReleaseEnabled } from "@mobile/lib/releaseScope";
 import { initialsFor } from "@mobile/presentation";
 import { WelcomeAccept } from "@mobile/screens/WelcomeAccept";
 import { MfaVerify, ForgotPassword, ResetPassword, Signup } from "@mobile/screens/AuthScreens";
@@ -71,7 +73,7 @@ export function Login() {
     setMode(m);
   };
   const [role, setRole] = React.useState<Role>("parent");
-  const [view, setView] = React.useState<"signin" | "pin" | "gate" | "welcome" | "mfa" | "forgot" | "reset" | "signup">("signin");
+  const [view, setView] = React.useState<"signin" | "pin" | "gate" | "welcome" | "mfa" | "forgot" | "reset" | "signup" | "focus-setup">("signin");
   const [invitePreview, setInvitePreview] = React.useState<InvitePreview | null>(null);
   // Kept for the manual "How to accept an invitation?" helper only — the gate
   // owns every token-driven outcome now (DDR-0001).
@@ -238,6 +240,11 @@ export function Login() {
   // success returns to sign-in, where the verified parent signs in and then
   // adds their learner through the real (authenticated) onboarding flow.
   if (view === "signup") return withLanguage(<Signup onDone={() => setView("signin")} onBack={() => setView("signin")} />);
+  // Pre-login FOCUS device setup (design 1d D01): an adult sets up a learner
+  // device WITHOUT signing in here — the pairing code from their own Focus
+  // Center plus their confirmation on THEIR device is the authorization
+  // (audit F02: the learner never needs the parent's account password).
+  if (view === "focus-setup") return withLanguage(<FocusDeviceSetup onDone={() => setView("signin")} />);
 
   // Clerk adult path (unified start → email/phone/social/password → exchange).
   // The deep-link surfaces above (invite / reset / PIN) keep precedence; the
@@ -358,6 +365,17 @@ export function Login() {
             >
               <Text style={s.newAcctText}>{t("haveInvite")}<Text style={{ color: C.primary, fontWeight: "800" }}>{t("howToAccept")}</Text></Text>
             </Pressable>
+            {/* Learner-device FOCUS setup — reachable without an account here
+                (design 1d D01), shown only when the release ships FOCUS. */}
+            {focusReleaseEnabled() ? (
+              <Pressable
+                onPress={() => setView("focus-setup")}
+                style={s.inviteLink}
+                testID="auth-focus-device-setup"
+              >
+                <Text style={s.newAcctText}><Text style={{ color: C.primary, fontWeight: "800" }}>{t("focusDeviceSetupLink")}</Text></Text>
+              </Pressable>
+            ) : null}
           </>
         ) : (
           <>

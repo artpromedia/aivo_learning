@@ -281,6 +281,10 @@ _MODALITY_BY_MODEL: dict[str, str] = {
     "aivo-vision": "image",
     "aivo-asr": "audio",
     "aivo-tts": "audio",
+    # ADR 0024 dual-model pools: both registered checkpoints take text AND
+    # images/documents (ml/model-registry/*.json `modalities`).
+    "aivo-tutor": "multimodal",
+    "aivo-reasoner": "multimodal",
 }
 
 #: Workstream 12B. Applications call the alias; the underlying family

@@ -118,7 +118,18 @@ jobs:
             --out "$RUNNER_TEMP/environment-probe.redacted.json" --host-role local-rehearsal
           rc=$?
           set -e
-          test "$rc" -le 3 || { echo "probe refused or crashed (exit $rc)"; exit 1; }
+          # qualify_pod.py: 0 PASS · 1 FAIL · 2 BLOCKED_REAL_ENV · 3 HOLD ·
+          # 4 refused. Off-Pod the ONLY honest verdicts are 2 and 3 — this
+          # step is named "never PASS off-Pod", so 0 means the host-role gate
+          # did not hold and 1 is a real failed measurement. `-le 3` accepted
+          # both, swallowing a genuine FAIL inside the one lane whose purpose
+          # is honest measurement, while still uploading the record as evidence.
+          case "$rc" in
+            2|3) echo "rehearsal record: exit $rc (BLOCKED_REAL_ENV/HOLD), as expected off-Pod" ;;
+            0)   echo "probe reported PASS off-Pod (exit 0): the rehearsal host-role gate did not hold"; exit 1 ;;
+            1)   echo "probe FAILED (exit 1): a mandatory measurement did not succeed"; exit 1 ;;
+            *)   echo "probe refused or crashed (exit $rc)"; exit 1 ;;
+          esac
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: environment-probe-gpu-runner

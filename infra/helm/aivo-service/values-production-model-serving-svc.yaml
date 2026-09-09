@@ -83,7 +83,9 @@ env:
   # Code-half mirror of the NetworkPolicy: only the in-plane replicas' proxy
   # hosts are reachable runtime targets. The hosted-provider denylist in
   # egress.py still wins over this list.
-  AIVO_MODEL_EGRESS_ALLOWLIST: "aivo-ali-inference-a.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-b.aivo-model-serving.svc.cluster.local:9090"
+  # ADR 0024: the dual-model pool replicas (infra/k8s/model-serving/dual-model-pools.yaml)
+  # are reachable runtime targets too — same proxy port, same NetworkPolicy shape.
+  AIVO_MODEL_EGRESS_ALLOWLIST: "aivo-ali-inference-a.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-b.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-tutor-a.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-tutor-b.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-reasoner-a.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-reasoner-b.aivo-model-serving.svc.cluster.local:9090"
   # CC-05 — production authentication posture (workload_identity.py,
   # config_validator.py PROD-AUTH-*). Phase 2 shown: `dual` accepts the legacy
   # static token ONLY until the sunset, then refuses it (static-token-sunset);

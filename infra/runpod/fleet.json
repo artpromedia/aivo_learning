@@ -2,22 +2,27 @@
   "version": 1,
   "notes": [
     "Single source of truth for the AIVO Runpod fleet (ADR 0023). provision.mjs consumes this file.",
-    "Values of the form <set-me:\u2026> are deliberate blanks: the provisioner refuses to apply while any remain.",
-    "Secrets never live in this file \u2014 {\"fromEnv\": \"NAME\"} is resolved from the provisioner's environment at apply time.",
+    "Values of the form <set-me:…> are deliberate blanks: the provisioner refuses to apply while any remain.",
+    "Secrets never live in this file — {\"fromEnv\": \"NAME\"} is resolved from the provisioner's environment at apply time.",
     "GPU type ids are Runpod display ids; verify availability for your data centers with `provision.mjs gpus` before applying.",
     "There is deliberately NO training pod here: fine-tuning runs on a separate ephemeral pod and terminates (README: never mix training and live inference).",
-    "General model: Qwen/Qwen2.5-7B-Instruct (Apache-2.0, verified on the model card 2026-08-27) - same family and license as the specialists. The artifact digest placeholder is filled from aivo_ml.import_base output; see the go-live checklist in README.md."
+    "General model: Qwen/Qwen2.5-7B-Instruct (Apache-2.0, verified on the model card 2026-08-27) - same family and license as the specialists. The artifact digest placeholder is filled from aivo_ml.import_base output; see the go-live checklist in README.md.",
+    "Revisions are PINNED: every pod names AIVO_VLLM_MODEL_REVISION (a 40-hex commit) and start.sh refuses to boot without it — a floating branch/tag can never be served. Qwen/Qwen2.5-7B-Instruct pinned at the model-card revision resolved 2026-09-08.",
+    "ADR 0024 dual-model pools: aivo-tutor-a/b (Qwen3.5-35B-A3B official FP8, default tutoring) and aivo-reasoner-a/b (Qwen3.8-27B bf16, advanced reasoning) on NVIDIA A100 80GB PCIe — one card per pod, one pod per model, never co-located. Their AIVO_ARTIFACT_DIGEST placeholders stay <set-me:…> until the acquisition ladder is SIGNED (ml/approvals) and the snapshot imported (aivo_ml.import_base): the provisioner refuses to apply them before that, by design.",
+    "FAILURE DOMAINS — KNOWN GAP on THIS path (operator/capacity decision, not a code defect): every pod here inherits defaults.dataCenterIds US-TX-4 because all six share the ONE `aivo-models` network volume, and RunPod network volumes are data-centre scoped. So aivo-tutor-a/b and aivo-reasoner-a/b land in a SINGLE failure domain, which does not meet the ADR 0024 two-domain requirement. The canonical gated path does: infra/runpod/deployments/dual-model/*.json give each replica its OWN 300 GB volume and split A/B across US-KS-2 and US-TX-3, and scripts/ci/check-model-serving-manifests.mjs (RUNPOD-TOPOLOGY, per-pool rules) enforces that. Closing the gap on this path needs a per-data-centre volume and confirmed A100 80 GB Secure Cloud stock in a second DC — a capacity and cost decision. Until then, provision the ADR 0024 pools from the deployments templates, not from this fleet."
   ],
   "defaults": {
     "cloudType": "SECURE",
-    "dataCenterIds": ["US-TX-4"],
+    "dataCenterIds": [
+      "US-TX-4"
+    ],
     "dataCenterNote": "US-TX-4 pinned 2026-09-04: secure L40S stock (RTX 6000 Ada was stocked nowhere reachable); revisit Ada when stock returns; the volumes API requires an explicit dataCenterId. Re-pin per region for tenants with other residency requirements."
   },
   "networkVolumes": [
     {
       "name": "aivo-models",
-      "sizeInGb": 100,
-      "note": "Model-weight cache only (~$7/mo standard network storage). Never learner data."
+      "sizeInGb": 300,
+      "note": "Model-weight cache only (~$21/mo standard network storage at 300 GB: the general model plus the two ADR 0024 pool snapshots). Never learner data."
     }
   ],
   "pods": [
@@ -43,10 +48,14 @@
         "AIVO_VLLM_QUANTIZATION": "",
         "AIVO_VLLM_EXTRA_ARGS": "",
         "HF_HOME": "/models/hf",
-        "HF_TOKEN": { "fromEnv": "HF_TOKEN", "optional": true },
+        "HF_TOKEN": {
+          "fromEnv": "HF_TOKEN",
+          "optional": true
+        },
         "AIVO_RUNTIME_TOKEN": {
           "fromEnv": "AIVO_RUNTIME_TOKEN"
-        }
+        },
+        "AIVO_VLLM_MODEL_REVISION": "a09a35458c702b33eeacc393d103063234e8bc28"
       }
     },
     {
@@ -71,7 +80,175 @@
         "AIVO_VLLM_QUANTIZATION": "",
         "AIVO_VLLM_EXTRA_ARGS": "",
         "HF_HOME": "/models/hf",
-        "HF_TOKEN": { "fromEnv": "HF_TOKEN", "optional": true },
+        "HF_TOKEN": {
+          "fromEnv": "HF_TOKEN",
+          "optional": true
+        },
+        "AIVO_RUNTIME_TOKEN": {
+          "fromEnv": "AIVO_RUNTIME_TOKEN"
+        },
+        "AIVO_VLLM_MODEL_REVISION": "a09a35458c702b33eeacc393d103063234e8bc28"
+      }
+    },
+    {
+      "name": "aivo-tutor-a",
+      "role": "ADR 0024 default-tutoring pool replica A (gateway model id: aivo-tutor)",
+      "gpuTypeId": "NVIDIA A100 80GB PCIe",
+      "gpuCount": 1,
+      "imageName": "ghcr.io/artpromedia/aivo-runtime-vllm:v0.8.5-aivo.1@sha256:a81c05239721f567a0841e4bd09575c0776b96111e718c729a6039802b0a839f",
+      "containerDiskInGb": 60,
+      "networkVolume": "aivo-models",
+      "volumeMountPath": "/models",
+      "ports": [
+        "8000/http"
+      ],
+      "env": {
+        "AIVO_MODEL_ID": "aivo-tutor",
+        "AIVO_MODEL_VERSION": "1.0.0+qwen3.5-35b-a3b-fp8",
+        "AIVO_ARTIFACT_DIGEST": "<set-me:weightsDigest of the ladder-APPROVED qwen3.5-35b-a3b-fp8 snapshot (aivo_ml.import_base)>",
+        "AIVO_VLLM_MODEL": "hf:Qwen/Qwen3.5-35B-A3B-FP8",
+        "AIVO_VLLM_MODEL_REVISION": "9d1823d2dee688a6b25e77009dc727688c44936e",
+        "AIVO_VLLM_MAX_MODEL_LEN": "32768",
+        "AIVO_VLLM_GPU_MEMORY_UTILIZATION": "0.9",
+        "AIVO_VLLM_QUANTIZATION": "fp8",
+        "AIVO_VLLM_REASONING_PARSER": "qwen3",
+        "AIVO_VLLM_LIMIT_MM_IMAGES": "4",
+        "AIVO_VLLM_EXTRA_ARGS": "--generation-config vllm --disable-log-requests --max-num-seqs 32 --max-num-batched-tokens 16384",
+        "AIVO_POOL": "default-tutoring",
+        "AIVO_MAX_OUTPUT_TOKENS": "2048",
+        "AIVO_MAX_PROMPT_CHARS": "98304",
+        "AIVO_MAX_IMAGES": "4",
+        "AIVO_MAX_IMAGE_BYTES": "4194304",
+        "AIVO_THINKING_MODES": "non_thinking,thinking",
+        "AIVO_DEFAULT_THINKING_MODE": "non_thinking",
+        "HF_HOME": "/models/hf",
+        "HF_TOKEN": {
+          "fromEnv": "HF_TOKEN",
+          "optional": true
+        },
+        "AIVO_RUNTIME_TOKEN": {
+          "fromEnv": "AIVO_RUNTIME_TOKEN"
+        }
+      }
+    },
+    {
+      "name": "aivo-tutor-b",
+      "role": "ADR 0024 default-tutoring pool replica B (gateway model id: aivo-tutor) — failover / shadow",
+      "gpuTypeId": "NVIDIA A100 80GB PCIe",
+      "gpuCount": 1,
+      "imageName": "ghcr.io/artpromedia/aivo-runtime-vllm:v0.8.5-aivo.1@sha256:a81c05239721f567a0841e4bd09575c0776b96111e718c729a6039802b0a839f",
+      "containerDiskInGb": 60,
+      "networkVolume": "aivo-models",
+      "volumeMountPath": "/models",
+      "ports": [
+        "8000/http"
+      ],
+      "env": {
+        "AIVO_MODEL_ID": "aivo-tutor",
+        "AIVO_MODEL_VERSION": "1.0.0+qwen3.5-35b-a3b-fp8",
+        "AIVO_ARTIFACT_DIGEST": "<set-me:weightsDigest of the ladder-APPROVED qwen3.5-35b-a3b-fp8 snapshot (aivo_ml.import_base)>",
+        "AIVO_VLLM_MODEL": "hf:Qwen/Qwen3.5-35B-A3B-FP8",
+        "AIVO_VLLM_MODEL_REVISION": "9d1823d2dee688a6b25e77009dc727688c44936e",
+        "AIVO_VLLM_MAX_MODEL_LEN": "32768",
+        "AIVO_VLLM_GPU_MEMORY_UTILIZATION": "0.9",
+        "AIVO_VLLM_QUANTIZATION": "fp8",
+        "AIVO_VLLM_REASONING_PARSER": "qwen3",
+        "AIVO_VLLM_LIMIT_MM_IMAGES": "4",
+        "AIVO_VLLM_EXTRA_ARGS": "--generation-config vllm --disable-log-requests --max-num-seqs 32 --max-num-batched-tokens 16384",
+        "AIVO_POOL": "default-tutoring",
+        "AIVO_MAX_OUTPUT_TOKENS": "2048",
+        "AIVO_MAX_PROMPT_CHARS": "98304",
+        "AIVO_MAX_IMAGES": "4",
+        "AIVO_MAX_IMAGE_BYTES": "4194304",
+        "AIVO_THINKING_MODES": "non_thinking,thinking",
+        "AIVO_DEFAULT_THINKING_MODE": "non_thinking",
+        "HF_HOME": "/models/hf",
+        "HF_TOKEN": {
+          "fromEnv": "HF_TOKEN",
+          "optional": true
+        },
+        "AIVO_RUNTIME_TOKEN": {
+          "fromEnv": "AIVO_RUNTIME_TOKEN"
+        }
+      }
+    },
+    {
+      "name": "aivo-reasoner-a",
+      "role": "ADR 0024 advanced-reasoning pool replica A (gateway model id: aivo-reasoner)",
+      "gpuTypeId": "NVIDIA A100 80GB PCIe",
+      "gpuCount": 1,
+      "imageName": "ghcr.io/artpromedia/aivo-runtime-vllm:v0.8.5-aivo.1@sha256:a81c05239721f567a0841e4bd09575c0776b96111e718c729a6039802b0a839f",
+      "containerDiskInGb": 60,
+      "networkVolume": "aivo-models",
+      "volumeMountPath": "/models",
+      "ports": [
+        "8000/http"
+      ],
+      "env": {
+        "AIVO_MODEL_ID": "aivo-reasoner",
+        "AIVO_MODEL_VERSION": "1.0.0+qwen3.8-27b",
+        "AIVO_ARTIFACT_DIGEST": "<set-me:weightsDigest of the ladder-APPROVED qwen3.8-27b snapshot (aivo_ml.import_base)>",
+        "AIVO_VLLM_MODEL": "hf:Qwen/Qwen3.8-27B",
+        "AIVO_VLLM_MODEL_REVISION": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+        "AIVO_VLLM_MAX_MODEL_LEN": "65536",
+        "AIVO_VLLM_GPU_MEMORY_UTILIZATION": "0.92",
+        "AIVO_VLLM_QUANTIZATION": "",
+        "AIVO_VLLM_REASONING_PARSER": "qwen3",
+        "AIVO_VLLM_LIMIT_MM_IMAGES": "4",
+        "AIVO_VLLM_EXTRA_ARGS": "--generation-config vllm --disable-log-requests --max-num-seqs 16 --max-num-batched-tokens 16384",
+        "AIVO_POOL": "advanced-reasoning",
+        "AIVO_MAX_OUTPUT_TOKENS": "4096",
+        "AIVO_MAX_PROMPT_CHARS": "196608",
+        "AIVO_MAX_IMAGES": "4",
+        "AIVO_MAX_IMAGE_BYTES": "4194304",
+        "AIVO_THINKING_MODES": "non_thinking,thinking",
+        "AIVO_DEFAULT_THINKING_MODE": "thinking",
+        "HF_HOME": "/models/hf",
+        "HF_TOKEN": {
+          "fromEnv": "HF_TOKEN",
+          "optional": true
+        },
+        "AIVO_RUNTIME_TOKEN": {
+          "fromEnv": "AIVO_RUNTIME_TOKEN"
+        }
+      }
+    },
+    {
+      "name": "aivo-reasoner-b",
+      "role": "ADR 0024 advanced-reasoning pool replica B (gateway model id: aivo-reasoner) — failover / shadow",
+      "gpuTypeId": "NVIDIA A100 80GB PCIe",
+      "gpuCount": 1,
+      "imageName": "ghcr.io/artpromedia/aivo-runtime-vllm:v0.8.5-aivo.1@sha256:a81c05239721f567a0841e4bd09575c0776b96111e718c729a6039802b0a839f",
+      "containerDiskInGb": 60,
+      "networkVolume": "aivo-models",
+      "volumeMountPath": "/models",
+      "ports": [
+        "8000/http"
+      ],
+      "env": {
+        "AIVO_MODEL_ID": "aivo-reasoner",
+        "AIVO_MODEL_VERSION": "1.0.0+qwen3.8-27b",
+        "AIVO_ARTIFACT_DIGEST": "<set-me:weightsDigest of the ladder-APPROVED qwen3.8-27b snapshot (aivo_ml.import_base)>",
+        "AIVO_VLLM_MODEL": "hf:Qwen/Qwen3.8-27B",
+        "AIVO_VLLM_MODEL_REVISION": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+        "AIVO_VLLM_MAX_MODEL_LEN": "65536",
+        "AIVO_VLLM_GPU_MEMORY_UTILIZATION": "0.92",
+        "AIVO_VLLM_QUANTIZATION": "",
+        "AIVO_VLLM_REASONING_PARSER": "qwen3",
+        "AIVO_VLLM_LIMIT_MM_IMAGES": "4",
+        "AIVO_VLLM_EXTRA_ARGS": "--generation-config vllm --disable-log-requests --max-num-seqs 16 --max-num-batched-tokens 16384",
+        "AIVO_POOL": "advanced-reasoning",
+        "AIVO_MAX_OUTPUT_TOKENS": "4096",
+        "AIVO_MAX_PROMPT_CHARS": "196608",
+        "AIVO_MAX_IMAGES": "4",
+        "AIVO_MAX_IMAGE_BYTES": "4194304",
+        "AIVO_THINKING_MODES": "non_thinking,thinking",
+        "AIVO_DEFAULT_THINKING_MODE": "thinking",
+        "HF_HOME": "/models/hf",
+        "HF_TOKEN": {
+          "fromEnv": "HF_TOKEN",
+          "optional": true
+        },
         "AIVO_RUNTIME_TOKEN": {
           "fromEnv": "AIVO_RUNTIME_TOKEN"
         }
@@ -100,7 +277,10 @@
         "env": {
           "MODEL_NAME": "Qwen/Qwen2.5-7B-Instruct",
           "MAX_MODEL_LEN": "8192",
-          "HF_TOKEN": { "fromEnv": "HF_TOKEN", "optional": true }
+          "HF_TOKEN": {
+            "fromEnv": "HF_TOKEN",
+            "optional": true
+          }
         }
       }
     },
@@ -125,7 +305,10 @@
         "env": {
           "MODEL_NAME": "Qwen/Qwen2.5-Math-7B-Instruct",
           "MAX_MODEL_LEN": "4096",
-          "HF_TOKEN": { "fromEnv": "HF_TOKEN", "optional": true }
+          "HF_TOKEN": {
+            "fromEnv": "HF_TOKEN",
+            "optional": true
+          }
         }
       }
     },
@@ -150,7 +333,10 @@
         "env": {
           "MODEL_NAME": "Qwen/Qwen2.5-Coder-7B-Instruct",
           "MAX_MODEL_LEN": "8192",
-          "HF_TOKEN": { "fromEnv": "HF_TOKEN", "optional": true }
+          "HF_TOKEN": {
+            "fromEnv": "HF_TOKEN",
+            "optional": true
+          }
         }
       }
     }

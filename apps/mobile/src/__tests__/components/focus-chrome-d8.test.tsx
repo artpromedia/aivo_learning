@@ -97,6 +97,7 @@ const EXPECTED_LABEL: Record<LearnerFocusState, string> = {
   recovery_required: "Adult needed",
   quarantine: "Quarantined",
   offline_expiry: "Focus expiring",
+  release_requested: "A grown-up asked to end focus",
   adult_release: "Adult release",
 };
 

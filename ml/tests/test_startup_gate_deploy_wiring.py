@@ -32,6 +32,8 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 INFERENCE_MANIFEST = REPO_ROOT / "infra" / "k8s" / "model-serving" / "inference-replicas.yaml"
+#: ADR 0024: the two dual-model pools run the SAME gate with the same inputs.
+DUAL_MODEL_MANIFEST = REPO_ROOT / "infra" / "k8s" / "model-serving" / "dual-model-pools.yaml"
 
 REQUIRED_FLAGS: tuple[str, ...] = (
     "--manifest-digest",
@@ -313,3 +315,84 @@ def test_checked_in_manifest_is_the_one_the_gate_runs_from():
 
 def test_checked_in_inference_manifest_wires_the_gate():
     assert gate_wiring_issues(INFERENCE_MANIFEST.read_text()) == []
+
+
+# ── ADR 0024: the dual-model pool manifest runs the same gate ─────────────
+
+
+def test_checked_in_dual_model_pool_manifest_wires_the_gate():
+    text = DUAL_MODEL_MANIFEST.read_text()
+    documents = [d for d in yaml.safe_load_all(text) if isinstance(d, dict)]
+    deployments = [d for d in documents if d.get("kind") == "Deployment"]
+    assert {d["metadata"]["name"] for d in deployments} == {
+        "aivo-ali-inference-tutor-a",
+        "aivo-ali-inference-tutor-b",
+        "aivo-ali-inference-reasoner-a",
+        "aivo-ali-inference-reasoner-b",
+    }
+    assert gate_wiring_issues(text) == []
+    for deployment in deployments:
+        name = deployment["metadata"]["name"]
+        pod_spec = deployment["spec"]["template"]["spec"]
+        containers = _startup_validation_containers(pod_spec)
+        assert len(containers) == 1, name
+        args = [str(a) for a in containers[0].get("args") or []]
+        # Multimodal pools validate the processor/vision files too.
+        assert "--vision" in args, name
+        served = _flag_value(args, "--served-model-name")
+        assert served == deployment["metadata"]["labels"]["aivo.dev/model"], name
+        # The pool's own binding + approval ConfigMaps, never another replica's.
+        env_refs = {
+            e["valueFrom"]["configMapKeyRef"]["name"]
+            for e in containers[0].get("env") or []
+            if "configMapKeyRef" in (e.get("valueFrom") or {})
+        }
+        assert env_refs == {f"aivo-ali-binding-{name.removeprefix('aivo-ali-inference-')}"}, name
+
+
+#: Every serving-plane manifest: the cache synchronizer and both pools' replicas.
+SERVING_PLANE_MANIFESTS = (
+    INFERENCE_MANIFEST,
+    DUAL_MODEL_MANIFEST,
+    REPO_ROOT / "infra" / "k8s" / "model-serving" / "model-cache.yaml",
+)
+#: object-storage-policy.json: the training MAC keyring belongs to
+#: aivo-receipt-signing alone; aivo-model-inference-ro holds
+#: AIVO_SERVING_RECEIPT_KEY_V*. The RunPod templates for the same pools bind
+#: `secretName: AIVO_SERVING_RECEIPT_KEY_V1` explicitly
+#: (infra/runpod/deployments/dual-model/*.json). The k8s path takes the split
+#: RUNPOD_IDENTITIES_AND_STORAGE.md §1a prescribes: a DISTINCT Secret, so the
+#: serving ServiceAccounts never need read access to the training keyring at
+#: all. Sharing `aivo-model-signing` let an operator satisfy the manifest with
+#: the TRAINING key and hand every replica the authority to forge training
+#: receipts, with nothing in the repository to catch it.
+TRAINING_SIGNING_SECRET = "aivo-model-signing"
+SERVING_SIGNING_SECRET = "aivo-serving-signing"
+
+
+def _secret_key_refs(node: Any, found: list[tuple[str, str]]) -> None:
+    """Every (secretName, key) pair reachable in a rendered manifest."""
+    if isinstance(node, dict):
+        ref = node.get("secretKeyRef")
+        if isinstance(ref, dict) and ref.get("name") and ref.get("key"):
+            found.append((str(ref["name"]), str(ref["key"])))
+        for value in node.values():
+            _secret_key_refs(value, found)
+    elif isinstance(node, list):
+        for value in node:
+            _secret_key_refs(value, found)
+
+
+@pytest.mark.parametrize("manifest", SERVING_PLANE_MANIFESTS, ids=lambda p: p.name)
+def test_serving_plane_never_binds_the_training_signing_secret(manifest: Path):
+    refs: list[tuple[str, str]] = []
+    for document in yaml.safe_load_all(manifest.read_text()):
+        _secret_key_refs(document, refs)
+    signing = [(n, k) for n, k in refs if n.endswith("-signing")]
+    assert signing, f"{manifest.name} binds no signing key at all"
+    offenders = [(n, k) for n, k in signing if n == TRAINING_SIGNING_SECRET]
+    assert offenders == [], (
+        f"{manifest.name} mounts the training signing Secret on the serving plane: "
+        f"{offenders}; use {SERVING_SIGNING_SECRET} (RUNPOD_IDENTITIES_AND_STORAGE.md §1a)"
+    )
+    assert {n for n, _ in signing} == {SERVING_SIGNING_SECRET}, sorted({n for n, _ in signing})

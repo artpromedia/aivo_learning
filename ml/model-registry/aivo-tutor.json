@@ -1,0 +1,158 @@
+{
+  "schemaVersion": "aivo.model-registry/1",
+  "modelId": "aivo-tutor",
+  "displayName": "Qwen3.5 35B-A3B (default tutoring pool)",
+  "pool": "default-tutoring",
+  "identityKind": "approved_stock",
+  "upstream": {
+    "provider": "huggingface",
+    "organization": "Qwen",
+    "modelFamily": "Qwen3.5 35B-A3B"
+  },
+  "architecture": {
+    "type": "qwen3_5_moe",
+    "className": "Qwen3_5MoeForConditionalGeneration",
+    "parameterCount": 35953925552,
+    "parameterCountSource": "safetensors metadata at the pinned revision (upstream recheck)",
+    "activeParameterCount": null,
+    "activeParameterDesignation": "A3B — the upstream designation names ~3B ACTIVE parameters per token; the exact active count is not asserted here because it is not a metadata fact, and memory planning always uses the full weight set.",
+    "hiddenSize": 2048,
+    "numHiddenLayers": 40,
+    "numAttentionHeads": 16,
+    "numKeyValueHeads": 2,
+    "vocabSize": 248320,
+    "visionTower": true,
+    "note": "Hybrid layout: linear attention with a full-attention layer every fourth layer; 256 routed experts, 8 active per token, plus a shared expert (config.json at the pinned revision)."
+  },
+  "modalities": [
+    "text",
+    "image",
+    "document"
+  ],
+  "contextWindow": {
+    "maxPositionEmbeddings": 262144,
+    "servingMaxModelLen": 32768,
+    "maxOutputTokens": 2048,
+    "note": "Serving length is bounded well below the model maximum: tutoring turns are short; long context costs KV cache the concurrency target needs."
+  },
+  "tokenizer": {
+    "className": "Qwen2Tokenizer",
+    "reviewed": true,
+    "chatTemplateLocation": "tokenizer_config.json",
+    "note": "chat_template.jinja is not acquired (runtime file set refuses it); the identical template inside tokenizer_config.json is what the runtime uses (CC-29 finding, re-verified by the CC-38 recheck: chatTemplateIdenticalInBothLocations)."
+  },
+  "processor": {
+    "files": [
+      "preprocessor_config.json",
+      "video_preprocessor_config.json"
+    ],
+    "note": "VLM processor configs are in the runtime accepted file set (RUNTIME_CONFIG_FILES)."
+  },
+  "license": {
+    "upstreamDeclared": "apache-2.0",
+    "licenseFileMatchesCanonicalApache2": true,
+    "copyrightLine": "Copyright 2026 Alibaba Cloud",
+    "reviewed": false,
+    "licenseTextDigest": null,
+    "note": "An upstream declaration approves nothing; `reviewed` flips only when the legal rung of the ladder is signed for the serving variant."
+  },
+  "provenance": {
+    "registryRecords": [
+      "ml/acquisition-candidates/qwen3.5-35b-a3b-fp8.json",
+      "ml/acquisition-candidates/qwen3.5-35b-a3b.json"
+    ],
+    "approvalLadder": "ml/approvals/qwen3.5-35b-a3b-fp8/ (absent: nothing signed)",
+    "resolvedAt": "2026-09-08"
+  },
+  "servingVariant": "fp8",
+  "variants": [
+    {
+      "precision": "fp8",
+      "quantization": "fp8",
+      "candidateSlug": "qwen3.5-35b-a3b-fp8",
+      "modelRef": "hf:Qwen/Qwen3.5-35B-A3B-FP8",
+      "revision": "9d1823d2dee688a6b25e77009dc727688c44936e",
+      "pinnedManifestDigest": "sha256:1d89a51dc1be50a9772fe0339aabff5ffe24f0cf04f8f08c44aa2a90d076e849",
+      "weightFilesDigestPinned": true,
+      "safetensorsBytes": 37454799072,
+      "shards": 14,
+      "weightsDigest": null,
+      "artifactDigest": null,
+      "servingRole": "production-serving-candidate",
+      "readinessStatus": "metadata_unverified",
+      "recheckEvidence": "docs/aivo-model-program/evidence/cc-38/upstream-recheck/qwen3.5-35b-a3b-fp8.recheck.json"
+    },
+    {
+      "precision": "bf16",
+      "quantization": "bf16",
+      "candidateSlug": "qwen3.5-35b-a3b",
+      "modelRef": "hf:Qwen/Qwen3.5-35B-A3B",
+      "revision": "59d61f3ce65a6d9863b86d2e96597125219dc754",
+      "pinnedManifestDigest": "sha256:4ad1ed0fc3eb93099bfc277df50345e305f4c6665125e91844755608dbf30f77",
+      "weightFilesDigestPinned": true,
+      "safetensorsBytes": 71903655008,
+      "shards": 14,
+      "weightsDigest": null,
+      "artifactDigest": null,
+      "servingRole": "parity-reference",
+      "readinessStatus": "metadata_unverified",
+      "recheckEvidence": "docs/aivo-model-program/evidence/cc-38/upstream-recheck/qwen3.5-35b-a3b.recheck.json"
+    }
+  ],
+  "capabilities": [
+    "tutor_conversation",
+    "lesson_delivery",
+    "hint",
+    "encouragement",
+    "grade_level_rewrite",
+    "accessibility_adaptation",
+    "summarization",
+    "translation",
+    "curriculum_question",
+    "practice_generation"
+  ],
+  "approvedDeploymentEnvironments": [],
+  "plannedDeploymentEnvironments": [
+    "staging",
+    "production"
+  ],
+  "healthStatus": "unknown",
+  "readinessStatus": "metadata_unverified",
+  "evaluation": {
+    "safetySuiteVersion": "edu-eval/1.0.0",
+    "safetyScorecardId": null,
+    "curriculumSuiteVersion": "edu-eval/1.0.0",
+    "curriculumScorecardId": null,
+    "parityScorecardId": null,
+    "routingEvaluationSuite": "aivo-routing-eval/1.0.0",
+    "parityGate": "fp8-vs-bf16 educational parity (ADR 0024)",
+    "note": "Scorecard ids are filled by the qualification run against real GPUs; BLOCKED_REAL_ENV here. parityScorecardId records the ADR 0024 bf16-vs-FP8 evidence and is REQUIRED before this record may assert an approvedDeploymentEnvironment while servingVariant is a lossy re-encoding (validate_record)."
+  },
+  "rollbackModel": "aivo-educore",
+  "activationDate": null,
+  "deprecationState": "not_activated",
+  "servingProfile": {
+    "gpuProfiles": [
+      "a100-pcie-80gb",
+      "a100-sxm-80gb"
+    ],
+    "gpuProfileRationale": "~35 GiB of FP8 weights (every expert resident) + KV cache for 32 concurrent sequences at 32K needs the 80 GB class; the bf16 variant (~67 GiB) cannot serve with a usable KV cache on one GPU and is the parity reference only.",
+    "quantization": "fp8",
+    "maxModelLen": 32768,
+    "maxNumSeqs": 32,
+    "maxNumBatchedTokens": 16384,
+    "gpuMemoryUtilization": 0.9,
+    "thinkingModes": [
+      "non_thinking",
+      "thinking"
+    ],
+    "defaultThinkingMode": "non_thinking",
+    "reasoningParser": "qwen3",
+    "colocateWithOtherPool": false,
+    "independentScaling": true,
+    "replicas": {
+      "minimum": 2,
+      "failureDomains": 2
+    }
+  }
+}

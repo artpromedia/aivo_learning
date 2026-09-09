@@ -2987,11 +2987,15 @@
       "emergency": "Pedir ajuda agora",
       "scope": {
         "tab": "Foco ligado, só nesta aba",
+        "app": "Foco ativado, só dentro do AIVO",
         "appPinned": "Foco ligado, este app está fixado",
+        "appsShielded": "Foco ativado, alguns apps estão protegidos",
         "managedDevice": "Foco ligado, este dispositivo está preparado para o foco",
         "detail": {
           "tab": "A AIVO mantém esta aba na sua atividade. Nada mais é mudado.",
+          "app": "O AIVO mantém sua atividade em primeiro plano dentro do app. Nada mais muda no aparelho.",
           "appPinned": "Este app está fixado na tela, então fica na frente. Nada mais é mudado.",
+          "appsShielded": "Os apps que um adulto escolheu ficam protegidos enquanto você se concentra. O AIVO não está fixado e o aparelho não está bloqueado.",
           "managedDevice": "Um adulto preparou este dispositivo para o foco, então ele fica na sua atividade."
         }
       },
@@ -3003,6 +3007,7 @@
         "recovery": "Precisa de um adulto",
         "quarantine": "Em espera",
         "offlineExpiry": "Foco terminando",
+        "releaseRequested": "Um adulto pediu para encerrar o foco",
         "adultRelease": "Encerrado por um adulto"
       },
       "card": {
@@ -3029,6 +3034,10 @@
         "offlineExpiry": {
           "title": "O foco terminou na hora marcada",
           "body": "Este dispositivo não conseguiu se conectar, então o foco terminou na hora que estava marcada. Nenhum tempo extra foi adicionado."
+        },
+        "releaseRequested": {
+          "title": "Um adulto pediu para encerrar o foco",
+          "body": "O foco está sendo encerrado com segurança. Seu trabalho está sendo salvo. Você pode continuar até terminar."
         },
         "adultRelease": {
           "title": "Um adulto encerrou esta sessão de foco",
@@ -5704,9 +5713,11 @@
           "deviceLocked": "Dispositivo bloqueado no AIVO",
           "pinned": "Fixado no AIVO — um adulto pode sair com o desbloqueio deste dispositivo",
           "shields": "Protegendo os apps que você escolheu",
-          "guardOnly": "O Focus protege o próprio AIVO — os outros apps deste dispositivo continuam abertos"
+          "guardOnly": "O Focus protege o próprio AIVO — os outros apps deste dispositivo continuam abertos",
+          "scheduledEnd": "Término programado"
         },
         "timeLeft": "{minutes} min restantes",
+        "pastDeadline": "Passou do horário de término — aguardando o aparelho confirmar o fim do foco.",
         "meta": "{device} · {type} · iniciada {started}",
         "unknownDevice": "Dispositivo vinculado",
         "degradedNote": "Esta sessão está com proteção reduzida — a proteção da plataforma não estava disponível, então o Focus Guard está protegendo o próprio AIVO.",
@@ -5925,6 +5936,81 @@
         "identityRelease": "As sessões são liberadas com o login do próprio adulto ou um código de recuperação de uso único — não existe código-mestre compartilhado.",
         "honestTiers": "Cada etiqueta de proteção reflete uma capacidade real e testada do dispositivo. \"Dispositivo bloqueado\" só aparece quando o próprio dispositivo verificou o bloqueio.",
         "noContentChange": "O Focus nunca muda tutores, matérias, minutos de aprendizado nem qualquer outra coisa do plano de aprendizado."
+      },
+      "deviceSetup": {
+        "title": "Configurar o Foco neste dispositivo",
+        "subtitle": "Digite o código do Centro de Foco do adulto para conectar este dispositivo.",
+        "codeLabel": "Código de configuração",
+        "codePlaceholder": "ABC123",
+        "codeContinue": "Conectar este dispositivo",
+        "connecting": "Conectando…",
+        "error": {
+          "invalidCode": "Esse código não funcionou. Verifique e digite novamente.",
+          "denied": "Este código não pode ser usado. Peça um novo ao adulto.",
+          "offline": "Não foi possível conectar ao AIVO.",
+          "retrySame": "Verifique sua conexão e tente o mesmo código de novo."
+        },
+        "waiting": {
+          "title": "Este é o dispositivo de {learner}?",
+          "titleNoName": "Confirmar este dispositivo",
+          "body": "O adulto vai confirmar este dispositivo no aparelho dele. Quando confirmar, você poderá configurar a proteção.",
+          "continue": "Continuar"
+        },
+        "protection": {
+          "title": "Testar a proteção de Foco",
+          "bodyAndroid": "Vamos ligar o Foco por um instante e desligar em seguida, para você ver que funciona.",
+          "bodyAndroidManaged": "Vamos bloquear este dispositivo gerenciado por um instante e desbloquear, para você ver que o Foco funciona.",
+          "bodyIos": "Dê permissão ao AIVO, escolha o que pausar durante as aulas e faça uma verificação rápida.",
+          "continue": "Continuar",
+          "skip": "Agora não",
+          "testCta": "Fazer a verificação",
+          "testAgainCta": "Verificar de novo",
+          "testing": "Verificando…",
+          "moduleAbsent": "Este dispositivo mantém a aula em foco dentro do AIVO. A proteção total do aparelho precisa do app AIVO em um celular ou tablet.",
+          "pad": {
+            "title": "AIVO Pad — proteção integrada",
+            "body": "Este é um AIVO Pad gerenciado. A proteção de Foco é definida pela inscrição — não há nada para ativar aqui."
+          },
+          "ios": {
+            "authorize": {
+              "title": "Dar permissão ao AIVO",
+              "body": "O iOS pede que um adulto permita que o AIVO pause apps durante as aulas.",
+              "childCta": "Permitir (um responsável aprova)",
+              "individualCta": "Permitir neste dispositivo",
+              "working": "Aguardando o iOS…",
+              "authorized": "Permissão concedida ✓",
+              "denied": "A permissão foi recusada. Um adulto pode conceder nos Ajustes do iOS.",
+              "restricted": "O Tempo de Uso está restrito neste dispositivo, então o AIVO não pode configurar o bloqueio aqui.",
+              "failed": "Isso não foi concluído. Tente novamente."
+            },
+            "picker": {
+              "cta": "Escolher apps e sites para pausar",
+              "working": "Abrindo…",
+              "counts": "Pausando {apps} apps · {categories} categorias · {websites} sites",
+              "none": "Nada escolhido ainda."
+            },
+            "testCta": "Fazer a verificação do bloqueio"
+          },
+          "result": {
+            "passed": "O Foco ligou e desligou sem problemas ✓",
+            "iosPassed": "O bloqueio ligou e desligou sem problemas ✓",
+            "cancelled": "Agora não — o Foco não foi ligado. Você pode verificar quando quiser.",
+            "engageFailed": "O Foco não pôde ligar neste dispositivo. Ele ainda mantém a aula em foco dentro do AIVO.",
+            "releaseFailed": "O Foco ligou mas não desligou direito. Faça a verificação de novo antes de usar.",
+            "ios": {
+              "readback": "O iOS não confirmou que o bloqueio ligou. Tente novamente.",
+              "schedule": "O iOS não conseguiu agendar o cronômetro de segurança. Tente novamente.",
+              "extension": "Não foi possível confirmar a resposta do auxiliar em segundo plano. Tente novamente.",
+              "clear": "O bloqueio ligou mas não desligou direito. Tente de novo antes de usar.",
+              "unknown": "A verificação não foi concluída. Tente novamente."
+            }
+          }
+        },
+        "ready": {
+          "title": "Este dispositivo está pronto",
+          "body": "O Foco está configurado. Durante as aulas, o AIVO mantém este dispositivo concentrado.",
+          "done": "Concluído"
+        }
       }
     },
     "classwork": {
@@ -17907,7 +17993,8 @@
         "secureBold": "Login seguro com tecnologia AIVO.",
         "secureRest": " Suas informações estão criptografadas e sempre protegidas.",
         "persistenceCleared": "Redefinimos o login salvo neste dispositivo. Sua conta está segura — entre novamente.",
-        "signingOut": "Saindo…"
+        "signingOut": "Saindo…",
+        "focusDeviceSetupLink": "Configurar o dispositivo de um aluno"
       },
       "specialNeeds": {
         "saveError": "Não foi possível salvar essa tentativa de apoio.",
@@ -18063,7 +18150,9 @@
           "requestFailed": "Não foi possível enviar a solicitação de exclusão.",
           "cancelFailed": "Não foi possível cancelar a solicitação de exclusão.",
           "openSettings": "Solicite a exclusão da conta em Configurações"
-        }
+        },
+        "focusDeviceSetupTitle": "Configurar este dispositivo",
+        "focusDeviceSetupSub": "Vincule este dispositivo a um aluno e teste a proteção de Foco"
       },
       "play": {
         "quests": "Missões",

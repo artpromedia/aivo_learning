@@ -24,7 +24,9 @@
             "aivo-asr",
             "aivo-tts",
             "aivo-math",
-            "aivo-code"
+            "aivo-code",
+            "aivo-tutor",
+            "aivo-reasoner"
           ]
         },
         "modelVersion": {

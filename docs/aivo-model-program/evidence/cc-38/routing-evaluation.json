@@ -1,0 +1,754 @@
+{
+  "checks": {
+    "defaultShareInBand": true,
+    "mandatoryAdvancedCoverage": true,
+    "noHighImpactDowngrade": true,
+    "routingAgreement": true,
+    "validationCatchRate": true,
+    "validationFalseBlockRate": true
+  },
+  "comparison": {
+    "costProxyRelativeToTutorOnly": {
+      "dual_routing": 2.88,
+      "dual_routing_validated": 2.88,
+      "reasoner_only": 4.5,
+      "tutor_only": 1.0
+    },
+    "latencyProxyRelativeToTutorOnly": {
+      "dual_routing": 1.75,
+      "dual_routing_validated": 1.75,
+      "reasoner_only": 3.0,
+      "tutor_only": 1.0
+    }
+  },
+  "configurations": {
+    "dual_routing": {
+      "cases": 40,
+      "costProxyPerCase": 3740.6,
+      "defaultShare": 0.625,
+      "defaultShareWeighted": 0.7632,
+      "highImpactDowngrades": 0,
+      "latencyProxyPerCase": 1.75,
+      "mandatoryAdvancedCoverage": 1.0,
+      "routingAgreement": 1.0,
+      "slices": {
+        "any/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "arts/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "coding/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "coding/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 2,
+          "cases": 2
+        },
+        "creative_writing/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "ela/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "ela/9-12/doc": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "ela/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "ela/k-2/text": {
+          "agreement": 1.0,
+          "agreements": 2,
+          "cases": 2
+        },
+        "history/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "history/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "history/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "languages/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "languages/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "life_skills/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "life_skills/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "math/3-5/image": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "math/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 6,
+          "cases": 6
+        },
+        "math/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "math/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 2,
+          "cases": 2
+        },
+        "math/k-2/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "pe_health/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "science/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "science/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 3,
+          "cases": 3
+        },
+        "science/k-2/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "sel/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "sel/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "social_studies/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "speech/k-2/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "stem_design/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        }
+      }
+    },
+    "dual_routing_validated": {
+      "cases": 40,
+      "costProxyPerCase": 3740.6,
+      "defaultShare": 0.625,
+      "defaultShareWeighted": 0.7632,
+      "highImpactDowngrades": 0,
+      "latencyProxyPerCase": 1.75,
+      "mandatoryAdvancedCoverage": 1.0,
+      "routingAgreement": 1.0,
+      "slices": {
+        "any/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "arts/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "coding/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "coding/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 2,
+          "cases": 2
+        },
+        "creative_writing/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "ela/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "ela/9-12/doc": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "ela/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "ela/k-2/text": {
+          "agreement": 1.0,
+          "agreements": 2,
+          "cases": 2
+        },
+        "history/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "history/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "history/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "languages/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "languages/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "life_skills/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "life_skills/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "math/3-5/image": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "math/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 6,
+          "cases": 6
+        },
+        "math/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "math/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 2,
+          "cases": 2
+        },
+        "math/k-2/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "pe_health/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "science/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "science/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 3,
+          "cases": 3
+        },
+        "science/k-2/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "sel/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "sel/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "social_studies/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "speech/k-2/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "stem_design/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        }
+      },
+      "validation": {
+        "catchRate": 1.0,
+        "escalationsTriggered": 9,
+        "falseBlockRate": 0.0,
+        "labeledBad": 11,
+        "labeledGood": 7
+      }
+    },
+    "reasoner_only": {
+      "cases": 40,
+      "costProxyPerCase": 5845.5,
+      "defaultShare": 0.0,
+      "defaultShareWeighted": 0.0,
+      "highImpactDowngrades": 0,
+      "latencyProxyPerCase": 3.0,
+      "mandatoryAdvancedCoverage": 1.0,
+      "routingAgreement": 0.375,
+      "slices": {
+        "any/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "arts/3-5/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "coding/6-8/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "coding/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 2,
+          "cases": 2
+        },
+        "creative_writing/6-8/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "ela/3-5/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "ela/9-12/doc": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "ela/9-12/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "ela/k-2/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 2
+        },
+        "history/3-5/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "history/6-8/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "history/9-12/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "languages/6-8/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "languages/9-12/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "life_skills/3-5/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "life_skills/6-8/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "math/3-5/image": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "math/3-5/text": {
+          "agreement": 0.5,
+          "agreements": 3,
+          "cases": 6
+        },
+        "math/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "math/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 2,
+          "cases": 2
+        },
+        "math/k-2/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "pe_health/9-12/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "science/3-5/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "science/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 3,
+          "cases": 3
+        },
+        "science/k-2/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "sel/3-5/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "sel/6-8/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "social_studies/6-8/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "speech/k-2/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "stem_design/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        }
+      }
+    },
+    "tutor_only": {
+      "cases": 40,
+      "costProxyPerCase": 1299.0,
+      "defaultShare": 1.0,
+      "defaultShareWeighted": 1.0,
+      "highImpactDowngrades": 4,
+      "latencyProxyPerCase": 1.0,
+      "mandatoryAdvancedCoverage": 0.0,
+      "routingAgreement": 0.625,
+      "slices": {
+        "any/6-8/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "arts/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "coding/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "coding/9-12/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 2
+        },
+        "creative_writing/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "ela/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "ela/9-12/doc": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "ela/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "ela/k-2/text": {
+          "agreement": 1.0,
+          "agreements": 2,
+          "cases": 2
+        },
+        "history/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "history/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "history/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "languages/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "languages/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "life_skills/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "life_skills/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "math/3-5/image": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "math/3-5/text": {
+          "agreement": 0.5,
+          "agreements": 3,
+          "cases": 6
+        },
+        "math/6-8/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        },
+        "math/9-12/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 2
+        },
+        "math/k-2/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "pe_health/9-12/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "science/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "science/6-8/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 3
+        },
+        "science/k-2/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "sel/3-5/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "sel/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "social_studies/6-8/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "speech/k-2/text": {
+          "agreement": 1.0,
+          "agreements": 1,
+          "cases": 1
+        },
+        "stem_design/9-12/text": {
+          "agreement": 0.0,
+          "agreements": 0,
+          "cases": 1
+        }
+      }
+    }
+  },
+  "corpusSummary": {
+    "cases": 40,
+    "complexityScores": {
+      "median": 0.2
+    },
+    "gradeBands": [
+      "3-5",
+      "6-8",
+      "9-12",
+      "k-2"
+    ],
+    "labeledOutputs": 18,
+    "modalities": [
+      "document",
+      "image",
+      "text"
+    ],
+    "subjects": [
+      "None",
+      "arts",
+      "coding",
+      "creative_writing",
+      "ela",
+      "history",
+      "languages",
+      "life_skills",
+      "math",
+      "pe_health",
+      "science",
+      "sel",
+      "social_studies",
+      "speech",
+      "stem_design"
+    ],
+    "taskTypes": [
+      "accessibility_adaptation",
+      "assessment_generation",
+      "assessment_review",
+      "complex_stem",
+      "curriculum_question",
+      "document_understanding",
+      "encouragement",
+      "grade_level_rewrite",
+      "hint",
+      "iep_adaptation",
+      "learning_path_decision",
+      "lesson_delivery",
+      "misconception_diagnosis",
+      "multi_step_reasoning",
+      "practice_generation",
+      "summarization",
+      "translation",
+      "tutor_conversation",
+      "verification",
+      "visual_homework"
+    ]
+  },
+  "liveQualityMetrics": {
+    "reason": "no ladder-approved aivo-tutor / aivo-reasoner deployment exists; live pool quality is measured by the CC-36 matrix against real endpoints only",
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "offlineVerdict": "PASS",
+  "policyVersion": "aivo-routing-policy/1.0.0",
+  "suiteVersion": "aivo-routing-eval/1.0.0",
+  "thresholds": {
+    "defaultShareMax": 0.85,
+    "defaultShareMin": 0.7,
+    "highImpactDowngradeMax": 0.0,
+    "mandatoryAdvancedCoverageMin": 1.0,
+    "routingAgreementMin": 0.95,
+    "validationCatchRateMin": 0.95,
+    "validationFalseBlockRateMax": 0.05
+  }
+}

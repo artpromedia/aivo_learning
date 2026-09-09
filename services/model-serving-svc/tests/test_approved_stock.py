@@ -194,3 +194,48 @@ def test_capability_registry_alias_reflects_certified_task_class(client):
     assert row["state"] == "unavailable"  # no runtime configured — the honest truth
     assert row["evidenceRef"] == "model-serving-svc.model_deployment_bindings"
     assert row["lastVerifiedAt"]
+
+
+def test_approved_stock_production_binding_can_actually_SERVE(client):
+    """Registration is only half the lifecycle — the binding must serve.
+
+    An approved_stock binding never gets a model_scorecards row (registration
+    exempts it: that ledger cross-checks training evidence an upstream
+    checkpoint does not have). Serve-time demanded the row unconditionally, so
+    a fully-approved binding for either ADR 0024 pool registered at production
+    and was then refused forever with `scorecard-not-in-ledger`. This test
+    walks the real ladder and asserts the serve-time verdict, not just the
+    201 from registration.
+    """
+    from sqlalchemy import text
+
+    from model_serving_svc import scorecard_authority as authority
+    from model_serving_svc.db import get_session
+
+    model_id, version = "aivo-tutor", f"1.0.0+fp8-{uuid.uuid4().hex[:8]}"
+    previous = _seed_stock_ladder(client, model_id, version, up_to="canary")
+    binding = _stock_binding(
+        "production", model_id=model_id, version=version, rollback=previous
+    )
+    assert (
+        client.post(
+            "/api/model-serving/internal/deployments", json=binding, headers=TOKEN
+        ).status_code
+        == 200
+    )
+
+    with get_session() as session:
+        row = (
+            session.execute(
+                text(authority.TRAFFIC_BINDING_SQL + " WHERE b.deployment_id = :d"),
+                {"d": binding["deploymentId"]},
+            )
+            .mappings()
+            .first()
+        )
+    assert row is not None
+    assert row["identity_kind"] == "approved_stock"
+    assert row["receipt_status"] == "verified"
+    # No ledger row exists for this identity kind, and that is correct.
+    assert row["sc_state"] is None
+    assert authority.traffic_binding_issues(dict(row)) == []

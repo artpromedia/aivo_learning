@@ -311,6 +311,10 @@ def classify_mount_source(fstype: str, source: str) -> str:
         "moosefs",
     ):
         return "network-volume"
+    # RunPod also surfaces MooseFS as plain ``fuse`` with an ``mfs#host:port``
+    # source (observed on US-KS-2 after a Pod restart).
+    if fs.startswith("fuse") and source.split("#", 1)[0].lower() in ("mfs", "moosefs"):
+        return "network-volume"
     if fs in ("overlay", "tmpfs"):
         return "container-disk"
     if fs in ("ext4", "xfs", "btrfs") and source.startswith("/dev/"):

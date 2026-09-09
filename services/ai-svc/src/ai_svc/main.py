@@ -17,6 +17,7 @@ from .routes.homework import router as homework_router
 from .routes.iep_agent import router as iep_agent_router
 from .routes.multimodal import router as multimodal_router
 from .routes.planning_assistant import router as planning_assistant_router
+from .routes.routing_admin import router as routing_admin_router
 from .routes.speech_buddy import router as speech_buddy_router
 from .routes.speech_buddy_dsar import router as speech_buddy_dsar_router
 from .routes.term_syllabus import router as term_syllabus_router
@@ -137,6 +138,8 @@ app.include_router(term_syllabus_router)
 app.include_router(speech_buddy_router)
 app.include_router(speech_buddy_dsar_router)
 app.include_router(budget_admin_router)
+# ADR 0024: dual-model routing status + the human review queue (internal auth).
+app.include_router(routing_admin_router)
 app.include_router(baseline_images_router)
 app.include_router(baseline_presentation_router)
 app.include_router(multimodal_router)

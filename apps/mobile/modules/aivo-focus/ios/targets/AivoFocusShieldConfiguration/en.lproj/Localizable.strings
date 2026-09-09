@@ -1,4 +1,8 @@
-/* AIVO Focus shield copy (design doc 08). Supportive, never punitive. */
+/* AIVO Focus shield copy (design doc 08). Supportive, never punitive.
+   The secondary action only defers (the shield stays up) and records the tap
+   for the app to pick up later — it does NOT send anything anywhere, so the
+   copy asks for an adult NEARBY (audit F13: text must describe the real
+   effect). */
 "focus.shield.subtitle" = "Focus Mode 🎯";
 "focus.shield.primary" = "Keep going";
-"focus.shield.secondary" = "Ask an adult";
+"focus.shield.secondary" = "Ask an adult nearby";

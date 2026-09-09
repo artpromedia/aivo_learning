@@ -1,5 +1,24 @@
 {
-  "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails — so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "0264_dual_model_routing_ledger": [
+    {
+      "table": "ai_routing_review_queue"
+    },
+    {
+      "table": "ai_routing_receipts",
+      "columns": [
+        "receipt_id",
+        "occurred_at",
+        "tenant_id",
+        "served_pool",
+        "routing",
+        "model_attribution",
+        "validation",
+        "escalation"
+      ],
+      "where": "routing IS NOT NULL OR model_attribution IS NOT NULL OR validation IS NOT NULL OR escalation IS NOT NULL OR served_pool IS NOT NULL"
+    }
+  ],
   "0248_model_binding_invariants": [
     {
       "table": "model_binding_invariant_exceptions"

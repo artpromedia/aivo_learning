@@ -59,6 +59,12 @@ AIVO_MODEL_FAMILY = (
     # same binding/receipt discipline as every other id.
     "aivo-math",
     "aivo-code",
+    # Dual-model routing pools (ADR 0024, CC-38): the default tutoring pool and
+    # the advanced reasoning / multimodal / assessment / verification pool.
+    # Served as `approved_stock` bindings of pinned upstream checkpoints,
+    # deployed and scaled independently of each other.
+    "aivo-tutor",
+    "aivo-reasoner",
 )
 
 DEPLOYMENT_STAGES = ("offline", "shadow", "staging", "canary", "production")

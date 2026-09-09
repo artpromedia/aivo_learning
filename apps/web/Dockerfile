@@ -24,6 +24,13 @@ COPY . .
 # so none of the other packages' native modules (argon2/sharp/…) are fetched or built.
 RUN pnpm install --frozen-lockfile --filter @aivo/web...
 ENV NODE_ENV=production
+# NODE_OPTIONS: the web Next.js build sits right at Node's default ~2 GB
+# old-space ceiling and OOMs (exit 134 "Ineffective mark-compacts near heap
+# limit"), the same class ci.yml and e2e-realinfra.yml already mitigate for
+# their build steps; buildkit gives this process no more than they do. Builder
+# stage only: the runner stage starts from a fresh base image and inherits
+# nothing set here.
+ENV NODE_OPTIONS=--max-old-space-size=4096
 RUN pnpm --filter @aivo/web build
 
 # --- runtime -----------------------------------------------------------------

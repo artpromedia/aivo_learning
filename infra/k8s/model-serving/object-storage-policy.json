@@ -177,7 +177,22 @@
     "credentialLifetime": "short-lived; rotate per campaign at minimum",
     "procedure": "docs/aivo-model-program/RUNPOD_IDENTITIES_AND_STORAGE.md §5",
     "runningJobBehaviour": "a running job reads credentials at call time (storage.py); a rotation within the designed window is picked up on the next object-store call; a revoked key makes the next checkpoint upload FAIL with a receipt — never a silent skip",
-    "tested": null
+    "tested": {
+      "drilledAtUtc": "2026-09-09T14:02:21Z",
+      "checks": {
+        "expiredOrRevokedKeyRefused": true,
+        "wrongScopeRefused": true,
+        "replayRefused": true,
+        "missingSecretRefused": true,
+        "rotationWindowHandledByRunningJob": true
+      },
+      "receiptDigests": [
+        "sha256:38918789b67bb0fd32bbfbe2e777740052e43d45997c43f48ae7cfac09aa3fc0",
+        "sha256:1c1007b16a0fd300765b1872aaf1dfacc14ac3458670208db4329c5c818af99e",
+        "sha256:8e08e957346dd89647273eb3fce1289edddb30767774fb51bb2a87fbd62dcc9d",
+        "sha256:de483036aa8b3935f792c2128b07a415ac4adc43e8188f38287254af02b5c77d"
+      ]
+    }
   },
   "backupAndDisasterRecovery": {
     "authoritativeCopy": "object store (versioned, retained ≥365 days, SSE)",

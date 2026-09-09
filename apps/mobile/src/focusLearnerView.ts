@@ -31,12 +31,15 @@ export const LEARNER_FOCUS_STATES = [
   "recovery_required",
   "quarantine",
   "offline_expiry",
+  /** An adult ASKED to end the session; still LIVE until the release
+   *  verifies — never "an adult ended it" copy (audit F11). */
+  "release_requested",
   "adult_release",
 ] as const;
 export type LearnerFocusState = (typeof LEARNER_FOCUS_STATES)[number];
 
 /** How far the protection actually reaches: the CEILING on what copy may claim. */
-export const LEARNER_FOCUS_SCOPES = ["tab", "app_pinned", "managed_device"] as const;
+export const LEARNER_FOCUS_SCOPES = ["tab", "app", "app_pinned", "apps_shielded", "managed_device"] as const;
 export type LearnerFocusScope = (typeof LEARNER_FOCUS_SCOPES)[number];
 
 /** Closed reasons a session runs with less protection than the policy asked for. */
@@ -201,18 +204,23 @@ export const FOCUS_STATE_LABEL_KEYS: Readonly<Record<LearnerFocusState, string>>
   recovery_required: "state.recovery",
   quarantine: "state.quarantine",
   offline_expiry: "state.offlineExpiry",
+  release_requested: "state.releaseRequested",
   adult_release: "state.adultRelease",
 });
 
 export const FOCUS_SCOPE_LABEL_KEYS: Readonly<Record<LearnerFocusScope, string>> = Object.freeze({
   tab: "scope.tab",
+  app: "scope.app",
   app_pinned: "scope.appPinned",
+  apps_shielded: "scope.appsShielded",
   managed_device: "scope.managedDevice",
 });
 
 export const FOCUS_SCOPE_DETAIL_KEYS: Readonly<Record<LearnerFocusScope, string>> = Object.freeze({
   tab: "scope.detail.tab",
+  app: "scope.detail.app",
   app_pinned: "scope.detail.appPinned",
+  apps_shielded: "scope.detail.appsShielded",
   managed_device: "scope.detail.managedDevice",
 });
 
@@ -247,6 +255,7 @@ export function focusStateChangeReason(
       return "recovery";
     case "quarantine":
       return "quarantine";
+    case "release_requested":
     case "adult_release":
       return "adult_release";
     case "offline_expiry":

@@ -329,10 +329,26 @@ jobs:
         working-directory: ${{ inputs.overlay_path }}
         run: |
           set -euo pipefail
-          [ -n "${WEB}" ] && kustomize edit set image "aivo/web-learner=${WEB}"
-          [ -n "${HELP}" ] && kustomize edit set image "aivo/web-help-center=${HELP}"
+          if [ -n "${WEB}" ]; then kustomize edit set image "aivo/web-learner=${WEB}"; fi
+          if [ -n "${HELP}" ]; then kustomize edit set image "aivo/web-help-center=${HELP}"; fi
           echo "--- rendered images ---"
           kustomize build . | grep -E "image:"
+          # The contract at the top of this file is "refuses any image reference
+          # that is not pinned by @sha256: digest (no :latest)" — but that was
+          # only ever checked on the INPUTS. The base carries deliberate
+          # placeholders (infra/k8s/web/base/web-learner.yaml:
+          # `image: aivo/web-learner:latest`), and this overlay always contains
+          # BOTH web Deployments, so an input that arrived empty — a GHCR read
+          # failure upstream resolves to "" and is treated as "not built" —
+          # skipped its pin and left the placeholder in place, and the apply
+          # below then pushed `:latest` into the cluster. Check what will
+          # actually be applied, not what was passed in.
+          unpinned="$(kustomize build . | grep -E "^\s*image:" | grep -v "@sha256:" || true)"
+          if [ -n "${unpinned}" ]; then
+            echo "::error title=Mutable image in rendered overlay::Refusing to apply. Not digest-pinned:"
+            echo "${unpinned}"
+            exit 1
+          fi
 
       - name: Apply (server-side)
         working-directory: ${{ inputs.overlay_path }}
@@ -352,8 +368,17 @@ jobs:
           HELP: ${{ inputs.help_center_image }}
         run: |
           set -euo pipefail
-          [ -n "${WEB}" ] && kubectl -n "${NS}" rollout status deployment/web-learner --timeout=300s
-          [ -n "${HELP}" ] && kubectl -n "${NS}" rollout status deployment/web-help-center --timeout=300s
+          # `[ -n "$X" ] && cmd` as the LAST command of a `set -e` script makes
+          # the STEP's exit status the test's: with HELP empty and WEB set, a
+          # perfectly good deploy failed here for no reason; with WEB empty the
+          # first list is not last, so it was skipped silently and web-learner's
+          # rollout was never verified at all. `if` blocks do neither.
+          if [ -n "${WEB}" ]; then
+            kubectl -n "${NS}" rollout status deployment/web-learner --timeout=300s
+          fi
+          if [ -n "${HELP}" ]; then
+            kubectl -n "${NS}" rollout status deployment/web-help-center --timeout=300s
+          fi
 
       # envFrom does not hot-reload: when the app-links ConfigMap CONTENT
       # changed but the image digest did not, the apply above triggers no new

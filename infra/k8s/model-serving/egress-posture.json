@@ -1,0 +1,47 @@
+{
+  "$comment": "Operator egress-posture record for the RunPod training Pod (CC-02 checklist §9c). The §9 outboundDenyByDefault check probes hosted-provider canaries from the Pod; on RunPod the raw TCP connect SUCCEEDS and the Pod holds no mechanism to change that (measured 2026-09-08 on the qualification Pod: CapEff 0 — no CAP_NET_ADMIN, so no iptables/nftables; unshare(CLONE_NEWUSER|CLONE_NEWNET) refused by seccomp, so no namespace sandbox; and RunPod has no NetworkPolicy equivalent). The check therefore HOLDs until the program owner ACCEPTS the platform limit here — filling `acceptance` and signing the record with the training receipt keyring (python3 infra/runpod/scripts/qualification_steps.py operator-records --accept-egress-posture --accepted-by … --role … --review-by … --rationale …). aivo_runpod.podsecurity.egress_posture_evaluation validates it on the Pod: kind/platform/workload/template must match, every compensating control below must be named with what enforces it, the acceptance must be signed with a key the Pod holds and not past reviewByUtc, and the compensating controls that CAN be re-measured on the Pod are (no hosted-provider credential present — FAIL if one is; HF_HUB_OFFLINE=1 / TRANSFORMERS_OFFLINE=1 in force — HOLD if not). Reached egress with an enforcement mechanism available, or with a hosted-provider credential present, is FAIL regardless of this record. No URL, IP or credential may appear in this file.",
+  "kind": "training-pod-egress-posture/1",
+  "platform": "runpod",
+  "workload": "training",
+  "templates": ["aivo-ali-training-a100"],
+  "egressControl": {
+    "platformPolicy": "none — RunPod has no Kubernetes NetworkPolicy equivalent for a Pod (docs/aivo-model-program/evidence/cc-09/deploy-mechanism.json networkPolicyEquivalent); the only network posture a template can set is ports [] (no public port)",
+    "podCapabilities": "CapEff 0000000000000000 on the qualification Pod (2026-09-08): no CAP_NET_ADMIN, so iptables/nftables cannot be installed by the workload; re-measured by egress_check from /proc/self/status on every run",
+    "userNamespaces": "unshare(CLONE_NEWUSER|CLONE_NEWNET) refused (EPERM under the platform seccomp profile) on the qualification Pod (2026-09-08): no unprivileged namespace sandbox; re-measured by egress_check on every run"
+  },
+  "compensatingControls": [
+    {
+      "id": "no-hosted-provider-credentials",
+      "enforcedBy": "aivo_runpod.podsecurity.egress_check: any HOSTED_PROVIDER_CREDENTIAL_NAMES variable present on the Pod is FAIL; §9d secret_name_check keeps every non-principal secret-named variable HOLD by name; the template references AIVO secrets by name only",
+      "measuredOnPod": true
+    },
+    {
+      "id": "offline-training-environment",
+      "enforcedBy": "docker/Dockerfile.ali-training sets HF_HUB_OFFLINE=1 and TRANSFORMERS_OFFLINE=1 (required by aivo_runpod.imagedigest.dockerfile_posture); egress_check re-measures both in the running environment — HOLD when not in force",
+      "measuredOnPod": true
+    },
+    {
+      "id": "no-hosted-llm-client-in-image",
+      "enforcedBy": "ml/requirements-adaptation.txt pins the training stack exactly (transformers, peft, safetensors, accelerate, bitsandbytes, datasets, numpy) and docker/Dockerfile.ali-training installs only that file on the pinned base; no openai / anthropic / hosted-LLM client is present; the image digest is pinned in the template and cross-checked by the image step",
+      "measuredOnPod": false
+    },
+    {
+      "id": "signed-receipts-on-every-exit",
+      "enforcedBy": "ml/src/aivo_ml/training/qlora.py + adapter_run.py: completed, failed, cancelled, refused and blocked runs all emit a receipt signed with the training receipt keyring, carrying dataset/config/base/adapter digests, code commit, container digest and environment; an unsigned receipt is never promotion evidence",
+      "measuredOnPod": false
+    },
+    {
+      "id": "wrong-scope-replay-tamper-refusals",
+      "enforcedBy": "§9e refusal_evidence over storage-persistence.json: wrong-scope, replay, tamper and mutable-key refusals proven by the storage self-test plus the credentialed round trip against the authoritative store",
+      "measuredOnPod": true
+    }
+  ],
+  "acceptance": {
+    "acceptedAtUtc": null,
+    "acceptedBy": null,
+    "role": null,
+    "reviewByUtc": null,
+    "rationale": null
+  },
+  "signature": null
+}

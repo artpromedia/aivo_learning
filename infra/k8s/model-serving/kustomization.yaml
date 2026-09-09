@@ -25,6 +25,9 @@ kind: Kustomization
 
 resources:
   - inference-replicas.yaml
+  # ADR 0024: the two dual-model pools (aivo-tutor / aivo-reasoner), each an
+  # independent two-replica plane with its own cache, bounds and bindings.
+  - dual-model-pools.yaml
   - model-cache.yaml
   - networkpolicy.yaml
   # CC-36: the guarded canary's named tenant allowlist (empty until a signed

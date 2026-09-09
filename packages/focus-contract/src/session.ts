@@ -201,7 +201,13 @@ export type FocusReleaseReason =
   | "policy_disabled"
   | "device_removed"
   | "recovery"
-  | "quarantined";
+  | "quarantined"
+  /** The server DEFINITIVELY refused the start (kill switch, revoked
+   *  entitlement, wrong learner, rollout off, invalid policy) after local
+   *  protection had already engaged (ENGAGE FIRST): the machine settles the
+   *  freshly applied protection instead of retrying a refused admission
+   *  offline (audit F06). */
+  | "admission_denied";
 
 export const FOCUS_RELEASE_REASONS: readonly FocusReleaseReason[] = [
   "completed",
@@ -216,6 +222,7 @@ export const FOCUS_RELEASE_REASONS: readonly FocusReleaseReason[] = [
   "device_removed",
   "recovery",
   "quarantined",
+  "admission_denied",
 ];
 
 /**
@@ -396,6 +403,21 @@ export interface PersistedFocusSession {
   releaseAttempts: FocusReleaseAttemptRecord[];
   /** Open settlement intent, or null when no terminal path is running. */
   settlement: FocusSettlementRecord | null;
+  /**
+   * Who owns the NATIVE platform protection for this session (audit F08).
+   *
+   *  - "machine" (default): the FocusSessionMachine asserts, re-engages and
+   *    releases the platform protection itself, and its settlement demands
+   *    native release evidence.
+   *  - "external": another controller — today the legacy v1 Lesson Lock
+   *    stack on managed Pads, whose completion-only keep semantics are
+   *    byte-for-byte preserved — owns the native lock. The machine only
+   *    OBSERVES the platform tier for honest display, never engages or
+   *    releases it, and its settlement covers the internal guard scope
+   *    only: two controllers must never independently release (or keep
+   *    alive) the same OS lock.
+   */
+  nativeOwner: "machine" | "external";
 }
 
 /** How many release attempts a persisted session keeps. */
@@ -541,5 +563,9 @@ export function normalizePersistedFocusSession(
     nativeReleaseEvidence: evidence,
     releaseAttempts: attempts,
     settlement,
+    // Legacy records (no field) default to "machine" — the FAIL-CLOSED
+    // owner: a machine-owned settlement probes and demands evidence, while
+    // wrongly assuming "external" would skip the release obligations.
+    nativeOwner: r.nativeOwner === "external" ? "external" : "machine",
   };
 }

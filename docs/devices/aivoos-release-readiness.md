@@ -72,10 +72,14 @@ evidence is re-established for that release.
 
 ### 5. Physical-device certification (`physicalDeviceSmoke`)
 - `os/aivoos/test/smoke.sh` exit 0 on production-candidate hardware, `-user`
-  build, Enforcing, including the `INSTRUMENTED=1` lock-task check reaching
-  `LOCKED` (PINNED is never accepted as locked).
-- Evidence: the smoke report output (its `report:` block) archived with the
-  run, serial recorded.
+  build, Enforcing. Exit 0 (ship tier) is only reachable with
+  `INSTRUMENTED=1` and BOTH lock-task probes green: engage reaching `LOCKED`
+  (PINNED is never accepted as locked) and the post-`force-stop` release
+  probe reading `NONE` — an uninstrumented run caps at bring-up (exit 2).
+- Evidence: the structured JSON report (`SMOKE_REPORT=…`, schema
+  `aivoos-smoke-report/1` — per-step ledger + tier + identity bindings)
+  archived with the run, serial recorded. The human-readable `report:`
+  block is a courtesy summary, not the evidence artifact.
 
 ### 6. Build + app provenance (`builtImageSha256`, `apkFingerprint`)
 - Image built by the pinned container (`os/aivoos/build/Dockerfile`,

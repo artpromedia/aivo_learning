@@ -146,7 +146,12 @@ def _base_sha() -> str:
 
 
 def _verify(args: argparse.Namespace, lifecycle: DeploymentLifecycle) -> int:
-    paths = sorted(DEPLOYMENTS_DIR.glob("*.json")) if args.all else [Path(args.config)]
+    # rglob, not glob: the ADR 0024 pool templates live in
+    # deployments/dual-model/ and the benchmark templates in
+    # deployments/benchmarks/. A non-recursive glob left 7 of the 10
+    # committed templates outside every identity, digest-pinning and
+    # drift check — including the four this program deploys.
+    paths = sorted(DEPLOYMENTS_DIR.rglob("*.json")) if args.all else [Path(args.config)]
     expected = None
     if args.expected_digests:
         expected = json.loads(Path(args.expected_digests).read_text(encoding="utf-8"))
@@ -169,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("operation", choices=OPERATIONS)
     parser.add_argument("--config", help="deployment template JSON")
     parser.add_argument(
-        "--all", action="store_true", help="verify every infra/runpod/deployments/*.json"
+        "--all", action="store_true", help="verify every infra/runpod/deployments/**/*.json"
     )
     parser.add_argument(
         "--expected-digests", help="verify: rendered-config-digests.json to diff against"

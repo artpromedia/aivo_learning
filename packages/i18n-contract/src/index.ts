@@ -1061,6 +1061,10 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   // ICU-only template (marketing.pricing.household.exampleMixed): placeholders plus a
   // plus sign, no translatable words.
   "{planA} + {planB}",
+  // Pairing-code format example (parent.focus.deviceSetup.codePlaceholder): the
+  // server mints ASCII alphanumeric codes, so the sample is identical in every
+  // locale by design — localizing the letters would misrepresent the format.
+  "ABC123",
 ];
 
 /* ============================================================================

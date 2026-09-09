@@ -94,6 +94,7 @@ from ..auth import (
     resolve_service_learner_scope,
 )
 from ..error_envelopes import api_error
+from ..routing.errors import HighImpactReviewQueued
 from ..services.budget_caps import BudgetExceeded, quota_exhausted_envelope
 from ..services.gateway_error import gateway_error_reason
 from ..services.routing_receipts import (
@@ -477,6 +478,21 @@ async def brain_generate(
     # Shielded: the deadline bounds the CALLER's wait, not the provider call.
     # A late answer still settles (spend + receipt) and is linked to this
     # request id by _settle_late_result instead of vanishing mid-flight.
+    # ADR 0024: without an explicit AIVO family pin the router decides the
+    # pool (an IEP purpose is a high-impact task: advanced pool, human review
+    # on failure, never a downgrade).
+    from ..routing import signals as routing_signals
+
+    routing = (
+        routing_signals.for_brain(
+            purpose=req.purpose,
+            tenant_id=req.tenant_id,
+            learner_id=req.learner_id,
+            has_context=bool(req.governed_context),
+        )
+        if req.model_family is None
+        else None
+    )
     task: asyncio.Task[dict[str, Any]] = asyncio.ensure_future(
         _generate_completion(
             system_prompt=system_prompt,
@@ -485,6 +501,7 @@ async def brain_generate(
             preferred_model=req.model_family,
             tenant_id=req.tenant_id,
             prompt_version=prompt_version,
+            routing=routing,
         )
     )
     settle_late = functools.partial(
@@ -501,6 +518,23 @@ async def brain_generate(
         # Central budget refusal — the caller must NOT retry (retryable=False
         # in the envelope); the web brain surfaces it as its BudgetExceeded.
         raise HTTPException(status_code=429, detail=quota_exhausted_envelope(exc)) from exc
+    except HighImpactReviewQueued as exc:
+        # ADR 0024: a high-impact purpose the pools could not serve with a
+        # validated answer is queued for a human — the caller is told so and
+        # must not retry against a lesser model.
+        raise HTTPException(
+            status_code=503,
+            detail=api_error(
+                "review-queued",
+                "This request needs a human review before it can be served.",
+                retryable=False,
+                details={
+                    "taskType": exc.task_type,
+                    "reviewId": exc.review_id,
+                    "request_id": req.request_id,
+                },
+            ),
+        ) from exc
     except TimeoutError as exc:
         task.add_done_callback(settle_late)
         raise HTTPException(

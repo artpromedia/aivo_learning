@@ -1,5 +1,5 @@
 {
-  "$comment": "CC-09 — the ONE canonical corpus of ModelDeploymentBinding invariants. Every enforcement layer must accept/reject exactly these cases: ts = Zod modelDeploymentBindingSchema (src/binding-invariants.test.ts); json = the generated schemas/ModelDeploymentBinding.schema.json validated by an independent draft-07 validator (TS mini-validator AND Python jsonschema in services/model-serving-svc/tests/test_binding_invariants_parity.py); python = model-serving-svc contracts.validate_binding + config_validator PER-LEARNER-ADAPTER (the registration + production-preflight enforcement); db = PostgreSQL model_deployment_bindings after migrations 0201, 0215, 0248 (packages/db/src/__tests__/binding-invariants.db.test.ts, direct INSERT/UPDATE as a database client). A case lists the layers that must agree; every layer NOT listed must carry a layerNotes entry saying why it cannot express the rule — silent exclusions are a test failure. Bindings are built from `base` by applying `set` (dot-path → value) then `unset` (dot-paths); `db` carries the DB-only state (receipt status, seeded rows, `op`: insert (default) | update | delete attacks on `target` with `assignments`). Cross-row (rollback-target) rules are DB-only and are proven from BOTH sides: the referencing row (insert/update/activation) and the referenced TARGET row (delete/rename/model move/receipt downgrade).",
+  "$comment": "CC-09 — the ONE canonical corpus of ModelDeploymentBinding invariants. Every enforcement layer must accept/reject exactly these cases: ts = Zod modelDeploymentBindingSchema (src/binding-invariants.test.ts); json = the generated schemas/ModelDeploymentBinding.schema.json validated by an independent draft-07 validator (TS mini-validator AND Python jsonschema in services/model-serving-svc/tests/test_binding_invariants_parity.py); python = model-serving-svc contracts.validate_binding + config_validator PER-LEARNER-ADAPTER (the registration + production-preflight enforcement); db = PostgreSQL model_deployment_bindings after migrations 0201, 0215, 0248, 0263 (packages/db/src/__tests__/binding-invariants.db.test.ts, direct INSERT/UPDATE as a database client). A case lists the layers that must agree; every layer NOT listed must carry a layerNotes entry saying why it cannot express the rule — silent exclusions are a test failure. Bindings are built from `base` by applying `set` (dot-path → value) then `unset` (dot-paths); `db` carries the DB-only state (receipt status, seeded rows, `op`: insert (default) | update | delete attacks on `target` with `assignments`). Cross-row (rollback-target) rules are DB-only and are proven from BOTH sides: the referencing row (insert/update/activation) and the referenced TARGET row (delete/rename/model move/receipt downgrade).",
   "version": 2,
   "contractVersion": "1.5.0",
   "layers": [
@@ -232,6 +232,56 @@
         "rollbackDeploymentId": "dep-aivo-kt-1.0.0-production"
       },
       "unset": []
+    },
+    {
+      "id": "accept-dual-model-pool-tutor-staging",
+      "expect": "accept",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "modelId": "aivo-tutor",
+        "scorecard.modelId": "aivo-tutor",
+        "deploymentId": "dep-aivo-tutor-1.0.0-staging",
+        "modelVersion": "1.0.0",
+        "scorecard.modelVersion": "1.0.0",
+        "scorecard.scorecardId": "sc-aivo-tutor-1.0.0-synthetic-01",
+        "scorecard.dataOrigin": "synthetic",
+        "stage": "staging",
+        "gatewayRoute": "model-serving-svc:/v1/aivo-tutor/invoke"
+      },
+      "unset": [
+        "rollbackDeploymentId"
+      ],
+      "$comment": "ADR 0024: the dual-model pool ids are family members at every layer (db: migration 0263 widens the 0248 CHECK); a non-traffic stage needs no rollback target or real-data scorecard — promotion is still gated exactly like any other family member"
+    },
+    {
+      "id": "accept-dual-model-pool-reasoner-staging",
+      "expect": "accept",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "modelId": "aivo-reasoner",
+        "scorecard.modelId": "aivo-reasoner",
+        "deploymentId": "dep-aivo-reasoner-1.0.0-staging",
+        "modelVersion": "1.0.0",
+        "scorecard.modelVersion": "1.0.0",
+        "scorecard.scorecardId": "sc-aivo-reasoner-1.0.0-synthetic-01",
+        "scorecard.dataOrigin": "synthetic",
+        "stage": "staging",
+        "gatewayRoute": "model-serving-svc:/v1/aivo-reasoner/invoke"
+      },
+      "unset": [
+        "rollbackDeploymentId"
+      ],
+      "$comment": "ADR 0024: the dual-model pool ids are family members at every layer (db: migration 0263 widens the 0248 CHECK); a non-traffic stage needs no rollback target or real-data scorecard — promotion is still gated exactly like any other family member"
     },
     {
       "id": "reject-production-synthetic-scorecard",

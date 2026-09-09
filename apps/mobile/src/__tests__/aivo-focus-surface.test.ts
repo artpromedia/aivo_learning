@@ -65,7 +65,9 @@ function mockNative(
       passed: true,
       shieldAsserted: true,
       shieldVerified: true,
+      monitorScheduled: true,
       extensionResponded: true,
+      clearVerified: true,
       checkedAt: 1700000000002,
       failureCategory: null,
     }),
@@ -185,6 +187,7 @@ test("shield state / capability / reconcile payloads carry no unknown fields", a
   const state = await api.getShieldState();
   assert.deepEqual(Object.keys(state).sort(), [
     "deadlineEpochMs",
+    "independentCleanupAtEpochMs",
     "scheduleActive",
     "selection",
     "shieldActive",
@@ -198,6 +201,7 @@ test("shield state / capability / reconcile payloads carry no unknown fields", a
     "authorization",
     "capability",
     "guidedAccess",
+    "independentCleanupMinimumMinutes",
     "lastShieldTestAt",
     "lastShieldTestPassed",
     "selection",
@@ -208,9 +212,11 @@ test("shield state / capability / reconcile payloads carry no unknown fields", a
   const reconciliation = await api.reconcile();
   assert.ok(reconciliation);
   assert.deepEqual(Object.keys(reconciliation!).sort(), [
+    "adultHelpRequestedAtMs",
     "checkedAt",
     "clearedExpiredShield",
     "deadlineEpochMs",
+    "independentCleanupAtEpochMs",
     "lastIntervalEndAt",
     "lastIntervalStartAt",
     "lastShieldAssertAt",
@@ -335,4 +341,131 @@ test("guided-access subscription forwards contract states and drops malformed ev
   assert.deepEqual(seen, ["active", "ended"]);
   sub.remove();
   assert.equal(removed, 1);
+});
+
+/* ------------------ Shield-test verdict hardening (audit F04) ------------------ */
+
+test("a full pass requires every stage: readback + schedule + extension + verified clear", async () => {
+  const api = createAivoFocusApi(mockNative());
+  const result = await api.runShieldTest();
+  assert.equal(result.passed, true);
+  assert.equal(result.monitorScheduled, true);
+  assert.equal(result.extensionResponded, true);
+  assert.equal(result.clearVerified, true);
+});
+
+test("a stale native binary's readback-only pass is DEMOTED — never accepted as full success", async () => {
+  // Old binaries reported passed from shield read-back alone and never
+  // emitted monitorScheduled/clearVerified. The surface refuses that claim.
+  const native = mockNative({
+    runShieldTest: async () => ({
+      passed: true,
+      shieldAsserted: true,
+      shieldVerified: true,
+      extensionResponded: true,
+      checkedAt: 1700000000002,
+      failureCategory: null,
+    }),
+  });
+  const result = await createAivoFocusApi(native).runShieldTest();
+  assert.equal(result.passed, false);
+  assert.equal(result.monitorScheduled, false);
+  assert.equal(result.clearVerified, null);
+});
+
+test("an unknown extension marker (timeout) can never total a pass", async () => {
+  const native = mockNative({
+    runShieldTest: async () => ({
+      passed: true, // a garbled native claim — the surface re-derives
+      shieldAsserted: true,
+      shieldVerified: true,
+      monitorScheduled: true,
+      // extensionResponded omitted = unknown (nil marker timeout)
+      clearVerified: true,
+      checkedAt: 1700000000002,
+      failureCategory: "extension_marker_timeout",
+    }),
+  });
+  const result = await createAivoFocusApi(native).runShieldTest();
+  assert.equal(result.passed, false);
+  assert.equal(result.extensionResponded, null);
+  assert.equal(result.failureCategory, "extension_marker_timeout");
+});
+
+test("a failed native verdict stays failed regardless of green stages", async () => {
+  const native = mockNative({
+    runShieldTest: async () => ({
+      passed: false, // e.g. clear_verify_failed folded in natively
+      shieldAsserted: true,
+      shieldVerified: true,
+      monitorScheduled: true,
+      extensionResponded: true,
+      clearVerified: false,
+      checkedAt: 1700000000002,
+      failureCategory: "clear_verify_failed",
+    }),
+  });
+  const result = await createAivoFocusApi(native).runShieldTest();
+  assert.equal(result.passed, false);
+  assert.equal(result.clearVerified, false);
+});
+
+/* ------------------ Session binding + supported limits (audit F04) ------------------ */
+
+test("startShieldedInterval forwards the operation binding and surfaces the cleanup bound", async () => {
+  const seen: unknown[] = [];
+  const native = mockNative({
+    startShieldedInterval: async (options) => {
+      seen.push(options);
+      return {
+        shieldActive: true,
+        scheduleActive: true,
+        deadlineEpochMs: 4102444800000,
+        independentCleanupAtEpochMs: 4102445760000,
+        verifiedAt: 1700000000000,
+      };
+    },
+  });
+  const api = createAivoFocusApi(native);
+  const deadline = Date.now() + 60_000;
+  const state = await api.startShieldedInterval({ deadlineEpochMs: deadline, operationId: "op-7" });
+  assert.deepEqual(seen, [{ deadlineEpochMs: deadline, operationId: "op-7" }]);
+  assert.equal(state.independentCleanupAtEpochMs, 4102445760000);
+
+  // No/empty operationId → the option is omitted entirely (stale native
+  // binaries must not receive unexpected keys).
+  await api.startShieldedInterval({ deadlineEpochMs: deadline });
+  await api.startShieldedInterval({ deadlineEpochMs: deadline, operationId: "" });
+  assert.deepEqual(seen.slice(1), [{ deadlineEpochMs: deadline }, { deadlineEpochMs: deadline }]);
+});
+
+test("capability exposes the unattended-cleanup floor; reconcile surfaces a pending adult-help tap", async () => {
+  const native = mockNative({
+    getCapability: async () => ({
+      capability: "ios_family_controls",
+      status: "setup_incomplete",
+      authorization: "approved_child",
+      guidedAccess: "not_configured",
+      supportsFamilyControls: true,
+      independentCleanupMinimumMinutes: 16,
+    }),
+    reconcile: async () => ({
+      scheduleActive: true,
+      shieldActive: true,
+      deadlineEpochMs: 4102444800000,
+      independentCleanupAtEpochMs: 4102445760000,
+      adultHelpRequestedAtMs: 1700000000500,
+      lastIntervalStartAt: null,
+      lastIntervalEndAt: null,
+      lastShieldAssertAt: null,
+      lastShieldClearAt: null,
+      clearedExpiredShield: false,
+      checkedAt: 1700000000005,
+    }),
+  });
+  const api = createAivoFocusApi(native);
+  assert.equal((await api.getCapability()).independentCleanupMinimumMinutes, 16);
+  const reconciliation = await api.reconcile();
+  assert.equal(reconciliation?.independentCleanupAtEpochMs, 4102445760000);
+  assert.equal(reconciliation?.adultHelpRequestedAtMs, 1700000000500);
 });

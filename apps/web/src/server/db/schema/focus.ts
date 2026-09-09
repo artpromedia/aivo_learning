@@ -156,6 +156,51 @@ export const focusSessions = pgTable(
 );
 
 /**
+ * BROWSER-owned Focus sessions (audit F10 / Code 6). A learner working in a
+ * web browser gets a session of their OWN — bound to their authenticated
+ * identity, the protected activity and an opaque per-tab browser context —
+ * instead of borrowing a linked native device's projection. Scope is always
+ * the in-app/tab guard ("tab"): a browser can never claim pinning, shields
+ * or a device lock, and no native-device bearer credential is ever exposed
+ * to browser JavaScript (these rows authenticate via the learner session,
+ * not device tokens).
+ *
+ * `operation_id` is the browser-minted idempotency identity (a start replay
+ * returns the same row); `browser_context_id` identifies one tab context so
+ * a fresh start in the same tab supersedes its predecessor while other
+ * tabs/devices stay independent. Lazy expiry past local_deadline mirrors
+ * focus_sessions: a stale row can only ever unblock.
+ */
+export const browserFocusSessions = pgTable(
+  "browser_focus_sessions",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    operationId: text("operation_id").notNull(),
+    browserContextId: text("browser_context_id").notNull(),
+    sessionType: text("session_type").notNull(), // ProtectedSessionType
+    sessionRef: text("session_ref").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Hard local deadline (policy cap + tolerance) — absolute, server-set. */
+    localDeadline: timestamp("local_deadline", { withTimezone: true }).notNull(),
+    state: text("state").notNull().default("active"), // active | settled
+    /** completed | released | expired once settled. */
+    outcome: text("outcome"),
+    releaseReason: text("release_reason"), // FocusReleaseReason
+    /** Last reconcile heartbeat (freshness for observers; never authority). */
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    settledAt: timestamp("settled_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("browser_focus_operation_uq").on(t.learnerId, t.operationId),
+    index("browser_focus_learner_idx").on(t.tenantId, t.learnerId, t.state),
+    index("browser_focus_context_idx").on(t.tenantId, t.browserContextId, t.state),
+  ],
+);
+
+/**
  * Consumer parent-per-learner Focus policy (Phase 10). District/org devices
  * keep the versioned device_policies `focus` block; family BYOD devices are
  * governed by this row for the LINKED learner. Same versioning + sha256
@@ -273,6 +318,7 @@ export const focusAddonEntitlements = pgTable(
 );
 
 export type LearnerDeviceLinkRow = typeof learnerDeviceLinks.$inferSelect;
+export type BrowserFocusSessionRow = typeof browserFocusSessions.$inferSelect;
 export type FocusPairingCodeRow = typeof focusPairingCodes.$inferSelect;
 export type FocusSessionRow = typeof focusSessions.$inferSelect;
 export type FocusPolicyRow = typeof focusPolicies.$inferSelect;
