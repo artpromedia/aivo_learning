@@ -570,6 +570,48 @@ export function runpodTopologyIssues(entries) {
       issues.push(`inference-repurposes-training-identity:${name}`);
     }
   }
+  // ADR 0024 pools live in deployments/dual-model/ and were excluded by the
+  // top-level filter above, so the failure-domain and shared-identity rules
+  // never reached the four replicas this program actually deploys. Each POOL
+  // is its own topology: two replicas, two data centers, distinct identities.
+  const pools = new Map();
+  for (const entry of entries.filter((e) => e.name.startsWith("dual-model/"))) {
+    if (entry.config?.workload !== "inference") continue;
+    const pool = String(entry.config?.env?.AIVO_POOL ?? "");
+    if (!pool) {
+      issues.push(`dual-model-pool-unlabelled:${entry.name}: env.AIVO_POOL identifies the pool`);
+      continue;
+    }
+    if (!pools.has(pool)) pools.set(pool, []);
+    pools.get(pool).push(entry);
+  }
+  for (const [pool, replicas] of [...pools].sort(([a], [b]) => a.localeCompare(b))) {
+    if (replicas.length < 2) {
+      issues.push(`pool-replicas:${pool}:${replicas.length}-lt-2: the pool must survive the loss of one replica`);
+    }
+    const poolSeen = { name: new Set(), idempotencyKey: new Set(), replicaIndex: new Set() };
+    for (const { config } of replicas) {
+      for (const key of Object.keys(poolSeen)) {
+        const value = String(config?.[key]);
+        if (poolSeen[key].has(value)) issues.push(`pool-shared-identity:${pool}:${key}:${value}`);
+        poolSeen[key].add(value);
+      }
+    }
+    const poolDcs = replicas.map((e) => JSON.stringify(asList(e.config?.dataCenterIds).slice().sort()));
+    if (replicas.length >= 2 && new Set(poolDcs).size === 1) {
+      issues.push(`pool-single-failure-domain:${pool}:${poolDcs[0]}: replicas share every data center`);
+    }
+    const gpus = new Set(replicas.map((e) => String(e.config?.gpuProfile)));
+    for (const gpu of gpus) {
+      if (!/80gb/.test(gpu)) issues.push(`pool-gpu-not-80gb-class:${pool}:${gpu}`);
+    }
+    for (const { name, config } of replicas) {
+      if (Number(config?.gpuCount) !== 1) {
+        issues.push(`pool-not-one-card-per-pod:${name}:${config?.gpuCount}`);
+      }
+    }
+  }
+
   const benchProfiles = new Set(benchmarks.map((e) => String(e.config?.gpuProfile)));
   for (const profile of ["rtx-6000-ada-48gb", "l40s-48gb", "a100-pcie-80gb"]) {
     if (!benchProfiles.has(profile)) {
@@ -938,6 +980,52 @@ function runSelfTest() {
     "runpod-topology-benchmark-no-caps",
     runpodTopologyIssues(runpodControl.map((e) => (e.name === "benchmarks/r.json" ? { ...e, config: { ...e.config, spendControls: {} } } : e))),
     "benchmark-no-hard-stop",
+  );
+  // ADR 0024 pools: each pool is its own two-domain topology.
+  const poolEntry = (name, pool, over = {}) =>
+    runpodEntry(`dual-model/${name}.json`, {
+      gpuProfile: "a100-pcie-80gb",
+      gpuCount: 1,
+      env: { AIVO_POOL: pool },
+      ...over,
+    });
+  const poolControl = [
+    ...runpodControl,
+    poolEntry("tutor-a", "default-tutoring", { dataCenterIds: ["US-KS-2"], idempotencyKey: "ta-v1" }),
+    poolEntry("tutor-b", "default-tutoring", { dataCenterIds: ["US-TX-3"], replicaIndex: 1, idempotencyKey: "tb-v1" }),
+    poolEntry("reasoner-a", "advanced-reasoning", { dataCenterIds: ["US-KS-2"], idempotencyKey: "ra-v1" }),
+    poolEntry("reasoner-b", "advanced-reasoning", { dataCenterIds: ["US-TX-3"], replicaIndex: 1, idempotencyKey: "rb-v1" }),
+  ];
+  expectIssues("runpod-pool-control", runpodTopologyIssues(poolControl), null);
+  expectIssues(
+    "runpod-pool-single-domain",
+    runpodTopologyIssues(poolControl.map((e) => (e.name === "dual-model/tutor-b.json" ? { ...e, config: { ...e.config, dataCenterIds: ["US-KS-2"] } } : e))),
+    "pool-single-failure-domain:default-tutoring",
+  );
+  expectIssues(
+    "runpod-pool-one-replica",
+    runpodTopologyIssues(poolControl.filter((e) => e.name !== "dual-model/reasoner-b.json")),
+    "pool-replicas:advanced-reasoning:1-lt-2",
+  );
+  expectIssues(
+    "runpod-pool-shared-replica-index",
+    runpodTopologyIssues(poolControl.map((e) => (e.name === "dual-model/tutor-b.json" ? { ...e, config: { ...e.config, replicaIndex: 0 } } : e))),
+    "pool-shared-identity:default-tutoring:replicaIndex",
+  );
+  expectIssues(
+    "runpod-pool-small-gpu",
+    runpodTopologyIssues(poolControl.map((e) => (e.name === "dual-model/tutor-a.json" ? { ...e, config: { ...e.config, gpuProfile: "l40s-48gb" } } : e))),
+    "pool-gpu-not-80gb-class:default-tutoring",
+  );
+  expectIssues(
+    "runpod-pool-two-cards",
+    runpodTopologyIssues(poolControl.map((e) => (e.name === "dual-model/reasoner-a.json" ? { ...e, config: { ...e.config, gpuCount: 2 } } : e))),
+    "pool-not-one-card-per-pod",
+  );
+  expectIssues(
+    "runpod-pool-unlabelled",
+    runpodTopologyIssues(poolControl.map((e) => (e.name === "dual-model/tutor-a.json" ? { ...e, config: { ...e.config, env: {} } } : e))),
+    "dual-model-pool-unlabelled",
   );
 
   return { ok: problems.length === 0, problems, detail };
