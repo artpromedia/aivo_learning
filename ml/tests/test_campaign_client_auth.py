@@ -17,7 +17,7 @@ INFRA = Path(__file__).resolve().parents[2] / "infra" / "runpod"
 if str(INFRA) not in sys.path:
     sys.path.insert(0, str(INFRA))
 
-from aivo_ml.campaign import CampaignClient, WorkloadTokenUnavailable, main
+from aivo_ml.campaign import CampaignClient, WorkloadTokenUnavailable, main  # noqa: E402
 
 TOKEN = "eyJhbGciOiJSUzI1NiJ9.eyJhdWQiOlsibW9kZWwtc2VydmluZzpjYW1wYWlnbi5ydW4iXX0.c2ln"
 
