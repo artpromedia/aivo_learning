@@ -148,6 +148,16 @@ tags:
           timeout: 30000
 - assertNotVisible:
     id: "lesson-step-counter"
+# The welcome card's Start sits below its "why it matters" copy; on the
+# small-phone lane (1080×1920, nightly 34184580919) it settled below the fold
+# of the stage ScrollView and the visibility assert failed on a correct
+# screen. Scroll it into view first (a no-op where it already is).
+- scrollUntilVisible:
+    element:
+      id: "lesson-start"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
 - assertVisible:
     id: "lesson-start"
 # Welcome card → begin the lesson.

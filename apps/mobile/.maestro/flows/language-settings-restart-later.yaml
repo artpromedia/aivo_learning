@@ -167,6 +167,17 @@ onFlowComplete:
 - tapOn:
     id: "restart-later"
 # --- Restore English: the pending direction clears and the reminder goes. ---
+# The row is ABOVE the viewport now: centering the reminder (y 1222–1558 in
+# nightly 34184580919, both platforms) scrolls the language rows off the top,
+# and a bare tap then fails with "Element not found" — the account stayed
+# Arabic until the onFlowComplete walk-back restored it. Bring the row back
+# into view first; scrollUntilVisible is a no-op when it already is.
+- scrollUntilVisible:
+    element:
+      id: "language-row-uiLocale"
+    direction: UP
+    timeout: 20000
+    centerElement: true
 - tapOn:
     id: "language-row-uiLocale"
 - tapOn:
@@ -178,5 +189,14 @@ onFlowComplete:
 - extendedWaitUntil:
     visible: "Saved"
     timeout: 20000
+# Look where the reminder LIVED before asserting it is gone: with the row
+# centered, its slot (directly below family-language-action inside the same
+# card) may sit below the fold, where a not-visible assert proves nothing.
+- scrollUntilVisible:
+    element:
+      id: "family-language-action"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
 - assertNotVisible:
     id: "restart-reminder"

@@ -104,7 +104,12 @@ tags:
 - assertNotVisible: "Choose a learner"
 
 # ── And back on home, B is still selected ────────────────────────────────────
-- tapOn: "Home"
+# By id: on a 3-button-navigation device the system bar's home button carries
+# the accessibility text "Home" too (com.android.systemui:id/home_button on
+# the small-phone-api30 lane, nightly 34184580919), and a text tap sent the
+# app to the launcher.
+- tapOn:
+    id: "nav-tab-home"
 - extendedWaitUntil:
     visible:
       id: "parent-home-learner-${MAESTRO_LEARNER2_ID}"

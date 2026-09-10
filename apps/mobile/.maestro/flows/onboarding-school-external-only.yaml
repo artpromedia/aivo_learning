@@ -1,25 +1,31 @@
-# Onboarding "School & curriculum" — EXTERNAL-SCHOOL-ONLY regression (the
-# iPad "We couldn't save this school connection. Nothing was changed."
-# defect).
+# Education-context "School connection" — EXTERNAL-SCHOOL-ONLY regression (the
+# iPad "We couldn't save this school connection. Nothing was changed." defect,
+# now living in the assessment's education-context step after the onboarding
+# school station was retired in commit 0c439fce, 2026-08-28).
 #
-# The contract this pins: with district candidates on screen and NONE of
-# them selected, a typed external school + the explicit confirmation
-# checkbox is a fully valid confirmation. The PATCH must OMIT district
-# fields (never send districtId: null), identity-svc must accept it, and
-# the flow advances ONLY on the server-confirmed write (SchoolStep fires
-# onConfirmed strictly after the 200).
+# The contract this pins: with district candidates on screen and NONE of them
+# selected, a typed external school + the explicit EDU-CONFIRM checkbox is a
+# fully valid confirmation: SchoolStep's collect variant reports the binding
+# WITHOUT district keys (never districtId: null), validateEduBag accepts it,
+# and AssessmentForm's Continue PATCHes the section draft and advances ONLY
+# on the success envelope. The section route stores the draft as-is; the
+# identity-svc affiliation write (where the old flow's 400 lived) happens at
+# assessment SUBMIT now — the submit-through leg to the learner's Curriculum
+# tab is a follow-up. What this flow proves: the external-only binding is
+# accepted client-side, saved, and comes back from the server on re-entry.
 #
-# Journey: create learner → in-school → resolve a multi-candidate ZIP →
-# select no candidate → type an external school → grade → confirm checkbox
-# → Confirm school → the Plan station opens → Save & exit → reopen the
-# learner's Curriculum tab → the external school persisted.
+# Journey: create learner → Free plan → assessment step 1 → in-school →
+# resolve a multi-candidate ZIP → select no candidate → type an external
+# school → grade → confirm → Continue (PATCH accepted, step 2) → Save & exit →
+# re-enter → the rehydrated external school renders.
 #
 # Run onboarding-school-district-control.yaml as the selected-district
 # control for this journey.
 #
 # Prerequisites (staging seed):
 #   - MAESTRO_PARENT_EMAIL / MAESTRO_PARENT_PASSWORD — a parent account that
-#     can add learners.
+#     can add learners; Free activation is tenant-scoped (billing-svc answers
+#     409 while the tenant holds an active/trialing subscription).
 #   - MAESTRO_SCHOOL_ZIP — a US ZIP that resolves to MULTIPLE NCES district
 #     candidates (e.g. 76063 → Mansfield / Duncanville / Cedar Hill).
 #   - MAESTRO_EXTERNAL_SCHOOL — a school name OUTSIDE the tenant directory
@@ -33,6 +39,16 @@ tags:
   - onboarding
   - journey
 ---
+# iOS keeps expo-secure-store across launchApp clearState, and the wizard's
+# durable cursor lives there (onboardingProgress.ts): with a cursor for this
+# guardian the wizard RESUMES at that learner's station instead of rendering
+# the add-learner form, so a previous run of either onboarding flow would
+# make "Who are we supporting?" unreachable. Clear the Keychain first (no-op
+# on Android, where clearState already wipes it); the sign-in helper relaunches.
+- launchApp:
+    appId: com.aivo.mobile
+    clearState: true
+    clearKeychain: true
 - runFlow:
     file: ../helpers/adult-sign-in.yaml
     env:
@@ -48,7 +64,7 @@ tags:
 - tapOn: "Learners"
 # The CTA by its contract testID — iOS flattens the Pressable to one "＋ Add a learner"
 # label (nightly 34080823767, ios shard 2), so the copy is asserted as a
-# pattern and the tap goes to the id.
+# pattern and the tap goes to the testID.
 - extendedWaitUntil:
     visible:
       id: "parent-add-learner"
@@ -61,26 +77,97 @@ tags:
     timeout: 20000
 - tapOn: "e.g. Liam"
 - inputText: ${MAESTRO_NEW_LEARNER_NAME}
+# The soft keyboard covered the CTA (nightly 34184580919, android shard 1:
+# the hierarchy ended at the grade chips with the IME over y 1517–2274).
+# Dismiss it with the return key — a single-line TextInput blurs on submit
+# on both platforms — never with hideKeyboard, whose iOS implementation is
+# the flake the sign-in helper documents. Then bring the CTA into view.
+- pressKey: Enter
 - tapOn: "3–5 .8–10."
-- tapOn: "Continue to school & curriculum.*"
-# ---- school station: resolve, pick NOTHING, type the external school -------
+- scrollUntilVisible:
+    element:
+      text: "Continue to choose a plan.*"
+    direction: DOWN
+    timeout: 10000
+# Server-confirmed learner creation: Onboarding.createLearner advances to the
+# Plan station only on api.createLearner's success.
+- tapOn: "Continue to choose a plan.*"
+# ---- plan station (Add learner → Plan since 0c439fce) -----------------------
+# Free is an explicit, server-confirmed choice: PlanStep renders the "all set"
+# panel only after api.activateFreePlan returned its success envelope.
 - extendedWaitUntil:
-    visible: "How is your learner schooled?"
+    visible: "Pick the plan that fits"
+    timeout: 30000
+# The title renders before the plan catalog read resolves; wait for the card.
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-plan-free"
+    timeout: 30000
+- tapOn:
+    id: "onboarding-plan-free"
+- tapOn:
+    id: "onboarding-plan-free-continue"
+# Free activation is tenant-scoped: billing-svc answers 409 ("Tenant has an
+# active subscription; cancel it to downgrade to Free") while the tenant
+# holds an active or trialing subscription row, and PlanStep shows that
+# server text instead of the all-set panel. Both failure copies are asserted
+# absent so the artifact names the cause.
+- extendedWaitUntil:
+    visible: "You’re all set on AIVO Free"
+    timeout: 30000
+- assertNotVisible: "We couldn’t save your Free selection.*"
+- assertNotVisible: ".*active subscription.*"
+- tapOn:
+    id: "onboarding-plan-continue-assessment"
+# ---- assessment step 1: the education context -------------------------------
+# The school binding is captured here now: EducationContextStep mounts
+# SchoolStep's collect variant under a school-bound mode.
+- extendedWaitUntil:
+    visible: "Where ${MAESTRO_NEW_LEARNER_NAME}'s learning happens."
+    timeout: 30000
+- tapOn: "Enrolled in a school"
+- scrollUntilVisible:
+    element:
+      id: "school-zip-input"
+    direction: DOWN
     timeout: 20000
-- tapOn: "Attends a school"
 - tapOn:
     id: "school-zip-input"
 - inputText: ${MAESTRO_SCHOOL_ZIP}
+# The ZIP field is a number-pad with no return key. On Android hideKeyboard
+# is the back key and reliable; on iOS it is the documented flake, so tap the
+# block's own label instead — the step's ScrollView has
+# keyboardShouldPersistTaps="handled", so a tap on plain text dismisses the
+# keyboard, and the label sits above the field, never under the keyboard.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "School location"
 - scrollUntilVisible:
     element:
       text: "Find school districts"
     direction: DOWN
 - tapOn: "Find school districts"
-# Candidates render (source-labeled) — and this flow selects NONE of them.
 - extendedWaitUntil:
     visible: "Districts near .*"
     timeout: 30000
-- assertVisible: "NCES district directory"
+# Candidates render — and this flow selects NONE of them. The source line
+# ("NCES district directory") sits inside each candidate card, which iOS
+# collapses to the district name, so the source is proved on Android and the
+# candidate itself (the district the control flow picks) on both platforms.
+- assertVisible: ${MAESTRO_SCHOOL_DISTRICT}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible: "NCES district directory"
+- assertNotVisible: "Selected district"
 - scrollUntilVisible:
     element:
       id: "school-external-name-input"
@@ -88,52 +175,62 @@ tags:
 - tapOn:
     id: "school-external-name-input"
 - inputText: ${MAESTRO_EXTERNAL_SCHOOL}
+- pressKey: Enter
 - scrollUntilVisible:
     element:
       text: "Grade"
     direction: DOWN
 - tapOn: "3"
-# School year keeps its default selection (the current academic year chip).
-# Confirmation is ALWAYS an explicit parent action: check, then confirm.
+# Confirmation is ALWAYS an explicit parent action — now the assessment's own
+# EDU-CONFIRM checkbox (the old "Confirm school" CTA left with the station).
 - scrollUntilVisible:
     element:
-      text: "Yes, this is my child's district and school"
+      text: "I confirm this reflects our current arrangement."
     direction: DOWN
-- tapOn: "Yes, this is my child's district and school"
-- tapOn: "Confirm school"
-# The curriculum-status panel opens ONLY after identity-svc confirmed the
-# write — this assertion IS the regression: before the fix the request 400'd
-# and the step showed "We couldn't save the school connection…" instead of
-# advancing. External-school-only has no published assignment, so the panel
-# must show the honest standards fallback (§C), then Continue → Plan.
+- tapOn: "I confirm this reflects our current arrangement."
+# Server-confirmed write: Continue PATCHes /api/assessments/:id/educationContext
+# (AssessmentForm.advanceEdu) and advances to step 2 ONLY on the success
+# envelope — the "focus" section's title is the proof, and the save-error
+# copy must be absent. THIS is the regression: an external-only binding (no district keys, never districtId: null) must be accepted and the form must advance instead of showing the save error.
+- scrollUntilVisible:
+    element:
+      text: "Continue"
+    direction: DOWN
+- tapOn: "Continue"
 - extendedWaitUntil:
-    visible: "Curriculum for .*"
+    visible: "Where should we begin?"
     timeout: 30000
-- assertNotVisible: "We couldn't save the school connection.*"
+- assertNotVisible: "Couldn.t save.*"
+# ---- leave, come back, prove the draft persisted server-side ----------------
+# Save & exit lands on the home dashboard. Re-entering through the roster CTA
+# resumes this learner's station from the durable cursor, and AssessmentForm
+# rehydrates every answer from GET /api/assessments/:learnerId — so what the
+# education step shows now came back from the server, not from local state.
 - tapOn:
-    id: "school-curriculum-continue"
-- extendedWaitUntil:
-    visible: "Pick the plan that fits"
-    timeout: 30000
-# ---- reopen the affiliation and prove it persisted --------------------------
-# Save & exit lands on the home dashboard; the roster is on the Learners
-# screen behind the More sheet.
-- tapOn: "Save & exit"
+    id: "onboarding-save-exit"
 - tapOn: "More"
 - tapOn: "Learners"
 - extendedWaitUntil:
-    visible: "Your learners"
+    visible:
+      id: "parent-add-learner"
     timeout: 30000
-# Tap the roster CARD (accessibility label "Open {name}") — never the bare
-# first-name switcher chip, which only changes the selection.
-- tapOn: "Open ${MAESTRO_NEW_LEARNER_NAME}.*"
+- tapOn:
+    id: "parent-add-learner"
+# The resumed wizard never re-reads the learner's name (Onboarding.tsx keeps
+# it in add-learner state only), so the title renders the generic "your
+# learner" — that copy, not the name, is the resume proof. Written as a
+# pattern (the group) because the catalog holds the templated title, which
+# the copy audit cannot resolve with the fallback name filled in.
 - extendedWaitUntil:
-    visible: "Curriculum"
+    visible: "Where (your learner)'s learning happens."
     timeout: 30000
-- tapOn: "Curriculum"
-# With no district connected, the Curriculum affiliation header falls back
-# to the external school's name — seeing it proves the external school
-# survived the server round-trip.
-- extendedWaitUntil:
-    visible: ${MAESTRO_EXTERNAL_SCHOOL}
-    timeout: 30000
+# The rehydrated school name renders inside the external-school input —
+# the external-only binding survived the server round-trip.
+- scrollUntilVisible:
+    element:
+      id: "school-external-name-input"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ${MAESTRO_EXTERNAL_SCHOOL}
+- tapOn:
+    id: "onboarding-save-exit"

@@ -145,6 +145,17 @@ describe("ManipulativeDropZone — wrong drop is soft, never red", () => {
     h.render(<Controlled onWrongDrop={onWrongDrop} />);
     click(objectChip("Banana"));
     click(targetButton("Fruit bowl"));
+    // Soft wiggle, no red anywhere in inline styles. Asserted SYNCHRONOUSLY
+    // after the rejecting click: the component clears the wiggle with a real
+    // 400 ms setTimeout, and nothing before the first `await` can yield to
+    // the event loop, so this cannot race the timer however slow the runner.
+    // Placed after `await flush()` it read "none" on a loaded CI runner
+    // (verify run 34126043728: this test alone took 1.8 s).
+    expect(targetButton("Fruit bowl").style.animation).toContain("aivo-lui-wiggle");
+    for (const el of Array.from(h.container.querySelectorAll<HTMLElement>("*"))) {
+      expect(el.style.background).not.toMatch(/red|#(f00|ff0000|dc2626|ef4444)/i);
+      expect(el.style.borderColor).not.toMatch(/red|#(f00|ff0000|dc2626|ef4444)/i);
+    }
     expect(onWrongDrop).toHaveBeenCalledWith("banana", "fruit-only");
     // Object did NOT move.
     expect(objectChip("Banana").getAttribute("data-object-state")).toBe("resting");
@@ -154,12 +165,6 @@ describe("ManipulativeDropZone — wrong drop is soft, never red", () => {
     expect(coach?.textContent).toContain("Not quite that spot — try another one!");
     await flush();
     expect(liveText(h.container)).toContain("Not quite that spot");
-    // Soft wiggle, no red anywhere in inline styles.
-    expect(targetButton("Fruit bowl").style.animation).toContain("aivo-lui-wiggle");
-    for (const el of Array.from(h.container.querySelectorAll<HTMLElement>("*"))) {
-      expect(el.style.background).not.toMatch(/red|#(f00|ff0000|dc2626|ef4444)/i);
-      expect(el.style.borderColor).not.toMatch(/red|#(f00|ff0000|dc2626|ef4444)/i);
-    }
   });
 });
 

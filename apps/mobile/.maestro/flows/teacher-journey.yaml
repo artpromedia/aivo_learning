@@ -41,21 +41,27 @@ tags:
     id: "shell-body-teacher"
 
 # ── Tab 2: My class (roster) ─────────────────────────────────────────────────
-# Tabs carry visible labels, so they are tappable by name rather than by index.
-- tapOn: "My class"
+# Tabs by their contract ids: a badge merges into the tab's accessibility
+# label ("Messages, 3 unread" — navchrome.tsx TabButton), and iOS collapses
+# the Pressable into that one label, so a full-match text tap on "IEPs" or
+# "Messages" fails whenever the staging teacher has tasks or unread mail.
+- tapOn:
+    id: "nav-tab-students"
 - extendedWaitUntil:
     visible: "Your students' progress at a glance."
     timeout: 20000
 - assertVisible: "My class"
 
 # ── Tab 3: IEPs ──────────────────────────────────────────────────────────────
-- tapOn: "IEPs"
+- tapOn:
+    id: "nav-tab-iep"
 - extendedWaitUntil:
     visible: ".*IEP.*"
     timeout: 20000
 
 # ── Tab 4: Messages ──────────────────────────────────────────────────────────
-- tapOn: "Messages"
+- tapOn:
+    id: "nav-tab-messages"
 - extendedWaitUntil:
     visible: "Messages"
     timeout: 20000
@@ -75,19 +81,41 @@ tags:
     visible: "Gradebook"
     timeout: 20000
 
-# ── Back returns to where we came from, not to Home ──────────────────────────
+# ── Back unwinds the trail, one destination per press ────────────────────────
 # The shell used to hold a single `screen` string with no history: Android back
-# closed the app from any depth. Back from Gradebook must land on the tab the
-# More menu was opened from, and a second back must reach Home.
-# The trail unwinds through helpers/nav-back.yaml (Maestro's `back` is a
-# no-op on iOS). The post-back proofs are copy only the target screen
-# renders — "Messages" alone is the tab-bar label and would pass anywhere.
+# closed the app from any depth. Now every registry destination — the four
+# tabs AND every More-menu row — is a top-level destination with its own
+# stack, and `trail` records the order they were visited (navState.ts:
+# navigate() moves a re-visited destination to the end; goBack() pops the
+# active stack first, then the trail). The trail here is
+# home → students → iep → messages → assignments → gradebook, so back lands
+# on Assignments, NOT on the tab the More menu was opened from (nightly
+# 34184580919, android shard 2: after one back the hierarchy held
+# "Graded assignments for your class, by category."). Each press is proved by
+# copy only the target screen renders — "Messages" alone is the tab-bar
+# label and would pass anywhere — and the trail is walked all the way to Home
+# through helpers/nav-back.yaml (Maestro's `back` is a no-op on iOS).
+- runFlow:
+    file: ../helpers/nav-back.yaml
+- extendedWaitUntil:
+    visible: "Graded assignments for your class, by category."
+    timeout: 20000
 - runFlow:
     file: ../helpers/nav-back.yaml
 - extendedWaitUntil:
     visible: "Your conversations with the care team."
     timeout: 20000
 - assertVisible: "Messages"
+- runFlow:
+    file: ../helpers/nav-back.yaml
+- extendedWaitUntil:
+    visible: "Living IEPs for your students — AIVO keeps present levels and goals current."
+    timeout: 20000
+- runFlow:
+    file: ../helpers/nav-back.yaml
+- extendedWaitUntil:
+    visible: "Your students' progress at a glance."
+    timeout: 20000
 - runFlow:
     file: ../helpers/nav-back.yaml
 - extendedWaitUntil:

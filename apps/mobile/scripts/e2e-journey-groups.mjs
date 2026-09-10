@@ -132,8 +132,11 @@ export const JOURNEY_GROUPS = {
     },
   },
   onboarding: {
-    // Writes the canonical parent's school affiliation.
-    mutates: ["parent.school-affiliation"],
+    // Adds a learner to the canonical parent's roster (Ctl/Ext<run>), saves
+    // that learner's assessment draft and activates Free for the tenant. The
+    // school affiliation itself is written at assessment submit, which these
+    // flows do not reach (station retired in 0c439fce).
+    mutates: ["parent.roster"],
     flows: {
       "onboarding-school-district-control": 240,
       "onboarding-school-external-only": 240,
