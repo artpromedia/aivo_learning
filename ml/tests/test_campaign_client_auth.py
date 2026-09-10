@@ -6,9 +6,16 @@ from __future__ import annotations
 import io
 import json
 import logging
+import sys
 import urllib.request
+from pathlib import Path
 
 import pytest
+
+# campaign.main lazily imports aivo_runpod.storage for its artifact store
+INFRA = Path(__file__).resolve().parents[2] / "infra" / "runpod"
+if str(INFRA) not in sys.path:
+    sys.path.insert(0, str(INFRA))
 
 from aivo_ml.campaign import CampaignClient, WorkloadTokenUnavailable, main
 
@@ -82,6 +89,7 @@ def test_main_accepts_a_token_file_in_place_of_the_runner_token(monkeypatch, tmp
     monkeypatch.setenv("AIVO_WORKLOAD_TOKEN_FILE", str(path))
     monkeypatch.setenv("AIVO_MODEL_PROGRAM_URL", "http://svc/api/model-serving")
     monkeypatch.setenv("AIVO_TRAINING_RUNNER_ID", "runner-main")
+    monkeypatch.setenv("AIVO_TRAINING_OBJECT_STORE_BUCKET", "aivo-model-artifacts")
     seen = _capture_urlopen(monkeypatch)
     with caplog.at_level(logging.INFO):
         rc = main(["--once", f"--corpus-root={tmp_path}", f"--work-dir={tmp_path}"])
