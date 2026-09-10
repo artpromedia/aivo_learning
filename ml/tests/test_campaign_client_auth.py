@@ -6,11 +6,21 @@ from __future__ import annotations
 import io
 import json
 import logging
+import sys
 import urllib.request
+from pathlib import Path
 
 import pytest
 
 from aivo_ml.campaign import CampaignClient, WorkloadTokenUnavailable, main
+
+# ``main()`` builds its artifact store from ``aivo_runpod.storage`` (lazily, at
+# the call), the way the runner image ships it; the ml suite reaches that
+# package the same way the upload suites do — by path, never by install.
+REPO_ROOT = Path(__file__).resolve().parents[2]
+INFRA = REPO_ROOT / "infra" / "runpod"
+if str(INFRA) not in sys.path:
+    sys.path.insert(0, str(INFRA))
 
 TOKEN = "eyJhbGciOiJSUzI1NiJ9.eyJhdWQiOlsibW9kZWwtc2VydmluZzpjYW1wYWlnbi5ydW4iXX0.c2ln"
 
@@ -82,6 +92,10 @@ def test_main_accepts_a_token_file_in_place_of_the_runner_token(monkeypatch, tmp
     monkeypatch.setenv("AIVO_WORKLOAD_TOKEN_FILE", str(path))
     monkeypatch.setenv("AIVO_MODEL_PROGRAM_URL", "http://svc/api/model-serving")
     monkeypatch.setenv("AIVO_TRAINING_RUNNER_ID", "runner-main")
+    # The runner refuses to start without its object-store bucket (the
+    # pretrain-models upload is part of every completion); the store itself
+    # is lazy — an idle queue never opens a connection, so no S3 is needed.
+    monkeypatch.setenv("AIVO_TRAINING_OBJECT_STORE_BUCKET", "aivo-training-test")
     seen = _capture_urlopen(monkeypatch)
     with caplog.at_level(logging.INFO):
         rc = main(["--once", f"--corpus-root={tmp_path}", f"--work-dir={tmp_path}"])
@@ -90,6 +104,22 @@ def test_main_accepts_a_token_file_in_place_of_the_runner_token(monkeypatch, tmp
     text = "\n".join(r.getMessage() for r in caplog.records)
     assert '"mode": "workload-identity"' in text
     assert TOKEN not in text
+
+
+def test_main_requires_an_object_store_bucket(monkeypatch, tmp_path, capsys):
+    path = tmp_path / "token"
+    path.write_text(TOKEN, encoding="utf-8")
+    monkeypatch.delenv("AIVO_TRAINING_RUNNER_TOKEN", raising=False)
+    monkeypatch.delenv("AIVO_TRAINING_OBJECT_STORE_BUCKET", raising=False)
+    monkeypatch.setenv("AIVO_WORKLOAD_TOKEN_FILE", str(path))
+    monkeypatch.setenv("AIVO_MODEL_PROGRAM_URL", "http://svc/api/model-serving")
+    monkeypatch.setenv("AIVO_TRAINING_RUNNER_ID", "runner-main")
+    seen = _capture_urlopen(monkeypatch)
+    with pytest.raises(SystemExit) as exc:
+        main(["--once", f"--corpus-root={tmp_path}", f"--work-dir={tmp_path}"])
+    assert exc.value.code == 2
+    assert "AIVO_TRAINING_OBJECT_STORE_BUCKET" in capsys.readouterr().err
+    assert seen == []  # refused before any claim — nothing was started
 
 
 def test_main_requires_some_credential(monkeypatch, tmp_path):
