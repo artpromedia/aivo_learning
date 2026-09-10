@@ -295,7 +295,11 @@ function appIdentity(): { appVersion: string; appBuild: string } {
 }
 
 export function FocusDeviceAgentProvider({ children }: { children: React.ReactNode }) {
-  const { registerRouteInterceptor, currentUser } = useApp();
+  const { registerRouteInterceptor, replayParkedRoutedIntent, currentUser } = useApp();
+  // Ref-read inside the boot effect: the callback's identity follows the
+  // session (navigate → topLevel → authRole), and the boot must run once.
+  const replayParkedRoutedIntentRef = React.useRef(replayParkedRoutedIntent);
+  replayParkedRoutedIntentRef.current = replayParkedRoutedIntent;
 
   const [creds, setCreds] = React.useState<DeviceCredentials | null>(null);
   const [snapshot, setSnapshot] = React.useState<FocusMachineSnapshot>(IDLE_SNAPSHOT);
@@ -700,12 +704,18 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
           await reconcileNativeSession().catch(() => null);
         }
         // Recovery re-engages BEFORE any pending route intent is honored —
-        // the guard blocks routed intents while recoveryPending is true.
+        // the guard blocks routed intents while recoveryPending is true, and
+        // the intent it parked is re-issued below once recovery has settled.
         await machine.recover();
       } catch {
         /* pre-login resilience: the agent stays idle, never crashes */
       } finally {
         recoveryPendingRef.current = false;
+        // The cold-start link replay (App.tsx, rung P2) can land while the
+        // native reconcile above is still in flight; a routed intent the
+        // guard parked in that window is re-issued now — through the guard
+        // again, so a recovered protected session still holds it.
+        if (!cancelled) replayParkedRoutedIntentRef.current();
         if (!cancelled) {
           try {
             await sync();

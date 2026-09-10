@@ -384,7 +384,12 @@ def test_committed_ladders_are_not_admitted_here_and_report_why(monkeypatch):
                 "reviewer-not-distinct:security->legal" in i for i in verdict.structural_issues
             ), slug
             assert admission.status == "HOLD"
-    assert inspected == 2
+    # Every committed ladder was inspected — the count is the truth on disk
+    # (ministral-3-8b-base-2512, qwen3.5-9b-base, and the three ADR 0024
+    # dual-model snapshots acquired in 33498a69), named on failure so the next
+    # acquisition updates this line instead of guessing.
+    committed = sorted(slug for slug in records if load_snapshot_document(slug) is not None)
+    assert inspected == len(committed) == 5, committed
     # A wrong key never verifies a committed rung: every signature FAILS.
     monkeypatch.setenv("AIVO_TRAINING_RECEIPT_KEY_V1", "not-the-program-key")
     for slug in records:

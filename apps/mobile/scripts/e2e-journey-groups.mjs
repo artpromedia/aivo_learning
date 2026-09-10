@@ -37,27 +37,31 @@ const FLOWS_DIR = join(ROOT, ".maestro", "flows");
  *            list means read-only against fixtures (session/device records,
  *            which are append-only and concurrency-safe, do not count).
  * seconds  — per-flow runtime estimate used for shard balancing (measured
- *            from the 2026-08-25 evidence where available: a full-journey
- *            flow with clear-state relaunch + sign-in runs ~90–180 s).
- *            Balancing-only: a wrong estimate skews balance, never
- *            correctness.
+ *            from the 2026-08-25 evidence where available, re-read against
+ *            the Android shard journals of nightly 34434510318 on 2026-09-10:
+ *            the door/clerk flows run 35–100 s, a full journey with
+ *            clear-state relaunch + sign-in 100–180 s, the learner lesson
+ *            flows 230–460 s). Balancing-only: a wrong estimate skews
+ *            balance, never correctness — but a skewed balance is how
+ *            shard 1 exhausted its run budget with a flow unexecuted while
+ *            shard 3 finished 1 100 s early.
  */
 export const JOURNEY_GROUPS = {
   "auth-doors": {
     mutates: [],
     flows: {
-      "login-parent": 120,
-      "login-learner": 120,
-      "login-caregiver": 120,
-      "login-teacher": 120,
-      "login-therapist": 120,
-      "clerk-adult-signin": 150,
-      "clerk-email-wrong-code": 120,
-      "clerk-identity-review": 120,
-      "clerk-learner-toggle": 120,
-      "clerk-navigation-back": 120,
-      "clerk-password-escape": 120,
-      "clerk-start-methods": 120,
+      "login-parent": 110,
+      "login-learner": 160,
+      "login-caregiver": 110,
+      "login-teacher": 110,
+      "login-therapist": 110,
+      "clerk-adult-signin": 100,
+      "clerk-email-wrong-code": 90,
+      "clerk-identity-review": 50,
+      "clerk-learner-toggle": 60,
+      "clerk-navigation-back": 60,
+      "clerk-password-escape": 60,
+      "clerk-start-methods": 60,
     },
   },
   "parent-navigation": {
@@ -67,16 +71,16 @@ export const JOURNEY_GROUPS = {
     // not-started.
     mutates: ["lesson_run.beta"],
     flows: {
-      "android-back-navigation": 150,
-      "parent-learner-switch": 150,
-      "deeplink-back-restores-context": 150,
-      "deeplink-held-through-relaunch": 150,
-      "deeplink-held-through-signin": 150,
-      "deeplink-multichild-pin-handoff": 180,
+      "android-back-navigation": 270,
+      "parent-learner-switch": 130,
+      "deeplink-back-restores-context": 120,
+      "deeplink-held-through-relaunch": 140,
+      "deeplink-held-through-signin": 110,
+      "deeplink-multichild-pin-handoff": 120,
       "deeplink-parent-curriculum-tab": 120,
       "deeplink-parent-edit-form": 120,
       "deeplink-resource-slug": 120,
-      "push-deeplink-open": 150,
+      "push-deeplink-open": 120,
     },
   },
   billing: {
@@ -94,7 +98,7 @@ export const JOURNEY_GROUPS = {
     // learner-lesson-complete read every tutor locked.
     mutates: ["parent.billing", "tenant.entitlements"],
     flows: {
-      "billing-play-lifecycle": 180,
+      "billing-play-lifecycle": 220,
       "billing-play-no-stripe": 150,
       "billing-restore-empty": 150,
       "parent-pro-subject-selection": 180,
@@ -107,16 +111,16 @@ export const JOURNEY_GROUPS = {
     // from the tenant-scoped entitlement projection billing flows mutate).
     mutates: ["learner.alpha.progress", "tenant.entitlements"],
     flows: {
-      "learner-lesson-complete": 240,
-      "learner-lesson-lock": 180,
+      "learner-lesson-complete": 480,
+      "learner-lesson-lock": 230,
       "lesson-explainer-preview": 150,
-      "deeplink-homework-assignment": 150,
-      "deeplink-homework-assignment-scheme": 150,
-      "deeplink-learner-quiz-cold": 150,
-      "deeplink-learner-quiz-cold-scheme": 150,
-      "deeplink-learner-quiz-warm": 150,
-      "deeplink-stage-homework-mode": 150,
-      "offline-resume": 240,
+      "deeplink-homework-assignment": 180,
+      "deeplink-homework-assignment-scheme": 180,
+      "deeplink-learner-quiz-cold": 230,
+      "deeplink-learner-quiz-cold-scheme": 270,
+      "deeplink-learner-quiz-warm": 180,
+      "deeplink-stage-homework-mode": 180,
+      "offline-resume": 150,
     },
   },
   "role-journeys": {

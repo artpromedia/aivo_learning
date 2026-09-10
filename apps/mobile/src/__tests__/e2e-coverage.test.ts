@@ -91,8 +91,17 @@ test("the caregiver permission boundary is tested separately from the happy path
   // which is exactly the failure the check exists to catch.
   const restricted = flows.find((f) => f.file === "caregiver-restricted-section.yaml");
   assert.ok(restricted, "caregiver-restricted-section.yaml must exist");
-  assert.match(restricted.body, /assertNotVisible/, "the boundary flow must assert data is ABSENT, not merely that a notice appears");
-  assert.ok(!/when:\s*\n\s*(not)?[vV]isible/.test(restricted.body), "the boundary flow must not be conditionally skipped");
+  // Precondition steps may be conditional (the canonical caregiver's accreting
+  // grant list makes the home ask for a learner pick — nightly 34434510318),
+  // but the boundary assertions themselves must sit OUTSIDE every `when:`
+  // block: a skipped precondition fails the flow at the boundary, a skipped
+  // boundary passes it vacuously.
+  const conditionalBlocks = /- runFlow:\n\s+when:[\s\S]*?(?=\n- |\n#|$)/g;
+  const conditional = [...restricted.body.matchAll(conditionalBlocks)].map((m) => m[0]).join("\n");
+  const unconditional = restricted.body.replace(conditionalBlocks, "");
+  assert.match(unconditional, /assertNotVisible/, "the boundary flow must assert data is ABSENT, not merely that a notice appears");
+  assert.match(unconditional, /Not shared/, "the restricted state must be asserted unconditionally");
+  assert.ok(!/assertNotVisible|Not shared/.test(conditional), "the boundary assertions must not be conditionally skipped");
 });
 
 test("no flow hardcodes a credential", () => {

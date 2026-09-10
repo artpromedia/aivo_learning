@@ -167,6 +167,17 @@ interface AppState {
   registerRouteInterceptor: (fn: (attempt: FocusNavAttempt) => boolean) => () => void;
   /** Consult the interceptor directly (the shell uses this for external links). */
   interceptNav: (attempt: FocusNavAttempt) => boolean;
+  /**
+   * Re-issue the ROUTED intent (deep link / push tap) the interceptor last
+   * parked. The Focus agent blocks routed intents while its boot recovery is
+   * still settling (focusGuard `recovery_pending`); the shell's cold-start
+   * replay of a held link can land inside that window, and a parked intent
+   * that is merely dropped is the nightly's "cold /quiz/<id> → learner home"
+   * (run 34434510318). The agent calls this once recovery has settled; the
+   * re-issued navigation goes through the interceptor again, so a genuinely
+   * protected session still parks it for good. No-op when nothing is parked.
+   */
+  replayParkedRoutedIntent: () => void;
   detail: DetailRef | null;
   setDetail: (d: DetailRef | null) => void;
   /** The RouteIntent the current entry was opened for (null for plain nav). */
@@ -278,6 +289,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // ── AIVO Focus route interceptor (single slot; see AppState docs) ────────
   const routeInterceptor = React.useRef<((attempt: FocusNavAttempt) => boolean) | null>(null);
+  /** The routed intent the interceptor last parked — see replayParkedRoutedIntent. */
+  const parkedRoutedIntentRef = React.useRef<{ target: string; options: NavigateOptions } | null>(null);
+  /** True only inside a replay: an intent the guard parks AGAIN is dropped, not re-held. */
+  const replayingParkedRef = React.useRef(false);
   const registerRouteInterceptor = React.useCallback(
     (fn: (attempt: FocusNavAttempt) => boolean) => {
       routeInterceptor.current = fn;
@@ -321,6 +336,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             : ("navigate" as const);
       if (!interceptNav({ kind, targetScreen: target })) {
         emitNavEvent("route_intent_parked", { reason: "focus_mode", screen: target });
+        // A ROUTED intent is held (latest wins) so the Focus agent can re-issue
+        // it once its boot recovery settles; plain in-app navigation is not,
+        // and a re-issued intent the guard parks again is dropped for good.
+        if (options.intent && kind !== "navigate" && !replayingParkedRef.current) {
+          parkedRoutedIntentRef.current = { target, options };
+        }
         return;
       }
       authority.current.noteExplicitNavigation();
@@ -339,6 +360,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     },
     [topLevel, interceptNav],
   );
+
+  const replayParkedRoutedIntent = React.useCallback(() => {
+    const held = parkedRoutedIntentRef.current;
+    if (!held) return;
+    parkedRoutedIntentRef.current = null;
+    if (!authRole) return; // the session that received the link is gone
+    replayingParkedRef.current = true;
+    try {
+      navigate(held.target, held.options);
+    } finally {
+      replayingParkedRef.current = false;
+    }
+  }, [authRole, navigate]);
 
   // Compatibility: setScreen carries the CURRENT entry's context forward, which
   // is what the long-standing `setDetail(...); setScreen(...)` pairing relies on.
@@ -735,8 +769,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [authRole, availableRoles, resetNav, interceptNav]);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
-    [authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, detail, setDetail, intent, pendingDeepLink, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario],
+    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, replayParkedRoutedIntent, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
+    [authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, replayParkedRoutedIntent, detail, setDetail, intent, pendingDeepLink, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

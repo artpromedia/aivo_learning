@@ -33,6 +33,17 @@ tags:
 - extendedWaitUntil:
     visible: "Hi there"
     timeout: 20000
+# The canonical caregiver's grant list accretes a learner per fixture converge
+# (nightly 34434510318: 17 chips on the home), and the recomposed home mounts
+# nothing learner-scoped — no scope note, no ScopeGate — until one is picked.
+# Pick the canonical learner by contract id; a no-op on a single-grant seed,
+# where the home auto-selects and never asks.
+- runFlow:
+    when:
+      visible: "Choose a learner"
+    commands:
+      - tapOn:
+          id: "caregiver-learner-${MAESTRO_LEARNER_ID}"
 
 - tapOn: "More"
 - tapOn: ${MAESTRO_CAREGIVER_UNGRANTED_SECTION}

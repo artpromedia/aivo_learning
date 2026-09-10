@@ -49,6 +49,7 @@ import {
   serializeNav,
 } from "@mobile/navigation/navState";
 import { topLevelScreens } from "@mobile/navigation/destinations";
+import { resolveDeepRoute } from "@mobile/routeParity";
 import {
   restoreSession,
   pinLogin,
@@ -260,4 +261,90 @@ test("two consecutive explicit sign-ins both start at the role home (DONE-WHEN g
     act(() => { app.logout(); });
     await flush();
   }
+});
+
+// ---------------------------------------------------------------------------
+// Routed intents parked by the Focus guard during boot recovery are HELD and
+// re-issued, never dropped (nightly 34434510318: cold /quiz/<id> → learner
+// home on Android, where the agent's native reconcile lengthened the window
+// the guard blocks routed intents in).
+// ---------------------------------------------------------------------------
+
+test("G: a routed intent parked while Focus recovery is pending is replayed once recovery settles", async () => {
+  (pinLogin as jest.Mock).mockResolvedValue({ ok: true, user: LEARNER });
+  renderShell();
+  await flush();
+  await act(async () => { await app.signInLearner("dana", "liam", "1234"); });
+  expectScreen("home");
+
+  // The guard as the agent registers it during boot: routed intents wait.
+  let recoveryPending = true;
+  let unregister: () => void = () => {};
+  act(() => {
+    unregister = app.registerRouteInterceptor(
+      (attempt) => !(recoveryPending && (attempt.kind === "deep_link" || attempt.kind === "push_route")),
+    );
+  });
+
+  // The shell's cold-start replay of a held universal link lands inside the window.
+  const resolved = resolveDeepRoute("learner", ["quiz", "q-1"], {
+    query: {},
+    fragment: null,
+    source: "universal_link",
+    receivedAt: new Date().toISOString(),
+  });
+  expect(resolved?.status).toBe("match");
+  const intent = resolved!.intent;
+  act(() => { app.navigate(intent.screen, { intent }); });
+  expectScreen("home"); // parked, not applied
+
+  // Plain in-app navigation is not a routed intent: the guard lets it through
+  // while recovery is pending (focus-guard.test.ts pins this), unheld.
+  act(() => { app.navigate("rewards"); });
+  expectScreen("rewards");
+
+  // Recovery settles: the agent re-issues what it parked — through the guard.
+  recoveryPending = false;
+  act(() => { app.replayParkedRoutedIntent(); });
+  expectScreen("quizzes");
+  expect(app.intent?.params.id).toBe("q-1");
+  expect(app.intent?.source).toBe("universal_link");
+
+  // Consumed once: a second settle does not re-navigate.
+  act(() => { app.navigate("home"); });
+  expectScreen("home");
+  act(() => { app.replayParkedRoutedIntent(); });
+  expectScreen("home");
+
+  // Plain navigation a guard blocks outright is never held for replay.
+  act(() => {
+    unregister();
+    unregister = app.registerRouteInterceptor(() => false);
+  });
+  act(() => { app.navigate("rewards"); });
+  expectScreen("home");
+  act(() => {
+    unregister();
+    unregister = app.registerRouteInterceptor(() => true);
+  });
+  act(() => { app.replayParkedRoutedIntent(); });
+  expectScreen("home");
+
+  // A session that recovered a PROTECTED activity keeps the link parked for good:
+  // the re-issue goes through the guard and is parked again, then forgotten.
+  act(() => {
+    unregister();
+    unregister = app.registerRouteInterceptor((attempt) => attempt.kind !== "deep_link");
+  });
+  act(() => { app.navigate(intent.screen, { intent }); });
+  expectScreen("home");
+  act(() => { app.replayParkedRoutedIntent(); });
+  expectScreen("home");
+  act(() => {
+    unregister();
+    unregister = app.registerRouteInterceptor(() => true);
+  });
+  act(() => { app.replayParkedRoutedIntent(); });
+  expectScreen("home");
+  unregister();
 });

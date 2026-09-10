@@ -341,6 +341,9 @@ function LearnerChip({ learnerId, active, onPress }: { learnerId: string; active
       accessibilityRole="tab"
       accessibilityState={{ selected: active }}
       style={[s.switchChip, active && s.switchChipActive]}
+      // Contract id: the chip's label is a server-resolved first name, so the
+      // E2E pick of the canonical learner goes by id, never by copy.
+      testID={`caregiver-learner-${learnerId}`}
     >
       <Text style={[s.switchChipText, active && s.switchChipTextActive]}>
         {learner.data?.firstName ?? tc("aLearner")}

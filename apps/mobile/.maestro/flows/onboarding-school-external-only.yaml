@@ -105,6 +105,17 @@ tags:
     timeout: 30000
 - tapOn:
     id: "onboarding-plan-free"
+# The Free CTA mounts UNDER the plan list and the Enterprise line once the card
+# is selected. On the 1080x2400 shard emulator the three cards alone fill the
+# viewport (nightly 34434510318: Premium's card bottom at y 2189, the CTA
+# below the fold and absent from the hierarchy), so bring it on screen first;
+# a no-op where it already is.
+- scrollUntilVisible:
+    element:
+      id: "onboarding-plan-free-continue"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
 - tapOn:
     id: "onboarding-plan-free-continue"
 # Free activation is tenant-scoped: billing-svc answers 409 ("Tenant has an
