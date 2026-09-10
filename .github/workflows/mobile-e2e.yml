@@ -1988,7 +1988,11 @@ jobs:
             adb shell am force-stop "$(node -p "require('./apps/mobile/app.json').expo.android.package")" || true
             adb logcat -G 16M || true
             node -e 'const{execSync:x}=require("node:child_process");const g=c=>{try{return x(c,{encoding:"utf8"}).trim()}catch{return null}};const l=process.env.DEVICE_LABEL||"";require("node:fs").writeFileSync(process.env.RUNNER_TEMP+"/device-info.json",JSON.stringify({platform:"android",lane:"android-device-"+l,formFactor:/tablet/i.test(l)?"tablet":"phone",avdProfile:process.env.DEVICE_PROFILE||null,model:g("adb shell getprop ro.product.model"),apiLevel:g("adb shell getprop ro.build.version.sdk"),osVersion:g("adb shell getprop ro.build.version.release"),locale:g("adb shell getprop persist.sys.locale")||g("adb shell settings get system system_locales"),fontScale:g("adb shell settings get system font_scale"),density:g("adb shell wm density"),serial:g("adb get-serialno"),a11y:process.env.DEVICE_A11Y==="true"},null,2)+"\n")'
-            MRC=0; node scripts/ci/run-maestro-with-secure-pin.mjs -- node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SMOKE_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-device-report.xml" --suite-name "android-device-$DEVICE_LABEL" --per-flow-timeout 480 --budget-seconds 2400 || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
+            # The same per-flow override the shard lanes carry: learner-lesson-complete
+            # is a ~8-minute journey, and the small-phone lane (nightly 34434510318,
+            # api30) lost it twice at 481 s to the 480 s default — an exit-143 "infra"
+            # verdict that was really the lane's own timeout.
+            MRC=0; node scripts/ci/run-maestro-with-secure-pin.mjs -- node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SMOKE_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-device-report.xml" --suite-name "android-device-$DEVICE_LABEL" --per-flow-timeout 480 --flow-timeout "learner-lesson-complete=1200" --budget-seconds 2400 || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
 
       - name: Write the machine-readable lane result
         if: always()
@@ -2469,7 +2473,44 @@ jobs:
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
         run: |
           IOS_BUNDLE_ID=$(node -p "require('./app.json').expo.ios.bundleIdentifier")
-          printf 'appId: %s\n---\n- launchApp\n- stopApp\n' "$IOS_BUNDLE_ID" > "$RUNNER_TEMP/driver-warmup.yaml"
+          # The warm-up also pays the custom-scheme approval: the FIRST aivo://
+          # open after a fresh install goes through LaunchServices' one-time
+          # `Open in "AIVO Learning"?` gate, and on this simulator lsd could not
+          # even fetch the bundle record for it (NSOSStatusErrorDomain -10814,
+          # nightly 34434510318 ios shard 1): the first open was dropped, the
+          # second queued TWO alerts, and the shard's first flow lost its legacy
+          # door to that residue while every later flow opened it at once.
+          # Open the scheme twice here, confirming the alert whenever it shows,
+          # so no flow is the install's first open. Nothing is asserted: the
+          # hint the app receives dies with stopApp (every flow clears state).
+          cat > "$RUNNER_TEMP/driver-warmup.yaml" <<EOF
+          appId: ${IOS_BUNDLE_ID}
+          ---
+          - launchApp
+          - openLink: "aivo://signin?method=legacy"
+          - repeat:
+              times: 4
+              commands:
+                - runFlow:
+                    when:
+                      visible: "Open in .*AIVO.*"
+                    commands:
+                      - tapOn: "Open"
+                - waitForAnimationToEnd:
+                    timeout: 3000
+          - openLink: "aivo://signin?method=legacy"
+          - repeat:
+              times: 4
+              commands:
+                - runFlow:
+                    when:
+                      visible: "Open in .*AIVO.*"
+                    commands:
+                      - tapOn: "Open"
+                - waitForAnimationToEnd:
+                    timeout: 3000
+          - stopApp
+          EOF
           for attempt in 1 2 3 4; do
             echo "driver warm-up attempt $attempt"
             if maestro test "$RUNNER_TEMP/driver-warmup.yaml"; then
@@ -3155,7 +3196,44 @@ jobs:
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
         run: |
           IOS_BUNDLE_ID=$(node -p "require('./app.json').expo.ios.bundleIdentifier")
-          printf 'appId: %s\n---\n- launchApp\n- stopApp\n' "$IOS_BUNDLE_ID" > "$RUNNER_TEMP/driver-warmup.yaml"
+          # The warm-up also pays the custom-scheme approval: the FIRST aivo://
+          # open after a fresh install goes through LaunchServices' one-time
+          # `Open in "AIVO Learning"?` gate, and on this simulator lsd could not
+          # even fetch the bundle record for it (NSOSStatusErrorDomain -10814,
+          # nightly 34434510318 ios shard 1): the first open was dropped, the
+          # second queued TWO alerts, and the shard's first flow lost its legacy
+          # door to that residue while every later flow opened it at once.
+          # Open the scheme twice here, confirming the alert whenever it shows,
+          # so no flow is the install's first open. Nothing is asserted: the
+          # hint the app receives dies with stopApp (every flow clears state).
+          cat > "$RUNNER_TEMP/driver-warmup.yaml" <<EOF
+          appId: ${IOS_BUNDLE_ID}
+          ---
+          - launchApp
+          - openLink: "aivo://signin?method=legacy"
+          - repeat:
+              times: 4
+              commands:
+                - runFlow:
+                    when:
+                      visible: "Open in .*AIVO.*"
+                    commands:
+                      - tapOn: "Open"
+                - waitForAnimationToEnd:
+                    timeout: 3000
+          - openLink: "aivo://signin?method=legacy"
+          - repeat:
+              times: 4
+              commands:
+                - runFlow:
+                    when:
+                      visible: "Open in .*AIVO.*"
+                    commands:
+                      - tapOn: "Open"
+                - waitForAnimationToEnd:
+                    timeout: 3000
+          - stopApp
+          EOF
           for attempt in 1 2 3 4; do
             echo "driver warm-up attempt $attempt"
             if maestro test "$RUNNER_TEMP/driver-warmup.yaml"; then
@@ -3180,6 +3258,8 @@ jobs:
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
         run: |
+          # Same per-flow override as the shard lanes (learner-lesson-complete is a
+          # ~8-minute journey; the 480 s default is the lane's own timeout, not infra).
           MRC=0
           node "$GITHUB_WORKSPACE/scripts/ci/run-maestro-with-secure-pin.mjs" -- \
             node scripts/run-maestro-flows.mjs \
@@ -3189,7 +3269,7 @@ jobs:
             --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" \
             --merged-junit "$RUNNER_TEMP/maestro-ios-device-report.xml" \
             --suite-name "ios-device-$DEVICE_LABEL" \
-            --per-flow-timeout 480 --budget-seconds 2100 \
+            --per-flow-timeout 480 --flow-timeout "learner-lesson-complete=1200" --budget-seconds 2100 \
             --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b" \
             || MRC=$?
           exit $MRC

@@ -60,7 +60,12 @@ tags:
     visible: "Therapy and support notes for your caseload. Only assigned learners are shown."
     timeout: 20000
 
-- tapOn: "Session observations, progress, recommendations…"
+# The note field by its contract testID — iOS folds the input's label and
+# placeholder into one accessibility string ("New session note for … Session
+# observations, …"), so the placeholder copy alone is not a target there
+# (nightly 34434510318, ios shard 2).
+- tapOn:
+    id: "therapist-note-input"
 - inputText: "Maestro journey check — articulation practice, /s/ blends in structured play."
 - hideKeyboard
 - tapOn: "Save note"

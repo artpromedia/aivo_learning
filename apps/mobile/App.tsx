@@ -294,7 +294,11 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
       ) : (
         <>
           <LearnerHeader />
+          {/* shell-body-learner: the SAME E2E anchor the tablet branch carries —
+              "the learner shell composed" on either form factor (the tab bar
+              below is phone-only; the tablet renders the rail instead). */}
           <ScrollView
+            testID="shell-body-learner"
             contentContainerStyle={{ padding: 18, paddingBottom: showNav ? 120 : 40, width: "100%" }}
             showsVerticalScrollIndicator={false}
           >

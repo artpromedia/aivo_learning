@@ -76,6 +76,9 @@ export function TherapistNotes() {
           placeholder={t("placeholder")}
           placeholderTextColor={C.muted}
           accessibilityLabel={t("newSessionNoteFor", { name: learnerName })}
+          // Contract id: iOS folds the label and placeholder into ONE
+          // accessibility string, so the placeholder copy is not tappable there.
+          testID="therapist-note-input"
           multiline
           style={s.input}
         />

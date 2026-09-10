@@ -26,7 +26,11 @@ tags:
       id: "language-row-uiLocale"
     direction: DOWN
     timeout: 20000
-- assertVisible: "My interface language"
+# The row's copy, as a pattern: iOS folds the Pressable into ONE element whose
+# label is "<title>. <value>" ("My interface language. English"), so the bare
+# title never full-matches there (nightly 34434510318, ios shard 1) — Android
+# still exposes the title text node, and both match the prefix.
+- assertVisible: "My interface language.*"
 # …but the family action is not.
 - assertNotVisible:
     id: "family-language-action"

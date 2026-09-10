@@ -112,9 +112,12 @@ appId: com.aivo.mobile
 # the Today plan (today-plan-root) when the adaptive plan is servable, or
 # the W1 LearnerHome fallback — so the old mission-card copy ("Choose
 # something different") only exists on one arm. The honest
-# cross-composition proof of a granted PIN session is the learner tab bar
-# the signed-in kid shell always renders, by contract id.
+# cross-composition proof of a granted PIN session is the learner shell
+# BODY the signed-in kid shell always composes, by contract id — on either
+# form factor: the phone renders the tab bar under it, the tablet a nav rail
+# beside it (nightly 34434510318, tablet-api36: every learner flow died on
+# the phone-only learner-tabbar id).
 - extendedWaitUntil:
     visible:
-      id: "learner-tabbar"
+      id: "shell-body-learner"
     timeout: 30000

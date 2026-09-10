@@ -29,8 +29,17 @@ tags:
 # SAME tutor discovery surface from BOTH compositions, by contract id.
 - tapOn:
     id: "nav-tab-tutors"
+# The surface by its contract id first; the catalog heading sits under the
+# continue/made-for-you cards, below the fold on an iPhone (nightly
+# 34434510318, ios shard 1: tutors-root 2.5k px tall, "All tutors" never in
+# the viewport), so it is scrolled into view rather than waited for.
 - extendedWaitUntil:
-    visible: "All tutors"
+    visible:
+      id: "tutors-root"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "All tutors"
+    direction: DOWN
     timeout: 20000
 # THE EXACT MANIFEST TUTOR (WS2): the leased manifest supplies the tutor
 # slug; the card's semantic entitlement state is asserted BY ID, so a locked

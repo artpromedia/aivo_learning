@@ -15,14 +15,17 @@ tags:
       PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
       PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
       PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
-# W1 learner home: the registry tab bar (Learn/Rewards labels — the tutors
-# tab reads "Learn" after the W1 tab swap, mobile.nav.stages) plus the kid
-# shell's tab bar id prove the session landed in the kid space. The old
-# third assert (the mission card's "Choose something different") was
+# W1 learner home: the registry nav labels (Learn/Rewards — the tutors
+# destination reads "Learn" after the W1 tab swap, mobile.nav.stages; the
+# phone tab bar and the tablet rail both render them) plus the kid shell's
+# body id prove the session landed in the kid space. The old third assert
+# (the mission card's "Choose something different") was
 # composition-specific: the Day-One gate (PR #103, run 33944780948) renders
 # the Today plan instead whenever the adaptive plan is servable, so the
-# shell contract id is the honest cross-composition anchor.
+# shell contract id is the honest cross-composition anchor — and the shell
+# BODY, not the tab bar, is the one both form factors compose (nightly
+# 34434510318, tablet-api36 rendered a rail and no learner-tabbar).
 - assertVisible: "Learn"
 - assertVisible: "Rewards"
 - assertVisible:
-    id: "learner-tabbar"
+    id: "shell-body-learner"

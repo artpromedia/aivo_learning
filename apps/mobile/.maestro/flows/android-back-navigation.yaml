@@ -36,7 +36,19 @@ tags:
     timeout: 20000
 
 # ── Depth 2: a contextual screen pushed from the More menu ───────────────────
-- tapOn: "More"
+# Care team is a More-sheet destination on the phone (parent/team has
+# phoneTab null) and a rail item on the tablet, where no More exists at all
+# (nightly 34434510318, tablet-api36: "Element not found: More"). Open the
+# sheet only where the chrome offers it — by its contract id — then reach
+# the destination by the label both chromes render. The back contract below
+# is the same either way: one level at a time.
+- runFlow:
+    when:
+      visible:
+        id: "nav-tab-more"
+    commands:
+      - tapOn:
+          id: "nav-tab-more"
 - tapOn: "Care team"
 - extendedWaitUntil:
     visible: ".*care team.*"

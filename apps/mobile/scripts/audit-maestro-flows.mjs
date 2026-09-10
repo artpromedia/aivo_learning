@@ -116,6 +116,15 @@ for (const dir of FLOW_DIRS) {
     }
 
     lines.forEach((line, i) => {
+      // A per-command appId (launchApp/stopApp `appId:`) is NOT rewritten by
+      // the iOS lane, which maps only the top-level `appId:` line to the
+      // bundle identifier: the command then targets the Android package on
+      // the simulator and launchApp fails with "Failed to get app binary
+      // directory" (nightly 34434510318, ios shard 2, both onboarding flows).
+      // Commands inherit the flow's appId; never restate it.
+      if (/^\s+appId:\s*\S/.test(line) && !line.trim().startsWith("#")) {
+        findings.push({ file, line: i + 1, kind: "launch-app-id", detail: `${line.trim()} — drop it; commands inherit the flow appId (the iOS lane rewrites only the top-level one)` });
+      }
       // Credentials must come from the environment.
       if (/\b(PASSWORD|EMAIL)\s*:\s*(?!\$\{)["']?[^\s"'$]/.test(line) && !line.trim().startsWith("#")) {
         findings.push({ file, line: i + 1, kind: "credential", detail: line.trim().slice(0, 60) });

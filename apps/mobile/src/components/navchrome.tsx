@@ -302,6 +302,11 @@ function RailButton({
       accessibilityRole="tab"
       accessibilityState={{ selected: active }}
       accessibilityLabel={badge == null ? label : t("mobile.nav.badgeLabel", { label, count: badge })}
+      // The SAME contract id the phone tab bar carries (nav-tab-<id>): a flow
+      // that reaches a destination by id must not care which chrome renders
+      // it — the tablet lane (nightly 34434510318) lost parent-learner-switch
+      // to a rail that answered to no id at all.
+      testID={`nav-tab-${item.id.replace(/^__/, "")}`}
       style={[s.railBtn, active && { backgroundColor: activeBg }]}
     >
       <View>

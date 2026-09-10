@@ -29,7 +29,16 @@ leases:
   # secret namespaces), android→ios serialization in mobile-e2e.yml carries the
   # isolation and both platforms lease from `shared`.
   platforms: [android, ios, web, shared]
-  ttlMinutes: 120
+  # The run lease is the manifest's validity window (manifest.lease.expiresAt):
+  # every consuming lane adopts the seed-preflight manifest fail-closed and
+  # refuses an expired one. It must outlast the LONGEST adoption in the run,
+  # not one lane: mobile-e2e chains android-build (50) → android-e2e (75) →
+  # ios-e2e (80) → ios-device-e2e (50, adopts on entry) after the converge,
+  # and nightly 34434510318 minted at 04:34Z, expired at 06:33Z, and both iOS
+  # device lanes reached the manifest at 07:10Z — refused, zero flows run.
+  # 300 covers that 255-minute chain plus runner queueing; the exclusive
+  # mutable-identity leases below keep their own, shorter window.
+  ttlMinutes: 300
   # Single-use tokens are leased per-suite with a short TTL — never stored as
   # long-lived repository secrets (run #110/#111's MAESTRO_INVITE_TOKEN rot).
   # 90m, not 30m: the device job mints BEFORE the APK build (~19m) and the

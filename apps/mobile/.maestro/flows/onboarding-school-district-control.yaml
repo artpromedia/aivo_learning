@@ -37,8 +37,12 @@ tags:
 # the add-learner form, so a previous run of either onboarding flow would
 # make "Who are we supporting?" unreachable. Clear the Keychain first (no-op
 # on Android, where clearState already wipes it); the sign-in helper relaunches.
+# No per-command appId: the iOS lane rewrites only the flow's top-level appId
+# to the bundle identifier, and an explicit one here kept the Android package
+# — Maestro then launched a bundle the simulator does not have (nightly
+# 34434510318, ios shard 2: "Failed to get app binary directory for bundle
+# com.aivo.mobile", both onboarding flows dead at launch).
 - launchApp:
-    appId: com.aivo.mobile
     clearState: true
     clearKeychain: true
 - runFlow:
