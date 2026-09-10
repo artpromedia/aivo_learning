@@ -1,0 +1,11 @@
+{
+  "decidedAt": "",
+  "fromState": "benchmark_qualified",
+  "rationale": "DRAFT - signed LAST, after rungs 01-03 and only by the release owner. This rung makes snapshot snap-96d162d6e5fee7b0 approved_for_adaptation and admits hf:Qwen/Qwen3.5-35B-A3B-FP8 as a production model of the aivo-tutor (default-tutoring) pool under ADR 0024.\n\nSame-commit obligations (governance tripwires - the truth gate and registry-parity tests fail if any lands separately):\n1. The APPROVED_BASE_MODELS / registry entries this approval implies, in the SAME commit as this signature.\n2. docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json baseModelApproval claims updated to match.\n3. The aivo-tutor model-registry record's parityScorecardId recording the ADR 0024 parity evidence before any approved serving environment.\n\nPre-conditions the release owner verifies before signing: four distinct reviewers on the ladder (the acquiring operator aivo-agent signed nothing), rungs 01-03 signatures verify against the keyring, the parity gate evidence exists, and the serving templates pin this snapshot's weightsDigest.\n\nReviewer attestation: <the signer replaces this line with their own attestation>\n\nReviewer name: <signer fills>",
+  "reviewKind": "release",
+  "reviewer": "nnamdi@aivolearning.com",
+  "signature": null,
+  "snapshotId": "snap-96d162d6e5fee7b0",
+  "toState": "approved_for_adaptation",
+  "weightsDigest": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08"
+}

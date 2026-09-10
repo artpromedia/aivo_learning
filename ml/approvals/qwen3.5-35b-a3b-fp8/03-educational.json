@@ -1,0 +1,11 @@
+{
+  "decidedAt": "",
+  "fromState": "license_reviewed",
+  "rationale": "DRAFT - DO NOT SIGN YET: the evaluation evidence this rung attests to has not been produced. benchmark_qualified requires REAL model execution against the versioned evaluation suite; a signature without that evidence would be a hollow attestation.\n\nEvidence required before signing (to be produced on the pod once rungs 01-02 are signed - benchmark admission requires license_reviewed):\n1. Baseline evaluation of snapshot snap-96d162d6e5fee7b0 against the pinned edu-eval suite and/or the v2 adversarial prompt bank (answer-key leakage, injection compliance, JSON schema discipline, socratic-math correctness), with records and verdict digests committed under ml/approvals/qwen3.5-35b-a3b-fp8/evidence/.\n2. ADR 0024 FP8 parity evaluation against the bf16 reference snapshot snap-4f25f21d9f09af5f (qwen3.5-35b-a3b) on the same suite - FP8 serves the default-tutoring pool only if parity passes.\n\nThe educational reviewer signs only after examining the committed evidence, and their rationale must cite the concrete results (pass/fail counts, faults found, parity deltas), replacing this draft text.\n\nReviewer attestation: <the signer replaces this line with their own attestation>\n\nReviewer name: <signer fills>",
+  "reviewKind": "educational",
+  "reviewer": "ebyofem@gmail.com",
+  "signature": null,
+  "snapshotId": "snap-96d162d6e5fee7b0",
+  "toState": "benchmark_qualified",
+  "weightsDigest": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08"
+}

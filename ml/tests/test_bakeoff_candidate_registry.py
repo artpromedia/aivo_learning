@@ -86,8 +86,11 @@ SERVING_RECORDS = {
 def test_committed_serving_track_records_are_pinned_unverified_and_unsigned():
     """CC-38 / ADR 0024: the four dual-model serving candidates are registered
     with pinned revisions and LFS-pinned weight digests, carry an explicit
-    servingIntent, and assert NOTHING a human has not signed — every one is
-    still metadata_unverified with no snapshot document."""
+    servingIntent, and assert NOTHING a human has not signed. Three snapshots
+    were acquired through the receipted rails on 2026-09-09 (tutor FP8, the
+    reasoner, and the bf16 parity reference); every ladder is still unsigned
+    and every record remains metadata_unverified. The fp8 reasoner variant
+    was not acquired at all."""
     records, issues = load_registry(REGISTRY)
     assert issues == []
     for slug, (family, pool, precision, arch) in SERVING_RECORDS.items():
@@ -117,8 +120,16 @@ def test_committed_serving_track_records_are_pinned_unverified_and_unsigned():
         ), slug
         if precision == "fp8":
             assert recheck["config"]["quantizationConfig"]["quantMethod"] == "fp8", slug
-        # nothing signed: no snapshot document exists for any serving record
-        assert load_snapshot_document(slug) is None, slug
+        # nothing signed: an acquired snapshot document carries an empty
+        # approvals list and stays metadata_unverified until a human signs.
+        snapshot = load_snapshot_document(slug)
+        if slug == "qwen3.8-27b-fp8":
+            assert snapshot is None, slug  # deliberately not acquired
+        else:
+            assert snapshot is not None, slug
+            assert snapshot["approvalState"] == "metadata_unverified", slug
+            assert not snapshot.get("approvals"), slug
+            assert snapshot["upstreamCommit"] == record["revision"], slug
 
 
 def test_committed_records_pin_every_weight_shard_from_lfs_metadata():
@@ -155,7 +166,8 @@ def test_recheck_cross_check_matches_the_acquired_snapshots_byte_for_byte():
         assert cross["snapshotFilesWithoutUpstreamDigest"] == [], slug
         assert set(cross["filesMatched"]) == {r["path"] for r in snapshot["fileManifest"]}
         checked += 1
-    assert checked == 2  # both base snapshots were acquired under Prompt 02
+    # the two Prompt-02 bake-off bases + the three ADR 0024 serving snapshots
+    assert checked == 5
 
 
 def test_committed_rechecks_record_the_material_findings():
@@ -198,6 +210,14 @@ def test_committed_snapshot_listings_classify_into_the_runtime_file_set():
     the very snapshot the ladder cleared."""
     from aivo_ml.acquisition.weights_validation import classify_runtime_file
 
+    # weight-shard census per acquired snapshot (from each fileManifest)
+    expected_shards = {
+        "qwen3.5-9b-base": 4,
+        "ministral-3-8b-base-2512": 4,
+        "qwen3.5-35b-a3b-fp8": 14,
+        "qwen3.5-35b-a3b": 14,
+        "qwen3.8-27b": 18,
+    }
     records, _ = load_registry(REGISTRY)
     checked = 0
     for slug in records:
@@ -210,10 +230,10 @@ def test_committed_snapshot_listings_classify_into_the_runtime_file_set():
         assert "unexpected" not in roles.values(), {
             p: r for p, r in roles.items() if r == "unexpected"
         }
-        assert sum(r == "weight" for r in roles.values()) == 4, slug
+        assert sum(r == "weight" for r in roles.values()) == expected_shards[slug], slug
         assert roles["model.safetensors.index.json"] == "weight-index"
         checked += 1
-    assert checked == 2
+    assert checked == 5
     # The widening is exactly the optional `.safetensors` infix; nothing else.
     assert classify_runtime_file("model.safetensors-00001-of-00004.safetensors") == "weight"
     assert classify_runtime_file("weights-00001-of-00004.safetensors") == "unexpected"

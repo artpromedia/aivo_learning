@@ -1,0 +1,11 @@
+{
+  "decidedAt": "",
+  "fromState": "security_reviewed",
+  "rationale": "DRAFT - facts pre-filled from the 2026-09-09 acquisition of snapshot snap-4f25f21d9f09af5f; the legal judgment, attestation and decidedAt are the signer's own.\n\nPURPOSE: bf16 parity reference for the ADR 0024 gate on the aivo-tutor pool; never served to learners. license_reviewed is the terminal rung this ladder needs (benchmark admission for the parity evaluation run).\n\nLicense facts recorded by acquisition:\n\nThe snapshot carries a standalone LICENSE file frozen at licenseTextDigest sha256:959a1bdded57a046acd9b06579744f3ffca9b425ecaf3d5df3a12c5458c33c4b - identical digest to the qwen3.8-27b LICENSE - and the review object is this frozen text, not hub metadata.\nThe upstream repository declares apache-2.0 (model card front matter and the CC-38 upstream recheck both record it); the frozen text must be confirmed as Apache License 2.0 by reading it.\nThere is no NOTICE file in the snapshot (noticeDigest null).\nIntended use: offline parity evaluation only.\n\nBefore signing, the legal reviewer must read the frozen LICENSE bytes in the snapshot (path LICENSE, digest above) on the pod or from a verified copy, confirm the identification, and record any obligations the evaluation use must carry:\n\npython3 scripts/acquire_base_model.py verify --cache-dir /workspace/model-cache/models/huggingface/Qwen/Qwen3.5-35B-A3B/59d61f3ce65a6d9863b86d2e96597125219dc754\n\nReviewer attestation: <the signer replaces this line with their own attestation>\n\nReviewer name: <signer fills>",
+  "reviewKind": "legal",
+  "reviewer": "patrick.ukata@gmail.com",
+  "signature": null,
+  "snapshotId": "snap-4f25f21d9f09af5f",
+  "toState": "license_reviewed",
+  "weightsDigest": "sha256:e1105454ef823398678a1166cacd33e68b588ebdb9107ec7687b521d7b331bed"
+}

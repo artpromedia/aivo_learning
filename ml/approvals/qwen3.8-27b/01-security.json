@@ -1,0 +1,11 @@
+{
+  "decidedAt": "",
+  "fromState": "metadata_unverified",
+  "rationale": "DRAFT - facts pre-filled by the acquisition run of 2026-09-09 (operator aivo-agent, acquire3.log on pod es9bshgxytpcfh); the reviewer judgment, attestation and decidedAt are the signer's own.\n\nThe acquisition run recorded the following for snapshot snap-9f501f45adbd4c67 (hf:Qwen/Qwen3.8-27B at pinned revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0):\n\nThe snapshot contains 30 files, including eighteen model-weight shards.\nAll model weights use the safetensors format (bf16 checkpoint).\nNo .bin, .pt, .pth, .pkl, .ckpt, .h5, or .msgpack files were detected.\nNo Python (.py) files were detected anywhere in the snapshot.\nconfig.json (sha256:0ea54324...) declares Qwen3_5ForConditionalGeneration with model_type qwen3_5 - a family on the closed architecture allowlist - and contains neither auto_map nor custom_pipelines; trust_remote_code is not required.\ntokenizer_config.json declares a tokenizer class from the reviewed allowlist; the chat template lives inline in tokenizer_config.json (CC-38 recheck finding for the Qwen3.5/3.8 family).\nThe acquisition-policy inspection returned no issues; every digest in fileManifest was computed directly from the acquired file bytes; the receipt is signed under AIVO_TRAINING_RECEIPT_KEY_V2.\nThis is the PRODUCTION SERVING candidate for the advanced-reasoning pool (aivo-reasoner) under ADR 0024, served at bf16 (a reference precision - no parity gate applies).\n\nBefore signing, the security reviewer must independently rerun the verification command below, examine the complete output and file manifest, confirm the results above remain accurate, and document any discrepancies:\n\npython3 scripts/acquire_base_model.py verify --cache-dir /workspace/model-cache/models/huggingface/Qwen/Qwen3.8-27B/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0\n\nReviewer attestation: <the signer replaces this line with their own attestation>\n\nReviewer name: <signer fills>",
+  "reviewKind": "security",
+  "reviewer": "ofemekapongofem@gmail.com",
+  "signature": null,
+  "snapshotId": "snap-9f501f45adbd4c67",
+  "toState": "security_reviewed",
+  "weightsDigest": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1"
+}
