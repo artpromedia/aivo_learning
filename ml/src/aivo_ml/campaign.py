@@ -34,6 +34,7 @@ credential is ever logged.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import os
@@ -44,7 +45,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from aivo_ml.corpus.contamination import quarantine, scan_contamination
 from aivo_ml.corpus.dedup import apply_dedup, deduplicate
@@ -65,6 +66,12 @@ from aivo_ml.training.config import (
 )
 
 logger = logging.getLogger("aivo-ml.campaign")
+
+
+class ArtifactStoreLike(Protocol):
+    def put(self, key: str, source: Path) -> dict[str, Any]: ...
+
+    def identity(self) -> str: ...
 
 
 class CampaignProtocolError(RuntimeError):
@@ -209,6 +216,7 @@ def run_campaign(
     corpus_root: str | Path,
     work_dir: str | Path,
     heartbeat_seconds: float = 60.0,
+    artifact_store: ArtifactStoreLike | None = None,
 ) -> str:
     """Execute one claimed campaign. Returns the terminal outcome
     ("completed" / "failed"). Every pin is re-validated before a single
@@ -317,6 +325,30 @@ def run_campaign(
             )
         tokenizer.save(run_dir / "tokenizer.json")
 
+        if artifact_store is not None:
+            model_digest = result.receipt.artifact_digest.removeprefix("sha256:")
+            tokenizer_path = run_dir / "tokenizer.json"
+            tokenizer_digest = hashlib.sha256(tokenizer_path.read_bytes()).hexdigest()
+            uploads = (
+                (
+                    f"pretrain-models/{campaign['family_member']}/{campaign['model_version']}/"
+                    f"{model_digest}/model.pt",
+                    result.artifact_path,
+                ),
+                (
+                    f"pretrain-models/{campaign['family_member']}/{campaign['model_version']}/"
+                    f"{tokenizer_digest}/tokenizer.json",
+                    tokenizer_path,
+                ),
+            )
+            try:
+                for key, source in uploads:
+                    if source is None:
+                        raise ValueError(f"training artifact is missing for {key}")
+                    artifact_store.put(key, source)
+            except Exception as exc:
+                return _fail(f"artifact upload failed ({artifact_store.identity()}): {exc}")
+
         try:
             sign_receipt(result.receipt, signer=client.runner_id)
         except SigningUnavailable as exc:
@@ -331,13 +363,28 @@ def run_campaign(
     return "completed"
 
 
-def run_once(client: CampaignClient, corpus_root: str | Path, work_dir: str | Path) -> str:
+def run_once(
+    client: CampaignClient,
+    corpus_root: str | Path,
+    work_dir: str | Path,
+    artifact_store: ArtifactStoreLike | None = None,
+) -> str:
     """Claim and run at most one campaign. Returns "idle" when the queue
     is empty."""
     campaign = client.claim()
     if campaign is None:
         return "idle"
-    return run_campaign(campaign, client, corpus_root, work_dir)
+    return run_campaign(campaign, client, corpus_root, work_dir, artifact_store=artifact_store)
+
+
+def _artifact_store_from_env() -> ArtifactStoreLike:
+    bucket = os.environ.get("AIVO_TRAINING_OBJECT_STORE_BUCKET", "").strip()
+    endpoint = os.environ.get("AIVO_TRAINING_OBJECT_STORE_ENDPOINT", "").strip() or None
+    if not bucket:
+        raise RuntimeError("AIVO_TRAINING_OBJECT_STORE_BUCKET is required for production runs")
+    from aivo_runpod.storage import S3ArtifactStore
+
+    return S3ArtifactStore(bucket=bucket, endpoint_url=endpoint)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -377,6 +424,10 @@ def main(argv: list[str] | None = None) -> int:
         runner_id=args.runner_id,
         workload_token_file=token_file,
     )
+    try:
+        artifact_store = _artifact_store_from_env()
+    except RuntimeError as exc:
+        parser.error(str(exc))
     logger.info(
         json.dumps(
             {
@@ -386,7 +437,7 @@ def main(argv: list[str] | None = None) -> int:
         )
     )
     while True:
-        outcome = run_once(client, args.corpus_root, args.work_dir)
+        outcome = run_once(client, args.corpus_root, args.work_dir, artifact_store)
         logger.info(json.dumps({"event": "runner-cycle", "outcome": outcome}))
         if args.once:
             return 0 if outcome in ("completed", "idle") else 1

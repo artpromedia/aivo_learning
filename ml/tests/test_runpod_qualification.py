@@ -285,6 +285,12 @@ def test_every_object_class_renders_a_valid_write_once_key():
             "sha256": HEX64,
             "filename": "adapter_model.safetensors",
         },
+        "pretrain-models": {
+            "model_id": "aivo-educore",
+            "model_version": "0.0.1",
+            "sha256": HEX64,
+            "filename": "model.pt",
+        },
         "export-bundles": {
             "model_id": "aivo-educore",
             "version": "0.2.0",

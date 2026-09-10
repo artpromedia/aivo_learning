@@ -26,7 +26,7 @@ automountServiceAccountToken: false
 #   aivo-training-runner:
 #     AIVO_TRAINING_RUNNER_TOKEN  — legacy runner credential (static/dual modes only;
 #                                   CC-05: the projected workload token below replaces it)
-#     AIVO_TRAINING_RECEIPT_KEY_V1 (V<N>…) — the receipt signing keyring
+#     AIVO_TRAINING_RECEIPT_KEY_V<N> — the receipt signing keyring
 #
 # Storage:
 #   corpus-store  — read-only PVC with approved corpus dirs (corpus.json +
@@ -66,7 +66,7 @@ spec:
       containers:
         - name: runner
           # Built from ml/ (aivo-ml + torch); pin by digest at deploy time.
-          image: ghcr.io/artpromedia/aivo-ml-runner:latest
+          image: ghcr.io/artpromedia/aivo-ml-runner@sha256:REPLACE_WITH_SIGNED_RUNNER_IMAGE_DIGEST
           imagePullPolicy: IfNotPresent
           command:
             - python
@@ -93,6 +93,16 @@ spec:
             # CC-05: workload assertion for the campaign service (campaign.run scope).
             - name: AIVO_WORKLOAD_TOKEN_FILE
               value: /var/run/secrets/aivo/workload-identity/model-serving-campaign-run
+            - name: AIVO_TRAINING_OBJECT_STORE_BUCKET
+              valueFrom:
+                secretKeyRef:
+                  name: aivo-training-runner
+                  key: AIVO_TRAINING_OBJECT_STORE_BUCKET
+            - name: AIVO_TRAINING_OBJECT_STORE_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: aivo-training-runner
+                  key: AIVO_TRAINING_OBJECT_STORE_ENDPOINT
           envFrom:
             - secretRef:
                 name: aivo-training-runner

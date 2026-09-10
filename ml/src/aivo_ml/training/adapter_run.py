@@ -125,6 +125,9 @@ OBJECT_KEY_PATTERNS: dict[str, re.Pattern[str]] = {
     "adapters": re.compile(
         rf"^adapters/(?P<adapter_name>{_SEG})/(?P<sha256>{_HEX64})/(?P<filename>{_FILE})$"
     ),
+    "pretrain-models": re.compile(
+        rf"^pretrain-models/(?P<model_id>{_SEG})/(?P<model_version>{_SEG})/(?P<sha256>{_HEX64})/(?P<filename>{_FILE})$"
+    ),
     "checkpoints": re.compile(
         rf"^checkpoints/(?P<campaign_id>{_SEG})/(?P<run_id>{_SEG})/step-(?P<step>\d+)/"
         rf"(?P<sha256>{_HEX64})/(?P<filename>{_FILE})$"

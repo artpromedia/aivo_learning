@@ -205,6 +205,35 @@ def test_runner_completes_a_campaign_with_a_verifiable_receipt(tmp_path):
     assert list((tmp_path / "work" / doc["id"] / "token-shards").glob("*.tokens"))
 
 
+def test_runner_uploads_pretrain_artifacts_before_completion(tmp_path):
+    corpus_dir = tmp_path / "corpora" / "runner-lessons-v1"
+    manifest = _write_corpus(corpus_dir)
+    doc = _campaign_doc(corpus_dir, manifest, _config())
+
+    class Store:
+        def __init__(self):
+            self.objects = []
+
+        def identity(self):
+            return "test-store"
+
+        def put(self, key, source):
+            self.objects.append((key, source.name, source.read_bytes()))
+            return {"outcome": "stored", "key": key}
+
+    store = Store()
+    with _StubService(doc) as stub:
+        outcome = run_once(
+            _client(stub), tmp_path / "corpora", tmp_path / "work", artifact_store=store
+        )
+    assert outcome == "completed"
+    assert [name for _key, name, _bytes in store.objects] == ["model.pt", "tokenizer.json"]
+    assert all(
+        key.startswith("pretrain-models/aivo-educore/0.0.1-runner-test/")
+        for key, _, _ in store.objects
+    )
+
+
 def test_runner_fails_closed_on_config_digest_mismatch(tmp_path):
     corpus_dir = tmp_path / "corpora" / "c1"
     manifest = _write_corpus(corpus_dir)
