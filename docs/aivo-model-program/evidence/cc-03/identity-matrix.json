@@ -1,7 +1,7 @@
 {
-  "$comment": "CC-03: the four workload principals x nine immutable object classes, generated from infra/runpod/aivo_runpod/config.py (identity_matrix()). ml/tests/test_runpod_qualification.py::test_identity_matrix_evidence_matches_the_code fails if this drifts from the code.",
-  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
-  "generatedAtUtc": "2026-09-01T21:11:42Z",
+  "$comment": "CC-03: the four workload principals x ten immutable object classes, generated from infra/runpod/aivo_runpod/config.py (identity_matrix()). ml/tests/test_runpod_qualification.py::test_identity_matrix_evidence_matches_the_code fails if this drifts from the code.",
+  "baseSha": "541c54c187177d53ddf2d55f7a7f03938d4d8a53",
+  "generatedAtUtc": "2026-09-10T11:51:01Z",
   "identityMatrix": {
     "accessMatrix": {
       "aivo-deploy-control": {
@@ -9,6 +9,7 @@
         "base-snapshots": "none",
         "checkpoints": "none",
         "export-bundles": "none",
+        "pretrain-models": "none",
         "raw-sources": "none",
         "receipts": "none",
         "released-shards": "none",
@@ -20,6 +21,7 @@
         "base-snapshots": "ro",
         "checkpoints": "none",
         "export-bundles": "ro",
+        "pretrain-models": "ro",
         "raw-sources": "none",
         "receipts": "ro",
         "released-shards": "none",
@@ -31,6 +33,7 @@
         "base-snapshots": "rw",
         "checkpoints": "rw",
         "export-bundles": "rw",
+        "pretrain-models": "rw",
         "raw-sources": "rw",
         "receipts": "rw",
         "released-shards": "rw",
@@ -42,6 +45,7 @@
         "base-snapshots": "none",
         "checkpoints": "none",
         "export-bundles": "none",
+        "pretrain-models": "none",
         "raw-sources": "none",
         "receipts": "none",
         "released-shards": "none",
@@ -111,6 +115,21 @@
           "aivo-model-inference-ro"
         ],
         "template": "export-bundles/{model_id}/{version}/{sha256}/{filename}",
+        "writeOnce": true,
+        "writers": [
+          "aivo-model-training-rw"
+        ]
+      },
+      "pretrain-models": {
+        "classId": "pretrain-models",
+        "digestParam": "sha256",
+        "pattern": "^pretrain-models/(?P<model_id>[A-Za-z0-9][A-Za-z0-9._-]*)/(?P<model_version>[A-Za-z0-9][A-Za-z0-9._-]*)/(?P<sha256>[0-9a-f]{64})/(?P<filename>[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*)$",
+        "prefix": "pretrain-models/",
+        "readers": [
+          "aivo-model-training-rw",
+          "aivo-model-inference-ro"
+        ],
+        "template": "pretrain-models/{model_id}/{model_version}/{sha256}/{filename}",
         "writeOnce": true,
         "writers": [
           "aivo-model-training-rw"
@@ -199,6 +218,7 @@
           "base-snapshots": "none",
           "checkpoints": "none",
           "export-bundles": "none",
+          "pretrain-models": "none",
           "raw-sources": "none",
           "receipts": "none",
           "released-shards": "none",
@@ -222,6 +242,7 @@
           "base-snapshots": "ro",
           "checkpoints": "none",
           "export-bundles": "ro",
+          "pretrain-models": "ro",
           "raw-sources": "none",
           "receipts": "ro",
           "released-shards": "none",
@@ -250,6 +271,7 @@
           "base-snapshots": "rw",
           "checkpoints": "rw",
           "export-bundles": "rw",
+          "pretrain-models": "rw",
           "raw-sources": "rw",
           "receipts": "rw",
           "released-shards": "rw",
@@ -275,6 +297,7 @@
           "base-snapshots": "none",
           "checkpoints": "none",
           "export-bundles": "none",
+          "pretrain-models": "none",
           "raw-sources": "none",
           "receipts": "none",
           "released-shards": "none",
