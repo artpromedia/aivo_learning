@@ -399,7 +399,18 @@ def test_committed_ladders_are_not_admitted_here_and_report_why(monkeypatch):
         verdict = verify_ladder(snapshot, keyring=None)
         assert verdict.signature_verifiable is True
         assert verdict.verified_state == "metadata_unverified"
-        assert any("signature-mismatch" in i for i in verdict.structural_issues), slug
+        # Every committed signature FAILS under a wrong key. A climbed ladder
+        # fails on its first rung; a ladder with no rung yet (the ADR 0024
+        # acquisitions: V2-signed snapshot, unsigned rung drafts) fails on the
+        # snapshot document's own signature, which a V1 key cannot address —
+        # and its chain provisionally supports nothing beyond the base state.
+        if snapshot.get("approvals"):
+            assert any("signature-mismatch" in i for i in verdict.structural_issues), slug
+        else:
+            assert verdict.provisional_state == "metadata_unverified", slug
+            assert any(
+                i.startswith("snapshot-document-signature:") for i in verdict.structural_issues
+            ), slug
 
 
 # ── CLI refusal paths ─────────────────────────────────────────────────
