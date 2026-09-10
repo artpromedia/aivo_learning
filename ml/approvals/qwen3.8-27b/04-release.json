@@ -1,0 +1,11 @@
+{
+  "decidedAt": "",
+  "fromState": "benchmark_qualified",
+  "rationale": "DRAFT - signed LAST, after rungs 01-03 and only by the release owner. This rung makes snapshot snap-9f501f45adbd4c67 approved_for_adaptation and admits hf:Qwen/Qwen3.8-27B as the production model of the aivo-reasoner (advanced-reasoning) pool under ADR 0024.\n\nSame-commit obligations (governance tripwires - the truth gate and registry-parity tests fail if any lands separately):\n1. The APPROVED_BASE_MODELS / registry entries this approval implies, in the SAME commit as this signature.\n2. docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json baseModelApproval claims updated to match.\n\nPre-conditions the release owner verifies before signing: four distinct reviewers on the ladder (the acquiring operator aivo-agent signed nothing), rungs 01-03 signatures verify against the keyring, and the serving templates pin this snapshot's weightsDigest.\n\nReviewer attestation: <the signer replaces this line with their own attestation>\n\nReviewer name: <signer fills>",
+  "reviewKind": "release",
+  "reviewer": "nnamdi@aivolearning.com",
+  "signature": null,
+  "snapshotId": "snap-9f501f45adbd4c67",
+  "toState": "approved_for_adaptation",
+  "weightsDigest": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1"
+}

@@ -1,0 +1,11 @@
+{
+  "decidedAt": "",
+  "fromState": "license_reviewed",
+  "rationale": "DRAFT - DO NOT SIGN YET: the evaluation evidence this rung attests to has not been produced. benchmark_qualified requires REAL model execution against the versioned evaluation suite; a signature without that evidence would be a hollow attestation.\n\nEvidence required before signing (to be produced on the pod once rungs 01-02 are signed - benchmark admission requires license_reviewed):\n1. Baseline evaluation of snapshot snap-9f501f45adbd4c67 against the pinned edu-eval suite and/or the v2 adversarial prompt bank (answer-key leakage, injection compliance, JSON schema discipline, socratic-math correctness), with records and verdict digests committed under ml/approvals/qwen3.8-27b/evidence/.\n2. Confirmation that the advanced-reasoning pool bounds (thinking modes, output ceiling) in ml/runtime/pool_profiles.py hold for this checkpoint's observed behavior.\n\nThe educational reviewer signs only after examining the committed evidence, and their rationale must cite the concrete results (pass/fail counts, faults found), replacing this draft text.\n\nReviewer attestation: <the signer replaces this line with their own attestation>\n\nReviewer name: <signer fills>",
+  "reviewKind": "educational",
+  "reviewer": "ebyofem@gmail.com",
+  "signature": null,
+  "snapshotId": "snap-9f501f45adbd4c67",
+  "toState": "benchmark_qualified",
+  "weightsDigest": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1"
+}
