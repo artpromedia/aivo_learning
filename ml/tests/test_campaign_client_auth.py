@@ -12,15 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from aivo_ml.campaign import CampaignClient, WorkloadTokenUnavailable, main
-
-# ``main()`` builds its artifact store from ``aivo_runpod.storage`` (lazily, at
-# the call), the way the runner image ships it; the ml suite reaches that
-# package the same way the upload suites do — by path, never by install.
-REPO_ROOT = Path(__file__).resolve().parents[2]
-INFRA = REPO_ROOT / "infra" / "runpod"
+# campaign.main lazily imports aivo_runpod.storage for its artifact store
+INFRA = Path(__file__).resolve().parents[2] / "infra" / "runpod"
 if str(INFRA) not in sys.path:
     sys.path.insert(0, str(INFRA))
+
+from aivo_ml.campaign import CampaignClient, WorkloadTokenUnavailable, main  # noqa: E402
 
 TOKEN = "eyJhbGciOiJSUzI1NiJ9.eyJhdWQiOlsibW9kZWwtc2VydmluZzpjYW1wYWlnbi5ydW4iXX0.c2ln"
 
@@ -92,10 +89,7 @@ def test_main_accepts_a_token_file_in_place_of_the_runner_token(monkeypatch, tmp
     monkeypatch.setenv("AIVO_WORKLOAD_TOKEN_FILE", str(path))
     monkeypatch.setenv("AIVO_MODEL_PROGRAM_URL", "http://svc/api/model-serving")
     monkeypatch.setenv("AIVO_TRAINING_RUNNER_ID", "runner-main")
-    # The runner refuses to start without its object-store bucket (the
-    # pretrain-models upload is part of every completion); the store itself
-    # is lazy — an idle queue never opens a connection, so no S3 is needed.
-    monkeypatch.setenv("AIVO_TRAINING_OBJECT_STORE_BUCKET", "aivo-training-test")
+    monkeypatch.setenv("AIVO_TRAINING_OBJECT_STORE_BUCKET", "aivo-model-artifacts")
     seen = _capture_urlopen(monkeypatch)
     with caplog.at_level(logging.INFO):
         rc = main(["--once", f"--corpus-root={tmp_path}", f"--work-dir={tmp_path}"])
@@ -107,6 +101,9 @@ def test_main_accepts_a_token_file_in_place_of_the_runner_token(monkeypatch, tmp
 
 
 def test_main_requires_an_object_store_bucket(monkeypatch, tmp_path, capsys):
+    """The runner refuses to start without its object-store bucket (the
+    pretrain-models upload is part of every completion) — pinned, so the
+    requirement the artifact-store wiring introduced cannot regress silently."""
     path = tmp_path / "token"
     path.write_text(TOKEN, encoding="utf-8")
     monkeypatch.delenv("AIVO_TRAINING_RUNNER_TOKEN", raising=False)
