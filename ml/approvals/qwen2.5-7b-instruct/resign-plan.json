@@ -1,0 +1,57 @@
+{
+  "$comment": "A2 re-sign plan for the receipt-key rotation (V1 exposed and retired 2026-09-06 → V2 active). ml/scripts/resign_governance.py refreshes ONLY the HMAC block of each listed document — payloads are proven byte-identical to what was originally attested. Human-attributed documents require `reconfirmation`: a reference (ticket / email message-id / signed note) recording that the named reviewer re-confirmed the SAME decision in writing; the tool refuses to sign them while it is null. Tool-identity receipts and the unsigned snapshot root are re-signed by the key custodian. Run: `python3 ml/scripts/resign_governance.py --plan ml/approvals/qwen2.5-7b-instruct/resign-plan.json --archive-dir <outside-repo>` (dry run), then `--execute`.",
+  "kind": "governance-resign-plan/1",
+  "retireKeyVersion": 1,
+  "reason": "AIVO_TRAINING_RECEIPT_KEY_V1 exposed in terminal/chat history 2026-09-06/07 and rotated out; the training Pod carries V2 only, so every V1 signature verifies as unknown-key-version:1 and the CC-29 ladder collapses to metadata_unverified",
+  "documents": [
+    {
+      "path": "ml/approvals/qwen2.5-7b-instruct/01-security.json",
+      "kind": "ladder-rung",
+      "reviewer": "ofemekapongofem@gmail.com",
+      "reconfirmation": null
+    },
+    {
+      "path": "ml/approvals/qwen2.5-7b-instruct/02-legal.json",
+      "kind": "ladder-rung",
+      "reviewer": "patrick.ukata@gmail.com",
+      "reconfirmation": null
+    },
+    {
+      "path": "ml/approvals/qwen2.5-7b-instruct/03-educational.json",
+      "kind": "ladder-rung",
+      "reviewer": "ebyofem@gmail.com",
+      "reconfirmation": null
+    },
+    {
+      "path": "ml/approvals/qwen2.5-7b-instruct/04-release.json",
+      "kind": "ladder-rung",
+      "reviewer": "nnamdi@aivolearning.com",
+      "reconfirmation": null
+    },
+    {
+      "path": "ml/approvals/qwen2.5-7b-instruct/00-snapshot.json",
+      "kind": "snapshot-root",
+      "$note": "root was never signed (capture ran allow_unsigned); the four embedded approvals[] blocks are refreshed from the rungs above"
+    },
+    {
+      "path": "ml/distill/releases/aivo-educore-sft-distill-0.2.2/approvals/legal_rights.json",
+      "kind": "release-approval",
+      "approver": "patrick.ukata",
+      "reconfirmation": null
+    },
+    {
+      "path": "ml/distill/releases/aivo-educore-sft-distill-0.2.2/approvals/educational_data.json",
+      "kind": "release-approval",
+      "approver": "ebyofem",
+      "reconfirmation": null
+    },
+    {
+      "path": "ml/distill/releases/aivo-educore-sft-distill-0.2.2/bundle/datasetReceipt.json",
+      "kind": "tool-receipt"
+    },
+    {
+      "path": "ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-receipt.json",
+      "kind": "tool-receipt"
+    }
+  ]
+}
