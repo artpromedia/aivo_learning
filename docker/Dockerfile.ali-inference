@@ -47,13 +47,19 @@ COPY ml/model-registry/ /opt/aivo/ml/model-registry/
 COPY ml/src/aivo_ml/ /opt/aivo/ml/src/aivo_ml/
 COPY ml/requirements-dev.txt /opt/aivo/ml/requirements-dev.txt
 
-RUN python3 -m pip install --no-cache-dir \
-        "safetensors==0.5.3" \
-        "numpy==2.2.6" \
+# The runtime layer needs only safetensors + numpy, both of which the vLLM base
+# already ships at versions its own kernels were tested against; re-pinning
+# them here would DOWNGRADE a vLLM dependency. Verify presence + floors instead.
+RUN python3 -c "import importlib.metadata as md; \
+        v = lambda n: tuple(int(p) for p in md.version(n).split('.')[:3]); \
+        assert v('safetensors') >= (0, 5, 3), md.version('safetensors'); \
+        assert v('numpy') >= (2, 2, 0), md.version('numpy'); \
+        print('safetensors', md.version('safetensors'), 'numpy', md.version('numpy'))" \
     && rm -rf /root/.cache /tmp/* \
-    # Fail the build if a dev/SSH surface exists in the runtime layer.
+    # Fail the build if a dev/SSH surface exists in the runtime layer. A C
+    # compiler is NOT asserted absent: Triton JIT-compiles kernel launchers at
+    # runtime and vLLM cannot start without one.
     && ! command -v sshd \
-    && ! command -v gcc \
     && ! command -v git
 
 ENV PYTHONPATH=/opt/aivo/ml/runtime:/opt/aivo/ml/src

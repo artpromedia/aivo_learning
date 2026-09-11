@@ -1,0 +1,314 @@
+# Inference-image supply chain (CC-03 lane for docker/Dockerfile.ali-inference).
+#
+# Builds the ONE inference image the gated serving path pins
+# (ghcr.io/artpromedia/aivo-ali-inference — infra/runpod/deployments/**.json
+# imageRepository, infra/k8s/model-serving/*.yaml, supply-chain-record.json
+# `image`) on a REVIEWED vllm/vllm-openai base digest, pushes it, resolves the
+# immutable registry digest, verifies the runtime floor INSIDE the built image
+# (vLLM >= 0.17.0 and both Qwen3_5 architectures registered — the reason the
+# pin moved off v0.8.5; ml/runtime/vllm_config.py), SBOM (syft), vulnerability
+# scan (grype, fail on critical), keyless cosign signature + SLSA provenance
+# attestation, and a linkage record binding every digest together.
+#
+# Manual only. Runs only when the registry credential and a reviewed base
+# digest exist; otherwise preflight records BLOCKED_REAL_ENV and fails
+# honestly — never a silent skip, never a green check without an image.
+#
+# Supply-chain posture of the lane itself mirrors the training lane in
+# model-intake-gpu-qualification.yml: every `uses:` pinned to a full commit
+# SHA, syft/grype from sha256-verified release tarballs, no `curl … | sh`.
+name: model-serving-image-supply-chain
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_digest:
+        description: >-
+          Reviewed digest of vllm/vllm-openai (sha256:<64 hex>; e.g. `crane digest
+          vllm/vllm-openai:v0.29.0`). Falls back to repo variable
+          AIVO_SERVING_BASE_IMAGE_DIGEST when empty.
+        required: false
+        default: ""
+      base_tag:
+        description: Human-readable tag the digest was resolved from (recorded, never used to pull).
+        required: false
+        default: "v0.29.0"
+
+permissions:
+  contents: read
+
+env:
+  SYFT_VERSION: "1.18.1"
+  SYFT_SHA256: 066c251652221e4d44fcc4d115ce3df33a91769da38c830a8533199db2f65aab
+  GRYPE_VERSION: "0.87.0"
+  GRYPE_SHA256: be710d15f5477e5c77ce03d14e480263415d7ab135e04b8483663f688823087d
+  INFERENCE_IMAGE: ghcr.io/artpromedia/aivo-ali-inference
+  BASE_REPOSITORY: vllm/vllm-openai
+  # Floor below which the ADR 0024 pool models cannot load (ml/runtime/vllm_config.py).
+  MIN_VLLM_VERSION: "0.17.0"
+
+jobs:
+  supply-chain-preflight:
+    name: Registry + base-digest preflight (BLOCKED_REAL_ENV when absent)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      registry-available: ${{ steps.check.outputs.registry-available }}
+      base-digest: ${{ steps.check.outputs.base-digest }}
+    steps:
+      - id: check
+        env:
+          HAS_REGISTRY_TOKEN: ${{ secrets.AIVO_REGISTRY_TOKEN != '' }}
+          INPUT_DIGEST: ${{ inputs.base_digest }}
+          VAR_DIGEST: ${{ vars.AIVO_SERVING_BASE_IMAGE_DIGEST || '' }}
+        run: |
+          ok=true
+          BASE_DIGEST="${INPUT_DIGEST:-${VAR_DIGEST}}"
+          if [ "${HAS_REGISTRY_TOKEN}" != "true" ]; then ok=false; fi
+          case "${BASE_DIGEST}" in
+            sha256:0000000000000000000000000000000000000000000000000000000000000000) ok=false; reason="placeholder base digest" ;;
+            sha256:????????????????????????????????????????????????????????????????) ;;
+            *) ok=false; reason="base digest is not sha256:<64 hex> (input base_digest or var AIVO_SERVING_BASE_IMAGE_DIGEST)" ;;
+          esac
+          if [ "${ok}" = "true" ]; then
+            echo "registry-available=true" >> "$GITHUB_OUTPUT"
+            echo "base-digest=${BASE_DIGEST}" >> "$GITHUB_OUTPUT"
+            echo "Registry credential and reviewed base digest present; the supply-chain lane will run."
+          else
+            echo "registry-available=false" >> "$GITHUB_OUTPUT"
+            echo "base-digest=" >> "$GITHUB_OUTPUT"
+            {
+              echo "## BLOCKED_REAL_ENV — inference-image supply chain cannot run"
+              echo ""
+              echo "| dependency | present |"
+              echo "|---|---|"
+              echo "| registry token (secret AIVO_REGISTRY_TOKEN, packages:write) | ${HAS_REGISTRY_TOKEN} |"
+              echo "| reviewed base digest (input base_digest / var AIVO_SERVING_BASE_IMAGE_DIGEST) | ${reason:-present} |"
+              echo ""
+              echo "No image is built, no SBOM/scan/signature is produced, and"
+              echo "infra/k8s/model-serving/supply-chain-record.json image.* stays null."
+              echo '```'
+              echo "gh secret set AIVO_REGISTRY_TOKEN        # ghcr.io token with packages:write"
+              echo "crane digest vllm/vllm-openai:v0.29.0    # review the base, then dispatch with base_digest=sha256:<64 hex>"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "BLOCKED_REAL_ENV: registry credential / reviewed base digest absent — failing honestly."
+            exit 1
+          fi
+
+  inference-image-supply-chain:
+    name: Build, verify runtime floor, digest, SBOM, scan, sign + attest the inference image
+    needs: supply-chain-preflight
+    if: needs.supply-chain-preflight.outputs.registry-available == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # keyless cosign (Fulcio/Rekor)
+    env:
+      BASE_DIGEST: ${{ needs.supply-chain-preflight.outputs.base-digest }}
+      BASE_TAG: ${{ inputs.base_tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Free runner disk (the vLLM CUDA image and its SBOM unpack need ~40GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: Registry login
+        env:
+          REGISTRY_TOKEN: ${{ secrets.AIVO_REGISTRY_TOKEN }}
+        run: echo "${REGISTRY_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - name: Build + push (base pinned by the reviewed digest)
+        id: build
+        run: |
+          TAG="${INFERENCE_IMAGE}:sha-${GITHUB_SHA::12}"
+          docker buildx build --push \
+            -f docker/Dockerfile.ali-inference \
+            --build-arg "VLLM_BASE_IMAGE=${BASE_REPOSITORY}@${BASE_DIGEST}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --label "org.opencontainers.image.base.digest=${BASE_DIGEST}" \
+            --label "org.opencontainers.image.base.name=${BASE_REPOSITORY}:${BASE_TAG}" \
+            -t "${TAG}" .
+          DIGEST="$(docker buildx imagetools inspect "${TAG}" --format '{{.Manifest.Digest}}')"
+          case "${DIGEST}" in
+            sha256:????????????????????????????????????????????????????????????????) ;;
+            *) echo "registry did not return a sha256 digest: ${DIGEST}"; exit 1 ;;
+          esac
+          echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
+          echo "ref=${INFERENCE_IMAGE}@${DIGEST}" >> "$GITHUB_OUTPUT"
+      - name: Verify the runtime floor INSIDE the pushed image (CPU; no model, no weights)
+        id: floor
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+        run: |
+          docker run --rm -i --pull always --network none \
+            -e MIN_VLLM_VERSION="${MIN_VLLM_VERSION}" \
+            --entrypoint python3 "${IMAGE_REF}" - <<'PY' | tee "$RUNNER_TEMP/runtime-floor.json"
+          import importlib.metadata as md, json, os, re, sys
+          def ver(name):
+              try:
+                  return md.version(name)
+              except md.PackageNotFoundError:
+                  return None
+          def tup(v):
+              return tuple(int(p) for p in re.findall(r"\d+", v.split("+")[0])[:3])
+          vllm_v = ver("vllm")
+          floor = os.environ["MIN_VLLM_VERSION"]
+          problems = []
+          if vllm_v is None or tup(vllm_v) < tup(floor):
+              problems.append(f"vllm-below-floor:{vllm_v}<{floor}")
+          from vllm.model_executor.models.registry import ModelRegistry
+          archs = set(ModelRegistry.get_supported_archs())
+          need = {"Qwen3_5ForConditionalGeneration", "Qwen3_5MoeForConditionalGeneration", "Qwen2ForCausalLM"}
+          missing = sorted(need - archs)
+          if missing:
+              problems.append("architectures-missing:" + ",".join(missing))
+          # the hardened argv (ml/runtime/vllm_config.py) must parse on THIS release
+          from vllm.utils.argparse_utils import FlexibleArgumentParser
+          from vllm.engine.arg_utils import AsyncEngineArgs
+          parser = AsyncEngineArgs.add_cli_args(FlexibleArgumentParser())
+          try:
+              ns = parser.parse_args(["--model", "/models/x", "--no-enable-log-requests",
+                                      "--limit-mm-per-prompt.image=4", "--generation-config", "vllm",
+                                      "--reasoning-parser", "qwen3", "--quantization", "fp8"])
+              if getattr(ns, "enable_log_requests", None) is not False:
+                  problems.append("enable_log_requests-not-false")
+              if (ns.limit_mm_per_prompt or {}).get("image") != 4:
+                  problems.append(f"limit_mm_per_prompt-not-parsed:{ns.limit_mm_per_prompt!r}")
+          except SystemExit as exc:
+              problems.append(f"hardened-argv-rejected:{exc.code}")
+          record = {
+              "kind": "inference-image-runtime-floor",
+              "vllm": vllm_v, "transformers": ver("transformers"), "torch": ver("torch"),
+              "safetensors": ver("safetensors"), "numpy": ver("numpy"),
+              "minVllmVersion": floor, "requiredArchitectures": sorted(need),
+              "status": "FAIL" if problems else "PASS", "problems": problems,
+          }
+          json.dump(record, sys.stdout, indent=2, sort_keys=True); print()
+          sys.exit(1 if problems else 0)
+          PY
+      - name: Reclaim build cache before SBOM (image is pushed; local cache no longer needed)
+        run: |
+          docker buildx prune -af || true
+          docker system prune -af || true
+          sudo mkdir -p /mnt/scan-tmp && sudo chmod 1777 /mnt/scan-tmp
+          df -h / /mnt
+      - name: Install syft + grype (release tarballs, sha256-verified; no remote script execution)
+        run: |
+          set -euo pipefail
+          install_tool() {
+            local name="$1" version="$2" expected="$3"
+            local tarball="${name}_${version}_linux_amd64.tar.gz"
+            curl -sSfL --retry 3 -o "${RUNNER_TEMP}/${tarball}" \
+              "https://github.com/anchore/${name}/releases/download/v${version}/${tarball}"
+            echo "${expected}  ${RUNNER_TEMP}/${tarball}" | sha256sum --check --strict -
+            tar -xzf "${RUNNER_TEMP}/${tarball}" -C "${RUNNER_TEMP}" "${name}"
+            sudo install -m 0755 "${RUNNER_TEMP}/${name}" "/usr/local/bin/${name}"
+            rm -f "${RUNNER_TEMP}/${tarball}" "${RUNNER_TEMP}/${name}"
+          }
+          install_tool syft "${SYFT_VERSION}" "${SYFT_SHA256}"
+          install_tool grype "${GRYPE_VERSION}" "${GRYPE_SHA256}"
+          syft version && grype version
+      - name: SBOM (CycloneDX) against the immutable digest
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+          TMPDIR: /mnt/scan-tmp
+        run: |
+          syft "${IMAGE_REF}" -o cyclonedx-json > "$RUNNER_TEMP/inference-sbom.cdx.json"
+          rm -rf /mnt/scan-tmp/* || true
+          sha256sum "$RUNNER_TEMP/inference-sbom.cdx.json"
+      - name: Vulnerability scan (grype; fail on critical)
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+          TMPDIR: /mnt/scan-tmp
+        run: |
+          status=0
+          grype "${IMAGE_REF}" --fail-on critical -o json > "$RUNNER_TEMP/inference-scan.json" || status=$?
+          sha256sum "$RUNNER_TEMP/inference-scan.json"
+          jq -r '[.matches[] | select(.vulnerability.severity=="Critical")] | ("criticals: " + (length|tostring)), (.[] | "\(.vulnerability.id)  \(.artifact.name)@\(.artifact.version)  fix:\(.vulnerability.fix.versions // [] | join(",") | if .=="" then "none" else . end)")' \
+            "$RUNNER_TEMP/inference-scan.json" | sort -u
+          exit "${status}"
+      - name: Upload scan report + floor record on failure (evidence of the refusal)
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: inference-image-failed
+          path: |
+            ${{ runner.temp }}/inference-scan.json
+            ${{ runner.temp }}/runtime-floor.json
+          if-no-files-found: ignore
+      - uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
+      - name: Sign + attest provenance (keyless), then verify
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          cosign sign --yes "${IMAGE_REF}"
+          python3 - "$RUNNER_TEMP/provenance.json" <<'PY'
+          import json, os, sys
+          predicate = {
+              "buildType": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/model-serving-image-supply-chain",
+              "builder": {"id": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"},
+              "invocation": {"configSource": {"uri": f"git+https://github.com/{os.environ['GITHUB_REPOSITORY']}", "digest": {"sha1": os.environ["GITHUB_SHA"]}, "entryPoint": "docker/Dockerfile.ali-inference"}},
+              "materials": [{"uri": os.environ["BASE_REPOSITORY"], "digest": {"sha256": os.environ["BASE_DIGEST"].split(":", 1)[1]}}],
+          }
+          json.dump(predicate, open(sys.argv[1], "w"), indent=2)
+          PY
+          cosign attest --yes --type slsaprovenance --predicate "$RUNNER_TEMP/provenance.json" "${IMAGE_REF}"
+          cosign verify "${IMAGE_REF}" \
+            --certificate-identity-regexp "https://github.com/${GITHUB_REPOSITORY}/" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          cosign verify-attestation --type slsaprovenance "${IMAGE_REF}" \
+            --certificate-identity-regexp "https://github.com/${GITHUB_REPOSITORY}/" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null
+      - name: Linkage record (image ↔ base ↔ runtime floor ↔ SBOM ↔ scan ↔ provenance ↔ source)
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import hashlib, json, os, sys
+          tmp = sys.argv[1]
+          def sha(p):
+              return "sha256:" + hashlib.sha256(open(p, "rb").read()).hexdigest()
+          floor = json.load(open(f"{tmp}/runtime-floor.json"))
+          record = {
+              "kind": "inference-image-supply-chain-linkage",
+              "image": os.environ["IMAGE_REF"],
+              "imageDigest": os.environ["IMAGE_DIGEST"],
+              "baseImage": {"ref": os.environ["BASE_REPOSITORY"], "tag": os.environ["BASE_TAG"], "digest": os.environ["BASE_DIGEST"]},
+              "sourceCommit": os.environ["GITHUB_SHA"],
+              "dockerfile": "docker/Dockerfile.ali-inference",
+              "runtimeFloor": floor,
+              "sbomDigest": sha(f"{tmp}/inference-sbom.cdx.json"),
+              "vulnerabilityScanDigest": sha(f"{tmp}/inference-scan.json"),
+              "provenancePredicateDigest": sha(f"{tmp}/provenance.json"),
+              "signature": "cosign keyless (Fulcio) — verified in this run",
+              "recordInto": "infra/k8s/model-serving/supply-chain-record.json image.*, infra/runpod/deployments/**/imageDigest, k8s aivo-ali-binding-* imageDigest",
+          }
+          json.dump(record, open(f"{tmp}/supply-chain-linkage.json", "w"), indent=2, sort_keys=True)
+          print(json.dumps(record, indent=2))
+          PY
+          {
+            echo "## Inference image supply chain"
+            echo ""
+            echo '```json'
+            cat "$RUNNER_TEMP/supply-chain-linkage.json"
+            echo '```'
+            echo ""
+            echo "Record these digests into supply-chain-record.json (image.*) and the deployment templates' imageDigest; then \`deploy.py verify --all --write-digests\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: inference-image-supply-chain
+          path: |
+            ${{ runner.temp }}/runtime-floor.json
+            ${{ runner.temp }}/inference-sbom.cdx.json
+            ${{ runner.temp }}/inference-scan.json
+            ${{ runner.temp }}/provenance.json
+            ${{ runner.temp }}/supply-chain-linkage.json
+          if-no-files-found: error
