@@ -202,9 +202,20 @@ planted-defect test that fails when the production change is reverted.
 - Release authority for any adapter run
   (`aivo-ali-pedagogy-v0.1.release-authority.DRAFT.json` is still a DRAFT).
 - The 551 source cards carry **0** human rights decisions; the SFT candidate
-  corpus has **0** educator approvals. The separate CC-28 distill release
-  (`aivo_educore_sft/aivo-educore-sft-distill/0.2.2`) **is** signed by two
-  distinct humans and is the dataset the pedagogy adapter run pins.
+  corpus has **0** educator approvals.
+- The CC-28 distill release `aivo_educore_sft/aivo-educore-sft-distill/0.2.2`
+  is the dataset the pedagogy adapter run pins, and it is NOT a counter-example
+  to either: it is **synthetic, fixture-scale** (95 records; its single source
+  is `dataOrigin: synthetic`, "Synthetic tutoring SFT pairs distilled from
+  Ministral-3-8B-Instruct-2512"), its receipt records
+  `store: {"authoritative": false, "kind": "local"}`, and its own
+  `known-limitations.json` says verbatim "no production-scale, licence-cleared
+  corpus exists … every proof of this machinery ran on tiny synthetic
+  fixtures". So `DATASET_RELEASE_RUNBOOK.md`'s "No real dataset has been
+  released — no rights-cleared production corpus exists" and the truth file's
+  `realReleasesSeeded: 0` are **both still true on their own definitions** and
+  are NOT stale. What the bundle proves is that the release machinery runs end
+  to end, not that a corpus is cleared.
 
 - The one real dataset release (`aivo_educore_sft/aivo-educore-sft-distill/0.2.2`,
   pinned as the training corpus for the first adaptation run) carries an
@@ -247,12 +258,25 @@ planted-defect test that fails when the production change is reverted.
   26 pool digests) has no source, Dockerfile, CI component or supply-chain
   record anywhere in the repository.
 - Truth-file counts to correct when those files are next touched: the SFT
-  candidate count is **1,874**, not 1,878; and while the 551 discovery cards
-  do carry 0 human decisions, a **552nd** card
-  (`ml/distill/source-card-registry.json`, the AIVO-internal synthetic
-  distillation source) carries two signed human decisions and IS
-  training-eligible — so the note's program-wide "NOTHING is training-approved"
-  is false at HEAD even though the 551/0 figures are right.
+  candidate count is **1,874**, not 1,878. The 551/0 discovery figures are
+  right, and `trainingApprovedSources: 0` should **stay 0** — see the
+  qualification below.
+- **The 552nd source card's second signature does not say what it appears to.**
+  `ml/distill/source-card-registry.json` holds one card outside the 551
+  (`ministral3-instruct-distill-v2@2026-09`, the AIVO-internal synthetic
+  distillation source) recorded as decided/TRAINING_CANDIDATE with two
+  approvers. Only the first is a rights decision about this source
+  (`patrick.ukata`, a licence review of the frozen LICENSE text). The second
+  (`nnamdi.admin`) reads "I completed the final platform-administration
+  release review for snapshot **snap-5b9bf5ae07ab6056** … advancement from
+  benchmark_qualified to approved_for_adaptation" — that is the **Qwen2.5-7B
+  base-model acquisition ladder** (the CC-29 snapshot), pasted onto a dataset
+  source card whose own teacher snapshot is a different artifact entirely. It
+  records no judgment about this data source. Combined with the shared-key
+  signing caveat the release itself declares (a signature proves key
+  possession, not approver identity), the two-person rights decision on this
+  card is **not established**. Do not raise `trainingApprovedSources` on the
+  strength of it; carry it as a caveat, which is what this section does.
 - No cosign signature, SBOM or provenance is verified anywhere in the deploy
   path, and the 35 platform images are never cosign-signed at all. (The
   TRAINING image does have a real cosign/syft/grype lane in
