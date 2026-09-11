@@ -95,6 +95,48 @@ exact operator command in the output).
 approved object-key layout, or an image outside the approved registry is
 refused before any control-plane call.
 
+### 4a. Stage repository code while the GPU is stopped
+
+RunPod's S3 API does **not** support presigned URLs. Use header-signed
+Boto3 requests; a failed presigned request does not prove credentials are
+invalid. Network-volume S3 access does not require a running Pod.
+
+The manual [repository upload workflow](../../.github/workflows/runpod-repository-upload.yml)
+runs on a CPU runner, archives its exact `main` commit, and uses only
+`AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY` and
+`AIVO_TRAINING_OBJECT_STORE_SECRET_KEY`. It neither starts a Pod nor
+executes training or production deployment. Dispatch after publishing the
+workflow and helper to `main`:
+
+```bash
+gh workflow run runpod-repository-upload.yml --ref main
+```
+
+The [upload helper](../../infra/runpod/scripts/upload_repository.py) sends
+1 MiB multipart chunks, retries transient transport failures, and retains
+completed-part state outside the checkout. Completion requires a full
+download whose SHA-256 matches the local archive, never an ETag or metadata
+claim. Existing different bytes are refused, not overwritten.
+
+Failed workflow runs retain private resume state for three days. Rerun at
+the **same commit** with `resume_run_id` set to the failed run ID; a new
+commit or different destination cannot reuse that state. For an operator
+with training storage credentials securely configured:
+
+```bash
+git archive --format=tar.gz --output="$HOME/.aivo/repository.tar.gz" HEAD
+python3 infra/runpod/scripts/upload_repository.py \
+  --archive "$HOME/.aivo/repository.tar.gz" \
+  --state "$HOME/.aivo/private-evidence/repository-upload.json"
+```
+
+Repeat the identical command to resume. Add `--abort` only to discard that
+pending upload explicitly. Keep the private state until the upload succeeds
+or is aborted; do not commit it. The verified result identifies the archive
+object and source revision. Extract only after matching that digest, into
+a new Pod directory; retain the previous tree and qualification evidence.
+An uploaded archive is not Pod qualification or release authorization.
+
 ## 5. Secrets (names only — never values) and principals (CC-03)
 
 | Principal | Secret names |

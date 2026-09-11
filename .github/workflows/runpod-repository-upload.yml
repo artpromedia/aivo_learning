@@ -1,0 +1,114 @@
+name: runpod-repository-upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      resume_run_id:
+        description: "Failed upload run ID at this same commit (optional)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: runpod-repository-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Require a trusted manual run in the private repository
+        env:
+          SOURCE_REF: ${{ github.ref }}
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_REF" == "refs/heads/main" ]] || { echo "Refused: dispatch from main only"; exit 1; }
+          [[ "$REPOSITORY_PRIVATE" == "true" ]] || { echo "Refused: upload state requires private artifacts"; exit 1; }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+      - name: Install pinned S3 client
+        run: python -m pip install --disable-pip-version-check boto3==1.43.91 botocore==1.43.91
+      - name: Archive the exact workflow revision
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/runpod-upload/state"
+          git archive --format=tar.gz --output="$RUNNER_TEMP/runpod-upload/repository.tar.gz" "$GITHUB_SHA"
+      - name: Restore a matching failed upload
+        if: inputs.resume_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$RESUME_RUN_ID" =~ ^[0-9]+$ ]] || { echo "Refused: invalid run ID"; exit 1; }
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          endpoint = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['RESUME_RUN_ID']}"
+          run = json.loads(subprocess.check_output(["gh", "api", endpoint], text=True))
+          if (run["head_sha"] != os.environ["GITHUB_SHA"]
+                  or run["path"] != ".github/workflows/runpod-repository-upload.yml"
+                  or run["event"] != "workflow_dispatch"
+                  or run["status"] != "completed"
+                  or run["conclusion"] not in ("failure", "cancelled", "timed_out")):
+              raise SystemExit("Refused: resume requires a failed upload of this exact revision")
+          PY
+          gh run download "$RESUME_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name runpod-repository-upload-private-state --dir "$RUNNER_TEMP/runpod-upload/state"
+          chmod 600 "$RUNNER_TEMP/runpod-upload/state/upload.json"
+      - name: Upload with bounded retries and verify downloaded bytes
+        id: transfer
+        env:
+          AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY: ${{ secrets.AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY }}
+          AIVO_TRAINING_OBJECT_STORE_SECRET_KEY: ${{ secrets.AIVO_TRAINING_OBJECT_STORE_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          for attempt in 1 2 3; do
+            result=0
+            python infra/runpod/scripts/upload_repository.py \
+              --archive "$RUNNER_TEMP/runpod-upload/repository.tar.gz" \
+              --state "$RUNNER_TEMP/runpod-upload/state/upload.json" \
+              > "$RUNNER_TEMP/runpod-upload/result.json" || result=$?
+            cat "$RUNNER_TEMP/runpod-upload/result.json"
+            if [[ "$result" == 0 ]]; then
+              {
+                echo "## Repository archive verified"
+                echo '```json'
+                cat "$RUNNER_TEMP/runpod-upload/result.json"
+                echo '```'
+                echo "Archive staged only. No Pod was started, no qualification gate was passed, and no training or serving release was authorized."
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [[ "$result" == 2 ]]; then exit 2; fi
+            echo "Transfer attempt $attempt failed; saved parts are retained."
+          done
+          exit 1
+      - name: Preserve private resume state on failure
+        if: always() && steps.transfer.outcome != 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: runpod-repository-upload-private-state
+          path: ${{ runner.temp }}/runpod-upload/state/upload.json
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Preserve the verified transfer result
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: runpod-repository-upload-result
+          path: ${{ runner.temp }}/runpod-upload/result.json
+          if-no-files-found: error
+          retention-days: 14
