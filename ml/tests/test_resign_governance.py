@@ -272,22 +272,25 @@ def test_embedded_rung_must_match_exactly_once(tree):
         rg.run(plan, archive, execute=True, environ=V2)
 
 
-def test_committed_plan_names_every_v1_document_and_no_confirmations_yet():
+def test_committed_plan_was_applied_and_every_document_now_carries_v2():
     plan = json.loads((ML_ROOT / "approvals/qwen2.5-7b-instruct/resign-plan.json").read_text())
     assert plan["kind"] == rg.PLAN_KIND and plan["retireKeyVersion"] == 1
-    paths = {d["path"] for d in plan["documents"]}
-    for rel in paths:
-        doc = json.loads((ML_ROOT.parent / rel).read_text())
-        sig = doc.get("signature")
-        if rel.endswith("00-snapshot.json"):
-            assert sig is None
-        else:
-            assert sig["keyVersion"] == 1, rel
+    assert len(plan["documents"]) == 9
+    for entry in plan["documents"]:
+        doc = json.loads((ML_ROOT.parent / entry["path"]).read_text())
+        sig = doc["signature"]
+        assert sig["keyVersion"] == 2, entry["path"]
+        item = rg.Item(Path(entry["path"]), entry["kind"], None, document=doc)
+        payload, signer = rg.signed_payload(item)
+        assert sig["signer"] == signer, entry["path"]
+        assert sig["payloadSha256"] == rg.payload_digest(payload), entry["path"]
     humans = [d for d in plan["documents"] if d["kind"] in ("ladder-rung", "release-approval")]
     assert len(humans) == 6
-    # the committed plan is a request for re-confirmation, never a completed one
-    assert all(d.get("reconfirmation") is None for d in humans)
-    with pytest.raises(rg.ResignRefused, match="missing-written-reconfirmation"):
+    # each human-attributed document records who re-confirmed and when
+    for d in humans:
+        assert rg._REF_RE.match(d["reconfirmation"]), d["path"]
+    # a V1 plan can never be applied twice: nothing is signed by the retired key any more
+    with pytest.raises(rg.ResignRefused, match="not-signed-by-retired-key"):
         rg.run(
             ML_ROOT / "approvals/qwen2.5-7b-instruct/resign-plan.json",
             Path("/nonexistent/outside"),

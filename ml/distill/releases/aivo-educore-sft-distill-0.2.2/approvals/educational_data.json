@@ -9,10 +9,10 @@
   "reportsDigestSeen": "sha256:33a9ad7854b5e107e7d402c56125a8bfbbd6e2acd06c9c2f859ebb2309308a6f",
   "signature": {
     "alg": "hmac-sha256",
-    "keyVersion": 1,
+    "keyVersion": 2,
+    "signer": "ebyofem",
+    "signedAt": "2026-09-11T21:25:51Z",
     "payloadSha256": "sha256:b4970a7de8c09872c95d9e8a8f5cae572cb056536e3e0038f3adc816066ba2b7",
-    "signature": "79ab6c77ef8a0b9d332a608c757fbbb2cdd215b6fb5b21d19e1cf80d198b146b",
-    "signedAt": "2026-09-05T23:33:15Z",
-    "signer": "ebyofem"
+    "signature": "1cbcdced2e73d11debcff480b92e75522fceadd659d5d56c78c72e233e47f681"
   }
 }

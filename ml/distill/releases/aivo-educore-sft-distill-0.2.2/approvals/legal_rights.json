@@ -9,10 +9,10 @@
   "reportsDigestSeen": "sha256:33a9ad7854b5e107e7d402c56125a8bfbbd6e2acd06c9c2f859ebb2309308a6f",
   "signature": {
     "alg": "hmac-sha256",
-    "keyVersion": 1,
+    "keyVersion": 2,
+    "signer": "patrick.ukata",
+    "signedAt": "2026-09-11T21:25:51Z",
     "payloadSha256": "sha256:caaf2cec602f3ea565460f438f3e5f063407b2991a26c90f82f7cca5281e7230",
-    "signature": "b3d73cee4347d0701ad5dd7e39d8802e2c2a584caebcb9976241b1d5ed95153b",
-    "signedAt": "2026-09-05T23:32:24Z",
-    "signer": "patrick.ukata"
+    "signature": "13844cba37dd882d8fe5d50a8a60bd6e7abbde9656e32be3cd5e36117f9a861c"
   }
 }

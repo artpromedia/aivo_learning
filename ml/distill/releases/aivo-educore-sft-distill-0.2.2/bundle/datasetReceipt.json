@@ -21,10 +21,10 @@
   "releasedAt": "2026-09-05T23:29:07Z",
   "signature": {
     "alg": "hmac-sha256",
-    "keyVersion": 1,
+    "keyVersion": 2,
+    "signer": "aivo_ml.corpus.release_gates",
+    "signedAt": "2026-09-11T21:25:51Z",
     "payloadSha256": "sha256:6860c10d1adbe243fdab3d0d94957b191f6c69d3aa7b0b39bbd3f41962ab4d19",
-    "signature": "24644cc382a8d110579fce1cc780c74a938e8ffc85e184d0a6cfc652b46755e9",
-    "signedAt": "2026-09-05T23:29:12Z",
-    "signer": "aivo_ml.corpus.release_gates"
+    "signature": "a5d153fe51fbadcbc3065a42ecad0e636eb5476555a246d77aa2b78739b8a099"
   }
 }

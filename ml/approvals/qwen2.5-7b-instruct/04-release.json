@@ -6,11 +6,11 @@
   "reviewer": "nnamdi@aivolearning.com",
   "signature": {
     "alg": "hmac-sha256",
-    "keyVersion": 1,
+    "keyVersion": 2,
+    "signer": "nnamdi@aivolearning.com",
+    "signedAt": "2026-09-11T21:25:51Z",
     "payloadSha256": "sha256:6f2bbb9c73275c049c8576eecf27a5b33952cbcf2045e56213df6e9f8a85f73f",
-    "signature": "7773bf32d4e3b2ac5c001463690680f4b5da8ef18835715a18cb5f0dbdb8ee47",
-    "signedAt": "2026-09-05T19:08:57Z",
-    "signer": "nnamdi@aivolearning.com"
+    "signature": "304be94564bf6cdac1f0d3615b805b0612945badbef4e284154da00313c3c958"
   },
   "snapshotId": "snap-5b9bf5ae07ab6056",
   "toState": "approved_for_adaptation",

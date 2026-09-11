@@ -60,11 +60,11 @@
   ],
   "signature": {
     "alg": "hmac-sha256",
-    "keyVersion": 1,
+    "keyVersion": 2,
+    "signer": "aivo_ml.corpus.release_families",
+    "signedAt": "2026-09-11T21:25:51Z",
     "payloadSha256": "sha256:690c2698587b94a8bd625ae5366899c188af06fc79596dd15311ba5345cf9cf5",
-    "signature": "706a8fb6ad8f44268ba7a3e2fcf375f18ac8465b2d463f1e25a3842966e3a2d3",
-    "signedAt": "2026-09-05T23:29:07Z",
-    "signer": "aivo_ml.corpus.release_families"
+    "signature": "e9c5e23d0036aec1ee8a519996f9e4028c0cd31dc2ef1a27c9416b1cbbdd4154"
   },
   "storagePrefix": "released-shards/aivo-educore-sft/aivo-educore-sft-distill/03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5/",
   "store": {

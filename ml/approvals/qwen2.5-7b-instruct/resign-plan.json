@@ -9,25 +9,25 @@
       "path": "ml/approvals/qwen2.5-7b-instruct/01-security.json",
       "kind": "ladder-rung",
       "reviewer": "ofemekapongofem@gmail.com",
-      "reconfirmation": null
+      "reconfirmation": "written-attestation:01-security.json#rationale by ofemekapongofem@gmail.com decidedAt 2026-09-05T16:39:30Z V1-signed 2026-09-05T16:39:53Z payload be931193a12fcbe8 archived 2026-09-11T212551Z"
     },
     {
       "path": "ml/approvals/qwen2.5-7b-instruct/02-legal.json",
       "kind": "ladder-rung",
       "reviewer": "patrick.ukata@gmail.com",
-      "reconfirmation": null
+      "reconfirmation": "written-attestation:02-legal.json#rationale by patrick.ukata@gmail.com decidedAt 2026-09-05T17:35:59Z V1-signed 2026-09-05T17:36:13Z payload 60a68f155bbbb5e3 archived 2026-09-11T212551Z"
     },
     {
       "path": "ml/approvals/qwen2.5-7b-instruct/03-educational.json",
       "kind": "ladder-rung",
       "reviewer": "ebyofem@gmail.com",
-      "reconfirmation": null
+      "reconfirmation": "written-attestation:03-educational.json#rationale by ebyofem@gmail.com decidedAt 2026-09-05T18:50:55Z V1-signed 2026-09-05T18:54:48Z payload 8b443b6c1c010503 archived 2026-09-11T212551Z"
     },
     {
       "path": "ml/approvals/qwen2.5-7b-instruct/04-release.json",
       "kind": "ladder-rung",
       "reviewer": "nnamdi@aivolearning.com",
-      "reconfirmation": null
+      "reconfirmation": "written-attestation:04-release.json#rationale by nnamdi@aivolearning.com decidedAt 2026-09-05T19:08:42Z V1-signed 2026-09-05T19:08:57Z payload 6f2bbb9c73275c04 archived 2026-09-11T212551Z"
     },
     {
       "path": "ml/approvals/qwen2.5-7b-instruct/00-snapshot.json",
@@ -38,13 +38,13 @@
       "path": "ml/distill/releases/aivo-educore-sft-distill-0.2.2/approvals/legal_rights.json",
       "kind": "release-approval",
       "approver": "patrick.ukata",
-      "reconfirmation": null
+      "reconfirmation": "written-attestation:legal_rights.json#rationale by patrick.ukata decidedAt 2026-09-05T23:32:18Z V1-signed 2026-09-05T23:32:24Z payload caaf2cec602f3ea5 archived 2026-09-11T212551Z"
     },
     {
       "path": "ml/distill/releases/aivo-educore-sft-distill-0.2.2/approvals/educational_data.json",
       "kind": "release-approval",
       "approver": "ebyofem",
-      "reconfirmation": null
+      "reconfirmation": "written-attestation:educational_data.json#rationale by ebyofem decidedAt 2026-09-05T23:33:10Z V1-signed 2026-09-05T23:33:15Z payload b4970a7de8c09872 archived 2026-09-11T212551Z"
     },
     {
       "path": "ml/distill/releases/aivo-educore-sft-distill-0.2.2/bundle/datasetReceipt.json",

@@ -9,11 +9,11 @@
       "reviewer": "ofemekapongofem@gmail.com",
       "signature": {
         "alg": "hmac-sha256",
-        "keyVersion": 1,
+        "keyVersion": 2,
+        "signer": "ofemekapongofem@gmail.com",
+        "signedAt": "2026-09-11T21:25:51Z",
         "payloadSha256": "sha256:be931193a12fcbe8be3848af3070fae65b242b12a4f4551d1e02132a97064361",
-        "signature": "7db4b966b5f51ca215902130539c81db2abc85a22770300c17cf8e03b83b3e5c",
-        "signedAt": "2026-09-05T16:39:53Z",
-        "signer": "ofemekapongofem@gmail.com"
+        "signature": "5c32b8e82b73d7ecc664aa3b06c1d3426f255cd01941a84edf52a3860fa1da5d"
       },
       "snapshotId": "snap-5b9bf5ae07ab6056",
       "toState": "security_reviewed",
@@ -27,11 +27,11 @@
       "reviewer": "patrick.ukata@gmail.com",
       "signature": {
         "alg": "hmac-sha256",
-        "keyVersion": 1,
+        "keyVersion": 2,
+        "signer": "patrick.ukata@gmail.com",
+        "signedAt": "2026-09-11T21:25:51Z",
         "payloadSha256": "sha256:60a68f155bbbb5e3f2d78ce10812f3684d44b2834b27229b1ef0941ce7bda0cc",
-        "signature": "1fdfa13a046e3aa94a6c4ee7a9fe3ac655cd4e8683fb295c99aa02d3429d8bf9",
-        "signedAt": "2026-09-05T17:36:13Z",
-        "signer": "patrick.ukata@gmail.com"
+        "signature": "b93a1bab4d372699713bf9ea7cb83b9878475cfce9b06c12dfe554dcae9cb153"
       },
       "snapshotId": "snap-5b9bf5ae07ab6056",
       "toState": "license_reviewed",
@@ -45,11 +45,11 @@
       "reviewer": "ebyofem@gmail.com",
       "signature": {
         "alg": "hmac-sha256",
-        "keyVersion": 1,
+        "keyVersion": 2,
+        "signer": "ebyofem@gmail.com",
+        "signedAt": "2026-09-11T21:25:51Z",
         "payloadSha256": "sha256:8b443b6c1c010503133538d2abd82fba6a19af1ed1a349aaabed453c99db46e1",
-        "signature": "3e3320ca5a00d5cd743f7b63c0556bbfbb520cf64a9e7ca8af7715423ef238d9",
-        "signedAt": "2026-09-05T18:54:48Z",
-        "signer": "ebyofem@gmail.com"
+        "signature": "902da3ac949e816f880d893429784158a754aaf472233ee0d00729ca1999141d"
       },
       "snapshotId": "snap-5b9bf5ae07ab6056",
       "toState": "benchmark_qualified",
@@ -63,11 +63,11 @@
       "reviewer": "nnamdi@aivolearning.com",
       "signature": {
         "alg": "hmac-sha256",
-        "keyVersion": 1,
+        "keyVersion": 2,
+        "signer": "nnamdi@aivolearning.com",
+        "signedAt": "2026-09-11T21:25:51Z",
         "payloadSha256": "sha256:6f2bbb9c73275c049c8576eecf27a5b33952cbcf2045e56213df6e9f8a85f73f",
-        "signature": "7773bf32d4e3b2ac5c001463690680f4b5da8ef18835715a18cb5f0dbdb8ee47",
-        "signedAt": "2026-09-05T19:08:57Z",
-        "signer": "nnamdi@aivolearning.com"
+        "signature": "304be94564bf6cdac1f0d3615b805b0612945badbef4e284154da00313c3c958"
       },
       "snapshotId": "snap-5b9bf5ae07ab6056",
       "toState": "approved_for_adaptation",
@@ -165,5 +165,13 @@
   "snapshotId": "snap-5b9bf5ae07ab6056",
   "tokenizerDigest": "sha256:1830c95a204e80230362758817a0ced31d635d43825d1208d598a1ec79a096bd",
   "upstreamCommit": "a09a35458c702b33eeacc393d103063234e8bc28",
-  "weightsDigest": "sha256:88a2f3de006a0f9f2b3fbf327c104b9c1b3d336b194b2add1bb05393f096bb00"
+  "weightsDigest": "sha256:88a2f3de006a0f9f2b3fbf327c104b9c1b3d336b194b2add1bb05393f096bb00",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 2,
+    "signer": "ml/src/aivo_ml/acquisition/service.py",
+    "signedAt": "2026-09-11T21:25:51Z",
+    "payloadSha256": "sha256:7f8cd3729f104d747ec7a7992f8e3709303e1b8888110d12c77b7f25f8548336",
+    "signature": "c1db594298f90f12fa66944351825d062764f57610580ac65ba111758ca8c482"
+  }
 }

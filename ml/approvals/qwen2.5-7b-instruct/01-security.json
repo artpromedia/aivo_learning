@@ -6,11 +6,11 @@
   "reviewer": "ofemekapongofem@gmail.com",
   "signature": {
     "alg": "hmac-sha256",
-    "keyVersion": 1,
+    "keyVersion": 2,
+    "signer": "ofemekapongofem@gmail.com",
+    "signedAt": "2026-09-11T21:25:51Z",
     "payloadSha256": "sha256:be931193a12fcbe8be3848af3070fae65b242b12a4f4551d1e02132a97064361",
-    "signature": "7db4b966b5f51ca215902130539c81db2abc85a22770300c17cf8e03b83b3e5c",
-    "signedAt": "2026-09-05T16:39:53Z",
-    "signer": "ofemekapongofem@gmail.com"
+    "signature": "5c32b8e82b73d7ecc664aa3b06c1d3426f255cd01941a84edf52a3860fa1da5d"
   },
   "snapshotId": "snap-5b9bf5ae07ab6056",
   "toState": "security_reviewed",

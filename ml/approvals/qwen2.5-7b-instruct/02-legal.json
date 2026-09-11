@@ -6,11 +6,11 @@
   "reviewer": "patrick.ukata@gmail.com",
   "signature": {
     "alg": "hmac-sha256",
-    "keyVersion": 1,
+    "keyVersion": 2,
+    "signer": "patrick.ukata@gmail.com",
+    "signedAt": "2026-09-11T21:25:51Z",
     "payloadSha256": "sha256:60a68f155bbbb5e3f2d78ce10812f3684d44b2834b27229b1ef0941ce7bda0cc",
-    "signature": "1fdfa13a046e3aa94a6c4ee7a9fe3ac655cd4e8683fb295c99aa02d3429d8bf9",
-    "signedAt": "2026-09-05T17:36:13Z",
-    "signer": "patrick.ukata@gmail.com"
+    "signature": "b93a1bab4d372699713bf9ea7cb83b9878475cfce9b06c12dfe554dcae9cb153"
   },
   "snapshotId": "snap-5b9bf5ae07ab6056",
   "toState": "license_reviewed",
