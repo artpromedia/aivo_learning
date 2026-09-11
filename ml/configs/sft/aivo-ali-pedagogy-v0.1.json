@@ -3,7 +3,7 @@
   "configVersion": 1,
   "adapterName": "aivo-ali-pedagogy-v0.1",
   "task": "pedagogy",
-  "architectureFamily": null,
+  "architectureFamily": "qwen2",
   "baseSnapshotDir": null,
   "baseWeightsDigest": null,
   "baseApprovalState": null,

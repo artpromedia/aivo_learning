@@ -1,5 +1,6 @@
 """Secure-intake acquisition tests (Prompt 02). Synthetic fixtures only —
 no network, no real model bytes, no real learner content."""
+
 from __future__ import annotations
 
 import json
@@ -32,6 +33,21 @@ from aivo_ml.receipts import keyring_from_env
 
 REVISION = "a" * 40
 KEY_ENV = {"AIVO_TRAINING_RECEIPT_KEY_V1": "test-key-for-acquisition"}
+
+
+def test_build_sha_falls_back_to_the_archive_revision_file_never_a_guess(monkeypatch, tmp_path):
+    """A Pod runs from a `git archive` with no .git: the commit comes from the
+    REVISION file the upload workflow embeds; a malformed file is 'unknown'."""
+    from aivo_ml.acquisition import service
+
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "not-a-repo"))
+    revision = tmp_path / "REVISION"
+    monkeypatch.setattr(service, "REVISION_FILE", revision)
+    assert service.acquiring_build_sha() == "unknown"
+    revision.write_text(REVISION + "\n")
+    assert service.acquiring_build_sha() == REVISION
+    revision.write_text("main\n")
+    assert service.acquiring_build_sha() == "unknown"
 
 
 @pytest.fixture(autouse=True)
@@ -113,9 +129,19 @@ def test_full_40_hex_revision_is_accepted(tmp_path):
 
 @pytest.mark.parametrize(
     "bad_name",
-    ["pytorch_model.bin", "model.pt", "model.pth", "weights.pkl", "w.pickle",
-     "model.ckpt", "state.joblib", "archive.zip", "bundle.tar.gz", "x.tgz",
-     "model.safetensors.zip"],
+    [
+        "pytorch_model.bin",
+        "model.pt",
+        "model.pth",
+        "weights.pkl",
+        "w.pickle",
+        "model.ckpt",
+        "state.joblib",
+        "archive.zip",
+        "bundle.tar.gz",
+        "x.tgz",
+        "model.safetensors.zip",
+    ],
 )
 def test_forbidden_formats_taint_the_whole_acquisition(tmp_path, bad_name):
     make_repo(tmp_path / "repos", extra={bad_name: "x"})
@@ -195,7 +221,9 @@ def test_reject_special_file_directly(tmp_path):
         reject_special_file(hard)
 
 
-@pytest.mark.parametrize("bad", ["/etc/passwd", "../up.json", "a/../b.json", "a\\b.json", "~/.ssh/id"])
+@pytest.mark.parametrize(
+    "bad", ["/etc/passwd", "../up.json", "a/../b.json", "a\\b.json", "~/.ssh/id"]
+)
 def test_unsafe_listed_paths_are_refused(bad):
     issues = AcquisitionPolicy().check_filename(bad)
     assert any("unsafe-path" in i for i in issues)
@@ -242,8 +270,11 @@ def test_auto_map_in_config_is_refused(tmp_path):
 def test_trust_remote_code_requirement_is_refused(tmp_path):
     make_repo(
         tmp_path / "repos",
-        extra={"tokenizer_config.json": json.dumps(
-            {"tokenizer_class": "PreTrainedTokenizerFast", "trust_remote_code": True})},
+        extra={
+            "tokenizer_config.json": json.dumps(
+                {"tokenizer_class": "PreTrainedTokenizerFast", "trust_remote_code": True}
+            )
+        },
     )
     with pytest.raises(AcquisitionRefused) as exc:
         run_acquire(tmp_path)
@@ -292,11 +323,27 @@ def test_successful_acquisition_produces_complete_signed_snapshot(tmp_path):
     make_repo(tmp_path / "repos")
     snapshot, receipt = run_acquire(tmp_path)
     for key in (
-        "snapshotId", "candidateId", "provider", "modelRef", "immutableRevision",
-        "upstreamCommit", "weightsDigest", "tokenizerDigest", "processorDigest",
-        "configDigest", "modelCardDigest", "licenseTextDigest", "noticeDigest",
-        "fileManifestDigest", "sbomDigest", "policyDigest", "capturedAt",
-        "capturedByCommit", "containerDigest", "approvalState", "signature",
+        "snapshotId",
+        "candidateId",
+        "provider",
+        "modelRef",
+        "immutableRevision",
+        "upstreamCommit",
+        "weightsDigest",
+        "tokenizerDigest",
+        "processorDigest",
+        "configDigest",
+        "modelCardDigest",
+        "licenseTextDigest",
+        "noticeDigest",
+        "fileManifestDigest",
+        "sbomDigest",
+        "policyDigest",
+        "capturedAt",
+        "capturedByCommit",
+        "containerDigest",
+        "approvalState",
+        "signature",
     ):
         assert key in snapshot, key
     assert snapshot["approvalState"] == "metadata_unverified"
@@ -413,8 +460,12 @@ def test_acquisition_never_assigns_approved_for_adaptation(tmp_path):
 def test_approval_ladder_advances_one_signed_rung_at_a_time(tmp_path):
     make_repo(tmp_path / "repos")
     snapshot, _ = run_acquire(tmp_path)
-    kinds = {"security_reviewed": "security", "license_reviewed": "legal",
-             "benchmark_qualified": "educational", "approved_for_adaptation": "release"}
+    kinds = {
+        "security_reviewed": "security",
+        "license_reviewed": "legal",
+        "benchmark_qualified": "educational",
+        "approved_for_adaptation": "release",
+    }
     current = snapshot
     for state in APPROVAL_STATES[1:]:
         record = _signed_record(current, current["approvalState"], state, kinds[state])
@@ -450,7 +501,9 @@ def test_approval_skip_and_wrong_kind_and_unsigned_are_refused(tmp_path):
     # Bound to different bytes.
     other = _signed_record(
         {**snapshot, "weightsDigest": "sha256:" + "9" * 64},
-        "metadata_unverified", "security_reviewed", "security",
+        "metadata_unverified",
+        "security_reviewed",
+        "security",
     )
     with pytest.raises(ApprovalRefused, match="weights-digest-mismatch"):
         apply_approval(snapshot, other)
@@ -514,9 +567,7 @@ def test_committed_candidate_records_pass_the_identity_gate(tmp_path):
         candidate = json.loads(spec.read_text(encoding="utf-8"))
         assert candidate.get("candidateSlug"), spec.name
         # The identity the acquisition service resolves, by its own rule.
-        resolved = str(
-            candidate.get("candidateId") or candidate.get("candidateSlug") or ""
-        )
+        resolved = str(candidate.get("candidateId") or candidate.get("candidateSlug") or "")
         assert resolved.strip(), f"{spec.name}: acquire() would refuse this record"
         # And the pinned revision is immutable, so acquisition is reproducible.
         assert AcquisitionPolicy().check_revision(candidate["revision"]) == [], spec.name
@@ -527,8 +578,9 @@ def test_committed_candidate_records_pass_the_identity_gate(tmp_path):
 # front matter; consolidated.safetensors shipped beside the HF shards.)
 
 
-def _mistral_shaped_repo(tmp_path, front_matter="---\nlicense: apache-2.0\n---\n",
-                         consolidated=True):
+def _mistral_shaped_repo(
+    tmp_path, front_matter="---\nlicense: apache-2.0\n---\n", consolidated=True
+):
     import numpy as np
     from safetensors.numpy import save_file
 
@@ -538,8 +590,7 @@ def _mistral_shaped_repo(tmp_path, front_matter="---\nlicense: apache-2.0\n---\n
         extra={"README.md": front_matter + "# Synthetic Mistral-shaped model\n"},
     )
     if consolidated:
-        save_file({"w": np.ones((2, 2), dtype=np.float32)},
-                  str(repo / "consolidated.safetensors"))
+        save_file({"w": np.ones((2, 2), dtype=np.float32)}, str(repo / "consolidated.safetensors"))
     return repo
 
 
@@ -584,10 +635,7 @@ def test_consolidated_weights_are_skipped_when_shards_exist(tmp_path):
     assert "model.safetensors" in paths
     assert "consolidated.safetensors" not in paths
     # The skip is RECORDED, not silent — the receipt names the file.
-    assert (
-        "not-acquired:redundant-consolidated:consolidated.safetensors"
-        in receipt.issues
-    )
+    assert "not-acquired:redundant-consolidated:consolidated.safetensors" in receipt.issues
 
 
 def test_consolidated_only_weights_are_still_acquired(tmp_path):
@@ -595,7 +643,6 @@ def test_consolidated_only_weights_are_still_acquired(tmp_path):
     from safetensors.numpy import save_file
 
     repo = make_repo(tmp_path / "repos", omit=("model.safetensors",))
-    save_file({"w": np.ones((2, 2), dtype=np.float32)},
-              str(repo / "consolidated.safetensors"))
+    save_file({"w": np.ones((2, 2), dtype=np.float32)}, str(repo / "consolidated.safetensors"))
     snapshot, _ = run_acquire(tmp_path, allow_unsigned=True)
     assert "consolidated.safetensors" in [f["path"] for f in snapshot["fileManifest"]]

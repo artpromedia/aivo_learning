@@ -46,6 +46,7 @@ from __future__ import annotations
 import fnmatch
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 from collections.abc import Callable, Iterable, Mapping
@@ -149,8 +150,15 @@ def _matches_any(name: str, patterns: tuple[str, ...]) -> bool:
     return any(fnmatch.fnmatch(base, p) for p in patterns)
 
 
+#: Written into the archive by the repository-upload workflow (`git archive
+#: --add-file`); a checkout never carries it, so git remains authoritative there.
+REVISION_FILE = Path(__file__).resolve().parents[3] / "REVISION"
+_COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
 def acquiring_build_sha() -> str:
-    """The git commit of the acquiring code, or 'unknown' honestly."""
+    """The git commit of the acquiring code: ``git rev-parse HEAD`` on a
+    checkout, the archive's ``REVISION`` file on a Pod, or 'unknown' honestly."""
     try:
         out = subprocess.run(
             ["git", "rev-parse", "HEAD"],  # noqa: S607 — git resolved from PATH by design
@@ -161,9 +169,15 @@ def acquiring_build_sha() -> str:
             cwd=Path(__file__).resolve().parent,
         )
         sha = out.stdout.strip()
-        return sha if out.returncode == 0 and len(sha) == 40 else "unknown"
+        if out.returncode == 0 and _COMMIT_RE.match(sha):
+            return sha
     except (OSError, subprocess.TimeoutExpired):
+        pass
+    try:
+        pinned = REVISION_FILE.read_text(encoding="utf-8").strip()
+    except OSError:
         return "unknown"
+    return pinned if _COMMIT_RE.match(pinned) else "unknown"
 
 
 def acquiring_container_digest() -> str:

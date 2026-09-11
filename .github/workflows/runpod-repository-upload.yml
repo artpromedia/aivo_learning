@@ -42,7 +42,10 @@ jobs:
           set -euo pipefail
           umask 077
           mkdir -p "$RUNNER_TEMP/runpod-upload/state"
-          git archive --format=tar.gz --output="$RUNNER_TEMP/runpod-upload/repository.tar.gz" "$GITHUB_SHA"
+          # REVISION lets an extracted archive (no .git) still report its commit
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/runpod-upload/REVISION"
+          git archive --format=tar.gz --add-file="$RUNNER_TEMP/runpod-upload/REVISION" \
+            --output="$RUNNER_TEMP/runpod-upload/repository.tar.gz" "$GITHUB_SHA"
       - name: Restore a matching failed upload
         if: inputs.resume_run_id != ''
         env:

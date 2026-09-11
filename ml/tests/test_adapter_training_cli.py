@@ -57,9 +57,12 @@ def test_run_config_declares_every_pin_with_null_digests_where_unresolved():
             assert entry["status"] in ("HOLD", "BLOCKED_REAL_ENV"), name
     pins = RunPins.from_dict({k: v["value"] for k, v in run_config["pins"].items()})
     assert pins.shape_issues() == []
-    # resolved by the signed CC-28/29/03 artifacts; only the Pod-read pins remain
+    # resolved by the signed CC-28/29/03 artifacts and the 2026-09-11 Pod preflight;
+    # only the commit extracted on the Pod remains, read at run time
     unresolved = set(pins.unresolved())
-    assert {"codeSha", "cudaVersion", "torchVersion"} <= unresolved
+    assert unresolved == {"codeSha"}
+    assert run_config["pins"]["codeSha"]["status"] == "BLOCKED_REAL_ENV"
+    assert pins.cuda_version == "12.8" and pins.torch_version == "2.8.0+cu128"
     assert not (
         {"baseSnapshotDigest", "datasetReleaseId", "containerDigest", "tokenizerDigest"}
         & unresolved
@@ -73,19 +76,43 @@ def test_legacy_dry_run_shape_is_unchanged():
     code, receipt = _cli("--config", str(SFT_CONFIG), "--allow-unsigned", env=_env())
     assert code == 1 and receipt["status"] == "dry_run"
     assert "preflight" not in receipt and "planDigest" not in receipt
-    # exactly the issue list the CC-02 local-rehearsal qualification step recorded
-    # for this command (evidence/cc-02/qlora-dry-run-receipt.json, 2026-09-01) —
-    # pinned literally: the Pod driver regenerates that record in-tree with richer
-    # inputs (--snapshot-doc, --dataset-receipt), and a legacy-shape test must not
-    # move with it
+    # the issue list the local-rehearsal dry run produces for this command: the
+    # config now names its architecture family (qwen2, matching the approved
+    # snapshot), so the only module note is the unverified-without-a-model one;
+    # the Pod driver regenerates its own record with richer inputs
+    # (--snapshot-doc, --dataset-receipt) and this legacy shape must not move with it
     assert receipt["issues"] == [
         "dataset-not-released:None: training requires a dataset that passed every release gate",
         "dataset-receipt-unsigned",
         "invalid:baseWeightsDigest",
         "invalid:datasetManifestDigest",
-        "unknown-architecture-family:",
-        "unknown-architecture-family:",
+        "target-modules-unverified: no loaded model to inspect — a real run must verify "
+        "against named_modules()",
     ]
+
+
+def test_hyperparameters_pin_is_the_digest_of_the_resolved_config():
+    """The pin the release authority is signed over must equal QLoRAConfig.digest()
+    of the config resolved from the approved snapshot and released dataset."""
+    import argparse
+
+    import train_qlora
+
+    approvals = REPO_ROOT / "ml" / "approvals" / "qwen2.5-7b-instruct"
+    release = REPO_ROOT / "ml" / "distill" / "releases" / "aivo-educore-sft-distill-0.2.2"
+    args = argparse.Namespace(
+        config=str(SFT_CONFIG),
+        snapshot="/workspace/snapshots/qwen2.5-7b-instruct/a09a35458c702b33eeacc393d103063234e8bc28",
+        snapshot_doc=str(approvals / "00-snapshot.json"),
+        dataset_receipt=str(release / "bundle" / "datasetReceipt.json"),
+        architecture_family=None,
+        dataset_manifest_digest=None,
+        output_dir=None,
+    )
+    config, _ = train_qlora.build_config(args)
+    pinned = json.loads(RUN_CONFIG.read_text())["pins"]["hyperparametersDigest"]["value"]
+    assert config.architecture_family == "qwen2"
+    assert config.digest() == pinned
 
 
 def test_dry_run_with_the_run_config_writes_an_honest_preflight_report(tmp_path):
@@ -113,11 +140,20 @@ def test_dry_run_with_the_run_config_writes_an_honest_preflight_report(tmp_path)
     statuses = {c["check"]: c["status"] for c in report["checks"]}
     reasons = {c["check"]: c["reasons"] for c in report["checks"]}
     if report["status"] == "FAIL":
-        # the only contradiction a rehearsal host can produce: an installed
-        # dependency that is not the adaptation pin (this host is not the container)
-        failing = [c for c, s in statuses.items() if s == "FAIL"]
-        assert failing == ["runtime-stack"], failing
-        assert any(r.startswith("dependency-version-drift:") for r in reasons["runtime-stack"])
+        # the contradictions a rehearsal host can produce, and nothing else: the
+        # torch/cuda pins name the pinned CUDA image (this host is not the
+        # container), and without the approved snapshot / released dataset the
+        # config is unresolved so its digest cannot be the frozen hyperparameters pin
+        failing = {c for c, s in statuses.items() if s == "FAIL"}
+        assert failing <= {"runtime-stack", "hyperparameters"}, failing
+        assert any(
+            r.startswith(("dependency-version-drift:", "torch-version-drift:"))
+            for r in reasons["runtime-stack"]
+        )
+        if "hyperparameters" in failing:
+            assert any(
+                r.startswith("hyperparameters-digest-drift:") for r in reasons["hyperparameters"]
+            )
     assert statuses["gpu"] == "BLOCKED_REAL_ENV"
     assert statuses["pod-qualification"] == "BLOCKED_REAL_ENV"
     assert statuses["dataset-release"] == "HOLD"

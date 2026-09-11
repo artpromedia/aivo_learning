@@ -125,8 +125,15 @@ def upload_archive(
         raise UploadRefused("state-must-be-outside-repository")
     with tarfile.open(archive, "r:gz") as content:
         revision = content.pax_headers.get("comment", "")
+        try:
+            member = content.extractfile("REVISION")
+        except KeyError:
+            member = None
+        embedded = member.read().decode("utf-8").strip() if member else None
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise UploadRefused("archive-must-be-produced-by-git-archive")
+    if embedded is not None and embedded != revision:
+        raise UploadRefused("archive-revision-file-disagrees-with-commit")
     digest = sha256_file(archive)
     size = archive.stat().st_size
     if part_size <= 0 or (size + part_size - 1) // part_size > 10000:

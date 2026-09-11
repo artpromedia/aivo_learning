@@ -7,7 +7,7 @@
   "qloraConfig": "ml/configs/sft/aivo-ali-pedagogy-v0.1.json",
   "campaignId": "aivo-ali-pedagogy-v0.1-c01",
   "status": "BLOCKED_REAL_ENV",
-  "statusReason": "base approved (CC-29 snap-5b9bf5ae07ab6056), SFT dataset released (CC-28 aivo-educore-sft-distill/0.2.2), training image pinned+signed (CC-03); REMAINING: PASS Pod qualification (CC-02) on the pinned image, signed release-authority document, signed edu-eval suite record, GPU host pins (codeSha/cuda/torch) read on the Pod",
+  "statusReason": "base approved (CC-29 snap-5b9bf5ae07ab6056), SFT dataset released (CC-28 aivo-educore-sft-distill/0.2.2), training image pinned+signed (CC-03), cuda/torch/hyperparameters pins measured on the qualified Pod (2026-09-11, preflight over base 4e5875a2); REMAINING: codeSha of the commit extracted on the Pod (archive REVISION), PASS Pod qualification decision (CC-02: control-plane/image/cost operator-side, smoke), signed release-authority document over hyperparametersDigest, receipts verifiable with the Pod's receipt keyring",
   "adapterPolicy": {
     "scope": "shared-family-level",
     "perEntityDimensionsAllowed": false,
@@ -47,7 +47,7 @@
     "codeSha": {
       "value": null,
       "status": "BLOCKED_REAL_ENV",
-      "resolvedBy": "git rev-parse HEAD of the commit checked out on the Pod at run time"
+      "resolvedBy": "the commit extracted on the Pod: git rev-parse HEAD on a checkout, or the REVISION file the runpod-repository-upload workflow embeds in the archive (aivo_ml.acquisition.service.acquiring_build_sha); filled with the exact commit of the tree the run executes from"
     },
     "containerDigest": {
       "value": "sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
@@ -55,14 +55,14 @@
       "resolvedBy": "ghcr.io/artpromedia/aivo-ali-training \u2014 infra/k8s/model-serving/supply-chain-record.json trainingImage (signed build, run 34043811687); preflight re-verifies AIVO_RUNTIME_IMAGE_DIGEST inside the container"
     },
     "cudaVersion": {
-      "value": null,
-      "status": "BLOCKED_REAL_ENV",
-      "resolvedBy": "torch.version.cuda inside the pinned training image on the qualified Pod (environment-probe.redacted.json)"
+      "value": "12.8",
+      "status": "PASS",
+      "resolvedBy": "torch.version.cuda inside the pinned training image on the qualified Pod (preflight environment probe, A100-SXM4-80GB, 2026-09-11; re-verified by preflight runtime-stack on every run)"
     },
     "torchVersion": {
-      "value": null,
-      "status": "BLOCKED_REAL_ENV",
-      "resolvedBy": "torch.__version__ inside the pinned training image (CUDA build, not the CPU wheel this repository pins for tests)"
+      "value": "2.8.0+cu128",
+      "status": "PASS",
+      "resolvedBy": "torch.__version__ inside the pinned training image (CUDA build measured on the qualified Pod 2026-09-11, not the CPU wheel this repository pins for tests; re-verified by preflight runtime-stack)"
     },
     "dependencies": {
       "value": {
@@ -83,9 +83,9 @@
       "resolvedBy": "ml/configs/sft/aivo-ali-pedagogy-v0.1.json seed"
     },
     "hyperparametersDigest": {
-      "value": null,
-      "status": "HOLD",
-      "resolvedBy": "QLoRAConfig.digest() of the fully resolved config (base/dataset digests filled) \u2014 recorded by train_qlora.py --preflight-out"
+      "value": "sha256:08810e78a4fab9dff8f9d030340e8ac4c72e602648437ab81c70a9d3a6f2bcbe",
+      "status": "PASS",
+      "resolvedBy": "QLoRAConfig.digest() of the fully resolved config (approved snapshot weights/tokenizer digests, released dataset manifest digest, architectureFamily qwen2) — recorded by train_qlora.py --preflight-out on the qualified Pod 2026-09-11; the release-authority document is signed over this value; preflight refuses any drift"
     },
     "promptVersion": {
       "value": "aivo-ali-pedagogy-prompt/1",

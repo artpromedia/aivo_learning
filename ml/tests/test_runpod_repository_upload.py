@@ -99,6 +99,10 @@ def transfer(tmp_path):
         member = tarfile.TarInfo("example.txt")
         member.size = len(content)
         bundle.addfile(member, io.BytesIO(content))
+        marker = ("a" * 40 + "\n").encode()
+        member = tarfile.TarInfo("REVISION")
+        member.size = len(marker)
+        bundle.addfile(member, io.BytesIO(marker))
     state = tmp_path / "private" / "upload.json"
     client = FakeS3()
 
@@ -218,6 +222,21 @@ def test_state_inside_repository_is_refused(transfer):
     with pytest.raises(uploader.UploadRefused, match="state-must-be-outside-repository"):
         uploader.upload_archive(client, archive, "bucket", "endpoint", REPO_ROOT / "state.json")
     assert not client.uploads
+
+
+def test_archive_revision_file_must_agree_with_its_commit(tmp_path):
+    archive = tmp_path / "mismatch.tar.gz"
+    with tarfile.open(archive, "w:gz", pax_headers={"comment": "a" * 40}) as bundle:
+        marker = ("b" * 40 + "\n").encode()
+        member = tarfile.TarInfo("REVISION")
+        member.size = len(marker)
+        bundle.addfile(member, io.BytesIO(marker))
+    client = FakeS3()
+    with pytest.raises(uploader.UploadRefused, match="revision-file-disagrees"):
+        uploader.upload_archive(
+            client, archive, "bucket", "endpoint", tmp_path / "private" / "state.json"
+        )
+    assert client.creates == 0 and not client.uploads
 
 
 def test_resume_reconciles_all_pages_and_missing_parts(transfer):

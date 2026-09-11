@@ -117,3 +117,6 @@ scripts/ops/tmp-*
 # Destructive-rollback safety exports (src/migrate-down.ts writes row dumps
 # here before applying a down migration that destroys data)
 packages/db/.rollback-exports/
+
+# Written into repository archives by the runpod-repository-upload workflow only
+/REVISION
