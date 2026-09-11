@@ -3,6 +3,7 @@
   "kind": "governance-resign-plan/1",
   "retireKeyVersion": 1,
   "reason": "AIVO_TRAINING_RECEIPT_KEY_V1 exposed in terminal/chat history 2026-09-06/07 and rotated out; the training Pod carries V2 only, so every V1 signature verifies as unknown-key-version:1 and the CC-29 ladder collapses to metadata_unverified",
+  "scope": "Qwen2.5-7B-Instruct (aivo-educore) is no longer the primary serving base under ADR 0024 but remains the ROLLBACK model of both dual-model pools (ml/model-registry/*.json rollbackModel). A rollback replica re-verifies this ladder at startup (ml/runtime/startup_validation.py -> validate_weights_supply_chain, required state approved_for_adaptation) with the V2 keyring, so the ladder must verify under V2 or the rollback path is dead. Decided 2026-09-11.",
   "documents": [
     {
       "path": "ml/approvals/qwen2.5-7b-instruct/01-security.json",
