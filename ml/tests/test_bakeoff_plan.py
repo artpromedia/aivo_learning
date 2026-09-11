@@ -1406,7 +1406,7 @@ def test_operator_steps_are_executable_as_written(synthetic, tmp_path):
                     c for c in plan["candidates"] if c["candidateSlug"] == step["candidateSlug"]
                 )
                 extra = []
-                if "--limit-mm-per-prompt" in argv:
+                if any(a.startswith("--limit-mm-per-prompt") for a in argv):
                     assert entry["visionTowerPresent"] is True
                 if "--tokenizer-mode" in argv:
                     extra = ["--tokenizer-mode", "mistral"]

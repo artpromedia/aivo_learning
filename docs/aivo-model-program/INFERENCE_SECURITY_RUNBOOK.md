@@ -29,7 +29,7 @@ checks, artifact/model-version attribution, shadow routing and rollback.
 | Explicit bounds | `--max-model-len`, `--max-num-batched-tokens`, `--max-num-seqs`, `AIVO_MAX_OUTPUT_TOKENS` |
 | No public runtime | Loopback bind enforced; Service exposes only the proxy :9090; CI refuses a Service on :8000 |
 | No outbound network after init | `AIVO_RUNTIME_EGRESS_DISABLED=1` + default-deny NetworkPolicy with **no** internet egress rule |
-| No raw learner content in logs | `--disable-log-requests`; adapter never echoes the prompt |
+| No raw learner content in logs | `--no-enable-log-requests` (vLLM removed `--disable-log-requests`; `--enable-log-requests` is a forbidden arg); adapter never echoes the prompt |
 | API key is not the sole control | `API_KEY_IS_SOLE_CONTROL = False`; layered with mTLS/proxy + NetworkPolicy + loopback |
 
 ## 3. Production authentication (`workload_identity.py`)

@@ -17,7 +17,11 @@
 #
 # NOTE: the FROM digest below is a PLACEHOLDER pin. The build fails closed
 # until an operator substitutes the digest they actually reviewed — CI
-# checks that no `latest`/floating tag appears here.
+# checks that no `latest`/floating tag appears here. The reviewed digest must
+# be a vllm/vllm-openai release >= v0.17.0 (target: v0.29.0, the tag
+# ml/runtime/vllm_config.py pins): older registries lack the
+# Qwen3_5(Moe)ForConditionalGeneration architectures of the ADR 0024 pools,
+# and the hardened argv uses that release's flags (--no-enable-log-requests).
 
 # renovate: datasource=docker depName=vllm/vllm-openai
 ARG VLLM_BASE_IMAGE=vllm/vllm-openai@sha256:0000000000000000000000000000000000000000000000000000000000000000

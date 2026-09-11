@@ -150,7 +150,9 @@ export function scanManifest(name, doc) {
     if (!/--host=127\.0\.0\.1/.test(doc)) {
       add("MANIFEST-RUNTIME-NOT-LOOPBACK", "vLLM is not bound to 127.0.0.1");
     }
-    if (!/--disable-log-requests/.test(doc)) {
+    // vLLM removed --disable-log-requests; the explicit negative of the
+    // BooleanOptionalAction is the only accepted spelling of "logging off".
+    if (!/--no-enable-log-requests\b/.test(doc) || /--enable-log-requests\b/.test(doc)) {
       add("MANIFEST-RUNTIME-NOT-LOOPBACK", "vLLM request logging is not disabled");
     }
     if (/--trust-remote-code/.test(doc)) {
@@ -676,7 +678,23 @@ function runSelfTest() {
     "runtime-not-loopback",
     scanManifest(
       "x.yaml",
-      "kind: Deployment\n  - name: vllm\n    args:\n      - --host=0.0.0.0\n      - --disable-log-requests\n",
+      "kind: Deployment\n  - name: vllm\n    args:\n      - --host=0.0.0.0\n      - --no-enable-log-requests\n",
+    ),
+    "MANIFEST-RUNTIME-NOT-LOOPBACK",
+  );
+  expect(
+    "request-logging-removed-flag",
+    scanManifest(
+      "x.yaml",
+      "kind: Deployment\n  - name: vllm\n    args: [--host=127.0.0.1, --disable-log-requests]\n",
+    ),
+    "MANIFEST-RUNTIME-NOT-LOOPBACK",
+  );
+  expect(
+    "request-logging-enabled",
+    scanManifest(
+      "x.yaml",
+      "kind: Deployment\n  - name: vllm\n    args: [--host=127.0.0.1, --no-enable-log-requests, --enable-log-requests]\n",
     ),
     "MANIFEST-RUNTIME-NOT-LOOPBACK",
   );
@@ -684,7 +702,7 @@ function runSelfTest() {
     "trust-remote-code",
     scanManifest(
       "x.yaml",
-      "kind: Deployment\n  - name: vllm\n    args: [--host=127.0.0.1, --disable-log-requests, --trust-remote-code]\n",
+      "kind: Deployment\n  - name: vllm\n    args: [--host=127.0.0.1, --no-enable-log-requests, --trust-remote-code]\n",
     ),
     "MANIFEST-RUNTIME-NOT-LOOPBACK",
   );

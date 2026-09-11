@@ -73,7 +73,10 @@ def test_hardened_config_is_approved_and_emits_no_forbidden_flags():
     args = config.to_args()
     assert "--trust-remote-code" not in args
     assert "--enable-lora" not in args
-    assert "--disable-log-requests" in args
+    # vLLM >= 0.10 removed --disable-log-requests; the pinned image (v0.29.0)
+    # only understands the BooleanOptionalAction negative.
+    assert "--no-enable-log-requests" in args
+    assert "--disable-log-requests" not in args and "--enable-log-requests" not in args
     assert args[args.index("--generation-config") + 1] == "vllm"
     env = config.to_env()
     assert env["VLLM_ALLOW_RUNTIME_LORA_UPDATING"] == "0"
@@ -84,6 +87,17 @@ def test_hardened_config_is_approved_and_emits_no_forbidden_flags():
 def test_non_loopback_binding_is_refused():
     issues = vllm_config.validate_runtime_config(_config(host="0.0.0.0"))
     assert any("runtime-bound-non-loopback" in i for i in issues)
+
+
+def test_request_logging_cannot_be_re_enabled_through_extra_args():
+    issues = vllm_config.validate_runtime_config(_config(extra_args=("--enable-log-requests",)))
+    assert "forbidden-arg:--enable-log-requests" in issues
+    # the vision limit rides as ONE token so it survives shell word-splitting
+    args = _config(vision_enabled=True, limit_mm_per_prompt_image=4).to_args()
+    assert "--limit-mm-per-prompt.image=4" in args and "image=4" not in args
+    pinned = tuple(int(p) for p in vllm_config.PINNED_VLLM_TAG.lstrip("v").split("."))
+    floor = tuple(int(p) for p in vllm_config.MIN_VLLM_VERSION_FOR_POOLS.split("."))
+    assert pinned >= floor
 
 
 def test_dynamic_lora_env_is_refused():

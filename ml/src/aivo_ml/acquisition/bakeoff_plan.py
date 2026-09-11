@@ -501,7 +501,7 @@ def _serving_notes(record: Mapping[str, Any]) -> list[str]:
         )
     if config.get("visionConfigPresent"):
         notes.append(
-            "vision-language checkpoint: vLLM `--limit-mm-per-prompt image=4`; vision tower frozen for adaptation"
+            "vision-language checkpoint: vLLM `--limit-mm-per-prompt.image=4`; vision tower frozen for adaptation"
         )
     return notes
 
@@ -699,11 +699,11 @@ def serving_spec(
         "--gpu-memory-utilization", str(SERVING_BOUNDS["gpuMemoryUtilization"]),
         "--host", str(SERVING_BOUNDS["host"]),
         "--port", str(SERVING_BOUNDS["port"]),
-        "--disable-log-requests",
+        "--no-enable-log-requests",
         "--disable-fastapi-docs",
     ]  # fmt: skip
     if entry.get("visionTowerPresent"):
-        argv += ["--limit-mm-per-prompt", "image=4"]
+        argv += ["--limit-mm-per-prompt.image=4"]
     if spec["quantization"]:
         argv += ["--quantization", str(spec["quantization"])]
     if any("tokenizer-mode mistral" in str(n) for n in entry.get("servingNotes") or []):

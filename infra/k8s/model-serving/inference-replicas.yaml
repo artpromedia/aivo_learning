@@ -186,7 +186,7 @@ spec:
             # LOOPBACK ONLY: the sidecar proxy is the sole ingress.
             - --host=127.0.0.1
             - --port=8000
-            - --disable-log-requests
+            - --no-enable-log-requests
             - --disable-fastapi-docs
           envFrom:
             - configMapRef:
@@ -362,7 +362,7 @@ spec:
             - --max-num-seqs=$(AIVO_MAX_NUM_SEQS)
             - --host=127.0.0.1
             - --port=8000
-            - --disable-log-requests
+            - --no-enable-log-requests
             - --disable-fastapi-docs
           envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds } }]
           securityContext: *hardened-b

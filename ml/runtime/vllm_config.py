@@ -40,10 +40,26 @@ from typing import Any
 #: and tests can assert it is combined with proxy auth + NetworkPolicy.
 API_KEY_IS_SOLE_CONTROL = False
 
+#: The vLLM release the serving images pin (infra/runpod/serving/Dockerfile,
+#: docker/Dockerfile.ali-inference) and the floor below which the ADR 0024
+#: pools cannot load at all: v0.17.0 is the first release whose model
+#: registry carries Qwen3_5ForConditionalGeneration and
+#: Qwen3_5MoeForConditionalGeneration (verified against the upstream tags
+#: 2026-09-11; v0.8.5 .. v0.16.0 have neither). The argv below is written in
+#: the flag vocabulary of PINNED_VLLM_TAG — an older image rejects it.
+PINNED_VLLM_TAG = "v0.29.0"
+MIN_VLLM_VERSION_FOR_POOLS = "0.17.0"
+
+#: Request logging OFF. vLLM removed `--disable-log-requests`; the option is
+#: now a BooleanOptionalAction whose explicit negative this is, so the posture
+#: stays pinned in the argv instead of relying on the default.
+REQUEST_LOGGING_OFF_ARG = "--no-enable-log-requests"
+
 #: vLLM flags that must never appear in an Aivo runtime command.
 FORBIDDEN_ARGS: tuple[str, ...] = (
     "--trust-remote-code",
     "--enable-lora",
+    "--enable-log-requests",  # raw learner prompts/outputs must never be logged
     "--allow-credentials",
     "--api-server-count",  # multi-server fan-out is not an Aivo posture
 )
@@ -160,11 +176,13 @@ class VllmRuntimeConfig:
             self.host,
             "--port",
             str(self.port),
-            "--disable-log-requests",
+            REQUEST_LOGGING_OFF_ARG,
             "--disable-fastapi-docs",
         ]
         if self.vision_enabled:
-            args += ["--limit-mm-per-prompt", f"image={self.limit_mm_per_prompt_image}"]
+            # dict-typed option: JSON or the dotted key form; the dotted form is
+            # one shell-safe token (no quoting through AIVO_VLLM_EXTRA_ARGS).
+            args += [f"--limit-mm-per-prompt.image={self.limit_mm_per_prompt_image}"]
         if self.quantization:
             args += ["--quantization", self.quantization]
         if self.reasoning_parser:
@@ -265,7 +283,7 @@ def validate_runtime_config(
             issues.append(f"unbounded:{bound_name}")
     if not 0.0 < config.gpu_memory_utilization <= 0.98:
         issues.append(f"gpu-memory-utilization-out-of-range:{config.gpu_memory_utilization}")
-    if "--disable-log-requests" not in args:
+    if REQUEST_LOGGING_OFF_ARG not in args:
         issues.append("request-logging-enabled: raw learner prompts/outputs must never be logged")
     if "--generation-config" not in args:
         issues.append("generation-config-not-pinned: Aivo controls generation defaults")

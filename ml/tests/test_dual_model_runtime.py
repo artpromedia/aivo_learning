@@ -516,8 +516,11 @@ def test_k8s_pool_deployments_serve_the_registry_model_isolated_on_the_80gb_clas
         assert f"--served-model-name={profile.model_id}" in args
         assert ("--quantization=fp8" in args) == (profile.quantization == "fp8")
         assert f"--reasoning-parser={profile.reasoning_parser}" in args
-        assert f"--limit-mm-per-prompt=image={profile.max_images}" in args
-        assert "--host=127.0.0.1" in args and "--disable-log-requests" in args
+        # dotted dict-key form: the `image=N` value form does not parse on the pinned vLLM
+        assert f"--limit-mm-per-prompt.image={profile.max_images}" in args
+        assert "--host=127.0.0.1" in args and "--no-enable-log-requests" in args
+        assert not any(a.startswith("--limit-mm-per-prompt=") for a in args)
+        assert "--disable-log-requests" not in args
         assert vllm["envFrom"] == [{"configMapRef": {"name": f"aivo-ali-runtime-bounds-{short}"}}]
         assert vllm["resources"]["limits"]["nvidia.com/gpu"] == 1
         # never two pool replicas on one node; only the 80 GB class

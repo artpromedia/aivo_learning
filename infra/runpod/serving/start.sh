@@ -30,7 +30,8 @@ if [[ -n "${AIVO_VLLM_REASONING_PARSER:-}" ]]; then
   VLLM_ARGS+=(--reasoning-parser "${AIVO_VLLM_REASONING_PARSER}")
 fi
 if [[ -n "${AIVO_VLLM_LIMIT_MM_IMAGES:-}" && "${AIVO_VLLM_LIMIT_MM_IMAGES}" != "0" ]]; then
-  VLLM_ARGS+=(--limit-mm-per-prompt "image=${AIVO_VLLM_LIMIT_MM_IMAGES}")
+  # dotted dict-key form (vLLM >= 0.10); the `image=N` value form was removed.
+  VLLM_ARGS+=("--limit-mm-per-prompt.image=${AIVO_VLLM_LIMIT_MM_IMAGES}")
 fi
 # FP8 on Ada-generation cards (RTX 6000 Ada), AWQ/INT8 elsewhere — set only
 # after the quantized model's quality is validated (ADR 0023).

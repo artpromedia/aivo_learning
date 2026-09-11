@@ -457,10 +457,10 @@ spec:
             - --gpu-memory-utilization=$(AIVO_GPU_MEMORY_UTILIZATION)
             - --quantization=fp8
             - --reasoning-parser=qwen3
-            - --limit-mm-per-prompt=image=4
+            - --limit-mm-per-prompt.image=4
             - --host=127.0.0.1
             - --port=8000
-            - --disable-log-requests
+            - --no-enable-log-requests
             - --disable-fastapi-docs
           envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds-tutor } }]
           securityContext:
@@ -644,10 +644,10 @@ spec:
             - --gpu-memory-utilization=$(AIVO_GPU_MEMORY_UTILIZATION)
             - --quantization=fp8
             - --reasoning-parser=qwen3
-            - --limit-mm-per-prompt=image=4
+            - --limit-mm-per-prompt.image=4
             - --host=127.0.0.1
             - --port=8000
-            - --disable-log-requests
+            - --no-enable-log-requests
             - --disable-fastapi-docs
           envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds-tutor } }]
           securityContext:
@@ -830,10 +830,10 @@ spec:
             - --max-num-seqs=$(AIVO_MAX_NUM_SEQS)
             - --gpu-memory-utilization=$(AIVO_GPU_MEMORY_UTILIZATION)
             - --reasoning-parser=qwen3
-            - --limit-mm-per-prompt=image=4
+            - --limit-mm-per-prompt.image=4
             - --host=127.0.0.1
             - --port=8000
-            - --disable-log-requests
+            - --no-enable-log-requests
             - --disable-fastapi-docs
           envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds-reasoner } }]
           securityContext:
@@ -1016,10 +1016,10 @@ spec:
             - --max-num-seqs=$(AIVO_MAX_NUM_SEQS)
             - --gpu-memory-utilization=$(AIVO_GPU_MEMORY_UTILIZATION)
             - --reasoning-parser=qwen3
-            - --limit-mm-per-prompt=image=4
+            - --limit-mm-per-prompt.image=4
             - --host=127.0.0.1
             - --port=8000
-            - --disable-log-requests
+            - --no-enable-log-requests
             - --disable-fastapi-docs
           envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds-reasoner } }]
           securityContext:
