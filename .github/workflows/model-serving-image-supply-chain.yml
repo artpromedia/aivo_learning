@@ -237,7 +237,9 @@ jobs:
           TMPDIR: /mnt/scan-tmp
           SYFT_PARALLELISM: "1"
           SYFT_LOG_LEVEL: info
-          GOMEMLIMIT: 6GiB
+          # Private-repo ubuntu-latest is 2-core/7GB: 6GiB let syft reach 6.7GiB RSS
+          # (time -v, run 7) and left nothing for the next step's process.
+          GOMEMLIMIT: 4GiB
           GOMAXPROCS: "2"
         run: |
           set -euo pipefail
@@ -266,8 +268,13 @@ jobs:
           sha256sum "$RUNNER_TEMP/inference-sbom.cdx.json"
           jq -r '"components: " + (.components | length | tostring)' "$RUNNER_TEMP/inference-sbom.cdx.json"
       - name: Vulnerability scan (grype over the SBOM; fail on critical)
+        timeout-minutes: 20
         env:
           TMPDIR: /mnt/scan-tmp
+          # Unbounded, grype (DB v6 + 15k-component SBOM) OOMed the 7GB runner VM
+          # itself in run 7 ("runner has received a shutdown signal").
+          GOMEMLIMIT: 4GiB
+          GOMAXPROCS: "2"
         run: |
           status=0
           grype "sbom:$RUNNER_TEMP/inference-sbom.cdx.json" --fail-on critical -o json > "$RUNNER_TEMP/inference-scan.json" || status=$?
