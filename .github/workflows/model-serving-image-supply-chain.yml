@@ -154,9 +154,10 @@ jobs:
           IMAGE_REF: ${{ steps.build.outputs.ref }}
         run: |
           set -o pipefail
+          # vLLM prints an import banner on stdout, so the record rides behind a sentinel
           docker run --rm -i --pull always --network none \
             -e MIN_VLLM_VERSION="${MIN_VLLM_VERSION}" \
-            --entrypoint python3 "${IMAGE_REF}" - <<'PY' | tee "$RUNNER_TEMP/runtime-floor.json"
+            --entrypoint python3 "${IMAGE_REF}" - <<'PY' | tee "$RUNNER_TEMP/runtime-floor.log"
           import importlib.metadata as md, json, os, re, sys
           from pathlib import Path
           def ver(name):
@@ -201,9 +202,11 @@ jobs:
               "status": "FAIL" if problems else "PASS", "problems": problems,
           }
           json.dump(record, sys.stdout, indent=2, sort_keys=True); print()
+          print("AIVO_FLOOR_RECORD " + json.dumps(record, sort_keys=True), flush=True)
           sys.exit(1 if problems else 0)
           PY
-          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get('status')=='PASS' else 1)" "$RUNNER_TEMP/runtime-floor.json"
+          sed -n 's/^AIVO_FLOOR_RECORD //p' "$RUNNER_TEMP/runtime-floor.log" | tail -n 1 > "$RUNNER_TEMP/runtime-floor.json"
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print('runtime floor:', d['status'], d['vllm']); sys.exit(0 if d.get('status')=='PASS' else 1)" "$RUNNER_TEMP/runtime-floor.json"
       - name: Reclaim the pulled image before SBOM (it is in the registry; the daemon copy is ~25GB)
         run: |
           docker system prune -af || true
@@ -254,6 +257,7 @@ jobs:
           path: |
             ${{ runner.temp }}/inference-scan.json
             ${{ runner.temp }}/runtime-floor.json
+            ${{ runner.temp }}/runtime-floor.log
           if-no-files-found: ignore
       - uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
       - name: Sign + attest provenance (keyless), then verify
