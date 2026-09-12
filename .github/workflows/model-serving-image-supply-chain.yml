@@ -143,6 +143,11 @@ jobs:
           esac
           echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
           echo "ref=${INFERENCE_IMAGE}@${DIGEST}" >> "$GITHUB_OUTPUT"
+      - name: Reclaim the BuildKit cache before pulling the pushed image (the unpacked base alone is ~25GB)
+        run: |
+          docker buildx prune -af || true
+          docker system prune -af || true
+          df -h /
       - name: Verify the runtime floor INSIDE the pushed image (CPU; no model, no weights)
         id: floor
         env:
@@ -201,7 +206,6 @@ jobs:
           python3 -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get('status')=='PASS' else 1)" "$RUNNER_TEMP/runtime-floor.json"
       - name: Reclaim the pulled image before SBOM (it is in the registry; the daemon copy is ~25GB)
         run: |
-          docker buildx prune -af || true
           docker system prune -af || true
           sudo mkdir -p /mnt/scan-tmp && sudo chmod 1777 /mnt/scan-tmp
           df -h /
