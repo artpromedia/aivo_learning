@@ -240,6 +240,24 @@ jobs:
           install_tool syft "${SYFT_VERSION}" "${SYFT_SHA256}"
           install_tool grype "${GRYPE_VERSION}" "${GRYPE_SHA256}"
           syft version && grype version
+          # Memory sampler for the two scanner steps. Runs 5–8 ended with the
+          # runner VM itself being lost ("runner has received a shutdown
+          # signal"), which discards every artifact and leaves no memory
+          # evidence; the step log streams to GitHub as it is written and
+          # survives, so the sampler prints there: free/available/swap plus the
+          # three largest resident processes, every 15s.
+          cat > "$RUNNER_TEMP/memwatch.sh" <<'SH'
+          #!/usr/bin/env bash
+          # sleep in the background + wait so the step's kill is honoured at once
+          trap 'exit 0' TERM INT
+          while sleep 15 & wait $!; do
+            printf 'MEMWATCH %s %s |' "$(date -u +%H:%M:%S)" \
+              "$(free -m | awk 'NR==2{printf "used=%sMiB avail=%sMiB",$3,$7} NR==3{printf " swap=%sMiB",$3}')"
+            ps -eo rss=,comm= --sort=-rss | head -3 | awk '{printf " %s=%dMiB",$2,$1/1024}'
+            echo
+          done
+          SH
+          chmod +x "$RUNNER_TEMP/memwatch.sh"
       - name: SBOM (CycloneDX) against the immutable digest, read from the registry (no docker save)
         timeout-minutes: 30
         env:
@@ -253,17 +271,31 @@ jobs:
           GOMAXPROCS: "2"
         run: |
           set -euo pipefail
+          "$RUNNER_TEMP/memwatch.sh" & MEMWATCH=$!
+          trap 'kill "$MEMWATCH" 2>/dev/null || true' EXIT
           printf '{}\n' > "$RUNNER_TEMP/inference-syft.yaml"
           status=0
-          # `-binary` drops the binary-introspection catalogers (binary-classifier,
-          # cargo-auditable, golang-module, elf-package, dotnet-PE): they read the
-          # multi-GB CUDA/torch .so files whole, which got syft SIGTERMed on this
-          # runner class, and they contributed zero components on the last green
-          # run. Every DB/metadata cataloger grype matches on (dpkg, python, …)
-          # stays in the default set.
+          # Cataloger selection, each removal evidence-backed:
+          #   -binary: the binary-introspection catalogers (binary-classifier,
+          #     cargo-auditable, golang-module, elf-package, dotnet-PE) read the
+          #     multi-GB CUDA/torch .so files whole, which got syft SIGTERMed on
+          #     this runner class (runs 5/6); zero components on the last green run.
+          #   -dotnet-deps-binary / -graalvm-native-image: not tagged `binary` but
+          #     do the same thing (2m39s of ELF/PE reads on runs 7/8, zero
+          #     components), so they go by name.
+          #   -model (gguf + safetensors catalogers): syft 1.51.1 reports
+          #     compressed_tensors/transform/utils/hadamards.safetensors — a 1.4MB
+          #     Hadamard constants table inside a pip package, not weights — as a
+          #     `machine-learning-model` component "utils"/UNKNOWN, and grype
+          #     0.118.0 needs >13GiB RSS to scan an SBOM containing it (OOM-killed
+          #     at 13.2GiB in a 16GB reproduction; on the 7GB runner it took the
+          #     VM down in runs 7 and 8). The image carries no weights by policy
+          #     (Dockerfile.ali-inference), so the catalogers have nothing
+          #     legitimate to find; the scan step below asserts the type is absent.
+          # Every DB/metadata cataloger grype matches on (dpkg, python, …) stays.
           /usr/bin/time -v -o "$RUNNER_TEMP/inference-sbom.resources.txt" \
             syft --config "$RUNNER_TEMP/inference-syft.yaml" "registry:${IMAGE_REF}" --platform linux/amd64 \
-              --select-catalogers "-binary" \
+              --select-catalogers "-binary,-dotnet-deps-binary-cataloger,-graalvm-native-image-cataloger,-model" \
               -o "cyclonedx-json=$RUNNER_TEMP/inference-sbom.cdx.json" \
             2>&1 | tee "$RUNNER_TEMP/inference-sbom.log" || status=$?
           if [[ -f "$RUNNER_TEMP/inference-sbom.resources.txt" ]]; then
@@ -277,15 +309,47 @@ jobs:
           rm -rf /mnt/scan-tmp/* || true
           sha256sum "$RUNNER_TEMP/inference-sbom.cdx.json"
           jq -r '"components: " + (.components | length | tostring)' "$RUNNER_TEMP/inference-sbom.cdx.json"
+      - name: Upload the SBOM before scanning (evidence survives a lost runner)
+        # Runs 7 and 8 lost the runner VM during the scan, and a lost runner
+        # skips even `if: failure() || cancelled()` steps — the 15k-component
+        # SBOM that provoked it was never captured. Upload it first.
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: inference-image-sbom
+          path: |
+            ${{ runner.temp }}/inference-sbom.cdx.json
+            ${{ runner.temp }}/inference-sbom.log
+            ${{ runner.temp }}/inference-sbom.resources.txt
+            ${{ runner.temp }}/runtime-floor.json
+          if-no-files-found: error
       - name: Vulnerability scan (grype over the SBOM; fail on critical)
         timeout-minutes: 30
         env:
           TMPDIR: /mnt/scan-tmp
-          # With the swapfile in place the limit can sit above physical RAM;
-          # 4GiB only produced GC pressure while the live heap kept growing.
-          GOMEMLIMIT: 8GiB
+          # Soft heap bound (grype needs ~250MiB on this SBOM once the model
+          # catalogers are excluded — see the SBOM step; runs 7/8 lost the 7GB
+          # runner VM to a >13GiB grype before that exclusion). Kept below
+          # physical RAM on purpose: a regression GC-thrashes first and, with the
+          # swapfile above, can at worst grind into the 30-minute timeout with the
+          # SBOM already uploaded — never take the VM down again.
+          GOMEMLIMIT: 4GiB
           GOMAXPROCS: "2"
+          # Timeline in the streamed log (DB load, packages gathered, matches
+          # found) so a lost runner still shows how far grype got.
+          GRYPE_LOG_LEVEL: info
         run: |
+          "$RUNNER_TEMP/memwatch.sh" & MEMWATCH=$!
+          trap 'kill "$MEMWATCH" 2>/dev/null || true' EXIT
+          # Fail closed BEFORE grype if a machine-learning-model component slipped
+          # into the SBOM: grype 0.118.0 cannot scan one in bounded memory (see
+          # the SBOM step), and the image must not carry weights anyway.
+          if ! jq -e '[.components[]? | select(.type == "machine-learning-model")] | length == 0' \
+              "$RUNNER_TEMP/inference-sbom.cdx.json" > /dev/null; then
+            echo "::error title=machine-learning-model component in the inference SBOM::grype ${GRYPE_VERSION} OOMs on this component type and the inference image must carry no model weights — inspect the SBOM artifact (inference-image-sbom)."
+            jq -r '.components[] | select(.type == "machine-learning-model") | "\(.name)@\(.version)  \((.properties // []) | map(select(.name | startswith("syft:location"))) | map(.value) | join(","))"' \
+              "$RUNNER_TEMP/inference-sbom.cdx.json"
+            exit 1
+          fi
           status=0
           grype "sbom:$RUNNER_TEMP/inference-sbom.cdx.json" --fail-on critical -o json > "$RUNNER_TEMP/inference-scan.json" || status=$?
           sha256sum "$RUNNER_TEMP/inference-scan.json"
