@@ -231,13 +231,30 @@ jobs:
           install_tool grype "${GRYPE_VERSION}" "${GRYPE_SHA256}"
           syft version && grype version
       - name: SBOM (CycloneDX) against the immutable digest, read from the registry (no docker save)
+        timeout-minutes: 30
         env:
           IMAGE_REF: ${{ steps.build.outputs.ref }}
           TMPDIR: /mnt/scan-tmp
+          SYFT_PARALLELISM: "1"
+          SYFT_LOG_LEVEL: info
+          GOMEMLIMIT: 2GiB
+          GOMAXPROCS: "2"
         run: |
-          # registry source: compressed layers cached in TMPDIR and unpacked once —
-          # the docker source would pull AND `docker save` (2x the uncompressed size).
-          syft "registry:${IMAGE_REF}" --platform linux/amd64 -o cyclonedx-json > "$RUNNER_TEMP/inference-sbom.cdx.json"
+          set -euo pipefail
+          printf '{}\n' > "$RUNNER_TEMP/inference-syft.yaml"
+          status=0
+          /usr/bin/time -v -o "$RUNNER_TEMP/inference-sbom.resources.txt" \
+            syft --config "$RUNNER_TEMP/inference-syft.yaml" "registry:${IMAGE_REF}" --platform linux/amd64 \
+              -o "cyclonedx-json=$RUNNER_TEMP/inference-sbom.cdx.json" \
+            2>&1 | tee "$RUNNER_TEMP/inference-sbom.log" || status=$?
+          if [[ -f "$RUNNER_TEMP/inference-sbom.resources.txt" ]]; then
+            cat "$RUNNER_TEMP/inference-sbom.resources.txt"
+          fi
+          df -h / "$TMPDIR" | tee -a "$RUNNER_TEMP/inference-sbom.resources.txt"
+          free -m | tee -a "$RUNNER_TEMP/inference-sbom.resources.txt"
+          if (( status != 0 )); then exit "$status"; fi
+          jq -e '.bomFormat == "CycloneDX" and ((.components // []) | length > 0)' \
+            "$RUNNER_TEMP/inference-sbom.cdx.json" > /dev/null
           rm -rf /mnt/scan-tmp/* || true
           sha256sum "$RUNNER_TEMP/inference-sbom.cdx.json"
           jq -r '"components: " + (.components | length | tostring)' "$RUNNER_TEMP/inference-sbom.cdx.json"
@@ -251,12 +268,16 @@ jobs:
           jq -r '[.matches[] | select(.vulnerability.severity=="Critical")] | ("criticals: " + (length|tostring)), (.[] | "\(.vulnerability.id)  \(.artifact.name)@\(.artifact.version)  fix:\(.vulnerability.fix.versions // [] | join(",") | if .=="" then "none" else . end)")' \
             "$RUNNER_TEMP/inference-scan.json" | sort -u
           exit "${status}"
-      - name: Upload scan report + floor record on failure (evidence of the refusal)
-        if: failure()
+      - name: Upload scan diagnostics on failure or cancellation
+        if: failure() || cancelled()
+        timeout-minutes: 2
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: inference-image-failed
           path: |
+            ${{ runner.temp }}/inference-sbom.cdx.json
+            ${{ runner.temp }}/inference-sbom.log
+            ${{ runner.temp }}/inference-sbom.resources.txt
             ${{ runner.temp }}/inference-scan.json
             ${{ runner.temp }}/runtime-floor.json
             ${{ runner.temp }}/runtime-floor.log
@@ -328,6 +349,8 @@ jobs:
           path: |
             ${{ runner.temp }}/runtime-floor.json
             ${{ runner.temp }}/inference-sbom.cdx.json
+            ${{ runner.temp }}/inference-sbom.log
+            ${{ runner.temp }}/inference-sbom.resources.txt
             ${{ runner.temp }}/inference-scan.json
             ${{ runner.temp }}/provenance.json
             ${{ runner.temp }}/supply-chain-linkage.json
