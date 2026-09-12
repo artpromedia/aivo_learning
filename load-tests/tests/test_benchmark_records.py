@@ -1,6 +1,6 @@
 """CC-36 — the Secure Cloud benchmark profile records are honest
-fail-closed templates: null digests, refused by the planner until an
-operator pins real bundles, no ports, hard spend/idle caps, and the
+fail-closed templates: recorded image pins, unresolved model snapshots,
+no ports, hard spend/idle caps, and the
 training A100 is structurally NOT part of the inference topology."""
 
 from __future__ import annotations
@@ -18,19 +18,38 @@ BENCHMARKS = DEPLOYMENTS / "benchmarks"
 BENCHMARK_FILES = sorted(BENCHMARKS.glob("*.json"))
 
 
+@pytest.fixture(scope="module")
+def inference_image_digest():
+    record = json.loads(
+        (REPO_ROOT / "infra/k8s/model-serving/supply-chain-record.json").read_text()
+    )
+    digest = record["image"]["imageDigest"]
+    assert isinstance(digest, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", digest)
+    assert digest != "sha256:" + "0" * 64
+    return digest
+
+
 def test_all_three_qualification_profiles_have_a_benchmark_record():
     profiles = {json.loads(p.read_text())["gpuProfile"] for p in BENCHMARK_FILES}
     assert profiles == {"rtx-6000-ada-48gb", "l40s-48gb", "a100-pcie-80gb"}
 
 
 @pytest.mark.parametrize("path", BENCHMARK_FILES, ids=lambda p: p.name)
-def test_benchmark_record_is_refused_only_for_its_null_digests(path):
+def test_benchmark_record_is_refused_only_for_its_unresolved_snapshot(path, inference_image_digest):
     config = load_config_file(path)
+    assert config.image_digest == inference_image_digest
     issues = config.validate()
-    assert {i.split(":")[0] for i in issues} == {
-        "image-digest-not-pinned",
+    assert {issue.split(":")[0] for issue in issues} == {
         "model-snapshot-digest-not-pinned",
     }, issues
+    execute_issues = config.validate_for_execute()
+    assert any(
+        issue.startswith("execute-refused:model-snapshot-digest-null:") for issue in execute_issues
+    )
+    assert any(
+        issue.startswith("execute-refused:snapshot-object-key-missing:") for issue in execute_issues
+    )
+    assert not any(issue.startswith("execute-refused:image-digest-") for issue in execute_issues)
     assert config.workload == "inference"
     assert config.cloud_type == "SECURE_CLOUD"
     assert not config.ports and not config.interruptible
@@ -51,14 +70,15 @@ def test_benchmark_record_carries_hard_spend_and_idle_caps(path):
 
 
 @pytest.mark.parametrize("path", BENCHMARK_FILES, ids=lambda p: p.name)
-def test_benchmark_record_carries_no_operational_identifiers_or_numbers(path):
+def test_benchmark_record_carries_no_operational_identifiers_or_numbers(
+    path, inference_image_digest
+):
     text = path.read_text(encoding="utf-8")
     assert not re.search(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", text), path.name
     assert "https://" not in text and "http://" not in text
     assert not re.search(r"rpa_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|hf_[A-Za-z0-9]{16,}", text)
     raw = json.loads(text)
-    # Digests are null on purpose: no invented pins, no invented results.
-    assert raw["imageDigest"] is None
+    assert raw["imageDigest"] == inference_image_digest
     assert raw["modelSnapshotDigest"] is None
     assert raw["snapshotObjectKey"] is None
     assert "BLOCKED_REAL_ENV" in raw["$comment"]
