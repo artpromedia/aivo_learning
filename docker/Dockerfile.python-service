@@ -30,22 +30,36 @@ ENV PORT=3000
 
 WORKDIR /app
 
-# Runtime dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libpq5 \
-    curl \
+# GIT_COMMIT busts the Docker layer cache on every commit, from the apt layer
+# below down to the source COPY. Two reasons:
+#   1. The Debian security upgrade in the next layer must run against the
+#      CURRENT archive on every build. With the per-component type=gha layer
+#      cache, a cached apt layer pins the package set to whenever that cache
+#      entry was populated, so a later fix (perl-base 5.40.1-6+deb13u1,
+#      2026-09-12: three fixable CRITICALs that failed Trivy on every
+#      python-service leg of Build & Publish #676/#677) would never reach the
+#      image until python:3.12-slim itself is rebuilt upstream.
+#   2. Docker reuses a cached COPY layer keyed only on the COPY's input digest —
+#      fine in theory, but in practice we've seen images ship missing
+#      newly-added files (e.g. routes/playground.py) when the source-tree
+#      digest briefly matched a prior build. Stamping the commit makes the
+#      bust explicit.
+ARG GIT_COMMIT=unknown
+ENV GIT_COMMIT=${GIT_COMMIT}
+
+# Runtime dependencies + Debian security updates. python:3.12-slim lags the
+# Debian archive between upstream rebuilds, and Build & Publish gates every
+# image on fixable CRITICALs (trivy --ignore-unfixed), so the base's own
+# packages are upgraded here instead of waiting for the next base rebuild.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends \
+        libpq5 \
+        curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy installed packages from builder
 COPY --from=builder /install /usr/local
-
-# GIT_COMMIT busts the Docker layer cache for the source COPY on every commit.
-# Without this, Docker reuses a cached layer keyed only on the COPY's input
-# digest — fine in theory, but in practice we've seen images ship missing
-# newly-added files (e.g. routes/playground.py) when the source-tree digest
-# briefly matched a prior build. Stamping the commit makes the bust explicit.
-ARG GIT_COMMIT=unknown
-ENV GIT_COMMIT=${GIT_COMMIT}
 
 # Copy service source
 COPY services/${SERVICE_NAME}/src/ ./src/

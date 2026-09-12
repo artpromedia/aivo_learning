@@ -238,6 +238,10 @@ jobs:
       packages: write # push images to GHCR
       id-token: write # keyless provenance / OIDC
       security-events: write # upload Trivy SARIF to the Security tab
+      # codeql-action/upload-sarif reads the workflow run on private repos;
+      # without this every upload ended in "Resource not accessible by
+      # integration" and no Trivy finding ever reached code scanning.
+      actions: read
     strategy:
       fail-fast: false
       # 34 components pushing to GHCR at once trips GitHub's SECONDARY rate
