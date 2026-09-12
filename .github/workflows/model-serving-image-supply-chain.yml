@@ -237,14 +237,21 @@ jobs:
           TMPDIR: /mnt/scan-tmp
           SYFT_PARALLELISM: "1"
           SYFT_LOG_LEVEL: info
-          GOMEMLIMIT: 2GiB
+          GOMEMLIMIT: 6GiB
           GOMAXPROCS: "2"
         run: |
           set -euo pipefail
           printf '{}\n' > "$RUNNER_TEMP/inference-syft.yaml"
           status=0
+          # `-binary` drops the binary-introspection catalogers (binary-classifier,
+          # cargo-auditable, golang-module, elf-package, dotnet-PE): they read the
+          # multi-GB CUDA/torch .so files whole, which got syft SIGTERMed on this
+          # runner class, and they contributed zero components on the last green
+          # run. Every DB/metadata cataloger grype matches on (dpkg, python, …)
+          # stays in the default set.
           /usr/bin/time -v -o "$RUNNER_TEMP/inference-sbom.resources.txt" \
             syft --config "$RUNNER_TEMP/inference-syft.yaml" "registry:${IMAGE_REF}" --platform linux/amd64 \
+              --select-catalogers "-binary" \
               -o "cyclonedx-json=$RUNNER_TEMP/inference-sbom.cdx.json" \
             2>&1 | tee "$RUNNER_TEMP/inference-sbom.log" || status=$?
           if [[ -f "$RUNNER_TEMP/inference-sbom.resources.txt" ]]; then
