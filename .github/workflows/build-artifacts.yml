@@ -423,6 +423,25 @@ jobs:
               fi
               echo "::error title=Registry error during scan::GHCR kept denying layer reads for ${COMPONENT} after 3 attempts — registry-side incident, NOT a vulnerability finding."
             fi
+            # Trivy only writes SARIF here and the code-scanning upload below is
+            # best-effort, so name the findings in the log, the annotation and
+            # the step summary — otherwise a red leg says "exit code 1" and
+            # nothing else (#676–#678: three perl-base CRITICALs, invisible).
+            if [ -s "trivy-${COMPONENT}.sarif" ]; then
+              findings="$(jq -r '.runs[0].results[]? | "\(.ruleId)  \(.message.text | gsub("\n"; " | "))"' "trivy-${COMPONENT}.sarif" | sort -u)"
+              if [ -n "$findings" ]; then
+                count="$(printf '%s\n' "$findings" | wc -l)"
+                echo "::error title=Fixable CRITICAL vulnerabilities in ${COMPONENT}::${count} finding(s), listed in the step summary. First: ${findings%%$'\n'*}"
+                printf '%s\n' "$findings"
+                {
+                  echo "### Trivy CRITICAL findings — ${COMPONENT}"
+                  echo ""
+                  echo '```'
+                  printf '%s\n' "$findings"
+                  echo '```'
+                } >> "$GITHUB_STEP_SUMMARY"
+              fi
+            fi
             exit "$rc"
           done
 
