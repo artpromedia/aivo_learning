@@ -16,12 +16,9 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { allocatePorts } from "../utils/ports";
 
 const repoRoot = path.resolve(__dirname, "..", "..");
-
-function randPort(): number {
-  return 21000 + Math.floor(Math.random() * 20000);
-}
 
 export interface DrainStats {
   claimed: number;
@@ -71,8 +68,8 @@ export async function startIepCanonicalStack(): Promise<IepCanonicalStack> {
     );
   }
 
-  const sidecarPort = randPort();
-  const iepSvcPort = randPort();
+  // Distinct, verified-free loopback ports (utils/ports.ts).
+  const { sidecar: sidecarPort, iepSvc: iepSvcPort } = await allocatePorts(["sidecar", "iepSvc"]);
   const jwtKeyDir = mkdtempSync(path.join(os.tmpdir(), "aivo-e2e-iep-jwt-"));
 
   const tsxBin = path.join(repoRoot, "packages/db/node_modules/.bin/tsx");

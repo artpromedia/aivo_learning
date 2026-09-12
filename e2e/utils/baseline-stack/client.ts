@@ -28,6 +28,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { allocatePorts } from "../ports";
 
 const repoRoot = path.resolve(__dirname, "..", "..", "..");
 
@@ -37,10 +38,6 @@ export const DEFAULT_DATABASE_URL =
 
 export const INTERNAL_SERVICE_TOKEN = "e2e-baseline-internal-token";
 export const INTERNAL_SERVICE_KEY = "e2e-baseline-internal-key";
-
-function randPort(): number {
-  return 20000 + Math.floor(Math.random() * 20000);
-}
 
 export interface BaselineStack {
   assessmentUrl: string;
@@ -100,16 +97,19 @@ export interface StartBaselineStackOptions {
 export async function startBaselineStack(
   options: StartBaselineStackOptions = {},
 ): Promise<BaselineStack> {
-  const ports = {
-    sidecar: randPort(),
-    assessment: randPort(),
-    family: randPort(),
-    dgov: randPort(),
-    comms: randPort(),
-    brain: randPort(),
-    learning: randPort(),
-    recommendation: randPort(),
-  };
+  // Distinct, verified-free loopback ports (see utils/ports.ts for why the
+  // old independent random draws collided: run 34709503705 handed 31284 to
+  // both comms-svc and the sidecar).
+  const ports = await allocatePorts([
+    "sidecar",
+    "assessment",
+    "family",
+    "dgov",
+    "comms",
+    "brain",
+    "learning",
+    "recommendation",
+  ]);
   const jwtKeyDir = mkdtempSync(path.join(os.tmpdir(), "aivo-e2e-jwt-"));
   const tsxBin = path.join(repoRoot, "packages/db/node_modules/.bin/tsx");
   const launcher = path.join(__dirname, "launcher.ts");
