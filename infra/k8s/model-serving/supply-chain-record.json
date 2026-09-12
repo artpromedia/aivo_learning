@@ -1,18 +1,92 @@
 {
-  "$comment": "Container supply-chain record for the Aivo ALI images (Prompt 03 WS4; CC-03 v2 adds the TRAINING image and the linkage rule). Every field marked null is UNPROVEN in this environment: no image has been built here (no registry credentials, no builder). A null is BLOCKED_REAL_ENV, never an implied pass — deploy.py refuses a deployment config whose imageDigest is unpinned or a placeholder, and infra/runpod/scripts/resolve_image_digest.py reports BLOCKED_REAL_ENV while any digest below is null, so a null here cannot silently ship.",
+  "$comment": "Container supply-chain record for the Aivo ALI images (Prompt 03 WS4; CC-03 v2 adds the TRAINING image and the linkage rule). Per-image records identify the signed CI builds and their evidence. A null in an active per-image record is UNPROVEN and BLOCKED_REAL_ENV, never an implied pass; the null legacy attestations block is superseded by image.attestations and trainingImage.attestations. deploy.py refuses an unpinned or placeholder deployment image digest. A successful image build does not establish model approval, GPU qualification, or deployment readiness.",
   "recordVersion": 2,
   "image": {
     "name": "ghcr.io/artpromedia/aivo-ali-inference",
     "dockerfile": "docker/Dockerfile.ali-inference",
-    "sourceCommit": null,
-    "imageDigest": null,
-    "buildTimestamp": null,
+    "sourceCommit": "b6d7ac90f3d2894372a0930c3637e60cb9634b4b",
+    "imageDigest": "sha256:dcda4f3ad0cbd4d7a6e39cf9af819a870b742cdeeaff4c0ec525d42b866f42c6",
+    "buildTimestamp": "2026-09-12",
     "baseImage": {
       "ref": "vllm/vllm-openai",
       "pinnedByDigest": true,
-      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "note": "PLACEHOLDER pin — an operator substitutes the digest they reviewed; a floating tag is refused by CI."
-    }
+      "digest": "sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+      "note": "REVIEWED pin — vllm/vllm-openai:v0.29.0 resolved from the Docker Hub manifest list 2026-09-11 and passed to the lane as the base_digest input (run 34667128859); the committed Dockerfile ARG keeps the all-zero placeholder so a local build fails closed until the operator supplies this digest. vLLM >= 0.17.0 is the floor for the ADR 0024 pool architectures (ml/runtime/vllm_config.py)."
+    },
+    "runtimeFloor": {
+      "verifiedInImage": true,
+      "run": "34667128859",
+      "status": "PASS",
+      "argvCheck": "static (installed vllm source)",
+      "vllm": "0.29.0",
+      "transformers": "5.16.1",
+      "torch": "2.13.0+cu130",
+      "safetensors": "0.8.0",
+      "numpy": "2.2.6",
+      "minVllmVersion": "0.17.0",
+      "requiredArchitectures": [
+        "Qwen2ForCausalLM",
+        "Qwen3_5ForConditionalGeneration",
+        "Qwen3_5MoeForConditionalGeneration"
+      ]
+    },
+    "attestations": {
+      "sbom": {
+        "required": true,
+        "format": "CycloneDX",
+        "tool": "syft",
+        "digest": "sha256:7d0cbd45578e5792e5918cfda203096227d6b13e9c8b93237f828991acccbfc9"
+      },
+      "vulnerabilityScan": {
+        "required": true,
+        "tool": "grype",
+        "digest": "sha256:ac844f4a6cd84f7e077de1fedcfb1b9cb02a2982247f486978edf0b7fb80ef99",
+        "maxSeverityAllowed": "HIGH-with-review",
+        "failOn": "critical",
+        "observed": {
+          "critical": 0,
+          "high": 16,
+          "medium": 452,
+          "low": 164,
+          "negligible": 13
+        }
+      },
+      "provenance": {
+        "required": true,
+        "tool": "cosign attest (slsaprovenance)",
+        "digest": "sha256:879c1985feee5a779b9b359f5df2b289378264842f64dc91d82871363aa5f83f"
+      },
+      "signature": {
+        "required": true,
+        "tool": "cosign",
+        "identity": "keyless (Fulcio) — GitHub Actions OIDC, repo artpromedia/AIVO-LEARNING-ENTERPRISE-READY, run 34667128859; verified in-run"
+      }
+    },
+    "runtimePosture": {
+      "nonRoot": true,
+      "runAsUser": 10001,
+      "readOnlyRootFilesystem": true,
+      "capabilitiesDropped": [
+        "ALL"
+      ],
+      "writablePaths": [
+        "/tmp",
+        "/var/run/aivo",
+        "/dev/shm"
+      ],
+      "offlineByDefault": true,
+      "trustRemoteCode": false,
+      "sshDaemon": false,
+      "developmentTools": false,
+      "latestTagUsed": false,
+      "modelWeightsBakedIn": false,
+      "secretsInLayers": false,
+      "exposedPorts": [
+        8000
+      ],
+      "note": "8000 is the loopback-only vLLM port behind the in-Pod proxy; a C compiler is present because Triton JIT-compiles kernel launchers at runtime."
+    },
+    "status": "BUILT: signed image ghcr.io/artpromedia/aivo-ali-inference@sha256:dcda4f3ad0cbd4d7a6e39cf9af819a870b742cdeeaff4c0ec525d42b866f42c6 from commit b6d7ac90 (run 34667128859, workflow model-serving-image-supply-chain); runtime floor verified INSIDE the image (vLLM 0.29.0, both Qwen3_5 architectures registered, argv checked statically against installed source only). GPU execution and CLI parsing remain unqualified. SBOM, critical-clean scan (16 HIGH carried for review), SLSA provenance and cosign keyless signature verified in-run; digests recorded above."
   },
   "trainingImage": {
     "name": "ghcr.io/artpromedia/aivo-ali-training",
@@ -67,7 +141,7 @@
     "status": "BUILT: signed image ghcr.io/artpromedia/aivo-ali-training@sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d from commit 0f1ea911 (run 34043811687); SBOM, critical-clean scan, SLSA provenance and cosign keyless signature verified in-run; digests recorded above."
   },
   "linkage": {
-    "rule": "A deployment may execute only when: templates.imageDigest == trainingImage.imageDigest (or image.imageDigest for inference) != null; the SBOM, vulnerability-scan and provenance digests are non-null and were produced against THAT image digest; the cosign signature verifies for that digest; and the rendered config digest is recorded in docs/aivo-model-program/evidence/cc-03/rendered-config-digests.json. resolve_image_digest.py + deploy.py verify enforce the null/placeholder half; the attestation half is enforced by the model-intake-gpu-qualification workflow's training-image-supply-chain job.",
+    "rule": "A deployment may execute only when: templates.imageDigest == trainingImage.imageDigest (or image.imageDigest for inference) != null; the SBOM, vulnerability-scan and provenance digests are non-null and were produced against THAT image digest; the cosign signature verifies for that digest; and the rendered config digest is recorded in docs/aivo-model-program/evidence/cc-03/rendered-config-digests.json. deploy.py verify enforces deployment digest validation; resolve_image_digest.py additionally checks the training-image record. Attestations are produced and verified by model-intake-gpu-qualification (training-image-supply-chain job) and model-serving-image-supply-chain (inference-image-supply-chain job).",
     "evidence": [
       "docs/aivo-model-program/evidence/cc-03/artifact-digests.json",
       "docs/aivo-model-program/evidence/cc-03/rendered-config-digests.json",
@@ -75,14 +149,16 @@
     ]
   },
   "pins": {
-    "vllm": "from the pinned base image digest",
-    "cudaRuntime": "from the pinned base image digest",
+    "vllm": "0.29.0 (measured inside image.imageDigest, run 34667128859)",
+    "cudaRuntime": "torch 2.13.0+cu130 inside image.imageDigest (CUDA 13.0 build)",
     "torchTraining": "from the pinned training base image digest (CUDA-matched)",
-    "safetensors": "0.5.3",
-    "numpy": "2.2.6",
-    "adaptationRequirements": "ml/requirements-adaptation.txt (transformers 4.57.1, peft 0.15.2, accelerate 1.7.0, bitsandbytes 0.45.5, datasets 3.6.0)"
+    "safetensors": "0.8.0 (inference image, measured); training image per its own base",
+    "numpy": "2.2.6 (inference image, measured)",
+    "adaptationRequirements": "ml/requirements-adaptation.txt (transformers 4.57.1, peft 0.15.2, accelerate 1.7.0, bitsandbytes 0.45.5, datasets 3.6.0)",
+    "transformersServing": "5.16.1 measured inside image.imageDigest, run 34667128859; compatibility with model execution remains subject to GPU qualification"
   },
   "attestations": {
+    "$comment": "superseded by image.attestations (inference) and trainingImage.attestations (training); kept for readers of recordVersion 1",
     "sbom": {
       "required": true,
       "format": "CycloneDX",
@@ -133,5 +209,5 @@
     "cosign attest --yes --type slsaprovenance --predicate provenance.json ghcr.io/artpromedia/aivo-ali-training@<digest>",
     "cosign verify ghcr.io/artpromedia/aivo-ali-training@<digest> --certificate-identity-regexp '.*artpromedia.*'"
   ],
-  "status": "MIXED. TRAINING image: BUILT and signed — trainingImage.imageDigest sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d (sourceCommit 0f1ea911, built 2026-09-06, reviewed base digest pinned) with its SBOM, scan, provenance and signature recorded under trainingImage.attestations. Those are ATTESTED, not re-verifiable in this environment: no cosign, syft, crane or registry credential is present, so run verificationCommands on a host that has them before trusting the digests. INFERENCE image: BLOCKED_REAL_ENV — image.sourceCommit, image.imageDigest and image.buildTimestamp are null, its base pin is the all-zero placeholder, and no workflow builds, scans or signs it yet. No deployment can pin an inference image, so the serving plane (including both ADR 0024 pools, whose templates reference ghcr.io/artpromedia/aivo-ali-inference) stays unshippable until it is built. Previously this field read 'every digest above is null', which had been false since 2026-09-06."
+  "status": "BOTH IMAGES BUILT AND SIGNED. TRAINING: trainingImage.imageDigest sha256:85d42ec0… (run 34043811687). INFERENCE: image.imageDigest sha256:dcda4f3ad0cbd4d7a6e39cf9af819a870b742cdeeaff4c0ec525d42b866f42c6 (run 34667128859, commit b6d7ac90) on the reviewed vllm/vllm-openai:v0.29.0 base; SBOM, critical-clean scan, provenance and keyless signature recorded under image.attestations and verified in-run; the runtime floor for the ADR 0024 pools was verified inside the image. Digests are ATTESTED by the lane, not re-verifiable on a host without cosign/syft/crane — run verificationCommands there before trusting them. Every inference deployment template now pins image.imageDigest; templates remain refused for their null modelSnapshotDigest until a ladder-APPROVED snapshot is imported (ml/approvals)."
 }

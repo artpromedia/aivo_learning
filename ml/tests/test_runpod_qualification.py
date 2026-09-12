@@ -588,6 +588,11 @@ def _templates():
 
 def test_templates_are_refused_only_for_their_deliberately_null_digests():
     assert len(_templates()) == 10
+    record = json.loads(
+        (REPO_ROOT / "infra/k8s/model-serving/supply-chain-record.json").read_text()
+    )
+    inference_image = record["image"]["imageDigest"]
+    assert re.fullmatch(r"sha256:[0-9a-f]{64}", inference_image)
     for path in _templates():
         config = load_config_file(path)
         issues = config.validate()
@@ -595,8 +600,10 @@ def test_templates_are_refused_only_for_their_deliberately_null_digests():
             # fully pinned since CC-03: signed image digest + approved snapshot
             assert issues == [], (path.name, issues)
         else:
+            # every inference template pins the ONE signed inference build; only
+            # the snapshot stays null until a ladder-approved import exists
+            assert config.image_digest == inference_image, path.name
             assert {i.split(":")[0] for i in issues} == {
-                "image-digest-not-pinned",
                 "model-snapshot-digest-not-pinned",
             }, (path.name, issues)
         assert config.principal == PRINCIPALS[config.principal].principal_id
@@ -651,13 +658,19 @@ def test_verify_all_reports_unpinned_templates_and_passes_the_template_gate(caps
     assert report["outcome"] == "refused" and report["setIssues"] == []
     for row in report["deployments"]:
         assert all(
-            i.startswith(("image-digest-not-pinned", "model-snapshot-digest-not-pinned"))
-            for i in row["planIssues"]
+            issue.startswith("model-snapshot-digest-not-pinned") for issue in row["planIssues"]
         )
         if row["name"] == "aivo-ali-training-a100":
             assert row["planIssues"] == [] and row["executeIssues"] == []
         else:
-            assert any("execute-refused:image-digest-null" in i for i in row["executeIssues"])
+            assert row["planIssues"]
+            assert any(
+                issue.startswith("execute-refused:model-snapshot-digest-null:")
+                for issue in row["executeIssues"]
+            )
+            assert not any(
+                issue.startswith("execute-refused:image-digest-") for issue in row["executeIssues"]
+            )
     assert deploy.main(["verify", "--all", "--allow-unpinned"]) == 0
     assert json.loads(capsys.readouterr().out)["outcome"] == "ok"
 

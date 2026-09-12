@@ -552,6 +552,11 @@ def test_runpod_dual_model_templates_carry_the_derived_bounds(profiles):
         "aivo-ali-inference-reasoner-a.json",
         "aivo-ali-inference-reasoner-b.json",
     }
+    supply_chain = json.loads(
+        (REPO_ROOT / "infra/k8s/model-serving/supply-chain-record.json").read_text()
+    )
+    inference_image = supply_chain["image"]["imageDigest"]
+    assert inference_image is not None
     seen_dcs = {}
     for name, config in configs.items():
         pool = "default-tutoring" if "tutor" in name else "advanced-reasoning"
@@ -560,9 +565,8 @@ def test_runpod_dual_model_templates_carry_the_derived_bounds(profiles):
         assert config["gpuProfile"] in pool_profiles.POOL_GPU_CLASS
         assert config["gpuCount"] == 1 and config["cloudType"] == "SECURE_CLOUD"
         assert config["volumeReadOnly"] is True and config["ports"] == []
-        assert (
-            config["imageDigest"] is None and config["modelSnapshotDigest"] is None
-        )  # unpinned template
+        assert config["imageDigest"] == inference_image, name
+        assert config["modelSnapshotDigest"] is None and config["snapshotObjectKey"] is None
         seen_dcs.setdefault(pool, set()).add(tuple(config["dataCenterIds"]))
     # the two replicas of a pool never share every data centre
     assert all(len(dcs) == 2 for dcs in seen_dcs.values())
