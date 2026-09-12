@@ -63,6 +63,17 @@ test.describe("school learner directory — honest states without services", () 
     const page = await context.newPage();
     await page.goto("/admin/school/learners");
 
+    // Wait for hydration before typing. The search box is a React-controlled
+    // input: a value typed before React attaches its handlers never reaches
+    // state, and the next re-render resets the box to the (empty) state value,
+    // so Search then pushes `?school=` with no `q=` — E2E run 34707282874
+    // failed exactly that way, twice, on a slow dev-server compile. The
+    // directory names its failed dependency only from the read it performs in
+    // an effect, so this text exists only once hydration has happened. (A bare
+    // data.unavailable marker is NOT a barrier: the scope bar in the layout
+    // server-renders one of its own before the directory.)
+    await expect(page.getByText("identity-svc /api/school/learners")).toBeVisible();
+
     await page.getByLabel("Search learners").fill("Imani");
     await page.getByRole("button", { name: "Search", exact: true }).click();
     await expect(page).toHaveURL(/q=Imani/);
