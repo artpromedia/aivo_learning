@@ -39,6 +39,24 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     VLLM_DO_NOT_TRACK=1 \
     AIVO_RUNTIME_EGRESS_DISABLED=1
 
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --only-upgrade \
+        dirmngr gnupg gnupg-utils gnupg2 gpg gpg-agent gpgconf gpgsm gpgv keyboxd \
+        libssl3t64 openssl \
+    && for package in dirmngr gnupg gnupg-utils gnupg2 gpg gpg-agent gpgconf gpgsm gpgv keyboxd; do \
+        dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "${package}")" ge 2.4.4-2ubuntu17.4 || exit 1; \
+    done \
+    && for package in libssl3t64 openssl; do \
+        dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "${package}")" ge 3.0.13-0ubuntu3.11 || exit 1; \
+    done \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN DEBIAN_FRONTEND=noninteractive apt-get purge -y python3-jwt \
+    && python3 -c "from packaging.version import Version; import jwt; assert Version(jwt.__version__) >= Version('2.13.0')"
+
+RUN python3 -m pip uninstall --yes mooncake-transfer-engine mooncake-transfer-engine-cuda13 \
+    && python3 -c "import importlib.util; assert importlib.util.find_spec('mooncake') is None"
+
 # The startup gate and runtime layer (stdlib + safetensors only).
 COPY ml/runtime/ /opt/aivo/ml/runtime/
 # ADR 0024: the governed model registry the pool profiles derive from
