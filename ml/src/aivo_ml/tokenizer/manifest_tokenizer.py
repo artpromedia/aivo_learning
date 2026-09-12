@@ -6,6 +6,7 @@ the exact manifest digest it was trained from. The license gate runs
 FIRST — an unlicensed corpus cannot teach a vocabulary any more than it
 can teach a model.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass

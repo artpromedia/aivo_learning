@@ -10,6 +10,7 @@ survives the whole pipeline — the resulting model is promotable to offline
 and shadow and is REFUSED at staging and above. That is the invariant-19
 guarantee working end to end, not a limitation of the test.
 """
+
 import json
 
 import pytest
@@ -116,8 +117,11 @@ def test_the_whole_track_b_pipeline_composes(corpus, tmp_path):
     config = TrainingConfig(
         run_name="e2e",
         model=ModelConfig(
-            vocab_size=tokenizer.vocab_size, hidden_size=32, num_layers=2,
-            num_heads=4, max_seq_len=64,
+            vocab_size=tokenizer.vocab_size,
+            hidden_size=32,
+            num_layers=2,
+            num_heads=4,
+            max_seq_len=64,
         ),
         batch_size=2,
         seq_len=16,

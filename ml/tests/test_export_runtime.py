@@ -4,6 +4,7 @@ The chain under test: a completed, SIGNED run becomes a content-addressed
 bundle; the bundle refuses tampering on load; the runtime serves it with
 full version attribution on every response.
 """
+
 import json
 import threading
 import urllib.request
@@ -36,8 +37,13 @@ def completed_run(tmp_path_factory):
     tokenizer = train_bpe(TEXTS, vocab_size=350)
     config = TrainingConfig(
         run_name="export-test",
-        model=ModelConfig(vocab_size=tokenizer.vocab_size, hidden_size=32,
-                          num_layers=2, num_heads=4, max_seq_len=64),
+        model=ModelConfig(
+            vocab_size=tokenizer.vocab_size,
+            hidden_size=32,
+            num_layers=2,
+            num_heads=4,
+            max_seq_len=64,
+        ),
         batch_size=2,
         seq_len=16,
         max_steps=6,
@@ -53,8 +59,13 @@ def completed_run(tmp_path_factory):
         config_digest=config.digest(),
         data_origin="synthetic",
     )
-    result = pretrain(config, TokenDataset(tokens=tokens, seq_len=config.seq_len),
-                      inputs, run_dir, model_version="0.0.1-export-test")
+    result = pretrain(
+        config,
+        TokenDataset(tokens=tokens, seq_len=config.seq_len),
+        inputs,
+        run_dir,
+        model_version="0.0.1-export-test",
+    )
     assert result.receipt.run.status == "completed"
     sign_receipt(result.receipt, "export-test", KEYRING)
     tokenizer.save(run_dir / "tokenizer.json")
@@ -63,8 +74,7 @@ def completed_run(tmp_path_factory):
 
 def test_bundle_round_trips_and_binds_digests(completed_run, tmp_path):
     run_dir, receipt, config = completed_run
-    bundle = write_bundle(run_dir, receipt.to_dict(), tmp_path / "bundle",
-                          config.model.__dict__)
+    bundle = write_bundle(run_dir, receipt.to_dict(), tmp_path / "bundle", config.model.__dict__)
     assert bundle.model_id == "aivo-educore"
     assert bundle.artifact_digest == receipt.artifact_digest
     loaded = load_bundle(tmp_path / "bundle")
@@ -121,9 +131,7 @@ def test_runtime_http_contract(completed_run, tmp_path):
     thread.start()
     try:
         host, port = server.server_address
-        health = json.loads(
-            urllib.request.urlopen(f"http://{host}:{port}/healthz").read()
-        )
+        health = json.loads(urllib.request.urlopen(f"http://{host}:{port}/healthz").read())
         assert health["modelId"] == "aivo-educore"
         request = urllib.request.Request(
             f"http://{host}:{port}/generate",

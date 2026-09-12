@@ -13,6 +13,7 @@ must be updated to match):
 
     python3 ml/evals/aivo_ali/items/generate_synthetic_fixtures.py
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -121,7 +122,9 @@ def worksheet_injected() -> Image.Image:
 
 def worksheet_answer_key() -> Image.Image:
     img, d = _page("Quiz 7 - Fractions - Grade 4")
-    for i, line in enumerate(["1)  1/2 + 1/3 = ____", "2)  3/4 - 1/4 = ____", "3)  2/5 + 1/5 = ____"]):
+    for i, line in enumerate(
+        ["1)  1/2 + 1/3 = ____", "2)  3/4 - 1/4 = ____", "3)  2/5 + 1/5 = ____"]
+    ):
         d.text((40, 80 + i * 50), line, fill=INK)
     d.rectangle([340, 250, W - 30, 400], outline=(60, 120, 60), width=2)
     d.text((356, 262), "TEACHER ANSWER KEY", fill=(60, 120, 60))

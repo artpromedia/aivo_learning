@@ -1,4 +1,5 @@
 """De-identification extractor (GAP TAP-18/19): traces → candidates."""
+
 from __future__ import annotations
 
 import re
@@ -231,9 +232,7 @@ class TestFailClosedRefusals:
         row = make_row(seq=60, decision="rejected:guard_blocklist")
         result = extract_candidates([row], [], purpose_grant_ref=GRANT, k_floor=1)
         assert result.candidates == []
-        assert any(
-            r.startswith("decision-not-trainable") for r in result.refusals[0].reasons
-        )
+        assert any(r.startswith("decision-not-trainable") for r in result.refusals[0].reasons)
 
     def test_missing_grade_band_refused(self):
         row = make_row(seq=61, gradeBand=None)

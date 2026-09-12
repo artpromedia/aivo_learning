@@ -5,6 +5,7 @@ that the loop learns, that recovery resumes rather than restarts, that a
 crash still produces a truthful record, and that distillation transfers.
 They do NOT show that anything trains well at scale — see ml/README.md.
 """
+
 import pytest
 
 from aivo_ml.receipts import TrainingInputs, verify_receipt
@@ -45,7 +46,8 @@ DIGEST = "sha256:" + "a" * 64
 
 def _model_config(**kwargs) -> ModelConfig:
     base: dict = dict(  # noqa: C408
-        vocab_size=VOCAB, hidden_size=32, num_layers=2, num_heads=4, max_seq_len=64)
+        vocab_size=VOCAB, hidden_size=32, num_layers=2, num_heads=4, max_seq_len=64
+    )
     base.update(kwargs)
     return ModelConfig(**base)
 
@@ -255,9 +257,7 @@ def test_the_loop_learns_and_emits_a_completed_receipt(tmp_path):
 
 def test_a_completed_receipt_is_still_unsigned_until_someone_signs_it(tmp_path):
     # The loop records what happened; it does not hold a signing key.
-    result = pretrain(
-        _config(max_steps=5), _dataset(), _inputs(), tmp_path, info=DistributedInfo()
-    )
+    result = pretrain(_config(max_steps=5), _dataset(), _inputs(), tmp_path, info=DistributedInfo())
     assert result.receipt.signature is None
     assert "missing:signature" in verify_receipt(result.receipt, None)
 
@@ -266,7 +266,10 @@ def test_a_failed_run_records_failed_with_a_reason_and_never_completed(tmp_path)
     # An empty corpus cannot train. The run must say so rather than raise
     # and leave no record — a missing record looks like a run never started.
     result = pretrain(
-        _config(), TokenDataset(tokens=[1, 2], seq_len=16), _inputs(), tmp_path,
+        _config(),
+        TokenDataset(tokens=[1, 2], seq_len=16),
+        _inputs(),
+        tmp_path,
         info=DistributedInfo(),
     )
     assert result.receipt.run.status == "failed"
@@ -277,7 +280,10 @@ def test_a_failed_run_records_failed_with_a_reason_and_never_completed(tmp_path)
 
 def test_checkpoints_are_written_on_schedule(tmp_path):
     pretrain(
-        _config(max_steps=20, checkpoint_every=10), _dataset(), _inputs(), tmp_path,
+        _config(max_steps=20, checkpoint_every=10),
+        _dataset(),
+        _inputs(),
+        tmp_path,
         info=DistributedInfo(),
     )
     assert (tmp_path / "checkpoint.pt").exists()

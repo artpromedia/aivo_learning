@@ -1,4 +1,5 @@
 """Synthetic training-item provenance gate (MTO-15)."""
+
 import json
 
 from aivo_ml.corpus.manifest import CorpusManifest, CorpusSource, shard_from_file
@@ -21,9 +22,7 @@ FULL_ITEM = {
 
 def _manifest(tmp_path, items, origin="synthetic"):
     shard_path = tmp_path / "items.jsonl"
-    shard_path.write_text(
-        "".join(json.dumps(i) + "\n" for i in items), encoding="utf-8"
-    )
+    shard_path.write_text("".join(json.dumps(i) + "\n" for i in items), encoding="utf-8")
     return CorpusManifest(
         name="synthetic-items",
         version="1",

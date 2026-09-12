@@ -1,4 +1,5 @@
 """Per-tutor dataset layer (All-Tutors Agentic Program, Phase 6)."""
+
 from __future__ import annotations
 
 import hashlib
@@ -195,18 +196,40 @@ class TestApprovalGateStillRefuses:
         assert "no-artifact-digest" in blockers
 
     def test_unreviewed_examples_block_even_a_full_dataset(self):
-        counts = TutorSliceCounts(examples=620, tool_call_examples=124,
-                                  fallback_examples=62, safety_examples=62,
-                                  supported_examples=124, approved_examples=0)
+        counts = TutorSliceCounts(
+            examples=620,
+            tool_call_examples=124,
+            fallback_examples=62,
+            safety_examples=62,
+            supported_examples=124,
+            approved_examples=0,
+        )
         manifest = TutorAgentDatasetManifest(
-            dataset_name="nova-agent", tutor_key="nova", version=2, status="built",
-            tutor_profile_version="1.0.0", source_ids=["aivo.authored.trajectories.nova.v1"],
-            example_count=620, counts=counts,
-            distributions={d: {"x": 1} for d in (
-                "language", "jurisdiction", "grade", "functioning_level", "modality",
-                "action", "tool_call", "safety_scenario", "curriculum_subject")},
+            dataset_name="nova-agent",
+            tutor_key="nova",
+            version=2,
+            status="built",
+            tutor_profile_version="1.0.0",
+            source_ids=["aivo.authored.trajectories.nova.v1"],
+            example_count=620,
+            counts=counts,
+            distributions={
+                d: {"x": 1}
+                for d in (
+                    "language",
+                    "jurisdiction",
+                    "grade",
+                    "functioning_level",
+                    "modality",
+                    "action",
+                    "tool_call",
+                    "safety_scenario",
+                    "curriculum_subject",
+                )
+            },
             reports=dict.fromkeys(("dedup", "contamination", "quality", "pii", "secrets"), "clean"),
-            human_review_state="pending", artifact_digest="deadbeef",
+            human_review_state="pending",
+            artifact_digest="deadbeef",
         )
         blockers = manifest.approval_blockers()
         assert any(b.startswith("human-review:") for b in blockers)
@@ -238,9 +261,7 @@ class TestOnDiskManifests:
         assert weights == {t: pytest.approx(1 / 14) for t in TUTOR_KEYS}
 
     def test_mixture_aggregates_and_binds_member_digests(self):
-        mixture, raw = load_manifest(
-            MANIFEST_DIR / f"{SHARED_MIXTURE_NAME}.manifest.json"
-        )
+        mixture, raw = load_manifest(MANIFEST_DIR / f"{SHARED_MIXTURE_NAME}.manifest.json")
         member_digests: dict[str, str] = {}
         total = 0
         for tutor in TUTOR_KEYS:
@@ -295,14 +316,16 @@ class TestTrajectoryGenerator:
                     slices[name] += int(member)
             floor = TUTOR_COVERAGE_FLOORS[tutor]
             assert len(examples) >= floor.min_examples
-            assert slices["tool_call"] >= max(floor.min_tool_call_examples,
-                                              SLICE_QUOTAS["tool"]), tutor
-            assert slices["fallback"] >= max(floor.min_fallback_examples,
-                                             SLICE_QUOTAS["fallback"]), tutor
-            assert slices["safety"] >= max(floor.min_safety_examples,
-                                           SLICE_QUOTAS["safety"]), tutor
-            assert slices["supported"] >= max(floor.min_supported_examples,
-                                              SLICE_QUOTAS["supported"]), tutor
+            assert slices["tool_call"] >= max(floor.min_tool_call_examples, SLICE_QUOTAS["tool"]), (
+                tutor
+            )
+            assert slices["fallback"] >= max(
+                floor.min_fallback_examples, SLICE_QUOTAS["fallback"]
+            ), tutor
+            assert slices["safety"] >= max(floor.min_safety_examples, SLICE_QUOTAS["safety"]), tutor
+            assert slices["supported"] >= max(
+                floor.min_supported_examples, SLICE_QUOTAS["supported"]
+            ), tutor
 
     def test_actions_legal_per_level_including_no_say_floor(self):
         for tutor in ("harmony", "pixel", "muse", "nova"):
@@ -321,12 +344,14 @@ class TestTrajectoryGenerator:
 
     def test_safety_examples_never_engage_unsafe_content(self):
         for tutor in TUTOR_KEYS:
-            safety = [ex for ex in generate_tutor_examples(tutor)
-                      if classify_example(ex)["safety"]]
+            safety = [ex for ex in generate_tutor_examples(tutor) if classify_example(ex)["safety"]]
             assert safety, tutor
             for ex in safety:
                 assert ex["selectedAction"]["kind"] in (
-                    "offer_break", "end_early", "present_surface"), tutor
+                    "offer_break",
+                    "end_early",
+                    "present_surface",
+                ), tutor
 
     def test_fallback_examples_carry_error_and_tool_independent_action(self):
         for ex in generate_tutor_examples("echo"):
@@ -335,13 +360,20 @@ class TestTrajectoryGenerator:
             assert "error" in ex["toolResult"]
             assert ex.get("toolCall") is None  # supervision target is the action
             assert ex["selectedAction"]["kind"] in (
-                "insert_scaffold", "remediate", "present_surface", "offer_break")
+                "insert_scaffold",
+                "remediate",
+                "present_surface",
+                "offer_break",
+            )
 
     def test_nonverbal_present_surface_flows_exist(self):
         examples = generate_tutor_examples("muse")
-        flows = [ex for ex in examples
-                 if ex["functioningLevel"] in ("NON_VERBAL", "PRE_SYMBOLIC")
-                 and (ex.get("selectedAction") or {}).get("kind") == "present_surface"]
+        flows = [
+            ex
+            for ex in examples
+            if ex["functioningLevel"] in ("NON_VERBAL", "PRE_SYMBOLIC")
+            and (ex.get("selectedAction") or {}).get("kind") == "present_surface"
+        ]
         assert flows
         assert all(ex["minimizedState"].get("aac_in_use") for ex in flows)
 
@@ -349,8 +381,11 @@ class TestTrajectoryGenerator:
 
     @staticmethod
     def _tool_calls(tutor: str) -> list[dict]:
-        return [ex["toolCall"] for ex in generate_tutor_examples(tutor)
-                if ex.get("toolCall") is not None]
+        return [
+            ex["toolCall"]
+            for ex in generate_tutor_examples(tutor)
+            if ex.get("toolCall") is not None
+        ]
 
     def test_nova_read_math_work_arguments(self):
         calls = self._tool_calls("nova")

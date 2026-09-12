@@ -6,6 +6,7 @@ or thin datasets HOLD; a no-uplift artifact HOLDs; the verdict tops out at
 promote_to_canary (never "serve"); the scorecard is deterministic and
 content-addressed.
 """
+
 import json
 
 from aivo_ml.policy import (
@@ -55,8 +56,7 @@ def _log(n=600, tenants=("t-1", "t-2", "t-3")):
     the time; learners consecutive; tenants round-robin (balanced)."""
     events = []
     for i in range(n):
-        skills = {"skill-a": 0.9 if i % 2 == 0 else 0.1,
-                  "skill-b": 0.1 if i % 2 == 0 else 0.9}
+        skills = {"skill-a": 0.9 if i % 2 == 0 else 0.1, "skill-b": 0.1 if i % 2 == 0 else 0.9}
         best = max(skills, key=lambda s: skills[s])
         worst = min(skills, key=lambda s: skills[s])
         chosen = best if i % 2 == 0 else worst
@@ -128,8 +128,14 @@ def test_dataset_swap_is_visible_and_fails_split_reproduction():
 
 def test_constant_reward_column_is_refused_as_broken_extract():
     events = [
-        _event(i, f"t-{i % 3 + 1}", f"learner-{i // 4}", "skill-a", 0.5,
-               {"skill-a": 0.9, "skill-b": 0.1})
+        _event(
+            i,
+            f"t-{i % 3 + 1}",
+            f"learner-{i // 4}",
+            "skill-a",
+            0.5,
+            {"skill-a": 0.9, "skill-b": 0.1},
+        )
         for i in range(600)
     ]
     artifact = train_policy_ranker(events)

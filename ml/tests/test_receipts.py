@@ -10,6 +10,7 @@ These tests assert that a receipt cannot be forged, cannot be re-dated or
 re-attributed, cannot describe a run that did not finish, and cannot carry
 a synthetic corpus into a production promotion.
 """
+
 import dataclasses
 
 import pytest
@@ -72,8 +73,9 @@ def _receipt(track="track-b", inputs=None, run=None, **kwargs) -> TrainingReceip
 
 
 def _signed(**kwargs) -> TrainingReceipt:
-    return sign_receipt(_receipt(**kwargs), "ml-platform", KEYRING,
-                        signed_at="2026-08-01T04:05:00Z")
+    return sign_receipt(
+        _receipt(**kwargs), "ml-platform", KEYRING, signed_at="2026-08-01T04:05:00Z"
+    )
 
 
 # ── Signing fails closed ─────────────────────────────────────────────
@@ -142,9 +144,7 @@ def test_a_receipt_cannot_be_re_attributed_or_re_dated():
 
 
 def test_a_forged_signature_is_rejected():
-    assert "signature-mismatch" in verify_receipt(
-        _resign(_signed(), signature="f" * 64), KEYRING
-    )
+    assert "signature-mismatch" in verify_receipt(_resign(_signed(), signature="f" * 64), KEYRING)
 
 
 def test_an_unsigned_receipt_is_rejected():
@@ -161,15 +161,11 @@ def test_verification_under_a_rotated_keyring_still_works():
 
 
 def test_an_unknown_key_version_is_reported_not_silently_trusted():
-    assert "unknown-key-version:99" in verify_receipt(
-        _resign(_signed(), key_version=99), KEYRING
-    )
+    assert "unknown-key-version:99" in verify_receipt(_resign(_signed(), key_version=99), KEYRING)
 
 
 def test_missing_verification_key_is_reported_as_such():
-    assert "verification-key-unavailable" in verify_receipt(
-        _signed(), keyring_from_env({})
-    )
+    assert "verification-key-unavailable" in verify_receipt(_signed(), keyring_from_env({}))
 
 
 def test_verification_reports_every_problem_at_once():
@@ -257,9 +253,10 @@ def test_a_mixed_corpus_is_treated_as_not_real():
         KEYRING,
         signed_at="2026-08-01T04:05:00Z",
     )
-    assert "corpus-data-origin-not-real:mixed" in evaluate_promotion(
-        receipt, "production", KEYRING
-    ).blockers
+    assert (
+        "corpus-data-origin-not-real:mixed"
+        in evaluate_promotion(receipt, "production", KEYRING).blockers
+    )
 
 
 def test_traffic_stages_require_the_contamination_scan_to_have_run():
@@ -314,8 +311,9 @@ def _imported(**kwargs) -> TrainingReceipt:
 
 
 def _imported_signed(**kwargs) -> TrainingReceipt:
-    return sign_receipt(_imported(**kwargs), "ml-platform", KEYRING,
-                        signed_at="2026-08-27T00:00:00Z")
+    return sign_receipt(
+        _imported(**kwargs), "ml-platform", KEYRING, signed_at="2026-08-27T00:00:00Z"
+    )
 
 
 def test_a_properly_signed_import_verifies():
@@ -325,9 +323,8 @@ def test_a_properly_signed_import_verifies():
 def test_an_import_may_not_claim_training_inputs():
     # Claiming a corpus it was not trained on is fabricated provenance.
     receipt = _imported(inputs=_imported_inputs(corpus_manifest_digest=DIGEST))
-    assert (
-        "imported:training-inputs-must-be-empty:inputs.corpusManifestDigest"
-        in verify_receipt(receipt, KEYRING)
+    assert "imported:training-inputs-must-be-empty:inputs.corpusManifestDigest" in verify_receipt(
+        receipt, KEYRING
     )
 
 
@@ -373,9 +370,7 @@ def test_a_commercial_grant_import_must_name_the_reviewed_agreement():
 
 def test_a_mutable_revision_reference_is_refused():
     # Tags and branches move; only a full commit pins the snapshot.
-    issues = verify_receipt(
-        _imported(inputs=_imported_inputs(upstream_revision="main")), KEYRING
-    )
+    issues = verify_receipt(_imported(inputs=_imported_inputs(upstream_revision="main")), KEYRING)
     assert any("imported:invalid:inputs.upstreamRevision" in i for i in issues)
 
 
@@ -383,9 +378,7 @@ def test_an_import_cannot_smuggle_a_real_corpus_claim():
     # data_origin must be the honest IMPORTED_DATA_ORIGIN — "real" is a
     # claim about a corpus AIVO never saw, and invariant 19 must not be
     # satisfiable by assertion.
-    issues = verify_receipt(
-        _imported(inputs=_imported_inputs(data_origin="real")), KEYRING
-    )
+    issues = verify_receipt(_imported(inputs=_imported_inputs(data_origin="real")), KEYRING)
     assert any("imported:data-origin-must-be-" in i for i in issues)
 
 

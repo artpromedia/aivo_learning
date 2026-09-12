@@ -27,6 +27,7 @@ naming which documents are duplicates of which, and the caller decides.
 Silent deletion inside a pipeline stage is how corpora become impossible
 to reason about.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -253,9 +254,7 @@ def deduplicate(
 
         signature = minhash_signature(text, num_perm, shingle_size, seed)
         candidates: set[str] = set()
-        band_keys = [
-            (band, signature[band * rows : (band + 1) * rows]) for band in range(bands)
-        ]
+        band_keys = [(band, signature[band * rows : (band + 1) * rows]) for band in range(bands)]
         for key in band_keys:
             candidates.update(buckets.get(key, ()))
 

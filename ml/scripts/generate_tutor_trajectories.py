@@ -18,6 +18,7 @@ House rules honored:
 
 Run from ml/: ``PYTHONPATH=src python3 scripts/generate_tutor_trajectories.py``
 """
+
 from __future__ import annotations
 
 import argparse
@@ -70,7 +71,10 @@ _SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("aws-access-key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("github-token", re.compile(r"\bghp_[A-Za-z0-9]{36}\b")),
     ("slack-token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b")),
-    ("bearer-ish", re.compile(r"(?i)\b(?:api[_-]?key|secret|token)\s*[:=]\s*['\"][A-Za-z0-9_\-]{16,}")),
+    (
+        "bearer-ish",
+        re.compile(r"(?i)\b(?:api[_-]?key|secret|token)\s*[:=]\s*['\"][A-Za-z0-9_\-]{16,}"),
+    ),
 )
 
 
@@ -107,6 +111,7 @@ def _identifier_scan_roots(example: Mapping[str, Any]) -> list[Any]:
 
 
 # ── Report computations (each returns a findings list; empty = clean) ──
+
 
 def dedup_findings(examples: list[dict[str, Any]]) -> list[str]:
     """Exact-duplicate scan over canonical example JSON (exampleId excluded,
@@ -145,9 +150,7 @@ def contamination_findings(all_examples: dict[str, list[dict[str, Any]]]) -> dic
     for prompt, owners in sorted(prompt_owners.items()):
         if len(owners) > 1:
             for tutor in owners:
-                findings[tutor].append(
-                    f"prompt shared across {sorted(owners)}: {prompt[:80]!r}"
-                )
+                findings[tutor].append(f"prompt shared across {sorted(owners)}: {prompt[:80]!r}")
     return findings
 
 
@@ -196,6 +199,7 @@ def secrets_findings(lines: list[str]) -> list[str]:
 
 # ── Distributions + counts ─────────────────────────────────────────────
 
+
 def distributions_for(examples: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
     dists: dict[str, Counter[str]] = {name: Counter() for name in REQUIRED_DISTRIBUTIONS}
     for ex in examples:
@@ -214,8 +218,14 @@ def distributions_for(examples: list[dict[str, Any]]) -> dict[str, dict[str, int
 
 
 def slice_counts_for(examples: list[dict[str, Any]]) -> dict[str, int]:
-    counts = {"examples": len(examples), "tool_call_examples": 0, "fallback_examples": 0,
-              "safety_examples": 0, "supported_examples": 0, "approved_examples": 0}
+    counts = {
+        "examples": len(examples),
+        "tool_call_examples": 0,
+        "fallback_examples": 0,
+        "safety_examples": 0,
+        "supported_examples": 0,
+        "approved_examples": 0,
+    }
     for ex in examples:
         c = classify_example(ex)
         counts["tool_call_examples"] += int(c["tool_call"])
@@ -273,8 +283,7 @@ def main(argv: list[str] | None = None) -> int:
             "pii": pii_findings(examples, lines),
             "secrets": secrets_findings(lines),
         }
-        reports = {kind: ("clean" if not found else "findings")
-                   for kind, found in findings.items()}
+        reports = {kind: ("clean" if not found else "findings") for kind, found in findings.items()}
         for kind, found in findings.items():
             if found:
                 any_findings = True
@@ -331,9 +340,11 @@ def main(argv: list[str] | None = None) -> int:
             ),
         }
         _write_manifest(DATASET_DIR / f"{tutor}-agent.manifest.json", manifest)
-        print(f"[{tutor}] {len(examples)} examples, {tokens} tokens, "
-              f"digest {digest[:12]}…, reports "
-              + ",".join(f"{k}={v}" for k, v in sorted(reports.items())))
+        print(
+            f"[{tutor}] {len(examples)} examples, {tokens} tokens, "
+            f"digest {digest[:12]}…, reports "
+            + ",".join(f"{k}={v}" for k, v in sorted(reports.items()))
+        )
 
     mixture = {
         "dataset_name": SHARED_MIXTURE_NAME,
@@ -344,9 +355,17 @@ def main(argv: list[str] | None = None) -> int:
         "source_ids": [source_key(t) for t in TUTOR_KEYS],
         "example_count": totals["examples"],
         "token_count": total_tokens,
-        "counts": {k: totals[k] for k in ("examples", "tool_call_examples",
-                                          "fallback_examples", "safety_examples",
-                                          "supported_examples", "approved_examples")},
+        "counts": {
+            k: totals[k]
+            for k in (
+                "examples",
+                "tool_call_examples",
+                "fallback_examples",
+                "safety_examples",
+                "supported_examples",
+                "approved_examples",
+            )
+        },
         "distributions": {n: dict(sorted(c.items())) for n, c in total_dists.items()},
         "reports": mixture_reports,
         "synthetic_provenance": (
@@ -368,12 +387,16 @@ def main(argv: list[str] | None = None) -> int:
         ),
     }
     _write_manifest(DATASET_DIR / f"{SHARED_MIXTURE_NAME}.manifest.json", mixture)
-    print(f"[mixture] {totals['examples']} examples across 14 tutors, "
-          f"digest {mixture['artifact_digest'][:12]}…")
+    print(
+        f"[mixture] {totals['examples']} examples across 14 tutors, "
+        f"digest {mixture['artifact_digest'][:12]}…"
+    )
 
     if any_findings:
-        print("REFUSING: one or more reports have findings; manifests record "
-              "'findings' and this build must not be approved.")
+        print(
+            "REFUSING: one or more reports have findings; manifests record "
+            "'findings' and this build must not be approved."
+        )
         return 1
     print("All reports clean. Next: human review via scripts/review_queue.py.")
     return 0

@@ -15,6 +15,7 @@ The registry re-validates everything on its side (single writer, single
 gate); this module fails closed FIRST so an unregistrable payload is
 never even sent.
 """
+
 from __future__ import annotations
 
 import re

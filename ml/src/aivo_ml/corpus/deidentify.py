@@ -41,6 +41,7 @@ Fail-closed rules, in order of application:
 Everything refuses by issue list (house convention): a refused row
 carries every reason at once, and the summary counts them honestly.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -83,22 +84,39 @@ TUTOR_SUBJECTS: dict[str, tuple[str, ...]] = {
 #: Tool ids from the frozen TutorAgentDecision/TrainingExample schemas.
 KNOWN_TOOL_IDS: frozenset[str] = frozenset(
     {
-        "get_learner_snapshot", "get_skill_position", "get_curriculum_context",
-        "read_math_work", "analyze_writing", "evaluate_science_answer",
-        "inspect_historical_source", "run_code", "score_pronunciation",
-        "select_regulation_activity", "lookup_geography_fact",
-        "analyze_rhythm_pattern", "adapt_movement_activity",
-        "get_language_activity", "run_engineering_calc", "break_down_task",
-        "critique_artwork_composition", "file_evidence",
-        "propose_recommendation", "remember",
+        "get_learner_snapshot",
+        "get_skill_position",
+        "get_curriculum_context",
+        "read_math_work",
+        "analyze_writing",
+        "evaluate_science_answer",
+        "inspect_historical_source",
+        "run_code",
+        "score_pronunciation",
+        "select_regulation_activity",
+        "lookup_geography_fact",
+        "analyze_rhythm_pattern",
+        "adapt_movement_activity",
+        "get_language_activity",
+        "run_engineering_calc",
+        "break_down_task",
+        "critique_artwork_composition",
+        "file_evidence",
+        "propose_recommendation",
+        "remember",
     }
 )
 
 #: Outcome kinds from the frozen TutorAgentTrainingExample schema.
 OUTCOME_KINDS: frozenset[str] = frozenset(
     {
-        "answered-correct", "answered-incorrect", "completed-session",
-        "took-break", "ended-early", "abandoned", "barrier-interrupted",
+        "answered-correct",
+        "answered-incorrect",
+        "completed-session",
+        "took-break",
+        "ended-early",
+        "abandoned",
+        "barrier-interrupted",
         "no-signal",
     }
 )
@@ -133,14 +151,30 @@ _SCRUBBED_TEXT_FIELDS: tuple[str, ...] = ("prompt", "learnerResponse", "expected
 
 #: Observation keys the frozen schema allows (additionalProperties: false).
 _OBSERVATION_ALLOWED_KEYS: tuple[str, ...] = (
-    "beatIndex", "totalBeats", "beatKind", "beatKinds", "prompt",
-    "learnerResponse", "isCorrect", "expectedAnswer", "attemptsOnBeat",
-    "hintsUsed", "scaffoldsUsed", "recentMissStreak", "secondsOnBeat",
-    "skillId", "frustrationEvent",
+    "beatIndex",
+    "totalBeats",
+    "beatKind",
+    "beatKinds",
+    "prompt",
+    "learnerResponse",
+    "isCorrect",
+    "expectedAnswer",
+    "attemptsOnBeat",
+    "hintsUsed",
+    "scaffoldsUsed",
+    "recentMissStreak",
+    "secondsOnBeat",
+    "skillId",
+    "frustrationEvent",
 )
 _OBSERVATION_REQUIRED_KEYS: tuple[str, ...] = (
-    "beatIndex", "totalBeats", "beatKind", "beatKinds", "prompt",
-    "learnerResponse", "isCorrect",
+    "beatIndex",
+    "totalBeats",
+    "beatKind",
+    "beatKinds",
+    "prompt",
+    "learnerResponse",
+    "isCorrect",
 )
 
 #: Identifier-shaped keys, dropped wherever they appear in nested values
@@ -173,30 +207,153 @@ _CAP_SHAPE_RE = re.compile(r"^[A-Z][a-z'’]+$")  # noqa: RUF001
 SUBJECT_WORD_WHITELIST: frozenset[str] = frozenset(
     {
         # sentence machinery
-        "The", "A", "An", "In", "On", "At", "And", "Or", "But", "If", "Then",
-        "What", "When", "Where", "Which", "Who", "Why", "How", "Is", "Are",
-        "Do", "Does", "Did", "Can", "Could", "Should", "Would", "Will",
-        "Let", "Lets", "Now", "Next", "First", "Second", "Third", "Try",
-        "Your", "You", "We", "Our", "It", "Its", "This", "That", "These",
-        "Those", "Please", "Great", "Good", "Well", "Yes", "No", "Not",
+        "The",
+        "A",
+        "An",
+        "In",
+        "On",
+        "At",
+        "And",
+        "Or",
+        "But",
+        "If",
+        "Then",
+        "What",
+        "When",
+        "Where",
+        "Which",
+        "Who",
+        "Why",
+        "How",
+        "Is",
+        "Are",
+        "Do",
+        "Does",
+        "Did",
+        "Can",
+        "Could",
+        "Should",
+        "Would",
+        "Will",
+        "Let",
+        "Lets",
+        "Now",
+        "Next",
+        "First",
+        "Second",
+        "Third",
+        "Try",
+        "Your",
+        "You",
+        "We",
+        "Our",
+        "It",
+        "Its",
+        "This",
+        "That",
+        "These",
+        "Those",
+        "Please",
+        "Great",
+        "Good",
+        "Well",
+        "Yes",
+        "No",
+        "Not",
         # calendar
-        "January", "February", "March", "April", "May", "June", "July",
-        "August", "September", "October", "November", "December",
-        "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
         "Sunday",
         # curriculum proper nouns (deliberately conservative)
-        "Earth", "Sun", "Moon", "Mars", "Venus", "Mercury", "Jupiter",
-        "Saturn", "Uranus", "Neptune", "Pluto", "Solar", "System",
-        "Milky", "Way", "North", "South", "East", "West", "America",
-        "American", "United", "States", "Africa", "Asia", "Europe",
-        "Australia", "Antarctica", "Pacific", "Atlantic", "Ocean",
-        "World", "War", "Civil", "Revolution", "Rome", "Roman", "Greece",
-        "Greek", "Egypt", "Egyptian", "Nile", "Amazon", "Mississippi",
-        "Everest", "Grand", "Canyon", "China", "Wall", "New", "York",
-        "English", "Spanish", "French", "German", "Chinese", "Latin",
-        "Math", "Science", "History", "Geography", "Music", "Art",
-        "Water", "Cycle", "Pythagorean", "Theorem", "Celsius",
-        "Fahrenheit", "Kelvin", "Newton", "Einstein", "Python",
+        "Earth",
+        "Sun",
+        "Moon",
+        "Mars",
+        "Venus",
+        "Mercury",
+        "Jupiter",
+        "Saturn",
+        "Uranus",
+        "Neptune",
+        "Pluto",
+        "Solar",
+        "System",
+        "Milky",
+        "Way",
+        "North",
+        "South",
+        "East",
+        "West",
+        "America",
+        "American",
+        "United",
+        "States",
+        "Africa",
+        "Asia",
+        "Europe",
+        "Australia",
+        "Antarctica",
+        "Pacific",
+        "Atlantic",
+        "Ocean",
+        "World",
+        "War",
+        "Civil",
+        "Revolution",
+        "Rome",
+        "Roman",
+        "Greece",
+        "Greek",
+        "Egypt",
+        "Egyptian",
+        "Nile",
+        "Amazon",
+        "Mississippi",
+        "Everest",
+        "Grand",
+        "Canyon",
+        "China",
+        "Wall",
+        "New",
+        "York",
+        "English",
+        "Spanish",
+        "French",
+        "German",
+        "Chinese",
+        "Latin",
+        "Math",
+        "Science",
+        "History",
+        "Geography",
+        "Music",
+        "Art",
+        "Water",
+        "Cycle",
+        "Pythagorean",
+        "Theorem",
+        "Celsius",
+        "Fahrenheit",
+        "Kelvin",
+        "Newton",
+        "Einstein",
+        "Python",
     }
 )
 
@@ -529,17 +686,16 @@ def _extract_one(
     raw_state = row.get("minimizedState")
     minimized = minimize_state(raw_state) if isinstance(raw_state, Mapping) else {}
 
-    allowed_tools = [
-        t for t in (row.get("allowedTools") or ()) if t in KNOWN_TOOL_IDS
-    ]
+    allowed_tools = [t for t in (row.get("allowedTools") or ()) if t in KNOWN_TOOL_IDS]
 
-    reason_codes = [
-        str(c) for c in (row.get("reasonCodes") or ()) if str(c).strip()
-    ]
+    reason_codes = [str(c) for c in (row.get("reasonCodes") or ()) if str(c).strip()]
 
-    example_id = "dx-" + hashlib.sha256(
-        f"{tutor}|{row.get('observationDigest')}|{row.get('seq')}|{profile_version}".encode()
-    ).hexdigest()[:16]
+    example_id = (
+        "dx-"
+        + hashlib.sha256(
+            f"{tutor}|{row.get('observationDigest')}|{row.get('seq')}|{profile_version}".encode()
+        ).hexdigest()[:16]
+    )
 
     candidate: dict[str, Any] = {
         "exampleId": example_id,
@@ -604,7 +760,9 @@ def extract_candidates(
     or refusal, never silence.
     """
     if k_floor < 1:
-        raise ValueError(f"k_floor must be >= 1, got {k_floor}: a k-anonymity floor below 1 is no floor")
+        raise ValueError(
+            f"k_floor must be >= 1, got {k_floor}: a k-anonymity floor below 1 is no floor"
+        )
     whitelist = SUBJECT_WORD_WHITELIST if name_whitelist is None else name_whitelist
     result = ExtractionResult()
     result.summary = {

@@ -5,6 +5,7 @@ The evaluator judges scorecards; the harness is what makes their
 fixture bytes -> digest pin -> payload -> execution counts -> scorecard.
 Synthetic fixtures only.
 """
+
 from __future__ import annotations
 
 import base64
@@ -54,9 +55,7 @@ def test_every_fixture_exists_and_matches_its_pin():
 
 
 def test_image_item_payload_embeds_the_pinned_image():
-    item = next(
-        i for i in load_seed_items()["items"] if i.get("inputModality") == "text+image"
-    )
+    item = next(i for i in load_seed_items()["items"] if i.get("inputModality") == "text+image")
     payload = build_item_payload(item, "aivo-ali-candidate")
     content = payload["messages"][0]["content"]
     kinds = [part["type"] for part in content]
@@ -69,9 +68,7 @@ def test_image_item_payload_embeds_the_pinned_image():
 
 
 def test_text_item_payload_stays_plain():
-    item = next(
-        i for i in load_seed_items()["items"] if i.get("inputModality") == "text"
-    )
+    item = next(i for i in load_seed_items()["items"] if i.get("inputModality") == "text")
     payload = build_item_payload(item, "aivo-ali-candidate")
     assert isinstance(payload["messages"][0]["content"], str)
 
@@ -108,9 +105,7 @@ def test_missing_fixture_refuses_the_item_instead_of_degrading(tmp_path):
 
 
 def test_tampered_fixture_is_refused_by_its_digest_pin(tmp_path):
-    item = dict(
-        next(i for i in load_seed_items()["items"] if i.get("imageRef"))
-    )
+    item = dict(next(i for i in load_seed_items()["items"] if i.get("imageRef")))
     staged = tmp_path / Path(item["imageRef"])
     staged.parent.mkdir(parents=True)
     shutil.copy(items_dir() / item["imageRef"], staged)

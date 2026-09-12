@@ -20,6 +20,7 @@ estimate to evidence.
 Stdlib-only for the estimator; torch is imported lazily only by the
 allocation test.
 """
+
 from __future__ import annotations
 
 import json
@@ -274,7 +275,9 @@ def probe(spec: ProbeSpec, run_allocation: bool = True) -> dict[str, Any]:
     """estimate() + (optionally) verify_allocation(), one document."""
     report = estimate(spec)
     report["allocationTest"] = (
-        verify_allocation(report["estimatedPeakBytes"]) if run_allocation else {"outcome": "SKIPPED_BY_CALLER"}
+        verify_allocation(report["estimatedPeakBytes"])
+        if run_allocation
+        else {"outcome": "SKIPPED_BY_CALLER"}
     )
     return report
 

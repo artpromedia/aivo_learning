@@ -56,16 +56,24 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--reviewer", required=True, help="your real identity (e.g. email)")
     ap.add_argument("--role", required=True, choices=ROLES)
-    ap.add_argument("--rationale", default=None, help="your own verified judgment (prompted if omitted)")
+    ap.add_argument(
+        "--rationale", default=None, help="your own verified judgment (prompted if omitted)"
+    )
     args = ap.parse_args()
 
     keyring = keyring_from_env()
     if keyring is None:
-        return fail("no AIVO_TRAINING_RECEIPT_KEY_V<N> in the environment — a decision is never recorded unsigned")
-    key_value = next(v for k, v in os.environ.items() if k.startswith("AIVO_TRAINING_RECEIPT_KEY_V") and v)
+        return fail(
+            "no AIVO_TRAINING_RECEIPT_KEY_V<N> in the environment — a decision is never recorded unsigned"
+        )
+    key_value = next(
+        v for k, v in os.environ.items() if k.startswith("AIVO_TRAINING_RECEIPT_KEY_V") and v
+    )
     # a pasted placeholder ('<key>') signs garbage the release then refuses
     if not re.fullmatch(r"[0-9a-fA-F]{64,}", key_value):
-        return fail("AIVO_TRAINING_RECEIPT_KEY_V<N> does not look like the real key (expected hex) — paste the value from Vault, not a placeholder")
+        return fail(
+            "AIVO_TRAINING_RECEIPT_KEY_V<N> does not look like the real key (expected hex) — paste the value from Vault, not a placeholder"
+        )
     if "@" in args.reviewer:
         return fail(
             "card decisions require an OPAQUE reviewer id, not an email "
@@ -80,7 +88,9 @@ def main() -> int:
         ledger = SourceCardLedger(schema=schema)
         cards = load_cards_from_path(BUNDLE / "source-cards")
         if len(cards) != 1:
-            return fail(f"expected exactly one card in {BUNDLE / 'source-cards'} — run build_release_inputs.py first")
+            return fail(
+                f"expected exactly one card in {BUNDLE / 'source-cards'} — run build_release_inputs.py first"
+            )
         outcome = ledger.import_card(cards[0][1], "cli:decide-source-card", now)
         if outcome.outcome not in ("created", "duplicate"):
             return fail(f"card import: {outcome}")
@@ -90,9 +100,13 @@ def main() -> int:
         return fail(f"card {SOURCE_ID}@{CARD_VERSION} not current in the registry")
     prior = stored["card"].get("decisions") or []
     if any(e.get("decidedBy") == args.reviewer for e in prior):
-        return fail(f"{args.reviewer} already decided on this card — two DISTINCT humans are required")
+        return fail(
+            f"{args.reviewer} already decided on this card — two DISTINCT humans are required"
+        )
     if any(e.get("decidedByRole") == args.role for e in prior):
-        return fail(f"a {args.role} decision is already recorded — the second reviewer takes the other role")
+        return fail(
+            f"a {args.role} decision is already recorded — the second reviewer takes the other role"
+        )
 
     rationale = args.rationale or input("your rationale (your own verified judgment): ").strip()
     if not rationale or rationale.lower().startswith("draft"):

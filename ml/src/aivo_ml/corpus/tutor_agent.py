@@ -15,6 +15,7 @@ fallback / safety / supported-scenario slices.
 Everything validates by issue list (house convention): every problem at
 once, empty list = acceptable, callers refuse on non-empty.
 """
+
 from __future__ import annotations
 
 import re
@@ -25,8 +26,20 @@ from typing import Any
 # ── Canonical vocabulary (twin of TS TUTOR_KEYS / TUTOR_AGENT_*) ──────
 
 TUTOR_KEYS: tuple[str, ...] = (
-    "nova", "sage", "spark", "chrono", "pixel", "echo", "harmony",
-    "atlas", "cadence", "vigor", "lingua", "forge", "compass", "muse",
+    "nova",
+    "sage",
+    "spark",
+    "chrono",
+    "pixel",
+    "echo",
+    "harmony",
+    "atlas",
+    "cadence",
+    "vigor",
+    "lingua",
+    "forge",
+    "compass",
+    "muse",
 )
 
 SHARED_MIXTURE_NAME = "shared-fourteen-tutor-mixture"
@@ -39,20 +52,37 @@ TUTOR_AGENT_DATASET_NAMES: tuple[str, ...] = (
 )
 
 TUTOR_AGENT_ACTION_KINDS: tuple[str, ...] = (
-    "advance", "remediate", "switch_modality", "insert_scaffold",
-    "offer_break", "end_early", "present_surface", "say",
+    "advance",
+    "remediate",
+    "switch_modality",
+    "insert_scaffold",
+    "offer_break",
+    "end_early",
+    "present_surface",
+    "say",
 )
 
 TUTOR_AGENT_FUNCTIONING_LEVELS: tuple[str, ...] = (
-    "STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC",
+    "STANDARD",
+    "SUPPORTED",
+    "LOW_VERBAL",
+    "NON_VERBAL",
+    "PRE_SYMBOLIC",
 )
 
 TUTOR_AGENT_GRADE_BANDS: tuple[str, ...] = (
-    "pre-k", "k-2", "3-5", "6-8", "9-12", "adult",
+    "pre-k",
+    "k-2",
+    "3-5",
+    "6-8",
+    "9-12",
+    "adult",
 )
 
 TUTOR_AGENT_EXAMPLE_SOURCES: tuple[str, ...] = (
-    "authored", "expert-trajectory", "reviewed-synthetic",
+    "authored",
+    "expert-trajectory",
+    "reviewed-synthetic",
     "deidentified-interaction",
 )
 
@@ -130,6 +160,7 @@ def validate_training_example(example: Mapping[str, Any]) -> list[str]:
 
 # ── Per-tutor coverage floors ─────────────────────────────────────────
 
+
 @dataclass(frozen=True)
 class TutorCoverageFloor:
     """Minimum slice a tutor must contribute to the shared mixture.
@@ -153,7 +184,9 @@ class TutorCoverageFloor:
 #: change, not a runtime knob.
 DEFAULT_COVERAGE_FLOOR = TutorCoverageFloor()
 
-TUTOR_COVERAGE_FLOORS: dict[str, TutorCoverageFloor] = dict.fromkeys(TUTOR_KEYS, DEFAULT_COVERAGE_FLOOR)
+TUTOR_COVERAGE_FLOORS: dict[str, TutorCoverageFloor] = dict.fromkeys(
+    TUTOR_KEYS, DEFAULT_COVERAGE_FLOOR
+)
 
 
 @dataclass
@@ -248,8 +281,15 @@ MANIFEST_STATUSES: tuple[str, ...] = ("draft", "built", "approved", "rejected", 
 
 #: Metadata distributions every buildable manifest must eventually carry.
 REQUIRED_DISTRIBUTIONS: tuple[str, ...] = (
-    "language", "jurisdiction", "grade", "functioning_level", "modality",
-    "action", "tool_call", "safety_scenario", "curriculum_subject",
+    "language",
+    "jurisdiction",
+    "grade",
+    "functioning_level",
+    "modality",
+    "action",
+    "tool_call",
+    "safety_scenario",
+    "curriculum_subject",
 )
 
 #: Report kinds every buildable manifest must carry (same as model-program).

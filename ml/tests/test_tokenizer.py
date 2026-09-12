@@ -5,6 +5,7 @@ cannot fail on a learner's real input. Everything else — vocabulary size,
 determinism, persistence — supports that or supports binding the tokenizer
 into a training receipt.
 """
+
 import json
 
 import pytest

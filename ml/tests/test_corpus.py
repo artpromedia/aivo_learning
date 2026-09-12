@@ -4,6 +4,7 @@ These are the controls that decide what may be trained on at all, so they
 are tested for what they REFUSE as much as for what they accept. They have
 no third-party dependencies and run without torch installed.
 """
+
 import json
 
 import pytest
@@ -76,10 +77,7 @@ def test_a_commercial_grant_must_name_its_agreement():
     issues = _manifest(_source(license="commercial-grant")).validate()
     assert any("commercial-grant-requires-license-ref" in i for i in issues)
     assert (
-        _manifest(
-            _source(license="commercial-grant", license_ref="MSA-2026-11")
-        ).validate()
-        == []
+        _manifest(_source(license="commercial-grant", license_ref="MSA-2026-11")).validate() == []
     )
 
 
@@ -147,9 +145,10 @@ def test_a_revoked_source_is_tombstoned_not_deleted():
 
 def test_digest_is_stable_and_key_order_independent():
     manifest = _manifest()
-    assert manifest.digest() == CorpusManifest.from_dict(
-        json.loads(json.dumps(manifest.to_dict()))
-    ).digest()
+    assert (
+        manifest.digest()
+        == CorpusManifest.from_dict(json.loads(json.dumps(manifest.to_dict()))).digest()
+    )
 
 
 def test_any_change_changes_the_digest():
@@ -188,9 +187,7 @@ def test_missing_shard_is_reported_not_skipped(tmp_path):
 
 def _corpus_on_disk(tmp_path, docs, revoked=False):
     path = tmp_path / "s.jsonl"
-    path.write_text(
-        "".join(json.dumps({"text": t}) + "\n" for t in docs), encoding="utf-8"
-    )
+    path.write_text("".join(json.dumps({"text": t}) + "\n" for t in docs), encoding="utf-8")
     shard = shard_from_file(tmp_path, path)
     return _manifest(
         _source(

@@ -19,6 +19,7 @@ Validation is an issue list and is genuinely restrictive: a config that
 cannot train (zero layers, a head count that does not divide the hidden
 size) is caught here rather than at step 0 of a multi-day distributed run.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -86,8 +87,7 @@ class ModelConfig:
             issues.append("num_heads must be positive")
         elif self.hidden_size % self.num_heads:
             issues.append(
-                f"hidden_size {self.hidden_size} is not divisible by "
-                f"num_heads {self.num_heads}"
+                f"hidden_size {self.hidden_size} is not divisible by num_heads {self.num_heads}"
             )
         if self.max_seq_len <= 0:
             issues.append("max_seq_len must be positive")

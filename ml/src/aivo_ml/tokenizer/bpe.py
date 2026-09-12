@@ -20,6 +20,7 @@ its digest is therefore a stable identity for a training receipt to bind.
 Special tokens are reserved ABOVE the byte range and are never producible
 by merging, so corpus text can never forge a control token.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -60,9 +61,7 @@ def _pair_counts(words: dict[tuple[bytes, ...], int]) -> Counter[tuple[bytes, by
     return counts
 
 
-def _apply_merge(
-    symbols: tuple[bytes, ...], pair: tuple[bytes, bytes]
-) -> tuple[bytes, ...]:
+def _apply_merge(symbols: tuple[bytes, ...], pair: tuple[bytes, bytes]) -> tuple[bytes, ...]:
     out: list[bytes] = []
     i = 0
     left, right = pair

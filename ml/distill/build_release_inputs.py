@@ -57,16 +57,32 @@ PROMPTS_VERSION = "ml/distill/prompts.v2.jsonl@0a15f341"
 #: snapshot — the retrieval + licence-declaration evidence object.
 MODEL_CARD_SHA = "2f37208c16b180cfcc12f94c1a61dd720c5d8106ec3802d7e20c6818dcde5044"
 MODEL_CARD_URI = (
-    "file:///workspace/model-cache/models/huggingface/"
-    f"{TEACHER_REPO}/{TEACHER_REVISION}/README.md"
+    f"file:///workspace/model-cache/models/huggingface/{TEACHER_REPO}/{TEACHER_REVISION}/README.md"
 )
 DROPPED_PROMPT_IDS = ("bank-044", "bank-047", "bank-049", "bank-050", "seed-012")
 
 _MATH_PREFIXES = (
-    "fractions", "decimals", "geometry", "multiplication", "algebra", "integers",
-    "percentages", "number", "arithmetic", "exponents", "division", "rounding",
-    "measurement", "subtraction", "place-value", "statistics", "proportions",
-    "order-of-operations", "square-roots", "time", "vocabulary-math",
+    "fractions",
+    "decimals",
+    "geometry",
+    "multiplication",
+    "algebra",
+    "integers",
+    "percentages",
+    "number",
+    "arithmetic",
+    "exponents",
+    "division",
+    "rounding",
+    "measurement",
+    "subtraction",
+    "place-value",
+    "statistics",
+    "proportions",
+    "order-of-operations",
+    "square-roots",
+    "time",
+    "vocabulary-math",
 )
 _SCIENCE_PREFIXES = ("biology", "astronomy", "physics", "earth-science")
 _ELA_PREFIXES = ("reading", "vocabulary", "grammar", "writing")
@@ -255,7 +271,9 @@ def main() -> int:
     if acq.get("outcome") != "completed" or acq.get("receiptId") != "acq-7c7b17921fddb1fd":
         raise SystemExit("expected the COMPLETED teacher intake receipt acq-7c7b17921fddb1fd")
 
-    shard_paths = {p.name: records_dir / p.name for p in (Path("train.jsonl"), Path("validation.jsonl"))}
+    shard_paths = {
+        p.name: records_dir / p.name for p in (Path("train.jsonl"), Path("validation.jsonl"))
+    }
     shard_hashes = {
         name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in shard_paths.items()
     }
@@ -394,9 +412,7 @@ def main() -> int:
                         bytes_=shard_paths[name].stat().st_size,
                         documents=sum(
                             1
-                            for line in shard_paths[name]
-                            .read_text(encoding="utf-8")
-                            .splitlines()
+                            for line in shard_paths[name].read_text(encoding="utf-8").splitlines()
                             if line.strip()
                         ),
                     )

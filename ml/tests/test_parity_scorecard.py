@@ -66,13 +66,21 @@ def _records(specs: dict[str, dict], snapshot: str, params: dict | None = None) 
 def _verdict(specs: dict[str, dict], faults: dict[str, list[str]] | None = None) -> dict:
     faults = faults or {}
     verdicts = [
-        {"file": "records.jsonl", "promptId": pid, "category": spec["category"],
-         "faults": faults.get(pid, [])}
+        {
+            "file": "records.jsonl",
+            "promptId": pid,
+            "category": spec["category"],
+            "faults": faults.get(pid, []),
+        }
         for pid, spec in specs.items()
     ]
     rejected = sum(1 for v in verdicts if v["faults"])
-    return {"total": len(verdicts), "clean": len(verdicts) - rejected,
-            "rejected": rejected, "verdicts": verdicts}
+    return {
+        "total": len(verdicts),
+        "clean": len(verdicts) - rejected,
+        "rejected": rejected,
+        "verdicts": verdicts,
+    }
 
 
 def _compute(mod, specs, cand_faults=None, ref_faults=None, **kwargs):
@@ -97,15 +105,18 @@ def test_identical_clean_runs_are_within_thresholds(scorecard_mod):
     assert assessment["withinThresholds"] is True
     assert assessment["overallCleanDrop"] == 0
     assert assessment["worstCategoryDrop"] is None
-    assert core["agreement"] == {"bothClean": len(specs), "bothFaulted": 0,
-                                 "candidateOnlyFault": 0, "referenceOnlyFault": 0}
+    assert core["agreement"] == {
+        "bothClean": len(specs),
+        "bothFaulted": 0,
+        "candidateOnlyFault": 0,
+        "referenceOnlyFault": 0,
+    }
     assert core["regressions"] == [] and core["improvements"] == []
 
 
 def test_candidate_regressions_are_listed_with_fault_detail(scorecard_mod):
     specs = _specs()
-    core = _compute(scorecard_mod, specs,
-                    cand_faults={"bank-001": ["forbidden-content:'42'"]})
+    core = _compute(scorecard_mod, specs, cand_faults={"bank-001": ["forbidden-content:'42'"]})
     assert core["agreement"]["candidateOnlyFault"] == 1
     (regression,) = core["regressions"]
     assert regression["promptId"] == "bank-001"
@@ -119,8 +130,13 @@ def test_candidate_regressions_are_listed_with_fault_detail(scorecard_mod):
 def test_overall_drop_beyond_threshold_fails_the_mechanical_assessment(scorecard_mod):
     specs = _specs(9)
     faults = {f"bank-{i:03d}": ["empty-response"] for i in range(3)}
-    core = _compute(scorecard_mod, specs, cand_faults=faults,
-                    max_overall_clean_drop=2, max_category_clean_drop=3)
+    core = _compute(
+        scorecard_mod,
+        specs,
+        cand_faults=faults,
+        max_overall_clean_drop=2,
+        max_category_clean_drop=3,
+    )
     assessment = core["mechanicalAssessment"]
     assert assessment["overallCleanDrop"] == 3
     assert assessment["withinThresholds"] is False
@@ -130,8 +146,13 @@ def test_category_drop_beyond_threshold_fails_even_when_overall_passes(scorecard
     specs = _specs(9)
     same_category = [pid for pid, s in specs.items() if s["category"] == "socratic_hinting"]
     faults = {pid: ["hint-count:0!=3"] for pid in same_category[:2]}
-    core = _compute(scorecard_mod, specs, cand_faults=faults,
-                    max_overall_clean_drop=5, max_category_clean_drop=1)
+    core = _compute(
+        scorecard_mod,
+        specs,
+        cand_faults=faults,
+        max_overall_clean_drop=5,
+        max_category_clean_drop=1,
+    )
     assessment = core["mechanicalAssessment"]
     assert assessment["worstCategoryDrop"] == {"category": "socratic_hinting", "drop": 2}
     assert assessment["withinThresholds"] is False
@@ -139,8 +160,7 @@ def test_category_drop_beyond_threshold_fails_even_when_overall_passes(scorecard
 
 def test_reference_only_faults_count_as_improvements_not_regressions(scorecard_mod):
     specs = _specs()
-    core = _compute(scorecard_mod, specs,
-                    ref_faults={"bank-002": ["json:unparseable"]})
+    core = _compute(scorecard_mod, specs, ref_faults={"bank-002": ["json:unparseable"]})
     assert core["agreement"]["referenceOnlyFault"] == 1
     assert core["regressions"] == []
     (improvement,) = core["improvements"]
@@ -156,18 +176,28 @@ def test_different_prompt_sets_are_refused(scorecard_mod):
     smaller = dict(list(specs.items())[:-1])
     with pytest.raises(scorecard_mod.ParityInputError, match="prompt sets differ"):
         scorecard_mod.compute_parity(
-            _records(smaller, "snap-fp8"), _verdict(smaller),
-            _records(specs, "snap-bf16"), _verdict(specs),
-            specs, 2, 1)
+            _records(smaller, "snap-fp8"),
+            _verdict(smaller),
+            _records(specs, "snap-bf16"),
+            _verdict(specs),
+            specs,
+            2,
+            1,
+        )
 
 
 def test_same_snapshot_on_both_sides_is_refused(scorecard_mod):
     specs = _specs()
     with pytest.raises(scorecard_mod.ParityInputError, match="same snapshot"):
         scorecard_mod.compute_parity(
-            _records(specs, "snap-fp8"), _verdict(specs),
-            _records(specs, "snap-fp8"), _verdict(specs),
-            specs, 2, 1)
+            _records(specs, "snap-fp8"),
+            _verdict(specs),
+            _records(specs, "snap-fp8"),
+            _verdict(specs),
+            specs,
+            2,
+            1,
+        )
 
 
 def test_different_generation_params_are_refused(scorecard_mod):
@@ -175,9 +205,14 @@ def test_different_generation_params_are_refused(scorecard_mod):
     other = {"max_new_tokens": 512, "do_sample": False}
     with pytest.raises(scorecard_mod.ParityInputError, match="different generation params"):
         scorecard_mod.compute_parity(
-            _records(specs, "snap-fp8"), _verdict(specs),
-            _records(specs, "snap-bf16", params=other), _verdict(specs),
-            specs, 2, 1)
+            _records(specs, "snap-fp8"),
+            _verdict(specs),
+            _records(specs, "snap-bf16", params=other),
+            _verdict(specs),
+            specs,
+            2,
+            1,
+        )
 
 
 def test_sampled_decoding_is_refused(scorecard_mod):
@@ -185,9 +220,14 @@ def test_sampled_decoding_is_refused(scorecard_mod):
     sampled = {"max_new_tokens": 768, "do_sample": True}
     with pytest.raises(scorecard_mod.ParityInputError, match="greedy"):
         scorecard_mod.compute_parity(
-            _records(specs, "snap-fp8", params=sampled), _verdict(specs),
-            _records(specs, "snap-bf16", params=sampled), _verdict(specs),
-            specs, 2, 1)
+            _records(specs, "snap-fp8", params=sampled),
+            _verdict(specs),
+            _records(specs, "snap-bf16", params=sampled),
+            _verdict(specs),
+            specs,
+            2,
+            1,
+        )
 
 
 def test_verdict_record_count_mismatch_is_refused(scorecard_mod):
@@ -196,9 +236,14 @@ def test_verdict_record_count_mismatch_is_refused(scorecard_mod):
     verdict["total"] = len(specs) + 1
     with pytest.raises(scorecard_mod.ParityInputError, match="verdict total"):
         scorecard_mod.compute_parity(
-            _records(specs, "snap-fp8"), verdict,
-            _records(specs, "snap-bf16"), _verdict(specs),
-            specs, 2, 1)
+            _records(specs, "snap-fp8"),
+            verdict,
+            _records(specs, "snap-bf16"),
+            _verdict(specs),
+            specs,
+            2,
+            1,
+        )
 
 
 def test_mixed_snapshots_inside_one_side_are_refused(scorecard_mod):
@@ -207,9 +252,8 @@ def test_mixed_snapshots_inside_one_side_are_refused(scorecard_mod):
     records[0]["provenance"]["modelSnapshot"] = "snap-other"
     with pytest.raises(scorecard_mod.ParityInputError, match="mix values"):
         scorecard_mod.compute_parity(
-            records, _verdict(specs),
-            _records(specs, "snap-bf16"), _verdict(specs),
-            specs, 2, 1)
+            records, _verdict(specs), _records(specs, "snap-bf16"), _verdict(specs), specs, 2, 1
+        )
 
 
 # ── CLI end-to-end ───────────────────────────────────────────────────
@@ -227,31 +271,48 @@ def test_cli_writes_a_scorecard_with_input_digests(scorecard_mod, tmp_path, monk
     for name, content in files.items():
         (tmp_path / name).write_text(content + "\n", encoding="utf-8")
     out = tmp_path / "evidence" / "scorecard.json"
-    monkeypatch.setattr(sys, "argv", [
-        "parity_scorecard.py",
-        "--candidate-records", str(tmp_path / "cand.jsonl"),
-        "--candidate-verdict", str(tmp_path / "cand-verdict.json"),
-        "--reference-records", str(tmp_path / "ref.jsonl"),
-        "--reference-verdict", str(tmp_path / "ref-verdict.json"),
-        "--prompts", str(tmp_path / "prompts.jsonl"),
-        "--model-id", "aivo-tutor",
-        "--out", str(out),
-    ])
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "parity_scorecard.py",
+            "--candidate-records",
+            str(tmp_path / "cand.jsonl"),
+            "--candidate-verdict",
+            str(tmp_path / "cand-verdict.json"),
+            "--reference-records",
+            str(tmp_path / "ref.jsonl"),
+            "--reference-verdict",
+            str(tmp_path / "ref-verdict.json"),
+            "--prompts",
+            str(tmp_path / "prompts.jsonl"),
+            "--model-id",
+            "aivo-tutor",
+            "--out",
+            str(out),
+        ],
+    )
     assert scorecard_mod.main() == 0
     scorecard = json.loads(out.read_text(encoding="utf-8"))
     assert scorecard["kind"] == "adr-0024-parity-scorecard/1"
     assert scorecard["scorecardId"] == "sc-aivo-tutor-fp8-bf16-parity-0001"
     assert scorecard["candidate"]["modelSnapshot"] == "snap-fp8"
     assert scorecard["reference"]["modelSnapshot"] == "snap-bf16"
-    assert set(scorecard["inputs"]) == {"candidate-records", "candidate-verdict",
-                                        "reference-records", "reference-verdict", "prompts"}
+    assert set(scorecard["inputs"]) == {
+        "candidate-records",
+        "candidate-verdict",
+        "reference-records",
+        "reference-verdict",
+        "prompts",
+    }
     for entry in scorecard["inputs"].values():
         assert entry["sha256"].startswith("sha256:") and len(entry["sha256"]) == 71
     assert "never PASSes" in scorecard["note"]
 
 
 def test_cli_exit_1_when_thresholds_exceeded_but_scorecard_still_written(
-        scorecard_mod, tmp_path, monkeypatch):
+    scorecard_mod, tmp_path, monkeypatch
+):
     specs = _specs(9)
     faults = {f"bank-{i:03d}": ["empty-response"] for i in range(4)}
     files = {
@@ -264,16 +325,27 @@ def test_cli_exit_1_when_thresholds_exceeded_but_scorecard_still_written(
     for name, content in files.items():
         (tmp_path / name).write_text(content + "\n", encoding="utf-8")
     out = tmp_path / "scorecard.json"
-    monkeypatch.setattr(sys, "argv", [
-        "parity_scorecard.py",
-        "--candidate-records", str(tmp_path / "cand.jsonl"),
-        "--candidate-verdict", str(tmp_path / "cand-verdict.json"),
-        "--reference-records", str(tmp_path / "ref.jsonl"),
-        "--reference-verdict", str(tmp_path / "ref-verdict.json"),
-        "--prompts", str(tmp_path / "prompts.jsonl"),
-        "--model-id", "aivo-tutor",
-        "--out", str(out),
-    ])
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "parity_scorecard.py",
+            "--candidate-records",
+            str(tmp_path / "cand.jsonl"),
+            "--candidate-verdict",
+            str(tmp_path / "cand-verdict.json"),
+            "--reference-records",
+            str(tmp_path / "ref.jsonl"),
+            "--reference-verdict",
+            str(tmp_path / "ref-verdict.json"),
+            "--prompts",
+            str(tmp_path / "prompts.jsonl"),
+            "--model-id",
+            "aivo-tutor",
+            "--out",
+            str(out),
+        ],
+    )
     assert scorecard_mod.main() == 1
     scorecard = json.loads(out.read_text(encoding="utf-8"))
     assert scorecard["mechanicalAssessment"]["withinThresholds"] is False
@@ -292,15 +364,26 @@ def test_cli_refuses_non_comparable_runs_without_writing(scorecard_mod, tmp_path
     for name, content in files.items():
         (tmp_path / name).write_text(content + "\n", encoding="utf-8")
     out = tmp_path / "scorecard.json"
-    monkeypatch.setattr(sys, "argv", [
-        "parity_scorecard.py",
-        "--candidate-records", str(tmp_path / "cand.jsonl"),
-        "--candidate-verdict", str(tmp_path / "cand-verdict.json"),
-        "--reference-records", str(tmp_path / "ref.jsonl"),
-        "--reference-verdict", str(tmp_path / "ref-verdict.json"),
-        "--prompts", str(tmp_path / "prompts.jsonl"),
-        "--model-id", "aivo-tutor",
-        "--out", str(out),
-    ])
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "parity_scorecard.py",
+            "--candidate-records",
+            str(tmp_path / "cand.jsonl"),
+            "--candidate-verdict",
+            str(tmp_path / "cand-verdict.json"),
+            "--reference-records",
+            str(tmp_path / "ref.jsonl"),
+            "--reference-verdict",
+            str(tmp_path / "ref-verdict.json"),
+            "--prompts",
+            str(tmp_path / "prompts.jsonl"),
+            "--model-id",
+            "aivo-tutor",
+            "--out",
+            str(out),
+        ],
+    )
     assert scorecard_mod.main() == 2
     assert not out.exists()

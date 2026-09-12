@@ -3,6 +3,7 @@
 Every fixture here is SYNTHETIC — invented names, ids and texts that
 exist only in this file. No real learner content anywhere.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -76,7 +77,9 @@ EVAL_ITEMS = [("eval-1", "Name the process by which plants convert light into st
 
 def run_release(manifest=None, ledger=None, docs=None, evals=None, **kwargs):
     if manifest is None:
-        manifest = CorpusManifest(name="synthetic-corpus", version="1.0.0", sources=(make_source(),))
+        manifest = CorpusManifest(
+            name="synthetic-corpus", version="1.0.0", sources=(make_source(),)
+        )
     if ledger is None:
         ledger = RightsLedger()
         ledger.add(make_rights())

@@ -5,6 +5,7 @@ receipt bound to the exact snapshot bytes — and everything short of that
 (an empty directory, a weightless partial download, a missing signing
 key) is refused rather than papered over.
 """
+
 import json
 
 import pytest
@@ -112,14 +113,22 @@ def test_cli_writes_a_receipt_the_gate_accepts(tmp_path, keyed_env):
     out = tmp_path / "receipt.json"
     code = main(
         [
-            "--snapshot", str(snap),
-            "--model-id", "aivo-math",
-            "--model-version", "2.5.0+qwen-math-7b-instruct",
-            "--upstream", "Qwen/Qwen2.5-Math-7B-Instruct",
-            "--revision", REVISION,
-            "--license", "Apache-2.0",
-            "--signer", "ml-platform",
-            "--out", str(out),
+            "--snapshot",
+            str(snap),
+            "--model-id",
+            "aivo-math",
+            "--model-version",
+            "2.5.0+qwen-math-7b-instruct",
+            "--upstream",
+            "Qwen/Qwen2.5-Math-7B-Instruct",
+            "--revision",
+            REVISION,
+            "--license",
+            "Apache-2.0",
+            "--signer",
+            "ml-platform",
+            "--out",
+            str(out),
         ]
     )
     assert code == 0

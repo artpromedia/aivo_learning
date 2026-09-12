@@ -28,6 +28,7 @@ past ``max_bytes`` (the partial file is deleted on refusal). Retries are
 exponential with injectable sleep, and the attempt count is reported so
 receipts can record it.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -122,9 +123,7 @@ def copy_stream_guarded(
         with dest.open("wb") as out:
             while chunk := src.read(chunk_bytes):
                 if written + len(chunk) > max_bytes:
-                    raise FileTooLarge(
-                        f"{dest.name}: would exceed max_file_bytes={max_bytes}"
-                    )
+                    raise FileTooLarge(f"{dest.name}: would exceed max_file_bytes={max_bytes}")
                 out.write(chunk)
                 digest.update(chunk)
                 written += len(chunk)
@@ -214,9 +213,7 @@ class HuggingFaceProvider:
 
     def list_files(self, repo: str, revision: str) -> list[RemoteFile]:
         try:
-            entries = self._api().list_repo_tree(
-                repo_id=repo, revision=revision, recursive=True
-            )
+            entries = self._api().list_repo_tree(repo_id=repo, revision=revision, recursive=True)
             out: list[RemoteFile] = []
             for e in entries:
                 if getattr(e, "size", None) is None:

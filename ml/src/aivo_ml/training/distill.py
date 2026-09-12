@@ -28,6 +28,7 @@ that could correct them.
 A distilled student gets its own training receipt naming the teacher, so
 "what is this model derived from" stays answerable after compression.
 """
+
 from __future__ import annotations
 
 import logging
@@ -96,9 +97,9 @@ def distillation_loss(
     # The teacher is a fixed target: no gradient flows back into it.
     teacher_probs = functional.softmax(teacher_logits.detach() / temperature, dim=-1)
 
-    soft_loss = functional.kl_div(
-        student_log_probs, teacher_probs, reduction="batchmean"
-    ) * (temperature**2)
+    soft_loss = functional.kl_div(student_log_probs, teacher_probs, reduction="batchmean") * (
+        temperature**2
+    )
 
     hard_loss = functional.cross_entropy(
         student_logits.reshape(-1, student_logits.size(-1)), labels.reshape(-1)
@@ -154,9 +155,7 @@ def distill_step(
         teacher_out = teacher(batch)
     student_out = student(batch)
 
-    losses = distillation_loss(
-        student_out["logits"], teacher_out["logits"], batch, config
-    )
+    losses = distillation_loss(student_out["logits"], teacher_out["logits"], batch, config)
     losses["loss"].backward()
     torch.nn.utils.clip_grad_norm_(student.parameters(), grad_clip)
     optimizer.step()

@@ -32,6 +32,7 @@ download must not get a receipt), a license off the serving allowlist, a
 mutable revision reference, no signing key, and a built receipt that does
 not verify against itself.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -90,9 +91,7 @@ def snapshot_digest(snapshot: Path) -> tuple[str, int]:
             for chunk in iter(lambda: handle.read(1 << 20), b""):
                 file_hash.update(chunk)
         relpath = path.relative_to(snapshot).as_posix()
-        manifest.update(
-            f"{relpath}\t{file_hash.hexdigest()}\t{path.stat().st_size}\n".encode()
-        )
+        manifest.update(f"{relpath}\t{file_hash.hexdigest()}\t{path.stat().st_size}\n".encode())
     return "sha256:" + manifest.hexdigest(), len(files)
 
 

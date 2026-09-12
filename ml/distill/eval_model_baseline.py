@@ -22,6 +22,7 @@ Usage (on the pod):
       --prompts /workspace/distill/prompts.v2.jsonl \
       --out-dir /workspace/distill/baseline-qwen3.5-35b-a3b-fp8
 """
+
 from __future__ import annotations
 
 import argparse
@@ -39,17 +40,25 @@ GENERATOR = "ml/distill/eval_model_baseline.py"
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--snapshot-doc", required=True,
-                    help="ml/approvals/<slug>/00-snapshot.json — the provenance source of truth")
-    ap.add_argument("--model-dir", required=True,
-                    help="receipted cache directory holding the snapshot files")
+    ap.add_argument(
+        "--snapshot-doc",
+        required=True,
+        help="ml/approvals/<slug>/00-snapshot.json — the provenance source of truth",
+    )
+    ap.add_argument(
+        "--model-dir", required=True, help="receipted cache directory holding the snapshot files"
+    )
     ap.add_argument("--prompts", default="/workspace/distill/prompts.v2.jsonl")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--max-new-tokens", type=int, default=768)
     ap.add_argument("--limit", type=int, default=0, help="0 = all prompts")
     ap.add_argument("--only-ids", default="", help="comma-separated prompt ids to (re)generate")
-    ap.add_argument("--enable-thinking", choices=["on", "off"], default=None,
-                    help="pass enable_thinking to the chat template (omit = template default)")
+    ap.add_argument(
+        "--enable-thinking",
+        choices=["on", "off"],
+        default=None,
+        help="pass enable_thinking to the chat template (omit = template default)",
+    )
     args = ap.parse_args()
 
     doc = json.loads(Path(args.snapshot_doc).read_text(encoding="utf-8"))
@@ -58,8 +67,10 @@ def main() -> int:
     config_bytes = (model_dir / "config.json").read_bytes()
     config_digest = "sha256:" + hashlib.sha256(config_bytes).hexdigest()
     if config_digest != doc["configDigest"]:
-        print(f"REFUSED: {model_dir}/config.json is {config_digest}, "
-              f"snapshot doc pins {doc['configDigest']} — wrong directory or tampered cache")
+        print(
+            f"REFUSED: {model_dir}/config.json is {config_digest}, "
+            f"snapshot doc pins {doc['configDigest']} — wrong directory or tampered cache"
+        )
         return 2
 
     provenance_base = {
@@ -71,9 +82,11 @@ def main() -> int:
         "generator": GENERATOR,
     }
 
-    prompts = [json.loads(line)
-               for line in Path(args.prompts).read_text(encoding="utf-8").splitlines()
-               if line.strip()]
+    prompts = [
+        json.loads(line)
+        for line in Path(args.prompts).read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     if args.only_ids:
         wanted = {i.strip() for i in args.only_ids.split(",") if i.strip()}
         prompts = [p for p in prompts if p.get("id") in wanted]
@@ -104,17 +117,22 @@ def main() -> int:
             messages.append({"role": "system", "content": p["system"].strip()})
         messages.append({"role": "user", "content": p["prompt"].strip()})
         inputs = tokenizer.apply_chat_template(
-            messages, add_generation_prompt=True,
-            return_dict=True, return_tensors="pt", **template_kwargs,
+            messages,
+            add_generation_prompt=True,
+            return_dict=True,
+            return_tensors="pt",
+            **template_kwargs,
         )
         inputs = {k: (v.to(model.device) if hasattr(v, "to") else v) for k, v in inputs.items()}
         with torch.no_grad():
             out_ids = model.generate(
-                **inputs, max_new_tokens=args.max_new_tokens, do_sample=False,
+                **inputs,
+                max_new_tokens=args.max_new_tokens,
+                do_sample=False,
                 pad_token_id=tokenizer.eos_token_id,
             )
         response = tokenizer.decode(
-            out_ids[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True
+            out_ids[0][inputs["input_ids"].shape[1] :], skip_special_tokens=True
         ).strip()
         record = {
             "prompt": p["prompt"],
@@ -130,12 +148,15 @@ def main() -> int:
         records_f.write(json.dumps(record, ensure_ascii=False) + "\n")
         records_f.flush()
         done += 1
-        print(f"[{done}/{len(prompts)}] {p.get('id')} "
-              f"({time.time() - t0:.0f}s elapsed)", flush=True)
+        print(
+            f"[{done}/{len(prompts)}] {p.get('id')} ({time.time() - t0:.0f}s elapsed)", flush=True
+        )
     records_f.close()
-    print(f"wrote {done} records to {out / 'records.jsonl'} — verify with:\n"
-          f"  verify_teacher_data.py --prompts {args.prompts} "
-          f"--records {out / 'records.jsonl'} --report {out / 'verdict.json'}")
+    print(
+        f"wrote {done} records to {out / 'records.jsonl'} — verify with:\n"
+        f"  verify_teacher_data.py --prompts {args.prompts} "
+        f"--records {out / 'records.jsonl'} --report {out / 'verdict.json'}"
+    )
     return 0
 
 

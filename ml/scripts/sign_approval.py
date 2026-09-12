@@ -22,6 +22,7 @@ Usage:
       [--out FILE]        # defaults to signing in place
       [--yes]             # skip the interactive confirmation
 """
+
 from __future__ import annotations
 
 import argparse

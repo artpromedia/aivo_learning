@@ -5,6 +5,7 @@ fail) and VERIFIES the submitted receipt exactly the way the real service
 does — so these tests prove the runner executes the pinned pipeline and
 cannot complete a campaign with mismatched pins.
 """
+
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -135,9 +136,10 @@ class _StubService:
                     receipt = TrainingReceipt.from_dict(body["receipt"])
                     issues = verify_receipt(receipt, KEYRING)
                     doc = stub.campaign_doc
-                    if receipt.inputs.corpus_manifest_digest != doc["manifests"][0][
-                        "manifest_digest"
-                    ]:
+                    if (
+                        receipt.inputs.corpus_manifest_digest
+                        != doc["manifests"][0]["manifest_digest"]
+                    ):
                         issues.append("receipt-corpus-manifest-not-pinned-by-campaign")
                     if receipt.inputs.config_digest != doc["config_digest"]:
                         issues.append("receipt-config-digest-mismatch")

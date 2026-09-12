@@ -6,6 +6,7 @@ learner-disjoint, training actually learns a reward-driving signal, OPE
 compares against the logged behavior honestly, and the artifact is
 content-addressed and tamper-refusing.
 """
+
 import json
 
 import pytest
@@ -51,8 +52,7 @@ def _synthetic_log(n=200):
     splits learners cleanly (with a straddler at the boundary)."""
     events = []
     for i in range(n):
-        skills = {"skill-a": 0.9 if i % 2 == 0 else 0.1,
-                  "skill-b": 0.1 if i % 2 == 0 else 0.9}
+        skills = {"skill-a": 0.9 if i % 2 == 0 else 0.1, "skill-b": 0.1 if i % 2 == 0 else 0.9}
         best = max(skills, key=lambda s: skills[s])
         worst = min(skills, key=lambda s: skills[s])
         chosen = best if i % 2 == 0 else worst  # behavior is right half the time
@@ -161,10 +161,12 @@ def test_training_learns_the_reward_driving_feature_and_beats_the_log():
 def test_ranker_ranks_by_learned_score():
     events = _synthetic_log(400)
     artifact = train_policy_ranker(events, RankerTrainingConfig(epochs=60))
-    order = artifact.rank([
-        {"informativeness": 0.1},
-        {"informativeness": 0.9},
-    ])
+    order = artifact.rank(
+        [
+            {"informativeness": 0.1},
+            {"informativeness": 0.9},
+        ]
+    )
     assert order[0] == 1  # the informative candidate ranks first
 
 

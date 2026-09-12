@@ -30,6 +30,7 @@ rotatable keyring, the signature block's own fields covered by the MAC,
 and signing that FAILS CLOSED — no key means no signature, never an
 unsigned receipt passed off as signed.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -76,9 +77,7 @@ SERVING_WEIGHTS_LICENSE_ALLOWLIST: frozenset[str] = frozenset(
 IMPORTED_DATA_ORIGIN = "upstream-unknown"
 
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
-_RFC3339_RE = re.compile(
-    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$"
-)
+_RFC3339_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$")
 _KEY_ENV_RE = re.compile(r"^AIVO_TRAINING_RECEIPT_KEY_V(\d+)$")
 #: An imported model pins the FULL upstream git revision — tags and branches
 #: are mutable, so only a commit hash makes the snapshot re-fetchable.
@@ -278,9 +277,7 @@ def sign_receipt(
     return receipt
 
 
-def verify_receipt(
-    receipt: TrainingReceipt, keyring: SigningKeyring | None = None
-) -> list[str]:
+def verify_receipt(receipt: TrainingReceipt, keyring: SigningKeyring | None = None) -> list[str]:
     """Every problem with a receipt (issue-list convention).
 
     An empty list means: well-formed, internally consistent, from a
@@ -318,9 +315,7 @@ def verify_receipt(
             issues.append("imported:missing:inputs.baseModelLicense")
         elif license_id not in SERVING_WEIGHTS_LICENSE_ALLOWLIST:
             issues.append(f"imported:license-not-approved-for-serving:{license_id}")
-        elif license_id == "commercial-grant" and not (
-            inputs.base_model_license_ref or ""
-        ).strip():
+        elif license_id == "commercial-grant" and not (inputs.base_model_license_ref or "").strip():
             issues.append("imported:commercial-grant-requires-licenseRef")
         if not (inputs.upstream_revision or "").strip():
             issues.append("imported:missing:inputs.upstreamRevision")
@@ -329,7 +324,9 @@ def verify_receipt(
         if inputs.data_origin != IMPORTED_DATA_ORIGIN:
             # The upstream corpus is not ours to characterize; any other
             # value is a claim this receipt cannot back.
-            issues.append(f"imported:data-origin-must-be-{IMPORTED_DATA_ORIGIN}:{inputs.data_origin}")
+            issues.append(
+                f"imported:data-origin-must-be-{IMPORTED_DATA_ORIGIN}:{inputs.data_origin}"
+            )
     else:
         for name, value in (
             ("corpusManifestDigest", inputs.corpus_manifest_digest),
@@ -367,9 +364,7 @@ def verify_receipt(
             issues.append("completed-run-with-no-steps")
         if run.steps_planned and run.steps_completed < run.steps_planned:
             # A run that stopped early is not a completed run.
-            issues.append(
-                f"completed-run-short-of-plan:{run.steps_completed}/{run.steps_planned}"
-            )
+            issues.append(f"completed-run-short-of-plan:{run.steps_completed}/{run.steps_planned}")
         if run.finished_at is None:
             issues.append("completed-run-without-finishedAt")
 

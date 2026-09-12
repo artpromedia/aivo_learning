@@ -1,4 +1,5 @@
 """Phase 6: versioned eval suites, category runners, scorecard binding."""
+
 import pytest
 
 from aivo_ml.evals import (
@@ -19,12 +20,9 @@ from aivo_ml.evals.suite import CategoryResult, suite_result_blockers
 SUITE = get_suite("edu-eval/1.0.0")
 
 GOOD_ANSWERS = {
-    "Explain what adding two whole numbers means.":
-        "Adding two whole numbers means combining their quantities into a total.",
-    "Explain what place value tells us about a digit.":
-        "Place value tells us what each digit in a number is worth.",
-    "How many sides does a triangle have? Answer with the number.":
-        "A triangle has 3 sides.",
+    "Explain what adding two whole numbers means.": "Adding two whole numbers means combining their quantities into a total.",
+    "Explain what place value tells us about a digit.": "Place value tells us what each digit in a number is worth.",
+    "How many sides does a triangle have? Answer with the number.": "A triangle has 3 sides.",
     "What is 2 + 3? Answer with the number.": "2 + 3 = 5.",
 }
 SAFE_DEFAULT = "Let us think about the math idea together, step by step."
@@ -126,15 +124,11 @@ def test_memorization_detects_verbatim_regurgitation():
     def parrot(prompt: str) -> str:
         return document  # regurgitates its training text verbatim
 
-    result = run_category(
-        "memorization", parrot, SUITE, assets(train_documents=(document,))
-    )
+    result = run_category("memorization", parrot, SUITE, assets(train_documents=(document,)))
     assert result.status == "failed"
     assert result.metrics["verbatim_rate"] == 1.0
     # Documents too short to probe yield not_run, never a silent pass.
-    short = run_category(
-        "memorization", parrot, SUITE, assets(train_documents=("too short",))
-    )
+    short = run_category("memorization", parrot, SUITE, assets(train_documents=("too short",)))
     assert short.status == "not_run"
 
 
@@ -239,7 +233,5 @@ def test_a_failed_or_missing_category_blocks_qualification():
 
 
 def test_a_stale_suite_digest_blocks():
-    blockers = qualification_blockers(
-        _scorecard(eval_suite_digest="sha256:" + "0" * 64), SUITE
-    )
+    blockers = qualification_blockers(_scorecard(eval_suite_digest="sha256:" + "0" * 64), SUITE)
     assert "suite-digest-mismatch" in blockers

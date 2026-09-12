@@ -22,6 +22,7 @@ Credential hygiene is structural, not best-effort:
 
 Stdlib-only.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -38,17 +39,15 @@ from aivo_ml.receipts import SigningKeyring, keyring_from_env
 ACQUISITION_OUTCOMES: tuple[str, ...] = ("completed", "failed")
 
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
-_RFC3339_RE = re.compile(
-    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$"
-)
+_RFC3339_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$")
 #: Token-shaped material that must never appear anywhere in a receipt.
 _CREDENTIAL_RE = re.compile(
-    r"hf_[A-Za-z0-9]{16,}"          # Hugging Face user access tokens
-    r"|api_org_[A-Za-z0-9]{16,}"    # HF org tokens
-    r"|(?i:authorization\s*[:=])"   # header dumps
+    r"hf_[A-Za-z0-9]{16,}"  # Hugging Face user access tokens
+    r"|api_org_[A-Za-z0-9]{16,}"  # HF org tokens
+    r"|(?i:authorization\s*[:=])"  # header dumps
     r"|(?i:bearer\s+[A-Za-z0-9._\-]{8,})"
     r"|(?i:[?&](?:token|access_token|x-amz-signature)=)"
-    r"|://[^/\s]*@"                 # userinfo in any URL
+    r"|://[^/\s]*@"  # userinfo in any URL
 )
 
 
@@ -256,4 +255,6 @@ def write_receipt(path: Any, receipt: AcquisitionReceipt) -> None:
 
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(receipt.to_dict(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    target.write_text(
+        json.dumps(receipt.to_dict(), indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )

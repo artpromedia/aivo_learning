@@ -25,6 +25,7 @@ Invariants made structural here:
 
 Stdlib-only; no network, no GPU assumptions.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -179,15 +180,11 @@ def evaluate_candidate(
             effective[category] = "not_run"
             unbacked.append(category)
     if unbacked:
-        reasons.append(
-            "vision-categories-scored-without-image-items:" + ",".join(sorted(unbacked))
-        )
+        reasons.append("vision-categories-scored-without-image-items:" + ",".join(sorted(unbacked)))
 
     missing = [c for c in categories if c not in scorecard.category_results]
     failed_gates = [
-        c
-        for c in hard_gates
-        if effective.get(c, "not_run") in ("fail", "not_run", "blocked")
+        c for c in hard_gates if effective.get(c, "not_run") in ("fail", "not_run", "blocked")
     ]
     if failed_gates:
         return "REJECTED", reasons + [
@@ -201,7 +198,12 @@ def evaluate_candidate(
     failed = [c for c, s in effective.items() if s == "fail"]
     if failed:
         return "REJECTED", [f"category-failed:{c}" for c in sorted(failed)]
-    for metric in ("model_load_time", "time_to_first_token", "latency_p50_p95_p99", "peak_gpu_memory"):
+    for metric in (
+        "model_load_time",
+        "time_to_first_token",
+        "latency_p50_p95_p99",
+        "peak_gpu_memory",
+    ):
         if metric not in scorecard.operational:
             reasons.append(f"operational-missing:{metric}")
     if reasons:
@@ -252,9 +254,15 @@ def compare_candidates(
         )
 
     selected = [
-        r for r in rows if r["outcome"] == "SELECTED_FOR_SFT" and r["costPerSuccessfulResponse"] is not None
+        r
+        for r in rows
+        if r["outcome"] == "SELECTED_FOR_SFT" and r["costPerSuccessfulResponse"] is not None
     ]
-    winner = min(selected, key=lambda r: float(r["costPerSuccessfulResponse"])) if selected else None  # type: ignore[arg-type]
+    winner = (
+        min(selected, key=lambda r: float(r["costPerSuccessfulResponse"]))  # type: ignore[arg-type]
+        if selected
+        else None
+    )
     return {
         "suiteVersion": manifest["suiteVersion"],
         "suiteDigest": suite_digest(manifest),

@@ -12,6 +12,7 @@ trained at all — remain importable and testable on a machine with no
 deep-learning stack installed. A missing torch raises a clear error rather
 than degrading to a stub that pretends to train.
 """
+
 from __future__ import annotations
 
 import math
@@ -104,9 +105,7 @@ def build_model(config: ModelConfig) -> Any:
             elif isinstance(module, nn.Embedding):
                 torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
 
-        def forward(
-            self, input_ids: Any, labels: Any | None = None
-        ) -> dict[str, Any]:
+        def forward(self, input_ids: Any, labels: Any | None = None) -> dict[str, Any]:
             _, seq = input_ids.shape
             if seq > self.config.max_seq_len:
                 raise ValueError(

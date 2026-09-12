@@ -16,6 +16,7 @@ snapshot ships no Jinja template).
 Canonical copy: ml/distill/gen_teacher_data.py (repo). Deployed to the
 training pod at /workspace/distill/gen_teacher_data.py.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -28,7 +29,9 @@ from pathlib import Path
 import torch
 from transformers import Mistral3ForConditionalGeneration, MistralCommonBackend
 
-TEACHER_DIR = Path("/workspace/model-cache/models/huggingface/mistralai/Ministral-3-8B-Instruct-2512/5b26027e7b19eeb4b7352e1fed3926375dd2cb4d")
+TEACHER_DIR = Path(
+    "/workspace/model-cache/models/huggingface/mistralai/Ministral-3-8B-Instruct-2512/5b26027e7b19eeb4b7352e1fed3926375dd2cb4d"
+)
 PROVENANCE = {
     "kind": "synthetic-distillation",
     "teacherRepo": "mistralai/Ministral-3-8B-Instruct-2512",
@@ -37,6 +40,7 @@ PROVENANCE = {
     "acquisitionReceipt": "acq-5be7c88a97ce3363",
     "generator": "ml/distill/gen_teacher_data.py",
 }
+
 
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -50,7 +54,9 @@ def main() -> int:
     ap.add_argument("--only-ids", default="", help="comma-separated prompt ids to (re)generate")
     args = ap.parse_args()
 
-    prompts = [json.loads(line) for line in Path(args.prompts).read_text().splitlines() if line.strip()]
+    prompts = [
+        json.loads(line) for line in Path(args.prompts).read_text().splitlines() if line.strip()
+    ]
     if args.only_ids:
         wanted = {i.strip() for i in args.only_ids.split(",") if i.strip()}
         prompts = [p for p in prompts if p.get("id") in wanted]
@@ -63,8 +69,12 @@ def main() -> int:
     model = Mistral3ForConditionalGeneration.from_pretrained(
         TEACHER_DIR, torch_dtype=torch.bfloat16, device_map="cuda"
     ).eval()
-    gen_params = {"max_new_tokens": args.max_new_tokens, "temperature": args.temperature,
-                  "do_sample": args.temperature > 0, "seed": args.seed}
+    gen_params = {
+        "max_new_tokens": args.max_new_tokens,
+        "temperature": args.temperature,
+        "do_sample": args.temperature > 0,
+        "seed": args.seed,
+    }
 
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -79,21 +89,27 @@ def main() -> int:
             messages.append({"role": "system", "content": p["system"].strip()})
         messages.append({"role": "user", "content": p["prompt"].strip()})
         inputs = tokenizer.apply_chat_template(
-            messages, add_generation_prompt=True,
-            return_dict=True, return_tensors="pt",
+            messages,
+            add_generation_prompt=True,
+            return_dict=True,
+            return_tensors="pt",
         )
         inputs = {k: (v.to("cuda") if hasattr(v, "to") else v) for k, v in inputs.items()}
         with torch.no_grad():
             out_ids = model.generate(
-                **inputs, max_new_tokens=args.max_new_tokens,
-                temperature=args.temperature, do_sample=args.temperature > 0,
-                pad_token_id=tokenizer.eos_token_id, eos_token_id=tokenizer.eos_token_id,
+                **inputs,
+                max_new_tokens=args.max_new_tokens,
+                temperature=args.temperature,
+                do_sample=args.temperature > 0,
+                pad_token_id=tokenizer.eos_token_id,
+                eos_token_id=tokenizer.eos_token_id,
             )
         response = tokenizer.decode(
-            out_ids[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True
+            out_ids[0][inputs["input_ids"].shape[1] :], skip_special_tokens=True
         ).strip()
         record = {
-            "prompt": p["prompt"], "response": response,
+            "prompt": p["prompt"],
+            "response": response,
             # AdapterExample contract (ml/src/aivo_ml/training/adapter_run.py):
             # grouping fields the validation split separates by.
             "sourceDocumentId": f"{prompts_name}#{p.get('id')}",
@@ -101,9 +117,13 @@ def main() -> int:
             "skillFamily": p.get("skill", "general"),
             "tutor": "shared",
             "slice": "general",
-            "provenance": {**PROVENANCE, "promptId": p.get("id"), "category": p.get("category"),
-                            "params": gen_params,
-                            "generatedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")},
+            "provenance": {
+                **PROVENANCE,
+                "promptId": p.get("id"),
+                "category": p.get("category"),
+                "params": gen_params,
+                "generatedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            },
         }
         # deterministic split by prompt-id hash, not order
         h = int(hashlib.sha256(str(p.get("id", p["prompt"])).encode()).hexdigest(), 16)
@@ -111,11 +131,15 @@ def main() -> int:
         target.write(json.dumps(record, ensure_ascii=False) + "\n")
         target.flush()
         done += 1
-        print(f"[{done}/{len(prompts)}] {p.get('id')} ({len(response)} chars, {time.time()-t0:.0f}s elapsed)", flush=True)
+        print(
+            f"[{done}/{len(prompts)}] {p.get('id')} ({len(response)} chars, {time.time() - t0:.0f}s elapsed)",
+            flush=True,
+        )
     train_f.close()
     val_f.close()
     print("done:", done, "records ->", out)
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

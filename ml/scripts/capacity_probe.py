@@ -12,6 +12,7 @@ Usage:
       [--sequence-length 2048] [--batch-size 1] [--grad-accum 8] \
       [--mode sft|dpo] [--vision] [--adapter-params N] [--no-alloc-test]
 """
+
 from __future__ import annotations
 
 import argparse
@@ -31,8 +32,11 @@ from aivo_ml.capacity_probe import (  # noqa: E402
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--snapshot-config", required=True,
-                        help="snapshot dir containing config.json, or the config.json path")
+    parser.add_argument(
+        "--snapshot-config",
+        required=True,
+        help="snapshot dir containing config.json, or the config.json path",
+    )
     parser.add_argument("--precision", default="bf16")
     parser.add_argument("--quantization", default=None)
     parser.add_argument("--context-length", type=int, default=4096)

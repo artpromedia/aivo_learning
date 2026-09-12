@@ -19,6 +19,7 @@ Design rules (house conventions):
   * **Stdlib only.** Regex scanners, not a model: deterministic, cheap
     enough to run on every build, auditable pattern by pattern.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -182,9 +183,7 @@ def build_reports(
     for lineno, line in enumerate(lines, start=1):
         location = f"line:{lineno}"
         if not line.strip():
-            quality_findings.append(
-                {"location": location, "pattern": "blank-line", "excerpt": ""}
-            )
+            quality_findings.append({"location": location, "pattern": "blank-line", "excerpt": ""})
             continue
 
         digest = hashlib.sha256(" ".join(line.split()).encode("utf-8")).hexdigest()
@@ -203,7 +202,11 @@ def build_reports(
             example = json.loads(line)
         except json.JSONDecodeError as exc:
             quality_findings.append(
-                {"location": location, "pattern": f"parse-error:{exc.msg}", "excerpt": mask_excerpt(line)}
+                {
+                    "location": location,
+                    "pattern": f"parse-error:{exc.msg}",
+                    "excerpt": mask_excerpt(line),
+                }
             )
             line_texts.append((location, line))
             line_grams.append((location, ngrams(line, CONTAMINATION_NGRAM)))
@@ -262,7 +265,9 @@ def build_reports(
 
     return {
         "dedup": _report(
-            "dedup", dedup_findings, f"{len(lines)} line(s), {len(dedup_findings)} exact duplicate(s)"
+            "dedup",
+            dedup_findings,
+            f"{len(lines)} line(s), {len(dedup_findings)} exact duplicate(s)",
         ),
         "contamination": _report("contamination", contamination_findings, contamination_detail),
         "quality": _report(

@@ -1,4 +1,5 @@
 """PII/secrets scanners + five-report bundle (GAP TAP-18/19)."""
+
 from __future__ import annotations
 
 import json
@@ -176,9 +177,7 @@ class TestBuildReports:
         assert "clean-by-absence" in report["detail"]
 
     def test_contamination_found_against_reference_corpus(self, tmp_path):
-        sentence = (
-            "the quick brown fox jumps over the lazy dog near the quiet river bank"
-        )
+        sentence = "the quick brown fox jumps over the lazy dog near the quiet river bank"
         example = make_example(1)
         example["observation"]["prompt"] = sentence
         path = tmp_path / "dataset.jsonl"
@@ -221,8 +220,6 @@ class TestBuildReports:
         reports = build_reports(path)
         assert reports["pii"]["status"] == "findings"
         assert reports["secrets"]["status"] == "findings"
-        dumped = json.dumps(reports["pii"]["findings"]) + json.dumps(
-            reports["secrets"]["findings"]
-        )
+        dumped = json.dumps(reports["pii"]["findings"]) + json.dumps(reports["secrets"]["findings"])
         assert PLANTED_EMAIL not in dumped
         assert PLANTED_AKIA not in dumped

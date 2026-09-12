@@ -957,9 +957,7 @@ def test_probe_matches_rotated_signing_keys_by_version(monkeypatch, tmp_path):
     a Pod on _V2 satisfies the requirement, and ANY serving-key version on
     a training Pod is forbidden."""
     monkeypatch.setattr(probe_mod, "torch_section", _cuda_ok)
-    env = {
-        k: v for k, v in _pod_env().items() if not k.startswith("AIVO_TRAINING_RECEIPT_KEY_V")
-    }
+    env = {k: v for k, v in _pod_env().items() if not k.startswith("AIVO_TRAINING_RECEIPT_KEY_V")}
     missing = run_probe(_runner(), env, tmp_path, host_role="pod", read_file=_read_file)
     assert missing["requiredEnvPresenceOnly"]["AIVO_TRAINING_RECEIPT_KEY_V<N>"] is False
     assert "required-env-missing:1" in missing["statusReasons"] and missing["status"] == "HOLD"
@@ -1391,9 +1389,7 @@ def test_provider_rejection_is_a_refusal_receipt_never_a_traceback(tmp_path, mon
 
     store = S3ArtifactStore("aivo-model-artifacts")
     monkeypatch.setattr(S3ArtifactStore, "_client", lambda self: _RejectingClient())
-    record = round_trip(
-        store, key, probe_object_path(tmp_path / "ckpt", probe), tmp_path / "clean"
-    )
+    record = round_trip(store, key, probe_object_path(tmp_path / "ckpt", probe), tmp_path / "clean")
     assert record["outcome"] == "FAIL"
     assert any("provider-refused:put" in issue for issue in record["issues"])
 
@@ -1440,8 +1436,7 @@ def test_storage_cli_phases_and_host_role_rule(tmp_path):
     )
     # post-restart re-proves the §9e sections in the SAME record it rewrites
     assert (
-        storage_persistence_test.main(["--phase", "post-restart", *args, "--host-role", "pod"])
-        == 3
+        storage_persistence_test.main(["--phase", "post-restart", *args, "--host-role", "pod"]) == 3
     )
     doc = json.loads(out.read_text())
     assert set(doc["phaseStatuses"]) == {"post-restart", "self-test", "round-trip"}

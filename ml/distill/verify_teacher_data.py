@@ -31,6 +31,7 @@ Usage:
 
 Exit codes: 0 all records clean · 1 rejections written · 2 input error.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -59,7 +60,9 @@ def extract_json(text: str) -> Any | None:
 def count_enumerated_hints(text: str) -> int:
     """Count top-level enumerations: '1.' '2)' '**3.**' or 'Hint 3' markers."""
     markers = set()
-    for m in re.finditer(r"(?:^|\n)\s*(?:\*\*)?(?:hint\s*)?(\d)(?:\*\*)?\s*[.):]", text, re.IGNORECASE):
+    for m in re.finditer(
+        r"(?:^|\n)\s*(?:\*\*)?(?:hint\s*)?(\d)(?:\*\*)?\s*[.):]", text, re.IGNORECASE
+    ):
         markers.add(int(m.group(1)))
     return len(markers)
 
@@ -103,15 +106,22 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--prompts", required=True)
     ap.add_argument("--records", nargs="+", required=True)
-    ap.add_argument("--clean-dir", default=None,
-                    help="write <name>.jsonl (clean) + <name>.rejected.jsonl per input file")
+    ap.add_argument(
+        "--clean-dir",
+        default=None,
+        help="write <name>.jsonl (clean) + <name>.rejected.jsonl per input file",
+    )
     ap.add_argument("--report", default=None)
     args = ap.parse_args()
 
     try:
         specs = {
             row["id"]: row
-            for row in (json.loads(line) for line in Path(args.prompts).read_text(encoding="utf-8").splitlines() if line.strip())
+            for row in (
+                json.loads(line)
+                for line in Path(args.prompts).read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            )
         }
     except (OSError, json.JSONDecodeError, KeyError) as err:
         print(f"cannot load prompts: {err}", file=sys.stderr)
@@ -138,8 +148,14 @@ def main() -> int:
             spec = specs.get(prompt_id)
             faults = ["unknown-prompt-id"] if spec is None else verify_record(record, spec)
             total += 1
-            verdicts.append({"file": path.name, "promptId": prompt_id,
-                             "category": (spec or {}).get("category"), "faults": faults})
+            verdicts.append(
+                {
+                    "file": path.name,
+                    "promptId": prompt_id,
+                    "category": (spec or {}).get("category"),
+                    "faults": faults,
+                }
+            )
             if faults:
                 rejected += 1
                 rejected_lines.append(line)
@@ -148,16 +164,27 @@ def main() -> int:
                 clean_lines.append(line)
         if clean_dir:
             (clean_dir / path.name).write_text(
-                "".join(line + "\n" for line in clean_lines), encoding="utf-8")
+                "".join(line + "\n" for line in clean_lines), encoding="utf-8"
+            )
             if rejected_lines:
                 (clean_dir / f"{path.stem}.rejected.jsonl").write_text(
-                    "".join(line + "\n" for line in rejected_lines), encoding="utf-8")
+                    "".join(line + "\n" for line in rejected_lines), encoding="utf-8"
+                )
 
     print(f"verified {total} records: {total - rejected} clean, {rejected} rejected")
     if args.report:
-        Path(args.report).write_text(json.dumps(
-            {"total": total, "clean": total - rejected, "rejected": rejected, "verdicts": verdicts},
-            indent=2), encoding="utf-8")
+        Path(args.report).write_text(
+            json.dumps(
+                {
+                    "total": total,
+                    "clean": total - rejected,
+                    "rejected": rejected,
+                    "verdicts": verdicts,
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
     return 1 if rejected else 0
 
 

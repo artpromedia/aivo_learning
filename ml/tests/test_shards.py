@@ -4,6 +4,7 @@ The load-bearing claim is EQUIVALENCE: the memory-mapped dataset must
 present exactly the flat-stream semantics of the in-memory TokenDataset,
 or swapping the backing store would silently change what a model sees.
 """
+
 import pytest
 
 from aivo_ml.corpus.shards import (
