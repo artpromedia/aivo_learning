@@ -40,8 +40,10 @@ permissions:
 env:
   SYFT_VERSION: "1.18.1"
   SYFT_SHA256: 066c251652221e4d44fcc4d115ce3df33a91769da38c830a8533199db2f65aab
-  GRYPE_VERSION: "0.87.0"
-  GRYPE_SHA256: be710d15f5477e5c77ce03d14e480263415d7ab135e04b8483663f688823087d
+  GRYPE_VERSION: "0.118.0"
+  GRYPE_SHA256: 1d444c5e7360471815f7158f71935fcecc68a3c417d85c7344f770854300bba2
+  GRYPE_DB_VALIDATE_AGE: "true"
+  GRYPE_DB_MAX_ALLOWED_BUILT_AGE: "120h"
   INFERENCE_IMAGE: ghcr.io/artpromedia/aivo-ali-inference
   BASE_REPOSITORY: vllm/vllm-openai
   # Floor below which the ADR 0024 pool models cannot load (ml/runtime/vllm_config.py).

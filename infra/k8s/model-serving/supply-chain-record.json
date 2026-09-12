@@ -62,6 +62,28 @@
         "identity": "keyless (Fulcio) — GitHub Actions OIDC, repo artpromedia/AIVO-LEARNING-ENTERPRISE-READY, run 34667128859; verified in-run"
       }
     },
+    "securityReview": {
+      "status": "HOLD",
+      "reviewedAt": "2026-09-12T11:55:26Z",
+      "method": "Operator-side rescan of the original attested CycloneDX SBOM; not a new signed image attestation",
+      "imageDigest": "sha256:dcda4f3ad0cbd4d7a6e39cf9af819a870b742cdeeaff4c0ec525d42b866f42c6",
+      "sbomDigest": "sha256:7d0cbd45578e5792e5918cfda203096227d6b13e9c8b93237f828991acccbfc9",
+      "scanDigest": "sha256:bb1c443685348351b28c27a29a4e12a929e1b840e7931708cd6ae87106535b2d",
+      "scanner": "grype",
+      "scannerVersion": "0.118.0",
+      "databaseBuilt": "2026-09-12T06:27:25Z",
+      "observed": {
+        "critical": 0,
+        "high": 36,
+        "medium": 1413,
+        "low": 207,
+        "negligible": 19
+      },
+      "scannerIgnoredCritical": 5,
+      "scannerIgnoredCriticalReason": "Grype default exact-indirect-match rule for linux-libc-dev kernel-header matches; no operator suppression added",
+      "evidenceLocation": "operator-private: inference-scan-review-34667128859/inference-scan.grype-0.118.0.json",
+      "note": "The original signed-build scan used Grype 0.87.0 with a database built 2026-03-09; its 16 High entries remain historical evidence, not current clearance. The fresh scan's 36 unsuppressed High entries require remediation or evidence-backed review. GnuPG and OpenSSL have Ubuntu fixes; additional Go findings originate in Mooncake's libetcd_wrapper.so. Python findings must be checked against Ubuntu backports rather than upstream version numbers alone. No deployment approval or risk acceptance is recorded here."
+    },
     "runtimePosture": {
       "nonRoot": true,
       "runAsUser": 10001,
