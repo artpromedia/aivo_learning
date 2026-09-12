@@ -113,9 +113,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - name: Free runner disk (the vLLM CUDA image and its SBOM unpack need ~40GB)
+      - name: Free runner disk (the vLLM CUDA image and its SBOM unpack need ~40GB; no separate /mnt disk on this runner class)
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache \
+            /usr/share/swift /usr/lib/jvm /usr/share/miniconda /usr/local/share/powershell /usr/local/julia* \
+            /usr/local/lib/node_modules /usr/local/share/chromium /usr/local/share/boost
+          docker system prune -af || true
           df -h /
       - name: Registry login
         env:
@@ -145,10 +148,12 @@ jobs:
         env:
           IMAGE_REF: ${{ steps.build.outputs.ref }}
         run: |
+          set -o pipefail
           docker run --rm -i --pull always --network none \
             -e MIN_VLLM_VERSION="${MIN_VLLM_VERSION}" \
             --entrypoint python3 "${IMAGE_REF}" - <<'PY' | tee "$RUNNER_TEMP/runtime-floor.json"
           import importlib.metadata as md, json, os, re, sys
+          from pathlib import Path
           def ver(name):
               try:
                   return md.version(name)
@@ -167,36 +172,39 @@ jobs:
           missing = sorted(need - archs)
           if missing:
               problems.append("architectures-missing:" + ",".join(missing))
-          # the hardened argv (ml/runtime/vllm_config.py) must parse on THIS release
-          from vllm.utils.argparse_utils import FlexibleArgumentParser
-          from vllm.engine.arg_utils import AsyncEngineArgs
-          parser = AsyncEngineArgs.add_cli_args(FlexibleArgumentParser())
-          try:
-              ns = parser.parse_args(["--model", "/models/x", "--no-enable-log-requests",
-                                      "--limit-mm-per-prompt.image=4", "--generation-config", "vllm",
-                                      "--reasoning-parser", "qwen3", "--quantization", "fp8"])
-              if getattr(ns, "enable_log_requests", None) is not False:
-                  problems.append("enable_log_requests-not-false")
-              if (ns.limit_mm_per_prompt or {}).get("image") != 4:
-                  problems.append(f"limit_mm_per_prompt-not-parsed:{ns.limit_mm_per_prompt!r}")
-          except SystemExit as exc:
-              problems.append(f"hardened-argv-rejected:{exc.code}")
+          # The hardened argv (ml/runtime/vllm_config.py) is checked STATICALLY
+          # against the installed source: building vLLM's parser instantiates
+          # DeviceConfig, which refuses on a host without an accelerator.
+          import vllm
+          root = Path(vllm.__file__).parent
+          arg_utils = (root / "engine" / "arg_utils.py").read_text(encoding="utf-8")
+          reasoning = (root / "reasoning" / "__init__.py").read_text(encoding="utf-8")
+          if '"--enable-log-requests"' not in arg_utils or "BooleanOptionalAction" not in arg_utils:
+              problems.append("enable-log-requests-not-boolean-optional")
+          if "disable-log-requests" in arg_utils:
+              problems.append("disable-log-requests-still-present: the repo dropped this spelling")
+          if '"--limit-mm-per-prompt"' not in arg_utils:
+              problems.append("limit-mm-per-prompt-flag-missing")
+          if '"--reasoning-parser"' not in arg_utils or 'name="qwen3"' not in reasoning:
+              problems.append("qwen3-reasoning-parser-missing")
           record = {
               "kind": "inference-image-runtime-floor",
               "vllm": vllm_v, "transformers": ver("transformers"), "torch": ver("torch"),
               "safetensors": ver("safetensors"), "numpy": ver("numpy"),
               "minVllmVersion": floor, "requiredArchitectures": sorted(need),
+              "argvCheck": "static (installed vllm source)",
               "status": "FAIL" if problems else "PASS", "problems": problems,
           }
           json.dump(record, sys.stdout, indent=2, sort_keys=True); print()
           sys.exit(1 if problems else 0)
           PY
-      - name: Reclaim build cache before SBOM (image is pushed; local cache no longer needed)
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get('status')=='PASS' else 1)" "$RUNNER_TEMP/runtime-floor.json"
+      - name: Reclaim the pulled image before SBOM (it is in the registry; the daemon copy is ~25GB)
         run: |
           docker buildx prune -af || true
           docker system prune -af || true
           sudo mkdir -p /mnt/scan-tmp && sudo chmod 1777 /mnt/scan-tmp
-          df -h / /mnt
+          df -h /
       - name: Install syft + grype (release tarballs, sha256-verified; no remote script execution)
         run: |
           set -euo pipefail
@@ -213,21 +221,23 @@ jobs:
           install_tool syft "${SYFT_VERSION}" "${SYFT_SHA256}"
           install_tool grype "${GRYPE_VERSION}" "${GRYPE_SHA256}"
           syft version && grype version
-      - name: SBOM (CycloneDX) against the immutable digest
+      - name: SBOM (CycloneDX) against the immutable digest, read from the registry (no docker save)
         env:
           IMAGE_REF: ${{ steps.build.outputs.ref }}
           TMPDIR: /mnt/scan-tmp
         run: |
-          syft "${IMAGE_REF}" -o cyclonedx-json > "$RUNNER_TEMP/inference-sbom.cdx.json"
+          # registry source: compressed layers cached in TMPDIR and unpacked once —
+          # the docker source would pull AND `docker save` (2x the uncompressed size).
+          syft "registry:${IMAGE_REF}" --platform linux/amd64 -o cyclonedx-json > "$RUNNER_TEMP/inference-sbom.cdx.json"
           rm -rf /mnt/scan-tmp/* || true
           sha256sum "$RUNNER_TEMP/inference-sbom.cdx.json"
-      - name: Vulnerability scan (grype; fail on critical)
+          jq -r '"components: " + (.components | length | tostring)' "$RUNNER_TEMP/inference-sbom.cdx.json"
+      - name: Vulnerability scan (grype over the SBOM; fail on critical)
         env:
-          IMAGE_REF: ${{ steps.build.outputs.ref }}
           TMPDIR: /mnt/scan-tmp
         run: |
           status=0
-          grype "${IMAGE_REF}" --fail-on critical -o json > "$RUNNER_TEMP/inference-scan.json" || status=$?
+          grype "sbom:$RUNNER_TEMP/inference-sbom.cdx.json" --fail-on critical -o json > "$RUNNER_TEMP/inference-scan.json" || status=$?
           sha256sum "$RUNNER_TEMP/inference-scan.json"
           jq -r '[.matches[] | select(.vulnerability.severity=="Critical")] | ("criticals: " + (length|tostring)), (.[] | "\(.vulnerability.id)  \(.artifact.name)@\(.artifact.version)  fix:\(.vulnerability.fix.versions // [] | join(",") | if .=="" then "none" else . end)")' \
             "$RUNNER_TEMP/inference-scan.json" | sort -u
