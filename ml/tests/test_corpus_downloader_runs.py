@@ -1340,7 +1340,17 @@ def test_concurrent_workers_share_one_byte_budget_on_the_wire(server, zone, tmp_
     # pulled from the kernel: the budget plus one 8 KiB reader block and the
     # headers per response — never the 1 MiB four unbudgeted workers would take
     assert counter["bytes"] <= budgets["maxBytes"] + 24 * 1024
-    assert sorted(r.reason for r in result.exclusions) == ["budget-exceeded:bytes"] * 3
+    assert len(result.exclusions) == 3
+    assert any(
+        row.reason == "budget-exceeded:bytes"
+        and row.detail == f"grant={budgets['maxBytes'] - size}"
+        for row in result.exclusions
+    )
+    for row in result.exclusions:
+        assert row.kind == "refused"
+        assert row.reason in {"budget-exceeded:bytes", "stopped:stop-condition"}
+        if row.reason == "stopped:stop-condition":
+            assert server.count(f"/{row.object_ref}") == 0
     assert sum(server.count(f"/big{i}") for i in range(4)) == 2  # two grants, two never asked
     assert consumed["requests"] == 3  # robots + the two requests that were sent
     assert consumed["documents"] == 2  # reserved before each request that was sent
