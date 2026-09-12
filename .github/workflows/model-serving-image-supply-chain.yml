@@ -213,6 +213,16 @@ jobs:
         run: |
           docker system prune -af || true
           sudo mkdir -p /mnt/scan-tmp && sudo chmod 1777 /mnt/scan-tmp
+          # 16GB swapfile: runs 7 and 8 proved GOMEMLIMIT is only a soft cap —
+          # grype's live heap on the 15k-component SBOM OOMed the 7GB VM itself
+          # (the runner service got the kernel's shutdown, killing the job with
+          # "The operation was canceled"). Disk has ~50GB free here.
+          sudo fallocate -l 16G /swapfile-scan
+          sudo chmod 600 /swapfile-scan
+          sudo mkswap /swapfile-scan
+          sudo swapon /swapfile-scan
+          swapon --show
+          free -m
           df -h /
       - name: Install syft + grype (release tarballs, sha256-verified; no remote script execution)
         run: |
@@ -268,12 +278,12 @@ jobs:
           sha256sum "$RUNNER_TEMP/inference-sbom.cdx.json"
           jq -r '"components: " + (.components | length | tostring)' "$RUNNER_TEMP/inference-sbom.cdx.json"
       - name: Vulnerability scan (grype over the SBOM; fail on critical)
-        timeout-minutes: 20
+        timeout-minutes: 30
         env:
           TMPDIR: /mnt/scan-tmp
-          # Unbounded, grype (DB v6 + 15k-component SBOM) OOMed the 7GB runner VM
-          # itself in run 7 ("runner has received a shutdown signal").
-          GOMEMLIMIT: 4GiB
+          # With the swapfile in place the limit can sit above physical RAM;
+          # 4GiB only produced GC pressure while the live heap kept growing.
+          GOMEMLIMIT: 8GiB
           GOMAXPROCS: "2"
         run: |
           status=0
