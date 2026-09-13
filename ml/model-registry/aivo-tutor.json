@@ -52,16 +52,16 @@
     "upstreamDeclared": "apache-2.0",
     "licenseFileMatchesCanonicalApache2": true,
     "copyrightLine": "Copyright 2026 Alibaba Cloud",
-    "reviewed": false,
-    "licenseTextDigest": null,
-    "note": "An upstream declaration approves nothing; `reviewed` flips only when the legal rung of the ladder is signed for the serving variant."
+    "reviewed": true,
+    "licenseTextDigest": "sha256:e9fae279b4ed4ba862213b8648c5813868e81a9907e857c866776691ed1ca660",
+    "note": "Legal rung signed 2026-09-13 for BOTH variants (fp8 serving candidate and bf16 parity reference); licenseTextDigest is the serving snapshot's frozen LICENSE digest (snap-96d162d6e5fee7b0). `reviewed` is validated against the signed ladders, never asserted on its own."
   },
   "provenance": {
     "registryRecords": [
       "ml/acquisition-candidates/qwen3.5-35b-a3b-fp8.json",
       "ml/acquisition-candidates/qwen3.5-35b-a3b.json"
     ],
-    "approvalLadder": "ml/approvals/qwen3.5-35b-a3b-fp8/ (absent: nothing signed)",
+    "approvalLadder": "ml/approvals/qwen3.5-35b-a3b-fp8/ and ml/approvals/qwen3.5-35b-a3b/ (security + legal rungs signed 2026-09-13 by two distinct reviewers on both; educational rung needs the FP8-vs-bf16 parity evidence, release rung pending)",
     "resolvedAt": "2026-09-08"
   },
   "servingVariant": "fp8",
@@ -79,7 +79,7 @@
       "weightsDigest": null,
       "artifactDigest": null,
       "servingRole": "production-serving-candidate",
-      "readinessStatus": "metadata_unverified",
+      "readinessStatus": "license_reviewed",
       "recheckEvidence": "docs/aivo-model-program/evidence/cc-38/upstream-recheck/qwen3.5-35b-a3b-fp8.recheck.json"
     },
     {
@@ -95,7 +95,7 @@
       "weightsDigest": null,
       "artifactDigest": null,
       "servingRole": "parity-reference",
-      "readinessStatus": "metadata_unverified",
+      "readinessStatus": "license_reviewed",
       "recheckEvidence": "docs/aivo-model-program/evidence/cc-38/upstream-recheck/qwen3.5-35b-a3b.recheck.json"
     }
   ],
@@ -117,7 +117,7 @@
     "production"
   ],
   "healthStatus": "unknown",
-  "readinessStatus": "metadata_unverified",
+  "readinessStatus": "license_reviewed",
   "evaluation": {
     "safetySuiteVersion": "edu-eval/1.0.0",
     "safetyScorecardId": null,

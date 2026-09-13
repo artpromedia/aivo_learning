@@ -242,19 +242,19 @@
       "default-tutoring": {
         "modelId": "aivo-tutor",
         "upstream": "Qwen/Qwen3.5-35B-A3B (official FP8 checkpoint)",
-        "readiness": "metadata_unverified"
+        "readiness": "license_reviewed"
       },
       "advanced-reasoning": {
         "modelId": "aivo-reasoner",
         "upstream": "Qwen/Qwen3.8-27B (bf16)",
-        "readiness": "metadata_unverified"
+        "readiness": "license_reviewed"
       }
     },
     "featureFlag": "AIVO_FEATURE_DUAL_MODEL_ROUTING (default false); rollout AIVO_DUAL_MODEL_ROLLOUT_STAGE=disabled; kill switch AIVO_KILL_DUAL_MODEL_ROUTING",
     "servesLearnerTraffic": false,
     "remainingHumanGovernance": [
-      "acquire both serving snapshots (FP8 35B-A3B, bf16 27B) and their parity references",
-      "four distinct reviewers sign each acquisition ladder to approved_for_adaptation",
+      "security + legal rungs SIGNED 2026-09-13 (two distinct reviewers) on all three acquired snapshots: FP8 35B-A3B, bf16 27B, and the bf16 35B-A3B parity reference — all license_reviewed",
+      "educational + release rungs to approved_for_adaptation (two more distinct reviewers; educational needs on-GPU baseline evidence)",
       "bf16/FP8 parity evidence on edu-eval/1.0.0 for the default pool before any traffic stage",
       "verified real-data scorecards + rollback targets for aivo-tutor / aivo-reasoner bindings",
       "pin image / snapshot / manifest digests into the pool ConfigMaps and RunPod templates"
