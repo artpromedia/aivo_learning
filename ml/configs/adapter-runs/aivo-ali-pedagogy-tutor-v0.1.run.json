@@ -9,7 +9,7 @@
   "qloraConfig": "ml/configs/sft/aivo-ali-pedagogy-tutor-v0.1.json",
   "campaignId": "aivo-ali-pedagogy-tutor-v0.1-c01",
   "status": "HOLD",
-  "statusReason": "Rebound 2026-09-12 from the retired primary hf:Qwen/Qwen2.5-7B-Instruct (now the rollback model only) to the aivo-tutor pool base. SFT dataset released (CC-28 aivo-educore-sft-distill/0.2.2) and the base snapshot snap-96d162d6e5fee7b0 is V2-signed and pinned; REMAINING (human/other missions): four distinct signed rungs on ml/approvals/qwen3.5-35b-a3b-fp8/ to approved_for_adaptation with the APPROVED_BASE_MODELS entry in that same commit; CC-02 re-qualification on the rebuilt signed training image 6bff3c84 (adaptation floor PASS; 27 inherited HIGH scan findings under security HOLD); hyperparametersDigest recorded by train_qlora.py --preflight-out on the qualified Pod once the snapshot is approved (the digest covers baseApprovalState); codeSha of the commit extracted on the Pod; signed release-authority document over hyperparametersDigest.",
+  "statusReason": "Rebound 2026-09-12 from the retired primary hf:Qwen/Qwen2.5-7B-Instruct (now the rollback model only) to the aivo-tutor pool base. SFT dataset released (CC-28 aivo-educore-sft-distill/0.2.2) and the base snapshot snap-96d162d6e5fee7b0 is V2-signed and pinned; REMAINING (human/other missions): four distinct signed rungs on ml/approvals/qwen3.5-35b-a3b-fp8/ to approved_for_adaptation with the APPROVED_BASE_MODELS entry in that same commit; CC-02 re-qualification on the rebuilt signed training image 1b69c7af (adaptation floor PASS; scan 0 Critical / 0 High); hyperparametersDigest recorded by train_qlora.py --preflight-out on the qualified Pod once the snapshot is approved (the digest covers baseApprovalState); codeSha of the commit extracted on the Pod; signed release-authority document over hyperparametersDigest.",
   "adapterPolicy": {
     "scope": "shared-family-level",
     "perEntityDimensionsAllowed": false,
@@ -52,19 +52,19 @@
       "resolvedBy": "the commit extracted on the Pod: git rev-parse HEAD on a checkout, or the REVISION file the runpod-repository-upload workflow embeds in the archive (aivo_ml.acquisition.service.acquiring_build_sha); filled with the exact commit of the tree the run executes from"
     },
     "containerDigest": {
-      "value": "sha256:6bff3c846b90b90d11bde6e53844c5a8dd062e419f5f1a1ed1adcdf26f68f476",
+      "value": "sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
       "status": "PASS",
-      "resolvedBy": "ghcr.io/artpromedia/aivo-ali-training — infra/k8s/model-serving/supply-chain-record.json trainingImage (signed build, run 34736546141, source e94ccdad); adaptation floor verified inside the image (transformers 5.17.0 registers qwen3_5_moe); preflight re-verifies AIVO_RUNTIME_IMAGE_DIGEST inside the container. Security HOLD: 27 inherited HIGH findings recorded in trainingImage.securityReview"
+      "resolvedBy": "ghcr.io/artpromedia/aivo-ali-training — infra/k8s/model-serving/supply-chain-record.json trainingImage (signed build, run 34761051111, source a5ad0a0a); adaptation floor verified inside the image (transformers 5.17.0 registers qwen3_5_moe); scan 0 Critical / 0 High; preflight re-verifies AIVO_RUNTIME_IMAGE_DIGEST inside the container"
     },
     "cudaVersion": {
       "value": "12.8",
       "status": "PASS",
-      "resolvedBy": "torch.version.cuda inside the pinned training image: measured on the qualified Pod 2026-09-11 (85d42ec0) and re-confirmed by the adaptation-floor step inside 6bff3c84 (torch 2.8.0+cu128, same reviewed base 417bd75d); re-verified by preflight runtime-stack on every run"
+      "resolvedBy": "torch.version.cuda inside the pinned training image: measured on the qualified Pod 2026-09-11 (85d42ec0) and re-confirmed by the adaptation-floor step inside 1b69c7af (run 34761051111) (torch 2.8.0+cu128, same reviewed base 417bd75d); re-verified by preflight runtime-stack on every run"
     },
     "torchVersion": {
       "value": "2.8.0+cu128",
       "status": "PASS",
-      "resolvedBy": "torch.__version__ inside the pinned training image: measured on the qualified Pod 2026-09-11 (85d42ec0) and re-confirmed by the adaptation-floor step inside 6bff3c84 (torch 2.8.0+cu128, same reviewed base 417bd75d); re-verified by preflight runtime-stack on every run"
+      "resolvedBy": "torch.__version__ inside the pinned training image: measured on the qualified Pod 2026-09-11 (85d42ec0) and re-confirmed by the adaptation-floor step inside 1b69c7af (run 34761051111) (torch 2.8.0+cu128, same reviewed base 417bd75d); re-verified by preflight runtime-stack on every run"
     },
     "dependencies": {
       "value": {
@@ -77,7 +77,7 @@
         "numpy": "2.2.6"
       },
       "status": "PASS",
-      "resolvedBy": "ml/requirements-adaptation.txt (exact pins); the adaptation-floor step of run 34736546141 proved exactly these versions are installed inside 6bff3c84 and that qwen3_5_moe registers; preflight cross-checks installed versions on every run"
+      "resolvedBy": "ml/requirements-adaptation.txt (exact pins); the adaptation-floor step of run 34761051111 proved exactly these versions are installed inside 1b69c7af and that qwen3_5_moe registers; preflight cross-checks installed versions on every run"
     },
     "seed": {
       "value": 20260828,

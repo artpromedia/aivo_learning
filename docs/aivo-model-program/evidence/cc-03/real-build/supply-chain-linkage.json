@@ -20,18 +20,18 @@
   "adaptationFloorDigest": "sha256:2408673026d1eb01e860cc110fe6e4f66edffe90ee2253ce262edcbbe352d5ea",
   "baseImageDigest": "sha256:417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385",
   "dockerfile": "docker/Dockerfile.ali-training",
-  "image": "ghcr.io/artpromedia/aivo-ali-training@sha256:6bff3c846b90b90d11bde6e53844c5a8dd062e419f5f1a1ed1adcdf26f68f476",
-  "imageDigest": "sha256:6bff3c846b90b90d11bde6e53844c5a8dd062e419f5f1a1ed1adcdf26f68f476",
+  "image": "ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
+  "imageDigest": "sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
   "kind": "training-image-supply-chain-linkage",
-  "provenancePredicateDigest": "sha256:63c956cecd15bbf9860c06b897d52a4a77e7181723bf77be91e7d779bd693385",
+  "provenancePredicateDigest": "sha256:4321560eef0ca99693362f5baf030418c44f4b7465e9d64c867b456f238bce52",
   "recordInto": "infra/k8s/model-serving/supply-chain-record.json trainingImage.*, the two training deployment templates' imageDigest and the adapter run-config containerDigest pins",
-  "sbomDigest": "sha256:9a1c4513146b949006704ac696d3d9d79073ee097ac0e4acf6cc1d428d455037",
+  "sbomDigest": "sha256:d1974155229922b34864684d2ff7a8a368b33abc66eb32ac0752cb6c9ba2876d",
   "scanner": {
     "grype": "0.118.0",
     "grypeDbMaxAge": "120h",
     "syft": "1.51.1"
   },
   "signature": "cosign keyless (Fulcio) \u2014 verified in this run",
-  "sourceCommit": "e94ccdadf2cc2b22bf37ab4c1425608d065a98a3",
-  "vulnerabilityScanDigest": "sha256:f5ba7c459bc3810576aeee59d5fb71fcfbb08f19546d16bf9afecd365cf3abfc"
+  "sourceCommit": "a5ad0a0a529c1b750c20f035ff0b6e321f7c1014",
+  "vulnerabilityScanDigest": "sha256:551524631d9856ac66e706fb92bd8d950960682cde5714ad898cf45de16f702b"
 }

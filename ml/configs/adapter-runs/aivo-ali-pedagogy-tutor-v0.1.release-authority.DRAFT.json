@@ -14,8 +14,8 @@
   "bindings": {
     "baseSnapshot": "snap-96d162d6e5fee7b0 (hf:Qwen/Qwen3.5-35B-A3B-FP8, revision 9d1823d2dee688a6b25e77009dc727688c44936e, weights sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08) — PENDING: ml/approvals/qwen3.5-35b-a3b-fp8/ rungs 01-04 are unsigned drafts; must be approved_for_adaptation by four distinct reviewers before signing",
     "datasetRelease": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2 (CC-28, releaseManifestDigest sha256:49f4cfd8f63696b51a5e32686a5b0fa0e00497bd4d38e2ea5e701024fa53f9f0, legal_rights + educational_data approved)",
-    "trainingImage": "ghcr.io/artpromedia/aivo-ali-training@sha256:6bff3c846b90b90d11bde6e53844c5a8dd062e419f5f1a1ed1adcdf26f68f476 (CC-03 signed build, run 34736546141; adaptation floor PASS for qwen3_5_moe; 27 inherited HIGH scan findings under security HOLD — remediate or review before CC-02 PASS)",
-    "podQualification": "PENDING — CC-02 evidence bundle from run_pod_qualification.sh on a training Pod running 6bff3c84 must be PASS before signing"
+    "trainingImage": "ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c (CC-03 signed build, run 34761051111; adaptation floor PASS for qwen3_5_moe; scan 0 Critical / 0 High)",
+    "podQualification": "PENDING — CC-02 evidence bundle from run_pod_qualification.sh on a training Pod running 1b69c7af must be PASS before signing"
   },
   "rationale": "APPROVER-OWNS-THIS-TEXT: authority is granted for the bounded experiment and matrix above, over exactly the frozen config digest, on the qualified Pod, and nothing else.",
   "signature": null
