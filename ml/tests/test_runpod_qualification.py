@@ -1834,9 +1834,9 @@ def test_supply_chain_record_is_honest_about_the_training_image():
     )
     training = record["trainingImage"]
     assert training["dockerfile"] == "docker/Dockerfile.ali-training"
-    # the REAL signed build (run 34736546141, adaptation floor PASS): digest pinned, attestations bound
+    # the REAL signed build (run 34761051111, adaptation floor PASS, 0 High): digest pinned, attestations bound
     assert training["imageDigest"] == (
-        "sha256:6bff3c846b90b90d11bde6e53844c5a8dd062e419f5f1a1ed1adcdf26f68f476"
+        "sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c"
     )
     assert training["sourceCommit"] and training["buildTimestamp"]
     # The base is the REVIEWED digest — the same value the committed
