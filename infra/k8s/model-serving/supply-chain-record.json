@@ -183,7 +183,7 @@
     "torchTraining": "from the pinned training base image digest (CUDA-matched)",
     "safetensors": "0.8.0 (inference image, measured); training image per its own base",
     "numpy": "2.2.6 (inference image, measured)",
-    "adaptationRequirements": "ml/requirements-adaptation.txt (transformers 4.57.1, peft 0.15.2, accelerate 1.7.0, bitsandbytes 0.45.5, datasets 3.6.0)",
+    "adaptationRequirements": "ml/requirements-adaptation.txt (transformers 5.17.0, peft 0.20.0, accelerate 1.15.0, bitsandbytes 0.50.2, datasets 5.0.1, safetensors 0.8.0; bumped 2026-09-12 because the signed 85d42ec0 build's transformers 4.57.1 does not register qwen3_5 / qwen3_5_moe — the recorded trainingImage predates this bump and must be rebuilt before any ADR 0024 adaptation)",
     "transformersServing": "5.16.1 measured inside image.imageDigest, run 34728283796; compatibility with model execution remains subject to GPU qualification"
   },
   "attestations": {

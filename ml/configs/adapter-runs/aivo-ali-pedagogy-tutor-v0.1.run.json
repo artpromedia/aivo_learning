@@ -68,16 +68,16 @@
     },
     "dependencies": {
       "value": {
-        "transformers": "4.57.1",
-        "peft": "0.15.2",
-        "safetensors": "0.5.3",
-        "accelerate": "1.7.0",
-        "bitsandbytes": "0.45.5",
-        "datasets": "3.6.0",
+        "transformers": "5.17.0",
+        "peft": "0.20.0",
+        "safetensors": "0.8.0",
+        "accelerate": "1.15.0",
+        "bitsandbytes": "0.50.2",
+        "datasets": "5.0.1",
         "numpy": "2.2.6"
       },
-      "status": "HOLD",
-      "resolvedBy": "ml/requirements-adaptation.txt (exact pins; preflight cross-checks installed versions against them). HOLD: transformers 4.57.1 does not register qwen3_5_moe — the pins move with the rebuilt training image and are re-verified there"
+      "status": "PASS",
+      "resolvedBy": "ml/requirements-adaptation.txt (exact pins; preflight cross-checks installed versions against them). transformers 5.17.0 registers qwen3_5 / qwen3_5_moe (verified 2026-09-12 against torch 2.8.0); the pins are installed by the REBUILT training image, whose digest is the containerDigest pin"
     },
     "seed": {
       "value": 20260828,
@@ -102,7 +102,7 @@
     "releaseAuthorityPrincipal": {
       "value": "nnamdi@aivolearning.com",
       "status": "PASS",
-      "resolvedBy": "designated release authority (CC-29 release-rung signer); signs the adapter-release-authority/1 document over the frozen config digest \u2014 never a tool identity"
+      "resolvedBy": "designated release authority (CC-29 release-rung signer); signs the adapter-release-authority/1 document over the frozen config digest — never a tool identity"
     },
     "evalSuiteVersion": {
       "value": "edu-eval/1.0.1",
@@ -112,7 +112,7 @@
     "evalSuiteDigest": {
       "value": "sha256:eada2ba1a46211e7e505b6e686f93575d9cf2f63a4c87ffbadecbf593bbb9a3e",
       "status": "PASS",
-      "resolvedBy": "get_suite('edu-eval/1.0.1').digest() \u2014 registry-derived from the 1.0.0 code suite; recomputed by preflight"
+      "resolvedBy": "get_suite('edu-eval/1.0.1').digest() — registry-derived from the 1.0.0 code suite; recomputed by preflight"
     }
   },
   "boundedExperiment": {

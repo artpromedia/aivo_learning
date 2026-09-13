@@ -6,12 +6,13 @@ so the serving layer can hot-load many students' adapters against one in-memory 
 Heavy ML imports are inside `run_training` so the module is importable (and the HTTP service starts)
 without torch present — handy for inspection and for running the API in a CPU container during dev.
 
-Hyperparameters are env-tunable; defaults are sane for a 1–3B base on a single 20 GB GPU.
+Hyperparameters are env-tunable; defaults are sane for a 1-3B base on a single 20 GB GPU.
 """
+
 from __future__ import annotations
 
-import os
 import logging
+import os
 
 log = logging.getLogger("aivo.lora.train")
 
@@ -24,13 +25,16 @@ BATCH = int(os.environ.get("LORA_BATCH", "1"))
 GRAD_ACCUM = int(os.environ.get("LORA_GRAD_ACCUM", "8"))
 MAX_LEN = int(os.environ.get("LORA_MAX_LEN", "1024"))
 # Comma-separated; defaults cover Llama/Mistral/Phi attention+MLP projections.
-TARGET_MODULES = os.environ.get("LORA_TARGET_MODULES", "q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj").split(",")
+TARGET_MODULES = os.environ.get(
+    "LORA_TARGET_MODULES", "q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj"
+).split(",")
 
 
 def run_training(dataset_path: str, base_model: str, output_dir: str) -> int:
     """Train a LoRA adapter and save it to ``output_dir``. Returns the number of examples used."""
     import torch
     from datasets import load_dataset
+    from peft import LoraConfig, get_peft_model
     from transformers import (
         AutoModelForCausalLM,
         AutoTokenizer,
@@ -38,7 +42,6 @@ def run_training(dataset_path: str, base_model: str, output_dir: str) -> int:
         Trainer,
         TrainingArguments,
     )
-    from peft import LoraConfig, get_peft_model
 
     os.makedirs(output_dir, exist_ok=True)
     tokenizer = AutoTokenizer.from_pretrained(base_model, use_fast=True)
