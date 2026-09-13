@@ -28,6 +28,7 @@ from aivo_ml.model_registry import (
     READINESS_STATES,
     REGISTRY_SCHEMA_VERSION,
     THINKING_MODES,
+    derive_readiness,
     derive_record_readiness,
     load_model_registry,
     registry_dir,
@@ -128,11 +129,17 @@ def test_committed_records_are_pinned_and_serve_distinct_pools(candidates):
 
 def test_committed_records_assert_nothing_a_human_has_not_signed(candidates):
     """Readiness, license review, deployment environments, health and
-    activation are all derived or absent: the registry never approves."""
+    activation are all derived or absent: the registry never approves. A
+    record may assert exactly the readiness its SERVING variant's signed
+    ladder derives — aivo-reasoner reached license_reviewed on 2026-09-13
+    (two distinct human rungs) — and nothing beyond it."""
     records, _ = load_model_registry(REGISTRY)
     for model_id, record in records.items():
-        assert record["readinessStatus"] == "metadata_unverified", model_id
-        assert derive_record_readiness(record, candidates, APPROVALS) == "metadata_unverified"
+        derived = derive_record_readiness(record, candidates, APPROVALS)
+        assert record["readinessStatus"] == derived, model_id
+        assert READINESS_STATES.index(derived) <= READINESS_STATES.index("license_reviewed")
+        # legal review is asserted only when EVERY variant's ladder carries a
+        # signed legal rung; the parity-reference variants are unsigned
         assert record["license"]["reviewed"] is False
         assert record["approvedDeploymentEnvironments"] == []
         assert record["healthStatus"] == FILE_HEALTH_STATUS == "unknown"
@@ -141,10 +148,14 @@ def test_committed_records_assert_nothing_a_human_has_not_signed(candidates):
         assert record["evaluation"]["safetyScorecardId"] is None
         assert record["evaluation"]["curriculumScorecardId"] is None
         for variant in record["variants"]:
-            assert variant["readinessStatus"] == "metadata_unverified"
+            assert variant["readinessStatus"] == derive_readiness(
+                variant["candidateSlug"], candidates, APPROVALS
+            ), (model_id, variant["candidateSlug"])
             # the evidence a reviewer reads is committed under the CC-38 folder
             evidence = ML_ROOT.parent / variant["recheckEvidence"]
             assert evidence.exists(), variant["recheckEvidence"]
+    assert records["aivo-reasoner"]["readinessStatus"] == "license_reviewed"
+    assert records["aivo-tutor"]["readinessStatus"] == "metadata_unverified"
 
 
 def test_capability_split_matches_the_routing_policy():

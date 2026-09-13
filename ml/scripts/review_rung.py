@@ -10,8 +10,9 @@ prints the claim, asks for 'sign') and acquire_base_model.py approve
 snapshot). Every refusal those tools make still applies.
 
 Usage:
-  # each reviewer, in their own shell, with their key exported:
-  python ml/scripts/review_rung.py --slug qwen2.5-7b-instruct
+  # each reviewer, in their own shell, with the ACTIVE key exported
+  # (AIVO_TRAINING_RECEIPT_KEY_V2 today; V1 is retired):
+  python ml/scripts/review_rung.py --slug qwen3.8-27b
   # optional: --reviewer you@example.com   (otherwise prompted)
   #           --editor "code --wait"       (otherwise notepad / $EDITOR)
 """
@@ -137,10 +138,14 @@ def main(argv: list[str] | None = None) -> int:
                 "the rationale must be the reviewer's own verified judgment."
             )
 
-        if not os.environ.get("AIVO_TRAINING_RECEIPT_KEY_V1"):
+        # sign_approval.py signs with the highest AIVO_TRAINING_RECEIPT_KEY_V<N>
+        # present (V1 is retired); refuse early with a clear message if none is set
+        if not any(
+            k.startswith("AIVO_TRAINING_RECEIPT_KEY_V") and v for k, v in os.environ.items()
+        ):
             return fail(
-                "AIVO_TRAINING_RECEIPT_KEY_V1 is not set in THIS shell. Export it "
-                "(from Vault) and re-run — the edited draft is saved, nothing is lost."
+                "no AIVO_TRAINING_RECEIPT_KEY_V<N> is set in THIS shell. Export the active "
+                "key (from Vault) and re-run — the edited draft is saved, nothing is lost."
             )
         proc = subprocess.run(  # noqa: S603 — fixed argv over repo-local scripts, no shell
             [
@@ -177,8 +182,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"\nrung applied — snapshot is now {new_state!r}.")
     print("NEXT: commit both files, then clear your key:")
     print(f"  git add {record_path} {snapshot_path}")
-    print('  git commit -m "chore(ml): sign <rung> rung for qwen2.5-7b-instruct"')
-    print("  Remove-Item Env:AIVO_TRAINING_RECEIPT_KEY_V1   (PowerShell)")
+    print(f'  git commit -m "chore(ml): sign {record["reviewKind"]} rung for {args.slug}"')
+    print(
+        "  unset AIVO_TRAINING_RECEIPT_KEY_V2   (bash)  /  Remove-Item Env:AIVO_TRAINING_RECEIPT_KEY_V2   (PowerShell)"
+    )
     return 0
 
 

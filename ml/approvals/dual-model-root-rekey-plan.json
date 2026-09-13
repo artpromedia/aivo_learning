@@ -1,0 +1,24 @@
+{
+  "$comment": "Same-version re-key of the three ADR 0024 snapshot ROOTS. Found 2026-09-13 while signing CC-29 rungs: every dual-model 00-snapshot.json carries a V2-labelled root signature from the 2026-09-09 acquisition that FAILS under the active V2 key, while the payloadSha256 in each block equals the digest of the committed document (proven against the acquisition run's own log /workspace/acquire3.log on the pod: the documents are byte-identical to what the tool emitted — nothing was edited). The acquisition pod therefore held a different V2 key VALUE than the custodian's active V2 (the receipt key was rotated 2026-09-09 and the pod kept the pre-rotation value; the same defect hit the operator egress-posture record, re-signed 2026-09-11). verify_ladder reports snapshot-document-signature:signature-mismatch and training_admission HOLDs every ladder until this is fixed. Only the three TOOL-signed roots are listed: the human rungs (01-security, 02-legal on qwen3.8-27b) were signed 2026-09-13 with the active key and verify. Run: `python3 ml/scripts/resign_governance.py --plan ml/approvals/dual-model-root-rekey-plan.json --archive-dir <outside-repo>` (dry run), then `--execute`.",
+  "kind": "governance-resign-plan/1",
+  "retireKeyVersion": 2,
+  "sameVersionRekey": true,
+  "reason": "The 2026-09-09 acquisition pod (es9bshgxytpcfh) signed the three snapshot roots with a pre-rotation V2 key VALUE; the custodian's active V2 differs, so the roots verify as signature-mismatch although payloads are proven unchanged (payloadSha256 matches; acquire3.log copies byte-identical). Re-sign the tool-signed roots with the active V2 value; human rungs are untouched.",
+  "documents": [
+    {
+      "path": "ml/approvals/qwen3.8-27b/00-snapshot.json",
+      "kind": "snapshot-root",
+      "$note": "signed 2026-09-09T22:57:28Z by the acquisition tool; approvals[] holds the two 2026-09-13 human rungs, which are not touched"
+    },
+    {
+      "path": "ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json",
+      "kind": "snapshot-root",
+      "$note": "signed 2026-09-09T22:37:28Z by the acquisition tool; approvals[] empty"
+    },
+    {
+      "path": "ml/approvals/qwen3.5-35b-a3b/00-snapshot.json",
+      "kind": "snapshot-root",
+      "$note": "signed 2026-09-09T23:22:39Z by the acquisition tool; approvals[] empty"
+    }
+  ]
+}

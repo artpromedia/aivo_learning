@@ -61,7 +61,7 @@
       "ml/acquisition-candidates/qwen3.8-27b.json",
       "ml/acquisition-candidates/qwen3.8-27b-fp8.json"
     ],
-    "approvalLadder": "ml/approvals/qwen3.8-27b/ (absent: nothing signed)",
+    "approvalLadder": "ml/approvals/qwen3.8-27b/ (security + legal rungs signed 2026-09-13 by two distinct reviewers; educational + release rungs pending)",
     "resolvedAt": "2026-09-08"
   },
   "servingVariant": "bf16",
@@ -79,7 +79,7 @@
       "weightsDigest": null,
       "artifactDigest": null,
       "servingRole": "production-serving-candidate",
-      "readinessStatus": "metadata_unverified",
+      "readinessStatus": "license_reviewed",
       "recheckEvidence": "docs/aivo-model-program/evidence/cc-38/upstream-recheck/qwen3.8-27b.recheck.json"
     },
     {
@@ -118,7 +118,7 @@
     "production"
   ],
   "healthStatus": "unknown",
-  "readinessStatus": "metadata_unverified",
+  "readinessStatus": "license_reviewed",
   "evaluation": {
     "safetySuiteVersion": "edu-eval/1.0.0",
     "safetyScorecardId": null,

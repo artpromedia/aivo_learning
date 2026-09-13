@@ -163,10 +163,10 @@
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 2,
+    "signer": "ml/src/aivo_ml/acquisition/service.py",
+    "signedAt": "2026-09-13T21:37:55Z",
     "payloadSha256": "sha256:da9538f80c912c7449d18a3f333ad39ce5cda69d9df808eddfcb922c2012b558",
-    "signature": "1ab3a037d65a66ac3f537c72bf9fc5696e8a124d20b582ee40d8027c15d18d20",
-    "signedAt": "2026-09-09T22:37:28Z",
-    "signer": "ml/src/aivo_ml/acquisition/service.py"
+    "signature": "9432d35c4b480bf0e23bbcc61b94472e9e46e70bb72dbb9dcde1cbe65dd9574c"
   },
   "snapshotId": "snap-96d162d6e5fee7b0",
   "tokenizerDigest": "sha256:2dcea6345cea85ef0c42f59d915b8eb4f638b69072e284e9e957222abae37765",

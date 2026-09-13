@@ -159,7 +159,9 @@ def test_resolved_config_binds_the_pool_base_and_its_digest_is_not_yet_pinnable(
     config, _ = train_qlora.build_config(args)
     assert config.architecture_family == family
     assert config.base_weights_digest == snapshot["weightsDigest"]
-    assert config.base_approval_state == "metadata_unverified"
+    # the ladder is climbing (rungs land one by one) but is not yet
+    # approved_for_adaptation, so the resolved config's digest is still moving
+    assert config.base_approval_state == snapshot["approvalState"] != "approved_for_adaptation"
     assert not any(i.startswith("unknown-architecture-family") for i in config.validate())
     run_config = json.loads(run_path.read_text())
     assert run_config["pins"]["hyperparametersDigest"]["value"] is None
