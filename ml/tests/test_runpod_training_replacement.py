@@ -84,7 +84,7 @@ def test_missing_stock_never_falls_back_to_another_datacenter():
 
 IMAGE = (
     "ghcr.io/artpromedia/aivo-ali-training@sha256:"
-    "85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d"
+    "6bff3c846b90b90d11bde6e53844c5a8dd062e419f5f1a1ed1adcdf26f68f476"
 )
 
 

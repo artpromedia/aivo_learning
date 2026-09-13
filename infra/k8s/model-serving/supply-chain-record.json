@@ -120,9 +120,32 @@
   "trainingImage": {
     "name": "ghcr.io/artpromedia/aivo-ali-training",
     "dockerfile": "docker/Dockerfile.ali-training",
-    "sourceCommit": "0f1ea9115b6f21d7afcaa281d38615294d5f82f5",
-    "imageDigest": "sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
-    "buildTimestamp": "2026-09-06",
+    "sourceCommit": "e94ccdadf2cc2b22bf37ab4c1425608d065a98a3",
+    "imageDigest": "sha256:6bff3c846b90b90d11bde6e53844c5a8dd062e419f5f1a1ed1adcdf26f68f476",
+    "buildTimestamp": "2026-09-13",
+    "supersedes": {
+      "imageDigest": "sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
+      "sourceCommit": "0f1ea9115b6f21d7afcaa281d38615294d5f82f5",
+      "run": "34043811687",
+      "reason": "transformers 4.57.1 does not register model_type qwen3_5 / qwen3_5_moe, so neither ADR 0024 base could be adapted on it"
+    },
+    "adaptationFloor": {
+      "status": "PASS",
+      "verifiedInsideImage": true,
+      "digest": "sha256:2408673026d1eb01e860cc110fe6e4f66edffe90ee2253ce262edcbbe352d5ea",
+      "torch": "2.8.0+cu128",
+      "installed": {
+        "transformers": "5.17.0",
+        "peft": "0.20.0",
+        "safetensors": "0.8.0",
+        "accelerate": "1.15.0",
+        "bitsandbytes": "0.50.2",
+        "datasets": "5.0.1",
+        "numpy": "2.2.6"
+      },
+      "registeredModelTypes": ["qwen2", "qwen3_5", "qwen3_5_moe"],
+      "note": "Import-time floor only (exact pins installed, model types and headed classes register on CPU inside the pushed image). Loading real weights and training on a GPU remain CC-02 qualification."
+    },
     "baseImage": {
       "ref": "pytorch/pytorch",
       "pinnedByDigest": true,
@@ -134,25 +157,57 @@
         "required": true,
         "format": "CycloneDX",
         "tool": "syft",
-        "digest": "sha256:e541150e27ea1360f77027386a166e96c17991c8ea8657df62d4d15cee296a79"
+        "digest": "sha256:9a1c4513146b949006704ac696d3d9d79073ee097ac0e4acf6cc1d428d455037"
       },
       "vulnerabilityScan": {
         "required": true,
         "tool": "grype-or-trivy",
-        "digest": "sha256:152b5ade0d43b8d81e31a7290aa2b0c3e8bdba7b6bd618e12fe8a750a59873d1",
+        "digest": "sha256:f5ba7c459bc3810576aeee59d5fb71fcfbb08f19546d16bf9afecd365cf3abfc",
         "maxSeverityAllowed": "HIGH-with-review",
         "failOn": "critical"
       },
       "provenance": {
         "required": true,
         "tool": "cosign attest (slsaprovenance)",
-        "digest": "sha256:6c4561d5fc5d255415c25ada6bc656ddc636bfed2b0dc8d4533322609092be56"
+        "digest": "sha256:63c956cecd15bbf9860c06b897d52a4a77e7181723bf77be91e7d779bd693385"
       },
       "signature": {
         "required": true,
         "tool": "cosign",
-        "identity": "keyless (Fulcio) — GitHub Actions OIDC, repo artpromedia/AIVO-LEARNING-ENTERPRISE-READY, run 34043811687; verified in-run"
+        "identity": "keyless (Fulcio) — GitHub Actions OIDC, repo artpromedia/AIVO-LEARNING-ENTERPRISE-READY, run 34736546141; verified in-run"
       }
+    },
+    "securityReview": {
+      "status": "HOLD",
+      "reviewedAt": "2026-09-13",
+      "method": "Hash verification and finding inventory of the CI SBOM and scan linked to the signed image in run 34736546141; not human risk acceptance",
+      "imageDigest": "sha256:6bff3c846b90b90d11bde6e53844c5a8dd062e419f5f1a1ed1adcdf26f68f476",
+      "sbomDigest": "sha256:9a1c4513146b949006704ac696d3d9d79073ee097ac0e4acf6cc1d428d455037",
+      "scanDigest": "sha256:f5ba7c459bc3810576aeee59d5fb71fcfbb08f19546d16bf9afecd365cf3abfc",
+      "scanner": "grype",
+      "scannerVersion": "0.118.0",
+      "databaseBuilt": "2026-09-12T06:27:25Z",
+      "observed": {
+        "critical": 0,
+        "high": 27,
+        "medium": 252,
+        "low": 91,
+        "negligible": 10
+      },
+      "highFindingsByPackage": {
+        "pillow 11.0.0": 13,
+        "urllib3 2.5.0": 4,
+        "soupsieve 2.7": 2,
+        "wheel 0.45.1 (setuptools vendored)": 2,
+        "openssl 3.0.2-0ubuntu1.19 (deb)": 1,
+        "libssl3 3.0.2-0ubuntu1.19 (deb)": 1,
+        "gpgv 2.2.27-3ubuntu2.4 (deb)": 1,
+        "jaraco-context 5.3.0 (setuptools vendored)": 1,
+        "brotli 1.1.0": 1,
+        "msgpack 1.1.1": 1
+      },
+      "evidenceLocation": "operator-private: training-image-34736546141/training-image-supply-chain/training-scan.json",
+      "note": "The green workflow enforces Critical only. All 27 High entries are inherited from the reviewed pytorch/conda base layer (/opt/conda site-packages and Ubuntu 22.04 debs), none from ml/requirements-adaptation.txt, and every one has an upstream fix. They require remediation in the Dockerfile layer (as already done for the base's conda openssl) or evidence-backed review before a Pod on this image is qualified. No finding is waived; no model approval, GPU qualification or production risk acceptance is recorded here."
     },
     "runtimePosture": {
       "nonRoot": true,
@@ -167,7 +222,7 @@
       "secretsInLayers": false,
       "exposedPorts": []
     },
-    "status": "BUILT: signed image ghcr.io/artpromedia/aivo-ali-training@sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d from commit 0f1ea911 (run 34043811687); SBOM, critical-clean scan, SLSA provenance and cosign keyless signature verified in-run; digests recorded above."
+    "status": "BUILT: signed image ghcr.io/artpromedia/aivo-ali-training@sha256:6bff3c846b90b90d11bde6e53844c5a8dd062e419f5f1a1ed1adcdf26f68f476 from commit e94ccdad (run 34736546141); adaptation floor verified INSIDE the image (transformers 5.17.0, qwen2 + qwen3_5 + qwen3_5_moe registered); SBOM, critical-clean scan (27 HIGH inherited from the base layer, under security HOLD), SLSA provenance and cosign keyless signature verified in-run; downloaded evidence hashes match the linkage record. Supersedes 85d42ec0 (transformers 4.57.1)."
   },
   "linkage": {
     "rule": "A deployment may execute only when: templates.imageDigest == trainingImage.imageDigest (or image.imageDigest for inference) != null; the SBOM, vulnerability-scan and provenance digests are non-null and were produced against THAT image digest; the cosign signature verifies for that digest; and the rendered config digest is recorded in docs/aivo-model-program/evidence/cc-03/rendered-config-digests.json. deploy.py verify enforces deployment digest validation; resolve_image_digest.py additionally checks the training-image record. Attestations are produced and verified by model-intake-gpu-qualification (training-image-supply-chain job) and model-serving-image-supply-chain (inference-image-supply-chain job).",
@@ -183,7 +238,7 @@
     "torchTraining": "from the pinned training base image digest (CUDA-matched)",
     "safetensors": "0.8.0 (inference image, measured); training image per its own base",
     "numpy": "2.2.6 (inference image, measured)",
-    "adaptationRequirements": "ml/requirements-adaptation.txt (transformers 5.17.0, peft 0.20.0, accelerate 1.15.0, bitsandbytes 0.50.2, datasets 5.0.1, safetensors 0.8.0; bumped 2026-09-12 because the signed 85d42ec0 build's transformers 4.57.1 does not register qwen3_5 / qwen3_5_moe — the recorded trainingImage predates this bump and must be rebuilt before any ADR 0024 adaptation)",
+    "adaptationRequirements": "ml/requirements-adaptation.txt (transformers 5.17.0, peft 0.20.0, accelerate 1.15.0, bitsandbytes 0.50.2, datasets 5.0.1, safetensors 0.8.0; bumped 2026-09-12 because the 85d42ec0 build's transformers 4.57.1 did not register qwen3_5 / qwen3_5_moe). Measured inside trainingImage.imageDigest by the adaptation-floor step of run 34736546141.",
     "transformersServing": "5.16.1 measured inside image.imageDigest, run 34728283796; compatibility with model execution remains subject to GPU qualification"
   },
   "attestations": {
@@ -238,5 +293,5 @@
     "cosign attest --yes --type slsaprovenance --predicate provenance.json ghcr.io/artpromedia/aivo-ali-training@<digest>",
     "cosign verify ghcr.io/artpromedia/aivo-ali-training@<digest> --certificate-identity-regexp '.*artpromedia.*'"
   ],
-  "status": "BOTH IMAGES BUILT AND SIGNED; NOT PRODUCTION CLEARED. TRAINING: trainingImage.imageDigest sha256:85d42ec0… (run 34043811687), unchanged. INFERENCE: image.imageDigest sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10 (run 34728283796, commit 9a318257) on the reviewed vllm/vllm-openai:v0.29.0 base; selected SBOM, critical-clean scan, provenance and keyless signature recorded under image.attestations and verified in-run. Downloaded evidence hashes match the linkage record; nine High findings remain under security HOLD. CPU runtime-floor verification is not GPU qualification. Every inference deployment template pins image.imageDigest; templates remain refused for their null modelSnapshotDigest and snapshotObjectKey until a ladder-APPROVED snapshot is imported (ml/approvals)."
+  "status": "BOTH IMAGES BUILT AND SIGNED; NOT PRODUCTION CLEARED. TRAINING: trainingImage.imageDigest sha256:6bff3c84… (run 34736546141, commit e94ccdad) supersedes 85d42ec0; adaptation floor (transformers 5.17.0, qwen2 + qwen3_5 + qwen3_5_moe) verified inside the image; 27 inherited High findings under security HOLD; both training templates pin it. INFERENCE: image.imageDigest sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10 (run 34728283796, commit 9a318257) on the reviewed vllm/vllm-openai:v0.29.0 base; selected SBOM, critical-clean scan, provenance and keyless signature recorded under image.attestations and verified in-run. Downloaded evidence hashes match the linkage record; nine High findings remain under security HOLD. CPU runtime-floor verification is not GPU qualification. Every inference deployment template pins image.imageDigest; templates remain refused for their null modelSnapshotDigest and snapshotObjectKey until a ladder-APPROVED snapshot is imported (ml/approvals)."
 }
