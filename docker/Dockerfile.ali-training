@@ -58,6 +58,26 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     AIVO_WORKLOAD=training \
     AIVO_BUILD_SHA=${AIVO_BUILD_SHA}
 
+# --- Base-layer High findings, remediated in OUR layer (CC-03 HOLD) ------
+# Run 34736546141 (supply-chain-record.json trainingImage.securityReview):
+# 27 High findings, all inherited from the reviewed pytorch/conda base, none
+# from ml/requirements-adaptation.txt, every one with an upstream fix. Same
+# contract as the conda openssl step below: exact pins in our layer, the
+# reviewed base digest untouched, and the result ASSERTED so a solve that
+# quietly keeps a vulnerable copy fails the build.
+#
+# Ubuntu 22.04 debs (CVE-2026-45447, CVE-2025-68973): openssl + libssl3
+# 3.0.2-0ubuntu1.19 -> >= 3.0.2-0ubuntu1.25, gpgv 2.2.27-3ubuntu2.4 ->
+# >= 2.2.27-3ubuntu2.5. --only-upgrade the three named packages; nothing new.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --only-upgrade \
+        openssl libssl3 gpgv \
+    && for package in openssl libssl3; do \
+        dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "${package}")" ge 3.0.2-0ubuntu1.25 || exit 1; \
+    done \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' gpgv)" ge 2.2.27-3ubuntu2.5 \
+    && rm -rf /var/lib/apt/lists/*
+
 # --- Adaptation deps, pinned exactly; torch comes from the pinned base. ---
 COPY ml/requirements-adaptation.txt /opt/aivo/ml/requirements-adaptation.txt
 
@@ -83,6 +103,53 @@ RUN python3 -m pip install --no-cache-dir -r /opt/aivo/ml/requirements-adaptatio
     && rm -rf /root/.cache /tmp/* \
     # Fail the build if a dev/SSH surface exists in the runtime layer.
     && ! command -v sshd \
+    && ! command -v gcc \
+    && ! command -v cc
+
+# /opt/conda site-packages (the other 24 High findings), installed AFTER the
+# adaptation pins so the final image carries exactly these versions:
+#   pillow 11.0.0 -> 12.3.0 (13 GHSAs, latest fix GHSA-62p4-gmf7-7g93 et al.)
+#   urllib3 2.5.0 -> 2.7.0 (GHSA-38jv-5279-wg99, -2xpw-w6gg-jr37,
+#     -gm62-xv2j-4w53, -qccp-gfcp-xxvc)
+#   soupsieve 2.7 -> 2.8.4 (GHSA-2wc2-fm75-p42x, -836r-79rf-4m37)
+#   brotli 1.1.0 -> 1.2.0 (GHSA-2qfp-q593-8484)
+#   msgpack 1.1.1 -> 1.2.1 (GHSA-6v7p-g79w-8964)
+#   wheel 0.45.1 -> 0.46.3 (GHSA-8rrh-rw8j-w5fx), both the top-level package
+#     and the copy vendored by setuptools 79.0.1, which also vendored
+#     jaraco.context 5.3.0 (GHSA-58pv-8j8x-9vj2): setuptools 84.0.0 vendors
+#     wheel 0.46.3 and jaraco.context 6.1.0, both at their fix versions (and
+#     no longer ships pkg_resources; nothing in the image imports it
+#     unguarded — pytz falls back).
+# urllib3, soupsieve, brotli-python, msgpack-python, wheel and setuptools are
+# CONDA-managed in the base: conda keeps a second, cached extraction of every
+# linked package under /opt/conda/pkgs that the scanner catalogs exactly like
+# site-packages, and conda-meta would keep recording the old versions.
+# `conda remove` cannot do this (conda needs urllib3 while it runs), so pip
+# takes ownership: it replaces the site-packages copies, then the cache
+# extractions and conda-meta records of those six packages are deleted by
+# name. Every pin is a cp311/pure wheel (no compiler in this layer);
+# torchvision 0.23.0's pillow bound (>=5.3.0,!=8.3.*) and requests' urllib3
+# bound (<3) are satisfied. The assertion sweeps ALL of /opt/conda: no
+# dist-info of these names below its floor may survive anywhere (site-packages,
+# the conda cache, or setuptools' _vendor), and the vendored copies must be
+# exactly the fixed ones.
+RUN python3 -m pip install --no-cache-dir --upgrade \
+        "pillow==12.3.0" "urllib3==2.7.0" "soupsieve==2.8.4" "Brotli==1.2.0" \
+        "msgpack==1.2.1" "wheel==0.46.3" "setuptools==84.0.0" \
+    && for package in urllib3 soupsieve brotli-python msgpack-python wheel setuptools; do \
+        rm -rf /opt/conda/pkgs/"${package}"-[0-9]* /opt/conda/conda-meta/"${package}"-[0-9]*.json; \
+    done \
+    && rm -rf /root/.cache /tmp/* \
+    && python3 -c "import importlib.metadata as md, pathlib, re; from packaging.version import Version; \
+        floors = {'pillow': '12.3.0', 'urllib3': '2.7.0', 'soupsieve': '2.8.4', 'brotli': '1.2.0', 'msgpack': '1.2.1', 'wheel': '0.46.3', 'setuptools': '84.0.0', 'jaraco.context': '6.1.0', 'jaraco_context': '6.1.0'}; \
+        [Version(md.version(n)) >= Version(f) or (_ for _ in ()).throw(AssertionError((n, md.version(n)))) for n, f in floors.items() if n not in ('jaraco.context', 'jaraco_context')]; \
+        stale = [str(d) for d in pathlib.Path('/opt/conda').rglob('*.dist-info') for m in [re.fullmatch(r'([A-Za-z0-9_.]+)-([0-9][^-]*)\\.dist-info', d.name)] if m and m.group(1).lower() in floors and Version(m.group(2)) < Version(floors[m.group(1).lower()])]; \
+        assert not stale, stale; \
+        vendor = pathlib.Path(md.distribution('setuptools').locate_file('setuptools/_vendor')); \
+        assert [p.name for p in vendor.glob('wheel-*.dist-info')] == ['wheel-0.46.3.dist-info'], list(vendor.glob('wheel-*')); \
+        assert [p.name for p in vendor.glob('jaraco*context-*.dist-info')] == ['jaraco_context-6.1.0.dist-info'], list(vendor.glob('jaraco*context-*')); \
+        import PIL, urllib3, soupsieve, brotli, msgpack; \
+        print('remediation', {n: md.version(n) for n in floors if n not in ('jaraco.context', 'jaraco_context')})" \
     && ! command -v gcc \
     && ! command -v cc
 
