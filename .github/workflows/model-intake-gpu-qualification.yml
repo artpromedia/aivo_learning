@@ -10,7 +10,10 @@
 #
 # CC-03 adds an INDEPENDENT supply-chain lane for the training image
 # (docker/Dockerfile.ali-training): build with a reviewed base digest,
-# push, resolve the immutable registry digest, SBOM (syft), vulnerability
+# push, resolve the immutable registry digest, verify the ADAPTATION FLOOR
+# inside the pushed image (the exact ml/requirements-adaptation.txt pins are
+# installed and transformers registers qwen3_5 + qwen3_5_moe — the ADR 0024
+# bases; the reason the pin moved off 4.57.1), SBOM (syft), vulnerability
 # scan (grype, fail on critical), keyless cosign signature + SLSA
 # provenance attestation, and a linkage record binding every digest
 # together. It runs only when registry credentials and the reviewed base
@@ -35,13 +38,16 @@ permissions:
 
 env:
   # Pinned supply-chain tooling (bump deliberately alongside a clean run).
-  # The sha256 values are the linux_amd64 tarball entries of
-  # syft_1.18.1_checksums.txt / grype_0.87.0_checksums.txt on the projects'
-  # GitHub release pages; a bump must update both the version and the hash.
-  SYFT_VERSION: "1.18.1"
-  SYFT_SHA256: 066c251652221e4d44fcc4d115ce3df33a91769da38c830a8533199db2f65aab
-  GRYPE_VERSION: "0.87.0"
-  GRYPE_SHA256: be710d15f5477e5c77ce03d14e480263415d7ab135e04b8483663f688823087d
+  # Same pins and checksums as model-serving-image-supply-chain.yml (the
+  # linux_amd64 tarball entries of syft_1.51.1_checksums.txt /
+  # grype_0.118.0_checksums.txt); a bump must update both the version and the hash.
+  SYFT_VERSION: "1.51.1"
+  SYFT_SHA256: 8fcb33017a0dc1058298c923c436d19dfa68ae93968e0b423248542e3afb9fc3
+  GRYPE_VERSION: "0.118.0"
+  GRYPE_SHA256: 1d444c5e7360471815f7158f71935fcecc68a3c417d85c7344f770854300bba2
+  # A scan against a stale vulnerability DB is not evidence: refuse one older than 5 days.
+  GRYPE_DB_VALIDATE_AGE: "true"
+  GRYPE_DB_MAX_ALLOWED_BUILT_AGE: "120h"
   TRAINING_IMAGE: ghcr.io/artpromedia/aivo-ali-training
 
 jobs:
@@ -186,11 +192,11 @@ jobs:
           fi
 
   training-image-supply-chain:
-    name: Build, digest, SBOM, scan, sign + attest the training image
+    name: Build, verify adaptation floor, digest, SBOM, scan, sign + attest the training image
     needs: supply-chain-preflight
     if: needs.supply-chain-preflight.outputs.registry-available == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: read
       packages: write
@@ -203,7 +209,10 @@ jobs:
           persist-credentials: false
       - name: Free runner disk (CUDA image + its SBOM unpack need ~30GB)
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL \
+            /usr/share/swift /usr/lib/jvm /usr/share/miniconda /usr/local/share/powershell /usr/local/julia* \
+            /usr/local/lib/node_modules /usr/local/share/chromium /usr/local/share/boost
+          docker system prune -af || true
           df -h /
       - name: Registry login
         env:
@@ -226,12 +235,85 @@ jobs:
           esac
           echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
           echo "ref=${TRAINING_IMAGE}@${DIGEST}" >> "$GITHUB_OUTPUT"
-      - name: Reclaim build cache before SBOM (image is pushed; local cache no longer needed)
+      - name: Reclaim the BuildKit cache before pulling the pushed image
         run: |
           docker buildx prune -af || true
           docker system prune -af || true
-          # syft/grype unpack the ~15GB image into TMPDIR — use the runner's big /mnt disk
+          df -h /
+      - name: Verify the adaptation floor INSIDE the pushed image (CPU; no model, no weights)
+        id: floor
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+        run: |
+          set -o pipefail
+          # The image runs as uid 10001 with HF offline env; the check needs
+          # only the installed packages. The requirements file is mounted so
+          # the floor is the file the repository pins, never a copy.
+          docker run --rm -i --pull always --network none \
+            -v "$PWD/ml/requirements-adaptation.txt:/tmp/requirements-adaptation.txt:ro" \
+            --entrypoint python3 "${IMAGE_REF}" - <<'PY' | tee "$RUNNER_TEMP/adaptation-floor.log"
+          import importlib.metadata as md, json, re, sys
+          from pathlib import Path
+          def ver(name):
+              try:
+                  return md.version(name)
+              except md.PackageNotFoundError:
+                  return None
+          pins = {}
+          for line in Path("/tmp/requirements-adaptation.txt").read_text().splitlines():
+              line = line.split("#", 1)[0].strip()
+              if line:
+                  name, version = line.split("==")
+                  pins[name.strip()] = version.strip()
+          problems = []
+          installed = {name: ver(name) for name in pins}
+          for name, want in pins.items():
+              if installed[name] != want:
+                  problems.append(f"pin-drift:{name}:{installed[name]}!={want}")
+          torch_v = ver("torch")
+          if torch_v is None or "+cu" not in torch_v:
+              problems.append(f"torch-not-a-cuda-build:{torch_v}")
+          # The ADR 0024 bases: both model types must resolve to their headed
+          # classes without trust_remote_code (ml/src/aivo_ml/training/qlora.py
+          # load_headed_base_model / ARCHITECTURE_TARGET_MODULE_CANDIDATES).
+          from transformers.models.auto.configuration_auto import CONFIG_MAPPING_NAMES
+          import transformers
+          need = {
+              "qwen3_5": "Qwen3_5ForConditionalGeneration",
+              "qwen3_5_moe": "Qwen3_5MoeForConditionalGeneration",
+              "qwen2": "Qwen2ForCausalLM",
+          }
+          for model_type, cls in need.items():
+              if model_type not in CONFIG_MAPPING_NAMES:
+                  problems.append(f"model-type-missing:{model_type}")
+              if getattr(transformers, cls, None) is None:
+                  problems.append(f"headed-class-missing:{cls}")
+          import bitsandbytes, peft  # noqa: F401 — import failures are floor failures
+          record = {
+              "kind": "training-image-adaptation-floor",
+              "pins": pins, "installed": installed, "torch": torch_v,
+              "python": sys.version.split()[0],
+              "requiredModelTypes": sorted(need), "requiredHeadedClasses": sorted(need.values()),
+              "status": "FAIL" if problems else "PASS", "problems": problems,
+          }
+          json.dump(record, sys.stdout, indent=2, sort_keys=True); print()
+          print("AIVO_FLOOR_RECORD " + json.dumps(record, sort_keys=True), flush=True)
+          sys.exit(1 if problems else 0)
+          PY
+          sed -n 's/^AIVO_FLOOR_RECORD //p' "$RUNNER_TEMP/adaptation-floor.log" | tail -n 1 > "$RUNNER_TEMP/adaptation-floor.json"
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print('adaptation floor:', d['status'], d['installed']); sys.exit(0 if d.get('status')=='PASS' else 1)" "$RUNNER_TEMP/adaptation-floor.json"
+      - name: Reclaim the pulled image before SBOM (it is in the registry)
+        run: |
+          docker system prune -af || true
+          # syft/grype unpack the image into TMPDIR — use the runner's big /mnt disk
           sudo mkdir -p /mnt/scan-tmp && sudo chmod 1777 /mnt/scan-tmp
+          # Swap as a floor, not a plan: GOMEMLIMIT is a soft cap and a scanner
+          # regression must grind into the timeout, never take the 7GB VM down.
+          sudo fallocate -l 16G /swapfile-scan
+          sudo chmod 600 /swapfile-scan
+          sudo mkswap /swapfile-scan
+          sudo swapon /swapfile-scan
+          free -m
           df -h / /mnt
       - name: Install syft + grype (release tarballs, sha256-verified; no remote script execution)
         run: |
@@ -249,32 +331,84 @@ jobs:
           install_tool syft "${SYFT_VERSION}" "${SYFT_SHA256}"
           install_tool grype "${GRYPE_VERSION}" "${GRYPE_SHA256}"
           syft version && grype version
-      - name: SBOM (CycloneDX) against the immutable digest
+      - name: SBOM (CycloneDX) against the immutable digest, read from the registry (no docker save)
+        timeout-minutes: 30
         env:
           IMAGE_REF: ${{ steps.build.outputs.ref }}
           TMPDIR: /mnt/scan-tmp
+          SYFT_PARALLELISM: "1"
+          SYFT_LOG_LEVEL: info
+          GOMEMLIMIT: 4GiB
+          GOMAXPROCS: "2"
         run: |
-          syft "${IMAGE_REF}" -o cyclonedx-json > "$RUNNER_TEMP/training-sbom.cdx.json"
+          set -euo pipefail
+          printf '{}\n' > "$RUNNER_TEMP/training-syft.yaml"
+          status=0
+          # Same cataloger selection as the inference lane, for the same reasons:
+          # the binary-introspection catalogers read the multi-GB CUDA/torch .so
+          # files whole, and the model catalogers turn a constants table inside a
+          # pip package into a component grype cannot scan in bounded memory. The
+          # image carries no weights by policy (Dockerfile.ali-training); the scan
+          # step asserts the type is absent. Every DB/metadata cataloger stays.
+          /usr/bin/time -v -o "$RUNNER_TEMP/training-sbom.resources.txt" \
+            syft --config "$RUNNER_TEMP/training-syft.yaml" "registry:${IMAGE_REF}" --platform linux/amd64 \
+              --select-catalogers "-binary,-dotnet-deps-binary-cataloger,-graalvm-native-image-cataloger,-model" \
+              -o "cyclonedx-json=$RUNNER_TEMP/training-sbom.cdx.json" \
+            2>&1 | tee "$RUNNER_TEMP/training-sbom.log" || status=$?
+          if [[ -f "$RUNNER_TEMP/training-sbom.resources.txt" ]]; then
+            cat "$RUNNER_TEMP/training-sbom.resources.txt"
+          fi
+          if (( status != 0 )); then exit "$status"; fi
+          jq -e '.bomFormat == "CycloneDX" and ((.components // []) | length > 0)' \
+            "$RUNNER_TEMP/training-sbom.cdx.json" > /dev/null
           rm -rf /mnt/scan-tmp/* || true
           sha256sum "$RUNNER_TEMP/training-sbom.cdx.json"
-      - name: Vulnerability scan (grype; fail on critical)
+          jq -r '"components: " + (.components | length | tostring)' "$RUNNER_TEMP/training-sbom.cdx.json"
+      - name: Upload the SBOM before scanning (evidence survives a lost runner)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: training-image-sbom
+          path: |
+            ${{ runner.temp }}/training-sbom.cdx.json
+            ${{ runner.temp }}/training-sbom.log
+            ${{ runner.temp }}/training-sbom.resources.txt
+            ${{ runner.temp }}/adaptation-floor.json
+          if-no-files-found: error
+      - name: Vulnerability scan (grype over the SBOM; fail on critical)
+        timeout-minutes: 30
         env:
-          IMAGE_REF: ${{ steps.build.outputs.ref }}
           TMPDIR: /mnt/scan-tmp
+          GOMEMLIMIT: 4GiB
+          GOMAXPROCS: "2"
+          GRYPE_LOG_LEVEL: info
         run: |
+          if ! jq -e '[.components[]? | select(.type == "machine-learning-model")] | length == 0' \
+              "$RUNNER_TEMP/training-sbom.cdx.json" > /dev/null; then
+            echo "::error title=machine-learning-model component in the training SBOM::the training image must carry no model weights — inspect the SBOM artifact (training-image-sbom)."
+            jq -r '.components[] | select(.type == "machine-learning-model") | "\(.name)@\(.version)"' "$RUNNER_TEMP/training-sbom.cdx.json"
+            exit 1
+          fi
           status=0
-          grype "${IMAGE_REF}" --fail-on critical -o json > "$RUNNER_TEMP/training-scan.json" || status=$?
+          grype "sbom:$RUNNER_TEMP/training-sbom.cdx.json" --fail-on critical -o json > "$RUNNER_TEMP/training-scan.json" || status=$?
           sha256sum "$RUNNER_TEMP/training-scan.json"
           # name the criticals in the log — a bare exit 1 hides what must be fixed
           jq -r '[.matches[] | select(.vulnerability.severity=="Critical")] | ("criticals: " + (length|tostring)), (.[] | "\(.vulnerability.id)  \(.artifact.name)@\(.artifact.version)  fix:\(.vulnerability.fix.versions // [] | join(",") | if .=="" then "none" else . end)")' \
             "$RUNNER_TEMP/training-scan.json" | sort -u
           exit "${status}"
-      - name: Upload scan report on failure (evidence of the refusal)
-        if: failure()
+      - name: Upload scan diagnostics on failure or cancellation
+        if: failure() || cancelled()
+        timeout-minutes: 2
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: training-scan-failed
-          path: ${{ runner.temp }}/training-scan.json
+          name: training-image-failed
+          path: |
+            ${{ runner.temp }}/training-sbom.cdx.json
+            ${{ runner.temp }}/training-sbom.log
+            ${{ runner.temp }}/training-sbom.resources.txt
+            ${{ runner.temp }}/training-scan.json
+            ${{ runner.temp }}/adaptation-floor.json
+            ${{ runner.temp }}/adaptation-floor.log
+          if-no-files-found: ignore
       - uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
       - name: Sign + attest provenance (keyless), then verify
         env:
@@ -299,7 +433,7 @@ jobs:
           cosign verify-attestation --type slsaprovenance "${IMAGE_REF}" \
             --certificate-identity-regexp "https://github.com/${GITHUB_REPOSITORY}/" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null
-      - name: Linkage record (image ↔ base ↔ SBOM ↔ scan ↔ provenance ↔ source)
+      - name: Linkage record (image ↔ base ↔ adaptation floor ↔ SBOM ↔ scan ↔ provenance ↔ source)
         env:
           IMAGE_REF: ${{ steps.build.outputs.ref }}
           IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
@@ -309,6 +443,7 @@ jobs:
           tmp = sys.argv[1]
           def sha(p):
               return "sha256:" + hashlib.sha256(open(p, "rb").read()).hexdigest()
+          floor = json.load(open(f"{tmp}/adaptation-floor.json"))
           record = {
               "kind": "training-image-supply-chain-linkage",
               "image": os.environ["IMAGE_REF"],
@@ -316,11 +451,14 @@ jobs:
               "baseImageDigest": os.environ["BASE_DIGEST"],
               "sourceCommit": os.environ["GITHUB_SHA"],
               "dockerfile": "docker/Dockerfile.ali-training",
+              "adaptationFloor": {"status": floor["status"], "installed": floor["installed"], "torch": floor["torch"], "requiredModelTypes": floor["requiredModelTypes"]},
+              "adaptationFloorDigest": sha(f"{tmp}/adaptation-floor.json"),
               "sbomDigest": sha(f"{tmp}/training-sbom.cdx.json"),
               "vulnerabilityScanDigest": sha(f"{tmp}/training-scan.json"),
               "provenancePredicateDigest": sha(f"{tmp}/provenance.json"),
+              "scanner": {"syft": os.environ["SYFT_VERSION"], "grype": os.environ["GRYPE_VERSION"], "grypeDbMaxAge": os.environ["GRYPE_DB_MAX_ALLOWED_BUILT_AGE"]},
               "signature": "cosign keyless (Fulcio) — verified in this run",
-              "recordInto": "infra/k8s/model-serving/supply-chain-record.json trainingImage.* and the deployment template imageDigest",
+              "recordInto": "infra/k8s/model-serving/supply-chain-record.json trainingImage.*, the two training deployment templates' imageDigest and the adapter run-config containerDigest pins",
           }
           json.dump(record, open(f"{tmp}/supply-chain-linkage.json", "w"), indent=2, sort_keys=True)
           print(json.dumps(record, indent=2))
@@ -332,7 +470,7 @@ jobs:
             cat "$RUNNER_TEMP/supply-chain-linkage.json"
             echo '```'
             echo ""
-            echo "Record these digests into supply-chain-record.json (trainingImage) and pin the deployment template; then \`deploy.py verify --all --write-digests\`."
+            echo "Record these digests into supply-chain-record.json (trainingImage), pin both training deployment templates and the run-config containerDigest pins; then \`deploy.py verify --all --write-digests\`."
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -341,5 +479,6 @@ jobs:
             ${{ runner.temp }}/training-sbom.cdx.json
             ${{ runner.temp }}/training-scan.json
             ${{ runner.temp }}/provenance.json
+            ${{ runner.temp }}/adaptation-floor.json
             ${{ runner.temp }}/supply-chain-linkage.json
           if-no-files-found: error

@@ -827,7 +827,7 @@ def _execute_real_run(
             local_files_only=True,
             trust_remote_code=False,
             quantization_config=quant,
-            torch_dtype=torch.bfloat16,
+            dtype=torch.bfloat16,
         )
         tokenizer = run_inputs.tokenizer or HFTokenizerAdapter(
             AutoTokenizer.from_pretrained(

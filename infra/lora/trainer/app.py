@@ -22,20 +22,21 @@ Contract — matches apps/web/src/server/services/brain/personalization.ts:trigg
 SCAFFOLD: the job store is in-process and training runs in a background thread. Swap for a real queue
 + object storage and one worker per GPU in production. Message contents are never logged (PII).
 """
+
 from __future__ import annotations
 
+import contextlib
+import json
+import logging
 import os
 import re
-import json
-import uuid
 import shutil
 import tempfile
 import threading
-import logging
-from dataclasses import dataclass, field, asdict
-from typing import Optional
+import uuid
+from dataclasses import asdict, dataclass
 
-from fastapi import FastAPI, Request, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -62,7 +63,7 @@ JOBS: dict[str, Job] = {}
 _LOCK = threading.Lock()
 
 
-def _auth(authorization: Optional[str]) -> None:
+def _auth(authorization: str | None) -> None:
     if not TRAINER_API_KEY:
         return  # auth disabled (dev only) — set TRAINER_API_KEY in any shared environment
     if authorization != f"Bearer {TRAINER_API_KEY}":
@@ -88,16 +89,14 @@ def _run_job(job_id: str, dataset_path: str) -> None:
             job.examples = n
             job.status = "succeeded"
         log.info("job %s succeeded: adapter=%s examples=%d", job_id, job.adapter_id, n)
-    except Exception as exc:  # noqa: BLE001 — surface the failure to the caller, not the dataset
+    except Exception as exc:
         with _LOCK:
             job.status = "failed"
             job.error = type(exc).__name__
         log.exception("job %s failed", job_id)
     finally:
-        try:
+        with contextlib.suppress(OSError):
             os.remove(dataset_path)  # dataset is PII — do not retain past the job
-        except OSError:
-            pass
 
 
 @app.get("/healthz")
@@ -112,7 +111,7 @@ def adapter_exists(adapter_id: str) -> dict:
 
 
 @app.delete("/adapters/{adapter_id}")
-def adapter_delete(adapter_id: str, authorization: Optional[str] = Header(default=None)) -> dict:
+def adapter_delete(adapter_id: str, authorization: str | None = Header(default=None)) -> dict:
     """FERPA right-to-erasure for adapter weights — called by the web app's purgeAdapter on erasure."""
     _auth(authorization)
     path = os.path.join(ADAPTER_DIR, adapter_id)
@@ -136,7 +135,7 @@ async def train(
     request: Request,
     x_tenant_id: str = Header(default=""),
     x_learner_id: str = Header(default=""),
-    authorization: Optional[str] = Header(default=None),
+    authorization: str | None = Header(default=None),
 ) -> JSONResponse:
     _auth(authorization)
     if not x_tenant_id or not x_learner_id:
@@ -144,18 +143,20 @@ async def train(
 
     raw = (await request.body()).decode("utf-8", errors="replace")
     examples = []
-    for line in raw.splitlines():
-        line = line.strip()
+    for raw_line in raw.splitlines():
+        line = raw_line.strip()
         if not line:
             continue
         try:
             obj = json.loads(line)
-        except json.JSONDecodeError:
-            raise HTTPException(status_code=422, detail="invalid NDJSON line")
+        except json.JSONDecodeError as err:
+            raise HTTPException(status_code=422, detail="invalid NDJSON line") from err
         if isinstance(obj.get("messages"), list) and obj["messages"]:
             examples.append(obj)
     if len(examples) < MIN_EXAMPLES:
-        raise HTTPException(status_code=422, detail=f"need >= {MIN_EXAMPLES} examples, got {len(examples)}")
+        raise HTTPException(
+            status_code=422, detail=f"need >= {MIN_EXAMPLES} examples, got {len(examples)}"
+        )
 
     adapter_id = adapter_id_for(x_tenant_id, x_learner_id)
     job_id = uuid.uuid4().hex
@@ -167,7 +168,9 @@ async def train(
 
     JOBS[job_id] = Job(job_id=job_id, adapter_id=adapter_id, examples=len(examples))
     threading.Thread(target=_run_job, args=(job_id, path), daemon=True).start()
-    log.info("queued job %s adapter=%s examples=%d", job_id, adapter_id, len(examples))  # no contents
+    log.info(
+        "queued job %s adapter=%s examples=%d", job_id, adapter_id, len(examples)
+    )  # no contents
     return JSONResponse({"jobId": job_id, "adapterId": adapter_id})
 
 

@@ -9,10 +9,17 @@
 # receipts) deliberately do NOT require this file: they are stdlib +
 # safetensors only and fail closed with honest BLOCKED_REAL_ENV when the
 # heavy stack is absent.
-transformers==4.57.1
-peft==0.15.2
-safetensors==0.5.3
-accelerate==1.7.0
-bitsandbytes==0.45.5
-datasets==3.6.0
+#
+# 2026-09-12: bumped from transformers 4.57.1 for the ADR 0024 bases —
+# 4.57.1 does not register model_type qwen3_5 / qwen3_5_moe (Qwen3.8-27B,
+# Qwen3.5-35B-A3B). Verified against torch 2.8.0 (the pinned base image's
+# torch): both types register, Qwen3_5ForConditionalGeneration /
+# Qwen3_5MoeForConditionalGeneration load through load_headed_base_model,
+# verify_target_modules resolves the seven projections, PEFT attaches.
+transformers==5.17.0
+peft==0.20.0
+safetensors==0.8.0
+accelerate==1.15.0
+bitsandbytes==0.50.2
+datasets==5.0.1
 numpy==2.2.6
