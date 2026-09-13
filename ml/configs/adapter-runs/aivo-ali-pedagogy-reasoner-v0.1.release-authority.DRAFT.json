@@ -1,5 +1,5 @@
 {
-  "$comment": "DRAFT release authority for the aivo-reasoner pool adapter run (ADR 0024). UNSIGNED and configDigest null on purpose: the digest is QLoRAConfig.digest() of the FULLY RESOLVED config, recorded by train_qlora.py --preflight-out on the qualified Pod once the base snapshot is approved_for_adaptation \u2014 the approver fills it, reviews the preflight it came from, and signs LAST (after CC-02 passes on the rebuilt training image and the config freezes). Preflight refuses this document while unsigned, while the digest is null, or if the approver is not the pinned releaseAuthorityPrincipal.",
+  "$comment": "DRAFT release authority for the aivo-reasoner pool adapter run (ADR 0024). UNSIGNED and configDigest null on purpose: the digest is QLoRAConfig.digest() of the FULLY RESOLVED config, recorded by train_qlora.py --preflight-out on the qualified Pod once the base snapshot is approved_for_adaptation — the approver fills it, reviews the preflight it came from, and signs LAST (after CC-02 passes on the rebuilt training image and the config freezes). Preflight refuses this document while unsigned, while the digest is null, or if the approver is not the pinned releaseAuthorityPrincipal.",
   "kind": "adapter-release-authority/1",
   "adapterName": "aivo-ali-pedagogy-reasoner-v0.1",
   "campaignId": "aivo-ali-pedagogy-reasoner-v0.1-c01",
@@ -9,13 +9,13 @@
   "scope": {
     "boundedRunFirst": "bounded-01 (200 steps) under the A100 template spend controls (maxTotalSpendUsd 60, 2.5 USD/h, 24h cap)",
     "matrixAdmission": "hyperparameter matrix m01 only after the bounded run's signed completed receipt",
-    "promotionCeiling": "offline \u2014 no serving-plane exposure is authorized by this document"
+    "promotionCeiling": "offline — no serving-plane exposure is authorized by this document"
   },
   "bindings": {
-    "baseSnapshot": "snap-9f501f45adbd4c67 (hf:Qwen/Qwen3.8-27B, revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0, weights sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1) \u2014 PENDING: ml/approvals/qwen3.8-27b/ rungs 01-04 are unsigned drafts; must be approved_for_adaptation by four distinct reviewers before signing",
+    "baseSnapshot": "snap-9f501f45adbd4c67 (hf:Qwen/Qwen3.8-27B, revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0, weights sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1) — PENDING: ml/approvals/qwen3.8-27b/ rungs 01-04 are unsigned drafts; must be approved_for_adaptation by four distinct reviewers before signing",
     "datasetRelease": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2 (CC-28, releaseManifestDigest sha256:49f4cfd8f63696b51a5e32686a5b0fa0e00497bd4d38e2ea5e701024fa53f9f0, legal_rights + educational_data approved)",
-    "trainingImage": "PENDING \u2014 a rebuilt CC-03 signed ghcr.io/artpromedia/aivo-ali-training image whose transformers registers qwen3_5; the signed sha256:85d42ec0 build (transformers 4.57.1) cannot load this base",
-    "podQualification": "PENDING \u2014 CC-02 evidence bundle from run_pod_qualification.sh on the training Pod running the rebuilt image must be PASS before signing"
+    "trainingImage": "ghcr.io/artpromedia/aivo-ali-training@sha256:6bff3c846b90b90d11bde6e53844c5a8dd062e419f5f1a1ed1adcdf26f68f476 (CC-03 signed build, run 34736546141; adaptation floor PASS for qwen3_5; 27 inherited HIGH scan findings under security HOLD — remediate or review before CC-02 PASS)",
+    "podQualification": "PENDING — CC-02 evidence bundle from run_pod_qualification.sh on a training Pod running 6bff3c84 must be PASS before signing"
   },
   "rationale": "APPROVER-OWNS-THIS-TEXT: authority is granted for the bounded experiment and matrix above, over exactly the frozen config digest, on the qualified Pod, and nothing else.",
   "signature": null

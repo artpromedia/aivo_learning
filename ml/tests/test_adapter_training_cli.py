@@ -60,7 +60,7 @@ def _env(monkeypatch=None) -> dict[str, str]:
 def test_run_config_declares_every_pin_with_null_digests_where_unresolved(binding):
     from aivo_ml.training.preflight import PIN_FIELDS, RunPins
 
-    _sft, run_path, slug, model_id, _family = binding
+    _sft, run_path, slug, model_id, family = binding
     run_config = json.loads(run_path.read_text())
     assert run_config["status"] == "HOLD"
     assert run_config["modelId"] == model_id
@@ -88,17 +88,27 @@ def test_run_config_declares_every_pin_with_null_digests_where_unresolved(bindin
         v for v in registry["variants"] if v["servingRole"] == "production-serving-candidate"
     ]
     assert [v["modelRef"] for v in serving] == [pins.base_model_ref]
-    # unresolved: the commit extracted on the Pod, the rebuilt training image
-    # (transformers 4.57.1 does not register qwen3_5 / qwen3_5_moe) and the
-    # config digest, which covers baseApprovalState and so exists only once the
-    # snapshot is approved_for_adaptation
+    # unresolved: the commit extracted on the Pod and the config digest, which
+    # covers baseApprovalState and so exists only once the snapshot is
+    # approved_for_adaptation. The container is PINNED: the rebuilt signed image
+    # (run 34736546141) whose adaptation floor registers qwen3_5 / qwen3_5_moe
     unresolved = set(pins.unresolved())
-    assert unresolved == {"codeSha", "containerDigest", "hyperparametersDigest"}
+    assert unresolved == {"codeSha", "hyperparametersDigest"}
     assert run_config["pins"]["codeSha"]["status"] == "BLOCKED_REAL_ENV"
-    assert run_config["pins"]["containerDigest"]["status"] == "HOLD"
+    assert run_config["pins"]["containerDigest"]["status"] == "PASS"
+    record = json.loads(
+        (REPO_ROOT / "infra/k8s/model-serving/supply-chain-record.json").read_text()
+    )
+    assert pins.container_digest == record["trainingImage"]["imageDigest"]
+    assert record["trainingImage"]["adaptationFloor"]["status"] == "PASS"
+    assert family in record["trainingImage"]["adaptationFloor"]["registeredModelTypes"]
+    assert pins.dependencies == record["trainingImage"]["adaptationFloor"]["installed"]
     assert run_config["pins"]["hyperparametersDigest"]["status"] == "HOLD"
     assert pins.cuda_version == "12.8" and pins.torch_version == "2.8.0+cu128"
-    assert not ({"baseSnapshotDigest", "datasetReleaseId", "tokenizerDigest"} & unresolved)
+    assert not (
+        {"baseSnapshotDigest", "datasetReleaseId", "tokenizerDigest", "containerDigest"}
+        & unresolved
+    )
     assert run_config["adapterPolicy"]["mergeIntoBase"] is False
     assert run_config["adapterPolicy"]["promotionCeiling"] == "offline"
     assert run_config["adapterPolicy"]["perEntityDimensionsAllowed"] is False

@@ -1,13 +1,37 @@
 {
+  "adaptationFloor": {
+    "installed": {
+      "accelerate": "1.15.0",
+      "bitsandbytes": "0.50.2",
+      "datasets": "5.0.1",
+      "numpy": "2.2.6",
+      "peft": "0.20.0",
+      "safetensors": "0.8.0",
+      "transformers": "5.17.0"
+    },
+    "requiredModelTypes": [
+      "qwen2",
+      "qwen3_5",
+      "qwen3_5_moe"
+    ],
+    "status": "PASS",
+    "torch": "2.8.0+cu128"
+  },
+  "adaptationFloorDigest": "sha256:2408673026d1eb01e860cc110fe6e4f66edffe90ee2253ce262edcbbe352d5ea",
   "baseImageDigest": "sha256:417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385",
   "dockerfile": "docker/Dockerfile.ali-training",
-  "image": "ghcr.io/artpromedia/aivo-ali-training@sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
-  "imageDigest": "sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
+  "image": "ghcr.io/artpromedia/aivo-ali-training@sha256:6bff3c846b90b90d11bde6e53844c5a8dd062e419f5f1a1ed1adcdf26f68f476",
+  "imageDigest": "sha256:6bff3c846b90b90d11bde6e53844c5a8dd062e419f5f1a1ed1adcdf26f68f476",
   "kind": "training-image-supply-chain-linkage",
-  "provenancePredicateDigest": "sha256:6c4561d5fc5d255415c25ada6bc656ddc636bfed2b0dc8d4533322609092be56",
-  "recordInto": "infra/k8s/model-serving/supply-chain-record.json trainingImage.* and the deployment template imageDigest",
-  "sbomDigest": "sha256:e541150e27ea1360f77027386a166e96c17991c8ea8657df62d4d15cee296a79",
+  "provenancePredicateDigest": "sha256:63c956cecd15bbf9860c06b897d52a4a77e7181723bf77be91e7d779bd693385",
+  "recordInto": "infra/k8s/model-serving/supply-chain-record.json trainingImage.*, the two training deployment templates' imageDigest and the adapter run-config containerDigest pins",
+  "sbomDigest": "sha256:9a1c4513146b949006704ac696d3d9d79073ee097ac0e4acf6cc1d428d455037",
+  "scanner": {
+    "grype": "0.118.0",
+    "grypeDbMaxAge": "120h",
+    "syft": "1.51.1"
+  },
   "signature": "cosign keyless (Fulcio) \u2014 verified in this run",
-  "sourceCommit": "0f1ea9115b6f21d7afcaa281d38615294d5f82f5",
-  "vulnerabilityScanDigest": "sha256:152b5ade0d43b8d81e31a7290aa2b0c3e8bdba7b6bd618e12fe8a750a59873d1"
+  "sourceCommit": "e94ccdadf2cc2b22bf37ab4c1425608d065a98a3",
+  "vulnerabilityScanDigest": "sha256:f5ba7c459bc3810576aeee59d5fb71fcfbb08f19546d16bf9afecd365cf3abfc"
 }
