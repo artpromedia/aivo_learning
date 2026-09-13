@@ -22,6 +22,14 @@ Fail closed:
 Usage:
   export AIVO_TRAINING_RECEIPT_KEY_V2=…          # custodian shell only
   python3 ml/scripts/resign_governance.py --plan <plan.json> --archive-dir <outside-repo> [--execute]
+
+Same-version re-key (``"sameVersionRekey": true`` in the plan): the key
+VALUE behind one version was rotated without bumping the version, so a
+document signed with the old value carries the active version number yet
+fails to verify. Allowed ONLY for tool-signed documents (snapshot-root,
+tool-receipt) — a human rung must be re-signed by its human — and only when
+the superseded block genuinely fails under the active key (re-signing a
+valid block is a no-op that hides nothing and is refused).
 """
 
 from __future__ import annotations
@@ -123,10 +131,14 @@ def signed_payload(item: Item) -> tuple[dict[str, Any], str]:
     raise ResignRefused(f"unknown-item-kind:{item.kind}")
 
 
-def check_item(item: Item, ring: SigningKeyring, retire_version: int) -> None:
+def check_item(
+    item: Item, ring: SigningKeyring, retire_version: int, *, same_version: bool = False
+) -> None:
     payload, signer = signed_payload(item)
     if not signer or (item.kind == "tool-receipt" and signer not in TOOL_SIGNERS):
         raise ResignRefused(f"unexpected-signer:{item.path.name}:{signer!r}")
+    if same_version and item.human:
+        raise ResignRefused(f"same-version-rekey-refused-for-human-document:{item.path.name}")
     if item.human and "@" in signer and item.kind == "release-approval":
         raise ResignRefused(f"approver-must-be-opaque-id:{item.path.name}")
     old = item.document.get("signature")
@@ -145,6 +157,8 @@ def check_item(item: Item, ring: SigningKeyring, retire_version: int) -> None:
             raise ResignRefused(f"payload-digest-mismatch:{item.path.name}: the document changed")
         if old.get("signer") != signer:
             raise ResignRefused(f"signer-drift:{item.path.name}:{old.get('signer')!r}!={signer!r}")
+        if same_version and not verify_document_signature(payload, dict(old), ring):
+            raise ResignRefused(f"already-verifies-under-active-key:{item.path.name}")
         item.old_signature = dict(old)
     if item.human and not (item.confirmation and _REF_RE.match(item.confirmation)):
         raise ResignRefused(f"missing-written-reconfirmation:{item.path.name}")
@@ -165,6 +179,9 @@ def embed_rungs(snapshot: dict[str, Any], rungs: list[Item]) -> dict[str, Any]:
     """Replace the embedded copies' signature blocks; the rung payloads must
     already be present verbatim in ``approvals`` (never appended here)."""
     approvals = snapshot.get("approvals")
+    if approvals is None and not rungs:
+        # a freshly captured root carries no approvals[] yet; nothing to embed
+        return dict(snapshot)
     if not isinstance(approvals, list):
         raise ResignRefused("snapshot-approvals-not-list")
     updated = [dict(a) for a in approvals]
@@ -204,13 +221,18 @@ def verify_outputs(
             )
 
 
-def load_plan(path: Path) -> tuple[int, list[Item]]:
+def load_plan(path: Path) -> tuple[int, bool, list[Item]]:
     plan = _load(path)
     if plan.get("kind") != PLAN_KIND:
         raise ResignRefused(f"plan-kind:{plan.get('kind')!r}")
     retire = plan.get("retireKeyVersion")
     if not isinstance(retire, int) or retire < 1:
         raise ResignRefused("plan-retireKeyVersion-missing")
+    same_version = plan.get("sameVersionRekey", False)
+    if same_version is not True and same_version is not False:
+        raise ResignRefused("plan-sameVersionRekey-must-be-boolean")
+    if same_version and not str(plan.get("reason", "")).strip():
+        raise ResignRefused("plan-same-version-rekey-needs-reason")
     items: list[Item] = []
     for raw in plan.get("documents") or []:
         rel = str(raw.get("path", ""))
@@ -227,7 +249,7 @@ def load_plan(path: Path) -> tuple[int, list[Item]]:
         )
     if not items:
         raise ResignRefused("plan-has-no-documents")
-    return retire, items
+    return retire, same_version, items
 
 
 def run(
@@ -239,13 +261,18 @@ def run(
     ring = keyring_from_env(environ)
     if ring is None:
         raise ResignRefused("no-active-receipt-keyring")
-    retire, items = load_plan(plan_path)
-    if ring.active_version <= retire:
+    retire, same_version, items = load_plan(plan_path)
+    if same_version:
+        if ring.active_version != retire:
+            raise ResignRefused(
+                f"same-version-rekey-requires-active-v{ring.active_version}==retired-v{retire}"
+            )
+    elif ring.active_version <= retire:
         raise ResignRefused(
             f"active-key-v{ring.active_version}-is-not-newer-than-retired-v{retire}"
         )
     for item in items:
-        check_item(item, ring, retire)
+        check_item(item, ring, retire, same_version=same_version)
     outputs: dict[Path, dict[str, Any]] = {}
     rungs = [i for i in items if i.kind == "ladder-rung"]
     for item in items:
@@ -259,6 +286,7 @@ def run(
         "at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "retiredKeyVersion": retire,
         "activeKeyVersion": ring.active_version,
+        "sameVersionRekey": same_version,
         "executed": execute,
         "documents": [
             {
@@ -317,6 +345,7 @@ def main(argv: list[str] | None = None) -> int:
         "outcome": "resigned" if args.execute else "dry_run",
         "retiredKeyVersion": record["retiredKeyVersion"],
         "activeKeyVersion": record["activeKeyVersion"],
+        "sameVersionRekey": record["sameVersionRekey"],
         "documents": [
             {k: d[k] for k in ("path", "kind", "signer", "payloadSha256")}
             for d in record["documents"]

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from aivo_ml.acquisition.approvals import APPROVAL_STATES
 from aivo_ml.acquisition.candidate_registry import (
     LORA_TARGET_MODULE_ALLOWLIST,
     MODEL_TYPE_ARCHITECTURES,
@@ -88,9 +89,10 @@ def test_committed_serving_track_records_are_pinned_unverified_and_unsigned():
     with pinned revisions and LFS-pinned weight digests, carry an explicit
     servingIntent, and assert NOTHING a human has not signed. Three snapshots
     were acquired through the receipted rails on 2026-09-09 (tutor FP8, the
-    reasoner, and the bf16 parity reference); every ladder is still unsigned
-    and every record remains metadata_unverified. The fp8 reasoner variant
-    was not acquired at all."""
+    reasoner, and the bf16 parity reference). The committed RECORD always
+    stays metadata_unverified — the ladder lives in the signed snapshot, whose
+    state is whatever its verified rungs support (qwen3.8-27b: security +
+    legal signed 2026-09-13). The fp8 reasoner variant was not acquired at all."""
     records, issues = load_registry(REGISTRY)
     assert issues == []
     for slug, (family, pool, precision, arch) in SERVING_RECORDS.items():
@@ -120,15 +122,17 @@ def test_committed_serving_track_records_are_pinned_unverified_and_unsigned():
         ), slug
         if precision == "fp8":
             assert recheck["config"]["quantizationConfig"]["quantMethod"] == "fp8", slug
-        # nothing signed: an acquired snapshot document carries an empty
-        # approvals list and stays metadata_unverified until a human signs.
+        # the record asserts nothing: the snapshot's state is exactly what its
+        # signed rungs support (structurally: one rung per state advanced,
+        # distinct reviewers), never more
         snapshot = load_snapshot_document(slug)
         if slug == "qwen3.8-27b-fp8":
             assert snapshot is None, slug  # deliberately not acquired
         else:
             assert snapshot is not None, slug
-            assert snapshot["approvalState"] == "metadata_unverified", slug
-            assert not snapshot.get("approvals"), slug
+            rungs = snapshot.get("approvals") or []
+            assert snapshot["approvalState"] == APPROVAL_STATES[len(rungs)], slug
+            assert len({r["reviewer"] for r in rungs}) == len(rungs), slug
             assert snapshot["upstreamCommit"] == record["revision"], slug
 
 

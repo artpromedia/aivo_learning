@@ -28,6 +28,7 @@ from aivo_ml.model_registry import (
     READINESS_STATES,
     REGISTRY_SCHEMA_VERSION,
     THINKING_MODES,
+    derive_readiness,
     derive_record_readiness,
     load_model_registry,
     registry_dir,
@@ -128,12 +129,28 @@ def test_committed_records_are_pinned_and_serve_distinct_pools(candidates):
 
 def test_committed_records_assert_nothing_a_human_has_not_signed(candidates):
     """Readiness, license review, deployment environments, health and
-    activation are all derived or absent: the registry never approves."""
+    activation are all derived or absent: the registry never approves. A
+    record may assert exactly the readiness its SERVING variant's signed
+    ladder derives — aivo-reasoner reached license_reviewed on 2026-09-13
+    (two distinct human rungs) — and nothing beyond it."""
     records, _ = load_model_registry(REGISTRY)
     for model_id, record in records.items():
-        assert record["readinessStatus"] == "metadata_unverified", model_id
-        assert derive_record_readiness(record, candidates, APPROVALS) == "metadata_unverified"
-        assert record["license"]["reviewed"] is False
+        derived = derive_record_readiness(record, candidates, APPROVALS)
+        assert record["readinessStatus"] == derived, model_id
+        assert READINESS_STATES.index(derived) <= READINESS_STATES.index("license_reviewed")
+        # legal review is asserted only when EVERY variant's ladder carries a
+        # signed legal rung (aivo-tutor: fp8 + bf16 both signed 2026-09-13);
+        # the reasoner's fp8 parity variant is unsigned, so it stays false
+        every_variant_reviewed = all(
+            READINESS_STATES.index(derive_readiness(v["candidateSlug"], candidates, APPROVALS))
+            >= READINESS_STATES.index("license_reviewed")
+            for v in record["variants"]
+        )
+        assert record["license"]["reviewed"] is every_variant_reviewed, model_id
+        if record["license"]["reviewed"]:
+            assert re.fullmatch(r"sha256:[0-9a-f]{64}", record["license"]["licenseTextDigest"])
+        else:
+            assert record["license"]["licenseTextDigest"] is None
         assert record["approvedDeploymentEnvironments"] == []
         assert record["healthStatus"] == FILE_HEALTH_STATUS == "unknown"
         assert record["deprecationState"] == "not_activated"
@@ -141,10 +158,16 @@ def test_committed_records_assert_nothing_a_human_has_not_signed(candidates):
         assert record["evaluation"]["safetyScorecardId"] is None
         assert record["evaluation"]["curriculumScorecardId"] is None
         for variant in record["variants"]:
-            assert variant["readinessStatus"] == "metadata_unverified"
+            assert variant["readinessStatus"] == derive_readiness(
+                variant["candidateSlug"], candidates, APPROVALS
+            ), (model_id, variant["candidateSlug"])
             # the evidence a reviewer reads is committed under the CC-38 folder
             evidence = ML_ROOT.parent / variant["recheckEvidence"]
             assert evidence.exists(), variant["recheckEvidence"]
+    assert records["aivo-reasoner"]["readinessStatus"] == "license_reviewed"
+    assert records["aivo-tutor"]["readinessStatus"] == "license_reviewed"
+    assert records["aivo-tutor"]["license"]["reviewed"] is True
+    assert records["aivo-reasoner"]["license"]["reviewed"] is False
 
 
 def test_capability_split_matches_the_routing_policy():
@@ -182,7 +205,7 @@ def test_registry_view_derives_readiness_and_health_and_never_raises(registry_co
     record["readinessStatus"] = "approved"
     _save(path, record)
     tampered = {r["modelId"]: r for r in registry_view(registry_copy, CANDIDATES, APPROVALS)}
-    assert tampered["aivo-tutor"]["readinessStatus"] == "metadata_unverified"
+    assert tampered["aivo-tutor"]["readinessStatus"] == "license_reviewed"  # derived, not asserted
     assert any(
         i.startswith("readinessStatus-asserted:approved")
         for i in tampered["aivo-tutor"]["recordIssues"]
@@ -197,7 +220,7 @@ def test_registry_view_derives_readiness_and_health_and_never_raises(registry_co
     [
         (
             lambda r: r.update(readinessStatus="approved"),
-            "readinessStatus-asserted:approved!=derived:metadata_unverified",
+            "readinessStatus-asserted:approved!=derived:license_reviewed",
         ),
         (
             lambda r: r.update(healthStatus="healthy"),
@@ -215,12 +238,10 @@ def test_registry_view_derives_readiness_and_health_and_never_raises(registry_co
         (lambda r: r.update(rollbackModel="aivo-tutor"), "rollbackModel-is-self"),
         (lambda r: r.update(rollbackModel="gpt-4o"), "rollbackModel-not-in-family:'gpt-4o'"),
         (
-            lambda r: r["servingProfile"].update(colocateWithOtherPool=True),
+            lambda r: r.update(
+                servingProfile={**r["servingProfile"], "colocateWithOtherPool": True}
+            ),
             "servingProfile.colocateWithOtherPool:must-be-false (ADR 0024)",
-        ),
-        (
-            lambda r: r["license"].update(reviewed=True),
-            "license.reviewed:asserted-without-a-signed-legal-rung",
         ),
         (
             lambda r: r.update(deprecationState="active"),
@@ -241,6 +262,19 @@ def test_record_level_tampering_is_refused(registry_copy, mutate, expected):
     _save(path, record)
     issues = _issues_for(registry_copy, "aivo-tutor")
     assert expected in issues, issues
+
+
+def test_license_reviewed_needs_every_variant_legal_reviewed(registry_copy):
+    """aivo-tutor may assert license.reviewed (fp8 + bf16 both legal-signed);
+    aivo-reasoner may not (its fp8 parity variant is unsigned)."""
+    assert _issues_for(registry_copy, "aivo-tutor") == []
+    path = registry_copy / "aivo-reasoner.json"
+    record = _load(path)
+    record["license"]["reviewed"] = True
+    _save(path, record)
+    assert "license.reviewed:asserted-without-a-signed-legal-rung" in _issues_for(
+        registry_copy, "aivo-reasoner"
+    )
 
 
 @pytest.mark.parametrize(
@@ -269,7 +303,7 @@ def test_record_level_tampering_is_refused(registry_copy, mutate, expected):
         (lambda v: v.update(precision="int8"), "precision-unknown"),
         (
             lambda v: v.update(readinessStatus="benchmark_qualified"),
-            "readinessStatus-asserted:benchmark_qualified!=derived:metadata_unverified",
+            "readinessStatus-asserted:benchmark_qualified!=derived:license_reviewed",
         ),
     ],
 )

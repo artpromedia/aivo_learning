@@ -297,3 +297,126 @@ def test_committed_plan_was_applied_and_every_document_now_carries_v2():
             execute=False,
             environ=V2,
         )
+
+
+# ── same-version re-key: the key VALUE rotated under one version number ──
+
+STALE_V2 = SigningKeyring(keys={2: "pre-rotation-value"}, active_version=2)
+
+
+def _rekey_tree(root: Path, *, with_human_rung: bool = False) -> Path:
+    """Three tool-signed roots signed with the OLD V2 value; optionally one
+    human rung signed with the active V2 (must be left alone)."""
+    docs = []
+    for slug in ("a", "b", "c"):
+        d = root / f"ml/approvals/{slug}"
+        d.mkdir(parents=True)
+        snapshot = {
+            "snapshotId": f"snap-{slug}",
+            "weightsDigest": WEIGHTS,
+            "candidateId": slug,
+            "capturedBy": CAPTURED_BY,
+            "approvalState": APPROVAL_STATES[0],
+        }
+        snapshot["signature"] = sign_document(dict(snapshot), CAPTURED_BY, STALE_V2)
+        if with_human_rung and slug == "a":
+            record = ApprovalRecord(
+                snapshot_id="snap-a",
+                weights_digest=WEIGHTS,
+                from_state=APPROVAL_STATES[0],
+                to_state=APPROVAL_STATES[1],
+                review_kind="security",
+                reviewer="sec@example.org",
+                decided_at="2026-09-13T00:00:00Z",
+                rationale="verified",
+            )
+            record.sign(RING_V2)
+            snapshot["approvals"] = [record.to_dict()]
+            snapshot["approvalState"] = APPROVAL_STATES[1]
+            (d / "01-security.json").write_text(json.dumps(record.to_dict()))
+        (d / "00-snapshot.json").write_text(json.dumps(snapshot, indent=2))
+        docs.append({"path": f"ml/approvals/{slug}/00-snapshot.json", "kind": "snapshot-root"})
+    plan = {
+        "kind": rg.PLAN_KIND,
+        "retireKeyVersion": 2,
+        "sameVersionRekey": True,
+        "reason": "acquisition pod held the pre-rotation V2 value",
+        "documents": docs,
+    }
+    path = root / "rekey-plan.json"
+    path.write_text(json.dumps(plan))
+    return path
+
+
+def test_same_version_rekey_refreshes_stale_tool_roots_and_keeps_human_rungs(tmp_path, monkeypatch):
+    root = tmp_path / "repo"
+    root.mkdir()
+    monkeypatch.setattr(rg, "REPO_ROOT", root)
+    plan = _rekey_tree(root, with_human_rung=True)
+    before = json.loads((root / "ml/approvals/a/00-snapshot.json").read_text())
+    assert verify_ladder(before, RING_V2).structural_issues == [
+        "snapshot-document-signature:signature-mismatch"
+    ]
+    record = rg.run(plan, tmp_path / "outside", execute=True, environ=V2)
+    assert record["sameVersionRekey"] is True and record["retiredKeyVersion"] == 2
+    for slug in ("a", "b", "c"):
+        after = json.loads((root / f"ml/approvals/{slug}/00-snapshot.json").read_text())
+        assert after["signature"]["keyVersion"] == 2
+        assert (
+            after["signature"]["payloadSha256"] == before["signature"]["payloadSha256"]
+            or slug != "a"
+        )
+        verdict = verify_ladder(after, RING_V2)
+        assert verdict.structural_issues == [] and verdict.signature_issues == []
+    # the human rung's block is byte-identical: only the tool root moved
+    after_a = json.loads((root / "ml/approvals/a/00-snapshot.json").read_text())
+    assert after_a["approvals"] == before["approvals"]
+    assert after_a["approvalState"] == APPROVAL_STATES[1]
+    # a second run is a no-op that hides nothing -> refused
+    with pytest.raises(rg.ResignRefused, match="already-verifies-under-active-key"):
+        rg.run(plan, tmp_path / "outside2", execute=False, environ=V2)
+
+
+def test_same_version_rekey_refuses_human_documents_and_version_drift(tmp_path, monkeypatch):
+    root = tmp_path / "repo"
+    root.mkdir()
+    monkeypatch.setattr(rg, "REPO_ROOT", root)
+    plan_path = _rekey_tree(root, with_human_rung=True)
+    plan = json.loads(plan_path.read_text())
+    human = {
+        **plan,
+        "documents": [
+            {
+                "path": "ml/approvals/a/01-security.json",
+                "kind": "ladder-rung",
+                "reconfirmation": "ticket-1",
+            }
+        ],
+    }
+    (root / "human.json").write_text(json.dumps(human))
+    with pytest.raises(rg.ResignRefused, match="same-version-rekey-refused-for-human-document"):
+        rg.run(root / "human.json", tmp_path / "o", execute=False, environ=V2)
+    (root / "noreason.json").write_text(json.dumps({**plan, "reason": ""}))
+    with pytest.raises(rg.ResignRefused, match="same-version-rekey-needs-reason"):
+        rg.run(root / "noreason.json", tmp_path / "o", execute=False, environ=V2)
+    (root / "v3.json").write_text(json.dumps({**plan, "retireKeyVersion": 1}))
+    with pytest.raises(rg.ResignRefused, match="same-version-rekey-requires-active-v2==retired-v1"):
+        rg.run(root / "v3.json", tmp_path / "o", execute=False, environ=V2)
+    (root / "notbool.json").write_text(json.dumps({**plan, "sameVersionRekey": "yes"}))
+    with pytest.raises(rg.ResignRefused, match="plan-sameVersionRekey-must-be-boolean"):
+        rg.run(root / "notbool.json", tmp_path / "o", execute=False, environ=V2)
+
+
+def test_committed_root_rekey_plan_was_applied_and_the_ladders_verify():
+    plan = json.loads((ML_ROOT / "approvals/dual-model-root-rekey-plan.json").read_text())
+    assert plan["kind"] == rg.PLAN_KIND and plan["sameVersionRekey"] is True
+    assert plan["retireKeyVersion"] == 2 and plan["reason"].strip()
+    assert {d["kind"] for d in plan["documents"]} == {"snapshot-root"}
+    for entry in plan["documents"]:
+        doc = json.loads((ML_ROOT.parent / entry["path"]).read_text())
+        sig = doc["signature"]
+        payload, signer = rg.signed_payload(
+            rg.Item(Path(entry["path"]), "snapshot-root", None, document=doc)
+        )
+        assert sig["keyVersion"] == 2 and sig["signer"] == signer == CAPTURED_BY, entry["path"]
+        assert sig["payloadSha256"] == rg.payload_digest(payload), entry["path"]

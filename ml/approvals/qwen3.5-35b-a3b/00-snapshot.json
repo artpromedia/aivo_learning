@@ -1,6 +1,44 @@
 {
   "acquiredByOperator": "aivo-agent",
-  "approvalState": "metadata_unverified",
+  "approvalState": "license_reviewed",
+  "approvals": [
+    {
+      "decidedAt": "2026-09-13T22:02:00Z",
+      "fromState": "metadata_unverified",
+      "rationale": "I independently reviewed the acquisition evidence for snapshot snap-4f25f21d9f09af5f, acquired on 2026-09-09 by operator aivo-agent and recorded in acquire3.log on pod es9bshgxytpcfh. This snapshot contains hf:Qwen/Qwen3.5-35B-A3B at pinned revision 59d61f3ce65a6d9863b86d2e96597125219dc754 and serves exclusively as the bf16 parity reference for the ADR 0024 quantization gate protecting the aivo-tutor pool. The production-serving artifact is the official FP8 re-encoding preserved as snapshot snap-96d162d6e5fee7b0. This bf16 reference snapshot must never be served to learners, and its approval ladder is intentionally limited to license_reviewed, which is the state required for admission to the parity benchmark evaluation. The snapshot contains 25 files, including fourteen model-weight shards. All model weights use the safetensors format as a bf16 checkpoint of approximately 67 GiB. I confirmed that the acquisition quota was explicitly increased to 75 GiB on the command line and that this exception was recorded in the signed receipt. The snapshot contains no .bin, .pt, .pth, .pkl, .ckpt, .h5, or .msgpack files and no Python (.py) files. I verified that config.json (sha256:0abc18b0...) declares Qwen3_5MoeForConditionalGeneration with model_type qwen3_5_moe, a family included on the closed architecture allowlist, and contains neither auto_map nor custom_pipelines; therefore, trust_remote_code is not required. I also confirmed that the upstream ModelScope configuration.json sidecar was excluded under the reviewed RUNTIME_REFUSED_SIDECAR_FILES decision in commit a4142f3d. The acquisition-policy inspection returned no issues, every digest in fileManifest was computed directly from the acquired file bytes, and the receipt is signed under AIVO_TRAINING_RECEIPT_KEY_V2. I independently ran python3 scripts/acquire_base_model.py verify --cache-dir /workspace/model-cache/models/huggingface/Qwen/Qwen3.5-35B-A3B/59d61f3ce65a6d9863b86d2e96597125219dc754, examined the complete verification output and file manifest, and found no unresolved discrepancies. Based on this review, I confirm that the frozen snapshot satisfies the applicable acquisition-security requirements for advancement through license_reviewed and subsequent admission to the governed parity evaluation. This determination does not authorize production serving, learner access, adaptation training, or advancement beyond the approval state required for parity benchmarking.",
+      "reviewKind": "security",
+      "reviewer": "ofemekapongofem@gmail.com",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 2,
+        "payloadSha256": "sha256:6460758431c6ab000f1438691dfa6cb612e66e1c37a16df82fa406c6be47fad9",
+        "signature": "073150dc68f0a294b4ae70f8ea4d1522f97604ff8ed7beb4d86bee49073ec674",
+        "signedAt": "2026-09-13T22:04:03Z",
+        "signer": "ofemekapongofem@gmail.com"
+      },
+      "snapshotId": "snap-4f25f21d9f09af5f",
+      "toState": "security_reviewed",
+      "weightsDigest": "sha256:e1105454ef823398678a1166cacd33e68b588ebdb9107ec7687b521d7b331bed"
+    },
+    {
+      "decidedAt": "2026-09-13T22:09:43Z",
+      "fromState": "security_reviewed",
+      "rationale": "I based my legal review on the standalone LICENSE file preserved in immutable snapshot snap-4f25f21d9f09af5f. The file has licenseTextDigest sha256:959a1bdded57a046acd9b06579744f3ffca9b425ecaf3d5df3a12c5458c33c4b, which matches the recorded LICENSE digest for the Qwen3.8-27B snapshot. I nevertheless reviewed this snapshot's frozen LICENSE bytes independently and treated them\u2014not the matching digest, model card, hub metadata, or upstream declaration\u2014as the controlling review object. I confirmed that the frozen text contains the Apache License 2.0, consistent with the upstream repository's apache-2.0 declaration and the CC-38 upstream recheck. I also confirmed that the snapshot contains no NOTICE file (noticeDigest null). This snapshot is restricted to use as the bf16 parity reference for the ADR 0024 quantization gate protecting the aivo-tutor pool. Its intended use is offline parity evaluation only; it must never be served to learners. The terminal approval state required for this snapshot is license_reviewed, which permits benchmark admission for the parity evaluation but does not authorize production serving, adaptation training, or advancement through the production-model release ladder. Apache-2.0 permits the stated internal evaluation use, subject to its applicable license, attribution, retained-notice, patent, and trademark provisions. Because the frozen snapshot contains no NOTICE file, there is no upstream NOTICE content to reproduce; however, the LICENSE and all applicable copyright, attribution, and legal notices must remain associated with the snapshot and any authorized copy. I independently ran python3 scripts/acquire_base_model.py verify --cache-dir /workspace/model-cache/models/huggingface/Qwen/Qwen3.5-35B-A3B/59d61f3ce65a6d9863b86d2e96597125219dc754, reviewed the resulting evidence, and found no unresolved license discrepancy. Based on the frozen license and the narrowly defined offline-evaluation purpose, I found no model-license restriction preventing this snapshot from advancing to license_reviewed and being admitted to the governed ADR 0024 parity evaluation. This determination does not authorize learner access, production deployment, model adaptation, or any use outside the approved parity-reference scope.",
+      "reviewKind": "legal",
+      "reviewer": "patrick.ukata@gmail.com",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 2,
+        "payloadSha256": "sha256:9b15addb56dc32ac64fd6773be7a5c3e0b3dc01bd621cd4e4758234d37f2c70d",
+        "signature": "14451c62ea05e197c4f4b586780edb9f259a5f93708c881190d6987494e1d578",
+        "signedAt": "2026-09-13T22:13:09Z",
+        "signer": "patrick.ukata@gmail.com"
+      },
+      "snapshotId": "snap-4f25f21d9f09af5f",
+      "toState": "license_reviewed",
+      "weightsDigest": "sha256:e1105454ef823398678a1166cacd33e68b588ebdb9107ec7687b521d7b331bed"
+    }
+  ],
   "candidateId": "qwen3.5-35b-a3b",
   "capturedAt": "2026-09-09T23:11:47Z",
   "capturedBy": "ml/src/aivo_ml/acquisition/service.py",
@@ -164,8 +202,8 @@
     "alg": "hmac-sha256",
     "keyVersion": 2,
     "payloadSha256": "sha256:cc4e6cebfd3f0517b01c491f4c4339824437ab0ab931f6431c017f843f123629",
-    "signature": "f85eae6a51fa12a79b9616870cc71bfea4989b80e86f00abaa6181e2fb0f8830",
-    "signedAt": "2026-09-09T23:22:39Z",
+    "signature": "9adecd4f4ed7b746f9ff80d8f6167686f50d4e485beb53c881c3940b857353ae",
+    "signedAt": "2026-09-13T21:37:55Z",
     "signer": "ml/src/aivo_ml/acquisition/service.py"
   },
   "snapshotId": "snap-4f25f21d9f09af5f",

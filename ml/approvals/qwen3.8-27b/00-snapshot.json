@@ -1,6 +1,44 @@
 {
   "acquiredByOperator": "aivo-agent",
-  "approvalState": "metadata_unverified",
+  "approvalState": "license_reviewed",
+  "approvals": [
+    {
+      "decidedAt": "2026-09-13T21:08:43Z",
+      "fromState": "metadata_unverified",
+      "rationale": "I independently reviewed the acquisition evidence for snapshot snap-9f501f45adbd4c67, acquired on 2026-09-09 by operator aivo-agent and recorded in acquire3.log on pod es9bshgxytpcfh. The snapshot contains hf:Qwen/Qwen3.8-27B at pinned revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0 and includes 30 files, including eighteen model-weight shards. All model weights use the safetensors format as a bf16 checkpoint. I confirmed that the snapshot contains no .bin, .pt, .pth, .pkl, .ckpt, .h5, or .msgpack files and no Python (.py) files. I verified that config.json (sha256:0ea54324...) declares Qwen3_5ForConditionalGeneration with model_type qwen3_5, a family included on the closed architecture allowlist, and contains neither auto_map nor custom_pipelines; therefore, trust_remote_code is not required. I also confirmed that tokenizer_config.json declares a tokenizer class from the reviewed allowlist and contains the chat template inline, consistent with the CC-38 recheck finding for the Qwen3.5/3.8 family. The acquisition-policy inspection returned no issues, every digest in fileManifest was computed directly from the acquired file bytes, and the receipt is signed under AIVO_TRAINING_RECEIPT_KEY_V2. This snapshot is the production-serving candidate for the advanced-reasoning pool, aivo-reasoner, under ADR 0024. It will be served at bf16, which is the reference precision; therefore, no precision-parity gate applies. I independently reran python3 scripts/acquire_base_model.py verify --cache-dir /workspace/model-cache/models/huggingface/Qwen/Qwen3.8-27B/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0, examined the complete verification output and file manifest, and found no unresolved discrepancies. Based on this review, I confirm that the frozen snapshot satisfies the applicable acquisition-security requirements for advancement to the next governed review stage.",
+      "reviewKind": "security",
+      "reviewer": "ofemekapongofem@gmail.com",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 2,
+        "payloadSha256": "sha256:979589856f11c7d722d5d5318cabc2d1425837643f481dcc94da0f3a5f37288c",
+        "signature": "7baf40e0b713c2fda58a1316ea66a8af6a76ab1b4310391df0383cd383bf1384",
+        "signedAt": "2026-09-13T21:13:21Z",
+        "signer": "ofemekapongofem@gmail.com"
+      },
+      "snapshotId": "snap-9f501f45adbd4c67",
+      "toState": "security_reviewed",
+      "weightsDigest": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1"
+    },
+    {
+      "decidedAt": "2026-09-13T21:15:40Z",
+      "fromState": "security_reviewed",
+      "rationale": "I based my legal review on the standalone LICENSE file preserved in immutable snapshot snap-9f501f45adbd4c67, with licenseTextDigest sha256:959a1bdded57a046acd9b06579744f3ffca9b425ecaf3d5df3a12c5458c33c4b. I treated this frozen license text—not the model card, hub metadata, or other upstream declarations—as the controlling review object. I independently read the frozen LICENSE bytes and confirmed that they contain the Apache License 2.0. This identification is consistent with the upstream repository's apache-2.0 declaration and the CC-38 upstream recheck. I also confirmed that the snapshot contains no NOTICE file (noticeDigest null). I reviewed the intended use of this model for production serving to learners through the advanced-reasoning pool, aivo-reasoner. Apache-2.0 permits commercial use, reproduction, modification, derivative works, and distribution, subject to its applicable license-copy, attribution, modification-notice, retained-notice, patent, and trademark provisions. Because the frozen snapshot contains no NOTICE file, there is no upstream NOTICE content to reproduce; this does not eliminate the obligation to preserve the LICENSE and other applicable copyright, attribution, and legal notices. Deployment materials must not imply upstream endorsement or use protected upstream trademarks beyond what the license permits. I independently ran python3 scripts/acquire_base_model.py verify --cache-dir /workspace/model-cache/models/huggingface/Qwen/Qwen3.8-27B/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0, reviewed the resulting evidence, and found no unresolved license discrepancy. Based on the frozen license and the intended production-serving use, I found no model-license restriction preventing this snapshot from advancing through the governed approval process, provided that the identified Apache-2.0 obligations are implemented and maintained. This determination is limited to the frozen model license and does not independently resolve privacy, student-data, output-rights, export-control, or regulatory requirements.",
+      "reviewKind": "legal",
+      "reviewer": "patrick.ukata@gmail.com",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 2,
+        "payloadSha256": "sha256:10dd41a904855a9106531ce2cccbc23ce296085cf744b184c165732ac3ec2ec8",
+        "signature": "992d6c4cd06b08668fa32a76b86e8593c2b1a7c3cd7d3ff97def60d50b04e43f",
+        "signedAt": "2026-09-13T21:17:42Z",
+        "signer": "patrick.ukata@gmail.com"
+      },
+      "snapshotId": "snap-9f501f45adbd4c67",
+      "toState": "license_reviewed",
+      "weightsDigest": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1"
+    }
+  ],
   "candidateId": "qwen3.8-27b",
   "capturedAt": "2026-09-09T22:48:07Z",
   "capturedBy": "ml/src/aivo_ml/acquisition/service.py",
@@ -192,10 +230,10 @@
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 2,
+    "signer": "ml/src/aivo_ml/acquisition/service.py",
+    "signedAt": "2026-09-13T21:37:55Z",
     "payloadSha256": "sha256:391a4c6b664737b8ae0fc008444a76764c83a9c2b353047515d931f7b0211dfd",
-    "signature": "6821146debf40a0609e6d7588ea76e48831c772b34e01d9bcd708e27c394b64c",
-    "signedAt": "2026-09-09T22:57:28Z",
-    "signer": "ml/src/aivo_ml/acquisition/service.py"
+    "signature": "b91c170a5634d7c20526b64d9b7aa53632d46f4cc251cff0e8ce6523e813125f"
   },
   "snapshotId": "snap-9f501f45adbd4c67",
   "tokenizerDigest": "sha256:1cf28277f0f60a0ea706e51f61beb5929e16f445aba74d67a2ac54fe7e3d82db",
