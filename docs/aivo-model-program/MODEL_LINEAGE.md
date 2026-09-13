@@ -21,7 +21,8 @@ UPSTREAM CANDIDATES (intent only; nothing acquired, nothing approved)
         │ + RELEASED SFT dataset (WS2 gate bundle) [none exists]
         │ QLoRA (dry-run default; release-authority + GPU for real)
         ▼
-  aivo-ali-pedagogy-v0.1  (FIRST and only configured adapter)
+  aivo-ali-pedagogy-tutor-v0.1 / aivo-ali-pedagogy-reasoner-v0.1
+        │ (one adapter per ADR 0024 pool base: Qwen3.5-35B-A3B-FP8 / Qwen3.8-27B)
         │ optional, gated: DPO (6 preconditions) → separate artifact
         ▼
   candidate artifact → EXISTING registry: offline → (all offline gates PASS) → shadow
@@ -32,7 +33,8 @@ UPSTREAM CANDIDATES (intent only; nothing acquired, nothing approved)
 
 | Adapter | Task | Status |
 |---|---|---|
-| `aivo-ali-pedagogy-v0.1` | pedagogy (shared) | **Configured** (`ml/configs/sft/aivo-ali-pedagogy-v0.1.json`); not trained — see blockers. |
+| `aivo-ali-pedagogy-tutor-v0.1` | pedagogy (shared), aivo-tutor pool base `hf:Qwen/Qwen3.5-35B-A3B-FP8` | **Configured** (`ml/configs/sft/aivo-ali-pedagogy-tutor-v0.1.json`); not trained — base ladder unsigned, training image lacks `qwen3_5_moe`. |
+| `aivo-ali-pedagogy-reasoner-v0.1` | pedagogy (shared), aivo-reasoner pool base `hf:Qwen/Qwen3.8-27B` | **Configured** (`ml/configs/sft/aivo-ali-pedagogy-reasoner-v0.1.json`); not trained — base ladder unsigned, training image lacks `qwen3_5`. |
 | `aivo-ali-ela-v0.1` | ELA (shared) | Planned only; trained only if baseline evidence proves domain separation is necessary. |
 | `aivo-ali-stem-v0.1` | STEM (shared) | Planned only; same condition. |
 | `aivo-ali-parent-educator-v0.1` | parent/educator explanation (shared) | Planned only; same condition. |

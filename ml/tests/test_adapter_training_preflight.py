@@ -569,7 +569,7 @@ def _bounded_plan(config: QLoRAConfig, **overrides):
     from aivo_ml.training.adapter_run import ExperimentPlan
 
     run_config = json.loads(
-        (ML_ROOT / "configs" / "adapter-runs" / "aivo-ali-pedagogy-v0.1.run.json").read_text()
+        (ML_ROOT / "configs" / "adapter-runs" / "aivo-ali-pedagogy-tutor-v0.1.run.json").read_text()
     )
     plan = ExperimentPlan.from_dict(
         {
@@ -703,7 +703,7 @@ def test_the_real_environment_is_refused_before_any_weight_is_touched():
     dataset_receipt = _dataset_receipt()
     config = _config(dataset_receipt)
     run_config = json.loads(
-        (ML_ROOT / "configs" / "adapter-runs" / "aivo-ali-pedagogy-v0.1.run.json").read_text()
+        (ML_ROOT / "configs" / "adapter-runs" / "aivo-ali-pedagogy-tutor-v0.1.run.json").read_text()
     )
     pins = RunPins.from_dict({k: v.get("value") for k, v in run_config["pins"].items()})
     inputs = PreflightInputs(

@@ -1,0 +1,35 @@
+{
+  "$comment": "The FIRST governed adaptation of the aivo-reasoner (advanced-reasoning) pool base under ADR 0024: one SHARED pedagogy adapter (aivo-ali-pedagogy-reasoner-v0.1) over hf:Qwen/Qwen3.8-27B (candidate qwen3.8-27b, snapshot snap-9f501f45adbd4c67, model_type qwen3_5). Same task, released dataset and hyperparameters as the aivo-tutor adapter (aivo-ali-pedagogy-tutor-v0.1.json); a separate adapter because the two pools have different bases — a LoRA delta trained on one base is meaningless on the other. Fields marked null are filled from the approved snapshot and released dataset at run time — never asserted here. The training entry point defaults to DRY RUN; a real run requires the release-authority flag, a signed released dataset receipt, and a snapshot at approved_for_adaptation (the qwen3.8-27b ladder is UNSIGNED today).",
+  "configVersion": 1,
+  "adapterName": "aivo-ali-pedagogy-reasoner-v0.1",
+  "task": "pedagogy",
+  "architectureFamily": "qwen3_5",
+  "baseSnapshotDir": null,
+  "baseWeightsDigest": null,
+  "baseApprovalState": null,
+  "datasetName": "aivo-educore-sft-distill",
+  "datasetManifestDigest": null,
+  "seed": 20260828,
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "targetModules": null,
+    "$targetModulesNote": "null on purpose: modules are VERIFIED against the loaded model's named_modules() at run time, never assumed"
+  },
+  "training": {
+    "learningRate": 0.0002,
+    "maxSteps": 1000,
+    "batchSize": 1,
+    "gradientAccumulation": 8,
+    "sequenceLength": 2048,
+    "precision": "bf16",
+    "quantization": "nf4",
+    "gradientCheckpointing": true
+  },
+  "outputs": {
+    "format": "safetensors-only",
+    "mergeIntoBase": false,
+    "outputDir": "artifacts/adapters"
+  }
+}

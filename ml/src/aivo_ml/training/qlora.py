@@ -70,9 +70,14 @@ if TYPE_CHECKING:  # runtime import is lazy: adapter_run imports this module
 #: The approved SHARED adapter tasks. Adding one is a reviewed change.
 SHARED_ADAPTER_TASKS: tuple[str, ...] = ("pedagogy", "ela", "stem", "parent-educator", "safety")
 
-#: aivo-ali-<task>-v<semver>
+#: aivo-ali-<task>[-<pool>]-v<semver>. The optional pool segment names the
+#: ADR 0024 pool whose base the adapter is trained on (``tutor`` =
+#: aivo-tutor, ``reasoner`` = aivo-reasoner): the two pools have different
+#: bases, so the same task needs one adapter per base.
+ADAPTER_POOLS: tuple[str, ...] = ("tutor", "reasoner")
 ADAPTER_NAME_RE = re.compile(
-    r"^aivo-ali-(?P<task>[a-z][a-z-]*[a-z])-v(?P<version>\d+\.\d+(?:\.\d+)?)$"
+    r"^aivo-ali-(?P<task>[a-z][a-z-]*?[a-z])(?:-(?P<pool>tutor|reasoner))?"
+    r"-v(?P<version>\d+\.\d+(?:\.\d+)?)$"
 )
 
 #: Any of these appearing in an adapter name means a PER-ENTITY adapter —
@@ -202,7 +207,10 @@ def validate_adapter_name(name: str) -> list[str]:
             )
     match = ADAPTER_NAME_RE.match(name)
     if not match:
-        issues.append(f"adapter-name-invalid:{name}: expected aivo-ali-<task>-v<semver>")
+        issues.append(
+            f"adapter-name-invalid:{name}: expected aivo-ali-<task>[-<pool>]-v<semver> "
+            f"(pool one of {', '.join(ADAPTER_POOLS)})"
+        )
         return issues
     task = match.group("task")
     if task not in SHARED_ADAPTER_TASKS:

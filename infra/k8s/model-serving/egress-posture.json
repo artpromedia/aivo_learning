@@ -3,7 +3,7 @@
   "kind": "training-pod-egress-posture/1",
   "platform": "runpod",
   "workload": "training",
-  "templates": ["aivo-ali-training-a100"],
+  "templates": ["aivo-ali-training-a100", "aivo-ali-training-reasoner-a100"],
   "egressControl": {
     "platformPolicy": "none — RunPod has no Kubernetes NetworkPolicy equivalent for a Pod (docs/aivo-model-program/evidence/cc-09/deploy-mechanism.json networkPolicyEquivalent); the only network posture a template can set is ports [] (no public port)",
     "podCapabilities": "CapEff 0000000000000000 on the qualification Pod (2026-09-08): no CAP_NET_ADMIN, so iptables/nftables cannot be installed by the workload; re-measured by egress_check from /proc/self/status on every run",

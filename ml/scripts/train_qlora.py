@@ -15,9 +15,9 @@ preflights and receipts without touching a GPU; on a host without
 torch/peft/CUDA a real run reports blocked_real_env — honest, never a
 silent skip.
 
-Usage:
-  python3 scripts/train_qlora.py --config ml/configs/sft/aivo-ali-pedagogy-v0.1.json \
-      --run-config ml/configs/adapter-runs/aivo-ali-pedagogy-v0.1.run.json \
+Usage (one adapter per ADR 0024 pool base; swap ``tutor`` for ``reasoner``):
+  python3 scripts/train_qlora.py --config ml/configs/sft/aivo-ali-pedagogy-tutor-v0.1.json \
+      --run-config ml/configs/adapter-runs/aivo-ali-pedagogy-tutor-v0.1.run.json \
       --snapshot DIR --snapshot-doc FILE --registry-record FILE \
       --dataset-receipt FILE --release-receipt FILE --release-manifest FILE \
       --pod-qualification FILE --release-authority-doc FILE \

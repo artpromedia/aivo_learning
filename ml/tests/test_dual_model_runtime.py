@@ -545,7 +545,15 @@ def test_k8s_pool_deployments_serve_the_registry_model_isolated_on_the_80gb_clas
 
 
 def test_runpod_dual_model_templates_carry_the_derived_bounds(profiles):
-    configs = {p.name: json.loads(p.read_text()) for p in sorted(RUNPOD_DUAL.glob("*.json"))}
+    docs = {p.name: json.loads(p.read_text()) for p in sorted(RUNPOD_DUAL.glob("*.json"))}
+    # the aivo-reasoner campaign training template lives beside the pools; it is
+    # a training workload and carries the training image, not the pool bounds
+    training = {n: c for n, c in docs.items() if c["workload"] == "training"}
+    assert set(training) == {"aivo-ali-training-reasoner-a100.json"}
+    assert training["aivo-ali-training-reasoner-a100.json"]["env"]["AIVO_POOL"] == (
+        "advanced-reasoning"
+    )
+    configs = {n: c for n, c in docs.items() if c["workload"] == "inference"}
     assert set(configs) == {
         "aivo-ali-inference-tutor-a.json",
         "aivo-ali-inference-tutor-b.json",

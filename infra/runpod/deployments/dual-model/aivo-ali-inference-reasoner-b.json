@@ -6,7 +6,7 @@
   "gpuProfile": "a100-pcie-80gb",
   "gpuCount": 1,
   "imageRepository": "ghcr.io/artpromedia/aivo-ali-inference",
-  "imageDigest": "sha256:dcda4f3ad0cbd4d7a6e39cf9af819a870b742cdeeaff4c0ec525d42b866f42c6",
+  "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
   "modelSnapshotDigest": null,
   "snapshotObjectKey": null,
   "adapterDigests": [],

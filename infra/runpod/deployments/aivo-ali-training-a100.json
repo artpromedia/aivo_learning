@@ -1,5 +1,5 @@
 {
-  "$comment": "The TRAINING hypothesis: one TEMPORARY A100 PCIe 80GB Secure Cloud Pod, terminated after each qualified campaign. Not a proven decision. TEMPLATE: imageDigest / modelSnapshotDigest / snapshotObjectKey are null on purpose — `deploy.py plan` REFUSES this file until an operator fills the real pinned digests from the built training image (supply-chain-record.json trainingImage) and the acquired snapshot; `deploy.py sync --execute` additionally refuses a placeholder or tag-only digest. CC-03: principal aivo-model-training-rw (training object-store read-write) + the receipt-signing key; NEVER the serving credentials, NEVER the RunPod API key; no public port; mandatory spend/idle controls; on-demand only; network volume for checkpoints. Secrets are NAMES only; RunPod substitutes values server-side.",
+  "$comment": "The TRAINING hypothesis: one TEMPORARY A100 PCIe 80GB Secure Cloud Pod, terminated after each qualified campaign. Not a proven decision. This is the aivo-tutor (default-tutoring) campaign template under ADR 0024: modelSnapshotDigest / snapshotObjectKey pin the V2-signed snapshot snap-96d162d6e5fee7b0 of hf:Qwen/Qwen3.5-35B-A3B-FP8 (ml/approvals/qwen3.5-35b-a3b-fp8/, ladder UNSIGNED: metadata_unverified); the aivo-reasoner campaign uses dual-model/aivo-ali-training-reasoner-a100.json. Qwen2.5-7B-Instruct is no longer a training target (rollback model only). imageDigest is the ONE signed CC-03 training build; it pins transformers 4.57.1, which does not register model_type qwen3_5_moe, so training preflight refuses this base on it (run-config containerDigest HOLD) until a rebuilt signed image replaces it here and in supply-chain-record.json trainingImage. `deploy.py plan` REFUSES a template with null digests; `deploy.py sync --execute` additionally refuses a placeholder or tag-only digest. CC-03: principal aivo-model-training-rw (training object-store read-write) + the receipt-signing key; NEVER the serving credentials, NEVER the RunPod API key; no public port; mandatory spend/idle controls; on-demand only; network volume for checkpoints. Secrets are NAMES only; RunPod substitutes values server-side.",
   "name": "aivo-ali-training-a100",
   "workload": "training",
   "cloudType": "SECURE_CLOUD",
@@ -7,8 +7,8 @@
   "gpuCount": 1,
   "imageRepository": "ghcr.io/artpromedia/aivo-ali-training",
   "imageDigest": "sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
-  "modelSnapshotDigest": "sha256:88a2f3de006a0f9f2b3fbf327c104b9c1b3d336b194b2add1bb05393f096bb00",
-  "snapshotObjectKey": "snapshots/qwen2.5-7b-instruct/a09a35458c702b33eeacc393d103063234e8bc28/model.safetensors.index.json",
+  "modelSnapshotDigest": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+  "snapshotObjectKey": "snapshots/qwen3.5-35b-a3b-fp8/9d1823d2dee688a6b25e77009dc727688c44936e/model.safetensors.index.json",
   "adapterDigests": [],
   "region": "us",
   "dataCenterIds": ["US-KS-2"],
@@ -38,6 +38,7 @@
   "env": {
     "AIVO_REPLICA_NAME": "aivo-ali-training-a100",
     "AIVO_WORKLOAD": "training",
+    "AIVO_POOL": "default-tutoring",
     "AIVO_TRUST_REMOTE_CODE": "0",
     "HF_HUB_OFFLINE": "1",
     "TRANSFORMERS_OFFLINE": "1",
@@ -45,5 +46,5 @@
     "AIVO_OBJECT_STORE_BUCKET": "zwm555gmyp",
     "AIVO_OBJECT_STORE_ENDPOINT_HOST": "s3api-us-ks-2.runpod.io"
   },
-  "idempotencyKey": "aivo-ali-training-a100-v4"
+  "idempotencyKey": "aivo-ali-training-a100-v5"
 }

@@ -4,18 +4,18 @@
   "image": {
     "name": "ghcr.io/artpromedia/aivo-ali-inference",
     "dockerfile": "docker/Dockerfile.ali-inference",
-    "sourceCommit": "b6d7ac90f3d2894372a0930c3637e60cb9634b4b",
-    "imageDigest": "sha256:dcda4f3ad0cbd4d7a6e39cf9af819a870b742cdeeaff4c0ec525d42b866f42c6",
-    "buildTimestamp": "2026-09-12",
+    "sourceCommit": "9a318257a8fbd8666f35f8f359f4cd2c7a54d22b",
+    "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+    "buildTimestamp": "2026-09-13",
     "baseImage": {
       "ref": "vllm/vllm-openai",
       "pinnedByDigest": true,
       "digest": "sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
-      "note": "REVIEWED pin — vllm/vllm-openai:v0.29.0 resolved from the Docker Hub manifest list 2026-09-11 and passed to the lane as the base_digest input (run 34667128859); the committed Dockerfile ARG keeps the all-zero placeholder so a local build fails closed until the operator supplies this digest. vLLM >= 0.17.0 is the floor for the ADR 0024 pool architectures (ml/runtime/vllm_config.py)."
+      "note": "REVIEWED pin — vllm/vllm-openai:v0.29.0 resolved from the Docker Hub manifest list 2026-09-11 and passed to the lane as the base_digest input (run 34728283796); the committed Dockerfile ARG keeps the all-zero placeholder so a local build fails closed until the operator supplies this digest. vLLM >= 0.17.0 is the floor for the ADR 0024 pool architectures (ml/runtime/vllm_config.py)."
     },
     "runtimeFloor": {
       "verifiedInImage": true,
-      "run": "34667128859",
+      "run": "34728283796",
       "status": "PASS",
       "argvCheck": "static (installed vllm source)",
       "vllm": "0.29.0",
@@ -35,54 +35,61 @@
         "required": true,
         "format": "CycloneDX",
         "tool": "syft",
-        "digest": "sha256:7d0cbd45578e5792e5918cfda203096227d6b13e9c8b93237f828991acccbfc9"
+        "digest": "sha256:1d6d4694697a608de8a87f480ee9bafa85c5c19eb47c7d033869f70e7969a0c4",
+        "catalogerExclusions": [
+          "binary",
+          "dotnet-deps-binary-cataloger",
+          "graalvm-native-image-cataloger",
+          "model"
+        ],
+        "scopeNote": "Run 34728283796 excluded binary and model introspection to bound scanner memory; package database and metadata catalogers remained enabled. The vulnerability result covers this selected SBOM, not the excluded catalogers."
       },
       "vulnerabilityScan": {
         "required": true,
         "tool": "grype",
-        "digest": "sha256:ac844f4a6cd84f7e077de1fedcfb1b9cb02a2982247f486978edf0b7fb80ef99",
+        "digest": "sha256:08b6254705af1fbea6f89843dc2003ac3dee51d4b3e57bc81f63925bd3b65d36",
         "maxSeverityAllowed": "HIGH-with-review",
         "failOn": "critical",
         "observed": {
           "critical": 0,
-          "high": 16,
-          "medium": 452,
-          "low": 164,
-          "negligible": 13
+          "high": 9,
+          "medium": 1390,
+          "low": 152,
+          "negligible": 19
         }
       },
       "provenance": {
         "required": true,
         "tool": "cosign attest (slsaprovenance)",
-        "digest": "sha256:879c1985feee5a779b9b359f5df2b289378264842f64dc91d82871363aa5f83f"
+        "digest": "sha256:9262c778af738e25a5ec06f82a4fac8231c686c8bab3d27bd2980209cfc14feb"
       },
       "signature": {
         "required": true,
         "tool": "cosign",
-        "identity": "keyless (Fulcio) — GitHub Actions OIDC, repo artpromedia/AIVO-LEARNING-ENTERPRISE-READY, run 34667128859; verified in-run"
+        "identity": "keyless (Fulcio) — GitHub Actions OIDC, repo artpromedia/AIVO-LEARNING-ENTERPRISE-READY, run 34728283796; verified in-run"
       }
     },
     "securityReview": {
       "status": "HOLD",
-      "reviewedAt": "2026-09-12T11:55:26Z",
-      "method": "Operator-side rescan of the original attested CycloneDX SBOM; not a new signed image attestation",
-      "imageDigest": "sha256:dcda4f3ad0cbd4d7a6e39cf9af819a870b742cdeeaff4c0ec525d42b866f42c6",
-      "sbomDigest": "sha256:7d0cbd45578e5792e5918cfda203096227d6b13e9c8b93237f828991acccbfc9",
-      "scanDigest": "sha256:bb1c443685348351b28c27a29a4e12a929e1b840e7931708cd6ae87106535b2d",
+      "reviewedAt": "2026-09-13",
+      "method": "Hash verification and finding inventory of the CI SBOM and scan linked to the signed image in run 34728283796; not human risk acceptance",
+      "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+      "sbomDigest": "sha256:1d6d4694697a608de8a87f480ee9bafa85c5c19eb47c7d033869f70e7969a0c4",
+      "scanDigest": "sha256:08b6254705af1fbea6f89843dc2003ac3dee51d4b3e57bc81f63925bd3b65d36",
       "scanner": "grype",
       "scannerVersion": "0.118.0",
       "databaseBuilt": "2026-09-12T06:27:25Z",
       "observed": {
         "critical": 0,
-        "high": 36,
-        "medium": 1413,
-        "low": 207,
+        "high": 9,
+        "medium": 1390,
+        "low": 152,
         "negligible": 19
       },
       "scannerIgnoredCritical": 5,
       "scannerIgnoredCriticalReason": "Grype default exact-indirect-match rule for linux-libc-dev kernel-header matches; no operator suppression added",
-      "evidenceLocation": "operator-private: inference-scan-review-34667128859/inference-scan.grype-0.118.0.json",
-      "note": "The original signed-build scan used Grype 0.87.0 with a database built 2026-03-09; its 16 High entries remain historical evidence, not current clearance. The fresh scan's 36 unsuppressed High entries require remediation or evidence-backed review. GnuPG and OpenSSL have Ubuntu fixes; additional Go findings originate in Mooncake's libetcd_wrapper.so. Python findings must be checked against Ubuntu backports rather than upstream version numbers alone. No deployment approval or risk acceptance is recorded here."
+      "evidenceLocation": "operator-private: inference-image-34728283796/inference-scan.json",
+      "note": "The green workflow enforces Critical only. Nine unsuppressed High entries remain across cryptography and httplib2 and require evidence-backed Ubuntu-backport review or remediation before security clearance. The selected SBOM excludes binary and model introspection as recorded above. No finding is waived, and no model approval, GPU qualification, or production risk acceptance is recorded here."
     },
     "runtimePosture": {
       "nonRoot": true,
@@ -108,7 +115,7 @@
       ],
       "note": "8000 is the loopback-only vLLM port behind the in-Pod proxy; a C compiler is present because Triton JIT-compiles kernel launchers at runtime."
     },
-    "status": "BUILT: signed image ghcr.io/artpromedia/aivo-ali-inference@sha256:dcda4f3ad0cbd4d7a6e39cf9af819a870b742cdeeaff4c0ec525d42b866f42c6 from commit b6d7ac90 (run 34667128859, workflow model-serving-image-supply-chain); runtime floor verified INSIDE the image (vLLM 0.29.0, both Qwen3_5 architectures registered, argv checked statically against installed source only). GPU execution and CLI parsing remain unqualified. SBOM, critical-clean scan (16 HIGH carried for review), SLSA provenance and cosign keyless signature verified in-run; digests recorded above."
+    "status": "BUILT: signed image ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10 from commit 9a318257 (run 34728283796, workflow model-serving-image-supply-chain); runtime floor verified INSIDE the image (vLLM 0.29.0, both Qwen3_5 architectures registered, argv checked statically against installed source only). GPU execution and CLI parsing remain unqualified. Selected SBOM, critical-clean scan (9 HIGH still under security HOLD), SLSA provenance and cosign keyless signature verified in-run; downloaded evidence hashes match the linkage record."
   },
   "trainingImage": {
     "name": "ghcr.io/artpromedia/aivo-ali-training",
@@ -171,13 +178,13 @@
     ]
   },
   "pins": {
-    "vllm": "0.29.0 (measured inside image.imageDigest, run 34667128859)",
+    "vllm": "0.29.0 (measured inside image.imageDigest, run 34728283796)",
     "cudaRuntime": "torch 2.13.0+cu130 inside image.imageDigest (CUDA 13.0 build)",
     "torchTraining": "from the pinned training base image digest (CUDA-matched)",
     "safetensors": "0.8.0 (inference image, measured); training image per its own base",
     "numpy": "2.2.6 (inference image, measured)",
     "adaptationRequirements": "ml/requirements-adaptation.txt (transformers 4.57.1, peft 0.15.2, accelerate 1.7.0, bitsandbytes 0.45.5, datasets 3.6.0)",
-    "transformersServing": "5.16.1 measured inside image.imageDigest, run 34667128859; compatibility with model execution remains subject to GPU qualification"
+    "transformersServing": "5.16.1 measured inside image.imageDigest, run 34728283796; compatibility with model execution remains subject to GPU qualification"
   },
   "attestations": {
     "$comment": "superseded by image.attestations (inference) and trainingImage.attestations (training); kept for readers of recordVersion 1",
@@ -231,5 +238,5 @@
     "cosign attest --yes --type slsaprovenance --predicate provenance.json ghcr.io/artpromedia/aivo-ali-training@<digest>",
     "cosign verify ghcr.io/artpromedia/aivo-ali-training@<digest> --certificate-identity-regexp '.*artpromedia.*'"
   ],
-  "status": "BOTH IMAGES BUILT AND SIGNED. TRAINING: trainingImage.imageDigest sha256:85d42ec0… (run 34043811687). INFERENCE: image.imageDigest sha256:dcda4f3ad0cbd4d7a6e39cf9af819a870b742cdeeaff4c0ec525d42b866f42c6 (run 34667128859, commit b6d7ac90) on the reviewed vllm/vllm-openai:v0.29.0 base; SBOM, critical-clean scan, provenance and keyless signature recorded under image.attestations and verified in-run; the runtime floor for the ADR 0024 pools was verified inside the image. Digests are ATTESTED by the lane, not re-verifiable on a host without cosign/syft/crane — run verificationCommands there before trusting them. Every inference deployment template now pins image.imageDigest; templates remain refused for their null modelSnapshotDigest until a ladder-APPROVED snapshot is imported (ml/approvals)."
+  "status": "BOTH IMAGES BUILT AND SIGNED; NOT PRODUCTION CLEARED. TRAINING: trainingImage.imageDigest sha256:85d42ec0… (run 34043811687), unchanged. INFERENCE: image.imageDigest sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10 (run 34728283796, commit 9a318257) on the reviewed vllm/vllm-openai:v0.29.0 base; selected SBOM, critical-clean scan, provenance and keyless signature recorded under image.attestations and verified in-run. Downloaded evidence hashes match the linkage record; nine High findings remain under security HOLD. CPU runtime-floor verification is not GPU qualification. Every inference deployment template pins image.imageDigest; templates remain refused for their null modelSnapshotDigest and snapshotObjectKey until a ladder-APPROVED snapshot is imported (ml/approvals)."
 }

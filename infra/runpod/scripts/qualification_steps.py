@@ -511,7 +511,7 @@ def smoke(args: argparse.Namespace, host_role: str) -> int:
     except ImportError:
         cuda = False
     command = (
-        "python3 ml/scripts/train_qlora.py --config ml/configs/sft/aivo-ali-pedagogy-v0.1.json "
+        "python3 ml/scripts/train_qlora.py --config ml/configs/sft/aivo-ali-pedagogy-tutor-v0.1.json "
         "--snapshot <approved-snapshot> --snapshot-doc <snapshot.json> --dataset-receipt <released-receipt.json> "
         "--execute --release-authority  # bounded: maxSteps small, fixture dataset; then cancel (SIGINT) after the first checkpoint, restart, resume"
     )
@@ -1062,7 +1062,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.step == "dry-run" and args.config == str(
         DEPLOYMENTS_DIR / "aivo-ali-training-a100.json"
     ):
-        args.config = str(REPO_ROOT / "ml" / "configs" / "sft" / "aivo-ali-pedagogy-v0.1.json")
+        args.config = str(
+            REPO_ROOT / "ml" / "configs" / "sft" / "aivo-ali-pedagogy-tutor-v0.1.json"
+        )
     if args.step not in ("summary", "operator-records") and not args.out:
         parser.error("--out is required")
     handlers = {

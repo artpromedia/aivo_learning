@@ -7,11 +7,23 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ML_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ML_ROOT / "scripts"))
 REPO_ROOT = ML_ROOT.parent
-SFT_CONFIG = ML_ROOT / "configs" / "sft" / "aivo-ali-pedagogy-v0.1.json"
-RUN_CONFIG = ML_ROOT / "configs" / "adapter-runs" / "aivo-ali-pedagogy-v0.1.run.json"
+SFT_CONFIG = ML_ROOT / "configs" / "sft" / "aivo-ali-pedagogy-tutor-v0.1.json"
+RUN_CONFIG = ML_ROOT / "configs" / "adapter-runs" / "aivo-ali-pedagogy-tutor-v0.1.run.json"
+REASONER_SFT_CONFIG = ML_ROOT / "configs" / "sft" / "aivo-ali-pedagogy-reasoner-v0.1.json"
+REASONER_RUN_CONFIG = (
+    ML_ROOT / "configs" / "adapter-runs" / "aivo-ali-pedagogy-reasoner-v0.1.run.json"
+)
+#: ADR 0024: one adapter per pool base. (sft config, run config, approvals slug,
+#: registry record, model_type).
+POOL_BINDINGS = (
+    (SFT_CONFIG, RUN_CONFIG, "qwen3.5-35b-a3b-fp8", "aivo-tutor", "qwen3_5_moe"),
+    (REASONER_SFT_CONFIG, REASONER_RUN_CONFIG, "qwen3.8-27b", "aivo-reasoner", "qwen3_5"),
+)
 CC02 = (
     REPO_ROOT / "docs" / "aivo-model-program" / "evidence" / "cc-02" / "qualification-summary.json"
 )
@@ -44,11 +56,14 @@ def _env(monkeypatch=None) -> dict[str, str]:
     return env
 
 
-def test_run_config_declares_every_pin_with_null_digests_where_unresolved():
+@pytest.mark.parametrize("binding", POOL_BINDINGS, ids=[b[3] for b in POOL_BINDINGS])
+def test_run_config_declares_every_pin_with_null_digests_where_unresolved(binding):
     from aivo_ml.training.preflight import PIN_FIELDS, RunPins
 
-    run_config = json.loads(RUN_CONFIG.read_text())
-    assert run_config["status"] == "BLOCKED_REAL_ENV"
+    _sft, run_path, slug, model_id, _family = binding
+    run_config = json.loads(run_path.read_text())
+    assert run_config["status"] == "HOLD"
+    assert run_config["modelId"] == model_id
     assert set(run_config["pins"]) == set(PIN_FIELDS)
     for name, entry in run_config["pins"].items():
         assert {"value", "status", "resolvedBy"} <= set(entry), name
@@ -57,16 +72,33 @@ def test_run_config_declares_every_pin_with_null_digests_where_unresolved():
             assert entry["status"] in ("HOLD", "BLOCKED_REAL_ENV"), name
     pins = RunPins.from_dict({k: v["value"] for k, v in run_config["pins"].items()})
     assert pins.shape_issues() == []
-    # resolved by the signed CC-28/29/03 artifacts and the 2026-09-11 Pod preflight;
-    # only the commit extracted on the Pod remains, read at run time
+    # the base is the ADR 0024 pool snapshot (V2-signed, ladder unsigned) — never
+    # the retired Qwen2.5-7B primary; the pin stays HOLD until the four rungs land
+    snapshot = json.loads((ML_ROOT / "approvals" / slug / "00-snapshot.json").read_text())
+    assert pins.base_snapshot_digest == snapshot["weightsDigest"]
+    assert pins.tokenizer_digest == snapshot["tokenizerDigest"]
+    assert pins.base_model_ref == snapshot["modelRef"]
+    assert run_config["pins"]["baseSnapshotDigest"]["status"] == "HOLD"
+    assert run_config["pins"]["baseModelRef"]["status"] == "HOLD"
+    from aivo_ml.training.config import APPROVED_BASE_MODELS
+
+    assert pins.base_model_ref not in APPROVED_BASE_MODELS  # lands with the signed release rung
+    registry = json.loads((ML_ROOT / "model-registry" / f"{model_id}.json").read_text())
+    serving = [
+        v for v in registry["variants"] if v["servingRole"] == "production-serving-candidate"
+    ]
+    assert [v["modelRef"] for v in serving] == [pins.base_model_ref]
+    # unresolved: the commit extracted on the Pod, the rebuilt training image
+    # (transformers 4.57.1 does not register qwen3_5 / qwen3_5_moe) and the
+    # config digest, which covers baseApprovalState and so exists only once the
+    # snapshot is approved_for_adaptation
     unresolved = set(pins.unresolved())
-    assert unresolved == {"codeSha"}
+    assert unresolved == {"codeSha", "containerDigest", "hyperparametersDigest"}
     assert run_config["pins"]["codeSha"]["status"] == "BLOCKED_REAL_ENV"
+    assert run_config["pins"]["containerDigest"]["status"] == "HOLD"
+    assert run_config["pins"]["hyperparametersDigest"]["status"] == "HOLD"
     assert pins.cuda_version == "12.8" and pins.torch_version == "2.8.0+cu128"
-    assert not (
-        {"baseSnapshotDigest", "datasetReleaseId", "containerDigest", "tokenizerDigest"}
-        & unresolved
-    )
+    assert not ({"baseSnapshotDigest", "datasetReleaseId", "tokenizerDigest"} & unresolved)
     assert run_config["adapterPolicy"]["mergeIntoBase"] is False
     assert run_config["adapterPolicy"]["promotionCeiling"] == "offline"
     assert run_config["adapterPolicy"]["perEntityDimensionsAllowed"] is False
@@ -77,8 +109,8 @@ def test_legacy_dry_run_shape_is_unchanged():
     assert code == 1 and receipt["status"] == "dry_run"
     assert "preflight" not in receipt and "planDigest" not in receipt
     # the issue list the local-rehearsal dry run produces for this command: the
-    # config now names its architecture family (qwen2, matching the approved
-    # snapshot), so the only module note is the unverified-without-a-model one;
+    # config names its architecture family (qwen3_5_moe, the aivo-tutor base's
+    # model_type), so the only module note is the unverified-without-a-model one;
     # the Pod driver regenerates its own record with richer inputs
     # (--snapshot-doc, --dataset-receipt) and this legacy shape must not move with it
     assert receipt["issues"] == [
@@ -91,18 +123,23 @@ def test_legacy_dry_run_shape_is_unchanged():
     ]
 
 
-def test_hyperparameters_pin_is_the_digest_of_the_resolved_config():
-    """The pin the release authority is signed over must equal QLoRAConfig.digest()
-    of the config resolved from the approved snapshot and released dataset."""
+@pytest.mark.parametrize("binding", POOL_BINDINGS, ids=[b[3] for b in POOL_BINDINGS])
+def test_resolved_config_binds_the_pool_base_and_its_digest_is_not_yet_pinnable(binding):
+    """The config resolved from each pool's snapshot document carries that
+    snapshot's bytes and model_type; its digest covers ``baseApprovalState``,
+    so the hyperparameters pin cannot honestly exist while the ladder is
+    unsigned — and the retired Qwen2.5-7B digest must not be carried over."""
     import argparse
 
     import train_qlora
 
-    approvals = REPO_ROOT / "ml" / "approvals" / "qwen2.5-7b-instruct"
+    sft_path, run_path, slug, _model_id, family = binding
+    approvals = REPO_ROOT / "ml" / "approvals" / slug
+    snapshot = json.loads((approvals / "00-snapshot.json").read_text())
     release = REPO_ROOT / "ml" / "distill" / "releases" / "aivo-educore-sft-distill-0.2.2"
     args = argparse.Namespace(
-        config=str(SFT_CONFIG),
-        snapshot="/workspace/snapshots/qwen2.5-7b-instruct/a09a35458c702b33eeacc393d103063234e8bc28",
+        config=str(sft_path),
+        snapshot=f"/workspace/snapshots/{slug}/{snapshot['immutableRevision']}",
         snapshot_doc=str(approvals / "00-snapshot.json"),
         dataset_receipt=str(release / "bundle" / "datasetReceipt.json"),
         architecture_family=None,
@@ -110,9 +147,16 @@ def test_hyperparameters_pin_is_the_digest_of_the_resolved_config():
         output_dir=None,
     )
     config, _ = train_qlora.build_config(args)
-    pinned = json.loads(RUN_CONFIG.read_text())["pins"]["hyperparametersDigest"]["value"]
-    assert config.architecture_family == "qwen2"
-    assert config.digest() == pinned
+    assert config.architecture_family == family
+    assert config.base_weights_digest == snapshot["weightsDigest"]
+    assert config.base_approval_state == "metadata_unverified"
+    assert not any(i.startswith("unknown-architecture-family") for i in config.validate())
+    run_config = json.loads(run_path.read_text())
+    assert run_config["pins"]["hyperparametersDigest"]["value"] is None
+    assert (
+        config.digest() != "sha256:08810e78a4fab9dff8f9d030340e8ac4c72e602648437ab81c70a9d3a6f2bcbe"
+    )
+    assert json.loads(sft_path.read_text())["adapterName"] == run_config["adapterName"]
 
 
 def test_dry_run_with_the_run_config_writes_an_honest_preflight_report(tmp_path):

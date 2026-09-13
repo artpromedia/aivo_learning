@@ -1138,7 +1138,7 @@ def test_plan_refuses_unknown_keys_and_carries_gradient_accumulation():
             Path(__file__).resolve().parents[1]
             / "configs"
             / "adapter-runs"
-            / "aivo-ali-pedagogy-v0.1.run.json"
+            / "aivo-ali-pedagogy-tutor-v0.1.run.json"
         ).read_text()
     )
     bounded = ExperimentPlan.from_dict(

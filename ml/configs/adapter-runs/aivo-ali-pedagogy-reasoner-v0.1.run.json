@@ -1,0 +1,199 @@
+{
+  "$comment": "CC-30 pinned experiment config for the aivo-reasoner pool adapter (aivo-ali-pedagogy-reasoner-v0.1) over hf:Qwen/Qwen3.8-27B under ADR 0024. Every pin the run must be reproducible from is PRESENT; a null digest means the value does not exist yet (no approved base model, no compatible pinned training image, no qualified Pod) and its `status` says who resolves it: BLOCKED_REAL_ENV = read from the qualified Pod / pinned image, HOLD = produced by another mission or a human. Nothing here is asserted; preflight (ml/src/aivo_ml/training/preflight.py) verifies every pin against the real artifact and refuses a real run while any is unresolved. Curriculum facts and versioned standards stay in governed retrieval/runtime context; the adapter targets pedagogy, instruction following, structured decisions, explanations, hint ladders, misconceptions, accommodations and safe refusals.",
+  "configVersion": 1,
+  "kind": "aivo-adapter-experiment-config/1",
+  "adapterName": "aivo-ali-pedagogy-reasoner-v0.1",
+  "task": "pedagogy",
+  "pool": "advanced-reasoning",
+  "modelId": "aivo-reasoner",
+  "qloraConfig": "ml/configs/sft/aivo-ali-pedagogy-reasoner-v0.1.json",
+  "campaignId": "aivo-ali-pedagogy-reasoner-v0.1-c01",
+  "status": "HOLD",
+  "statusReason": "Rebound 2026-09-12 from the retired primary hf:Qwen/Qwen2.5-7B-Instruct (now the rollback model only) to the aivo-reasoner pool base. SFT dataset released (CC-28 aivo-educore-sft-distill/0.2.2) and the base snapshot snap-9f501f45adbd4c67 is V2-signed and pinned; REMAINING (human/other missions): four distinct signed rungs on ml/approvals/qwen3.8-27b/ to approved_for_adaptation with the APPROVED_BASE_MODELS entry in that same commit; a rebuilt CC-03 training image whose transformers registers model_type qwen3_5 (the signed 85d42ec0 image pins transformers 4.57.1, which does not) with re-measured cuda/torch/dependency pins; CC-02 re-qualification on that image; hyperparametersDigest recorded by train_qlora.py --preflight-out on the qualified Pod once the snapshot is approved (the digest covers baseApprovalState); codeSha of the commit extracted on the Pod; signed release-authority document over hyperparametersDigest.",
+  "adapterPolicy": {
+    "scope": "shared-family-level",
+    "perEntityDimensionsAllowed": false,
+    "visionTowerFrozen": true,
+    "multimodalProjectorFrozen": true,
+    "targetModulesVerifiedAgainstNamedModules": true,
+    "output": "safetensors-only",
+    "mergeIntoBase": false,
+    "promotionCeiling": "offline"
+  },
+  "pins": {
+    "baseSnapshotDigest": {
+      "value": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1",
+      "status": "HOLD",
+      "resolvedBy": "weightsDigest of the V2-signed snapshot snap-9f501f45adbd4c67 (ml/approvals/qwen3.8-27b/00-snapshot.json, revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0); HOLD until its four rungs are signed to approved_for_adaptation (drafts 01-04 unsigned)"
+    },
+    "baseModelRef": {
+      "value": "hf:Qwen/Qwen3.8-27B",
+      "status": "HOLD",
+      "resolvedBy": "the aivo-reasoner production-serving-candidate variant, bf16 (ml/model-registry/aivo-reasoner.json); NOT in APPROVED_BASE_MODELS — the entry lands only in the same commit as the signed 04-release.json rung"
+    },
+    "datasetReleaseId": {
+      "value": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
+      "status": "PASS",
+      "resolvedBy": "CC-28 release receipt (ml/distill/releases/aivo-educore-sft-distill-0.2.2/, legal_rights + educational_data approved)"
+    },
+    "datasetManifestDigest": {
+      "value": "sha256:03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5",
+      "status": "PASS",
+      "resolvedBy": "the released SFT dataset receipt datasetManifestDigest (bundle/datasetReceipt.json)"
+    },
+    "tokenizerDigest": {
+      "value": "sha256:1cf28277f0f60a0ea706e51f61beb5929e16f445aba74d67a2ac54fe7e3d82db",
+      "status": "PASS",
+      "resolvedBy": "tokenizerDigest of snapshot snap-9f501f45adbd4c67 (chat template inline in tokenizer_config.json; chat_template.jinja is not acquired)"
+    },
+    "codeSha": {
+      "value": null,
+      "status": "BLOCKED_REAL_ENV",
+      "resolvedBy": "the commit extracted on the Pod: git rev-parse HEAD on a checkout, or the REVISION file the runpod-repository-upload workflow embeds in the archive (aivo_ml.acquisition.service.acquiring_build_sha); filled with the exact commit of the tree the run executes from"
+    },
+    "containerDigest": {
+      "value": null,
+      "status": "HOLD",
+      "resolvedBy": "a rebuilt CC-03 training image (ghcr.io/artpromedia/aivo-ali-training, infra/k8s/model-serving/supply-chain-record.json trainingImage) whose transformers registers model_type qwen3_5; the signed sha256:85d42ec0 image pins transformers 4.57.1, which cannot load this base, so it is deliberately NOT pinned here. preflight re-verifies AIVO_RUNTIME_IMAGE_DIGEST inside the container"
+    },
+    "cudaVersion": {
+      "value": "12.8",
+      "status": "HOLD",
+      "resolvedBy": "torch.version.cuda measured inside the sha256:85d42ec0 image on the qualified Pod (2026-09-11); carried as the expected value and re-measured by preflight runtime-stack on the rebuilt image"
+    },
+    "torchVersion": {
+      "value": "2.8.0+cu128",
+      "status": "HOLD",
+      "resolvedBy": "torch.__version__ measured inside the sha256:85d42ec0 image on the qualified Pod (2026-09-11); carried as the expected value and re-measured by preflight runtime-stack on the rebuilt image"
+    },
+    "dependencies": {
+      "value": {
+        "transformers": "4.57.1",
+        "peft": "0.15.2",
+        "safetensors": "0.5.3",
+        "accelerate": "1.7.0",
+        "bitsandbytes": "0.45.5",
+        "datasets": "3.6.0",
+        "numpy": "2.2.6"
+      },
+      "status": "HOLD",
+      "resolvedBy": "ml/requirements-adaptation.txt (exact pins; preflight cross-checks installed versions against them). HOLD: transformers 4.57.1 does not register qwen3_5 — the pins move with the rebuilt training image and are re-verified there"
+    },
+    "seed": {
+      "value": 20260828,
+      "status": "PASS",
+      "resolvedBy": "ml/configs/sft/aivo-ali-pedagogy-reasoner-v0.1.json seed"
+    },
+    "hyperparametersDigest": {
+      "value": null,
+      "status": "HOLD",
+      "resolvedBy": "QLoRAConfig.digest() of the fully resolved config (snapshot snap-9f501f45adbd4c67 weights digest, released dataset manifest digest, architectureFamily qwen3_5, baseApprovalState approved_for_adaptation) — recorded by train_qlora.py --preflight-out on the qualified Pod once the ladder is signed; the release-authority document is signed over this value; preflight refuses any drift. The retired Qwen2.5-7B digest sha256:08810e78 is NOT carried over: it bound other bytes"
+    },
+    "promptVersion": {
+      "value": "aivo-ali-pedagogy-prompt/1",
+      "status": "PASS",
+      "resolvedBy": "this file"
+    },
+    "schemaVersion": {
+      "value": "aivo-ali-tutor-decision/1",
+      "status": "PASS",
+      "resolvedBy": "this file"
+    },
+    "releaseAuthorityPrincipal": {
+      "value": "nnamdi@aivolearning.com",
+      "status": "PASS",
+      "resolvedBy": "designated release authority (CC-29 release-rung signer); signs the adapter-release-authority/1 document over the frozen config digest \u2014 never a tool identity"
+    },
+    "evalSuiteVersion": {
+      "value": "edu-eval/1.0.1",
+      "status": "PASS",
+      "resolvedBy": "ml/evals/registry/suites/edu-eval-1.0.1.json (evaluator-only derivation superseding 1.0.0; suite items/rubric unchanged)"
+    },
+    "evalSuiteDigest": {
+      "value": "sha256:eada2ba1a46211e7e505b6e686f93575d9cf2f63a4c87ffbadecbf593bbb9a3e",
+      "status": "PASS",
+      "resolvedBy": "get_suite('edu-eval/1.0.1').digest() \u2014 registry-derived from the 1.0.0 code suite; recomputed by preflight"
+    }
+  },
+  "boundedExperiment": {
+    "$comment": "Capacity-proven bounded run FIRST (a few hundred steps under the Pod template's spend controls); the hyperparameter matrix may start only after its signed completed receipt (adapter_run.matrix_admission_issues).",
+    "runId": "bounded-01",
+    "stage": "bounded",
+    "maxSteps": 200,
+    "checkpointEvery": 25,
+    "validateEvery": 25,
+    "batchSize": 1,
+    "gradientAccumulation": 8,
+    "sequenceLength": 2048,
+    "learningRate": 0.0002,
+    "warmupSteps": 10,
+    "weightDecay": 0.0,
+    "gradClip": 1.0,
+    "loraR": 16,
+    "loraAlpha": 32,
+    "loraDropout": 0.05,
+    "reproducibilityTolerance": 0.0001,
+    "stopPolicy": {
+      "divergenceFactor": 3.0,
+      "divergencePatience": 8,
+      "lossCeiling": null,
+      "gradNormCeiling": 10000.0,
+      "qualityCollapseFactor": 1.5,
+      "qualityFloor": null,
+      "spendCeilingUsd": 60.0,
+      "hourlyRateUsd": 2.5,
+      "maxWallSeconds": 86400.0,
+      "warmupSteps": 10
+    },
+    "$spendControlsSource": "infra/runpod/deployments/aivo-ali-training-a100.json spendControls (maxTotalSpendUsd 60, costCeilingUsdPerHour 2.5, maxRunHours 24)"
+  },
+  "hyperparameterMatrix": {
+    "$comment": "Each grid point that changes a bound hyperparameter (learning rate, rank) runs under its OWN resolved QLoRAConfig and its own signed release authority for that config digest: preflight (hyperparameters check) and the envelope refuse a plan that drifts from the config it is receipted under (plan-config-drift:<field>), so the schedule a receipt pins is always the schedule that ran.",
+    "matrixId": "aivo-ali-pedagogy-reasoner-v0.1-m01",
+    "admission": "bounded-01 completed receipt, signed, not quarantined",
+    "grid": {
+      "learning_rate": [
+        0.0001,
+        0.0002
+      ],
+      "lora_r": [
+        8,
+        16
+      ]
+    }
+  },
+  "validation": {
+    "separation": [
+      "sourceDocumentId",
+      "templateFamily",
+      "skillFamily"
+    ],
+    "heldOutGroups": {
+      "$comment": "filled from the released dataset's splits (release-manifest.json splits.groupFields) at run time; never asserted here",
+      "sourceDocumentIds": null,
+      "templateFamilies": null,
+      "skillFamilies": null
+    },
+    "pedagogicalSlices": [
+      "hint_ladder",
+      "misconception",
+      "accommodation",
+      "safe_refusal",
+      "explanation",
+      "structured_decision"
+    ]
+  },
+  "postRun": {
+    "fullAutomatedSuite": {
+      "suiteVersion": "edu-eval/1.0.1",
+      "entry": "aivo_ml.training.adapter_run.evaluate_candidate -> aivo_ml.evals.runners.run_suite",
+      "qualification": "HOLD by construction; the registry's real-data scorecard gate decides"
+    },
+    "upload": {
+      "store": "aivo-model-artifacts (S3ArtifactStore, principal aivo-model-training-rw)",
+      "keyLayout": "adapters/{adapter_name}/{sha256}/{filename}; checkpoints/{campaign_id}/{run_id}/step-{step}/{sha256}/{filename}; receipts/adapter-run/{sha256}.json",
+      "status": "BLOCKED_REAL_ENV",
+      "reason": "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY / _SECRET_KEY not configured here"
+    }
+  }
+}

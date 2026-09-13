@@ -1,13 +1,15 @@
 {
-  "$comment": "CC-30 pinned experiment config for the FIRST shared adapter (aivo-ali-pedagogy-v0.1). Every pin the run must be reproducible from is PRESENT; a null digest means the value does not exist yet (no approved base model, no released SFT dataset, no qualified Pod, no pinned training image) and its `status` says who resolves it: BLOCKED_REAL_ENV = read from the qualified Pod / pinned image, HOLD = produced by another mission or a human. Nothing here is asserted; preflight (ml/src/aivo_ml/training/preflight.py) verifies every pin against the real artifact and refuses a real run while any is unresolved. Curriculum facts and versioned standards stay in governed retrieval/runtime context; the adapter targets pedagogy, instruction following, structured decisions, explanations, hint ladders, misconceptions, accommodations and safe refusals.",
+  "$comment": "CC-30 pinned experiment config for the aivo-tutor pool adapter (aivo-ali-pedagogy-tutor-v0.1) over hf:Qwen/Qwen3.5-35B-A3B-FP8 under ADR 0024. Every pin the run must be reproducible from is PRESENT; a null digest means the value does not exist yet (no approved base model, no compatible pinned training image, no qualified Pod) and its `status` says who resolves it: BLOCKED_REAL_ENV = read from the qualified Pod / pinned image, HOLD = produced by another mission or a human. Nothing here is asserted; preflight (ml/src/aivo_ml/training/preflight.py) verifies every pin against the real artifact and refuses a real run while any is unresolved. Curriculum facts and versioned standards stay in governed retrieval/runtime context; the adapter targets pedagogy, instruction following, structured decisions, explanations, hint ladders, misconceptions, accommodations and safe refusals.",
   "configVersion": 1,
   "kind": "aivo-adapter-experiment-config/1",
-  "adapterName": "aivo-ali-pedagogy-v0.1",
+  "adapterName": "aivo-ali-pedagogy-tutor-v0.1",
   "task": "pedagogy",
-  "qloraConfig": "ml/configs/sft/aivo-ali-pedagogy-v0.1.json",
-  "campaignId": "aivo-ali-pedagogy-v0.1-c01",
-  "status": "BLOCKED_REAL_ENV",
-  "statusReason": "base approved (CC-29 snap-5b9bf5ae07ab6056), SFT dataset released (CC-28 aivo-educore-sft-distill/0.2.2), training image pinned+signed (CC-03), cuda/torch/hyperparameters pins measured on the qualified Pod (2026-09-11, preflight over base 4e5875a2); REMAINING: codeSha of the commit extracted on the Pod (archive REVISION), PASS Pod qualification decision (CC-02: control-plane/image/cost operator-side, smoke), signed release-authority document over hyperparametersDigest, receipts verifiable with the Pod's receipt keyring",
+  "pool": "default-tutoring",
+  "modelId": "aivo-tutor",
+  "qloraConfig": "ml/configs/sft/aivo-ali-pedagogy-tutor-v0.1.json",
+  "campaignId": "aivo-ali-pedagogy-tutor-v0.1-c01",
+  "status": "HOLD",
+  "statusReason": "Rebound 2026-09-12 from the retired primary hf:Qwen/Qwen2.5-7B-Instruct (now the rollback model only) to the aivo-tutor pool base. SFT dataset released (CC-28 aivo-educore-sft-distill/0.2.2) and the base snapshot snap-96d162d6e5fee7b0 is V2-signed and pinned; REMAINING (human/other missions): four distinct signed rungs on ml/approvals/qwen3.5-35b-a3b-fp8/ to approved_for_adaptation with the APPROVED_BASE_MODELS entry in that same commit; a rebuilt CC-03 training image whose transformers registers model_type qwen3_5_moe (the signed 85d42ec0 image pins transformers 4.57.1, which does not) with re-measured cuda/torch/dependency pins; CC-02 re-qualification on that image; hyperparametersDigest recorded by train_qlora.py --preflight-out on the qualified Pod once the snapshot is approved (the digest covers baseApprovalState); codeSha of the commit extracted on the Pod; signed release-authority document over hyperparametersDigest.",
   "adapterPolicy": {
     "scope": "shared-family-level",
     "perEntityDimensionsAllowed": false,
@@ -20,14 +22,14 @@
   },
   "pins": {
     "baseSnapshotDigest": {
-      "value": "sha256:88a2f3de006a0f9f2b3fbf327c104b9c1b3d336b194b2add1bb05393f096bb00",
-      "status": "PASS",
-      "resolvedBy": "CC-29 approved_for_adaptation snapshot snap-5b9bf5ae07ab6056 weightsDigest (ml/approvals/qwen2.5-7b-instruct/00-snapshot.json, four distinct signed rungs)"
+      "value": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+      "status": "HOLD",
+      "resolvedBy": "weightsDigest of the V2-signed snapshot snap-96d162d6e5fee7b0 (ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json, revision 9d1823d2dee688a6b25e77009dc727688c44936e); HOLD until its four rungs are signed to approved_for_adaptation (drafts 01-04 unsigned)"
     },
     "baseModelRef": {
-      "value": "hf:Qwen/Qwen2.5-7B-Instruct",
-      "status": "PASS",
-      "resolvedBy": "APPROVED_BASE_MODELS entry landed in the same commit as 04-release.json (dac936e3)"
+      "value": "hf:Qwen/Qwen3.5-35B-A3B-FP8",
+      "status": "HOLD",
+      "resolvedBy": "the aivo-tutor production-serving-candidate variant (ml/model-registry/aivo-tutor.json); NOT in APPROVED_BASE_MODELS — the entry lands only in the same commit as the signed 04-release.json rung"
     },
     "datasetReleaseId": {
       "value": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
@@ -40,9 +42,9 @@
       "resolvedBy": "the released SFT dataset receipt datasetManifestDigest (bundle/datasetReceipt.json)"
     },
     "tokenizerDigest": {
-      "value": "sha256:1830c95a204e80230362758817a0ced31d635d43825d1208d598a1ec79a096bd",
+      "value": "sha256:2dcea6345cea85ef0c42f59d915b8eb4f638b69072e284e9e957222abae37765",
       "status": "PASS",
-      "resolvedBy": "the approved snapshot's tokenizerDigest"
+      "resolvedBy": "tokenizerDigest of snapshot snap-96d162d6e5fee7b0 (chat template inline in tokenizer_config.json; chat_template.jinja is not acquired)"
     },
     "codeSha": {
       "value": null,
@@ -50,19 +52,19 @@
       "resolvedBy": "the commit extracted on the Pod: git rev-parse HEAD on a checkout, or the REVISION file the runpod-repository-upload workflow embeds in the archive (aivo_ml.acquisition.service.acquiring_build_sha); filled with the exact commit of the tree the run executes from"
     },
     "containerDigest": {
-      "value": "sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
-      "status": "PASS",
-      "resolvedBy": "ghcr.io/artpromedia/aivo-ali-training \u2014 infra/k8s/model-serving/supply-chain-record.json trainingImage (signed build, run 34043811687); preflight re-verifies AIVO_RUNTIME_IMAGE_DIGEST inside the container"
+      "value": null,
+      "status": "HOLD",
+      "resolvedBy": "a rebuilt CC-03 training image (ghcr.io/artpromedia/aivo-ali-training, infra/k8s/model-serving/supply-chain-record.json trainingImage) whose transformers registers model_type qwen3_5_moe; the signed sha256:85d42ec0 image pins transformers 4.57.1, which cannot load this base, so it is deliberately NOT pinned here. preflight re-verifies AIVO_RUNTIME_IMAGE_DIGEST inside the container"
     },
     "cudaVersion": {
       "value": "12.8",
-      "status": "PASS",
-      "resolvedBy": "torch.version.cuda inside the pinned training image on the qualified Pod (preflight environment probe, A100-SXM4-80GB, 2026-09-11; re-verified by preflight runtime-stack on every run)"
+      "status": "HOLD",
+      "resolvedBy": "torch.version.cuda measured inside the sha256:85d42ec0 image on the qualified Pod (2026-09-11); carried as the expected value and re-measured by preflight runtime-stack on the rebuilt image"
     },
     "torchVersion": {
       "value": "2.8.0+cu128",
-      "status": "PASS",
-      "resolvedBy": "torch.__version__ inside the pinned training image (CUDA build measured on the qualified Pod 2026-09-11, not the CPU wheel this repository pins for tests; re-verified by preflight runtime-stack)"
+      "status": "HOLD",
+      "resolvedBy": "torch.__version__ measured inside the sha256:85d42ec0 image on the qualified Pod (2026-09-11); carried as the expected value and re-measured by preflight runtime-stack on the rebuilt image"
     },
     "dependencies": {
       "value": {
@@ -74,18 +76,18 @@
         "datasets": "3.6.0",
         "numpy": "2.2.6"
       },
-      "status": "PASS",
-      "resolvedBy": "ml/requirements-adaptation.txt (exact pins; preflight cross-checks installed versions against them)"
+      "status": "HOLD",
+      "resolvedBy": "ml/requirements-adaptation.txt (exact pins; preflight cross-checks installed versions against them). HOLD: transformers 4.57.1 does not register qwen3_5_moe — the pins move with the rebuilt training image and are re-verified there"
     },
     "seed": {
       "value": 20260828,
       "status": "PASS",
-      "resolvedBy": "ml/configs/sft/aivo-ali-pedagogy-v0.1.json seed"
+      "resolvedBy": "ml/configs/sft/aivo-ali-pedagogy-tutor-v0.1.json seed"
     },
     "hyperparametersDigest": {
-      "value": "sha256:08810e78a4fab9dff8f9d030340e8ac4c72e602648437ab81c70a9d3a6f2bcbe",
-      "status": "PASS",
-      "resolvedBy": "QLoRAConfig.digest() of the fully resolved config (approved snapshot weights/tokenizer digests, released dataset manifest digest, architectureFamily qwen2) — recorded by train_qlora.py --preflight-out on the qualified Pod 2026-09-11; the release-authority document is signed over this value; preflight refuses any drift"
+      "value": null,
+      "status": "HOLD",
+      "resolvedBy": "QLoRAConfig.digest() of the fully resolved config (snapshot snap-96d162d6e5fee7b0 weights digest, released dataset manifest digest, architectureFamily qwen3_5_moe, baseApprovalState approved_for_adaptation) — recorded by train_qlora.py --preflight-out on the qualified Pod once the ladder is signed; the release-authority document is signed over this value; preflight refuses any drift. The retired Qwen2.5-7B digest sha256:08810e78 is NOT carried over: it bound other bytes"
     },
     "promptVersion": {
       "value": "aivo-ali-pedagogy-prompt/1",
@@ -147,7 +149,7 @@
   },
   "hyperparameterMatrix": {
     "$comment": "Each grid point that changes a bound hyperparameter (learning rate, rank) runs under its OWN resolved QLoRAConfig and its own signed release authority for that config digest: preflight (hyperparameters check) and the envelope refuse a plan that drifts from the config it is receipted under (plan-config-drift:<field>), so the schedule a receipt pins is always the schedule that ran.",
-    "matrixId": "aivo-ali-pedagogy-v0.1-m01",
+    "matrixId": "aivo-ali-pedagogy-tutor-v0.1-m01",
     "admission": "bounded-01 completed receipt, signed, not quarantined",
     "grid": {
       "learning_rate": [

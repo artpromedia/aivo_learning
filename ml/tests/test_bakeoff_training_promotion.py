@@ -410,7 +410,7 @@ def test_verify_target_modules_requires_a_real_model():
 
 
 def test_sft_config_file_matches_governance():
-    raw = json.loads((ML_ROOT / "configs/sft/aivo-ali-pedagogy-v0.1.json").read_text())
+    raw = json.loads((ML_ROOT / "configs/sft/aivo-ali-pedagogy-tutor-v0.1.json").read_text())
     assert validate_adapter_name(raw["adapterName"]) == []
     assert raw["lora"]["targetModules"] is None  # verified at run time, never assumed
     assert raw["outputs"]["format"] == "safetensors-only"

@@ -1,0 +1,50 @@
+{
+  "$comment": "The TRAINING hypothesis: one TEMPORARY A100 80GB Secure Cloud Pod, terminated after each qualified campaign. Not a proven decision. This is the aivo-reasoner (advanced-reasoning) campaign template under ADR 0024: modelSnapshotDigest / snapshotObjectKey pin the V2-signed snapshot snap-9f501f45adbd4c67 of hf:Qwen/Qwen3.8-27B (ml/approvals/qwen3.8-27b/, ladder UNSIGNED: metadata_unverified); the aivo-tutor campaign uses ../aivo-ali-training-a100.json. Never run both campaign Pods at once: one temporary training Pod is the hypothesis and the spend controls are per campaign. imageDigest is the ONE signed CC-03 training build; it pins transformers 4.57.1, which does not register model_type qwen3_5, so training preflight refuses this base on it (run-config containerDigest HOLD) until a rebuilt signed image replaces it here and in supply-chain-record.json trainingImage. volumeGb is sized for the 55.6 GB bf16 snapshot plus checkpoints. `deploy.py plan` REFUSES a template with null digests; `deploy.py sync --execute` additionally refuses a placeholder or tag-only digest. CC-03: principal aivo-model-training-rw (training object-store read-write) + the receipt-signing key; NEVER the serving credentials, NEVER the RunPod API key; no public port; mandatory spend/idle controls; on-demand only; network volume for checkpoints. Secrets are NAMES only; RunPod substitutes values server-side.",
+  "name": "aivo-ali-training-reasoner-a100",
+  "workload": "training",
+  "cloudType": "SECURE_CLOUD",
+  "gpuProfile": "a100-sxm-80gb",
+  "gpuCount": 1,
+  "imageRepository": "ghcr.io/artpromedia/aivo-ali-training",
+  "imageDigest": "sha256:85d42ec0b9ad506c86582fa8c69d04b06567badb6bbadd620a3ebc5734b3e83d",
+  "modelSnapshotDigest": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1",
+  "snapshotObjectKey": "snapshots/qwen3.8-27b/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0/model.safetensors.index.json",
+  "adapterDigests": [],
+  "region": "us",
+  "dataCenterIds": ["US-KS-2"],
+  "costCeilingUsdPerHour": 2.5,
+  "maxReplicas": 1,
+  "replicaIndex": 0,
+  "containerDiskGb": 80,
+  "volumeGb": 150,
+  "volumeMountPath": "/workspace",
+  "volumeReadOnly": false,
+  "volumeKind": "network-volume",
+  "interruptible": false,
+  "ports": [],
+  "portPolicies": [],
+  "spendControls": {
+    "maxRunHours": 24,
+    "idleShutdownMinutes": 30,
+    "hardStopAtCeiling": true,
+    "maxTotalSpendUsd": 60
+  },
+  "principal": "aivo-model-training-rw",
+  "secretRefs": [
+    { "envVar": "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY", "secretName": "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY" },
+    { "envVar": "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY", "secretName": "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY" },
+    { "envVar": "AIVO_TRAINING_RECEIPT_KEY_V2", "secretName": "AIVO_TRAINING_RECEIPT_KEY_V2" }
+  ],
+  "env": {
+    "AIVO_REPLICA_NAME": "aivo-ali-training-reasoner-a100",
+    "AIVO_WORKLOAD": "training",
+    "AIVO_POOL": "advanced-reasoning",
+    "AIVO_TRUST_REMOTE_CODE": "0",
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "AIVO_CHECKPOINT_DIR": "/workspace/checkpoints",
+    "AIVO_OBJECT_STORE_BUCKET": "zwm555gmyp",
+    "AIVO_OBJECT_STORE_ENDPOINT_HOST": "s3api-us-ks-2.runpod.io"
+  },
+  "idempotencyKey": "aivo-ali-training-reasoner-a100-v1"
+}

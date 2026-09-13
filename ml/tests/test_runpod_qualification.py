@@ -587,18 +587,24 @@ def _templates():
 
 
 def test_templates_are_refused_only_for_their_deliberately_null_digests():
-    assert len(_templates()) == 10
+    assert len(_templates()) == 11
     record = json.loads(
         (REPO_ROOT / "infra/k8s/model-serving/supply-chain-record.json").read_text()
     )
     inference_image = record["image"]["imageDigest"]
+    training_image = record["trainingImage"]["imageDigest"]
     assert re.fullmatch(r"sha256:[0-9a-f]{64}", inference_image)
+    assert re.fullmatch(r"sha256:[0-9a-f]{64}", training_image)
+    training_snapshots: dict[str, str] = {}
     for path in _templates():
         config = load_config_file(path)
         issues = config.validate()
-        if path.name == "aivo-ali-training-a100.json":
-            # fully pinned since CC-03: signed image digest + approved snapshot
+        if config.workload == "training":
+            # fully pinned since CC-03: the signed training image + one ADR 0024
+            # pool base snapshot per campaign template (tutor / reasoner)
             assert issues == [], (path.name, issues)
+            assert config.image_digest == training_image, path.name
+            training_snapshots[config.name] = config.model_snapshot_digest
         else:
             # every inference template pins the ONE signed inference build; only
             # the snapshot stays null until a ladder-approved import exists
@@ -611,6 +617,19 @@ def test_templates_are_refused_only_for_their_deliberately_null_digests():
         assert not config.ports and not config.interruptible
         assert config.volume_kind == "network-volume"
         assert config.resolved_image_repository() == APPROVED_IMAGE_REPOSITORIES[config.workload]
+    # the training templates bind the dual-model bases, never the retired primary
+    tutor = json.loads(
+        (REPO_ROOT / "ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json").read_text()
+    )
+    reasoner = json.loads((REPO_ROOT / "ml/approvals/qwen3.8-27b/00-snapshot.json").read_text())
+    assert training_snapshots == {
+        "aivo-ali-training-a100": tutor["weightsDigest"],
+        "aivo-ali-training-reasoner-a100": reasoner["weightsDigest"],
+    }
+    retired = json.loads(
+        (REPO_ROOT / "ml/approvals/qwen2.5-7b-instruct/00-snapshot.json").read_text()
+    )
+    assert retired["weightsDigest"] not in training_snapshots.values()
 
 
 def test_template_set_shares_no_identity_and_renders_the_right_images(tmp_path):
@@ -627,10 +646,8 @@ def test_template_set_shares_no_identity_and_renders_the_right_images(tmp_path):
                 "aivo-receipt-signing" if config.workload == "training" else None,
             ), (config.name, ref)
     training = [c for c in configs if c.workload == "training"]
-    assert (
-        training
-        and training[0].spend_controls.validate("training", training[0].cost_ceiling_usd_per_hour)
-        == []
+    assert len(training) == 2 and all(
+        c.spend_controls.validate("training", c.cost_ceiling_usd_per_hour) == [] for c in training
     )
     serving_secret_names = {
         s.secret_name for c in configs if c.workload == "inference" for s in c.secrets
@@ -660,7 +677,7 @@ def test_verify_all_reports_unpinned_templates_and_passes_the_template_gate(caps
         assert all(
             issue.startswith("model-snapshot-digest-not-pinned") for issue in row["planIssues"]
         )
-        if row["name"] == "aivo-ali-training-a100":
+        if row["name"] in ("aivo-ali-training-a100", "aivo-ali-training-reasoner-a100"):
             assert row["planIssues"] == [] and row["executeIssues"] == []
         else:
             assert row["planIssues"]
