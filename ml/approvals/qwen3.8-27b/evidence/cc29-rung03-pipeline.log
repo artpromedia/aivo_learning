@@ -1,0 +1,23 @@
+2026-09-14T02:20:00Z start reasoner-nonthinking
+2026-09-14T03:02:48Z eval reasoner-nonthinking rc=0 records=100
+2026-09-14T03:02:48Z verify reasoner-nonthinking rc=1 {'total': 100}
+2026-09-14T03:02:48Z start tutor-fp8
+2026-09-14T03:06:07Z eval tutor-fp8 rc=1 records=0
+2026-09-14T03:06:07Z start tutor-bf16-ref
+2026-09-14T03:43:29Z eval tutor-bf16-ref rc=0 records=100
+2026-09-14T03:43:29Z verify tutor-bf16-ref rc=1 {'total': 100}
+2026-09-14T03:43:29Z start reasoner-thinking
+2026-09-14T04:05:03Z armed: waiter (rerun tutor-fp8 --load-device cpu + parity, then self-stop) and hard-deadline self-stop in 36720s
+2026-09-14T05:12:32Z eval reasoner-thinking rc=0 records=100
+2026-09-14T05:12:32Z verify reasoner-thinking rc=1 {'total': 100}
+2026-09-14T05:12:32Z pipeline done
+2026-09-14T05:13:01Z waiter: pid 602 gone, starting patched pipeline
+2026-09-14T05:13:01Z skip reasoner-nonthinking (verdict exists)
+2026-09-14T05:13:01Z start tutor-fp8
+2026-09-14T05:55:54Z eval tutor-fp8 rc=0 records=100
+2026-09-14T05:55:54Z verify tutor-fp8 rc=1 {'total': 100}
+2026-09-14T05:55:54Z skip tutor-bf16-ref (verdict exists)
+2026-09-14T05:55:54Z start parity
+2026-09-14T05:55:54Z parity rc=0
+2026-09-14T05:55:54Z skip reasoner-thinking (verdict exists)
+2026-09-14T05:55:54Z pipeline done
