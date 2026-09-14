@@ -23,12 +23,22 @@ tags:
 - openLink:
     link: "https://app.aivolearning.com/parent/billing/upgrade?learnerId=${MAESTRO_LEARNER_ID}&plan=premium"
     autoVerify: true
-# The billing surface (mobile.pages.billing.title) — kept from the passing flow.
+# The billing surface by its billing-root anchor (scroll-position-proof), then
+# the title (mobile.pages.billing.title) as a copy canary reached by scrolling
+# UP: the shell keeps the body ScrollView's offset across setScreen, and a deep
+# link straight out of the sign-in form can land with the title clipped above
+# the header — billing-restore-empty failed exactly there in post-deploy run
+# 34793741653 (android shard 1) while this flow passed the same entry only by
+# timing. The UP scroll is a no-op when the title is already in view.
 - extendedWaitUntil:
-    visible: "Billing & Plan"
+    visible:
+      id: "billing-root"
     timeout: 30000
-- assertVisible:
-    id: "billing-root"
+- scrollUntilVisible:
+    element:
+      text: "Billing & Plan"
+    direction: UP
+    timeout: 10000
 # The plan picker section and the Premium plan card.
 - scrollUntilVisible:
     element:

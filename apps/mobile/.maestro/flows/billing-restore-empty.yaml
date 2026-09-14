@@ -30,9 +30,25 @@ tags:
 - openLink:
     link: "https://app.aivolearning.com/parent/billing/upgrade?plan=pro"
     autoVerify: true
+# The billing surface, by its billing-root anchor. The shell keeps the body
+# ScrollView's offset across setScreen (parent-pro-subject-selection documents
+# the Settings-list case), and arriving by deep link straight out of the
+# sign-in form inherits one too: post-deploy run 34793741653 (android shard 1)
+# landed on a correctly rendered billing screen whose "Billing & Plan" title
+# and Settings back link were clipped above the shell header (hierarchy:
+# billing-root at the viewport top, first visible text "Manage your family's
+# subscription."), and the 30 s title wait burned out. The anchor is
+# scroll-position-proof; the title stays a copy canary, reached by scrolling
+# UP — a no-op when it is already in view.
 - extendedWaitUntil:
-    visible: "Billing & Plan"
+    visible:
+      id: "billing-root"
     timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: "Billing & Plan"
+    direction: UP
+    timeout: 10000
 - scrollUntilVisible:
     element:
       text: "Choose a plan"

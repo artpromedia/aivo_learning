@@ -83,7 +83,12 @@ appId: com.aivo.mobile
 # One guarded re-tap before the hard wait: same swallowed-press class as the
 # mode toggle above (run 33775948432 ios-shard1 — auth-pin-screen never
 # mounted). The tile still being on screen means the press never registered;
-# once navigation starts the tile is gone and this no-ops.
+# once navigation starts the tile is gone. The re-tap is OPTIONAL because the
+# guard's `when` and the tap are two hierarchy reads: a press that DID
+# register can finish its transition between them, and the tap then finds no
+# tile — the race clerk-learner-toggle lost in post-deploy run 34793741653
+# (ios shard 2). A lost re-tap is a warning; the hard wait below owns the
+# verdict.
 - runFlow:
     when:
       visible:
@@ -91,6 +96,7 @@ appId: com.aivo.mobile
     commands:
       - tapOn:
           id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"
+          optional: true
 - extendedWaitUntil:
     visible:
       id: "auth-pin-screen"

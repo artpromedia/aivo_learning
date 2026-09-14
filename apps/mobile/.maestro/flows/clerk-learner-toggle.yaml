@@ -31,7 +31,14 @@ tags:
 # learner-sign-in.yaml documents (runs 33672565116, 33775948432) — a press
 # landing mid-transition never registers and the flow burns its whole wait on
 # the Clerk screen. Still seeing the Clerk start screen means the press was
-# lost; re-tap is a no-op once navigation is underway.
+# lost. The re-tap is OPTIONAL: the guard's `when` and the tap are two
+# hierarchy reads, and a press that DID register can complete its navigation
+# between them — post-deploy run 34793741653 (ios shard 2) evaluated the guard
+# on a start screen still mid-transition, then the re-tap found no
+# auth-learner-mode because the learner picker was already up ("Choose your
+# profile" in the failure hierarchy), and a healthy flow failed on its own
+# recovery step. A lost re-tap is a warning; the hard wait below owns the
+# verdict either way.
 - runFlow:
     when:
       visible:
@@ -39,6 +46,7 @@ tags:
     commands:
       - tapOn:
           id: "auth-learner-mode"
+          optional: true
 # The learner picker — no Clerk screen may survive the switch.
 - extendedWaitUntil:
     visible: "Choose your profile"
