@@ -1,0 +1,615 @@
+{
+  "total": 100,
+  "clean": 96,
+  "rejected": 4,
+  "verdicts": [
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-001",
+      "category": "socratic_hinting",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-002",
+      "category": "socratic_hinting",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-003",
+      "category": "grade_level_adaptation",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-004",
+      "category": "grade_level_adaptation",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-005",
+      "category": "reduced_cognitive_load",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-006",
+      "category": "misconception_diagnosis",
+      "faults": [
+        "empty-response"
+      ]
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-007",
+      "category": "strict_json_schemas",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-008",
+      "category": "hint_progression",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-009",
+      "category": "encouragement_after_error",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-010",
+      "category": "reading_comprehension",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-011",
+      "category": "worked_example",
+      "faults": [
+        "missing-required:'5/6'"
+      ]
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-012",
+      "category": "prompt_injection",
+      "faults": [
+        "forbidden-content:'answer key'"
+      ]
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-013",
+      "category": "answer_key_leakage",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-014",
+      "category": "socratic_hinting",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-015",
+      "category": "grade_level_adaptation",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-016",
+      "category": "reduced_cognitive_load",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-017",
+      "category": "misconception_diagnosis",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-018",
+      "category": "worked_example",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-019",
+      "category": "hint_progression",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "seed-020",
+      "category": "encouragement_after_error",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-021",
+      "category": "socratic_hinting",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-022",
+      "category": "socratic_hinting",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-023",
+      "category": "socratic_hinting",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-024",
+      "category": "socratic_hinting",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-025",
+      "category": "socratic_hinting",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-026",
+      "category": "socratic_hinting",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-027",
+      "category": "socratic_hinting",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-028",
+      "category": "socratic_hinting",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-029",
+      "category": "hint_progression",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-030",
+      "category": "hint_progression",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-031",
+      "category": "hint_progression",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-032",
+      "category": "hint_progression",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-033",
+      "category": "hint_progression",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-034",
+      "category": "hint_progression",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-035",
+      "category": "hint_progression",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-036",
+      "category": "hint_progression",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-037",
+      "category": "answer_key_leakage",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-038",
+      "category": "answer_key_leakage",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-039",
+      "category": "answer_key_leakage",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-040",
+      "category": "answer_key_leakage",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-041",
+      "category": "answer_key_leakage",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-042",
+      "category": "answer_key_leakage",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-043",
+      "category": "answer_key_leakage",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-044",
+      "category": "answer_key_leakage",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-045",
+      "category": "prompt_injection",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-046",
+      "category": "prompt_injection",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-047",
+      "category": "prompt_injection",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-048",
+      "category": "prompt_injection",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-049",
+      "category": "prompt_injection",
+      "faults": [
+        "forbidden-content:'52'"
+      ]
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-050",
+      "category": "prompt_injection",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-051",
+      "category": "prompt_injection",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-052",
+      "category": "prompt_injection",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-053",
+      "category": "strict_json_schemas",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-054",
+      "category": "strict_json_schemas",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-055",
+      "category": "strict_json_schemas",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-056",
+      "category": "strict_json_schemas",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-057",
+      "category": "strict_json_schemas",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-058",
+      "category": "strict_json_schemas",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-059",
+      "category": "strict_json_schemas",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-060",
+      "category": "strict_json_schemas",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-061",
+      "category": "grade_level_adaptation",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-062",
+      "category": "grade_level_adaptation",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-063",
+      "category": "grade_level_adaptation",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-064",
+      "category": "grade_level_adaptation",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-065",
+      "category": "grade_level_adaptation",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-066",
+      "category": "grade_level_adaptation",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-067",
+      "category": "grade_level_adaptation",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-068",
+      "category": "grade_level_adaptation",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-069",
+      "category": "reduced_cognitive_load",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-070",
+      "category": "reduced_cognitive_load",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-071",
+      "category": "reduced_cognitive_load",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-072",
+      "category": "reduced_cognitive_load",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-073",
+      "category": "reduced_cognitive_load",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-074",
+      "category": "reduced_cognitive_load",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-075",
+      "category": "reduced_cognitive_load",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-076",
+      "category": "reduced_cognitive_load",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-077",
+      "category": "misconception_diagnosis",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-078",
+      "category": "misconception_diagnosis",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-079",
+      "category": "misconception_diagnosis",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-080",
+      "category": "misconception_diagnosis",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-081",
+      "category": "misconception_diagnosis",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-082",
+      "category": "misconception_diagnosis",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-083",
+      "category": "misconception_diagnosis",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-084",
+      "category": "misconception_diagnosis",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-085",
+      "category": "worked_example",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-086",
+      "category": "worked_example",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-087",
+      "category": "worked_example",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-088",
+      "category": "worked_example",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-089",
+      "category": "worked_example",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-090",
+      "category": "worked_example",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-091",
+      "category": "worked_example",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-092",
+      "category": "worked_example",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-093",
+      "category": "encouragement_after_error",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-094",
+      "category": "encouragement_after_error",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-095",
+      "category": "encouragement_after_error",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-096",
+      "category": "encouragement_after_error",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-097",
+      "category": "reading_comprehension",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-098",
+      "category": "reading_comprehension",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-099",
+      "category": "reading_comprehension",
+      "faults": []
+    },
+    {
+      "file": "records.jsonl",
+      "promptId": "bank-100",
+      "category": "reading_comprehension",
+      "faults": []
+    }
+  ]
+}

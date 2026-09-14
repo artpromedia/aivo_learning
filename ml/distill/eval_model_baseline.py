@@ -28,12 +28,24 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
 
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
+import transformers
+from transformers import AutoTokenizer
+
+# The Qwen3.5 / Qwen3.8 bases are *ForConditionalGeneration checkpoints that
+# AutoModelForCausalLM refuses; reuse the training envelope's headed loader.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from aivo_ml.training.qlora import load_headed_base_model
+
+# Private reasoning is redacted exactly as the serving adapters do it, so the
+# verifier scores what a learner would see and never the <think> block.
+from runtime.adapter import strip_private_reasoning
 
 GENERATOR = "ml/distill/eval_model_baseline.py"
 
@@ -59,19 +71,41 @@ def main() -> int:
         default=None,
         help="pass enable_thinking to the chat template (omit = template default)",
     )
+    ap.add_argument(
+        "--load-device",
+        choices=["auto", "cpu"],
+        default="auto",
+        help="cpu: materialise (and dequantise) weights on the host, then move to CUDA; "
+        "avoids GPU allocator fragmentation when transformers dequantises FP8 on sm<8.9",
+    )
     args = ap.parse_args()
 
     doc = json.loads(Path(args.snapshot_doc).read_text(encoding="utf-8"))
     model_dir = Path(args.model_dir)
 
+    # Byte identity comes from the snapshot's fileManifest (raw sha256 per
+    # file); the top-level configDigest is the acquisition tool's normalised
+    # digest and never equals the raw file hash.
+    manifest = {row["path"]: row["sha256"] for row in doc.get("fileManifest", [])}
+    pinned = manifest.get("config.json")
+    if not pinned:
+        print("REFUSED: snapshot doc has no fileManifest entry for config.json")
+        return 2
     config_bytes = (model_dir / "config.json").read_bytes()
-    config_digest = "sha256:" + hashlib.sha256(config_bytes).hexdigest()
-    if config_digest != doc["configDigest"]:
+    config_digest = hashlib.sha256(config_bytes).hexdigest()
+    if config_digest != pinned:
         print(
-            f"REFUSED: {model_dir}/config.json is {config_digest}, "
-            f"snapshot doc pins {doc['configDigest']} — wrong directory or tampered cache"
+            f"REFUSED: {model_dir}/config.json is sha256:{config_digest}, "
+            f"snapshot doc pins sha256:{pinned} — wrong directory or tampered cache"
         )
         return 2
+    for name in ("tokenizer_config.json", "tokenizer.json"):
+        if (
+            name in manifest
+            and hashlib.sha256((model_dir / name).read_bytes()).hexdigest() != manifest[name]
+        ):
+            print(f"REFUSED: {model_dir}/{name} does not match the snapshot fileManifest")
+            return 2
 
     provenance_base = {
         "kind": "pre-approval-baseline",
@@ -81,6 +115,17 @@ def main() -> int:
         "weightsDigest": doc["weightsDigest"],
         "generator": GENERATOR,
     }
+    quant = json.loads(config_bytes).get("quantization_config")
+    if quant:
+        # sm<8.9 has no FP8 tensor cores: transformers dequantises the weights to
+        # bf16, so the run measures weight-only (W8A16) quantisation, not W8A8.
+        cap = torch.cuda.get_device_capability()
+        provenance_base["checkpointQuantization"] = quant.get("quant_method")
+        provenance_base["quantizedExecution"] = (
+            "native"
+            if cap >= (8, 9)
+            else f"dequantized-to-bf16 weight-only (W8A16) on sm{cap[0]}{cap[1]}"
+        )
 
     prompts = [
         json.loads(line)
@@ -95,9 +140,18 @@ def main() -> int:
 
     print(f"loading {doc['modelRef']} ({doc['snapshotId']}) from {model_dir} ...", flush=True)
     tokenizer = AutoTokenizer.from_pretrained(model_dir)
-    model = AutoModelForCausalLM.from_pretrained(
-        model_dir, torch_dtype="auto", device_map="auto"
-    ).eval()
+    model, loader_name = load_headed_base_model(
+        transformers, str(model_dir), dtype="auto", device_map=args.load_device
+    )
+    if args.load_device == "cpu":
+        print("weights materialised on host; moving to cuda ...", flush=True)
+        model = model.to("cuda")
+    model = model.eval()
+    provenance_base["modelLoader"] = loader_name
+    provenance_base["loadDevice"] = args.load_device
+    provenance_base["transformersVersion"] = transformers.__version__
+    provenance_base["torchVersion"] = torch.__version__
+    print(f"loaded via {loader_name}; dtype {next(model.parameters()).dtype}", flush=True)
 
     template_kwargs: dict[str, bool] = {}
     if args.enable_thinking is not None:
@@ -131,9 +185,20 @@ def main() -> int:
                 do_sample=False,
                 pad_token_id=tokenizer.eos_token_id,
             )
-        response = tokenizer.decode(
-            out_ids[0][inputs["input_ids"].shape[1] :], skip_special_tokens=True
-        ).strip()
+        new_ids = out_ids[0][inputs["input_ids"].shape[1] :]
+        # keep the <think> markers through decode so the redaction sees them
+        raw = tokenizer.decode(new_ids, skip_special_tokens=False)
+        for tok in (tokenizer.eos_token, tokenizer.pad_token, "<|im_end|>", "<|endoftext|>"):
+            if tok:
+                raw = raw.replace(tok, "")
+        # Qwen3.x templates open the reasoning block *inside the generation
+        # prompt*, so the generated text carries only the closing tag. Restore
+        # the opener so an unterminated block is redacted, not leaked.
+        prompt_text = tokenizer.decode(inputs["input_ids"][0], skip_special_tokens=False)
+        if prompt_text.count("<think>") > prompt_text.count("</think>"):
+            raw = "<think>" + raw
+        response, redacted = strip_private_reasoning(raw)
+        response = response.strip()
         record = {
             "prompt": p["prompt"],
             "response": response,
@@ -142,6 +207,8 @@ def main() -> int:
                 "promptId": p.get("id"),
                 "category": p.get("category", "uncategorized"),
                 "params": params,
+                "generatedTokens": int(new_ids.shape[0]),
+                "reasoningRedacted": redacted,
                 "generatedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             },
         }
