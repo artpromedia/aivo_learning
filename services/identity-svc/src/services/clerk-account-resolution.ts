@@ -383,6 +383,19 @@ export async function resolveClerkIdentity(
     .limit(1);
   if (link) {
     if (link.status !== "active") {
+      // A link the deactivation reconciler parked ("suspended") must refuse
+      // with the SAME envelope the route emits for users.deactivatedAt;
+      // otherwise the learner-facing card depends on whether housekeeping
+      // ran before the sign-in (WS-6 J13 saw account_unavailable instead).
+      const parked = await loadUser(db, link.userId);
+      if (parked?.deactivatedAt) {
+        return {
+          ok: false,
+          status: 403,
+          error: "account_deactivated",
+          reason: "account_deactivated",
+        };
+      }
       return {
         ok: false,
         status: 403,

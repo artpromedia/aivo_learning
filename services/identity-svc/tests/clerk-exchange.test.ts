@@ -1730,6 +1730,39 @@ test(
   },
 );
 
+test(
+  "a link parked by the deactivation reconciler refuses with account_deactivated, same as users.deactivatedAt",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const tenant = await seedTenant(db);
+    const deactivated = await seedUser(db, tenant.id, {
+      role: "PARENT",
+      deactivatedAt: new Date(),
+    });
+    const subject = newSubject();
+    await seedLink(db, { userId: deactivated.id, tenantId: tenant.id, subject, status: "suspended" });
+    registerProfile(subject, { verifiedEmails: [deactivated.email] });
+    try {
+      await withFlags(
+        { CLERK_MIGRATION_ENABLED: "true", CLERK_PARENT_SIGNUP_ENABLED: "true" },
+        async () => {
+          const res = await exchange(app, await signSessionToken(subject));
+          // The envelope must not depend on whether housekeeping parked the
+          // link before this sign-in (the route alone would say the same).
+          assertRefusal(res, 403, "account_deactivated");
+        },
+      );
+      const links = await linksFor(db, subject);
+      assert.equal(links.length, 1, "still just the suspended link");
+      assert.equal(links[0].status, "suspended");
+    } finally {
+      await cleanup(db, { userIds: [deactivated.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);
+
 test("unverified email resolves NOTHING", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   const { users } = await import("@aivo/db");
