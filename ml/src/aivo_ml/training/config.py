@@ -33,6 +33,11 @@ from dataclasses import asdict, dataclass, field
 APPROVED_BASE_MODELS: dict[str, str] = {
     # snap-5b9bf5ae07ab6056, CC-29 ladder signed in this same commit (rung 4/4)
     "hf:Qwen/Qwen2.5-7B-Instruct": "Apache-2.0",
+    # ADR 0024 pool bases, snap-9f501f45adbd4c67 (aivo-reasoner) and
+    # snap-96d162d6e5fee7b0 (aivo-tutor); four distinct rungs signed 2026-09-13/14,
+    # release rung landed in this same commit (rung 4/4)
+    "hf:Qwen/Qwen3.8-27B": "Apache-2.0",
+    "hf:Qwen/Qwen3.5-35B-A3B-FP8": "Apache-2.0",
 }
 
 

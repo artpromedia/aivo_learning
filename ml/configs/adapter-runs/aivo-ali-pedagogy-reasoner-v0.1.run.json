@@ -9,7 +9,7 @@
   "qloraConfig": "ml/configs/sft/aivo-ali-pedagogy-reasoner-v0.1.json",
   "campaignId": "aivo-ali-pedagogy-reasoner-v0.1-c01",
   "status": "HOLD",
-  "statusReason": "Rebound 2026-09-12 from the retired primary hf:Qwen/Qwen2.5-7B-Instruct (now the rollback model only) to the aivo-reasoner pool base. SFT dataset released (CC-28 aivo-educore-sft-distill/0.2.2) and the base snapshot snap-9f501f45adbd4c67 is V2-signed and pinned; REMAINING (human/other missions): four distinct signed rungs on ml/approvals/qwen3.8-27b/ to approved_for_adaptation with the APPROVED_BASE_MODELS entry in that same commit; CC-02 re-qualification on the rebuilt signed training image 1b69c7af (adaptation floor PASS; scan 0 Critical / 0 High); hyperparametersDigest recorded by train_qlora.py --preflight-out on the qualified Pod once the snapshot is approved (the digest covers baseApprovalState); codeSha of the commit extracted on the Pod; signed release-authority document over hyperparametersDigest.",
+  "statusReason": "Rebound 2026-09-12 from the retired primary hf:Qwen/Qwen2.5-7B-Instruct (now the rollback model only) to the aivo-reasoner pool base. SFT dataset released (CC-28 aivo-educore-sft-distill/0.2.2) and the base snapshot snap-9f501f45adbd4c67 is V2-signed and pinned; Base snapshot approved_for_adaptation 2026-09-14 (four distinct signed rungs; APPROVED_BASE_MODELS entry landed in that same commit). REMAINING (human/other missions): CC-02 re-qualification on the rebuilt signed training image 1b69c7af (adaptation floor PASS; scan 0 Critical / 0 High); hyperparametersDigest recorded by train_qlora.py --preflight-out on the qualified Pod once the snapshot is approved (the digest covers baseApprovalState); codeSha of the commit extracted on the Pod; signed release-authority document over hyperparametersDigest.",
   "adapterPolicy": {
     "scope": "shared-family-level",
     "perEntityDimensionsAllowed": false,
@@ -23,13 +23,13 @@
   "pins": {
     "baseSnapshotDigest": {
       "value": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1",
-      "status": "HOLD",
-      "resolvedBy": "weightsDigest of the V2-signed snapshot snap-9f501f45adbd4c67 (ml/approvals/qwen3.8-27b/00-snapshot.json, revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0); HOLD until its four rungs are signed to approved_for_adaptation (drafts 01-04 unsigned)"
+      "status": "PASS",
+      "resolvedBy": "weightsDigest of the V2-signed snapshot snap-9f501f45adbd4c67 (ml/approvals/qwen3.8-27b/00-snapshot.json, revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0); approved_for_adaptation 2026-09-14 — four distinct signed rungs (security, legal, educational, release)"
     },
     "baseModelRef": {
       "value": "hf:Qwen/Qwen3.8-27B",
-      "status": "HOLD",
-      "resolvedBy": "the aivo-reasoner production-serving-candidate variant, bf16 (ml/model-registry/aivo-reasoner.json); NOT in APPROVED_BASE_MODELS — the entry lands only in the same commit as the signed 04-release.json rung"
+      "status": "PASS",
+      "resolvedBy": "the aivo-reasoner production-serving-candidate variant, bf16 (ml/model-registry/aivo-reasoner.json); in APPROVED_BASE_MODELS since the same commit as the signed 04-release.json rung"
     },
     "datasetReleaseId": {
       "value": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",

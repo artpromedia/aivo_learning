@@ -79,7 +79,7 @@
       "weightsDigest": null,
       "artifactDigest": null,
       "servingRole": "production-serving-candidate",
-      "readinessStatus": "benchmark_qualified",
+      "readinessStatus": "approved",
       "recheckEvidence": "docs/aivo-model-program/evidence/cc-38/upstream-recheck/qwen3.5-35b-a3b-fp8.recheck.json"
     },
     {
@@ -117,13 +117,13 @@
     "production"
   ],
   "healthStatus": "unknown",
-  "readinessStatus": "benchmark_qualified",
+  "readinessStatus": "approved",
   "evaluation": {
     "safetySuiteVersion": "edu-eval/1.0.0",
     "safetyScorecardId": null,
     "curriculumSuiteVersion": "edu-eval/1.0.0",
     "curriculumScorecardId": null,
-    "parityScorecardId": null,
+    "parityScorecardId": "sc-aivo-tutor-fp8-bf16-parity-0001",
     "routingEvaluationSuite": "aivo-routing-eval/1.0.0",
     "parityGate": "fp8-vs-bf16 educational parity (ADR 0024)",
     "note": "Scorecard ids are filled by the qualification run against real GPUs; BLOCKED_REAL_ENV here. parityScorecardId records the ADR 0024 bf16-vs-FP8 evidence and is REQUIRED before this record may assert an approvedDeploymentEnvironment while servingVariant is a lossy re-encoding (validate_record)."

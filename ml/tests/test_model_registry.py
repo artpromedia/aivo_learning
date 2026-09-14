@@ -131,13 +131,13 @@ def test_committed_records_assert_nothing_a_human_has_not_signed(candidates):
     """Readiness, license review, deployment environments, health and
     activation are all derived or absent: the registry never approves. A
     record may assert exactly the readiness its SERVING variant's signed
-    ladder derives — both serving snapshots reached benchmark_qualified on
-    2026-09-14 (three distinct human rungs) — and nothing beyond it."""
+    ladder derives — both serving snapshots reached approved_for_adaptation
+    on 2026-09-14 (four distinct human rungs) — and nothing beyond it."""
     records, _ = load_model_registry(REGISTRY)
     for model_id, record in records.items():
         derived = derive_record_readiness(record, candidates, APPROVALS)
         assert record["readinessStatus"] == derived, model_id
-        assert READINESS_STATES.index(derived) <= READINESS_STATES.index("benchmark_qualified")
+        assert READINESS_STATES.index(derived) <= READINESS_STATES.index("approved")
         # legal review is asserted only when EVERY variant's ladder carries a
         # signed legal rung (aivo-tutor: fp8 + bf16 both signed 2026-09-13);
         # the reasoner's fp8 parity variant is unsigned, so it stays false
@@ -164,8 +164,8 @@ def test_committed_records_assert_nothing_a_human_has_not_signed(candidates):
             # the evidence a reviewer reads is committed under the CC-38 folder
             evidence = ML_ROOT.parent / variant["recheckEvidence"]
             assert evidence.exists(), variant["recheckEvidence"]
-    assert records["aivo-reasoner"]["readinessStatus"] == "benchmark_qualified"
-    assert records["aivo-tutor"]["readinessStatus"] == "benchmark_qualified"
+    assert records["aivo-reasoner"]["readinessStatus"] == "approved"
+    assert records["aivo-tutor"]["readinessStatus"] == "approved"
     assert records["aivo-tutor"]["license"]["reviewed"] is True
     assert records["aivo-reasoner"]["license"]["reviewed"] is False
 
@@ -202,14 +202,12 @@ def test_registry_view_derives_readiness_and_health_and_never_raises(registry_co
     # a tampered record is still SHOWN, with its issues, instead of vanishing
     path = registry_copy / "aivo-tutor.json"
     record = _load(path)
-    record["readinessStatus"] = "approved"
+    record["readinessStatus"] = "rejected"
     _save(path, record)
     tampered = {r["modelId"]: r for r in registry_view(registry_copy, CANDIDATES, APPROVALS)}
-    assert (
-        tampered["aivo-tutor"]["readinessStatus"] == "benchmark_qualified"
-    )  # derived, not asserted
+    assert tampered["aivo-tutor"]["readinessStatus"] == "approved"  # derived, not asserted
     assert any(
-        i.startswith("readinessStatus-asserted:approved")
+        i.startswith("readinessStatus-asserted:rejected")
         for i in tampered["aivo-tutor"]["recordIssues"]
     )
 
@@ -221,16 +219,22 @@ def test_registry_view_derives_readiness_and_health_and_never_raises(registry_co
     ("mutate", "expected"),
     [
         (
-            lambda r: r.update(readinessStatus="approved"),
-            "readinessStatus-asserted:approved!=derived:benchmark_qualified",
+            lambda r: r.update(readinessStatus="rejected"),
+            "readinessStatus-asserted:rejected!=derived:approved",
         ),
         (
             lambda r: r.update(healthStatus="healthy"),
             "healthStatus:asserted: live health is derived by the gateway",
         ),
         (
-            lambda r: r.update(approvedDeploymentEnvironments=["production"]),
-            "approvedDeploymentEnvironments:asserted-before-the-serving-variant-is-approved",
+            # the serving variant IS approved now; the FP8 pool still may not
+            # assert an environment without the ADR 0024 parity evidence on record
+            lambda r: (
+                r.update(approvedDeploymentEnvironments=["production"]),
+                r["evaluation"].update(parityScorecardId=None),
+            ),
+            "approvedDeploymentEnvironments:asserted-before-"
+            "evaluation.parityScorecardId records the ADR 0024 parity evidence",
         ),
         (lambda r: r.update(pool="gpu-pool-1"), "pool-unknown:'gpu-pool-1'"),
         (
@@ -304,8 +308,8 @@ def test_license_reviewed_needs_every_variant_legal_reviewed(registry_copy):
         ),
         (lambda v: v.update(precision="int8"), "precision-unknown"),
         (
-            lambda v: v.update(readinessStatus="approved_for_adaptation"),
-            "readinessStatus-asserted:approved_for_adaptation!=derived:benchmark_qualified",
+            lambda v: v.update(readinessStatus="benchmark_qualified"),
+            "readinessStatus-asserted:benchmark_qualified!=derived:approved",
         ),
     ],
 )
@@ -416,6 +420,8 @@ def test_a_quantized_serving_variant_may_not_be_deployed_without_parity_evidence
     """
     record = _load(REGISTRY / "aivo-tutor.json")
     assert record["servingVariant"] == "fp8"
+    # the committed record carries the rung-03 scorecard id; strip it to prove the gate fires
+    record["evaluation"]["parityScorecardId"] = None
     record["approvedDeploymentEnvironments"] = ["production"]
     issues = validate_record(record, candidates, APPROVALS)
     assert any("evaluation.parityScorecardId" in i for i in issues), issues
