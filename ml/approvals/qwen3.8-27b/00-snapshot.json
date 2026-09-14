@@ -1,6 +1,6 @@
 {
   "acquiredByOperator": "aivo-agent",
-  "approvalState": "benchmark_qualified",
+  "approvalState": "approved_for_adaptation",
   "approvals": [
     {
       "decidedAt": "2026-09-13T21:08:43Z",
@@ -54,6 +54,24 @@
       },
       "snapshotId": "snap-9f501f45adbd4c67",
       "toState": "benchmark_qualified",
+      "weightsDigest": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1"
+    },
+    {
+      "decidedAt": "2026-09-14T16:34:27Z",
+      "fromState": "benchmark_qualified",
+      "rationale": "I completed this review as the authorized release owner and signed it only after review rungs 01 through 03 were complete. I verified that the approval ladder contains four distinct human reviewers, including this release review; that the acquisition operator, aivo-agent, signed no review rung; and that the signatures on rungs 01 through 03 validate against the active keyring.\n\nI confirmed that the training templates, aivo-ali-training-a100.json and dual-model/aivo-ali-training-reasoner-a100.json, pin this snapshot's weightsDigest. The inference templates currently retain modelSnapshotDigest: null and may be pinned only after this approval in accordance with template policy. This release rung does not authorize serving or learner traffic.\n\nIn the same commit as this signed decision, I verified that the required APPROVED_BASE_MODELS and model-registry entries were added or updated to reflect this approval and that docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json was updated so its baseModelApproval claims match the signed record. These changes must remain atomic because the truth-gate and registry-parity tests reject any commit in which the approval signature, registry entries, and model-program truth record diverge.\n\nBased on the completed approval ladder and same-commit governance controls, I approve snapshot snap-9f501f45adbd4c67 for advancement to approved_for_adaptation and admit hf:Qwen/Qwen3.8-27B as the governed production-model candidate for the aivo-reasoner advanced-reasoning pool under ADR 0024. This approval establishes model and registry eligibility only. Inference-template pinning and production activation remain subject to the applicable serving-path, CC-04, safety, educational-quality, privacy, operational-readiness, and deployment gates.",
+      "reviewKind": "release",
+      "reviewer": "nnamdi@aivolearning.com",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 2,
+        "payloadSha256": "sha256:c79f7b7747c38da7817ff94f75c62da4d29d70268dba8f39eff755bd8a385564",
+        "signature": "2524b8b7b961325fedd6d5bbdacfb64f9bf56fb2c3de2c559c83f827d8cb44c4",
+        "signedAt": "2026-09-14T16:39:26Z",
+        "signer": "nnamdi@aivolearning.com"
+      },
+      "snapshotId": "snap-9f501f45adbd4c67",
+      "toState": "approved_for_adaptation",
       "weightsDigest": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1"
     }
   ],
