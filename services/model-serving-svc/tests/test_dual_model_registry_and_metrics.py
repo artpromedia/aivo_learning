@@ -57,9 +57,9 @@ def test_model_registry_publishes_derived_state_never_asserted_values(client):
     for model_id, row in models.items():
         assert row["recordIssues"] == [], model_id
         # readiness comes from the acquisition registry + signed ladder, never
-        # from the record: both pool bases carry signed security + legal rungs
-        # (2026-09-13) and nothing beyond — nothing is approved
-        assert row["readinessStatus"] == "license_reviewed"
+        # from the record: both pool bases carry signed security + legal +
+        # educational rungs (2026-09-13/14) and nothing beyond — nothing is approved
+        assert row["readinessStatus"] == "benchmark_qualified"
         assert row["approvedDeploymentEnvironments"] == []
         # health is the LIVE serving state, never the file's value
         assert row["healthStatus"] == row["serving"]["state"] == "unavailable"
@@ -74,9 +74,14 @@ def test_model_registry_publishes_derived_state_never_asserted_values(client):
         } or row["serving"]["reasonCodes"][0].startswith("scorecard-ledger-unavailable"), model_id
         for variant in row["variants"]:
             assert len(variant["revision"]) == 40
-            # serving variants are legal-reviewed; the reasoner's fp8 parity
+            # serving variants are benchmark-qualified; the bf16 tutor parity
+            # reference stops at legal review and the reasoner's fp8 parity
             # reference was never acquired and stays at the base state
-            assert variant["readinessStatus"] in {"license_reviewed", "metadata_unverified"}
+            assert variant["readinessStatus"] in {
+                "benchmark_qualified",
+                "license_reviewed",
+                "metadata_unverified",
+            }
     assert models["aivo-tutor"]["pool"] == "default-tutoring"
     assert models["aivo-reasoner"]["pool"] == "advanced-reasoning"
     assert models["aivo-tutor"]["servingProfile"]["colocateWithOtherPool"] is False
@@ -109,7 +114,7 @@ def test_metrics_exposition_carries_only_closed_labels(client):
     )
     assert 'aivo_model_queue_time_ms_sum{model_id="aivo-tutor"} 250.0' in text
     assert (
-        'aivo_model_registry_readiness{model_id="aivo-tutor",pool="default-tutoring",readiness_status="license_reviewed"} 1.0'
+        'aivo_model_registry_readiness{model_id="aivo-tutor",pool="default-tutoring",readiness_status="benchmark_qualified"} 1.0'
         in text
     )
     assert 'aivo_model_serving_state{model_id="aivo-reasoner",outcome="unavailable"} 1.0' in text

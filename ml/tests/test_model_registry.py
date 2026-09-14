@@ -131,13 +131,13 @@ def test_committed_records_assert_nothing_a_human_has_not_signed(candidates):
     """Readiness, license review, deployment environments, health and
     activation are all derived or absent: the registry never approves. A
     record may assert exactly the readiness its SERVING variant's signed
-    ladder derives — aivo-reasoner reached license_reviewed on 2026-09-13
-    (two distinct human rungs) — and nothing beyond it."""
+    ladder derives — both serving snapshots reached benchmark_qualified on
+    2026-09-14 (three distinct human rungs) — and nothing beyond it."""
     records, _ = load_model_registry(REGISTRY)
     for model_id, record in records.items():
         derived = derive_record_readiness(record, candidates, APPROVALS)
         assert record["readinessStatus"] == derived, model_id
-        assert READINESS_STATES.index(derived) <= READINESS_STATES.index("license_reviewed")
+        assert READINESS_STATES.index(derived) <= READINESS_STATES.index("benchmark_qualified")
         # legal review is asserted only when EVERY variant's ladder carries a
         # signed legal rung (aivo-tutor: fp8 + bf16 both signed 2026-09-13);
         # the reasoner's fp8 parity variant is unsigned, so it stays false
@@ -164,8 +164,8 @@ def test_committed_records_assert_nothing_a_human_has_not_signed(candidates):
             # the evidence a reviewer reads is committed under the CC-38 folder
             evidence = ML_ROOT.parent / variant["recheckEvidence"]
             assert evidence.exists(), variant["recheckEvidence"]
-    assert records["aivo-reasoner"]["readinessStatus"] == "license_reviewed"
-    assert records["aivo-tutor"]["readinessStatus"] == "license_reviewed"
+    assert records["aivo-reasoner"]["readinessStatus"] == "benchmark_qualified"
+    assert records["aivo-tutor"]["readinessStatus"] == "benchmark_qualified"
     assert records["aivo-tutor"]["license"]["reviewed"] is True
     assert records["aivo-reasoner"]["license"]["reviewed"] is False
 
@@ -205,7 +205,9 @@ def test_registry_view_derives_readiness_and_health_and_never_raises(registry_co
     record["readinessStatus"] = "approved"
     _save(path, record)
     tampered = {r["modelId"]: r for r in registry_view(registry_copy, CANDIDATES, APPROVALS)}
-    assert tampered["aivo-tutor"]["readinessStatus"] == "license_reviewed"  # derived, not asserted
+    assert (
+        tampered["aivo-tutor"]["readinessStatus"] == "benchmark_qualified"
+    )  # derived, not asserted
     assert any(
         i.startswith("readinessStatus-asserted:approved")
         for i in tampered["aivo-tutor"]["recordIssues"]
@@ -220,7 +222,7 @@ def test_registry_view_derives_readiness_and_health_and_never_raises(registry_co
     [
         (
             lambda r: r.update(readinessStatus="approved"),
-            "readinessStatus-asserted:approved!=derived:license_reviewed",
+            "readinessStatus-asserted:approved!=derived:benchmark_qualified",
         ),
         (
             lambda r: r.update(healthStatus="healthy"),
@@ -302,8 +304,8 @@ def test_license_reviewed_needs_every_variant_legal_reviewed(registry_copy):
         ),
         (lambda v: v.update(precision="int8"), "precision-unknown"),
         (
-            lambda v: v.update(readinessStatus="benchmark_qualified"),
-            "readinessStatus-asserted:benchmark_qualified!=derived:license_reviewed",
+            lambda v: v.update(readinessStatus="approved_for_adaptation"),
+            "readinessStatus-asserted:approved_for_adaptation!=derived:benchmark_qualified",
         ),
     ],
 )
