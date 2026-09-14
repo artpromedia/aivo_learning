@@ -511,12 +511,17 @@ def test_approval_skip_and_wrong_kind_and_unsigned_are_refused(tmp_path):
 
 def test_approved_base_models_registry_matches_signed_ladder():
     """The registry holds EXACTLY the bases whose CC-29 ladder completed —
-    qwen2.5-7b-instruct was signed by four distinct humans (release rung
-    commit dac936e3, same commit as this entry per the config.py rule).
-    Any new entry must arrive with its own signed ladder AND this test."""
+    qwen2.5-7b-instruct (release rung commit dac936e3) and the two ADR 0024
+    pool bases qwen3.8-27b / qwen3.5-35b-a3b-fp8 (release rungs signed
+    2026-09-14, same commit as their entries per the config.py rule). Any
+    new entry must arrive with its own signed ladder AND this test."""
     from aivo_ml.training.config import APPROVED_BASE_MODELS
 
-    assert APPROVED_BASE_MODELS == {"hf:Qwen/Qwen2.5-7B-Instruct": "Apache-2.0"}
+    assert APPROVED_BASE_MODELS == {
+        "hf:Qwen/Qwen2.5-7B-Instruct": "Apache-2.0",
+        "hf:Qwen/Qwen3.8-27B": "Apache-2.0",
+        "hf:Qwen/Qwen3.5-35B-A3B-FP8": "Apache-2.0",
+    }
 
 
 # ── Offline load ──────────────────────────────────────────────────────

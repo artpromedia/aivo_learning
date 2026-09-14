@@ -72,17 +72,18 @@ def test_run_config_declares_every_pin_with_null_digests_where_unresolved(bindin
             assert entry["status"] in ("HOLD", "BLOCKED_REAL_ENV"), name
     pins = RunPins.from_dict({k: v["value"] for k, v in run_config["pins"].items()})
     assert pins.shape_issues() == []
-    # the base is the ADR 0024 pool snapshot (V2-signed, ladder unsigned) — never
-    # the retired Qwen2.5-7B primary; the pin stays HOLD until the four rungs land
+    # the base is the ADR 0024 pool snapshot (V2-signed; four rungs signed to
+    # approved_for_adaptation 2026-09-14) — never the retired Qwen2.5-7B primary
     snapshot = json.loads((ML_ROOT / "approvals" / slug / "00-snapshot.json").read_text())
+    assert snapshot["approvalState"] == "approved_for_adaptation"
     assert pins.base_snapshot_digest == snapshot["weightsDigest"]
     assert pins.tokenizer_digest == snapshot["tokenizerDigest"]
     assert pins.base_model_ref == snapshot["modelRef"]
-    assert run_config["pins"]["baseSnapshotDigest"]["status"] == "HOLD"
-    assert run_config["pins"]["baseModelRef"]["status"] == "HOLD"
+    assert run_config["pins"]["baseSnapshotDigest"]["status"] == "PASS"
+    assert run_config["pins"]["baseModelRef"]["status"] == "PASS"
     from aivo_ml.training.config import APPROVED_BASE_MODELS
 
-    assert pins.base_model_ref not in APPROVED_BASE_MODELS  # lands with the signed release rung
+    assert pins.base_model_ref in APPROVED_BASE_MODELS  # landed with the signed release rung
     registry = json.loads((ML_ROOT / "model-registry" / f"{model_id}.json").read_text())
     serving = [
         v for v in registry["variants"] if v["servingRole"] == "production-serving-candidate"
@@ -134,11 +135,14 @@ def test_legacy_dry_run_shape_is_unchanged():
 
 
 @pytest.mark.parametrize("binding", POOL_BINDINGS, ids=[b[3] for b in POOL_BINDINGS])
-def test_resolved_config_binds_the_pool_base_and_its_digest_is_not_yet_pinnable(binding):
+def test_resolved_config_binds_the_pool_base_and_its_digest_is_recorded_only_on_the_pod(
+    binding,
+):
     """The config resolved from each pool's snapshot document carries that
-    snapshot's bytes and model_type; its digest covers ``baseApprovalState``,
-    so the hyperparameters pin cannot honestly exist while the ladder is
-    unsigned — and the retired Qwen2.5-7B digest must not be carried over."""
+    snapshot's bytes, model_type and ``baseApprovalState`` (now
+    approved_for_adaptation); the hyperparameters pin is still recorded only
+    by ``--preflight-out`` on the qualified Pod — and the retired Qwen2.5-7B
+    digest must not be carried over."""
     import argparse
 
     import train_qlora
@@ -159,9 +163,9 @@ def test_resolved_config_binds_the_pool_base_and_its_digest_is_not_yet_pinnable(
     config, _ = train_qlora.build_config(args)
     assert config.architecture_family == family
     assert config.base_weights_digest == snapshot["weightsDigest"]
-    # the ladder is climbing (rungs land one by one) but is not yet
-    # approved_for_adaptation, so the resolved config's digest is still moving
-    assert config.base_approval_state == snapshot["approvalState"] != "approved_for_adaptation"
+    # the ladder completed 2026-09-14: the digest now covers the approved state,
+    # but it is pinned only when recorded on the qualified Pod
+    assert config.base_approval_state == snapshot["approvalState"] == "approved_for_adaptation"
     assert not any(i.startswith("unknown-architecture-family") for i in config.validate())
     run_config = json.loads(run_path.read_text())
     assert run_config["pins"]["hyperparametersDigest"]["value"] is None

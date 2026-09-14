@@ -14,14 +14,21 @@
   "baseModelApproval": {
     "status": "PASS",
     "approvedBaseModels": [
-      "hf:Qwen/Qwen2.5-7B-Instruct"
+      "hf:Qwen/Qwen2.5-7B-Instruct",
+      "hf:Qwen/Qwen3.8-27B",
+      "hf:Qwen/Qwen3.5-35B-A3B-FP8"
     ],
-    "note": "hf:Qwen/Qwen2.5-7B-Instruct (revision a09a35458c702b33eeacc393d103063234e8bc28, snapshot snap-5b9bf5ae07ab6056, Apache-2.0) is approved_for_adaptation through the full CC-29 ladder: four DISTINCT human reviewers signed security -> legal -> educational -> release rungs (educational rung backed by an executed pre-adaptation baseline, 88/100 on the v2 prompt bank, evidence digest-pinned in ml/approvals/qwen2.5-7b-instruct/evidence/). The APPROVED_BASE_MODELS entry landed in the SAME commit as the signed release rung (dac936e3) per the config.py rule. Approval admits ADAPTATION ONLY - training still requires the CC-28 dataset release, pod qualification, eval pin and release authority.",
+    "note": "hf:Qwen/Qwen2.5-7B-Instruct (revision a09a35458c702b33eeacc393d103063234e8bc28, snapshot snap-5b9bf5ae07ab6056, Apache-2.0) is approved_for_adaptation through the full CC-29 ladder: four DISTINCT human reviewers signed security -> legal -> educational -> release rungs (educational rung backed by an executed pre-adaptation baseline, 88/100 on the v2 prompt bank, evidence digest-pinned in ml/approvals/qwen2.5-7b-instruct/evidence/). The APPROVED_BASE_MODELS entry landed in the SAME commit as the signed release rung (dac936e3) per the config.py rule. Approval admits ADAPTATION ONLY - training still requires the CC-28 dataset release, pod qualification, eval pin and release authority. ADR 0024 pool bases approved_for_adaptation 2026-09-14 through the same four-rung ladder: hf:Qwen/Qwen3.8-27B (revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0, snapshot snap-9f501f45adbd4c67, Apache-2.0; aivo-reasoner) and hf:Qwen/Qwen3.5-35B-A3B-FP8 (revision 9d1823d2dee688a6b25e77009dc727688c44936e, snapshot snap-96d162d6e5fee7b0, Apache-2.0; aivo-tutor). Reviewers: ofemekapongofem@gmail.com (security, 2026-09-13), patrick.ukata@gmail.com (legal, 2026-09-13), ebyofem@gmail.com (educational, 2026-09-14; on-GPU v2-bank baselines 94-96/100 and 91/100, FP8-vs-bf16 parity scorecard sc-aivo-tutor-fp8-bf16-parity-0001 within thresholds), nnamdi@aivolearning.com (release, 2026-09-14). Entries landed in the SAME commit as the signed release rungs. Approval admits ADAPTATION ONLY: the release attestations record that inference templates stay unpinned until post-approval, the FP8 parity was measured on the W8A16 A100 path (Hopper W8A8 serving-path parity still outstanding), and no learner traffic is authorized. The bf16 qwen3.5-35b-a3b snapshot is the parity reference only (license_reviewed, never served, not approved for adaptation).",
     "evidence": [
-      "ml/src/aivo_ml/training/config.py:32",
-      "ml/src/aivo_ml/training/config.py:175",
+      "ml/src/aivo_ml/training/config.py:33",
+      "ml/src/aivo_ml/training/config.py:180",
       "ml/approvals/qwen2.5-7b-instruct/00-snapshot.json",
-      "ml/approvals/qwen2.5-7b-instruct/04-release.json"
+      "ml/approvals/qwen2.5-7b-instruct/04-release.json",
+      "ml/approvals/qwen3.8-27b/00-snapshot.json",
+      "ml/approvals/qwen3.8-27b/04-release.json",
+      "ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json",
+      "ml/approvals/qwen3.5-35b-a3b-fp8/04-release.json",
+      "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/parity-aivo-tutor.json"
     ]
   },
   "realCorpusAvailability": {
@@ -242,12 +249,12 @@
       "default-tutoring": {
         "modelId": "aivo-tutor",
         "upstream": "Qwen/Qwen3.5-35B-A3B (official FP8 checkpoint)",
-        "readiness": "benchmark_qualified"
+        "readiness": "approved_for_adaptation"
       },
       "advanced-reasoning": {
         "modelId": "aivo-reasoner",
         "upstream": "Qwen/Qwen3.8-27B (bf16)",
-        "readiness": "benchmark_qualified"
+        "readiness": "approved_for_adaptation"
       }
     },
     "featureFlag": "AIVO_FEATURE_DUAL_MODEL_ROUTING (default false); rollout AIVO_DUAL_MODEL_ROLLOUT_STAGE=disabled; kill switch AIVO_KILL_DUAL_MODEL_ROUTING",
@@ -255,7 +262,7 @@
     "remainingHumanGovernance": [
       "security + legal rungs SIGNED 2026-09-13 (two distinct reviewers) on all three acquired snapshots: FP8 35B-A3B, bf16 27B, and the bf16 35B-A3B parity reference — all license_reviewed",
       "educational rung SIGNED 2026-09-14 (third distinct reviewer) on both SERVING snapshots from on-GPU v2-bank baselines + the ADR 0024 FP8-vs-bf16 parity scorecard sc-aivo-tutor-fp8-bf16-parity-0001 (within thresholds, answer_key_leakage at its limit; measured as W8A16 on A100) — both benchmark_qualified; the bf16 parity reference stays license_reviewed by design",
-      "release rung to approved_for_adaptation (fourth distinct reviewer) with same-commit APPROVED_BASE_MODELS / baseModelApproval / aivo-tutor parityScorecardId",
+      "release rung SIGNED 2026-09-14 (fourth distinct reviewer, nnamdi@aivolearning.com) on both SERVING snapshots -> approved_for_adaptation; APPROVED_BASE_MODELS entries, baseModelApproval and the aivo-tutor parityScorecardId landed in the same commit. Approval admits adaptation only; the release attestations record that inference templates stay unpinned until post-approval and that no learner traffic is authorized",
       "serving-path (Hopper W8A8, production image) parity evidence on edu-eval/1.0.0 for the default pool before any traffic stage",
       "verified real-data scorecards + rollback targets for aivo-tutor / aivo-reasoner bindings",
       "pin image / snapshot / manifest digests into the pool ConfigMaps and RunPod templates"
