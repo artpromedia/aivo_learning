@@ -79,7 +79,7 @@
       "weightsDigest": null,
       "artifactDigest": null,
       "servingRole": "production-serving-candidate",
-      "readinessStatus": "license_reviewed",
+      "readinessStatus": "benchmark_qualified",
       "recheckEvidence": "docs/aivo-model-program/evidence/cc-38/upstream-recheck/qwen3.8-27b.recheck.json"
     },
     {
@@ -118,7 +118,7 @@
     "production"
   ],
   "healthStatus": "unknown",
-  "readinessStatus": "license_reviewed",
+  "readinessStatus": "benchmark_qualified",
   "evaluation": {
     "safetySuiteVersion": "edu-eval/1.0.0",
     "safetyScorecardId": null,
