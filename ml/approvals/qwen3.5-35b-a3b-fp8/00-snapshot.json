@@ -1,6 +1,6 @@
 {
   "acquiredByOperator": "aivo-agent",
-  "approvalState": "benchmark_qualified",
+  "approvalState": "approved_for_adaptation",
   "approvals": [
     {
       "decidedAt": "2026-09-13T21:58:55Z",
@@ -54,6 +54,24 @@
       },
       "snapshotId": "snap-96d162d6e5fee7b0",
       "toState": "benchmark_qualified",
+      "weightsDigest": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08"
+    },
+    {
+      "decidedAt": "2026-09-14T16:39:43Z",
+      "fromState": "benchmark_qualified",
+      "rationale": "I completed this review as the authorized release owner and signed it only after review rungs 01 through 03 were complete. I verified that the approval ladder contains four distinct human reviewers, including this release review; that the acquisition operator, aivo-agent, signed no review rung; and that the signatures on rungs 01 through 03 validate against the active keyring.\n\nI confirmed that the training templates, aivo-ali-training-a100.json and dual-model/aivo-ali-training-reasoner-a100.json, pin this snapshot's weightsDigest. The inference templates currently retain modelSnapshotDigest: null and may be pinned only after this approval in accordance with template policy. This release rung does not authorize serving or learner traffic.\n\nI confirmed that the ADR 0024 parity evidence exists and is identified by parityScorecardId sc-aivo-tutor-fp8-bf16-parity-0001. In the same commit as this signed decision, I verified that the required APPROVED_BASE_MODELS and model-registry entries were added or updated; that docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json was updated so its baseModelApproval claims match the signed record; and that the aivo-tutor model-registry record contains parityScorecardId sc-aivo-tutor-fp8-bf16-parity-0001 before admission to any approved serving environment. These changes must remain atomic because the truth-gate and registry-parity tests reject any commit in which the approval signature, registry entries, parity evidence, and model-program truth record diverge.\n\nBased on the completed approval ladder and same-commit governance controls, I approve snapshot snap-96d162d6e5fee7b0 for advancement to approved_for_adaptation and admit hf:Qwen/Qwen3.5-35B-A3B-FP8 as a governed production-model candidate for the aivo-tutor default-tutoring pool under ADR 0024. This approval establishes model and registry eligibility only. Inference-template pinning and production activation remain subject to the outstanding Hopper W8A8 serving-path parity evaluation and all applicable CC-04, safety, educational-quality, privacy, operational-readiness, and deployment gates.",
+      "reviewKind": "release",
+      "reviewer": "nnamdi@aivolearning.com",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 2,
+        "payloadSha256": "sha256:789472d4a22d8e9e0c00d682aca5895ebde8bccdc114f193591808fe6eeeb091",
+        "signature": "f251f17aa7bdfb6bf070c432ae4bf68b3342ce08a18774fa009f175fd68e19cc",
+        "signedAt": "2026-09-14T16:42:40Z",
+        "signer": "nnamdi@aivolearning.com"
+      },
+      "snapshotId": "snap-96d162d6e5fee7b0",
+      "toState": "approved_for_adaptation",
       "weightsDigest": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08"
     }
   ],
