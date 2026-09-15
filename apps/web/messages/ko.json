@@ -3550,7 +3550,11 @@
       "retry": "다시 시도",
       "partialBanner": "일부 기록이 아직 동기화되고 있어요. 카드에는 AIVO가 확인할 수 있는 가장 최신 상태만 보여줘요 — 0%로 표시되는 건 없어요.",
       "degradedBanner": "지금 AIVO는 대체 활동으로 운영되고 있어요. 계획은 그대로 유지되며 서비스가 돌아오면 업데이트돼요.",
-      "choiceSaved": "선택 저장 완료 — 오늘 목록에 추가했어요"
+      "choiceSaved": "선택 저장 완료 — 오늘 목록에 추가했어요",
+      "metaLineNoMinutes": "{tutor} · {subject}",
+      "metaLineTutorOnly": "{tutor}",
+      "madeForYouNoEstimate": "오늘 너를 위해 준비했어",
+      "madeForYouPartial": "오늘 너를 위해 준비했어 · 지금까지 약 {minutes}분"
     },
     "whyThis": {
       "title": "왜 이걸 다음에 할까요",

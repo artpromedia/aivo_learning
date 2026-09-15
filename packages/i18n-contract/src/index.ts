@@ -786,6 +786,11 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   // "{count} observations" is a French homograph — the noun is the same word.
   "{pct}%",
   "{count} observations",
+  // GL-F11 Today meta line with no duration to report. Pure ICU templates:
+  // the tutor name and subject are interpolated and there is nothing left to
+  // translate, so every locale is byte-identical by construction.
+  "{tutor} · {subject}",
+  "{tutor}",
   "{grade}",
   "{from}",
   "{to}",

@@ -102,7 +102,14 @@ export interface TodayPlanItemVM {
   /** …otherwise a chrome title key with real params ({tutor}). */
   titleKey?: PlanTitleKey;
   titleParams?: Record<string, string | number>;
-  estMinutes: number;
+  /**
+   * Minutes this item is expected to take, or null when it cannot be
+   * estimated (design pack D02: "unknown estimate/progress render nothing —
+   * never 0"). The session estimator used to clamp an ABSENT lesson shell up
+   * to a 3-minute floor, so a plan item with no step data presented an
+   * invented estimate as fact.
+   */
+  estMinutes: number | null;
   modes: ResponseMode[];
   required: boolean;
   itemState: "ready" | "completed" | "unavailable";
@@ -114,7 +121,14 @@ export interface TodayPlanItemVM {
 export interface TodayPlanVM {
   greetingName: string;
   ageBand: "younger" | "older";
-  estMinutesTotal: number;
+  /**
+   * Sum of the estimates that are KNOWN. Null when no item carries one, so
+   * the greeting can say "some items have no estimate" instead of promising
+   * a total it cannot compute. `estMinutesKnownOf` reports the coverage.
+   */
+  estMinutesTotal: number | null;
+  /** How many items the total covers, out of how many are in the plan. */
+  estMinutesKnownOf?: { known: number; total: number };
   items: TodayPlanItemVM[];
   planId: string;
   asOf?: string;

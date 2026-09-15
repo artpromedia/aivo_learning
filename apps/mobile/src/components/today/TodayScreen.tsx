@@ -14,6 +14,13 @@ import { WhyThisSheet } from "./WhyThisSheet";
 export interface TodayScreenProps {
   envelope: SourceEnvelope<TodayPlanVM> & { data: TodayPlanVM };
   reload: () => void;
+  /**
+   * GL-F11: the learner's support density (tierTheme a11y), threaded from
+   * the gate to every card. Today rendered with no knowledge of it, so the
+   * cards used a fixed target regardless of a profile asking for 96px and
+   * zero motion. Omitted, the card falls back to the safe-unknown floor.
+   */
+  density?: { hitTarget: number; motionBudget: number };
 }
 
 /**
@@ -22,7 +29,7 @@ export interface TodayScreenProps {
  * Partial/degraded envelopes show an honest banner; progress counts
  * completed plan items, never time-on-task.
  */
-export function TodayScreen({ envelope, reload }: TodayScreenProps) {
+export function TodayScreen({ envelope, reload, density }: TodayScreenProps) {
   const t = useTranslations("learner.today");
   const tm = useTranslations("mobile.pages.learnerHome");
   const { role, navigate } = useApp();
@@ -88,7 +95,17 @@ export function TodayScreen({ envelope, reload }: TodayScreenProps) {
       : name
         ? t("greeting", { name })
         : t("greetingNoName");
-  const subline = t("madeForYou", { minutes: plan.estMinutesTotal });
+  // An unknown total renders no duration at all, and a total that covers only
+  // part of the plan says so rather than reading as the whole day.
+  const totalMinutes =
+    typeof plan.estMinutesTotal === "number" && plan.estMinutesTotal > 0 ? plan.estMinutesTotal : null;
+  const coverage = plan.estMinutesKnownOf;
+  const subline =
+    totalMinutes === null
+      ? t("madeForYouNoEstimate")
+      : coverage && coverage.known < coverage.total
+        ? t("madeForYouPartial", { minutes: totalMinutes })
+        : t("madeForYou", { minutes: totalMinutes });
   const { done, total } = planProgress(plan.items);
   const banner =
     envelope.state === "partial" ? t("partialBanner") : envelope.state === "degraded" ? t("degradedBanner") : null;
@@ -142,7 +159,13 @@ export function TodayScreen({ envelope, reload }: TodayScreenProps) {
       </View>
       <View style={{ gap: 10 }} testID="plan-list">
         {plan.items.map((item) => (
-          <TodayPlanCard key={item.id} item={item} onStart={onStart} onWhyThis={setWhyItem} />
+          <TodayPlanCard
+            key={item.id}
+            item={item}
+            onStart={onStart}
+            onWhyThis={setWhyItem}
+            density={density}
+          />
         ))}
       </View>
       <Text style={s.footer}>{t("noTimers")}</Text>

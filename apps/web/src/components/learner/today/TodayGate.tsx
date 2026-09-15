@@ -2,12 +2,13 @@
 /**
  * Today gate — decides which learner home composition renders, honestly:
  *
- *   · plan envelope live/partial/degraded WITH items → the Day-One Today
+ *   · plan envelope live/partial/degraded WITH items, for a learner whose
+ *     support presentation is known and text-capable → the Day-One Today
  *     plan (LEARNER-TODAY-01);
- *   · anything else (unavailable, empty plan, error) → the existing
- *     LearnerHomeV2 real-lesson-state home, UNCHANGED — the deterministic
- *     safe fallback the Day-One design requires. Never a blank screen,
- *     never a fabricated plan.
+ *   · anything else (unavailable, empty plan, error, a pre-symbolic learner,
+ *     an unresolved presentation) → the existing LearnerHomeV2 real-lesson-
+ *     state home, UNCHANGED — the deterministic safe fallback the Day-One
+ *     design requires. Never a blank screen, never a fabricated plan.
  *
  * The v3 handoff assumed the learner home was a legacy static mount; in this
  * tree it is the W1 real-state home (support-level presentation, AAC strip,
@@ -15,6 +16,26 @@
  * learners, so Today LAYERS on top and W1 remains the fallback composition.
  * Deviation recorded in design_handoff_aivo_day_one_intelligence/
  * IMPLEMENTATION-STATUS.md.
+ *
+ * GL-F11 (design pack D02): "TodayGate consults the support presentation
+ * before choosing a composition; pre-symbolic learners never receive
+ * text-heavy cards." It previously consulted nothing: every learner with a
+ * servable plan got the same text-forward card list, and the cards inside it
+ * hardcoded a 44px target and a hover animation. Now the canonical engine
+ * (useLearnerPresentation → learnerHomePresentation / learnerDensityForMode,
+ * the same read LearnerHomeV2 uses, shared through
+ * LearnerPresentationContext so this costs no second getLearner) decides:
+ *
+ *   · `bespokePreSymbolic` → LearnerHomeV2, which renders PreSymbolicHome:
+ *     one picture-first cause-and-effect action at a 96px target with zero
+ *     motion. A plan card list is the wrong composition for that learner,
+ *     not merely a differently-styled one.
+ *   · presentation not yet resolved (pending, failed, forbidden → the hook's
+ *     safe_unknown / cached_safe states) → LearnerHomeV2 as well. A read
+ *     that has not landed is not evidence that a learner needs less support,
+ *     and the home is built to handle exactly that state.
+ *   · otherwise → Today, with the learner's real density threaded into every
+ *     card so targets and motion follow the profile.
  *
  * GL-F10 — three ways stale async state used to win here:
  *
@@ -40,6 +61,8 @@ import type { SourceEnvelope, TodayPlanVM } from "@aivo/adaptive-states";
 import { fetchTodayPlan } from "@/lib/api/adaptive-plan";
 import { HomeSkeleton } from "@/components/home";
 import { LearnerHomeV2 } from "@/components/learner/LearnerHomeV2";
+import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
+import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { TodayScreen } from "./TodayScreen";
 
 export function TodayGate({
@@ -53,6 +76,13 @@ export function TodayGate({
   holidayPlans?: boolean;
 }) {
   const th = useTranslations("home.common");
+  // Inherited from LearnerAppShell's context when present, so consulting the
+  // presentation here does not add a read.
+  const presentation = useLearnerPresentation(userId);
+  // Same breakpoint the home uses, so the two compositions agree about
+  // what "narrow" means.
+  const narrow = useMediaFlag("(max-width: 699px)", false);
+  const home = presentation.homePresentation({ narrow });
   const [envelope, setEnvelope] = useState<SourceEnvelope<TodayPlanVM> | null>(null);
   const generation = useRef(0);
   const controller = useRef<AbortController | null>(null);
@@ -91,6 +121,16 @@ export function TodayGate({
     };
   }, [load]);
 
+  /**
+   * A learner whose composition is not the plan list never needs the plan
+   * read to finish before their home renders: send them straight there
+   * rather than showing a skeleton for something they will not be shown.
+   */
+  const presentationKnown = presentation.resolution.state === "known";
+  if (home.bespokePreSymbolic || !presentationKnown) {
+    return <LearnerHomeV2 userId={userId} name={name} holidayPlans={holidayPlans} />;
+  }
+
   if (!envelope) {
     return (
       <div className="mx-auto max-w-4xl p-6" data-testid="today-skeleton">
@@ -113,7 +153,15 @@ export function TodayGate({
 
   return (
     <main id="main" className="min-h-[60vh] px-4 py-6 sm:px-6" style={{ background: "var(--learner-warm-page, #FAF7F4)" }}>
-      <TodayScreen envelope={{ ...envelope, data: plan }} fallbackName={name} reload={load} />
+      <TodayScreen
+        envelope={{ ...envelope, data: plan }}
+        fallbackName={name}
+        reload={load}
+        density={presentation.density}
+        // The profile read is the canonical age axis; the plan's own
+        // `ageBand` remains the fallback inside TodayScreen.
+        youngerRegister={home.ageBand === "prek2" || home.ageBand === "g35"}
+      />
     </main>
   );
 }

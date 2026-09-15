@@ -109,13 +109,131 @@ describe("TodayPlanCard", () => {
     expect(onStart).toHaveBeenCalledWith(base);
   });
 
-  it("exposes why-this with an accessible name and fires the handler", () => {
+  it("exposes why-this as a VISIBLY LABELLED disclosure and fires the handler", () => {
     const onWhy = vi.fn();
     render(<TodayPlanCard item={base} onStart={vi.fn()} onWhyThis={onWhy} />);
-    const why = buttons().find((b) => b.getAttribute("aria-label") === "Why this next?")!;
+    // GL-F11 / D02: "Why this?" is an optional disclosure, not squeezed
+    // metadata. It used to be a bare "?" glyph in the fixed row carrying an
+    // aria-label; the label is now VISIBLE text, so the accessible name and
+    // the on-screen name are the same string (WCAG 2.5.3 Label in Name)
+    // rather than a symbol only screen-reader users could resolve.
+    const why = buttons().find((b) => (b.textContent ?? "").includes("Why this next?"))!;
     expect(why).toBeTruthy();
+    expect(why.textContent).toContain("Why this next?");
     act(() => why.dispatchEvent(new MouseEvent("click", { bubbles: true })));
     expect(onWhy).toHaveBeenCalledWith(base);
+  });
+
+  it("REGRESSION: the CTA target comes from the learner's density, never a hardcoded 44px", () => {
+    // D02: "minTargetPx: number; // 44 → 96 by level; Today may not hardcode
+    // 44". Both CTAs carried `min-h-[44px]`, so a learner whose profile asks
+    // for a 96px target was handed a 44px one on the surface that is their day.
+    render(
+      <TodayPlanCard
+        item={base}
+        onStart={vi.fn()}
+        onWhyThis={vi.fn()}
+        density={{ hitTarget: 96, motionBudget: 0 }}
+      />,
+    );
+    const cta = ctaByText("Start")!;
+    expect(cta.style.minHeight).toBe("96px");
+    expect(cta.className).not.toContain("min-h-[44px]");
+  });
+
+  it("a phone-width CTA is at least D02's 60px even at the lowest density", () => {
+    render(
+      <TodayPlanCard
+        item={base}
+        onStart={vi.fn()}
+        onWhyThis={vi.fn()}
+        density={{ hitTarget: 48, motionBudget: 8 }}
+      />,
+    );
+    // The floor may RAISE a target, never lower one: 48 → 60.
+    expect(ctaByText("Start")!.style.minHeight).toBe("60px");
+  });
+
+  it("with no density it uses the safe-unknown floor, not the least-supported rendering", () => {
+    render(<TodayPlanCard item={base} onStart={vi.fn()} onWhyThis={vi.fn()} />);
+    // A read that has not landed is not evidence that a learner needs less.
+    expect(ctaByText("Start")!.style.minHeight).toBe("72px");
+  });
+
+  it("REGRESSION: no hover lift when the learner's motion budget is zero", () => {
+    render(
+      <TodayPlanCard
+        item={base}
+        onStart={vi.fn()}
+        onWhyThis={vi.fn()}
+        density={{ hitTarget: 96, motionBudget: 0 }}
+      />,
+    );
+    // Level 5 is a zero-animation budget; the lift used to run regardless.
+    expect(ctaByText("Start")!.className).not.toContain("hover:-translate-y-0.5");
+
+    render(
+      <TodayPlanCard
+        item={base}
+        onStart={vi.fn()}
+        onWhyThis={vi.fn()}
+        density={{ hitTarget: 48, motionBudget: 8 }}
+      />,
+    );
+    const lifted = ctaByText("Start")!;
+    expect(lifted.className).toContain("hover:-translate-y-0.5");
+    // The OS setting still wins for everyone who has it on.
+    expect(lifted.className).toContain("motion-reduce:transform-none");
+  });
+
+  it("REGRESSION: the card stacks at phone width instead of squeezing the title", () => {
+    render(<TodayPlanCard item={base} onStart={vi.fn()} onWhyThis={vi.fn()} />);
+    const card = document.body.querySelector('[data-testid="plan-card-review"]')!;
+    // D02: "No fixed avatar/text/why/CTA row: the card stacks vertically at
+    // phone widths." At 390px the old single row spent ~230px on fixed chrome.
+    expect(card.className).toContain("flex-col");
+    expect(card.className).toContain("sm:flex-row");
+    // Title wraps at full size rather than being truncated for chrome.
+    const title = card.querySelector("h3")!;
+    expect(title.className).toContain("break-words");
+    expect(title.className).not.toContain("truncate");
+    // The CTA is full width on phone, auto from sm up.
+    const cta = ctaByText("Start")!;
+    expect(cta.className).toContain("w-full");
+    expect(cta.className).toContain("sm:w-auto");
+  });
+
+  it("REGRESSION: an unknown estimate renders NO minutes, never 'about 0 min'", () => {
+    // D02 TaskVM: "unknown estimate/progress render nothing — never 0". The
+    // session estimator used to clamp an absent lesson shell up to a 3-minute
+    // floor; now it returns null and the card must say nothing about duration.
+    render(
+      <TodayPlanCard
+        item={{ ...base, estMinutes: null }}
+        onStart={vi.fn()}
+        onWhyThis={vi.fn()}
+      />,
+    );
+    const card = document.body.querySelector('[data-testid="plan-card-review"]')!;
+    expect(card.textContent).toContain("Spark · Science");
+    expect(card.textContent).not.toContain("0 min");
+    expect(card.textContent).not.toContain("about");
+    expect(card.textContent).not.toContain("null");
+  });
+
+  it("an unknown estimate with no subject still names the tutor", () => {
+    render(
+      <TodayPlanCard
+        // "" is the producer's own no-subject value (composer.ts emits it for
+        // a tutor with no subject binding), and what the card branches on.
+        item={{ ...base, estMinutes: null, tutor: { ...base.tutor, subjectLabel: "" } }}
+        onStart={vi.fn()}
+        onWhyThis={vi.fn()}
+      />,
+    );
+    const card = document.body.querySelector('[data-testid="plan-card-review"]')!;
+    expect(card.textContent).toContain("Spark");
+    expect(card.textContent).not.toContain("null");
   });
 
   it("required items show the Required chip", () => {

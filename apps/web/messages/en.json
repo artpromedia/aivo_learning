@@ -6491,7 +6491,11 @@
       "retry": "Try again",
       "partialBanner": "Some evidence is still syncing. Cards show the freshest state AIVO can verify, and nothing is shown as 0%.",
       "degradedBanner": "AIVO is running on fallback activities right now. Plans stay complete and update when service returns.",
-      "choiceSaved": "Choice saved: added to today"
+      "choiceSaved": "Choice saved: added to today",
+      "metaLineNoMinutes": "{tutor} · {subject}",
+      "metaLineTutorOnly": "{tutor}",
+      "madeForYouNoEstimate": "Made for you today",
+      "madeForYouPartial": "Made for you today · about {minutes} minutes so far"
     },
     "whyThis": {
       "title": "Why this next",

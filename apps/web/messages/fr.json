@@ -3550,7 +3550,11 @@
       "retry": "Réessayer",
       "partialBanner": "Certaines preuves sont encore en cours de synchronisation. Les cartes affichent l’état le plus récent qu’AIVO peut vérifier — rien n’est affiché à 0 %.",
       "degradedBanner": "AIVO fonctionne en ce moment avec des activités de secours. Les plans restent complets et se mettent à jour dès que le service revient.",
-      "choiceSaved": "Choix enregistré — ajouté à aujourd’hui"
+      "choiceSaved": "Choix enregistré — ajouté à aujourd’hui",
+      "metaLineNoMinutes": "{tutor} · {subject}",
+      "metaLineTutorOnly": "{tutor}",
+      "madeForYouNoEstimate": "Préparé pour toi aujourd'hui",
+      "madeForYouPartial": "Préparé pour toi aujourd'hui · environ {minutes} minutes pour l'instant"
     },
     "whyThis": {
       "title": "Pourquoi cette étape",

@@ -3550,7 +3550,11 @@
       "retry": "حاول مرة أخرى",
       "partialBanner": "بعض الأدلة ما زالت قيد المزامنة. تعرض البطاقات أحدث حالة يمكن لـ AIVO التحقق منها — لا شيء يُعرض كـ 0%.",
       "degradedBanner": "يعمل AIVO حاليًا بأنشطة احتياطية. تبقى الخطط كاملة وتُحدَّث عند عودة الخدمة.",
-      "choiceSaved": "تم حفظ الاختيار — أُضيف إلى اليوم"
+      "choiceSaved": "تم حفظ الاختيار — أُضيف إلى اليوم",
+      "metaLineNoMinutes": "{tutor} · {subject}",
+      "metaLineTutorOnly": "{tutor}",
+      "madeForYouNoEstimate": "أُعدَّ لك اليوم",
+      "madeForYouPartial": "أُعدَّ لك اليوم · نحو {minutes} دقيقة حتى الآن"
     },
     "whyThis": {
       "title": "لماذا هذا التالي",

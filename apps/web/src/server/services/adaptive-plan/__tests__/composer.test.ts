@@ -263,6 +263,32 @@ describe("readTodayPlan", () => {
     expect(plan.items.length).toBeLessThanOrEqual(4); // 3 cards + reset
   });
 
+  it("REGRESSION: the plan total sums only KNOWN estimates and reports its coverage", async () => {
+    // GL-F11 / D02: "unknown estimate/progress render nothing — never 0".
+    // estMinutesForSession clamped with Math.max(3, ...) over
+    // `shell?.lesson.steps.length ?? 0`, so a session whose shell could not
+    // be resolved produced a confident "about 3 minutes" out of no step data.
+    const { plan } = await readTodayPlan(db, actorA, NOW);
+    const outstanding = plan.items.filter((i) => i.itemState !== "completed");
+    const known = outstanding.filter(
+      (i): i is typeof i & { estMinutes: number } =>
+        typeof i.estMinutes === "number" && i.estMinutes > 0,
+    );
+
+    // Every estimate that exists is a positive number — never 0, never NaN.
+    for (const item of known) expect(item.estMinutes).toBeGreaterThan(0);
+
+    if (known.length === 0) {
+      // Nothing estimable: the total is null, not 0.
+      expect(plan.estMinutesTotal).toBeNull();
+    } else {
+      expect(plan.estMinutesTotal).toBe(known.reduce((sum, i) => sum + i.estMinutes, 0));
+    }
+    // The coverage travels with the total so the greeting can be honest
+    // about how much of the plan it actually covers.
+    expect(plan.estMinutesKnownOf).toEqual({ known: known.length, total: outstanding.length });
+  });
+
   it("cross-tenant evidence never composes into another tenant's plan", async () => {
     await seedLearner(db, TENANT_B, LEARNER_B);
     await seedCompletedLesson(db, { tenantId: TENANT_A, learnerId: LEARNER_A, completedAt: daysAgo(5) });

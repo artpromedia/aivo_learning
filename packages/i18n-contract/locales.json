@@ -305,6 +305,8 @@
     "{type}",
     "{pct}%",
     "{count} observations",
+    "{tutor} · {subject}",
+    "{tutor}",
     "{grade}",
     "{from}",
     "{to}",
