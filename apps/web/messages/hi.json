@@ -5271,7 +5271,8 @@
         "resend": "फिर से भेजें",
         "restore": "पुनर्स्थापित करें",
         "revoke": "रद्द करें",
-        "suspend": "रोकें"
+        "suspend": "रोकें",
+        "retry": "फिर कोशिश करें"
       },
       "empty": {
         "caregivers": "अभी तक कोई देखभालकर्ता नहीं। इस शिक्षार्थी की मदद के लिए किसी को आमंत्रित करें।",
@@ -5311,7 +5312,26 @@
         "therapists": "थेरेपिस्ट"
       },
       "title": "टीम और पहुँच",
-      "memberUnnamed": "आमंत्रित सदस्य"
+      "memberUnnamed": "आमंत्रित सदस्य",
+      "actionPending": {
+        "suspend": "पहुँच रोकी जा रही है…",
+        "restore": "पहुँच बहाल की जा रही है…",
+        "revoke": "पहुँच हटाई जा रही है…"
+      },
+      "actionFailed": {
+        "suspend": "पहुँच रोकी नहीं गई।",
+        "restore": "पहुँच बहाल नहीं हुई।",
+        "revoke": "पहुँच हटाई नहीं गई।"
+      },
+      "confirmingWithServer": "सर्वर से पुष्टि की जा रही है",
+      "revokeConfirm": {
+        "title": "{person} को {learner} की टीम से हटाएँ?",
+        "body": "{person} की {learner} के {scope} तक पहुँच तुरंत समाप्त हो जाएगी। {person} ने जो पहले लिखा है वह {learner} के रिकॉर्ड में रहेगा। यह हर डिवाइस पर तुरंत लागू होता है। आप उन्हें बाद में फिर आमंत्रित कर सकते हैं।",
+        "confirm": "{person} की पहुँच हटाएँ",
+        "cancel": "पहुँच बनाए रखें",
+        "scopeUnknown": "साझा जानकारी",
+        "scopeMore": "{first} और {more} अन्य"
+      }
     },
     "lessonSummary": {
       "sectionTitle": "पाठ सारांश",

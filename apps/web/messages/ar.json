@@ -5271,7 +5271,8 @@
         "resend": "إعادة الإرسال",
         "restore": "استعادة",
         "revoke": "إلغاء الوصول",
-        "suspend": "إيقاف مؤقت"
+        "suspend": "إيقاف مؤقت",
+        "retry": "إعادة المحاولة"
       },
       "empty": {
         "caregivers": "لا يوجد مقدمو رعاية بعد. ادعُ أحدهم للمساعدة في دعم هذا المتعلم.",
@@ -5311,7 +5312,26 @@
         "therapists": "الأخصائيون"
       },
       "title": "الفريق والوصول",
-      "memberUnnamed": "عضو مدعو"
+      "memberUnnamed": "عضو مدعو",
+      "actionPending": {
+        "suspend": "جارٍ إيقاف الوصول…",
+        "restore": "جارٍ استعادة الوصول…",
+        "revoke": "جارٍ إزالة الوصول…"
+      },
+      "actionFailed": {
+        "suspend": "لم يتم إيقاف الوصول.",
+        "restore": "لم تتم استعادة الوصول.",
+        "revoke": "لم تتم إزالة الوصول."
+      },
+      "confirmingWithServer": "جارٍ التأكيد مع الخادم",
+      "revokeConfirm": {
+        "title": "إزالة {person} من فريق {learner}؟",
+        "body": "سيفقد {person} الوصول فورًا إلى {scope} الخاصة بـ {learner}. ويبقى كل ما كتبه {person} في سجل {learner}. يسري هذا فورًا على جميع الأجهزة. ويمكنك دعوته مرة أخرى لاحقًا.",
+        "confirm": "إزالة وصول {person}",
+        "cancel": "الإبقاء على الوصول",
+        "scopeUnknown": "المعلومات المشتركة",
+        "scopeMore": "{first} و{more} أخرى"
+      }
     },
     "lessonSummary": {
       "sectionTitle": "ملخّصات الدروس",

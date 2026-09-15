@@ -5271,7 +5271,8 @@
         "resend": "再送信",
         "restore": "復元",
         "revoke": "取り消し",
-        "suspend": "一時停止"
+        "suspend": "一時停止",
+        "retry": "再試行"
       },
       "empty": {
         "caregivers": "まだ介護者がいません。この学習者を支援してくれる方を招待しましょう。",
@@ -5311,7 +5312,26 @@
         "therapists": "セラピスト"
       },
       "title": "チームとアクセス",
-      "memberUnnamed": "招待されたメンバー"
+      "memberUnnamed": "招待されたメンバー",
+      "actionPending": {
+        "suspend": "アクセスを一時停止しています…",
+        "restore": "アクセスを復元しています…",
+        "revoke": "アクセスを削除しています…"
+      },
+      "actionFailed": {
+        "suspend": "アクセスは一時停止されませんでした。",
+        "restore": "アクセスは復元されませんでした。",
+        "revoke": "アクセスは削除されませんでした。"
+      },
+      "confirmingWithServer": "サーバーで確認しています",
+      "revokeConfirm": {
+        "title": "{person} を {learner} のチームから削除しますか？",
+        "body": "{person} は {learner} の{scope}へのアクセスを直ちに失います。{person} がすでに記録した内容は {learner} の記録に残ります。これはすべての端末で直ちに有効になります。後で再度招待できます。",
+        "confirm": "{person} のアクセスを削除",
+        "cancel": "アクセスを維持",
+        "scopeUnknown": "共有されている情報",
+        "scopeMore": "{first} ほか {more} 件"
+      }
     },
     "lessonSummary": {
       "sectionTitle": "レッスンのまとめ",

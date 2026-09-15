@@ -5271,7 +5271,8 @@
         "resend": "Reenviar",
         "restore": "Restaurar",
         "revoke": "Revogar",
-        "suspend": "Pausar"
+        "suspend": "Pausar",
+        "retry": "Tentar novamente"
       },
       "empty": {
         "caregivers": "Ainda não há cuidadores. Convide alguém para ajudar a apoiar este aluno.",
@@ -5311,7 +5312,26 @@
         "therapists": "Terapeutas"
       },
       "title": "Equipe e acesso",
-      "memberUnnamed": "Membro convidado"
+      "memberUnnamed": "Membro convidado",
+      "actionPending": {
+        "suspend": "Pausando o acesso…",
+        "restore": "Restaurando o acesso…",
+        "revoke": "Removendo o acesso…"
+      },
+      "actionFailed": {
+        "suspend": "O acesso não foi pausado.",
+        "restore": "O acesso não foi restaurado.",
+        "revoke": "O acesso não foi removido."
+      },
+      "confirmingWithServer": "confirmando com o servidor",
+      "revokeConfirm": {
+        "title": "Remover {person} da equipe de {learner}?",
+        "body": "{person} perderá imediatamente o acesso a {scope} de {learner}. O que {person} já escreveu permanece no registro de {learner}. Isso vale imediatamente, em todos os dispositivos. Você pode convidá-lo novamente mais tarde.",
+        "confirm": "Remover o acesso de {person}",
+        "cancel": "Manter o acesso",
+        "scopeUnknown": "as informações compartilhadas",
+        "scopeMore": "{first} e mais {more}"
+      }
     },
     "lessonSummary": {
       "sectionTitle": "Resumos de lições",
