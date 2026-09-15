@@ -38,10 +38,15 @@ export type {
   ImpWriteDecision,
 } from "./impersonation-guard.js";
 
-export { registerGovernanceSubscriber } from "./governance-subscriber.js";
+export {
+  registerGovernanceSubscriber,
+  GOVERNANCE_RECEIPT_VERSION,
+} from "./governance-subscriber.js";
 export type {
   GovernanceHandlers,
   GovernanceSubjectRequest,
+  GovernanceOperation,
+  GovernanceReceipt,
   EraseResult,
   ExportResult,
 } from "./governance-subscriber.js";

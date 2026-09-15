@@ -197,8 +197,29 @@ describe("POST /api/deletion-requests scope + audit wiring", () => {
       },
     });
     expect(parentApprove.statusCode).toBe(403);
+  });
 
-    // District admin can approve.
+  it("an admin ROLE alone no longer authorizes an approval (GL-F01)", async () => {
+    // This suite boots with `db: null`, so the subject's tenant/district
+    // cannot be resolved. Pre-fix, a district admin's approval succeeded
+    // here on role alone — the F01 defect. The scoped handler fails CLOSED
+    // instead; the authorized path is covered end to end against a seeded
+    // learners table in deletion-authorization.test.ts.
+    app = await bootApp();
+    const created = await app.inject({
+      method: "POST",
+      url: "/api/deletion-requests",
+      headers: {
+        "x-test-actor-id": "22222222-2222-2222-2222-222222222222",
+        "x-test-actor-role": "platform_admin",
+      },
+      payload: {
+        learnerId: "11111111-1111-1111-1111-111111111111",
+        retentionHolds: [],
+      },
+    });
+    const { id } = created.json() as { id: string };
+
     const adminApprove = await app.inject({
       method: "POST",
       url: `/api/deletion-requests/${id}/approve`,
@@ -208,7 +229,9 @@ describe("POST /api/deletion-requests scope + audit wiring", () => {
         "x-test-tenant-id": "44444444-4444-4444-4444-444444444444",
       },
     });
-    expect(adminApprove.statusCode).toBe(200);
-    expect((adminApprove.json() as { status: string }).status).toBe("SOFT_DELETED");
+    expect(adminApprove.statusCode).toBe(503);
+    expect((adminApprove.json() as { error: string }).error).toBe("subject scope check unavailable");
+    const stored = await Promise.resolve(getDeletionStoreForTest().get(id));
+    expect(stored?.status).toBe("PENDING_REVIEW");
   });
 });

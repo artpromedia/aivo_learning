@@ -17,7 +17,13 @@ export interface ExportArtifactRecord {
   subjectType: string;
   regulation: string;
   scope: Record<string, unknown>;
-  status: "queued" | "building" | "ready" | "failed" | "erased" | "expired";
+  /**
+   * `partial` (GL-F02) is a terminal, DELIVERABLE-BUT-INCOMPLETE state: the
+   * fan-out did not cover every required data owner, so the artifact must
+   * never be presented as a fulfilled full-scope export. Distinct from
+   * `failed` (nothing usable was produced).
+   */
+  status: "queued" | "building" | "ready" | "partial" | "failed" | "erased" | "expired";
   manifest: Record<string, unknown>;
   checksum: string | null;
   storageRef: string | null;

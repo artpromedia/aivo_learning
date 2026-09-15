@@ -227,7 +227,10 @@ export const dsarExportArtifacts = pgTable(
     regulation: varchar("regulation", { length: 16 }).default("gdpr").notNull(),
     /** The legal scope actually included: services, dataClasses, exclusions. */
     scope: jsonb("scope").default({}),
-    /** queued | building | ready | failed | erased | expired */
+    /** queued | building | ready | partial | failed | erased | expired
+     *  `partial` = the governance fan-out did not cover every required data
+     *  owner, so the bundle is explicitly NOT a fulfilled full-scope export
+     *  (GL-F02). */
     status: varchar("status", { length: 24 }).default("queued").notNull(),
     /** files[], recordCounts, failedServices, regulation, generatedBy... */
     manifest: jsonb("manifest").default({}),

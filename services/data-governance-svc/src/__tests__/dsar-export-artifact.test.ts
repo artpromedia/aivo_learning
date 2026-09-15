@@ -8,6 +8,11 @@
  *   download         → bytes once (checksum-verified), then 410; expired 403;
  *                       wrong token 403
  *   fulfill(erasure) → prior artifacts purged (`erased`), download rejected
+ *
+ * GL-F02: the stub below answers as every declared data owner with a REAL
+ * versioned receipt (subject/tenant/job echoed). That is now load-bearing —
+ * a bare `{ok, counts}` reply, or a reply from only some owners, is judged
+ * an incomplete fan-out and the request stays unfulfilled.
  */
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -18,6 +23,48 @@ import type { FastifyInstance } from "fastify";
 import { buildApp } from "../server.js";
 import { clearDsarStoreForTest } from "../services/dsar-store.js";
 import { clearExportArtifactStoreForTest, exportArtifactStore } from "../services/export-artifact-store.js";
+import { GOVERNANCE_OWNERS } from "../orchestrator/subscribers.js";
+
+/**
+ * Pin every declared owner to a distinct host so the stub can tell them
+ * apart. Two owners share a dev-default port in this repo (learning-svc and
+ * assessment-svc both fall back to 3012), which is exactly the ambiguity
+ * production avoids by setting the URLs explicitly.
+ */
+function pinOwnerUrls(): void {
+  for (const owner of GOVERNANCE_OWNERS) {
+    process.env[owner.envVar] = `http://${owner.name}.test`;
+  }
+}
+
+/** Resolve which declared owner a fan-out URL belongs to. */
+function ownerForUrl(url: string): string | null {
+  for (const owner of GOVERNANCE_OWNERS) {
+    if (url.includes(`${owner.name}.test`)) return owner.name;
+  }
+  return null;
+}
+
+/** The versioned receipt shape registerGovernanceSubscriber now returns. */
+function receiptFor(
+  service: string,
+  operation: "erase" | "export",
+  requestBody: Record<string, unknown>,
+  extra: Record<string, unknown>,
+): Record<string, unknown> {
+  return {
+    receiptVersion: 1,
+    service,
+    operation,
+    ok: true,
+    subjectId: requestBody.subjectId,
+    subjectType: requestBody.subjectType ?? "learner",
+    tenantId: requestBody.tenantId ?? null,
+    dsarId: requestBody.dsarId ?? null,
+    completedAt: new Date().toISOString(),
+    ...extra,
+  };
+}
 
 const TENANT = "11111111-1111-4111-8111-111111111111";
 const SUBJECT = "22222222-2222-4222-8222-222222222222";
@@ -32,6 +79,7 @@ let app: FastifyInstance;
 let tmpDir: string;
 
 beforeAll(async () => {
+  pinOwnerUrls();
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "dsar-exports-"));
   process.env.DGOV_EXPORT_LOCAL_DIR = tmpDir;
   delete process.env.DGOV_EXPORT_S3_BUCKET;
@@ -52,15 +100,36 @@ beforeAll(async () => {
         headers: { "content-type": "application/json" },
       });
     }
-    if (u.includes("/__governance/export")) {
+    const owner = ownerForUrl(u);
+    const reqBody = (() => {
+      try {
+        return JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      } catch {
+        return {} as Record<string, unknown>;
+      }
+    })();
+    // ai-svc answers on its own override paths, not /__governance/*.
+    const isExport = u.includes("/__governance/export") || u.includes("/transcripts/export");
+    const isErase = u.includes("/__governance/erase") || u.includes("/transcripts/delete");
+    if (owner && isExport) {
       return new Response(
-        JSON.stringify({ ok: true, counts: { records: 2 }, bundle: { records: [{ id: 1 }, { id: 2 }] } }),
+        JSON.stringify(
+          receiptFor(owner, "export", reqBody, {
+            counts: { records: 2 },
+            bundle: { records: [{ id: 1 }, { id: 2 }] },
+          }),
+        ),
         { status: 200, headers: { "content-type": "application/json" } },
       );
     }
-    if (u.includes("/__governance/erase")) {
+    if (owner && isErase) {
       return new Response(
-        JSON.stringify({ ok: true, counts: { erased: 2 }, anonymizedCounts: {} }),
+        JSON.stringify(
+          receiptFor(owner, "erase", reqBody, {
+            counts: { erased: 2 },
+            anonymizedCounts: {},
+          }),
+        ),
         { status: 200, headers: { "content-type": "application/json" } },
       );
     }

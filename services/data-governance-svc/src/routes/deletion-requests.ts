@@ -1,17 +1,50 @@
-import type { FastifyInstance } from "fastify";
+/**
+ * Learner deletion-request lifecycle (the COPPA/FERPA RTBF surface that
+ * predates the canonical DSAR workflow in routes/dsar/).
+ *
+ * GL-F01 — this file was the weakest authorization path in the service:
+ *
+ *   1. `approve` / `ready-for-hard-delete` / `finalize` looked the record up
+ *      by ID and checked only that the CALLER held an admin role. Nothing
+ *      tied the record to the caller's tenant, so a district admin holding a
+ *      foreign request ID could advance another district's deletion.
+ *   2. `finalize` evaluated legal holds against `actor.tenantId` with a null
+ *      districtId — the OPERATOR's scope, not the SUBJECT's — so a hold
+ *      attached to the learner's own district did not block it.
+ *   3. `finalize` flipped the row to HARD_DELETED without running the
+ *      canonical erasure fan-out and without a fresh step-up, so a status
+ *      could claim hard deletion while every owner still held the rows.
+ *
+ * All three are closed below: every read and mutation resolves the SUBJECT's
+ * scope from the learners table and authorizes against it, finalization
+ * requires a verified fresh `data:erase` grant, holds are evaluated against
+ * the subject, and HARD_DELETED is reachable only from a fully confirmed
+ * erasure fan-out with valid per-owner receipts. Request IDs and audit rows
+ * are untouched, so historical records survive the change.
+ */
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, eq } from "drizzle-orm";
 import { learners } from "@aivo/db";
 import { emitAuditEvent } from "@aivo/audit-svc";
 import { audited } from "@aivo/audit-client";
+import { signReceipt, signingKeyringFromEnv } from "@aivo/security";
+import { GOVERNANCE_RECEIPT_VERSION } from "@aivo/enterprise-core";
 import {
+  DeletionConcurrencyError,
   InMemoryDeletionStore,
   selectDeletionStore,
   type DeletionStore,
 } from "../services/deletion-store.js";
-import { actorOf, isPlatformAdmin, isDistrictAdmin } from "./context.js";
-import type { DeletionWorkflowInput, RetentionHold } from "../services/deletion-workflow.js";
+import { actorOf, isPlatformAdmin, isDistrictAdmin, type Actor } from "./context.js";
+import type {
+  DeletionRequest,
+  DeletionWorkflowInput,
+  RetentionHold,
+} from "../services/deletion-workflow.js";
 import { activeLegalHoldsFor } from "./legal-holds.js";
 import type { LegalHoldRecord } from "../services/legal-hold-store.js";
+import { hasVerifiedStepUp } from "../lib/step-up-internal.js";
+import { runErasureFanout, type ErasureOutcome } from "../orchestrator/erasure.js";
 
 /** LegalHoldRecord → the workflow's RetentionHold shape. */
 function toRetentionHold(hold: LegalHoldRecord): RetentionHold {
@@ -50,6 +83,114 @@ export function clearDeletionStoreForTest(): void {
   } else {
     STORE = new InMemoryDeletionStore();
   }
+}
+
+/** The SUBJECT's own scope, resolved from the learners table. */
+export interface SubjectScope {
+  learnerId: string;
+  tenantId: string | null;
+  districtId: string | null;
+}
+
+/**
+ * Resolve the subject's real tenant/district. Every authorization and hold
+ * decision below is made against THIS, never against the operator's own
+ * context — that substitution is what F01 exploited.
+ */
+async function resolveSubjectScope(db: any, learnerId: string): Promise<SubjectScope | null> {
+  if (!db || !isUuid(learnerId)) return null;
+  const rows = await db
+    .select({ id: learners.id, tenantId: learners.tenantId, districtId: learners.districtId })
+    .from(learners)
+    .where(eq(learners.id, learnerId))
+    .limit(1);
+  if (rows.length === 0) return null;
+  return { learnerId: rows[0].id, tenantId: rows[0].tenantId, districtId: rows[0].districtId };
+}
+
+interface AuthorizedSubject {
+  actor: Actor;
+  record: DeletionRequest;
+  subject: SubjectScope;
+}
+
+/**
+ * Load a deletion request and authorize the caller against the SUBJECT's
+ * scope. Replies and returns null when the caller may not act.
+ *
+ * A district admin out of scope gets 404, not 403: a scope-shaped 403 on a
+ * by-ID lookup confirms that some other district holds that request id.
+ */
+async function authorizeSubjectMutation(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  db: any,
+  id: string,
+): Promise<AuthorizedSubject | null> {
+  const actor = actorOf(request);
+  if (!isPlatformAdmin(actor) && !isDistrictAdmin(actor)) {
+    reply.code(403).send({ error: "platform_admin or district_admin required" });
+    return null;
+  }
+  const record = await Promise.resolve(STORE.get(id));
+  if (!record) {
+    reply.code(404).send({ error: "Not found" });
+    return null;
+  }
+  // Scope cannot be established without the learners table, and an
+  // unscoped mutation on an irreversible lifecycle must fail closed.
+  if (!db) {
+    reply.code(503).send({
+      error: "subject scope check unavailable",
+      detail: "deletion mutations require the learners table to authorize against the subject",
+    });
+    return null;
+  }
+  const subject = await resolveSubjectScope(db, record.learnerId);
+  if (!subject) {
+    reply.code(409).send({
+      error: "subject_not_resolvable",
+      detail: "the learner this request refers to could not be resolved; scope cannot be verified",
+    });
+    return null;
+  }
+  if (!isPlatformAdmin(actor)) {
+    if (!actor.tenantId || subject.tenantId !== actor.tenantId) {
+      reply.code(404).send({ error: "Not found" });
+      return null;
+    }
+  }
+  return { actor, record, subject };
+}
+
+/** Map a store-level conflict onto an HTTP status without leaking internals. */
+function sendTransitionError(reply: FastifyReply, error: unknown) {
+  if (error instanceof DeletionConcurrencyError) {
+    return reply.code(409).send({ error: "concurrent_transition", detail: error.message });
+  }
+  return reply.code(409).send({ error: (error as Error).message });
+}
+
+/**
+ * An erasure receipt for the legacy finalize path, signed with the same
+ * keyring the canonical DSAR receipts use so the two surfaces are equally
+ * auditable.
+ */
+function buildErasureReceipt(outcome: ErasureOutcome, record: DeletionRequest) {
+  const payload = {
+    kind: "deletion_request_erasure_receipt",
+    receiptVersion: GOVERNANCE_RECEIPT_VERSION,
+    deletionRequestId: record.id,
+    learnerId: record.learnerId,
+    checksum: outcome.checksum,
+    totalErased: outcome.totalErased,
+    totalAnonymized: outcome.totalAnonymized,
+    services: outcome.results.map((r) => r.service),
+    requiredServices: outcome.requiredServices,
+  };
+  const keyring = signingKeyringFromEnv();
+  const signature = keyring ? signReceipt(payload, keyring, "data-governance-svc") : null;
+  return { ...payload, signature };
 }
 
 export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
@@ -165,20 +306,31 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
   app.post<{ Params: { id: string } }>(
     "/api/deletion-requests/:id/approve",
     async (request, reply) => {
-      // Only platform/district admins approve deletions; reuse the existing
-      // role helpers so the policy matrix stays in one place.
-      const actor = actorOf(request);
-      if (!isPlatformAdmin(actor) && !isDistrictAdmin(actor)) {
-        return reply.code(403).send({ error: "platform_admin or district_admin required" });
+      // Role AND subject scope: an admin role alone never authorizes a
+      // mutation on a record belonging to another district.
+      const auth = await authorizeSubjectMutation(request, reply, db, request.params.id);
+      if (!auth) return;
+      const { actor, record, subject } = auth;
+      // A hold that landed after intake must block approval too, evaluated
+      // against the SUBJECT's tenant/district.
+      const holds = await activeLegalHoldsFor({
+        tenantId: subject.tenantId,
+        learnerId: subject.learnerId,
+        districtId: subject.districtId,
+      });
+      if (holds.length > 0) {
+        return reply.code(409).send({
+          error: "blocked_by_legal_hold",
+          holds: holds.map((h) => ({ id: h.id, scopeType: h.scopeType, reason: h.reason })),
+        });
       }
-      const existing = await Promise.resolve(STORE.get(request.params.id));
-      if (!existing) return reply.code(404).send({ error: "Not found" });
       try {
-        const updated = await Promise.resolve(STORE.approve(existing.id));
+        const updated = await Promise.resolve(STORE.approve(record.id));
         if (!updated) return reply.code(404).send({ error: "Not found" });
         void emitAuditEvent({
           actorId: actor.actorId ?? undefined,
           actorRole: actor.actorRole ?? "platform_admin",
+          tenantId: subject.tenantId ?? undefined,
           action: "deletion_approved",
           resourceType: "deletion_request",
           resourceId: updated.id,
@@ -187,7 +339,7 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
         });
         return updated;
       } catch (error) {
-        return reply.code(409).send({ error: (error as Error).message });
+        return sendTransitionError(reply, error);
       }
     },
   );
@@ -195,20 +347,29 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
   app.post<{ Params: { id: string } }>(
     "/api/deletion-requests/:id/ready-for-hard-delete",
     async (request, reply) => {
-      const actor = actorOf(request);
-      if (!isPlatformAdmin(actor) && !isDistrictAdmin(actor)) {
-        return reply.code(403).send({ error: "platform_admin or district_admin required" });
+      const auth = await authorizeSubjectMutation(request, reply, db, request.params.id);
+      if (!auth) return;
+      const { actor, record, subject } = auth;
+      const holds = await activeLegalHoldsFor({
+        tenantId: subject.tenantId,
+        learnerId: subject.learnerId,
+        districtId: subject.districtId,
+      });
+      if (holds.length > 0) {
+        return reply.code(409).send({
+          error: "blocked_by_legal_hold",
+          holds: holds.map((h) => ({ id: h.id, scopeType: h.scopeType, reason: h.reason })),
+        });
       }
-      const existing = await Promise.resolve(STORE.get(request.params.id));
-      if (!existing) return reply.code(404).send({ error: "Not found" });
       try {
-        const updated = await Promise.resolve(STORE.markReady(existing.id));
+        const updated = await Promise.resolve(STORE.markReady(record.id));
         if (!updated) return reply.code(404).send({ error: "Not found" });
         // Emit the audit event the workflow expects on the ready transition
         // — previously skipped, which left a hole in the deletion chain.
         void emitAuditEvent({
           actorId: actor.actorId ?? undefined,
           actorRole: actor.actorRole ?? "platform_admin",
+          tenantId: subject.tenantId ?? undefined,
           action: "deletion_ready_for_hard_delete",
           resourceType: "deletion_request",
           resourceId: updated.id,
@@ -217,7 +378,7 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
         });
         return updated;
       } catch (error) {
-        return reply.code(409).send({ error: (error as Error).message });
+        return sendTransitionError(reply, error);
       }
     },
   );
@@ -225,18 +386,30 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
   app.post<{ Params: { id: string } }>(
     "/api/deletion-requests/:id/finalize",
     async (request, reply) => {
-      const actor = actorOf(request);
-      if (!isPlatformAdmin(actor) && !isDistrictAdmin(actor)) {
-        return reply.code(403).send({ error: "platform_admin or district_admin required" });
+      const auth = await authorizeSubjectMutation(request, reply, db, request.params.id);
+      if (!auth) return;
+      const { actor, record, subject } = auth;
+
+      // Irreversible: the same FRESH, VERIFIED `data:erase` step-up the
+      // canonical DSAR erasure demands, for every operator including
+      // platform admins. The pre-fix legacy path had no step-up at all,
+      // which made it the cheapest route to a hard delete in the fleet.
+      if (!(await hasVerifiedStepUp(request, "data:erase"))) {
+        return reply
+          .code(403)
+          .send({ error: "step-up required for hard deletion", code: "STEP_UP_REQUIRED" });
       }
-      const existing = await Promise.resolve(STORE.get(request.params.id));
-      if (!existing) return reply.code(404).send({ error: "Not found" });
+
       // GL-A3-6: a hold placed AFTER the request was filed must still block
-      // the irreversible step — re-check at hard-delete time.
+      // the irreversible step — re-check at hard-delete time, against the
+      // SUBJECT's tenant AND district. The pre-fix check passed the
+      // operator's tenant with a null districtId, so a hold attached to the
+      // learner's own district never matched and a platform operator was
+      // effectively unblockable.
       const lateHolds = await activeLegalHoldsFor({
-        tenantId: actor.tenantId,
-        learnerId: existing.learnerId,
-        districtId: null,
+        tenantId: subject.tenantId,
+        learnerId: subject.learnerId,
+        districtId: subject.districtId,
       });
       if (lateHolds.length > 0) {
         return reply.code(409).send({
@@ -244,21 +417,105 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
           holds: lateHolds.map((h) => ({ id: h.id, scopeType: h.scopeType, reason: h.reason })),
         });
       }
+
+      // The record must already be READY_FOR_HARD_DELETE before any owner is
+      // asked to erase; checking it here avoids fanning out an irreversible
+      // operation for a request that the workflow would then refuse.
+      if (record.status !== "READY_FOR_HARD_DELETE") {
+        return reply
+          .code(409)
+          .send({ error: `Cannot hard-delete from status ${record.status}` });
+      }
+
+      // Do the WORK, then record the status. The pre-fix path transitioned
+      // straight to HARD_DELETED with no fan-out, so the row asserted an
+      // erasure that had never been requested of a single data owner.
+      let outcome: ErasureOutcome;
       try {
-        const updated = await Promise.resolve(STORE.finalize(existing.id));
+        outcome = await runErasureFanout({
+          subjectId: record.learnerId,
+          subjectType: "learner",
+          tenantId: subject.tenantId,
+          dsarId: record.id,
+        });
+      } catch (error) {
+        // An unconfigured owner manifest (GovernanceConfigError) lands here:
+        // no erasure was attempted, so the record must not advance.
+        request.log?.error?.(
+          { err: String(error), deletionRequestId: record.id },
+          "legacy deletion finalize could not run the erasure fan-out",
+        );
+        return reply.code(503).send({
+          error: "erasure_fanout_unavailable",
+          detail: (error as Error).message,
+        });
+      }
+
+      if (!outcome.allConfirmed) {
+        void emitAuditEvent({
+          actorId: actor.actorId ?? undefined,
+          actorRole: actor.actorRole ?? "platform_admin",
+          tenantId: subject.tenantId ?? undefined,
+          action: "deletion_erasure_incomplete",
+          resourceType: "deletion_request",
+          resourceId: record.id,
+          learnerId: record.learnerId,
+          metadata: {
+            checksum: outcome.checksum,
+            failedServices: outcome.failedServices,
+            missingServices: outcome.missingServices,
+          },
+        });
+        return reply.code(502).send({
+          error: "partial erasure fan-out — request NOT hard-deleted",
+          status: record.status,
+          failedServices: outcome.failedServices,
+          missingServices: outcome.missingServices,
+          retryableServices: outcome.retryableServices,
+          requiredServices: outcome.requiredServices,
+          checksum: outcome.checksum,
+        });
+      }
+
+      const receipt = buildErasureReceipt(outcome, record);
+      if (!receipt.signature) {
+        request.log?.warn?.(
+          { deletionRequestId: record.id },
+          "deletion erasure receipt issued UNSIGNED — AIVO_RECEIPT_SIGNING_KEY_V1 not configured",
+        );
+      }
+
+      try {
+        const updated = await Promise.resolve(STORE.finalize(record.id));
         if (!updated) return reply.code(404).send({ error: "Not found" });
         void emitAuditEvent({
           actorId: actor.actorId ?? undefined,
           actorRole: actor.actorRole ?? "platform_admin",
+          tenantId: subject.tenantId ?? undefined,
           action: "deletion_completed",
           resourceType: "deletion_request",
           resourceId: updated.id,
           learnerId: updated.learnerId,
-          metadata: { status: updated.status },
+          metadata: {
+            status: updated.status,
+            checksum: outcome.checksum,
+            totalErased: outcome.totalErased,
+            totalAnonymized: outcome.totalAnonymized,
+          },
         });
-        return updated;
+        return { ...updated, erasure: outcome, receipt };
       } catch (error) {
-        return reply.code(409).send({ error: (error as Error).message });
+        // The owners HAVE erased. Surface the conflict with the receipt so an
+        // operator can reconcile rather than re-run the fan-out blindly.
+        request.log?.error?.(
+          { err: String(error), deletionRequestId: record.id, checksum: outcome.checksum },
+          "erasure confirmed but the deletion record could not be finalized",
+        );
+        return reply.code(409).send({
+          error: "erasure_confirmed_but_record_not_finalized",
+          detail: (error as Error).message,
+          receipt,
+        });
       }
     },
   );

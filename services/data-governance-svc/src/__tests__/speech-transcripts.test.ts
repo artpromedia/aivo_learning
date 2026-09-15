@@ -51,10 +51,20 @@ describe("httpGovernanceFetch endpoint mapping", () => {
   };
 
   it("maps export to the ai-svc export endpoint with the internal key", async () => {
+    // The receipt shape speech_buddy_dsar.py now returns: explicit ok,
+    // receiptVersion, and the subject/tenant echo the orchestrator binds on.
     const fetchMock = vi.fn(
       async () =>
         new Response(
           JSON.stringify({
+            receiptVersion: 1,
+            service: "ai-svc",
+            operation: "export",
+            ok: true,
+            subjectId: "learner-1",
+            subjectType: "learner",
+            tenantId: "tenant-A",
+            dsarId: null,
             counts: { speech_transcripts: 2 },
             bundle: { transcripts: [{ sessionId: "s1" }, { sessionId: "s2" }] },
           }),
@@ -84,7 +94,20 @@ describe("httpGovernanceFetch endpoint mapping", () => {
   it("maps erase to the ai-svc delete endpoint", async () => {
     const fetchMock = vi.fn(
       async () =>
-        new Response(JSON.stringify({ counts: { speech_transcripts: 3 } }), { status: 200 }),
+        new Response(
+          JSON.stringify({
+            receiptVersion: 1,
+            service: "ai-svc",
+            operation: "erase",
+            ok: true,
+            subjectId: "learner-1",
+            subjectType: "learner",
+            tenantId: "tenant-A",
+            dsarId: null,
+            counts: { speech_transcripts: 3 },
+          }),
+          { status: 200 },
+        ),
     );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -100,7 +123,21 @@ describe("httpGovernanceFetch endpoint mapping", () => {
 
   it("keeps the canonical /__governance paths for subscribers without overrides", async () => {
     const fetchMock = vi.fn(
-      async () => new Response(JSON.stringify({ counts: {} }), { status: 200 }),
+      async () =>
+        new Response(
+          JSON.stringify({
+            receiptVersion: 1,
+            service: "learning-svc",
+            operation: "erase",
+            ok: true,
+            subjectId: "learner-1",
+            subjectType: "learner",
+            tenantId: null,
+            dsarId: null,
+            counts: {},
+          }),
+          { status: 200 },
+        ),
     );
     vi.stubGlobal("fetch", fetchMock);
     await httpGovernanceFetch(
@@ -165,8 +202,9 @@ describe("DSAR fan-out includes speech transcripts", () => {
   it("export bundles ai-svc transcripts into the Art. 20 manifest", async () => {
     const bundle = await runExportFanout(
       { subjectId: "learner-1", tenantId: "tenant-A" },
-      { subscribers, fetchImpl },
+      { subscribers, fetchImpl, requiredServices: ["learning-svc", "ai-svc"] },
     );
+    expect(bundle.manifest.complete).toBe(true);
     expect(bundle.manifest.services).toContain("ai-svc");
     expect(bundle.manifest.recordCounts["ai-svc"]).toBe(2);
     expect((bundle.data["ai-svc"] as { transcripts: unknown[] }).transcripts).toHaveLength(2);
@@ -176,9 +214,13 @@ describe("DSAR fan-out includes speech transcripts", () => {
   it("erasure counts verified transcript deletions", async () => {
     const outcome = await runErasureFanout(
       { subjectId: "learner-1", tenantId: "tenant-A" },
-      { subscribers, fetchImpl },
+      // requiredServices narrows the completeness manifest to the two
+      // owners this test actually stands up; without it the fan-out is
+      // correctly judged incomplete against the full GOVERNANCE_OWNERS map.
+      { subscribers, fetchImpl, requiredServices: ["learning-svc", "ai-svc"] },
     );
     expect(outcome.allConfirmed).toBe(true);
+    expect(outcome.missingServices).toEqual([]);
     expect(outcome.totalErased).toBe(3); // 1 chat log + 2 speech transcripts
     const aiResult = outcome.results.find((r) => r.service === "ai-svc")!;
     expect(aiResult.counts).toEqual({ speech_transcripts: 2 });

@@ -83,7 +83,11 @@ describe("governance subscriber contract (integration)", () => {
 
     const outcome = await runErasureFanout(
       { subjectId: "learner-9", subjectType: "learner" },
-      { subscribers, fetchImpl: injectFetch },
+      {
+        subscribers,
+        fetchImpl: injectFetch,
+        requiredServices: ["learning-svc", "audit-svc"],
+      },
     );
 
     expect(outcome.allConfirmed).toBe(true);
@@ -139,7 +143,7 @@ describe("governance subscriber contract (integration)", () => {
     };
     const bundle = await runExportFanout(
       { subjectId: "learner-9" },
-      { subscribers, fetchImpl: injectFetch },
+      { subscribers, fetchImpl: injectFetch, requiredServices: ["learning-svc", "audit-svc"] },
     );
     expect(validateArt20Bundle(bundle).valid).toBe(true);
     expect(Object.keys(bundle.data).sort()).toEqual(["audit-svc", "learning-svc"]);
