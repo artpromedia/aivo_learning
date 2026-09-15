@@ -11,7 +11,7 @@
  * to `deletion-workflow.ts` so both stores compute the same shape.
  */
 import { deletionRequests } from "@aivo/db";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import {
   approveDeletion,
   createDeletionRequest,
@@ -20,6 +20,24 @@ import {
   type DeletionRequest,
   type DeletionWorkflowInput,
 } from "./deletion-workflow.js";
+
+/**
+ * Raised when a transition was computed from a record that another operator
+ * has since advanced. The caller must re-read and re-decide rather than
+ * overwrite — two concurrent approvals must not both "succeed".
+ */
+export class DeletionConcurrencyError extends Error {
+  constructor(
+    public readonly id: string,
+    public readonly expectedStatus: string,
+  ) {
+    super(
+      `deletion request ${id} is no longer in status ${expectedStatus} — ` +
+        "another operator advanced it; re-read before retrying",
+    );
+    this.name = "DeletionConcurrencyError";
+  }
+}
 
 export interface DeletionStore {
   create(input: DeletionWorkflowInput): Promise<DeletionRequest> | DeletionRequest;
@@ -129,6 +147,14 @@ export class PostgresDeletionStore implements DeletionStore {
     return rows[0] ? rowToRecord(rows[0]) : undefined;
   }
 
+  /**
+   * Read-modify-write with an OPTIMISTIC GUARD: the UPDATE only applies while
+   * the row is still in the status the transition was computed from. Without
+   * the guard two concurrent approve calls both read PENDING_REVIEW, both
+   * pass the workflow check, and the second silently overwrites the first —
+   * so an irreversible lifecycle could be advanced twice, or re-advanced
+   * after a hold landed.
+   */
   private async updateStatus(
     id: string,
     transition: (r: DeletionRequest) => DeletionRequest,
@@ -139,9 +165,10 @@ export class PostgresDeletionStore implements DeletionStore {
     const [row] = await this.db
       .update(deletionRequests)
       .set({ status: updated.status, updatedAt: new Date(updated.updatedAt) })
-      .where(eq(deletionRequests.id, id))
+      .where(and(eq(deletionRequests.id, id), eq(deletionRequests.status, existing.status)))
       .returning();
-    return row ? rowToRecord(row) : undefined;
+    if (!row) throw new DeletionConcurrencyError(id, existing.status);
+    return rowToRecord(row);
   }
 
   async approve(id: string): Promise<DeletionRequest | undefined> {

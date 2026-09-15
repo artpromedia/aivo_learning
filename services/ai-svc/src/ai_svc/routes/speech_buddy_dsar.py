@@ -8,10 +8,14 @@ during subject export / erasure:
   POST /internal/speech-buddy/transcripts/delete → verified-delete results
 
 Internal-key guarded (``x-internal-key``), same convention as
-``routes/speech_buddy.py``. Responses carry ``counts`` (+ ``bundle`` on
-export) so they double as governance ``SubscriberResult`` payloads; the
-fan-out sends its standard body, hence ``subjectId`` is accepted as an
-alias for ``learnerId``.
+``routes/speech_buddy.py``. Responses are versioned governance RECEIPTS
+(``packages/enterprise-core/src/governance-subscriber.ts``): they carry an
+explicit ``ok``, the ``receiptVersion``, and an echo of the subject / tenant
+/ DSAR the orchestrator asked about, plus ``counts`` (+ ``bundle`` on
+export). The orchestrator validates all of that, so an HTTP 200 with a
+body-level refusal or a reply for a different subject can no longer be read
+as a confirmed erasure. The fan-out sends its standard body, hence
+``subjectId`` is accepted as an alias for ``learnerId``.
 """
 from __future__ import annotations
 
@@ -31,6 +35,41 @@ router = APIRouter(prefix="/internal/speech-buddy/transcripts", tags=["speech_bu
 # <session_id>-state (orchestrator_impl._state_storage_id). Explicit
 # session-id deletes must cover both.
 _STATE_SUFFIX = "-state"
+
+# Must track GOVERNANCE_RECEIPT_VERSION in
+# packages/enterprise-core/src/governance-subscriber.ts — the orchestrator
+# rejects an unsupported version rather than guessing.
+GOVERNANCE_RECEIPT_VERSION = 1
+
+
+def _receipt(
+    operation: str,
+    body: "ExportBody | DeleteBody",
+    *,
+    ok: bool,
+    counts: dict[str, int],
+    bundle: Any | None = None,
+    error: str | None = None,
+) -> dict:
+    """Build the versioned receipt envelope the orchestrator validates."""
+    receipt: dict[str, Any] = {
+        "receiptVersion": GOVERNANCE_RECEIPT_VERSION,
+        "service": "ai-svc",
+        "operation": operation,
+        "ok": ok,
+        "dataClass": "speech_transcripts",
+        "subjectId": body.subjectId or body.learnerId,
+        "subjectType": body.subjectType or "learner",
+        "tenantId": body.tenantId,
+        "dsarId": body.dsarId,
+        "counts": counts,
+        "completedAt": utc_now_iso(),
+    }
+    if bundle is not None:
+        receipt["bundle"] = bundle
+    if error is not None:
+        receipt["error"] = error
+    return receipt
 
 
 def _internal_key() -> str | None:
@@ -71,8 +110,12 @@ class ExportBody(BaseModel):
     tenantId: str = Field(..., min_length=1, max_length=128)
     learnerId: str | None = Field(None, min_length=1, max_length=128)
     # Governance fan-out alias: data-governance-svc posts its standard
-    # {subjectId, tenantId, ...} body.
+    # {subjectId, subjectType, tenantId, dsarId, ...} body. The last two are
+    # echoed back in the receipt so the orchestrator can bind this reply to
+    # the job it dispatched.
     subjectId: str | None = Field(None, min_length=1, max_length=128)
+    subjectType: str | None = Field(None, min_length=1, max_length=32)
+    dsarId: str | None = Field(None, min_length=1, max_length=128)
     sessionPrefix: str | None = Field(None, min_length=1, max_length=128)
 
 
@@ -81,6 +124,8 @@ class DeleteBody(BaseModel):
     sessionIds: list[str] | None = None
     learnerId: str | None = Field(None, min_length=1, max_length=128)
     subjectId: str | None = Field(None, min_length=1, max_length=128)
+    subjectType: str | None = Field(None, min_length=1, max_length=32)
+    dsarId: str | None = Field(None, min_length=1, max_length=128)
 
 
 @router.post("/export")
@@ -103,11 +148,12 @@ async def export_transcripts(
         # A DSAR export must not silently omit tampered records — fail the
         # fan-out loudly so the request shows up as unfulfilled.
         raise HTTPException(status_code=500, detail=str(exc)) from exc
-    return {
-        "service": "ai-svc",
-        "dataClass": "speech_transcripts",
-        "counts": {"speech_transcripts": len(items)},
-        "bundle": {
+    return _receipt(
+        "export",
+        body,
+        ok=True,
+        counts={"speech_transcripts": len(items)},
+        bundle={
             "tenantId": body.tenantId,
             "learnerId": learner_id,
             "generatedAt": utc_now_iso(),
@@ -121,7 +167,7 @@ async def export_transcripts(
                 for item in items
             ],
         },
-    }
+    )
 
 
 @router.post("/delete")
@@ -155,10 +201,12 @@ async def delete_transcripts(
             status_code=500,
             detail=f"transcript deletion could not be verified for: {', '.join(unverified)}",
         )
-    return {
-        "service": "ai-svc",
-        "dataClass": "speech_transcripts",
-        "counts": {"speech_transcripts": sum(1 for r in results if r["existed"])},
-        "allVerified": True,
-        "results": results,
-    }
+    receipt = _receipt(
+        "erase",
+        body,
+        ok=True,
+        counts={"speech_transcripts": sum(1 for r in results if r["existed"])},
+    )
+    receipt["allVerified"] = True
+    receipt["results"] = results
+    return receipt

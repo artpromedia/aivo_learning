@@ -9,6 +9,7 @@
  * the bundle as evidence.
  */
 import { signReceipt, signingKeyringFromEnv } from "@aivo/security";
+import { GOVERNANCE_RECEIPT_VERSION } from "@aivo/enterprise-core";
 import type { FastifyInstance } from "fastify";
 import { emitAuditEvent } from "@aivo/audit-svc";
 import {
@@ -38,7 +39,12 @@ import {
   type DsarType,
 } from "../../services/dsar-store.js";
 import { runErasureFanout } from "../../orchestrator/erasure.js";
-import { runExportFanout, serializeExportArtifact, validateArt20Bundle } from "../../orchestrator/export.js";
+import {
+  exportCompleteness,
+  runExportFanout,
+  serializeExportArtifact,
+  validateArt20Bundle,
+} from "../../orchestrator/export.js";
 import { deleteArtifact, putArtifact, readArtifact } from "../../lib/export-storage.js";
 import {
   exportArtifactStore,
@@ -241,9 +247,15 @@ export function registerDsarRoutes(app: FastifyInstance): void {
         failedServices: outcome.failedServices,
       });
       if (!outcome.allConfirmed) {
+        // GL-F02: an owner that failed AND an owner that was never reached
+        // both block the receipt. Never let `failedServices: []` with an
+        // empty fan-out read as a completed erasure.
         return reply.code(502).send({
-          error: "partial erasure fan-out — not all services confirmed",
+          error: "partial erasure fan-out — not all required data owners confirmed",
           failedServices: outcome.failedServices,
+          missingServices: outcome.missingServices,
+          retryableServices: outcome.retryableServices,
+          requiredServices: outcome.requiredServices,
           checksum: outcome.checksum,
         });
       }
@@ -296,10 +308,14 @@ export function registerDsarRoutes(app: FastifyInstance): void {
       // honestly and logs loudly.
       const receiptPayload = {
         kind: "erasure_receipt",
+        receiptVersion: GOVERNANCE_RECEIPT_VERSION,
         checksum: outcome.checksum,
         totalErased: outcome.totalErased,
         totalAnonymized: outcome.totalAnonymized,
         services: outcome.results.map((r) => r.service),
+        // The manifest this erasure was measured COMPLETE against — an
+        // auditor can re-derive the verdict from the receipt alone.
+        requiredServices: outcome.requiredServices,
         exportArtifactsErased,
       };
       const signingKeyring = signingKeyringFromEnv();
@@ -355,6 +371,53 @@ export function registerDsarRoutes(app: FastifyInstance): void {
       throw err;
     }
     const check = validateArt20Bundle(bundle);
+    const completeness = exportCompleteness(bundle);
+    // GL-F02: the pre-fix route recorded failedServices and art20Valid but
+    // stored a `ready` artifact and called fulfillDsar() regardless — so an
+    // export missing whole data owners, or valid against nothing at all,
+    // closed the request. A portability request is satisfied only by a
+    // COMPLETE, VALID bundle; anything else is persisted as an explicitly
+    // labelled `partial` artifact and the DSAR stays open.
+    if (!completeness.complete || !check.valid) {
+      await exportArtifactStore.update(artifact.id, {
+        status: "partial",
+        manifest: bundle.manifest as unknown as Record<string, unknown>,
+        error: [...completeness.reasons, ...check.errors].join("; "),
+        completedAt: new Date(),
+      });
+      await recordServiceResponse(record.id, {
+        kind: "export_incomplete",
+        jobId: artifact.id,
+        failedServices: completeness.failedServices,
+        missingServices: completeness.missingServices,
+        art20Valid: check.valid,
+        art20Errors: check.errors,
+      });
+      void emitAuditEvent({
+        actorId: actor.actorId ?? undefined,
+        actorRole: actor.actorRole ?? "system",
+        action: "dsar_export_incomplete",
+        resourceType: "dsar_export_artifact",
+        resourceId: artifact.id,
+        metadata: {
+          dsarId: record.id,
+          failedServices: completeness.failedServices,
+          missingServices: completeness.missingServices,
+          art20Valid: check.valid,
+        },
+      });
+      return reply.code(502).send({
+        error: "incomplete export fan-out — request NOT fulfilled",
+        jobId: artifact.id,
+        status: "partial",
+        failedServices: completeness.failedServices,
+        missingServices: completeness.missingServices,
+        requiredServices: bundle.manifest.requiredServices,
+        art20Valid: check.valid,
+        art20Errors: check.errors,
+        reasons: completeness.reasons,
+      });
+    }
     const serialized = serializeExportArtifact(bundle, {
       generatedBy: `${actor.actorRole ?? "system"}:${actor.actorId ?? "system"}`,
       scope,
@@ -381,6 +444,8 @@ export function registerDsarRoutes(app: FastifyInstance): void {
       checksum: serialized.checksum,
       sizeBytes: stored.sizeBytes,
       failedServices: bundle.manifest.failedServices,
+      missingServices: bundle.manifest.missingServices,
+      requiredServices: bundle.manifest.requiredServices,
     });
     const updated = await fulfillDsar(
       record.id,

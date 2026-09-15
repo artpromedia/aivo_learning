@@ -13,6 +13,14 @@ const SUBS: Subscriber[] = [
   { name: "audit-svc", baseUrl: "http://audit" },
 ];
 
+/**
+ * These fixtures stand up three owners, not the full GOVERNANCE_OWNERS
+ * manifest, so every fan-out here declares its own completeness scope.
+ * Omitting it is what a REAL partial fan-out looks like — exercised by
+ * "zero subscribers is never a confirmed erasure" below.
+ */
+const REQUIRED = ["identity-svc", "billing-svc", "audit-svc"];
+
 /** A stub that returns canned per-service results — no network. */
 function stubFetch(byService: Record<string, Partial<SubscriberResult>>): GovernanceFetch {
   return async (sub, _path, _body) => ({
@@ -33,7 +41,7 @@ describe("erasure fan-out", () => {
     });
     const out = await runErasureFanout(
       { subjectId: "learner-1", subjectType: "learner" },
-      { subscribers: SUBS, fetchImpl },
+      { subscribers: SUBS, fetchImpl, requiredServices: REQUIRED, maxRetries: 0 },
     );
     expect(out.allConfirmed).toBe(true);
     expect(out.failedServices).toEqual([]);
@@ -49,7 +57,7 @@ describe("erasure fan-out", () => {
         : { service: sub.name, ok: true, counts: { x: 1 } };
     const out = await runErasureFanout(
       { subjectId: "learner-1" },
-      { subscribers: SUBS, fetchImpl },
+      { subscribers: SUBS, fetchImpl, requiredServices: REQUIRED, maxRetries: 0 },
     );
     expect(out.allConfirmed).toBe(false);
     expect(out.failedServices).toContain("billing-svc");
@@ -93,7 +101,12 @@ describe("export fan-out (GDPR Art. 20)", () => {
     });
     const bundle = await runExportFanout(
       { subjectId: "learner-1", subjectType: "learner" },
-      { subscribers: SUBS, fetchImpl, now: new Date("2026-06-01T00:00:00Z") },
+      {
+        subscribers: SUBS,
+        fetchImpl,
+        requiredServices: REQUIRED,
+        now: new Date("2026-06-01T00:00:00Z"),
+      },
     );
     expect(bundle.manifest.format).toBe("json");
     expect(bundle.manifest.regulation).toBe("GDPR Art. 20");
@@ -106,12 +119,20 @@ describe("export fan-out (GDPR Art. 20)", () => {
   });
 
   it("records failed services in the manifest and omits their data", () => {
-    const bundle = assembleExportBundle({ subjectId: "s1" }, [
-      { service: "identity-svc", ok: true, counts: { p: 1 }, bundle: { p: 1 } },
-      { service: "billing-svc", ok: false, counts: {}, error: "timeout" },
-    ]);
+    const bundle = assembleExportBundle(
+      { subjectId: "s1" },
+      [
+        { service: "identity-svc", ok: true, counts: { p: 1 }, bundle: { p: 1 } },
+        { service: "billing-svc", ok: false, counts: {}, error: "timeout" },
+      ],
+      undefined,
+      ["identity-svc", "billing-svc"],
+    );
     expect(bundle.manifest.failedServices).toEqual(["billing-svc"]);
     expect(bundle.data["billing-svc"]).toBeUndefined();
+    // A failed owner makes the bundle explicitly INCOMPLETE — the DSAR
+    // fulfillment route reads this flag before it stores a `ready` artifact.
+    expect(bundle.manifest.complete).toBe(false);
   });
 
   it("rejects a malformed bundle", () => {

@@ -10,12 +10,14 @@
  * The dispatcher is injected for unit testing.
  */
 import {
+  REQUIRED_OWNER_NAMES,
   governanceSubscribers,
   httpGovernanceFetch,
   type GovernanceFetch,
   type Subscriber,
   type SubscriberResult,
 } from "./subscribers.js";
+import { dispatchWithRetry, type FanoutOptions } from "./erasure.js";
 
 export interface ExportRequest {
   subjectId: string;
@@ -41,6 +43,16 @@ export interface ExportManifest {
   services: string[];
   recordCounts: Record<string, number>;
   failedServices: string[];
+  /**
+   * The data-owner manifest this bundle was measured against, and the
+   * required owners that never returned a valid receipt (GL-F02). A bundle
+   * with `complete: false` is a PARTIAL export: it may be delivered only
+   * when explicitly labelled as such, and never satisfies the full-scope
+   * request on its own.
+   */
+  requiredServices: string[];
+  missingServices: string[];
+  complete: boolean;
   /** Per-service payload digests (set when the bundle is persisted). */
   files?: { name: string; bytes: number; sha256: string }[];
   /** Legal scope actually included. */
@@ -57,11 +69,19 @@ export interface ExportBundle {
 
 export const EXPORT_SCHEMA_VERSION = "1.0";
 
-/** Assemble subscriber results into a portable, Art. 20-shaped bundle. */
+/**
+ * Assemble subscriber results into a portable, Art. 20-shaped bundle.
+ *
+ * `requiredServices` declares which owners a COMPLETE bundle must include;
+ * anything absent or failed lands in `missingServices` and clears
+ * `complete`, so the fulfillment route cannot mistake a partial fan-out for
+ * a satisfied portability request.
+ */
 export function assembleExportBundle(
   req: ExportRequest,
   results: SubscriberResult[],
   now: Date = new Date(),
+  requiredServices: readonly string[] = REQUIRED_OWNER_NAMES,
 ): ExportBundle {
   const data: Record<string, unknown> = {};
   const recordCounts: Record<string, number> = {};
@@ -78,6 +98,9 @@ export function assembleExportBundle(
     }
   }
 
+  const confirmed = new Set(services);
+  const missingServices = [...requiredServices].filter((name) => !confirmed.has(name));
+
   return {
     manifest: {
       format: "json",
@@ -90,9 +113,42 @@ export function assembleExportBundle(
       services,
       recordCounts,
       failedServices,
+      requiredServices: [...requiredServices],
+      missingServices,
+      // Zero confirmed owners is never "complete" — the pre-fix assembler
+      // produced a valid-looking empty bundle in exactly that case.
+      complete: services.length > 0 && failedServices.length === 0 && missingServices.length === 0,
     },
     data,
   };
+}
+
+export interface ExportCompleteness {
+  complete: boolean;
+  failedServices: string[];
+  missingServices: string[];
+  reasons: string[];
+}
+
+/**
+ * The gate the DSAR fulfillment route applies before storing a `ready`
+ * artifact: an incomplete or Art.20-invalid bundle must not be published as
+ * a fulfilled full-scope export.
+ */
+export function exportCompleteness(bundle: ExportBundle): ExportCompleteness {
+  const failedServices = bundle.manifest.failedServices ?? [];
+  const missingServices = bundle.manifest.missingServices ?? [];
+  const reasons: string[] = [];
+  if ((bundle.manifest.services ?? []).length === 0) {
+    reasons.push("no data owner returned a valid export receipt");
+  }
+  if (failedServices.length > 0) {
+    reasons.push(`owners failed: ${failedServices.join(", ")}`);
+  }
+  if (missingServices.length > 0) {
+    reasons.push(`required owners absent from the fan-out: ${missingServices.join(", ")}`);
+  }
+  return { complete: reasons.length === 0, failedServices, missingServices, reasons };
 }
 
 export interface Art20Validation {
@@ -126,6 +182,14 @@ export function validateArt20Bundle(bundle: unknown): Art20Validation {
   if (!b.data || typeof b.data !== "object") {
     errors.push("missing data object");
   }
+  // A bundle that does not carry its own completeness verdict cannot be
+  // reasoned about downstream, so its absence is a validation error rather
+  // than an implicit "complete".
+  if (m && typeof m === "object") {
+    if (typeof m.complete !== "boolean") errors.push("manifest.complete must be a boolean");
+    if (!Array.isArray(m.requiredServices)) errors.push("manifest.requiredServices must be an array");
+    if (!Array.isArray(m.missingServices)) errors.push("manifest.missingServices must be an array");
+  }
   // Machine-readable: must round-trip through JSON without throwing.
   try {
     JSON.parse(JSON.stringify(bundle));
@@ -137,10 +201,13 @@ export function validateArt20Bundle(bundle: unknown): Art20Validation {
 
 export async function runExportFanout(
   req: ExportRequest,
-  opts: { subscribers?: Subscriber[]; fetchImpl?: GovernanceFetch; now?: Date } = {},
+  opts: FanoutOptions & { now?: Date } = {},
 ): Promise<ExportBundle> {
   const subscribers = opts.subscribers ?? governanceSubscribers();
   const fetchImpl = opts.fetchImpl ?? httpGovernanceFetch;
+  const requiredServices = opts.requiredServices ?? REQUIRED_OWNER_NAMES;
+  const maxRetries = opts.maxRetries ?? 2;
+  const retryBaseMs = opts.retryBaseMs ?? 250;
   const body = {
     subjectId: req.subjectId,
     subjectType: req.subjectType ?? "learner",
@@ -150,9 +217,11 @@ export async function runExportFanout(
     scope: req.scope ?? {},
   };
   const results = await Promise.all(
-    subscribers.map((s) => fetchImpl(s, "/__governance/export", body)),
+    subscribers.map((s) =>
+      dispatchWithRetry(s, fetchImpl, "/__governance/export", body, maxRetries, retryBaseMs),
+    ),
   );
-  return assembleExportBundle(req, results, opts.now);
+  return assembleExportBundle(req, results, opts.now, requiredServices);
 }
 
 // ---------------------------------------------------------------------------

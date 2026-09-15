@@ -67,6 +67,68 @@ function normalizeSubject(body: unknown): GovernanceSubjectRequest | null {
   };
 }
 
+/**
+ * Governance receipt schema version emitted by every subscriber.
+ *
+ * The orchestrator VALIDATES this: a reply that does not carry a supported
+ * version, an explicit `ok: true`, and the echoed subject/tenant/job binding
+ * is treated as a FAILED owner rather than a confirmation (GL-F02). Bumping
+ * this version requires updating `SUPPORTED_RECEIPT_VERSIONS` in
+ * services/data-governance-svc/src/orchestrator/receipt.ts.
+ */
+export const GOVERNANCE_RECEIPT_VERSION = 1;
+
+export type GovernanceOperation = "erase" | "export";
+
+/**
+ * The deliberate, versioned receipt an owner returns. `ok` is explicit so an
+ * HTTP 200 carrying a body-level refusal can never be read as success, and
+ * the subject/tenant/job echo binds the receipt to the request that asked
+ * for it — a stale or cross-subject reply cannot confirm this job.
+ */
+export interface GovernanceReceipt {
+  receiptVersion: number;
+  service: string;
+  operation: GovernanceOperation;
+  ok: boolean;
+  subjectId: string;
+  subjectType: string;
+  tenantId: string | null;
+  dsarId: string | null;
+  /** table/collection -> affected rows. Nonnegative integers only. */
+  counts: Record<string, number>;
+  anonymizedCounts?: Record<string, number>;
+  bundle?: unknown;
+  error?: string;
+  completedAt: string;
+}
+
+function receiptEnvelope(
+  service: string,
+  operation: GovernanceOperation,
+  subject: GovernanceSubjectRequest,
+): Omit<GovernanceReceipt, "ok" | "counts"> {
+  return {
+    receiptVersion: GOVERNANCE_RECEIPT_VERSION,
+    service,
+    operation,
+    subjectId: subject.subjectId,
+    subjectType: subject.subjectType,
+    tenantId: subject.tenantId,
+    dsarId: subject.dsarId,
+    completedAt: new Date().toISOString(),
+  };
+}
+
+/** Drop non-integer / negative counts rather than emitting an invalid receipt. */
+function normalizeCounts(counts: Record<string, number> | undefined): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(counts ?? {})) {
+    if (typeof v === "number" && Number.isInteger(v) && v >= 0) out[k] = v;
+  }
+  return out;
+}
+
 export function registerGovernanceSubscriber(
   app: FastifyInstance,
   handlers: GovernanceHandlers,
@@ -87,14 +149,24 @@ export function registerGovernanceSubscriber(
     if (!subject) return reply.code(400).send({ error: "subjectId is required" });
     try {
       const result = await handlers.erase(subject);
-      return {
-        service: handlers.service,
-        counts: result.counts ?? {},
-        anonymizedCounts: result.anonymizedCounts ?? {},
+      const receipt: GovernanceReceipt = {
+        ...receiptEnvelope(handlers.service, "erase", subject),
+        ok: true,
+        counts: normalizeCounts(result.counts),
+        anonymizedCounts: normalizeCounts(result.anonymizedCounts),
       };
+      return receipt;
     } catch (err) {
       request.log?.error?.({ err }, "governance erase failed");
-      return reply.code(500).send({ service: handlers.service, error: "erase failed" });
+      // A refusal is a RECEIPT too: `ok: false` so the orchestrator records
+      // a retryable owner failure instead of a silent confirmation.
+      const receipt: GovernanceReceipt = {
+        ...receiptEnvelope(handlers.service, "erase", subject),
+        ok: false,
+        counts: {},
+        error: "erase failed",
+      };
+      return reply.code(500).send(receipt);
     }
   });
 
@@ -104,14 +176,22 @@ export function registerGovernanceSubscriber(
     if (!subject) return reply.code(400).send({ error: "subjectId is required" });
     try {
       const result = await handlers.export(subject);
-      return {
-        service: handlers.service,
-        counts: result.counts ?? {},
+      const receipt: GovernanceReceipt = {
+        ...receiptEnvelope(handlers.service, "export", subject),
+        ok: true,
+        counts: normalizeCounts(result.counts),
         bundle: result.bundle ?? {},
       };
+      return receipt;
     } catch (err) {
       request.log?.error?.({ err }, "governance export failed");
-      return reply.code(500).send({ service: handlers.service, error: "export failed" });
+      const receipt: GovernanceReceipt = {
+        ...receiptEnvelope(handlers.service, "export", subject),
+        ok: false,
+        counts: {},
+        error: "export failed",
+      };
+      return reply.code(500).send(receipt);
     }
   });
 }
