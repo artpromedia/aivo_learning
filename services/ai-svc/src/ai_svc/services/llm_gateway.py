@@ -4,7 +4,7 @@ import os
 
 import litellm
 
-from ..routing.errors import HighImpactReviewQueued
+from ..routing.errors import HighImpactReviewQueued, ThirdPartyTransferNotPermitted
 from ..routing.orchestrator import RoutedOutcome, RoutingContext, run_routed
 from ..routing.router import route as _route_decision
 from ..routing.taxonomy import RoutingDecision
@@ -741,7 +741,18 @@ async def generate_completion(
     response_format: dict | None = None,
     prompt_version: str | None = None,
     routing: RoutingContext | None = None,
+    hosted_allowed: bool = True,
 ) -> dict:
+    """Generate one completion.
+
+    ``hosted_allowed=False`` means this request may NOT reach a third-party
+    provider: the self-hosted pools may serve it, and if they cannot, the
+    call raises ``ThirdPartyTransferNotPermitted`` instead of cascading to
+    the hosted chain. It is a transfer gate, not a preference — the caller
+    passes False when the learner has no active third-party-AI permission,
+    and the whole point is that nothing leaves. Default True keeps every
+    non-learner-bound caller (evals, internal tooling) unchanged.
+    """
     decision = _decide(routing, preferred_model, tenant_id)
     outcome: RoutedOutcome | None = None
     if routing is not None and decision is not None and decision.applies:
@@ -763,6 +774,13 @@ async def generate_completion(
                 review_id=outcome.review_id,
                 reason_codes=[*decision.reason_codes, *outcome.escalation_codes],
             )
+    if not hosted_allowed:
+        # The self-hosted pools did not serve it and the hosted cascade is
+        # the only thing left — which is exactly the transfer that is not
+        # permitted. Refuse here, BEFORE _generate_completion_legacy: that
+        # function's first model is a hosted one, so reaching it at all is
+        # the disclosure.
+        raise ThirdPartyTransferNotPermitted()
     result = await _generate_completion_legacy(
         system_prompt,
         user_prompt,
@@ -788,7 +806,10 @@ async def generate_chat_completion(
     tenant_id: str | None = None,
     prompt_version: str | None = None,
     routing: RoutingContext | None = None,
+    hosted_allowed: bool = True,
 ):
+    """Chat-shaped twin of ``generate_completion``; ``hosted_allowed`` has
+    the same transfer-gate meaning there."""
     decision = _decide(routing, preferred_model, tenant_id)
     outcome: RoutedOutcome | None = None
     if routing is not None and decision is not None and decision.applies:
@@ -813,6 +834,10 @@ async def generate_chat_completion(
                 review_id=outcome.review_id,
                 reason_codes=[*decision.reason_codes, *outcome.escalation_codes],
             )
+    if not hosted_allowed:
+        # Same transfer gate as generate_completion: the hosted chain is the
+        # disclosure, so it is never reached without permission.
+        raise ThirdPartyTransferNotPermitted()
     result, model = await _generate_chat_completion_legacy(
         messages,
         temperature=temperature,

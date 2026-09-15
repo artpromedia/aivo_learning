@@ -14,6 +14,7 @@ import { EVENTS } from "../../events/types";
 import { generate } from "../../brain/llm";
 import { recomputeProgress as blendProgress } from "./progressSync";
 import { assertLegacyIepWritesAllowed } from "./cutover";
+import { hasThirdPartyAiConsent } from "../compliance/consent";
 import type { LivingIEP, GoalBankItem } from "@/lib/contracts/types";
 
 const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -601,11 +602,17 @@ export async function generatePwn(db: Db, actor: Actor, learnerId: string): Prom
   const [profile] = await db.select().from(s.iepProfiles).where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.learnerId, learnerId)));
   if (!profile) throw new Error("iep_not_found");
   const fallback = `PRIOR WRITTEN NOTICE\n\nThe team proposes to amend the IEP based on recent progress-monitoring data. This notice describes the proposed action, the basis for the decision, and the parent's procedural safeguards. Effective ${fmtDate(new Date())}.`;
+  // A Prior Written Notice is a legal document about a child. Without the
+  // third-party-AI permission the governed path stays first-party and the
+  // deterministic `fallback` above is delivered — a real, legally-formatted
+  // notice, not an error and not a silent transfer.
+  const thirdPartyAiConsent = await hasThirdPartyAiConsent(db, actor.tenantId, learnerId).catch(() => false);
   const g = await generate({
     system: "You generate a legally-formatted Prior Written Notice (PWN) for a U.S. special-education IEP amendment. Decision-support only; do not invent facts.",
     prompt: `Draft a concise PWN body for a proposed IEP amendment for school year ${profile.schoolYear}.`,
     maxTokens: 400, fallback,
     tenantId: actor.tenantId, learnerId, purpose: "iep_notice",
+    thirdPartyAiConsent,
   });
   // Persist the FULL notice (detail is a text column — never truncate legally
   // required content), then point pwnUrl at the real, retrievable download

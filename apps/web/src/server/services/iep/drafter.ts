@@ -533,6 +533,16 @@ export interface DraftOptions {
   tenantId: string;
   learnerId: string;
   timeoutMs?: number;
+  /**
+   * Whether an ACTIVE guardian permission scoped to third-party AI exists for
+   * this learner. Resolved by the caller (which holds the `Db`) and passed
+   * down; omitted means NOT asserted, so the governed path will not reach a
+   * hosted provider and the grounded, evidence-only draft answers instead.
+   *
+   * An IEP draft is a legally consequential document about a child, so the
+   * permissionless outcome is the grounded draft — never a silent transfer.
+   */
+  thirdPartyAiConsent?: boolean;
 }
 
 /**
@@ -571,6 +581,7 @@ export async function draftIep(snapshot: EvidenceSnapshotPayload, opts: DraftOpt
       tenantId: opts.tenantId,
       learnerId: opts.learnerId,
       purpose: "iep_draft",
+      thirdPartyAiConsent: opts.thirdPartyAiConsent,
     });
     model = first.model;
     grounded = first.grounded;
@@ -590,6 +601,7 @@ export async function draftIep(snapshot: EvidenceSnapshotPayload, opts: DraftOpt
             tenantId: opts.tenantId,
             learnerId: opts.learnerId,
             purpose: "iep_draft",
+            thirdPartyAiConsent: opts.thirdPartyAiConsent,
           });
           candidate = repair.grounded ? null : tryParse(repair.text);
         }

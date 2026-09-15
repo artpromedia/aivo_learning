@@ -94,7 +94,7 @@ from ..auth import (
     resolve_service_learner_scope,
 )
 from ..error_envelopes import api_error
-from ..routing.errors import HighImpactReviewQueued
+from ..routing.errors import HighImpactReviewQueued, ThirdPartyTransferNotPermitted
 from ..services.budget_caps import BudgetExceeded, quota_exhausted_envelope
 from ..services.gateway_error import gateway_error_reason
 from ..services.routing_receipts import (
@@ -174,6 +174,18 @@ class BrainGenerateRequest(BaseModel):
     max_tokens: int = Field(default=600, ge=1, le=MAX_TOKENS_CEILING)
     timeout_ms: int = Field(default=DEFAULT_TIMEOUT_MS, ge=1)
     prompt_version: str | None = Field(default=None, max_length=128)
+    #: Whether an ACTIVE guardian permission scoped to third-party AI exists
+    #: for this learner. The grant itself lives in the calling BFF's own
+    #: database (apps/web compliance schema), not the platform tables this
+    #: service reads, so it cannot be verified here — this is a caller
+    #: ASSERTION and the receipt says so, exactly as `tenant_authorization`
+    #: distinguishes verified-learner-scope from caller-asserted.
+    #:
+    #: It fails CLOSED: absent or false on a learner-bound purpose means the
+    #: hosted cascade is not reachable for this request. A caller that has
+    #: not been taught to send it therefore loses hosted generation rather
+    #: than silently disclosing a learner's prompt content to a third party.
+    third_party_ai_consent: bool | None = Field(default=None)
 
     @field_validator("request_id")
     @classmethod
@@ -493,6 +505,19 @@ async def brain_generate(
         if req.model_family is None
         else None
     )
+    # The third-party transfer gate. A learner-bound purpose carries prompt
+    # content derived from a child, and the subprocessor register records the
+    # hosted AI processor as requiring guardian permission, so the hosted
+    # cascade is reachable only with an explicit assertion that the
+    # permission is active. Self-hosted inference is not a transfer and stays
+    # available either way — which is the whole shape of the decline
+    # fallback the register promises.
+    #
+    # `brain_generic` has no learner, so there is no learner-derived content
+    # and nothing to gate.
+    hosted_allowed = (
+        req.third_party_ai_consent is True if req.purpose in LEARNER_BOUND_PURPOSES else True
+    )
     task: asyncio.Task[dict[str, Any]] = asyncio.ensure_future(
         _generate_completion(
             system_prompt=system_prompt,
@@ -502,6 +527,7 @@ async def brain_generate(
             tenant_id=req.tenant_id,
             prompt_version=prompt_version,
             routing=routing,
+            hosted_allowed=hosted_allowed,
         )
     )
     settle_late = functools.partial(
@@ -518,6 +544,28 @@ async def brain_generate(
         # Central budget refusal — the caller must NOT retry (retryable=False
         # in the envelope); the web brain surfaces it as its BudgetExceeded.
         raise HTTPException(status_code=429, detail=quota_exhausted_envelope(exc)) from exc
+    except ThirdPartyTransferNotPermitted as exc:
+        # Nothing was sent. 403 with a non-retryable envelope naming the
+        # permission: the surface asks a grown-up rather than rendering an
+        # error, because a decision nobody has made yet is not a failure.
+        logger.info(
+            json.dumps(
+                {
+                    "event": "brain_generate_third_party_transfer_refused",
+                    "request_id": req.request_id,
+                    "purpose": req.purpose,
+                    "tenant_id": req.tenant_id,
+                }
+            )
+        )
+        raise _refuse(
+            403,
+            "forbidden",
+            exc.MESSAGE,
+            permission=exc.PERMISSION,
+            purpose=req.purpose,
+            request_id=req.request_id,
+        ) from exc
     except HighImpactReviewQueued as exc:
         # ADR 0024: a high-impact purpose the pools could not serve with a
         # validated answer is queued for a human — the caller is told so and

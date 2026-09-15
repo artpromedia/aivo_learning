@@ -32,7 +32,7 @@ import { getLearnerContext, recordInteraction } from "../services/brain/personal
 import { writeTrace } from "./trace";
 import { getSubjectContext, invokeSubjectTool } from "./subjectBrain";
 import { actionEfficacy, adjustedConfidence } from "./learningLoop";
-import { hasActiveConsent } from "../services/compliance/consent";
+import { hasActiveConsent, hasThirdPartyAiConsent } from "../services/compliance/consent";
 import { getLearnerLanguageProfile } from "../services/family/language";
 import { resolveTutorGovernance } from "./agentGovernance";
 
@@ -226,6 +226,14 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
         // client-side comparison is a guard a future refactor cannot silently widen — the isolation
         // that is actually enforced is ai-svc's learner ∈ tenant verification, reported back on the
         // attribution as `tenantAuthorization` and stamped on the decision trace below.
+        // The third-party-AI permission, read from THIS app's consent tables
+        // (the authoritative store for it) right before the call. ai-svc
+        // cannot read them, so the answer travels as an explicit assertion;
+        // a failed read resolves to false, which costs hosted generation and
+        // never discloses a learner's prompt content on a guess.
+        const thirdPartyAiConsent = await hasThirdPartyAiConsent(db, input.tenantId, input.learnerId).catch(
+          () => false,
+        );
         const g = await generate({
           system: personaSystem,
           prompt: situationPrompt,
@@ -236,6 +244,7 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
           tenantId: state.tenantId,
           learnerId: input.learnerId,
           purpose: "tutor_turn",
+          thirdPartyAiConsent,
           signal: input.signal,
         });
         utterance = g.text;
