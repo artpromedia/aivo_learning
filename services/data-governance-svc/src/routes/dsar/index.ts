@@ -9,7 +9,7 @@
  * the bundle as evidence.
  */
 import { signReceipt, signingKeyringFromEnv } from "@aivo/security";
-import { GOVERNANCE_RECEIPT_VERSION } from "@aivo/enterprise-core";
+import { GOVERNANCE_RECEIPT_VERSION, findSensitiveFields } from "@aivo/enterprise-core";
 import type { FastifyInstance } from "fastify";
 import { emitAuditEvent } from "@aivo/audit-svc";
 import {
@@ -372,6 +372,39 @@ export function registerDsarRoutes(app: FastifyInstance): void {
     }
     const check = validateArt20Bundle(bundle);
     const completeness = exportCompleteness(bundle);
+    // GL-F03 last line of defense. Each owner already projects an
+    // allowlisted DTO and the shared subscriber refuses a credential-bearing
+    // bundle, but the bytes about to be written to durable storage and
+    // handed to a requester get one more name-shaped scan. Only the offending
+    // PATHS are recorded — never the values.
+    const sensitive = findSensitiveFields(bundle.data);
+    if (sensitive.length > 0) {
+      await exportArtifactStore.update(artifact.id, {
+        status: "failed",
+        error: `refused: credential-shaped fields in bundle (${sensitive
+          .map((f) => f.path)
+          .join(", ")})`,
+        completedAt: new Date(),
+      });
+      void emitAuditEvent({
+        actorId: actor.actorId ?? undefined,
+        actorRole: actor.actorRole ?? "system",
+        action: "dsar_export_refused_sensitive_fields",
+        resourceType: "dsar_export_artifact",
+        resourceId: artifact.id,
+        metadata: { dsarId: record.id, paths: sensitive.map((f) => f.path) },
+      });
+      request.log?.error?.(
+        { dsarId: record.id, paths: sensitive.map((f) => f.path) },
+        "DSAR export REFUSED — bundle carried credential-shaped fields",
+      );
+      return reply.code(500).send({
+        error: "export refused: credential-shaped fields in bundle",
+        jobId: artifact.id,
+        // Paths only. The values are exactly what must not be echoed.
+        paths: sensitive.map((f) => f.path),
+      });
+    }
     // GL-F02: the pre-fix route recorded failedServices and art20Valid but
     // stored a `ready` artifact and called fulfillDsar() regardless — so an
     // export missing whole data owners, or valid against nothing at all,

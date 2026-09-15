@@ -87,6 +87,8 @@
     "learner:safety": "node scripts/check-learner-safety.mjs",
     "no-fabricated-read-fallbacks": "node scripts/check-fabricated-reads.mjs",
     "no-placeholder-exports": "node scripts/check-no-placeholder-exports.mjs",
+    "governance:export-secrets": "node scripts/check-governance-export-secrets.mjs",
+    "governance:export-secrets:selftest": "node scripts/check-governance-export-secrets.mjs --self-test",
     "no-not-wired-exports": "node scripts/check-no-not-wired-exports.mjs",
     "agentic:release": "node scripts/check-agentic-release.mjs",
     "audit:focus-truth": "node scripts/ci/check-focus-truth.mjs",

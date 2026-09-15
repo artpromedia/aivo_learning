@@ -117,6 +117,10 @@ export const GATES = [
   { key: "mobile:store-identity",  findings: ".sweep/findings-check-mobile-store-identity.json" },
   { key: "no-fabricated-read-fallbacks", findings: ".sweep/findings-check-fabricated-reads.json" },
   { key: "no-placeholder-exports", findings: ".sweep/findings-check-no-placeholder-exports.json" },
+  // GL-F03 — no credential may reach a privacy export. Fails when a table
+  // read by a governance export handler gains a credential-shaped column
+  // that the owner does not explicitly project away.
+  { key: "governance:export-secrets", findings: ".sweep/findings-check-governance-export-secrets.json" },
   { key: "no-not-wired-exports",   findings: ".sweep/findings-check-no-not-wired-exports.json" },
   { key: "agentic:release",        findings: ".sweep/findings-check-agentic-release.json" },
   { key: "reports:production-source-wiring", findings: ".sweep/findings-check-reports-source-wiring.json" },
