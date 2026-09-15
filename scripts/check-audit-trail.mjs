@@ -801,32 +801,6 @@ function handlerCallsService(fileText, handlerSlice) {
 // or (b) the function body contains a recognized audit-emit call. The
 // returned list is used to short-circuit the "handler delegates to a helper"
 // check without requiring the handler to pass req/request as the first arg.
-/**
- * True for a handler that is a TOMBSTONE: it authorizes, refuses with Gone /
- * Method Not Allowed, and does nothing else. Such a handler cannot mutate
- * state, so the unaudited-mutation finding does not apply to it.
- *
- * Every condition is required, and a handler that really writes fails at
- * least one of them:
- *   - it must refuse with 410 or 405;
- *   - it must contain NO success return (`ok(`) — a writer answers with one;
- *   - it must not reach a database, a service module or the wire transport.
- *
- * This narrows a structural false positive. It cannot be used to exempt a
- * mutation: give this handler a db call, a service call or a success
- * response and it is reported again.
- */
-function isRetiredTombstone(handlerSlice) {
-  const body = handlerSlice || "";
-  if (!body) return false;
-  const refuses = /\b(?:410|405)\b/.test(body) && /\bfail\s*\(/.test(body);
-  if (!refuses) return false;
-  if (/\bok\s*\(/.test(body)) return false;
-  if (/\bgetDb\s*\(|\bdb\s*\.|\bviaService|\btransaction\s*\(/.test(body)) return false;
-  if (/@\/server\/services\//.test(body)) return false;
-  return true;
-}
-
 function discoverFileHelpers(fileText) {
   const helpers = new Set();
   const nameByPrefix =
@@ -1007,15 +981,6 @@ function analyzeFile(file) {
     if (isPublicRoute(routePath)) continue;
     const isMutating = ["post", "put", "patch", "delete"].includes(method);
     if (!isMutating) continue;
-    // A RETIRED endpoint cannot mutate, so "mutates state but emits no audit
-    // event" is not true of it. The method alone is what marks a route
-    // mutating above, so a tombstone that only authorizes and refuses would
-    // otherwise be reported forever as an unaudited write.
-    //
-    // Deliberately narrow — every condition must hold, and any real mutation
-    // fails at least one: it would reach a service, a database or the wire
-    // transport, and it would return a success. See isRetiredTombstone.
-    if (isRetiredTombstone(handlerSlice)) continue;
 
     const scopeText = (registerSlice || "") + "\n" + (handlerSlice || "");
 

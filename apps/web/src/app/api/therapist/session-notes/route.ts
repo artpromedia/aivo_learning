@@ -18,13 +18,19 @@
  * page, the web Sessions surface, and both mobile screens.
  *
  * GET is KEPT so notes already written to this database stay readable — those
- * are clinical records and are not discarded. POST is CLOSED with 410 so no
- * new note can diverge again; the response names where to write instead.
+ * are clinical records and are not discarded.
+ *
+ * There is NO POST. This route exports a reader only, so the write path
+ * cannot diverge again: an undefined method answers 405 from the framework,
+ * with no handler to keep audited or exempted. (It briefly carried a POST
+ * that only authorized and refused with 410. Nothing in the tree calls it and
+ * nothing is deployed yet, so that tombstone informed no client while costing
+ * an exemption in the audit-trail gate — see git history.)
  */
 import { NextResponse } from "next/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
-import { createSessionNote, listSessionNotes } from "@/server/services/therapy/service";
+import { listSessionNotes } from "@/server/services/therapy/service";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -50,29 +56,5 @@ export async function GET(req: Request) {
     const notes = await listSessionNotes(db, auth.actor, learnerId, { sessionId });
     if (notes === null) return fail("FORBIDDEN", "You don’t have access to this learner", 403);
     return ok(notes);
-  });
-}
-
-/**
- * POST /api/therapist/session-notes — CLOSED (410).
- *
- * Writing here created a note in a database that could not clear the
- * notes-due obligation and was invisible to the other clients. Callers write
- * to the canonical family-svc endpoint instead, via `api.saveSessionNote`.
- */
-export async function POST() {
-  return guard(async () => {
-    // Authorization is still required to learn anything from this endpoint,
-    // including that it has moved.
-    const auth = await authorize("progress:write");
-    if (auth instanceof NextResponse) return auth;
-    return fail(
-      "SESSION_NOTE_ROUTE_RETIRED",
-      "Session notes are written through family-svc " +
-        "(POST /api/family/therapist/session-notes). This route wrote to the " +
-        "web app's own database, which could not clear a session's notes-due " +
-        "obligation and was invisible to the other clients.",
-      410,
-    );
   });
 }
