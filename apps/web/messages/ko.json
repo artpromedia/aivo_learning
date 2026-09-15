@@ -19270,7 +19270,10 @@
         "masteryNew": "시작 단계",
         "masteryBuilding": "발전 중",
         "masteryOnGrade": "학년 수준",
-        "masteryAdvanced": "고급"
+        "masteryAdvanced": "고급",
+        "progressNotMeasured": "미측정",
+        "sessionsWorked": "{done}회 세션에서 진행",
+        "sessionsWorkedReview": "{done}회 세션에서 진행 · 검토 {date}"
       },
       "brainClone": {
         "mainBrain": "AIVO 메인 브레인",
@@ -22055,7 +22058,14 @@
       "title": "치료 목표 · {name}",
       "titleGeneric": "치료 목표",
       "noClient": "선택된 클라이언트가 없습니다",
-      "noClientBody": "담당 목록에서 클라이언트를 선택하여 치료 목표를 확인하고 업데이트하세요."
+      "noClientBody": "담당 목록에서 클라이언트를 선택하여 치료 목표를 확인하고 업데이트하세요.",
+      "areaUnrecorded": "영역이 기록되지 않았습니다",
+      "trialsOf": "{total}회 중 {done}회",
+      "trialsDone": "{done}회 세션에서 진행",
+      "progressLabel": "{title} 진행 상황",
+      "progressNotMeasured": "아직 진행 상황이 측정되지 않았습니다",
+      "progressRecordedNotQuantified": "기록: {recorded}",
+      "progressStale": "마지막 측정 후 {days}일 이상 경과 — 검토가 필요합니다"
     },
     "home": {
       "allSessions": "모든 세션",
@@ -23409,7 +23419,8 @@
       "tryAgain": "다시 시도하기",
       "loadingHome": "홈을 불러오는 중",
       "today": "오늘",
-      "showingLearner": "{name}님의 홈을 보고 있어요"
+      "showingLearner": "{name}님의 홈을 보고 있어요",
+      "notMeasured": "미측정"
     },
     "freshness": {
       "live": "실시간",

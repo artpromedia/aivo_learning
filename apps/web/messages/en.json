@@ -7715,7 +7715,14 @@
       "empty": "No goals yet",
       "noClient": "No client selected",
       "noClientBody": "Choose a client from your caseload to view and update their therapy goals.",
-      "errorTitle": "We couldn’t load these goals"
+      "errorTitle": "We couldn’t load these goals",
+      "areaUnrecorded": "Area not recorded",
+      "trialsOf": "{done} of {total} trials",
+      "trialsDone": "{done} sessions worked",
+      "progressLabel": "Progress on {title}",
+      "progressNotMeasured": "Progress not measured yet",
+      "progressRecordedNotQuantified": "Recorded: {recorded}",
+      "progressStale": "Last measured over {days} days ago — due for review"
     },
     "sessions": {
       "title": "Sessions",
@@ -20075,7 +20082,10 @@
         "masteryNew": "Emerging",
         "masteryBuilding": "Building",
         "masteryOnGrade": "On grade",
-        "masteryAdvanced": "Advanced"
+        "masteryAdvanced": "Advanced",
+        "progressNotMeasured": "Not measured",
+        "sessionsWorked": "{done} sessions worked",
+        "sessionsWorkedReview": "{done} sessions worked · review {date}"
       },
       "brainClone": {
         "mainBrain": "AIVO Main Brain",
@@ -23429,7 +23439,8 @@
       "tryAgain": "Try again",
       "loadingHome": "Loading your home",
       "today": "Today",
-      "showingLearner": "Showing {name}'s home"
+      "showingLearner": "Showing {name}'s home",
+      "notMeasured": "Not measured"
     },
     "freshness": {
       "live": "Live",

@@ -1,11 +1,21 @@
-import { FastifyInstance } from "fastify";
-import { eq, and, inArray, desc } from "drizzle-orm";
+import { FastifyInstance, FastifyRequest } from "fastify";
+import { eq, and, gte, inArray, lt, desc } from "drizzle-orm";
 import { learnerTherapists, learnerTeachers, learners, brainStates, iepGoals, therapyGoals, therapySessions } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
 import { getTherapistNotesDueCountSchema, getTherapistTodaySchema } from "./schemas.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { normalizeMasteryPct } from "../lib/mastery.js";
 import { assertLegacyIepWritesAllowed, IepCanonicalCutoverError } from "../lib/iep-cutover.js";
+import {
+  dayRangeInZone,
+  deriveGoalStatus,
+  measureGoal,
+  parseDurationMinutes,
+  resolvePractitioners,
+  resolveViewerTimeZone,
+  type DayRange,
+  type PractitionerIdentity,
+} from "../lib/therapy.js";
 
 function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
   if (pct >= 85) return "advanced";
@@ -32,38 +42,143 @@ const initials = (name: string) => (name.trim().split(/\s+/).slice(0, 2).map((p)
 export async function registerTherapistRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
 
-  function startOfToday(): Date {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d;
+  /** The clinician's own day, never the server's. See lib/therapy.ts. */
+  async function viewerDay(
+    request: FastifyRequest,
+    userId: string,
+    now: Date = new Date(),
+  ): Promise<DayRange> {
+    const hint = (request.query as { tz?: string } | undefined)?.tz ?? null;
+    const { timeZone, source } = await resolveViewerTimeZone(db, userId, hint);
+    return dayRangeInZone(now, timeZone, source);
   }
-  const fmtTime = (d: Date) => {
-    let h = d.getHours();
-    const m = String(d.getMinutes()).padStart(2, "0");
-    const ampm = h >= 12 ? "PM" : "AM";
-    h = h % 12 || 12;
-    return `${h}:${m} ${ampm}`;
-  };
 
-  async function caseload(therapistSub: string) {
+  const fmtTimeInZone = (d: Date, timeZone: string) =>
+    new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }).format(d);
+
+  /** One projected session row, with unknowns left unknown. */
+  interface ProjectedSession {
+    id: string;
+    learnerId: string;
+    startsAt: string;
+    /** null when no duration was recorded — never a default 45 minutes. */
+    endsAt: string | null;
+    durationMinutes: number | null;
+    /** The recorded discipline (SLP/OT/PT/...), null when unrecorded. */
+    discipline: string | null;
+    provider: string | null;
+    credentials: string | null;
+    focus: string | null;
+    hasNote: boolean;
+  }
+
+  /**
+   * Project therapy_sessions rows into session facts.
+   *
+   * `focus` comes from the goal domains the session actually addressed, or
+   * the learner's own therapy-goal domain — not a constant. `provider` and
+   * `discipline` come from the care-team link the session records.
+   */
+  async function projectSessions(
+    rows: Record<string, any>[],
+    tenantId: string | null,
+  ): Promise<ProjectedSession[]> {
+    const practitioners = await resolvePractitioners(
+      db,
+      tenantId,
+      rows.map((r) => r.therapistId).filter((id): id is string => Boolean(id)),
+    );
+    // Goal domains, for the focus of a session that names the goals it worked.
+    const goalIds = [
+      ...new Set(
+        rows.flatMap((r) => (Array.isArray(r.goalsAddressed) ? r.goalsAddressed : [])),
+      ),
+    ].filter((id): id is string => typeof id === "string" && id.length > 0);
+    const domainByGoal = new Map<string, string>();
+    if (goalIds.length > 0) {
+      const goalRows = await db
+        .select({ id: therapyGoals.id, domain: therapyGoals.domain })
+        .from(therapyGoals)
+        .where(inArray(therapyGoals.id, goalIds));
+      for (const g of goalRows) if (g.domain) domainByGoal.set(g.id, g.domain);
+    }
+
+    return rows.map((row) => {
+      const start = row.sessionDate instanceof Date ? row.sessionDate : new Date(row.sessionDate);
+      const minutes = parseDurationMinutes(row.duration);
+      const practitioner: PractitionerIdentity | undefined = row.therapistId
+        ? practitioners.get(row.therapistId)
+        : undefined;
+      const addressed = Array.isArray(row.goalsAddressed) ? row.goalsAddressed : [];
+      const domains = [
+        ...new Set(
+          addressed
+            .map((id: unknown) => (typeof id === "string" ? domainByGoal.get(id) : undefined))
+            .filter((d: string | undefined): d is string => Boolean(d)),
+        ),
+      ];
+      return {
+        id: row.id,
+        learnerId: row.learnerId,
+        startsAt: start.toISOString(),
+        endsAt: minutes !== null ? new Date(start.getTime() + minutes * 60_000).toISOString() : null,
+        durationMinutes: minutes,
+        discipline: practitioner?.specialty ?? null,
+        provider: practitioner?.specialty ?? null,
+        credentials: practitioner?.credentials ?? null,
+        focus: domains.length > 0 ? domains.join(", ") : null,
+        hasNote: typeof row.notes === "string" && row.notes.trim().length > 0,
+      };
+    });
+  }
+
+  async function caseload(therapistSub: string, day: DayRange) {
     const links = await db
       .select({ learnerId: learnerTherapists.learnerId })
       .from(learnerTherapists)
       .where(and(eq(learnerTherapists.therapistUserId, therapistSub), eq(learnerTherapists.status, "ACCEPTED")));
+    // A clinician can hold MORE THAN ONE accepted link to the same learner —
+    // e.g. an SLP line and an OT line on the same care team. Without this
+    // dedupe that learner appeared twice in their own caseload, and every
+    // count derived from it (caseload size, active goals, sessions today)
+    // was inflated once per extra role.
+    const learnerIds = [...new Set(links.map((l) => l.learnerId))];
     const out = [];
-    for (const { learnerId } of links) {
+    for (const learnerId of learnerIds) {
       const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
       if (!learner) continue;
       const [brain] = await db.select({ masteryLevels: brainStates.masteryLevels }).from(brainStates).where(eq(brainStates.learnerId, learnerId)).limit(1);
       const goals = await db.select({ id: iepGoals.id }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
-      // Real per-learner session facts (was: hardcoded "Recently"/"Today 9:00"
-      // for every learner) — the latest session and the therapy focus domain.
+      // The most recent session that has actually HAPPENED (upper-bounded at
+      // now), so a future appointment is not reported as "last active".
       const [lastTherapy] = await db
         .select({ sessionDate: therapySessions.sessionDate })
         .from(therapySessions)
-        .where(eq(therapySessions.learnerId, learnerId))
+        .where(and(eq(therapySessions.learnerId, learnerId), lt(therapySessions.sessionDate, new Date())))
         .orderBy(desc(therapySessions.sessionDate))
         .limit(1);
+      // GL-F05: TODAY is a half-open range in the CLINICIAN's timezone, and
+      // there may be more than one. The pre-fix code took the single newest
+      // session and asked only whether it was after midnight server-local —
+      // so a future appointment appeared as today's, and a later future one
+      // displaced a real appointment today.
+      const todayRows = await db
+        .select()
+        .from(therapySessions)
+        .where(
+          and(
+            eq(therapySessions.learnerId, learnerId),
+            gte(therapySessions.sessionDate, day.start),
+            lt(therapySessions.sessionDate, day.endExclusive),
+          ),
+        )
+        .orderBy(therapySessions.sessionDate);
+      const todaySessions = await projectSessions(todayRows, learner.tenantId ?? null);
       const [latestGoal] = await db
         .select({ domain: therapyGoals.domain })
         .from(therapyGoals)
@@ -73,14 +188,24 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       const pct = masteryAvg((brain?.masteryLevels ?? {}) as Record<string, Record<string, number> | number>);
       const name = (learner.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim();
       const lastAt = lastTherapy?.sessionDate ? new Date(lastTherapy.sessionDate) : null;
-      const todaySession = lastAt && lastAt >= startOfToday() ? lastAt : null;
+      const firstToday = todaySessions[0];
       out.push({
         id: learner.id, name, initials: initials(name), avatarColor: COLORS[name.length % COLORS.length],
-        focus: latestGoal?.domain || "Therapy", hasIep: goals.length > 0, masteryPct: pct, masteryLevel: level(pct),
-        lastActive: lastAt ? lastAt.toISOString().slice(0, 10) : "—",
+        // No therapy goal on file is NOT "Therapy" — say nothing rather than
+        // implying a focus nobody recorded.
+        focus: latestGoal?.domain ?? null, hasIep: goals.length > 0, masteryPct: pct, masteryLevel: level(pct),
+        lastActive: lastAt ? lastAt.toISOString().slice(0, 10) : null,
         lastActiveAt: lastAt ? lastAt.toISOString() : null,
         goalsCount: goals.length,
-        ...(todaySession ? { nextSession: `Today ${fmtTime(todaySession)}`, time: fmtTime(todaySession) } : {}),
+        /** EVERY session today, in order — not just the first. */
+        todaySessions,
+        todaySessionCount: todaySessions.length,
+        ...(firstToday
+          ? {
+              nextSession: `Today ${fmtTimeInZone(new Date(firstToday.startsAt), day.timeZone)}`,
+              time: fmtTimeInZone(new Date(firstToday.startsAt), day.timeZone),
+            }
+          : {}),
       });
     }
     return out;
@@ -89,7 +214,8 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
   app.get("/api/family/therapist/caseload", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    return caseload(claims.sub);
+    const day = await viewerDay(request, claims.sub);
+    return caseload(claims.sub, day);
   });
 
   // Today's REAL sessions across the caseload (drives the therapist home
@@ -98,29 +224,36 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
   app.get("/api/family/therapist/today", { schema: getTherapistTodaySchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    const c = await caseload(claims.sub);
-    return c.filter((s) => Boolean(s.time));
+    const day = await viewerDay(request, claims.sub);
+    const c = await caseload(claims.sub, day);
+    return c.filter((s) => s.todaySessionCount > 0);
   });
 
   app.get("/api/family/therapist/kpis", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    const c = await caseload(claims.sub);
+    const day = await viewerDay(request, claims.sub);
+    const c = await caseload(claims.sub, day);
     const goals = c.reduce((a, s) => a + (s.goalsCount ?? 0), 0);
     const ids = c.map((s) => s.id);
     let sessionsToday = 0;
     let sessions30d = 0;
+    let sessionsUpcoming = 0;
     if (ids.length) {
-      const since = new Date(Date.now() - 30 * 86_400_000);
+      const now = new Date();
+      const since = new Date(now.getTime() - 30 * 86_400_000);
       const rows = await db
         .select({ sessionDate: therapySessions.sessionDate })
         .from(therapySessions)
         .where(inArray(therapySessions.learnerId, ids));
-      const today = startOfToday();
       for (const r of rows) {
         const at = r.sessionDate instanceof Date ? r.sessionDate : new Date(r.sessionDate as unknown as string);
-        if (at >= today) sessionsToday += 1;
-        if (at >= since) sessions30d += 1;
+        if (!Number.isFinite(at.getTime())) continue;
+        // Half-open, timezone-aware. The pre-fix `at >= today` had no upper
+        // bound, so every FUTURE session was counted as one held today.
+        if (at >= day.start && at < day.endExclusive) sessionsToday += 1;
+        if (at >= since && at < now) sessions30d += 1;
+        if (at >= now) sessionsUpcoming += 1;
       }
     }
     return [
@@ -128,12 +261,15 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       { label: "Active goals", value: String(goals) },
       { label: "Sessions today", value: String(sessionsToday) },
       { label: "Sessions (30d)", value: String(sessions30d) },
+      { label: "Upcoming", value: String(sessionsUpcoming) },
     ];
   });
 
   async function caseloadIds(therapistSub: string): Promise<string[]> {
     const links = await db.select({ learnerId: learnerTherapists.learnerId }).from(learnerTherapists).where(and(eq(learnerTherapists.therapistUserId, therapistSub), eq(learnerTherapists.status, "ACCEPTED")));
-    return links.map((l) => l.learnerId);
+    // Deduped for the same reason as caseload(): two accepted roles on one
+    // learner is one learner.
+    return [...new Set(links.map((l) => l.learnerId))];
   }
 
   // Therapy goals for a learner → frontend IEPGoal[] (listTherapyGoals).
@@ -149,12 +285,87 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       ? eq(therapyGoals.learnerId, learnerId)
       : and(eq(therapyGoals.learnerId, learnerId), eq(therapyGoals.tenantId, claims.tenantId));
     const rows = await db.select().from(therapyGoals).where(goalWhere).orderBy(desc(therapyGoals.createdAt));
-    return rows.map((g) => ({
-      id: g.id, learnerId, title: g.goalText, description: g.goalText, area: "Therapy",
-      progressPct: 0, sessionsDone: 0, sessionsTotal: 0, nextReview: "",
-      evidenceCount: { sessions: 0, docs: 0, media: 0 },
-      status: g.status === "completed" ? "completed" : "on_track",
-    }));
+    if (rows.length === 0) return [];
+
+    // GL-F05: real evidence counts. The pre-fix projection returned
+    // `sessionsDone: 0, evidenceCount: {0,0,0}` for every goal, so a goal
+    // worked in twelve sessions looked identical to one never worked.
+    // `goalsAddressed` on each session is the link, and it is already
+    // written by the note form (routes/family-goals.ts).
+    const sessionRows = await db
+      .select({
+        id: therapySessions.id,
+        sessionDate: therapySessions.sessionDate,
+        goalsAddressed: therapySessions.goalsAddressed,
+        notes: therapySessions.notes,
+        progressUpdates: therapySessions.progressUpdates,
+      })
+      .from(therapySessions)
+      .where(eq(therapySessions.learnerId, learnerId));
+
+    const now = new Date();
+    const sessionsByGoal = new Map<string, number>();
+    const notesByGoal = new Map<string, number>();
+    for (const session of sessionRows) {
+      const at = session.sessionDate ? new Date(session.sessionDate) : null;
+      // Only sessions that have actually been HELD count as evidence.
+      if (!at || !Number.isFinite(at.getTime()) || at.getTime() > now.getTime()) continue;
+      const addressed = Array.isArray(session.goalsAddressed) ? session.goalsAddressed : [];
+      const hasNote = typeof session.notes === "string" && session.notes.trim().length > 0;
+      for (const goalId of addressed) {
+        if (typeof goalId !== "string") continue;
+        sessionsByGoal.set(goalId, (sessionsByGoal.get(goalId) ?? 0) + 1);
+        if (hasNote) notesByGoal.set(goalId, (notesByGoal.get(goalId) ?? 0) + 1);
+      }
+    }
+
+    return rows.map((g) => {
+      const measurement = measureGoal(
+        {
+          currentProgress: g.currentProgress,
+          baseline: g.baseline,
+          targetCriteria: g.targetCriteria,
+          updatedAt: g.updatedAt ?? g.createdAt ?? null,
+        },
+        now,
+      );
+      const sessionsDone = sessionsByGoal.get(g.id) ?? 0;
+      // No review date is recorded anywhere in therapy_goals, so it is null
+      // — the pre-fix "" rendered as a blank date field that looked like a
+      // missing value the clinician had failed to fill in.
+      const nextReview: string | null = null;
+      return {
+        id: g.id,
+        learnerId,
+        title: g.goalText,
+        description: g.goalText,
+        // The goal's OWN domain, not a constant "Therapy".
+        area: g.domain ?? null,
+        /**
+         * null means NOT MEASURED. The pre-fix 0 was indistinguishable from
+         * a goal genuinely measured at zero, and the UI drew a 0% bar for
+         * both.
+         */
+        progressPct: measurement.kind === "insufficient_evidence" ? null : measurement.pct,
+        /** The full measurement, including the clinician's own words. */
+        measurement,
+        sessionsDone,
+        /** null when no trial target is recorded — not 0. */
+        sessionsTotal: null,
+        nextReview,
+        evidenceCount: {
+          sessions: sessionsDone,
+          docs: notesByGoal.get(g.id) ?? 0,
+          // No media is linked to therapy goals in this schema; 0 here is a
+          // true count, not a placeholder.
+          media: 0,
+        },
+        status: deriveGoalStatus(g.status, measurement, nextReview, now),
+        baseline: measurement.baseline,
+        targetCriteria: measurement.target,
+        updatedAt: g.updatedAt ? new Date(g.updatedAt).toISOString() : null,
+      };
+    });
   });
 
   // Therapy sessions across the caseload → frontend Session[] (listTherapySessions).
@@ -163,11 +374,44 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     if (!claims) return;
     const ids = await caseloadIds(claims.sub);
     if (ids.length === 0) return [];
-    const rows = await db.select().from(therapySessions).where(inArray(therapySessions.learnerId, ids)).orderBy(desc(therapySessions.sessionDate)).limit(30);
-    return rows.map((s) => {
-      const start = s.sessionDate instanceof Date ? s.sessionDate : new Date(s.sessionDate as unknown as string);
-      return { id: s.id, learnerId: s.learnerId, title: "Therapy session", kind: "therapy", provider: "SLP", startsAt: start.toISOString(), endsAt: new Date(start.getTime() + 45 * 60_000).toISOString(), focus: "Speech & Language" };
-    });
+    // Cursor-based history: `?before=<iso>` walks backwards, `?limit=` caps
+    // the page. The pre-fix route returned a fixed newest-30 with no way to
+    // reach anything older.
+    const query = (request.query ?? {}) as { before?: string; limit?: string };
+    const before = query.before ? new Date(query.before) : null;
+    const limit = Math.min(
+      Math.max(Number.parseInt(query.limit ?? "30", 10) || 30, 1),
+      200,
+    );
+    const where =
+      before && Number.isFinite(before.getTime())
+        ? and(inArray(therapySessions.learnerId, ids), lt(therapySessions.sessionDate, before))
+        : inArray(therapySessions.learnerId, ids);
+    const rows = await db
+      .select()
+      .from(therapySessions)
+      .where(where)
+      .orderBy(desc(therapySessions.sessionDate))
+      .limit(limit);
+    // GL-F05: every session used to be reported as a 45-minute SLP session
+    // focused on "Speech & Language", whatever the record said. An OT's
+    // session was presented to a clinician as speech therapy.
+    const projected = await projectSessions(rows, claims.tenantId ?? null);
+    return projected.map((p) => ({
+      id: p.id,
+      learnerId: p.learnerId,
+      title: p.discipline ? `${p.discipline} session` : "Therapy session",
+      kind: "therapy" as const,
+      /** Absent when the care-team link records no specialty. */
+      ...(p.discipline ? { provider: p.discipline, discipline: p.discipline } : {}),
+      ...(p.credentials ? { credentials: p.credentials } : {}),
+      startsAt: p.startsAt,
+      /** null when no duration was recorded — never an assumed 45 minutes. */
+      endsAt: p.endsAt,
+      durationMinutes: p.durationMinutes,
+      ...(p.focus ? { focus: p.focus } : {}),
+      hasNote: p.hasNote,
+    }));
   });
 
   /**

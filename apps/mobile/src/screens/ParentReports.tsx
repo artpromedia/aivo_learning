@@ -86,10 +86,16 @@ export function buildParentReportLines(
         "",
         "Goals:",
         ...(iep.goals.length
-          ? iep.goals.map(
-              (g) =>
-                `  - ${g.title}: ${g.progressPct}% (${g.status.replace(/_/g, " ")}), ${g.sessionsDone}/${g.sessionsTotal} sessions`,
-            )
+          ? iep.goals.map((g) => {
+              // GL-F05: an unmeasured goal must not read as "null%" or as
+              // 0% in a document a parent may hand to a school.
+              const progress = g.progressPct === null ? "not measured" : `${g.progressPct}%`;
+              const sessions =
+                g.sessionsTotal !== null
+                  ? `${g.sessionsDone}/${g.sessionsTotal} sessions`
+                  : `${g.sessionsDone} sessions worked`;
+              return `  - ${g.title}: ${progress} (${g.status.replace(/_/g, " ")}), ${sessions}`;
+            })
           : ["  (no goals on file)"]),
       );
     } else {

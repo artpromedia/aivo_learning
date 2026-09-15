@@ -19270,7 +19270,10 @@
         "masteryNew": "芽生え",
         "masteryBuilding": "習得中",
         "masteryOnGrade": "学年相当",
-        "masteryAdvanced": "上級"
+        "masteryAdvanced": "上級",
+        "progressNotMeasured": "未測定",
+        "sessionsWorked": "{done} セッションで実施",
+        "sessionsWorkedReview": "{done} セッションで実施 · 見直し {date}"
       },
       "brainClone": {
         "mainBrain": "AIVO メインブレイン",
@@ -22055,7 +22058,14 @@
       "title": "セラピー目標 · {name}",
       "titleGeneric": "療育の目標",
       "noClient": "クライアントが選択されていません",
-      "noClientBody": "担当ケースからクライアントを選択すると、療育の目標を確認・更新できます。"
+      "noClientBody": "担当ケースからクライアントを選択すると、療育の目標を確認・更新できます。",
+      "areaUnrecorded": "領域は未記録です",
+      "trialsOf": "{total} 回中 {done} 回",
+      "trialsDone": "{done} セッションで実施",
+      "progressLabel": "{title} の進捗",
+      "progressNotMeasured": "進捗はまだ測定されていません",
+      "progressRecordedNotQuantified": "記録: {recorded}",
+      "progressStale": "最終測定から {days} 日以上経過 — 見直しが必要です"
     },
     "home": {
       "allSessions": "すべてのセッション",
@@ -23409,7 +23419,8 @@
       "tryAgain": "もう一度試す",
       "loadingHome": "ホームを読み込んでいます",
       "today": "今日",
-      "showingLearner": "{name}さんのホームを表示しています"
+      "showingLearner": "{name}さんのホームを表示しています",
+      "notMeasured": "未測定"
     },
     "freshness": {
       "live": "リアルタイム",

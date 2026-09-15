@@ -18,7 +18,8 @@ const AREA_COLOR: Record<string, { text: string; bg: string; bar: string }> = {
   Language: { text: "text-primary-dark", bg: "bg-primary/10", bar: "#8B5CF6" },
   Fluency: { text: "text-teal-700", bg: "bg-teal-50", bar: "#0D9488" },
 };
-const areaColor = (a: string) => AREA_COLOR[a] ?? { text: "text-pink-700", bg: "bg-pink-50", bar: "#EC4899" };
+const areaColor = (a: string | null | undefined) =>
+  (a ? AREA_COLOR[a] : undefined) ?? { text: "text-pink-700", bg: "bg-pink-50", bar: "#EC4899" };
 
 export default function TherapistGoalsPage() {
   const t = useTranslations("therapist.goals");
@@ -102,17 +103,49 @@ export default function TherapistGoalsPage() {
                 const c = areaColor(g.area);
                 return (
                   <div key={g.id} className="rounded-[14px] border border-default bg-card p-5 shadow-card">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className={cn("rounded-pill px-2.5 py-1 text-[11px] font-extrabold", c.bg, c.text)}>{g.area}</span>
-                      <span className="text-xs font-bold text-muted-faint">{g.sessionsDone} of {g.sessionsTotal} trials</span>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className={cn("rounded-pill px-2.5 py-1 text-[11px] font-extrabold", c.bg, c.text)}>
+                        {g.area ?? t("areaUnrecorded")}
+                      </span>
+                      {/* GL-F05: a trial TARGET is not recorded anywhere, so
+                          "0 of 0 trials" was a fabricated denominator. Show the
+                          real count of sessions that worked this goal. */}
+                      <span className="text-xs font-bold text-muted-faint">
+                        {g.sessionsTotal !== null
+                          ? t("trialsOf", { done: g.sessionsDone, total: g.sessionsTotal })
+                          : t("trialsDone", { done: g.sessionsDone })}
+                      </span>
                     </div>
                     <div className="text-sm font-semibold leading-relaxed text-ink">{g.title}</div>
-                    <div className="mt-3 flex items-center gap-2.5">
-                      <div className="h-[7px] flex-1 overflow-hidden rounded-full bg-[#F1ECE2]">
-                        <div className="h-full rounded-full" style={{ width: `${g.progressPct}%`, background: c.bar }} />
+                    {/* GL-F05: progressPct === null means NOT MEASURED. The
+                        pre-fix projection sent 0 for every unmeasured goal and
+                        this drew a 0% bar — a clinical fact nobody recorded. */}
+                    {g.progressPct !== null ? (
+                      <div className="mt-3 flex items-center gap-2.5">
+                        <div
+                          className="h-[7px] flex-1 overflow-hidden rounded-full bg-[#F1ECE2]"
+                          role="progressbar"
+                          aria-valuenow={g.progressPct}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label={t("progressLabel", { title: g.title })}
+                        >
+                          <div className="h-full rounded-full" style={{ width: `${g.progressPct}%`, background: c.bar }} />
+                        </div>
+                        <span className={cn("text-xs font-extrabold", c.text)}>{g.progressPct}%</span>
                       </div>
-                      <span className={cn("text-xs font-extrabold", c.text)}>{g.progressPct}%</span>
-                    </div>
+                    ) : (
+                      <p className="mt-3 text-xs font-bold text-muted-faint">
+                        {g.measurement?.kind === "insufficient_evidence" && g.measurement.recorded
+                          ? t("progressRecordedNotQuantified", { recorded: g.measurement.recorded })
+                          : t("progressNotMeasured")}
+                      </p>
+                    )}
+                    {g.measurement?.kind === "stale" && (
+                      <p className="mt-1.5 text-xs font-bold text-amber-700">
+                        {t("progressStale", { days: g.measurement.staleAfterDays })}
+                      </p>
+                    )}
                   </div>
                 );
               })}

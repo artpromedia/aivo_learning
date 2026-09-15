@@ -9,8 +9,15 @@ import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
 
-const time = (iso: string) => {
+/**
+ * GL-F05: `endsAt` is null when the session records no duration (the
+ * therapist feed used to assume 45 minutes for every session), so this
+ * returns null instead of rendering "Invalid Date".
+ */
+const time = (iso: string | null | undefined) => {
+  if (!iso) return null;
   const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
   return `${((d.getHours() + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, "0")}${d.getHours() >= 12 ? "pm" : "am"}`;
 };
 /** Local-day bucket key + header label ("Tue Jul 14 2026"). */
@@ -40,7 +47,11 @@ export function TherapistCalendar() {
           // A session is "upcoming" until it has fully ended — an in-progress
           // session still belongs at the top of the agenda, not in history.
           const now = Date.now();
-          const isUpcoming = (e: Session) => new Date(e.endsAt).getTime() >= now;
+          // GL-F05: a session with no recorded duration has no end, so
+          // "upcoming" falls back to its START rather than NaN (which
+          // compares false and quietly hid every such session).
+          const isUpcoming = (e: Session) =>
+            new Date(e.endsAt ?? e.startsAt).getTime() >= now;
           const byStart = (a: Session, b: Session) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime();
           const upcoming = list.filter(isUpcoming).sort(byStart);
           const past = list.filter((e) => !isUpcoming(e)).sort((a, b) => byStart(b, a));
@@ -68,7 +79,9 @@ export function TherapistCalendar() {
                           <View style={{ flex: 1, minWidth: 0 }}>
                             <Text style={s.name} numberOfLines={1}>{e.title}</Text>
                             <Text style={s.meta} numberOfLines={1}>
-                              {time(e.startsAt)}–{time(e.endsAt)}{e.focus ? ` · ${e.focus}` : ""}
+                              {time(e.startsAt)}
+                        {time(e.endsAt) ? `–${time(e.endsAt)}` : ""}
+                        {e.focus ? ` · ${e.focus}` : ""}
                             </Text>
                           </View>
                           <Tag label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />

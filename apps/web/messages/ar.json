@@ -19270,7 +19270,10 @@
         "masteryNew": "ناشئ",
         "masteryBuilding": "قيد البناء",
         "masteryOnGrade": "في المستوى",
-        "masteryAdvanced": "متقدّم"
+        "masteryAdvanced": "متقدّم",
+        "progressNotMeasured": "غير مُقاس",
+        "sessionsWorked": "{done} جلسة تم العمل عليها",
+        "sessionsWorkedReview": "{done} جلسة تم العمل عليها · مراجعة {date}"
       },
       "brainClone": {
         "mainBrain": "الدماغ الرئيسي لـ AIVO",
@@ -22055,7 +22058,14 @@
       "title": "الأهداف العلاجية · {name}",
       "titleGeneric": "الأهداف العلاجية",
       "noClient": "لم يتم اختيار أي عميل",
-      "noClientBody": "اختر عميلاً من قائمة حالاتك لعرض أهدافه العلاجية وتحديثها."
+      "noClientBody": "اختر عميلاً من قائمة حالاتك لعرض أهدافه العلاجية وتحديثها.",
+      "areaUnrecorded": "المجال غير مسجَّل",
+      "trialsOf": "{done} من {total} محاولة",
+      "trialsDone": "{done} جلسة تم العمل عليها",
+      "progressLabel": "التقدّم في {title}",
+      "progressNotMeasured": "لم يُقَس التقدّم بعد",
+      "progressRecordedNotQuantified": "المُسجَّل: {recorded}",
+      "progressStale": "آخر قياس قبل أكثر من {days} يومًا — تحتاج إلى مراجعة"
     },
     "home": {
       "allSessions": "كل الجلسات",
@@ -23409,7 +23419,8 @@
       "tryAgain": "إعادة المحاولة",
       "loadingHome": "جارٍ تحميل صفحتك الرئيسية",
       "today": "اليوم",
-      "showingLearner": "عرض الصفحة الرئيسية لـ {name}"
+      "showingLearner": "عرض الصفحة الرئيسية لـ {name}",
+      "notMeasured": "غير مُقاس"
     },
     "freshness": {
       "live": "مباشر",

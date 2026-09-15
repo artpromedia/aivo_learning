@@ -36,9 +36,21 @@ export function dayOfMonth(iso: string): number {
 }
 
 /** "3:00 – 3:30 PM" — meridiem collapsed when both ends share it. */
-export function formatTimeRange(startIso: string, endIso: string, locale = "en"): string {
-  const s = new Date(startIso), e = new Date(endIso);
-  if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) return "";
+export function formatTimeRange(
+  startIso: string,
+  /**
+   * null when no end is recorded (GL-F05: the therapist feed used to assume
+   * a 45-minute duration for every session). An open-ended session renders
+   * as its start time alone rather than a fabricated range.
+   */
+  endIso: string | null | undefined,
+  locale = "en",
+): string {
+  const s = new Date(startIso);
+  if (Number.isNaN(s.getTime())) return "";
+  if (!endIso) return formatTime(startIso, locale);
+  const e = new Date(endIso);
+  if (Number.isNaN(e.getTime())) return formatTime(startIso, locale);
   const fmt = (d: Date) => new Intl.DateTimeFormat(locale, { ...UTC, hour: "numeric", minute: "2-digit" }).format(d);
   const sStr = fmt(s), eStr = fmt(e);
   const period = (str: string) => str.match(/[AP]M$/i)?.[0] ?? "";

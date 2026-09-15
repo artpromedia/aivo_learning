@@ -10,8 +10,15 @@ import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/compone
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 
-const time = (iso: string) => {
+/**
+ * GL-F05: `endsAt` is null when the session records no duration (the
+ * therapist feed used to assume 45 minutes for every session), so this
+ * returns null instead of rendering "Invalid Date".
+ */
+const time = (iso: string | null | undefined) => {
+  if (!iso) return null;
   const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
   const h = d.getHours();
   const ap = h >= 12 ? "PM" : "AM";
   const hh = ((h + 11) % 12) + 1;
@@ -64,7 +71,9 @@ export function ParentCalendar() {
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={s.evTitle} numberOfLines={1}>{e.title}</Text>
                       <Text style={s.evMeta} numberOfLines={1}>
-                        {day(e.startsAt)} · {time(e.startsAt)}–{time(e.endsAt)}{e.focus ? ` · ${e.focus}` : ""}
+                        {day(e.startsAt)} · {time(e.startsAt)}
+                        {time(e.endsAt) ? `–${time(e.endsAt)}` : ""}
+                        {e.focus ? ` · ${e.focus}` : ""}
                       </Text>
                     </View>
                     <Tag label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />

@@ -19270,7 +19270,10 @@
         "masteryNew": "उभरता",
         "masteryBuilding": "विकसित हो रहा",
         "masteryOnGrade": "ग्रेड स्तर पर",
-        "masteryAdvanced": "उन्नत"
+        "masteryAdvanced": "उन्नत",
+        "progressNotMeasured": "अमापित",
+        "sessionsWorked": "{done} सत्रों में कार्य हुआ",
+        "sessionsWorkedReview": "{done} सत्रों में कार्य हुआ · समीक्षा {date}"
       },
       "brainClone": {
         "mainBrain": "AIVO मेन ब्रेन",
@@ -22055,7 +22058,14 @@
       "title": "थेरेपी लक्ष्य · {name}",
       "titleGeneric": "थेरेपी लक्ष्य",
       "noClient": "कोई क्लाइंट चयनित नहीं",
-      "noClientBody": "उनके थेरेपी लक्ष्य देखने और अपडेट करने के लिए अपनी केसलोड से एक क्लाइंट चुनें."
+      "noClientBody": "उनके थेरेपी लक्ष्य देखने और अपडेट करने के लिए अपनी केसलोड से एक क्लाइंट चुनें.",
+      "areaUnrecorded": "क्षेत्र दर्ज नहीं है",
+      "trialsOf": "{total} में से {done} प्रयास",
+      "trialsDone": "{done} सत्रों में कार्य हुआ",
+      "progressLabel": "{title} पर प्रगति",
+      "progressNotMeasured": "प्रगति अभी मापी नहीं गई",
+      "progressRecordedNotQuantified": "दर्ज: {recorded}",
+      "progressStale": "अंतिम माप {days} दिन से अधिक पुराना — समीक्षा आवश्यक"
     },
     "home": {
       "allSessions": "सभी सत्र",
@@ -23409,7 +23419,8 @@
       "tryAgain": "फिर से प्रयास करें",
       "loadingHome": "आपका होम लोड हो रहा है",
       "today": "आज",
-      "showingLearner": "{name} का होम दिखाया जा रहा है"
+      "showingLearner": "{name} का होम दिखाया जा रहा है",
+      "notMeasured": "अमापित"
     },
     "freshness": {
       "live": "लाइव",
