@@ -17857,7 +17857,13 @@
         "tabHomework": "Tareas",
         "tabGradebook": "Calificaciones",
         "editProfile": "Editar perfil",
-        "pinWrong": "Mmm, eso no es correcto. Inténtalo de nuevo o pide ayuda a un adulto."
+        "pinWrong": "Mmm, eso no es correcto. Inténtalo de nuevo o pide ayuda a un adulto.",
+        "progressNotMeasured": "Progreso aún no medido",
+        "progressRecordedNotQuantified": "Registrado: {recorded}",
+        "progressStale": "Última medición hace más de {days} días: toca revisar",
+        "sessionsNoReview": "{done} de {total} sesiones · sin fecha de revisión registrada",
+        "sessionsNoTotal": "{done} sesiones trabajadas · próxima revisión {review}",
+        "sessionsNoTotalNoReview": "{done} sesiones trabajadas · sin fecha de revisión registrada"
       },
       "brainCloneWatch": {
         "confHigh": "Confianza alta",

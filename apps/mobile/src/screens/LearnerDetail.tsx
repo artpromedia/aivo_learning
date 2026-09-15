@@ -410,18 +410,57 @@ function Goals({ iep }: { iep?: IEP }) {
           ))}
         </View>
       </Card>
-      {goals.map((g) => (
+      {goals.map((g) => {
+        /*
+         * GL-F05 on the mobile twin. The therapist projection stopped sending
+         * `progressPct: 0`, `sessionsTotal: 0` and `nextReview: ""` for facts
+         * nobody recorded (see IEPGoal in lib/contracts/types.ts), and the web
+         * /therapist/goals page was taught to say so. THIS screen still
+         * interpolated the raw fields, so a caregiver reading their child's
+         * profile saw "null%", a bar drawn to `width: "null%"`, and
+         * "3 of null sessions · next review null".
+         *
+         * An unmeasured goal now renders no percentage and no bar at all, and
+         * names why. Same copy as the web page, so the two read alike.
+         */
+        const pct = g.progressPct;
+        const measured = pct !== null;
+        const unquantified =
+          g.measurement?.kind === "insufficient_evidence" ? g.measurement.recorded : null;
+        const staleAfterDays =
+          g.measurement?.kind === "stale" ? g.measurement.staleAfterDays : null;
+        // Four honest shapes rather than one template with holes in it.
+        const sessionsLine =
+          g.sessionsTotal !== null
+            ? g.nextReview !== null
+              ? t("sessionsNext", { done: g.sessionsDone, total: g.sessionsTotal, review: g.nextReview })
+              : t("sessionsNoReview", { done: g.sessionsDone, total: g.sessionsTotal })
+            : g.nextReview !== null
+              ? t("sessionsNoTotal", { done: g.sessionsDone, review: g.nextReview })
+              : t("sessionsNoTotalNoReview", { done: g.sessionsDone });
+        return (
         <Card key={g.id}>
           <Text style={s.goalTitle}>{g.title}</Text>
           <Text style={s.cardSub}>{g.description}</Text>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10, marginBottom: 6 }}>
-            <Text style={[s.pct, { color: barColor(g.progressPct) }]}>{g.progressPct}%</Text>
+            <Text style={measured ? [s.pct, { color: barColor(pct) }] : s.pctUnknown}>
+              {measured ? `${pct}%` : t("progressNotMeasured")}
+            </Text>
             <Text style={s.evid}>▦ {g.evidenceCount.sessions} · 📄 {g.evidenceCount.docs} · ▶ {g.evidenceCount.media}</Text>
           </View>
-          <Bar v={g.progressPct} />
-          <Text style={s.next}>{t("sessionsNext", { done: g.sessionsDone, total: g.sessionsTotal, review: g.nextReview })}</Text>
+          {measured ? <Bar v={pct} /> : null}
+          {!measured && unquantified ? (
+            // The clinician's own recorded words, shown rather than turned
+            // into a number they never wrote.
+            <Text style={s.next}>{t("progressRecordedNotQuantified", { recorded: unquantified })}</Text>
+          ) : null}
+          {staleAfterDays !== null ? (
+            <Text style={s.stale}>{t("progressStale", { days: staleAfterDays })}</Text>
+          ) : null}
+          <Text style={s.next}>{sessionsLine}</Text>
         </Card>
-      ))}
+        );
+      })}
     </View>
   );
 }
@@ -872,6 +911,9 @@ const s = StyleSheet.create({
   pct: { fontWeight: "800", fontSize: 14 },
   evid: { fontSize: 11.5, color: C.muted, fontWeight: "700" },
   next: { fontSize: 11.5, color: C.muted, marginTop: 7, fontWeight: "600" },
+  /** An unmeasured goal states the absence; it never borrows a bar colour. */
+  pctUnknown: { fontWeight: "700", fontSize: 12, color: C.muted },
+  stale: { fontSize: 11.5, color: C.warnInk, marginTop: 6, fontWeight: "700" },
   track: { height: 8, borderRadius: 999, backgroundColor: C.slateBorderSoft, overflow: "hidden" },
   fill: { height: 8, borderRadius: 999 },
   bigPct: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 34, color: C.ink },

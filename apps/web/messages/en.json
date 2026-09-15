@@ -18768,7 +18768,13 @@
         "tabHomework": "Homework",
         "tabGradebook": "Gradebook",
         "editProfile": "Edit profile",
-        "pinWrong": "Hmm, that's not right. Try again or ask a grown-up."
+        "pinWrong": "Hmm, that's not right. Try again or ask a grown-up.",
+        "progressNotMeasured": "Progress not measured yet",
+        "progressRecordedNotQuantified": "Recorded: {recorded}",
+        "progressStale": "Last measured over {days} days ago — due for review",
+        "sessionsNoReview": "{done} of {total} sessions · no review date recorded",
+        "sessionsNoTotal": "{done} sessions worked · next review {review}",
+        "sessionsNoTotalNoReview": "{done} sessions worked · no review date recorded"
       },
       "brainInsights": {
         "title": "Learning insights",

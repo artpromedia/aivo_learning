@@ -17857,7 +17857,13 @@
         "tabHomework": "숙제",
         "tabGradebook": "성적부",
         "editProfile": "프로필 수정",
-        "pinWrong": "음, 맞지 않아요. 다시 해 보거나 어른에게 도움을 요청하세요."
+        "pinWrong": "음, 맞지 않아요. 다시 해 보거나 어른에게 도움을 요청하세요.",
+        "progressNotMeasured": "아직 진행 상황이 측정되지 않았습니다",
+        "progressRecordedNotQuantified": "기록: {recorded}",
+        "progressStale": "마지막 측정 후 {days}일 이상 경과 — 검토가 필요합니다",
+        "sessionsNoReview": "{total}개 세션 중 {done}개 · 검토 날짜 미기록",
+        "sessionsNoTotal": "{done}개 세션 진행 · 다음 검토 {review}",
+        "sessionsNoTotalNoReview": "{done}개 세션 진행 · 검토 날짜 미기록"
       },
       "brainCloneWatch": {
         "confHigh": "높은 신뢰도",

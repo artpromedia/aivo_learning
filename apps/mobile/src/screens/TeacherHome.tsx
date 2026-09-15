@@ -45,7 +45,7 @@ export function TeacherHome() {
    * GL-F08: the real task feed. The grading-queue rung used to receive a
    * fabricated `0` because nothing produced it.
    */
-  const tasks = useData<api.RoleTaskFeed>(
+  const taskFeed = useData<api.RoleTaskFeed>(
     () => api.getRoleTasks("teacher"),
     [],
     unreadableFeed("teacher", "not loaded yet"),
@@ -110,7 +110,7 @@ export function TeacherHome() {
     const unread = (convos.data ?? []).filter((c) => c.unread > 0 && !c.archived);
     const iepCount = list.filter((st) => st.hasIep).length;
 
-    const feed = tasks.data ?? null;
+    const feed = taskFeed.data ?? null;
     const primaryKind = resolveTeacherPrimary({
       rosterError: students.status === "error",
       /**

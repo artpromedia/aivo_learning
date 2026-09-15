@@ -17857,7 +17857,13 @@
         "tabHomework": "Lição de casa",
         "tabGradebook": "Boletim",
         "editProfile": "Editar perfil",
-        "pinWrong": "Hmm, não está certo. Tente de novo ou peça ajuda a um adulto."
+        "pinWrong": "Hmm, não está certo. Tente de novo ou peça ajuda a um adulto.",
+        "progressNotMeasured": "Progresso ainda não medido",
+        "progressRecordedNotQuantified": "Registado: {recorded}",
+        "progressStale": "Última medição há mais de {days} dias — revisão pendente",
+        "sessionsNoReview": "{done} de {total} sessões · sem data de revisão registada",
+        "sessionsNoTotal": "{done} sessões trabalhadas · próxima revisão {review}",
+        "sessionsNoTotalNoReview": "{done} sessões trabalhadas · sem data de revisão registada"
       },
       "brainCloneWatch": {
         "confHigh": "Confiança alta",

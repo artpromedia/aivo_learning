@@ -10,6 +10,15 @@ import { render, screen, waitFor } from "@testing-library/react-native";
  *     about WHICH component rendered, not LearnerHome's own internals —
  *     those are covered by learner-home-w1.test.tsx);
  *   · servable (live/partial/degraded WITH items) → the Today plan screen.
+ *
+ * GL-F11 (design pack D02) added a SECOND axis, checked before the envelope:
+ * the learner's support presentation. A pre-symbolic learner gets LearnerHome
+ * (one picture-first cause-and-effect action) however servable their plan is,
+ * and so does a learner whose mode has not resolved yet — a read that has not
+ * landed is not evidence that a learner needs less support. The envelope tests
+ * below therefore declare a KNOWN, text-capable profile, so each one still
+ * proves exactly what it did before; the presentation axis is pinned
+ * separately in its own block.
  */
 
 let mockEnvelope: unknown = null;
@@ -28,6 +37,34 @@ jest.mock("@mobile/screens/LearnerHome", () => {
 jest.mock("@mobile/AppContext", () => ({
   useApp: () => ({ role: "learner", navigate: jest.fn() }),
 }));
+
+/**
+ * The learner's presentation, which the gate reads to decide composition.
+ * `safe_unknown` is what the real hook returns with no profile resolved, so
+ * that is the DEFAULT here too — a test must opt in to a known profile, the
+ * same way the product must.
+ */
+let mockProfile: { presentationMode: string; hitTarget: number; motionBudget: number } = {
+  presentationMode: "safe_unknown",
+  hitTarget: 72,
+  motionBudget: 0,
+};
+
+jest.mock("@mobile/learnerProfile", () => ({
+  useLearnerProfile: () => ({
+    presentationMode: mockProfile.presentationMode,
+    a11y: { hitTarget: mockProfile.hitTarget, motionBudget: mockProfile.motionBudget },
+  }),
+}));
+
+/** A learner who reads text: the envelope tests are about the envelope. */
+const textCapable = () => {
+  mockProfile = { presentationMode: "standard", hitTarget: 48, motionBudget: 3 };
+};
+
+beforeEach(() => {
+  textCapable();
+});
 
 import { TodayGate } from "@mobile/components/today/TodayGate";
 
@@ -91,4 +128,54 @@ test("a degraded envelope with items is still servable (honest fallback banner, 
   mockEnvelope = { state: "degraded", data: planVM([planItem()]), reason: "fallback-policy" };
   render(<TodayGate />);
   await waitFor(() => expect(screen.getByTestId("today-plan-root")).toBeTruthy(), WAIT);
+});
+
+// ── GL-F11: the presentation axis ────────────────────────────────────────────
+
+test("REGRESSION: a pre-symbolic learner gets LearnerHome even with a servable plan", () => {
+  // The pre-fix gate consulted nothing about support needs, so this learner
+  // was handed the same text-forward card list as everyone else.
+  mockProfile = { presentationMode: "pre_symbolic", hitTarget: 96, motionBudget: 0 };
+  mockEnvelope = { state: "live", data: planVM([planItem()]), asOf: "2026-08-27T00:00:00Z" };
+  render(<TodayGate />);
+  expect(screen.getByTestId("stub-learner-home")).toBeTruthy();
+  expect(screen.queryByTestId("today-plan-root")).toBeNull();
+});
+
+test("REGRESSION: an UNRESOLVED presentation gets LearnerHome, not the card list", async () => {
+  // safe_unknown is the honest floor: a presentation read that has not landed
+  // is not evidence that a learner needs less support. It must not resolve to
+  // the least-supported composition while the read is outstanding.
+  mockProfile = { presentationMode: "safe_unknown", hitTarget: 72, motionBudget: 0 };
+  mockEnvelope = { state: "live", data: planVM([planItem()]), asOf: "2026-08-27T00:00:00Z" };
+  render(<TodayGate />);
+  expect(screen.getByTestId("stub-learner-home")).toBeTruthy();
+  // And it stays that way — not a flash of home followed by the plan.
+  await new Promise((r) => setTimeout(r, 50));
+  expect(screen.queryByTestId("today-plan-root")).toBeNull();
+});
+
+test("an unresolved presentation does not even wait on the plan read", () => {
+  // Composition is decided first, so a learner who is not shown the card list
+  // never sits behind the plan request.
+  mockProfile = { presentationMode: "safe_unknown", hitTarget: 72, motionBudget: 0 };
+  mockEnvelope = new Promise(() => {}); // never resolves
+  render(<TodayGate />);
+  expect(screen.getByTestId("stub-learner-home")).toBeTruthy();
+  expect(screen.queryByTestId("today-skeleton", { includeHiddenElements: true })).toBeNull();
+});
+
+test("REGRESSION: the plan CTA uses the learner's OWN hit target, not a fixed 44/48", async () => {
+  // The cards hardcoded TARGET.min while tierTheme has carried the 48→96px
+  // table all along, so a learner who needs a 96px target got 48px on the
+  // surface that is meant to be their day.
+  mockProfile = { presentationMode: "low_verbal", hitTarget: 96, motionBudget: 0 };
+  mockEnvelope = { state: "live", data: planVM([planItem()]), asOf: "2026-08-27T00:00:00Z" };
+  render(<TodayGate />);
+  await waitFor(() => expect(screen.getByTestId("today-plan-root")).toBeTruthy(), WAIT);
+  const cta = screen.getByTestId("plan-cta-build");
+  const flat = [cta.props.style, ...(cta.findAll?.(() => true) ?? []).map((n: any) => n.props?.style)]
+    .flat(Infinity)
+    .filter(Boolean) as Array<{ minHeight?: number }>;
+  expect(flat.some((style) => style?.minHeight === 96)).toBe(true);
 });
