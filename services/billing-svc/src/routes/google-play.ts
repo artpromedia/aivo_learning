@@ -56,6 +56,8 @@ import {
   type SubscriptionLifecycleStatus,
 } from "@aivo/billing-entitlements";
 import { createLogger } from "@aivo/observability";
+import { claimEvent, markApplied, markFailed } from "../lib/provider-inbox.js";
+import { GOOGLE_INBOX } from "../lib/provider-inbox-rails.js";
 import {
   GoogleNotConfiguredError,
   GooglePurchaseInvalidError,
@@ -1073,14 +1075,21 @@ export function registerGooglePlayRoutes(
     const verifier = await resolveVerifier(reply);
     if (!verifier) return; // 503 — Pub/Sub retries with backoff
 
-    // Replay protection: the unique insert is the dedup signal (exactly the
-    // stripe_webhook_events / apple_notification_events pattern).
-    const inserted = await db
-      .insert(googlePlayNotificationEvents)
-      .values({
+    // GL-F04: durable inbox CLAIM, not a bare dedup insert. The pre-fix code
+    // acknowledged every redelivery whose Pub/Sub messageId already existed —
+    // including one whose handler had failed and one whose process died right
+    // after the insert — so a failed RTDN was acknowledged forever and never
+    // retried, drifting Play entitlements away from Google's state.
+    let claim;
+    try {
+      claim = await claimEvent(db, GOOGLE_INBOX, messageId, {
         messageId,
         notificationType: typeName,
         subscriptionId: subNotif?.subscriptionId ?? null,
+        // The purchase token is what makes replay possible WITHOUT storing
+        // the pushed payload: the replay job re-queries
+        // purchases.subscriptionsv2.get from it, so Google stays the
+        // authority on its own state.
         purchaseToken: subNotif?.purchaseToken ?? voided?.purchaseToken ?? null,
         version: typeof notification?.version === "string" ? notification.version : null,
         publishedAt:
@@ -1088,12 +1097,32 @@ export function registerGooglePlayRoutes(
             ? googleTimeToDate(body.message.publishTime)
             : null,
         eventTime,
-      })
-      .onConflictDoNothing({ target: googlePlayNotificationEvents.messageId })
-      .returning({ messageId: googlePlayNotificationEvents.messageId });
-    if (inserted.length === 0) {
+      });
+    } catch (err: any) {
+      log.error("google rtdn inbox claim failed", {
+        messageId,
+        err: err?.message ?? String(err),
+      });
+      return reply.code(503).send({ error: "Notification inbox unavailable — retry" });
+    }
+
+    if (claim.decision === "already_applied") {
       googleRtdnReceived.increment(1, { type: typeName, outcome: "duplicate" });
       return { received: true, type: typeName, duplicate: true };
+    }
+    if (claim.decision === "in_progress") {
+      googleRtdnReceived.increment(1, { type: typeName, outcome: "duplicate" });
+      return reply
+        .code(409)
+        .send({ error: "Notification is being processed by another worker — retry" });
+    }
+    if (claim.decision === "dead_letter") {
+      log.error("google rtdn is dead-lettered — operator action required", {
+        messageId,
+        type: typeName,
+        attempts: claim.attempt,
+      });
+      return { received: true, type: typeName, deadLettered: true };
     }
 
     try {
@@ -1104,25 +1133,37 @@ export function registerGooglePlayRoutes(
         eventTime,
       });
       googleRtdnReceived.increment(1, { type: typeName, outcome });
-      await db
-        .update(googlePlayNotificationEvents)
-        .set({ processedAt: new Date() })
-        .where(eq(googlePlayNotificationEvents.messageId, messageId));
+      const recorded = await markApplied(db, GOOGLE_INBOX, messageId, claim.leaseOwner);
+      if (!recorded) {
+        log.warn("google rtdn applied but the inbox lease had been reassigned", {
+          messageId,
+          type: typeName,
+        });
+      }
       return { received: true, type: typeName, outcome };
     } catch (err: any) {
       googleRtdnReceived.increment(1, { type: typeName, outcome: "error" });
       log.error("google rtdn handler failed", {
         messageId,
         type: typeName,
+        attempt: claim.attempt,
         err: err?.message ?? String(err),
       });
-      await db
-        .update(googlePlayNotificationEvents)
-        .set({ error: err?.message ?? String(err) })
-        .where(eq(googlePlayNotificationEvents.messageId, messageId));
-      // 5xx → Pub/Sub redelivers; the dedup row is stamped with the error
-      // so reconciliation can find stuck notifications.
-      return reply.code(500).send({ error: "Notification handler failed" });
+      const failure = await markFailed(
+        db,
+        GOOGLE_INBOX,
+        messageId,
+        claim.leaseOwner,
+        err,
+        claim.attempt,
+      );
+      // 5xx → Pub/Sub redelivers, AND the row is now `retryable`, so the
+      // replay job recovers it even if Pub/Sub exhausts its retries first.
+      return reply.code(500).send({
+        error: "Notification handler failed",
+        inbox: failure.status,
+        attempt: failure.attempt,
+      });
     }
   });
 

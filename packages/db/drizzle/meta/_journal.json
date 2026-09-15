@@ -1856,6 +1856,13 @@
       "when": 1788000200030,
       "tag": "0264_dual_model_routing_ledger",
       "breakpoints": true
+    },
+    {
+      "idx": 265,
+      "version": "7",
+      "when": 1788000200031,
+      "tag": "0265_provider_event_inbox",
+      "breakpoints": true
     }
   ]
 }

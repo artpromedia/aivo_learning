@@ -64,19 +64,48 @@ import {
   enqueuePaymentMethodAdded,
 } from "../lib/subscription-emails.js";
 import { stripeWebhookSchema } from "./schemas.js";
+import { claimEvent, markApplied, markFailed } from "../lib/provider-inbox.js";
+import { STRIPE_INBOX } from "../lib/provider-inbox-rails.js";
 
 /**
  * Stripe webhook receiver.
  *
  * Pipeline:
  *   1. Verify signature with the official SDK (constructEvent).
- *   2. Insert into `stripe_webhook_events` for idempotency. Conflict on
- *      the event id is the dedup signal; we acknowledge without re-work.
+ *   2. CLAIM the event in the durable inbox (`stripe_webhook_events`) — see
+ *      lib/provider-inbox.ts. The claim is a state decision, not a bare
+ *      insert: a redelivery of an event that has already been APPLIED is a
+ *      no-op, one that FAILED earlier is retried, and one whose worker died
+ *      mid-flight is stolen once its lease expires.
  *   3. Dispatch by event type to a focused handler.
- *   4. Mark `processed_at` (or `error`) on the event row so the daily
- *      reconciliation job can find stuck events.
+ *   4. markApplied / markFailed, so a failure leaves a row that is eligible
+ *      for replay instead of an acknowledged-and-forgotten error stamp.
+ *
+ * GL-F04: the pre-fix pipeline inserted the id, dispatched, then stamped
+ * `processed_at` or `error` — and acknowledged every redelivery as a
+ * "duplicate" WITHOUT consulting `processed_at`. An event whose dispatch had
+ * failed, or whose process died after the insert, was therefore acknowledged
+ * forever and never retried, silently drifting paid access, seats, renewals
+ * and refunds away from Stripe's state. It also processed the event even when
+ * the idempotency insert itself failed, relying on each downstream handler to
+ * tolerate replay rather than on a durable guarantee.
  */
-export function registerWebhookRoutes(app: FastifyInstance, db: any) {
+export interface WebhookRouteDeps {
+  /**
+   * Event dispatcher seam, mirroring the `verifierFactory` option the Apple
+   * and Google routes already take. Lets a test drive the INBOX decisions
+   * (claim / duplicate / lease / failure) without re-testing every domain
+   * handler, while signature verification stays real.
+   */
+  dispatch?: typeof dispatchStripeEvent;
+}
+
+export function registerWebhookRoutes(
+  app: FastifyInstance,
+  db: any,
+  deps: WebhookRouteDeps = {},
+) {
+  const dispatch = deps.dispatch ?? dispatchStripeEvent;
   app.post(
     "/api/billing/webhooks/stripe",
     {
@@ -115,32 +144,59 @@ export function registerWebhookRoutes(app: FastifyInstance, db: any) {
 
       webhookEventsReceived.increment(1, { type: event.type });
 
+      let claim;
       try {
-        const inserted = await db
-          .insert(stripeWebhookEvents)
-          .values({ id: event.id, type: event.type })
-          .onConflictDoNothing({ target: stripeWebhookEvents.id })
-          .returning({ id: stripeWebhookEvents.id });
-        if (inserted.length === 0) {
-          webhookEventsDuplicate.increment(1, { type: event.type });
-          return { received: true, type: event.type, duplicate: true };
-        }
+        claim = await claimEvent(db, STRIPE_INBOX, event.id, {
+          id: event.id,
+          type: event.type,
+        });
       } catch (err) {
         app.log.error(
           { err: String(err), eventId: event.id },
-          "Failed to record webhook idempotency row",
+          "Failed to claim webhook inbox row",
         );
-        // Fall through and try to process — better to double-process and
-        // rely on per-handler idempotency than to drop the event.
+        // The pre-fix code fell through and processed anyway here, trusting
+        // every downstream handler to tolerate replay. Without a durable
+        // claim there is no such guarantee, so ask Stripe to redeliver
+        // instead of applying an unrecorded effect.
+        return reply.code(503).send({ error: "Webhook inbox unavailable — retry" });
+      }
+
+      if (claim.decision === "already_applied") {
+        webhookEventsDuplicate.increment(1, { type: event.type });
+        return { received: true, type: event.type, duplicate: true };
+      }
+      if (claim.decision === "in_progress") {
+        // Another worker holds a LIVE lease. 409, never 200: acknowledging
+        // here is exactly how the old code lost events.
+        webhookEventsDuplicate.increment(1, { type: event.type });
+        return reply
+          .code(409)
+          .send({ error: "Event is being processed by another worker — retry" });
+      }
+      if (claim.decision === "dead_letter") {
+        // Redelivery cannot fix this and hammering the endpoint helps
+        // nobody; the row is visible to operators via the inbox report.
+        app.log.error(
+          { eventId: event.id, eventType: event.type, attempts: claim.attempt },
+          "Stripe event is dead-lettered — operator action required",
+        );
+        return { received: true, type: event.type, deadLettered: true };
       }
 
       try {
-        await dispatchStripeEvent(db, event, app.log);
+        await dispatch(db, event, app.log);
         webhookEventsProcessed.increment(1, { type: event.type, outcome: "ok" });
-        await db
-          .update(stripeWebhookEvents)
-          .set({ processedAt: new Date() })
-          .where(eq(stripeWebhookEvents.id, event.id));
+        const recorded = await markApplied(db, STRIPE_INBOX, event.id, claim.leaseOwner);
+        if (!recorded) {
+          // The lease was stolen mid-flight: another worker has taken over.
+          // The effect landed and is idempotent, but say so rather than
+          // reporting a clean apply we cannot vouch for.
+          app.log.warn(
+            { eventId: event.id, eventType: event.type },
+            "Stripe event applied but the inbox lease had been reassigned",
+          );
+        }
       } catch (err: any) {
         webhookEventsProcessed.increment(1, { type: event.type, outcome: "error" });
         app.log.error(
@@ -148,14 +204,26 @@ export function registerWebhookRoutes(app: FastifyInstance, db: any) {
             err: err?.message ?? String(err),
             eventType: event.type,
             eventId: event.id,
+            attempt: claim.attempt,
           },
           "Webhook handler failed",
         );
-        await db
-          .update(stripeWebhookEvents)
-          .set({ error: err?.message ?? String(err) })
-          .where(eq(stripeWebhookEvents.id, event.id));
-        return reply.code(500).send({ error: "Webhook handler failed" });
+        const outcome = await markFailed(
+          db,
+          STRIPE_INBOX,
+          event.id,
+          claim.leaseOwner,
+          err,
+          claim.attempt,
+        );
+        // 500 → Stripe redelivers, and the row is now `retryable` (or
+        // dead-lettered), so the replay job picks it up even if Stripe
+        // gives up first.
+        return reply.code(500).send({
+          error: "Webhook handler failed",
+          inbox: outcome.status,
+          attempt: outcome.attempt,
+        });
       }
 
       return { received: true, type: event.type };

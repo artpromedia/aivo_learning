@@ -1081,7 +1081,14 @@ export const stripeWebhookSchema = {
       },
     },
     400: errorResponse,
+    // GL-F04 inbox semantics: 409 when another worker holds a LIVE lease on
+    // this event (Stripe should redeliver, not be told "received"), and 503
+    // when the inbox itself is unavailable so no unrecorded effect is
+    // applied. Both are deliberate "come back" answers rather than a 200
+    // that loses the event.
+    409: errorResponse,
     500: errorResponse,
+    503: errorResponse,
   },
 } as const;
 

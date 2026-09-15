@@ -158,10 +158,26 @@ export function makeDb(): FakeDb {
           return {
             where(cond: any) {
               const pred = predicateFor(t, cond);
-              for (const r of rowsFor(t)) {
-                if (pred(r)) Object.assign(r, v);
-              }
-              return Promise.resolve(undefined);
+              const apply = () => {
+                const hit = rowsFor(t).filter(pred);
+                for (const r of hit) Object.assign(r, v);
+                return hit;
+              };
+              // `.returning()` matters for guarded writes: the provider-event
+              // inbox uses the returned row count to tell "my lease still
+              // holds" from "another worker took over" (GL-F04). A chain
+              // that only resolved to undefined made that indistinguishable.
+              const chain: any = {
+                returning() {
+                  const hit = apply();
+                  return Promise.resolve(hit.map((r) => ({ ...r })));
+                },
+                then(res: any, rej: any) {
+                  apply();
+                  return Promise.resolve(undefined).then(res, rej);
+                },
+              };
+              return chain;
             },
           };
         },

@@ -68,6 +68,8 @@ import {
 } from "../lib/focus-addons.js";
 import { reconcileLearnerAssignment, loadLearnerRow } from "../lib/learner-assignments.js";
 import { emitBillingAudit } from "../lib/audit.js";
+import { claimEvent, markApplied, markFailed } from "../lib/provider-inbox.js";
+import { APPLE_INBOX } from "../lib/provider-inbox-rails.js";
 import {
   appleVerifications,
   appleNotificationsReceived,
@@ -939,46 +941,87 @@ export function registerAppleIapRoutes(
       return reply.code(422).send({ error: "Verified payload missing notificationUUID" });
     }
 
-    // Replay protection: the unique insert is the dedup signal (exactly the
-    // stripe_webhook_events pattern). A redelivery is acknowledged with 200
-    // and NEVER re-applied.
-    const inserted = await db
-      .insert(appleNotificationEvents)
-      .values({
+    // GL-F04: durable inbox CLAIM, not a bare dedup insert. The pre-fix code
+    // acknowledged every redelivery whose notificationUUID already existed —
+    // including one whose handler had failed and one whose process died right
+    // after the insert — so a failed Apple notification was acknowledged
+    // forever and never retried.
+    let claim;
+    try {
+      claim = await claimEvent(db, APPLE_INBOX, notificationUUID, {
         notificationUUID,
         notificationType,
         subtype,
         signedDate: appleMsToDate(payload.signedDate),
-      })
-      .onConflictDoNothing({ target: appleNotificationEvents.notificationUUID })
-      .returning({ notificationUUID: appleNotificationEvents.notificationUUID });
-    if (inserted.length === 0) {
+      });
+    } catch (err: any) {
+      log.error("apple notification inbox claim failed", {
+        notificationUUID,
+        err: err?.message ?? String(err),
+      });
+      // No durable claim → no guarantee. Ask Apple to redeliver rather than
+      // apply an unrecorded effect.
+      return reply.code(503).send({ error: "Notification inbox unavailable — retry" });
+    }
+
+    if (claim.decision === "already_applied") {
       appleNotificationsReceived.increment(1, { type: notificationType, outcome: "duplicate" });
       return { received: true, type: notificationType, duplicate: true };
+    }
+    if (claim.decision === "in_progress") {
+      appleNotificationsReceived.increment(1, { type: notificationType, outcome: "duplicate" });
+      return reply
+        .code(409)
+        .send({ error: "Notification is being processed by another worker — retry" });
+    }
+    if (claim.decision === "dead_letter") {
+      log.error("apple notification is dead-lettered — operator action required", {
+        notificationUUID,
+        notificationType,
+        attempts: claim.attempt,
+      });
+      return { received: true, type: notificationType, deadLettered: true };
     }
 
     try {
       const outcome = await handleAppleNotification(db, verifier, payload);
       appleNotificationsReceived.increment(1, { type: notificationType, outcome });
-      await db
-        .update(appleNotificationEvents)
-        .set({ processedAt: new Date() })
-        .where(eq(appleNotificationEvents.notificationUUID, notificationUUID));
+      const recorded = await markApplied(
+        db,
+        APPLE_INBOX,
+        notificationUUID,
+        claim.leaseOwner,
+      );
+      if (!recorded) {
+        log.warn("apple notification applied but the inbox lease had been reassigned", {
+          notificationUUID,
+          notificationType,
+        });
+      }
       return { received: true, type: notificationType, outcome };
     } catch (err: any) {
       appleNotificationsReceived.increment(1, { type: notificationType, outcome: "error" });
       log.error("apple notification handler failed", {
         notificationUUID,
         notificationType,
+        attempt: claim.attempt,
         err: err?.message ?? String(err),
       });
-      await db
-        .update(appleNotificationEvents)
-        .set({ error: err?.message ?? String(err) })
-        .where(eq(appleNotificationEvents.notificationUUID, notificationUUID));
-      // 5xx → Apple redelivers; the dedup row is stamped with the error so
-      // reconciliation can find stuck notifications.
-      return reply.code(500).send({ error: "Notification handler failed" });
+      const failure = await markFailed(
+        db,
+        APPLE_INBOX,
+        notificationUUID,
+        claim.leaseOwner,
+        err,
+        claim.attempt,
+      );
+      // 5xx → Apple redelivers, AND the row is now `retryable`, so the
+      // replay job recovers it even if Apple stops retrying first.
+      return reply.code(500).send({
+        error: "Notification handler failed",
+        inbox: failure.status,
+        attempt: failure.attempt,
+      });
     }
   });
 
