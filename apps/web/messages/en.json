@@ -7035,7 +7035,8 @@
       "empty": "No mastery data yet",
       "emptyBody": "As your students work with AIVO tutors, their skill mastery will appear here.",
       "skillsTitle": "Skills",
-      "noSkills": "No skills assessed yet for this student."
+      "noSkills": "No skills assessed yet for this student.",
+      "noObservations": "No mastery observations yet"
     },
     "schoolBadge": "SCHOOL · Lincoln Elementary",
     "districtFunded": "District-funded",
@@ -7609,6 +7610,23 @@
         "notYet": "No draft yet",
         "onApproval": "On approval"
       }
+    },
+    "mastery": {
+      "pct": "{pct}%",
+      "insufficientEvidence": "Insufficient evidence",
+      "observations": "{count} observations",
+      "staleAge": "· stale — {days} days old",
+      "staleUnknownAge": "· out of date",
+      "noBar": "No mastery observations yet",
+      "measuredDifficulty": "Measured difficulty",
+      "needsFirstEvidence": "Needs a first assessment"
+    },
+    "reportPdf": {
+      "masteryOverall": "Overall mastery: {pct}%",
+      "masteryUnmeasured": "Overall mastery: not yet measured",
+      "masteryObservations": "{count} observations",
+      "masteryStale": "last measured {days} days ago",
+      "goalProgressUnrecorded": "no progress recorded"
     }
   },
   "therapist": {
@@ -7630,7 +7648,8 @@
     "mixedBody": "Some clients are district-funded, others are private (parent-invited). Billing shows only for private clients.",
     "provisioning": {
       "district": "District",
-      "parent": "Parent"
+      "parent": "Parent",
+      "both": "District & parent"
     },
     "home": {
       "greeting": "Good morning, {name}",
@@ -19555,7 +19574,9 @@
         "skillsCount": "{count} skills",
         "overallSummary": "{band} · {pct}% overall",
         "noSkills": "No skills assessed yet for this student.",
-        "close": "Close"
+        "close": "Close",
+        "noObservations": "No mastery observations yet",
+        "insufficientEvidence": "Insufficient evidence"
       },
       "gradebook": {
         "subjectMath": "Math",
@@ -20168,7 +20189,9 @@
         "masteryAdvanced": "Advanced",
         "progressNotMeasured": "Not measured",
         "sessionsWorked": "{done} sessions worked",
-        "sessionsWorkedReview": "{done} sessions worked · review {date}"
+        "sessionsWorkedReview": "{done} sessions worked · review {date}",
+        "insufficientEvidence": "No evidence",
+        "masteryStale": "{pct}% · stale"
       },
       "brainClone": {
         "mainBrain": "AIVO Main Brain",

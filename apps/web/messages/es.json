@@ -6736,7 +6736,8 @@
       "noSkills": "Aún no se han evaluado habilidades para este estudiante.",
       "skillsTitle": "Habilidades",
       "subtitle": "Dominio de habilidades en toda tu clase, codificado por color según la banda de progreso.",
-      "title": "Libro de calificaciones"
+      "title": "Libro de calificaciones",
+      "noObservations": "Aún no hay observaciones de dominio"
     },
     "home": {
       "allStudents": "Todos los estudiantes",
@@ -7267,6 +7268,23 @@
         "notYet": "Sin borrador aún",
         "onApproval": "Al aprobarse"
       }
+    },
+    "mastery": {
+      "pct": "{pct} %",
+      "insufficientEvidence": "Evidencia insuficiente",
+      "observations": "{count} observaciones",
+      "staleAge": "· desactualizado — hace {days} días",
+      "staleUnknownAge": "· desactualizado",
+      "noBar": "Aún no hay observaciones de dominio",
+      "measuredDifficulty": "Dificultad medida",
+      "needsFirstEvidence": "Necesita una primera evaluación"
+    },
+    "reportPdf": {
+      "masteryOverall": "Dominio general: {pct} %",
+      "masteryUnmeasured": "Dominio general: aún sin medir",
+      "masteryObservations": "{count} observaciones",
+      "masteryStale": "última medición hace {days} días",
+      "goalProgressUnrecorded": "sin progreso registrado"
     }
   },
   "marketing": {
@@ -18604,7 +18622,9 @@
         "skillsCount": "{count} habilidades",
         "overallSummary": "{band} · {pct}% en total",
         "noSkills": "Aún no se han evaluado habilidades para este estudiante.",
-        "close": "Cerrar"
+        "close": "Cerrar",
+        "noObservations": "Aún no hay observaciones de dominio",
+        "insufficientEvidence": "Evidencia insuficiente"
       },
       "gradebook": {
         "subjectMath": "Matemáticas",
@@ -19303,7 +19323,9 @@
         "masteryAdvanced": "Avanzado",
         "progressNotMeasured": "Sin medir",
         "sessionsWorked": "{done} sesiones trabajadas",
-        "sessionsWorkedReview": "{done} sesiones trabajadas · revisión {date}"
+        "sessionsWorkedReview": "{done} sesiones trabajadas · revisión {date}",
+        "insufficientEvidence": "Sin evidencia",
+        "masteryStale": "{pct} % · desactualizado"
       },
       "brainClone": {
         "mainBrain": "Cerebro principal de AIVO",
@@ -22218,7 +22240,8 @@
     },
     "provisioning": {
       "district": "Distrito",
-      "parent": "Padre/madre"
+      "parent": "Padre/madre",
+      "both": "Distrito y familia"
     },
     "reports": {
       "empty": "Aún no hay informes",

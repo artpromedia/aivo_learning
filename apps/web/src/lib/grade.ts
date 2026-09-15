@@ -21,8 +21,15 @@ export function masteryBand(pct: number): "Advanced" | "On grade" | "Building" |
 }
 
 /** Rounded mean of a set of 0–100 values (0 when empty). */
-export function classAverage(values: number[]): number {
-  if (!values.length) return 0;
+/**
+ * Average of the values present, or null when there are none.
+ *
+ * GL-F09: this returned **0** for an empty list, so a class where nothing had
+ * been measured yet displayed a confident "0%" class average in red. An
+ * average over no observations is unknown, not zero. Callers render "—".
+ */
+export function classAverage(values: readonly number[]): number | null {
+  if (!values.length) return null;
   return Math.round(values.reduce((a, b) => a + b, 0) / values.length);
 }
 

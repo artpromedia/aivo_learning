@@ -13,10 +13,17 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { TeacherStateRegion } from "@/components/states/TeacherStateRegion";
+import { MasteryChip } from "@/components/teacher/MasteryChip";
 
-function Cell({ pct }: { pct: number | undefined }) {
+function Cell({ pct }: { pct: number | null | undefined }) {
   if (pct == null) return <span className="text-[13px] text-muted-faint">—</span>;
   return <span className="text-[13.5px] font-extrabold" style={{ color: masteryColor(pct) }}>{pct}%</span>;
+}
+
+/** A class-level average, or "—" when nothing in the column is measured. */
+function AvgCell({ pct }: { pct: number | null }) {
+  if (pct === null) return <span className="text-muted-faint">—</span>;
+  return <span style={{ color: masteryColor(pct) }}>{pct}%</span>;
 }
 
 export default function TeacherGradebookPage() {
@@ -32,7 +39,11 @@ export default function TeacherGradebookPage() {
   // Per-subject class averages (only learners with a value for that subject).
   const subjectClassAvg = (subject: string) =>
     classAverage(learners.map((l) => l.subjectAvgs[subject]).filter((v): v is number => v != null));
-  const overallClassAvg = classAverage(learners.map((l) => l.avgMastery));
+  // Only learners with a real average contribute; an unmeasured learner is
+  // excluded, not counted as 0 (which used to pull the class figure down).
+  const overallClassAvg = classAverage(
+    learners.map((l) => l.avgMastery).filter((v): v is number => v != null),
+  );
 
   // grid columns: Student | <subjects...> | Average
   const cols = `minmax(0,1.6fr) ${subjects.map(() => "1fr").join(" ")} 0.9fr`;
@@ -74,14 +85,25 @@ export default function TeacherGradebookPage() {
                     {l.hasIep && <span className="shrink-0 rounded-pill bg-primary/10 px-2 py-0.5 text-[10px] font-extrabold text-primary-dark">IEP</span>}
                   </span>
                   {subjects.map((s) => <span key={s}><Cell pct={l.subjectAvgs[s]} /></span>)}
-                  <span className="text-[13.5px] font-extrabold" style={{ color: masteryColor(l.avgMastery) }}>{l.avgMastery}%</span>
+                  <MasteryChip
+                    mastery={
+                      l.masteryStatus
+                        ? {
+                            status: l.masteryStatus,
+                            value: l.avgMastery,
+                            observationCount: l.observationCount ?? 0,
+                          }
+                        : undefined
+                    }
+                    pct={l.avgMastery}
+                  />
                 </button>
               ))}
               {/* class average footer */}
               <div className="grid items-center gap-2.5 border-t border-default bg-surface/50 px-5 py-3 text-[12.5px] font-extrabold text-muted-strong" style={{ gridTemplateColumns: cols }}>
                 <span>{t("classAverage")}</span>
-                {subjects.map((s) => <span key={s} style={{ color: masteryColor(subjectClassAvg(s)) }}>{subjectClassAvg(s)}%</span>)}
-                <span style={{ color: masteryColor(overallClassAvg) }}>{overallClassAvg}%</span>
+                {subjects.map((s) => <span key={s}><AvgCell pct={subjectClassAvg(s)} /></span>)}
+                <span><AvgCell pct={overallClassAvg} /></span>
               </div>
             </div>
           </div>
@@ -92,7 +114,13 @@ export default function TeacherGradebookPage() {
         open={selected !== null}
         onClose={() => setSelected(null)}
         title={selected?.name}
-        description={selected ? `${masteryBand(selected.avgMastery)} · ${selected.avgMastery}% overall` : undefined}
+        description={
+          selected
+            ? selected.avgMastery === null
+              ? t("noObservations")
+              : `${masteryBand(selected.avgMastery)} · ${selected.avgMastery}% overall`
+            : undefined
+        }
       >
         {selected && (
           selected.entries.length === 0 ? (
@@ -108,7 +136,7 @@ export default function TeacherGradebookPage() {
                       <div className="text-xs text-muted">{e.subject}{e.lastAssessedAt ? ` · ${formatDate(e.lastAssessedAt)}` : ""}</div>
                     </div>
                     <span className="shrink-0 text-[12px] font-bold text-muted-strong" title={`trend: ${e.trend}`}>{trendArrow(e.trend)}</span>
-                    <span className="shrink-0 text-[13.5px] font-extrabold" style={{ color: masteryColor(e.mastery) }}>{e.mastery}%</span>
+                    <span className="shrink-0 text-[13.5px] font-extrabold"><Cell pct={e.mastery} /></span>
                   </div>
                 ))}
               </div>

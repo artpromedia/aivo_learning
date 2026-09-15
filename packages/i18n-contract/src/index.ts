@@ -780,6 +780,12 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "{count}",
   "{name}",
   "{type}",
+  // GL-F09 mastery chip. "{pct}%" is an ICU-only template: the percent form
+  // genuinely differs by locale (fr "{pct} %", ar "‏{pct}٪"), and for pt/hi/
+  // ja/ko/zh the correct rendering is byte-identical to English.
+  // "{count} observations" is a French homograph — the noun is the same word.
+  "{pct}%",
+  "{count} observations",
   "{grade}",
   "{from}",
   "{to}",

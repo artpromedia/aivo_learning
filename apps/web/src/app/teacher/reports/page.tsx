@@ -19,6 +19,7 @@ const KPI_COLOR = ["text-teal-600", "text-primary", "text-sky-500", "text-amber-
 export default function TeacherReportsPage() {
   const t = useTranslations("teacher.reports");
   const tc = useTranslations("common");
+  const tr = useTranslations("teacher.reportPdf");
   const { toast } = useToast();
   const kpis = useResult(() => api.getTeacherReportKpis(), []);
   const reports = useResult(() => api.listTeacherReports(), []);
@@ -67,14 +68,35 @@ export default function TeacherReportsPage() {
                       return;
                     }
                     const d = res.data;
+                    // GL-F09: this document is printed and filed about a
+                    // child. An unmeasured learner must not read "Overall
+                    // mastery: 0%" (or "null%") — the line states what the
+                    // figure rests on, or that nothing has been measured.
+                    const masteryLine = () => {
+                      if (d.masteryPct === null) return tr("masteryUnmeasured");
+                      const obs = d.mastery?.observationCount;
+                      const base = tr("masteryOverall", { pct: d.masteryPct });
+                      const suffix = obs ? ` (${tr("masteryObservations", { count: obs })})` : "";
+                      const stale =
+                        d.mastery?.status === "stale" && d.mastery.ageDays != null
+                          ? ` — ${tr("masteryStale", { days: d.mastery.ageDays })}`
+                          : "";
+                      return `${base}${suffix}${stale}`;
+                    };
                     const lines = [
                       `Student: ${d.learnerName}`,
                       d.gradeLevel ? `Grade: ${d.gradeLevel}` : "",
-                      `Overall mastery: ${d.masteryPct}%`,
+                      masteryLine(),
                       `Generated: ${formatDate(d.generatedAt)}`,
                       "",
                       d.goals.length > 0 ? "IEP goals:" : "No IEP goals on file.",
-                      ...d.goals.map((g) => `- [${g.domain}] ${g.goal} - ${g.progress}% (${g.status})`),
+                      // An unrecorded goal progress is unknown, not 0% toward
+                      // a legally binding objective.
+                      ...d.goals.map((g) =>
+                        g.progress === null
+                          ? `- [${g.domain}] ${g.goal} - ${tr("goalProgressUnrecorded")} (${g.status})`
+                          : `- [${g.domain}] ${g.goal} - ${g.progress}% (${g.status})`,
+                      ),
                     ].filter(Boolean);
                     downloadPdf(`${r.title.replace(/\s+/g, "-").toLowerCase()}.pdf`, r.title, lines);
                     toast(tc("states.downloadToast"));

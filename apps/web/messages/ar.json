@@ -6736,7 +6736,8 @@
       "noSkills": "لم يتم تقييم أي مهارات بعد لهذا الطالب.",
       "skillsTitle": "المهارات",
       "subtitle": "إتقان المهارات في صفّك — مُلوّن حسب نطاق التقدّم.",
-      "title": "سجل الدرجات"
+      "title": "سجل الدرجات",
+      "noObservations": "لا توجد ملاحظات إتقان بعد"
     },
     "home": {
       "allStudents": "كل الطلاب",
@@ -7267,6 +7268,23 @@
         "notYet": "لا مسودة بعد",
         "onApproval": "عند الموافقة"
       }
+    },
+    "mastery": {
+      "pct": "‏{pct}٪",
+      "insufficientEvidence": "أدلة غير كافية",
+      "observations": "{count} ملاحظة",
+      "staleAge": "· قديم — قبل {days} يومًا",
+      "staleUnknownAge": "· قديم",
+      "noBar": "لا توجد ملاحظات إتقان بعد",
+      "measuredDifficulty": "صعوبة مقيسة",
+      "needsFirstEvidence": "يحتاج إلى تقييم أولي"
+    },
+    "reportPdf": {
+      "masteryOverall": "الإتقان العام: ‏{pct}٪",
+      "masteryUnmeasured": "الإتقان العام: لم يُقس بعد",
+      "masteryObservations": "{count} ملاحظة",
+      "masteryStale": "آخر قياس قبل {days} يومًا",
+      "goalProgressUnrecorded": "لم يُسجَّل أي تقدم"
     }
   },
   "marketing": {
@@ -18604,7 +18622,9 @@
         "skillsCount": "{count} مهارة",
         "overallSummary": "{band} · {pct}% إجمالًا",
         "noSkills": "لم يتم تقييم أي مهارات لهذا الطالب بعد.",
-        "close": "إغلاق"
+        "close": "إغلاق",
+        "noObservations": "لا توجد ملاحظات إتقان بعد",
+        "insufficientEvidence": "أدلة غير كافية"
       },
       "gradebook": {
         "subjectMath": "الرياضيات",
@@ -19303,7 +19323,9 @@
         "masteryAdvanced": "متقدّم",
         "progressNotMeasured": "غير مُقاس",
         "sessionsWorked": "{done} جلسة تم العمل عليها",
-        "sessionsWorkedReview": "{done} جلسة تم العمل عليها · مراجعة {date}"
+        "sessionsWorkedReview": "{done} جلسة تم العمل عليها · مراجعة {date}",
+        "insufficientEvidence": "لا توجد أدلة",
+        "masteryStale": "‏{pct}٪ · قديم"
       },
       "brainClone": {
         "mainBrain": "الدماغ الرئيسي لـ AIVO",
@@ -22218,7 +22240,8 @@
     },
     "provisioning": {
       "district": "المنطقة",
-      "parent": "ولي الأمر"
+      "parent": "ولي الأمر",
+      "both": "المنطقة والوالد"
     },
     "reports": {
       "empty": "لا توجد تقارير بعد",

@@ -6736,7 +6736,8 @@
       "noSkills": "इस छात्र के लिए अभी तक कोई कौशल मूल्यांकित नहीं।",
       "skillsTitle": "कौशल",
       "subtitle": "आपकी कक्षा में कौशल दक्षता — प्रगति बैंड के अनुसार रंग-कोडित।",
-      "title": "ग्रेडबुक"
+      "title": "ग्रेडबुक",
+      "noObservations": "अभी कोई निपुणता अवलोकन नहीं"
     },
     "home": {
       "allStudents": "सभी छात्र",
@@ -7267,6 +7268,23 @@
         "notYet": "अभी कोई ड्राफ़्ट नहीं",
         "onApproval": "अनुमोदन पर"
       }
+    },
+    "mastery": {
+      "pct": "{pct}%",
+      "insufficientEvidence": "पर्याप्त प्रमाण नहीं",
+      "observations": "{count} अवलोकन",
+      "staleAge": "· पुराना — {days} दिन पहले",
+      "staleUnknownAge": "· पुराना",
+      "noBar": "अभी कोई निपुणता अवलोकन नहीं",
+      "measuredDifficulty": "मापी गई कठिनाई",
+      "needsFirstEvidence": "पहले आकलन की आवश्यकता"
+    },
+    "reportPdf": {
+      "masteryOverall": "समग्र निपुणता: {pct}%",
+      "masteryUnmeasured": "समग्र निपुणता: अभी मापी नहीं गई",
+      "masteryObservations": "{count} अवलोकन",
+      "masteryStale": "अंतिम माप {days} दिन पहले",
+      "goalProgressUnrecorded": "कोई प्रगति दर्ज नहीं"
     }
   },
   "marketing": {
@@ -18604,7 +18622,9 @@
         "skillsCount": "{count} कौशल",
         "overallSummary": "{band} · कुल {pct}%",
         "noSkills": "इस छात्र के लिए अभी तक किसी कौशल का मूल्यांकन नहीं हुआ है।",
-        "close": "बंद करें"
+        "close": "बंद करें",
+        "noObservations": "अभी कोई निपुणता अवलोकन नहीं",
+        "insufficientEvidence": "पर्याप्त प्रमाण नहीं"
       },
       "gradebook": {
         "subjectMath": "गणित",
@@ -19303,7 +19323,9 @@
         "masteryAdvanced": "उन्नत",
         "progressNotMeasured": "अमापित",
         "sessionsWorked": "{done} सत्रों में कार्य हुआ",
-        "sessionsWorkedReview": "{done} सत्रों में कार्य हुआ · समीक्षा {date}"
+        "sessionsWorkedReview": "{done} सत्रों में कार्य हुआ · समीक्षा {date}",
+        "insufficientEvidence": "कोई प्रमाण नहीं",
+        "masteryStale": "{pct}% · पुराना"
       },
       "brainClone": {
         "mainBrain": "AIVO मेन ब्रेन",
@@ -22218,7 +22240,8 @@
     },
     "provisioning": {
       "district": "डिस्ट्रिक्ट",
-      "parent": "अभिभावक"
+      "parent": "अभिभावक",
+      "both": "ज़िला और अभिभावक"
     },
     "reports": {
       "empty": "अभी तक कोई रिपोर्ट नहीं",

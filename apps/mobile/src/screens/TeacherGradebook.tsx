@@ -45,9 +45,20 @@ export function TeacherGradebook() {
                     <View style={s.row}>
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={s.name} numberOfLines={1}>{l.name}</Text>
-                        <Text style={s.meta}>{masteryBand(l.avgMastery)} · {t("skillsCount", { count: l.entries.length })}</Text>
+                        <Text style={s.meta}>
+                          {/* GL-F09: no observations is NOT a band. avgMastery
+                              used to arrive as 0 for an unassessed learner, so
+                              this line read "Emerging · 0 skills". */}
+                          {l.avgMastery === null
+                            ? t("noObservations")
+                            : `${masteryBand(l.avgMastery)} · ${t("skillsCount", { count: l.entries.length })}`}
+                        </Text>
                       </View>
-                      <Text style={[s.pct, { color: masteryColor(l.avgMastery) }]}>{l.avgMastery}%</Text>
+                      {l.avgMastery === null ? (
+                        <Text style={s.unknownChip}>{t("insufficientEvidence")}</Text>
+                      ) : (
+                        <Text style={[s.pct, { color: masteryColor(l.avgMastery) }]}>{l.avgMastery}%</Text>
+                      )}
                       <Icon name="chevron" size={16} color={C.slateMutedLight} />
                     </View>
                   </Card>
@@ -81,7 +92,13 @@ export function TeacherGradebook() {
         <View style={s.backdrop}>
           <View style={s.sheet}>
             <Text style={s.sheetTitle}>{sel?.name}</Text>
-            <Text style={s.sheetSub}>{sel ? t("overallSummary", { band: masteryBand(sel.avgMastery), pct: sel.avgMastery }) : ""}</Text>
+            <Text style={s.sheetSub}>
+              {!sel
+                ? ""
+                : sel.avgMastery === null
+                  ? t("noObservations")
+                  : t("overallSummary", { band: masteryBand(sel.avgMastery), pct: sel.avgMastery })}
+            </Text>
             <ScrollView style={{ maxHeight: 360 }}>
               {(sel?.entries ?? []).length === 0 ? (
                 <Text style={s.empty}>{t("noSkills")}</Text>
@@ -93,7 +110,11 @@ export function TeacherGradebook() {
                       <Text style={s.meta}>{e.subject}</Text>
                     </View>
                     <Text style={s.trend}>{trendArrow(e.trend)}</Text>
-                    <Text style={[s.pct, { color: masteryColor(e.mastery) }]}>{e.mastery}%</Text>
+                    {e.mastery === null ? (
+                      <Text style={s.meta}>—</Text>
+                    ) : (
+                      <Text style={[s.pct, { color: masteryColor(e.mastery) }]}>{e.mastery}%</Text>
+                    )}
                   </View>
                 ))
               )}
@@ -124,6 +145,17 @@ const s = StyleSheet.create({
   sheetSub: { fontSize: 13, color: C.muted, marginTop: 2, marginBottom: 12 },
   skillRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9, borderTopWidth: 1, borderTopColor: C.border },
   skillName: { fontWeight: "800", fontSize: 14, color: C.ink },
+  unknownChip: {
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: C.border,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    fontSize: 11,
+    fontWeight: "800",
+    color: C.muted,
+  },
   trend: { fontSize: 13, fontWeight: "800", color: C.muted },
   empty: { fontSize: 13.5, color: C.muted, paddingVertical: 16, textAlign: "center" },
   close: { marginTop: 14, alignItems: "center", paddingVertical: 12 },

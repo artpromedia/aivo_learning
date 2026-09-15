@@ -861,6 +861,29 @@ export interface UpgradeRequestResult {
 // One row type serving the teacher roster and the therapist caseload. Optional
 // fields carry role-specific columns (provisioning + goal counts for therapists;
 // IEP + mastery + attention flag for teachers).
+/**
+ * What a mastery figure is entitled to claim (D03 `RosterRowVM.mastery`).
+ * Mirrors family-svc's canonical `MasteryStatus` — see
+ * services/family-svc/src/lib/mastery.ts.
+ */
+export type MasteryStatus = "measured" | "stale" | "insufficient_evidence";
+export interface MasteryEvidence {
+  status: MasteryStatus;
+  /** Real percentage for `measured`/`stale`; null otherwise — never 0 for unknown. */
+  value: number | null;
+  /** Observations the value rests on ("14 observations"). */
+  observationCount: number;
+  lastObservedAt?: ISODate | null;
+  /** Age in whole days; drives "stale — 21 days old". */
+  ageDays?: number | null;
+}
+/**
+ * The two attention lists from D03 — "Measured difficulty and missing
+ * evidence are different lists — never merged." A learner with no
+ * observations needs a first assessment, NOT an intervention.
+ */
+export type MasteryAttention = "measured_difficulty" | "needs_first_evidence" | null;
+
 export interface RosterStudent {
   id: ID;
   name: string;
@@ -868,16 +891,39 @@ export interface RosterStudent {
   avatarColor: string;        // hex or gradient for the avatar chip
   focus: string;              // subject / area of focus shown under the name
   hasIep: boolean;
-  masteryPct: number;
-  masteryLevel: MasteryLevel;
+  /**
+   * null when nothing has been measured. It used to be a non-nullable number
+   * that the service filled with 0 for an unassessed learner, which read as a
+   * real score of zero (F09).
+   */
+  masteryPct: number | null;
+  masteryLevel: MasteryLevel | null;
+  /** The measurement with its provenance — render this, not a bare number. */
+  mastery?: MasteryEvidence;
+  attention?: MasteryAttention;
   lastActive: string;         // human label, e.g. "2h ago"
   lastActiveAt?: string | null; // ISO timestamp of the latest real session (clients localize)
-  provisioning?: "district" | "parent";
+  /**
+   * How the learner reached this roster — the REAL source, not the hardcoded
+   * "district" every row used to carry (F09). Same vocabulary as
+   * `TeacherRosterSource`; `both` is a learner holding a district enrollment
+   * AND an accepted parent invite.
+   */
+  provisioning?: TeacherRosterSource | "district" | "parent";
   goalsCount?: number;
   nextSession?: string;       // human label, e.g. "Today 9:00"
   time?: string;              // session time for "today" rows
   /** `kind` is the stable machine value clients translate; tag/note are English fallbacks. */
   flag?: { kind?: string; note: string; tag: string; tone: "warn" | "info" | "ok" };
+}
+
+/** D03 `RosterPage` — one bounded aggregate query per page, never 4x per learner. */
+export interface RosterPage {
+  rows: RosterStudent[];
+  cursor: string | null;
+  total: number;
+  /** The roster exceeded the server's scan bound, so counts are partial. */
+  truncated?: boolean;
 }
 
 // Unified teacher roster (family-svc GET /api/teacher/roster): district classroom
@@ -927,10 +973,23 @@ export interface TeacherReportData {
   learnerId: ID;
   learnerName: string;
   gradeLevel?: string | null;
-  masteryPct: number;
+  /**
+   * null when nothing has been measured. This document is printed and filed
+   * about a child, so it must not state "Overall mastery: 0%" on the strength
+   * of no evidence (F09) — `mastery` carries what the figure rests on.
+   */
+  masteryPct: number | null;
+  mastery?: MasteryEvidence;
   hasIep: boolean;
   generatedAt: ISODate;
-  goals: { domain: string; goal: string; progress: number; status: string; target?: string | null }[];
+  goals: {
+    domain: string;
+    goal: string;
+    /** null when no progress has been recorded against the goal. */
+    progress: number | null;
+    status: string;
+    target?: string | null;
+  }[];
 }
 
 // Mastery gradebook (family-svc GET /api/family/teacher/gradebook): AIVO's mastery-driven
@@ -938,7 +997,8 @@ export interface TeacherReportData {
 export interface TeacherGradebookEntry {
   subject: string;
   skill: string;
-  mastery: number; // 0–100
+  /** 0–100, or null when the skill row carries no recorded score. */
+  mastery: number | null;
   trend: string; // up | down | stable
   lastAssessedAt?: ISODate | null;
 }
@@ -946,13 +1006,20 @@ export interface TeacherGradebookLearner {
   learnerId: ID;
   name: string;
   hasIep: boolean;
-  avgMastery: number;
+  /** null when neither skill rows nor a brain state have measured this learner. */
+  avgMastery: number | null;
+  masteryStatus?: MasteryStatus;
+  observationCount?: number;
   subjectAvgs: Record<string, number>;
   entries: TeacherGradebookEntry[];
 }
 export interface TeacherGradebook {
   subjects: string[];
   learners: TeacherGradebookLearner[];
+  /** Present when the caller paged the request. */
+  cursor?: string | null;
+  total?: number;
+  truncated?: boolean;
 }
 
 // Points/letter-grade gradebook (family-svc /api/family/teacher/grade-* + /grades).

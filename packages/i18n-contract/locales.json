@@ -303,6 +303,8 @@
     "{count}",
     "{name}",
     "{type}",
+    "{pct}%",
+    "{count} observations",
     "{grade}",
     "{from}",
     "{to}",

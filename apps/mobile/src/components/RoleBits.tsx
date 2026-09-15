@@ -40,6 +40,30 @@ export function KpiStrip({ kpis }: { kpis: Kpi[] }) {
 
 const masteryTone = (pct: number): "ok" | "warn" | "info" => (pct >= 75 ? "ok" : pct >= 50 ? "info" : "warn");
 
+/**
+ * The mastery tag for a roster row.
+ *
+ * GL-F09: this rendered `${st.masteryPct}%` from a number the service filled
+ * with 0 for an unassessed learner, so a child with no evidence showed a
+ * red "0%" tag beside learners genuinely measured at zero. A null value is
+ * now an explicit "no evidence" tag in a neutral tone — D03: "Missing
+ * evidence is never a deficit."
+ */
+function MasteryTag({ st }: { st: RosterStudent }) {
+  const t = useTranslations("mobile.components.roleBits");
+  const value = st.mastery ? st.mastery.value : st.masteryPct;
+  if (value === null || value === undefined) {
+    return <Tag label={t("insufficientEvidence")} tone="info" />;
+  }
+  const stale = st.mastery?.status === "stale";
+  return (
+    <Tag
+      label={stale ? t("masteryStale", { pct: value }) : `${value}%`}
+      tone={stale ? "info" : masteryTone(value)}
+    />
+  );
+}
+
 /** Roster of students/clients → tap opens the shared LearnerDetail. */
 export function RosterList({ students, onOpen }: { students: RosterStudent[]; onOpen: (s: RosterStudent) => void }) {
   const t = useTranslations("mobile.components.roleBits");
@@ -57,7 +81,7 @@ export function RosterList({ students, onOpen }: { students: RosterStudent[]; on
                 </View>
                 <Text style={s.meta} numberOfLines={1}>{st.focus} · {st.nextSession ? st.nextSession : st.lastActive}</Text>
               </View>
-              <Tag label={`${st.masteryPct}%`} tone={masteryTone(st.masteryPct)} />
+              <MasteryTag st={st} />
               <Icon name="chevron" size={16} color={C.muted} />
             </View>
           </Card>

@@ -6736,7 +6736,8 @@
       "noSkills": "Aucune compétence évaluée pour l'instant pour cet élève.",
       "skillsTitle": "Compétences",
       "subtitle": "Maîtrise des compétences dans votre classe — codée par couleur selon la tranche de progression.",
-      "title": "Carnet de notes"
+      "title": "Carnet de notes",
+      "noObservations": "Aucune observation de maîtrise pour l'instant"
     },
     "home": {
       "allStudents": "Tous les élèves",
@@ -7267,6 +7268,23 @@
         "notYet": "Pas encore de brouillon",
         "onApproval": "À l'approbation"
       }
+    },
+    "mastery": {
+      "pct": "{pct} %",
+      "insufficientEvidence": "Preuves insuffisantes",
+      "observations": "{count} observations",
+      "staleAge": "· obsolète — il y a {days} jours",
+      "staleUnknownAge": "· obsolète",
+      "noBar": "Aucune observation de maîtrise pour l'instant",
+      "measuredDifficulty": "Difficulté mesurée",
+      "needsFirstEvidence": "Nécessite une première évaluation"
+    },
+    "reportPdf": {
+      "masteryOverall": "Maîtrise globale : {pct} %",
+      "masteryUnmeasured": "Maîtrise globale : pas encore mesurée",
+      "masteryObservations": "{count} observations",
+      "masteryStale": "dernière mesure il y a {days} jours",
+      "goalProgressUnrecorded": "aucun progrès enregistré"
     }
   },
   "marketing": {
@@ -18604,7 +18622,9 @@
         "skillsCount": "{count} compétences",
         "overallSummary": "{band} · {pct}% au total",
         "noSkills": "Aucune compétence évaluée pour l'instant pour cet élève.",
-        "close": "Fermer"
+        "close": "Fermer",
+        "noObservations": "Aucune observation de maîtrise pour l'instant",
+        "insufficientEvidence": "Preuves insuffisantes"
       },
       "gradebook": {
         "subjectMath": "Maths",
@@ -19303,7 +19323,9 @@
         "masteryAdvanced": "Avancé",
         "progressNotMeasured": "Non mesuré",
         "sessionsWorked": "{done} séances travaillées",
-        "sessionsWorkedReview": "{done} séances travaillées · revue {date}"
+        "sessionsWorkedReview": "{done} séances travaillées · revue {date}",
+        "insufficientEvidence": "Aucune preuve",
+        "masteryStale": "{pct} % · obsolète"
       },
       "brainClone": {
         "mainBrain": "Cerveau principal AIVO",
@@ -22218,7 +22240,8 @@
     },
     "provisioning": {
       "district": "Circonscription",
-      "parent": "Parent"
+      "parent": "Parent",
+      "both": "District et parent"
     },
     "reports": {
       "empty": "Aucun rapport pour l'instant",
