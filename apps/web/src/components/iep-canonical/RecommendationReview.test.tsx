@@ -90,6 +90,189 @@ function button(label: RegExp): HTMLButtonElement {
   return found as HTMLButtonElement;
 }
 
+/**
+ * Wait for a condition, letting React effects and REAL async work settle.
+ *
+ * The submit path lazily imports @aivo/iep-contracts/schema (Zod is not
+ * loaded until a reviewer chooses "modified"), and a module load is I/O, not
+ * a microtask — so a fixed microtask flush is not enough to observe it.
+ */
+async function waitFor(check: () => boolean, label: string, tries = 60) {
+  for (let i = 0; i < tries; i += 1) {
+    if (check()) return;
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 10));
+    });
+  }
+  throw new Error(`waitFor timed out: ${label}`);
+}
+
+/** Set a controlled input/textarea/select value the way React observes it. */
+function setValue(el: HTMLElement, value: string) {
+  const proto =
+    el instanceof HTMLTextAreaElement
+      ? window.HTMLTextAreaElement.prototype
+      : el instanceof HTMLSelectElement
+        ? window.HTMLSelectElement.prototype
+        : window.HTMLInputElement.prototype;
+  const setter = Object.getOwnPropertyDescriptor(proto, "value")!.set!;
+  act(() => {
+    setter.call(el, value);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+
+describe("RecommendationReview — GL-F12: modifying a proposal needs no patch syntax", () => {
+  it("REGRESSION: choosing 'modified' opens TYPED FIELDS, not a JSON textarea", async () => {
+    await render(<RecommendationReview learnerId="l1" recommendationId="r1" />);
+    act(() => button(/^Modified$/).click());
+
+    // The textarea that held JSON.stringify(patches, null, 2) is gone.
+    expect(container!.querySelector("#modified-patches")).toBeNull();
+    expect(text()).not.toContain("JSON array of typed patches");
+    // A case manager should never meet storage syntax here.
+    expect(text()).not.toContain('"kind"');
+    expect(text()).not.toContain("targetStatement");
+
+    // A labelled control for the field the patch actually changes.
+    const field = container!.querySelector<HTMLTextAreaElement>(
+      "#patch-0-to-targetStatement",
+    );
+    expect(field).toBeTruthy();
+    expect(field!.value).toBe("90% accuracy by June.");
+    const label = container!.querySelector('label[for="patch-0-to-targetStatement"]');
+    expect(label?.textContent).toContain("Target statement");
+  });
+
+  it("an edit is submitted as a canonical patch, with the AI's original kept for the record", async () => {
+    // A canonically valid patch: `goalId` must be a real uuid, because the
+    // submit path validates against @aivo/iep-contracts/schema before
+    // anything reaches the server.
+    const GOAL_ID = "33333333-3333-4333-8333-333333333333";
+    getRecommendation.mockResolvedValue({
+      status: "success",
+      data: {
+        ...REC,
+        patches: [
+          {
+            kind: "update_goal_target",
+            goalId: GOAL_ID,
+            from: { targetStatement: "80% accuracy by June." },
+            to: { targetStatement: "90% accuracy by June." },
+          },
+        ],
+      },
+    });
+    decideRecommendation.mockResolvedValue({
+      status: "success",
+      data: {
+        decision: {
+          id: "d1", recommendationId: "r1", outcome: "modified", reason: "Team raised the bar.",
+          decidedBy: "u1", decidedByRole: "case_manager", decidedAt: "2026-08-02T00:00:00Z",
+        },
+        saga: null,
+      },
+    });
+    await render(<RecommendationReview learnerId="l1" recommendationId="r1" />);
+    act(() => button(/^Modified$/).click());
+
+    setValue(
+      container!.querySelector<HTMLTextAreaElement>("#patch-0-to-targetStatement")!,
+      "95% accuracy by June.",
+    );
+    // The reviewer is told their edit differs, and the AI's value stays visible.
+    expect(text()).toContain("Edited by you");
+    expect(text()).toContain("90% accuracy by June.");
+
+    setValue(container!.querySelector<HTMLTextAreaElement>("#decision-reason")!, "Team raised the bar.");
+    act(() => button(/Confirm modified/).click());
+    await waitFor(() => decideRecommendation.mock.calls.length > 0, "the decision to be submitted");
+
+    expect(text()).not.toContain("could not be loaded");
+    expect(decideRecommendation).toHaveBeenCalledTimes(1);
+    const [, input] = decideRecommendation.mock.calls[0] as [string, Record<string, unknown>];
+    expect(input.outcome).toBe("modified");
+    // A full canonical patch: the edit applied, the `from` base-version
+    // binding and the goal id preserved byte-for-byte.
+    expect(input.modifiedPatches).toEqual([
+      {
+        kind: "update_goal_target",
+        goalId: GOAL_ID,
+        from: { targetStatement: "80% accuracy by June." },
+        to: { targetStatement: "95% accuracy by June." },
+      },
+    ]);
+  });
+
+  it("REGRESSION: an invalid edit is refused BEFORE it reaches the server", async () => {
+    await render(<RecommendationReview learnerId="l1" recommendationId="r1" />);
+    act(() => button(/^Modified$/).click());
+    // Clearing a required field used to be expressible as valid JSON
+    // (`"targetStatement": ""`) and was sent without complaint.
+    setValue(container!.querySelector<HTMLTextAreaElement>("#patch-0-to-targetStatement")!, "");
+    setValue(container!.querySelector<HTMLTextAreaElement>("#decision-reason")!, "Trying to clear it.");
+
+    expect(text()).toContain("is required");
+    expect(button(/Confirm modified/).disabled).toBe(true);
+    expect(decideRecommendation).not.toHaveBeenCalled();
+  });
+
+  it("a proposal that ARRIVED invalid is not blamed on the reviewer's edit", async () => {
+    // The shared fixture's `goalId: "g1"` is not a canonical uuid, so this
+    // proposal is invalid as received. The reviewer must be told that
+    // plainly — and pointed at defer/reject — rather than being told their
+    // own edit broke it.
+    await render(<RecommendationReview learnerId="l1" recommendationId="r1" />);
+    act(() => button(/^Modified$/).click());
+    setValue(
+      container!.querySelector<HTMLTextAreaElement>("#patch-0-to-targetStatement")!,
+      "95% accuracy by June.",
+    );
+    setValue(container!.querySelector<HTMLTextAreaElement>("#decision-reason")!, "Trying it.");
+    act(() => button(/Confirm modified/).click());
+    await waitFor(
+      () => text().includes("did not arrive as a valid change"),
+      "the arrived-invalid message",
+    );
+    expect(decideRecommendation).not.toHaveBeenCalled();
+  });
+
+  it("REGRESSION: an unrecognized change type is read-only, never editable JSON", async () => {
+    getRecommendation.mockResolvedValue({
+      status: "success",
+      data: {
+        ...REC,
+        patches: [
+          {
+            kind: "service_minutes_split",
+            servicePrescriptionId: "s1",
+            reason: "Split the weekly minutes across two providers.",
+          },
+        ],
+      },
+    });
+    await render(<RecommendationReview learnerId="l1" recommendationId="r1" />);
+    act(() => button(/^Modified$/).click());
+
+    expect(text()).toContain("A change we can't edit as fields yet");
+    expect(text()).toContain("Split the weekly minutes across two providers.");
+    // No editable control for it, and no raw JSON anywhere.
+    expect(container!.querySelector('[data-testid="patch-unsupported-0"]')).toBeTruthy();
+    expect(container!.querySelector('[data-testid="patch-editor-0"]')).toBeNull();
+    expect(text()).not.toContain('"kind"');
+    expect(text()).not.toContain("servicePrescriptionId");
+  });
+
+  it("evidence citations read as document kinds, not monospace UUIDs", async () => {
+    await render(<RecommendationReview learnerId="l1" recommendationId="r1" />);
+    expect(text()).toContain("Goal observation");
+    // The opaque id is no longer presented as a citation a human can use.
+    expect(text()).not.toContain("e1 ");
+    expect(container!.querySelectorAll(".font-mono").length).toBe(0);
+  });
+});
+
 describe("RecommendationReview — the full outstanding chain is always visible before deciding", () => {
   it("renders every required-chain step, all outstanding, before any decision button is used", async () => {
     await render(<RecommendationReview learnerId="l1" recommendationId="r1" />);

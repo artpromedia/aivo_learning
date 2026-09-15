@@ -12,6 +12,18 @@
  * always visible before a decision is offered, per 05-states.md rule #6.
  * A stale-base 409 (`code: "stale_base"`) is surfaced with rebase guidance,
  * never retried silently.
+ *
+ * GL-F12 (design pack D06): the "modified" outcome used to open a monospace
+ * textarea containing `JSON.stringify(patches, null, 2)`, labelled "Modified
+ * patches (JSON array of typed patches)". A case manager changing a legally
+ * binding plan for a child had to hand-edit patch syntax, and `JSON.parse`
+ * was the only guard — so a typo'd key, a string where a number belonged, or
+ * a dropped `from` binding parsed fine and went to the server; anyone not
+ * fluent in the schema could not use the outcome at all. It is now the typed
+ * field editor in ./PatchFieldEditor.tsx, with the canonical IepPatch
+ * serialized behind the interface and validated against the canonical Zod
+ * schema before submission. An unrecognized patch kind gets a read-only
+ * plain-language summary — D06: "never raw editable JSON".
  */
 import * as React from "react";
 import Link from "next/link";
@@ -29,7 +41,30 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { FormErrorBanner } from "@/components/states/FieldError";
 import { NotEnabledState } from "./NotEnabledState";
 import { Pill } from "./Pill";
+import { PatchFieldEditor } from "./PatchFieldEditor";
+import { editorSpecFor, humanizeKind, validateFields, type FieldProblem } from "./patch-editors";
 import { CHAIN_STEP_LABELS, PATCH_KIND_LABELS } from "./tokens";
+
+/**
+ * Human labels for the canonical EvidenceRef kinds, so a citation reads as a
+ * kind of document rather than a store name. The ids themselves are opaque
+ * UUIDs and were previously rendered in monospace beside them, which gave a
+ * reviewer nothing they could act on.
+ */
+const EVIDENCE_KIND_LABELS: Record<string, string> = {
+  evidence_snapshot_item: "Evidence snapshot",
+  goal_observation: "Goal observation",
+  assessment: "Assessment",
+  progress_report: "Progress report",
+  service_delivery: "Service delivery record",
+  meeting_record: "Meeting record",
+  parent_input: "Parent input",
+  learner_input: "Learner input",
+  team_observation: "Team observation",
+  source_document_extract: "Source document extract",
+  brain_profile_revision: "Learning profile revision",
+  curriculum_objective: "Curriculum objective",
+};
 
 function fmt(v: unknown): string {
   if (v === undefined || v === null) return "(none)";
@@ -119,7 +154,25 @@ function patchToDiff(patch: IepPatch): { label: string; rows: DiffRow[]; reason?
     case "update_transportation":
       return { label, rows: [{ field: "Required", current: fmt(patch.from.required), proposed: fmt(patch.to.required) }] };
     default:
-      return { label, rows: [{ field: "Patch", current: "(unrecognized patch kind)", proposed: JSON.stringify(patch) }] };
+      // GL-F12 / D06: "Unknown patch types get a safe read-only summary —
+      // never raw editable JSON." This printed JSON.stringify(patch) into the
+      // diff table, so a reviewer met storage syntax for exactly the change
+      // they understood least. The row now says plainly that this build
+      // cannot display the change, and PatchFieldEditor refuses to edit it.
+      // `patch` narrows to `never` here because the switch covers the union
+      // this build was compiled against. The branch is still reachable at
+      // RUNTIME: the server may send a kind added after this client shipped,
+      // which is exactly D06's "service-minutes-split" scenario.
+      return {
+        label,
+        rows: [
+          {
+            field: "This change",
+            current: "(not shown — this build does not recognize this change type)",
+            proposed: `A newer change type ("${(patch as { kind: string }).kind}"). It can be read and decided as written, but not displayed field by field here.`,
+          },
+        ],
+      };
   }
 }
 
@@ -199,13 +252,52 @@ function ChainStrip({ chain }: { chain: RequiredChainEntryWire[] }) {
   );
 }
 
+/**
+ * Validate the assembled patches against the CANONICAL schema.
+ *
+ * Imported lazily: @aivo/iep-contracts/schema pulls in Zod, and the review
+ * page should not pay for it until a reviewer actually chooses "modified".
+ * A load failure is not treated as validity — it refuses the submission and
+ * says so, because "we could not check" is not "this is fine" for a change
+ * to a legally binding plan.
+ */
+async function firstSchemaFailure(
+  patches: IepPatch[],
+  originals: IepPatch[],
+): Promise<string | null> {
+  let iepPatchSchema: { safeParse: (v: unknown) => { success: boolean } };
+  try {
+    ({ iepPatchSchema } = await import("@aivo/iep-contracts/schema"));
+  } catch {
+    return "The change validator could not be loaded, so this edit cannot be submitted. Reload the page and try again.";
+  }
+  for (const [index, patch] of patches.entries()) {
+    if (iepPatchSchema.safeParse(patch).success) continue;
+    const label = PATCH_KIND_LABELS[patch.kind] ?? patch.kind;
+    const original = originals[index];
+    // Whose problem is it? If the proposal was ALREADY invalid as received,
+    // blaming the reviewer's edit would be wrong and would leave them with
+    // no way to act on it. Say which it is.
+    const wasValidBefore = original ? iepPatchSchema.safeParse(original).success : false;
+    return wasValidBefore
+      ? `Change ${index + 1} (${label}) is no longer a valid change after your edits. Check the highlighted fields.`
+      : `Change ${index + 1} (${label}) did not arrive as a valid change, so it cannot be edited and resubmitted. Defer or reject it and report the recommendation id to support.`;
+  }
+  return null;
+}
+
 export function RecommendationReview({ learnerId, recommendationId }: { learnerId: string; recommendationId: string }) {
   const [boot, setBoot] = React.useState<"loading" | "ready" | "not_enabled" | "error">("loading");
   const [bootError, setBootError] = React.useState<string | null>(null);
   const [rec, setRec] = React.useState<RecommendationDetailWire | null>(null);
   const [decidingOutcome, setDecidingOutcome] = React.useState<"approved" | "modified" | "deferred" | "rejected" | null>(null);
   const [reason, setReason] = React.useState("");
-  const [modifiedPatchesJson, setModifiedPatchesJson] = React.useState("");
+  /**
+   * The reviewer's working copy of the proposal. `rec.patches` stays the
+   * AI's original — the record of what was proposed — and this is what the
+   * typed editors mutate.
+   */
+  const [editedPatches, setEditedPatches] = React.useState<IepPatch[]>([]);
   const [busy, setBusy] = React.useState(false);
   const [decisionError, setDecisionError] = React.useState<string | null>(null);
   const [staleBase, setStaleBase] = React.useState(false);
@@ -223,7 +315,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
         return setBoot("error");
       }
       setRec(result.data);
-      setModifiedPatchesJson(JSON.stringify(result.data.patches, null, 2));
+      setEditedPatches(result.data.patches);
       setStaleBase(false);
       setBoot("ready");
     })();
@@ -234,17 +326,47 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
 
   React.useEffect(() => load(), [load]);
 
+  /**
+   * Every per-field problem across the working copy. Computed from the same
+   * specs the editors render, so the submit button and the inline messages
+   * can never disagree about whether the edit is complete.
+   */
+  const fieldProblems: FieldProblem[] = React.useMemo(() => {
+    const out: FieldProblem[] = [];
+    for (const patch of editedPatches) {
+      const spec = editorSpecFor(patch);
+      if (spec.kind === "fields") out.push(...validateFields(spec, patch));
+    }
+    return out;
+  }, [editedPatches]);
+
+  /** True once the reviewer has changed anything the AI proposed. */
+  const hasEdits = React.useMemo(
+    () => JSON.stringify(rec?.patches ?? []) !== JSON.stringify(editedPatches),
+    [rec?.patches, editedPatches],
+  );
+
   async function submitDecision() {
     if (!decidingOutcome || !reason.trim()) return;
     setDecisionError(null);
     let modifiedPatches: IepPatch[] | undefined;
     if (decidingOutcome === "modified") {
-      try {
-        modifiedPatches = JSON.parse(modifiedPatchesJson);
-      } catch {
-        setDecisionError("Modified patches must be valid JSON — an array of typed patches.");
+      // Per-field problems first: they point at the control that caused them,
+      // which a schema path cannot.
+      if (fieldProblems.length > 0) {
+        setDecisionError(
+          `Fix ${fieldProblems.length} field${fieldProblems.length === 1 ? "" : "s"} before recording this decision.`,
+        );
         return;
       }
+      // Then the canonical schema, so a patch this UI assembled can never
+      // reach the server malformed — the check the JSON textarea never had.
+      const invalid = await firstSchemaFailure(editedPatches, rec?.patches ?? []);
+      if (invalid) {
+        setDecisionError(invalid);
+        return;
+      }
+      modifiedPatches = editedPatches;
     }
     setBusy(true);
     const result = await decideRecommendation(recommendationId, { outcome: decidingOutcome, reason: reason.trim(), modifiedPatches });
@@ -334,8 +456,20 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
         ) : (
           <ul className="mt-1.5 space-y-1">
             {rec.evidence.map((e, i) => (
-              <li key={i} className="text-[12px] font-mono text-muted">
-                {e.kind.replace(/_/g, " ")} — {e.evidenceId}
+              <li key={i} className="text-[12px] text-ink-2">
+                <span className="font-extrabold">{EVIDENCE_KIND_LABELS[e.kind] ?? humanizeKind(e.kind)}</span>
+                {e.anchor ? <span className="text-muted"> · {e.anchor}</span> : null}
+                {/* The canonical EvidenceRef carries only an id, a kind and an
+                    optional anchor — no title and no excerpt. D06 asks for a
+                    readable source-document preview with an availability flag;
+                    that needs a NEW authorized server read (the excerpt is a
+                    child's clinical data and must be scoped per viewer), so
+                    the gap is stated here rather than filled with a fabricated
+                    title. The opaque id is kept out of the reviewer's way but
+                    remains available for support via the title attribute. */}
+                <span className="block text-[11.5px] text-muted" title={e.evidenceId}>
+                  Source preview not available in this build — the reference is recorded.
+                </span>
               </li>
             ))}
           </ul>
@@ -398,25 +532,55 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
               />
-              {decidingOutcome === "modified" && (
-                <>
-                  <label htmlFor="modified-patches" className="text-[12px] font-extrabold text-ink-2">
-                    Modified patches (JSON array of typed patches) — edit exact field values here
-                  </label>
-                  <textarea
-                    id="modified-patches"
-                    className="min-h-[140px] w-full rounded-md border border-default bg-surface p-2.5 font-mono text-[11.5px]"
-                    value={modifiedPatchesJson}
-                    onChange={(e) => setModifiedPatchesJson(e.target.value)}
-                  />
-                </>
+              {decidingOutcome === "modified" && rec && (
+                <div className="flex flex-col gap-2.5">
+                  <div>
+                    <h3 className="text-[12px] font-extrabold text-ink-2">
+                      Edit the proposed changes
+                    </h3>
+                    <p className="mt-0.5 text-[12px] text-muted">
+                      Change the fields directly. The AI&apos;s original proposal is kept for the
+                      record, and each change shows what it proposed once you edit it.
+                    </p>
+                  </div>
+                  {editedPatches.map((patch, index) => (
+                    <PatchFieldEditor
+                      key={`${patch.kind}-${index}`}
+                      original={rec.patches[index] ?? patch}
+                      value={patch}
+                      index={index}
+                      disabled={busy}
+                      onChange={(next) =>
+                        setEditedPatches((prev) =>
+                          prev.map((p, i) => (i === index ? next : p)),
+                        )
+                      }
+                    />
+                  ))}
+                  {fieldProblems.length > 0 ? (
+                    <p role="alert" className="text-[12px] font-extrabold text-red-700">
+                      {fieldProblems.length} field
+                      {fieldProblems.length === 1 ? "" : "s"} still need
+                      {fieldProblems.length === 1 ? "s" : ""} attention.
+                    </p>
+                  ) : null}
+                  {!hasEdits ? (
+                    <p className="text-[12px] text-muted">
+                      Nothing is changed yet — this will record the AI&apos;s proposal as written.
+                    </p>
+                  ) : null}
+                </div>
               )}
               <div className="flex gap-2">
                 <button
                   type="button"
                   className="min-h-[44px] rounded-input px-4 text-[13px] font-extrabold text-white disabled:opacity-60"
                   style={{ backgroundColor: "#7C3AED" }}
-                  disabled={!reason.trim() || busy}
+                  disabled={
+                    !reason.trim() ||
+                    busy ||
+                    (decidingOutcome === "modified" && fieldProblems.length > 0)
+                  }
                   onClick={() => void submitDecision()}
                 >
                   {busy ? "Recording…" : `Confirm ${decidingOutcome}`}
