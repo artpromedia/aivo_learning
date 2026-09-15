@@ -1617,7 +1617,8 @@
         "suspend": "Pause",
         "restore": "Restore",
         "revoke": "Revoke",
-        "editPermissions": "Edit permissions"
+        "editPermissions": "Edit permissions",
+        "retry": "Try again"
       },
       "invite": {
         "caregiverTitle": "Invite a caregiver",
@@ -1647,7 +1648,26 @@
         "therapists": "No therapists yet. You can invite a therapist or accept a district provider.",
         "invitations": "No pending invitations."
       },
-      "memberUnnamed": "Invited member"
+      "memberUnnamed": "Invited member",
+      "actionPending": {
+        "suspend": "Pausing access…",
+        "restore": "Restoring access…",
+        "revoke": "Removing access…"
+      },
+      "actionFailed": {
+        "suspend": "Access was not paused.",
+        "restore": "Access was not restored.",
+        "revoke": "Access was not removed."
+      },
+      "confirmingWithServer": "confirming with the server",
+      "revokeConfirm": {
+        "title": "Remove {person} from {learner}'s team?",
+        "body": "{person} will immediately lose access to {learner}'s {scope}. Anything {person} has already written stays in {learner}'s record. This takes effect right away, on every device. You can invite them again later.",
+        "confirm": "Remove {person}'s access",
+        "cancel": "Keep access",
+        "scopeUnknown": "shared information",
+        "scopeMore": "{first} and {more} more"
+      }
     },
     "home": {
       "greeting": "Hi, {name}.",

@@ -5271,7 +5271,8 @@
         "resend": "Renvoyer",
         "restore": "Rétablir",
         "revoke": "Révoquer",
-        "suspend": "Suspendre"
+        "suspend": "Suspendre",
+        "retry": "Réessayer"
       },
       "empty": {
         "caregivers": "Aucun aidant pour l'instant. Invitez-en un pour aider à soutenir cet apprenant.",
@@ -5311,7 +5312,26 @@
         "therapists": "Thérapeutes"
       },
       "title": "Équipe et accès",
-      "memberUnnamed": "Membre invité"
+      "memberUnnamed": "Membre invité",
+      "actionPending": {
+        "suspend": "Suspension de l'accès…",
+        "restore": "Rétablissement de l'accès…",
+        "revoke": "Retrait de l'accès…"
+      },
+      "actionFailed": {
+        "suspend": "L'accès n'a pas été suspendu.",
+        "restore": "L'accès n'a pas été rétabli.",
+        "revoke": "L'accès n'a pas été retiré."
+      },
+      "confirmingWithServer": "confirmation auprès du serveur",
+      "revokeConfirm": {
+        "title": "Retirer {person} de l'équipe de {learner} ?",
+        "body": "{person} perdra immédiatement l'accès à {scope} de {learner}. Ce que {person} a déjà écrit reste dans le dossier de {learner}. L'effet est immédiat, sur tous les appareils. Vous pourrez l'inviter à nouveau plus tard.",
+        "confirm": "Retirer l'accès de {person}",
+        "cancel": "Conserver l'accès",
+        "scopeUnknown": "les informations partagées",
+        "scopeMore": "{first} et {more} autres"
+      }
     },
     "lessonSummary": {
       "sectionTitle": "Résumés de leçons",

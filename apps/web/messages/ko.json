@@ -5128,7 +5128,8 @@
         "resend": "다시 보내기",
         "restore": "복원",
         "revoke": "취소",
-        "suspend": "일시중지"
+        "suspend": "일시중지",
+        "retry": "다시 시도"
       },
       "empty": {
         "caregivers": "아직 보호자가 없습니다. 이 학습자를 지원할 보호자를 초대하세요.",
@@ -5168,7 +5169,26 @@
         "therapists": "치료사"
       },
       "title": "팀 및 접근 권한",
-      "memberUnnamed": "초대된 구성원"
+      "memberUnnamed": "초대된 구성원",
+      "actionPending": {
+        "suspend": "접근을 일시 중지하는 중…",
+        "restore": "접근을 복원하는 중…",
+        "revoke": "접근을 제거하는 중…"
+      },
+      "actionFailed": {
+        "suspend": "접근이 일시 중지되지 않았습니다.",
+        "restore": "접근이 복원되지 않았습니다.",
+        "revoke": "접근이 제거되지 않았습니다."
+      },
+      "confirmingWithServer": "서버에서 확인 중",
+      "revokeConfirm": {
+        "title": "{person}을(를) {learner}의 팀에서 제거할까요?",
+        "body": "{person}은(는) {learner}의 {scope}에 대한 접근을 즉시 잃습니다. {person}이(가) 이미 작성한 내용은 {learner}의 기록에 남습니다. 모든 기기에서 즉시 적용됩니다. 나중에 다시 초대할 수 있습니다.",
+        "confirm": "{person}의 접근 제거",
+        "cancel": "접근 유지",
+        "scopeUnknown": "공유된 정보",
+        "scopeMore": "{first} 및 {more}개 더"
+      }
     },
     "lessonSummary": {
       "sectionTitle": "레슨 요약",

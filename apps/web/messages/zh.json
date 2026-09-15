@@ -5235,7 +5235,8 @@
         "resend": "重新发送",
         "restore": "恢复",
         "revoke": "撤销",
-        "suspend": "暂停"
+        "suspend": "暂停",
+        "retry": "重试"
       },
       "empty": {
         "caregivers": "暂无照护者。邀请一位来帮助支持这名学习者。",
@@ -5275,7 +5276,26 @@
         "therapists": "治疗师"
       },
       "title": "团队与访问权限",
-      "memberUnnamed": "受邀成员"
+      "memberUnnamed": "受邀成员",
+      "actionPending": {
+        "suspend": "正在暂停访问…",
+        "restore": "正在恢复访问…",
+        "revoke": "正在移除访问…"
+      },
+      "actionFailed": {
+        "suspend": "访问未被暂停。",
+        "restore": "访问未被恢复。",
+        "revoke": "访问未被移除。"
+      },
+      "confirmingWithServer": "正在与服务器确认",
+      "revokeConfirm": {
+        "title": "将 {person} 从 {learner} 的团队中移除？",
+        "body": "{person} 将立即失去对 {learner} 的{scope}的访问权限。{person} 已经写下的内容仍会保留在 {learner} 的记录中。这会立即在所有设备上生效。你之后可以再次邀请他们。",
+        "confirm": "移除 {person} 的访问权限",
+        "cancel": "保留访问权限",
+        "scopeUnknown": "共享的信息",
+        "scopeMore": "{first} 等 {more} 项"
+      }
     },
     "lessonSummary": {
       "sectionTitle": "课程小结",

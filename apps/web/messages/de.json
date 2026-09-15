@@ -5271,7 +5271,8 @@
         "resend": "Erneut senden",
         "restore": "Wiederherstellen",
         "revoke": "Widerrufen",
-        "suspend": "Pausieren"
+        "suspend": "Pausieren",
+        "retry": "Erneut versuchen"
       },
       "empty": {
         "caregivers": "Noch keine Betreuungspersonen. Laden Sie eine ein, um diesen Lernenden zu unterstützen.",
@@ -5311,7 +5312,26 @@
         "therapists": "Therapeuten"
       },
       "title": "Team & Zugriff",
-      "memberUnnamed": "Eingeladenes Mitglied"
+      "memberUnnamed": "Eingeladenes Mitglied",
+      "actionPending": {
+        "suspend": "Zugriff wird pausiert…",
+        "restore": "Zugriff wird wiederhergestellt…",
+        "revoke": "Zugriff wird entfernt…"
+      },
+      "actionFailed": {
+        "suspend": "Der Zugriff wurde nicht pausiert.",
+        "restore": "Der Zugriff wurde nicht wiederhergestellt.",
+        "revoke": "Der Zugriff wurde nicht entfernt."
+      },
+      "confirmingWithServer": "Bestätigung durch den Server",
+      "revokeConfirm": {
+        "title": "{person} aus dem Team von {learner} entfernen?",
+        "body": "{person} verliert sofort den Zugriff auf {scope} von {learner}. Was {person} bereits geschrieben hat, bleibt in der Akte von {learner}. Das gilt sofort und auf allen Geräten. Sie können die Person später erneut einladen.",
+        "confirm": "Zugriff von {person} entfernen",
+        "cancel": "Zugriff behalten",
+        "scopeUnknown": "die geteilten Informationen",
+        "scopeMore": "{first} und {more} weitere"
+      }
     },
     "lessonSummary": {
       "sectionTitle": "Lektionszusammenfassungen",

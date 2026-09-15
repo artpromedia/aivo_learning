@@ -16,9 +16,30 @@
  * `family-svc` access-grants API, which enforces "only the granting
  * parent may change permissions / status". The frontend disables actions
  * the parent shouldn't see (e.g. the resend button on an accepted grant).
+ *
+ * GL-F13 (design pack D01 §03): the three status mutations gave the parent
+ * nothing back. Each was
+ *
+ *     onClick={async () => { await suspendGrant(grant.id); await reload(); }}
+ *
+ * with no pending state, no error handling, and — for revoke — an English
+ * `window.confirm("End this access? …")` that neither localized nor named
+ * who was losing what. Because the wire helpers THROW on a non-OK response,
+ * a refused or failed revoke became an unhandled rejection: the row
+ * re-rendered unchanged and the parent was told nothing at all. On a control
+ * that governs who can see a child's therapy notes, "nothing happened" and
+ * "it failed" must not look identical.
+ *
+ * Every action now runs through `runGrantAction` below: one effect per click
+ * (an in-flight guard, and the button disabled while pending), a visible
+ * pending state, success only once the server confirms AND the reload lands,
+ * a visible retryable error otherwise, and focus returned to the row.
+ * Revoke's confirmation is the localized ConfirmDialog, naming the person,
+ * the learner and the exact scope being withdrawn.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { ConfirmDialog } from "@/components/states/ConfirmDialog";
 import {
   CheckCircle2,
   Clock,
@@ -70,6 +91,42 @@ type Tab = "caregivers" | "therapists" | "invitations" | "activity";
  * Center — so the two hubs can never disagree. Null while unavailable
  * (nothing rendered; never an invented state).
  */
+/** The three status mutations a parent can run on a grant. */
+type GrantAction = "suspend" | "restore" | "revoke";
+
+/**
+ * The learner's display name, so a confirmation can say whose team the
+ * person is being removed from. Published by the screen, which already
+ * resolves it for the subtitle.
+ */
+const LearnerNameContext = React.createContext<string>("");
+
+/**
+ * A readable summary of what the person can currently see, for the
+ * confirmation body. D01 §03 spells out the scope in the dialog — "Dana will
+ * immediately lose access to Maya's sessions, speech goals and notes" — so
+ * the parent knows exactly what they are withdrawing.
+ *
+ * Built from the grant's OWN permission keys. The catalogue carries no
+ * display label for a permission — the edit list below renders the raw key
+ * for the same reason — so the keys are humanized here rather than mapped
+ * through an invented label table. A key is never DROPPED from the summary:
+ * understating the scope of a revocation would be worse than showing a
+ * technical-looking name.
+ */
+function scopeSummary(
+  grant: AccessGrantSummary,
+  t: (key: string, values?: Record<string, string | number>) => string,
+): string {
+  const named = grant.permissions.map((key) => key.replace(/[_.]/g, " "));
+  if (named.length === 0) return t("revokeConfirm.scopeUnknown");
+  if (named.length <= 3) return named.join(", ");
+  return t("revokeConfirm.scopeMore", {
+    first: named.slice(0, 3).join(", "),
+    more: named.length - 3,
+  });
+}
+
 const ReadinessContext = React.createContext<{ readiness: BaselineReadiness | null; learnerId: string | null }>({
   readiness: null,
   learnerId: null,
@@ -135,22 +192,42 @@ export function TeamView() {
     if (!learnerId) return;
     let cancelled = false;
     setReadiness(null);
-    void api.getBaselineReadiness(learnerId).then((res) => {
-      if (!cancelled && res.status === "success" && res.data) setReadiness(res.data);
-    });
+    // GL-F10 family: a rejection here was an unhandled rejection. The
+    // readiness chip is enrichment — a failed read leaves it unrendered,
+    // which is honest — but the failure must not escape as an unhandled
+    // promise, and `res` is not assumed to be non-null.
+    void api.getBaselineReadiness(learnerId).then(
+      (res) => {
+        if (!cancelled && res?.status === "success" && res.data) setReadiness(res.data);
+      },
+      () => {
+        // Nothing to show; the requirement chip simply does not render.
+      },
+    );
     return () => {
       cancelled = true;
     };
   }, [learnerId]);
+  /**
+   * The permission catalogue is fetched once and reused. Held in a REF as
+   * well as state because `reload` must not depend on it: with `catalogue`
+   * in the dependency list, the first load set it, which rebuilt `reload`,
+   * which re-ran the mount effect and fetched the grants and invitations a
+   * SECOND time on every mount.
+   */
+  const catalogueRef = React.useRef(catalogue);
+  catalogueRef.current = catalogue;
+
   const reload = React.useCallback(async () => {
     if (!learnerId) return;
     setLoading(true);
     setLoadFailed(false);
     try {
+      const cached = catalogueRef.current;
       const [g, inv, cat] = await Promise.all([
         listGrantsForLearner(learnerId),
         listInvitationsForLearner(learnerId),
-        catalogue ? Promise.resolve(catalogue) : getCatalogue(),
+        cached ? Promise.resolve(cached) : getCatalogue(),
       ]);
       setGrants(g.grants);
       setInvitations(inv.invitations);
@@ -162,7 +239,7 @@ export function TeamView() {
     } finally {
       setLoading(false);
     }
-  }, [learnerId, catalogue]);
+  }, [learnerId]);
 
   React.useEffect(() => {
     void reload();
@@ -186,6 +263,10 @@ export function TeamView() {
   return (
     <MemberNamesContext.Provider value={memberFor}>
       <ReadinessContext.Provider value={{ readiness, learnerId: learnerId ?? null }}>
+      {/* The learner's name, so a grant row's confirmation can say whose
+          team someone is being removed from (F13). Already resolved above
+          for the subtitle — published rather than re-derived. */}
+      <LearnerNameContext.Provider value={learnerName}>
       <div>
       <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
       <p className="mt-1 text-[14px] text-muted">{t("subtitle", { learner: learnerName })}</p>
@@ -283,6 +364,7 @@ export function TeamView() {
         />
       )}
       </div>
+      </LearnerNameContext.Provider>
       </ReadinessContext.Provider>
     </MemberNamesContext.Provider>
   );
@@ -355,10 +437,64 @@ function GrantRow({
   const [editing, setEditing] = React.useState(false);
   const [selected, setSelected] = React.useState<string[]>(grant.permissions);
   const [saving, setSaving] = React.useState(false);
+  /** Which status action is in flight — for rendering. */
+  const [pending, setPending] = React.useState<GrantAction | null>(null);
+  /**
+   * The in-flight guard itself. A REF, not the state above: three clicks
+   * dispatched in one React batch all observe the same pre-update `pending`,
+   * so a state check alone lets a fast double-click fire the mutation twice.
+   * D01: "Repeated clicks produce one effect."
+   */
+  const inFlight = React.useRef(false);
+  /** The last failure, retryable in place. */
+  const [failure, setFailure] = React.useState<{ action: GrantAction; message: string } | null>(null);
+  const [confirmRevoke, setConfirmRevoke] = React.useState(false);
+  /** Where focus returns after a dialog closes or an action settles. */
+  const actionsRef = React.useRef<HTMLDivElement | null>(null);
+  const learnerName = React.useContext(LearnerNameContext);
 
   const validKeys = (catalogue?.permissions ?? []).filter((p) =>
     p.validFor.includes(grant.relationship),
   );
+
+  const memberName = member.name ?? member.email ?? t("memberUnnamed");
+
+  /**
+   * Run one status mutation with the full feedback contract:
+   * one effect per click, a pending state, success only after the server
+   * confirms and the reload lands, and a visible retryable error otherwise.
+   */
+  const runGrantAction = async (action: GrantAction) => {
+    // Checked and set synchronously, so the second click in a batch sees it.
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setPending(action);
+    setFailure(null);
+    try {
+      if (action === "suspend") await suspendGrant(grant.id);
+      else if (action === "restore") await restoreGrant(grant.id);
+      else await revokeGrant(grant.id);
+      // The server confirmed. The row is only redrawn from the RELOADED
+      // list — never from an assumed local status — so what the parent sees
+      // afterwards is what the server actually holds.
+      await reload();
+    } catch (err) {
+      setFailure({
+        action,
+        message:
+          err instanceof Error && err.message
+            ? err.message
+            : t(`actionFailed.${action}` as never),
+      });
+    } finally {
+      inFlight.current = false;
+      setPending(null);
+      setConfirmRevoke(false);
+      // Focus returns to this row's actions rather than to the top of the
+      // page, so a keyboard or screen-reader user stays where they were.
+      actionsRef.current?.focus();
+    }
+  };
 
   return (
     <li className="rounded-[14px] border border-default bg-card p-4">
@@ -398,54 +534,103 @@ function GrantRow({
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap gap-2">
+      {/* tabIndex -1 so focus can be returned here after a dialog or an
+          action settles, without adding a tab stop. */}
+      <div ref={actionsRef} tabIndex={-1} className="mt-3 flex flex-wrap gap-2 outline-none">
         {grant.status === "ACCEPTED" && (
           <>
             <button
               type="button"
-              className="rounded-[10px] border border-default bg-surface px-2.5 py-1 text-[12px] font-extrabold text-ink hover:bg-card"
+              className="min-h-[44px] rounded-[10px] border border-default bg-surface px-2.5 py-1 text-[12px] font-extrabold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
               onClick={() => setEditing((v) => !v)}
             >
               {t("actions.editPermissions")}
             </button>
             <button
               type="button"
-              className="rounded-[10px] border border-amber-300 bg-amber-50 px-2.5 py-1 text-[12px] font-extrabold text-amber-800 hover:bg-amber-100"
-              onClick={async () => {
-                await suspendGrant(grant.id);
-                await reload();
-              }}
+              disabled={pending !== null}
+              aria-busy={pending === "suspend"}
+              className="min-h-[44px] rounded-[10px] border border-amber-300 bg-amber-50 px-2.5 py-1 text-[12px] font-extrabold text-amber-800 hover:bg-amber-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+              onClick={() => void runGrantAction("suspend")}
             >
-              {t("actions.suspend")}
+              {pending === "suspend" ? t("actionPending.suspend") : t("actions.suspend")}
             </button>
           </>
         )}
         {grant.status === "SUSPENDED" && (
           <button
             type="button"
-            className="rounded-[10px] border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[12px] font-extrabold text-emerald-800 hover:bg-emerald-100"
-            onClick={async () => {
-              await restoreGrant(grant.id);
-              await reload();
-            }}
+            disabled={pending !== null}
+            aria-busy={pending === "restore"}
+            className="min-h-[44px] rounded-[10px] border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[12px] font-extrabold text-emerald-800 hover:bg-emerald-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+            onClick={() => void runGrantAction("restore")}
           >
-            {t("actions.restore")}
+            {pending === "restore" ? t("actionPending.restore") : t("actions.restore")}
           </button>
         )}
         {(grant.status === "ACCEPTED" || grant.status === "SUSPENDED") && (
           <button
             type="button"
-            className="rounded-[10px] border border-rose-300 bg-rose-50 px-2.5 py-1 text-[12px] font-extrabold text-rose-800 hover:bg-rose-100"
-            onClick={async () => {
-              if (!window.confirm("End this access? The user will lose access immediately.")) return;
-              await revokeGrant(grant.id);
-              await reload();
-            }}
+            disabled={pending !== null}
+            aria-busy={pending === "revoke"}
+            className="min-h-[44px] rounded-[10px] border border-rose-300 bg-rose-50 px-2.5 py-1 text-[12px] font-extrabold text-rose-800 hover:bg-rose-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+            onClick={() => setConfirmRevoke(true)}
           >
-            {t("actions.revoke")}
+            {pending === "revoke" ? t("actionPending.revoke") : t("actions.revoke")}
           </button>
         )}
       </div>
+
+      {/* Pending is stated, not implied by a disabled button alone. */}
+      {pending !== null && (
+        <p role="status" className="mt-2 text-[12.5px] font-bold text-muted">
+          {t(`actionPending.${pending}` as never)} · {t("confirmingWithServer")}
+        </p>
+      )}
+
+      {/* A failed mutation is VISIBLE and retryable in place. This is the
+          F13 core: the old handlers had no catch at all, so a refused
+          revoke left an unchanged row and said nothing. */}
+      {failure !== null && (
+        <div
+          role="alert"
+          className="mt-2 flex flex-wrap items-center gap-2.5 rounded-[12px] border border-rose-200 bg-rose-50 px-3 py-2.5"
+        >
+          <p className="flex-1 text-[12.5px] font-extrabold text-rose-800">
+            {t(`actionFailed.${failure.action}` as never)} {failure.message}
+          </p>
+          <button
+            type="button"
+            disabled={pending !== null}
+            className="min-h-[44px] rounded-[10px] bg-rose-700 px-3 py-1 text-[12px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose-400 focus-visible:ring-offset-2"
+            onClick={() => void runGrantAction(failure.action)}
+          >
+            {t("actions.retry")}
+          </button>
+        </div>
+      )}
+
+      {/* Localized, and it names the person, the learner and the exact
+          scope being withdrawn — the English window.confirm named none of
+          the three. */}
+      <ConfirmDialog
+        open={confirmRevoke}
+        loading={pending === "revoke"}
+        onClose={() => {
+          setConfirmRevoke(false);
+          actionsRef.current?.focus();
+        }}
+        onConfirm={() => void runGrantAction("revoke")}
+        title={t("revokeConfirm.title", { person: memberName, learner: learnerName })}
+        body={t("revokeConfirm.body", {
+          person: memberName,
+          learner: learnerName,
+          scope: scopeSummary(grant, t),
+        })}
+        confirmLabel={t("revokeConfirm.confirm", { person: memberName })}
+        cancelLabel={t("revokeConfirm.cancel")}
+        tone="danger"
+      />
 
       {editing && (
         <div className="mt-3 border-t border-subtle pt-3">
