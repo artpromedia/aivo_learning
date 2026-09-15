@@ -1,0 +1,17 @@
+{
+  "sequential": {
+    "prompts": 100,
+    "wallSeconds": 922.4,
+    "latencyP50": 5.54,
+    "latencyP95": 26.76,
+    "latencyMax": 26.78
+  },
+  "concurrent": {
+    "requests": 16,
+    "maxTokensEach": 256,
+    "wallSeconds": 9.9,
+    "completionTokens": 2397,
+    "aggregateTokensPerSecond": 241.8
+  },
+  "recordsSha256": "77bd9f60bbba36fc8c6ea3ad56bc13d07d672417873172f761a35b75f5d5bc65"
+}

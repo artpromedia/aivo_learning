@@ -1,0 +1,10 @@
+{
+  "sequential": {
+    "prompts": 100,
+    "wallSeconds": 2011.7,
+    "latencyP50": 12.67,
+    "latencyP95": 62.13,
+    "latencyMax": 106.99
+  },
+  "recordsSha256": "64d2b21a2ccdf854271cb5a2bfda4b85d4402251c9ebe3b4b97fa4c46e934323"
+}

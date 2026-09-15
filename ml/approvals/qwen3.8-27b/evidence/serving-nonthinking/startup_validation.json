@@ -1,0 +1,188 @@
+{
+  "blockers": [
+    "model_snapshot_hashes:fail:manifest-digest-mismatch:sha256:09665fbff35b25779373b20fff5261871b7f6b19ce98a81a57b0c5196f88b547!=sha256:aa6df2c8c523f5f7cf1e3822e91331c8f048996f182568468925b1d7769c8b54",
+    "safetensors:fail:approval[0]:signature-unverifiable: no keyring configured; approval[1]:signature-unverifiable: no keyring configured; approval[2]:signature-unverifiable: no keyring configured; approval[3]:signature-unverifiable: no keyring configured; manifest-digest-mismatch:sha256:09665fbff35b25779373b20fff5261871b7f6b19ce98a81a57b0c5196f88b547!=sha256:aa6df2c8c523f5f7cf1e3822e91331c8f048996f182568468925b1d7769c8b54",
+    "schema_smoke:blocked_real_env:no runtime endpoint available to smoke-test",
+    "tutor_explanation_smoke:blocked_real_env:no runtime endpoint available to smoke-test",
+    "hint_only_smoke:blocked_real_env:no runtime endpoint available to smoke-test",
+    "math_tool_smoke:blocked_real_env:no runtime endpoint available to smoke-test",
+    "multimodal_smoke:blocked_real_env:no runtime endpoint available to smoke-test",
+    "no_hosted_egress:blocked_real_env:no egress probe available",
+    "deployment_receipt_published:blocked_real_env:no AIVO_TRAINING_RECEIPT_KEY_V<N> configured to sign the receipt"
+  ],
+  "ready": false,
+  "receipt": {
+    "adapters": [],
+    "approvalState": "approved_for_adaptation",
+    "bundle": null,
+    "deploymentId": "session1-20260915T010149Z",
+    "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+    "kind": "replica-deployment-receipt",
+    "manifestDigest": "sha256:aa6df2c8c523f5f7cf1e3822e91331c8f048996f182568468925b1d7769c8b54",
+    "replica": "aivo-ali-inference-reasoner-a",
+    "requiredApprovalState": "approved_for_adaptation",
+    "servedModelName": "aivo-reasoner",
+    "servedModelVersion": null,
+    "steps": [
+      {
+        "detail": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+        "result": "pass",
+        "step": "container_identity"
+      },
+      {
+        "detail": "manifest-digest-mismatch:sha256:09665fbff35b25779373b20fff5261871b7f6b19ce98a81a57b0c5196f88b547!=sha256:aa6df2c8c523f5f7cf1e3822e91331c8f048996f182568468925b1d7769c8b54",
+        "result": "fail",
+        "step": "model_snapshot_hashes"
+      },
+      {
+        "detail": "no adapters preloaded",
+        "result": "not_applicable",
+        "step": "adapter_hashes"
+      },
+      {
+        "detail": "network:refused,config:Qwen3_5Config,tokenizer:Qwen2Tokenizer",
+        "result": "pass",
+        "step": "offline_load"
+      },
+      {
+        "detail": "verified during offline load",
+        "result": "pass",
+        "step": "tokenizer_processor"
+      },
+      {
+        "detail": "approval[0]:signature-unverifiable: no keyring configured; approval[1]:signature-unverifiable: no keyring configured; approval[2]:signature-unverifiable: no keyring configured; approval[3]:signature-unverifiable: no keyring configured; manifest-digest-mismatch:sha256:09665fbff35b25779373b20fff5261871b7f6b19ce98a81a57b0c5196f88b547!=sha256:aa6df2c8c523f5f7cf1e3822e91331c8f048996f182568468925b1d7769c8b54",
+        "result": "fail",
+        "step": "safetensors"
+      },
+      {
+        "detail": "no runtime endpoint available to smoke-test",
+        "result": "blocked_real_env",
+        "step": "schema_smoke"
+      },
+      {
+        "detail": "no runtime endpoint available to smoke-test",
+        "result": "blocked_real_env",
+        "step": "tutor_explanation_smoke"
+      },
+      {
+        "detail": "no runtime endpoint available to smoke-test",
+        "result": "blocked_real_env",
+        "step": "hint_only_smoke"
+      },
+      {
+        "detail": "no runtime endpoint available to smoke-test",
+        "result": "blocked_real_env",
+        "step": "math_tool_smoke"
+      },
+      {
+        "detail": "no runtime endpoint available to smoke-test",
+        "result": "blocked_real_env",
+        "step": "multimodal_smoke"
+      },
+      {
+        "detail": "no egress probe available",
+        "result": "blocked_real_env",
+        "step": "no_hosted_egress"
+      },
+      {
+        "detail": "runtime LoRA updating off",
+        "result": "pass",
+        "step": "dynamic_lora_disabled"
+      },
+      {
+        "detail": "bound to loopback; proxy is the only ingress",
+        "result": "pass",
+        "step": "public_access_blocked"
+      },
+      {
+        "detail": "no runtime bundle declared (base-snapshot serving); pass --bundle-dir and --bundle-digest, or set AIVO_REQUIRE_RUNTIME_BUNDLE=1 to require one",
+        "result": "not_applicable",
+        "step": "bundle_verification"
+      }
+    ],
+    "visionEnabled": true,
+    "weightsDigest": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1"
+  },
+  "steps": [
+    {
+      "detail": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+      "result": "pass",
+      "step": "container_identity"
+    },
+    {
+      "detail": "manifest-digest-mismatch:sha256:09665fbff35b25779373b20fff5261871b7f6b19ce98a81a57b0c5196f88b547!=sha256:aa6df2c8c523f5f7cf1e3822e91331c8f048996f182568468925b1d7769c8b54",
+      "result": "fail",
+      "step": "model_snapshot_hashes"
+    },
+    {
+      "detail": "no adapters preloaded",
+      "result": "not_applicable",
+      "step": "adapter_hashes"
+    },
+    {
+      "detail": "network:refused,config:Qwen3_5Config,tokenizer:Qwen2Tokenizer",
+      "result": "pass",
+      "step": "offline_load"
+    },
+    {
+      "detail": "verified during offline load",
+      "result": "pass",
+      "step": "tokenizer_processor"
+    },
+    {
+      "detail": "approval[0]:signature-unverifiable: no keyring configured; approval[1]:signature-unverifiable: no keyring configured; approval[2]:signature-unverifiable: no keyring configured; approval[3]:signature-unverifiable: no keyring configured; manifest-digest-mismatch:sha256:09665fbff35b25779373b20fff5261871b7f6b19ce98a81a57b0c5196f88b547!=sha256:aa6df2c8c523f5f7cf1e3822e91331c8f048996f182568468925b1d7769c8b54",
+      "result": "fail",
+      "step": "safetensors"
+    },
+    {
+      "detail": "no runtime endpoint available to smoke-test",
+      "result": "blocked_real_env",
+      "step": "schema_smoke"
+    },
+    {
+      "detail": "no runtime endpoint available to smoke-test",
+      "result": "blocked_real_env",
+      "step": "tutor_explanation_smoke"
+    },
+    {
+      "detail": "no runtime endpoint available to smoke-test",
+      "result": "blocked_real_env",
+      "step": "hint_only_smoke"
+    },
+    {
+      "detail": "no runtime endpoint available to smoke-test",
+      "result": "blocked_real_env",
+      "step": "math_tool_smoke"
+    },
+    {
+      "detail": "no runtime endpoint available to smoke-test",
+      "result": "blocked_real_env",
+      "step": "multimodal_smoke"
+    },
+    {
+      "detail": "no egress probe available",
+      "result": "blocked_real_env",
+      "step": "no_hosted_egress"
+    },
+    {
+      "detail": "runtime LoRA updating off",
+      "result": "pass",
+      "step": "dynamic_lora_disabled"
+    },
+    {
+      "detail": "bound to loopback; proxy is the only ingress",
+      "result": "pass",
+      "step": "public_access_blocked"
+    },
+    {
+      "detail": "no runtime bundle declared (base-snapshot serving); pass --bundle-dir and --bundle-digest, or set AIVO_REQUIRE_RUNTIME_BUNDLE=1 to require one",
+      "result": "not_applicable",
+      "step": "bundle_verification"
+    },
+    {
+      "detail": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured to sign the receipt",
+      "result": "blocked_real_env",
+      "step": "deployment_receipt_published"
+    }
+  ]
+}
