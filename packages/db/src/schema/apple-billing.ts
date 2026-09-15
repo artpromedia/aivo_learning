@@ -5,6 +5,7 @@ import {
   timestamp,
   jsonb,
   text,
+  integer,
   index,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
@@ -89,13 +90,27 @@ export const appleTransactions = pgTable(
  * the `notificationUUID` at the start of handling; a conflict means Apple
  * re-delivered the notification and we acknowledge without re-processing.
  */
-export const appleNotificationEvents = pgTable("apple_notification_events", {
-  notificationUUID: varchar("notification_uuid", { length: 64 }).primaryKey(),
-  notificationType: varchar("notification_type", { length: 64 }).notNull(),
-  subtype: varchar("subtype", { length: 64 }),
-  /** Apple's `signedDate` on the notification payload. */
-  signedDate: timestamp("signed_date"),
-  receivedAt: timestamp("received_at").defaultNow().notNull(),
-  processedAt: timestamp("processed_at"),
-  error: text("error"),
-});
+export const appleNotificationEvents = pgTable(
+  "apple_notification_events",
+  {
+    notificationUUID: varchar("notification_uuid", { length: 64 }).primaryKey(),
+    notificationType: varchar("notification_type", { length: 64 }).notNull(),
+    subtype: varchar("subtype", { length: 64 }),
+    /** Apple's `signedDate` on the notification payload. */
+    signedDate: timestamp("signed_date"),
+    receivedAt: timestamp("received_at").defaultNow().notNull(),
+    processedAt: timestamp("processed_at"),
+    error: text("error"),
+    // GL-F04 inbox state — see the note on stripeWebhookEvents.
+    /** received | processing | applied | retryable | dead_letter */
+    status: varchar("status", { length: 16 }).default("received").notNull(),
+    attempts: integer("attempts").default(0).notNull(),
+    leaseOwner: varchar("lease_owner", { length: 64 }),
+    leaseExpiresAt: timestamp("lease_expires_at"),
+    nextAttemptAt: timestamp("next_attempt_at"),
+    lastError: text("last_error"),
+  },
+  (table) => [
+    index("apple_notification_events_status_idx").on(table.status, table.nextAttemptAt),
+  ],
+);

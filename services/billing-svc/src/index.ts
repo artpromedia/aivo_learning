@@ -47,6 +47,7 @@ import { runTrialEndingBatchForScheduler } from "./lib/trialEndingReminderServic
 import { runReconciliationForScheduler } from "./lib/reconciliationService.js";
 import { runUtilizationForScheduler } from "./jobs/utilization.js";
 import { runGoogleAckRetryForScheduler } from "./jobs/google-ack-retry.js";
+import { runProviderInboxReplayForScheduler } from "./jobs/provider-inbox-replay.js";
 
 const logger = createLogger("billing-svc");
 const PORT = parseInt(process.env.PORT || process.env.BILLING_SVC_PORT || "3009", 10);
@@ -284,6 +285,24 @@ async function start() {
       }),
   });
   handles["billing.google-ack-retry"] = googleAckHandle;
+
+  // GL-F04 — provider-event inbox replay (~every 5 minutes). Recovers
+  // payment notifications that were received but never applied: a dispatch
+  // that failed, or a worker that died holding the lease. Provider
+  // redelivery covers most of those, but only while the provider is still
+  // retrying; this job keeps working after Stripe/Pub-Sub/Apple have given
+  // up, which is the window in which the pre-fix code lost events for good.
+  // Nothing is marked applied without re-fetching the provider's own state.
+  const inboxReplayHandle = startSafeCron({
+    jobName: "billing.provider-inbox-replay",
+    periodMs: 5 * 60_000,
+    tickIntervalMs: 60_000,
+    ledger,
+    lock,
+    log: logger,
+    run: () => runProviderInboxReplayForScheduler(db),
+  });
+  handles["billing.provider-inbox-replay"] = inboxReplayHandle;
 
   await app.listen({ port: PORT, host: "0.0.0.0" });
   logger.info({ port: PORT, outboxKind: opsAlerts.outbox.kind }, "AIVO Billing Service listening");

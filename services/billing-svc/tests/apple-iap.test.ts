@@ -87,7 +87,18 @@ function makeDb() {
             where() {
               const rows = rowsFor(t);
               for (const r of rows) Object.assign(r, v);
-              return Promise.resolve(undefined);
+              // Thenable AND .returning()-capable, like the real builder:
+              // the provider-event inbox reads the returned row count to
+              // tell "my lease still holds" from "another worker took over"
+              // (GL-F04).
+              return {
+                returning() {
+                  return Promise.resolve(rows.map((r) => ({ ...r })));
+                },
+                then(res: any, rej: any) {
+                  return Promise.resolve(undefined).then(res, rej);
+                },
+              };
             },
           };
         },
@@ -252,11 +263,34 @@ function seededSubDb() {
 
 test("notification replay dedupes on notificationUUID (no re-processing)", async () => {
   const db = seededSubDb();
-  db._store.set(appleNotificationEvents, [{ notificationUUID: "NOTIF-1", notificationType: "DID_RENEW" }]);
+  // GL-F04: the dedup signal is the row's inbox STATE, not its mere
+  // existence. An APPLIED notification is a settled one, so a redelivery is
+  // acknowledged without re-processing.
+  db._store.set(appleNotificationEvents, [
+    { notificationUUID: "NOTIF-1", notificationType: "DID_RENEW", status: "applied", attempts: 1, processedAt: new Date() },
+  ]);
   const app = await appWith(db, notificationVerifier());
   const res = await app.inject({ method: "POST", url: "/api/billing/apple/notifications", payload: { signedPayload: "envelope" } });
   assert.equal(res.statusCode, 200);
   assert.equal(res.json().duplicate, true);
+  await app.close();
+});
+
+test("a notification row with NO verdict is re-processed, not acknowledged", async () => {
+  const db = seededSubDb();
+  // This is the row shape the pre-fix code produced when its handler failed
+  // or its process died after the dedup insert — and then acknowledged
+  // forever as a "duplicate". It must be picked up and applied instead.
+  db._store.set(appleNotificationEvents, [
+    { notificationUUID: "NOTIF-1", notificationType: "DID_RENEW", status: "retryable", attempts: 1, error: "handler died" },
+  ]);
+  const app = await appWith(db, notificationVerifier());
+  const res = await app.inject({ method: "POST", url: "/api/billing/apple/notifications", payload: { signedPayload: "envelope" } });
+  assert.equal(res.statusCode, 200);
+  assert.notEqual(res.json().duplicate, true);
+  const row = (db._store.get(appleNotificationEvents) ?? [])[0];
+  assert.equal(row.status, "applied");
+  assert.equal(row.attempts, 2);
   await app.close();
 });
 

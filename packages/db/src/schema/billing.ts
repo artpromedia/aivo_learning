@@ -351,13 +351,42 @@ export const invoicesCache = pgTable(
  * handling; if the row already exists, the webhook is a replay and we
  * acknowledge without re-processing.
  */
-export const stripeWebhookEvents = pgTable("stripe_webhook_events", {
-  id: varchar("id", { length: 255 }).primaryKey(),
-  type: varchar("type", { length: 128 }).notNull(),
-  receivedAt: timestamp("received_at").defaultNow().notNull(),
-  processedAt: timestamp("processed_at"),
-  error: text("error"),
-});
+/**
+ * Stripe provider-event inbox.
+ *
+ * GL-F04: this was a bare dedup table — insert the event id, dispatch, then
+ * stamp `processed_at` or `error`. A redelivery conflicted on the id and was
+ * acknowledged as a duplicate WITHOUT consulting `processed_at`, so an event
+ * whose dispatch had failed (or whose process died after the insert) was
+ * acknowledged forever and never retried. The inbox columns below make the
+ * row a state machine instead of a marker: see
+ * services/billing-svc/src/lib/provider-inbox.ts.
+ */
+export const stripeWebhookEvents = pgTable(
+  "stripe_webhook_events",
+  {
+    id: varchar("id", { length: 255 }).primaryKey(),
+    type: varchar("type", { length: 128 }).notNull(),
+    receivedAt: timestamp("received_at").defaultNow().notNull(),
+    processedAt: timestamp("processed_at"),
+    error: text("error"),
+    /** received | processing | applied | retryable | dead_letter */
+    status: varchar("status", { length: 16 }).default("received").notNull(),
+    /** Dispatch attempts so far — drives the backoff and the dead-letter cap. */
+    attempts: integer("attempts").default(0).notNull(),
+    /** Worker identity holding the processing lease (null when unheld). */
+    leaseOwner: varchar("lease_owner", { length: 64 }),
+    /** When the lease expires; an expired lease may be stolen by any worker. */
+    leaseExpiresAt: timestamp("lease_expires_at"),
+    /** Earliest time a `retryable` row may be re-dispatched. */
+    nextAttemptAt: timestamp("next_attempt_at"),
+    /** Last failure, sanitized — never a raw provider payload. */
+    lastError: text("last_error"),
+  },
+  (table) => [
+    index("stripe_webhook_events_status_idx").on(table.status, table.nextAttemptAt),
+  ],
+);
 
 /**
  * Coupon engine source of truth (Sprint 7; canonicalised in Sprint 4 of the

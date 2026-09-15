@@ -133,4 +133,12 @@ export const googlePlayNotificationEvents = pgTable("google_play_notification_ev
   receivedAt: timestamp("received_at").defaultNow().notNull(),
   processedAt: timestamp("processed_at"),
   error: text("error"),
+  // GL-F04 inbox state — see the note on stripeWebhookEvents.
+  /** received | processing | applied | retryable | dead_letter */
+  status: varchar("status", { length: 16 }).default("received").notNull(),
+  attempts: integer("attempts").default(0).notNull(),
+  leaseOwner: varchar("lease_owner", { length: 64 }),
+  leaseExpiresAt: timestamp("lease_expires_at"),
+  nextAttemptAt: timestamp("next_attempt_at"),
+  lastError: text("last_error"),
 });
