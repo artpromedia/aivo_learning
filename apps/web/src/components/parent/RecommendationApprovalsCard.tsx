@@ -96,8 +96,9 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
 
   // Stay pending until the learner id resolves — never emit /learner/?status=… .
   const recs = useResult<ProfileRecommendation[]>(
-    () => (learnerId ? listPendingProfileRecommendations(learnerId) : new Promise<never>(() => {})),
+    () => listPendingProfileRecommendations(learnerId),
     [learnerId],
+    { enabled: Boolean(learnerId), identity: learnerId },
   );
 
   const [decided, setDecided] = React.useState<Record<string, Outcome>>({});

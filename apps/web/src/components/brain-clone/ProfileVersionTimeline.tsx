@@ -66,8 +66,9 @@ function Row({ revision }: { revision: ProfileRevisionSummary }) {
 export function ProfileVersionTimeline({ learnerId }: { learnerId: string }) {
   // Stay pending until the learner id resolves — never emit /learners//… .
   const revisions = useResult(
-    () => (learnerId ? listProfileRevisions(learnerId) : new Promise<never>(() => {})),
+    () => listProfileRevisions(learnerId),
     [learnerId],
+    { enabled: Boolean(learnerId), identity: learnerId },
   );
 
   if (revisions.status !== "success") return null;

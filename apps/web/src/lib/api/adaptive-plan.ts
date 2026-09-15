@@ -45,10 +45,13 @@ function opId(): string {
     : "op-" + Date.now() + "-" + Math.random().toString(36).slice(2);
 }
 
-async function getEnvelope<T>(path: string): Promise<SourceEnvelope<T>> {
+async function getEnvelope<T>(path: string, signal?: AbortSignal): Promise<SourceEnvelope<T>> {
   try {
     const res = await fetch(apiUrl(path), {
       headers: { accept: "application/json", ...authHeaders() },
+      // GL-F10: a caller that has moved on (a learner switch, an unmount)
+      // aborts the request rather than leaving it to complete and race.
+      signal,
     });
     if (res.status === 404 || res.status === 501) {
       return { state: "unavailable", data: null, reason: "endpoint-missing" };
@@ -70,9 +73,22 @@ async function getEnvelope<T>(path: string): Promise<SourceEnvelope<T>> {
       asOf: body.asOf,
       reason: body.reason,
     };
-  } catch {
+  } catch (err) {
+    // An abort is the CALLER cancelling, not an outage. Re-throwing keeps it
+    // distinguishable from a real network failure, which would otherwise be
+    // reported to the learner as "unavailable" for a request nobody wanted.
+    if (isAbort(err)) throw err;
     return { state: "unavailable", data: null, reason: "network" };
   }
+}
+
+function isAbort(err: unknown): boolean {
+  return (
+    (typeof DOMException === "function" &&
+      err instanceof DOMException &&
+      err.name === "AbortError") ||
+    (err instanceof Error && err.name === "AbortError")
+  );
 }
 
 async function postMutation<T>(path: string, payload: Record<string, unknown>): Promise<MutationResult<T>> {
@@ -99,7 +115,8 @@ async function postMutation<T>(path: string, payload: Record<string, unknown>): 
 
 type MutationSuccess = Extract<MutationResult, { ok: true }>;
 
-export const fetchTodayPlan = () => getEnvelope<TodayPlanVM>(PLAN_URL);
+export const fetchTodayPlan = (signal?: AbortSignal) =>
+  getEnvelope<TodayPlanVM>(PLAN_URL, signal);
 
 export const startPlanItem = (planId: string, itemId: string) =>
   postMutation(PLAN_URL + "/items/" + encodeURIComponent(itemId) + "/start", { planId });
@@ -110,8 +127,8 @@ export const choosePlanOption = (planId: string, itemId: string, choiceId: strin
     choiceId,
   });
 
-export const fetchReviewCheck = (checkId: string) =>
-  getEnvelope<ReviewCheckVM>(REVIEW_URL + "/" + encodeURIComponent(checkId));
+export const fetchReviewCheck = (checkId: string, signal?: AbortSignal) =>
+  getEnvelope<ReviewCheckVM>(REVIEW_URL + "/" + encodeURIComponent(checkId), signal);
 
 /**
  * Submit the learner's choice. The SERVER scores it against the stored check

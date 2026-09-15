@@ -70,8 +70,9 @@ export function TeacherRecommendationDecisions({
   const { toast } = useToast();
 
   const recs = useResult<ProfileRecommendation[]>(
-    () => (learnerId ? listPendingProfileRecommendations(learnerId) : new Promise<never>(() => {})),
+    () => listPendingProfileRecommendations(learnerId),
     [learnerId],
+    { enabled: Boolean(learnerId), identity: learnerId },
   );
 
   const [decided, setDecided] = React.useState<Record<string, Outcome>>({});

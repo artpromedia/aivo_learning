@@ -95,12 +95,14 @@ export function rollUpGentleSessions(sessions: ShellLedgerSession[]): GentleRoll
 export function GentleSessionRollup({ learnerId }: { learnerId: string }) {
   const t = useTranslations("brain.therapist.gentle");
   const ledger = useResult(
-    () => (learnerId ? listLessonShellLedger(learnerId) : new Promise<never>(() => {})),
+    () => listLessonShellLedger(learnerId),
     [learnerId],
+    { enabled: Boolean(learnerId), identity: learnerId },
   );
   const goals = useResult<IEPGoal[]>(
-    () => (learnerId ? api.listTherapyGoals(learnerId) : new Promise<never>(() => {})),
+    () => api.listTherapyGoals(learnerId),
     [learnerId],
+    { enabled: Boolean(learnerId), identity: learnerId },
   );
 
   // Quiet surface: no gentle practice recorded (or the read is unavailable)

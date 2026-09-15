@@ -27,11 +27,14 @@ export default function CaregiverCalendarPage() {
   // Never fire with an empty learner id (the URL would collapse to
   // /api/family/learners//sessions and 404): wait for the scope, then either
   // fetch for the real learner or resolve to the empty state.
-  const sessions = useResult<Session[]>(() => {
-    if (learnerId) return api.listSessions(learnerId);
-    if (status === "loading") return new Promise<never>(() => {});
-    return Promise.resolve({ status: "success" as const, data: [] });
-  }, [learnerId, status]);
+  const sessions = useResult<Session[]>(
+    () =>
+      learnerId
+        ? api.listSessions(learnerId)
+        : Promise.resolve({ status: "success" as const, data: [] }),
+    [learnerId, status],
+    { enabled: Boolean(learnerId) || status !== "loading", identity: learnerId },
+  );
   const rows = [...(sessions.data ?? [])].sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt));
 
   return (

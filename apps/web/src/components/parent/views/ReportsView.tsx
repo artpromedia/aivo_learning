@@ -172,20 +172,24 @@ export function ReportsView() {
   // with an empty learnerId and the URL would collapse to /api/family/learners//reports, which
   // family-svc 404s because the :learnerId param is missing.
   const reports = useResult(
-    () => (id ? api.listReports(id) : new Promise<never>(() => {})),
+    () => api.listReports(id),
     [id],
+    { enabled: Boolean(id), identity: id },
   );
   const mastery = useResult(
-    () => (id ? api.getMasteryMap(id) : new Promise<never>(() => {})),
+    () => api.getMasteryMap(id),
     [id],
+    { enabled: Boolean(id), identity: id },
   );
   const iep = useResult(
-    () => (id ? api.getIEPForLearner(id) : new Promise<never>(() => {})),
+    () => api.getIEPForLearner(id),
     [id],
+    { enabled: Boolean(id), identity: id },
   );
   const lessons = useResult(
-    () => (id ? api.listLessonRuns(id) : new Promise<never>(() => {})),
+    () => api.listLessonRuns(id),
     [id],
+    { enabled: Boolean(id), identity: id },
   );
   const [tab, setTab] = React.useState<Tab>("all");
 

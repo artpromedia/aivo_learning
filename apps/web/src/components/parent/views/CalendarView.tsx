@@ -46,12 +46,14 @@ export function CalendarView() {
   // Stay in "loading" until the parent's active learner resolves — otherwise the URL builder
   // emits /api/family/learners//calendar which family-svc 404s (missing :learnerId param).
   const events = useResult(
-    () => (id ? api.listCalendarEvents(id, "current") : new Promise<never>(() => {})),
+    () => api.listCalendarEvents(id, "current"),
     [id],
+    { enabled: Boolean(id), identity: id },
   );
   const sessions = useResult(
-    () => (id ? api.listSessions(id) : new Promise<never>(() => {})),
+    () => api.listSessions(id),
     [id],
+    { enabled: Boolean(id), identity: id },
   );
 
   // Locally-created events (appended to the fetched list after a successful create).

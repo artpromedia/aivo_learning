@@ -58,16 +58,18 @@ export function NotificationsView() {
   // Stay in "loading" until the parent's active learner resolves — otherwise the URL builder
   // emits /api/family/learners//recommendations which family-svc 404s (missing :learnerId).
   const recs = useResult(
-    () => (id ? api.listRecommendations(id) : new Promise<never>(() => {})),
+    () => api.listRecommendations(id),
     [id],
+    { enabled: Boolean(id), identity: id },
   );
   const notifs = useResult(() => api.listNotifications(), []);
   // G1 aggregate — the same task list the home inbox composes, served in one
   // read; this page is the home's "All tasks" destination, so the two must
   // show the same tasks.
   const aggregate = useResult(
-    () => (id ? api.listParentTasks(id) : new Promise<never>(() => {})),
+    () => api.listParentTasks(id),
     [id],
+    { enabled: Boolean(id), identity: id },
   );
 
   // Locally-cleared unread ids: mark-read persists server-side (POST mark-read),
