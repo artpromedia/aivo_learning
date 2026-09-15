@@ -18446,7 +18446,10 @@
         "retry": "Réessayer",
         "saveNoteA11y": "Enregistrer la note pour {title}",
         "saving": "Enregistrement…",
-        "saveNote": "Enregistrer la note"
+        "saveNote": "Enregistrer la note",
+        "draftLabel": "brouillon",
+        "versionLabel": "v{version}",
+        "learnerMismatch": "Cette note a été écrite pour un autre apprenant que celui de la séance. Rien n’a été enregistré."
       },
       "roleReports": {
         "title": "Rapports",
@@ -18627,7 +18630,22 @@
         "saveNote": "Enregistrer la note",
         "recentNotes": "NOTES RÉCENTES",
         "by": "par {role}",
-        "defaultCategory": "Thérapie"
+        "defaultCategory": "Thérapie",
+        "selectSessionFirst": "Choisissez la séance à laquelle cette note appartient.",
+        "sessionLabel": "Séance",
+        "noSessions": "Aucune séance enregistrée",
+        "noSessionsBody": "Une note appartient à une séance. Dès qu’une séance est enregistrée pour cet apprenant, vous pourrez écrire sa note ici.",
+        "hasNote": "note déposée",
+        "noteDue": "note à rédiger",
+        "fileNote": "Déposer la note",
+        "fileAmendment": "Déposer un avenant",
+        "saveDraft": "Enregistrer le brouillon",
+        "draftSaved": "Brouillon enregistré — la note n’est pas encore déposée.",
+        "filedAndCleared": "Note déposée — cette séance n’en attend plus.",
+        "amendWarning": "Une note est déjà déposée (v{version}). En déposer une autre crée un avenant et conserve l’original.",
+        "versionConflict": "Quelqu’un a déposé une note pendant que vous écriviez. Rechargez pour la lire d’abord.",
+        "versionLabel": "Version {version}",
+        "learnerMismatch": "Cette note a été écrite pour un autre apprenant que celui de la séance. Rien n’a été enregistré."
       },
       "rewards": {
         "earnedHeading": "Regarde tout ce que tu as gagné !",
@@ -22190,7 +22208,10 @@
       "notePlaceholder": "Notes de séance…",
       "prepPlaceholder": "Notes de préparation pour cette séance…",
       "noteSaved": "Note de séance enregistrée",
-      "noteError": "Nous n’avons pas pu enregistrer cette note. Veuillez réessayer."
+      "noteError": "Nous n’avons pas pu enregistrer cette note. Veuillez réessayer.",
+      "noteVersion": "Note v{version}",
+      "noteFiledAndCleared": "Note déposée — cette séance n’en attend plus",
+      "noteLearnerMismatch": "Cette note a été écrite pour un autre apprenant que celui de la séance. Rien n’a été enregistré."
     },
     "settings": {
       "billingBody": "Les clients financés par la circonscription sont facturés à celle-ci. Pour vos {count} clients privés (invités par un parent), gérez la facturation ici.",
@@ -22227,7 +22248,24 @@
       "save": "Enregistrer la note",
       "saving": "Enregistrement…",
       "saved": "Enregistré.",
-      "saveFailed": "Impossible d’enregistrer la note."
+      "saveFailed": "Impossible d’enregistrer la note.",
+      "sessionLabel": "Séance",
+      "noSessions": "Aucune séance enregistrée",
+      "noSessionsBody": "Une note appartient à une séance. Dès qu’une séance est enregistrée pour cet apprenant, vous pourrez écrire sa note ici.",
+      "sessionsError": "Impossible de charger les séances de cet apprenant",
+      "hasNote": "note déposée",
+      "noteDue": "note à rédiger",
+      "fileNote": "Déposer la note",
+      "fileAmendment": "Déposer un avenant",
+      "saveDraft": "Enregistrer le brouillon",
+      "draftSaved": "Brouillon enregistré — la note n’est pas encore déposée",
+      "filedAndCleared": "Note déposée — cette séance n’en attend plus",
+      "amendWarning": "Une note est déjà déposée (v{version}). En déposer une autre crée un avenant et conserve l’original.",
+      "conflictTitle": "Quelqu’un a déposé la v{version} pendant que vous écriviez",
+      "conflictReload": "Recharger et relire",
+      "historyTitle": "Historique des notes",
+      "versionLabel": "Version {version}",
+      "learnerMismatch": "Cette note a été écrite pour un autre apprenant que celui de la séance. Rien n’a été enregistré."
     },
     "messages": {
       "subtitle": "Restez en contact avec les équipes de vos clients."

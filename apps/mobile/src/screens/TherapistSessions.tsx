@@ -25,12 +25,19 @@ const kindTone: Record<string, "ok" | "warn" | "info"> = { ai_lesson: "info", th
 
 /**
  * Therapist sessions — REAL: listTherapySessions, and (web parity with
- * /therapist/sessions) tapping a session loads its persisted notes via
- * listTherapySessionNotes so the mobile view shows the same saved history.
- * The expanded row also carries a composer wired to
- * api.createTherapySessionNote (F-37b): the note appears in the list ONLY
- * after the server confirms the persisted row — no fake success. A failed
- * save keeps the draft in the input and renders an inline error with retry.
+ * /therapist/sessions) tapping a session loads its persisted notes so the
+ * mobile view shows the same saved history.
+ *
+ * GL-F06: the composer used to write through api.createTherapySessionNote,
+ * which POSTed to the web BFF's OWN separate database — a store that could
+ * never clear family-svc's notes-due obligation and was invisible to the
+ * therapist Notes page. It now writes the CANONICAL session note, so filing
+ * here clears the obligation and the note appears everywhere.
+ *
+ * The note appears in the list ONLY after the server confirms the persisted
+ * row — no fake success. A failed save keeps the draft in the input and
+ * renders an inline error with retry, and the retry carries the same
+ * idempotency key so it cannot create a second clinical record.
  */
 export function TherapistSessions() {
   const t = useTranslations("mobile.pages.therapistSessions");
@@ -39,8 +46,11 @@ export function TherapistSessions() {
   const r = useData<Session[]>(() => api.listTherapySessions(tid), [tid], []);
   const [openId, setOpenId] = React.useState<string | null>(null);
   const open = (r.data ?? []).find((e) => e.id === openId) ?? null;
-  const notes = useData<api.TherapySessionNote[]>(
-    () => (open ? api.listTherapySessionNotes(open.learnerId, open.id) : present<api.TherapySessionNote[]>([])),
+  const notes = useData<api.SessionNote[]>(
+    () =>
+      open
+        ? api.listSessionNotes({ learnerId: open.learnerId, sessionId: open.id })
+        : present<api.SessionNote[]>([]),
     [open?.id],
     [],
   );
@@ -51,33 +61,48 @@ export function TherapistSessions() {
   // SERVER returned from createTherapySessionNote — appending only those keeps
   // the list honest: nothing renders as saved unless it is persisted.
   const [drafts, setDrafts] = React.useState<Record<string, string>>({});
-  const [saved, setSaved] = React.useState<api.TherapySessionNote[]>([]);
+  const [saved, setSaved] = React.useState<api.SessionNote[]>([]);
   const [saving, setSaving] = React.useState(false);
   const [saveErr, setSaveErr] = React.useState<{ sessionId: string; message: string } | null>(null);
+  /**
+   * One idempotency key per session composer, minted on first submit and
+   * cleared only on success — so the retry path re-submits the SAME note
+   * rather than creating a second clinical record.
+   */
+  const requestIds = React.useRef<Record<string, string>>({});
 
   const saveNote = async (session: Session) => {
     const body = (drafts[session.id] ?? "").trim();
     if (saving || !body) return;
     setSaving(true);
     setSaveErr(null);
-    const res = await api.createTherapySessionNote({
+    requestIds.current[session.id] ??= `${session.id}:${Date.now()}`;
+    const res = await api.saveSessionNote({
+      // Sent for VERIFICATION, not as authority: the service checks it
+      // against the session's own learner and refuses a mismatch.
       learnerId: session.learnerId,
       sessionId: session.id,
       body,
-      kind: "note",
+      state: "final",
+      clientRequestId: requestIds.current[session.id],
     });
     setSaving(false);
     if (res.status === "success" && res.data) {
       // Server-confirmed: append the PERSISTED row and clear the draft.
-      const row = res.data;
-      setSaved((cur) => [...cur, row]);
+      delete requestIds.current[session.id];
+      setSaved((cur) => [...cur, res.data!.note]);
       setDrafts((cur) => ({ ...cur, [session.id]: "" }));
+      notes.reload();
     } else {
       // Fail LOUD, lose nothing: the draft stays in the input and the inline
-      // error offers retry (which re-submits the same preserved draft).
+      // error offers retry (which re-submits the same preserved draft under
+      // the same idempotency key).
       setSaveErr({
         sessionId: session.id,
-        message: res.error?.message ?? t("saveError"),
+        message:
+          res.error?.code === "learner_mismatch"
+            ? t("learnerMismatch")
+            : (res.error?.message ?? t("saveError")),
       });
     }
   };
@@ -131,7 +156,15 @@ export function TherapistSessions() {
                             <View style={{ gap: 8 }}>
                               {merged.map((n) => (
                                 <View key={n.id}>
-                                  <Text style={s.noteMeta}>{day(n.createdAt)} · {n.kind}</Text>
+                                  {/* GL-F06 states: a draft is a working
+                                      copy; a filed note shows its version so
+                                      an amendment reads as one. */}
+                                  <Text style={s.noteMeta}>
+                                    {day(n.createdAt)} ·{" "}
+                                    {n.state === "draft"
+                                      ? t("draftLabel")
+                                      : t("versionLabel", { version: n.version })}
+                                  </Text>
                                   <Text style={s.noteBody}>{n.body}</Text>
                                 </View>
                               ))}

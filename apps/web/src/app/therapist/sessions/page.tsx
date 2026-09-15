@@ -37,20 +37,26 @@ export default function TherapistSessionsPage() {
   const [saving, setSaving] = React.useState(false);
   // Notes already persisted for the open session (loaded on open, prepended on save)
   // so the modal reflects what's saved and a reload shows the same history.
-  const [existing, setExisting] = React.useState<api.TherapySessionNote[]>([]);
+  const [existing, setExisting] = React.useState<api.SessionNote[]>([]);
   const [notesLoadFailed, setNotesLoadFailed] = React.useState(false);
   // Tracks which session's notes are currently being viewed, so an in-flight
   // load can't clobber a newer selection when it resolves.
   const openIdRef = React.useRef<string | null>(null);
+  /** Stable per-submit key so a retry resolves to the same note (GL-F06). */
+  const saveRequestIdRef = React.useRef<string | null>(null);
   const activeUpcoming = active ? Date.parse(active.startsAt) >= now : false;
 
   const openSession = async (s: Session) => {
     openIdRef.current = s.id;
+    saveRequestIdRef.current = String(Date.now());
     setActive(s);
     setNotes("");
     setExisting([]);
     setNotesLoadFailed(false);
-    const res = await api.listTherapySessionNotes(s.learnerId, s.id);
+    // GL-F06: the CANONICAL note history — the same rows the Notes page and
+    // the mobile client read. This used to read the web BFF's own separate
+    // database, which is why those surfaces disagreed.
+    const res = await api.listSessionNotes({ learnerId: s.learnerId, sessionId: s.id });
     if (openIdRef.current !== s.id) return;
     if (res.status === "success") setExisting(res.data ?? []);
     else setNotesLoadFailed(true);
@@ -66,22 +72,33 @@ export default function TherapistSessionsPage() {
     const body = notes.trim();
     if (!body) return;
     setSaving(true);
-    // F-37b: persist for real — only toast success once the note is written.
-    const res = await api.createTherapySessionNote({
+    // GL-F06: ONE write path. A note on an UPCOMING session is prep — a
+    // DRAFT, which deliberately does not clear the session's notes-due
+    // obligation; a note on a held session is the note of record.
+    const res = await api.saveSessionNote({
       learnerId: active.learnerId,
       sessionId: active.id,
       body,
-      kind: activeUpcoming ? "prep" : "note",
+      state: activeUpcoming ? "draft" : "final",
+      // A retried submit is the same note, not a second clinical record.
+      clientRequestId: `${active.id}:${saveRequestIdRef.current ?? ""}`,
     });
     setSaving(false);
     if (res.status === "success" && res.data) {
-      const saved = res.data;
+      const saved = res.data.note;
+      saveRequestIdRef.current = null;
       setExisting((prev) => [saved, ...prev]);
       setNotes("");
       closeModal();
-      toast(t("noteSaved"), { tone: "success" });
+      toast(
+        res.data.clearedNotesDue ? t("noteFiledAndCleared") : t("noteSaved"),
+        { tone: "success" },
+      );
     } else {
-      toast(t("noteError"), { tone: "error" });
+      toast(
+        res.error?.code === "learner_mismatch" ? t("noteLearnerMismatch") : t("noteError"),
+        { tone: "error" },
+      );
     }
   };
 
@@ -168,7 +185,15 @@ export default function TherapistSessionsPage() {
             {existing.map((n) => (
               <div key={n.id} className="rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5">
                 <div className="mb-1 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-                  {n.kind === "prep" ? t("prep") : t("note")} · {formatTime(n.createdAt)}
+                  {/* GL-F06: the canonical states. A draft is a working copy
+                      (what "prep" meant); a filed note carries its version so
+                      an amendment is visible as one. */}
+                  {n.state === "draft"
+                    ? t("prep")
+                    : n.version > 1
+                      ? t("noteVersion", { version: n.version })
+                      : t("note")}{" "}
+                  · {formatTime(n.createdAt)}
                 </div>
                 <div className="whitespace-pre-wrap text-[13.5px] text-ink">{n.body}</div>
               </div>

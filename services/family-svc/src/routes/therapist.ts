@@ -7,6 +7,12 @@ import { emitFamilyAudit } from "../lib/audit.js";
 import { normalizeMasteryPct } from "../lib/mastery.js";
 import { assertLegacyIepWritesAllowed, IepCanonicalCutoverError } from "../lib/iep-cutover.js";
 import {
+  listSessionNotes,
+  saveSessionNote,
+  sessionNoteHistory,
+  type NoteVisibility,
+} from "../lib/session-notes.js";
+import {
   dayRangeInZone,
   deriveGoalStatus,
   measureGoal,
@@ -426,6 +432,152 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
    * destination all along with no endpoint behind it, so the badge stayed
    * dark rather than showing an obligation derived on the device.
    */
+  /**
+   * ONE session-note write path (GL-F06).
+   *
+   * Replaces four disconnected ones: a collaboration insight (web), a
+   * caregiver observation (mobile), and a note row in the web BFF's own
+   * separate database — none of which carried a sessionId that could clear
+   * the notes-due badge, and none of which appeared in the other client's
+   * history.
+   *
+   * `expectedLearnerId` is the guard against a draft that followed the user
+   * to a different learner: the note is filed against the SESSION's learner,
+   * and a mismatch is refused rather than silently reassigned.
+   */
+  app.post("/api/family/therapist/session-notes", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const body = (request.body ?? {}) as {
+      sessionId?: string;
+      learnerId?: string;
+      body?: string;
+      state?: string;
+      visibility?: string;
+      structured?: Record<string, unknown>;
+      clientRequestId?: string;
+      baseVersion?: number;
+    };
+    if (!body.sessionId) return reply.code(400).send({ error: "sessionId is required" });
+    if (typeof body.body !== "string" || !body.body.trim()) {
+      return reply.code(400).send({ error: "body is required" });
+    }
+    const state = body.state === "final" ? "final" : "draft";
+    const visibility: NoteVisibility =
+      body.visibility === "parent_visible" ? "parent_visible" : "care_team";
+
+    const result = await saveSessionNote(
+      db,
+      {
+        sessionId: body.sessionId,
+        expectedLearnerId: body.learnerId ?? null,
+        authorUserId: claims.sub,
+        tenantId: claims.tenantId,
+        body: body.body,
+        state,
+        visibility,
+        structured: body.structured ?? {},
+        clientRequestId: body.clientRequestId ?? null,
+        baseVersion: typeof body.baseVersion === "number" ? body.baseVersion : null,
+      },
+      { allowAnyLearner: claims.role === "PLATFORM_ADMIN" },
+    );
+
+    if (!result.ok) {
+      if (result.code === "session_not_found") {
+        return reply.code(404).send({ error: "session_not_found" });
+      }
+      if (result.code === "learner_mismatch") {
+        // The editor's context changed after the text was typed. Say which
+        // learner the session actually belongs to so the client can ask.
+        return reply.code(409).send({
+          error: "learner_mismatch",
+          detail:
+            "this note was submitted for a different learner than the session belongs to",
+          sessionLearnerId: result.sessionLearnerId,
+        });
+      }
+      if (result.code === "version_conflict") {
+        return reply.code(409).send({
+          error: "version_conflict",
+          currentVersion: result.currentVersion,
+          currentBody: result.currentBody,
+        });
+      }
+      if (result.code === "empty_body") {
+        return reply.code(400).send({ error: "body is required" });
+      }
+      return reply.code(403).send({ error: "not_authorized" });
+    }
+
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType:
+        state !== "final"
+          ? "THERAPY_SESSION_NOTE_DRAFTED"
+          : result.entry.state === "amended"
+            ? "THERAPY_SESSION_NOTE_AMENDED"
+            : "THERAPY_SESSION_NOTE_FILED",
+      tenantId: claims.tenantId || null,
+      learnerId: result.entry.learnerId,
+      resourceId: result.entry.id,
+      actor: { userId: claims.sub, role: claims.role },
+      details: {
+        sessionId: result.entry.sessionId,
+        state: result.entry.state,
+        version: result.entry.version,
+        deduped: result.deduped,
+      },
+    });
+
+    return reply.code(result.deduped ? 200 : 201).send({
+      note: result.entry,
+      /** True when the notes-due badge for this session has now cleared. */
+      clearedNotesDue: result.mirrored,
+      deduped: result.deduped,
+    });
+  });
+
+  /** The shared note history — the SAME rows on web and mobile. */
+  app.get("/api/family/therapist/session-notes", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const query = (request.query ?? {}) as { sessionId?: string; learnerId?: string; limit?: string };
+    if (query.learnerId) {
+      const ids = await caseloadIds(claims.sub);
+      if (!ids.includes(query.learnerId) && claims.role !== "PLATFORM_ADMIN") {
+        return reply.code(403).send({ error: "Access denied" });
+      }
+    }
+    const notes = await listSessionNotes(db, claims.tenantId, {
+      sessionId: query.sessionId,
+      learnerId: query.learnerId,
+      // The caller sees their OWN draft, never another author's working copy.
+      forAuthorUserId: claims.sub,
+      limit: query.limit ? Number.parseInt(query.limit, 10) : undefined,
+    });
+    return notes;
+  });
+
+  /** One session's full version chain, oldest first — the amendment audit. */
+  app.get("/api/family/therapist/session-notes/:sessionId/history", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { sessionId } = request.params as { sessionId: string };
+    const [session] = await db
+      .select({ learnerId: therapySessions.learnerId })
+      .from(therapySessions)
+      .where(eq(therapySessions.id, sessionId))
+      .limit(1);
+    if (!session) return reply.code(404).send({ error: "session_not_found" });
+    const ids = await caseloadIds(claims.sub);
+    if (!ids.includes(session.learnerId) && claims.role !== "PLATFORM_ADMIN") {
+      return reply.code(403).send({ error: "Access denied" });
+    }
+    return sessionNoteHistory(db, sessionId);
+  });
+
   app.get("/api/family/therapist/notes-due-count", { schema: getTherapistNotesDueCountSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;

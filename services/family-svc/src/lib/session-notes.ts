@@ -1,0 +1,361 @@
+/**
+ * Canonical therapy session-note domain (GL-F06).
+ *
+ * THE DEFECT THIS REPLACES
+ *
+ * Four note paths existed with no common completion operation:
+ *
+ *   1. the web therapist Notes page POSTed a COLLABORATION INSIGHT
+ *      (`/api/family/collaboration/:learnerId/insight`) carrying no
+ *      sessionId at all;
+ *   2. the mobile therapist Notes screen POSTed a CAREGIVER OBSERVATION
+ *      (`caregiver_observations`), likewise sessionless;
+ *   3. the notes-due badge counted `therapy_sessions.notes` being blank;
+ *   4. a fourth route (apps/web `/api/therapist/session-notes`) wrote to a
+ *      table of the same name in the web BFF's OWN, SEPARATE database — so
+ *      by construction it could never clear that badge or appear in the
+ *      other client's history.
+ *
+ * A therapist could therefore save a note successfully and still be told the
+ * session's note was outstanding, and a note written on one client was
+ * invisible on the other.
+ *
+ * THE MODEL
+ *
+ * One entry per write, keyed by (sessionId, author):
+ *
+ *   draft    a working copy. At most one per (session, author) — replacing a
+ *            draft updates it in place rather than logging a new row.
+ *   final    the note of record. Mirrored onto `therapy_sessions.notes` in
+ *            the SAME transaction, which is what makes the notes-due badge
+ *            and the note agree.
+ *   amended  a later final that SUPERSEDES an earlier one. Append-only: the
+ *            superseded row stays, because a clinical record keeps its
+ *            history.
+ *
+ * Authorization is re-checked on the server at submit time, against the
+ * session's own learner — never against a learner the client asserts.
+ */
+import { and, asc, desc, eq, sql } from "drizzle-orm";
+import {
+  learnerTherapists,
+  therapySessionNoteEntries,
+  therapySessions,
+} from "@aivo/db";
+
+export type NoteState = "draft" | "final" | "amended";
+export type NoteVisibility = "care_team" | "parent_visible";
+
+export interface SessionNoteEntry {
+  id: string;
+  sessionId: string;
+  learnerId: string;
+  authorUserId: string;
+  authorLinkId: string | null;
+  state: NoteState;
+  visibility: NoteVisibility;
+  body: string;
+  structured: Record<string, unknown>;
+  version: number;
+  supersedesId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SaveSessionNoteInput {
+  sessionId: string;
+  /**
+   * The learner the CLIENT believes this note is for. It is verified against
+   * the session's own learner and a mismatch is REFUSED — that is the guard
+   * against a draft that followed the user to a different learner.
+   */
+  expectedLearnerId?: string | null;
+  authorUserId: string;
+  tenantId: string;
+  body: string;
+  state: "draft" | "final";
+  visibility?: NoteVisibility;
+  structured?: Record<string, unknown>;
+  /** Idempotency key: a retried submit is the SAME note. */
+  clientRequestId?: string | null;
+  /**
+   * The version the author was editing. Supplied when finalizing over an
+   * existing final note; a mismatch means someone else amended it first.
+   */
+  baseVersion?: number | null;
+}
+
+export type SaveSessionNoteResult =
+  | { ok: true; entry: SessionNoteEntry; mirrored: boolean; deduped: boolean }
+  | { ok: false; code: "session_not_found" }
+  | { ok: false; code: "learner_mismatch"; sessionLearnerId: string }
+  | { ok: false; code: "not_authorized" }
+  | { ok: false; code: "version_conflict"; currentVersion: number; currentBody: string }
+  | { ok: false; code: "empty_body" };
+
+function toEntry(row: Record<string, any>): SessionNoteEntry {
+  return {
+    id: row.id,
+    sessionId: row.sessionId,
+    learnerId: row.learnerId,
+    authorUserId: row.authorUserId,
+    authorLinkId: row.authorLinkId ?? null,
+    state: row.state as NoteState,
+    visibility: row.visibility as NoteVisibility,
+    body: row.body,
+    structured: (row.structured ?? {}) as Record<string, unknown>,
+    version: Number(row.version ?? 1),
+    supersedesId: row.supersedesId ?? null,
+    createdAt: new Date(row.createdAt).toISOString(),
+    updatedAt: new Date(row.updatedAt).toISOString(),
+  };
+}
+
+/**
+ * The author's accepted care-team link for this learner, or null.
+ *
+ * This is the authorization check AND the attribution: a therapist with no
+ * accepted link may not write a note, and a note records which link the
+ * author acted under.
+ */
+async function acceptedLink(
+  db: any,
+  authorUserId: string,
+  learnerId: string,
+): Promise<string | null> {
+  const rows = await db
+    .select({ id: learnerTherapists.id })
+    .from(learnerTherapists)
+    .where(
+      and(
+        eq(learnerTherapists.learnerId, learnerId),
+        eq(learnerTherapists.therapistUserId, authorUserId),
+        eq(learnerTherapists.status, "ACCEPTED"),
+      ),
+    )
+    .limit(1);
+  return rows[0]?.id ?? null;
+}
+
+/**
+ * Save a draft or final session note.
+ *
+ * Everything that must agree is done in ONE transaction: the entry, the
+ * version chain, and the `therapy_sessions.notes` mirror the notes-due badge
+ * reads. A partial write here is exactly the state the four-path version was
+ * permanently in.
+ */
+export async function saveSessionNote(
+  db: any,
+  input: SaveSessionNoteInput,
+  opts: { allowAnyLearner?: boolean } = {},
+): Promise<SaveSessionNoteResult> {
+  const body = input.body.trim();
+  if (!body) return { ok: false, code: "empty_body" };
+
+  const [session] = await db
+    .select({
+      id: therapySessions.id,
+      learnerId: therapySessions.learnerId,
+      tenantId: therapySessions.tenantId,
+      therapistId: therapySessions.therapistId,
+    })
+    .from(therapySessions)
+    .where(eq(therapySessions.id, input.sessionId))
+    .limit(1);
+  if (!session) return { ok: false, code: "session_not_found" };
+
+  // GL-F06: the note belongs to the SESSION's learner. If the client asked
+  // for a different one, the editor's context moved after the draft was
+  // typed — refuse rather than file a clinical note under the wrong child.
+  if (input.expectedLearnerId && input.expectedLearnerId !== session.learnerId) {
+    return { ok: false, code: "learner_mismatch", sessionLearnerId: session.learnerId };
+  }
+
+  const linkId = await acceptedLink(db, input.authorUserId, session.learnerId);
+  // Re-checked HERE, at submit time: a grant revoked while the note was being
+  // typed must stop the write, not be trusted from whatever the client held.
+  if (!linkId && !opts.allowAnyLearner) return { ok: false, code: "not_authorized" };
+
+  const visibility: NoteVisibility = input.visibility ?? "care_team";
+  const structured = input.structured ?? {};
+
+  return db.transaction(async (tx: any) => {
+    // Idempotency first: a retried submit must not create a second record.
+    if (input.clientRequestId) {
+      const [existing] = await tx
+        .select()
+        .from(therapySessionNoteEntries)
+        .where(
+          and(
+            eq(therapySessionNoteEntries.sessionId, input.sessionId),
+            eq(therapySessionNoteEntries.authorUserId, input.authorUserId),
+            eq(therapySessionNoteEntries.clientRequestId, input.clientRequestId),
+          ),
+        )
+        .limit(1);
+      if (existing) {
+        return { ok: true as const, entry: toEntry(existing), mirrored: false, deduped: true };
+      }
+    }
+
+    const [openDraft] = await tx
+      .select()
+      .from(therapySessionNoteEntries)
+      .where(
+        and(
+          eq(therapySessionNoteEntries.sessionId, input.sessionId),
+          eq(therapySessionNoteEntries.authorUserId, input.authorUserId),
+          eq(therapySessionNoteEntries.state, "draft"),
+        ),
+      )
+      .limit(1);
+
+    // ── Draft ───────────────────────────────────────────────────────────────
+    if (input.state === "draft") {
+      if (openDraft) {
+        const [updated] = await tx
+          .update(therapySessionNoteEntries)
+          .set({ body, structured, visibility, updatedAt: new Date() })
+          .where(eq(therapySessionNoteEntries.id, openDraft.id))
+          .returning();
+        return { ok: true as const, entry: toEntry(updated), mirrored: false, deduped: false };
+      }
+      const [created] = await tx
+        .insert(therapySessionNoteEntries)
+        .values({
+          tenantId: session.tenantId ?? input.tenantId,
+          learnerId: session.learnerId,
+          sessionId: input.sessionId,
+          authorUserId: input.authorUserId,
+          authorLinkId: linkId,
+          state: "draft",
+          visibility,
+          body,
+          structured,
+          version: 1,
+          clientRequestId: input.clientRequestId ?? null,
+        })
+        .returning();
+      // A draft is NOT the note of record, so the mirror is untouched and the
+      // notes-due badge stays lit. Saving a draft must not look like filing.
+      return { ok: true as const, entry: toEntry(created), mirrored: false, deduped: false };
+    }
+
+    // ── Final / amendment ───────────────────────────────────────────────────
+    const finals = await tx
+      .select()
+      .from(therapySessionNoteEntries)
+      .where(
+        and(
+          eq(therapySessionNoteEntries.sessionId, input.sessionId),
+          sql`${therapySessionNoteEntries.state} in ('final', 'amended')`,
+        ),
+      )
+      .orderBy(desc(therapySessionNoteEntries.version))
+      .limit(1);
+    const current = finals[0];
+
+    if (current && input.baseVersion !== null && input.baseVersion !== undefined) {
+      if (Number(current.version) !== input.baseVersion) {
+        // Someone amended this note since the author loaded it. Hand back
+        // what is there so they can reconcile instead of overwriting it.
+        return {
+          ok: false as const,
+          code: "version_conflict" as const,
+          currentVersion: Number(current.version),
+          currentBody: current.body,
+        };
+      }
+    }
+
+    const [created] = await tx
+      .insert(therapySessionNoteEntries)
+      .values({
+        tenantId: session.tenantId ?? input.tenantId,
+        learnerId: session.learnerId,
+        sessionId: input.sessionId,
+        authorUserId: input.authorUserId,
+        authorLinkId: linkId,
+        // A note over an existing final one is an AMENDMENT, not a rewrite.
+        state: current ? "amended" : "final",
+        visibility,
+        body,
+        structured,
+        version: current ? Number(current.version) + 1 : 1,
+        supersedesId: current?.id ?? null,
+        clientRequestId: input.clientRequestId ?? null,
+      })
+      .returning();
+
+    // The author's draft has become the note of record; drop it so a stale
+    // working copy cannot be re-filed later.
+    if (openDraft) {
+      await tx
+        .delete(therapySessionNoteEntries)
+        .where(eq(therapySessionNoteEntries.id, openDraft.id));
+    }
+
+    // THE MIRROR — same transaction. This is what makes the notes-due badge
+    // clear when, and only when, a note of record exists.
+    await tx
+      .update(therapySessions)
+      .set({ notes: body })
+      .where(eq(therapySessions.id, input.sessionId));
+
+    return { ok: true as const, entry: toEntry(created), mirrored: true, deduped: false };
+  });
+}
+
+export interface ListSessionNotesFilter {
+  sessionId?: string;
+  learnerId?: string;
+  /** Include the author's own draft (never another author's). */
+  forAuthorUserId?: string;
+  limit?: number;
+}
+
+/**
+ * The note history both clients read. Drafts are private to their author;
+ * finals and amendments are shared, newest first within a session.
+ */
+export async function listSessionNotes(
+  db: any,
+  tenantId: string,
+  filter: ListSessionNotesFilter,
+): Promise<SessionNoteEntry[]> {
+  const conds = [eq(therapySessionNoteEntries.tenantId, tenantId)];
+  if (filter.sessionId) conds.push(eq(therapySessionNoteEntries.sessionId, filter.sessionId));
+  if (filter.learnerId) conds.push(eq(therapySessionNoteEntries.learnerId, filter.learnerId));
+  // A draft is a working copy: visible to the author who typed it, nobody else.
+  conds.push(
+    filter.forAuthorUserId
+      ? sql`(${therapySessionNoteEntries.state} <> 'draft' OR ${therapySessionNoteEntries.authorUserId} = ${filter.forAuthorUserId})`
+      : sql`${therapySessionNoteEntries.state} <> 'draft'`,
+  );
+  const rows = await db
+    .select()
+    .from(therapySessionNoteEntries)
+    .where(and(...conds))
+    .orderBy(desc(therapySessionNoteEntries.createdAt))
+    .limit(Math.min(Math.max(filter.limit ?? 50, 1), 200));
+  return rows.map(toEntry);
+}
+
+/** The full version chain for one session, oldest first — the audit view. */
+export async function sessionNoteHistory(
+  db: any,
+  sessionId: string,
+): Promise<SessionNoteEntry[]> {
+  const rows = await db
+    .select()
+    .from(therapySessionNoteEntries)
+    .where(
+      and(
+        eq(therapySessionNoteEntries.sessionId, sessionId),
+        sql`${therapySessionNoteEntries.state} <> 'draft'`,
+      ),
+    )
+    .orderBy(asc(therapySessionNoteEntries.version));
+  return rows.map(toEntry);
+}

@@ -2512,6 +2512,94 @@ export const listTherapySessions = (_tid?: ID) =>
   viaService<Session[], Session[]>("family", "/api/family/therapist/sessions", (w) => w, () => resolve<Session[]>([], []));
 export const listTherapistReports = (_tid?: ID) =>
   viaService<Report[], Report[]>("family", "/api/family/therapist/reports", (w) => w, () => resolve<Report[]>([], []));
+// ── Canonical therapy session notes (GL-F06) ────────────────────────────────
+// ONE write path, replacing four: the web Notes page posted a COLLABORATION
+// INSIGHT, mobile posted a CAREGIVER OBSERVATION, and a fourth route wrote to
+// a table in the web BFF's own separate database — none carried a sessionId,
+// so none could clear the notes-due badge, and a note written on one client
+// never appeared on the other.
+export type SessionNoteState = "draft" | "final" | "amended";
+export type SessionNoteVisibility = "care_team" | "parent_visible";
+
+export interface SessionNote {
+  id: string;
+  sessionId: string;
+  learnerId: string;
+  authorUserId: string;
+  authorLinkId: string | null;
+  state: SessionNoteState;
+  visibility: SessionNoteVisibility;
+  body: string;
+  structured: Record<string, unknown>;
+  version: number;
+  supersedesId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SaveSessionNoteResponse {
+  note: SessionNote;
+  /** True when the notes-due badge for this session has now cleared. */
+  clearedNotesDue: boolean;
+  /** True when an idempotent retry resolved to the existing note. */
+  deduped: boolean;
+}
+
+export const listSessionNotes = (params: { sessionId?: ID; learnerId?: ID; limit?: number }) => {
+  const q = new URLSearchParams();
+  if (params.sessionId) q.set("sessionId", String(params.sessionId));
+  if (params.learnerId) q.set("learnerId", String(params.learnerId));
+  if (params.limit) q.set("limit", String(params.limit));
+  return viaService<SessionNote[], SessionNote[]>(
+    "family",
+    `/api/family/therapist/session-notes?${q.toString()}`,
+    (w) => (Array.isArray(w) ? w : []),
+    () => resolve<SessionNote[]>([], []),
+  );
+};
+
+export const listSessionNoteHistory = (sessionId: ID) =>
+  viaService<SessionNote[], SessionNote[]>(
+    "family",
+    `/api/family/therapist/session-notes/${encodeURIComponent(sessionId)}/history`,
+    (w) => (Array.isArray(w) ? w : []),
+    () => resolve<SessionNote[]>([], []),
+  );
+
+/**
+ * Save a draft or file the note of record.
+ *
+ * `learnerId` is sent as the learner the CLIENT believes the note is for; the
+ * service verifies it against the session's own learner and REFUSES a
+ * mismatch with 409 `learner_mismatch`. That is the guard against a draft
+ * that followed the user to a different learner.
+ *
+ * `clientRequestId` makes a retried submit idempotent — a double-tap or a
+ * network retry cannot create a duplicate clinical record.
+ */
+export const saveSessionNote = (input: {
+  sessionId: ID;
+  learnerId: ID;
+  body: string;
+  state: "draft" | "final";
+  visibility?: SessionNoteVisibility;
+  structured?: Record<string, unknown>;
+  clientRequestId?: string;
+  baseVersion?: number;
+}) =>
+  viaServiceWrite<SaveSessionNoteResponse, SaveSessionNoteResponse>(
+    "family",
+    "/api/family/therapist/session-notes",
+    { method: "POST", body: input },
+    (w) => w as SaveSessionNoteResponse,
+    () =>
+      unavailable<SaveSessionNoteResponse>(
+        "FAMILY_SERVICE_UNAVAILABLE",
+        "Session notes are unavailable right now.",
+        "AIVO-FAMILY-503",
+      ),
+  );
+
 /** Session/support notes for a learner (family-svc caregiver_observations, tagged
  *  with the contributor's role). Access is verified server-side by
  *  verifyLearnerAccess — a therapist only sees/writes notes for assigned learners. */
@@ -2546,7 +2634,12 @@ export const contributeToIep = (clientId: ID) =>
     () => ({ contributed: true }),
     () => unavailable<{ contributed: true }>("FAMILY_SERVICE_UNAVAILABLE", "IEP contributions are unavailable right now.", "AIVO-FAMILY-503"));
 
-/** A therapist's persisted session note (F-37b) — mirrors the BFF route's DTO. */
+/**
+ * The DTO the RETIRED web-BFF note route returns for rows written before the
+ * GL-F06 cutover (see app/api/therapist/session-notes/route.ts — GET is kept
+ * so those clinical records stay readable; POST is closed). New notes use
+ * `SessionNote` above.
+ */
 export interface TherapySessionNote {
   id: string;
   learnerId: string;
@@ -2557,78 +2650,19 @@ export interface TherapySessionNote {
   createdAt: string;
 }
 
-/**
- * Persist a therapy session note against a learner + session via the BFF's own
- * `/api/therapist/session-notes` route (F-37b). Fails LOUD — the Sessions surface
- * only toasts success once this resolves to a persisted row (no fake success).
- */
-export async function createTherapySessionNote(input: {
-  learnerId: ID;
-  sessionId: ID;
-  body: string;
-  kind?: "note" | "prep";
-}): Promise<Result<TherapySessionNote>> {
-  let res: Response;
-  try {
-    res = await fetch(apiUrl(`/api/therapist/session-notes`), {
-      method: "POST",
-      headers: { accept: "application/json", "content-type": "application/json", ...authHeaders() },
-      body: JSON.stringify(input),
-    });
-  } catch {
-    return unavailable<TherapySessionNote>(
-      "SESSION_NOTE_UNREACHABLE",
-      "Could not reach the notes service.",
-      "AIVO-THERAPY-502",
-    );
-  }
-  const payload = (await res.json().catch(() => null)) as
-    | { status?: string; data?: TherapySessionNote; error?: { code?: string; message?: string; ref?: string } }
-    | null;
-  if (res.ok && payload?.status === "success" && payload.data) {
-    return { status: "success", data: payload.data };
-  }
-  return {
-    status: "error",
-    error: {
-      code: payload?.error?.code ?? "SESSION_NOTE_FAILED",
-      message: payload?.error?.message ?? "The note could not be saved.",
-      ref: payload?.error?.ref ?? `AIVO-THERAPY-${res.status}`,
-    },
-  };
-}
+// ── Therapy session notes (GL-F06) ──────────────────────────────────────────
+// `createTherapySessionNote` / `listTherapySessionNotes` used to live here,
+// POSTing to the web BFF's OWN `/api/therapist/session-notes` route, which
+// wrote to a table of the same name in the BFF's SEPARATE database. That
+// store could never clear family-svc's notes-due obligation and never
+// appeared in the Notes page's or the mobile client's history — it was the
+// fourth of four disconnected note paths.
+//
+// They are GONE rather than re-pointed: two thin adapters over
+// `saveSessionNote` / `listSessionNotes` would have been a second name for
+// one operation, and the surfaces that used them now call the canonical
+// functions directly. See those definitions above.
 
-/** List a learner's persisted therapy session notes (F-37b), newest first. */
-export async function listTherapySessionNotes(learnerId: ID, sessionId?: ID): Promise<Result<TherapySessionNote[]>> {
-  const qs = new URLSearchParams({ learnerId });
-  if (sessionId) qs.set("sessionId", sessionId);
-  let res: Response;
-  try {
-    res = await fetch(apiUrl(`/api/therapist/session-notes?${qs.toString()}`), {
-      headers: { accept: "application/json", ...authHeaders() },
-    });
-  } catch {
-    return unavailable<TherapySessionNote[]>(
-      "SESSION_NOTE_UNREACHABLE",
-      "Could not reach the notes service.",
-      "AIVO-THERAPY-502",
-    );
-  }
-  const payload = (await res.json().catch(() => null)) as
-    | { status?: string; data?: TherapySessionNote[]; error?: { code?: string; message?: string; ref?: string } }
-    | null;
-  if (res.ok && payload?.status === "success" && Array.isArray(payload.data)) {
-    return { status: "success", data: payload.data };
-  }
-  return {
-    status: "error",
-    error: {
-      code: payload?.error?.code ?? "SESSION_NOTE_FAILED",
-      message: payload?.error?.message ?? "Notes could not be loaded.",
-      ref: payload?.error?.ref ?? `AIVO-THERAPY-${res.status}`,
-    },
-  };
-}
 
 // ---------- admin ----------
 function adaptAdminSystemHealth(w: AdminPlatformHealth): AdminService[] {

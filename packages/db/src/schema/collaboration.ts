@@ -223,6 +223,83 @@ export const learnerTherapists = pgTable("learner_therapists", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+/**
+ * Canonical therapy SESSION NOTE (GL-F06).
+ *
+ * Before this table there were four disconnected note paths and no common
+ * completion operation:
+ *
+ *   - the web therapist Notes page POSTed a COLLABORATION INSIGHT, carrying
+ *     no sessionId at all;
+ *   - the mobile therapist Notes screen POSTed a CAREGIVER OBSERVATION,
+ *     likewise sessionless;
+ *   - the notes-due badge counted `therapy_sessions.notes` being blank;
+ *   - and a fourth route (apps/web /api/therapist/session-notes) wrote to a
+ *     table of the same name in the web BFF's OWN, SEPARATE database — so it
+ *     could never clear the badge or appear in the other client's history.
+ *
+ * A therapist could therefore save a note successfully and still be told the
+ * session's note was outstanding, and a note written on one client was
+ * invisible on the other.
+ *
+ * This is the one place a session note lives. `therapy_sessions.notes` is
+ * kept as a MIRROR of the current final note, written in the same
+ * transaction, so the existing badge query and the existing note-form writer
+ * in routes/family-goals.ts stay correct without a second source of truth.
+ *
+ * Amendments are append-only: finalizing again supersedes the prior row
+ * rather than overwriting it, so a clinical record keeps its history.
+ */
+export const therapySessionNoteEntries = pgTable(
+  "therapy_session_note_entries",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    /** The therapy_sessions row this note belongs to. */
+    sessionId: uuid("session_id")
+      .references(() => therapySessions.id, { onDelete: "cascade" })
+      .notNull(),
+    /** The authoring user (identity users.id), not the care-team link. */
+    authorUserId: uuid("author_user_id").notNull(),
+    /** The care-team link the author acted under, when known. */
+    authorLinkId: uuid("author_link_id").references(() => learnerTherapists.id),
+    /** draft | final | amended — `amended` rows supersede an earlier final. */
+    state: varchar("state", { length: 16 }).default("draft").notNull(),
+    /** care_team | parent_visible — who may read it. */
+    visibility: varchar("visibility", { length: 24 }).default("care_team").notNull(),
+    body: text("body").notNull(),
+    /** Structured SOAP-ish detail, mirroring the note form's fields. */
+    structured: jsonb("structured").default({}),
+    /** 1 for the first final note, incremented by each amendment. */
+    version: integer("version").default(1).notNull(),
+    /** The row this one amends, for the audit chain. */
+    supersedesId: uuid("supersedes_id"),
+    /**
+     * Caller-supplied idempotency key. A retried submit with the same key is
+     * the SAME note, not a duplicate clinical record.
+     */
+    clientRequestId: varchar("client_request_id", { length: 64 }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("therapy_session_note_entries_session_idx").on(table.sessionId, table.state),
+    index("therapy_session_note_entries_learner_idx").on(table.tenantId, table.learnerId),
+    index("therapy_session_note_entries_author_idx").on(table.authorUserId),
+    // One DRAFT per (session, author): a draft is a working copy, not a log.
+    uniqueIndex("therapy_session_note_entries_draft_uidx")
+      .on(table.sessionId, table.authorUserId)
+      .where(sql`state = 'draft'`),
+    // Idempotency: the same submit retried lands once.
+    uniqueIndex("therapy_session_note_entries_request_uidx")
+      .on(table.sessionId, table.authorUserId, table.clientRequestId)
+      .where(sql`client_request_id is not null`),
+  ],
+);
+
 export const therapyGoals = pgTable("therapy_goals", {
   id: uuid("id").defaultRandom().primaryKey(),
   tenantId: uuid("tenant_id")

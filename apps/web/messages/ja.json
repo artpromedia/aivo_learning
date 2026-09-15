@@ -18446,7 +18446,10 @@
         "retry": "再試行",
         "saveNoteA11y": "{title} のメモを保存",
         "saving": "保存しています…",
-        "saveNote": "メモを保存"
+        "saveNote": "メモを保存",
+        "draftLabel": "下書き",
+        "versionLabel": "v{version}",
+        "learnerMismatch": "このノートはセッションの学習者とは別の学習者向けに書かれています。何も保存されていません。"
       },
       "roleReports": {
         "title": "レポート",
@@ -18627,7 +18630,22 @@
         "saveNote": "ノートを保存",
         "recentNotes": "最近のノート",
         "by": "作成者: {role}",
-        "defaultCategory": "セラピー"
+        "defaultCategory": "セラピー",
+        "selectSessionFirst": "このノートが属するセッションを選んでください。",
+        "sessionLabel": "セッション",
+        "noSessions": "記録されたセッションがありません",
+        "noSessionsBody": "ノートはセッションに属します。この学習者のセッションが記録されると、ここでノートを書けます。",
+        "hasNote": "ノート記録済み",
+        "noteDue": "ノート未記録",
+        "fileNote": "ノートを記録",
+        "fileAmendment": "追記を記録",
+        "saveDraft": "下書きを保存",
+        "draftSaved": "下書きを保存しました — ノートはまだ記録されていません。",
+        "filedAndCleared": "ノートを記録しました — このセッションに未記録はありません。",
+        "amendWarning": "すでにノートが記録されています（v{version}）。もう一度記録すると追記となり、元の記録は残ります。",
+        "versionConflict": "作成中に別の人がノートを記録しました。まず再読み込みして確認してください。",
+        "versionLabel": "バージョン {version}",
+        "learnerMismatch": "このノートはセッションの学習者とは別の学習者向けに書かれています。何も保存されていません。"
       },
       "rewards": {
         "earnedHeading": "こんなにたくさん獲得したよ！",
@@ -22190,7 +22208,10 @@
       "notePlaceholder": "セッションのメモ…",
       "prepPlaceholder": "このセッションの準備メモ…",
       "noteSaved": "セッションのメモを保存しました",
-      "noteError": "メモを保存できませんでした。もう一度お試しください。"
+      "noteError": "メモを保存できませんでした。もう一度お試しください。",
+      "noteVersion": "ノート v{version}",
+      "noteFiledAndCleared": "ノートを記録しました — このセッションに未記録はありません",
+      "noteLearnerMismatch": "このノートはセッションの学習者とは別の学習者向けに書かれています。何も保存されていません。"
     },
     "settings": {
       "billingBody": "地区負担のクライアントは地区に請求されます。{count}人の自費（保護者が招待）クライアントについては、ここで請求を管理してください。",
@@ -22227,7 +22248,24 @@
       "save": "ノートを保存",
       "saving": "保存中…",
       "saved": "保存しました。",
-      "saveFailed": "ノートを保存できませんでした。"
+      "saveFailed": "ノートを保存できませんでした。",
+      "sessionLabel": "セッション",
+      "noSessions": "記録されたセッションがありません",
+      "noSessionsBody": "ノートはセッションに属します。この学習者のセッションが記録されると、ここでノートを書けます。",
+      "sessionsError": "この学習者のセッションを読み込めませんでした",
+      "hasNote": "ノート記録済み",
+      "noteDue": "ノート未記録",
+      "fileNote": "ノートを記録",
+      "fileAmendment": "追記を記録",
+      "saveDraft": "下書きを保存",
+      "draftSaved": "下書きを保存しました — ノートはまだ記録されていません",
+      "filedAndCleared": "ノートを記録しました — このセッションに未記録はありません",
+      "amendWarning": "すでにノートが記録されています（v{version}）。もう一度記録すると追記となり、元の記録は残ります。",
+      "conflictTitle": "作成中に別の人が v{version} を記録しました",
+      "conflictReload": "再読み込みして確認",
+      "historyTitle": "ノート履歴",
+      "versionLabel": "バージョン {version}",
+      "learnerMismatch": "このノートはセッションの学習者とは別の学習者向けに書かれています。何も保存されていません。"
     },
     "messages": {
       "subtitle": "クライアントのケアチームとつながりましょう。"
