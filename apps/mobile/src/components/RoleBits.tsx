@@ -149,7 +149,21 @@ const goalTone: Record<IEPGoal["status"], "ok" | "warn" | "info"> = {
 };
 
 /** IEP/therapy goal cards with a progress bar. */
-export function GoalList({ goals }: { goals: IEPGoal[] }) {
+export function GoalList({
+  goals,
+  progressLabel,
+}: {
+  goals: IEPGoal[];
+  /**
+   * Accessible name for a goal's progress bar, supplied by the screen so it
+   * reads in that screen's own words. The web therapist goals page labels its
+   * bar `therapist.goals.progressLabel` ("Progress on {title}"); mobile's bar
+   * was a bare View with no role, label or value, so a therapist using
+   * TalkBack or VoiceOver heard nothing at all where the sighted view shows a
+   * measured percentage.
+   */
+  progressLabel?: (title: string) => string;
+}) {
   const t = useTranslations("mobile.components.roleBits");
   return (
     <View style={{ gap: 12 }}>
@@ -175,7 +189,13 @@ export function GoalList({ goals }: { goals: IEPGoal[] }) {
             </Text>
           </View>
           {g.progressPct !== null && (
-            <View style={s.track}>
+            <View
+              style={s.track}
+              accessible
+              accessibilityRole="progressbar"
+              accessibilityLabel={progressLabel?.(g.title)}
+              accessibilityValue={{ min: 0, max: 100, now: g.progressPct }}
+            >
               <View style={[s.fill, { width: `${g.progressPct}%`, backgroundColor: barColor(g.progressPct) }]} />
             </View>
           )}

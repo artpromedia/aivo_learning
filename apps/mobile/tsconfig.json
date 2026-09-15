@@ -74,6 +74,9 @@
       ],
       "@aivo/adaptive-states": [
         "../../packages/adaptive-states/src/index"
+      ],
+      "@aivo/role-tasks": [
+        "../../packages/role-tasks/src/index"
       ]
     }
   },
