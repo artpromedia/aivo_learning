@@ -51,6 +51,7 @@ import ai_svc.routes.brain_generate as bg
 from ai_svc import log_redaction
 from ai_svc.auth import RelationshipLookupUnavailable, require_internal_service
 from ai_svc.error_envelopes import install_error_envelope_handlers
+from ai_svc.routing.errors import ThirdPartyTransferNotPermitted
 from ai_svc.services import routing_receipts
 from ai_svc.services.budget_caps import BudgetExceeded
 from ai_svc.services.gateway_error import gateway_error_reason
@@ -1107,3 +1108,116 @@ def test_served_result_without_a_receipt_is_refused_not_served(monkeypatch, _iso
             _client().post("/api/ai/brain/generate", json=_body(), headers=_headers()).status_code
             == 503
         )
+
+
+# ── third-party transfer gate (subprocessor register: parentalPermission) ──
+#
+# The register records the hosted AI processor with
+# `parentalPermission: "required"` and a decline fallback of "first-party
+# inference only". Nothing enforced it: `hasThirdPartyAiConsent` was called
+# nowhere, this service had no notion of the permission at all, and a tutor
+# turn for a learner whose guardian had never been asked went straight down
+# the hosted cascade. These pin the gate at the transfer point.
+
+
+def test_learner_bound_request_without_the_permission_forbids_the_hosted_cascade(
+    monkeypatch, _isolate
+):
+    """REGRESSION: absent permission must not mean "assume yes"."""
+    calls = _fake_gateway(
+        monkeypatch,
+        _served_result(
+            self_hosted=True, route=[{"model": "aivo-educore"}], model="aivo-educore"
+        ),
+    )
+    res = _client().post("/api/ai/brain/generate", json=_body(), headers=_headers())
+    assert res.status_code == 200
+    # Self-hosted still serves — that IS the decline fallback the register
+    # promises — but the hosted chain was closed for this request.
+    assert calls[0]["hosted_allowed"] is False
+
+
+def test_explicit_false_forbids_the_hosted_cascade(monkeypatch, _isolate):
+    calls = _fake_gateway(
+        monkeypatch,
+        _served_result(
+            self_hosted=True, route=[{"model": "aivo-educore"}], model="aivo-educore"
+        ),
+    )
+    _client().post(
+        "/api/ai/brain/generate",
+        json=_body(third_party_ai_consent=False),
+        headers=_headers(),
+    )
+    assert calls[0]["hosted_allowed"] is False
+
+
+def test_asserted_permission_opens_the_hosted_cascade(monkeypatch, _isolate):
+    calls = _fake_gateway(
+        monkeypatch,
+        _served_result(
+            self_hosted=True, route=[{"model": "aivo-educore"}], model="aivo-educore"
+        ),
+    )
+    _client().post(
+        "/api/ai/brain/generate",
+        json=_body(third_party_ai_consent=True),
+        headers=_headers(),
+    )
+    assert calls[0]["hosted_allowed"] is True
+
+
+def test_learnerless_purpose_is_not_gated(monkeypatch, _isolate):
+    """`brain_generic` carries no learner, so there is no learner-derived
+    content to protect and nothing to gate."""
+    calls = _fake_gateway(
+        monkeypatch,
+        _served_result(
+            self_hosted=True, route=[{"model": "aivo-educore"}], model="aivo-educore"
+        ),
+    )
+    res = _client().post(
+        "/api/ai/brain/generate",
+        json=_body(purpose="brain_generic", learner_id=None),
+        headers=_headers(),
+    )
+    assert res.status_code == 200
+    assert calls[0]["hosted_allowed"] is True
+
+
+def test_refused_transfer_answers_403_and_serves_no_text(monkeypatch, _isolate, caplog):
+    """The gateway refuses rather than cascading; the route turns that into a
+    non-retryable 403 that names the permission — not a 5xx, because nothing
+    failed, and not a 200, because nothing was generated."""
+    calls = _fake_gateway(
+        monkeypatch, raises=ThirdPartyTransferNotPermitted(purpose="tutor_turn")
+    )
+    with caplog.at_level(logging.INFO, logger="ai-svc.brain_generate"):
+        res = _client().post("/api/ai/brain/generate", json=_body(), headers=_headers())
+    assert len(calls) == 1
+    assert res.status_code == 403
+    err = res.json()["error"]
+    # The API error vocabulary is closed and contract-mirrored, so the
+    # refusal speaks `forbidden` and names the permission in details rather
+    # than inventing a code a shared schema does not know.
+    assert err["code"] == "forbidden"
+    assert err["retryable"] is False
+    assert err["details"]["permission"] == "third_party_ai"
+    assert err["details"]["purpose"] == "tutor_turn"
+    # No content, and no audit claiming an answer was served.
+    assert "text" not in res.json()
+    assert _isolate == []
+    assert "brain_generate_third_party_transfer_refused" in caplog.text
+
+
+def test_refusal_message_never_blames_the_learner_or_leaks_the_vendor(
+    monkeypatch, _isolate
+):
+    _fake_gateway(monkeypatch, raises=ThirdPartyTransferNotPermitted(purpose="tutor_turn"))
+    res = _client().post("/api/ai/brain/generate", json=_body(), headers=_headers())
+    body = res.text.lower()
+    # A permission nobody has granted is not the child's fault and not an
+    # error; and the envelope never names the processor.
+    assert "anthropic" not in body
+    assert "claude" not in body
+    assert "error" not in res.json()["error"]["message"].lower()

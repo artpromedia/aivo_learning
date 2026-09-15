@@ -74,7 +74,13 @@ import {
 
 export type GenerationRoute = "self-hosted" | "hosted-fallback" | "deterministic-fallback";
 /** Why the deterministic floor answered (local, non-secret). */
-export type DeterministicFallbackReason = UnavailableReason | "empty_completion";
+export type DeterministicFallbackReason =
+  | UnavailableReason
+  | "empty_completion"
+  // Not a fault: the answer needed a third-party transfer this learner has no
+  // permission for, so nothing was sent and the floor answered. Callers that
+  // can ask a grown-up for permission branch on this reason.
+  | "third_party_ai_consent_required";
 
 /**
  * Routing attribution stamped on EVERY generation result — the central
@@ -144,6 +150,18 @@ export interface GenerateInput {
   auth?: AuthContext;
   /** Closed purpose vocabulary (ai-svc refuses anything else). Defaults to `brain_generic`. */
   purpose?: BrainPurpose;
+  /**
+   * Whether an ACTIVE guardian permission scoped to third-party AI exists for
+   * this learner — resolved by the caller from `hasThirdPartyAiConsent`,
+   * because the consent tables live in this app's own database and the read
+   * needs a `Db` this module deliberately does not hold.
+   *
+   * FAILS CLOSED: omitted means "not asserted", which on a learner-bound
+   * purpose stops the request reaching a hosted provider. A caller that
+   * forgets it loses hosted generation; it never discloses a learner's
+   * prompt content by default. Never hard-code `true`.
+   */
+  thirdPartyAiConsent?: boolean;
   /** Caller cancellation — propagated to the ai-svc request; aborts throw GenerationAborted. */
   signal?: AbortSignal;
   timeoutMs?: number;
@@ -330,6 +348,7 @@ export async function generate(input: GenerateInput, deps: ClientDeps = {}): Pro
       timeoutMs: input.timeoutMs,
       requestId,
       promptVersion: DEFAULT_PROMPT_VERSION,
+      thirdPartyAiConsent: input.thirdPartyAiConsent,
       signal: input.signal,
     },
     auth,
@@ -349,6 +368,20 @@ export async function generate(input: GenerateInput, deps: ClientDeps = {}): Pro
         }),
       );
       throw BudgetExceeded.fromCentralRefusal(outcome.tenantId, outcome.spendCents, outcome.capCents);
+    }
+    case "consent_required": {
+      // Nothing was sent. The deterministic floor answers so the learner is
+      // never left with a blank surface, and the reason is NAMED so a caller
+      // can ask a grown-up for permission instead of reporting a fault.
+      console.warn(
+        JSON.stringify({
+          name: "llm.third_party_ai_consent_required",
+          requestId,
+          purpose: input.purpose ?? "brain_generic",
+          status: outcome.status,
+        }),
+      );
+      return deterministic(input, requestId, "third_party_ai_consent_required", null, outcome.latencyMs);
     }
     case "unavailable": {
       console.warn(

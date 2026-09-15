@@ -148,6 +148,10 @@ describe("buildBrainGenerateBody — the wire contract", () => {
       max_tokens: 80,
       timeout_ms: 4000,
       prompt_version: "web-brain/v1",
+      // The third-party-AI permission is part of the wire contract, and it
+      // is always PRESENT: a field that can be absent is a gate that can
+      // fail open.
+      third_party_ai_consent: false,
     });
   });
   it("never forwards a non-AIVO model family and nulls a blank governed context", () => {
@@ -374,5 +378,77 @@ describe("brainGenerate — timeout and cancellation", () => {
     const { fn, calls } = fetchStub(jsonResponse(200, servedJson()));
     await expect(brainGenerate(req({ signal: controller.signal }), CTX, { fetchImpl: fn, env: ENV })).rejects.toBeInstanceOf(GenerationAborted);
     expect(calls).toHaveLength(0);
+  });
+});
+
+/**
+ * The third-party-AI permission on the wire.
+ *
+ * The subprocessor register records the hosted AI processor with
+ * `parentalPermission: "required"` and a decline fallback, and NOTHING
+ * enforced it: `hasThirdPartyAiConsent` existed but was called nowhere, so a
+ * tutor turn for a learner whose guardian had never been asked went to a
+ * third party. The permission now rides on every request and its refusal is
+ * its own outcome — never an error the surface reports as a fault.
+ */
+describe("brainGenerate — third-party AI permission", () => {
+  it("REGRESSION: omitting the permission sends false, never nothing", async () => {
+    // A missing field would read as "unset" at the other end, and an
+    // unset gate is the one that fails open. The assertion is explicit.
+    const body = buildBrainGenerateBody(req(), "req-fixed-1", { modelFamily: undefined, defaultTimeoutMs: DEFAULT_TIMEOUT_MS });
+    expect(body.third_party_ai_consent).toBe(false);
+  });
+
+  it("sends the permission when the caller resolved it as granted", async () => {
+    const body = buildBrainGenerateBody(
+      req({ thirdPartyAiConsent: true }),
+      "req-fixed-1",
+      { modelFamily: undefined, defaultTimeoutMs: DEFAULT_TIMEOUT_MS },
+    );
+    expect(body.third_party_ai_consent).toBe(true);
+  });
+
+  it("never sends true for a merely truthy value", async () => {
+    const body = buildBrainGenerateBody(
+      req({ thirdPartyAiConsent: "yes" as unknown as boolean }),
+      "req-fixed-1",
+      { modelFamily: undefined, defaultTimeoutMs: DEFAULT_TIMEOUT_MS },
+    );
+    expect(body.third_party_ai_consent).toBe(false);
+  });
+
+  it("maps the refusal to consent_required — not unavailable, not a throw", async () => {
+    // ai-svc speaks the CLOSED error vocabulary, so the refusal arrives as
+    // `forbidden` and identifies itself in details.
+    const { fn, calls } = fetchStub(
+      jsonResponse(403, {
+        error: {
+          code: "forbidden",
+          message: "This needs a grown-up's permission before it can be sent to our AI helper. Nothing has been sent.",
+          retryable: false,
+          details: { permission: "third_party_ai", purpose: "tutor_turn" },
+        },
+      }),
+    );
+    const outcome = await brainGenerate(req(), CTX, { fetchImpl: fn, env: ENV });
+    expect(outcome.kind).toBe("consent_required");
+    if (outcome.kind !== "consent_required") throw new Error("unreachable");
+    expect(outcome.permission).toBe("third_party_ai");
+    expect(outcome.status).toBe(403);
+    // Not retried: a retry without a grant changes nothing.
+    expect(calls).toHaveLength(1);
+  });
+
+  it("a 403 that is NOT this permission still behaves as it did", async () => {
+    // Tenant-scope violations must keep throwing — the new branch must not
+    // swallow a security refusal into a soft outcome.
+    const { fn } = fetchStub(
+      jsonResponse(403, {
+        error: { code: "tenant-scope-violation", message: "no", retryable: false },
+      }),
+    );
+    await expect(brainGenerate(req(), CTX, { fetchImpl: fn, env: ENV })).rejects.toBeInstanceOf(
+      TenantScopeViolation,
+    );
   });
 });

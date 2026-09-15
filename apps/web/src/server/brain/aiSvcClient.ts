@@ -126,6 +126,18 @@ export interface BrainGenerateRequest {
   promptVersion?: string;
   /** AIVO family preference (`aivo-…`). Hosted selection is never a caller decision. */
   modelFamily?: string;
+  /**
+   * Whether an ACTIVE guardian permission scoped to third-party AI exists for
+   * this learner (`hasThirdPartyAiConsent`). The grant lives in THIS app's
+   * compliance tables, which ai-svc cannot read, so it travels as an explicit
+   * assertion and ai-svc records it as caller-asserted.
+   *
+   * Fails closed on both sides: omitted or false on a learner-bound purpose
+   * means ai-svc will not let the request reach a hosted provider, and
+   * answers `consent_required` if the self-hosted pools cannot serve it.
+   * Callers must pass the REAL value — never a literal `true`.
+   */
+  thirdPartyAiConsent?: boolean;
   /** Caller cancellation — propagated to the HTTP request. */
   signal?: AbortSignal;
 }
@@ -170,6 +182,20 @@ export type BrainGenerateOutcome =
       capCents: number;
       message: string;
       status: number;
+    }
+  | {
+      /**
+       * The answer would have required a third-party transfer this learner
+       * has no permission for. NOTHING was sent. Distinct from `unavailable`
+       * on purpose: the surface asks a grown-up for permission rather than
+       * showing a failure, and a retry without a grant changes nothing.
+       */
+      kind: "consent_required";
+      requestId: string;
+      permission: "third_party_ai";
+      message: string;
+      status: number;
+      latencyMs: number;
     }
   | {
       kind: "unavailable";
@@ -274,6 +300,10 @@ export function buildBrainGenerateBody(
     max_tokens: Math.max(1, Math.floor(req.maxTokens ?? 600)),
     timeout_ms: clampTimeoutMs(req.timeoutMs, config.defaultTimeoutMs),
     prompt_version: req.promptVersion ?? DEFAULT_PROMPT_VERSION,
+    // `=== true` so an undefined caller asserts nothing. Sending `false` (not
+    // omitting) keeps the assertion explicit on the wire, which is what the
+    // receipt records.
+    third_party_ai_consent: req.thirdPartyAiConsent === true,
   };
 }
 
@@ -456,6 +486,22 @@ export async function brainGenerate(
   }
 
   const envelope = readEnvelope(await readJson(res));
+  // The API error vocabulary is closed (aivo-intelligence-contracts), so the
+  // refusal arrives as `forbidden` and names itself in details — matched on
+  // the permission, never on the message text.
+  if (status === 403 && envelope?.details?.permission === "third_party_ai") {
+    // Not an error and not a scope violation: the transfer was refused
+    // because nobody has granted it yet, and nothing left this system. The
+    // caller renders a permission request, not a failure.
+    return {
+      kind: "consent_required",
+      requestId,
+      permission: "third_party_ai",
+      message: envelope?.message || "third-party AI permission is required",
+      status,
+      latencyMs,
+    };
+  }
   if (status === 429 || status === 402) {
     if (envelope?.code === "quota-exhausted" || status === 402) {
       const d = envelope?.details ?? {};

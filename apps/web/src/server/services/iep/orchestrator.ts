@@ -23,6 +23,7 @@ import { EVENTS, type AivoEvent, type IepEvidenceReadyPayload } from "../../even
 import { transitionLifecycle, SYSTEM_PRINCIPALS, IepLifecycleError } from "./lifecycle";
 import { IEP_PROMPT_VERSION, type EvidenceSnapshotPayload } from "./snapshot";
 import { draftIep, type IepDraftDocument } from "./drafter";
+import { hasThirdPartyAiConsent } from "../compliance/consent";
 import { createVersion, projectVersionToLiveTables, type IepVersionContent } from "./versions";
 import { configureTeamForProfile } from "./approvals";
 import { createTask, queueNotifications } from "./notify";
@@ -215,7 +216,11 @@ export async function runGeneration(
     if (!snapshotRow) throw new Error("evidence snapshot not found");
     const snapshot = snapshotRow.payload as unknown as EvidenceSnapshotPayload;
 
-    const result = await draftIep(snapshot, { tenantId, learnerId });
+    // Read the third-party-AI permission here, where the Db is: a failed read
+    // resolves to false, which keeps the draft on the grounded evidence-only
+    // path rather than disclosing a child's evidence snapshot on a guess.
+    const thirdPartyAiConsent = await hasThirdPartyAiConsent(db, tenantId, learnerId).catch(() => false);
+    const result = await draftIep(snapshot, { tenantId, learnerId, thirdPartyAiConsent });
 
     // Persist: v0 version + live child tables + provenance, transactionally.
     const content = versionContentFromDraft(result.document);

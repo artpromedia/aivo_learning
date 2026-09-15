@@ -20,7 +20,7 @@ except BaseException:
     sys.modules.setdefault("litellm", stub)
 
 from ai_svc.routing import flags, orchestrator
-from ai_svc.routing.errors import HighImpactReviewQueued
+from ai_svc.routing.errors import HighImpactReviewQueued, ThirdPartyTransferNotPermitted
 from ai_svc.routing.orchestrator import RoutingContext
 from ai_svc.routing.taxonomy import RoutingSignals
 from ai_svc.services import llm_gateway, self_hosted_route
@@ -294,3 +294,84 @@ def test_redaction_rules_are_twins_of_the_runtime_adapter():
     )
     assert visible == "ok" and usage == {"reasoningTokens": 3}
     assert redaction.extract_text("legacy string") == ("legacy string", {})
+
+
+# ── the third-party transfer gate at the gateway itself ─────────────────────
+#
+# The route decides WHETHER a learner has the permission; this is the layer
+# that makes the decision bite. The hosted chain's first model is a hosted
+# one, so reaching `_generate_completion_legacy` at all IS the disclosure —
+# these prove it is not reached, rather than reached and discarded.
+
+
+@pytest.mark.asyncio
+async def test_hosted_chain_is_never_entered_without_permission(monkeypatch):
+    """REGRESSION: with no routing context there is no self-hosted attempt, so
+    the legacy hosted chain was the whole call. It must not run."""
+    entered = []
+
+    async def legacy(*args, **kwargs):  # pragma: no cover - must not run
+        entered.append(kwargs)
+        return {"content": "hosted answer", "model": "anthropic/claude-opus-5"}
+
+    monkeypatch.setattr(llm_gateway, "_generate_completion_legacy", legacy)
+
+    with pytest.raises(ThirdPartyTransferNotPermitted):
+        await llm_gateway.generate_completion(
+            system_prompt="persona",
+            user_prompt="what is a quarter?",
+            hosted_allowed=False,
+        )
+    assert entered == [], "prompt content reached the hosted provider chain"
+
+
+@pytest.mark.asyncio
+async def test_hosted_chain_runs_when_the_transfer_is_permitted(monkeypatch):
+    """The gate is a gate, not a removal: with permission the same call goes
+    through unchanged, so a granted learner is not degraded."""
+    entered = []
+
+    async def legacy(*args, **kwargs):
+        entered.append(kwargs)
+        return {"content": "hosted answer", "model": "anthropic/claude-opus-5"}
+
+    monkeypatch.setattr(llm_gateway, "_generate_completion_legacy", legacy)
+    result = await llm_gateway.generate_completion(
+        system_prompt="persona",
+        user_prompt="what is a quarter?",
+        hosted_allowed=True,
+    )
+    assert result["content"] == "hosted answer"
+    assert len(entered) == 1
+
+
+@pytest.mark.asyncio
+async def test_default_is_permitted_so_learnerless_callers_are_unchanged(monkeypatch):
+    """Evals and internal tooling carry no learner and never asserted a
+    permission; the default must not silently break them."""
+    entered = []
+
+    async def legacy(*args, **kwargs):
+        entered.append(kwargs)
+        return {"content": "hosted answer", "model": "anthropic/claude-opus-5"}
+
+    monkeypatch.setattr(llm_gateway, "_generate_completion_legacy", legacy)
+    await llm_gateway.generate_completion(system_prompt="s", user_prompt="u")
+    assert len(entered) == 1
+
+
+@pytest.mark.asyncio
+async def test_chat_shaped_calls_are_gated_identically(monkeypatch):
+    entered = []
+
+    async def legacy(*args, **kwargs):  # pragma: no cover - must not run
+        entered.append(kwargs)
+        return {"content": "hosted answer"}, "anthropic/claude-opus-5"
+
+    monkeypatch.setattr(llm_gateway, "_generate_chat_completion_legacy", legacy)
+    with pytest.raises(ThirdPartyTransferNotPermitted):
+        await llm_gateway.generate_chat_completion(
+            messages=[{"role": "user", "content": "hi"}],
+            hosted_allowed=False,
+        )
+    assert entered == []
