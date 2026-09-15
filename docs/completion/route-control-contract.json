@@ -8083,8 +8083,7 @@
         {
           "route": "/api/therapist/session-notes",
           "methods": [
-            "GET",
-            "POST"
+            "GET"
           ]
         },
         {
