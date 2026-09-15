@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <style>
+    body { background: #E8ECF3; margin: 0; }
+    a { color: #7C3AED; text-decoration: none; }
+    a:hover { color: #5B21B6; text-decoration: underline; }
+  </style>
+</helmet>
+<section id="1a" data-screen-label="D05 Caregiver Messaging" style="padding: 48px 56px 96px; display: flex; flex-direction: column; gap: 40px; font-family: 'Nunito', sans-serif;">
+  <div style="display: flex; align-items: flex-start; gap: 20px; max-width: 1240px;">
+    <div style="background: #7C3AED; color: #fff; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 15px; border-radius: 9999px; padding: 6px 16px; flex-shrink: 0;">D05</div>
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <div style="font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: #7C3AED;">AIVO production readiness · Design pack · Wave 2</div>
+      <h1 style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 34px; line-height: 1.15; color: #0F172A; margin: 0;">Caregiver support &amp; unambiguous messaging</h1>
+      <p style="font-size: 16px; line-height: 1.6; color: #64748B; margin: 0; max-width: 760px;">Repairs findings <strong style="color:#334155;">F07</strong> (cheers sent to the first fetched thread, success reported with the active learner's name), <strong style="color:#334155;">F08</strong> (observation requests hardcoded false) and <strong style="color:#334155;">F10</strong> (stale reloads across learner switches). Every message carries a learner-linked intent with a server-validated destination — the recipient is always named before and after sending. Pairs with CC-05 / CC-07.</p>
+    </div>
+  </div>
+
+  <!-- ══════════ Artboard 1: caregiver home desktop ══════════ -->
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">01 · Caregiver home — desktop 1080 · grant-scoped, named destinations</div>
+    <div style="position: relative; width: 1080px;">
+      <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 24px; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1), 0 4px 6px -4px rgba(15,23,42,0.05); overflow: hidden;">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 64px; border-bottom: 1px solid #F1F5F9;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <img src="uploads/aivo-logo-horizontal-purple.png" alt="Aivo Learning" style="height: 38px; width: auto; display: block;">
+            <div style="background: #F5F3FF; color: #5B21B6; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 4px 12px;">Caregiver</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px;">
+            <div style="background: #7C3AED; color: #fff; border-radius: 9999px; padding: 8px 18px;">Home</div>
+            <div style="color: #64748B; padding: 8px 18px;">Schedule</div>
+            <div style="color: #64748B; padding: 8px 18px;">Messages</div>
+          </div>
+          <div style="width: 36px; height: 36px; border-radius: 9999px; background: #F5F3FF; color: #5B21B6; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center;">GT</div>
+        </div>
+        <div style="background: #F8FAFC; padding: 28px; display: flex; flex-direction: column; gap: 20px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+            <h2 style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 24px; color: #0F172A; margin: 0;">Hi Grace — you support 2 learners</h2>
+            <div style="display: flex; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 8px; background: #7C3AED; color: #fff; border-radius: 9999px; padding: 8px 16px; font-size: 14px; font-weight: 700;"><span style="width: 24px; height: 24px; border-radius: 9999px; background: rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;">MR</span>Maya R.</div>
+              <div style="display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #E2E8F0; border-radius: 9999px; padding: 8px 16px; font-size: 14px; font-weight: 700; color: #334155;"><span style="width: 24px; height: 24px; border-radius: 9999px; background: #FEF3C7; color: #B45309; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;">JK</span>Jordan K.</div>
+            </div>
+          </div>
+          <div style="display: flex;"><span style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; background: #fff; border: 1px solid #E2E8F0; border-radius: 9999px; padding: 8px 16px; font-size: 12.5px; font-weight: 700; color: #334155;">🛡 With Maya you can see: speech updates, schedule, messages — shared by Maya's mom · <a href="#1a">Details</a></span></div>
+          <div style="display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 20px;">
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+              <div style="background: #F5F3FF; border: 1px solid #EDE9FE; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <span style="font-weight: 800; font-size: 15px; color: #0F172A;">Observation requested — Maya R.</span>
+                  <span style="background: #7C3AED; color: #fff; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">NEW</span>
+                </div>
+                <div style="font-size: 14px; line-height: 1.55; color: #475569;">D. Rivera (speech therapist) asked: <em>"How is Maya using her /r/ sounds at home this week?"</em> · requested Sep 14</div>
+                <div style="display: flex; gap: 8px;">
+                  <div style="background: linear-gradient(to right, #7C3AED, #9333EA); color: #fff; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 10px 20px;">Share an observation</div>
+                  <div style="border: 1.5px solid #DDD6FE; color: #5B21B6; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 10px 20px; background: #fff;">Not sure yet</div>
+                </div>
+                <div style="font-size: 12px; color: #94A3B8;">Your answer goes to D. Rivera on Maya's care thread — it names both before you send.</div>
+              </div>
+              <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;">
+                <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 16px; color: #0F172A;">Maya's updates you're allowed to see</div>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                  <div style="display: flex; gap: 10px; background: #F8FAFC; border-radius: 12px; padding: 10px 12px;"><span style="font-size: 15px;">🗣️</span><div style="display: flex; flex-direction: column;"><span style="font-weight: 700; font-size: 13.5px; color: #0F172A;">Speech session completed today, 9:45 AM</span><span style="font-size: 12.5px; color: #64748B;">Shared by D. Rivera · care-team visibility</span></div></div>
+                  <div style="display: flex; gap: 10px; background: #F8FAFC; border-radius: 12px; padding: 10px 12px;"><span style="font-size: 15px;">💜</span><div style="display: flex; flex-direction: column;"><span style="font-weight: 700; font-size: 13.5px; color: #0F172A;">Harmony check-in: calm morning routine</span><span style="font-size: 12.5px; color: #64748B;">Yesterday · shared with caregivers</span></div></div>
+                </div>
+                <div style="background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 12px; padding: 10px 14px; font-size: 12.5px; color: #64748B; line-height: 1.5;"><strong style="color:#475569;">Some information isn't shared with you.</strong> Access is managed by Maya's mom — one quiet consolidated row that never lists what's hidden; never an amber banner, never a blank chart.</div>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+              <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;">
+                <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 16px; color: #0F172A;">Upcoming — Maya R.</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; background: #F8FAFC; border-radius: 12px; padding: 10px 12px;">
+                  <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Speech session</span><span style="font-size: 12.5px; color: #64748B;">Mon Sep 21 · 9:00 AM · with D. Rivera</span></div>
+                  <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">CONFIRMED</div>
+                </div>
+              </div>
+              <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;">
+                <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 16px; color: #0F172A;">Send Maya a cheer</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;"><div style="border: 2px solid #7C3AED; background: #F5F3FF; border-radius: 12px; padding: 10px; font-size: 13.5px; font-weight: 800; color: #0F172A; text-align: center;">You did amazing today! 🎉</div><div style="border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 10px; font-size: 13.5px; font-weight: 800; color: #334155; text-align: center;">So proud of you 💜</div></div>
+                <div style="display: flex; align-items: center; gap: 8px; background: #F5F3FF; border: 1px solid #EDE9FE; border-radius: 12px; padding: 8px 12px;">
+                  <span style="width: 26px; height: 26px; border-radius: 9999px; background: #7C3AED; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800;">MR</span>
+                  <div style="display: flex; flex-direction: column;"><span style="font-size: 12.5px; font-weight: 800; color: #5B21B6;">To: Maya R. — family &amp; caregivers thread</span><span style="font-size: 11.5px; color: #7C3AED;">3 members · verified for the active learner</span></div>
+                  <div style="margin-left: auto; font-size: 12px; font-weight: 700; color: #5B21B6;">Change</div>
+                </div>
+                <div style="background: linear-gradient(to right, #7C3AED, #9333EA); color: #fff; font-weight: 700; font-size: 14px; border-radius: 9999px; padding: 12px; text-align: center;">Send to Maya's thread</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <sc-if value="{{ annOn }}" hint-placeholder-val="{{ true }}">
+      <div style="position: absolute; top: 80px; right: -260px; width: 240px; display: flex; flex-direction: column; gap: 12px;">
+        <div style="background: #fff; border: 1px solid #DDD6FE; border-left: 4px solid #7C3AED; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.1);"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #7C3AED; margin-bottom: 4px;">F07</div><div style="font-size: 12.5px; line-height: 1.5; color: #334155;">The destination chip names learner + thread + member count before sending, resolved from a learner-linked intent — never "first conversation in the list". The send button repeats the destination. (Observed: sendCheer posts to conversations[0] and reports success with the active learner's name — the exact defect.)</div></div>
+        <div style="background: #fff; border: 1px solid #DDD6FE; border-left: 4px solid #7C3AED; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.1);"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #7C3AED; margin-bottom: 4px;">F08</div><div style="font-size: 12.5px; line-height: 1.5; color: #334155;">Observation requests are real backend tasks with requester, question and date — shown only when the wire supplies them.</div></div>
+        <div style="background: #fff; border: 1px solid #DDD6FE; border-left: 4px solid #7C3AED; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.1);"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #7C3AED; margin-bottom: 4px;">Grants</div><div style="font-size: 12.5px; line-height: 1.5; color: #334155;">"Not shared with you" (permission) is visually distinct from an empty list (no data) — a dashed neutral panel, never a blank chart.</div></div>
+      </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <!-- ══════════ Artboard 2: recipient choice + message states ══════════ -->
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">02 · Explicit recipient choice + per-destination message states</div>
+    <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;">
+      <div style="width: 400px; background: #fff; border: 1px solid #F1F5F9; border-radius: 20px; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 17px; color: #0F172A;">Who should get this?</span>
+          <span style="font-size: 13px; color: #64748B;">Maya has more than one conversation you're part of — pick the destination.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 10px; border: 2px solid #7C3AED; background: #F5F3FF; border-radius: 14px; padding: 12px 14px;">
+            <span style="width: 32px; height: 32px; border-radius: 9999px; background: #7C3AED; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;">MR</span>
+            <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Maya — family &amp; caregivers</span><span style="font-size: 12px; color: #64748B;">You, Maya's mom, Grandpa Lou</span></div>
+            <span style="margin-left: auto; width: 20px; height: 20px; border-radius: 9999px; background: #7C3AED; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;">✓</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 12px 14px;">
+            <span style="width: 32px; height: 32px; border-radius: 9999px; background: #FCE7F3; color: #BE185D; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;">DR</span>
+            <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Maya — care team</span><span style="font-size: 12px; color: #64748B;">You, D. Rivera (SLP), L. Ortiz</span></div>
+          </div>
+        </div>
+        <div style="background: linear-gradient(to right, #7C3AED, #9333EA); color: #fff; font-weight: 700; font-size: 14px; border-radius: 9999px; padding: 12px; text-align: center;">Send to family &amp; caregivers</div>
+        <div style="font-size: 12px; color: #94A3B8;">Reordering conversations can never change the destination — the intent stores the thread ID, and the server validates it against Maya + your grants.</div>
+      </div>
+      <div style="width: 400px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 16px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 2px rgba(15,23,42,0.05);">
+          <span style="width: 10px; height: 10px; border-radius: 9999px; background: #F59E0B; flex-shrink: 0;"></span>
+          <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Sending to Maya — family &amp; caregivers…</span><span style="font-size: 12.5px; color: #64748B;">Pending · you can keep browsing, we'll confirm here</span></div>
+        </div>
+        <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 16px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 2px rgba(15,23,42,0.05);">
+          <span style="width: 10px; height: 10px; border-radius: 9999px; background: #10B981; flex-shrink: 0;"></span>
+          <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Sent to Maya — family &amp; caregivers</span><span style="font-size: 12.5px; color: #64748B;">Confirmed by server 12:04 PM · exactly once</span></div>
+        </div>
+        <div style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 16px; padding: 14px 18px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 12px;"><span style="width: 10px; height: 10px; border-radius: 9999px; background: #EF4444; flex-shrink: 0;"></span><div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 14px; color: #B91C1C;">Couldn't send to Maya — family &amp; caregivers</span><span style="font-size: 12.5px; color: #7F1D1D;">Your cheer is saved. Retry sends the same message once — never twice, never elsewhere.</span></div></div>
+          <div style="display: flex; gap: 8px;"><div style="background: #B91C1C; color: #fff; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 16px;">Retry</div><div style="border: 1.5px solid #FECACA; color: #B91C1C; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 16px;">Discard</div></div>
+        </div>
+        <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 16px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 2px rgba(15,23,42,0.05);">
+          <span style="width: 10px; height: 10px; border-radius: 9999px; background: #94A3B8; flex-shrink: 0;"></span>
+          <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Your access to this thread ended</span><span style="font-size: 12.5px; color: #64748B;">A pending message to a revoked thread is blocked by the server and shown here — not silently dropped or re-routed.</span></div>
+        </div>
+      </div>
+      <div style="position: relative; width: 400px; background: #0F172A; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1); min-height: 330px;">
+        <div style="position: absolute; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 24px;">
+          <div style="width: 330px; background: #fff; border-radius: 18px; box-shadow: 0 25px 50px -12px rgba(15,23,42,0.25); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+            <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 17px; color: #0F172A;">A message to Maya is still sending</div>
+            <div style="font-size: 13.5px; line-height: 1.55; color: #475569;">You're switching to <strong>Jordan K.</strong> Your cheer keeps its destination — Maya's family &amp; caregivers thread — and we'll confirm it there.</div>
+            <div style="background: linear-gradient(to right, #7C3AED, #9333EA); color: #fff; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 11px; text-align: center;">Switch to Jordan</div>
+            <div style="border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 10px; text-align: center;">Stay with Maya</div>
+            <div style="font-size: 11.5px; color: #94A3B8;">Switching can never re-address a pending message (F07 / F10) — intents are keyed by learner + thread, and stale responses are discarded by request generation.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ Artboard 3: mobile 390 ══════════ -->
+  <div style="display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap;">
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">03 · Caregiver home — phone 390 · learner switch + revoked state</div>
+      <div style="width: 390px; background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 28px; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1); overflow: hidden; display: flex; flex-direction: column;">
+        <div style="padding: 16px 18px 12px; background: #fff; border-bottom: 1px solid #F1F5F9; display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <img src="uploads/aivo-logo-horizontal-purple.png" alt="Aivo Learning" style="height: 32px; width: auto; display: block;">
+            <div style="width: 36px; height: 36px; border-radius: 9999px; background: #F5F3FF; color: #5B21B6; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center;">GT</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <div style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; background: #7C3AED; color: #fff; border-radius: 9999px; padding: 10px; font-size: 13px; font-weight: 700; min-height: 24px;">Maya R.</div>
+            <div style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; background: #fff; border: 1px solid #E2E8F0; color: #334155; border-radius: 9999px; padding: 10px; font-size: 13px; font-weight: 700; min-height: 24px;">Jordan K.</div>
+          </div>
+        </div>
+        <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="background: #F5F3FF; border: 1px solid #EDE9FE; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-weight: 800; font-size: 15px; color: #0F172A;">Observation requested</span>
+            <span style="font-size: 13px; line-height: 1.5; color: #475569;">D. Rivera asked about Maya's /r/ sounds at home.</span>
+            <div style="background: linear-gradient(to right, #7C3AED, #9333EA); color: #fff; font-weight: 700; font-size: 14px; border-radius: 9999px; padding: 13px; text-align: center; min-height: 22px;">Share an observation</div>
+          </div>
+          <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-weight: 800; font-size: 14px; color: #0F172A;">Send Maya a cheer</span>
+            <div style="display: flex; align-items: center; gap: 8px; background: #F5F3FF; border-radius: 10px; padding: 8px 10px;">
+              <span style="font-size: 12px; font-weight: 800; color: #5B21B6;">To: Maya — family &amp; caregivers</span>
+              <span style="margin-left: auto; font-size: 11.5px; font-weight: 700; color: #7C3AED;">Change</span>
+            </div>
+            <div style="border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 12px; font-size: 14px; color: #94A3B8; min-height: 22px;">Write something encouraging…</div>
+          </div>
+          <div style="background: #fff; border: 1.5px dashed #CBD5E1; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px;">
+            <span style="font-weight: 800; font-size: 14px; color: #475569;">Some of Jordan's information isn't shared with you</span>
+            <span style="font-size: 12.5px; line-height: 1.5; color: #64748B;">Access is managed by Jordan's parent — the row never lists what's hidden, and it isn't an empty schedule.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ Artboard 4: contract + acceptance ══════════ -->
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">04 · Typed message intent (handoff to CC-05 / CC-07) + acceptance criteria</div>
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div style="width: 620px; background: #0F172A; border-radius: 20px; padding: 24px 26px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.75; color: #CBD5E1; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1);">
+<div style="color:#94A3B8;">// A message is an intent bound to learner + thread; the server re-validates both.</div>
+<div><span style="color:#A78BFA;">type</span> <span style="color:#5EEAD4;">MessageIntent</span> = {</div>
+<div>&nbsp;&nbsp;intentId: UUID;&nbsp;<span style="color:#94A3B8;">// client-generated — idempotency key, retry-safe</span></div>
+<div>&nbsp;&nbsp;learnerId: ID;&nbsp;<span style="color:#94A3B8;">// the learner this message is about (F07)</span></div>
+<div>&nbsp;&nbsp;threadId: ID;&nbsp;&nbsp;<span style="color:#94A3B8;">// explicit — never resolved as conversations[0]</span></div>
+<div>&nbsp;&nbsp;kind: <span style="color:#FCD34D;">'cheer' | 'observation_response' | 'message'</span>;</div>
+<div>&nbsp;&nbsp;body: string; inReplyTo: ID | <span style="color:#F472B6;">null</span>;</div>
+<div>}</div>
+<div style="margin-top: 10px;"><span style="color:#A78BFA;">type</span> <span style="color:#5EEAD4;">SendState</span> =</div>
+<div>&nbsp;&nbsp;<span style="color:#FCD34D;">'composing' | 'pending' | 'sent' | 'failed_retryable' | 'blocked_revoked'</span>;</div>
+<div><span style="color:#94A3B8;">// UI shows the NAMED destination in every state; success copy uses the</span></div>
+<div><span style="color:#94A3B8;">// server-confirmed thread, never the active learner's display name.</span></div>
+<div style="margin-top: 10px;"><span style="color:#A78BFA;">type</span> <span style="color:#5EEAD4;">CaregiverHomeVM</span> = {</div>
+<div>&nbsp;&nbsp;learnerId: ID;&nbsp;<span style="color:#94A3B8;">// cache key includes learner + grants (F10)</span></div>
+<div>&nbsp;&nbsp;observationRequests: ObservationRequest[];&nbsp;<span style="color:#94A3B8;">// real tasks, [] = none, error = unavailable</span></div>
+<div>&nbsp;&nbsp;updates: { items: Update[]; grant: <span style="color:#FCD34D;">'granted'</span> } | { grant: <span style="color:#FCD34D;">'not_granted'</span> };</div>
+<div>&nbsp;&nbsp;schedule: { items: Session[]; grant: <span style="color:#FCD34D;">'granted'</span> } | { grant: <span style="color:#FCD34D;">'not_granted'</span> };</div>
+<div>}&nbsp;<span style="color:#94A3B8;">// not_granted renders the dashed permission panel — never an empty chart</span></div>
+        </div>
+        <div style="width: 620px; background: #fff; border: 1px solid #F1F5F9; border-radius: 20px; padding: 24px 26px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); display: flex; flex-direction: column; gap: 12px;">
+          <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 18px; color: #0F172A;">Acceptance criteria (D05)</div>
+          <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.55; color: #334155;">
+            <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Reorder the same conversations, change active learner, revoke a grant, reload while pending — the intended thread receives the message exactly once, or the UI requires a choice.</span></div>
+            <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>More than one valid thread → explicit recipient choice; one valid thread → named destination chip, still shown.</span></div>
+            <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Success confirmation names the server-confirmed destination — not the active learner at render time.</span></div>
+            <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Deferred A/B responses resolving in reverse order never show learner A's data under learner B (request generation + keyed cache).</span></div>
+            <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Revoked grant mid-flight → server rejects, UI shows blocked state; protected fields never render without their grant.</span></div>
+            <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Observation requests appear only from real backend tasks; empty and unavailable states are visually distinct.</span></div>
+          </div>
+          <div style="background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 12px; padding: 10px 14px; font-size: 12.5px; color: #64748B; line-height: 1.5;"><strong style="color:#334155;">Status:</strong> proposed design — grounded in S22, S23, S29 and the shipped CaregiverHomeV2 (scope pill, grant-pick card and canned cheer grid already exist and are reused; the observation feed is gap G2d). Requires render verification before certification.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showAnnotations&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Design doc&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    return { annOn: this.props.showAnnotations ?? true };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <style>
+    body { background: #E8ECF3; margin: 0; }
+    a { color: #7C3AED; text-decoration: none; }
+    a:hover { color: #5B21B6; text-decoration: underline; }
+  </style>
+</helmet>
+<section id="1a" data-screen-label="D04 Therapist Workspace" style="padding: 48px 56px 96px; display: flex; flex-direction: column; gap: 40px; font-family: 'Nunito', sans-serif;">
+  <div style="display: flex; align-items: flex-start; gap: 20px; max-width: 1240px;">
+    <div style="background: #7C3AED; color: #fff; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 15px; border-radius: 9999px; padding: 6px 16px; flex-shrink: 0;">D04</div>
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <div style="font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: #7C3AED;">AIVO production readiness · Design pack · Wave 2</div>
+      <h1 style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 34px; line-height: 1.15; color: #0F172A; margin: 0;">Therapist caseload, calendar, goals &amp; session notes</h1>
+      <p style="font-size: 16px; line-height: 1.6; color: #64748B; margin: 0; max-width: 760px;">Repairs findings <strong style="color:#334155;">F05</strong> (manufactured schedule &amp; progress facts), <strong style="color:#334155;">F06</strong> (three disconnected note paths, drafts following the wrong learner) and <strong style="color:#334155;">F08</strong> (hardcoded task flags). Designed on the canonical data contract from CC-04 — unknown values render as unknown, never as zero or on-track. Pairs with CC-04 / CC-05 / CC-06.</p>
+    </div>
+  </div>
+
+  <!-- ══════════ Artboard 1: desktop caseload workspace ══════════ -->
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">01 · Caseload workspace — desktop 1240 · live state, real facts only</div>
+    <div style="position: relative; width: 1240px;">
+      <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 24px; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1), 0 4px 6px -4px rgba(15,23,42,0.05); overflow: hidden;">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 64px; border-bottom: 1px solid #F1F5F9; background: #fff;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <img src="uploads/aivo-logo-horizontal-purple.png" alt="Aivo Learning" style="height: 38px; width: auto; display: block;">
+            <div style="background: #F5F3FF; color: #5B21B6; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 4px 12px;">Therapist</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px;">
+            <div style="background: #7C3AED; color: #fff; border-radius: 9999px; padding: 8px 18px;">Caseload</div>
+            <div style="color: #64748B; padding: 8px 18px;">Calendar</div>
+            <div style="color: #64748B; padding: 8px 18px;">Goals</div>
+            <div style="color: #64748B; padding: 8px 18px;">Notes</div>
+            <div style="color: #64748B; padding: 8px 18px;">IEP</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #64748B;"><span style="width: 8px; height: 8px; border-radius: 9999px; background: #10B981;"></span>Updated 2 min ago</div>
+            <div style="width: 36px; height: 36px; border-radius: 9999px; background: #F5F3FF; color: #5B21B6; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center;">DR</div>
+          </div>
+        </div>
+        <div style="background: #F8FAFC; padding: 28px; display: grid; grid-template-columns: minmax(0,1fr) 360px; gap: 24px;">
+          <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <h2 style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 26px; color: #0F172A; margin: 0;">Today — Tuesday, September 15</h2>
+                <div style="font-size: 13px; font-weight: 600; color: #94A3B8;">Times shown in America/New_York</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #E2E8F0; border-radius: 9999px; padding: 8px 16px; font-size: 14px; font-weight: 700; color: #334155;">Caseload: Lincoln Elementary · 14 learners <span style="color:#94A3B8;">▾</span></div>
+            </div>
+
+            <sc-if value="{{ todayLive }}" hint-placeholder-val="{{ true }}">
+            <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); overflow: hidden;">
+              <div style="padding: 16px 20px 12px; display: flex; align-items: baseline; justify-content: space-between;">
+                <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 17px; color: #0F172A;">Sessions today · 4</div>
+                <div style="font-size: 13px; font-weight: 600; color: #64748B;">Source: scheduling service · therapist calendar</div>
+              </div>
+              <div style="display: flex; flex-direction: column;">
+                <div style="display: grid; grid-template-columns: 130px 1fr auto; gap: 16px; align-items: center; padding: 14px 20px; border-top: 1px solid #F1F5F9; background: #FEFCE8;">
+                  <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 15px; color: #0F172A;">8:00–8:40 AM</span><span style="font-size: 12px; font-weight: 600; color: #64748B;">Completed</span></div>
+                  <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                    <div style="width: 38px; height: 38px; border-radius: 9999px; background: #FEF3C7; color: #B45309; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">JK</div>
+                    <div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 800; font-size: 15px; color: #0F172A;">Jordan K.</span><span style="font-size: 13px; color: #64748B;">Fine motor — writing grip · Room 12</span></div>
+                    <div style="background: #FEF3C7; border: 1px solid #FDE68A; color: #B45309; font-weight: 800; font-size: 12px; border-radius: 9999px; padding: 3px 10px;">OT</div>
+                    <div style="background: #F1F5F9; border: 1px solid #E2E8F0; color: #475569; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">PARENT-INVITED</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="background: #FEE2E2; border: 1px solid #FECACA; color: #B91C1C; font-weight: 800; font-size: 12px; border-radius: 9999px; padding: 4px 12px;">Note due</div>
+                    <div style="background: #7C3AED; color: #fff; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 9px 18px; min-height: 20px;">Write note</div>
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 130px 1fr auto; gap: 16px; align-items: center; padding: 14px 20px; border-top: 1px solid #F1F5F9;">
+                  <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 15px; color: #0F172A;">9:00–9:45 AM</span><span style="font-size: 12px; font-weight: 600; color: #10B981;">Up next</span></div>
+                  <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                    <div style="width: 38px; height: 38px; border-radius: 9999px; background: #FCE7F3; color: #BE185D; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">MR</div>
+                    <div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 800; font-size: 15px; color: #0F172A;">Maya R.</span><span style="font-size: 13px; color: #64748B;">Articulation — /r/ blends · Speech room</span></div>
+                    <div style="background: #FCE7F3; border: 1px solid #FBCFE8; color: #BE185D; font-weight: 800; font-size: 12px; border-radius: 9999px; padding: 3px 10px;">SLP</div>
+                    <div style="background: #F1F5F9; border: 1px solid #E2E8F0; color: #475569; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">DISTRICT</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; font-weight: 800; font-size: 12px; border-radius: 9999px; padding: 4px 12px;">Confirmed</div>
+                    <div style="background: #fff; border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 8px 18px;">Open</div>
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 130px 1fr auto; gap: 16px; align-items: center; padding: 14px 20px; border-top: 1px solid #F1F5F9;">
+                  <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 15px; color: #0F172A;">10:30–11:15 AM</span><span style="font-size: 12px; font-weight: 600; color: #64748B;">Group of 3</span></div>
+                  <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                    <div style="width: 38px; height: 38px; border-radius: 9999px; background: #FCE7F3; color: #BE185D; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">MR</div>
+                    <div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 800; font-size: 15px; color: #0F172A;">Maya R. — 2nd session today</span><span style="font-size: 13px; color: #64748B;">Social pragmatics group · Speech room</span></div>
+                    <div style="background: #FCE7F3; border: 1px solid #FBCFE8; color: #BE185D; font-weight: 800; font-size: 12px; border-radius: 9999px; padding: 3px 10px;">SLP</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; font-weight: 800; font-size: 12px; border-radius: 9999px; padding: 4px 12px;">Confirmed</div>
+                    <div style="background: #fff; border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 8px 18px;">Open</div>
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 130px 1fr auto; gap: 16px; align-items: center; padding: 14px 20px; border-top: 1px solid #F1F5F9; opacity: 0.75;">
+                  <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 15px; color: #94A3B8; text-decoration: line-through;">2:30–3:10 PM</span></div>
+                  <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                    <div style="width: 38px; height: 38px; border-radius: 9999px; background: #ECFDF5; color: #047857; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">SM</div>
+                    <div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 800; font-size: 15px; color: #64748B;">Sofia M.</span><span style="font-size: 13px; color: #94A3B8;">Gross motor — balance · Gym</span></div>
+                    <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; font-weight: 800; font-size: 12px; border-radius: 9999px; padding: 3px 10px;">PT</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="background: #F1F5F9; border: 1px solid #E2E8F0; color: #64748B; font-weight: 800; font-size: 12px; border-radius: 9999px; padding: 4px 12px;">Canceled by school</div>
+                    <div style="background: #fff; border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 8px 18px;">Reschedule</div>
+                  </div>
+                </div>
+              </div>
+              <div style="padding: 14px 20px; border-top: 1px solid #F1F5F9; background: #F8FAFC;">
+                <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #94A3B8; margin-bottom: 10px;">Next week</div>
+                <div style="display: grid; grid-template-columns: 130px 1fr auto; gap: 16px; align-items: center;">
+                  <div style="font-weight: 700; font-size: 14px; color: #64748B;">Mon Sep 21<br><span style="font-size: 13px; font-weight: 600;">9:00 AM</span></div>
+                  <div style="display: flex; align-items: center; gap: 10px;"><span style="font-weight: 700; font-size: 14px; color: #64748B;">Maya R.</span><div style="background: #FCE7F3; border: 1px solid #FBCFE8; color: #BE185D; font-weight: 800; font-size: 12px; border-radius: 9999px; padding: 2px 10px;">SLP</div></div>
+                  <div style="font-size: 13px; font-weight: 600; color: #94A3B8;">Scheduled</div>
+                </div>
+              </div>
+            </div>
+            </sc-if>
+
+            <sc-if value="{{ todayEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 16px; padding: 48px 32px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;">
+              <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 19px; color: #0F172A;">No sessions scheduled today</div>
+              <div style="font-size: 14px; color: #64748B; max-width: 380px;">Your calendar for Tuesday, September 15 is confirmed empty. Next session: Mon Sep 21, 9:00 AM with Maya R.</div>
+              <div style="margin-top: 8px; background: #fff; border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 9px 20px;">View full calendar</div>
+            </div>
+            </sc-if>
+
+            <sc-if value="{{ todayError }}" hint-placeholder-val="{{ false }}">
+            <div style="background: #fff; border: 1px solid #FECACA; border-radius: 16px; padding: 40px 32px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;">
+              <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 19px; color: #B91C1C;">We can't load today's schedule</div>
+              <div style="font-size: 14px; color: #64748B; max-width: 420px;">The scheduling service didn't respond. Your sessions may still exist — this is not an empty day. Last successful sync: 7:42 AM.</div>
+              <div style="margin-top: 8px; background: #7C3AED; color: #fff; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 10px 22px;">Retry</div>
+            </div>
+            </sc-if>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;">
+              <div style="display: flex; align-items: center; justify-content: space-between;"><div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 16px; color: #0F172A;">Notes due</div><div style="background: #FEE2E2; color: #B91C1C; font-weight: 800; font-size: 12px; border-radius: 9999px; padding: 2px 10px;">2</div></div>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #F8FAFC; border-radius: 12px; padding: 10px 12px;">
+                  <div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Jordan K. · OT</span><span style="font-size: 12px; color: #64748B;">Today 8:00 AM session</span></div>
+                  <div style="background: #7C3AED; color: #fff; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 14px; flex-shrink: 0;">Write</div>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #F8FAFC; border-radius: 12px; padding: 10px 12px;">
+                  <div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Leo T. · SLP</span><span style="font-size: 12px; color: #64748B;">Fri Sep 11, 1:00 PM session · 4 days</span></div>
+                  <div style="background: #7C3AED; color: #fff; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 14px; flex-shrink: 0;">Write</div>
+                </div>
+              </div>
+              <div style="font-size: 12px; color: #94A3B8; line-height: 1.5;">A confirmed note clears only its own session's task — on web and mobile.</div>
+            </div>
+            <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;">
+              <div style="display: flex; align-items: center; justify-content: space-between;"><div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 16px; color: #0F172A;">Goals to review</div><div style="background: #FEF3C7; color: #B45309; font-weight: 800; font-size: 12px; border-radius: 9999px; padding: 2px 10px;">2</div></div>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="background: #F8FAFC; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;">
+                  <span style="font-weight: 800; font-size: 14px; color: #0F172A;">Maya R. — /r/ in conversation</span>
+                  <span style="font-size: 12px; color: #64748B;">6/10 trials · measured Sep 12 · review due Sep 18</span>
+                </div>
+                <div style="background: #F8FAFC; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;">
+                  <span style="font-weight: 800; font-size: 14px; color: #0F172A;">Jordan K. — tripod grasp</span>
+                  <span style="font-size: 12px; color: #64748B;"><span style="background: #F1F5F9; border: 1px dashed #CBD5E1; border-radius: 6px; padding: 1px 6px; color: #64748B; font-weight: 700;">No data yet</span> · review due Sep 16</span>
+                </div>
+              </div>
+            </div>
+            <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;">
+              <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 16px; color: #0F172A;">IEP input requested</div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #F5F3FF; border: 1px solid #EDE9FE; border-radius: 12px; padding: 10px 12px;">
+                <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Sofia M. — annual review</span><span style="font-size: 12px; color: #64748B;">Requested by L. Ortiz · due Sep 22</span></div>
+                <div style="background: #fff; border: 1.5px solid #DDD6FE; color: #5B21B6; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 14px; flex-shrink: 0;">Open</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <sc-if value="{{ annOn }}" hint-placeholder-val="{{ true }}">
+      <div style="position: absolute; top: 96px; right: -260px; width: 240px; display: flex; flex-direction: column; gap: 12px;">
+        <div style="background: #fff; border: 1px solid #DDD6FE; border-left: 4px solid #7C3AED; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.1);"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #7C3AED; margin-bottom: 4px;">F05</div><div style="font-size: 12.5px; line-height: 1.5; color: #334155;">Real discipline per session (OT / SLP / PT) — never a hardcoded "SLP · 45 min". Timezone-aware, half-open date ranges: next week can never displace today.</div></div>
+        <div style="background: #fff; border: 1px solid #DDD6FE; border-left: 4px solid #7C3AED; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.1);"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #7C3AED; margin-bottom: 4px;">F05</div><div style="font-size: 12.5px; line-height: 1.5; color: #334155;">Multiple sessions per learner per day render as separate rows — the projection must not collapse to one selected session.</div></div>
+        <div style="background: #fff; border: 1px solid #DDD6FE; border-left: 4px solid #7C3AED; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.1);"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #7C3AED; margin-bottom: 4px;">F08</div><div style="font-size: 12.5px; line-height: 1.5; color: #334155;">Rail tasks come from the shared typed task feed with counts, due times and exact deep links — no false-until-built flags. Error state ≠ "all caught up". (Observed: TherapistHomeV2 hardcodes these rungs false because the reads don't exist — G2c, G3e, G3g — and the wire carries no per-session due dates.)</div></div>
+        <div style="background: #fff; border: 1px solid #DDD6FE; border-left: 4px solid #7C3AED; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.1);"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #7C3AED; margin-bottom: 4px;">F05 / F09</div><div style="font-size: 12.5px; line-height: 1.5; color: #334155;">"No data yet" is a dashed unknown chip — never 0% and never an on_track default. Bounded queries; freshness shown in the header.</div></div>
+      </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <!-- ══════════ Artboard 2: note lifecycle states ══════════ -->
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">02 · One session-note domain — lifecycle states (draft → final → amendment), shared web / mobile</div>
+    <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;">
+      <div style="width: 380px; background: #fff; border: 1px solid #F1F5F9; border-radius: 20px; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1); overflow: hidden;">
+        <div style="padding: 14px 18px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; gap: 10px; background: #F8FAFC;">
+          <div style="width: 34px; height: 34px; border-radius: 9999px; background: #FCE7F3; color: #BE185D; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center;">MR</div>
+          <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Maya R. · SLP session</span><span style="font-size: 12px; color: #64748B;">Today 9:00–9:45 AM · sess_8821</span></div>
+          <div style="margin-left: auto; background: #F1F5F9; color: #475569; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">DRAFT</div>
+        </div>
+        <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.6; color: #334155; min-height: 96px;">Maya produced /r/ blends in 6 of 10 structured trials, up from 4/10 on Sep 8. Carryover to conversation still emerging…<span style="display:inline-block; width: 2px; height: 16px; background: #7C3AED; vertical-align: text-bottom;"></span></div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 12px; font-weight: 700; color: #64748B;">Visible to:</span>
+            <div style="background: #F5F3FF; border: 1px solid #DDD6FE; color: #5B21B6; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 3px 12px;">Care team</div>
+            <div style="border: 1px solid #E2E8F0; color: #94A3B8; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 3px 12px;">Therapists only</div>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+            <div style="font-size: 12px; font-weight: 600; color: #10B981;">✓ Draft autosaved 12:04 PM</div>
+            <div style="background: linear-gradient(to right, #7C3AED, #9333EA); color: #fff; font-weight: 700; font-size: 14px; border-radius: 9999px; padding: 11px 22px;">Finalize note</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="width: 380px; background: #fff; border: 1px solid #F1F5F9; border-radius: 20px; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1); overflow: hidden;">
+        <div style="padding: 14px 18px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; gap: 10px; background: #F8FAFC;">
+          <div style="width: 34px; height: 34px; border-radius: 9999px; background: #FCE7F3; color: #BE185D; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center;">MR</div>
+          <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Maya R. · SLP session</span><span style="font-size: 12px; color: #64748B;">Today 9:00–9:45 AM · sess_8821</span></div>
+          <div style="margin-left: auto; background: #F1F5F9; color: #475569; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">DRAFT</div>
+        </div>
+        <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-weight: 800; font-size: 13px; color: #B91C1C;">Couldn't save your note</div>
+            <div style="font-size: 12.5px; line-height: 1.5; color: #7F1D1D;">The connection dropped at 12:06 PM. Your full draft is kept on this device — nothing was lost.</div>
+            <div style="display: flex; gap: 8px;">
+              <div style="background: #B91C1C; color: #fff; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 16px;">Retry save</div>
+              <div style="border: 1.5px solid #FECACA; color: #B91C1C; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 16px;">Copy text</div>
+            </div>
+          </div>
+          <div style="border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.6; color: #334155;">Maya produced /r/ blends in 6 of 10 structured trials…</div>
+          <div style="font-size: 12px; color: #94A3B8;">Retries are idempotent — a retry can never create a duplicate note.</div>
+        </div>
+      </div>
+
+      <div style="width: 380px; background: #fff; border: 1px solid #F1F5F9; border-radius: 20px; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1); overflow: hidden;">
+        <div style="padding: 14px 18px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; gap: 10px; background: #F8FAFC;">
+          <div style="width: 34px; height: 34px; border-radius: 9999px; background: #FCE7F3; color: #BE185D; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center;">MR</div>
+          <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Maya R. · SLP session</span><span style="font-size: 12px; color: #64748B;">Today 9:00–9:45 AM · sess_8821</span></div>
+          <div style="margin-left: auto; background: #FEF3C7; color: #B45309; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">CONFLICT</div>
+        </div>
+        <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-weight: 800; font-size: 13px; color: #B45309;">This note changed on another device</div>
+            <div style="font-size: 12.5px; line-height: 1.5; color: #78350F;">You edited this note on your phone at 11:52 AM (version 3). This draft is based on version 2.</div>
+            <div style="display: flex; gap: 8px;">
+              <div style="background: #B45309; color: #fff; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 16px;">Compare versions</div>
+              <div style="border: 1.5px solid #FDE68A; color: #B45309; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 16px;">Keep this draft</div>
+            </div>
+          </div>
+          <div style="font-size: 12px; color: #94A3B8;">A stale version can never silently overwrite — the server rejects mismatched versions.</div>
+        </div>
+      </div>
+
+      <div style="width: 380px; background: #fff; border: 1px solid #F1F5F9; border-radius: 20px; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1); overflow: hidden;">
+        <div style="padding: 14px 18px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; gap: 10px; background: #F8FAFC;">
+          <div style="width: 34px; height: 34px; border-radius: 9999px; background: #FCE7F3; color: #BE185D; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center;">MR</div>
+          <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Maya R. · SLP session</span><span style="font-size: 12px; color: #64748B;">Today 9:00–9:45 AM · sess_8821</span></div>
+          <div style="margin-left: auto; background: #ECFDF5; color: #047857; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">FINAL</div>
+        </div>
+        <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="background: #F8FAFC; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.6; color: #334155;">Maya produced /r/ blends in 6 of 10 structured trials, up from 4/10 on Sep 8. Carryover to conversation still emerging; continue minimal-pair drills.</div>
+          <div style="background: #F5F3FF; border-left: 3px solid #7C3AED; border-radius: 0 12px 12px 0; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px;">
+            <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #7C3AED;">Amendment · Sep 15, 3:40 PM</span>
+            <span style="font-size: 13px; line-height: 1.5; color: #334155;">Correction: 6 of 10 trials were in the group setting, not 1:1.</span>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div style="font-size: 12px; color: #64748B;">Finalized 12:15 PM · D. Rivera, SLP · <strong style="color:#334155;">visible on web &amp; mobile</strong></div>
+            <div style="border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 16px;">Amend</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 10px; padding: 8px 12px;"><span style="color: #047857; font-weight: 800; font-size: 13px;">✓</span><span style="font-size: 12.5px; color: #047857; font-weight: 700;">"Note due · Today 9:00 AM" task cleared — this session only</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ Artboard 3: learner-switch draft guard ══════════ -->
+  <div style="display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap;">
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">03 · Learner-switch draft guard — a draft never silently moves to another learner</div>
+      <div style="position: relative; width: 560px; height: 400px; background: #0F172A; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1);">
+        <div style="position: absolute; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 32px;">
+          <div style="width: 420px; background: #fff; border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(15,23,42,0.25); padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 19px; color: #0F172A;">You have an unsaved note for Maya R.</div>
+            <div style="font-size: 14px; line-height: 1.6; color: #475569;">You're switching to <strong>Jordan K.</strong> Your draft stays attached to Maya's 9:00 AM SLP session — it will not follow you to Jordan's record.</div>
+            <div style="background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 12px; padding: 10px 14px; font-size: 13px; color: #64748B;">"Maya produced /r/ blends in 6 of 10 structured trials…" <span style="color:#94A3B8;">· saved 12:04 PM</span></div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="background: linear-gradient(to right, #7C3AED, #9333EA); color: #fff; font-weight: 700; font-size: 14px; border-radius: 9999px; padding: 12px; text-align: center;">Keep draft &amp; switch to Jordan</div>
+              <div style="display: flex; gap: 8px;">
+                <div style="flex: 1; border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 10px; text-align: center;">Stay with Maya</div>
+                <div style="flex: 1; border: 1.5px solid #FECACA; color: #B91C1C; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 10px; text-align: center;">Discard draft</div>
+              </div>
+            </div>
+            <div style="font-size: 12px; color: #94A3B8;">Focus moves to this dialog; Escape returns to Maya's note. Drafts are keyed by sessionId + learnerId.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ Artboard 4: goal measurement ══════════ -->
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">04 · Goal measurement — measured vs unknown vs stale, with review history</div>
+      <div style="position: relative; width: 440px; background: #fff; border: 1px solid #F1F5F9; border-radius: 24px; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1); padding: 22px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;"><span style="font-weight: 800; font-size: 15px; color: #0F172A;">/r/ in conversation — Maya R.</span><span style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">MEASURED</span></div>
+          <div style="display: flex; align-items: baseline; gap: 8px;"><span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 30px; color: #0F172A;">6/10</span><span style="font-size: 13px; font-weight: 700; color: #64748B;">structured trials · 60%</span></div>
+          <div style="height: 8px; background: #E2E8F0; border-radius: 9999px; overflow: hidden;"><div style="width: 60%; height: 100%; background: #10B981; border-radius: 9999px;"></div></div>
+          <div style="font-size: 12.5px; color: #64748B;">Measured Sep 12 by D. Rivera · <a href="#1a">2 evidence recordings</a> · target 8/10 by Nov 1</div>
+        </div>
+        <div style="background: #fff; border: 1.5px dashed #CBD5E1; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;"><span style="font-weight: 800; font-size: 15px; color: #0F172A;">Tripod grasp — Jordan K.</span><span style="background: #F1F5F9; border: 1px solid #E2E8F0; color: #64748B; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">NO DATA YET</span></div>
+          <div style="display: flex; align-items: baseline; gap: 8px;"><span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 30px; color: #94A3B8;">—</span><span style="font-size: 13px; font-weight: 700; color: #94A3B8;">not yet measured</span></div>
+          <div style="font-size: 12.5px; line-height: 1.5; color: #64748B;">Goal added Sep 9. No measurements recorded — this is <strong style="color:#334155;">not 0%</strong> and not "on track".</div>
+          <div style="align-self: flex-start; background: #7C3AED; color: #fff; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 16px;">Record first measurement</div>
+        </div>
+        <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;"><span style="font-weight: 800; font-size: 15px; color: #0F172A;">Balance beam 10 ft — Sofia M.</span><span style="background: #FEF3C7; border: 1px solid #FDE68A; color: #B45309; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">STALE</span></div>
+          <div style="display: flex; align-items: baseline; gap: 8px;"><span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 30px; color: #0F172A;">3/5</span><span style="font-size: 13px; font-weight: 700; color: #B45309;">last measured 47 days ago</span></div>
+          <div style="font-size: 12.5px; color: #78350F;">Evidence is older than the 30-day review window — treat as needs re-measurement, not current performance.</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 4px 6px;">
+          <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #94A3B8;">Review history — /r/ in conversation</div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #475569;"><span>Sep 12 · 6/10 trials</span><span style="color:#94A3B8;">D. Rivera</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #475569;"><span>Sep 8 · 4/10 trials</span><span style="color:#94A3B8;">D. Rivera</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #475569;"><span>Sep 2 · 4/10 trials</span><span style="color:#94A3B8;">M. Chen (covering)</span></div>
+        </div>
+        <sc-if value="{{ annOn }}" hint-placeholder-val="{{ true }}">
+        <div style="position: absolute; bottom: 18px; right: -220px; width: 200px; background: #fff; border: 1px solid #DDD6FE; border-left: 4px solid #7C3AED; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.1);"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #7C3AED; margin-bottom: 4px;">F05 / F09</div><div style="font-size: 12.5px; line-height: 1.5; color: #334155;">Readable history replaces decorative rings. Denominator, unit, date and author are required fields; missing evidence never becomes a deficit label.</div></div>
+        </sc-if>
+      </div>
+    </div>
+
+    <!-- ══════════ Artboard 5: mobile 390 point-of-work ══════════ -->
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">05 · Point-of-work note entry — phone 390 · offline-safe</div>
+      <div style="width: 390px; background: #fff; border: 1px solid #F1F5F9; border-radius: 28px; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1); overflow: hidden; display: flex; flex-direction: column;">
+        <div style="padding: 16px 18px 12px; border-bottom: 1px solid #F1F5F9; display: flex; flex-direction: column; gap: 10px; background: #F8FAFC;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="min-width: 44px; min-height: 44px; border-radius: 9999px; border: 1.5px solid #E2E8F0; display: flex; align-items: center; justify-content: center; color: #334155; font-weight: 800; font-size: 17px;">‹</div>
+            <div style="display: flex; flex-direction: column; min-width: 0;">
+              <span style="font-weight: 800; font-size: 16px; color: #0F172A;">Session note — Jordan K.</span>
+              <span style="font-size: 12.5px; color: #64748B;">OT · Today 8:00–8:40 AM · Room 12</span>
+            </div>
+            <div style="margin-left: auto; background: #FEF3C7; border: 1px solid #FDE68A; color: #B45309; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">OT</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 8px 12px;">
+            <span style="font-size: 13px;">⚠</span><span style="font-size: 12.5px; font-weight: 700; color: #B45309;">Offline — saved on this device, will sync when connected</span>
+          </div>
+        </div>
+        <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 14px; font-size: 15px; line-height: 1.6; color: #334155; min-height: 130px;">Jordan held a tripod grasp for 4 of 6 tracing tasks with a pencil grip aid. Fatigue after ~10 minutes; switched to broader strokes.</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <div style="border: 1.5px solid #E2E8F0; border-radius: 9999px; padding: 10px 16px; font-size: 13px; font-weight: 700; color: #334155; min-height: 24px;">+ Goal: tripod grasp</div>
+            <div style="border: 1.5px solid #E2E8F0; border-radius: 9999px; padding: 10px 16px; font-size: 13px; font-weight: 700; color: #334155; min-height: 24px;">+ Add measurement</div>
+            <div style="border: 1.5px solid #E2E8F0; border-radius: 9999px; padding: 10px 16px; font-size: 13px; font-weight: 700; color: #334155; min-height: 24px;">+ Photo evidence</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 12px; font-weight: 700; color: #64748B;">Visible to:</span>
+            <div style="background: #F5F3FF; border: 1px solid #DDD6FE; color: #5B21B6; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 4px 12px;">Care team</div>
+          </div>
+          <div style="background: linear-gradient(to right, #7C3AED, #9333EA); color: #fff; font-weight: 700; font-size: 16px; border-radius: 9999px; padding: 15px; text-align: center; min-height: 24px; box-shadow: 0 25px 50px -12px rgba(88,28,135,0.4);">Save note</div>
+          <div style="font-size: 12px; color: #94A3B8; text-align: center;">Draft autosaved on device · keyed to sess_8794 / Jordan K.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ Artboard 6: contract + acceptance ══════════ -->
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">06 · Typed view-model contract (handoff to CC-04 / CC-05 / CC-06) + acceptance criteria</div>
+    <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: stretch;">
+      <div style="width: 620px; background: #0F172A; border-radius: 20px; padding: 24px 26px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.75; color: #CBD5E1; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1);">
+<div style="color:#94A3B8;">// Unknown is a first-class value. null ≠ 0, and no field may default to "on_track".</div>
+<div><span style="color:#A78BFA;">type</span> <span style="color:#5EEAD4;">TherapySessionVM</span> = {</div>
+<div>&nbsp;&nbsp;sessionId: ID; learnerId: ID; learnerName: string;</div>
+<div>&nbsp;&nbsp;discipline: <span style="color:#FCD34D;">'SLP' | 'OT' | 'PT' | 'ABA' | 'COUNSELING'</span>;&nbsp;<span style="color:#94A3B8;">// from practitioner record — never a constant</span></div>
+<div>&nbsp;&nbsp;start: ISO8601; end: ISO8601; tz: IANAZone;&nbsp;&nbsp;&nbsp;<span style="color:#94A3B8;">// half-open [start, end) in learner-site tz</span></div>
+<div>&nbsp;&nbsp;status: <span style="color:#FCD34D;">'scheduled' | 'completed' | 'canceled' | 'no_show'</span>;</div>
+<div>&nbsp;&nbsp;groupSize: number;&nbsp;<span style="color:#94A3B8;">// ≥1; multiple sessions/day per learner supported</span></div>
+<div>&nbsp;&nbsp;noteStatus: <span style="color:#FCD34D;">'due' | 'draft' | 'final' | 'amended'</span> | <span style="color:#F472B6;">null</span>;</div>
+<div>}</div>
+<div style="margin-top: 10px;"><span style="color:#A78BFA;">type</span> <span style="color:#5EEAD4;">GoalMeasurementVM</span> = {</div>
+<div>&nbsp;&nbsp;value: number | <span style="color:#F472B6;">null</span>;&nbsp;<span style="color:#94A3B8;">// null = unknown — UI must render "—", never 0%</span></div>
+<div>&nbsp;&nbsp;denominator: number | <span style="color:#F472B6;">null</span>; unit: string | <span style="color:#F472B6;">null</span>;</div>
+<div>&nbsp;&nbsp;measuredAt: ISO8601 | <span style="color:#F472B6;">null</span>; measuredBy: ID | <span style="color:#F472B6;">null</span>;</div>
+<div>&nbsp;&nbsp;evidenceCount: number; evidenceRefs: EvidenceRef[];</div>
+<div>&nbsp;&nbsp;freshness: <span style="color:#FCD34D;">'measured' | 'no_data' | 'stale'</span>;&nbsp;<span style="color:#94A3B8;">// server-derived from review window</span></div>
+<div>}</div>
+<div style="margin-top: 10px;"><span style="color:#A78BFA;">type</span> <span style="color:#5EEAD4;">SessionNote</span> = {</div>
+<div>&nbsp;&nbsp;noteId: ID; sessionId: ID; learnerId: ID; authorId: ID;</div>
+<div>&nbsp;&nbsp;state: <span style="color:#FCD34D;">'draft' | 'final' | 'amended'</span>; version: number;&nbsp;<span style="color:#94A3B8;">// optimistic concurrency</span></div>
+<div>&nbsp;&nbsp;visibility: <span style="color:#FCD34D;">'care_team' | 'therapists_only'</span>;</div>
+<div>&nbsp;&nbsp;body: string; amendments: Amendment[];</div>
+<div>}&nbsp;<span style="color:#94A3B8;">// ONE domain — replaces collab-insight / caregiver-observation / notes-column paths (F06)</span></div>
+<div style="margin-top: 10px;"><span style="color:#A78BFA;">type</span> <span style="color:#5EEAD4;">TaskFeedItem</span> = {</div>
+<div>&nbsp;&nbsp;kind: <span style="color:#FCD34D;">'note_due' | 'goal_review' | 'iep_input' | 'access_exception'</span>;</div>
+<div>&nbsp;&nbsp;targetIds: { sessionId?: ID; goalId?: ID; iepId?: ID };&nbsp;<span style="color:#94A3B8;">// exact deep link — no generic pages (F08)</span></div>
+<div>&nbsp;&nbsp;dueAt: ISO8601 | <span style="color:#F472B6;">null</span>; sourceFreshAt: ISO8601;</div>
+<div>&nbsp;&nbsp;state: <span style="color:#FCD34D;">'open' | 'done'</span>;&nbsp;<span style="color:#94A3B8;">// feed error state ≠ empty feed</span></div>
+<div>}</div>
+      </div>
+      <div style="width: 460px; background: #fff; border: 1px solid #F1F5F9; border-radius: 20px; padding: 24px 26px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); display: flex; flex-direction: column; gap: 12px;">
+        <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 18px; color: #0F172A;">Acceptance criteria (D04)</div>
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.55; color: #334155;">
+          <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Two sessions today + one next week display correctly; next week never displaces today (DST &amp; cross-timezone fixtures pass).</span></div>
+          <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>OT is never represented as SLP; discipline, duration and focus come from the practitioner/session record.</span></div>
+          <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Unknown progress renders as "—" / No data yet — visually distinct from measured 0% and from stale evidence.</span></div>
+          <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Save on web → visible on mobile → clears only that session's task (transactional completion).</span></div>
+          <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Switch learner A→B with an unsaved draft: draft never silently transfers; guard dialog is keyboard- and reader-accessible.</span></div>
+          <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Write access revoked before submit → server rejects; retries never duplicate a note.</span></div>
+          <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Task-feed transport failure shows a retryable error — never "all caught up".</span></div>
+        </div>
+        <div style="margin-top: auto; background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 12px; padding: 10px 14px; font-size: 12.5px; color: #64748B; line-height: 1.5;"><strong style="color:#334155;">Status:</strong> proposed design — grounded in S19–S21, S26–S27 and the shipped TherapistHomeV2 (schedule rows and provisioning badges preserved; today rows carry human time labels only — G5d — so the timezone-aware ISO times shown here come from the CC-04 contract). Requires render verification before certification.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showAnnotations&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Design doc&quot;},&quot;todaySource&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;live&quot;,&quot;options&quot;:[&quot;live&quot;,&quot;empty&quot;,&quot;error&quot;],&quot;tsType&quot;:&quot;'live'|'empty'|'error'&quot;,&quot;section&quot;:&quot;Workspace states&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const src = this.props.todaySource ?? 'live';
+    return {
+      annOn: this.props.showAnnotations ?? true,
+      todayLive: src === 'live',
+      todayEmpty: src === 'empty',
+      todayError: src === 'error',
+    };
+  }
+}
+</script>
+</body>
+</html>

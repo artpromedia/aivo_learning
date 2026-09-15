@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <style>
+    body { background: #E8ECF3; margin: 0; }
+    a { color: #7C3AED; text-decoration: none; }
+    a:hover { color: #5B21B6; text-decoration: underline; }
+  </style>
+</helmet>
+<section id="1a" data-screen-label="D01 Parent Account Journeys" style="padding: 48px 56px 96px; display: flex; flex-direction: column; gap: 40px; font-family: 'Nunito', sans-serif;">
+  <div style="display: flex; align-items: flex-start; gap: 20px; max-width: 1240px;">
+    <div style="background: #7C3AED; color: #fff; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 15px; border-radius: 9999px; padding: 6px 16px; flex-shrink: 0;">D01</div>
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <div style="font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: #7C3AED;">AIVO production readiness · Design pack · Wave 3</div>
+      <h1 style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 34px; line-height: 1.15; color: #0F172A; margin: 0;">Parent onboarding, care-team, privacy &amp; subscriptions</h1>
+      <p style="font-size: 16px; line-height: 1.6; color: #64748B; margin: 0; max-width: 780px;">Redesigns only the weak steps: durable onboarding progress, invitation edge states, localized care-team grant actions (<strong style="color:#334155;">F13</strong>), privacy exports and deletion that stay honest until verified receipts (<strong style="color:#334155;">F01/F02</strong>), and billing that names the owner and rail with no optimistic paid entitlement (<strong style="color:#334155;">F04</strong>). Pairs with CC-03 / CC-07 / CC-10.</p>
+    </div>
+  </div>
+
+  <!-- ══════════ Artboard 1: onboarding progress ══════════ -->
+  <div style="display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap;">
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">01 · Learner activation — progress survives reload, pending states truthful, no duplicate learners</div>
+      <div style="position: relative; width: 760px;">
+        <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 24px; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1); overflow: hidden;">
+          <div style="padding: 20px 28px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between;">
+            <img src="uploads/aivo-logo-horizontal-purple.png" alt="Aivo Learning" style="height: 36px; width: auto; display: block;">
+            <div style="font-size: 13px; font-weight: 700; color: #64748B;">Setting up Maya · step 3 of 4 · saved automatically</div>
+          </div>
+          <div style="padding: 24px 28px; display: flex; flex-direction: column; gap: 18px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="flex: 1; height: 8px; border-radius: 9999px; background: #10B981;"></div>
+              <div style="flex: 1; height: 8px; border-radius: 9999px; background: #10B981;"></div>
+              <div style="flex: 1; height: 8px; border-radius: 9999px; background: #7C3AED;"></div>
+              <div style="flex: 1; height: 8px; border-radius: 9999px; background: #E2E8F0;"></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; align-items: center; gap: 12px; background: #F8FAFC; border-radius: 14px; padding: 14px 16px;">
+                <span style="width: 28px; height: 28px; border-radius: 9999px; background: #ECFDF5; color: #047857; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex-shrink: 0;">✓</span>
+                <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 15px; color: #0F172A;">Maya's profile created</span><span style="font-size: 13px; color: #64748B;">Grade 4 · picture-supported reading · one learner record — re-submitting this form can't create a duplicate</span></div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; background: #F8FAFC; border-radius: 14px; padding: 14px 16px;">
+                <span style="width: 28px; height: 28px; border-radius: 9999px; background: #ECFDF5; color: #047857; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex-shrink: 0;">✓</span>
+                <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 15px; color: #0F172A;">Your consent recorded</span><span style="font-size: 13px; color: #64748B;">COPPA consent signed Sep 14, 8:32 PM · view or withdraw any time in Privacy</span></div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 14px; padding: 14px 16px;">
+                <span style="width: 28px; height: 28px; border-radius: 9999px; background: #FEF3C7; color: #B45309; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0;">…</span>
+                <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 15px; color: #0F172A;">Starting assessment — waiting for Maya</span><span style="font-size: 13px; color: #64748B;">Maya has finished 2 of 3 short activities. This step completes on its own; you don't need to stay on this page.</span></div>
+                <div style="margin-left: auto; border: 1.5px solid #FDE68A; color: #B45309; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 14px; flex-shrink: 0;">Preview activities</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; background: #F8FAFC; border-radius: 14px; padding: 14px 16px; opacity: 0.65;">
+                <span style="width: 28px; height: 28px; border-radius: 9999px; background: #F1F5F9; color: #94A3B8; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0;">4</span>
+                <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 15px; color: #475569;">Meet Maya's learning plan</span><span style="font-size: 13px; color: #94A3B8;">Unlocks when the assessment finishes — we'll email you</span></div>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <div style="font-size: 13px; color: #94A3B8;">Closed the tab yesterday? Everything you did is still here.</div>
+              <div style="border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 10px 20px;">Continue later</div>
+            </div>
+          </div>
+        </div>
+        <sc-if value="{{ annOn }}" hint-placeholder-val="{{ true }}">
+        <div style="position: absolute; top: 60px; right: -260px; width: 240px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="background: #fff; border: 1px solid #DDD6FE; border-left: 4px solid #7C3AED; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.1);"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #7C3AED; margin-bottom: 4px;">D01</div><div style="font-size: 12.5px; line-height: 1.5; color: #334155;">Progress is server-persisted per step — reload, device change and invitation recovery all land back here. Pending assessment/consent are shown truthfully, never as done.</div></div>
+          <div style="background: #fff; border: 1px solid #DDD6FE; border-left: 4px solid #7C3AED; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.1);"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #7C3AED; margin-bottom: 4px;">D01</div><div style="font-size: 12.5px; line-height: 1.5; color: #334155;">Learner creation is idempotent (client-generated key) — retry or double-submit can't create two Mayas.</div></div>
+        </div>
+        </sc-if>
+      </div>
+    </div>
+
+    <!-- ══════════ Artboard 2: invitation edge states ══════════ -->
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">02 · Invitation &amp; sign-in edge states — context preserved, recovery always offered</div>
+      <div style="display: flex; flex-direction: column; gap: 14px; width: 400px;">
+        <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 18px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); display: flex; flex-direction: column; gap: 8px;">
+          <span style="font-weight: 800; font-size: 15px; color: #0F172A;">This invitation has expired</span>
+          <span style="font-size: 13px; line-height: 1.55; color: #64748B;">Lincoln Elementary invited you to join as Maya's teacher on Aug 30. Invitations last 14 days.</span>
+          <div style="background: linear-gradient(to right, #7C3AED, #9333EA); color: #fff; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 10px; text-align: center;">Request a new invitation</div>
+          <span style="font-size: 12px; color: #94A3B8;">We'll notify the school admin — you don't need to find them yourself.</span>
+        </div>
+        <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 18px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); display: flex; flex-direction: column; gap: 8px;">
+          <span style="font-weight: 800; font-size: 15px; color: #0F172A;">You're signed in with a different school account</span>
+          <span style="font-size: 13px; line-height: 1.55; color: #64748B;">This invitation is for <strong>k.whitfield@lincoln.k12.dc.us</strong>, but you're signed in via SSO as <strong>kwhitfield@gmail.com</strong>.</span>
+          <div style="display: flex; gap: 8px;">
+            <div style="flex: 1; background: linear-gradient(to right, #7C3AED, #9333EA); color: #fff; font-weight: 700; font-size: 12.5px; border-radius: 9999px; padding: 10px; text-align: center;">Switch account</div>
+            <div style="flex: 1; border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 12.5px; border-radius: 9999px; padding: 10px; text-align: center;">Not my invite</div>
+          </div>
+          <span style="font-size: 12px; color: #94A3B8;">After switching, you land back on this invitation — context isn't lost.</span>
+        </div>
+        <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 18px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); display: flex; flex-direction: column; gap: 8px;">
+          <span style="font-weight: 800; font-size: 15px; color: #0F172A;">This invitation was revoked</span>
+          <span style="font-size: 13px; line-height: 1.55; color: #64748B;">The school withdrew this invitation on Sep 12. If you believe this is a mistake, contact the school office.</span>
+          <div style="border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 10px; text-align: center;">Go to sign in</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ Artboard 3: TeamView grant actions ══════════ -->
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">03 · Care-team grant actions — localized confirmation naming person, learner and scope (F13)</div>
+    <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;">
+      <div style="position: relative; width: 640px;">
+        <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 24px; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1); overflow: hidden;">
+          <div style="padding: 18px 24px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; flex-direction: column;"><span style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 18px; color: #0F172A;">Maya's care team</span><span style="font-size: 13px; color: #64748B;">People you've given access to Maya's learning</span></div>
+            <div style="background: linear-gradient(to right, #7C3AED, #9333EA); color: #fff; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 9px 18px;">Invite someone</div>
+          </div>
+          <div style="display: flex; gap: 4px; padding: 0 24px; border-bottom: 1px solid #F1F5F9;"><div style="border-bottom: 2px solid #7C3AED; color: #7C3AED; font-weight: 800; font-size: 13px; padding: 10px 12px;">Caregivers</div><div style="color: #64748B; font-weight: 800; font-size: 13px; padding: 10px 12px;">Therapists</div><div style="color: #64748B; font-weight: 800; font-size: 13px; padding: 10px 12px;">Invitations · 1</div><div style="color: #64748B; font-weight: 800; font-size: 13px; padding: 10px 12px;">Activity</div></div>
+          <div style="display: flex; flex-direction: column;">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid #F1F5F9;">
+              <div style="width: 38px; height: 38px; border-radius: 9999px; background: #FCE7F3; color: #BE185D; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center;">DR</div>
+              <div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 800; font-size: 14.5px; color: #0F172A;">Dana Rivera — speech therapist</span><span style="font-size: 12.5px; color: #64748B;">Parent-invited · preset: Therapy — sessions, speech goals, notes · since Mar 2026</span></div>
+              <div style="margin-left: auto; display: flex; gap: 8px;">
+                <div style="border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 14px;">Edit permissions</div>
+                <div style="border: 1.5px solid #FECACA; color: #B91C1C; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 14px;">Remove</div>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid #F1F5F9; background: #FFFBEB;">
+              <div style="width: 38px; height: 38px; border-radius: 9999px; background: #F5F3FF; color: #5B21B6; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center;">GT</div>
+              <div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 800; font-size: 14.5px; color: #0F172A;">Grace Torres — caregiver</span><span style="font-size: 12.5px; color: #B45309; font-weight: 700;">Suspending access… confirming with the server</span></div>
+              <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;"><span style="width: 16px; height: 16px; border: 2.5px solid #FDE68A; border-top-color: #B45309; border-radius: 9999px;"></span><span style="font-size: 12px; font-weight: 700; color: #B45309;">Pending</span></div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; padding: 14px 24px;">
+              <div style="width: 38px; height: 38px; border-radius: 9999px; background: #F1F5F9; color: #64748B; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center;">LO</div>
+              <div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 800; font-size: 14.5px; color: #64748B;">Luis Ortiz — case manager</span><span style="font-size: 12.5px; color: #64748B;">Access suspended by you · Sep 10</span></div>
+              <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
+                <div style="background: #FEF3C7; color: #B45309; font-weight: 800; font-size: 10.5px; border-radius: 9999px; padding: 3px 10px;">SUSPENDED</div>
+                <div style="border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 14px;">Restore</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="position: relative; width: 460px; background: #0F172A; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1); min-height: 380px;">
+        <div style="position: absolute; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 24px;">
+          <div style="width: 380px; background: #fff; border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(15,23,42,0.25); padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 19px; color: #0F172A;">Remove Dana Rivera from Maya's team?</div>
+            <div style="font-size: 14px; line-height: 1.6; color: #475569;">Dana will immediately lose access to Maya's <strong>sessions, speech goals and notes</strong>. Notes Dana already wrote stay in Maya's record.</div>
+            <div style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; padding: 10px 14px; font-size: 12.5px; color: #7F1D1D; line-height: 1.5;">This takes effect right away, including on Dana's phone. You can re-invite her later.</div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="background: #B91C1C; color: #fff; font-weight: 700; font-size: 14px; border-radius: 9999px; padding: 12px; text-align: center;">Remove Dana's access</div>
+              <div style="border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 11px; text-align: center;">Keep access</div>
+            </div>
+            <div style="font-size: 12px; color: #94A3B8;">Fully localized — no browser confirm(). On success, focus returns to the team list at Dana's former row; on failure the row shows a visible retryable error. Repeated clicks produce one effect. (Observed: TeamView's revoke fires an English window.confirm today — this dialog replaces it.)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ Artboard 4: privacy export & deletion ══════════ -->
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">04 · Privacy — export completeness &amp; deletion honesty (UI for the F01/F02 backend gates)</div>
+    <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;">
+      <div style="width: 480px; background: #fff; border: 1px solid #F1F5F9; border-radius: 20px; padding: 22px 24px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); display: flex; flex-direction: column; gap: 14px;">
+        <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 17px; color: #0F172A;">Export Maya's data</div>
+        <div style="background: #F8FAFC; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Requested Sep 14, 9:02 PM</span><span style="background: #FEF3C7; border: 1px solid #FDE68A; color: #B45309; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">IN PROGRESS</span></div>
+          <div style="height: 8px; background: #E2E8F0; border-radius: 9999px; overflow: hidden;"><div style="width: 70%; height: 100%; background: #7C3AED; border-radius: 9999px;"></div></div>
+          <div style="font-size: 12.5px; color: #64748B;">7 of 10 data areas collected — learning history, sessions, messages done; assessments, goals, uploads remaining.</div>
+        </div>
+        <div style="background: #F8FAFC; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Completed Aug 2 export</span><span style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">COMPLETE · 10/10</span></div>
+          <div style="display: flex; align-items: center; justify-content: space-between;"><span style="font-size: 12.5px; color: #64748B;">Download link expires Sep 30 · never contains passwords, security codes or sign-in tokens</span><div style="border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 7px 14px; flex-shrink: 0;">Download</div></div>
+        </div>
+        <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-weight: 800; font-size: 14px; color: #B45309;">A partial export is never called complete</span>
+          <span style="font-size: 12.5px; line-height: 1.5; color: #78350F;">If any area can't be collected, the export is labeled partial, lists what's missing, and offers a retry — it is not fulfilled quietly.</span>
+        </div>
+      </div>
+      <div style="position: relative; width: 480px; background: #fff; border: 1px solid #F1F5F9; border-radius: 20px; padding: 22px 24px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); display: flex; flex-direction: column; gap: 14px;">
+        <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 17px; color: #0F172A;">Delete Maya's data</div>
+        <div style="background: #F8FAFC; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;"><span style="font-weight: 800; font-size: 14px; color: #0F172A;">Deletion in progress</span><span style="background: #FEF3C7; border: 1px solid #FDE68A; color: #B45309; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">PENDING</span></div>
+          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #475569;">
+            <div style="display: flex; align-items: center; gap: 8px;"><span style="color: #047857; font-weight: 800;">✓</span>Identity confirmed with a fresh security check · Sep 14</div>
+            <div style="display: flex; align-items: center; gap: 8px;"><span style="color: #047857; font-weight: 800;">✓</span>Learning history erased — verified receipt</div>
+            <div style="display: flex; align-items: center; gap: 8px;"><span style="color: #047857; font-weight: 800;">✓</span>Messages erased — verified receipt</div>
+            <div style="display: flex; align-items: center; gap: 8px;"><span style="width: 14px; height: 14px; border: 2.5px solid #FDE68A; border-top-color: #B45309; border-radius: 9999px; flex-shrink: 0;"></span>Assessments, uploads, backups — 5 areas remaining</div>
+          </div>
+        </div>
+        <div style="font-size: 12.5px; line-height: 1.55; color: #64748B;">We only say "deleted" when <strong style="color:#334155;">every</strong> system holding Maya's data confirms erasure with a verified receipt. A legal hold on Maya's school district pauses this and is shown here — the status can't skip ahead.</div>
+        <sc-if value="{{ annOn }}" hint-placeholder-val="{{ true }}">
+        <div style="position: absolute; bottom: -8px; right: -260px; width: 240px; background: #fff; border: 1px solid #DDD6FE; border-left: 4px solid #7C3AED; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.1);"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #7C3AED; margin-bottom: 4px;">F01 / F02</div><div style="font-size: 12.5px; line-height: 1.5; color: #334155;">The UI never renders a reassuring "deleted" from a state transition alone — completion binds to validated erasure receipts per data owner. Export bundles are allowlisted DTOs; credential fields are excluded by default (F03).</div></div>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ Artboard 5: billing ══════════ -->
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">05 · Subscriptions — owner, rail and pending verification are always explicit (F04)</div>
+    <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;">
+      <div style="width: 640px; background: #fff; border: 1px solid #F1F5F9; border-radius: 24px; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1); overflow: hidden;">
+        <div style="padding: 18px 24px; border-bottom: 1px solid #F1F5F9;"><span style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 18px; color: #0F172A;">Your subscriptions</span></div>
+        <div style="padding: 18px 24px; display: flex; flex-direction: column; gap: 14px;">
+          <div style="border: 1px solid #EDE9FE; background: #F5F3FF; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 15px; color: #0F172A;">Family Plan — annual</span><span style="font-size: 12.5px; color: #64748B;">Covers Maya R. and Jordan K. · 2 of 3 learner seats used</span></div>
+              <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">ACTIVE</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #64748B;">
+              <span style="background: #fff; border: 1px solid #E2E8F0; border-radius: 9999px; padding: 3px 12px; font-weight: 700; color: #334155;">Purchased on: App Store (Apple)</span>
+              <span style="background: #fff; border: 1px solid #E2E8F0; border-radius: 9999px; padding: 3px 12px; font-weight: 700; color: #334155;">Owner: you (this Apple ID)</span>
+              <span>Renews Mar 3, 2027</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <div style="border: 1.5px solid #DDD6FE; background: #fff; color: #5B21B6; font-weight: 700; font-size: 12.5px; border-radius: 9999px; padding: 8px 16px;">Manage in App Store</div>
+              <div style="border: 1.5px solid #E2E8F0; background: #fff; color: #334155; font-weight: 700; font-size: 12.5px; border-radius: 9999px; padding: 8px 16px;">Change seats</div>
+            </div>
+            <div style="font-size: 12px; color: #94A3B8;">Cancel and refund happen through Apple — we link you there instead of pretending to do it here.</div>
+          </div>
+          <div style="border: 1px solid #FDE68A; background: #FFFBEB; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 15px; color: #0F172A;">Tutor Store — Lingua expansion</span><span style="font-size: 12.5px; color: #64748B;">Purchased just now on Google Play</span></div>
+              <div style="background: #FEF3C7; border: 1px solid #FDE68A; color: #B45309; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">VERIFYING</div>
+            </div>
+            <div style="font-size: 12.5px; line-height: 1.5; color: #78350F;">We're confirming your purchase with Google. Lingua unlocks the moment Google confirms — usually under a minute. If this takes longer, we keep retrying; your purchase is never lost.</div>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; background: #F8FAFC; border-radius: 14px; padding: 12px 16px;">
+            <span style="font-size: 13px; font-weight: 700; color: #475569;">Bought on another device or reinstalled?</span>
+            <div style="border: 1.5px solid #E2E8F0; background: #fff; color: #334155; font-weight: 700; font-size: 12.5px; border-radius: 9999px; padding: 8px 16px;">Restore purchases</div>
+          </div>
+        </div>
+      </div>
+      <div style="width: 460px; background: #fff; border: 1px solid #F1F5F9; border-radius: 20px; padding: 24px 26px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); display: flex; flex-direction: column; gap: 12px;">
+        <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 18px; color: #0F172A;">Acceptance criteria (D01)</div>
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.55; color: #334155;">
+          <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Onboarding survives reload, device handoff and invitation recovery; pending consent/assessment shown truthfully; no duplicate learner from retries.</span></div>
+          <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Expired, revoked and SSO-mismatch invitations each offer a recovery path and preserve destination context.</span></div>
+          <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Grant actions: localized confirmation naming person + learner + scope; per-action pending; server-confirmed success; visible retryable failure; focus restored; repeated clicks → one effect (F13).</span></div>
+          <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Revocation removes protected access immediately on all devices.</span></div>
+          <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Exports show progress, completeness (n of N areas), expiry; partial is labeled partial. Deletion stays pending until every verified receipt lands; holds pause it visibly (F01/F02).</span></div>
+          <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Every subscription names its owner and purchase rail; entitlements unlock only on provider confirmation — no optimistic paid access (F04); restore works per rail.</span></div>
+        </div>
+        <div style="margin-top: auto; background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 12px; padding: 10px 14px; font-size: 12.5px; color: #64748B; line-height: 1.5;"><strong style="color:#334155;">Status:</strong> proposed design — composed from audit sources S15–S18, S37 and requires render verification against the running app before certification.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showAnnotations&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Design doc&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    return { annOn: this.props.showAnnotations ?? true };
+  }
+}
+</script>
+</body>
+</html>
