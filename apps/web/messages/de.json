@@ -6792,7 +6792,8 @@
         "updated": "Aktualisiert {when}",
         "open": "Öffnen",
         "message": "Nachricht von {name}",
-        "reply": "Antworten"
+        "reply": "Antworten",
+        "sourcesUnavailable": "Einige Aufgabenquellen sind nicht verfügbar – diese Liste kann unvollständig sein."
       },
       "attention": {
         "title": "Lernende im Blick behalten",
@@ -6809,7 +6810,18 @@
         "students": "{count, plural, one {# Lernende:r} other {# Lernende}} in Ihrer Klassenliste"
       },
       "createAssignment": "Aufgabe erstellen",
-      "syllabusMatched": "Lehrplan abgeglichen: {list}"
+      "syllabusMatched": "Lehrplan abgeglichen: {list}",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} muss bewertet werden",
+        "accessRevoked": "{learner} · Ihr Zugriff wurde entzogen",
+        "accessSuspended": "{learner} · Ihr Zugriff ist ausgesetzt",
+        "sessionWithinHour": "{learner} · Sitzung beginnt bald",
+        "sessionNoteDue": "{learner} · Sitzungsnotiz nicht erfasst",
+        "goalMeasurementStale": "{learner} · {goal} muss neu gemessen werden",
+        "goalBelowFloor": "{learner} · {goal} liegt unter dem Ziel",
+        "sharedAssignmentToday": "{learner} · {subject} heute geteilt",
+        "upcomingSession": "{learner} · bevorstehende Sitzung"
+      }
     },
     "iep": {
       "accom": {
@@ -20125,6 +20137,27 @@
         "notifications": "Benachrichtigungen",
         "access": "Ihr Zugriff",
         "adaptive": "Adaptives Lernen"
+      },
+      "cheerSentTo": "An {thread} gesendet",
+      "cheerSendingTo": "Wird an {thread} gesendet",
+      "cheerChooseThread": "Wählen Sie, an welche Unterhaltung gesendet wird.",
+      "cheerChooseThreadLabel": "Senden an",
+      "cheerChoosePlaceholder": "Unterhaltung wählen…",
+      "cheerLearnerMismatch": "Diese Unterhaltung betrifft diese Person nicht. Es wurde nichts gesendet.",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} muss bewertet werden",
+        "accessRevoked": "{learner} · Ihr Zugriff wurde entzogen",
+        "accessSuspended": "{learner} · Ihr Zugriff ist ausgesetzt",
+        "sessionWithinHour": "{learner} · Sitzung beginnt bald",
+        "sessionNoteDue": "{learner} · Sitzungsnotiz nicht erfasst",
+        "goalMeasurementStale": "{learner} · {goal} muss neu gemessen werden",
+        "goalBelowFloor": "{learner} · {goal} liegt unter dem Ziel",
+        "sharedAssignmentToday": "{learner} · {subject} heute geteilt",
+        "upcomingSession": "{learner} · bevorstehende Sitzung"
+      },
+      "inbox": {
+        "sourcesUnavailable": "Einige Aufgabenquellen sind nicht verfügbar – diese Liste kann unvollständig sein.",
+        "open": "Öffnen"
       }
     },
     "learnersPicker": {
@@ -22134,7 +22167,8 @@
         "logNotes": "Notizen erfassen",
         "message": "Nachricht von {name}",
         "reply": "Antworten",
-        "sourcesUnavailable": "Einige Ihrer Aufgaben konnten gerade nicht geladen werden."
+        "sourcesUnavailable": "Einige Ihrer Aufgaben konnten gerade nicht geladen werden.",
+        "open": "Öffnen"
       },
       "schedule": {
         "title": "Heutige Sitzungen ({count})",
@@ -22154,6 +22188,17 @@
         "sessionsToday": "{count, plural, one {# Sitzung heute} other {# Sitzungen heute}}",
         "notesDue": "{count, plural, one {# Notiz offen} other {# Notizen offen}}",
         "openNotes": "Notizen öffnen"
+      },
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} muss bewertet werden",
+        "accessRevoked": "{learner} · Ihr Zugriff wurde entzogen",
+        "accessSuspended": "{learner} · Ihr Zugriff ist ausgesetzt",
+        "sessionWithinHour": "{learner} · Sitzung beginnt bald",
+        "sessionNoteDue": "{learner} · Sitzungsnotiz nicht erfasst",
+        "goalMeasurementStale": "{learner} · {goal} muss neu gemessen werden",
+        "goalBelowFloor": "{learner} · {goal} liegt unter dem Ziel",
+        "sharedAssignmentToday": "{learner} · {subject} heute geteilt",
+        "upcomingSession": "{learner} · bevorstehende Sitzung"
       }
     },
     "mixedBody": "Einige Klienten werden vom Bezirk finanziert, andere sind privat (von Eltern eingeladen). Die Abrechnung wird nur für private Klienten angezeigt.",

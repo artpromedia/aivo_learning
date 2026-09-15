@@ -22,6 +22,7 @@
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
     "@aivo/rate-limit": "workspace:*",
+    "@aivo/role-tasks": "workspace:*",
     "@aivo/scheduling": "workspace:*",
     "@aivo/scoring": "workspace:*",
     "@aivo/security": "workspace:*",

@@ -6792,7 +6792,8 @@
         "updated": "آخر تحديث {when}",
         "open": "فتح",
         "message": "رسالة من {name}",
-        "reply": "رد"
+        "reply": "رد",
+        "sourcesUnavailable": "بعض مصادر المهام غير متاحة — قد تكون هذه القائمة غير مكتملة."
       },
       "attention": {
         "title": "متعلّمون يستحقون المتابعة",
@@ -6809,7 +6810,18 @@
         "students": "{count, plural, one {طالب واحد} two {طالبان} few {# طلاب} many {# طالبًا} other {# طالب}} في قائمة صفك"
       },
       "createAssignment": "إنشاء واجب",
-      "syllabusMatched": "مطابق للمنهج: {list}"
+      "syllabusMatched": "مطابق للمنهج: {list}",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} بحاجة إلى تصحيح",
+        "accessRevoked": "{learner} · تم إلغاء وصولك",
+        "accessSuspended": "{learner} · وصولك مُعلَّق",
+        "sessionWithinHour": "{learner} · الجلسة تبدأ قريبًا",
+        "sessionNoteDue": "{learner} · ملاحظة الجلسة غير مسجَّلة",
+        "goalMeasurementStale": "{learner} · {goal} بحاجة إلى قياس جديد",
+        "goalBelowFloor": "{learner} · {goal} أقل من الهدف",
+        "sharedAssignmentToday": "{learner} · {subject} تمت مشاركته اليوم",
+        "upcomingSession": "{learner} · جلسة قادمة"
+      }
     },
     "iep": {
       "accom": {
@@ -20125,6 +20137,27 @@
         "notifications": "الإشعارات",
         "access": "صلاحياتك",
         "adaptive": "التعلّم التكيّفي"
+      },
+      "cheerSentTo": "أُرسل إلى {thread}",
+      "cheerSendingTo": "سيُرسل إلى {thread}",
+      "cheerChooseThread": "اختر المحادثة التي سيُرسل إليها.",
+      "cheerChooseThreadLabel": "إرسال إلى",
+      "cheerChoosePlaceholder": "اختر محادثة…",
+      "cheerLearnerMismatch": "هذه المحادثة ليست بشأن هذا المتعلّم. لم يُرسل أي شيء.",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} بحاجة إلى تصحيح",
+        "accessRevoked": "{learner} · تم إلغاء وصولك",
+        "accessSuspended": "{learner} · وصولك مُعلَّق",
+        "sessionWithinHour": "{learner} · الجلسة تبدأ قريبًا",
+        "sessionNoteDue": "{learner} · ملاحظة الجلسة غير مسجَّلة",
+        "goalMeasurementStale": "{learner} · {goal} بحاجة إلى قياس جديد",
+        "goalBelowFloor": "{learner} · {goal} أقل من الهدف",
+        "sharedAssignmentToday": "{learner} · {subject} تمت مشاركته اليوم",
+        "upcomingSession": "{learner} · جلسة قادمة"
+      },
+      "inbox": {
+        "sourcesUnavailable": "بعض مصادر المهام غير متاحة — قد تكون هذه القائمة غير مكتملة.",
+        "open": "فتح"
       }
     },
     "learnersPicker": {
@@ -22134,7 +22167,8 @@
         "logNotes": "تسجيل الملاحظات",
         "message": "رسالة من {name}",
         "reply": "رد",
-        "sourcesUnavailable": "تعذّر تحميل بعض مهامك في الوقت الحالي."
+        "sourcesUnavailable": "تعذّر تحميل بعض مهامك في الوقت الحالي.",
+        "open": "فتح"
       },
       "schedule": {
         "title": "جلسات اليوم ({count})",
@@ -22154,6 +22188,17 @@
         "sessionsToday": "{count, plural, one {جلسة واحدة اليوم} two {جلستان اليوم} few {# جلسات اليوم} many {# جلسة اليوم} other {# جلسة اليوم}}",
         "notesDue": "{count, plural, one {ملاحظة واحدة مستحقة} two {ملاحظتان مستحقتان} few {# ملاحظات مستحقة} many {# ملاحظة مستحقة} other {# ملاحظة مستحقة}}",
         "openNotes": "فتح الملاحظات"
+      },
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} بحاجة إلى تصحيح",
+        "accessRevoked": "{learner} · تم إلغاء وصولك",
+        "accessSuspended": "{learner} · وصولك مُعلَّق",
+        "sessionWithinHour": "{learner} · الجلسة تبدأ قريبًا",
+        "sessionNoteDue": "{learner} · ملاحظة الجلسة غير مسجَّلة",
+        "goalMeasurementStale": "{learner} · {goal} بحاجة إلى قياس جديد",
+        "goalBelowFloor": "{learner} · {goal} أقل من الهدف",
+        "sharedAssignmentToday": "{learner} · {subject} تمت مشاركته اليوم",
+        "upcomingSession": "{learner} · جلسة قادمة"
       }
     },
     "mixedBody": "بعض العملاء ممولون من المنطقة، وآخرون خاصون (مدعوون من ولي الأمر). تظهر الفوترة للعملاء الخاصين فقط.",

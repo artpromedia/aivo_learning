@@ -6792,7 +6792,8 @@
         "updated": "{when} 업데이트됨",
         "open": "열기",
         "message": "{name}님의 메시지",
-        "reply": "답장하기"
+        "reply": "답장하기",
+        "sourcesUnavailable": "일부 작업 소스를 사용할 수 없습니다 — 이 목록이 불완전할 수 있습니다."
       },
       "attention": {
         "title": "살펴볼 학습자",
@@ -6809,7 +6810,18 @@
         "students": "명단에 있는 학생 {count, plural, other {#명}}"
       },
       "createAssignment": "과제 만들기",
-      "syllabusMatched": "교육과정 연계: {list}"
+      "syllabusMatched": "교육과정 연계: {list}",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} 채점 필요",
+        "accessRevoked": "{learner} · 접근 권한이 취소되었습니다",
+        "accessSuspended": "{learner} · 접근 권한이 정지되었습니다",
+        "sessionWithinHour": "{learner} · 곧 세션이 시작됩니다",
+        "sessionNoteDue": "{learner} · 세션 메모 미기록",
+        "goalMeasurementStale": "{learner} · {goal} 재측정 필요",
+        "goalBelowFloor": "{learner} · {goal}이(가) 목표 미달",
+        "sharedAssignmentToday": "{learner} · {subject} 오늘 공유됨",
+        "upcomingSession": "{learner} · 예정된 세션"
+      }
     },
     "iep": {
       "accom": {
@@ -20125,6 +20137,27 @@
         "notifications": "알림",
         "access": "내 액세스",
         "adaptive": "적응형 학습"
+      },
+      "cheerSentTo": "{thread}(으)로 보냈습니다",
+      "cheerSendingTo": "{thread}(으)로 보냅니다",
+      "cheerChooseThread": "보낼 대화를 선택하세요.",
+      "cheerChooseThreadLabel": "보낼 곳",
+      "cheerChoosePlaceholder": "대화 선택…",
+      "cheerLearnerMismatch": "그 대화는 이 학습자에 관한 것이 아닙니다. 아무것도 보내지 않았습니다.",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} 채점 필요",
+        "accessRevoked": "{learner} · 접근 권한이 취소되었습니다",
+        "accessSuspended": "{learner} · 접근 권한이 정지되었습니다",
+        "sessionWithinHour": "{learner} · 곧 세션이 시작됩니다",
+        "sessionNoteDue": "{learner} · 세션 메모 미기록",
+        "goalMeasurementStale": "{learner} · {goal} 재측정 필요",
+        "goalBelowFloor": "{learner} · {goal}이(가) 목표 미달",
+        "sharedAssignmentToday": "{learner} · {subject} 오늘 공유됨",
+        "upcomingSession": "{learner} · 예정된 세션"
+      },
+      "inbox": {
+        "sourcesUnavailable": "일부 작업 소스를 사용할 수 없습니다 — 이 목록이 불완전할 수 있습니다.",
+        "open": "열기"
       }
     },
     "learnersPicker": {
@@ -22134,7 +22167,8 @@
         "logNotes": "기록 작성하기",
         "message": "{name}님의 메시지",
         "reply": "답장하기",
-        "sourcesUnavailable": "일부 할 일을 지금 불러오지 못했어요."
+        "sourcesUnavailable": "일부 할 일을 지금 불러오지 못했어요.",
+        "open": "열기"
       },
       "schedule": {
         "title": "오늘의 세션 ({count})",
@@ -22154,6 +22188,17 @@
         "sessionsToday": "오늘 세션 {count, plural, other {#건}}",
         "notesDue": "작성할 기록 {count, plural, other {#건}}",
         "openNotes": "기록 열기"
+      },
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} 채점 필요",
+        "accessRevoked": "{learner} · 접근 권한이 취소되었습니다",
+        "accessSuspended": "{learner} · 접근 권한이 정지되었습니다",
+        "sessionWithinHour": "{learner} · 곧 세션이 시작됩니다",
+        "sessionNoteDue": "{learner} · 세션 메모 미기록",
+        "goalMeasurementStale": "{learner} · {goal} 재측정 필요",
+        "goalBelowFloor": "{learner} · {goal}이(가) 목표 미달",
+        "sharedAssignmentToday": "{learner} · {subject} 오늘 공유됨",
+        "upcomingSession": "{learner} · 예정된 세션"
       }
     },
     "mixedBody": "일부 내담자는 지역구 지원이고, 다른 내담자는 개인(학부모 초대)입니다. 결제는 개인 내담자에게만 표시됩니다.",

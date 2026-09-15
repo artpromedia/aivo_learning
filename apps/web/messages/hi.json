@@ -6792,7 +6792,8 @@
         "updated": "{when} अपडेट हुआ",
         "open": "खोलें",
         "message": "{name} का संदेश",
-        "reply": "जवाब दें"
+        "reply": "जवाब दें",
+        "sourcesUnavailable": "कुछ कार्य स्रोत अनुपलब्ध हैं — यह सूची अपूर्ण हो सकती है।"
       },
       "attention": {
         "title": "जिन शिक्षार्थियों की खबर लेनी है",
@@ -6809,7 +6810,18 @@
         "students": "आपके रोस्टर में {count, plural, one {# छात्र} other {# छात्र}}"
       },
       "createAssignment": "एक असाइनमेंट बनाएँ",
-      "syllabusMatched": "पाठ्यक्रम से मेल: {list}"
+      "syllabusMatched": "पाठ्यक्रम से मेल: {list}",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} का मूल्यांकन बाकी",
+        "accessRevoked": "{learner} · आपकी पहुँच रद्द कर दी गई",
+        "accessSuspended": "{learner} · आपकी पहुँच निलंबित है",
+        "sessionWithinHour": "{learner} · सत्र शीघ्र शुरू होगा",
+        "sessionNoteDue": "{learner} · सत्र नोट दर्ज नहीं",
+        "goalMeasurementStale": "{learner} · {goal} का पुनः मापन आवश्यक",
+        "goalBelowFloor": "{learner} · {goal} लक्ष्य से नीचे",
+        "sharedAssignmentToday": "{learner} · {subject} आज साझा किया गया",
+        "upcomingSession": "{learner} · आगामी सत्र"
+      }
     },
     "iep": {
       "accom": {
@@ -20125,6 +20137,27 @@
         "notifications": "सूचनाएँ",
         "access": "आपकी पहुँच",
         "adaptive": "अनुकूली पढ़ाई"
+      },
+      "cheerSentTo": "{thread} को भेजा गया",
+      "cheerSendingTo": "{thread} को भेजा जाएगा",
+      "cheerChooseThread": "चुनें कि किस बातचीत में भेजना है।",
+      "cheerChooseThreadLabel": "भेजें",
+      "cheerChoosePlaceholder": "एक बातचीत चुनें…",
+      "cheerLearnerMismatch": "वह बातचीत इस शिक्षार्थी के बारे में नहीं है। कुछ भी नहीं भेजा गया।",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} का मूल्यांकन बाकी",
+        "accessRevoked": "{learner} · आपकी पहुँच रद्द कर दी गई",
+        "accessSuspended": "{learner} · आपकी पहुँच निलंबित है",
+        "sessionWithinHour": "{learner} · सत्र शीघ्र शुरू होगा",
+        "sessionNoteDue": "{learner} · सत्र नोट दर्ज नहीं",
+        "goalMeasurementStale": "{learner} · {goal} का पुनः मापन आवश्यक",
+        "goalBelowFloor": "{learner} · {goal} लक्ष्य से नीचे",
+        "sharedAssignmentToday": "{learner} · {subject} आज साझा किया गया",
+        "upcomingSession": "{learner} · आगामी सत्र"
+      },
+      "inbox": {
+        "sourcesUnavailable": "कुछ कार्य स्रोत अनुपलब्ध हैं — यह सूची अपूर्ण हो सकती है।",
+        "open": "खोलें"
       }
     },
     "learnersPicker": {
@@ -22134,7 +22167,8 @@
         "logNotes": "नोट दर्ज करें",
         "message": "{name} का संदेश",
         "reply": "जवाब दें",
-        "sourcesUnavailable": "आपके कुछ कार्य अभी लोड नहीं हो सके।"
+        "sourcesUnavailable": "आपके कुछ कार्य अभी लोड नहीं हो सके।",
+        "open": "खोलें"
       },
       "schedule": {
         "title": "आज के सत्र ({count})",
@@ -22154,6 +22188,17 @@
         "sessionsToday": "आज {count, plural, one {# सत्र} other {# सत्र}}",
         "notesDue": "{count, plural, one {# नोट देय} other {# नोट देय}}",
         "openNotes": "नोट खोलें"
+      },
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} का मूल्यांकन बाकी",
+        "accessRevoked": "{learner} · आपकी पहुँच रद्द कर दी गई",
+        "accessSuspended": "{learner} · आपकी पहुँच निलंबित है",
+        "sessionWithinHour": "{learner} · सत्र शीघ्र शुरू होगा",
+        "sessionNoteDue": "{learner} · सत्र नोट दर्ज नहीं",
+        "goalMeasurementStale": "{learner} · {goal} का पुनः मापन आवश्यक",
+        "goalBelowFloor": "{learner} · {goal} लक्ष्य से नीचे",
+        "sharedAssignmentToday": "{learner} · {subject} आज साझा किया गया",
+        "upcomingSession": "{learner} · आगामी सत्र"
       }
     },
     "mixedBody": "कुछ क्लाइंट डिस्ट्रिक्ट-वित्तपोषित हैं, अन्य निजी (अभिभावक-आमंत्रित) हैं। बिलिंग केवल निजी क्लाइंट के लिए दिखती है।",

@@ -33,6 +33,7 @@ import type {
 } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { hasKind } from "@aivo/role-tasks";
 import { cn } from "@/lib/cn";
 import { weekdayNarrow } from "@/lib/time";
 import { useToast } from "@/components/primitives/Toast";
@@ -234,30 +235,92 @@ function CaregiverHomeV2Content({
     [learnerId, canSchedule],
   );
 
-  // Cheers are REAL messages into the caregiver's care-team thread
-  // (comms-svc), exactly like the legacy home — never a local fake success.
-  const conversations = useResult(() => api.listConversations(), []);
+  /**
+   * Cheers are REAL messages into a care-team thread (comms-svc) — never a
+   * local fake success.
+   *
+   * GL-F07: this used to fetch ALL the caregiver's threads with no learner
+   * filter, take `conversations.data?.[0]` — the most recently active
+   * thread, whoever it was about — and then toast "cheer sent to <active
+   * learner>". A caregiver with several learners, or several threads about
+   * one, could send to a different valid thread than the one named back to
+   * them. Membership authorization was never the issue: they are a
+   * legitimate member of all of those threads, so "you may post here" did
+   * not establish "this is the thread you meant".
+   *
+   * Now the threads are fetched FOR THE ACTIVE LEARNER, the destination is
+   * shown before sending, an ambiguous case requires an explicit choice, and
+   * the send carries the learner so the service verifies the destination.
+   */
+  const conversations = useResult(
+    () => (learnerId ? api.listConversations(learnerId) : api.listConversations()),
+    [learnerId],
+  );
+  /**
+   * GL-F08: the real task feed. `observationRequested` was a hardcoded
+   * `false`; the feed now states openly that nothing produces that kind.
+   */
+  const tasks = useResult(() => api.getRoleTasks("caregiver"), []);
+  const learnerThreads = React.useMemo(
+    () => (conversations.data ?? []).filter((c) => c.learnerId === learnerId),
+    [conversations.data, learnerId],
+  );
+  const [chosenThreadId, setChosenThreadId] = React.useState<string | null>(null);
   const [cheerSent, setCheerSent] = React.useState(false);
   const [cheerPending, setCheerPending] = React.useState(false);
   const [lastCheer, setLastCheer] = React.useState<string | null>(null);
+  const [cheerRecipient, setCheerRecipient] = React.useState<string | null>(null);
   const cheers = t.raw("cheers") as string[];
+
+  // A thread chosen for a previous learner is not a destination for this one.
+  React.useEffect(() => {
+    setChosenThreadId((current) =>
+      current && learnerThreads.some((c) => c.id === current) ? current : null,
+    );
+    setCheerSent(false);
+  }, [learnerId, learnerThreads]);
+
+  /**
+   * Exactly one thread → that is the destination. More than one → the
+   * caregiver chooses; guessing is the defect. None → say so.
+   */
+  const destination =
+    learnerThreads.length === 1
+      ? learnerThreads[0]
+      : (learnerThreads.find((c) => c.id === chosenThreadId) ?? null);
+
   const sendCheer = async (cheer: string) => {
     if (cheerPending) return;
-    const firstThread = conversations.data?.[0];
-    if (!firstThread) {
+    if (learnerThreads.length === 0) {
       toast(t("cheerNoThread"), { tone: "error" });
       return;
     }
+    if (!destination) {
+      toast(t("cheerChooseThread"), { tone: "error" });
+      return;
+    }
+    // Captured BEFORE the await: if the active learner changes mid-flight,
+    // the confirmation must name who actually received it.
+    const sentTo = destination.name;
+    const sentForLearner = learnerId;
     setCheerPending(true);
-    const res = await api.sendMessage(firstThread.id, cheer);
+    const res = await api.sendMessage(destination.id, cheer, sentForLearner ?? undefined);
     setCheerPending(false);
     if (res.status !== "success") {
-      toast(res.error?.message ?? tc("states.errorBody"), { tone: "error" });
+      toast(
+        res.error?.code === "learner_mismatch"
+          ? t("cheerLearnerMismatch")
+          : (res.error?.message ?? tc("states.errorBody")),
+        { tone: "error" },
+      );
       return;
     }
     setLastCheer(cheer);
+    setCheerRecipient(sentTo);
     setCheerSent(true);
-    toast(t("cheerSent", { learner: learnerName }), { tone: "success" });
+    // Names the THREAD it actually went to, not the learner the user happens
+    // to have selected now.
+    toast(t("cheerSentTo", { thread: sentTo }), { tone: "success" });
     window.setTimeout(() => setCheerSent(false), 2600);
   };
 
@@ -270,10 +333,19 @@ function CaregiverHomeV2Content({
   const nextSession = nextUpcomingSession(sessions.data ?? []);
   const todaysUpdate = (feed.data ?? []).find((e) => isToday(e.occurredAt));
 
+  const taskFeed = tasks.data ?? null;
   const primaryKind = resolveCaregiverPrimary({
-    // G2d: observation requests are not on the wire yet — safe state; the
-    // observation composer is NOT built, so this rung stays unreachable.
-    observationRequested: false,
+    /**
+     * GL-F08: observation_requested has NO producer anywhere in the platform
+     * — nothing writes a caregiver observation REQUEST
+     * (caregiver_observations is the submission side only). The feed reports
+     * that explicitly and this stays UNDEFINED, so the rung is skipped
+     * without the home asserting there is nothing to do. It used to be a
+     * hardcoded `false`, which said the same thing but hid the gap.
+     */
+    observationRequested: taskFeed ? hasKind(taskFeed, "observation_requested") : undefined,
+    // These two remain the locally-derived reads the grants already allow;
+    // the feed carries the same facts with per-record destinations.
     sharedAssignmentToday: canAssignments && activeHwToday.length > 0,
     upcomingSession: canSchedule && Boolean(nextSession),
     unreadSharedUpdate: canProgress && Boolean(todaysUpdate),
@@ -459,13 +531,51 @@ function CaregiverHomeV2Content({
           <section id="cheer" className="rounded-[18px] border border-default bg-card p-5 shadow-card">
             <div className="font-heading text-base font-bold text-ink">{t("cheerTitle")}</div>
             <p className="mb-3.5 mt-0.5 text-[12.5px] text-muted">{t("cheerSubtitle")}</p>
+
+            {/* GL-F07: the destination is VISIBLE before sending. */}
+            {conversations.status === "success" && learnerThreads.length === 0 && (
+              <p className="mb-3 rounded-[11px] border border-default bg-surface px-3.5 py-2.5 text-[12.5px] font-bold text-muted">
+                {t("cheerNoThread")}
+              </p>
+            )}
+            {learnerThreads.length === 1 && (
+              <p className="mb-3 text-[12.5px] font-bold text-muted">
+                {t("cheerSendingTo", { thread: learnerThreads[0].name })}
+              </p>
+            )}
+            {learnerThreads.length > 1 && (
+              <div className="mb-3">
+                <label
+                  htmlFor="cheer-thread"
+                  className="block text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-muted"
+                >
+                  {t("cheerChooseThreadLabel")}
+                </label>
+                <select
+                  id="cheer-thread"
+                  value={chosenThreadId ?? ""}
+                  onChange={(e) => setChosenThreadId(e.target.value || null)}
+                  className="mt-1.5 w-full rounded-[10px] border border-default bg-surface p-2.5 text-[13px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  {/* No pre-selection: picking one FOR the caregiver is how a
+                      cheer went to the wrong thread in the first place. */}
+                  <option value="">{t("cheerChoosePlaceholder")}</option>
+                  {learnerThreads.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <div className="grid grid-cols-2 gap-2.5">
               {cheers.map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => void sendCheer(c)}
-                  disabled={cheerPending}
+                  disabled={cheerPending || !destination}
                   className="rounded-[12px] border border-default bg-surface px-3 py-3 text-[13.5px] font-extrabold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
                 >
                   {c}
@@ -475,9 +585,10 @@ function CaregiverHomeV2Content({
             {cheerSent && (
               <div className="mt-3 flex animate-slide-in-up items-center gap-2 rounded-[11px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13px] font-extrabold text-teal-700">
                 <Check className="size-4" strokeWidth={2.4} aria-hidden />
+                {/* Names the thread it actually reached. */}
                 {lastCheer
-                  ? `${lastCheer} · ${t("cheerSent", { learner: learnerName })}`
-                  : t("cheerSent", { learner: learnerName })}
+                  ? `${lastCheer} · ${t("cheerSentTo", { thread: cheerRecipient ?? "" })}`
+                  : t("cheerSentTo", { thread: cheerRecipient ?? "" })}
               </div>
             )}
           </section>

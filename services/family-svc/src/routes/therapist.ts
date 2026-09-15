@@ -6,6 +6,8 @@ import { getTherapistNotesDueCountSchema, getTherapistTodaySchema } from "./sche
 import { emitFamilyAudit } from "../lib/audit.js";
 import { normalizeMasteryPct } from "../lib/mastery.js";
 import { assertLegacyIepWritesAllowed, IepCanonicalCutoverError } from "../lib/iep-cutover.js";
+import { buildRoleTaskFeed } from "../lib/role-tasks.js";
+import type { RoleTaskRole } from "@aivo/role-tasks";
 import {
   listSessionNotes,
   saveSessionNote,
@@ -594,6 +596,60 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       return !r.notes || r.notes.trim().length === 0;
     }).length;
     return { count };
+  });
+
+  /**
+   * The caller's task feed (GL-F08).
+   *
+   * Replaces the fixed false/zero inputs the three home resolvers received:
+   * teacher reviewQueueCount/classStartingSoon, therapist accessException /
+   * sessionWithinHour / goalAtReviewThreshold / iepInputRequested, caregiver
+   * observationRequested.
+   *
+   * `coverage` is what makes it honest: every kind the role's resolver can
+   * consume is reported as `available` (an empty list really means no work),
+   * `unavailable` (the read FAILED — the client must not render "all caught
+   * up"), or `no_producer` (nothing in the platform produces it yet, stated
+   * openly instead of sent as `false`).
+   */
+  app.get("/api/family/tasks", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const requested = (request.query as { role?: string } | undefined)?.role;
+    // The role comes from the VERIFIED claims; a query hint may only narrow
+    // to a role the caller actually holds.
+    const claimRole = String(claims.role ?? "").toUpperCase();
+    const roleFromClaims: RoleTaskRole | null =
+      claimRole === "TEACHER"
+        ? "teacher"
+        : claimRole === "THERAPIST"
+          ? "therapist"
+          : claimRole === "CAREGIVER"
+            ? "caregiver"
+            : null;
+    const role: RoleTaskRole | null =
+      requested === "teacher" || requested === "therapist" || requested === "caregiver"
+        ? requested === roleFromClaims
+          ? requested
+          : null
+        : roleFromClaims;
+    if (!role) {
+      return reply.code(403).send({
+        error: "role_not_supported",
+        detail: "task feeds exist for teacher, therapist and caregiver roles",
+      });
+    }
+    // "Today" means today where the VIEWER is: their stored timezone first,
+    // then a validated ?tz hint, then UTC. Resolved here because only the
+    // request can see it.
+    const day = await viewerDay(request, claims.sub);
+    return buildRoleTaskFeed({
+      db,
+      role,
+      viewerUserId: claims.sub,
+      tenantId: claims.tenantId,
+      day,
+    });
   });
 
   // Therapist reports across the caseload → frontend Report[] (listTherapistReports).

@@ -333,6 +333,15 @@ export interface CalendarEvent extends Session { color: string }
 export interface Conversation {
   id: ID; name: string; initials: string; avatarColor: string;
   preview: string; lastAt: ISODate; unread: number; archived: boolean;
+  /**
+   * The learner this thread is about, when it is about one (GL-F07).
+   *
+   * comms-svc has always recorded it; the wire adapter dropped it, which is
+   * why callers that needed "the thread for this learner" took `threads[0]`
+   * — the most recently active thread, whoever it was about — and then
+   * reported success naming the learner the user had selected.
+   */
+  learnerId: ID | null;
 }
 export interface Message {
   id: ID; conversationId: ID; authorId: ID; mine: boolean;

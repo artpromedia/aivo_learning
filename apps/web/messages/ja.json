@@ -6792,7 +6792,8 @@
         "updated": "{when}に更新",
         "open": "開く",
         "message": "{name}さんからのメッセージ",
-        "reply": "返信する"
+        "reply": "返信する",
+        "sourcesUnavailable": "一部のタスクソースが利用できません。この一覧は不完全な可能性があります。"
       },
       "attention": {
         "title": "様子を確認したい学習者",
@@ -6809,7 +6810,18 @@
         "students": "名簿に{count, plural, other {#人}}の児童生徒"
       },
       "createAssignment": "課題を作成する",
-      "syllabusMatched": "対応するシラバス: {list}"
+      "syllabusMatched": "対応するシラバス: {list}",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} の採点が必要",
+        "accessRevoked": "{learner} · アクセスが取り消されました",
+        "accessSuspended": "{learner} · アクセスが停止中です",
+        "sessionWithinHour": "{learner} · セッションがまもなく開始",
+        "sessionNoteDue": "{learner} · セッションノート未記録",
+        "goalMeasurementStale": "{learner} · {goal} の再測定が必要",
+        "goalBelowFloor": "{learner} · {goal} は目標を下回っています",
+        "sharedAssignmentToday": "{learner} · {subject} を今日共有",
+        "upcomingSession": "{learner} · 今後のセッション"
+      }
     },
     "iep": {
       "accom": {
@@ -20125,6 +20137,27 @@
         "notifications": "通知",
         "access": "あなたのアクセス範囲",
         "adaptive": "アダプティブ学習"
+      },
+      "cheerSentTo": "{thread} に送信しました",
+      "cheerSendingTo": "{thread} に送信されます",
+      "cheerChooseThread": "送信先の会話を選んでください。",
+      "cheerChooseThreadLabel": "送信先",
+      "cheerChoosePlaceholder": "会話を選択…",
+      "cheerLearnerMismatch": "その会話はこの学習者に関するものではありません。何も送信されていません。",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} の採点が必要",
+        "accessRevoked": "{learner} · アクセスが取り消されました",
+        "accessSuspended": "{learner} · アクセスが停止中です",
+        "sessionWithinHour": "{learner} · セッションがまもなく開始",
+        "sessionNoteDue": "{learner} · セッションノート未記録",
+        "goalMeasurementStale": "{learner} · {goal} の再測定が必要",
+        "goalBelowFloor": "{learner} · {goal} は目標を下回っています",
+        "sharedAssignmentToday": "{learner} · {subject} を今日共有",
+        "upcomingSession": "{learner} · 今後のセッション"
+      },
+      "inbox": {
+        "sourcesUnavailable": "一部のタスクソースが利用できません。この一覧は不完全な可能性があります。",
+        "open": "開く"
       }
     },
     "learnersPicker": {
@@ -22134,7 +22167,8 @@
         "logNotes": "記録を入力する",
         "message": "{name}さんからのメッセージ",
         "reply": "返信する",
-        "sourcesUnavailable": "一部のタスクを今は読み込めませんでした。"
+        "sourcesUnavailable": "一部のタスクを今は読み込めませんでした。",
+        "open": "開く"
       },
       "schedule": {
         "title": "本日のセッション（{count}）",
@@ -22154,6 +22188,17 @@
         "sessionsToday": "本日のセッション {count, plural, other {#件}}",
         "notesDue": "未作成の記録 {count, plural, other {#件}}",
         "openNotes": "記録を開く"
+      },
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} の採点が必要",
+        "accessRevoked": "{learner} · アクセスが取り消されました",
+        "accessSuspended": "{learner} · アクセスが停止中です",
+        "sessionWithinHour": "{learner} · セッションがまもなく開始",
+        "sessionNoteDue": "{learner} · セッションノート未記録",
+        "goalMeasurementStale": "{learner} · {goal} の再測定が必要",
+        "goalBelowFloor": "{learner} · {goal} は目標を下回っています",
+        "sharedAssignmentToday": "{learner} · {subject} を今日共有",
+        "upcomingSession": "{learner} · 今後のセッション"
       }
     },
     "mixedBody": "一部のクライアントは地区負担で、その他は自費（保護者が招待）です。請求は自費クライアントのみに表示されます。",

@@ -18,7 +18,15 @@ function colorOf(id: string): string {
 }
 
 export interface ThreadsWire {
-  threads: { id: string; subject: string; lastMessageAt: string | null; unread: number; lastMessage: { body: string } | null }[];
+  threads: {
+    id: string;
+    subject: string;
+    /** The learner the thread is about, when it is about one (GL-F07). */
+    learnerId: string | null;
+    lastMessageAt: string | null;
+    unread: number;
+    lastMessage: { body: string } | null;
+  }[];
 }
 export function adaptConversations(w: ThreadsWire): Conversation[] {
   return (w.threads ?? []).map((t) => ({
@@ -30,6 +38,9 @@ export function adaptConversations(w: ThreadsWire): Conversation[] {
     lastAt: t.lastMessageAt ?? "",
     unread: t.unread ?? 0,
     archived: false,
+    // GL-F07: the service sends this; dropping it is what forced callers to
+    // guess a destination.
+    learnerId: t.learnerId ?? null,
   }));
 }
 

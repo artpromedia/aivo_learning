@@ -6,6 +6,7 @@ import type { Learner, LearnerEngagement } from "@mobile/shared";
 import type { ActivityEvent, Conversation, HomeworkAssignment, Session } from "@/lib/contracts/types";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
+import { hasKind, unreadableFeed } from "@aivo/role-tasks";
 import { Card } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
 import { Skeleton } from "@mobile/components/StateKit";
@@ -73,9 +74,52 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
   const withLearner = <T,>(fetcher: (id: string) => Promise<Result<T>>, empty: T) =>
     learnerId ? fetcher(learnerId) : Promise.resolve({ status: "success" as const, data: empty });
   const learner = useData<Learner | undefined>(() => withLearner((id) => api.getLearner(id), undefined), [learnerId], undefined);
+  /**
+   * GL-F08: the real task feed. `observationRequested` was a hardcoded
+   * `false`; the feed states openly that nothing produces that kind.
+   */
+  const tasks = useData<api.RoleTaskFeed>(
+    () => api.getRoleTasks("caregiver"),
+    [],
+    unreadableFeed("caregiver", "not loaded yet"),
+  );
   const engagement = useData<LearnerEngagement>(() => withLearner((id) => api.getLearnerEngagement(id), undefined as never), [learnerId], undefined as never);
   const activity = useData<ActivityEvent[]>(() => withLearner((id) => api.getActivityFeed(id), []), [learnerId], []);
-  const conversations = useData<Conversation[]>(() => api.listConversations(), [], []);
+  /**
+   * GL-F07: threads for the ACTIVE LEARNER, filtered server-side.
+   *
+   * This used to fetch every thread the caregiver belongs to and then send
+   * to `conversations.data?.[0]` — the most recently active one, whoever it
+   * was about — while the banner named the selected learner. A caregiver
+   * with several learners could send to a different valid thread than the
+   * one reported back.
+   */
+  const conversations = useData<Conversation[]>(
+    () => (learnerId ? api.listConversations(learnerId) : api.listConversations()),
+    [learnerId],
+    [],
+  );
+  const learnerThreads = React.useMemo(
+    () => (conversations.data ?? []).filter((c) => c.learnerId === learnerId),
+    [conversations.data, learnerId],
+  );
+  const [chosenThreadId, setChosenThreadId] = React.useState<string | null>(null);
+
+  // A thread chosen for a previous learner is not a destination for this one.
+  React.useEffect(() => {
+    setChosenThreadId((current) =>
+      current && learnerThreads.some((c) => c.id === current) ? current : null,
+    );
+  }, [learnerId, learnerThreads]);
+
+  /**
+   * Exactly one thread → that is the destination. More than one → the
+   * caregiver chooses; guessing is the defect.
+   */
+  const destination =
+    learnerThreads.length === 1
+      ? learnerThreads[0]
+      : (learnerThreads.find((c) => c.id === chosenThreadId) ?? null);
   // Shared-support parity with web CaregiverHomeV2: homework and sessions
   // drive the primary-action ladder; goals/reports live in their tabs.
   const homework = useData<HomeworkAssignment[]>(() => withLearner((id) => api.listHomework(id), []), [learnerId], []);
@@ -91,20 +135,31 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
 
   const cheer = async (label: string) => {
     if (sent.has(label)) return;
-    const firstThread = conversations.data?.[0];
-    if (!firstThread) {
+    if (learnerThreads.length === 0) {
       // Localized via the SAME catalog key web's cheer flow uses — this used
       // to be a hardcoded English literal.
       setBanner(tch("cheerNoThread"));
       return;
     }
-    const res = await api.sendMessage(firstThread.id, label);
+    if (!destination) {
+      setBanner(tch("cheerChooseThread"));
+      return;
+    }
+    // Captured BEFORE the await: if the active learner changes mid-flight,
+    // the banner must name who actually received it.
+    const sentTo = destination.name;
+    const res = await api.sendMessage(destination.id, label, learnerId ?? undefined);
     if (res.status === "success") {
       setSent((s) => new Set(s).add(label));
-      setBanner(t("sentBanner", { label, name }));
+      // Names the THREAD it reached, not the learner now selected.
+      setBanner(tch("cheerSentTo", { thread: sentTo }));
       timers.current.push(setTimeout(() => setSent((s) => { const n = new Set(s); n.delete(label); return n; }), 2000));
     } else {
-      setBanner(res.error?.message ?? t("sendFailed"));
+      setBanner(
+        res.error?.code === "learner_mismatch"
+          ? tch("cheerLearnerMismatch")
+          : (res.error?.message ?? t("sendFailed")),
+      );
     }
   };
 
@@ -136,10 +191,15 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
     .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())[0];
   const todaysUpdate = (activity.data ?? []).find((u) => isToday(u.occurredAt));
 
+  const taskFeed = tasks.data ?? null;
   const primaryKind = resolveCaregiverPrimary({
-    // G2d: observation requests are not on the wire yet — this rung stays
-    // honestly unreachable rather than fabricating a task.
-    observationRequested: false,
+    /**
+     * GL-F08: observation_requested has NO producer anywhere in the platform
+     * — nothing writes a caregiver observation REQUEST. The feed reports
+     * that explicitly and this stays UNDEFINED, rather than the hardcoded
+     * `false` that said the same thing while hiding the gap.
+     */
+    observationRequested: taskFeed ? hasKind(taskFeed, "observation_requested") : undefined,
     sharedAssignmentToday: canAssignments && hwList.length > 0,
     upcomingSession: canSchedule && !!nextSession,
     unreadSharedUpdate: canProgress && !!todaysUpdate,
@@ -289,18 +349,53 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
             <Card style={{ marginTop: 14 }}>
               <Text style={s.cardHead}>{t("sendEncouragement")}</Text>
               <Text style={s.cardSub}>{t("encouragementSub")}</Text>
+
+              {/* GL-F07: the destination is VISIBLE before sending. */}
+              {learnerThreads.length === 0 ? (
+                <Text style={s.cardSub}>{tch("cheerNoThread")}</Text>
+              ) : learnerThreads.length === 1 ? (
+                <Text style={s.destination}>
+                  {tch("cheerSendingTo", { thread: learnerThreads[0].name })}
+                </Text>
+              ) : (
+                <View>
+                  <Text style={s.destinationLabel}>{tch("cheerChooseThreadLabel")}</Text>
+                  <View style={s.threadRow}>
+                    {/* No pre-selection: choosing one FOR the caregiver is how
+                        a cheer reached the wrong thread in the first place. */}
+                    {learnerThreads.map((c) => {
+                      const active = c.id === chosenThreadId;
+                      return (
+                        <Pressable
+                          key={c.id}
+                          onPress={() => setChosenThreadId(c.id)}
+                          style={[s.threadChip, active && s.threadChipActive]}
+                          accessibilityRole="radio"
+                          accessibilityState={{ selected: active }}
+                        >
+                          <Text style={[s.threadChipText, active && s.threadChipTextActive]}>
+                            {c.name}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+              )}
+
               <View style={s.cheers}>
                 {CHEERS.slice(0, 2).map((c) => {
                   const label = t(c.key);
                   const isSent = sent.has(label);
+                  const blocked = isSent || !destination;
                   return (
                     <Pressable
                       key={c.key}
                       onPress={() => void cheer(label)}
-                      disabled={isSent}
-                      style={[s.cheer, { backgroundColor: c.bg }, isSent && s.cheerSent]}
+                      disabled={blocked}
+                      style={[s.cheer, { backgroundColor: c.bg }, blocked && s.cheerSent]}
                       accessibilityRole="button"
-                      accessibilityState={{ disabled: isSent }}
+                      accessibilityState={{ disabled: blocked }}
                       accessibilityLabel={isSent ? t("cheerSentA11y", { label }) : t("cheerSendA11y", { label })}
                     >
                       <Text style={s.cheerText}>{isSent ? t("sent") : label}</Text>
@@ -365,6 +460,29 @@ const s = StyleSheet.create({
   cheers: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   cheer: { flexGrow: 1, flexBasis: "45%", alignItems: "center", justifyContent: "center", borderRadius: RADIUS.md, paddingVertical: 14 },
   cheerSent: { opacity: 0.65 },
+  destination: { fontFamily: FONT.bodyBold, fontSize: 12.5, color: C.muted, marginBottom: 8 },
+  destinationLabel: {
+    fontFamily: FONT.bodyBold,
+    fontSize: 11.5,
+    letterSpacing: 0.6,
+    textTransform: "uppercase",
+    color: C.muted,
+    marginBottom: 6,
+  },
+  threadRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 10 },
+  threadChip: {
+    paddingHorizontal: 12,
+    // 44 minimum: a mis-tap here sends a message to the wrong recipient.
+    minHeight: 44,
+    justifyContent: "center",
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: C.border,
+    backgroundColor: C.card,
+  },
+  threadChipActive: { backgroundColor: C.primaryWash, borderColor: C.primary },
+  threadChipText: { fontFamily: FONT.bodyBold, fontSize: 12.5, color: C.muted },
+  threadChipTextActive: { color: C.primaryDeep },
   cheerText: { fontWeight: "800", fontSize: 14, color: C.ink2 },
   // Home recomposition (board 1k)
   scopeChip: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 999, paddingHorizontal: 13, paddingVertical: 8, marginBottom: 12 },
