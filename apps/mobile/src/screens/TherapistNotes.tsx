@@ -2,19 +2,34 @@ import * as React from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { RosterStudent } from "@mobile/shared";
-import type { LearnerObservation as Observation } from "@/lib/api";
+import type { RosterStudent, Session } from "@mobile/shared";
+import type { SessionNote } from "@/lib/api";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, GradientButton } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
 
 /**
- * Therapist session/support notes (§5.5). Wired to the shared
- * api.listObservations / api.createObservation (family-svc caregiver_observations,
- * role-tagged). Access is enforced server-side by verifyLearnerAccess — a
- * therapist only sees/writes notes for assigned learners. Picks the active
- * learner from the therapist's caseload.
+ * Therapist session notes (GL-F06).
+ *
+ * WHAT THIS SCREEN USED TO DO
+ *
+ * It POSTed a CAREGIVER OBSERVATION (`api.createObservation` →
+ * family-svc `caregiver_observations`) with no sessionId. Three consequences:
+ *
+ *   * the note could never clear the session's outstanding-note obligation,
+ *     so the notes-due badge stayed lit after a successful save;
+ *   * it never appeared in the web client's history, which posted a
+ *     collaboration insight instead — two clients, two stores, no shared
+ *     record;
+ *   * the `text` state was NOT keyed to the active learner. Tapping a
+ *     different learner chip kept the typed text, and the next save filed it
+ *     under the NEW learner — a clinical note about one child recorded
+ *     against another.
+ *
+ * It now writes through the canonical session-note domain: a note belongs to
+ * a SESSION, drafts are keyed by (learner, session), and the server
+ * re-verifies the learner and refuses a mismatch rather than reassigning it.
  */
 export function TherapistNotes() {
   const t = useTranslations("mobile.pages.therapistNotes");
@@ -24,27 +39,92 @@ export function TherapistNotes() {
   const learnerId = activeId ?? list[0]?.id ?? "";
   const learnerName = list.find((l) => l.id === learnerId)?.name ?? t("thisLearner");
 
-  const notes = useData<Observation[]>(() => api.listObservations(learnerId), [learnerId], []);
-  const [text, setText] = React.useState("");
+  const sessions = useData<Session[]>(() => api.listTherapySessions(), [], []);
+  const learnerSessions = React.useMemo(
+    () => (sessions.data ?? []).filter((s) => s.learnerId === learnerId),
+    [sessions.data, learnerId],
+  );
+  const [sessionId, setSessionId] = React.useState<string | null>(null);
+
+  // When the learner changes, a session selected for the previous learner is
+  // no longer theirs to write against.
+  React.useEffect(() => {
+    setSessionId((current) =>
+      current && learnerSessions.some((s) => s.id === current)
+        ? current
+        : (learnerSessions[0]?.id ?? null),
+    );
+    setBanner(null);
+  }, [learnerId, learnerSessions]);
+
+  const notes = useData<SessionNote[]>(
+    () => api.listSessionNotes({ sessionId: sessionId ?? undefined }),
+    [sessionId],
+    [],
+  );
+
+  /**
+   * One draft per (learner, session). The pre-fix screen held ONE `text`
+   * string, which is how a draft followed the user to a different learner.
+   */
+  const [drafts, setDrafts] = React.useState<Record<string, string>>({});
+  const key = learnerId && sessionId ? `${learnerId}::${sessionId}` : null;
+  const text = key ? (drafts[key] ?? "") : "";
   const [busy, setBusy] = React.useState(false);
   const [banner, setBanner] = React.useState<string | null>(null);
+  const requestIdRef = React.useRef<string | null>(null);
 
-  const save = async () => {
+  const filed = (notes.data ?? []).find((n) => n.state !== "draft") ?? null;
+
+  const submit = async (state: "draft" | "final") => {
     const body = text.trim();
     if (busy || !body || !learnerId) {
       if (!body) setBanner(t("writeNoteFirst"));
       return;
     }
-    setBusy(true);
-    const r = await api.createObservation({ learnerId, notes: body, category: "Therapy" });
-    setBusy(false);
-    if (r.status === "success") {
-      setText("");
-      setBanner(t("noteSaved"));
-      notes.reload();
-    } else {
-      setBanner(r.error?.message ?? t("saveFailed"));
+    if (!sessionId) {
+      setBanner(t("selectSessionFirst"));
+      return;
     }
+    // Captured BEFORE the await: if the learner changes mid-flight the
+    // response must not be applied to the new context.
+    const submittedKey = `${learnerId}::${sessionId}`;
+    requestIdRef.current ??= `${submittedKey}:${Date.now()}`;
+    setBusy(true);
+    const r = await api.saveSessionNote({
+      sessionId,
+      // Sent for VERIFICATION, not as authority.
+      learnerId,
+      body,
+      state,
+      clientRequestId: requestIdRef.current,
+      ...(state === "final" && filed ? { baseVersion: filed.version } : {}),
+    });
+    setBusy(false);
+
+    if (r.status === "success" && r.data) {
+      requestIdRef.current = null;
+      if (state === "final") {
+        setDrafts((d) => {
+          const next = { ...d };
+          delete next[submittedKey];
+          return next;
+        });
+        setBanner(r.data.clearedNotesDue ? t("filedAndCleared") : t("noteSaved"));
+      } else {
+        setBanner(t("draftSaved"));
+      }
+      notes.reload();
+      return;
+    }
+    const code = r.error?.code ?? "";
+    setBanner(
+      code === "learner_mismatch"
+        ? t("learnerMismatch")
+        : code === "version_conflict"
+          ? t("versionConflict")
+          : (r.error?.message ?? t("saveFailed")),
+    );
   };
 
   return (
@@ -57,7 +137,13 @@ export function TherapistNotes() {
           {list.map((l) => {
             const active = l.id === learnerId;
             return (
-              <Pressable key={l.id} onPress={() => setActiveId(l.id)} style={[s.chip, active && s.chipActive]} accessibilityRole="tab" accessibilityState={{ selected: active }}>
+              <Pressable
+                key={l.id}
+                onPress={() => setActiveId(l.id)}
+                style={[s.chip, active && s.chipActive]}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+              >
                 <Text style={[s.chipText, active && s.chipTextActive]}>{l.name}</Text>
               </Pressable>
             );
@@ -65,40 +151,100 @@ export function TherapistNotes() {
         </View>
       ) : null}
 
-      {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
-
-      <Card>
-        <Text style={s.cardHead}>{t("newNoteFor", { name: learnerName })}</Text>
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          editable={!busy && !!learnerId}
-          placeholder={t("placeholder")}
-          placeholderTextColor={C.muted}
-          accessibilityLabel={t("newSessionNoteFor", { name: learnerName })}
-          // Contract id: iOS folds the label and placeholder into ONE
-          // accessibility string, so the placeholder copy is not tappable there.
-          testID="therapist-note-input"
-          multiline
-          style={s.input}
-        />
-        <View style={{ marginTop: 12 }}>
-          <GradientButton label={busy ? t("saving") : t("saveNote")} icon="notes" onPress={save} />
+      {banner ? (
+        <View style={s.banner} accessibilityLiveRegion="polite">
+          <Text style={s.bannerText}>{banner}</Text>
         </View>
-      </Card>
+      ) : null}
 
+      {/* A note belongs to a SESSION. Without one there is nothing to clear. */}
+      {learnerSessions.length === 0 ? (
+        <Card>
+          <Text style={s.cardHead}>{t("noSessions")}</Text>
+          <Text style={s.noteBody}>{t("noSessionsBody")}</Text>
+        </Card>
+      ) : (
+        <Card>
+          <Text style={s.cardHead}>{t("newNoteFor", { name: learnerName })}</Text>
+
+          <Text style={s.fieldLabel}>{t("sessionLabel")}</Text>
+          <View style={s.sessionRow}>
+            {learnerSessions.slice(0, 8).map((sess) => {
+              const active = sess.id === sessionId;
+              return (
+                <Pressable
+                  key={sess.id}
+                  onPress={() => {
+                    setSessionId(sess.id);
+                    setBanner(null);
+                    requestIdRef.current = null;
+                  }}
+                  style={[s.chip, active && s.chipActive]}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: active }}
+                >
+                  <Text style={[s.chipText, active && s.chipTextActive]}>
+                    {new Date(sess.startsAt).toLocaleDateString()}
+                    {sess.discipline ? ` · ${sess.discipline}` : ""}
+                    {sess.hasNote ? ` · ${t("hasNote")}` : ` · ${t("noteDue")}`}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <TextInput
+            value={text}
+            onChangeText={(next) => {
+              if (!key) return;
+              setDrafts((d) => ({ ...d, [key]: next }));
+              setBanner(null);
+            }}
+            editable={!busy && !!learnerId && !!sessionId}
+            placeholder={t("placeholder")}
+            placeholderTextColor={C.muted}
+            accessibilityLabel={t("newSessionNoteFor", { name: learnerName })}
+            // Contract id: iOS folds the label and placeholder into ONE
+            // accessibility string, so the placeholder copy is not tappable there.
+            testID="therapist-note-input"
+            multiline
+            style={s.input}
+          />
+
+          {filed ? (
+            <Text style={s.amendWarning}>{t("amendWarning", { version: filed.version })}</Text>
+          ) : null}
+
+          <View style={{ marginTop: 12, gap: 8 }}>
+            <GradientButton
+              label={busy ? t("saving") : filed ? t("fileAmendment") : t("fileNote")}
+              icon="notes"
+              onPress={() => void submit("final")}
+            />
+            <Pressable
+              onPress={() => void submit("draft")}
+              disabled={busy}
+              style={s.draftButton}
+              accessibilityRole="button"
+            >
+              <Text style={s.draftButtonText}>{busy ? t("saving") : t("saveDraft")}</Text>
+            </Pressable>
+          </View>
+        </Card>
+      )}
+
+      {/* The SHARED history — the same rows the web client reads. */}
       <Text style={s.section}>{t("recentNotes")}</Text>
-      <DataState<Observation[]> r={notes} isEmpty={(d) => !d || d.length === 0}>
+      <DataState<SessionNote[]> r={notes} isEmpty={(d) => !d || d.length === 0}>
         {(items) => (
           <View style={{ gap: 10 }}>
-            {items.map((o) => (
-              <Card key={o.id}>
+            {items.map((n) => (
+              <Card key={n.id}>
                 <View style={s.noteHead}>
-                  <Text style={s.noteCat}>{o.category || t("defaultCategory")}</Text>
-                  {o.date ? <Text style={s.noteDate}>{new Date(o.date).toLocaleDateString()}</Text> : null}
+                  <Text style={s.noteCat}>{t("versionLabel", { version: n.version })}</Text>
+                  <Text style={s.noteDate}>{new Date(n.createdAt).toLocaleDateString()}</Text>
                 </View>
-                <Text style={s.noteBody}>{o.notes}</Text>
-                {o.contributorRole ? <Text style={s.noteBy}>{t("by", { role: String(o.contributorRole).toLowerCase() })}</Text> : null}
+                <Text style={s.noteBody}>{n.body}</Text>
               </Card>
             ))}
           </View>
@@ -109,21 +255,75 @@ export function TherapistNotes() {
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
-  switchRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
-  chip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-  chipActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
-  chipText: { fontWeight: "800", fontSize: 13, color: C.muted },
-  chipTextActive: { color: C.primary },
-  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
-  bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
-  cardHead: { fontWeight: "800", fontSize: 14, color: C.ink2, marginBottom: 10 },
-  input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 12, minHeight: 96, fontSize: 14.5, color: C.ink, fontWeight: "600", textAlignVertical: "top" },
-  section: { fontSize: 11, fontWeight: "800", color: C.muted, letterSpacing: 0.8, marginTop: 18, marginBottom: 10 },
-  noteHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 5 },
-  noteCat: { fontWeight: "800", fontSize: 12.5, color: C.primary },
-  noteDate: { fontSize: 12, color: C.muted },
-  noteBody: { fontSize: 14, color: C.ink2, fontWeight: "600", lineHeight: 20 },
-  noteBy: { fontSize: 11.5, color: C.muted, marginTop: 6 },
+  title: { fontFamily: FONT.heading, fontSize: 24, color: C.ink },
+  sub: { fontFamily: FONT.body, fontSize: 13.5, color: C.muted, marginTop: 4, marginBottom: 12 },
+  switchRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
+  sessionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
+  chip: {
+    paddingHorizontal: 12,
+    // 44 minimum touch height: a chip row is the primary way a clinician
+    // switches context, and a mis-tap files a note against the wrong learner.
+    minHeight: 44,
+    justifyContent: "center",
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: C.border,
+    backgroundColor: C.card,
+  },
+  chipActive: { backgroundColor: C.primaryWash, borderColor: C.primary },
+  chipText: { fontFamily: FONT.bodyBold, fontSize: 12.5, color: C.muted },
+  chipTextActive: { color: C.primaryDeep },
+  banner: {
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: C.border,
+    backgroundColor: C.card,
+    padding: 12,
+    marginBottom: 12,
+  },
+  bannerText: { fontFamily: FONT.bodyBold, fontSize: 13, color: C.ink },
+  cardHead: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.ink, marginBottom: 8 },
+  fieldLabel: {
+    fontFamily: FONT.bodyBold,
+    fontSize: 11.5,
+    letterSpacing: 0.6,
+    textTransform: "uppercase",
+    color: C.muted,
+    marginBottom: 6,
+  },
+  input: {
+    minHeight: 120,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: C.border,
+    backgroundColor: C.bg,
+    padding: 12,
+    fontFamily: FONT.body,
+    fontSize: 14,
+    color: C.ink,
+    textAlignVertical: "top",
+  },
+  amendWarning: { fontFamily: FONT.bodyBold, fontSize: 12.5, color: C.amber, marginTop: 8 },
+  draftButton: {
+    minHeight: 44,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: C.border,
+    backgroundColor: C.card,
+  },
+  draftButtonText: { fontFamily: FONT.bodyBold, fontSize: 13, color: C.ink },
+  section: {
+    fontFamily: FONT.bodyBold,
+    fontSize: 11.5,
+    letterSpacing: 0.8,
+    color: C.muted,
+    marginTop: 18,
+    marginBottom: 8,
+  },
+  noteHead: { flexDirection: "row", justifyContent: "space-between", gap: 8, marginBottom: 4 },
+  noteCat: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.primaryDeep },
+  noteDate: { fontFamily: FONT.body, fontSize: 12, color: C.muted },
+  noteBody: { fontFamily: FONT.body, fontSize: 13.5, color: C.ink, lineHeight: 20 },
 });

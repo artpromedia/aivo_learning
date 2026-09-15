@@ -18446,7 +18446,10 @@
         "retry": "Erneut versuchen",
         "saveNoteA11y": "Notiz für {title} speichern",
         "saving": "Wird gespeichert…",
-        "saveNote": "Notiz speichern"
+        "saveNote": "Notiz speichern",
+        "draftLabel": "Entwurf",
+        "versionLabel": "v{version}",
+        "learnerMismatch": "Diese Notiz wurde für eine andere Person geschrieben als die Sitzung betrifft. Es wurde nichts gespeichert."
       },
       "roleReports": {
         "title": "Berichte",
@@ -18627,7 +18630,22 @@
         "saveNote": "Notiz speichern",
         "recentNotes": "NEUESTE NOTIZEN",
         "by": "von {role}",
-        "defaultCategory": "Therapie"
+        "defaultCategory": "Therapie",
+        "selectSessionFirst": "Wählen Sie die Sitzung, zu der diese Notiz gehört.",
+        "sessionLabel": "Sitzung",
+        "noSessions": "Keine Sitzungen erfasst",
+        "noSessionsBody": "Eine Notiz gehört zu einer Sitzung. Sobald eine Sitzung erfasst ist, können Sie hier die Notiz schreiben.",
+        "hasNote": "Notiz erfasst",
+        "noteDue": "Notiz offen",
+        "fileNote": "Notiz erfassen",
+        "fileAmendment": "Nachtrag erfassen",
+        "saveDraft": "Entwurf speichern",
+        "draftSaved": "Entwurf gespeichert – die Notiz ist noch nicht erfasst.",
+        "filedAndCleared": "Notiz erfasst – diese Sitzung braucht keine mehr.",
+        "amendWarning": "Es ist bereits eine Notiz erfasst (v{version}). Ein weiteres Erfassen legt einen Nachtrag an und behält das Original.",
+        "versionConflict": "Jemand hat eine Notiz erfasst, während Sie geschrieben haben. Laden Sie neu, um sie zuerst zu lesen.",
+        "versionLabel": "Version {version}",
+        "learnerMismatch": "Diese Notiz wurde für eine andere Person geschrieben als die Sitzung betrifft. Es wurde nichts gespeichert."
       },
       "rewards": {
         "earnedHeading": "Schau, wie viel du verdient hast!",
@@ -22190,7 +22208,10 @@
       "notePlaceholder": "Sitzungsnotizen…",
       "prepPlaceholder": "Vorbereitungsnotizen für diese Sitzung…",
       "noteSaved": "Sitzungsnotiz gespeichert",
-      "noteError": "Diese Notiz konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
+      "noteError": "Diese Notiz konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "noteVersion": "Notiz v{version}",
+      "noteFiledAndCleared": "Notiz erfasst – diese Sitzung braucht keine mehr",
+      "noteLearnerMismatch": "Diese Notiz wurde für eine andere Person geschrieben als die Sitzung betrifft. Es wurde nichts gespeichert."
     },
     "settings": {
       "billingBody": "Vom Bezirk finanzierte Klienten werden dem Bezirk in Rechnung gestellt. Für Ihre {count} privaten (von Eltern eingeladenen) Klienten verwalten Sie die Rechnungsstellung hier.",
@@ -22227,7 +22248,24 @@
       "save": "Notiz speichern",
       "saving": "Speichern …",
       "saved": "Gespeichert.",
-      "saveFailed": "Die Notiz konnte nicht gespeichert werden."
+      "saveFailed": "Die Notiz konnte nicht gespeichert werden.",
+      "sessionLabel": "Sitzung",
+      "noSessions": "Keine Sitzungen erfasst",
+      "noSessionsBody": "Eine Notiz gehört zu einer Sitzung. Sobald für diese Lernende oder diesen Lernenden eine Sitzung erfasst ist, können Sie hier die Notiz schreiben.",
+      "sessionsError": "Die Sitzungen konnten nicht geladen werden",
+      "hasNote": "Notiz erfasst",
+      "noteDue": "Notiz offen",
+      "fileNote": "Notiz erfassen",
+      "fileAmendment": "Nachtrag erfassen",
+      "saveDraft": "Entwurf speichern",
+      "draftSaved": "Entwurf gespeichert – die Notiz ist noch nicht erfasst",
+      "filedAndCleared": "Notiz erfasst – diese Sitzung braucht keine mehr",
+      "amendWarning": "Es ist bereits eine Notiz erfasst (v{version}). Ein weiteres Erfassen legt einen Nachtrag an und behält das Original.",
+      "conflictTitle": "Jemand hat v{version} erfasst, während Sie geschrieben haben",
+      "conflictReload": "Neu laden und erneut lesen",
+      "historyTitle": "Notizverlauf",
+      "versionLabel": "Version {version}",
+      "learnerMismatch": "Diese Notiz wurde für eine andere Person geschrieben als die Sitzung betrifft. Es wurde nichts gespeichert."
     },
     "messages": {
       "subtitle": "Bleiben Sie mit den Betreuungsteams Ihrer Klienten in Kontakt."

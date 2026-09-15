@@ -18446,7 +18446,10 @@
         "retry": "Reintentar",
         "saveNoteA11y": "Guardar nota de {title}",
         "saving": "Guardando…",
-        "saveNote": "Guardar nota"
+        "saveNote": "Guardar nota",
+        "draftLabel": "borrador",
+        "versionLabel": "v{version}",
+        "learnerMismatch": "Esta nota se escribió para un alumno distinto al de la sesión. No se guardó nada."
       },
       "roleReports": {
         "title": "Informes",
@@ -18627,7 +18630,22 @@
         "saveNote": "Guardar nota",
         "recentNotes": "NOTAS RECIENTES",
         "by": "por {role}",
-        "defaultCategory": "Terapia"
+        "defaultCategory": "Terapia",
+        "selectSessionFirst": "Elija la sesión a la que pertenece esta nota.",
+        "sessionLabel": "Sesión",
+        "noSessions": "No hay sesiones registradas",
+        "noSessionsBody": "Una nota pertenece a una sesión. Cuando se registre una sesión de este alumno podrá escribir su nota aquí.",
+        "hasNote": "nota registrada",
+        "noteDue": "nota pendiente",
+        "fileNote": "Registrar nota",
+        "fileAmendment": "Registrar enmienda",
+        "saveDraft": "Guardar borrador",
+        "draftSaved": "Borrador guardado: la nota aún no está registrada.",
+        "filedAndCleared": "Nota registrada: esta sesión ya no necesita una.",
+        "amendWarning": "Ya hay una nota registrada (v{version}). Registrar otra crea una enmienda y conserva la original.",
+        "versionConflict": "Alguien registró una nota mientras escribía. Recargue para leerla primero.",
+        "versionLabel": "Versión {version}",
+        "learnerMismatch": "Esta nota se escribió para un alumno distinto al de la sesión. No se guardó nada."
       },
       "rewards": {
         "earnedHeading": "¡Mira cuánto has ganado!",
@@ -22190,7 +22208,10 @@
       "notePlaceholder": "Notas de la sesión…",
       "prepPlaceholder": "Notas de preparación para esta sesión…",
       "noteSaved": "Nota de la sesión guardada",
-      "noteError": "No pudimos guardar esa nota. Inténtalo de nuevo."
+      "noteError": "No pudimos guardar esa nota. Inténtalo de nuevo.",
+      "noteVersion": "Nota v{version}",
+      "noteFiledAndCleared": "Nota registrada: esta sesión ya no necesita una",
+      "noteLearnerMismatch": "Esta nota se escribió para un alumno distinto al de la sesión. No se guardó nada."
     },
     "settings": {
       "billingBody": "Los clientes financiados por el distrito se facturan al distrito. Para tus {count} clientes privados (invitados por el padre o madre), gestiona la facturación aquí.",
@@ -22227,7 +22248,24 @@
       "save": "Guardar nota",
       "saving": "Guardando…",
       "saved": "Guardado.",
-      "saveFailed": "No se pudo guardar la nota."
+      "saveFailed": "No se pudo guardar la nota.",
+      "sessionLabel": "Sesión",
+      "noSessions": "No hay sesiones registradas",
+      "noSessionsBody": "Una nota pertenece a una sesión. Cuando se registre una sesión de este alumno podrá escribir su nota aquí.",
+      "sessionsError": "No pudimos cargar las sesiones de este alumno",
+      "hasNote": "nota registrada",
+      "noteDue": "nota pendiente",
+      "fileNote": "Registrar nota",
+      "fileAmendment": "Registrar enmienda",
+      "saveDraft": "Guardar borrador",
+      "draftSaved": "Borrador guardado: la nota aún no está registrada",
+      "filedAndCleared": "Nota registrada: esta sesión ya no necesita una",
+      "amendWarning": "Ya hay una nota registrada (v{version}). Registrar otra crea una enmienda y conserva la original.",
+      "conflictTitle": "Alguien registró la v{version} mientras escribía",
+      "conflictReload": "Recargar y volver a leer",
+      "historyTitle": "Historial de notas",
+      "versionLabel": "Versión {version}",
+      "learnerMismatch": "Esta nota se escribió para un alumno distinto al de la sesión. No se guardó nada."
     },
     "messages": {
       "subtitle": "Mantente en contacto con los equipos de apoyo de tus clientes."

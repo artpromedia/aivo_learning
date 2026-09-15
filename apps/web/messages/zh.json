@@ -18446,7 +18446,10 @@
         "retry": "重试",
         "saveNoteA11y": "保存 {title} 的笔记",
         "saving": "正在保存…",
-        "saveNote": "保存笔记"
+        "saveNote": "保存笔记",
+        "draftLabel": "草稿",
+        "versionLabel": "v{version}",
+        "learnerMismatch": "此记录是为另一位学习者撰写的，与该会话不符。未保存任何内容。"
       },
       "roleReports": {
         "title": "报告",
@@ -18627,7 +18630,22 @@
         "saveNote": "保存笔记",
         "recentNotes": "最近的笔记",
         "by": "由 {role}",
-        "defaultCategory": "治疗"
+        "defaultCategory": "治疗",
+        "selectSessionFirst": "请选择此记录所属的会话。",
+        "sessionLabel": "会话",
+        "noSessions": "暂无已记录的会话",
+        "noSessionsBody": "记录归属于某次会话。为该学习者记录会话后，即可在此撰写记录。",
+        "hasNote": "已归档记录",
+        "noteDue": "待写记录",
+        "fileNote": "归档记录",
+        "fileAmendment": "归档修订",
+        "saveDraft": "保存草稿",
+        "draftSaved": "草稿已保存——记录尚未归档。",
+        "filedAndCleared": "记录已归档——该会话不再需要记录。",
+        "amendWarning": "已归档一份记录（v{version}）。再次归档将创建修订并保留原件。",
+        "versionConflict": "您撰写期间他人归档了记录。请先重新加载查看。",
+        "versionLabel": "版本 {version}",
+        "learnerMismatch": "此记录是为另一位学习者撰写的，与该会话不符。未保存任何内容。"
       },
       "rewards": {
         "earnedHeading": "看看你已经获得了多少！",
@@ -22190,7 +22208,10 @@
       "notePlaceholder": "会谈记录…",
       "prepPlaceholder": "本次会谈的准备记录…",
       "noteSaved": "会谈记录已保存",
-      "noteError": "无法保存该记录，请重试。"
+      "noteError": "无法保存该记录，请重试。",
+      "noteVersion": "记录 v{version}",
+      "noteFiledAndCleared": "记录已归档——该会话不再需要记录",
+      "noteLearnerMismatch": "此记录是为另一位学习者撰写的，与该会话不符。未保存任何内容。"
     },
     "settings": {
       "billingBody": "学区资助的客户由学区结算。对于您的 {count} 名私人（家长邀请）客户，请在此管理开票。",
@@ -22227,7 +22248,24 @@
       "save": "保存笔记",
       "saving": "保存中……",
       "saved": "已保存。",
-      "saveFailed": "无法保存笔记。"
+      "saveFailed": "无法保存笔记。",
+      "sessionLabel": "会话",
+      "noSessions": "暂无已记录的会话",
+      "noSessionsBody": "记录归属于某次会话。为该学习者记录会话后，即可在此撰写记录。",
+      "sessionsError": "无法加载该学习者的会话",
+      "hasNote": "已归档记录",
+      "noteDue": "待写记录",
+      "fileNote": "归档记录",
+      "fileAmendment": "归档修订",
+      "saveDraft": "保存草稿",
+      "draftSaved": "草稿已保存——记录尚未归档",
+      "filedAndCleared": "记录已归档——该会话不再需要记录",
+      "amendWarning": "已归档一份记录（v{version}）。再次归档将创建修订并保留原件。",
+      "conflictTitle": "您撰写期间他人归档了 v{version}",
+      "conflictReload": "重新加载并查看",
+      "historyTitle": "记录历史",
+      "versionLabel": "版本 {version}",
+      "learnerMismatch": "此记录是为另一位学习者撰写的，与该会话不符。未保存任何内容。"
     },
     "messages": {
       "subtitle": "与您客户的护理团队保持联系。"

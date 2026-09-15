@@ -15,9 +15,12 @@ import path from "node:path";
  *      included) — never a route-local shadow copy that 403s therapists.
  *   2. TherapistGoals has a client switcher over the whole caseload — no
  *      hard-pinned caseload[0].
- *   3. TherapistSessions persists notes through api.createTherapySessionNote
- *      and only appends to the list AFTER server success, with a retry
- *      affordance that preserves the draft on failure.
+ *   3. TherapistSessions persists notes through the CANONICAL
+ *      api.saveSessionNote (GL-F06 — it used to write to the web BFF's own
+ *      separate database, which could not clear family-svc's notes-due
+ *      obligation and was invisible to the Notes page), and only appends to
+ *      the list AFTER server success, with a retry affordance that preserves
+ *      the draft on failure and reuses its idempotency key.
  *   4. TeacherIep branches on hasIep: no more "Import IEP" tag that
  *      dead-ends on the read-only learner detail; the no-IEP path opens the
  *      REAL native authoring/import flows (PR3-P1-02 — the former "author it
@@ -60,7 +63,13 @@ test("TherapistGoals switches between caseload clients (no caseload[0] pin)", ()
 
 test("TherapistSessions composer persists via the API and never fakes success", () => {
   const src = screen("TherapistSessions.tsx");
-  assert.match(src, /api\.createTherapySessionNote\(/);
+  assert.match(src, /api\.saveSessionNote\(/);
+  // GL-F06: the retired path wrote to a store that could not clear the
+  // notes-due obligation — it must not come back.
+  assert.doesNotMatch(src, /api\.createTherapySessionNote\(/);
+  // A retry must carry the SAME idempotency key, or a second tap files a
+  // second clinical record.
+  assert.match(src, /clientRequestId/);
   // The append to the visible list happens strictly AFTER the server
   // confirms — the success check must precede the setSaved append in source.
   const successIdx = src.indexOf('res.status === "success"');

@@ -7736,7 +7736,10 @@
       "noteSaved": "Session note saved",
       "noteError": "We couldn’t save that note. Please try again.",
       "empty": "No sessions scheduled",
-      "errorTitle": "We couldn’t load sessions"
+      "errorTitle": "We couldn’t load sessions",
+      "noteVersion": "Note v{version}",
+      "noteFiledAndCleared": "Note filed — this session no longer needs one",
+      "noteLearnerMismatch": "This note was written for a different learner than the session belongs to. Nothing was saved."
     },
     "reports": {
       "title": "Reports",
@@ -7794,7 +7797,24 @@
       "save": "Save note",
       "saving": "Saving…",
       "saved": "Saved.",
-      "saveFailed": "Could not save the note."
+      "saveFailed": "Could not save the note.",
+      "sessionLabel": "Session",
+      "noSessions": "No sessions on file",
+      "noSessionsBody": "A note belongs to a session. Once a session is recorded for this learner you can write its note here.",
+      "sessionsError": "We couldn’t load this learner’s sessions",
+      "hasNote": "note filed",
+      "noteDue": "note due",
+      "fileNote": "File note",
+      "fileAmendment": "File amendment",
+      "saveDraft": "Save draft",
+      "draftSaved": "Draft saved — the note is not filed yet",
+      "filedAndCleared": "Note filed — this session no longer needs one",
+      "amendWarning": "A note is already filed (v{version}). Filing again records an amendment and keeps the original.",
+      "conflictTitle": "Someone else filed v{version} while you were writing",
+      "conflictReload": "Reload and re-read",
+      "historyTitle": "Note history",
+      "versionLabel": "Version {version}",
+      "learnerMismatch": "This note was written for a different learner than the session belongs to. Nothing was saved."
     },
     "messages": {
       "subtitle": "Stay connected with your clients’ care teams."
@@ -19344,7 +19364,10 @@
         "retry": "Retry",
         "saveNoteA11y": "Save note for {title}",
         "saving": "Saving…",
-        "saveNote": "Save note"
+        "saveNote": "Save note",
+        "draftLabel": "draft",
+        "versionLabel": "v{version}",
+        "learnerMismatch": "This note was written for a different learner than the session belongs to. Nothing was saved."
       },
       "roleReports": {
         "title": "Reports",
@@ -19525,7 +19548,22 @@
         "saveNote": "Save note",
         "recentNotes": "RECENT NOTES",
         "by": "by {role}",
-        "defaultCategory": "Therapy"
+        "defaultCategory": "Therapy",
+        "selectSessionFirst": "Choose the session this note belongs to.",
+        "sessionLabel": "Session",
+        "noSessions": "No sessions on file",
+        "noSessionsBody": "A note belongs to a session. Once a session is recorded for this learner you can write its note here.",
+        "hasNote": "note filed",
+        "noteDue": "note due",
+        "fileNote": "File note",
+        "fileAmendment": "File amendment",
+        "saveDraft": "Save draft",
+        "draftSaved": "Draft saved — the note is not filed yet.",
+        "filedAndCleared": "Note filed — this session no longer needs one.",
+        "amendWarning": "A note is already filed (v{version}). Filing again records an amendment and keeps the original.",
+        "versionConflict": "Someone else filed a note while you were writing. Reload to read it first.",
+        "versionLabel": "Version {version}",
+        "learnerMismatch": "This note was written for a different learner than the session belongs to. Nothing was saved."
       },
       "rewards": {
         "earnedHeading": "Look how much you've earned!",
