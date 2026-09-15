@@ -2,7 +2,14 @@ import { FastifyInstance, FastifyRequest } from "fastify";
 import { eq, and, gte, inArray, lt, desc } from "drizzle-orm";
 import { learnerTherapists, learnerTeachers, learners, brainStates, iepGoals, therapyGoals, therapySessions } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
-import { getTherapistNotesDueCountSchema, getTherapistTodaySchema } from "./schemas.js";
+import {
+  getRoleTasksSchema,
+  getTherapistNotesDueCountSchema,
+  getTherapistSessionNoteHistorySchema,
+  getTherapistSessionNotesSchema,
+  getTherapistTodaySchema,
+  postTherapistSessionNoteSchema,
+} from "./schemas.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { normalizeMasteryPct } from "../lib/mastery.js";
 import { assertLegacyIepWritesAllowed, IepCanonicalCutoverError } from "../lib/iep-cutover.js";
@@ -447,7 +454,7 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
    * to a different learner: the note is filed against the SESSION's learner,
    * and a mismatch is refused rather than silently reassigned.
    */
-  app.post("/api/family/therapist/session-notes", async (request, reply) => {
+  app.post("/api/family/therapist/session-notes", { schema: postTherapistSessionNoteSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const body = (request.body ?? {}) as {
@@ -542,7 +549,7 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
   });
 
   /** The shared note history — the SAME rows on web and mobile. */
-  app.get("/api/family/therapist/session-notes", async (request, reply) => {
+  app.get("/api/family/therapist/session-notes", { schema: getTherapistSessionNotesSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const query = (request.query ?? {}) as { sessionId?: string; learnerId?: string; limit?: string };
@@ -563,7 +570,7 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
   });
 
   /** One session's full version chain, oldest first — the amendment audit. */
-  app.get("/api/family/therapist/session-notes/:sessionId/history", async (request, reply) => {
+  app.get("/api/family/therapist/session-notes/:sessionId/history", { schema: getTherapistSessionNoteHistorySchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { sessionId } = request.params as { sessionId: string };
@@ -612,7 +619,7 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
    * up"), or `no_producer` (nothing in the platform produces it yet, stated
    * openly instead of sent as `false`).
    */
-  app.get("/api/family/tasks", async (request, reply) => {
+  app.get("/api/family/tasks", { schema: getRoleTasksSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const requested = (request.query as { role?: string } | undefined)?.role;

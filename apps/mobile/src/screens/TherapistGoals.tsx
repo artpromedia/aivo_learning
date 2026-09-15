@@ -20,6 +20,9 @@ import { useTranslations } from "@mobile/i18n";
 export function TherapistGoals() {
   const ti = useTranslations("iep");
   const tg = useTranslations("mobile.pages.therapistGoals");
+  // Named `t` by repo convention, so the shared key reads the same way it
+  // does on the web therapist goals page.
+  const t = useTranslations("therapist.goals");
   // Tenant-scoped: real tenant required, never a synthetic "family" (RS-P1-04).
   const tid = useSessionTenantId();
   const { setDetail, setScreen } = useApp();
@@ -96,7 +99,14 @@ export function TherapistGoals() {
       ) : null}
 
       <DataState<IEPGoal[]> r={r} isEmpty={(d) => !d || d.length === 0}>
-        {(goals) => <GoalList goals={goals} />}
+        {(goals) => (
+          <GoalList
+            goals={goals}
+            // The SAME key the web therapist goals page labels its bar with,
+            // so the two surfaces say the same thing to a screen reader.
+            progressLabel={(title) => t("progressLabel", { title })}
+          />
+        )}
       </DataState>
     </View>
   );

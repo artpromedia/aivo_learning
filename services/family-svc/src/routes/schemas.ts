@@ -1148,11 +1148,35 @@ const countResponse = {
   additionalProperties: false,
 } as const;
 
+/**
+ * The teacher attention badge, which carries more than a count (GL-F09).
+ *
+ * `additionalProperties: false` on a response schema makes Fastify STRIP
+ * anything not listed, so the two D03 attention lists and the partial flag
+ * have to be declared here or they would be silently dropped on the way out
+ * — a count that quietly claimed to cover the whole roster is exactly the
+ * defect CC-06 set out to fix.
+ */
+const teacherAttentionCountResponse = {
+  type: "object",
+  required: ["count", "measuredDifficulty", "needsFirstEvidence", "partial"],
+  properties: {
+    count: { type: "integer", minimum: 0 },
+    /** A CURRENT measurement below the threshold. */
+    measuredDifficulty: { type: "integer", minimum: 0 },
+    /** No mastery observation yet — needs an assessment, not an intervention. */
+    needsFirstEvidence: { type: "integer", minimum: 0 },
+    /** True when the roster exceeded the server's scan bound, so the count is partial. */
+    partial: { type: "boolean" },
+  },
+  additionalProperties: false,
+} as const;
+
 export const getTeacherAttentionCountSchema = {
   tags: ["Family"],
   operationId: "getTeacherAttentionCount",
   summary: "GET /api/family/teacher/attention-count",
-  response: { 200: countResponse, 401: errorResponse },
+  response: { 200: teacherAttentionCountResponse, 401: errorResponse },
 } as const;
 
 export const getTherapistNotesDueCountSchema = {
@@ -2299,5 +2323,263 @@ export const getLearnersByLearnerIdRecognitionSchema = {
     },
     401: errorResponse,
     403: errorResponse,
+  },
+} as const;
+
+/* ------------------------------------------------------------------ */
+/* Role task feeds + unified therapy session notes (GL-F08 / GL-F06)  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * One action on a task card. `href` is the web route to the EXACT record and
+ * `native` the registered mobile screen plus params, so both platforms open
+ * the same thing rather than a role landing page.
+ */
+const roleTaskActionSchema = {
+  type: "object",
+  required: ["id", "href"],
+  properties: {
+    id: { type: "string" },
+    href: { type: "string" },
+    native: {
+      type: "object",
+      required: ["screen"],
+      properties: {
+        screen: { type: "string" },
+        params: { type: "object", additionalProperties: { type: "string" } },
+      },
+      additionalProperties: false,
+    },
+    primary: { type: "boolean" },
+  },
+  additionalProperties: false,
+} as const;
+
+/**
+ * A real obligation the database already records. Every nullable field here
+ * is nullable because the fact may genuinely not exist — `dueAt` in
+ * particular is null when nothing records a deadline, never a guess.
+ */
+const roleTaskSchema = {
+  type: "object",
+  required: [
+    "id",
+    "kind",
+    "learnerId",
+    "learnerName",
+    "subjectId",
+    "subjectType",
+    "dueAt",
+    "observedAt",
+    "source",
+    "labelKey",
+    "actions",
+  ],
+  properties: {
+    id: { type: "string" },
+    kind: { type: "string" },
+    learnerId: { type: ["string", "null"] },
+    learnerName: { type: ["string", "null"] },
+    subjectId: { type: ["string", "null"] },
+    subjectType: { type: ["string", "null"] },
+    dueAt: { type: ["string", "null"] },
+    observedAt: { type: "string" },
+    source: { type: "string" },
+    labelKey: { type: "string" },
+    labelParams: { type: "object", additionalProperties: true },
+    actions: { type: "array", items: roleTaskActionSchema },
+  },
+  additionalProperties: false,
+} as const;
+
+/**
+ * Per-kind coverage. This is the load-bearing half of the payload: a client
+ * may only render "nothing to do" for a kind whose verdict is `available`.
+ * `unavailable` means the read failed and `no_producer` that nothing writes
+ * the fact yet — neither is an empty list.
+ */
+const roleTaskCoverageSchema = {
+  type: "object",
+  required: ["kind", "verdict"],
+  properties: {
+    kind: { type: "string" },
+    verdict: { type: "string", enum: ["available", "unavailable", "no_producer"] },
+    reason: { type: "string" },
+  },
+  additionalProperties: false,
+} as const;
+
+const roleTaskFeedResponse = {
+  type: "object",
+  required: ["role", "viewerUserId", "generatedAt", "tasks", "coverage"],
+  properties: {
+    role: { type: "string", enum: ["teacher", "therapist", "caregiver"] },
+    viewerUserId: { type: "string" },
+    generatedAt: { type: "string" },
+    tasks: { type: "array", items: roleTaskSchema },
+    coverage: { type: "array", items: roleTaskCoverageSchema },
+  },
+  additionalProperties: false,
+} as const;
+
+export const getRoleTasksSchema = {
+  tags: ["Family"],
+  operationId: "getRoleTasks",
+  summary: "GET /api/family/tasks",
+  querystring: {
+    type: "object",
+    properties: {
+      /**
+       * A hint only. The role is taken from the VERIFIED claims; this may
+       * narrow to a role the caller actually holds and nothing else.
+       */
+      role: { type: "string", enum: ["teacher", "therapist", "caregiver"] },
+      tz: { type: "string" },
+    },
+    additionalProperties: false,
+  },
+  response: { 200: roleTaskFeedResponse, 401: errorResponse, 403: errorResponse },
+} as const;
+
+/**
+ * One canonical therapy session note. Append-only: an amendment is a NEW
+ * row carrying `supersedesId` and a higher `version`, so the chain is the
+ * clinical record rather than a mutated cell.
+ */
+const sessionNoteEntrySchema = {
+  type: "object",
+  required: [
+    "id",
+    "sessionId",
+    "learnerId",
+    "authorUserId",
+    "authorLinkId",
+    "state",
+    "visibility",
+    "body",
+    "structured",
+    "version",
+    "supersedesId",
+    "createdAt",
+    "updatedAt",
+  ],
+  properties: {
+    id: { type: "string" },
+    sessionId: { type: "string" },
+    learnerId: { type: "string" },
+    authorUserId: { type: "string" },
+    authorLinkId: { type: ["string", "null"] },
+    state: { type: "string", enum: ["draft", "final", "amended"] },
+    visibility: { type: "string", enum: ["care_team", "parent_visible"] },
+    body: { type: "string" },
+    structured: { type: "object", additionalProperties: true },
+    version: { type: "integer", minimum: 1 },
+    supersedesId: { type: ["string", "null"] },
+    createdAt: { type: "string" },
+    updatedAt: { type: "string" },
+  },
+  additionalProperties: false,
+} as const;
+
+const sessionNoteListResponse = { type: "array", items: sessionNoteEntrySchema } as const;
+
+export const getTherapistSessionNotesSchema = {
+  tags: ["Family"],
+  operationId: "getTherapistSessionNotes",
+  summary: "GET /api/family/therapist/session-notes",
+  querystring: {
+    type: "object",
+    properties: {
+      learnerId: { type: "string" },
+      sessionId: { type: "string" },
+    },
+    additionalProperties: false,
+  },
+  response: { 200: sessionNoteListResponse, 401: errorResponse, 403: errorResponse },
+} as const;
+
+export const getTherapistSessionNoteHistorySchema = {
+  tags: ["Family"],
+  operationId: "getTherapistSessionNoteHistory",
+  summary: "GET /api/family/therapist/session-notes/:sessionId/history",
+  params: {
+    type: "object",
+    required: ["sessionId"],
+    properties: { sessionId: { type: "string" } },
+    additionalProperties: false,
+  },
+  response: {
+    200: sessionNoteListResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;
+
+/**
+ * The save result. `clearedNotesDue` is true only when the note was mirrored
+ * onto the session, i.e. the notes-due obligation actually cleared;
+ * `deduped` is true when the idempotency key matched an existing note, which
+ * is what makes a retry safe on a clinical record.
+ */
+const saveSessionNoteResponse = {
+  type: "object",
+  required: ["note", "clearedNotesDue", "deduped"],
+  properties: {
+    note: sessionNoteEntrySchema,
+    clearedNotesDue: { type: "boolean" },
+    deduped: { type: "boolean" },
+  },
+  additionalProperties: false,
+} as const;
+
+/**
+ * The refusals carry the facts a client needs to recover: which learner the
+ * session really belongs to (so a draft that followed a learner switch can
+ * be re-targeted), and the current version + body on a concurrent amendment
+ * (so nothing is silently overwritten).
+ */
+const sessionNoteConflictResponse = {
+  type: "object",
+  required: ["error"],
+  properties: {
+    error: { type: "string" },
+    detail: { type: "string" },
+    sessionLearnerId: { type: "string" },
+    currentVersion: { type: "integer" },
+    currentBody: { type: "string" },
+  },
+  additionalProperties: true,
+} as const;
+
+export const postTherapistSessionNoteSchema = {
+  tags: ["Family"],
+  operationId: "postTherapistSessionNote",
+  summary: "POST /api/family/therapist/session-notes",
+  body: {
+    type: "object",
+    required: ["sessionId", "body"],
+    properties: {
+      sessionId: { type: "string" },
+      /** Sent for VERIFICATION against the session's own learner, not as authority. */
+      learnerId: { type: "string" },
+      body: { type: "string" },
+      state: { type: "string", enum: ["draft", "final"] },
+      visibility: { type: "string", enum: ["care_team", "parent_visible"] },
+      structured: { type: "object", additionalProperties: true },
+      /** Idempotency key: the same key never creates a second clinical record. */
+      clientRequestId: { type: "string" },
+      baseVersion: { type: "integer", minimum: 1 },
+    },
+    additionalProperties: false,
+  },
+  response: {
+    200: saveSessionNoteResponse,
+    201: saveSessionNoteResponse,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: sessionNoteConflictResponse,
   },
 } as const;

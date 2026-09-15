@@ -44,7 +44,7 @@ GOVERNANCE_RECEIPT_VERSION = 1
 
 def _receipt(
     operation: str,
-    body: "ExportBody | DeleteBody",
+    body: ExportBody | DeleteBody,
     *,
     ok: bool,
     counts: dict[str, int],

@@ -124,7 +124,22 @@ test("teacher attention-count matches the roster's own flag rule, and is roster-
 
     const res = await app.inject({ method: "GET", url: "/api/family/teacher/attention-count", headers });
     assert.equal(res.statusCode, 200, res.body);
-    assert.deepEqual(res.json(), { count: 2 });
+    // GL-F09: the badge carries D03's two attention lists and a partial flag
+    // as well as the total. This assertion is also the proof that they REACH
+    // the client: the response schema used `additionalProperties: false`, so
+    // until it declared these fields Fastify stripped them and the payload
+    // was `{ count: 2 }` alone — the richer count existed only server-side.
+    //
+    // never-started is `needs_first_evidence` (no session, so a fortiori no
+    // mastery observation); struggling is `measured_difficulty` (a current
+    // measurement at 20%). A measured difficulty and a missing first
+    // assessment are different lists and must stay countable apart.
+    assert.deepEqual(res.json(), {
+      count: 2,
+      measuredDifficulty: 1,
+      needsFirstEvidence: 1,
+      partial: false,
+    });
 
     // The badge and the list must never disagree: the count IS the number of
     // flagged rows the roster surface renders.
@@ -139,7 +154,13 @@ test("teacher attention-count matches the roster's own flag rule, and is roster-
       method: "GET", url: "/api/family/teacher/attention-count",
       headers: { authorization: `Bearer ${otherToken}` },
     });
-    assert.deepEqual(otherRes.json(), { count: 1 }, "the other teacher sees only their own flagged learner");
+    // Their one learner never started, so it is a missing first assessment
+    // rather than a measured difficulty.
+    assert.deepEqual(
+      otherRes.json(),
+      { count: 1, measuredDifficulty: 0, needsFirstEvidence: 1, partial: false },
+      "the other teacher sees only their own flagged learner",
+    );
 
     // Unauthenticated must not reach the count.
     const anon = await app.inject({ method: "GET", url: "/api/family/teacher/attention-count" });
@@ -210,6 +231,7 @@ test("therapist notes-due-count counts only past sessions with no written note",
       headers: { authorization: `Bearer ${token}` },
     });
     assert.equal(res.statusCode, 200, res.body);
+    // The therapist notes-due badge is a plain count (countResponse).
     assert.deepEqual(res.json(), { count: 2 });
 
     // Caseload-scoped: a therapist with no accepted link sees none of these.

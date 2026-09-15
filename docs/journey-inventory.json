@@ -17,16 +17,16 @@
       "teacher": 20,
       "therapist": 12
     },
-    "controls": 638,
-    "serviceWired": 427,
-    "nextLocal": 211,
+    "controls": 644,
+    "serviceWired": 435,
+    "nextLocal": 209,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
         "routes": 324,
         "apis": 261,
-        "controls": 638
+        "controls": 644
       },
       "platform-admin": {
         "routes": 56,
@@ -41,14 +41,14 @@
       "mobile": {
         "screens": 85,
         "registered": 85,
-        "controls": 305
+        "controls": 309
       }
     },
     "repo": {
       "routes": 394,
       "apis": 285,
       "screens": 85,
-      "controls": 1484
+      "controls": 1494
     }
   },
   "routes": [
@@ -1346,10 +1346,17 @@
           "auditWired": null
         },
         {
+          "name": "getRoleTasks",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/tasks?role=${encodeURIComponent(role)}",
+          "auditWired": null
+        },
+        {
           "name": "listConversations",
           "wire": "service",
           "store": "services/comms-svc",
-          "path": "/api/comms/threads",
+          "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}",
           "auditWired": null
         },
         {
@@ -1692,7 +1699,7 @@
           "name": "listConversations",
           "wire": "service",
           "store": "services/comms-svc",
-          "path": "/api/comms/threads",
+          "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}",
           "auditWired": null
         },
         {
@@ -3907,7 +3914,7 @@
           "name": "listConversations",
           "wire": "service",
           "store": "services/comms-svc",
-          "path": "/api/comms/threads",
+          "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}",
           "auditWired": null
         },
         {
@@ -4619,7 +4626,7 @@
           "name": "listConversations",
           "wire": "service",
           "store": "services/comms-svc",
-          "path": "/api/comms/threads",
+          "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}",
           "auditWired": null
         },
         {
@@ -4912,7 +4919,7 @@
           "name": "listConversations",
           "wire": "service",
           "store": "services/comms-svc",
-          "path": "/api/comms/threads",
+          "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}",
           "auditWired": null
         },
         {
@@ -5679,6 +5686,13 @@
       "persona": "teacher",
       "controls": [
         {
+          "name": "getRoleTasks",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/tasks?role=${encodeURIComponent(role)}",
+          "auditWired": null
+        },
+        {
           "name": "getTeacherAttentionCount",
           "wire": "service",
           "store": "services/family-svc",
@@ -5696,7 +5710,7 @@
           "name": "listConversations",
           "wire": "service",
           "store": "services/comms-svc",
-          "path": "/api/comms/threads",
+          "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}",
           "auditWired": null
         },
         {
@@ -5924,7 +5938,7 @@
           "name": "listConversations",
           "wire": "service",
           "store": "services/comms-svc",
-          "path": "/api/comms/threads",
+          "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}",
           "auditWired": null
         },
         {
@@ -6296,6 +6310,13 @@
       "persona": "therapist",
       "controls": [
         {
+          "name": "getRoleTasks",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/tasks?role=${encodeURIComponent(role)}",
+          "auditWired": null
+        },
+        {
           "name": "getTherapistNotesDueCount",
           "wire": "service",
           "store": "services/family-svc",
@@ -6313,7 +6334,7 @@
           "name": "listConversations",
           "wire": "service",
           "store": "services/comms-svc",
-          "path": "/api/comms/threads",
+          "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}",
           "auditWired": null
         },
         {
@@ -6416,7 +6437,7 @@
           "name": "listConversations",
           "wire": "service",
           "store": "services/comms-svc",
-          "path": "/api/comms/threads",
+          "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}",
           "auditWired": null
         },
         {
@@ -6446,6 +6467,27 @@
           "store": "services/family-svc",
           "path": "/api/family/therapist/caseload",
           "auditWired": null
+        },
+        {
+          "name": "listSessionNotes",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/session-notes?${q.toString()}",
+          "auditWired": null
+        },
+        {
+          "name": "listTherapySessions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/sessions",
+          "auditWired": null
+        },
+        {
+          "name": "saveSessionNote",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/session-notes",
+          "auditWired": null
         }
       ]
     },
@@ -6469,17 +6511,17 @@
       "persona": "therapist",
       "controls": [
         {
-          "name": "createTherapySessionNote",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/therapist/session-notes",
-          "auditWired": false
-        },
-        {
           "name": "listCaseload",
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/therapist/caseload",
+          "auditWired": null
+        },
+        {
+          "name": "listSessionNotes",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/session-notes?${q.toString()}",
           "auditWired": null
         },
         {
@@ -6490,17 +6532,17 @@
           "auditWired": null
         },
         {
-          "name": "listTherapySessionNotes",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/therapist/session-notes?${qs.toString()}",
-          "auditWired": null
-        },
-        {
           "name": "listTherapySessions",
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/therapist/sessions",
+          "auditWired": null
+        },
+        {
+          "name": "saveSessionNote",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/session-notes",
           "auditWired": null
         }
       ]
@@ -11926,10 +11968,16 @@
             "path": "/api/family/learners/${encodeURIComponent(id)}/engagement"
           },
           {
+            "name": "getRoleTasks",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/tasks?role=${encodeURIComponent(role)}"
+          },
+          {
             "name": "listConversations",
             "wire": "service",
             "store": "services/comms-svc",
-            "path": "/api/comms/threads"
+            "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}"
           },
           {
             "name": "listHomework",
@@ -12539,7 +12587,7 @@
             "name": "listConversations",
             "wire": "service",
             "store": "services/comms-svc",
-            "path": "/api/comms/threads"
+            "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}"
           },
           {
             "name": "listMessages",
@@ -12778,7 +12826,7 @@
             "name": "listConversations",
             "wire": "service",
             "store": "services/comms-svc",
-            "path": "/api/comms/threads"
+            "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}"
           },
           {
             "name": "listFindings",
@@ -13548,10 +13596,16 @@
         "registered": true,
         "controls": [
           {
+            "name": "getRoleTasks",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/tasks?role=${encodeURIComponent(role)}"
+          },
+          {
             "name": "listConversations",
             "wire": "service",
             "store": "services/comms-svc",
-            "path": "/api/comms/threads"
+            "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}"
           },
           {
             "name": "listStudentsForTeacher",
@@ -13770,6 +13824,12 @@
         "registered": true,
         "controls": [
           {
+            "name": "getRoleTasks",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/tasks?role=${encodeURIComponent(role)}"
+          },
+          {
             "name": "getTherapistNotesDueCount",
             "wire": "service",
             "store": "services/family-svc",
@@ -13785,7 +13845,7 @@
             "name": "listConversations",
             "wire": "service",
             "store": "services/comms-svc",
-            "path": "/api/comms/threads"
+            "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}"
           },
           {
             "name": "listTodaySessions",
@@ -13801,22 +13861,28 @@
         "registered": true,
         "controls": [
           {
-            "name": "createObservation",
-            "wire": "service",
-            "store": "services/family-svc",
-            "path": "/api/family/observations"
-          },
-          {
             "name": "listCaseload",
             "wire": "service",
             "store": "services/family-svc",
             "path": "/api/family/therapist/caseload"
           },
           {
-            "name": "listObservations",
+            "name": "listSessionNotes",
             "wire": "service",
             "store": "services/family-svc",
-            "path": "/api/family/observations?learnerId=${encodeURIComponent(learnerId)}"
+            "path": "/api/family/therapist/session-notes?${q.toString()}"
+          },
+          {
+            "name": "listTherapySessions",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/therapist/sessions"
+          },
+          {
+            "name": "saveSessionNote",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/therapist/session-notes"
           }
         ]
       },
@@ -13826,22 +13892,22 @@
         "registered": true,
         "controls": [
           {
-            "name": "createTherapySessionNote",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/therapist/session-notes"
-          },
-          {
-            "name": "listTherapySessionNotes",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/therapist/session-notes?${qs.toString()}"
+            "name": "listSessionNotes",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/therapist/session-notes?${q.toString()}"
           },
           {
             "name": "listTherapySessions",
             "wire": "service",
             "store": "services/family-svc",
             "path": "/api/family/therapist/sessions"
+          },
+          {
+            "name": "saveSessionNote",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/therapist/session-notes"
           }
         ]
       },
