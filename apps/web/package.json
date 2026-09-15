@@ -44,6 +44,7 @@
     "@aivo/overlay-kit": "workspace:*",
     "@aivo/public-claims-contract": "workspace:*",
     "@aivo/public-claims-registry": "workspace:*",
+    "@aivo/role-tasks": "workspace:*",
     "@aivo/scratch-pad": "workspace:*",
     "@aivo/security": "workspace:*",
     "@aivo/stage-engine": "workspace:*",

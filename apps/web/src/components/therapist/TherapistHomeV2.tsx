@@ -9,10 +9,14 @@
  * L1 PrimaryActionCard resolved by the doc-07 ladder → L2 PriorityInbox
  * (notes due + unread family messages) → L3 today's schedule + caseload
  * watchlist + service summary → L4 quick actions. Gaps fall to safe states:
- *   · G5d — today rows carry human time labels, no ISO timestamps, so
- *     "session within 60 minutes" cannot be computed; sessionWithinHour is
- *     honestly false and the first today-session surfaces as the L1 only
- *     when the ladder lands on scheduleFocus.
+ *   · GL-F08 — sessionWithinHour, accessException and goalAtReviewThreshold
+ *     are now REAL tasks from GET /api/family/tasks (session start times,
+ *     suspended/revoked care-team links, and goals the shared measurement
+ *     rules mark review_due). They used to be hardcoded false, so those
+ *     rungs were unreachable. iepInputRequested has NO producer anywhere in
+ *     the platform; the feed reports that explicitly and the input stays
+ *     UNDEFINED rather than false, so the rung is skipped without claiming
+ *     there is nothing to do.
  *   · G3d/G3e/G3f/G3g — notes-ledger detail, goal review windows, the
  *     delivered/planned service rollup and the access-exception feed have no
  *     reads; those rows/rungs are absent, never fabricated.
@@ -47,6 +51,7 @@ import {
   resolveTherapistPrimary,
   type HomeTask,
 } from "@/components/home";
+import { countOfKind, hasKind, hasUnreadableKinds, type RoleTaskKind } from "@aivo/role-tasks";
 import { ProvisioningBadge } from "@/components/therapist/ProvisioningBadge";
 
 export function TherapistHomeV2({ name }: { name: string }) {
@@ -59,6 +64,15 @@ export function TherapistHomeV2({ name }: { name: string }) {
   const notesDue = useResult(() => api.getTherapistNotesDueCount(), []);
   const caseload = useResult(() => api.listCaseload(), []);
   const convos = useResult(() => api.listConversations(), []);
+  /**
+   * GL-F08: the real task feed. These rungs used to receive hardcoded
+   * `false` because nothing produced the tasks behind them, so they could
+   * never be reached; and a failed read was indistinguishable from no work.
+   * `countOfKind` / `hasKind` return UNDEFINED for a kind that could not be
+   * read or has no producer, which leaves the rung unreached without
+   * asserting there is nothing to do.
+   */
+  const tasks = useResult(() => api.getRoleTasks("therapist"), []);
 
   if (sessions.status === "loading" || caseload.status === "loading") {
     return <HomeSkeleton label={th("loadingHome")} />;
@@ -107,16 +121,26 @@ export function TherapistHomeV2({ name }: { name: string }) {
     />
   );
 
+  const feed = tasks.data ?? null;
   const primaryKind = resolveTherapistPrimary({
-    accessException: false, // G3g: no exception feed exists.
-    // G5d: no ISO start times on today rows — "within 60 minutes" cannot be
-    // computed, so this rung is honestly false (never sessions.length > 0).
-    sessionWithinHour: false,
-    notesDueCount,
-    goalAtReviewThreshold: false, // G3e: no goal review-window read exists.
-    iepInputRequested: false, // G2c: no IEP-contribution task read exists.
+    // GL-F08: every one of these is now a REAL fact or an explicit unknown.
+    accessException: feed ? hasKind(feed, "access_exception") : undefined,
+    sessionWithinHour: feed ? hasKind(feed, "session_within_hour") : undefined,
+    // The dedicated count read stays authoritative for this rung; the feed's
+    // session_note_due tasks carry the per-session destinations.
+    notesDueCount: notesDueCount ?? (feed ? countOfKind(feed, "session_note_due") : undefined),
+    goalAtReviewThreshold: feed ? hasKind(feed, "goal_review_due") : undefined,
+    // iep_input_requested has NO producer in the platform; the feed says so
+    // rather than returning false, and this stays undefined.
+    iepInputRequested: feed ? hasKind(feed, "iep_input_requested") : undefined,
     unreadFamilyMessages: unread.length > 0,
   });
+  /**
+   * True when a kind could not be read. A home must not render a reassuring
+   * "all caught up" over a failed read — the specific failure the audit
+   * named.
+   */
+  const tasksDegraded = tasks.status === "error" || (feed ? hasUnreadableKinds(feed) : false);
 
   let primary: React.ReactNode;
   if (primaryKind === "notesDue" && notesDueCount != null) {
@@ -199,6 +223,44 @@ export function TherapistHomeV2({ name }: { name: string }) {
       href: "/therapist/notes",
     });
   }
+  /**
+   * GL-F08: real tasks with EXACT destinations.
+   *
+   * The inbox used to carry only the notes-due count and unread messages,
+   * and every other rung's input was hardcoded false. Each task below opens
+   * the specific record — the session, the goal, the access exception — not
+   * a role landing page.
+   */
+  const taskIcon: Partial<Record<RoleTaskKind, string>> = {
+    access_exception: "🛡",
+    session_within_hour: "⏰",
+    goal_review_due: "🎯",
+    session_note_due: "📝",
+  };
+  const taskCategory: Partial<Record<RoleTaskKind, HomeTask["category"]>> = {
+    access_exception: "due",
+    session_within_hour: "due",
+    goal_review_due: "due",
+    session_note_due: "due",
+  };
+  for (const task of (feed?.tasks ?? []).slice(0, 8)) {
+    // notes-due already has its own aggregated inbox row above.
+    if (task.kind === "session_note_due" && notesDueCount != null) continue;
+    const action =
+      task.actions.find((a: { primary?: boolean }) => a.primary) ?? task.actions[0];
+    if (!action) continue;
+    inboxTasks.push({
+      id: task.id,
+      category: taskCategory[task.kind] ?? "due",
+      icon: taskIcon[task.kind] ?? "•",
+      title: t(task.labelKey.replace(/^tasks\./, "tasks."), {
+        ...(task.labelParams ?? {}),
+        learner: task.learnerName ?? tc("nameUnavailable"),
+      }),
+      actionLabel: t("inbox.open"),
+      href: action.href,
+    });
+  }
   for (const c of unread.filter((c) => c.id !== promotedConvoId).slice(0, 3)) {
     inboxTasks.push({
       id: `msg:${c.id}`,
@@ -221,12 +283,13 @@ export function TherapistHomeV2({ name }: { name: string }) {
           role="therapist"
           tasks={inboxTasks}
           degraded={
-            notesDue.status === "error" || convos.status === "error"
+            notesDue.status === "error" || convos.status === "error" || tasksDegraded
               ? {
                   message: t("inbox.sourcesUnavailable"),
                   onRetry: () => {
                     if (notesDue.status === "error") notesDue.reload();
                     if (convos.status === "error") convos.reload();
+                    if (tasksDegraded) tasks.reload();
                   },
                 }
               : undefined

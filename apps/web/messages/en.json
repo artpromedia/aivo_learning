@@ -7094,7 +7094,8 @@
         "updated": "Updated {when}",
         "open": "Open",
         "message": "Message from {name}",
-        "reply": "Reply"
+        "reply": "Reply",
+        "sourcesUnavailable": "Some task sources are unavailable — this list may be incomplete."
       },
       "attention": {
         "title": "Learners to check in on",
@@ -7111,7 +7112,18 @@
         "students": "{count, plural, one {# student} other {# students}} on your roster"
       },
       "createAssignment": "Create an assignment",
-      "syllabusMatched": "Syllabus matched: {list}"
+      "syllabusMatched": "Syllabus matched: {list}",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} needs grading",
+        "accessRevoked": "{learner} · your access was revoked",
+        "accessSuspended": "{learner} · your access is suspended",
+        "sessionWithinHour": "{learner} · session starts soon",
+        "sessionNoteDue": "{learner} · session note not filed",
+        "goalMeasurementStale": "{learner} · {goal} needs re-measuring",
+        "goalBelowFloor": "{learner} · {goal} is below target",
+        "sharedAssignmentToday": "{learner} · {subject} shared today",
+        "upcomingSession": "{learner} · session coming up"
+      }
     },
     "students": {
       "title": "Students",
@@ -7669,7 +7681,8 @@
         "logNotes": "Log notes",
         "message": "Message from {name}",
         "reply": "Reply",
-        "sourcesUnavailable": "Some of your tasks couldn't be loaded right now."
+        "sourcesUnavailable": "Some of your tasks couldn't be loaded right now.",
+        "open": "Open"
       },
       "schedule": {
         "title": "Today’s sessions ({count})",
@@ -7689,6 +7702,17 @@
         "sessionsToday": "{count, plural, one {# session today} other {# sessions today}}",
         "notesDue": "{count, plural, one {# note due} other {# notes due}}",
         "openNotes": "Open notes"
+      },
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} needs grading",
+        "accessRevoked": "{learner} · your access was revoked",
+        "accessSuspended": "{learner} · your access is suspended",
+        "sessionWithinHour": "{learner} · session starts soon",
+        "sessionNoteDue": "{learner} · session note not filed",
+        "goalMeasurementStale": "{learner} · {goal} needs re-measuring",
+        "goalBelowFloor": "{learner} · {goal} is below target",
+        "sharedAssignmentToday": "{learner} · {subject} shared today",
+        "upcomingSession": "{learner} · session coming up"
       }
     },
     "clients": {
@@ -8006,6 +8030,27 @@
         "notifications": "Notifications",
         "access": "Your access",
         "adaptive": "Adaptive learning"
+      },
+      "cheerSentTo": "Sent to {thread}",
+      "cheerSendingTo": "Will be sent to {thread}",
+      "cheerChooseThread": "Choose which conversation to send to.",
+      "cheerChooseThreadLabel": "Send to",
+      "cheerChoosePlaceholder": "Choose a conversation…",
+      "cheerLearnerMismatch": "That conversation isn’t about this learner. Nothing was sent.",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} needs grading",
+        "accessRevoked": "{learner} · your access was revoked",
+        "accessSuspended": "{learner} · your access is suspended",
+        "sessionWithinHour": "{learner} · session starts soon",
+        "sessionNoteDue": "{learner} · session note not filed",
+        "goalMeasurementStale": "{learner} · {goal} needs re-measuring",
+        "goalBelowFloor": "{learner} · {goal} is below target",
+        "sharedAssignmentToday": "{learner} · {subject} shared today",
+        "upcomingSession": "{learner} · session coming up"
+      },
+      "inbox": {
+        "sourcesUnavailable": "Some task sources are unavailable — this list may be incomplete.",
+        "open": "Open"
       }
     },
     "progress": {

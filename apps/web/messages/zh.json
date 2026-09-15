@@ -6792,7 +6792,8 @@
         "updated": "{when} 更新",
         "open": "打开",
         "message": "来自 {name} 的消息",
-        "reply": "回复"
+        "reply": "回复",
+        "sourcesUnavailable": "部分任务来源不可用——此列表可能不完整。"
       },
       "attention": {
         "title": "需要关心的学习者",
@@ -6809,7 +6810,18 @@
         "students": "名单上有 {count, plural, other {# 名学生}}"
       },
       "createAssignment": "创建作业",
-      "syllabusMatched": "已匹配教学大纲：{list}"
+      "syllabusMatched": "已匹配教学大纲：{list}",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} 待批改",
+        "accessRevoked": "{learner} · 您的访问权限已撤销",
+        "accessSuspended": "{learner} · 您的访问权限已暂停",
+        "sessionWithinHour": "{learner} · 会话即将开始",
+        "sessionNoteDue": "{learner} · 会话记录未归档",
+        "goalMeasurementStale": "{learner} · {goal} 需重新测量",
+        "goalBelowFloor": "{learner} · {goal} 低于目标",
+        "sharedAssignmentToday": "{learner} · 今日共享了 {subject}",
+        "upcomingSession": "{learner} · 即将到来的会话"
+      }
     },
     "iep": {
       "accom": {
@@ -20125,6 +20137,27 @@
         "notifications": "通知",
         "access": "您的权限",
         "adaptive": "自适应学习"
+      },
+      "cheerSentTo": "已发送至 {thread}",
+      "cheerSendingTo": "将发送至 {thread}",
+      "cheerChooseThread": "请选择要发送到哪个会话。",
+      "cheerChooseThreadLabel": "发送至",
+      "cheerChoosePlaceholder": "选择一个会话…",
+      "cheerLearnerMismatch": "该会话与此学习者无关。未发送任何内容。",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} 待批改",
+        "accessRevoked": "{learner} · 您的访问权限已撤销",
+        "accessSuspended": "{learner} · 您的访问权限已暂停",
+        "sessionWithinHour": "{learner} · 会话即将开始",
+        "sessionNoteDue": "{learner} · 会话记录未归档",
+        "goalMeasurementStale": "{learner} · {goal} 需重新测量",
+        "goalBelowFloor": "{learner} · {goal} 低于目标",
+        "sharedAssignmentToday": "{learner} · 今日共享了 {subject}",
+        "upcomingSession": "{learner} · 即将到来的会话"
+      },
+      "inbox": {
+        "sourcesUnavailable": "部分任务来源不可用——此列表可能不完整。",
+        "open": "打开"
       }
     },
     "learnersPicker": {
@@ -22134,7 +22167,8 @@
         "logNotes": "记录笔记",
         "message": "来自 {name} 的消息",
         "reply": "回复",
-        "sourcesUnavailable": "部分任务暂时无法加载。"
+        "sourcesUnavailable": "部分任务暂时无法加载。",
+        "open": "打开"
       },
       "schedule": {
         "title": "今天的会谈（{count}）",
@@ -22154,6 +22188,17 @@
         "sessionsToday": "{count, plural, other {今天 # 场会谈}}",
         "notesDue": "{count, plural, other {# 份笔记待完成}}",
         "openNotes": "打开笔记"
+      },
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} 待批改",
+        "accessRevoked": "{learner} · 您的访问权限已撤销",
+        "accessSuspended": "{learner} · 您的访问权限已暂停",
+        "sessionWithinHour": "{learner} · 会话即将开始",
+        "sessionNoteDue": "{learner} · 会话记录未归档",
+        "goalMeasurementStale": "{learner} · {goal} 需重新测量",
+        "goalBelowFloor": "{learner} · {goal} 低于目标",
+        "sharedAssignmentToday": "{learner} · 今日共享了 {subject}",
+        "upcomingSession": "{learner} · 即将到来的会话"
       }
     },
     "mixedBody": "部分客户由学区资助，其他为私人（家长邀请）。账单仅对私人客户显示。",

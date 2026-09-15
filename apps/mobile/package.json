@@ -26,6 +26,7 @@
     "export:store": "node scripts/export-store-assets.mjs"
   },
   "dependencies": {
+    "@aivo/role-tasks": "workspace:*",
     "@clerk/expo": "4.3.0",
     "@expo-google-fonts/fredoka": "^0.4.1",
     "@expo-google-fonts/nunito": "^0.4.2",

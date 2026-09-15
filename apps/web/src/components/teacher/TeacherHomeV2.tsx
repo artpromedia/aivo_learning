@@ -43,6 +43,7 @@ import {
   type HomeTask,
 } from "@/components/home";
 import { InviteParentModal } from "./InviteParentModal";
+import { countOfKind, hasKind, hasUnreadableKinds } from "@aivo/role-tasks";
 
 type TeacherT = ReturnType<typeof useTranslations>;
 
@@ -72,6 +73,12 @@ export function TeacherHomeV2({ name }: { name: string }) {
   const syllabus = useResult(() => api.listSyllabusUploads(), []);
   const convos = useResult(() => api.listConversations(), []);
   const attn = useResult(() => api.getTeacherAttentionCount(), []);
+  /**
+   * GL-F08: the real task feed. The grading-queue rung used to receive
+   * `undefined` on web and a fabricated `0` on mobile because nothing
+   * produced it, so it was unreachable.
+   */
+  const tasks = useResult(() => api.getRoleTasks("teacher"), []);
   const [inviteOpen, setInviteOpen] = React.useState(false);
 
   if (roster.status === "loading") return <HomeSkeleton label={th("loadingHome")} />;
@@ -123,16 +130,28 @@ export function TeacherHomeV2({ name }: { name: string }) {
   const unread = (convos.data ?? []).filter((c) => c.unread > 0 && !c.archived);
   const iepCount = students.filter((s) => s.hasIep).length;
 
+  const feed = tasks.data ?? null;
   const primaryKind = resolveTeacherPrimary({
     rosterError: false, // a failed roster read is handled above by the guidance card
-    // G3a: no grading/review-queue read exists — the reviewQueue rung stays dormant.
-    reviewQueueCount: undefined,
+    /**
+     * GL-F08: the REAL grading queue — submissions on this teacher's own
+     * quizzes that are submitted and ungraded. This was `undefined` on web
+     * and a fabricated `0` on mobile, so the rung was unreachable. It stays
+     * undefined when the read FAILS, which leaves the rung unreached without
+     * asserting there is nothing to grade.
+     */
+    reviewQueueCount: feed ? countOfKind(feed, "grading_due") : undefined,
     supportIntervention: warnStudents.length > 0,
     // No teacher-side IEP-task or recommendation reads exist yet — safe false.
     unreadFamilyMessages: unread.length > 0,
-    // G5c: no class-schedule read exists — classStartingSoon cannot fire.
-    classStartingSoon: false,
+    /**
+     * class_starting_soon has NO producer: no schedule source carries start
+     * times, so "starting soon" cannot be derived from a fact. The feed
+     * reports that explicitly and this stays UNDEFINED rather than false.
+     */
+    classStartingSoon: feed ? hasKind(feed, "class_starting_soon") : undefined,
   });
+  const tasksDegraded = tasks.status === "error" || (feed ? hasUnreadableKinds(feed) : false);
 
   const primary = (() => {
     const common = { role: "teacher", actionType: primaryKind } as const;
@@ -179,6 +198,30 @@ export function TeacherHomeV2({ name }: { name: string }) {
   const promotedConvoId = primaryKind === "familyMessage" ? unread[0]?.id : undefined;
 
   const inboxTasks: HomeTask[] = [
+    /**
+     * GL-F08: real tasks with EXACT destinations — the specific submission
+     * or the specific access exception, not a role landing page. The inbox
+     * previously carried only roster flags and unread messages because
+     * nothing else was produced.
+     */
+    ...(feed?.tasks ?? []).slice(0, 8).flatMap((task): HomeTask[] => {
+      const action =
+        task.actions.find((a: { primary?: boolean }) => a.primary) ?? task.actions[0];
+      if (!action) return [];
+      return [
+        {
+          id: task.id,
+          category: task.kind === "access_exception" ? "intervention" : "due",
+          icon: task.kind === "access_exception" ? "🛡" : "📋",
+          title: t(task.labelKey, {
+            ...(task.labelParams ?? {}),
+            learner: task.learnerName ?? tc("nameUnavailable"),
+          }),
+          actionLabel: t("inbox.open"),
+          href: action.href,
+        },
+      ];
+    }),
     ...flagged
       .filter((s) => s.id !== promotedStudentId && s.flag!.tone !== "ok")
       .map((s): HomeTask => {
@@ -228,7 +271,19 @@ export function TeacherHomeV2({ name }: { name: string }) {
         role="teacher"
         header={header}
         primary={primary}
-        inbox={<PriorityInbox role="teacher" tasks={inboxTasks} allTasksHref="/teacher/students" />}
+        inbox={
+          <PriorityInbox
+            role="teacher"
+            tasks={inboxTasks}
+            allTasksHref="/teacher/students"
+            degraded={
+              // A home must not render "all caught up" over a failed read.
+              tasksDegraded
+                ? { message: t("inbox.sourcesUnavailable"), onRetry: () => tasks.reload() }
+                : undefined
+            }
+          />
+        }
         story={
           <>
             {/* L3a — learners to check in on (CaseloadWatchlist pattern). */}

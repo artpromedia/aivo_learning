@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { Conversation, RosterStudent, TeacherRosterEntry } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
+import { countOfKind, hasKind, unreadableFeed } from "@aivo/role-tasks";
 import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { RosterList } from "@mobile/components/RoleBits";
@@ -40,6 +41,15 @@ export function TeacherHome() {
   // Unread family messages feed the primary-action ladder and the priority
   // inbox (web TeacherHomeV2 performs the same read).
   const convos = useData<Conversation[]>(() => api.listConversations(), [], []);
+  /**
+   * GL-F08: the real task feed. The grading-queue rung used to receive a
+   * fabricated `0` because nothing produced it.
+   */
+  const tasks = useData<api.RoleTaskFeed>(
+    () => api.getRoleTasks("teacher"),
+    [],
+    unreadableFeed("teacher", "not loaded yet"),
+  );
   const rosterView = screen === "students";
   const sourceCounts = (roster.data ?? []).reduce<Record<string, number>>((acc, e) => {
     acc[e.source] = (acc[e.source] ?? 0) + 1;
@@ -100,16 +110,23 @@ export function TeacherHome() {
     const unread = (convos.data ?? []).filter((c) => c.unread > 0 && !c.archived);
     const iepCount = list.filter((st) => st.hasIep).length;
 
+    const feed = tasks.data ?? null;
     const primaryKind = resolveTeacherPrimary({
       rosterError: students.status === "error",
-      // G3a: no grading/review-queue read exists yet — the reviewQueue rung
-      // stays dormant rather than fabricating a count.
-      reviewQueueCount: 0,
+      /**
+       * GL-F08: the REAL grading queue — submissions on this teacher's own
+       * quizzes that are submitted and ungraded. This was a fabricated `0`,
+       * which both hid the rung AND asserted there was nothing to grade.
+       * Undefined when the read fails, so a failure is not "no work".
+       */
+      reviewQueueCount: feed ? countOfKind(feed, "grading_due") : undefined,
       supportIntervention: warn.length > 0,
       unreadFamilyMessages: unread.length > 0,
-      // G5c: no class-schedule/assignments-due read exists — classStartingSoon
-      // cannot fire, and there is deliberately NO "Today's teaching" section.
-      classStartingSoon: false,
+      /**
+       * class_starting_soon has NO producer: no schedule source carries
+       * start times. The feed says so explicitly and this stays undefined.
+       */
+      classStartingSoon: feed ? hasKind(feed, "class_starting_soon") : undefined,
     });
 
     if (primaryKind === "rosterError") {

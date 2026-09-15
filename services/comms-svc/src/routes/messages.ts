@@ -76,8 +76,19 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
   }
 
   // --- list my threads ---------------------------------------------------
+  /**
+   * The caller's threads, newest first.
+   *
+   * GL-F07: `?learnerId=` narrows to the threads about ONE learner. Without
+   * it, callers that needed "the thread for this learner" took
+   * `threads[0]` — the most recently active thread, whoever it was about —
+   * and then reported success naming the learner they had selected. The
+   * filter is applied SERVER-side so the answer cannot depend on client
+   * ordering.
+   */
   app.get("/api/comms/threads", { preHandler: requireAuth }, async (req) => {
     const user = (req as any).user;
+    const learnerFilter = (req.query as { learnerId?: string } | undefined)?.learnerId ?? null;
     const myParts = await db
       .select()
       .from(messageThreadParticipants)
@@ -85,10 +96,15 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
     const threadIds = myParts.map((p: any) => p.threadId);
     if (threadIds.length === 0) return { threads: [] };
 
+    const threadConds = [
+      inArray(messageThreads.id, threadIds),
+      eq(messageThreads.tenantId, user.tenantId),
+    ];
+    if (learnerFilter) threadConds.push(eq(messageThreads.learnerId, learnerFilter));
     const threads = await db
       .select()
       .from(messageThreads)
-      .where(and(inArray(messageThreads.id, threadIds), eq(messageThreads.tenantId, user.tenantId)))
+      .where(and(...threadConds))
       .orderBy(desc(messageThreads.lastMessageAt));
 
     const lastReadByThread = new Map<string, Date | null>(
@@ -243,6 +259,39 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
       if (!(await myParticipation(threadId, user.sub))) {
         return reply.code(403).send({ error: "Forbidden" });
       }
+
+      /**
+       * GL-F07 — SERVER-VALIDATED DESTINATION.
+       *
+       * A caller that believes it is messaging about a particular learner
+       * sends `forLearnerId`. The thread's own learner must match, or the
+       * send is refused. Membership authorization alone is not enough here:
+       * a caregiver with several learners is a legitimate member of all
+       * their threads, so "you may post here" never established "this is
+       * the thread you meant". The UI that reported "cheer sent to <name>"
+       * after posting into `threads[0]` was the case this closes.
+       */
+      const forLearnerId =
+        typeof (req.body as any)?.forLearnerId === "string"
+          ? (req.body as any).forLearnerId
+          : null;
+      if (forLearnerId) {
+        const [thread] = await db
+          .select({ learnerId: messageThreads.learnerId })
+          .from(messageThreads)
+          .where(eq(messageThreads.id, threadId))
+          .limit(1);
+        if (!thread) return reply.code(404).send({ error: "thread_not_found" });
+        if ((thread.learnerId ?? null) !== forLearnerId) {
+          return reply.code(409).send({
+            error: "learner_mismatch",
+            detail:
+              "this thread is not about the learner the message was composed for",
+            threadLearnerId: thread.learnerId ?? null,
+          });
+        }
+      }
+
       const [message] = await db
         .insert(messages)
         .values({ threadId, senderUserId: user.sub, body: text })
@@ -286,8 +335,9 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
         eventType: "MESSAGE_SENT",
         tenantId: user.tenantId ?? null,
         userId: user.sub,
+        ...(forLearnerId ? { learnerId: forLearnerId } : {}),
         resourceId: message.id,
-        details: { threadId },
+        details: { threadId, verifiedLearner: Boolean(forLearnerId) },
       });
       return reply.code(201).send({
         message: {

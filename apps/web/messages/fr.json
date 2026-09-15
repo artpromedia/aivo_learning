@@ -6792,7 +6792,8 @@
         "updated": "Mis à jour {when}",
         "open": "Ouvrir",
         "message": "Message de {name}",
-        "reply": "Répondre"
+        "reply": "Répondre",
+        "sourcesUnavailable": "Certaines sources de tâches sont indisponibles — cette liste peut être incomplète."
       },
       "attention": {
         "title": "Apprenants à suivre de près",
@@ -6809,7 +6810,18 @@
         "students": "{count, plural, one {# élève} other {# élèves}} dans votre liste"
       },
       "createAssignment": "Créer un devoir",
-      "syllabusMatched": "Programme associé : {list}"
+      "syllabusMatched": "Programme associé : {list}",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} à corriger",
+        "accessRevoked": "{learner} · votre accès a été révoqué",
+        "accessSuspended": "{learner} · votre accès est suspendu",
+        "sessionWithinHour": "{learner} · la séance commence bientôt",
+        "sessionNoteDue": "{learner} · note de séance non déposée",
+        "goalMeasurementStale": "{learner} · {goal} à mesurer de nouveau",
+        "goalBelowFloor": "{learner} · {goal} est sous l’objectif",
+        "sharedAssignmentToday": "{learner} · {subject} partagé aujourd’hui",
+        "upcomingSession": "{learner} · séance à venir"
+      }
     },
     "iep": {
       "accom": {
@@ -20125,6 +20137,27 @@
         "notifications": "Notifications",
         "access": "Vos accès",
         "adaptive": "Apprentissage adaptatif"
+      },
+      "cheerSentTo": "Envoyé à {thread}",
+      "cheerSendingTo": "Sera envoyé à {thread}",
+      "cheerChooseThread": "Choisissez la conversation destinataire.",
+      "cheerChooseThreadLabel": "Envoyer à",
+      "cheerChoosePlaceholder": "Choisissez une conversation…",
+      "cheerLearnerMismatch": "Cette conversation ne concerne pas cet apprenant. Rien n’a été envoyé.",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} à corriger",
+        "accessRevoked": "{learner} · votre accès a été révoqué",
+        "accessSuspended": "{learner} · votre accès est suspendu",
+        "sessionWithinHour": "{learner} · la séance commence bientôt",
+        "sessionNoteDue": "{learner} · note de séance non déposée",
+        "goalMeasurementStale": "{learner} · {goal} à mesurer de nouveau",
+        "goalBelowFloor": "{learner} · {goal} est sous l’objectif",
+        "sharedAssignmentToday": "{learner} · {subject} partagé aujourd’hui",
+        "upcomingSession": "{learner} · séance à venir"
+      },
+      "inbox": {
+        "sourcesUnavailable": "Certaines sources de tâches sont indisponibles — cette liste peut être incomplète.",
+        "open": "Ouvrir"
       }
     },
     "learnersPicker": {
@@ -22134,7 +22167,8 @@
         "logNotes": "Consigner les notes",
         "message": "Message de {name}",
         "reply": "Répondre",
-        "sourcesUnavailable": "Certaines de vos tâches n’ont pas pu être chargées pour le moment."
+        "sourcesUnavailable": "Certaines de vos tâches n’ont pas pu être chargées pour le moment.",
+        "open": "Ouvrir"
       },
       "schedule": {
         "title": "Séances du jour ({count})",
@@ -22154,6 +22188,17 @@
         "sessionsToday": "{count, plural, one {# séance aujourd’hui} other {# séances aujourd’hui}}",
         "notesDue": "{count, plural, one {# note à rendre} other {# notes à rendre}}",
         "openNotes": "Ouvrir les notes"
+      },
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} à corriger",
+        "accessRevoked": "{learner} · votre accès a été révoqué",
+        "accessSuspended": "{learner} · votre accès est suspendu",
+        "sessionWithinHour": "{learner} · la séance commence bientôt",
+        "sessionNoteDue": "{learner} · note de séance non déposée",
+        "goalMeasurementStale": "{learner} · {goal} à mesurer de nouveau",
+        "goalBelowFloor": "{learner} · {goal} est sous l’objectif",
+        "sharedAssignmentToday": "{learner} · {subject} partagé aujourd’hui",
+        "upcomingSession": "{learner} · séance à venir"
       }
     },
     "mixedBody": "Certains clients sont financés par la circonscription, d'autres sont privés (invités par un parent). La facturation ne s'affiche que pour les clients privés.",

@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { Conversation, RosterStudent } from "@mobile/shared";
 import { useApp, useSessionTenantId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
+import { countOfKind, hasKind, unreadableFeed } from "@aivo/role-tasks";
 import { DataState } from "@mobile/components/StateKit";
 import { RosterList } from "@mobile/components/RoleBits";
 import { useTranslations } from "@mobile/i18n";
@@ -43,6 +44,15 @@ export function TherapistHome() {
   // ladder (web TherapistHomeV2 performs the same reads).
   const notesDue = useData<{ count: number }>(() => api.getTherapistNotesDueCount(), [], { count: 0 });
   const convos = useData<Conversation[]>(() => api.listConversations(), [], []);
+  /**
+   * GL-F08: the real task feed. Four of this home's rungs used to receive
+   * hardcoded `false` because nothing produced the tasks behind them.
+   */
+  const tasks = useData<api.RoleTaskFeed>(
+    () => api.getRoleTasks("therapist"),
+    [],
+    unreadableFeed("therapist", "not loaded yet"),
+  );
   // The Clients tab shows the caseload roster — the roster itself lives
   // there, not on the home.
   const rosterView = screen === "students" || screen === "clients";
@@ -90,15 +100,21 @@ export function TherapistHome() {
     const notesCountKnown = notesDue.status === "success" && !!notesDue.data;
     const notesDueCount = notesCountKnown ? notesDue.data!.count : 0;
 
+    const feed = tasks.data ?? null;
     const primaryKind = resolveTherapistPrimary({
-      accessException: false, // G3g: no access-exception feed read exists.
-      // G5d: mobile today rows carry only human time labels, no ISO
-      // timestamps — "within 60 minutes" cannot be computed, so this rung is
-      // honestly false (never todayList.length > 0).
-      sessionWithinHour: false,
-      notesDueCount,
-      goalAtReviewThreshold: false, // G3e: no goal review-window read exists.
-      iepInputRequested: false, // G2c: no IEP-contribution task read exists.
+      /**
+       * GL-F08: real facts from GET /api/family/tasks. All four of these were
+       * hardcoded `false`, so those rungs could never be reached. They stay
+       * UNDEFINED when a kind cannot be read, which leaves the rung
+       * unreached without claiming there is nothing to do —
+       * iepInputRequested has no producer anywhere in the platform and the
+       * feed says so explicitly.
+       */
+      accessException: feed ? hasKind(feed, "access_exception") : undefined,
+      sessionWithinHour: feed ? hasKind(feed, "session_within_hour") : undefined,
+      notesDueCount: notesDueCount ?? (feed ? countOfKind(feed, "session_note_due") : undefined),
+      goalAtReviewThreshold: feed ? hasKind(feed, "goal_review_due") : undefined,
+      iepInputRequested: feed ? hasKind(feed, "iep_input_requested") : undefined,
       unreadFamilyMessages: unread.length > 0,
     });
 

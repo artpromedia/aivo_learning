@@ -6792,7 +6792,8 @@
         "updated": "Actualizado {when}",
         "open": "Abrir",
         "message": "Mensaje de {name}",
-        "reply": "Responder"
+        "reply": "Responder",
+        "sourcesUnavailable": "Algunas fuentes de tareas no están disponibles: esta lista puede estar incompleta."
       },
       "attention": {
         "title": "Estudiantes a los que dar seguimiento",
@@ -6809,7 +6810,18 @@
         "students": "{count, plural, one {# estudiante} other {# estudiantes}} en tu lista de clase"
       },
       "createAssignment": "Crear una tarea",
-      "syllabusMatched": "Plan de estudios vinculado: {list}"
+      "syllabusMatched": "Plan de estudios vinculado: {list}",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} necesita calificación",
+        "accessRevoked": "{learner} · se revocó su acceso",
+        "accessSuspended": "{learner} · su acceso está suspendido",
+        "sessionWithinHour": "{learner} · la sesión comienza pronto",
+        "sessionNoteDue": "{learner} · nota de sesión sin registrar",
+        "goalMeasurementStale": "{learner} · {goal} necesita nueva medición",
+        "goalBelowFloor": "{learner} · {goal} está por debajo del objetivo",
+        "sharedAssignmentToday": "{learner} · {subject} compartido hoy",
+        "upcomingSession": "{learner} · sesión próxima"
+      }
     },
     "iep": {
       "accom": {
@@ -20125,6 +20137,27 @@
         "notifications": "Notificaciones",
         "access": "Tu acceso",
         "adaptive": "Aprendizaje adaptativo"
+      },
+      "cheerSentTo": "Enviado a {thread}",
+      "cheerSendingTo": "Se enviará a {thread}",
+      "cheerChooseThread": "Elija a qué conversación enviarlo.",
+      "cheerChooseThreadLabel": "Enviar a",
+      "cheerChoosePlaceholder": "Elija una conversación…",
+      "cheerLearnerMismatch": "Esa conversación no es sobre este alumno. No se envió nada.",
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} necesita calificación",
+        "accessRevoked": "{learner} · se revocó su acceso",
+        "accessSuspended": "{learner} · su acceso está suspendido",
+        "sessionWithinHour": "{learner} · la sesión comienza pronto",
+        "sessionNoteDue": "{learner} · nota de sesión sin registrar",
+        "goalMeasurementStale": "{learner} · {goal} necesita nueva medición",
+        "goalBelowFloor": "{learner} · {goal} está por debajo del objetivo",
+        "sharedAssignmentToday": "{learner} · {subject} compartido hoy",
+        "upcomingSession": "{learner} · sesión próxima"
+      },
+      "inbox": {
+        "sourcesUnavailable": "Algunas fuentes de tareas no están disponibles: esta lista puede estar incompleta.",
+        "open": "Abrir"
       }
     },
     "learnersPicker": {
@@ -22134,7 +22167,8 @@
         "logNotes": "Registrar notas",
         "message": "Mensaje de {name}",
         "reply": "Responder",
-        "sourcesUnavailable": "No se pudieron cargar algunas de tus tareas en este momento."
+        "sourcesUnavailable": "No se pudieron cargar algunas de tus tareas en este momento.",
+        "open": "Abrir"
       },
       "schedule": {
         "title": "Sesiones de hoy ({count})",
@@ -22154,6 +22188,17 @@
         "sessionsToday": "{count, plural, one {# sesión hoy} other {# sesiones hoy}}",
         "notesDue": "{count, plural, one {# nota pendiente} other {# notas pendientes}}",
         "openNotes": "Abrir notas"
+      },
+      "tasks": {
+        "gradingDue": "{learner} · {quiz} necesita calificación",
+        "accessRevoked": "{learner} · se revocó su acceso",
+        "accessSuspended": "{learner} · su acceso está suspendido",
+        "sessionWithinHour": "{learner} · la sesión comienza pronto",
+        "sessionNoteDue": "{learner} · nota de sesión sin registrar",
+        "goalMeasurementStale": "{learner} · {goal} necesita nueva medición",
+        "goalBelowFloor": "{learner} · {goal} está por debajo del objetivo",
+        "sharedAssignmentToday": "{learner} · {subject} compartido hoy",
+        "upcomingSession": "{learner} · sesión próxima"
       }
     },
     "mixedBody": "Algunos clientes están financiados por el distrito, otros son privados (invitados por el padre o madre). La facturación solo se muestra para los clientes privados.",

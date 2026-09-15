@@ -66,6 +66,10 @@ import type {
   LearnerFocusSessionWire,
 } from "./wire/focus";
 import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
+import {
+  unreadableFeed as unreadableRoleTaskFeed,
+  type RoleTaskFeed as RoleTaskFeedWire,
+} from "@aivo/role-tasks";
 import type { HomeworkItemEvent, HomeworkItemProgress } from "@aivo/lesson-shell";
 import type { LessonCompletionObservation } from "@aivo/aivo-intelligence-contracts";
 import { buildCompletionRequestBody, type CompletionStats } from "@/lib/tutor-stage/completionObservation";
@@ -1082,14 +1086,37 @@ export const reinstateBaselineRequirement = (learnerId: ID, requirementId: ID, r
   );
 
 // ---------- messaging ---------- (flipped → comms-svc)
-export const listConversations = () =>
-  viaService<ThreadsWire, Conversation[]>("comms", "/api/comms/threads", adaptConversations, () => resolve<Conversation[]>([], []));
+/**
+ * The caller's threads. Pass `learnerId` to get only the threads about ONE
+ * learner — the filter is applied SERVER-side (GL-F07), so the answer cannot
+ * depend on client ordering the way `threads[0]` did.
+ */
+export const listConversations = (learnerId?: ID) =>
+  viaService<ThreadsWire, Conversation[]>(
+    "comms",
+    learnerId
+      ? `/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}`
+      : "/api/comms/threads",
+    adaptConversations,
+    () => resolve<Conversation[]>([], []),
+  );
 export const listMessages = (cid: ID) =>
   viaService<MessagesWire, Message[]>("comms", `/api/comms/threads/${encodeURIComponent(cid)}/messages`, adaptMessages, () => resolve<Message[]>([], []));
-// Flipped → comms-svc POST (real message persisted + returned).
-export const sendMessage = (cid: ID, body: string) =>
+/**
+ * Send a message into a thread (comms-svc POST — real message persisted and
+ * returned).
+ *
+ * `forLearnerId` is the INTENT: when a message was composed about a
+ * particular learner, pass it and the service verifies the thread is about
+ * that learner, refusing with 409 `learner_mismatch` otherwise (GL-F07).
+ * Membership authorization alone never established "this is the thread you
+ * meant" — a caregiver is a legitimate member of all their learners' threads.
+ */
+export const sendMessage = (cid: ID, body: string, forLearnerId?: ID) =>
   viaServiceWrite<{ message: { id: string; senderUserId: string; body: string; createdAt: string } }, Message>(
-    "comms", `/api/comms/threads/${encodeURIComponent(cid)}/messages`, { method: "POST", body: { body } },
+    "comms",
+    `/api/comms/threads/${encodeURIComponent(cid)}/messages`,
+    { method: "POST", body: forLearnerId ? { body, forLearnerId } : { body } },
     (w) => ({ id: w.message.id, conversationId: cid, authorId: w.message.senderUserId, mine: true, body: w.message.body, sentAt: w.message.createdAt, readReceipt: false }),
     // A locally-invented bubble looks delivered to the parent/teacher but no one ever receives it.
     () => unavailable<Message>("COMMS_SERVICE_UNCONFIGURED", "Messaging is unavailable right now.", "AIVO-COMMS-503"));
@@ -2512,6 +2539,36 @@ export const listTherapySessions = (_tid?: ID) =>
   viaService<Session[], Session[]>("family", "/api/family/therapist/sessions", (w) => w, () => resolve<Session[]>([], []));
 export const listTherapistReports = (_tid?: ID) =>
   viaService<Report[], Report[]>("family", "/api/family/therapist/reports", (w) => w, () => resolve<Report[]>([], []));
+// ── Role task feed (GL-F08) ─────────────────────────────────────────────────
+// The teacher, therapist and caregiver home resolvers used to receive FIXED
+// false/zero inputs because nothing produced the tasks behind them, so those
+// rungs were unreachable AND a home that could not read its tasks looked
+// identical to one with no tasks. This feed carries the real tasks plus a
+// per-kind `coverage` verdict, so "no work" and "could not tell" are
+// distinguishable. See @aivo/role-tasks for the contract.
+export type {
+  RoleTask,
+  RoleTaskAction,
+  RoleTaskCoverage,
+  RoleTaskFeed,
+  RoleTaskKind,
+  RoleTaskRole,
+} from "@aivo/role-tasks";
+
+export const getRoleTasks = (role: "teacher" | "therapist" | "caregiver") =>
+  viaService<RoleTaskFeedWire, RoleTaskFeedWire>(
+    "family",
+    `/api/family/tasks?role=${encodeURIComponent(role)}`,
+    (w) => w,
+    // A degraded read resolves to a feed whose every kind is UNAVAILABLE —
+    // never an empty `available` feed, which would render "all caught up"
+    // over a failure.
+    () => {
+      const degraded = unreadableRoleTaskFeed(role, "the task feed could not be read");
+      return resolve<RoleTaskFeedWire>(degraded, degraded);
+    },
+  );
+
 // ── Canonical therapy session notes (GL-F06) ────────────────────────────────
 // ONE write path, replacing four: the web Notes page posted a COLLABORATION
 // INSIGHT, mobile posted a CAREGIVER OBSERVATION, and a fourth route wrote to
