@@ -17857,7 +17857,13 @@
         "tabHomework": "الواجبات",
         "tabGradebook": "سجل الدرجات",
         "editProfile": "تعديل الملف الشخصي",
-        "pinWrong": "همم، هذا غير صحيح. حاول مرة أخرى أو اطلب مساعدة شخص بالغ."
+        "pinWrong": "همم، هذا غير صحيح. حاول مرة أخرى أو اطلب مساعدة شخص بالغ.",
+        "progressNotMeasured": "لم يُقَس التقدّم بعد",
+        "progressRecordedNotQuantified": "المُسجَّل: {recorded}",
+        "progressStale": "آخر قياس قبل أكثر من {days} يومًا — تحتاج إلى مراجعة",
+        "sessionsNoReview": "{done} من {total} جلسات · لا يوجد تاريخ مراجعة مُسجَّل",
+        "sessionsNoTotal": "{done} جلسات مُنجَزة · المراجعة التالية {review}",
+        "sessionsNoTotalNoReview": "{done} جلسات مُنجَزة · لا يوجد تاريخ مراجعة مُسجَّل"
       },
       "brainCloneWatch": {
         "confHigh": "ثقة عالية",

@@ -17857,7 +17857,13 @@
         "tabHomework": "宿題",
         "tabGradebook": "成績表",
         "editProfile": "プロフィールを編集",
-        "pinWrong": "うーん、ちがうみたい。もう一度ためすか、大人に聞いてね。"
+        "pinWrong": "うーん、ちがうみたい。もう一度ためすか、大人に聞いてね。",
+        "progressNotMeasured": "進捗はまだ測定されていません",
+        "progressRecordedNotQuantified": "記録: {recorded}",
+        "progressStale": "最終測定から {days} 日以上経過 — 見直しが必要です",
+        "sessionsNoReview": "{total} セッション中 {done} · レビュー日は未記録",
+        "sessionsNoTotal": "{done} セッション実施 · 次回レビュー {review}",
+        "sessionsNoTotalNoReview": "{done} セッション実施 · レビュー日は未記録"
       },
       "brainCloneWatch": {
         "confHigh": "高い信頼度",

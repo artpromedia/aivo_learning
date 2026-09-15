@@ -17857,7 +17857,13 @@
         "tabHomework": "作业",
         "tabGradebook": "成绩册",
         "editProfile": "编辑资料",
-        "pinWrong": "嗯，不对哦。再试一次或找大人帮忙。"
+        "pinWrong": "嗯，不对哦。再试一次或找大人帮忙。",
+        "progressNotMeasured": "尚未测量进度",
+        "progressRecordedNotQuantified": "已记录：{recorded}",
+        "progressStale": "上次测量距今超过 {days} 天，需要复核",
+        "sessionsNoReview": "{total} 次会话中的 {done} 次 · 未记录复查日期",
+        "sessionsNoTotal": "已进行 {done} 次会话 · 下次复查 {review}",
+        "sessionsNoTotalNoReview": "已进行 {done} 次会话 · 未记录复查日期"
       },
       "brainCloneWatch": {
         "confHigh": "高置信度",

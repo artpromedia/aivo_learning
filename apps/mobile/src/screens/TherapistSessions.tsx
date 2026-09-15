@@ -141,7 +141,7 @@ export function TherapistSessions() {
                   {openId === e.id && (
                     <View style={s.notes}>
                       <Text style={s.notesHead}>{t("notesHead")}</Text>
-                      <DataState<api.TherapySessionNote[]>
+                      <DataState<api.SessionNote[]>
                         r={notes}
                         // A session with no history but a just-saved note is
                         // NOT empty — the merged view below must render.

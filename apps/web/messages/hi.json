@@ -17857,7 +17857,13 @@
         "tabHomework": "होमवर्क",
         "tabGradebook": "ग्रेडबुक",
         "editProfile": "प्रोफ़ाइल संपादित करें",
-        "pinWrong": "हम्म, यह सही नहीं है। फिर से कोशिश करें या किसी बड़े से पूछें।"
+        "pinWrong": "हम्म, यह सही नहीं है। फिर से कोशिश करें या किसी बड़े से पूछें।",
+        "progressNotMeasured": "प्रगति अभी मापी नहीं गई",
+        "progressRecordedNotQuantified": "दर्ज: {recorded}",
+        "progressStale": "अंतिम माप {days} दिन से अधिक पुराना — समीक्षा आवश्यक",
+        "sessionsNoReview": "{total} में से {done} सत्र · कोई समीक्षा तिथि दर्ज नहीं",
+        "sessionsNoTotal": "{done} सत्र किए गए · अगली समीक्षा {review}",
+        "sessionsNoTotalNoReview": "{done} सत्र किए गए · कोई समीक्षा तिथि दर्ज नहीं"
       },
       "brainCloneWatch": {
         "confHigh": "उच्च विश्वास",

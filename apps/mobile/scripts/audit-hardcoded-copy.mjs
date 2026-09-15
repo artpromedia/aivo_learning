@@ -178,10 +178,14 @@ function readTextChildren(source, from) {
  * the check drowns in status strings and keys and stops being read.
  */
 function literalsIn(expression) {
-  // Remove calls innermost-first until stable: `t("k", { n: t("d") })` has
-  // nested parentheses, and a single non-nested pass leaves the outer call's
-  // message KEY looking like rendered copy.
-  let stripped = expression;
+  // A JSX comment renders NOTHING, so quoted text inside one is never copy.
+  // `{/* … */}` reaches here as a hole like any other expression, so the
+  // remediation comments that name the string a screen USED to render
+  // ("Emerging · 0 skills") were reported as that very string still being
+  // shipped — the check accusing the fix of the defect. Comments are stripped
+  // first, not the whole hole, so `{/* note */ done ? "A" : "B"}` still
+  // reports A and B. (Same intent as the commented-out-prop skip below.)
+  let stripped = expression.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
   for (let pass = 0; pass < 8; pass++) {
     const next = stripped.replace(/\b[A-Za-z_$][\w$.]*\s*\([^()]*\)/g, " ");
     if (next === stripped) break;

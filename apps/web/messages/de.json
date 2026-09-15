@@ -17857,7 +17857,13 @@
         "tabHomework": "Hausaufgaben",
         "tabGradebook": "Notenbuch",
         "editProfile": "Profil bearbeiten",
-        "pinWrong": "Hmm, das stimmt nicht. Versuch es noch mal oder frag einen Erwachsenen."
+        "pinWrong": "Hmm, das stimmt nicht. Versuch es noch mal oder frag einen Erwachsenen.",
+        "progressNotMeasured": "Fortschritt noch nicht gemessen",
+        "progressRecordedNotQuantified": "Erfasst: {recorded}",
+        "progressStale": "Letzte Messung vor über {days} Tagen – Überprüfung fällig",
+        "sessionsNoReview": "{done} von {total} Sitzungen · kein Überprüfungstermin erfasst",
+        "sessionsNoTotal": "{done} Sitzungen bearbeitet · nächste Überprüfung {review}",
+        "sessionsNoTotalNoReview": "{done} Sitzungen bearbeitet · kein Überprüfungstermin erfasst"
       },
       "brainCloneWatch": {
         "confHigh": "Hohe Zuverlässigkeit",

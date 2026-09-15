@@ -17857,7 +17857,13 @@
         "tabHomework": "Devoirs",
         "tabGradebook": "Carnet de notes",
         "editProfile": "Modifier le profil",
-        "pinWrong": "Hmm, ce n'est pas ça. Réessaie ou demande à un adulte."
+        "pinWrong": "Hmm, ce n'est pas ça. Réessaie ou demande à un adulte.",
+        "progressNotMeasured": "Progression pas encore mesurée",
+        "progressRecordedNotQuantified": "Noté : {recorded}",
+        "progressStale": "Dernière mesure il y a plus de {days} jours — à revoir",
+        "sessionsNoReview": "{done} sur {total} séances · aucune date de revue enregistrée",
+        "sessionsNoTotal": "{done} séances travaillées · prochaine revue {review}",
+        "sessionsNoTotalNoReview": "{done} séances travaillées · aucune date de revue enregistrée"
       },
       "brainCloneWatch": {
         "confHigh": "Confiance élevée",

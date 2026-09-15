@@ -60,6 +60,18 @@ module.exports = function babelConfig(api) {
             // no policy, no auth, no server access, so it carries no runtime
             // weight into the RN bundle.
             "@aivo/adaptive-states": "../../packages/adaptive-states/src/index",
+            // Role task feed vocabulary + readers (GL-F08). TeacherHome and
+            // the other role homes read the REAL feed through this package,
+            // so it enters the RN bundle and gets the same source alias as
+            // every @aivo/* above. It was the one such import WITHOUT an
+            // entry here: it had only a tsconfig `paths` entry, which teaches
+            // `tsc` and nothing else, and reached the bundle by resolving
+            // through apps/web/node_modules — a package apps/mobile does not
+            // declare. Measured, not assumed: the Metro export and the jest
+            // suite both succeed without this line today, so it is the stated
+            // convention above being applied, not a repair. Zero imports of
+            // its own (pure types + pure functions), so no runtime weight.
+            "@aivo/role-tasks": "../../packages/role-tasks/src/index",
             // Learner presentation resolution (safe_unknown, the support floor,
             // the representation record). Two entries for the same pure file:
             // the explicit file specifier first, so module-resolver matches it
