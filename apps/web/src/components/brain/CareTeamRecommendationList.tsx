@@ -71,8 +71,9 @@ export function CareTeamRecommendationList({
   const { toast } = useToast();
 
   const recs = useResult<ProfileRecommendation[]>(
-    () => (learnerId ? listPendingProfileRecommendations(learnerId) : new Promise<never>(() => {})),
+    () => listPendingProfileRecommendations(learnerId),
     [learnerId],
+    { enabled: Boolean(learnerId), identity: learnerId },
   );
 
   const [receipts, setReceipts] = React.useState<Record<string, ReceiptState>>({});

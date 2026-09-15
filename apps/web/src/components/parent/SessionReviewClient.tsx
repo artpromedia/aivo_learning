@@ -64,8 +64,9 @@ export function SessionReviewClient({
   const tc = useTranslations("common");
 
   const row = useResult(
-    () => (sessionId ? getLessonShellSummary(sessionId) : new Promise<never>(() => {})),
+    () => getLessonShellSummary(sessionId),
     [sessionId],
+    { enabled: Boolean(sessionId), identity: sessionId },
   );
 
   const back = (

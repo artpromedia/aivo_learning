@@ -168,12 +168,14 @@ export function AdaptationExplainabilityCard({ learnerId }: { learnerId: string 
 
   // Stay pending until the learner id resolves — never emit /learners//… .
   const events = useResult<AdaptationExplainabilityEvent[]>(
-    () => (learnerId ? listAdaptationExplainability(learnerId) : new Promise<never>(() => {})),
+    () => listAdaptationExplainability(learnerId),
     [learnerId],
+    { enabled: Boolean(learnerId), identity: learnerId },
   );
   const progress = useResult<ProgressToGradeLevel | null>(
-    () => (learnerId ? getProgressToGradeLevel(learnerId) : new Promise<never>(() => {})),
+    () => getProgressToGradeLevel(learnerId),
     [learnerId],
+    { enabled: Boolean(learnerId), identity: learnerId },
   );
 
   // The latest session with a decision gets the contract-shaped receipt.

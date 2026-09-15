@@ -146,12 +146,17 @@ export function useActiveLearnerResult<T>(
   const { status, activeLearner } = useParentLearners();
   const id = activeLearner?.id ?? "";
   return useResult<T>(
-    () => {
-      if (id) return fetcher(id);
-      if (status === "loading") return new Promise<never>(() => {});
-      return Promise.resolve({ status: "success" as const, data: empty });
-    },
+    () => (id ? fetcher(id) : Promise.resolve({ status: "success" as const, data: empty })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [id, status, ...deps],
+    {
+      // GL-F10: while the scope is still resolving there is nothing to fetch,
+      // so no request is issued and the hook reports loading — rather than
+      // handing it a promise that never settles. Once the scope SETTLES with
+      // no learner the fetcher runs and resolves empty, so each view shows
+      // its real empty state instead of an endless spinner.
+      enabled: Boolean(id) || status !== "loading",
+      identity: id,
+    },
   );
 }

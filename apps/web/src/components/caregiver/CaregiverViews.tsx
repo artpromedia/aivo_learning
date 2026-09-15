@@ -72,11 +72,14 @@ function useActiveLearnerResult<T>(
   // empty id would 404 at family-svc, e.g. `/api/family/learners//mastery`).
   // Once the scope settles with no learner, resolve empty so each view's real
   // empty state renders instead of a spinner that never ends.
-  return useResult(() => {
-    if (id) return fn(id) as any;
-    if (status === "loading") return new Promise<never>(() => {});
-    return Promise.resolve({ status: "success" as const, data: undefined });
-  }, [id, status]);
+  return useResult(
+    () => (id ? (fn(id) as any) : Promise.resolve({ status: "success" as const, data: undefined })),
+    [id, status],
+    // GL-F10: no request while the scope resolves (nothing to fetch yet), and
+    // the learner is the request's identity, so a caregiver switching between
+    // learners can never be shown the previous learner's data.
+    { enabled: Boolean(id) || status !== "loading", identity: id },
+  );
 }
 
 /** Real learner/inviter labels for page subtitles — never canned English,

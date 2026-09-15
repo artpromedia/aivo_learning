@@ -1173,8 +1173,9 @@ function TeamTab({ learnerId, name }: { learnerId: string; name: string }) {
   // Stay in "loading" until the parent's active learner resolves — otherwise the URL collapses
   // to `/api/family/collaboration//members` and family-svc 404s.
   const team = useResult(
-    () => (learnerId ? api.listTeamMembers(learnerId) : new Promise<never>(() => {})),
+    () => api.listTeamMembers(learnerId),
     [learnerId],
+    { enabled: Boolean(learnerId), identity: learnerId },
   );
   const STATUS: Record<string, string> = {
     contributed: "bg-emerald-50 text-emerald-600",

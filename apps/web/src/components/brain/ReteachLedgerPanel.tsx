@@ -61,8 +61,9 @@ export function flattenReteachRows(
 export function ReteachLedgerPanel({ learnerId }: { learnerId: string }) {
   const t = useTranslations("brain.teacher.reteach");
   const ledger = useResult(
-    () => (learnerId ? listLessonShellLedger(learnerId) : new Promise<never>(() => {})),
+    () => listLessonShellLedger(learnerId),
     [learnerId],
+    { enabled: Boolean(learnerId), identity: learnerId },
   );
 
   // Quiet surface: the page has its own primary content, and an empty or

@@ -57,8 +57,9 @@ export function TutorMemoriesClient({ learnerId }: { learnerId: string }) {
   const tc = useTranslations("common");
 
   const memories = useResult<{ memories: TutorMemory[] }>(
-    () => (learnerId ? listTutorMemories(learnerId) : new Promise<never>(() => {})),
+    () => listTutorMemories(learnerId),
     [learnerId],
+    { enabled: Boolean(learnerId), identity: learnerId },
   );
 
   const [removed, setRemoved] = React.useState<Set<string>>(new Set());
