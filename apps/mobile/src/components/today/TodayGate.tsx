@@ -1,10 +1,12 @@
 import * as React from "react";
 import { View } from "react-native";
 import type { SourceEnvelope, TodayPlanVM } from "@aivo/adaptive-states";
+import { isLearnerPresentationProfile } from "@aivo/learner-ui/presentation";
 import { fetchTodayPlan } from "@/lib/api/adaptive-plan";
 import { Skeleton } from "@mobile/components/StateKit";
 import { LearnerHome } from "@mobile/screens/LearnerHome";
 import { isPlanServable } from "@mobile/lib/todayPlan";
+import { useLearnerProfile } from "@mobile/learnerProfile";
 import { TodayScreen } from "./TodayScreen";
 
 /**
@@ -23,15 +25,56 @@ import { TodayScreen } from "./TodayScreen";
  * learner home is NOT replaced (it is the real W1 LearnerHome — support-level
  * presentation, pre-symbolic composition, AAC strip), so Today layers on top
  * and the existing home stays the fallback composition.
+ *
+ * GL-F11 (design pack D02), matching the web gate: this consulted NOTHING
+ * about the learner's support presentation, so every learner with a servable
+ * plan got the same text-forward card list — and the cards inside it used a
+ * fixed TARGET.min rather than the learner's own hit target, even though
+ * tierTheme.ts has carried the 48→96px table all along. A pre-symbolic
+ * learner now gets LearnerHome (one picture-first cause-and-effect action),
+ * and so does a learner whose mode is not yet known: a read that has not
+ * landed is not evidence that a learner needs less support.
+ *
+ * GL-F10: the plan read had no cancellation and no rejection path. Two
+ * overlapping loads raced with the slower winning, and a throw left
+ * `envelope` null forever — a permanent skeleton with no error and no retry.
  */
 export function TodayGate({ tablet }: { tablet?: boolean }) {
   const [envelope, setEnvelope] = React.useState<SourceEnvelope<TodayPlanVM> | null>(null);
+  const { presentationMode, a11y } = useLearnerProfile();
+  const generation = React.useRef(0);
 
   const load = React.useCallback(() => {
+    const mine = ++generation.current;
     setEnvelope(null);
-    void fetchTodayPlan().then(setEnvelope);
+    void fetchTodayPlan().then(
+      (next) => {
+        // A response for a superseded generation belongs to a request nobody
+        // is looking at any more.
+        if (generation.current === mine) setEnvelope(next);
+      },
+      () => {
+        if (generation.current !== mine) return;
+        // Degraded with a reason fails isPlanServable below and falls back to
+        // the real-state home, rather than stranding the learner on a
+        // skeleton for a plan we could not read.
+        setEnvelope({ state: "degraded", data: null, reason: "client-exception" });
+      },
+    );
   }, []);
-  React.useEffect(load, [load]);
+  React.useEffect(() => {
+    load();
+    return () => {
+      generation.current += 1;
+    };
+  }, [load]);
+
+  // Composition first: a learner who is not shown the card list never needs
+  // the plan read to finish before their home renders.
+  const modeKnown = isLearnerPresentationProfile(presentationMode);
+  if (!modeKnown || presentationMode === "pre_symbolic") {
+    return <LearnerHome tablet={tablet} />;
+  }
 
   if (!envelope) {
     return (
@@ -45,5 +88,13 @@ export function TodayGate({ tablet }: { tablet?: boolean }) {
     return <LearnerHome tablet={tablet} />;
   }
 
-  return <TodayScreen envelope={{ ...envelope, data: envelope.data! }} reload={load} />;
+  return (
+    <TodayScreen
+      envelope={{ ...envelope, data: envelope.data! }}
+      reload={load}
+      // The learner's REAL density, from the same tierTheme table the rest of
+      // the app uses — not a fixed target constant.
+      density={{ hitTarget: a11y.hitTarget, motionBudget: a11y.motionBudget }}
+    />
+  );
 }

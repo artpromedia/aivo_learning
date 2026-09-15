@@ -3550,7 +3550,11 @@
       "retry": "Erneut versuchen",
       "partialBanner": "Einige Belege werden noch synchronisiert. Karten zeigen den aktuellsten Stand, den AIVO bestätigen kann — nichts wird als 0 % angezeigt.",
       "degradedBanner": "AIVO nutzt gerade Ersatzaktivitäten. Pläne bleiben vollständig und werden aktualisiert, sobald der Dienst zurück ist.",
-      "choiceSaved": "Wahl gespeichert — zu heute hinzugefügt"
+      "choiceSaved": "Wahl gespeichert — zu heute hinzugefügt",
+      "metaLineNoMinutes": "{tutor} · {subject}",
+      "metaLineTutorOnly": "{tutor}",
+      "madeForYouNoEstimate": "Heute für dich gemacht",
+      "madeForYouPartial": "Heute für dich gemacht · bisher etwa {minutes} Minuten"
     },
     "whyThis": {
       "title": "Warum das als Nächstes",

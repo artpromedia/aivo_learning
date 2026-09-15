@@ -3550,7 +3550,11 @@
       "retry": "重试",
       "partialBanner": "部分证据仍在同步中。卡片会显示 AIVO 目前能确认的最新状态——绝不会显示为 0%。",
       "degradedBanner": "AIVO 目前正在使用备用活动运行。计划保持完整，服务恢复后会自动更新。",
-      "choiceSaved": "选择已保存——已加入今天的计划"
+      "choiceSaved": "选择已保存——已加入今天的计划",
+      "metaLineNoMinutes": "{tutor} · {subject}",
+      "metaLineTutorOnly": "{tutor}",
+      "madeForYouNoEstimate": "今天为你准备的",
+      "madeForYouPartial": "今天为你准备的 · 目前约 {minutes} 分钟"
     },
     "whyThis": {
       "title": "为什么是这个",

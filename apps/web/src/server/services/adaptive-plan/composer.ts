@@ -453,17 +453,34 @@ function whyReset(): WhyThisVM {
   };
 }
 
-function estMinutesForSession(session: s.WebLessonShellSession): number {
+/**
+ * Minutes remaining in a session, from its REAL step data — or null when
+ * there is none.
+ *
+ * GL-F11: this read `total = shell?.lesson.steps.length ?? 0` and then
+ * clamped with `Math.max(3, ...)`, so a session whose shell could not be
+ * resolved produced a confident "about 3 minutes" out of no step data at
+ * all. An unknown estimate is now null and the card renders no estimate,
+ * rather than an invented one. A session already past its last step is
+ * likewise unknown rather than floored to 3.
+ */
+function estMinutesForSession(session: s.WebLessonShellSession): number | null {
   const shell = shellOf(session);
-  const total = shell?.lesson.steps.length ?? 0;
-  const index = shell?.state.stepIndex ?? 0;
-  return Math.max(3, Math.min(15, total - index));
+  if (!shell) return null;
+  const total = shell.lesson.steps.length;
+  if (total <= 0) return null;
+  const index = shell.state.stepIndex ?? 0;
+  const remaining = total - index;
+  if (remaining <= 0) return null;
+  return Math.min(15, remaining);
 }
 
 export interface ComposedPlan {
   stored: StoredPlanItem[];
   items: TodayPlanItemVM[];
-  estMinutesTotal: number;
+  /** Null when no outstanding item carries an estimate. */
+  estMinutesTotal: number | null;
+  estMinutesKnownOf: { known: number; total: number };
   ageBand: "younger" | "older";
 }
 
@@ -611,10 +628,24 @@ export function composeItems(
     });
   }
 
-  const estMinutesTotal = items
-    .filter((i) => i.itemState !== "completed")
-    .reduce((sum, i) => sum + i.estMinutes, 0);
-  return { stored, items, estMinutesTotal, ageBand };
+  // Sum only the estimates that exist. A plan whose items carry no estimate
+  // reports null rather than "about 0 minutes", and the coverage travels with
+  // it so the greeting can be honest about what the total covers.
+  const outstanding = items.filter((i) => i.itemState !== "completed");
+  const known = outstanding.filter(
+    (i): i is typeof i & { estMinutes: number } =>
+      typeof i.estMinutes === "number" && i.estMinutes > 0,
+  );
+  const estMinutesTotal = known.length > 0
+    ? known.reduce((sum, i) => sum + i.estMinutes, 0)
+    : null;
+  return {
+    stored,
+    items,
+    estMinutesTotal,
+    estMinutesKnownOf: { known: known.length, total: outstanding.length },
+    ageBand,
+  };
 }
 
 export interface TodayPlanRead {
@@ -711,6 +742,9 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
       greetingName,
       ageBand,
       estMinutesTotal: composed.estMinutesTotal,
+      // The coverage travels to the client so the greeting can say whether
+      // the total covers the whole plan.
+      estMinutesKnownOf: composed.estMinutesKnownOf,
       items: composed.items,
       planId: planRow.id,
       asOf: now.toISOString(),

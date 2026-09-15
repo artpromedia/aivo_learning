@@ -25,20 +25,42 @@ const KIND_COLOR: Record<TodayPlanItemVM["kind"], string> = {
   reset: C.pink,
 };
 
+/**
+ * The density floor for a card rendered without a resolved presentation:
+ * 72px targets and no motion, matching SAFE_UNKNOWN_DENSITY. A read that has
+ * not landed is not evidence that a learner needs less support.
+ */
+const SAFE_CARD_DENSITY = { hitTarget: 72, motionBudget: 0 };
+
 export interface TodayPlanCardProps {
   item: TodayPlanItemVM;
   onStart: (item: TodayPlanItemVM) => void;
   onWhyThis: (item: TodayPlanItemVM) => void;
+  /** The learner's hit target and motion budget (tierTheme a11y). */
+  density?: { hitTarget: number; motionBudget: number };
 }
 
-export function TodayPlanCard({ item, onStart, onWhyThis }: TodayPlanCardProps) {
+export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCardProps) {
+  const d = density ?? SAFE_CARD_DENSITY;
+  // The floor may RAISE a target, never lower one below the theme minimum.
+  const target = Math.max(d.hitTarget, TARGET.min);
   const t = useTranslations("learner.today");
   const completed = item.itemState === "completed";
   const unavailable = item.itemState === "unavailable";
   const title = item.title ?? (item.titleKey ? t("titles." + item.titleKey, item.titleParams ?? {}) : "");
-  const meta = item.tutor.subjectLabel
-    ? t("metaLine", { tutor: item.tutor.name, subject: item.tutor.subjectLabel, minutes: item.estMinutes })
-    : t("metaLineNoSubject", { tutor: item.tutor.name, minutes: item.estMinutes });
+  // GL-F11 / D02: "unknown estimate/progress render nothing — never 0". The
+  // session estimator used to clamp an ABSENT lesson shell up to a 3-minute
+  // floor, so a plan item with no step data showed an invented duration; with
+  // the estimate now nullable, interpolating it directly would print "null".
+  const minutes = typeof item.estMinutes === "number" && item.estMinutes > 0 ? item.estMinutes : null;
+  const meta =
+    minutes === null
+      ? item.tutor.subjectLabel
+        ? t("metaLineNoMinutes", { tutor: item.tutor.name, subject: item.tutor.subjectLabel })
+        : t("metaLineTutorOnly", { tutor: item.tutor.name })
+      : item.tutor.subjectLabel
+        ? t("metaLine", { tutor: item.tutor.name, subject: item.tutor.subjectLabel, minutes })
+        : t("metaLineNoSubject", { tutor: item.tutor.name, minutes });
   const statusKey = planStatusKey(item);
   const ctaKey = planCtaKey(item);
   const primaryCta = !completed && item.kind !== "choice";
@@ -70,7 +92,8 @@ export function TodayPlanCard({ item, onStart, onWhyThis }: TodayPlanCardProps) 
           onPress={() => onWhyThis(item)}
           accessibilityRole="button"
           accessibilityLabel={t("whyThis")}
-          style={s.whyBtn}
+          // The learner's own target, not a fixed constant (GL-F11).
+          style={[s.whyBtn, { width: target, height: target, borderRadius: target / 2 }]}
         >
           <Text style={s.whyBtnText}>?</Text>
         </Pressable>
@@ -80,9 +103,16 @@ export function TodayPlanCard({ item, onStart, onWhyThis }: TodayPlanCardProps) 
           onPress={() => onStart(item)}
           accessibilityRole="button"
           testID={"plan-cta-" + item.kind}
-          style={[s.ctaWrap, shadowPurple(6)]}
+          // Shadow is a motion-adjacent flourish; at a zero motion budget the
+          // card stays flat.
+          style={[s.ctaWrap, d.motionBudget > 0 ? shadowPurple(6) : null]}
         >
-          <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.ctaGrad}>
+          <LinearGradient
+            colors={GRADIENT_CTA}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[s.ctaGrad, { minHeight: target }]}
+          >
             <Text style={s.ctaText}>{t(ctaKey)}</Text>
           </LinearGradient>
         </Pressable>
@@ -91,7 +121,7 @@ export function TodayPlanCard({ item, onStart, onWhyThis }: TodayPlanCardProps) 
           onPress={() => onStart(item)}
           accessibilityRole="button"
           testID={"plan-cta-" + item.kind}
-          style={s.outlineBtn}
+          style={[s.outlineBtn, { minHeight: target }]}
         >
           <Text style={s.outlineBtnText}>{t(ctaKey)}</Text>
         </Pressable>
