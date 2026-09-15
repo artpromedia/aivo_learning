@@ -42,6 +42,18 @@ export {
   registerGovernanceSubscriber,
   GOVERNANCE_RECEIPT_VERSION,
 } from "./governance-subscriber.js";
+export {
+  SENSITIVE_FIELD_EXCEPTIONS,
+  SENSITIVE_FIELD_PATTERNS,
+  SensitiveExportFieldError,
+  assertNoSensitiveFields,
+  exportProjection,
+  findSensitiveFields,
+  isSensitiveFieldName,
+  mapExportRows,
+  pickExportFields,
+} from "./governance-export-dto.js";
+export type { SensitiveFieldFinding } from "./governance-export-dto.js";
 export type {
   GovernanceHandlers,
   GovernanceSubjectRequest,

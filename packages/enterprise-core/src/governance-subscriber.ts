@@ -13,6 +13,10 @@
  * checksum. See ADR 0034.
  */
 import type { FastifyInstance } from "fastify";
+import {
+  SensitiveExportFieldError,
+  assertNoSensitiveFields,
+} from "./governance-export-dto.js";
 
 export interface GovernanceSubjectRequest {
   subjectId: string;
@@ -176,6 +180,11 @@ export function registerGovernanceSubscriber(
     if (!subject) return reply.code(400).send({ error: "subjectId is required" });
     try {
       const result = await handlers.export(subject);
+      // GL-F03 defense in depth: the owner's allowlisted DTOs are the real
+      // fix, but a bundle that still carries a credential-shaped field is
+      // refused HERE rather than shipped to the orchestrator. Only the
+      // offending PATHS are logged — never the values.
+      assertNoSensitiveFields(result.bundle);
       const receipt: GovernanceReceipt = {
         ...receiptEnvelope(handlers.service, "export", subject),
         ok: true,
@@ -184,12 +193,20 @@ export function registerGovernanceSubscriber(
       };
       return receipt;
     } catch (err) {
-      request.log?.error?.({ err }, "governance export failed");
+      const sensitive = err instanceof SensitiveExportFieldError;
+      if (sensitive) {
+        request.log?.error?.(
+          { service: handlers.service, paths: err.findings.map((f) => f.path) },
+          "governance export REFUSED — bundle carried credential-shaped fields",
+        );
+      } else {
+        request.log?.error?.({ err }, "governance export failed");
+      }
       const receipt: GovernanceReceipt = {
         ...receiptEnvelope(handlers.service, "export", subject),
         ok: false,
         counts: {},
-        error: "export failed",
+        error: sensitive ? "export refused: sensitive fields in bundle" : "export failed",
       };
       return reply.code(500).send(receipt);
     }

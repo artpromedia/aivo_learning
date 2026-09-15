@@ -1,5 +1,21 @@
+/**
+ * identity-svc governance subscriber.
+ *
+ * GL-F03: the export handler used to `db.select().from(users)` /
+ * `.from(sessions)` and put the raw rows into the bundle. The identity
+ * schema carries `users.password_hash`, `users.totp_secret_encrypted` and
+ * `sessions.refresh_token`, so a routine portability download could contain
+ * credential material — a refresh token most seriously of all.
+ *
+ * Exports now go through EXPLICIT per-table allowlists. A column added to
+ * the schema later is excluded until someone adds it here on purpose, which
+ * is the property select-all could not have. The subject still gets their
+ * useful account and security history (when they signed in, from where, what
+ * passkeys and consents exist) with nothing usable to authenticate as them.
+ */
 import type { FastifyInstance } from "fastify";
 import {
+  exportProjection,
   registerGovernanceSubscriber,
   type GovernanceSubjectRequest,
   type EraseResult,
@@ -17,6 +33,68 @@ import {
   consentRecords,
 } from "@aivo/db";
 import { eq, or } from "drizzle-orm";
+
+/**
+ * Exportable fields per table. EXCLUDED on purpose, and why:
+ *   users.passwordHash, users.totpSecretEncrypted  — credential material.
+ *   sessions.refreshToken                          — a live bearer credential.
+ *   webauthnCredentials.publicKey, .credentialId   — authenticator material;
+ *       the subject gets the label, device type and timestamps instead, which
+ *       is what a person actually needs to recognise a passkey.
+ */
+const EXPORT_FIELDS = {
+  users: [
+    "id",
+    "tenantId",
+    "email",
+    "name",
+    "role",
+    "emailVerified",
+    "mfaEnabled",
+    "mfaMethod",
+    "avatarUrl",
+    "deactivatedAt",
+    "lastLoginAt",
+    "lastLoginIp",
+    "schoolId",
+    "passwordChangedAt",
+    "mustChangePassword",
+    "timezone",
+    "tzSource",
+    "provisionedBy",
+    "externalId",
+    "createdAt",
+    "updatedAt",
+  ],
+  sessions: [
+    "id",
+    "expiresAt",
+    "provider",
+    "amr",
+    "acr",
+    "authenticatedAt",
+    "mfaAt",
+    "createdAt",
+  ],
+  webauthnCredentials: [
+    "id",
+    "label",
+    "deviceType",
+    "backedUp",
+    "transports",
+    "createdAt",
+    "lastUsedAt",
+  ],
+  consentRecords: [
+    "id",
+    "parentId",
+    "childId",
+    "consentType",
+    "version",
+    "grantedAt",
+    "revokedAt",
+  ],
+} as const;
 
 export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
   registerGovernanceSubscriber(app, {
@@ -76,12 +154,25 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
       if (!db) return { counts: {}, bundle: {} };
       const uid = req.subjectId;
 
+      // PROJECTED, not select-all: the excluded columns never leave the
+      // database, so they cannot reach a heap dump or a logged object
+      // either. An allowlist typo throws rather than silently dropping a
+      // field the subject is entitled to.
       const [user, sess, webauthn, consent] = await Promise.all([
-        db.select().from(users).where(eq(users.id, uid)),
-        db.select().from(sessions).where(eq(sessions.userId, uid)),
-        db.select().from(webauthnCredentials).where(eq(webauthnCredentials.userId, uid)),
         db
-          .select()
+          .select(exportProjection(users, EXPORT_FIELDS.users))
+          .from(users)
+          .where(eq(users.id, uid)),
+        db
+          .select(exportProjection(sessions, EXPORT_FIELDS.sessions))
+          .from(sessions)
+          .where(eq(sessions.userId, uid)),
+        db
+          .select(exportProjection(webauthnCredentials, EXPORT_FIELDS.webauthnCredentials))
+          .from(webauthnCredentials)
+          .where(eq(webauthnCredentials.userId, uid)),
+        db
+          .select(exportProjection(consentRecords, EXPORT_FIELDS.consentRecords))
           .from(consentRecords)
           .where(or(eq(consentRecords.parentId, uid), eq(consentRecords.childId, uid))),
       ]);
