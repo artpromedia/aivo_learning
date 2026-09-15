@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <style>
+    body { background: #E8ECF3; margin: 0; }
+    a { color: #7C3AED; text-decoration: none; }
+    a:hover { color: #5B21B6; text-decoration: underline; }
+  </style>
+</helmet>
+<section id="1a" data-screen-label="D06 IEP Review" style="padding: 48px 56px 96px; display: flex; flex-direction: column; gap: 40px; font-family: 'Nunito', sans-serif;">
+  <div style="display: flex; align-items: flex-start; gap: 20px; max-width: 1240px;">
+    <div style="background: #7C3AED; color: #fff; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 15px; border-radius: 9999px; padding: 6px 16px; flex-shrink: 0;">D06</div>
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <div style="font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: #7C3AED;">AIVO production readiness · Design pack · Wave 3</div>
+      <h1 style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 34px; line-height: 1.15; color: #0F172A; margin: 0;">Human-readable IEP review &amp; family participation</h1>
+      <p style="font-size: 16px; line-height: 1.6; color: #64748B; margin: 0; max-width: 780px;">Replaces RecommendationReview's raw JSON textarea (<strong style="color:#334155;">F12</strong>) with structured educational review: field-specific editors, readable before/after, source-document evidence, stale-version conflict handling, and a clear chain from AI recommendation → proposed change → reviewed → signed. Canonical IepPatch serialization stays behind the interface; consent/signature authority is untouched. Pairs with CC-09.</p>
+    </div>
+  </div>
+
+  <!-- ══════════ Artboard 1: staff review workspace ══════════ -->
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">01 · Staff review workspace — desktop 1240 · no JSON anywhere in the flow</div>
+    <div style="position: relative; width: 1240px;">
+      <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 24px; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1); overflow: hidden;">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 64px; border-bottom: 1px solid #F1F5F9;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <img src="uploads/aivo-logo-horizontal-purple.png" alt="Aivo Learning" style="height: 38px; width: auto; display: block;">
+            <div style="background: #F5F3FF; color: #5B21B6; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 4px 12px;">Case manager</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: #64748B;">
+            <span>Maya R. — IEP annual review</span>
+            <span style="background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: 9999px; padding: 3px 12px; color: #475569;">Document v7 · you're reviewing the latest</span>
+            <span style="background: #FEF3C7; border: 1px solid #FDE68A; color: #B45309; border-radius: 9999px; padding: 3px 12px;">DRAFT — 2 of 3 changes reviewed</span>
+          </div>
+          <div style="width: 36px; height: 36px; border-radius: 9999px; background: #F5F3FF; color: #5B21B6; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center;">LO</div>
+        </div>
+        <div style="background: #F8FAFC; padding: 28px; display: grid; grid-template-columns: minmax(0,1fr) 400px; gap: 24px;">
+          <div style="display: flex; flex-direction: column; gap: 16px; min-width: 0;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="background: #F5F3FF; border: 1px solid #DDD6FE; color: #5B21B6; font-weight: 800; font-size: 12px; border-radius: 9999px; padding: 5px 14px;">AI recommendation · Sage + Echo analysis, Sep 12</div>
+              <div style="background: #FEECEB; color: #B91C1C; font-weight: 800; font-size: 12px; border-radius: 9999px; padding: 5px 14px;">⚡ Material</div>
+              <div style="font-size: 13px; color: #64748B;">3 proposed changes · a person decides each one</div>
+            </div>
+
+            <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,23,42,0.05);">
+              <div style="padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #F1F5F9;">
+                <div style="display: flex; align-items: center; gap: 10px;"><span style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">ACCEPTED · edited by you</span><span style="font-weight: 800; font-size: 15px; color: #0F172A;">Speech goal — /r/ articulation target</span></div>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600; color: #94A3B8;">update_goal_target</span>
+              </div>
+              <div style="padding: 16px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                <div style="background: #F8FAFC; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;">
+                  <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #94A3B8;">Current plan says</span>
+                  <span style="font-size: 13.5px; line-height: 1.55; color: #64748B; text-decoration: line-through; text-decoration-thickness: 1.5px;">Maya will produce /r/ sounds in structured drills with 60% accuracy across 3 consecutive sessions.</span>
+                </div>
+                <div style="background: #F5F3FF; border: 1px solid #EDE9FE; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;">
+                  <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #7C3AED;">Proposed change</span>
+                  <span style="font-size: 13.5px; line-height: 1.55; color: #334155;">Maya will produce /r/ blends in <strong>conversation</strong> with <strong>80% accuracy</strong> across 3 consecutive sessions.</span>
+                </div>
+              </div>
+              <div style="padding: 0 20px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <span style="font-size: 12px; font-weight: 800; color: #64748B;">Why:</span>
+                <div style="display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #E2E8F0; border-radius: 9999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; color: #334155;">📄 Session note · Sep 12 — "6/10 trials, up from 4/10"</div>
+                <div style="display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #E2E8F0; border-radius: 9999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; color: #334155;">📊 Goal history — 3-month trend</div>
+                <span style="font-size: 12px; color: #94A3B8;">· click to preview the source document</span>
+              </div>
+            </div>
+
+            <div style="background: #fff; border: 2px solid #7C3AED; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 15px -3px rgba(124,58,237,0.15);">
+              <div style="padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #F1F5F9;">
+                <div style="display: flex; align-items: center; gap: 10px;"><span style="background: #FEF3C7; border: 1px solid #FDE68A; color: #B45309; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">NEEDS YOUR REVIEW</span><span style="font-weight: 800; font-size: 15px; color: #0F172A;">Accommodation — extended time</span></div>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600; color: #94A3B8;">update_accommodation</span>
+              </div>
+              <div style="padding: 16px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                <div style="background: #F8FAFC; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;">
+                  <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #94A3B8;">Current plan says</span>
+                  <span style="font-size: 13.5px; line-height: 1.55; color: #64748B; text-decoration: line-through; text-decoration-thickness: 1.5px;">Time-and-a-half (1.5×) on classroom assessments.</span>
+                </div>
+                <div style="background: #F5F3FF; border: 1px solid #EDE9FE; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
+                  <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #7C3AED;">Proposed change — edit the fields directly</span>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 13px; font-weight: 700; color: #334155;">Time multiplier</span>
+                    <div style="border: 1.5px solid #7C3AED; background: #fff; border-radius: 10px; padding: 6px 12px; font-size: 14px; font-weight: 800; color: #0F172A;">2.0×</div>
+                    <span style="font-size: 13px; font-weight: 700; color: #334155;">applies to</span>
+                    <div style="border: 1.5px solid #E2E8F0; background: #fff; border-radius: 10px; padding: 6px 12px; font-size: 13px; font-weight: 700; color: #334155;">All assessments ▾</div>
+                  </div>
+                  <span style="font-size: 12px; color: #7C3AED; font-weight: 700;">Your edit is saved as a draft — the AI's original (1.5× → 2.0×, classroom only) is kept for the record. Every decision (approved / modified / deferred / rejected) requires a written reason that becomes part of the record.</span>
+                </div>
+              </div>
+              <div style="padding: 0 20px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <div style="display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #E2E8F0; border-radius: 9999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; color: #334155;">📄 Assessment report · Aug 28 — p.4</div>
+                  <div style="display: flex; align-items: center; gap: 6px; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 9999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; color: #B91C1C;">⚠ 1 source unavailable — ask before accepting</div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <div style="background: linear-gradient(to right, #7C3AED, #9333EA); color: #fff; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 9px 20px;">Approve with edits</div>
+                  <div style="border: 1.5px solid #E2E8F0; background: #fff; color: #334155; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 9px 20px;">Defer</div>
+                  <div style="border: 1.5px solid #E2E8F0; background: #fff; color: #334155; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 9px 20px;">Reject</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 18px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 1px 2px rgba(15,23,42,0.05);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="background: #F1F5F9; border: 1px solid #E2E8F0; color: #475569; font-weight: 800; font-size: 11px; border-radius: 9999px; padding: 3px 10px;">UNRECOGNIZED CHANGE TYPE</span>
+                <div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 14.5px; color: #0F172A;">A change we can't display as fields yet</span><span style="font-size: 12.5px; color: #64748B;">This proposal uses a newer change type ("service-minutes-split"). You can read a plain summary, but it can't be edited or accepted here.</span></div>
+              </div>
+              <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                <div style="border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 12.5px; border-radius: 9999px; padding: 8px 16px;">Read summary</div>
+                <div style="border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 12.5px; border-radius: 9999px; padding: 8px 16px;">Send to support</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 2px rgba(15,23,42,0.05);">
+              <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 16px; color: #0F172A;">Required decision chain</div>
+              <div style="font-size: 12px; color: #94A3B8; line-height: 1.5;">Server-computed — approving here never applies changes on its own.</div>
+              <div style="display: flex; flex-direction: column; gap: 0;">
+                <div style="display: flex; gap: 12px;"><div style="display: flex; flex-direction: column; align-items: center;"><span style="width: 22px; height: 22px; border-radius: 9999px; background: #ECFDF5; color: #047857; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center;">✓</span><span style="width: 2px; flex: 1; background: #E2E8F0;"></span></div><div style="display: flex; flex-direction: column; padding-bottom: 14px;"><span style="font-weight: 800; font-size: 13.5px; color: #0F172A;">AI recommendation created</span><span style="font-size: 12px; color: #64748B;">Sep 12 · from session evidence</span></div></div>
+                <div style="display: flex; gap: 12px;"><div style="display: flex; flex-direction: column; align-items: center;"><span style="width: 22px; height: 22px; border-radius: 9999px; background: #FEF3C7; color: #B45309; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center;">…</span><span style="width: 2px; flex: 1; background: #E2E8F0;"></span></div><div style="display: flex; flex-direction: column; padding-bottom: 14px;"><span style="font-weight: 800; font-size: 13.5px; color: #0F172A;">Your review — in progress</span><span style="font-size: 12px; color: #64748B;">2 of 3 decided · draft saved 12:04 PM</span></div></div>
+                <div style="display: flex; gap: 12px;"><div style="display: flex; flex-direction: column; align-items: center;"><span style="width: 22px; height: 22px; border-radius: 9999px; background: #F1F5F9; color: #94A3B8; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center;">3</span><span style="width: 2px; flex: 1; background: #E2E8F0;"></span></div><div style="display: flex; flex-direction: column; padding-bottom: 14px;"><span style="font-weight: 800; font-size: 13.5px; color: #64748B;">Team meeting &amp; family review</span><span style="font-size: 12px; color: #94A3B8;">Scheduled Sep 22 · interpreter requested (Spanish)</span></div></div>
+                <div style="display: flex; gap: 12px;"><div style="display: flex; flex-direction: column; align-items: center;"><span style="width: 22px; height: 22px; border-radius: 9999px; background: #F1F5F9; color: #94A3B8; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center;">4</span></div><div style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 13.5px; color: #64748B;">Signatures</span><span style="font-size: 12px; color: #94A3B8;">Required: you, parent, district rep · AI can never sign</span></div></div>
+              </div>
+            </div>
+            <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;">
+              <span style="font-weight: 800; font-size: 14px; color: #B45309;">This document changed while you were reviewing</span>
+              <span style="font-size: 12.5px; line-height: 1.55; color: #78350F;">The plan's active version moved (v7 → v8) since this recommendation was drafted. Deciding is blocked until you reload and confirm the proposal still applies — your decisions are safe, never silently retried.</span>
+              <div style="display: flex; gap: 8px;">
+                <div style="background: #B45309; color: #fff; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 8px 16px;">See what changed</div>
+                <div style="border: 1.5px solid #FDE68A; color: #B45309; font-weight: 700; font-size: 12px; border-radius: 9999px; padding: 8px 16px; background: #fff;">Keep reviewing</div>
+              </div>
+            </div>
+            <div style="background: #fff; border: 1px solid #F1F5F9; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 2px rgba(15,23,42,0.05);">
+              <span style="font-weight: 800; font-size: 14px; color: #0F172A;">Finish this review</span>
+              <span style="font-size: 12.5px; color: #64748B;">1 change still needs a decision. Committing creates a proposed plan for the Sep 22 meeting — it does not sign or finalize anything.</span>
+              <div style="background: #F1F5F9; color: #94A3B8; font-weight: 700; font-size: 13px; border-radius: 9999px; padding: 11px; text-align: center;">Commit review (1 remaining)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <sc-if value="{{ annOn }}" hint-placeholder-val="{{ true }}">
+      <div style="position: absolute; top: 96px; right: -260px; width: 240px; display: flex; flex-direction: column; gap: 12px;">
+        <div style="background: #fff; border: 1px solid #DDD6FE; border-left: 4px solid #7C3AED; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.1);"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #7C3AED; margin-bottom: 4px;">F12</div><div style="font-size: 12.5px; line-height: 1.5; color: #334155;">Typed field editors replace the "JSON array of typed patches" textarea. Edits serialize to canonical IepPatch behind the interface — staff never see storage syntax. (Observed: the "modified" outcome opens a raw JSON textarea of typed patches today.)</div></div>
+        <div style="background: #fff; border: 1px solid #DDD6FE; border-left: 4px solid #7C3AED; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.1);"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #7C3AED; margin-bottom: 4px;">F12</div><div style="font-size: 12.5px; line-height: 1.5; color: #334155;">Evidence is a readable source-document preview, not a kind/ID reference. An unavailable source is flagged before acceptance. (Observed: evidence renders as mono "kind — evidenceId" citations today.)</div></div>
+        <div style="background: #fff; border: 1px solid #DDD6FE; border-left: 4px solid #7C3AED; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.1);"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #7C3AED; margin-bottom: 4px;">F12</div><div style="font-size: 12.5px; line-height: 1.5; color: #334155;">Stale document version blocks commit and offers a diff. Unknown patch types get a safe read-only summary — never raw editable JSON. The AI cannot finalize or sign.</div></div>
+      </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <!-- ══════════ Artboard 2: family view ══════════ -->
+  <div style="display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap;">
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">02 · Family-facing review — plain language, disagreement path, signature clarity · 720</div>
+      <div style="width: 720px; background: #fff; border: 1px solid #F1F5F9; border-radius: 24px; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1); overflow: hidden;">
+        <div style="padding: 20px 28px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between;">
+          <div style="display: flex; flex-direction: column;"><span style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 19px; color: #0F172A;">Maya's proposed plan — what would change</span><span style="font-size: 13px; color: #64748B;">For the Sep 22 meeting · you don't have to decide today</span></div>
+          <div style="display: flex; align-items: center; gap: 8px; border: 1.5px solid #E2E8F0; border-radius: 9999px; padding: 7px 14px; font-size: 13px; font-weight: 700; color: #334155;">🌐 Ver en español</div>
+        </div>
+        <div style="padding: 20px 28px; display: flex; flex-direction: column; gap: 14px;">
+          <div style="background: #F8FAFC; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-weight: 800; font-size: 15px; color: #0F172A;">1 · A bigger speech goal</span>
+            <span style="font-size: 14px; line-height: 1.6; color: #475569;">Maya has been practicing her /r/ sounds and improving steadily. The team proposes raising her goal from practicing in drills to <strong>using /r/ sounds in real conversation</strong>.</span>
+            <div style="display: flex; align-items: center; gap: 8px;"><div style="display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #E2E8F0; border-radius: 9999px; padding: 4px 12px; font-size: 12.5px; font-weight: 700; color: #334155;">📄 See the evidence — therapy notes</div><span style="font-size: 12px; color: #94A3B8;">plain-language summary with the original attached</span></div>
+          </div>
+          <div style="background: #F8FAFC; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-weight: 800; font-size: 15px; color: #0F172A;">2 · More time on tests</span>
+            <span style="font-size: 14px; line-height: 1.6; color: #475569;">Maya would get <strong>double time</strong> on all assessments (currently time-and-a-half on classroom tests only).</span>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <div style="background: linear-gradient(to right, #7C3AED, #9333EA); color: #fff; font-weight: 700; font-size: 14px; border-radius: 9999px; padding: 12px 24px;">These look right to me</div>
+            <div style="border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 14px; border-radius: 9999px; padding: 12px 24px; background: #fff;">I'd like to discuss something</div>
+            <div style="border: 1.5px solid #E2E8F0; color: #334155; font-weight: 700; font-size: 14px; border-radius: 9999px; padding: 12px 24px; background: #fff;">Request a change</div>
+          </div>
+          <div style="background: #F5F3FF; border: 1px solid #EDE9FE; border-radius: 14px; padding: 12px 16px; font-size: 13px; line-height: 1.6; color: #5B21B6;"><strong>About signing:</strong> nothing becomes final until the team meets and everyone required signs — including you. Agreeing here just tells the team you're comfortable so far. You can change your mind at the meeting.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ Artboard 3: contract + acceptance ══════════ -->
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #64748B;">03 · Typed review contract (handoff to CC-09) + acceptance criteria</div>
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div style="width: 620px; background: #0F172A; border-radius: 20px; padding: 24px 26px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.75; color: #CBD5E1; box-shadow: 0 10px 15px -3px rgba(15,23,42,0.1);">
+<div style="color:#94A3B8;">// The UI edits typed fields; canonical IepPatch is serialized behind the interface.</div>
+<div><span style="color:#A78BFA;">type</span> <span style="color:#5EEAD4;">ProposedChangeVM</span> = {</div>
+<div>&nbsp;&nbsp;changeId: ID; field: <span style="color:#FCD34D;">'goal' | 'accommodation' | 'service' | 'placement' | …</span>;</div>
+<div>&nbsp;&nbsp;editor: FieldEditorSpec | { unsupported: { summary: string } };&nbsp;<span style="color:#94A3B8;">// unknown → read-only summary</span></div>
+<div>&nbsp;&nbsp;before: ReadableText; proposed: ReadableText;&nbsp;<span style="color:#94A3B8;">// rendered prose, not patch ops</span></div>
+<div>&nbsp;&nbsp;aiOriginal: IepPatch;&nbsp;<span style="color:#94A3B8;">// preserved verbatim for the record</span></div>
+<div>&nbsp;&nbsp;evidence: { docId: ID; title: string; excerpt: string; available: boolean }[];</div>
+<div>&nbsp;&nbsp;decision: <span style="color:#FCD34D;">'pending' | 'accepted' | 'accepted_edited' | 'rejected' | 'discuss'</span>;</div>
+<div>}</div>
+<div style="margin-top: 10px;"><span style="color:#A78BFA;">type</span> <span style="color:#5EEAD4;">ReviewSession</span> = {</div>
+<div>&nbsp;&nbsp;iepId: ID; baseVersion: number;&nbsp;<span style="color:#94A3B8;">// commit rejected server-side if stale (409)</span></div>
+<div>&nbsp;&nbsp;draftSavedAt: ISO8601;&nbsp;&nbsp;changes: ProposedChangeVM[];</div>
+<div>&nbsp;&nbsp;stage: <span style="color:#FCD34D;">'ai_recommendation' | 'staff_review' | 'team_meeting' | 'signatures' | 'signed'</span>;</div>
+<div>}&nbsp;<span style="color:#94A3B8;">// stage transitions require the existing consent/signature authority — never the AI</span></div>
+        </div>
+        <div style="width: 620px; background: #fff; border: 1px solid #F1F5F9; border-radius: 20px; padding: 24px 26px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); display: flex; flex-direction: column; gap: 12px;">
+          <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 18px; color: #0F172A;">Acceptance criteria (D06)</div>
+          <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.55; color: #334155;">
+            <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Every supported modification completes without knowing patch syntax; each change shows readable before/after.</span></div>
+            <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Each change cites readable, authorized evidence; unavailable sources are flagged before acceptance.</span></div>
+            <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Stale document version blocks commit, shows a diff, and preserves the reviewer's decisions.</span></div>
+            <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Unknown patch types render a safe explanatory state — never raw editable JSON.</span></div>
+            <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>No AI-generated change becomes final without the required human review, meeting and signature chain; the AI's original proposal is preserved alongside staff edits.</span></div>
+            <div style="display: flex; gap: 10px;"><span style="color: #10B981; font-weight: 800;">✓</span><span>Families get plain-language changes, evidence summaries, language support, a disagreement/request-change path, and clear signature consequences.</span></div>
+          </div>
+          <div style="background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 12px; padding: 10px 14px; font-size: 12.5px; color: #64748B; line-height: 1.5;"><strong style="color:#334155;">Status:</strong> proposed design — grounded in the shipped RecommendationReview (S36): typed IepPatch kinds, exact "from" values, materiality pill, required decision chain and the stale_base 409 are preserved; the raw-JSON "modified" editor is what this design replaces. Requires render verification before certification.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showAnnotations&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Design doc&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    return { annOn: this.props.showAnnotations ?? true };
+  }
+}
+</script>
+</body>
+</html>
