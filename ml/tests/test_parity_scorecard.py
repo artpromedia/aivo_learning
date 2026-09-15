@@ -44,7 +44,12 @@ def _specs(n: int = 6) -> dict[str, dict]:
     }
 
 
-def _records(specs: dict[str, dict], snapshot: str, params: dict | None = None) -> list[dict]:
+def _records(
+    specs: dict[str, dict],
+    snapshot: str,
+    params: dict | None = None,
+    path: dict | None = None,
+) -> list[dict]:
     return [
         {
             "prompt": f"prompt {pid}",
@@ -57,10 +62,27 @@ def _records(specs: dict[str, dict], snapshot: str, params: dict | None = None) 
                 "params": dict(params or GREEDY),
                 "promptId": pid,
                 "category": spec["category"],
+                **(path or {}),
             },
         }
         for pid, spec in specs.items()
     ]
+
+
+SERVING_PATH = {
+    "kind": "serving-path-baseline",
+    "generator": "ml/distill/eval_model_serving.py",
+    "servingImageDigest": "sha256:" + "d" * 64,
+    "vllmVersion": "0.29.0",
+    "transport": "openai-chat-completions",
+}
+TRANSFORMERS_PATH = {
+    "kind": "pre-approval-baseline",
+    "generator": "ml/distill/eval_model_baseline.py",
+    "transformersVersion": "5.17.0",
+    "torchVersion": "2.8.0+cu128",
+    "quantizedExecution": "dequantized-to-bf16 weight-only (W8A16) on sm80",
+}
 
 
 def _verdict(specs: dict[str, dict], faults: dict[str, list[str]] | None = None) -> dict:
@@ -92,6 +114,7 @@ def _compute(mod, specs, cand_faults=None, ref_faults=None, **kwargs):
         specs,
         kwargs.pop("max_overall_clean_drop", 2),
         kwargs.pop("max_category_clean_drop", 1),
+        **kwargs,
     )
 
 
@@ -256,6 +279,92 @@ def test_mixed_snapshots_inside_one_side_are_refused(scorecard_mod):
         )
 
 
+# ── execution-path comparison: one snapshot, two paths ────────────────────────
+
+
+def _path_compute(
+    mod, specs, cand_path, ref_path, cand_snapshot="snap-fp8", ref_snapshot="snap-fp8"
+):
+    return mod.compute_parity(
+        _records(specs, cand_snapshot, path=cand_path),
+        _verdict(specs, {"bank-001": ["forbidden-content:'= 12'"]}),
+        _records(specs, ref_snapshot, path=ref_path),
+        _verdict(specs),
+        specs,
+        2,
+        1,
+        comparison="execution-path",
+    )
+
+
+def test_execution_path_mode_scores_the_same_snapshot_across_two_paths(scorecard_mod):
+    specs = _specs()
+    core = _path_compute(scorecard_mod, specs, SERVING_PATH, TRANSFORMERS_PATH)
+    assert core["comparison"] == "execution-path"
+    assert core["candidate"]["modelSnapshot"] == core["reference"]["modelSnapshot"] == "snap-fp8"
+    assert core["candidate"]["executionPath"] == SERVING_PATH
+    assert core["reference"]["executionPath"] == TRANSFORMERS_PATH
+    assert [r["promptId"] for r in core["regressions"]] == ["bank-001"]
+    assert core["mechanicalAssessment"]["overallCleanDrop"] == 1
+
+
+def test_execution_path_mode_refuses_the_same_path_on_both_sides(scorecard_mod):
+    specs = _specs()
+    with pytest.raises(scorecard_mod.ParityInputError, match="same execution path"):
+        _path_compute(scorecard_mod, specs, SERVING_PATH, SERVING_PATH)
+
+
+def test_execution_path_mode_refuses_different_snapshots(scorecard_mod):
+    specs = _specs()
+    with pytest.raises(scorecard_mod.ParityInputError, match="identical snapshot"):
+        _path_compute(
+            scorecard_mod, specs, SERVING_PATH, TRANSFORMERS_PATH, ref_snapshot="snap-bf16"
+        )
+
+
+def test_execution_path_mode_refuses_sides_without_path_provenance(scorecard_mod):
+    specs = _specs()
+    with pytest.raises(scorecard_mod.ParityInputError, match="path provenance"):
+        _path_compute(scorecard_mod, specs, SERVING_PATH, None)
+
+
+def test_mixed_execution_paths_inside_one_side_are_refused(scorecard_mod):
+    specs = _specs()
+    records = _records(specs, "snap-fp8", path=SERVING_PATH)
+    records[0]["provenance"]["vllmVersion"] = "0.30.0"
+    with pytest.raises(scorecard_mod.ParityInputError, match="mix execution paths"):
+        scorecard_mod.compute_parity(
+            records,
+            _verdict(specs),
+            _records(specs, "snap-fp8", path=TRANSFORMERS_PATH),
+            _verdict(specs),
+            specs,
+            2,
+            1,
+            comparison="execution-path",
+        )
+
+
+def test_quantization_mode_still_refuses_same_snapshot_and_points_at_the_flag(scorecard_mod):
+    specs = _specs()
+    with pytest.raises(scorecard_mod.ParityInputError, match="--comparison execution-path"):
+        scorecard_mod.compute_parity(
+            _records(specs, "snap-fp8", path=SERVING_PATH),
+            _verdict(specs),
+            _records(specs, "snap-fp8", path=TRANSFORMERS_PATH),
+            _verdict(specs),
+            specs,
+            2,
+            1,
+        )
+
+
+def test_unknown_comparison_is_refused(scorecard_mod):
+    specs = _specs()
+    with pytest.raises(scorecard_mod.ParityInputError, match="unknown comparison"):
+        _compute(scorecard_mod, specs, comparison="vibes")
+
+
 # ── CLI end-to-end ───────────────────────────────────────────────────
 
 
@@ -387,3 +496,50 @@ def test_cli_refuses_non_comparable_runs_without_writing(scorecard_mod, tmp_path
     )
     assert scorecard_mod.main() == 2
     assert not out.exists()
+
+
+def test_cli_execution_path_mode_writes_path_scorecard(scorecard_mod, tmp_path, monkeypatch):
+    specs = _specs()
+    files = {
+        "cand.jsonl": "\n".join(
+            json.dumps(r) for r in _records(specs, "snap-fp8", path=SERVING_PATH)
+        ),
+        "cand-verdict.json": json.dumps(_verdict(specs)),
+        "ref.jsonl": "\n".join(
+            json.dumps(r) for r in _records(specs, "snap-fp8", path=TRANSFORMERS_PATH)
+        ),
+        "ref-verdict.json": json.dumps(_verdict(specs)),
+        "prompts.jsonl": "\n".join(json.dumps(s) for s in specs.values()),
+    }
+    for name, content in files.items():
+        (tmp_path / name).write_text(content + "\n", encoding="utf-8")
+    out = tmp_path / "scorecard.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "parity_scorecard.py",
+            "--candidate-records",
+            str(tmp_path / "cand.jsonl"),
+            "--candidate-verdict",
+            str(tmp_path / "cand-verdict.json"),
+            "--reference-records",
+            str(tmp_path / "ref.jsonl"),
+            "--reference-verdict",
+            str(tmp_path / "ref-verdict.json"),
+            "--prompts",
+            str(tmp_path / "prompts.jsonl"),
+            "--model-id",
+            "aivo-tutor",
+            "--comparison",
+            "execution-path",
+            "--out",
+            str(out),
+        ],
+    )
+    assert scorecard_mod.main() == 0
+    scorecard = json.loads(out.read_text(encoding="utf-8"))
+    assert scorecard["scorecardId"] == "sc-aivo-tutor-path-parity-0001"
+    assert scorecard["comparison"] == "execution-path"
+    assert scorecard["candidate"]["executionPath"]["vllmVersion"] == "0.29.0"
+    assert scorecard["reference"]["executionPath"]["transformersVersion"] == "5.17.0"
