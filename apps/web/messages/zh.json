@@ -19270,7 +19270,10 @@
         "masteryNew": "起步",
         "masteryBuilding": "发展中",
         "masteryOnGrade": "达到年级水平",
-        "masteryAdvanced": "超前"
+        "masteryAdvanced": "超前",
+        "progressNotMeasured": "未测量",
+        "sessionsWorked": "已在 {done} 次会话中进行",
+        "sessionsWorkedReview": "已在 {done} 次会话中进行 · 复核 {date}"
       },
       "brainClone": {
         "mainBrain": "AIVO 主脑",
@@ -22055,7 +22058,14 @@
       "title": "治疗目标 · {name}",
       "titleGeneric": "治疗目标",
       "noClient": "未选择客户",
-      "noClientBody": "请从您的个案清单中选择一位客户，以查看和更新其治疗目标。"
+      "noClientBody": "请从您的个案清单中选择一位客户，以查看和更新其治疗目标。",
+      "areaUnrecorded": "未记录领域",
+      "trialsOf": "{total} 次中的 {done} 次",
+      "trialsDone": "已在 {done} 次会话中进行",
+      "progressLabel": "{title} 的进度",
+      "progressNotMeasured": "尚未测量进度",
+      "progressRecordedNotQuantified": "已记录：{recorded}",
+      "progressStale": "上次测量距今超过 {days} 天，需要复核"
     },
     "home": {
       "allSessions": "所有会谈",
@@ -23409,7 +23419,8 @@
       "tryAgain": "重试",
       "loadingHome": "正在加载主页",
       "today": "今天",
-      "showingLearner": "正在显示 {name} 的主页"
+      "showingLearner": "正在显示 {name} 的主页",
+      "notMeasured": "未测量"
     },
     "freshness": {
       "live": "实时",

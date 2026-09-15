@@ -129,18 +129,64 @@ export interface LessonRun {
 }
 
 // ---------- IEP ----------
+/**
+ * How a goal's progress is known (GL-F05).
+ *
+ * The therapist projection used to return `progressPct: 0` for every goal,
+ * so a goal with NO measurement was indistinguishable from one measured at
+ * zero, and the UI drew a 0% bar for both. A measurement is now explicit
+ * about which of those it is, and carries the clinician's own recorded words
+ * so an unquantifiable observation ("emerging") is shown rather than
+ * silently turned into a number.
+ */
+export type GoalMeasurement =
+  | {
+      kind: "measured";
+      pct: number;
+      recorded: string;
+      observedAt: ISODate | null;
+      baseline: string | null;
+      target: string | null;
+    }
+  | {
+      kind: "stale";
+      pct: number;
+      recorded: string;
+      observedAt: ISODate;
+      staleAfterDays: number;
+      baseline: string | null;
+      target: string | null;
+    }
+  | {
+      kind: "insufficient_evidence";
+      reason: "no_progress_recorded" | "unparseable_progress";
+      recorded: string | null;
+      baseline: string | null;
+      target: string | null;
+    };
+
 export interface IEPGoal {
   id: ID;
   learnerId: ID;
   title: string;
   description: string;
-  area: string;
-  progressPct: number;
+  /** null when the goal records no domain — not the word "Therapy". */
+  area: string | null;
+  /** null = NOT MEASURED. Never 0 as a stand-in for unknown. */
+  progressPct: number | null;
+  /** Present on therapy goals; absent on IEP-progress-derived goals. */
+  measurement?: GoalMeasurement;
   sessionsDone: number;
-  sessionsTotal: number;
-  nextReview: ISODate;
+  /** null when no trial target is recorded — not 0. */
+  sessionsTotal: number | null;
+  /** null when no review date is recorded — never "". */
+  nextReview: ISODate | null;
   evidenceCount: { sessions: number; docs: number; media: number };
-  status: "on_track" | "review_due" | "completed";
+  /** "unknown" is a real answer: measured, current evidence is absent. */
+  status: "on_track" | "review_due" | "completed" | "unknown";
+  baseline?: string | null;
+  targetCriteria?: string | null;
+  updatedAt?: ISODate | null;
 }
 export interface IEP {
   learnerId: ID;
@@ -261,8 +307,25 @@ export interface Invite {
 export interface Session {
   id: ID; learnerId: ID; title: string;
   kind: "ai_lesson" | "therapy" | "meeting" | "assessment";
-  tutorId?: TutorId; provider?: string;
-  startsAt: ISODate; endsAt: ISODate; focus?: string;
+  tutorId?: TutorId;
+  /**
+   * The recorded discipline (SLP / OT / PT / ...). ABSENT when the care-team
+   * link records no specialty — the therapist feed used to report "SLP" for
+   * every session in the fleet (GL-F05).
+   */
+  provider?: string;
+  discipline?: string;
+  credentials?: string;
+  startsAt: ISODate;
+  /**
+   * null when no duration was recorded. The therapist feed used to assume 45
+   * minutes for every session; a renderer must show an open-ended time
+   * rather than a fabricated end.
+   */
+  endsAt: ISODate | null;
+  durationMinutes?: number | null;
+  focus?: string;
+  hasNote?: boolean;
 }
 export interface CalendarEvent extends Session { color: string }
 

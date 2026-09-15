@@ -19270,7 +19270,10 @@
         "masteryNew": "Emergente",
         "masteryBuilding": "En desarrollo",
         "masteryOnGrade": "En nivel",
-        "masteryAdvanced": "Avanzado"
+        "masteryAdvanced": "Avanzado",
+        "progressNotMeasured": "Sin medir",
+        "sessionsWorked": "{done} sesiones trabajadas",
+        "sessionsWorkedReview": "{done} sesiones trabajadas · revisión {date}"
       },
       "brainClone": {
         "mainBrain": "Cerebro principal de AIVO",
@@ -22055,7 +22058,14 @@
       "title": "Objetivos de terapia · {name}",
       "titleGeneric": "Objetivos de terapia",
       "noClient": "Ningún cliente seleccionado",
-      "noClientBody": "Elige un cliente de tu carga de casos para ver y actualizar sus objetivos de terapia."
+      "noClientBody": "Elige un cliente de tu carga de casos para ver y actualizar sus objetivos de terapia.",
+      "areaUnrecorded": "Área no registrada",
+      "trialsOf": "{done} de {total} ensayos",
+      "trialsDone": "{done} sesiones trabajadas",
+      "progressLabel": "Progreso en {title}",
+      "progressNotMeasured": "Progreso aún no medido",
+      "progressRecordedNotQuantified": "Registrado: {recorded}",
+      "progressStale": "Última medición hace más de {days} días: toca revisar"
     },
     "home": {
       "allSessions": "Todas las sesiones",
@@ -23409,7 +23419,8 @@
       "tryAgain": "Intentar de nuevo",
       "loadingHome": "Cargando tu inicio",
       "today": "Hoy",
-      "showingLearner": "Mostrando el inicio de {name}"
+      "showingLearner": "Mostrando el inicio de {name}",
+      "notMeasured": "Sin medir"
     },
     "freshness": {
       "live": "En vivo",

@@ -7,8 +7,15 @@ import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 
 const barColor = (v: number) => (v >= 75 ? C.teal : v >= 60 ? C.blue : v >= 40 ? C.amber : C.pink);
-const time = (iso: string) => {
+/**
+ * GL-F05: `endsAt` is null when no duration was recorded (the therapist feed
+ * used to assume 45 minutes for every session), so this returns null rather
+ * than "Invalid Date" or a fabricated time.
+ */
+const time = (iso: string | null | undefined) => {
+  if (!iso) return null;
   const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
   const h = d.getHours();
   const ap = h >= 12 ? "PM" : "AM";
   return `${((h + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, "0")} ${ap}`;
@@ -95,7 +102,9 @@ export function SessionList({ sessions }: { sessions: Session[] }) {
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.name} numberOfLines={1}>{e.title}</Text>
               <Text style={s.meta} numberOfLines={1}>
-                {day(e.startsAt)} · {time(e.startsAt)}–{time(e.endsAt)}{e.focus ? ` · ${e.focus}` : ""}
+                {day(e.startsAt)} · {time(e.startsAt)}
+                {time(e.endsAt) ? `–${time(e.endsAt)}` : ""}
+                {e.focus ? ` · ${e.focus}` : ""}
               </Text>
             </View>
             <Tag label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
@@ -106,7 +115,14 @@ export function SessionList({ sessions }: { sessions: Session[] }) {
   );
 }
 
-const goalTone: Record<IEPGoal["status"], "ok" | "warn" | "info"> = { on_track: "ok", review_due: "warn", completed: "info" };
+const goalTone: Record<IEPGoal["status"], "ok" | "warn" | "info"> = {
+  on_track: "ok",
+  review_due: "warn",
+  completed: "info",
+  // GL-F05: an unmeasured goal is not "on track" — it is unknown, and it
+  // must not borrow the reassuring tone.
+  unknown: "info",
+};
 
 /** IEP/therapy goal cards with a progress bar. */
 export function GoalList({ goals }: { goals: IEPGoal[] }) {
@@ -120,11 +136,25 @@ export function GoalList({ goals }: { goals: IEPGoal[] }) {
             <Tag label={g.status.replace("_", " ")} tone={goalTone[g.status]} />
           </View>
           <Text style={s.meta}>{g.description}</Text>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 10, marginBottom: 6 }}>
-            <Text style={[s.pct, { color: barColor(g.progressPct) }]}>{g.progressPct}%</Text>
-            <Text style={s.meta}>{t("sessionsReview", { done: g.sessionsDone, total: g.sessionsTotal, date: g.nextReview })}</Text>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 10, marginBottom: 6, gap: 8 }}>
+            {/* GL-F05: progressPct === null means NOT MEASURED. Rendering 0%
+                with a bar claimed a clinical measurement nobody made. */}
+            <Text style={[s.pct, { color: g.progressPct === null ? C.muted : barColor(g.progressPct) }]}>
+              {g.progressPct === null ? t("progressNotMeasured") : `${g.progressPct}%`}
+            </Text>
+            <Text style={s.meta} numberOfLines={2}>
+              {g.sessionsTotal !== null
+                ? t("sessionsReview", { done: g.sessionsDone, total: g.sessionsTotal, date: g.nextReview ?? "—" })
+                : g.nextReview
+                  ? t("sessionsWorkedReview", { done: g.sessionsDone, date: g.nextReview })
+                  : t("sessionsWorked", { done: g.sessionsDone })}
+            </Text>
           </View>
-          <View style={s.track}><View style={[s.fill, { width: `${g.progressPct}%`, backgroundColor: barColor(g.progressPct) }]} /></View>
+          {g.progressPct !== null && (
+            <View style={s.track}>
+              <View style={[s.fill, { width: `${g.progressPct}%`, backgroundColor: barColor(g.progressPct) }]} />
+            </View>
+          )}
         </Card>
       ))}
     </View>

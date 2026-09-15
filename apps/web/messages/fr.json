@@ -19270,7 +19270,10 @@
         "masteryNew": "Émergent",
         "masteryBuilding": "En progression",
         "masteryOnGrade": "Au niveau",
-        "masteryAdvanced": "Avancé"
+        "masteryAdvanced": "Avancé",
+        "progressNotMeasured": "Non mesuré",
+        "sessionsWorked": "{done} séances travaillées",
+        "sessionsWorkedReview": "{done} séances travaillées · revue {date}"
       },
       "brainClone": {
         "mainBrain": "Cerveau principal AIVO",
@@ -22055,7 +22058,14 @@
       "title": "Objectifs thérapeutiques · {name}",
       "titleGeneric": "Objectifs thérapeutiques",
       "noClient": "Aucun client sélectionné",
-      "noClientBody": "Choisissez un client dans votre portefeuille pour consulter et mettre à jour ses objectifs thérapeutiques."
+      "noClientBody": "Choisissez un client dans votre portefeuille pour consulter et mettre à jour ses objectifs thérapeutiques.",
+      "areaUnrecorded": "Domaine non renseigné",
+      "trialsOf": "{done} essais sur {total}",
+      "trialsDone": "{done} séances travaillées",
+      "progressLabel": "Progression sur {title}",
+      "progressNotMeasured": "Progression pas encore mesurée",
+      "progressRecordedNotQuantified": "Noté : {recorded}",
+      "progressStale": "Dernière mesure il y a plus de {days} jours — à revoir"
     },
     "home": {
       "allSessions": "Toutes les séances",
@@ -23409,7 +23419,8 @@
       "tryAgain": "Réessayer",
       "loadingHome": "Chargement de votre accueil",
       "today": "Aujourd’hui",
-      "showingLearner": "Accueil de {name} affiché"
+      "showingLearner": "Accueil de {name} affiché",
+      "notMeasured": "Non mesuré"
     },
     "freshness": {
       "live": "En direct",

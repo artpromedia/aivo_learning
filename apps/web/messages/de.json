@@ -19270,7 +19270,10 @@
         "masteryNew": "Aufbauend",
         "masteryBuilding": "In Entwicklung",
         "masteryOnGrade": "Auf Niveau",
-        "masteryAdvanced": "Fortgeschritten"
+        "masteryAdvanced": "Fortgeschritten",
+        "progressNotMeasured": "Nicht gemessen",
+        "sessionsWorked": "{done} Sitzungen bearbeitet",
+        "sessionsWorkedReview": "{done} Sitzungen bearbeitet · Überprüfung {date}"
       },
       "brainClone": {
         "mainBrain": "AIVO-Hauptgehirn",
@@ -22055,7 +22058,14 @@
       "title": "Therapieziele · {name}",
       "titleGeneric": "Therapieziele",
       "noClient": "Kein Klient ausgewählt",
-      "noClientBody": "Wählen Sie einen Klienten aus Ihrem Fallbestand aus, um dessen Therapieziele anzuzeigen und zu aktualisieren."
+      "noClientBody": "Wählen Sie einen Klienten aus Ihrem Fallbestand aus, um dessen Therapieziele anzuzeigen und zu aktualisieren.",
+      "areaUnrecorded": "Bereich nicht erfasst",
+      "trialsOf": "{done} von {total} Versuchen",
+      "trialsDone": "{done} Sitzungen bearbeitet",
+      "progressLabel": "Fortschritt bei {title}",
+      "progressNotMeasured": "Fortschritt noch nicht gemessen",
+      "progressRecordedNotQuantified": "Erfasst: {recorded}",
+      "progressStale": "Letzte Messung vor über {days} Tagen – Überprüfung fällig"
     },
     "home": {
       "allSessions": "Alle Sitzungen",
@@ -23409,7 +23419,8 @@
       "tryAgain": "Erneut versuchen",
       "loadingHome": "Ihre Startseite wird geladen",
       "today": "Heute",
-      "showingLearner": "Startseite von {name}"
+      "showingLearner": "Startseite von {name}",
+      "notMeasured": "Nicht gemessen"
     },
     "freshness": {
       "live": "Live",

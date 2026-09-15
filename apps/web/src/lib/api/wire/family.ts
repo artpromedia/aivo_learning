@@ -44,26 +44,47 @@ export interface IepProfileWire {
   updatedAt?: string;
 }
 
-function mapGoalStatus(status: string, pct: number): IEPGoal["status"] {
-  if (pct >= 100) return "completed";
+/**
+ * GL-F05: a goal with NO progress figure is `unknown`, not `on_track`.
+ *
+ * The pre-fix mapper defaulted `progressPercent ?? 0` and then fell through
+ * to `on_track`, so an unmeasured goal was presented to a parent as a goal
+ * measured at 0% that was nonetheless on track.
+ */
+function mapGoalStatus(status: string, pct: number | null): IEPGoal["status"] {
+  if (status === "completed") return "completed";
+  if (pct !== null && pct >= 100) return "completed";
   if (status === "review" || status === "review_due") return "review_due";
+  if (pct === null) return "unknown";
   return "on_track";
 }
 
 function adaptIepGoals(w: IepProgressWire, learnerId: string): IEPGoal[] {
-  return (w.goals ?? []).map((g) => ({
-    id: g.goalId,
-    learnerId,
-    title: g.goalText,
-    description: `${g.baseline ? `Baseline: ${g.baseline}. ` : ""}Target: ${g.targetCriteria ?? "—"}`,
-    area: g.domain || "General",
-    progressPct: Math.round(g.progressPercent ?? 0),
-    sessionsDone: 0,
-    sessionsTotal: 0,
-    nextReview: "",
-    evidenceCount: { sessions: 0, docs: 0, media: 0 },
-    status: mapGoalStatus(g.status, g.progressPercent ?? 0),
-  }));
+  return (w.goals ?? []).map((g) => {
+    // null, not 0: the service sends no percentage when none was measured.
+    const pct =
+      typeof g.progressPercent === "number" && Number.isFinite(g.progressPercent)
+        ? Math.round(g.progressPercent)
+        : null;
+    return {
+      id: g.goalId,
+      learnerId,
+      title: g.goalText,
+      description: `${g.baseline ? `Baseline: ${g.baseline}. ` : ""}Target: ${g.targetCriteria ?? "—"}`,
+      area: g.domain || null,
+      progressPct: pct,
+      // This wire carries IEP progress, not therapy trials: there is no
+      // session or evidence count behind it, so those stay null/0 as TRUE
+      // values for this source rather than placeholders.
+      sessionsDone: 0,
+      sessionsTotal: null,
+      nextReview: null,
+      evidenceCount: { sessions: 0, docs: 0, media: 0 },
+      status: mapGoalStatus(g.status, pct),
+      baseline: g.baseline ?? null,
+      targetCriteria: g.targetCriteria ?? null,
+    };
+  });
 }
 
 /** Combine the progress (goals) + profile (accommodations) endpoints into the frontend IEP. */

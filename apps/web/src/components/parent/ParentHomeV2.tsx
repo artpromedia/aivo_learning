@@ -970,6 +970,7 @@ function LivingIepModule({
   signaturesWaiting: number;
 }) {
   const t = useTranslations("parent.home");
+  const th = useTranslations("home.common");
   const percent = React.useMemo(
     () => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }),
     [locale],
@@ -1000,25 +1001,32 @@ function LivingIepModule({
           <div className="mt-3 flex flex-col gap-2.5">
             {goals.slice(0, 2).map((g) => (
               <div key={g.id}>
-                <div className="mb-1 flex justify-between text-[12.5px]">
+                <div className="mb-1 flex justify-between gap-2 text-[12.5px]">
                   <span className="truncate font-bold text-ink" title={g.title}>
                     {g.title}
                   </span>
-                  <span className="font-extrabold text-primary">
-                    {percent.format(g.progressPct / 100)}
+                  {/* GL-F05: progressPct === null means NOT MEASURED. A
+                      parent must not be shown 0% for a goal nobody has
+                      measured yet — that reads as no progress. */}
+                  <span className="shrink-0 font-extrabold text-primary">
+                    {g.progressPct === null
+                      ? th("notMeasured")
+                      : percent.format(g.progressPct / 100)}
                   </span>
                 </div>
-                <div
-                  role="progressbar"
-                  aria-valuenow={g.progressPct}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuetext={percent.format(g.progressPct / 100)}
-                  aria-label={g.title}
-                  className="h-1.5 overflow-hidden rounded-full bg-surface"
-                >
-                  <div className="h-full rounded-full bg-primary" style={{ width: `${g.progressPct}%` }} />
-                </div>
+                {g.progressPct !== null && (
+                  <div
+                    role="progressbar"
+                    aria-valuenow={g.progressPct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuetext={percent.format(g.progressPct / 100)}
+                    aria-label={g.title}
+                    className="h-1.5 overflow-hidden rounded-full bg-surface"
+                  >
+                    <div className="h-full rounded-full bg-primary" style={{ width: `${g.progressPct}%` }} />
+                  </div>
+                )}
               </div>
             ))}
           </div>
