@@ -6736,7 +6736,8 @@
       "noSkills": "この生徒についてまだ評価されたスキルはありません。",
       "skillsTitle": "スキル",
       "subtitle": "クラス全体のスキル習熟度 — 進捗バンドごとに色分けされています。",
-      "title": "成績簿"
+      "title": "成績簿",
+      "noObservations": "習得度の観察はまだありません"
     },
     "home": {
       "allStudents": "すべての生徒",
@@ -7267,6 +7268,23 @@
         "notYet": "まだドラフトなし",
         "onApproval": "承認時"
       }
+    },
+    "mastery": {
+      "pct": "{pct}%",
+      "insufficientEvidence": "根拠が不十分",
+      "observations": "観察 {count} 件",
+      "staleAge": "· 古い — {days} 日前",
+      "staleUnknownAge": "· 古い",
+      "noBar": "習得度の観察はまだありません",
+      "measuredDifficulty": "測定された困難",
+      "needsFirstEvidence": "最初の評価が必要"
+    },
+    "reportPdf": {
+      "masteryOverall": "全体の習得度: {pct}%",
+      "masteryUnmeasured": "全体の習得度: 未測定",
+      "masteryObservations": "観察 {count} 件",
+      "masteryStale": "最終測定は {days} 日前",
+      "goalProgressUnrecorded": "進捗の記録なし"
     }
   },
   "marketing": {
@@ -18604,7 +18622,9 @@
         "skillsCount": "{count} 個のスキル",
         "overallSummary": "{band} · 全体 {pct}%",
         "noSkills": "この生徒のスキルはまだ評価されていません。",
-        "close": "閉じる"
+        "close": "閉じる",
+        "noObservations": "習得度の観察はまだありません",
+        "insufficientEvidence": "根拠が不十分"
       },
       "gradebook": {
         "subjectMath": "算数",
@@ -19303,7 +19323,9 @@
         "masteryAdvanced": "上級",
         "progressNotMeasured": "未測定",
         "sessionsWorked": "{done} セッションで実施",
-        "sessionsWorkedReview": "{done} セッションで実施 · 見直し {date}"
+        "sessionsWorkedReview": "{done} セッションで実施 · 見直し {date}",
+        "insufficientEvidence": "根拠なし",
+        "masteryStale": "{pct}% · 古い"
       },
       "brainClone": {
         "mainBrain": "AIVO メインブレイン",
@@ -22218,7 +22240,8 @@
     },
     "provisioning": {
       "district": "地区",
-      "parent": "保護者"
+      "parent": "保護者",
+      "both": "学区と保護者"
     },
     "reports": {
       "empty": "まだレポートがありません",

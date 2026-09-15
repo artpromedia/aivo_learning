@@ -12,12 +12,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
-
-function masteryColor(pct: number) {
-  if (pct >= 80) return "#10B981";
-  if (pct >= 65) return "#0EA5E9";
-  return "#D97706";
-}
+import { AttentionReason, MasteryBar, MasteryChip } from "@/components/teacher/MasteryChip";
 
 // How each learner reached this teacher's roster — the two onboarding tracks converging
 // (family-svc /api/teacher/roster `source`). Labels are English source-of-truth; lift to
@@ -83,6 +78,7 @@ export default function TeacherStudentsPage() {
                     <div className="flex items-center gap-1.5">
                       <span className="truncate text-[13.5px] font-extrabold text-ink">{r.name}</span>
                       {enrollmentById.get(r.id) && <SourceChip source={enrollmentById.get(r.id)!.source} />}
+                      <AttentionReason attention={r.attention} />
                     </div>
                     <div className="text-xs text-muted">{r.focus}</div>
                   </div>
@@ -92,7 +88,7 @@ export default function TeacherStudentsPage() {
                     ? <span className="rounded-pill bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold text-primary-dark">{t("iepYes")}</span>
                     : <span className="text-[13px] text-muted-faint">{t("iepNo")}</span>}
                 </span>
-                <span className="text-[13.5px] font-extrabold" style={{ color: masteryColor(r.masteryPct) }}>{r.masteryPct}%</span>
+                <MasteryChip mastery={r.mastery} pct={r.masteryPct} />
                 <span className="text-[12.5px] text-muted">{r.lastActive}</span>
                 <button type="button" onClick={() => setSelected(r)} className="justify-self-start rounded-[9px] border border-subtle bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("open")}</button>
               </div>
@@ -120,7 +116,9 @@ export default function TeacherStudentsPage() {
             </div>
             <div>
               <dt className="mb-1 text-xs font-bold text-muted-faint">{t("colMastery")}</dt>
-              <dd className="text-[14.5px] font-extrabold" style={{ color: masteryColor(selected.masteryPct) }}>{selected.masteryPct}%</dd>
+              <dd className="text-[14.5px] font-extrabold">
+                <MasteryChip mastery={selected.mastery} pct={selected.masteryPct} />
+              </dd>
             </div>
             <div>
               <dt className="mb-1 text-xs font-bold text-muted-faint">{t("colActive")}</dt>
@@ -147,8 +145,8 @@ export default function TeacherStudentsPage() {
             )}
             <div className="col-span-2">
               <dt className="mb-1.5 text-xs font-bold text-muted-faint">{t("colMastery")}</dt>
-              <dd className="h-[9px] overflow-hidden rounded-full bg-[#F1ECE2]">
-                <div className="h-full rounded-full" style={{ width: `${selected.masteryPct}%`, background: masteryColor(selected.masteryPct) }} />
+              <dd>
+                <MasteryBar mastery={selected.mastery} pct={selected.masteryPct} />
               </dd>
             </div>
           </dl>

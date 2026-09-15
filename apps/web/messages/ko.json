@@ -6736,7 +6736,8 @@
       "noSkills": "이 학생에 대해 아직 평가된 스킬이 없습니다.",
       "skillsTitle": "스킬",
       "subtitle": "학급 전체의 스킬 숙달도 — 진행 구간별로 색상 구분됩니다.",
-      "title": "성적부"
+      "title": "성적부",
+      "noObservations": "아직 숙달도 관찰 기록이 없습니다"
     },
     "home": {
       "allStudents": "모든 학생",
@@ -7267,6 +7268,23 @@
         "notYet": "아직 초안 없음",
         "onApproval": "승인 시"
       }
+    },
+    "mastery": {
+      "pct": "{pct}%",
+      "insufficientEvidence": "근거 부족",
+      "observations": "관찰 {count}건",
+      "staleAge": "· 오래됨 — {days}일 전",
+      "staleUnknownAge": "· 오래됨",
+      "noBar": "아직 숙달도 관찰 기록이 없습니다",
+      "measuredDifficulty": "측정된 어려움",
+      "needsFirstEvidence": "첫 평가가 필요합니다"
+    },
+    "reportPdf": {
+      "masteryOverall": "전체 숙달도: {pct}%",
+      "masteryUnmeasured": "전체 숙달도: 아직 측정되지 않음",
+      "masteryObservations": "관찰 {count}건",
+      "masteryStale": "최근 측정 {days}일 전",
+      "goalProgressUnrecorded": "기록된 진행 없음"
     }
   },
   "marketing": {
@@ -18604,7 +18622,9 @@
         "skillsCount": "기술 {count}개",
         "overallSummary": "{band} · 전체 {pct}%",
         "noSkills": "이 학생은 아직 평가된 기술이 없습니다.",
-        "close": "닫기"
+        "close": "닫기",
+        "noObservations": "아직 숙달도 관찰 기록이 없습니다",
+        "insufficientEvidence": "근거 부족"
       },
       "gradebook": {
         "subjectMath": "수학",
@@ -19303,7 +19323,9 @@
         "masteryAdvanced": "고급",
         "progressNotMeasured": "미측정",
         "sessionsWorked": "{done}회 세션에서 진행",
-        "sessionsWorkedReview": "{done}회 세션에서 진행 · 검토 {date}"
+        "sessionsWorkedReview": "{done}회 세션에서 진행 · 검토 {date}",
+        "insufficientEvidence": "근거 없음",
+        "masteryStale": "{pct}% · 오래됨"
       },
       "brainClone": {
         "mainBrain": "AIVO 메인 브레인",
@@ -22218,7 +22240,8 @@
     },
     "provisioning": {
       "district": "지역구",
-      "parent": "학부모"
+      "parent": "학부모",
+      "both": "교육구 및 보호자"
     },
     "reports": {
       "empty": "아직 보고서가 없습니다",

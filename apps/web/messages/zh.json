@@ -6736,7 +6736,8 @@
       "noSkills": "尚未对该学生评估任何技能。",
       "skillsTitle": "技能",
       "subtitle": "全班技能掌握情况——按进度等级用颜色标示。",
-      "title": "成绩册"
+      "title": "成绩册",
+      "noObservations": "尚无掌握度观察记录"
     },
     "home": {
       "allStudents": "所有学生",
@@ -7267,6 +7268,23 @@
         "notYet": "尚无草案",
         "onApproval": "批准后"
       }
+    },
+    "mastery": {
+      "pct": "{pct}%",
+      "insufficientEvidence": "证据不足",
+      "observations": "{count} 次观察",
+      "staleAge": "· 已过期 — {days} 天前",
+      "staleUnknownAge": "· 已过期",
+      "noBar": "尚无掌握度观察记录",
+      "measuredDifficulty": "已测得的困难",
+      "needsFirstEvidence": "需要首次评估"
+    },
+    "reportPdf": {
+      "masteryOverall": "总体掌握度：{pct}%",
+      "masteryUnmeasured": "总体掌握度：尚未测量",
+      "masteryObservations": "{count} 次观察",
+      "masteryStale": "最近一次测量为 {days} 天前",
+      "goalProgressUnrecorded": "未记录进展"
     }
   },
   "marketing": {
@@ -18604,7 +18622,9 @@
         "skillsCount": "{count} 项技能",
         "overallSummary": "{band} · 总体 {pct}%",
         "noSkills": "尚未对该学生评估任何技能。",
-        "close": "关闭"
+        "close": "关闭",
+        "noObservations": "尚无掌握度观察记录",
+        "insufficientEvidence": "证据不足"
       },
       "gradebook": {
         "subjectMath": "数学",
@@ -19303,7 +19323,9 @@
         "masteryAdvanced": "超前",
         "progressNotMeasured": "未测量",
         "sessionsWorked": "已在 {done} 次会话中进行",
-        "sessionsWorkedReview": "已在 {done} 次会话中进行 · 复核 {date}"
+        "sessionsWorkedReview": "已在 {done} 次会话中进行 · 复核 {date}",
+        "insufficientEvidence": "无证据",
+        "masteryStale": "{pct}% · 已过期"
       },
       "brainClone": {
         "mainBrain": "AIVO 主脑",
@@ -22218,7 +22240,8 @@
     },
     "provisioning": {
       "district": "学区",
-      "parent": "家长"
+      "parent": "家长",
+      "both": "学区与家长"
     },
     "reports": {
       "empty": "暂无报告",

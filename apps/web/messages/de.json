@@ -6736,7 +6736,8 @@
       "noSkills": "Für diesen Schüler wurden noch keine Kompetenzen bewertet.",
       "skillsTitle": "Kompetenzen",
       "subtitle": "Kompetenzbeherrschung in Ihrer Klasse – farblich nach Fortschrittsband gekennzeichnet.",
-      "title": "Notenbuch"
+      "title": "Notenbuch",
+      "noObservations": "Noch keine Lernstandsbeobachtungen"
     },
     "home": {
       "allStudents": "Alle Schüler",
@@ -7267,6 +7268,23 @@
         "notYet": "Noch kein Entwurf",
         "onApproval": "Bei Genehmigung"
       }
+    },
+    "mastery": {
+      "pct": "{pct} %",
+      "insufficientEvidence": "Unzureichende Datenlage",
+      "observations": "{count} Beobachtungen",
+      "staleAge": "· veraltet — vor {days} Tagen",
+      "staleUnknownAge": "· veraltet",
+      "noBar": "Noch keine Lernstandsbeobachtungen",
+      "measuredDifficulty": "Gemessene Schwierigkeit",
+      "needsFirstEvidence": "Benötigt eine erste Erhebung"
+    },
+    "reportPdf": {
+      "masteryOverall": "Gesamtlernstand: {pct} %",
+      "masteryUnmeasured": "Gesamtlernstand: noch nicht erhoben",
+      "masteryObservations": "{count} Beobachtungen",
+      "masteryStale": "letzte Erhebung vor {days} Tagen",
+      "goalProgressUnrecorded": "kein Fortschritt erfasst"
     }
   },
   "marketing": {
@@ -18604,7 +18622,9 @@
         "skillsCount": "{count} Kompetenzen",
         "overallSummary": "{band} · {pct}% insgesamt",
         "noSkills": "Für diese Schülerin bzw. diesen Schüler wurden noch keine Kompetenzen bewertet.",
-        "close": "Schließen"
+        "close": "Schließen",
+        "noObservations": "Noch keine Lernstandsbeobachtungen",
+        "insufficientEvidence": "Unzureichende Datenlage"
       },
       "gradebook": {
         "subjectMath": "Mathe",
@@ -19303,7 +19323,9 @@
         "masteryAdvanced": "Fortgeschritten",
         "progressNotMeasured": "Nicht gemessen",
         "sessionsWorked": "{done} Sitzungen bearbeitet",
-        "sessionsWorkedReview": "{done} Sitzungen bearbeitet · Überprüfung {date}"
+        "sessionsWorkedReview": "{done} Sitzungen bearbeitet · Überprüfung {date}",
+        "insufficientEvidence": "Keine Daten",
+        "masteryStale": "{pct} % · veraltet"
       },
       "brainClone": {
         "mainBrain": "AIVO-Hauptgehirn",
@@ -22218,7 +22240,8 @@
     },
     "provisioning": {
       "district": "Bezirk",
-      "parent": "Elternteil"
+      "parent": "Elternteil",
+      "both": "Bezirk und Eltern"
     },
     "reports": {
       "empty": "Noch keine Berichte",
