@@ -4,18 +4,16 @@
 # is that URL, spreading load across both cards and failing over between
 # them).
 # -----------------------------------------------------------------------------
-# Why in-cluster: the pods carry app.aivo.dev/role: model-runtime, so the
-# gateway's existing default-deny egress policy (model-serving-networkpolicy)
-# already allows gateway → balancer:8000, and the balancer's Service hostname
-# ends in .svc.cluster.local, which egress.py's in-cluster default allows.
-# Wiring the gateway through this balancer therefore needs NO
-# AIVO_MODEL_EGRESS_ALLOWLIST entry and NO gateway NetworkPolicy amendment —
-# the balancer below is the single, reviewable egress point to Runpod, and
-# the only holder of the pod path secrets (inside its upstream URLs).
+# Why in-cluster: the pods carry app.aivo.dev/role: model-runtime, and the
+# gateway's helm-values egress policy (values-<env>-model-serving-svc.yaml)
+# allows gateway → balancer:9090 on exactly that label — the balancer is the
+# single, reviewable egress point to Runpod, and the only holder of the pod
+# path secrets (inside its upstream URLs). It listens on 9090, the plane's
+# proxy-port convention (raw runtime port 8000 is refused by the render gate).
 #
 # Gateway env once this is applied:
-#   AIVO_MODEL_RUNTIME_AIVO_EDUCORE_URL=http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:8000
-#   AIVO_MODEL_SHADOW_RUNTIME_AIVO_EDUCORE_URL=http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:8000/replica/b
+#   AIVO_MODEL_RUNTIME_AIVO_EDUCORE_URL=http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:9090
+#   AIVO_MODEL_SHADOW_RUNTIME_AIVO_EDUCORE_URL=http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:9090/replica/b
 #
 # The upstream map is SECRET material (it embeds each pod's path token) and
 # is Vault-sourced via ESO — never a static Secret (repo rule). Seed the
@@ -73,8 +71,13 @@ spec:
       containers:
         - name: balancer
           image: ghcr.io/artpromedia/aivo-runtime-balancer:2026-09-04@sha256:dd8a0323d8d070b73d9fcf2ab6fa4d9d022fdb9b1cc7f97a9eddd5e80094fceb
+          env:
+            # The plane's proxy-port convention; the raw runtime port 8000 is
+            # refused by scripts/ci/check-network-policy-render.mjs.
+            - name: AIVO_BALANCER_PORT
+              value: "9090"
           ports:
-            - containerPort: 8000
+            - containerPort: 9090
           envFrom:
             - secretRef:
                 name: aivo-runtime-balancer-upstreams
@@ -84,12 +87,12 @@ spec:
           livenessProbe:
             # /ping never depends on Runpod — a proxy outage must not
             # restart-loop the balancer.
-            httpGet: { path: /ping, port: 8000 }
+            httpGet: { path: /ping, port: 9090 }
             periodSeconds: 15
           readinessProbe:
             # /healthz probes every upstream (sequential, 5s each) — the
             # timeout must cover the worst case for the pair.
-            httpGet: { path: /healthz, port: 8000 }
+            httpGet: { path: /healthz, port: 9090 }
             periodSeconds: 20
             timeoutSeconds: 12
 ---
@@ -105,8 +108,8 @@ spec:
   selector:
     app: aivo-runtime-balancer
   ports:
-    - port: 8000
-      targetPort: 8000
+    - port: 9090
+      targetPort: 9090
       protocol: TCP
 ---
 apiVersion: networking.k8s.io/v1
@@ -125,15 +128,17 @@ spec:
     - Egress
   ingress:
     # Only the gateway calls runtimes — charter: application code never
-    # talks to a runtime directly. (Kubelet probes originate from the node,
-    # outside pod-selector policies, and keep working.)
+    # talks to a runtime directly. Selector = the REAL helm pod label
+    # (app.kubernetes.io/name; verified on the staging render — the chart
+    # does not apply a bare `app:` label). (Kubelet probes originate from
+    # the node, outside pod-selector policies, and keep working.)
     - from:
         - podSelector:
             matchLabels:
-              app: model-serving-svc
+              app.kubernetes.io/name: model-serving-svc
       ports:
         - protocol: TCP
-          port: 8000
+          port: 9090
   egress:
     # DNS…
     - to:

@@ -112,9 +112,11 @@ env:
   # in THIS namespace; upstreams = the RunPod proxy URLs, Vault-sourced via
   # ESO). egress.py's in-cluster default admits .svc.cluster.local hosts, so
   # no AIVO_MODEL_EGRESS_ALLOWLIST entry is needed; the NetworkPolicy egress
-  # rule below (app.aivo.dev/role: model-runtime :8000) is the network half.
-  AIVO_MODEL_RUNTIME_AIVO_EDUCORE_URL: "http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:8000"
-  AIVO_MODEL_SHADOW_RUNTIME_AIVO_EDUCORE_URL: "http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:8000/replica/b"
+  # rule below (app.aivo.dev/role: model-runtime :9090) is the network half.
+  # The balancer listens on 9090 (AIVO_BALANCER_PORT) — the plane's proxy-port
+  # convention; the raw runtime port 8000 is refused by the render gate.
+  AIVO_MODEL_RUNTIME_AIVO_EDUCORE_URL: "http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:9090"
+  AIVO_MODEL_SHADOW_RUNTIME_AIVO_EDUCORE_URL: "http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:9090/replica/b"
   # Trust document (issuers + JWKS + grants) mounted from the OPERATOR-GENERATED
   # ConfigMap `model-serving-workload-trust` (trust.json, jwks.json,
   # github-jwks.json — never committed; shape in
@@ -274,17 +276,18 @@ networkPolicy:
             port: 3000
       # ADR 0023 — the in-cluster RunPod balancer (same namespace), the ONE
       # reviewable egress point to the RunPod fleet. The balancer pods carry
-      # app.aivo.dev/role: model-runtime (infra/runpod/balancer/k8s.yaml);
-      # its own NetworkPolicy + Vault-sourced upstream Secret hold the pod
-      # path tokens. The base kustomize policy this label-trust was designed
-      # against no longer exists — this helm rule is the network half now.
+      # app.aivo.dev/role: model-runtime (infra/runpod/balancer/k8s.yaml) and
+      # listen on the plane's proxy port 9090; its own NetworkPolicy +
+      # Vault-sourced upstream Secret hold the pod path tokens. The base
+      # kustomize policy this label-trust was designed against no longer
+      # exists — this helm rule is the network half now.
       - to:
           - podSelector:
               matchLabels:
                 app.aivo.dev/role: model-runtime
         ports:
           - protocol: TCP
-            port: 8000
+            port: 9090
   # `helm test model-serving-svc -n aivo-prod --logs` — live allow/deny probe.
   # The pod is labelled as an ALLOWED CLIENT (app.kubernetes.io/name=ai-svc,
   # WITHOUT the instance label, so it never joins the ai-svc Service) and is

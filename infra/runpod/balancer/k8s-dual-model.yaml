@@ -17,9 +17,9 @@
 #
 # Gateway env once this is applied (ai-svc reaches the pools through the
 # gateway only — docs/aivo-model-program/DUAL_MODEL_ROUTING_RUNBOOK.md):
-#   AIVO_MODEL_RUNTIME_AIVO_TUTOR_URL=http://aivo-runtime-balancer-tutor.aivo-prod.svc.cluster.local:8000
-#   AIVO_MODEL_RUNTIME_AIVO_REASONER_URL=http://aivo-runtime-balancer-reasoner.aivo-prod.svc.cluster.local:8000
-#   AIVO_MODEL_SHADOW_RUNTIME_AIVO_TUTOR_URL=http://aivo-runtime-balancer-tutor.aivo-prod.svc.cluster.local:8000/replica/b
+#   AIVO_MODEL_RUNTIME_AIVO_TUTOR_URL=http://aivo-runtime-balancer-tutor.aivo-prod.svc.cluster.local:9090
+#   AIVO_MODEL_RUNTIME_AIVO_REASONER_URL=http://aivo-runtime-balancer-reasoner.aivo-prod.svc.cluster.local:9090
+#   AIVO_MODEL_SHADOW_RUNTIME_AIVO_TUTOR_URL=http://aivo-runtime-balancer-tutor.aivo-prod.svc.cluster.local:9090/replica/b
 #
 # Apply: kubectl apply -f infra/runpod/balancer/k8s-dual-model.yaml
 # =============================================================================
@@ -71,8 +71,13 @@ spec:
       containers:
         - name: balancer
           image: ghcr.io/artpromedia/aivo-runtime-balancer:2026-09-04@sha256:dd8a0323d8d070b73d9fcf2ab6fa4d9d022fdb9b1cc7f97a9eddd5e80094fceb
+          env:
+            # The plane's proxy-port convention; raw runtime port 8000 is refused
+            # by scripts/ci/check-network-policy-render.mjs.
+            - name: AIVO_BALANCER_PORT
+              value: "9090"
           ports:
-            - containerPort: 8000
+            - containerPort: 9090
           envFrom:
             - secretRef:
                 name: aivo-runtime-balancer-tutor-upstreams
@@ -82,12 +87,12 @@ spec:
           livenessProbe:
             # /ping never depends on Runpod — a proxy outage must not
             # restart-loop the balancer.
-            httpGet: { path: /ping, port: 8000 }
+            httpGet: { path: /ping, port: 9090 }
             periodSeconds: 15
           readinessProbe:
             # /healthz probes every upstream (sequential, 5s each) — the
             # timeout must cover the worst case for the pair.
-            httpGet: { path: /healthz, port: 8000 }
+            httpGet: { path: /healthz, port: 9090 }
             periodSeconds: 20
             timeoutSeconds: 12
 ---
@@ -103,8 +108,8 @@ spec:
   selector:
     app: aivo-runtime-balancer-tutor
   ports:
-    - port: 8000
-      targetPort: 8000
+    - port: 9090
+      targetPort: 9090
       protocol: TCP
 ---
 apiVersion: networking.k8s.io/v1
@@ -128,10 +133,10 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app: model-serving-svc
+              app.kubernetes.io/name: model-serving-svc
       ports:
         - protocol: TCP
-          port: 8000
+          port: 9090
   egress:
     # DNS…
     - to:
@@ -204,8 +209,13 @@ spec:
       containers:
         - name: balancer
           image: ghcr.io/artpromedia/aivo-runtime-balancer:2026-09-04@sha256:dd8a0323d8d070b73d9fcf2ab6fa4d9d022fdb9b1cc7f97a9eddd5e80094fceb
+          env:
+            # The plane's proxy-port convention; raw runtime port 8000 is refused
+            # by scripts/ci/check-network-policy-render.mjs.
+            - name: AIVO_BALANCER_PORT
+              value: "9090"
           ports:
-            - containerPort: 8000
+            - containerPort: 9090
           envFrom:
             - secretRef:
                 name: aivo-runtime-balancer-reasoner-upstreams
@@ -215,12 +225,12 @@ spec:
           livenessProbe:
             # /ping never depends on Runpod — a proxy outage must not
             # restart-loop the balancer.
-            httpGet: { path: /ping, port: 8000 }
+            httpGet: { path: /ping, port: 9090 }
             periodSeconds: 15
           readinessProbe:
             # /healthz probes every upstream (sequential, 5s each) — the
             # timeout must cover the worst case for the pair.
-            httpGet: { path: /healthz, port: 8000 }
+            httpGet: { path: /healthz, port: 9090 }
             periodSeconds: 20
             timeoutSeconds: 12
 ---
@@ -236,8 +246,8 @@ spec:
   selector:
     app: aivo-runtime-balancer-reasoner
   ports:
-    - port: 8000
-      targetPort: 8000
+    - port: 9090
+      targetPort: 9090
       protocol: TCP
 ---
 apiVersion: networking.k8s.io/v1
@@ -261,10 +271,10 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app: model-serving-svc
+              app.kubernetes.io/name: model-serving-svc
       ports:
         - protocol: TCP
-          port: 8000
+          port: 9090
   egress:
     # DNS…
     - to:
