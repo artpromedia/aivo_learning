@@ -9,6 +9,7 @@ import { Loading, ErrorState, FieldError } from "@mobile/components/StateKit";
 import { Avatar, Card, Tag, GradientButton, OutlineButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 
 type StepId = "learner" | "levels" | "goals" | "accom" | "services" | "staff" | "dates" | "review";
@@ -54,6 +55,7 @@ const DRAFT_KEY = "aivo.iep.createDraft";
  */
 export function IepCreate() {
   const t = useTranslations("iep.create");
+  const errorText = useErrorText();
   const tm = useTranslations("iep.mobile");
   const { detail, setDetail, setScreen } = useApp();
   const preselectId = detail?.kind === "learner" ? detail.id : "";
@@ -131,7 +133,7 @@ export function IepCreate() {
       setDetail({ kind: "learner", id: res.data.learnerId, title: learner?.name ?? "" });
       setScreen("iep-living");
     } else {
-      setError(res.error?.message ?? t("errors.create"));
+      setError(errorText(res.error, t("errors.create")));
     }
   };
 

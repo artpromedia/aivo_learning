@@ -9,6 +9,7 @@ import type {
 import { useApp, useRouteIntent, useSessionTenantId, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useLocale, useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { DataState } from "@mobile/components/StateKit";
 import { GradientButton, OutlineButton } from "@mobile/components/ui";
@@ -75,6 +76,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
   const { locale } = useLocale();
   const t = useTranslations("mobile.pages.billing");
+  const errorText = useErrorText();
   const tr = useTranslations("mobile.components.recovery");
   // Billing is a tenant-scoped surface: a real tenant and user are REQUIRED.
   // No synthetic `"family"` tenant or empty-string user — an unauthenticated /
@@ -185,8 +187,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     if (res.status !== "success" || !res.data?.checkoutUrl) {
       // Fail LOUD with the server's reason; the CTA stays live as the retry.
       setActionError(
-        (res.status === "error" && res.error?.message) ||
-          t("checkoutUnavailable"),
+        errorText(res.error, t("checkoutUnavailable")),
       );
       return;
     }
@@ -291,8 +292,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       // Do NOT finish the transaction on a server rejection — StoreKit will
       // re-surface it so a transient failure can be retried/verified later.
       setActionError(
-        (verify.status === "error" && verify.error?.message) ||
-          t("verifyFailed"),
+        errorText(verify.error, t("verifyFailed")),
       );
       return;
     }
@@ -331,7 +331,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     setRestoring(false);
     if (res.status !== "success") {
       setActionError(
-        (res.status === "error" && res.error?.message) || t("restoreFailed"),
+        errorText(res.error, t("restoreFailed")),
       );
       return;
     }
@@ -436,7 +436,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     if (verify.status !== "success" || !verify.data?.verified) {
       // Fail LOUD, token kept — never a locally fabricated entitlement.
       setActionError(
-        (verify.status === "error" && verify.error?.message) || t("verifyFailedTokenKept"),
+        errorText(verify.error, t("verifyFailedTokenKept")),
       );
       subR.reload();
       return;
@@ -511,7 +511,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     setRestoring(false);
     if (res.status !== "success") {
       setActionError(
-        (res.status === "error" && res.error?.message) || t("restoreFailed"),
+        errorText(res.error, t("restoreFailed")),
       );
       return;
     }
@@ -588,8 +588,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     setPortalBusy(false);
     if (res.status !== "success" || !res.data?.portalUrl) {
       setActionError(
-        (res.status === "error" && res.error?.message) ||
-          t("portalUnavailable"),
+        errorText(res.error, t("portalUnavailable")),
       );
       return;
     }
@@ -1327,6 +1326,7 @@ function ProSubjectPicker({
   onSaved: () => void;
 }) {
   const t = useTranslations("mobile.pages.billing");
+  const errorText = useErrorText();
   const initial = data.selectedSubjects.map((sub) => sub.id);
   const initialKey = initial.slice().sort().join(",");
   const [pending, setPending] = React.useState<string[]>(initial);
@@ -1369,7 +1369,7 @@ function ProSubjectPicker({
     }
     // Fail LOUD: surface the server's rejection (400/403/409/503) instead of
     // silently reloading as if the selection had been applied.
-    setSaveError(res.error?.message ?? t("saveFailed"));
+    setSaveError(errorText(res.error, t("saveFailed")));
   }
 
   return (

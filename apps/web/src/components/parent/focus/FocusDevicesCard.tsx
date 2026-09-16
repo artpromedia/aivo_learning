@@ -17,6 +17,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { MonitorSmartphone, Smartphone, Tablet, TabletSmartphone } from "lucide-react";
 import * as api from "@/lib/api";
 import type { FocusDeviceWire, FocusSessionWire } from "@/lib/api/wire/focus";
@@ -49,6 +50,7 @@ export function FocusDevicesCard({
   onChanged: () => void;
 }) {
   const t = useTranslations("parent.focus.devices");
+  const errorText = useErrorText();
   const tPair = useTranslations("parent.focus.pairing");
   const [detailsFor, setDetailsFor] = React.useState<FocusDeviceWire | null>(null);
   const [removeFor, setRemoveFor] = React.useState<FocusDeviceWire | null>(null);
@@ -68,7 +70,7 @@ export function FocusDevicesCard({
       onChanged();
       return;
     }
-    setRemoveError(res.error?.message ?? t("removeFailed"));
+    setRemoveError(errorText(res.error, t("removeFailed")));
   };
 
   return (

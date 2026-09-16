@@ -6,6 +6,7 @@ import type { Conversation, Message } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { DataState } from "@mobile/components/StateKit";
 import { Avatar } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
@@ -78,6 +79,7 @@ function HighlightsCard() {
 
 function Thread({ cid, name, onBack }: { cid: string; name: string; onBack: () => void }) {
   const t = useTranslations("mobile.pages.messages");
+  const errorText = useErrorText();
   const r = useData<Message[]>(() => api.listMessages(cid), [cid], []);
   const [draft, setDraft] = React.useState("");
   const [sending, setSending] = React.useState(false);
@@ -97,7 +99,7 @@ function Thread({ cid, name, onBack }: { cid: string; name: string; onBack: () =
       setDraft("");
     } else {
       // Keep the draft so nothing typed is lost, and say why it didn't send.
-      setSendErr(res.status === "error" ? (res.error?.message ?? t("sendFailed")) : t("sendFailed"));
+      setSendErr(res.status === "error" ? (errorText(res.error, t("sendFailed"))) : t("sendFailed"));
     }
   };
 

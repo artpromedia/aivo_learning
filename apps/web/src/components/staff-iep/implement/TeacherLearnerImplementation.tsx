@@ -26,6 +26,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   acknowledgeResponsibility,
   createObservation,
@@ -205,6 +206,7 @@ function ActiveLearnerView({
 
 function AcknowledgeBar({ pending, onDone }: { pending: ResponsibilityWire[]; onDone: () => void }) {
   const t = useTranslations("staffIep.implement.learner.acknowledge");
+  const errorText = useErrorText();
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [receipts, setReceipts] = React.useState<{ id: string; at: string | null }[]>([]);
@@ -220,7 +222,7 @@ function AcknowledgeBar({ pending, onDone }: { pending: ResponsibilityWire[]; on
       if (res.status === "success" && res.data) {
         done.push({ id: res.data.receipt.id, at: res.data.receipt.acknowledgedAt ?? res.data.receipt.at });
       } else {
-        setError(res.error?.message ?? t("failed"));
+        setError(errorText(res.error, t("failed")));
         break;
       }
     }
@@ -290,6 +292,7 @@ interface DraftObservation {
 
 function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeasureWire; learnerId: string; onRecorded: () => void }) {
   const t = useTranslations("staffIep.implement.learner.observation");
+  const errorText = useErrorText();
   const tMeasure = useTranslations("staffIep.implement.learner");
   const [open, setOpen] = React.useState(false);
   const [draft, setDraft] = React.useState<DraftObservation | null>(null);
@@ -352,7 +355,7 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
       return;
     }
     // Draft/offline honesty: the entry stays on this device and says so.
-    setUnsent(res.error?.message ?? t("notSent"));
+    setUnsent(errorText(res.error, t("notSent")));
   };
 
   return (
@@ -459,6 +462,7 @@ const CONTEXTS: NonNullable<RaiseBlockerInput["contextCode"]>[] = ["classroom", 
 
 function BlockerEscalationForm({ responsibilities, caseManagerName, onRaised }: { responsibilities: ResponsibilityWire[]; caseManagerName: string | null; onRaised: () => void }) {
   const t = useTranslations("staffIep.implement.learner.blocker");
+  const errorText = useErrorText();
   const live = responsibilities.filter((r) => r.state !== "superseded" && r.state !== "reassigned");
   const [open, setOpen] = React.useState(false);
   const [responsibilityId, setResponsibilityId] = React.useState(live[0]?.id ?? "");
@@ -499,7 +503,7 @@ function BlockerEscalationForm({ responsibilities, caseManagerName, onRaised }: 
       onRaised();
       return;
     }
-    setError(res.error?.message ?? t("failed"));
+    setError(errorText(res.error, t("failed")));
   };
 
   return (

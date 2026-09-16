@@ -23,6 +23,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { Check } from "lucide-react";
 import type {
   ActivityEvent,
@@ -194,6 +195,7 @@ function CaregiverHomeV2Content({
   dateLine: string;
 }) {
   const t = useTranslations("caregiver.home");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const th = useTranslations("home.common");
   const locale = useLocale();
@@ -310,7 +312,7 @@ function CaregiverHomeV2Content({
       toast(
         res.error?.code === "learner_mismatch"
           ? t("cheerLearnerMismatch")
-          : (res.error?.message ?? tc("states.errorBody")),
+          : (errorText(res.error, tc("states.errorBody"))),
         { tone: "error" },
       );
       return;

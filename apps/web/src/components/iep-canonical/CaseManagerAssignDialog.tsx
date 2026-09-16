@@ -15,6 +15,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { assignCaseManager, type CaseManagerAssignmentWire } from "@/lib/api/iepCanonical";
 import { ReceiptChip } from "./ReceiptChip";
 
@@ -43,6 +44,7 @@ export function CaseManagerAssignDialog({
   onAssigned: (result: CaseManagerAssignmentWire) => void;
 }) {
   const t = useTranslations("iep.canonical.assignCaseManager");
+  const errorText = useErrorText();
   const [personId, setPersonId] = React.useState<string>("");
   const [effectiveAt, setEffectiveAt] = React.useState<string>(new Date().toISOString().slice(0, 10));
   const [reason, setReason] = React.useState("");
@@ -79,7 +81,7 @@ export function CaseManagerAssignDialog({
       onAssigned(res.data);
       return;
     }
-    setError(res.error?.message ?? t("failed"));
+    setError(errorText(res.error, t("failed")));
   };
 
   return (

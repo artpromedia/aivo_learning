@@ -12,6 +12,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { KeyRound, Lock, Shield, Timer } from "lucide-react";
 import {
   capabilityLabelKey,
@@ -93,6 +94,7 @@ function ActiveSessionRow({
   onChanged: () => void;
 }) {
   const t = useTranslations("parent.focus.session");
+  const errorText = useErrorText();
   const tr = useTranslations("parent.focus.release");
   const tAll = useTranslations();
   const [now, setNow] = React.useState(() => Date.now());
@@ -132,7 +134,7 @@ function ActiveSessionRow({
     const res = await api.requestFocusRelease(learnerId, session.deviceId);
     setReleaseBusy(false);
     if (res.status === "success" && res.data) setRelease(res.data);
-    else setReleaseError(res.error?.message ?? tr("requestFailed"));
+    else setReleaseError(errorText(res.error, tr("requestFailed")));
   };
 
   const mintRecovery = async () => {
@@ -141,7 +143,7 @@ function ActiveSessionRow({
     const res = await api.issueFocusRecovery(learnerId, session.deviceId);
     setRecoveryBusy(false);
     if (res.status === "success" && res.data) setRecovery(res.data);
-    else setRecoveryError(res.error?.message ?? tr("recoveryFailed"));
+    else setRecoveryError(errorText(res.error, tr("recoveryFailed")));
   };
 
   const deadline = new Date(session.localDeadline).getTime();

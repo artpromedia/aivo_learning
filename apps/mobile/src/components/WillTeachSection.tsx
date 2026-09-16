@@ -9,6 +9,7 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { useData } from "@mobile/useData";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { getTeacherWillTeach, type WillTeachResponse } from "@/lib/api/will-teach";
@@ -17,6 +18,7 @@ const SUBJECTS = ["math", "reading", "writing", "science"] as const;
 
 export function WillTeachSection() {
   const t = useTranslations("teacher.willTeach");
+  const errorText = useErrorText();
   const [subject, setSubject] = React.useState<(typeof SUBJECTS)[number]>("math");
   const result = useData<WillTeachResponse | null>(
     () => getTeacherWillTeach(subject),
@@ -55,7 +57,7 @@ export function WillTeachSection() {
         <Text style={s.metaLine}>{t("loading")}</Text>
       ) : result.status === "error" || !result.data ? (
         <View style={s.noticeCard} accessibilityRole="alert">
-          <Text style={s.noticeBody}>{result.error?.message ?? t("loading")}</Text>
+          <Text style={s.noticeBody}>{errorText(result.error, t("loading"))}</Text>
         </View>
       ) : result.data.rows.length === 0 && result.data.failures.length === 0 ? (
         <View style={s.noticeCard}>

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import type { IEPGoal, Result } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -23,6 +24,7 @@ const areaColor = (a: string | null | undefined) =>
 
 export default function TherapistGoalsPage() {
   const t = useTranslations("therapist.goals");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
   const [contributing, setContributing] = React.useState(false);
@@ -76,7 +78,7 @@ export default function TherapistGoalsPage() {
                 const r = await api.contributeToIep(clientId);
                 setContributing(false);
                 if (r.status === "success") toast(t("contributedToast"), { tone: "success" });
-                else toast(r.status === "error" && r.error?.message ? r.error.message : tc("states.errorBody"), { tone: "error" });
+                else toast(errorText(r.error, tc("states.errorBody")), { tone: "error" });
               }}
               className="rounded-[11px] bg-pink-700 px-[18px] py-2.5 text-[13.5px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
             >{t("contribute")}</button>

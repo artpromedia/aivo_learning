@@ -4,6 +4,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { Card, GradientButton, OutlineButton } from "@mobile/components/ui";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -22,6 +23,7 @@ type Preview = Awaited<ReturnType<typeof api.previewCurriculum>>;
 export function ProvisionLearner() {
   const { setScreen } = useApp();
   const t = useTranslations("mobile.pages.provisionLearner");
+  const errorText = useErrorText();
   const [name, setName] = React.useState("");
   const [grade, setGrade] = React.useState("");
   const [guardianEmail, setGuardianEmail] = React.useState("");
@@ -68,7 +70,7 @@ export function ProvisionLearner() {
     });
     setBusy(false);
     if (res.status === "success" && res.data) setResult(res.data);
-    else setError(res.status === "error" ? res.error?.message ?? t("provisionFailed") : t("provisionFailed"));
+    else setError(res.status === "error" ? errorText(res.error, t("provisionFailed")) : t("provisionFailed"));
   };
 
   if (result) {

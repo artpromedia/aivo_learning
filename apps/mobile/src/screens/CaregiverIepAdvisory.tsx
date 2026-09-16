@@ -6,6 +6,7 @@ import type { Result } from "@mobile/shared";
 import { useData, present } from "@mobile/useData";
 import { Card, Tag, GradientButton, OutlineButton } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 
 /**
  * Caregiver IEP advisory block (ADR 0010 / AivoIEPMobile caregiver phone).
@@ -21,6 +22,7 @@ const TAG_KEYS = ["routine", "homework", "mood", "sleep", "win"] as const;
 
 export function CaregiverIepAdvisory({ learnerId }: { learnerId: string }) {
   const t = useTranslations("iep.caregiverAdvisory");
+  const errorText = useErrorText();
   const teamR = useData<TeamState>(
     () => (learnerId ? (api.getIepTeam(learnerId) as unknown as Promise<Result<TeamState>>) : present<TeamState>(null)),
     [learnerId],
@@ -47,7 +49,7 @@ export function CaregiverIepAdvisory({ learnerId }: { learnerId: string }) {
       setNote({ kind: "ok", text: t("observeSent") });
     } else {
       // Draft preserved; the CTA flips to retry with the server error inline.
-      setNote({ kind: "error", text: res.error?.message ?? t("observeRetry") });
+      setNote({ kind: "error", text: errorText(res.error, t("observeRetry")) });
     }
   };
 
@@ -60,7 +62,7 @@ export function CaregiverIepAdvisory({ learnerId }: { learnerId: string }) {
     if (res.status === "success") {
       setAcked(true);
       setNote({ kind: "ok", text: t("ackDone") });
-    } else setNote({ kind: "error", text: res.error?.message ?? t("ackTitle") });
+    } else setNote({ kind: "error", text: errorText(res.error, t("ackTitle")) });
   };
 
   const hasVersion = teamR.status === "success" && !!teamR.data?.currentVersionId;

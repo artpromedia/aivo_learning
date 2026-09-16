@@ -16,6 +16,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import {
@@ -58,6 +59,7 @@ function RowState({ state }: { state: string }) {
 
 function ReadinessPanel({ connectionId }: { connectionId: string }) {
   const t = useTranslations("admin.readiness");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const readiness = useResult(() => getConnectionReadiness(connectionId), [connectionId]);
   const convergence = useResult(() => getConnectionConvergence(connectionId), [connectionId]);
@@ -71,7 +73,7 @@ function ReadinessPanel({ connectionId }: { connectionId: string }) {
       toast(t("retryToast", { retried: r.data.retried.length, skipped: r.data.skipped.length }), { tone: "success" });
       readiness.reload();
     } else {
-      toast(r.error?.message || t("retryFailedToast"), { tone: "error" });
+      toast(errorText(r.error, t("retryFailedToast")), { tone: "error" });
     }
   };
 

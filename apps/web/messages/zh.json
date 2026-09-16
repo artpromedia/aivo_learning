@@ -24834,5 +24834,24 @@
       "errorBody": "我们目前无法分享这项内容。你输入的文字仍在这里——请重试。",
       "receipt": "已分享 · 回执 {id}"
     }
+  },
+  "errors": {
+    "offline": "您似乎已离线。请检查网络连接后重试。",
+    "unreachable": "我们无法连接到 Aivo，请稍后重试。",
+    "unavailable": "此功能暂时不可用。您的数据是安全的，请稍后重试。",
+    "timeout": "操作耗时过长，请重试。",
+    "invalid": "部分信息无法接受，请检查后重试。",
+    "signedOut": "您的登录已结束，请重新登录。",
+    "denied": "你没有访问此内容的权限。",
+    "notFound": "未找到此内容，它可能已被移动或删除。",
+    "conflict": "在您操作期间内容已发生变化。请重新加载后重试。",
+    "stateChanged": "自您打开以来，此内容已更改。请重新加载以查看最新版本。",
+    "versionConflict": "其他人保存了更新的版本。您的更改未保存——请选择要保留的版本。",
+    "rateLimited": "尝试次数过多，请稍候再试。",
+    "serverError": "我们这边出了点问题。您的数据是安全的，请重试。",
+    "badResponse": "我们收到了意外的响应，请重试。",
+    "subscriptionRequired": "此功能属于其他套餐。",
+    "stepUpRequired": "请确认身份后继续。",
+    "supportRef": "支持参考编号：{ref}"
   }
 }

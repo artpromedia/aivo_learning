@@ -40,6 +40,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { getVersion, type CanonicalVersionDetailWire } from "@/lib/api/iepCanonical";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -134,6 +135,7 @@ function AuthoringBody({
   onPlanChanged: () => void;
 }) {
   const t = useTranslations("staffIep.author.edit");
+  const errorText = useErrorText();
   const [section, setSection] = React.useState<SectionId>("presentLevels");
   const [detail, setDetail] = React.useState<CanonicalVersionDetailWire | null>(null);
   const [presentLevels, setPresentLevels] = React.useState<PresentLevelWire[] | null>(null);
@@ -189,7 +191,7 @@ function AuthoringBody({
         setFrozenState("frozen");
         setTick((n) => n + 1);
       }
-      setChip({ state: "error", message: result.error?.message ?? t("saveFailed") });
+      setChip({ state: "error", message: errorText(result.error, t("saveFailed")) });
       return null;
     },
     [t],
@@ -713,6 +715,7 @@ function ReviewSubmitSection({
   onTransitioned: () => void;
 }) {
   const t = useTranslations("staffIep.author.edit.review");
+  const errorText = useErrorText();
   const [reason, setReason] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -731,7 +734,7 @@ function ReviewSubmitSection({
       onTransitioned(); // re-read the plan; the new lifecycle state comes from the wire
       return;
     }
-    setError(result.error?.message ?? t("submitFailed"));
+    setError(errorText(result.error, t("submitFailed")));
   };
 
   return (

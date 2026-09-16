@@ -33,6 +33,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   decideConsent,
   isCanonicalNotEnabled,
@@ -67,6 +68,7 @@ export function FamilyConsentDecline({
   preselectConsentId?: string | null;
 }) {
   const t = useTranslations("familyIep.decide.decline");
+  const errorText = useErrorText();
   const consentsResult = useResult(() => listConsents(learnerId), [learnerId]);
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -217,7 +219,7 @@ export function FamilyConsentDecline({
                   }
                   setError({
                     code: (result.status === "error" && result.error?.code) || "error",
-                    message: (result.status === "error" && result.error?.message) || t("failed"),
+                    message: errorText(result.error, t("failed")),
                   });
                 })();
               }}

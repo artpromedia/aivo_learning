@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { Learner, Notification, MasteryMap, IEP, Session, Report } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { useData, present } from "@mobile/useData";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
@@ -223,6 +224,7 @@ export function ParentNotifications() {
 
 function RecCard({ rec, canRespond }: { rec: Recommendation; canRespond: boolean }) {
   const t = useTranslations("mobile.pages.parentNotifications");
+  const errorText = useErrorText();
   const [mode, setMode] = React.useState<Mode>("open");
   const [value, setValue] = React.useState(rec.proposedChange.to);
   const [context, setContext] = React.useState("");
@@ -246,7 +248,7 @@ function RecCard({ rec, canRespond }: { rec: Recommendation; canRespond: boolean
       setMode("done");
       AccessibilityInfo.announceForAccessibility(t("announceRespSaved"));
     } else {
-      setStatus(res.error?.message ?? t("saveRespFailed"));
+      setStatus(errorText(res.error, t("saveRespFailed")));
       setLastAttempt({ decision, amended });
       AccessibilityInfo.announceForAccessibility(t("saveRespFailed"));
     }

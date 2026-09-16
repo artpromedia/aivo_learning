@@ -25,6 +25,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   getStaffCaseload,
   getStaffCaseloadActions,
@@ -58,6 +59,7 @@ type Boot = "loading" | "ready" | "not_enabled" | "error";
 
 export function CaseManagerHome() {
   const t = useTranslations("staffIep.homes.caseload");
+  const errorText = useErrorText();
   const tCommon = useTranslations("staffIep.homes.common");
   const [boot, setBoot] = React.useState<Boot>("loading");
   const [bootError, setBootError] = React.useState<string | null>(null);
@@ -91,7 +93,7 @@ export function CaseManagerHome() {
       return;
     } else {
       setActions(null);
-      setActionsUnavailable(actionsR.error?.message ?? tCommon("reasonUnavailable"));
+      setActionsUnavailable(errorText(actionsR.error, tCommon("reasonUnavailable")));
     }
     setFetchedAt(Date.now());
     setBoot("ready");

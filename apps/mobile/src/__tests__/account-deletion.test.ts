@@ -80,9 +80,14 @@ test("banners are server-confirmed and i18n-keyed (no hardcoded copy)", () => {
     const before = card.lastIndexOf('.status === "success"', at);
     assert.ok(at - before < 200 && before > -1, `${key} flash is guarded by a server success check`);
   }
-  // Failure path surfaces the server message with an i18n fallback.
-  assert.match(card, /res\.error\?\.message \?\? t\("requestFailed"\)/);
-  assert.match(card, /res\.error\?\.message \?\? t\("cancelFailed"\)/);
+  // Failure path surfaces the FAILURE through the localized error adapter.
+  // It used to assert `res.error?.message ?? t("requestFailed")` — which let
+  // the service's English, engineer-facing text take precedence over this
+  // screen's reviewed copy. The rejection must still reach the parent; it just
+  // must not reach them in the backend's words.
+  assert.match(card, /errorText\(res\.error, t\("requestFailed"\)\)/);
+  assert.match(card, /errorText\(res\.error, t\("cancelFailed"\)\)/);
+  assert.ok(!card.includes("error?.message"), "the raw backend message must not reach the UI");
   // Copy comes from the mobile settings namespace.
   assert.match(card, /useTranslations\("mobile\.pages\.settings\.deleteAccount"\)/);
 });

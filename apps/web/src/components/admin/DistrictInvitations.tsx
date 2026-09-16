@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Mail, AlertTriangle, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
 import type {
   DistrictInvitationRow,
@@ -47,6 +48,7 @@ const ROLE_LABEL_KEY: Record<string, string> = {
 
 export function DistrictInvitations() {
   const t = useTranslations("admin.district.pages");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const tcol = useTranslations("admin.cols");
   const { toast } = useToast();
@@ -91,7 +93,7 @@ export function DistrictInvitations() {
         });
         res.reload();
       } else {
-        toast(r.status === "error" ? (r.error?.message ?? t("invActionFailed")) : t("invActionFailed"), {
+        toast(r.status === "error" ? (errorText(r.error, t("invActionFailed"))) : t("invActionFailed"), {
           tone: "error",
         });
       }
@@ -112,7 +114,7 @@ export function DistrictInvitations() {
         setRevoking(null);
         res.reload();
       } else {
-        toast(r.status === "error" ? (r.error?.message ?? t("invActionFailed")) : t("invActionFailed"), {
+        toast(r.status === "error" ? (errorText(r.error, t("invActionFailed"))) : t("invActionFailed"), {
           tone: "error",
         });
       }

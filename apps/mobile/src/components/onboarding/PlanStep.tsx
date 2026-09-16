@@ -3,6 +3,7 @@ import { View, Text, Pressable, ActivityIndicator, StyleSheet, Platform, Linking
 import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { useTranslations, useLocale } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { api } from "@mobile/shared";
 import type { BillingPlan, LearnerPlanInfo } from "@mobile/shared";
 import { useSessionTenantId } from "@mobile/AppContext";
@@ -61,6 +62,7 @@ export function PlanStep({
   onDone: (result: { freeChosen: boolean }) => void;
 }) {
   const tp = useTranslations("onboarding.plan");
+  const errorText = useErrorText();
   const tb = useTranslations("mobile.pages.billing");
   const trc = useTranslations("mobile.components.recovery");
   const { locale } = useLocale();
@@ -185,7 +187,7 @@ export function PlanStep({
       setSelected("free");
       setFreeDone(true);
     } else {
-      setActionError(res.status === "error" && res.error?.message ? res.error.message : tp("freeErr"));
+      setActionError(errorText(res.error, tp("freeErr")));
     }
   };
 
@@ -206,7 +208,7 @@ export function PlanStep({
     });
     setBusy(false);
     if (res.status !== "success" || !res.data?.checkoutUrl) {
-      setActionError((res.status === "error" && res.error?.message) || tp("checkoutErr"));
+      setActionError(errorText(res.error, tp("checkoutErr")));
       return;
     }
     try {
@@ -238,7 +240,7 @@ export function PlanStep({
     setIapBusy(false);
     if (verify.status !== "success") {
       // Do NOT finish the transaction on rejection — StoreKit re-surfaces it.
-      setActionError((verify.status === "error" && verify.error?.message) || tb("verifyFailed"));
+      setActionError(errorText(verify.error, tb("verifyFailed")));
       return;
     }
     const acknowledgement = await finishTransaction(purchase.value);
@@ -270,7 +272,7 @@ export function PlanStep({
     const res = await api.restoreApplePurchases(tid, restored.value.map((p) => p.signedTransaction));
     setRestoring(false);
     if (res.status !== "success") {
-      setActionError((res.status === "error" && res.error?.message) || tb("restoreFailed"));
+      setActionError(errorText(res.error, tb("restoreFailed")));
       return;
     }
     const verifiedIds = new Set(res.data?.verifiedTransactionIds ?? []);
@@ -312,7 +314,7 @@ export function PlanStep({
     setPlayBusy(false);
     if (verify.status !== "success" || !verify.data?.verified) {
       // Token retained (module-local + at Google) — honest error, retryable.
-      setActionError((verify.status === "error" && verify.error?.message) || tb("verifyFailedTokenKept"));
+      setActionError(errorText(verify.error, tb("verifyFailedTokenKept")));
       return;
     }
     if (verify.data.pending) {
@@ -348,7 +350,7 @@ export function PlanStep({
     );
     setRestoring(false);
     if (res.status !== "success") {
-      setActionError((res.status === "error" && res.error?.message) || tb("restoreFailed"));
+      setActionError(errorText(res.error, tb("restoreFailed")));
       return;
     }
     learnerPlanR.reload();

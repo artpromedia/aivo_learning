@@ -12,6 +12,7 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { useData } from "@mobile/useData";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import {
@@ -30,6 +31,7 @@ const LIVE = new Set(["DRAFT", "APPROVED", "ACTIVE", "PAUSED"]);
 
 export function HolidayPlanCard({ learnerId }: { learnerId: string }) {
   const t = useTranslations("parent.holiday");
+  const errorText = useErrorText();
   const [tick, setTick] = React.useState(0);
   const plans = useData<{ learnerId: string; readOnly: boolean; plans: HolidayPlanSummaryRow[] } | null>(
     () => listHolidayPlans(learnerId),
@@ -57,7 +59,7 @@ export function HolidayPlanCard({ learnerId }: { learnerId: string }) {
     const r = await fn();
     setBusy(false);
     if (r.status === "success") setTick((n) => n + 1);
-    else setFailure(r.error?.message ?? t("actionFailedToast"));
+    else setFailure(errorText(r.error, t("actionFailedToast")));
   };
 
   const today = new Date().toISOString().slice(0, 10);

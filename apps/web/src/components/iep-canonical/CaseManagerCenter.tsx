@@ -22,6 +22,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   getEvidenceReadiness,
   getStaffCaseload,
@@ -57,6 +58,7 @@ type Boot = "loading" | "ready" | "not_enabled" | "error";
 
 export function CaseManagerCenter() {
   const t = useTranslations("iep.canonical.caseManager");
+  const errorText = useErrorText();
   const [boot, setBoot] = React.useState<Boot>("loading");
   const [bootError, setBootError] = React.useState<string | null>(null);
   const [actionsUnavailable, setActionsUnavailable] = React.useState<string | null>(null);
@@ -76,14 +78,14 @@ export function CaseManagerCenter() {
         return;
       }
       setBoot("error");
-      setBootError(caseloadR.error?.message ?? t("loadErrorTitle"));
+      setBootError(errorText(caseloadR.error, t("loadErrorTitle")));
       return;
     }
 
     const caseload = caseloadR.data ?? [];
     const actions = actionsR.status === "success" ? (actionsR.data ?? []) : [];
     if (actionsR.status !== "success" && !isCanonicalNotEnabled(actionsR.error)) {
-      setActionsUnavailable(actionsR.error?.message ?? t("reasonUnavailable"));
+      setActionsUnavailable(errorText(actionsR.error, t("reasonUnavailable")));
     }
 
     const byLearner = new Map<string, StaffCaseloadActionWire[]>();

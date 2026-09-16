@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   ChevronLeft, Download, PenLine, Brain, Check, TrendingUp, Plus, Search, X,
   BookOpen, Calculator, MessageCircle, Heart, AlertTriangle, ShieldCheck, Lock, ClipboardCheck,
@@ -931,6 +932,7 @@ function SignTab({ iep, currentUserId, teamMembers, activation }: {
 }
 function SignerRow({ s, learnerId, mine }: { s: IEPSigner; learnerId: string; mine: boolean }) {
   const t = useTranslations("iep");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const readOnly = useReadOnly();
   const reload = useReload();
@@ -944,7 +946,7 @@ function SignerRow({ s, learnerId, mine }: { s: IEPSigner; learnerId: string; mi
     const res = await api.captureIepSignature(learnerId, s.id, typedName.trim(), t("sign.consent"));
     setBusy(false);
     if (res.status === "success") { toast(t("sign.signed"), { tone: "success" }); setSigning(false); reload(); }
-    else toast(res.error?.message ?? t("toast.saveError"), { tone: "error" });
+    else toast(errorText(res.error, t("toast.saveError")), { tone: "error" });
   };
 
   const onRequest = async () => {
@@ -952,7 +954,7 @@ function SignerRow({ s, learnerId, mine }: { s: IEPSigner; learnerId: string; mi
     const res = await api.requestSignature(learnerId, s.id);
     setBusy(false);
     if (res.status === "success") toast(t("toast.sigRequested"), { tone: "success" });
-    else toast(res.error?.message ?? t("toast.saveError"), { tone: "error" });
+    else toast(errorText(res.error, t("toast.saveError")), { tone: "error" });
   };
 
   return (

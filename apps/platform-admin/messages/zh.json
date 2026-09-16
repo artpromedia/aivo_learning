@@ -298,5 +298,97 @@
     "deniedTitle": "访问被拒绝",
     "deniedSubtitle": "您没有此区域的权限。",
     "deniedBody": "您的平台角色不包含此资源所需的权限。如果您认为这是错误，请携带资源信息和您的角色联系平台安全团队。"
+  },
+  "intel": {
+    "search": {
+      "capability": "搜索能力、导师、worker、负责人…",
+      "sources": "搜索代码、名称、辖区…"
+    },
+    "filters": {
+      "all": "全部",
+      "surface": "界面",
+      "locale": "语言",
+      "modality": "模态",
+      "state": "状态"
+    },
+    "rowCount": "{total} 行中的 {visible} 行",
+    "capability": {
+      "columns": {
+        "capability": "能力",
+        "surface": "界面",
+        "tutorSubject": "导师 / 科目",
+        "gradeBand": "年级段",
+        "locale": "语言",
+        "modality": "模态",
+        "worker": "Worker",
+        "state": "状态",
+        "lastVerified": "最后验证时间",
+        "evidence": "证据",
+        "fallback": "回退方案",
+        "owner": "负责人",
+        "runbook": "运行手册"
+      },
+      "neverVerified": "从未验证",
+      "noReceipt": "无凭证",
+      "claimed": "声明为 {state} · {reason}",
+      "emptyRegistry": "注册表返回了零条能力记录——这是真实的空结果，而非故障。",
+      "noMatches": "没有符合当前筛选条件的记录。",
+      "unavailable": {
+        "title": "无法读取能力注册表",
+        "body": "目前本控制台无法得知各项能力的状态——是未知，既非正常也非故障。我们不声称任何能力正在运行，也不声称任何能力已中断；状态仅来自注册表已签名的验证凭证，路由存在本身绝不会显示为正常。",
+        "action": "重试读取注册表",
+        "escalate": "如果持续失败，请上报给 model-serving 值班人员——注册表数据源由他们负责。"
+      },
+      "technicalDetails": "技术细节",
+      "readState": "读取状态",
+      "reasonCode": "原因代码",
+      "footer": {
+        "receipts": "状态来自已签名的验证凭证——路由存在本身绝不会显示为正常。没有凭证的记录按设计显示为“未执行”。",
+        "scope": "只读控制台 · 仅聚合数据，此链路不传输学习者数据。"
+      },
+      "states": {
+        "live": "运行中",
+        "partial": "部分可用",
+        "stale": "已过期",
+        "unavailable": "不可用",
+        "unsupported": "不支持",
+        "degraded": "降级",
+        "not-run": "未执行"
+      }
+    },
+    "sources": {
+      "columns": {
+        "source": "来源",
+        "framework": "框架",
+        "connector": "连接器",
+        "verification": "验证",
+        "rights": "权利",
+        "sync": "上次同步 · 下次检查",
+        "version": "版本 + 摘要",
+        "license": "许可到期",
+        "state": "状态"
+      },
+      "empty": "尚未注册任何来源。来源通过连接器 API 注册，需提供权威机构、权利证据和验证任务。",
+      "unreadable": "无法读取来源注册表。下方内容均非真实数据——这并不表示注册表为空。",
+      "tabs": {
+        "all": "全部",
+        "attention": "需要关注",
+        "verified": "已验证",
+        "unverified": "未验证",
+        "disputed": "有争议",
+        "paused": "已暂停",
+        "revoked": "已撤销"
+      },
+      "states": {
+        "healthy": "正常",
+        "sync_failing": "同步失败",
+        "license_expiring": "许可即将到期",
+        "paused": "已暂停",
+        "drafts_held": "草稿已扣留",
+        "stale": "已过期",
+        "revoked": "已撤销",
+        "unverified": "未验证"
+      }
+    }
   }
 }

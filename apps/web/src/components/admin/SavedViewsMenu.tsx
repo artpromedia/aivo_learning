@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { Bookmark, Trash2, Users } from "lucide-react";
 import * as api from "@/lib/api";
 import type { SchoolSavedViewSurface, SchoolSavedViewWire } from "@/lib/api";
@@ -41,6 +42,7 @@ export function SavedViewsMenu({
   onApply: (query: Record<string, string>) => void;
 }) {
   const t = useTranslations("admin.savedViews");
+  const errorText = useErrorText();
   const [open, setOpen] = React.useState(false);
   const [views, setViews] = React.useState<SchoolSavedViewWire[] | null>(null);
   const [status, setStatus] = React.useState<"loading" | "ready" | "error">("loading");
@@ -91,7 +93,7 @@ export function SavedViewsMenu({
         setFeedback(t("savedAnnounce", { label: trimmed }));
         refresh();
       } else {
-        setFeedback(res.error?.message || t("errorGeneric"));
+        setFeedback(errorText(res.error, t("errorGeneric")));
       }
     } catch {
       setFeedback(t("errorGeneric"));
@@ -110,7 +112,7 @@ export function SavedViewsMenu({
         setFeedback(t("deletedAnnounce", { label: view.label }));
         refresh();
       } else {
-        setFeedback(res.error?.message || t("errorGeneric"));
+        setFeedback(errorText(res.error, t("errorGeneric")));
       }
     } catch {
       setFeedback(t("errorGeneric"));

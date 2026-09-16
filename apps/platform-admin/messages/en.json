@@ -298,5 +298,97 @@
     "deniedTitle": "Access denied",
     "deniedSubtitle": "You do not have permission for this area.",
     "deniedBody": "Your platform role does not include the permission required for this resource. If you believe this is an error, contact platform security with the resource and your role."
+  },
+  "intel": {
+    "search": {
+      "capability": "Search capability, tutor, worker, owner…",
+      "sources": "Search code, name, jurisdiction…"
+    },
+    "filters": {
+      "all": "All",
+      "surface": "Surface",
+      "locale": "Locale",
+      "modality": "Modality",
+      "state": "State"
+    },
+    "rowCount": "{visible} of {total} rows",
+    "capability": {
+      "columns": {
+        "capability": "Capability",
+        "surface": "Surface",
+        "tutorSubject": "Tutor / subject",
+        "gradeBand": "Grade band",
+        "locale": "Locale",
+        "modality": "Modality",
+        "worker": "Worker",
+        "state": "State",
+        "lastVerified": "Last verified",
+        "evidence": "Evidence",
+        "fallback": "Fallback",
+        "owner": "Owner",
+        "runbook": "Runbook"
+      },
+      "neverVerified": "Never verified",
+      "noReceipt": "No receipt",
+      "claimed": "claimed {state} · {reason}",
+      "emptyRegistry": "The registry answered with zero capability rows — a truthful empty, not a failure.",
+      "noMatches": "No rows match the current filters.",
+      "unavailable": {
+        "title": "The capability registry could not be read",
+        "body": "Capability states are unknown from this console right now — unknown, not green and not red. No capability is claimed live and none is claimed down; states come only from the registry's signed verification receipts, and a route's existence never renders green.",
+        "action": "Retry the registry read",
+        "escalate": "If it keeps failing, raise it with the model-serving on-call — the registry feed is theirs."
+      },
+      "technicalDetails": "Technical details",
+      "readState": "Read state",
+      "reasonCode": "Reason code",
+      "footer": {
+        "receipts": "States come from signed verification receipts — a route's existence never renders green. Rows without a receipt render Not run by construction.",
+        "scope": "Read-only console · aggregate only, no learner data on this wire."
+      },
+      "states": {
+        "live": "Live",
+        "partial": "Partial",
+        "stale": "Stale",
+        "unavailable": "Unavailable",
+        "unsupported": "Unsupported",
+        "degraded": "Degraded",
+        "not-run": "Not run"
+      }
+    },
+    "sources": {
+      "columns": {
+        "source": "Source",
+        "framework": "Framework",
+        "connector": "Connector",
+        "verification": "Verification",
+        "rights": "Rights",
+        "sync": "Last sync · next check",
+        "version": "Version + digest",
+        "license": "License expiry",
+        "state": "State"
+      },
+      "empty": "No sources registered yet. Sources are registered through the connector API with an authority, rights evidence, and a verification task.",
+      "unreadable": "The source registry could not be read. Nothing below is real data — this is not an empty registry.",
+      "tabs": {
+        "all": "All",
+        "attention": "Needs attention",
+        "verified": "Verified",
+        "unverified": "Unverified",
+        "disputed": "Disputed",
+        "paused": "Paused",
+        "revoked": "Revoked"
+      },
+      "states": {
+        "healthy": "Healthy",
+        "sync_failing": "Sync failing",
+        "license_expiring": "License expiring",
+        "paused": "Paused",
+        "drafts_held": "Drafts held",
+        "stale": "Stale",
+        "revoked": "Revoked",
+        "unverified": "Unverified"
+      }
+    }
   }
 }

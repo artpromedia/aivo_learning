@@ -21,6 +21,7 @@
 import * as React from "react";
 import { Library, CheckCircle2, XCircle, Rocket, History } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import * as curriculumAdminApi from "@/lib/api/curriculum-admin";
 import type {
   CurriculumLibrary,
@@ -105,6 +106,7 @@ export function DistrictCurriculumLibrary() {
 
 function LibraryTab() {
   const t = useTranslations("admin.curriculumLibrary");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
 
@@ -142,7 +144,7 @@ function LibraryTab() {
       toast(t("approvedToast"), { tone: "success" });
       reloadAll();
     } else {
-      toast(r.error?.message ?? tc("states.errorToast"), { tone: "error" });
+      toast(errorText(r.error, tc("states.errorToast")), { tone: "error" });
     }
   };
 
@@ -650,6 +652,7 @@ function RejectDialog({
   onRejected: () => void;
 }) {
   const t = useTranslations("admin.curriculumLibrary");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const [reason, setReason] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -669,7 +672,7 @@ function RejectDialog({
           });
           setBusy(false);
           if (r.status === "success") onRejected();
-          else setErr(r.error?.message ?? tc("states.errorToast"));
+          else setErr(errorText(r.error, tc("states.errorToast")));
         }}
         className="space-y-4"
       >
@@ -711,6 +714,7 @@ function PublishDialog({
   onPublished: (scopeCount: number) => void;
 }) {
   const t = useTranslations("admin.curriculumLibrary");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const covRes = useResult(() => curriculumAdminApi.getCurriculumCoverage(), []);
   const coverage: CurriculumCoverage | undefined =
@@ -770,7 +774,7 @@ function PublishDialog({
       setErr(r.error?.message ?? null);
       return;
     }
-    setErr(r.error?.message ?? tc("states.errorToast"));
+    setErr(errorText(r.error, tc("states.errorToast")));
   };
 
   return (
@@ -948,6 +952,7 @@ function EndAssignmentDialog({
   onEnded: (result: curriculumAdminApi.EndAssignmentResult) => void;
 }) {
   const t = useTranslations("admin.curriculumLibrary");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const [reason, setReason] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -969,7 +974,7 @@ function EndAssignmentDialog({
           const r = await curriculumAdminApi.endCurriculumAssignment(assignment.id, reason.trim());
           setBusy(false);
           if (r.status === "success" && r.data) onEnded(r.data);
-          else setErr(r.status === "error" ? (r.error?.message ?? tc("states.errorToast")) : tc("states.errorToast"));
+          else setErr(r.status === "error" ? (errorText(r.error, tc("states.errorToast"))) : tc("states.errorToast"));
         }}
         className="space-y-4"
       >

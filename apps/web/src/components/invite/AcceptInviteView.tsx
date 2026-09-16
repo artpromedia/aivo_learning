@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   Lock,
   GraduationCap,
@@ -113,6 +114,7 @@ function InviteBody({
   helpHref: string;
 }) {
   const t = useTranslations("team.accept");
+  const errorText = useErrorText();
   const tr = useTranslations("team.roles");
   const tc = useTranslations("common");
   const router = useRouter();
@@ -167,7 +169,7 @@ function InviteBody({
     const res = currentEmail ? await api.acceptInvite(token) : await api.respondToInvite(token, true);
     setBusy(false);
     if (res.status !== "success") {
-      setActionErr(res.error?.message ?? t("actionError"));
+      setActionErr(errorText(res.error, t("actionError")));
       return;
     }
     setScreen("accepted");
@@ -179,7 +181,7 @@ function InviteBody({
     const res = await api.respondToInvite(token, false);
     setBusy(false);
     if (res.status !== "success") {
-      setActionErr(res.error?.message ?? t("actionError"));
+      setActionErr(errorText(res.error, t("actionError")));
       return;
     }
     setScreen("declined");

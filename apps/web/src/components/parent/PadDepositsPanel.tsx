@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
 import type { PadDeposit } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
@@ -53,6 +54,7 @@ const fmtDate = (iso: string) =>
 
 export function PadDepositsPanel() {
   const t = useTranslations("parent.settings.padDeposits");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
   const deposits = useResult(() => api.getMyPadDeposits(), []);
@@ -69,7 +71,7 @@ export function PadDepositsPanel() {
         setConfirming(null);
         deposits.reload();
       } else {
-        toast(r.error?.message ?? tc("states.errorToast"), { tone: "error" });
+        toast(errorText(r.error, tc("states.errorToast")), { tone: "error" });
       }
     } finally {
       setBusy(false);

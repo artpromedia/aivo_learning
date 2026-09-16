@@ -25,6 +25,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -56,6 +57,7 @@ function fmtDate(d: string | null | undefined): string {
 
 function ActivationGate({ planId, learnerId }: { planId: string; learnerId: string }) {
   const t = useTranslations("staffIep.author.activate");
+  const errorText = useErrorText();
   const [report, setReport] = React.useState<ActivationReportWire | null>(null);
   const [loadState, setLoadState] = React.useState<"loading" | "ready" | "error">("loading");
   const [loadMessage, setLoadMessage] = React.useState<string | null>(null);
@@ -109,7 +111,7 @@ function ActivationGate({ planId, learnerId }: { planId: string; learnerId: stri
       if (!result.data.canActivate) setActivateError(t("blockedByGates"));
       return;
     }
-    setActivateError(result.error?.message ?? t("activateFailed"));
+    setActivateError(errorText(result.error, t("activateFailed")));
   };
 
   return (

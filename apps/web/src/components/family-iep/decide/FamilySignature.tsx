@@ -42,6 +42,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   getCanonicalFamilyOverview,
   getSignatureStatus,
@@ -135,6 +136,7 @@ function SignatureLine({
   viewer: FamilySignatureViewer;
 }) {
   const t = useTranslations("familyIep.decide.sign");
+  const errorText = useErrorText();
   const router = useRouter();
   const [status, setStatus] = React.useState<SignatureStatusWire | null>(null);
   const [loadState, setLoadState] = React.useState<"loading" | "ready" | "denied" | "error">("loading");
@@ -251,7 +253,7 @@ function SignatureLine({
     }
     setSignError({
       code: (result.status === "error" && result.error?.code) || "error",
-      message: (result.status === "error" && result.error?.message) || t("signFailed"),
+      message: errorText(result.error, t("signFailed")),
     });
     if (result.status === "error" && result.error?.code === "version_hash_mismatch") {
       // The content changed under us — re-read so the rendered hash is current.

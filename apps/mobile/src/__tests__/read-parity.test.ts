@@ -165,8 +165,11 @@ test("Billing Pro subject picker is server-authoritative (web ProSubjectPicker p
   // …the selectable limit comes from the server payload (never a local constant)…
   assert.match(src, /selectableSubjectLimit/, "limit must come from the server's LearnerSubjectsInfo");
   assert.match(src, /eligibleSubjects/, "eligible subjects must come from the server's LearnerSubjectsInfo");
-  // …and a rejected write surfaces the server's message instead of faking success.
-  assert.match(src, /res\.error\?\.message/, "server rejections must surface to the parent");
+  // …and a rejected write SURFACES instead of faking success — through the
+  // localized adapter, so the parent reads reviewed copy rather than the
+  // service's own English diagnostic.
+  assert.match(src, /errorText\(res\.error,/, "server rejections must surface to the parent");
+  assert.ok(!src.includes("error?.message"), "the raw backend message must not reach the UI");
   // Saved state is only claimed after the server confirms the write: onSaved()
   // (which sets the confirmation + reloads) runs inside the success branch only.
   const successGuard = /if \(res\.status === "success"\) \{[\s\S]{0,220}?onSaved\(\)/;

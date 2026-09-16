@@ -298,5 +298,97 @@
     "deniedTitle": "Accès refusé",
     "deniedSubtitle": "Vous n'avez pas l'autorisation pour cette zone.",
     "deniedBody": "Votre rôle plateforme n'inclut pas l'autorisation requise pour cette ressource. Si vous pensez qu'il s'agit d'une erreur, contactez la sécurité de la plateforme en indiquant la ressource et votre rôle."
+  },
+  "intel": {
+    "search": {
+      "capability": "Rechercher capacité, tuteur, worker, responsable…",
+      "sources": "Rechercher code, nom, juridiction…"
+    },
+    "filters": {
+      "all": "Tous",
+      "surface": "Surface",
+      "locale": "Locale",
+      "modality": "Modalité",
+      "state": "État"
+    },
+    "rowCount": "{visible} sur {total} lignes",
+    "capability": {
+      "columns": {
+        "capability": "Capacité",
+        "surface": "Surface",
+        "tutorSubject": "Tuteur / matière",
+        "gradeBand": "Tranche de niveau",
+        "locale": "Locale",
+        "modality": "Modalité",
+        "worker": "Worker",
+        "state": "État",
+        "lastVerified": "Dernière vérification",
+        "evidence": "Preuve",
+        "fallback": "Solution de repli",
+        "owner": "Responsable",
+        "runbook": "Runbook"
+      },
+      "neverVerified": "Jamais vérifié",
+      "noReceipt": "Aucun justificatif",
+      "claimed": "déclaré {state} · {reason}",
+      "emptyRegistry": "Le registre a répondu avec zéro capacité — un vide authentique, pas une panne.",
+      "noMatches": "Aucune ligne ne correspond aux filtres actuels.",
+      "unavailable": {
+        "title": "Impossible de lire le registre des capacités",
+        "body": "Depuis cette console, les états des capacités sont actuellement inconnus — inconnus, ni au vert ni au rouge. Aucune capacité n'est déclarée active ni hors service ; les états proviennent uniquement des justificatifs de vérification signés du registre, et l'existence d'une route ne passe jamais au vert.",
+        "action": "Réessayer la lecture du registre",
+        "escalate": "Si l'échec persiste, escaladez à l'astreinte model-serving — le flux du registre relève d'eux."
+      },
+      "technicalDetails": "Détails techniques",
+      "readState": "État de lecture",
+      "reasonCode": "Code de motif",
+      "footer": {
+        "receipts": "Les états proviennent de justificatifs de vérification signés — l'existence d'une route ne passe jamais au vert. Les lignes sans justificatif s'affichent « Non exécuté » par construction.",
+        "scope": "Console en lecture seule · données agrégées uniquement, aucune donnée d'apprenant ne transite ici."
+      },
+      "states": {
+        "live": "Actif",
+        "partial": "Partiel",
+        "stale": "Obsolète",
+        "unavailable": "Indisponible",
+        "unsupported": "Non pris en charge",
+        "degraded": "Dégradé",
+        "not-run": "Non exécuté"
+      }
+    },
+    "sources": {
+      "columns": {
+        "source": "Source",
+        "framework": "Référentiel",
+        "connector": "Connecteur",
+        "verification": "Vérification",
+        "rights": "Droits",
+        "sync": "Dernière synchro · prochain contrôle",
+        "version": "Version + empreinte",
+        "license": "Expiration de licence",
+        "state": "État"
+      },
+      "empty": "Aucune source enregistrée pour l'instant. Les sources sont enregistrées via l'API connecteur avec une autorité, des preuves de droits et une tâche de vérification.",
+      "unreadable": "Impossible de lire le registre des sources. Rien ci-dessous n'est une donnée réelle — il ne s'agit pas d'un registre vide.",
+      "tabs": {
+        "all": "Toutes",
+        "attention": "À traiter",
+        "verified": "Vérifiées",
+        "unverified": "Non vérifiées",
+        "disputed": "Contestées",
+        "paused": "En pause",
+        "revoked": "Révoquées"
+      },
+      "states": {
+        "healthy": "Saine",
+        "sync_failing": "Échec de synchro",
+        "license_expiring": "Licence bientôt expirée",
+        "paused": "En pause",
+        "drafts_held": "Brouillons retenus",
+        "stale": "Obsolète",
+        "revoked": "Révoquée",
+        "unverified": "Non vérifiée"
+      }
+    }
   }
 }

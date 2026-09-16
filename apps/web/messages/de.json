@@ -24834,5 +24834,24 @@
       "errorBody": "Wir konnten das gerade nicht teilen. Ihr Text ist noch da — bitte versuchen Sie es erneut.",
       "receipt": "Geteilt · Beleg-Nr. {id}"
     }
+  },
+  "errors": {
+    "offline": "Sie scheinen offline zu sein. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "unreachable": "Aivo war nicht erreichbar. Bitte versuchen Sie es gleich erneut.",
+    "unavailable": "Das ist gerade nicht verfügbar. Ihre Daten sind sicher — bitte versuchen Sie es bald erneut.",
+    "timeout": "Das hat zu lange gedauert. Bitte versuchen Sie es erneut.",
+    "invalid": "Einige Angaben konnten nicht übernommen werden. Bitte prüfen Sie sie und versuchen Sie es erneut.",
+    "signedOut": "Ihre Sitzung ist beendet. Bitte melden Sie sich erneut an.",
+    "denied": "Sie haben darauf keinen Zugriff.",
+    "notFound": "Das wurde nicht gefunden. Möglicherweise wurde es verschoben oder entfernt.",
+    "conflict": "Während Ihrer Bearbeitung hat sich etwas geändert. Bitte neu laden und erneut versuchen.",
+    "stateChanged": "Das hat sich seit dem Öffnen geändert. Neu laden, um den aktuellen Stand zu sehen.",
+    "versionConflict": "Jemand hat eine neuere Version gespeichert. Ihre Änderungen wurden nicht gespeichert — wählen Sie, welche Version bleiben soll.",
+    "rateLimited": "Zu viele Versuche. Bitte einen Moment warten und erneut versuchen.",
+    "serverError": "Auf unserer Seite ist etwas schiefgelaufen. Ihre Daten sind sicher — bitte erneut versuchen.",
+    "badResponse": "Wir haben eine unerwartete Antwort erhalten. Bitte versuchen Sie es erneut.",
+    "subscriptionRequired": "Das gehört zu einem anderen Tarif.",
+    "stepUpRequired": "Bitte bestätigen Sie Ihre Identität, um fortzufahren.",
+    "supportRef": "Support-Referenz: {ref}"
   }
 }

@@ -4,6 +4,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { EmptyState, ErrorState, Loading, PermissionDenied } from "@mobile/components/StateKit";
 import { Card, GradientButton, OutlineButton, Pill } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
@@ -324,6 +325,7 @@ function LearnerView({ learnerId, tablet, onBack }: { learnerId: string; tablet?
 
 function AcknowledgeBar({ pending, onDone }: { pending: ResponsibilityWire[]; onDone: () => void }) {
   const t = useTranslations("staffIep.implement.learner.acknowledge");
+  const errorText = useErrorText();
   const tReceipt = useTranslations("iep.canonical.receipt");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -340,7 +342,7 @@ function AcknowledgeBar({ pending, onDone }: { pending: ResponsibilityWire[]; on
       if (res.status === "success" && res.data) {
         done.push({ id: res.data.receipt.id, at: res.data.receipt.acknowledgedAt ?? res.data.receipt.at });
       } else {
-        setError(res.error?.message ?? t("failed"));
+        setError(errorText(res.error, t("failed")));
         break;
       }
     }
@@ -384,6 +386,7 @@ interface DraftObservation {
 
 function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeasureWire; learnerId: string; onRecorded: () => void }) {
   const t = useTranslations("staffIep.implement.learner.observation");
+  const errorText = useErrorText();
   const tMeasure = useTranslations("staffIep.implement.learner");
   const tReceipt = useTranslations("iep.canonical.receipt");
   const [draft, setDraft] = React.useState<DraftObservation | null>(null);
@@ -441,7 +444,7 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
       return;
     }
     // Draft/offline honesty: the entry stays on this device and says so.
-    setUnsent(res.error?.message ?? t("notSent"));
+    setUnsent(errorText(res.error, t("notSent")));
   };
 
   return (
@@ -506,6 +509,7 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
 
 function BlockerForm({ responsibilities, caseManagerName, onRaised }: { responsibilities: ResponsibilityWire[]; caseManagerName: string | null; onRaised: () => void }) {
   const t = useTranslations("staffIep.implement.learner.blocker");
+  const errorText = useErrorText();
   const tReceipt = useTranslations("iep.canonical.receipt");
   const live = responsibilities.filter((x) => x.state !== "superseded" && x.state !== "reassigned");
   const [open, setOpen] = React.useState(false);
@@ -547,7 +551,7 @@ function BlockerForm({ responsibilities, caseManagerName, onRaised }: { responsi
       onRaised();
       return;
     }
-    setError(res.error?.message ?? t("failed"));
+    setError(errorText(res.error, t("failed")));
   };
 
   return (

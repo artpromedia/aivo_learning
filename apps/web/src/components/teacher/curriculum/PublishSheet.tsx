@@ -11,6 +11,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { Button, Label, Modal } from "@/components/primitives";
@@ -47,6 +48,7 @@ export function PublishSheet({
   onPublished,
 }: PublishSheetProps) {
   const t = useTranslations("teacher.curriculum");
+  const toErrorText = useErrorText();
   const tc = useTranslations("common");
 
   const targets = useResult(() => api.listAssignableCurriculumTargets(), [open]);
@@ -103,7 +105,7 @@ export function PublishSheet({
     else if (code === "unverified_standards") setErrorText(t("publish.blockedUnverified"));
     // Honest 403/anything-else: the service's own message (e.g. "Not an
     // accepted teacher for some learners", "Not your classroom").
-    else setErrorText(r.error?.message || tc("states.errorToast"));
+    else setErrorText(toErrorText(r.error, tc("states.errorToast")));
   };
 
   return (

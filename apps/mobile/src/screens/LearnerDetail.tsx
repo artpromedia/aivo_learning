@@ -9,6 +9,7 @@ import { useApp, useRouteIntent, useRouteCommand } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { DataState } from "@mobile/components/StateKit";
 import { Avatar, Tag, Card, EmojiTile, GradientButton } from "@mobile/components/ui";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
@@ -279,6 +280,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
  *  "Invite parent" quick action; calls the shared api.inviteParent (family-svc). */
 function InviteParentCard({ learnerId, name }: { learnerId: string; name: string }) {
   const t = useTranslations("mobile.pages.learnerDetail");
+  const errorText = useErrorText();
   const [open, setOpen] = React.useState(false);
   const [parentName, setParentName] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -302,7 +304,7 @@ function InviteParentCard({ learnerId, name }: { learnerId: string; name: string
       setBanner(t("inviteSent", { email: value }));
       setParentName(""); setEmail(""); setOpen(false);
     } else {
-      setBanner(r.error?.message ?? t("inviteFailed"));
+      setBanner(errorText(r.error, t("inviteFailed")));
     }
   };
 

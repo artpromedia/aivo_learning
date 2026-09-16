@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { Mail, UserPlus, Trash2, Clock, Check, Copy, RefreshCw, ShieldCheck } from "lucide-react";
 import * as api from "@/lib/api";
 import type { SchoolInviteState, SchoolPendingInvite } from "@/lib/api";
@@ -339,6 +340,7 @@ function PendingInviteRow({
   onChanged: () => void;
 }) {
   const t = useTranslations("admin.school.pages");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const [busy, setBusy] = React.useState<"resend" | "link" | null>(null);
   const expiry = fmtExpiresIn(invite.expiresAt);
@@ -348,7 +350,7 @@ function PendingInviteRow({
     const result = await api.resendSchoolTeacherInvite(invite.id, schoolId);
     setBusy(null);
     if (result.status !== "success" || !result.data) {
-      toast(result.error?.message ?? t("resendFailed"), { tone: "error" });
+      toast(errorText(result.error, t("resendFailed")), { tone: "error" });
       return;
     }
     // Truthful phrasing: the email is QUEUED — the chip tracks delivery.
@@ -361,7 +363,7 @@ function PendingInviteRow({
     const result = await api.createSchoolTeacherInviteLink(invite.id, schoolId);
     setBusy(null);
     if (result.status !== "success" || !result.data) {
-      toast(result.error?.message ?? t("copyLinkFailed"), { tone: "error" });
+      toast(errorText(result.error, t("copyLinkFailed")), { tone: "error" });
       return;
     }
     const copied = await copyToClipboard(result.data.inviteUrl);
@@ -447,6 +449,7 @@ function InviteTeacherModal({
   onError: (message: string) => void;
 }) {
   const t = useTranslations("admin.school.pages");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const [email, setEmail] = React.useState("");
   const [name, setName] = React.useState("");
@@ -482,7 +485,7 @@ function InviteTeacherModal({
         idempotencyKey,
       });
       if (result.status !== "success" || !result.data) {
-        onError(result.error?.message ?? t("inviteFailed"));
+        onError(errorText(result.error, t("inviteFailed")));
         return;
       }
       setOutcome(result.data);
@@ -596,6 +599,7 @@ function RevokeInviteDialog({
   onError: (message: string) => void;
 }) {
   const t = useTranslations("admin.school.pages");
+  const errorText = useErrorText();
   const [busy, setBusy] = React.useState(false);
 
   const confirm = async () => {
@@ -604,7 +608,7 @@ function RevokeInviteDialog({
     const result = await api.revokeSchoolTeacherInvite(inviteId, schoolId);
     setBusy(false);
     if (result.status !== "success") {
-      onError(result.error?.message ?? t("revokeFailed"));
+      onError(errorText(result.error, t("revokeFailed")));
       return;
     }
     onRevoked();

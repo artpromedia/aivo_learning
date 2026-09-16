@@ -13,6 +13,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { useResult } from "@/lib/api/useResult";
 import { getCurriculumCoverage } from "@/lib/api/curriculum-admin";
 import {
@@ -26,6 +27,7 @@ import { useToast } from "@/components/primitives/Toast";
 
 export function CalendarImportCard() {
   const t = useTranslations("admin.readiness.import");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const coverage = useResult(() => getCurriculumCoverage(), []);
 
@@ -67,7 +69,7 @@ export function CalendarImportCard() {
     if (r.status === "success" && r.data) {
       setPreview(r.data);
     } else {
-      setPreviewError((r.status === "error" && r.error?.message) || t("previewFailedToast"));
+      setPreviewError(errorText(r.error, t("previewFailedToast")));
     }
   };
 
@@ -88,7 +90,7 @@ export function CalendarImportCard() {
       setContent("");
       setFileName("");
     } else {
-      toast((r.status === "error" && r.error?.message) || t("publishFailedToast"), { tone: "error" });
+      toast(errorText(r.error, t("publishFailedToast")), { tone: "error" });
     }
   };
 

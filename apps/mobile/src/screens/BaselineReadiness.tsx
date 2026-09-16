@@ -10,6 +10,7 @@ import { DataState } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { RequirementChip, EvidenceStateBadge, ReadinessBanner } from "@mobile/components/ReadinessKit";
 import { blockerKeyFor, gateRowActionsFor, gateVisualFor, type GateVisual } from "@/lib/readiness/model";
 
@@ -41,6 +42,7 @@ type Busy = { requirementId: string; action: "remind" | "waive" | "reinstate" } 
 export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
   const { detail, activeLearnerId, setScreen, navigate, goBack, canGoBack } = useApp();
   const t = useTranslations("parent.readiness");
+  const errorText = useErrorText();
   const tm = useTranslations("mobile.pages.readiness");
   const tr = useTranslations("team.roles");
   const tc = useTranslations("common");
@@ -107,7 +109,7 @@ export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
     const res = await api.waiveBaselineRequirement(id, reqId, reason);
     setBusy(null);
     if (res.status !== "success" || !res.data?.readiness) {
-      setWaiveError(res.status === "error" ? res.error?.message ?? t("actionFailed") : t("actionFailed"));
+      setWaiveError(res.status === "error" ? errorText(res.error, t("actionFailed")) : t("actionFailed"));
       return;
     }
     setWaiving(null);

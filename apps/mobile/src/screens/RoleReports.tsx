@@ -6,6 +6,7 @@ import type { Kpi, Report, MasteryMap, IEP, Session, TeacherReportData } from "@
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { formatDate } from "@/lib/time";
 import { shareReportPdf } from "@mobile/lib/reportFile";
 import { DataState } from "@mobile/components/StateKit";
@@ -158,6 +159,7 @@ function PreviewSheet({ preview, onClose }: { preview: Preview; onClose: () => v
  */
 export function RoleReports() {
   const t = useTranslations("mobile.pages.roleReports");
+  const errorText = useErrorText();
   // Shared web catalogs — the same per-role type/desc labels the web pages render.
   const tt = useTranslations("teacher.reports");
   const tp = useTranslations("therapist.reports");
@@ -204,7 +206,7 @@ export function RoleReports() {
     const res = await api.getTeacherReportData(rep.learnerId);
     if (res.status !== "success" || !res.data) {
       // Honest failure — web parity: no fake PDF from synthesised strings.
-      setNote({ reportId: rep.id, kind: "error", text: res.error?.message ?? t("reportDataError") });
+      setNote({ reportId: rep.id, kind: "error", text: errorText(res.error, t("reportDataError")) });
       return null;
     }
     return teacherReportLines(res.data);

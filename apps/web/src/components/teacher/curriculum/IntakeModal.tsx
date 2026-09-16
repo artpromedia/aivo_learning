@@ -11,6 +11,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { FileText, Upload } from "lucide-react";
 import * as api from "@/lib/api";
 import type { CurriculumRequest, CurriculumTeacherDocument } from "@/lib/api";
@@ -81,6 +82,7 @@ export interface IntakeModalProps {
 
 export function IntakeModal({ open, onClose, linkedRequest, onParsed }: IntakeModalProps) {
   const t = useTranslations("teacher.curriculum");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
 
@@ -238,7 +240,7 @@ export function IntakeModal({ open, onClose, linkedRequest, onParsed }: IntakeMo
       return;
     }
     const key = intakeErrorKey(r.error?.details?.code);
-    setFormError(key ? t(key) : r.error?.message || tc("validation.saveFailed"));
+    setFormError(key ? t(key) : errorText(r.error, tc("validation.saveFailed")));
   };
 
   const retryParse = async () => {
@@ -253,7 +255,7 @@ export function IntakeModal({ open, onClose, linkedRequest, onParsed }: IntakeMo
       setPollCount(0);
       setPolling(true);
     } else {
-      toast(r.error?.message || tc("states.errorToast"), { tone: "error" });
+      toast(errorText(r.error, tc("states.errorToast")), { tone: "error" });
     }
   };
 

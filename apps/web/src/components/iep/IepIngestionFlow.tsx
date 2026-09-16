@@ -16,6 +16,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   ChevronLeft, Upload, FileText, Check, Pencil, X, ArrowRight, AlertTriangle, Lock,
 } from "lucide-react";
@@ -78,6 +79,7 @@ export function IepIngestionFlow({
   onFinalized?: (ing: IepIngestion, evidence: IepOfficialEvidenceResult | null) => void;
 }) {
   const t = useTranslations("iep.ingestion");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const [phase, setPhase] = React.useState<Phase>("upload");
   const [ing, setIng] = React.useState<IepIngestion | null>(null);
@@ -112,7 +114,7 @@ export function IepIngestionFlow({
     if (!ing) return;
     const r = await api.decideIngestionItem(ing.id, itemId, decision, editedText);
     if (r.status === "success" && r.data) setIng(r.data);
-    else toast(r.error?.message ?? t("errors.save"), { tone: "error" });
+    else toast(errorText(r.error, t("errors.save")), { tone: "error" });
   }
 
   async function finish() {
@@ -132,7 +134,7 @@ export function IepIngestionFlow({
       else setPhase("done");
       return;
     }
-    toast(r.error?.message ?? t("errors.finalize"), { tone: "error" });
+    toast(errorText(r.error, t("errors.finalize")), { tone: "error" });
   }
 
   if (denied) return <div className="p-6"><PermissionDenied title={t("denied")} /></div>;

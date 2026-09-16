@@ -11,6 +11,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations, useFormatter } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { ClipboardList, Plus } from "lucide-react";
 import {
   BASELINE_POLICY_STEP_UP_SCOPE,
@@ -29,6 +30,7 @@ import { DialogTrap } from "@aivo/overlay-kit";
 
 export default function BaselinePoliciesListPage() {
   const t = useTranslations("admin.baselinePolicies");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const format = useFormatter();
   const router = useRouter();
@@ -83,7 +85,7 @@ export default function BaselinePoliciesListPage() {
       return;
     }
     if (res.status !== "success" || !res.data?.template?.id) {
-      setCreateError(res.error?.message ?? t("loadError"));
+      setCreateError(errorText(res.error, t("loadError")));
       return;
     }
     router.push(`/admin/district/baseline-policies/${encodeURIComponent(res.data.template.id)}`);

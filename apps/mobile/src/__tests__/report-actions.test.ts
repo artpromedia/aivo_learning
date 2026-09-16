@@ -59,7 +59,7 @@ test("ParentReports wires the custom-report request and the shared report-file m
   const successIdx = req.indexOf('res.status === "success"');
   assert.ok(successIdx > -1, "request feedback must gate on the Result envelope");
   assert.ok(req.indexOf('setRequestNote({ kind: "ok" })') > successIdx, "the ok note may only follow server success");
-  assert.match(req, /res\.error\?\.message/, "failures must surface the server's message");
+  assert.match(req, /errorText\(res\.error,/, "failures must surface as a localized failure");
   // File delivery goes through the native counterpart of web downloadPdf.
   assert.match(src, /from "@mobile\/lib\/reportFile"/, "must import the shared reportFile module");
   assert.match(src, /\bshareReportPdf\(/, "must deliver via shareReportPdf");
@@ -134,7 +134,7 @@ test("teacher actions fetch report data for the SELECTED row (not a hardcoded fi
   // …with an honest failure path (no fake PDF from synthesised strings).
   const fetcher = handlerBody(src, "fetchTeacherLines");
   assert.match(fetcher, /res\.status !== "success"/);
-  assert.match(fetcher, /res\.error\?\.message \?\? t\("reportDataError"\)/);
+  assert.match(fetcher, /errorText\(res\.error, t\("reportDataError"\)\)/);
   assert.match(fetcher, /return null/);
   // The first-report prefetch pinned by read-parity's REQUIRED_READS (web
   // "view"-parity read that feeds the teacherDetail strip) stays intact.

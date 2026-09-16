@@ -13,6 +13,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { ArrowRight, Sparkles } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -24,6 +25,7 @@ import { cn } from "@/lib/cn";
 
 export function FocusAddonCard({ learnerId, tenantId }: { learnerId: string; tenantId: string }) {
   const t = useTranslations("parent.focus.addonCard");
+  const errorText = useErrorText();
   const te = useTranslations("parent.focus.entitlement");
   const tc = useTranslations("common");
   const ent = useResult(() => api.getFocusEntitlement(learnerId), [learnerId]);
@@ -61,7 +63,7 @@ export function FocusAddonCard({ learnerId, tenantId }: { learnerId: string; ten
       return; // navigating away — keep busy
     }
     setBusy(false);
-    setError(res.error?.message ?? te("purchase.failed"));
+    setError(errorText(res.error, te("purchase.failed")));
   };
 
   return (

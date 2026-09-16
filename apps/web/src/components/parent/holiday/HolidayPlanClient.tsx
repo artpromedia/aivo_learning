@@ -12,6 +12,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { useResult } from "@/lib/api/useResult";
 import {
   activateHolidayPlan,
@@ -129,6 +130,7 @@ function PreferencesForm({
   onPreview: (preview: HolidayPlanPreview, prefs: Partial<HolidayPreferences>) => void;
 }) {
   const t = useTranslations("parent.holiday");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const [days, setDays] = React.useState<string[]>([...WEEKDAYS]);
   const [minutes, setMinutes] = React.useState(20);
@@ -158,8 +160,8 @@ function PreferencesForm({
       return;
     }
     // Preferences are saved server-side even on failure — honest retry copy.
-    setFailed(r.error?.message || t("previewFailedBody"));
-    toast(r.error?.message || t("previewFailedBody"), { tone: "error" });
+    setFailed(errorText(r.error, t("previewFailedBody")));
+    toast(errorText(r.error, t("previewFailedBody")), { tone: "error" });
   };
 
   const chip = (active: boolean) =>
@@ -244,6 +246,7 @@ function PreviewView({
   onCreated: (plan: HolidayPlan) => void;
 }) {
   const t = useTranslations("parent.holiday");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const [busy, setBusy] = React.useState(false);
 
@@ -266,7 +269,7 @@ function PreviewView({
       toast(t("draftSavedToast"), { tone: "success" });
       onCreated(r.data);
     } else {
-      toast(r.error?.message || t("draftFailedToast"), { tone: "error" });
+      toast(errorText(r.error, t("draftFailedToast")), { tone: "error" });
     }
   };
 
@@ -345,6 +348,7 @@ function DayList({ days, renderActions }: { days: HolidayPlanDay[]; renderAction
 
 function PlanView({ learnerId, planId, onChanged }: { learnerId: string; planId: string; onChanged: () => void }) {
   const t = useTranslations("parent.holiday");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const plan = useResult(() => getHolidayPlan(learnerId, planId), [learnerId, planId]);
   const [confirm, setConfirm] = React.useState<"end" | "replan" | null>(null);
@@ -359,7 +363,7 @@ function PlanView({ learnerId, planId, onChanged }: { learnerId: string; planId:
       plan.reload();
       onChanged();
     } else {
-      toast(r.error?.message || t("actionFailedToast"), { tone: "error" });
+      toast(errorText(r.error, t("actionFailedToast")), { tone: "error" });
     }
   };
 
@@ -584,6 +588,7 @@ export function PeriodTypeStep({
   onCancel: () => void;
 }) {
   const t = useTranslations("parent.holiday");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const [periodType, setPeriodType] = React.useState<string>(
     upcomingBreak ? "school_break" : "family_break",
@@ -625,7 +630,7 @@ export function PeriodTypeStep({
         endDate: r.data.endDate,
       });
     } else {
-      toast(r.error?.message || t("period.createFailed"), { tone: "error" });
+      toast(errorText(r.error, t("period.createFailed")), { tone: "error" });
     }
   };
 
@@ -729,6 +734,7 @@ export function GoalStep({
   onCancel: () => void;
 }) {
   const t = useTranslations("parent.holiday");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const [goal, setGoal] = React.useState<string>("balanced");
   const [busy, setBusy] = React.useState(false);
@@ -754,7 +760,7 @@ export function GoalStep({
       toast(t("draftSavedToast"), { tone: "success" });
       onRestCreated();
     } else {
-      toast(r.error?.message || t("draftFailedToast"), { tone: "error" });
+      toast(errorText(r.error, t("draftFailedToast")), { tone: "error" });
     }
   };
 

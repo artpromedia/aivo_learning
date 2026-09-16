@@ -26,6 +26,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   getProviderServices,
   logServiceDelivery,
@@ -296,6 +297,7 @@ function LogSessionForm({
   nameFor: (learnerId: string) => string | null;
 }) {
   const t = useTranslations("iep.canonical.providerWorkspace");
+  const errorText = useErrorText();
   const tName = useTranslations("iep.canonical");
   const [prescriptionId, setPrescriptionId] = React.useState("");
   const [scheduledFor, setScheduledFor] = React.useState("");
@@ -338,7 +340,7 @@ function LogSessionForm({
         setDeliveredMinutes("");
         onLogged();
       } else {
-        setResult({ kind: "error", message: res.error?.message ?? t("errorLogGeneric") });
+        setResult({ kind: "error", message: errorText(res.error, t("errorLogGeneric")) });
       }
     } catch {
       setResult({ kind: "error", message: t("errorUnreachable") });

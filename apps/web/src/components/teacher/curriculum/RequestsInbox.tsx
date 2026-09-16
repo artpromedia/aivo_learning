@@ -11,6 +11,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { Inbox, Clock } from "lucide-react";
 import * as api from "@/lib/api";
 import type { CurriculumRequest } from "@/lib/api";
@@ -47,6 +48,7 @@ function requestStatusChip(
 
 export function RequestsInbox({ onStart }: { onStart: (request: CurriculumRequest) => void }) {
   const t = useTranslations("teacher.curriculum");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
   const requests = useResult(() => api.listTeacherCurriculumRequests(), []);
@@ -75,7 +77,7 @@ export function RequestsInbox({ onStart }: { onStart: (request: CurriculumReques
       return;
     }
     // Honest failure: surface the service's own 403/409 message when present.
-    toast(r.error?.message || tc("states.errorToast"), { tone: "error" });
+    toast(errorText(r.error, tc("states.errorToast")), { tone: "error" });
     requests.reload();
   };
 

@@ -12,6 +12,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { ArrowDown, ArrowLeft, ArrowUp, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import * as api from "@/lib/api";
 import type { CurriculumVersionUnit } from "@/lib/api";
@@ -116,6 +117,7 @@ export interface ReviewEditorProps {
 
 export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorProps) {
   const t = useTranslations("teacher.curriculum");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
 
@@ -207,7 +209,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
       const metaR = await api.updateCurriculumVersionMeta(versionId, { title: trimmedTitle });
       if (metaR.status !== "success" || !metaR.data) {
         setSaving(false);
-        toast(metaR.error?.message || tc("validation.saveFailed"), { tone: "error" });
+        toast(errorText(metaR.error, tc("validation.saveFailed")), { tone: "error" });
         return;
       }
     }
@@ -236,7 +238,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
       toast(t("review.savedToast"), { tone: "success" });
       detail.reload(); // edits re-open validation server-side — re-sync chips
     } else {
-      toast(r.error?.message || tc("validation.saveFailed"), { tone: "error" });
+      toast(errorText(r.error, tc("validation.saveFailed")), { tone: "error" });
     }
   };
 
@@ -255,7 +257,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
       });
       detail.reload();
     } else {
-      toast(r.error?.message || tc("states.errorToast"), { tone: "error" });
+      toast(errorText(r.error, tc("states.errorToast")), { tone: "error" });
     }
   };
 

@@ -14,6 +14,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations, useFormatter } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { Archive, ChevronLeft, Plus, Trash2, UploadCloud } from "lucide-react";
 import {
   BASELINE_POLICY_STEP_UP_SCOPE,
@@ -62,6 +63,7 @@ type GatedAction = "save" | "publish" | "archive";
 export default function BaselinePolicyDetailPage() {
   const { templateId } = useParams<{ templateId: string }>();
   const t = useTranslations("admin.baselinePolicies");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const format = useFormatter();
 
@@ -151,7 +153,7 @@ export default function BaselinePolicyDetailPage() {
       return;
     }
     if (res.status !== "success") {
-      setSaveState({ kind: "error", text: res.error?.message ?? t("editor.saveFailed") });
+      setSaveState({ kind: "error", text: errorText(res.error, t("editor.saveFailed")) });
       return;
     }
     setSaveState({ kind: "saved" });
@@ -178,7 +180,7 @@ export default function BaselinePolicyDetailPage() {
       return;
     }
     if (res.status !== "success" || !res.data) {
-      setPublishError(res.error?.message ?? t("publish.failed"));
+      setPublishError(errorText(res.error, t("publish.failed")));
       return;
     }
     setApplyOutcome(res.data.apply ?? null);
@@ -197,7 +199,7 @@ export default function BaselinePolicyDetailPage() {
       return;
     }
     if (res.status !== "success") {
-      setArchiveError(res.error?.message ?? t("archive.failed"));
+      setArchiveError(errorText(res.error, t("archive.failed")));
       return;
     }
     await load();

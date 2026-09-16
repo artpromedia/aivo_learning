@@ -3,6 +3,7 @@
 import * as React from "react";
 import { UserCog, AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
 import type {
   SchoolAssignmentRow,
@@ -41,6 +42,7 @@ type AssignableRole = (typeof ROLE_OPTIONS)[number];
 
 export function DistrictSchoolAdmins() {
   const t = useTranslations("admin.district.pages");
+  const errorText = useErrorText();
   const tcommon = useTranslations("common");
   const { toast } = useToast();
 
@@ -109,7 +111,7 @@ export function DistrictSchoolAdmins() {
       } else {
         // Show the server's error message verbatim — when step-up is
         // the blocker the user needs the exact reason to act on it.
-        toast(r.error?.message ?? t("schoolAdminsAddFailed"), { tone: "error" });
+        toast(errorText(r.error, t("schoolAdminsAddFailed")), { tone: "error" });
       }
     } catch {
       // Transport/network failure — the request never resolved to a Result.
@@ -132,7 +134,7 @@ export function DistrictSchoolAdmins() {
         setRevoking(null);
         res.reload();
       } else {
-        toast(r.error?.message ?? t("schoolAdminsRevokeFailed"), { tone: "error" });
+        toast(errorText(r.error, t("schoolAdminsRevokeFailed")), { tone: "error" });
       }
     } finally {
       setRevokeBusy(false);

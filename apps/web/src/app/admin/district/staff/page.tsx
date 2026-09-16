@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
@@ -143,6 +144,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Invite a single staff member into the district (token-hashed invite + email). */
 function InviteStaffModal({ open, onClose, onInvited }: { open: boolean; onClose: () => void; onInvited: () => void }) {
   const tc = useTranslations("common");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const schools = useResult(() => api.listDistrictSchools(), []);
   const [name, setName] = React.useState("");
@@ -174,7 +176,7 @@ function InviteStaffModal({ open, onClose, onInvited }: { open: boolean; onClose
       onInvited();
       close();
     } else {
-      toast(res.status === "error" ? res.error?.message || tc("validation.saveFailed") : tc("validation.saveFailed"), {
+      toast(res.status === "error" ? errorText(res.error, tc("validation.saveFailed")) : tc("validation.saveFailed"), {
         tone: "error",
       });
     }

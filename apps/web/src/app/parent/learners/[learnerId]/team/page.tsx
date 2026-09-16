@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { GraduationCap, HeartHandshake, Brain, Send, Check, Bell, UserCheck, Clock, Ban, X, Users, type LucideIcon } from "lucide-react";
 import type { TeamMember, CollaborationSeatRole } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
@@ -52,6 +53,7 @@ const KNOWN_EVIDENCE_TYPES = new Set([
 export default function TeamHubPage() {
   const { learnerId } = useParams<{ learnerId: string }>();
   const t = useTranslations("team.hub");
+  const errorText = useErrorText();
   const ts = useTranslations("team.seats");
   const tr = useTranslations("team.roles");
   const trd = useTranslations("team.roleDesc");
@@ -110,7 +112,7 @@ export default function TeamHubPage() {
     const res = await api.sendInvite({ learnerId, inviteeEmail: addr, role });
     setSending(false);
     if (res.status !== "success") {
-      setSendErr(res.error?.message ?? tc("states.errorTitle"));
+      setSendErr(errorText(res.error, tc("states.errorTitle")));
       return;
     }
     setMembers((m) => [

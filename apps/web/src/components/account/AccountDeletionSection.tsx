@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { Trash2, Clock } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -24,6 +25,7 @@ import { ErrorState } from "@/components/states/ErrorState";
  */
 export function AccountDeletionSection({ onCancelSubscription }: { onCancelSubscription?: () => void }) {
   const t = useTranslations("common.accountDeletion");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
   const request = useResult(() => api.getAccountDeletionRequest(), []);
@@ -47,7 +49,7 @@ export function AccountDeletionSection({ onCancelSubscription }: { onCancelSubsc
       // Pending state renders from the re-read, never from this response.
       request.reload();
     } else {
-      setDialogError(r.error?.message ?? tc("states.errorToast"));
+      setDialogError(errorText(r.error, tc("states.errorToast")));
     }
   };
 
@@ -60,7 +62,7 @@ export function AccountDeletionSection({ onCancelSubscription }: { onCancelSubsc
       toast(t("cancelledToast"), { tone: "success" });
       request.reload();
     } else {
-      toast(r.error?.message ?? tc("states.errorToast"), { tone: "error" });
+      toast(errorText(r.error, tc("states.errorToast")), { tone: "error" });
     }
   };
 

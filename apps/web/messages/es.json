@@ -24834,5 +24834,24 @@
       "errorBody": "No pudimos compartir esto ahora. Tu texto sigue aquí — inténtalo de nuevo.",
       "receipt": "Compartido · recibo {id}"
     }
+  },
+  "errors": {
+    "offline": "Parece que no tienes conexión. Comprueba la red e inténtalo de nuevo.",
+    "unreachable": "No pudimos conectar con Aivo. Inténtalo de nuevo en un momento.",
+    "unavailable": "Esto no está disponible ahora mismo. Tus datos están a salvo; inténtalo en breve.",
+    "timeout": "Ha tardado demasiado. Inténtalo de nuevo.",
+    "invalid": "Algunos datos no se pudieron aceptar. Revísalos e inténtalo de nuevo.",
+    "signedOut": "Tu sesión ha finalizado. Vuelve a iniciar sesión.",
+    "denied": "No tienes acceso a esto.",
+    "notFound": "No pudimos encontrarlo. Puede que se haya movido o eliminado.",
+    "conflict": "Algo cambió mientras trabajabas. Vuelve a cargar e inténtalo de nuevo.",
+    "stateChanged": "Esto cambió desde que lo abriste. Vuelve a cargar para ver lo último.",
+    "versionConflict": "Otra persona guardó una versión más reciente. Tus cambios no se guardaron: elige qué versión conservar.",
+    "rateLimited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+    "serverError": "Algo falló por nuestra parte. Tus datos están a salvo; inténtalo de nuevo.",
+    "badResponse": "Recibimos una respuesta inesperada. Inténtalo de nuevo.",
+    "subscriptionRequired": "Esto forma parte de otro plan.",
+    "stepUpRequired": "Confirma tu identidad para continuar.",
+    "supportRef": "Referencia de soporte: {ref}"
   }
 }
