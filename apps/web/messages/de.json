@@ -21542,7 +21542,7 @@
       "loadFailed": "Dieser IEP-Fall konnte nicht geladen werden",
       "retry": "Erneut versuchen",
       "degradedBanner": "Einige Bereiche konnten nicht geladen werden: {sections}. Was anderswo angezeigt wird, sind weiterhin echte Daten.",
-      "sliceUnavailable": "{section} konnte nicht geladen werden — {reason}",
+      "sliceUnavailable": "{section} konnte nicht geladen werden. {reason}",
       "tabsLabel": "Fallbereiche",
       "severity": {
         "blocking": "Blockierend",
@@ -21665,7 +21665,7 @@
       },
       "perm": {
         "title": "Sie haben keinen Zugriff auf diesen Fall",
-        "body": "Diese IEP-Akte ist für Ihr Konto nicht verfügbar. IEP-Akten sind auf das Team des Lernenden beschränkt. Der Dienst meldete: {reason} ({ref}). Wenn Sie glauben, Zugriff haben zu sollen, bitten Sie den Fallmanager, Sie zum Team hinzuzufügen.",
+        "body": "Diese IEP-Akte ist für Ihr Konto nicht verfügbar. IEP-Akten sind auf das Team des Lernenden beschränkt. Support-Referenz: {ref}. Wenn Sie glauben, Zugriff haben zu sollen, bitten Sie den Fallmanager, Sie zum Team hinzuzufügen.",
         "backToCaseload": "Zurück zu meinem Fallbestand"
       },
       "noPlan": {

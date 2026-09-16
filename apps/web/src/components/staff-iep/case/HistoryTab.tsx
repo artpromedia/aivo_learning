@@ -15,6 +15,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { Pill } from "@/components/iep-canonical/Pill";
 import { DELIVERY_STATE_META, NOTICE_TYPE_LABELS, VERSION_BANNER_META } from "@/components/iep-canonical/tokens";
 import type { CaseRecord } from "./caseRecord";
@@ -31,6 +32,8 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 
 export function HistoryTab({ record }: { record: CaseRecord }) {
   const t = useTranslations("staffIep.case.history");
+  const tCommon = useTranslations("common");
+  const errorText = useErrorText();
   const tCase = useTranslations("staffIep.case");
 
   return (
@@ -38,7 +41,7 @@ export function HistoryTab({ record }: { record: CaseRecord }) {
       <Card title={t("versions")}>
         {!record.versions.ok ? (
           <p className="text-[12px] font-semibold text-muted" role="status">
-            {tCase("sliceUnavailable", { section: t("versions"), reason: record.versions.error.message })}
+            {tCase("sliceUnavailable", { section: t("versions"), reason: errorText(record.versions.error, tCommon("states.errorBody")) })}
           </p>
         ) : record.versions.data.length === 0 ? (
           <p className="text-[12.5px] font-semibold text-muted">{t("versionsEmpty")}</p>
@@ -69,7 +72,7 @@ export function HistoryTab({ record }: { record: CaseRecord }) {
       <Card title={t("notices")}>
         {!record.notices.ok ? (
           <p className="text-[12px] font-semibold text-muted" role="status">
-            {tCase("sliceUnavailable", { section: t("notices"), reason: record.notices.error.message })}
+            {tCase("sliceUnavailable", { section: t("notices"), reason: errorText(record.notices.error, tCommon("states.errorBody")) })}
           </p>
         ) : record.notices.data.length === 0 ? (
           <p className="text-[12.5px] font-semibold text-muted">{t("noticesEmpty")}</p>

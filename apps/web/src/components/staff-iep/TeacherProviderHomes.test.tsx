@@ -137,7 +137,12 @@ describe("TeacherHome — composes the real /teacher/iep roster read", () => {
     listStudentsForTeacher.mockResolvedValue({ status: "error", error: { code: "SVC_500", message: "family-svc down" } });
     await render(<TeacherHome />);
     expect(text()).toContain("Could not load your roster");
-    expect(text()).toContain("family-svc down");
+    // The shared ErrorState's own reviewed, localized body. It used to be
+    // OVERRIDDEN by the service's message, so a teacher was shown the string
+    // "family-svc down" — an internal service name, in English, as product
+    // copy. The failure is still reported; only the wording changed.
+    expect(text()).toContain('We couldn’t load this right now. Your data is safe — please try again.');
+    expect(text()).not.toContain("family-svc");
     expect(text()).not.toMatch(/no learners on your roster/i);
   });
 });
@@ -163,7 +168,8 @@ describe("ProviderHome — composes the real /providers/me/services read", () =>
     getProviderServices.mockResolvedValue({ status: "error", error: { code: "SVC_500", message: "iep-svc down" } });
     await render(<ProviderHome />);
     expect(text()).toContain("Could not load your services");
-    expect(text()).toContain("iep-svc down");
+    expect(text()).toContain('We couldn’t load this right now. Your data is safe — please try again.');
+    expect(text()).not.toContain("iep-svc");
   });
 
   it("IEP_CANONICAL_NOT_ENABLED renders the honest not-enabled state", async () => {

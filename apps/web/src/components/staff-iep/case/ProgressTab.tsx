@@ -14,6 +14,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { GoalProgressStatusCard } from "@/components/iep-canonical/GoalProgress";
 import { ErrorState } from "@/components/states/ErrorState";
 import type { CaseRecord } from "./caseRecord";
@@ -21,6 +22,8 @@ import { fmtDateTime } from "./fmt";
 
 export function ProgressTab({ record, onRetry }: { record: CaseRecord; onRetry: () => void }) {
   const t = useTranslations("staffIep.case.progress");
+  const tCommon = useTranslations("common");
+  const errorText = useErrorText();
 
   if (record.renderedVersion === null) {
     return (
@@ -71,7 +74,7 @@ export function ProgressTab({ record, onRetry }: { record: CaseRecord; onRetry: 
             ) : null}
             {g.progress && !g.progress.ok ? (
               <p className="px-1 text-[11.5px] font-semibold text-muted" role="status">
-                {t("progressReadFailed", { reason: g.progress.error.message })}
+                {t("progressReadFailed", { reason: errorText(g.progress.error, tCommon("states.errorBody")) })}
               </p>
             ) : null}
           </div>

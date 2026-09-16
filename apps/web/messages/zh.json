@@ -21542,7 +21542,7 @@
       "loadFailed": "无法加载此 IEP 个案",
       "retry": "重试",
       "degradedBanner": "部分板块未能加载：{sections}。其他位置显示的仍是真实数据。",
-      "sliceUnavailable": "{section}未能加载 — {reason}",
+      "sliceUnavailable": "{section}未能加载。{reason}",
       "tabsLabel": "个案板块",
       "severity": {
         "blocking": "阻塞",
@@ -21665,7 +21665,7 @@
       },
       "perm": {
         "title": "您无权访问此个案",
-        "body": "您的账户无法查看此 IEP 记录。IEP 记录仅限该学生的团队查看。服务返回：{reason}（{ref}）。如果您认为自己应当拥有访问权限，请联系个案管理者将您加入团队。",
+        "body": "您的账户无法查看此 IEP 记录。IEP 记录仅限该学生的团队查看。支持参考编号：{ref}。如果您认为自己应当拥有访问权限，请联系个案管理者将您加入团队。",
         "backToCaseload": "返回我的个案列表"
       },
       "noPlan": {

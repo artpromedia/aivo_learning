@@ -21,6 +21,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -61,6 +62,8 @@ function failedSlices(record: CaseRecord): { key: string }[] {
 
 export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
   const t = useTranslations("staffIep.case");
+  const tCommon = useTranslations("common");
+  const errorText = useErrorText();
   const r = useResult(() => loadCaseRecord(learnerId), [learnerId]);
   const [tab, setTab] = React.useState<CaseTabId>("overview");
   const [agentOpen, setAgentOpen] = React.useState(false);
@@ -93,10 +96,10 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
         <div className="mx-auto max-w-md py-10">
           <PermissionDenied
             title={t("perm.title")}
-            body={t("perm.body", {
-              reason: r.error?.message ?? "",
-              ref: r.error?.ref ?? "",
-            })}
+            // The support reference only. `reason` used to interpolate the
+            // service's own English into this otherwise reviewed, translated
+            // sentence — an English hole in ten languages.
+            body={t("perm.body", { ref: r.error?.ref ?? "—" })}
             actionLabel={t("perm.backToCaseload")}
             actionHref="/staff/me/caseload"
           />
@@ -208,7 +211,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
                 })
               )
             ) : (
-              t("disclosure.deadlinesUnavailable", { reason: record.timeline.error.message })
+              t("disclosure.deadlinesUnavailable", { reason: errorText(record.timeline.error, tCommon("states.errorBody")) })
             )}
           </div>
         </div>

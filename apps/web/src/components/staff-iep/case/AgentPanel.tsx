@@ -15,6 +15,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { listAgentSessions, type AgentSessionWire } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
 import { AGENT_MODE_LABELS } from "@/components/iep-canonical/tokens";
@@ -22,6 +23,8 @@ import { fmtDateTime } from "./fmt";
 
 export function AgentPanel({ learnerId, onClose }: { learnerId: string; onClose: () => void }) {
   const t = useTranslations("staffIep.case.agent");
+  const tCommon = useTranslations("common");
+  const errorText = useErrorText();
   const r = useResult(() => listAgentSessions(learnerId), [learnerId]);
 
   const sessions: AgentSessionWire[] = r.status === "success" ? (r.data ?? []).slice(0, 6) : [];
@@ -60,7 +63,7 @@ export function AgentPanel({ learnerId, onClose }: { learnerId: string; onClose:
         {r.status === "loading" && <p className="mt-1 text-[12px] font-semibold text-muted">{t("sessionsLoading")}</p>}
         {r.status === "error" && (
           <p className="mt-1 text-[12px] font-semibold text-muted" role="status">
-            {t("sessionsUnavailable", { reason: r.error?.message ?? "" })}
+            {t("sessionsUnavailable", { reason: errorText(r.error, tCommon("states.errorBody")) ?? "" })}
           </p>
         )}
         {r.status === "success" &&
