@@ -5396,7 +5396,8 @@
         "LMS_SYNC_STALE": "स्कूल का काम पीछे हो सकता है",
         "LMS_PERMISSION_REQUIRED": "स्कूल कक्षा के कनेक्शन पर ध्यान चाहिए",
         "LMS_NO_MAPPED_COURSES": "जुड़ा है — कक्षाओं के लिंक होने की प्रतीक्षा",
-        "LMS_PARTIAL_SYNC": "स्कूल का कुछ काम गायब हो सकता है"
+        "LMS_PARTIAL_SYNC": "स्कूल का कुछ काम गायब हो सकता है",
+        "unknown": "ऐसी स्थिति जिसे हम अभी नहीं पहचानते"
       },
       "nowLearning": "अभी सीख रहे हैं",
       "sourceLabel": "स्रोत",
@@ -5453,13 +5454,71 @@
         "district_curriculum": "डिस्ट्रिक्ट पाठ्यक्रम",
         "jurisdictional_curriculum": "राज्य मानक",
         "homeschool_framework": "आपका चुना हुआ फ़्रेमवर्क",
-        "grade_level_fallback": "ग्रेड-स्तर बेसलाइन"
+        "grade_level_fallback": "ग्रेड-स्तर बेसलाइन",
+        "unknown": "ऐसा स्रोत जिसे हम अभी नहीं पहचानते"
       },
       "contextSetup": {
         "title": "सीखने के संदर्भ की सेटअप पूरी करें",
         "body": "केवल जो कमी है वही पूछा जाता है — पुष्ट की गई कोई बात दोबारा नहीं पूछी जाती। कमी: {facts}।",
-        "cta": "अभी पूरा करें"
-      }
+        "cta": "अभी पूरा करें",
+        "unknownFact": "एक और विवरण"
+      },
+      "sourceStatus": {
+        "published": "प्रकाशित",
+        "legacy_active_upload": "पहले अपलोड से",
+        "standards_catalogue": "मानक सूची से",
+        "parent_selected": "आपने यह चुना",
+        "fallback": "ग्रेड-स्तरीय विकल्प",
+        "unknown": "हम इस स्रोत स्थिति को नहीं पहचानते"
+      },
+      "requestStatus": {
+        "SENT": "अनुरोध भेजा गया",
+        "DELIVERED": "अनुरोध पहुँचा दिया गया",
+        "ACCEPTED": "शिक्षक ने स्वीकार किया",
+        "DECLINED": "शिक्षक ने अस्वीकार किया",
+        "IN_PROGRESS": "योजना तैयार हो रही है",
+        "NEEDS_REVIEW": "समीक्षा की प्रतीक्षा में",
+        "PUBLISHED": "प्रकाशित",
+        "CANCELLED": "अनुरोध रद्द किया गया",
+        "EXPIRED": "अनुरोध की अवधि समाप्त",
+        "unknown": "हम इस अनुरोध स्थिति को नहीं पहचानते",
+        "detailUnavailable": "पूरी समयरेखा लोड नहीं हो सकी — यह हमारे पास उपलब्ध नवीनतम स्थिति है।"
+      },
+      "versionStatus": {
+        "DRAFT": "मसौदा",
+        "PARSING": "पढ़ा जा रहा है",
+        "NEEDS_REVIEW": "समीक्षा आवश्यक",
+        "APPROVED": "अनुमोदित",
+        "PUBLISHED": "प्रकाशित",
+        "ARCHIVED": "संग्रहीत",
+        "unknown": "हम इस संस्करण स्थिति को नहीं पहचानते"
+      },
+      "versionLabel": "v{number}",
+      "degradationReason": {
+        "schooling_mode_unclassified": "हमें अभी यह जानना है कि {name} की पढ़ाई कैसे होती है।",
+        "no_school_pacing_plan": "विद्यालय ने अभी गति-योजना साझा नहीं की है।",
+        "no_school_calendar": "विद्यालय का कैलेंडर अभी उपलब्ध नहीं है।",
+        "no_authoritative_curriculum_source": "हम इस विषय के लिए आधिकारिक पाठ्यक्रम की पुष्टि नहीं कर सके।",
+        "no_catalogue_units_for_grade": "इस कक्षा के लिए अभी कोई इकाई सूचीबद्ध नहीं है।",
+        "no_next_grade_catalogue_units": "अगली कक्षा के लिए अभी कोई इकाई सूचीबद्ध नहीं है।",
+        "degraded": "विद्यालय की कुछ जानकारी अब भी अधूरी है।",
+        "degraded_fallback": "विद्यालय की जानकारी पूरी होने तक ग्रेड-स्तरीय पढ़ाई जारी है।",
+        "grade_level_fallback": "फ़िलहाल ग्रेड-स्तरीय पढ़ाई चल रही है।",
+        "resolver_unavailable": "हम अभी पाठ्यक्रम जाँच नहीं सके।",
+        "resolver_error": "पाठ्यक्रम जाँचते समय कुछ गड़बड़ हुई।",
+        "standard_validation_unavailable": "हम अभी मानकों की पुष्टि नहीं कर सके।",
+        "catalogue_unavailable_standards_dropped": "मानकों की सूची उपलब्ध नहीं है, इसलिए यह योजना उसके बिना चल रही है।",
+        "unknown": "हम इस कारण को अभी नहीं पहचानते।"
+      },
+      "changeType": {
+        "confirmed": "विद्यालय की पुष्टि हुई",
+        "disputed": "विद्यालय की जानकारी पर आपत्ति",
+        "mode_changed": "पढ़ाई का तरीका बदला",
+        "school_changed": "विद्यालय बदला",
+        "district_changed": "ज़िला बदला",
+        "unknown": "विद्यालय रिकॉर्ड अपडेट हुआ"
+      },
+      "unknownCode": "कोड: {code}"
     },
     "readiness": {
       "title": "बेसलाइन की तैयारी",
@@ -22094,7 +22153,8 @@
         "untitled": "अनुलग्नक",
         "open": "खोलें",
         "openAtSource": "मूल स्रोत में खोलें"
-      }
+      },
+      "unknownStatus": "अपरिचित स्थिति"
     }
   },
   "progress": {

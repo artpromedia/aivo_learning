@@ -11,7 +11,7 @@
  */
 import * as React from "react";
 import { useParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { School, History, CloudOff, Eye, Send, RotateCcw, XCircle } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -29,12 +29,17 @@ import {
   useSubjectLabel,
 } from "@/components/parent/curriculum/CurriculumRequestComposer";
 import { SchoolAffiliationForm } from "@/components/parent/curriculum/SchoolAffiliationForm";
-
-/** Server reason codes → plain readable text (no i18n keys exist for these). */
-function humanizeReason(reason: string): string {
-  const plain = reason.replace(/[_-]+/g, " ").trim();
-  return plain.charAt(0).toUpperCase() + plain.slice(1);
-}
+import {
+  changeTypeDisplay,
+  contextFactDisplay,
+  degradationReasonDisplay,
+  requestStatusDisplay,
+  sourceStatusDisplay,
+  sourceTypeDisplay,
+  versionStatusDisplay,
+  REQUEST_STATUS_TONE,
+  VERSION_STATUS_TONE,
+} from "@/lib/curriculum/display";
 
 const OPEN_REQUEST_STATUSES: ReadonlySet<string> = new Set([
   "SENT",
@@ -46,6 +51,7 @@ const OPEN_REQUEST_STATUSES: ReadonlySet<string> = new Set([
 
 export default function CurriculumTab() {
   const { learnerId } = useParams<{ learnerId: string }>();
+  const locale = useLocale();
   const t = useTranslations("parent.curriculum");
   const tSchool = useTranslations("onboarding.school");
   const tc = useTranslations("common");
@@ -88,6 +94,53 @@ export default function CurriculumTab() {
 
   const fullRequestFor = (id: string | undefined | null) =>
     id ? requestRows.find((r) => r.id === id) ?? null : null;
+
+  /* ---- display adapters ------------------------------------------------
+     Every backend code reaches the page through one of these. Each returns
+     reviewed, localized copy for a value we recognise, and this subject's
+     own honest unknown message otherwise. None of them invents a state, and
+     none of them alters the stored value — the raw code stays on the element
+     as a data attribute for support and for the route-level tests. */
+
+  const listFormat = (parts: string[]) => {
+    try {
+      return new Intl.ListFormat(locale, { style: "long", type: "conjunction" }).format(parts);
+    } catch {
+      return parts.join(", ");
+    }
+  };
+
+  const reasonText = (code: string) => {
+    const reason = degradationReasonDisplay(code);
+    return reason.known ? t(reason.messageKey!, { name }) : t("degradationReason.unknown");
+  };
+
+  const requestStatusText = (code: string) => {
+    const status = requestStatusDisplay(code);
+    return status.known ? t(status.messageKey!) : t("requestStatus.unknown");
+  };
+  const requestTone = (code: string) => {
+    const status = requestStatusDisplay(code);
+    // An unrecognised status is neutral: a green badge would claim a publish
+    // that may never have happened.
+    return status.value ? REQUEST_STATUS_TONE[status.value] : "neutral";
+  };
+
+  const versionStatusText = (code: string) => {
+    const status = versionStatusDisplay(code);
+    return status.known ? t(status.messageKey!) : t("versionStatus.unknown");
+  };
+  const versionTone = (code: string) => {
+    const status = versionStatusDisplay(code);
+    return status.value ? VERSION_STATUS_TONE[status.value] : "neutral";
+  };
+
+  const changeTypeText = (code: string) => {
+    const change = changeTypeDisplay(code);
+    // An unknown change type still happened, so it is reported as a school
+    // record update — truthful without naming a change we cannot describe.
+    return change.known ? t(change.messageKey!) : t("changeType.unknown");
+  };
 
   const resend = async (requestId: string) => {
     setRowBusy(requestId);
@@ -206,13 +259,15 @@ export default function CurriculumTab() {
             <p className="text-[13.5px] font-extrabold text-amber-900">{t("contextSetup.title")}</p>
             <p className="mt-0.5 text-[13px] leading-relaxed text-amber-900">
               {t("contextSetup.body", {
-                facts: eduCtx.data.missing
-                  .map((f) =>
-                    ["schooling_mode", "affiliation", "subject_sources", "academic_year", "curriculum_framework", "schedule_rhythm"].includes(f)
-                      ? tEdu(`facts.${f}`)
-                      : f.replace(/_/g, " "),
-                  )
-                  .join(", "),
+                // An unrecognised fact code is named as "another detail" rather
+                // than shown with its underscores swapped for spaces: a machine
+                // code with nicer punctuation is still a machine code.
+                facts: listFormat(
+                  eduCtx.data.missing.map((f) => {
+                    const fact = contextFactDisplay(f);
+                    return fact.known ? tEdu(fact.messageKey!) : t("contextSetup.unknownFact");
+                  }),
+                ),
               })}
             </p>
           </div>
@@ -272,9 +327,8 @@ export default function CurriculumTab() {
                 const fullReq = fullRequestFor(row.request?.id);
                 const teacherName = row.request?.teacherEmail ?? row.source?.authority ?? null;
                 const upcomingDate = row.upcoming[0]?.effectiveFrom ?? null;
-                const sourceKnown =
-                  row.source &&
-                  ["teacher_uploaded_plan", "school_curriculum", "district_curriculum", "jurisdictional_curriculum", "homeschool_framework", "grade_level_fallback"].includes(row.source.type);
+                const sourceType = sourceTypeDisplay(row.source?.type);
+                const sourceStatus = sourceStatusDisplay(row.source?.status);
                 return (
                   <React.Fragment key={row.subject}>
                     <tr className="border-b border-subtle align-top last:border-0">
@@ -293,8 +347,11 @@ export default function CurriculumTab() {
                           }}
                         />
                         {row.degradationReason && (
-                          <p className="mt-1.5 max-w-[240px] text-[12px] font-semibold leading-snug text-muted">
-                            {humanizeReason(row.degradationReason)}
+                          <p
+                            className="mt-1.5 max-w-[240px] text-[12px] font-semibold leading-snug text-muted"
+                            data-degradation-reason={row.degradationReason}
+                          >
+                            {reasonText(row.degradationReason)}
                           </p>
                         )}
                         {upcomingDate && row.state !== "SCHEDULED" && (
@@ -323,11 +380,17 @@ export default function CurriculumTab() {
                       </td>
                       <td className="py-3.5">
                         {row.source ? (
-                          <div className="text-[13px] font-bold text-muted-strong">
-                            {sourceKnown ? t(`sources.${row.source.type}`) : row.source.type}
+                          <div
+                            className="text-[13px] font-bold text-muted-strong"
+                            data-source-type={row.source.type}
+                            data-source-status={row.source.status ?? ""}
+                          >
+                            {sourceType.known ? t(sourceType.messageKey!) : t("sources.unknown")}
                             {row.source.status && (
                               <span className="ml-1.5 text-[11.5px] font-semibold text-muted-faint">
-                                {row.source.status}
+                                {sourceStatus.known
+                                  ? t(sourceStatus.messageKey!)
+                                  : t("sourceStatus.unknown")}
                               </span>
                             )}
                           </div>
@@ -356,7 +419,18 @@ export default function CurriculumTab() {
                             {fullReq ? (
                               <RequestTimeline request={fullReq} />
                             ) : (
-                              <p className="text-[12.5px] font-bold text-muted">{row.request.status}</p>
+                              // Detail hydration failed. Show the status we DO
+                              // have through the same localized adapter, and say
+                              // plainly that the timeline is missing — absence is
+                              // never dressed up as completion.
+                              <div data-request-status={row.request.status}>
+                                <Badge tone={requestTone(row.request.status)} dot>
+                                  {requestStatusText(row.request.status)}
+                                </Badge>
+                                <p className="mt-1 text-[12px] font-semibold text-muted-faint">
+                                  {t("requestStatus.detailUnavailable")}
+                                </p>
+                              </div>
                             )}
                             <div className="mt-2.5 flex flex-wrap items-center gap-3">
                               {row.request.expiresAt && (
@@ -414,8 +488,8 @@ export default function CurriculumTab() {
               <li key={v.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
                 <span className="text-[13.5px] font-extrabold text-ink">{v.title}</span>
                 <span className="text-[12.5px] font-bold text-muted">{subjectLabel(v.subject)}</span>
-                <Badge tone={v.status === "published" ? "success" : "neutral"} dot>
-                  {v.status} · v{v.versionNumber}
+                <Badge tone={versionTone(v.status)} dot>
+                  {versionStatusText(v.status)} · {t("versionLabel", { number: v.versionNumber })}
                 </Badge>
                 {v.publishedAt && (
                   <span className="text-[12px] text-muted-faint">{formatDate(v.publishedAt)}</span>
@@ -438,7 +512,9 @@ export default function CurriculumTab() {
           <ul className="mt-3 divide-y divide-subtle">
             {data.affiliationHistory.map((h) => (
               <li key={h.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-                <span className="text-[13.5px] font-bold text-ink">{humanizeReason(h.changeType)}</span>
+                <span className="text-[13.5px] font-bold text-ink" data-change-type={h.changeType}>
+                  {changeTypeText(h.changeType)}
+                </span>
                 <span className="text-[12px] text-muted-faint">{formatDate(h.at)}</span>
               </li>
             ))}

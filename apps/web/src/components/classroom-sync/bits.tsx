@@ -81,13 +81,16 @@ const MAPPING_GLYPH: Record<MappingStatus, string> = {
   IGNORED: "⊘",
 };
 
+/** A status this build does not recognise is named as unrecognised — never
+ *  rendered as the raw backend enum. The code stays on `data-status` so support
+ *  and the route tests can still see exactly what the service sent. */
 export function MappingStatusChip({ status, className }: { status: MappingStatus | string; className?: string }) {
   const t = useTranslations("integrations.classroomSync");
   const known = status in MAPPING_TONE;
   return (
-    <span className={cn(chip, known ? MAPPING_TONE[status as MappingStatus] : MAPPING_TONE.PENDING, className)}>
+    <span data-status={status} className={cn(chip, known ? MAPPING_TONE[status as MappingStatus] : MAPPING_TONE.PENDING, className)}>
       <span aria-hidden>{known ? MAPPING_GLYPH[status as MappingStatus] : "○"}</span>
-      {t.has(`mapping.${status}`) ? t(`mapping.${status}`) : status}
+      {t.has(`mapping.${status}`) ? t(`mapping.${status}`) : t("unknownStatus")}
     </span>
   );
 }
@@ -177,9 +180,9 @@ export function SourceStatusChip({ status, className }: { status: string; classN
       ? "border-emerald-200 bg-emerald-50 text-emerald-700"
       : "border-default bg-card text-muted-strong";
   return (
-    <span className={cn(chip, tone, className)}>
+    <span data-status={status} className={cn(chip, tone, className)}>
       {status === "TURNED_IN" ? <span aria-hidden>✓</span> : null}
-      {known ? t(`source.${status}`) : status}
+      {known ? t(`source.${status}`) : t("unknownStatus")}
     </span>
   );
 }
@@ -195,9 +198,9 @@ export function PracticeChip({ status, className }: { status: PracticeStatus | s
         ? "border-primary/30 bg-primary/10 text-primary"
         : "border-default bg-card text-muted-strong";
   return (
-    <span className={cn(chip, tone, className)}>
+    <span data-status={status} className={cn(chip, tone, className)}>
       <span aria-hidden>✦</span>
-      {known ? t(`practice.${status}`) : status}
+      {known ? t(`practice.${status}`) : t("unknownStatus")}
     </span>
   );
 }

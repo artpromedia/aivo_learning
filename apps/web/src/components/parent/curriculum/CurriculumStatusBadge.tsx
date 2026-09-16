@@ -78,7 +78,12 @@ export function CurriculumStatusBadge({
   const t = useTranslations("parent.curriculum.states");
   const known = (CURRICULUM_STATES as readonly string[]).includes(state);
   const tone: BadgeTone = known ? TONES[state as CurriculumState] : "neutral";
-  // Unknown server states render verbatim (visible, never mistranslated).
+  // An unrecognised server state is reported as unrecognised, in the reader's
+  // language. It used to render VERBATIM — so a state this build does not know
+  // about put a raw enum ("LMS_PARTIAL_SYNC") in a parent's badge. Showing the
+  // code itself is not "honest", it is untranslated system vocabulary; the
+  // truthful unknown label below says exactly as much as we actually know, and
+  // `data-curriculum-state` keeps the raw value for support and tests.
   const label = known
     ? t(state, {
         district: values?.district ?? "—",
@@ -87,7 +92,7 @@ export function CurriculumStatusBadge({
         teacher: values?.teacher ?? "—",
         date: values?.date ?? "—",
       })
-    : state;
+    : t("unknown");
 
   return (
     <span className={cn("inline-flex flex-col items-start gap-1", className)} data-curriculum-state={state}>

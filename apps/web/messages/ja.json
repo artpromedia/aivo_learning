@@ -5396,7 +5396,8 @@
         "LMS_SYNC_STALE": "学校の課題情報が最新でない可能性があります",
         "LMS_PERMISSION_REQUIRED": "学校の教室との接続に確認が必要です",
         "LMS_NO_MAPPED_COURSES": "接続済み — クラスの関連付け待ち",
-        "LMS_PARTIAL_SYNC": "学校の課題の一部が欠けている可能性があります"
+        "LMS_PARTIAL_SYNC": "学校の課題の一部が欠けている可能性があります",
+        "unknown": "まだ認識できていない状態"
       },
       "nowLearning": "今学んでいること",
       "sourceLabel": "出典",
@@ -5453,13 +5454,71 @@
         "district_curriculum": "学区のカリキュラム",
         "jurisdictional_curriculum": "州の学習基準",
         "homeschool_framework": "お選びいただいたフレームワーク",
-        "grade_level_fallback": "学年相当のベースライン"
+        "grade_level_fallback": "学年相当のベースライン",
+        "unknown": "まだ認識できていないソース"
       },
       "contextSetup": {
         "title": "学習コンテキストの設定を完了",
         "body": "不足している項目だけをおたずねします — 確認済みの内容を再度たずねることはありません。未設定:{facts}。",
-        "cta": "今すぐ完了する"
-      }
+        "cta": "今すぐ完了する",
+        "unknownFact": "別の項目"
+      },
+      "sourceStatus": {
+        "published": "公開済み",
+        "legacy_active_upload": "以前のアップロードから",
+        "standards_catalogue": "スタンダードのカタログから",
+        "parent_selected": "あなたが選びました",
+        "fallback": "学年相当の代替",
+        "unknown": "このソースの状態は認識できません"
+      },
+      "requestStatus": {
+        "SENT": "リクエストを送信しました",
+        "DELIVERED": "リクエストが届きました",
+        "ACCEPTED": "先生が受け入れました",
+        "DECLINED": "先生が辞退しました",
+        "IN_PROGRESS": "プラン作成中",
+        "NEEDS_REVIEW": "確認待ち",
+        "PUBLISHED": "公開済み",
+        "CANCELLED": "リクエストを取り消しました",
+        "EXPIRED": "リクエストの期限が切れました",
+        "unknown": "このリクエストの状態は認識できません",
+        "detailUnavailable": "全体の経過を読み込めませんでした。こちらが最新の状況です。"
+      },
+      "versionStatus": {
+        "DRAFT": "下書き",
+        "PARSING": "読み取り中",
+        "NEEDS_REVIEW": "確認が必要",
+        "APPROVED": "承認済み",
+        "PUBLISHED": "公開済み",
+        "ARCHIVED": "アーカイブ済み",
+        "unknown": "このバージョンの状態は認識できません"
+      },
+      "versionLabel": "v{number}",
+      "degradationReason": {
+        "schooling_mode_unclassified": "{name} さんの就学の形をまだ確認できていません。",
+        "no_school_pacing_plan": "学校からの進度計画はまだ共有されていません。",
+        "no_school_calendar": "学校の年間予定はまだ取得できていません。",
+        "no_authoritative_curriculum_source": "この教科の公式カリキュラムを確認できませんでした。",
+        "no_catalogue_units_for_grade": "この学年の単元はまだ登録されていません。",
+        "no_next_grade_catalogue_units": "次の学年の単元はまだ登録されていません。",
+        "degraded": "学校に関する情報が一部そろっていません。",
+        "degraded_fallback": "学校情報がそろうまで、学年相当の学習を続けます。",
+        "grade_level_fallback": "現在は学年相当の学習を行っています。",
+        "resolver_unavailable": "ただいまカリキュラムを確認できませんでした。",
+        "resolver_error": "カリキュラムの確認中に問題が発生しました。",
+        "standard_validation_unavailable": "ただいまスタンダードを確認できませんでした。",
+        "catalogue_unavailable_standards_dropped": "スタンダードの一覧を取得できないため、この計画はそれなしで進んでいます。",
+        "unknown": "この理由はまだ認識できていません。"
+      },
+      "changeType": {
+        "confirmed": "学校を確認しました",
+        "disputed": "学校情報に異議が出ました",
+        "mode_changed": "就学の形が変わりました",
+        "school_changed": "学校が変わりました",
+        "district_changed": "学区が変わりました",
+        "unknown": "学校の記録が更新されました"
+      },
+      "unknownCode": "コード: {code}"
     },
     "readiness": {
       "title": "ベースライン準備状況",
@@ -22094,7 +22153,8 @@
         "untitled": "添付ファイル",
         "open": "開く",
         "openAtSource": "元の場所で開く"
-      }
+      },
+      "unknownStatus": "認識できない状態"
     }
   },
   "progress": {
