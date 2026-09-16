@@ -395,7 +395,7 @@ describe("brainGenerate — third-party AI permission", () => {
   it("REGRESSION: omitting the permission sends false, never nothing", async () => {
     // A missing field would read as "unset" at the other end, and an
     // unset gate is the one that fails open. The assertion is explicit.
-    const body = buildBrainGenerateBody(req(), "req-fixed-1", { modelFamily: undefined, defaultTimeoutMs: DEFAULT_TIMEOUT_MS });
+    const body = buildBrainGenerateBody(req(), "req-fixed-1", { modelFamily: null, defaultTimeoutMs: DEFAULT_TIMEOUT_MS });
     expect(body.third_party_ai_consent).toBe(false);
   });
 
@@ -403,7 +403,7 @@ describe("brainGenerate — third-party AI permission", () => {
     const body = buildBrainGenerateBody(
       req({ thirdPartyAiConsent: true }),
       "req-fixed-1",
-      { modelFamily: undefined, defaultTimeoutMs: DEFAULT_TIMEOUT_MS },
+      { modelFamily: null, defaultTimeoutMs: DEFAULT_TIMEOUT_MS },
     );
     expect(body.third_party_ai_consent).toBe(true);
   });
@@ -412,7 +412,7 @@ describe("brainGenerate — third-party AI permission", () => {
     const body = buildBrainGenerateBody(
       req({ thirdPartyAiConsent: "yes" as unknown as boolean }),
       "req-fixed-1",
-      { modelFamily: undefined, defaultTimeoutMs: DEFAULT_TIMEOUT_MS },
+      { modelFamily: null, defaultTimeoutMs: DEFAULT_TIMEOUT_MS },
     );
     expect(body.third_party_ai_consent).toBe(false);
   });
