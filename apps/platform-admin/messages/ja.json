@@ -298,5 +298,97 @@
     "deniedTitle": "アクセスが拒否されました",
     "deniedSubtitle": "このエリアへの権限がありません。",
     "deniedBody": "お客様のプラットフォームロールには、このリソースに必要な権限が含まれていません。誤りと思われる場合は、リソースとロールを添えてプラットフォームセキュリティにお問い合わせください。"
+  },
+  "intel": {
+    "search": {
+      "capability": "能力・チューター・worker・担当者を検索…",
+      "sources": "コード・名称・管轄を検索…"
+    },
+    "filters": {
+      "all": "すべて",
+      "surface": "サーフェス",
+      "locale": "ロケール",
+      "modality": "モダリティ",
+      "state": "状態"
+    },
+    "rowCount": "{total} 行中 {visible} 行",
+    "capability": {
+      "columns": {
+        "capability": "能力",
+        "surface": "サーフェス",
+        "tutorSubject": "チューター / 教科",
+        "gradeBand": "学年帯",
+        "locale": "ロケール",
+        "modality": "モダリティ",
+        "worker": "Worker",
+        "state": "状態",
+        "lastVerified": "最終検証",
+        "evidence": "エビデンス",
+        "fallback": "フォールバック",
+        "owner": "担当者",
+        "runbook": "ランブック"
+      },
+      "neverVerified": "未検証",
+      "noReceipt": "受領記録なし",
+      "claimed": "申告 {state} · {reason}",
+      "emptyRegistry": "レジストリは能力行ゼロを返しました。障害ではなく、正しく空の状態です。",
+      "noMatches": "現在の絞り込み条件に一致する行はありません。",
+      "unavailable": {
+        "title": "能力レジストリを読み取れませんでした",
+        "body": "このコンソールからは現在、各能力の状態が不明です。正常でも障害でもなく、あくまで不明です。稼働中とも停止中とも主張しません。状態はレジストリの署名付き検証記録のみに基づき、ルートが存在するだけで正常表示になることはありません。",
+        "action": "レジストリの読み取りを再試行",
+        "escalate": "失敗が続く場合は model-serving のオンコール担当へエスカレーションしてください。レジストリのフィードは同チームの担当です。"
+      },
+      "technicalDetails": "技術詳細",
+      "readState": "読み取り状態",
+      "reasonCode": "理由コード",
+      "footer": {
+        "receipts": "状態は署名付きの検証記録に基づきます。ルートが存在するだけで正常表示になることはありません。記録のない行は仕様上「未実行」と表示されます。",
+        "scope": "読み取り専用コンソール · 集計値のみで、学習者データはこの経路を流れません。"
+      },
+      "states": {
+        "live": "稼働中",
+        "partial": "一部",
+        "stale": "古い",
+        "unavailable": "利用不可",
+        "unsupported": "非対応",
+        "degraded": "劣化",
+        "not-run": "未実行"
+      }
+    },
+    "sources": {
+      "columns": {
+        "source": "ソース",
+        "framework": "フレームワーク",
+        "connector": "コネクタ",
+        "verification": "検証",
+        "rights": "権利",
+        "sync": "最終同期 · 次回チェック",
+        "version": "バージョン + ダイジェスト",
+        "license": "ライセンス期限",
+        "state": "状態"
+      },
+      "empty": "登録済みのソースはまだありません。ソースは、権限機関・権利の証跡・検証タスクを添えてコネクタ API から登録します。",
+      "unreadable": "ソースレジストリを読み取れませんでした。以下は実データではありません。レジストリが空なのではありません。",
+      "tabs": {
+        "all": "すべて",
+        "attention": "要対応",
+        "verified": "検証済み",
+        "unverified": "未検証",
+        "disputed": "異議あり",
+        "paused": "一時停止",
+        "revoked": "取り消し済み"
+      },
+      "states": {
+        "healthy": "正常",
+        "sync_failing": "同期失敗",
+        "license_expiring": "ライセンス期限切れ間近",
+        "paused": "一時停止",
+        "drafts_held": "下書き保留",
+        "stale": "古い",
+        "revoked": "取り消し済み",
+        "unverified": "未検証"
+      }
+    }
   }
 }

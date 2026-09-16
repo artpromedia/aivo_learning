@@ -8,6 +8,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { Download, FileText, RotateCcw } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -18,6 +19,7 @@ import { documentStatusChip, humanSize } from "./shared";
 
 export function DocumentsPanel() {
   const t = useTranslations("teacher.curriculum");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
   const docs = useResult(() => api.listCurriculumDocuments(), []);
@@ -32,7 +34,7 @@ export function DocumentsPanel() {
       toast(t("documents.queued"));
       docs.reload();
     } else {
-      toast(r.error?.message || tc("states.errorToast"), { tone: "error" });
+      toast(errorText(r.error, tc("states.errorToast")), { tone: "error" });
     }
   };
 

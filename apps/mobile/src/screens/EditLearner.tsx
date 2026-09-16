@@ -6,6 +6,13 @@ import type { Learner } from "@mobile/shared";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import {
+  errorText,
+  invalidFields,
+  isRetryable,
+  supportRef,
+  type ResultError,
+} from "@/lib/errors/presentation";
 import { DataState, FieldError } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
@@ -27,6 +34,7 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
   const ta = useTranslations("onboarding.addLearner"); // reuse the grade-band labels
   const tActions = useTranslations("mobile.actions");
   const tState = useTranslations("mobile.states");
+  const tErrors = useTranslations("errors");
 
   // The learner comes from the route intent (deep link) or the tapped roster
   // row (detail). Never "the first learner" — a missing id is a recovery
@@ -43,8 +51,12 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
   const [grade, setGrade] = React.useState("");
   const [touched, setTouched] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
+  // The FAILURE, not a pre-rendered string: the screen decides how to present
+  // it, so the message, the support reference and which field to mark all come
+  // from the same structured source.
+  const [failure, setFailure] = React.useState<ResultError | null>(null);
   const [seeded, setSeeded] = React.useState(false);
+  const nameInput = React.useRef<TextInput>(null);
 
   // Prefill once from the loaded record (same seeding rule as web).
   React.useEffect(() => {
@@ -79,7 +91,7 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
     setTouched(true);
     if (!canSubmit || busy) return;
     setBusy(true);
-    setError(null);
+    setFailure(null);
     const res = await api.updateLearner(learnerId, { name: name.trim(), gradeLevel: grade || undefined });
     setBusy(false);
     if (res.status === "success") {
@@ -87,9 +99,15 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
       setDetail({ kind: "learner", id: learnerId, title: name.trim() });
       if (canGoBack) goBack();
       else navigate("learner-detail", { detail: { kind: "learner", id: learnerId, title: name.trim() } });
-    } else {
-      setError(res.error?.message ?? t("error"));
+      return;
     }
+    // A failed save stays a failed save: the form keeps the typed values, the
+    // banner explains what happened in the reader's language, and the offending
+    // field is focused. The server's own `error.message` is never shown — it is
+    // English engineer-facing text, and it used to take precedence over the
+    // localized copy this screen already had.
+    setFailure(res.error ?? null);
+    if (invalidFields(res.error, ["name", "firstName"]).length > 0) nameInput.current?.focus();
   };
 
   return (
@@ -102,6 +120,7 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
 
             <Text style={s.label} nativeID="edit-name-label">{t("nameLabel")}</Text>
             <TextInput
+              ref={nameInput}
               value={name}
               onChangeText={setName}
               onBlur={() => setTouched(true)}
@@ -129,9 +148,29 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
               ))}
             </View>
 
-            {error ? (
-              <View accessibilityLiveRegion="polite" style={s.errorBox}>
-                <Text style={s.errorText}>{error}</Text>
+            {failure ? (
+              <View accessibilityLiveRegion="assertive" style={s.errorBox} testID="edit-learner-error">
+                <Text style={s.errorText}>
+                  {errorText(failure, tErrors, t("error"))}
+                </Text>
+                {supportRef(failure) ? (
+                  // An opaque correlation id the service actually returned —
+                  // useful to support, so it is kept, but as a labelled
+                  // reference rather than as the explanation.
+                  <Text style={s.errorRef}>
+                    {tErrors("supportRef", { ref: supportRef(failure)! })}
+                  </Text>
+                ) : null}
+                {isRetryable(failure) ? (
+                  <Pressable
+                    onPress={save}
+                    accessibilityRole="button"
+                    style={s.errorRetry}
+                    testID="edit-learner-retry"
+                  >
+                    <Text style={s.errorRetryText}>{tState("retry")}</Text>
+                  </Pressable>
+                ) : null}
               </View>
             ) : null}
 
@@ -164,6 +203,9 @@ const s = StyleSheet.create({
   gradeTextOn: { color: C.primary, fontWeight: "800" },
   errorBox: { backgroundColor: C.dangerWashWarm, borderWidth: 1, borderColor: C.dangerBorderWarm, borderRadius: RADIUS.md, padding: 12, marginTop: 14 },
   errorText: { color: C.dangerInkDeep, fontWeight: "700", fontSize: 13 },
+  errorRef: { color: C.dangerInkDeep, fontWeight: "600", fontSize: 11.5, marginTop: 6, opacity: 0.85 },
+  errorRetry: { marginTop: 10, minHeight: TARGET.min, justifyContent: "center" },
+  errorRetryText: { color: C.dangerInkDeep, fontWeight: "800", fontSize: 13, textDecorationLine: "underline" },
   saveBtn: { flexDirection: "row", gap: 8, backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: 50, alignItems: "center", justifyContent: "center", marginTop: 18, ...shadow(4) },
   saveText: { color: "#fff", fontWeight: "800", fontSize: 15 },
 });

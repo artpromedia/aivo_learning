@@ -38,6 +38,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   decideConsent,
   getCanonicalFamilyOverview,
@@ -62,6 +63,7 @@ interface DecisionError {
 
 export function FamilyConsent({ learnerId }: { learnerId: string }) {
   const t = useTranslations("familyIep.decide.consent");
+  const errorText = useErrorText();
   const consentsResult = useResult(() => listConsents(learnerId), [learnerId]);
   // Context only (learner name + active-version number); degrades independently.
   const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId]);
@@ -121,7 +123,7 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
     setDecisionError({
       consentId: c.id,
       code: (result.status === "error" && result.error?.code) || "error",
-      message: (result.status === "error" && result.error?.message) || t("decisionFailed"),
+      message: errorText(result.error, t("decisionFailed")),
     });
   }
 
@@ -137,7 +139,7 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
     setDecisionError({
       consentId: c.id,
       code: (result.status === "error" && result.error?.code) || "error",
-      message: (result.status === "error" && result.error?.message) || t("decisionFailed"),
+      message: errorText(result.error, t("decisionFailed")),
     });
   }
 

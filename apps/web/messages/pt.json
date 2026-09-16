@@ -24834,5 +24834,24 @@
       "errorBody": "Não conseguimos compartilhar isso agora. Seu texto continua aqui — tente novamente.",
       "receipt": "Compartilhado · recibo {id}"
     }
+  },
+  "errors": {
+    "offline": "Parece estar offline. Verifique a ligação e tente novamente.",
+    "unreachable": "Não conseguimos aceder à Aivo. Tente novamente daqui a pouco.",
+    "unavailable": "Isto não está disponível de momento. Os seus dados estão seguros — tente novamente em breve.",
+    "timeout": "Demorou demasiado. Tente novamente.",
+    "invalid": "Alguns dados não puderam ser aceites. Verifique-os e tente novamente.",
+    "signedOut": "A sua sessão terminou. Inicie sessão novamente.",
+    "denied": "Não tem acesso a isto.",
+    "notFound": "Não conseguimos encontrar isto. Pode ter sido movido ou removido.",
+    "conflict": "Algo mudou enquanto trabalhava. Recarregue e tente novamente.",
+    "stateChanged": "Isto mudou desde que o abriu. Recarregue para ver o mais recente.",
+    "versionConflict": "Outra pessoa guardou uma versão mais recente. As suas alterações não foram guardadas — escolha qual versão manter.",
+    "rateLimited": "Demasiadas tentativas. Aguarde um momento e tente novamente.",
+    "serverError": "Algo correu mal do nosso lado. Os seus dados estão seguros — tente novamente.",
+    "badResponse": "Recebemos uma resposta inesperada. Tente novamente.",
+    "subscriptionRequired": "Isto faz parte de outro plano.",
+    "stepUpRequired": "Confirme a sua identidade para continuar.",
+    "supportRef": "Referência de apoio: {ref}"
   }
 }

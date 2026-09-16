@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { MoreVertical, Plus, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/primitives";
 import { Drawer, DrawerHeader, DrawerSection, FieldList } from "@/components/ui/Drawer";
 import {
@@ -31,26 +32,31 @@ import { cn } from "@/lib/cn";
  * blast-radius confirm first (typed keyword for revoke).
  */
 
+/** Tab keys only — the words come from the catalog at render time, so this
+ *  stays a routing/filtering concern rather than a copy one. */
 const FILTER_TABS = [
-  { key: "all", label: "All" },
-  { key: "attention", label: "Needs attention" },
-  { key: "verified", label: "Verified" },
-  { key: "unverified", label: "Unverified" },
-  { key: "disputed", label: "Disputed" },
-  { key: "paused", label: "Paused" },
-  { key: "revoked", label: "Revoked" },
+  { key: "all" },
+  { key: "attention" },
+  { key: "verified" },
+  { key: "unverified" },
+  { key: "disputed" },
+  { key: "paused" },
+  { key: "revoked" },
 ] as const;
 type FilterKey = (typeof FILTER_TABS)[number]["key"];
 
-const STATE_BADGE: Record<IntelSourceRow["state"], { label: string; tone: IntelTone }> = {
-  healthy: { label: "Healthy", tone: "ok" },
-  sync_failing: { label: "Sync failing", tone: "danger" },
-  license_expiring: { label: "License expiring", tone: "warn" },
-  paused: { label: "Paused", tone: "neutral" },
-  drafts_held: { label: "Drafts held", tone: "info" },
-  stale: { label: "Stale", tone: "warn" },
-  revoked: { label: "Revoked", tone: "danger" },
-  unverified: { label: "Unverified", tone: "neutral" },
+/** Tone per source state. The LABEL is a catalog lookup keyed by the same
+ *  state code (`intel.sources.states.*`), so the badge word is translated
+ *  while the state itself stays the registry's own value. */
+const STATE_TONE: Record<IntelSourceRow["state"], IntelTone> = {
+  healthy: "ok",
+  sync_failing: "danger",
+  license_expiring: "warn",
+  paused: "neutral",
+  drafts_held: "info",
+  stale: "warn",
+  revoked: "danger",
+  unverified: "neutral",
 };
 
 const VERIFICATION_TONE: Record<IntelSourceRow["verificationStatus"], IntelTone> = {
@@ -119,6 +125,9 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
   cardsState?: string;
   cardsReasonCode?: string | null;
 }) {
+  const t = useTranslations("intel");
+  /** The reviewed word for a source state; the state code itself is unchanged. */
+  const stateLabel = (state: IntelSourceRow["state"]) => t(`sources.states.${state}`);
   const [tab, setTab] = useState<FilterKey>("all");
   const [q, setQ] = useState("");
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -244,28 +253,30 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
       <section className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
         {/* Filter tabs + search */}
         <div className="flex flex-wrap items-center gap-1 border-b border-plane-100 px-5 pt-3">
-          {FILTER_TABS.map((t) => (
+          {FILTER_TABS.map((tab_) => (
             <button
-              key={t.key}
+              key={tab_.key}
               type="button"
-              onClick={() => setTab(t.key)}
+              onClick={() => setTab(tab_.key)}
               className={cn(
                 "border-b-2 px-3 pb-2.5 pt-1 text-[13px] font-bold transition",
-                tab === t.key
+                tab === tab_.key
                   ? "border-aivo-primary text-aivo-primary"
                   : "border-transparent text-slate-400 hover:text-slate-600",
               )}
-              aria-pressed={tab === t.key}
+              aria-pressed={tab === tab_.key}
             >
-              {t.label} <span className="tabular-nums text-slate-300">{counts[t.key]}</span>
+              {t(`sources.tabs.${tab_.key}`)}{" "}
+              <span className="tabular-nums text-slate-300">{counts[tab_.key]}</span>
             </button>
           ))}
           <label className="ml-auto mb-2 flex items-center gap-2 rounded-xl border border-plane-200 px-3 py-1.5">
+            <span className="sr-only">{t("search.sources")}</span>
             <Search className="h-3.5 w-3.5 text-slate-400" aria-hidden />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search code, name, jurisdiction…"
+              placeholder={t("search.sources")}
               className="w-[220px] bg-transparent text-[13px] font-semibold text-ink outline-none placeholder:text-slate-300"
             />
           </label>
@@ -274,15 +285,13 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
         {initial.length === 0 ? (
           <div className="px-5 py-10 text-center">
             {readState === "empty" ? (
-              <p className="text-[13.5px] font-semibold text-slate-400">
-                No sources registered yet. Sources are registered through the connector API with an
-                authority, rights evidence, and a verification task.
-              </p>
+              <p className="text-[13.5px] font-semibold text-slate-400">{t("sources.empty")}</p>
             ) : (
               <p className="text-[13.5px] font-semibold text-freshness-unavailable">
-                The source registry could not be read
+                {t("sources.unreadable")}
+                {/* The reason code is operator data: kept verbatim, after the
+                    localized explanation rather than in place of it. */}
                 {reasonCode ? <MonoCode className="ml-1.5 text-red-600">{reasonCode.toUpperCase()}</MonoCode> : null}
-                . Nothing below is real data — this is not an empty registry.
               </p>
             )}
           </div>
@@ -291,21 +300,21 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
             <table className="w-full min-w-[1080px] text-left text-[13px]">
               <thead>
                 <tr className="border-b border-plane-100 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
-                  <th className="py-2.5 pl-5 pr-3">Source</th>
-                  <th className="py-2.5 pr-3">Framework</th>
-                  <th className="py-2.5 pr-3">Connector</th>
-                  <th className="py-2.5 pr-3">Verification</th>
-                  <th className="py-2.5 pr-3">Rights</th>
-                  <th className="py-2.5 pr-3">Last sync · next check</th>
-                  <th className="py-2.5 pr-3">Version + digest</th>
-                  <th className="py-2.5 pr-3">License expiry</th>
-                  <th className="py-2.5 pr-3">State</th>
+                  <th scope="col" className="py-2.5 pl-5 pr-3">{t("sources.columns.source")}</th>
+                  <th scope="col" className="py-2.5 pr-3">{t("sources.columns.framework")}</th>
+                  <th scope="col" className="py-2.5 pr-3">{t("sources.columns.connector")}</th>
+                  <th scope="col" className="py-2.5 pr-3">{t("sources.columns.verification")}</th>
+                  <th scope="col" className="py-2.5 pr-3">{t("sources.columns.rights")}</th>
+                  <th scope="col" className="py-2.5 pr-3">{t("sources.columns.sync")}</th>
+                  <th scope="col" className="py-2.5 pr-3">{t("sources.columns.version")}</th>
+                  <th scope="col" className="py-2.5 pr-3">{t("sources.columns.license")}</th>
+                  <th scope="col" className="py-2.5 pr-3">{t("sources.columns.state")}</th>
                   <th className="py-2.5 pr-5" aria-label="Row actions" />
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => {
-                  const badge = STATE_BADGE[row.state];
+                  const badgeTone = STATE_TONE[row.state];
                   const color = chipColor(row.code);
                   return (
                     <tr
@@ -366,7 +375,7 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
                         {row.licenseUntil ?? "perpetual"}
                       </td>
                       <td className="py-3 pr-3">
-                        <IntelBadge tone={badge.tone}>{badge.label}</IntelBadge>
+                        <IntelBadge tone={badgeTone}>{stateLabel(row.state)}</IntelBadge>
                         {row.stateReasonCode ? (
                           <div className="mt-1">
                             <MonoCode className="text-red-600">{row.stateReasonCode}</MonoCode>
@@ -434,7 +443,7 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
               <div className="flex flex-wrap items-center gap-2">
                 <MonoCode className="rounded-md bg-plane-100 px-1.5 py-0.5 text-[11px]">{drawerFor.code}</MonoCode>
                 <span className="font-heading text-[16px] font-semibold text-ink">{drawerFor.name}</span>
-                <IntelBadge tone={STATE_BADGE[drawerFor.state].tone}>{STATE_BADGE[drawerFor.state].label}</IntelBadge>
+                <IntelBadge tone={STATE_TONE[drawerFor.state]}>{stateLabel(drawerFor.state)}</IntelBadge>
               </div>
               <div className="mt-0.5 text-[12px] font-semibold text-slate-400">
                 {drawerFor.jurisdiction}

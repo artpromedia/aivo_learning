@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, Building2, Lock, ShieldCheck, Activity } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import type { User, AdminService, AdminSettings, Result } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -133,6 +134,7 @@ function CardShell({
  */
 export function AdminSettingsClient({ user }: { user: AdminUserProfile }) {
   const t = useTranslations("admin.settings");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   // Shared admin column labels (Type / Status / Learners) — reused for the
   // tenant-record rows so the org card stays consistent with the consoles.
@@ -170,7 +172,7 @@ export function AdminSettingsClient({ user }: { user: AdminUserProfile }) {
       setMfaConfirmed(r.data.enabled);
       toast(t("mfaSavedToast"), { tone: "success" });
     } else {
-      toast(r.status === "error" && r.error?.message ? r.error.message : tc("states.saveFailedToast"), { tone: "error" });
+      toast(errorText(r.error, tc("states.saveFailedToast")), { tone: "error" });
     }
   };
 

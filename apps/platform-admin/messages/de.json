@@ -298,5 +298,97 @@
     "deniedTitle": "Zugriff verweigert",
     "deniedSubtitle": "Sie haben keine Berechtigung für diesen Bereich.",
     "deniedBody": "Ihre Plattformrolle enthält nicht die für diese Ressource erforderliche Berechtigung. Wenn Sie dies für einen Fehler halten, wenden Sie sich mit der Ressource und Ihrer Rolle an die Plattformsicherheit."
+  },
+  "intel": {
+    "search": {
+      "capability": "Fähigkeit, Tutor, Worker, Verantwortliche suchen…",
+      "sources": "Code, Name, Zuständigkeit suchen…"
+    },
+    "filters": {
+      "all": "Alle",
+      "surface": "Oberfläche",
+      "locale": "Sprache",
+      "modality": "Modalität",
+      "state": "Zustand"
+    },
+    "rowCount": "{visible} von {total} Zeilen",
+    "capability": {
+      "columns": {
+        "capability": "Fähigkeit",
+        "surface": "Oberfläche",
+        "tutorSubject": "Tutor / Fach",
+        "gradeBand": "Klassenstufe",
+        "locale": "Sprache",
+        "modality": "Modalität",
+        "worker": "Worker",
+        "state": "Zustand",
+        "lastVerified": "Zuletzt verifiziert",
+        "evidence": "Nachweis",
+        "fallback": "Rückfall",
+        "owner": "Verantwortlich",
+        "runbook": "Runbook"
+      },
+      "neverVerified": "Nie verifiziert",
+      "noReceipt": "Kein Beleg",
+      "claimed": "gemeldet {state} · {reason}",
+      "emptyRegistry": "Die Registry hat null Fähigkeitszeilen geliefert — eine echte Leere, kein Fehler.",
+      "noMatches": "Keine Zeile entspricht den aktuellen Filtern.",
+      "unavailable": {
+        "title": "Die Fähigkeits-Registry konnte nicht gelesen werden",
+        "body": "Aus dieser Konsole sind die Fähigkeitszustände derzeit unbekannt — unbekannt, weder grün noch rot. Keine Fähigkeit gilt als aktiv oder als ausgefallen; Zustände stammen ausschließlich aus den signierten Verifikationsbelegen der Registry, und das bloße Vorhandensein einer Route wird nie grün.",
+        "action": "Registry-Lesevorgang wiederholen",
+        "escalate": "Wenn es weiterhin fehlschlägt, eskalieren Sie an die model-serving-Rufbereitschaft — der Registry-Feed gehört ihnen."
+      },
+      "technicalDetails": "Technische Details",
+      "readState": "Lesezustand",
+      "reasonCode": "Ursachencode",
+      "footer": {
+        "receipts": "Zustände stammen aus signierten Verifikationsbelegen — das bloße Vorhandensein einer Route wird nie grün. Zeilen ohne Beleg erscheinen bauartbedingt als „Nicht ausgeführt“.",
+        "scope": "Nur-Lese-Konsole · ausschließlich Aggregate, keine Lernendendaten auf dieser Leitung."
+      },
+      "states": {
+        "live": "Aktiv",
+        "partial": "Teilweise",
+        "stale": "Veraltet",
+        "unavailable": "Nicht verfügbar",
+        "unsupported": "Nicht unterstützt",
+        "degraded": "Beeinträchtigt",
+        "not-run": "Nicht ausgeführt"
+      }
+    },
+    "sources": {
+      "columns": {
+        "source": "Quelle",
+        "framework": "Rahmenwerk",
+        "connector": "Konnektor",
+        "verification": "Verifikation",
+        "rights": "Rechte",
+        "sync": "Letzte Synchronisierung · nächste Prüfung",
+        "version": "Version + Digest",
+        "license": "Lizenzablauf",
+        "state": "Zustand"
+      },
+      "empty": "Noch keine Quellen registriert. Quellen werden über die Konnektor-API mit Behörde, Rechtenachweis und Verifikationsaufgabe registriert.",
+      "unreadable": "Die Quellen-Registry konnte nicht gelesen werden. Nichts weiter unten sind echte Daten — dies ist keine leere Registry.",
+      "tabs": {
+        "all": "Alle",
+        "attention": "Benötigt Aufmerksamkeit",
+        "verified": "Verifiziert",
+        "unverified": "Nicht verifiziert",
+        "disputed": "Bestritten",
+        "paused": "Pausiert",
+        "revoked": "Widerrufen"
+      },
+      "states": {
+        "healthy": "Fehlerfrei",
+        "sync_failing": "Synchronisierung fehlerhaft",
+        "license_expiring": "Lizenz läuft ab",
+        "paused": "Pausiert",
+        "drafts_held": "Entwürfe zurückgehalten",
+        "stale": "Veraltet",
+        "revoked": "Widerrufen",
+        "unverified": "Nicht verifiziert"
+      }
+    }
   }
 }

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ListChecks, Users, Link2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import type { QuizImpact } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { DestructiveDialog, type ImpactRow } from "@/components/primitives/DestructiveDialog";
@@ -40,6 +41,7 @@ export interface QuizDeleteFlowProps {
 
 export function QuizDeleteFlow({ quiz, open, onClose, onDeleted, onStateRefreshed }: QuizDeleteFlowProps) {
   const t = useTranslations("teacher.quizzes");
+  const errorText = useErrorText();
   const [impact, setImpact] = React.useState<QuizImpact | null>(null);
   const [loading, setLoading] = React.useState(false);
   const [pending, setPending] = React.useState(false);
@@ -56,7 +58,7 @@ export function QuizDeleteFlow({ quiz, open, onClose, onDeleted, onStateRefreshe
       setImpact(r.data);
     } else {
       setImpact(null);
-      setError(r.error?.message ?? t("deleteError"));
+      setError(errorText(r.error, t("deleteError")));
     }
   }, [quiz.id, t]);
 

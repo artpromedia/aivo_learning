@@ -23,6 +23,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { listConsents, type ConsentWire } from "@/lib/api/iepCanonical";
 import { isCanonicalNotEnabled } from "@/lib/api/iepCanonical";
 import { Loading } from "@/components/states/Loading";
@@ -53,6 +54,7 @@ type LoadState =
 
 export function StaffConsentView({ learnerId }: { learnerId: string }) {
   const t = useTranslations("staffIep.author.consent");
+  const errorText = useErrorText();
   const [state, setState] = React.useState<LoadState>({ status: "loading" });
   const [tick, setTick] = React.useState(0);
   const [showRequest, setShowRequest] = React.useState(false);
@@ -101,7 +103,7 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
       setTick((n) => n + 1); // re-read the server list; never append optimistically
       return;
     }
-    setRequestError(result.error?.message ?? t("requestFailed"));
+    setRequestError(errorText(result.error, t("requestFailed")));
   };
 
   return (

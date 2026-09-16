@@ -13,6 +13,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { Link as LinkIcon } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -26,6 +27,7 @@ type LinkProvider = "google" | "microsoft" | "apple";
 
 export function ConnectedAccountsPanel() {
   const t = useTranslations("parent.settings.security");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
 
@@ -48,7 +50,7 @@ export function ConnectedAccountsPanel() {
     } else if (r.error?.code === "STEP_UP_REQUIRED") {
       toast(t("linkStepUpRequired"), { tone: "error" });
     } else {
-      toast(r.error?.message ?? tc("states.errorToast"), { tone: "error" });
+      toast(errorText(r.error, tc("states.errorToast")), { tone: "error" });
     }
   };
 
@@ -62,7 +64,7 @@ export function ConnectedAccountsPanel() {
     } else if (r.error?.code === "STEP_UP_REQUIRED") {
       toast(t("linkStepUpRequired"), { tone: "error" });
     } else {
-      toast(r.error?.message ?? tc("states.errorToast"), { tone: "error" });
+      toast(errorText(r.error, tc("states.errorToast")), { tone: "error" });
     }
   };
 

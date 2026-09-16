@@ -14,6 +14,7 @@ import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { BackToHome } from "@mobile/components/LearnerBits";
 import { TutorTile } from "@mobile/components/TutorTile";
 import { HomeworkPhaseBar, useHomeworkMsg } from "@mobile/components/homeworkJourney";
@@ -95,6 +96,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const { navigate } = useApp();
   const { t, msg } = useHomeworkMsg("learner.lesson.homework");
   const tm = useTranslations("mobile.pages.homework");
+  const errorText = useErrorText();
   const learnerId = useSessionUserId();
 
   // §10 composition from the SHARED contract, over the D0 safe resolution:
@@ -201,7 +203,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       // the one confirm surface lives on the capture screen.
       setScreen({ kind: "capture" });
     } else {
-      setInlineError(result.error?.message ?? t("uploadError"));
+      setInlineError(errorText(result.error, t("uploadError")));
     }
   };
 

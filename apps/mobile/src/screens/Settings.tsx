@@ -7,6 +7,7 @@ import type { BillingState, Invoice, BillingPlan, TeamMember } from "@mobile/sha
 import type { AccountLinkProvider, AccountDeletionRequestView } from "@/lib/api";
 import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { useData, present } from "@mobile/useData";
 import { DataState, Skeleton, ErrorState } from "@mobile/components/StateKit";
 import { Card, GradientButton, Tag } from "@mobile/components/ui";
@@ -45,6 +46,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
   const { role, currentUser, setScreen, navigate, logout } = useApp();
   const intent = useRouteIntent("settings");
   const t = useTranslations("mobile.pages.settings");
+  const errorText = useErrorText();
   // /parent/settings?tab=billing (ADR 0021): mobile hosts billing management
   // on its dedicated Billing screen (documented IA difference), so the tab
   // request opens it directly — replacing this entry so Back returns to the
@@ -110,7 +112,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
       setProfile({ name: draft.name.trim(), email: draft.email.trim() });
       flash(t("profileSaved"));
     } else {
-      flash(res.error?.message ?? t("profileSaveFailed"));
+      flash(errorText(res.error, t("profileSaveFailed")));
     }
   };
 
@@ -121,7 +123,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
       prefs.reload();
       flash(t("prefSaved"));
     } else {
-      flash(res.error?.message ?? t("prefSaveFailed"));
+      flash(errorText(res.error, t("prefSaveFailed")));
     }
   };
 
@@ -131,7 +133,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
       sessions.reload();
       flash(t("deviceSignedOut"));
     } else {
-      flash(res.error?.message ?? t("deviceSignOutFailed"));
+      flash(errorText(res.error, t("deviceSignOutFailed")));
     }
   };
 
@@ -141,7 +143,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
       sessions.reload();
       flash(t("otherSignedOut"));
     } else {
-      flash(res.error?.message ?? t("sessionsSignOutFailed"));
+      flash(errorText(res.error, t("sessionsSignOutFailed")));
     }
   };
 
@@ -412,6 +414,7 @@ function AboutAivoCard() {
 
 function DeleteAccountCard({ flash }: { flash: (text: string) => void }) {
   const t = useTranslations("mobile.pages.settings.deleteAccount");
+  const errorText = useErrorText();
   const deletion = useData<AccountDeletionRequestView | null>(() => api.getAccountDeletionRequest(), [], null);
   const [armed, setArmed] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
@@ -428,7 +431,7 @@ function DeleteAccountCard({ flash }: { flash: (text: string) => void }) {
       // Pending card renders from the re-read, never from this response.
       deletion.reload();
     } else {
-      flash(res.error?.message ?? t("requestFailed"));
+      flash(errorText(res.error, t("requestFailed")));
     }
   };
 
@@ -441,7 +444,7 @@ function DeleteAccountCard({ flash }: { flash: (text: string) => void }) {
       flash(t("cancelled"));
       deletion.reload();
     } else {
-      flash(res.error?.message ?? t("cancelFailed"));
+      flash(errorText(res.error, t("cancelFailed")));
     }
   };
 

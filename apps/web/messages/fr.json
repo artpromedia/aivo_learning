@@ -24834,5 +24834,24 @@
       "errorBody": "Nous n’avons pas pu partager ceci pour le moment. Votre texte est toujours là — veuillez réessayer.",
       "receipt": "Partagé · reçu {id}"
     }
+  },
+  "errors": {
+    "offline": "Vous semblez hors ligne. Vérifiez votre connexion et réessayez.",
+    "unreachable": "Impossible de joindre Aivo. Réessayez dans un instant.",
+    "unavailable": "Ceci n’est pas disponible pour le moment. Vos données sont intactes — réessayez sous peu.",
+    "timeout": "L’opération a pris trop de temps. Veuillez réessayer.",
+    "invalid": "Certaines informations n’ont pas pu être acceptées. Vérifiez-les et réessayez.",
+    "signedOut": "Votre session a pris fin. Veuillez vous reconnecter.",
+    "denied": "Vous n’avez pas accès à cet élément.",
+    "notFound": "Introuvable. Cet élément a peut-être été déplacé ou supprimé.",
+    "conflict": "Quelque chose a changé pendant que vous travailliez. Rechargez et réessayez.",
+    "stateChanged": "Cet élément a changé depuis son ouverture. Rechargez pour voir la dernière version.",
+    "versionConflict": "Quelqu’un a enregistré une version plus récente. Vos modifications n’ont pas été enregistrées — choisissez la version à conserver.",
+    "rateLimited": "Trop de tentatives. Patientez un instant et réessayez.",
+    "serverError": "Un problème est survenu de notre côté. Vos données sont intactes — veuillez réessayer.",
+    "badResponse": "Nous avons reçu une réponse inattendue. Veuillez réessayer.",
+    "subscriptionRequired": "Cet élément fait partie d’une autre formule.",
+    "stepUpRequired": "Veuillez confirmer votre identité pour continuer.",
+    "supportRef": "Référence d’assistance : {ref}"
   }
 }

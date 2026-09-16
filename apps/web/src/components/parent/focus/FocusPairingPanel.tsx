@@ -14,6 +14,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { QrCode } from "lucide-react";
 import { DEVICE_PAIRING_CODE, isDevicePairingState } from "@aivo/focus-contract";
 import * as api from "@/lib/api";
@@ -40,6 +41,7 @@ const STATE_TONE: Record<string, string> = {
 
 export function FocusPairingPanel({ learnerId, learnerName, onLinked }: { learnerId: string; learnerName: string; onLinked: () => void }) {
   const t = useTranslations("parent.focus.pairing");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const pairings = useResult(() => api.listFocusPairings(learnerId), [learnerId]);
   const [minted, setMinted] = React.useState<{ pairingId: string; code: string } | null>(null);
@@ -73,7 +75,7 @@ export function FocusPairingPanel({ learnerId, learnerName, onLinked }: { learne
       setStatusNote(t("mintedNote"));
       pairings.reload();
     } else {
-      setError(res.error?.message ?? tc("states.errorToast"));
+      setError(errorText(res.error, tc("states.errorToast")));
     }
   };
 
@@ -95,7 +97,7 @@ export function FocusPairingPanel({ learnerId, learnerName, onLinked }: { learne
       setNeedsReassignConfirm(true);
       return;
     }
-    setError(res.error?.message ?? tc("states.errorToast"));
+    setError(errorText(res.error, tc("states.errorToast")));
   };
 
   return (

@@ -13,6 +13,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { ShieldQuestion } from "lucide-react";
 import * as api from "@/lib/api";
 import type { PolicyExceptionRow } from "@/lib/api";
@@ -27,6 +28,7 @@ type PendingDecision = { exception: PolicyExceptionRow; decision: "approve" | "d
 
 export function PolicyExceptionsQueue() {
   const t = useTranslations("admin.policyExceptions");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const res = useResult<PolicyExceptionRow[]>(() => api.listPolicyExceptions(), []);
   const [decide, setDecide] = React.useState<PendingDecision | null>(null);
@@ -64,7 +66,7 @@ export function PolicyExceptionsQueue() {
       setStepUpOpen(true);
       return;
     }
-    toast(result.error?.message || t("decisionFailed"), { tone: "error" });
+    toast(errorText(result.error, t("decisionFailed")), { tone: "error" });
   };
 
   // Empty queue AND no history: render nothing (no vaporware section).

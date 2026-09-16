@@ -298,5 +298,97 @@
     "deniedTitle": "Acesso negado",
     "deniedSubtitle": "Você não tem permissão para esta área.",
     "deniedBody": "Seu papel na plataforma não inclui a permissão necessária para este recurso. Se você acredita que isso é um erro, contate a segurança da plataforma informando o recurso e o seu papel."
+  },
+  "intel": {
+    "search": {
+      "capability": "Pesquisar capacidade, tutor, worker, responsável…",
+      "sources": "Pesquisar código, nome, jurisdição…"
+    },
+    "filters": {
+      "all": "Todos",
+      "surface": "Superfície",
+      "locale": "Idioma",
+      "modality": "Modalidade",
+      "state": "Estado"
+    },
+    "rowCount": "{visible} de {total} linhas",
+    "capability": {
+      "columns": {
+        "capability": "Capacidade",
+        "surface": "Superfície",
+        "tutorSubject": "Tutor / disciplina",
+        "gradeBand": "Faixa de ano",
+        "locale": "Idioma",
+        "modality": "Modalidade",
+        "worker": "Worker",
+        "state": "Estado",
+        "lastVerified": "Última verificação",
+        "evidence": "Evidência",
+        "fallback": "Alternativa",
+        "owner": "Responsável",
+        "runbook": "Runbook"
+      },
+      "neverVerified": "Nunca verificado",
+      "noReceipt": "Sem comprovativo",
+      "claimed": "declarado {state} · {reason}",
+      "emptyRegistry": "O registo respondeu com zero linhas de capacidades — um vazio verdadeiro, não uma falha.",
+      "noMatches": "Nenhuma linha corresponde aos filtros atuais.",
+      "unavailable": {
+        "title": "Não foi possível ler o registo de capacidades",
+        "body": "A partir desta consola, os estados das capacidades são desconhecidos neste momento — desconhecidos, nem verdes nem vermelhos. Não se afirma que alguma capacidade esteja ativa nem em baixo; os estados vêm apenas dos comprovativos de verificação assinados do registo, e a existência de uma rota nunca fica verde.",
+        "action": "Tentar ler o registo novamente",
+        "escalate": "Se continuar a falhar, escale para o piquete de model-serving — o fluxo do registo é deles."
+      },
+      "technicalDetails": "Detalhes técnicos",
+      "readState": "Estado da leitura",
+      "reasonCode": "Código do motivo",
+      "footer": {
+        "receipts": "Os estados vêm de comprovativos de verificação assinados — a existência de uma rota nunca fica verde. As linhas sem comprovativo aparecem como «Não executado» por construção.",
+        "scope": "Consola só de leitura · apenas agregados, nenhum dado de aluno circula aqui."
+      },
+      "states": {
+        "live": "Ativo",
+        "partial": "Parcial",
+        "stale": "Desatualizado",
+        "unavailable": "Indisponível",
+        "unsupported": "Não suportado",
+        "degraded": "Degradado",
+        "not-run": "Não executado"
+      }
+    },
+    "sources": {
+      "columns": {
+        "source": "Fonte",
+        "framework": "Referencial",
+        "connector": "Conector",
+        "verification": "Verificação",
+        "rights": "Direitos",
+        "sync": "Última sincronização · próxima verificação",
+        "version": "Versão + resumo",
+        "license": "Validade da licença",
+        "state": "Estado"
+      },
+      "empty": "Ainda não há fontes registadas. As fontes são registadas através da API de conectores com uma autoridade, evidência de direitos e uma tarefa de verificação.",
+      "unreadable": "Não foi possível ler o registo de fontes. Nada abaixo são dados reais — isto não é um registo vazio.",
+      "tabs": {
+        "all": "Todas",
+        "attention": "Requer atenção",
+        "verified": "Verificadas",
+        "unverified": "Não verificadas",
+        "disputed": "Contestadas",
+        "paused": "Em pausa",
+        "revoked": "Revogadas"
+      },
+      "states": {
+        "healthy": "Saudável",
+        "sync_failing": "Sincronização a falhar",
+        "license_expiring": "Licença a expirar",
+        "paused": "Em pausa",
+        "drafts_held": "Rascunhos retidos",
+        "stale": "Desatualizada",
+        "revoked": "Revogada",
+        "unverified": "Não verificada"
+      }
+    }
   }
 }

@@ -22,6 +22,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { AlertTriangle, ArrowUpRight, Lock, Send } from "lucide-react";
 import * as api from "@/lib/api";
 import type { BaselinePolicyLocks, SchoolOverview } from "@/lib/api";
@@ -37,6 +38,7 @@ import { useToast } from "@/components/primitives/Toast";
 
 export function EscalateIepButton({ schoolId, learnerId }: { schoolId: string; learnerId: string }) {
   const t = useTranslations("admin.spedActions");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const [busy, setBusy] = React.useState(false);
   const [receipt, setReceipt] = React.useState<"escalated" | "already" | null>(null);
@@ -56,7 +58,7 @@ export function EscalateIepButton({ schoolId, learnerId }: { schoolId: string; l
         toast(t("escalateAlready"), { tone: "default" });
       }
     } else {
-      toast(result.error?.message || t("escalateFailed"), { tone: "error" });
+      toast(errorText(result.error, t("escalateFailed")), { tone: "error" });
     }
   };
 
@@ -89,6 +91,7 @@ export function ConsentGapPanel({
   onChanged: () => void;
 }) {
   const t = useTranslations("admin.spedActions");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const [busyLearnerId, setBusyLearnerId] = React.useState<string | null>(null);
   const [sent, setSent] = React.useState<Record<string, true>>({});
@@ -107,7 +110,7 @@ export function ConsentGapPanel({
       onChanged(); // re-read the overview — the gap set is server truth
     } else {
       // Honest failures pass through: already active, rate-limited, comms down.
-      toast(result.error?.message || t("resendFailed"), { tone: "error" });
+      toast(errorText(result.error, t("resendFailed")), { tone: "error" });
     }
   };
 
@@ -162,6 +165,7 @@ export function ConsentGapPanel({
 
 export function PolicyLocksCard() {
   const t = useTranslations("admin.spedActions");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const [requesting, setRequesting] = React.useState<{ requirementId: string; learnerName: string; evidenceType: string } | null>(null);
   const [reason, setReason] = React.useState("");
@@ -202,7 +206,7 @@ export function PolicyLocksCard() {
       setReason("");
       locks.reload(); // read-back: the row now shows its pending exception
     } else {
-      toast(result.error?.message || t("exceptionFailed"), { tone: "error" });
+      toast(errorText(result.error, t("exceptionFailed")), { tone: "error" });
     }
   };
 
@@ -340,6 +344,7 @@ export function ReassignCaseloadButton({
   onDone: () => void;
 }) {
   const t = useTranslations("admin.spedActions");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
   const [target, setTarget] = React.useState("");
@@ -374,7 +379,7 @@ export function ReassignCaseloadButton({
       setReason("");
       onDone(); // server re-read: both caseloads refresh from the read-back
     } else {
-      toast(result.error?.message || t("reassignFailed"), { tone: "error" });
+      toast(errorText(result.error, t("reassignFailed")), { tone: "error" });
     }
   };
 

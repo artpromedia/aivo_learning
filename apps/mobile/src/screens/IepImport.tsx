@@ -9,6 +9,7 @@ import { Loading, EmptyState, PermissionDenied, FieldError } from "@mobile/compo
 import { Card, Tag, GradientButton, OutlineButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 
 type Phase = "upload" | "extracting" | "review" | "done";
 
@@ -34,6 +35,7 @@ const CONF_TONE: Record<IepIngestionItem["confidence"], "ok" | "warn" | undefine
  */
 export function IepImport() {
   const t = useTranslations("iep.ingestion");
+  const errorText = useErrorText();
   const tm = useTranslations("iep.mobile");
   const { detail, setScreen } = useApp();
   const learnerId = detail?.kind === "learner" ? detail.id : null;
@@ -68,7 +70,7 @@ export function IepImport() {
       return;
     }
     if (r.error?.code === "FORBIDDEN" || r.error?.code === "UNAUTHENTICATED") { setDenied(true); setPhase("upload"); return; }
-    setBanner(r.error?.message ?? t("errors.extract"));
+    setBanner(errorText(r.error, t("errors.extract")));
     setPhase("upload");
   };
 
@@ -94,7 +96,7 @@ export function IepImport() {
     if (!ing) return;
     const r = await api.decideIngestionItem(ing.id, itemId, decision, editedText);
     if (r.status === "success" && r.data) { setBanner(null); setIng(r.data); }
-    else setBanner(r.error?.message ?? t("errors.save"));
+    else setBanner(errorText(r.error, t("errors.save")));
   };
 
   const finish = async () => {
@@ -103,7 +105,7 @@ export function IepImport() {
     const r = await api.finalizeIepIngestion(ing.id);
     setBusy(false);
     if (r.status === "success") { setBanner(null); setPhase("done"); }
-    else setBanner(r.error?.message ?? t("errors.finalize"));
+    else setBanner(errorText(r.error, t("errors.finalize")));
   };
 
   if (denied) return <PermissionDenied title={t("denied")} />;

@@ -9,6 +9,7 @@ import { useData } from "@mobile/useData";
 import { hasKind, unreadableFeed } from "@aivo/role-tasks";
 import { Card } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { Skeleton } from "@mobile/components/StateKit";
 import { getCaregiverEffective, hasPermission, listCaregiverLearners, type CaregiverLearnerRef } from "@mobile/caregiverScope";
 import type { EffectivePermissionResult } from "@/lib/contracts/learner-permissions";
@@ -43,6 +44,7 @@ const CHEERS = [
 
 export function CaregiverHome(_props: { tablet?: boolean }) {
   const tc = useTranslations("common");
+  const errorText = useErrorText();
   const tx = useTranslations("mobile.caregiverExtras");
   const t = useTranslations("mobile.pages.caregiverHome");
   // Shared web catalog keys (caregiver.home.*) — e.g. the no-thread cheer copy.
@@ -158,7 +160,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
       setBanner(
         res.error?.code === "learner_mismatch"
           ? tch("cheerLearnerMismatch")
-          : (res.error?.message ?? t("sendFailed")),
+          : (errorText(res.error, t("sendFailed"))),
       );
     }
   };

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Pencil, Trash2, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import type { GradeCategory } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -61,6 +62,7 @@ export function CategoryEditorRow({
   onDeleted,
 }: CategoryEditorRowProps) {
   const t = useTranslations("teacher.assignments");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const [name, setName] = React.useState(category.name);
   const [weight, setWeight] = React.useState(String(category.weight));
@@ -165,7 +167,7 @@ export function CategoryEditorRow({
     setDeleting(false);
     setArmDelete(false);
     if (r.status === "success") onDeleted();
-    else setSaveError(r.error?.message ?? tc("validation.saveFailed"));
+    else setSaveError(errorText(r.error, tc("validation.saveFailed")));
   };
 
   if (!editing) {

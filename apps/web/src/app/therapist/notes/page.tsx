@@ -26,6 +26,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { Lock } from "lucide-react";
 import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
 import { useTherapistScope } from "@/components/therapist/TherapistScope";
@@ -50,6 +51,7 @@ const draftKey = (learnerId: string, sessionId: string) => `${learnerId}::${sess
 
 export default function TherapistNotesPage() {
   const t = useTranslations("therapist.notes");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { status, has, activeLearner, nameFor } = useTherapistScope();
   const learnerId = activeLearner?.learnerId ?? null;
@@ -151,7 +153,7 @@ export default function TherapistNotesPage() {
       message:
         code === "learner_mismatch"
           ? t("learnerMismatch")
-          : (res.error?.message ?? t("saveFailed")),
+          : (errorText(res.error, t("saveFailed"))),
     });
   }
 

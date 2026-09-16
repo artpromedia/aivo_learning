@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
@@ -22,6 +23,7 @@ const fmt = (n: number) => n.toLocaleString();
  */
 export default function DistrictSchoolsPage() {
   const t = useTranslations("admin.district.pages");
+  const errorText = useErrorText();
   const tcol = useTranslations("admin.cols");
   const tc = useTranslations("common");
   const { toast } = useToast();
@@ -74,7 +76,7 @@ export default function DistrictSchoolsPage() {
       } else {
         // Server message verbatim — step-up or validation reasons must reach
         // the admin; the dialog stays open so they can act on it.
-        toast(r.error?.message ?? t("schoolsAddFailed"), { tone: "error" });
+        toast(errorText(r.error, t("schoolsAddFailed")), { tone: "error" });
       }
     } catch {
       toast(t("schoolsAddFailed"), { tone: "error" });

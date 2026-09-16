@@ -10,6 +10,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { Check, CloudUpload, X as XIcon, Clock, FileText, MinusCircle } from "lucide-react";
 import * as api from "@/lib/api";
 import type { BaselineReadiness, BaselineReadinessEntry } from "@/lib/api";
@@ -42,6 +43,7 @@ export function ReadinessGateList({
   onReadinessChanged: (next?: BaselineReadiness) => void | Promise<void>;
 }) {
   const t = useTranslations("parent.readiness");
+  const errorText = useErrorText();
   const tr = useTranslations("team.roles");
   const [busy, setBusy] = React.useState<Busy>(null);
   const [reminded, setReminded] = React.useState<Record<string, boolean>>({});
@@ -83,7 +85,7 @@ export function ReadinessGateList({
     const res = await api.waiveBaselineRequirement(learnerId, waiving.requirementId, reason);
     setBusy(null);
     if (res.status !== "success") {
-      setWaiveError(res.error?.message ?? t("actionFailed"));
+      setWaiveError(errorText(res.error, t("actionFailed")));
       return;
     }
     setWaiving(null);

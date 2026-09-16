@@ -2,6 +2,7 @@ import * as React from "react";
 import { View, Text, TextInput, Pressable, StyleSheet, AccessibilityInfo } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { Card, Pill } from "@mobile/components/ui";
 import { EmptyState, OfflineBanner, StaleChip, Loading, ErrorState } from "@mobile/components/StateKit";
 import { useData, present } from "@mobile/useData";
@@ -290,6 +291,7 @@ function AskAgentCard({ learnerId, baseVersionId, offline }: { learnerId: string
   // vocabulary (see lib/iepCanonicalTokens.ts header comment), but a raw
   // network failure should still speak the user's language.
   const tc = useTranslations("mobile");
+  const errorText = useErrorText();
   const t = useTranslations("iep.parentReviewCanonical");
   const [open, setOpen] = React.useState(false);
   const [sessionId, setSessionId] = React.useState<string | null>(null);
@@ -309,7 +311,7 @@ function AskAgentCard({ learnerId, baseVersionId, offline }: { learnerId: string
     if (sessionId) return sessionId;
     const created = await createAgentSession(learnerId, { mode: "parent_explanation" });
     if (created.status !== "success" || !created.data) {
-      setError(created.error?.message ?? tc("errors.generic"));
+      setError(errorText(created.error, tc("errors.generic")));
       return null;
     }
     setSessionId(created.data.id);
@@ -337,7 +339,7 @@ function AskAgentCard({ learnerId, baseVersionId, offline }: { learnerId: string
     });
     setPendingPhase(null);
     if (result.status === "success" && result.data) setResponse(result.data);
-    else setError(result.error?.message ?? tc("errors.generic"));
+    else setError(errorText(result.error, tc("errors.generic")));
   };
 
   if (offline) {

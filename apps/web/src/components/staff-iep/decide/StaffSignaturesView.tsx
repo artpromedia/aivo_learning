@@ -28,6 +28,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { getSignatureStatus, type SignatureStatusWire } from "@/lib/api/iepCanonical";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -79,6 +80,7 @@ function SignatureLines({
   viewer: SignatureViewer;
 }) {
   const t = useTranslations("staffIep.author.signatures");
+  const errorText = useErrorText();
   const [status, setStatus] = React.useState<SignatureStatusWire | null>(null);
   const [signatures, setSignatures] = React.useState<SignatureRowWire[] | null>(null);
   const [loadState, setLoadState] = React.useState<"loading" | "ready" | "error">("loading");
@@ -146,7 +148,7 @@ function SignatureLines({
       setReloadTick((n) => n + 1);
       return;
     }
-    setSignError({ code: result.error?.code ?? "error", message: result.error?.message ?? t("signFailed") });
+    setSignError({ code: result.error?.code ?? "error", message: errorText(result.error, t("signFailed")) });
     if (result.error?.code === "version_hash_mismatch") {
       // The content changed under us — re-read so the rendered hash is current.
       setReloadTick((n) => n + 1);

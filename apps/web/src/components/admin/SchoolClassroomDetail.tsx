@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { ArrowLeft } from "lucide-react";
 import * as api from "@/lib/api";
 import type { Result } from "@/lib/contracts/types";
@@ -160,6 +161,7 @@ function AssignLearnerSection({
   onAssigned: () => void;
 }) {
   const t = useTranslations("admin.school.pages");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
   const [openPicker, setOpenPicker] = React.useState(false);
@@ -191,7 +193,7 @@ function AssignLearnerSection({
       setOpenPicker(false);
       onAssigned(); // server re-read — the roster below is the read-back
     } else {
-      toast(result.error?.message || t("assignFailed"), { tone: "error" });
+      toast(errorText(result.error, t("assignFailed")), { tone: "error" });
     }
   };
 

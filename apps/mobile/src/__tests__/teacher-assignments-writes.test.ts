@@ -59,8 +59,8 @@ test("(b) saved-count success copy renders only after the server confirms", () =
   assert.equal(src.split('t("savedCount"').length - 1, 1, "exactly one savedCount producer");
   // The failure path keeps the draft: the error branch stores the envelope
   // message and never touches the draft state.
-  const failIdx = src.indexOf("setSaveErr(res.error?.message");
-  assert.ok(failIdx > -1, "failures must surface the api error envelope message");
+  const failIdx = src.indexOf("setSaveErr(errorText(res.error");
+  assert.ok(failIdx > -1, "failures must surface through the localized error adapter");
   const failBranch = src.slice(failIdx, failIdx + 200);
   assert.ok(!failBranch.includes("setDraft("), "the failure branch must not roll back or clear the draft");
 });

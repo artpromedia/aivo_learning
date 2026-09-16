@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/time";
 import { parseDueDateInput } from "@mobile/lib/readinessDisplay";
 import { useData } from "@mobile/useData";
 import { useLocale, useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { FieldError, Loading, ErrorState, type Res } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
@@ -75,6 +76,7 @@ function CategoriesPanel({ r, weightMode, onChanged }: {
   onChanged: () => void;
 }) {
   const t = useTranslations("mobile.pages.teacherAssignments");
+  const errorText = useErrorText();
   const tw = useTranslations("teacher.assignments");
   const ta = useTranslations("common.actions");
   const tv = useTranslations("common.validation");
@@ -127,7 +129,7 @@ function CategoriesPanel({ r, weightMode, onChanged }: {
     const res = await api.createGradeCategory({ name: name.trim(), weight: weightNum });
     setBusy(null);
     if (res.status === "success") { setName(""); setWeight("1"); setTouched(false); onChanged(); }
-    else setErr(res.error?.message ?? tv("saveFailed"));
+    else setErr(errorText(res.error, tv("saveFailed")));
   };
 
   const startEdit = (c: GradeCategory) => {
@@ -148,7 +150,7 @@ function CategoriesPanel({ r, weightMode, onChanged }: {
     const res = await api.updateGradeCategory(id, { name: editName.trim(), weight: editWeightNum });
     setBusy(null);
     if (res.status === "success") { setEditId(null); onChanged(); }
-    else setErr(res.error?.message ?? tv("saveFailed"));
+    else setErr(errorText(res.error, tv("saveFailed")));
   };
 
   const remove = async (id: string) => {
@@ -159,7 +161,7 @@ function CategoriesPanel({ r, weightMode, onChanged }: {
     setBusy(null);
     setConfirmId(null);
     if (res.status === "success") onChanged();
-    else setErr(res.error?.message ?? tv("saveFailed"));
+    else setErr(errorText(res.error, tv("saveFailed")));
   };
 
   return (
@@ -333,6 +335,7 @@ function AssignmentsPanel({ r, cats, catName, onChanged, onEnterScores }: {
   onEnterScores: (a: GradeAssignment) => void;
 }) {
   const t = useTranslations("mobile.pages.teacherAssignments");
+  const errorText = useErrorText();
   const tw = useTranslations("teacher.assignments");
   const ta = useTranslations("common.actions");
   const tv = useTranslations("common.validation");
@@ -351,7 +354,7 @@ function AssignmentsPanel({ r, cats, catName, onChanged, onEnterScores }: {
     setBusyId(null);
     setConfirmId(null);
     if (res.status === "success") onChanged();
-    else setErr(res.error?.message ?? tv("saveFailed"));
+    else setErr(errorText(res.error, tv("saveFailed")));
   };
 
   return (
@@ -457,6 +460,7 @@ function AssignmentForm({ initial, cats, onDone, onCancel }: {
   onCancel: () => void;
 }) {
   const t = useTranslations("mobile.pages.teacherAssignments");
+  const errorText = useErrorText();
   const tw = useTranslations("teacher.assignments");
   const ta = useTranslations("common.actions");
   const tv = useTranslations("common.validation");
@@ -484,7 +488,7 @@ function AssignmentForm({ initial, cats, onDone, onCancel }: {
     const res = initial ? await api.updateGradeAssignment(initial.id, input) : await api.createGradeAssignment(input);
     setBusy(false);
     if (res.status === "success") onDone();
-    else setErr(res.error?.message ?? tv("saveFailed"));
+    else setErr(errorText(res.error, tv("saveFailed")));
   };
 
   return (
@@ -583,6 +587,7 @@ function ScoreEntry({ assignment, tablet, onBack, onSaved }: {
   onSaved: () => void;
 }) {
   const t = useTranslations("mobile.pages.teacherAssignments");
+  const errorText = useErrorText();
   const tw = useTranslations("teacher.assignments");
   const tv = useTranslations("common.validation");
   const tact = useTranslations("mobile.actions");
@@ -660,7 +665,7 @@ function ScoreEntry({ assignment, tablet, onBack, onSaved }: {
       onSaved();
     } else {
       // Nothing was claimed saved, so the draft stays exactly as typed.
-      setSaveErr(res.error?.message ?? tv("saveFailed"));
+      setSaveErr(errorText(res.error, tv("saveFailed")));
     }
   };
 

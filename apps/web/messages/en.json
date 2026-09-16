@@ -24832,5 +24832,24 @@
       "errorBody": "We couldn’t share this right now. Your text is still here — please try again.",
       "receipt": "Shared · receipt {id}"
     }
+  },
+  "errors": {
+    "offline": "You appear to be offline. Check your connection and try again.",
+    "unreachable": "We couldn’t reach Aivo. Please try again in a moment.",
+    "unavailable": "This isn’t available right now. Your data is safe — please try again shortly.",
+    "timeout": "That took too long. Please try again.",
+    "invalid": "Some of the details couldn’t be accepted. Check them and try again.",
+    "signedOut": "Your session has ended. Please sign in again.",
+    "denied": "You don’t have access to this.",
+    "notFound": "We couldn’t find this. It may have been moved or removed.",
+    "conflict": "Something changed while you were working. Reload and try again.",
+    "stateChanged": "This changed since you opened it. Reload to see the latest.",
+    "versionConflict": "Someone else saved a newer version. Your changes weren’t saved — choose which version to keep.",
+    "rateLimited": "Too many attempts. Please wait a moment and try again.",
+    "serverError": "Something went wrong on our side. Your data is safe — please try again.",
+    "badResponse": "We got an unexpected reply. Please try again.",
+    "subscriptionRequired": "This is part of a different plan.",
+    "stepUpRequired": "Please confirm it’s you to continue.",
+    "supportRef": "Support reference: {ref}"
   }
 }

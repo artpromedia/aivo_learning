@@ -3,6 +3,7 @@
 import * as React from "react";
 import { TabletSmartphone, Lock, ShieldCheck, RefreshCw, QrCode, AlertTriangle, Eye } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { capabilityTruthTier, isFocusCapability } from "@aivo/focus-contract";
 import * as api from "@/lib/api";
 import type { LockSessionView, DeviceEnrollmentView, DeviceEnrollmentMint } from "@/lib/contracts/types";
@@ -131,6 +132,7 @@ function CapabilityBadge({ capability, status, reason }: { capability: string; s
 
 function DevicesTab() {
   const t = useTranslations("admin.deviceBilling");
+  const errorText = useErrorText();
   const tf = useTranslations("admin.deviceBilling.focus");
   const tc = useTranslations("common");
   const { toast } = useToast();
@@ -153,7 +155,7 @@ function DevicesTab() {
         setSelected(null);
         fleet.reload();
       } else {
-        toast(r.error?.message ?? tc("states.errorToast"), { tone: "error" });
+        toast(errorText(r.error, tc("states.errorToast")), { tone: "error" });
       }
     } finally {
       setBusy(false);
@@ -171,7 +173,7 @@ function DevicesTab() {
         setSelected(null);
         fleet.reload();
       } else {
-        toast(r.error?.message ?? tc("states.errorToast"), { tone: "error" });
+        toast(errorText(r.error, tc("states.errorToast")), { tone: "error" });
       }
     } finally {
       setBusy(false);
@@ -187,7 +189,7 @@ function DevicesTab() {
         toast(t("ota.pushed", { count: r.data.dispatched }), { tone: "success" });
         fleet.reload();
       } else {
-        toast(r.error?.message ?? t("ota.pushFailed"), { tone: "error" });
+        toast(errorText(r.error, t("ota.pushFailed")), { tone: "error" });
       }
     } finally {
       setBusy(false);
@@ -560,6 +562,7 @@ const ENROLL_STATUS_TONE: Record<DeviceEnrollmentView["status"], string> = {
 
 function EnrollmentCard() {
   const t = useTranslations("admin.deviceBilling.enroll");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const res = useResult<DeviceEnrollmentView[]>(() => api.listDeviceEnrollments(), []);
   const [open, setOpen] = React.useState(false);
@@ -590,7 +593,7 @@ function EnrollmentCard() {
     try {
       const r = await api.createDeviceEnrollment({ name: name || undefined, pool: pool || undefined, ttlMinutes: ttl });
       if (r.status === "success" && r.data) setMinted(r.data);
-      else toast(r.error?.message ?? t("createFailed"), { tone: "error" });
+      else toast(errorText(r.error, t("createFailed")), { tone: "error" });
     } finally {
       setBusy(false);
     }
@@ -602,7 +605,7 @@ function EnrollmentCard() {
       toast(t("cancelled"), { tone: "success" });
       res.reload();
     } else {
-      toast(r.error?.message ?? t("cancelFailed"), { tone: "error" });
+      toast(errorText(r.error, t("cancelFailed")), { tone: "error" });
     }
   };
 
@@ -736,6 +739,7 @@ const inputCls =
 
 function PolicyEditor() {
   const t = useTranslations("admin.deviceBilling.policy");
+  const errorText = useErrorText();
   const tf = useTranslations("admin.deviceBilling.focus");
   const { toast } = useToast();
   const res = useResult<DevicePolicyViewWithFocus[]>(() => focusApi.getDevicePoliciesWithFocus(), []);
@@ -776,7 +780,7 @@ function PolicyEditor() {
         toast(t("saved", { version: r.data.version }), { tone: "success" });
         res.reload();
       } else {
-        toast(r.error?.message ?? t("saveFailed"), { tone: "error" });
+        toast(errorText(r.error, t("saveFailed")), { tone: "error" });
       }
     } finally {
       setSaving(false);
@@ -1115,6 +1119,7 @@ const LOCK_TONE: Record<LockSessionView["state"], string> = {
 
 function LockActivity({ deviceName }: { deviceName: Map<string, string> }) {
   const t = useTranslations("admin.deviceBilling.lock");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
   const res = useResult<LockSessionView[]>(() => api.getLockSessions(), []);
@@ -1131,7 +1136,7 @@ function LockActivity({ deviceName }: { deviceName: Map<string, string> }) {
         setConfirming(null);
         res.reload();
       } else {
-        toast(r.error?.message ?? t("overrideFailed"), { tone: "error" });
+        toast(errorText(r.error, t("overrideFailed")), { tone: "error" });
       }
     } finally {
       setBusy(false);

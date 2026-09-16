@@ -11,6 +11,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { useRouter } from "next/navigation";
 import {
   applyParentAssistantProposal,
@@ -47,6 +48,7 @@ const STAGE_OF_STATUS: Record<string, string> = {
 
 export function ParentHolidayAssistantClient({ learnerId }: { learnerId: string }) {
   const t = useTranslations("parent.holidayAssistant");
+  const errorText = useErrorText();
   const router = useRouter();
   const manualHref = `/parent/learners/${learnerId}/holiday`;
   const api = React.useMemo(
@@ -101,7 +103,7 @@ export function ParentHolidayAssistantClient({ learnerId }: { learnerId: string 
       } else {
         const code = String(r.error?.details?.code ?? "");
         setApplyError(
-          code === "stale_proposal" ? t("apply.stale") : (r.error?.message ?? t("apply.failed")),
+          code === "stale_proposal" ? t("apply.stale") : (errorText(r.error, t("apply.failed"))),
         );
         await refresh(session.id);
       }

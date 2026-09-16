@@ -29,6 +29,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { ArrowRight, Check, ChevronLeft } from "lucide-react";
 import * as api from "@/lib/api";
 import type { IepIngestion, IepIngestionItem } from "@/lib/contracts/types";
@@ -46,6 +47,7 @@ type LoadState =
 
 export function StaffIepImportReview({ reviewId }: { reviewId: string }) {
   const t = useTranslations("staffIep.author.importReview");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const [loadState, setLoadState] = React.useState<LoadState>({ status: "loading" });
   const [ing, setIng] = React.useState<IepIngestion | null>(null);
@@ -76,7 +78,7 @@ export function StaffIepImportReview({ reviewId }: { reviewId: string }) {
     if (!ing) return;
     const result = await api.decideIngestionItem(ing.id, itemId, decision, editedText);
     if (result.status === "success" && result.data) setIng(result.data);
-    else toast(result.error?.message ?? t("decideFailed"), { tone: "error" });
+    else toast(errorText(result.error, t("decideFailed")), { tone: "error" });
   };
 
   const finish = async () => {
@@ -85,7 +87,7 @@ export function StaffIepImportReview({ reviewId }: { reviewId: string }) {
     const result = await api.finalizeIepIngestion(ing.id);
     setBusy(false);
     if (result.status === "success") setDone(true);
-    else toast(result.error?.message ?? t("finalizeFailed"), { tone: "error" });
+    else toast(errorText(result.error, t("finalizeFailed")), { tone: "error" });
   };
 
   if (loadState.status === "loading") return <div className="p-6"><Loading label={t("loading")} /></div>;

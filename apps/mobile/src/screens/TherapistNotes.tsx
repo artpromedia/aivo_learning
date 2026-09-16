@@ -8,6 +8,7 @@ import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, GradientButton } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 
 /**
  * Therapist session notes (GL-F06).
@@ -33,6 +34,7 @@ import { useTranslations } from "@mobile/i18n";
  */
 export function TherapistNotes() {
   const t = useTranslations("mobile.pages.therapistNotes");
+  const errorText = useErrorText();
   const caseload = useData<RosterStudent[]>(() => api.listCaseload(""), [], []);
   const list = caseload.data ?? [];
   const [activeId, setActiveId] = React.useState<string | null>(null);
@@ -123,7 +125,7 @@ export function TherapistNotes() {
         ? t("learnerMismatch")
         : code === "version_conflict"
           ? t("versionConflict")
-          : (r.error?.message ?? t("saveFailed")),
+          : (errorText(r.error, t("saveFailed"))),
     );
   };
 

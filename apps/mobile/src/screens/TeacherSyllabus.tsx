@@ -11,6 +11,7 @@ import type {
 import { useRouteCommand, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { ConflictPanel, DataState, EmptyState, FieldError } from "@mobile/components/StateKit";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { Card, GradientButton } from "@mobile/components/ui";
@@ -125,6 +126,7 @@ function slugify(v: string): string {
 
 export function TeacherSyllabus() {
   const t = useTranslations("teacher.curriculum");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const tm = useTranslations("mobile.pages.teacherSyllabus");
   const tw = useTranslations("teacher.willTeach");
@@ -183,7 +185,7 @@ export function TeacherSyllabus() {
       return;
     }
     // Honest failure: surface the service's own 403/409 message when present.
-    setBanner({ text: r.error?.message || tc("states.errorToast"), warn: true });
+    setBanner({ text: errorText(r.error, tc("states.errorToast")), warn: true });
     requests.reload();
   };
 
@@ -279,7 +281,7 @@ export function TeacherSyllabus() {
     const code = r.error?.details?.code;
     const known = typeof code === "string" &&
       ["too_large", "unsupported_type", "mime_mismatch", "magic_mismatch", "empty_file", "av_infected", "parse_failed"].includes(code);
-    setFormError(known ? t(`intake.errors.${code}`) : r.error?.message || tc("states.errorToast"));
+    setFormError(known ? t(`intake.errors.${code}`) : errorText(r.error, tc("states.errorToast")));
   };
 
   const retryParse = async (documentId: string) => {
@@ -297,7 +299,7 @@ export function TeacherSyllabus() {
       }
       docs.reload();
     } else {
-      setBanner({ text: r.error?.message || tc("states.errorToast"), warn: true });
+      setBanner({ text: errorText(r.error, tc("states.errorToast")), warn: true });
     }
   };
 
@@ -330,7 +332,7 @@ export function TeacherSyllabus() {
       setBanner({ text: t("versions.archivedToast") });
       versions.reload();
     } else {
-      setBanner({ text: r.error?.message || tc("states.errorToast"), warn: true });
+      setBanner({ text: errorText(r.error, tc("states.errorToast")), warn: true });
     }
   };
 
@@ -806,6 +808,7 @@ function ReviewView({
   onPublished: (outcome: PublishOutcome) => void;
 }) {
   const t = useTranslations("teacher.curriculum");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const tm = useTranslations("mobile.pages.teacherSyllabus");
   const ta = useTranslations("mobile.actions");
@@ -913,7 +916,7 @@ function ReviewView({
           setConflict(metaR.error?.message || "");
           return;
         }
-        setBanner({ text: metaR.error?.message || tc("validation.saveFailed"), warn: true });
+        setBanner({ text: errorText(metaR.error, tc("validation.saveFailed")), warn: true });
         return;
       }
     }
@@ -952,7 +955,7 @@ function ReviewView({
       setConflict(r.error?.message || "");
       return;
     }
-    setBanner({ text: r.error?.message || tc("validation.saveFailed"), warn: true });
+    setBanner({ text: errorText(r.error, tc("validation.saveFailed")), warn: true });
   };
 
   const validate = async () => {
@@ -968,7 +971,7 @@ function ReviewView({
       );
       detail.reload();
     } else {
-      setBanner({ text: r.error?.message || tc("states.errorToast"), warn: true });
+      setBanner({ text: errorText(r.error, tc("states.errorToast")), warn: true });
     }
   };
 
@@ -1557,6 +1560,7 @@ function PublishPanel({
   onConflict: (message: string) => void;
 }) {
   const t = useTranslations("teacher.curriculum");
+  const toErrorText = useErrorText();
   const tc = useTranslations("common");
 
   const targets = useData<{ learners: Array<{ id: string; name: string; gradeLevel: string | null }>; classrooms: Array<{ id: string; name: string; gradeLevel: string | null; subject: string | null }> }>(
@@ -1612,7 +1616,7 @@ function PublishPanel({
       return;
     }
     // Honest 403/anything-else: the service's own message.
-    else setErrorText(r.error?.message || tc("states.errorToast"));
+    else setErrorText(toErrorText(r.error, tc("states.errorToast")));
   };
 
   return (

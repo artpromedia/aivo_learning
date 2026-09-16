@@ -298,5 +298,97 @@
     "deniedTitle": "Acceso denegado",
     "deniedSubtitle": "No tienes permiso para esta área.",
     "deniedBody": "Tu rol de plataforma no incluye el permiso necesario para este recurso. Si crees que es un error, contacta con seguridad de la plataforma indicando el recurso y tu rol."
+  },
+  "intel": {
+    "search": {
+      "capability": "Buscar capacidad, tutor, worker, responsable…",
+      "sources": "Buscar código, nombre, jurisdicción…"
+    },
+    "filters": {
+      "all": "Todos",
+      "surface": "Superficie",
+      "locale": "Idioma",
+      "modality": "Modalidad",
+      "state": "Estado"
+    },
+    "rowCount": "{visible} de {total} filas",
+    "capability": {
+      "columns": {
+        "capability": "Capacidad",
+        "surface": "Superficie",
+        "tutorSubject": "Tutor / asignatura",
+        "gradeBand": "Franja de curso",
+        "locale": "Idioma",
+        "modality": "Modalidad",
+        "worker": "Worker",
+        "state": "Estado",
+        "lastVerified": "Última verificación",
+        "evidence": "Evidencia",
+        "fallback": "Alternativa",
+        "owner": "Responsable",
+        "runbook": "Runbook"
+      },
+      "neverVerified": "Nunca verificado",
+      "noReceipt": "Sin comprobante",
+      "claimed": "declarado {state} · {reason}",
+      "emptyRegistry": "El registro respondió con cero filas de capacidades: un vacío real, no un fallo.",
+      "noMatches": "Ninguna fila coincide con los filtros actuales.",
+      "unavailable": {
+        "title": "No se pudo leer el registro de capacidades",
+        "body": "Desde esta consola, los estados de las capacidades son desconocidos ahora mismo: desconocidos, ni en verde ni en rojo. No se afirma que ninguna capacidad esté activa ni caída; los estados provienen solo de los comprobantes de verificación firmados del registro, y la existencia de una ruta nunca se muestra en verde.",
+        "action": "Reintentar la lectura del registro",
+        "escalate": "Si sigue fallando, escálalo a la guardia de model-serving: el flujo del registro es suyo."
+      },
+      "technicalDetails": "Detalles técnicos",
+      "readState": "Estado de lectura",
+      "reasonCode": "Código de motivo",
+      "footer": {
+        "receipts": "Los estados provienen de comprobantes de verificación firmados: la existencia de una ruta nunca se muestra en verde. Las filas sin comprobante se muestran como «No ejecutado» por diseño.",
+        "scope": "Consola de solo lectura · solo datos agregados; ningún dato de alumnado circula por aquí."
+      },
+      "states": {
+        "live": "Activo",
+        "partial": "Parcial",
+        "stale": "Desactualizado",
+        "unavailable": "No disponible",
+        "unsupported": "No admitido",
+        "degraded": "Degradado",
+        "not-run": "No ejecutado"
+      }
+    },
+    "sources": {
+      "columns": {
+        "source": "Fuente",
+        "framework": "Marco",
+        "connector": "Conector",
+        "verification": "Verificación",
+        "rights": "Derechos",
+        "sync": "Última sincronización · próxima comprobación",
+        "version": "Versión + resumen",
+        "license": "Caducidad de licencia",
+        "state": "Estado"
+      },
+      "empty": "Todavía no hay fuentes registradas. Las fuentes se registran a través de la API de conectores con una autoridad, evidencia de derechos y una tarea de verificación.",
+      "unreadable": "No se pudo leer el registro de fuentes. Nada de lo que aparece abajo son datos reales: esto no es un registro vacío.",
+      "tabs": {
+        "all": "Todas",
+        "attention": "Requiere atención",
+        "verified": "Verificadas",
+        "unverified": "Sin verificar",
+        "disputed": "En disputa",
+        "paused": "Pausadas",
+        "revoked": "Revocadas"
+      },
+      "states": {
+        "healthy": "Correcta",
+        "sync_failing": "Sincronización con fallos",
+        "license_expiring": "Licencia por caducar",
+        "paused": "Pausada",
+        "drafts_held": "Borradores retenidos",
+        "stale": "Desactualizada",
+        "revoked": "Revocada",
+        "unverified": "Sin verificar"
+      }
+    }
   }
 }

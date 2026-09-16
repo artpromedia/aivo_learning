@@ -12,6 +12,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { useRouter } from "next/navigation";
 import {
   applyTeacherAssistantProposal,
@@ -57,6 +58,7 @@ export function TeacherAssistantClient({
   curriculumVersionId?: string;
 }) {
   const t = useTranslations("teacher.assistant");
+  const errorText = useErrorText();
   const router = useRouter();
   const api = React.useMemo(
     () => ({
@@ -113,7 +115,7 @@ export function TeacherAssistantClient({
       } else {
         const code = String(r.error?.details?.code ?? "");
         setApplyError(
-          code === "stale_proposal" ? t("apply.stale") : (r.error?.message ?? t("apply.failed")),
+          code === "stale_proposal" ? t("apply.stale") : (errorText(r.error, t("apply.failed"))),
         );
         await refresh(session.id);
       }

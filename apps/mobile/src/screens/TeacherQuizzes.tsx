@@ -14,6 +14,7 @@ import { Icon } from "@mobile/icons";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { useTranslations, type TFn } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 
 /**
  * Teacher quiz WORKSPACE — full write parity with web /teacher/quizzes (list +
@@ -218,6 +219,7 @@ function QuizListPane({
  *  api.createQuiz; only a server 201 opens the new quiz's detail view. */
 function CreateQuizCard({ onCreated, onCancel }: { onCreated: (id: string) => void; onCancel: () => void }) {
   const t = useTranslations(NS);
+  const errorText = useErrorText();
   const [title, setTitle] = React.useState("");
   const [subject, setSubject] = React.useState("");
   const [touched, setTouched] = React.useState(false);
@@ -237,7 +239,7 @@ function CreateQuizCard({ onCreated, onCancel }: { onCreated: (id: string) => vo
     if (res.status === "success" && res.data) {
       onCreated(res.data.id);
     } else {
-      setErr(res.error?.message ?? t("createError"));
+      setErr(errorText(res.error, t("createError")));
     }
   };
 
@@ -308,6 +310,7 @@ function QuizDetail({
   onDeleted: () => void;
 }) {
   const t = useTranslations(NS);
+  const errorText = useErrorText();
   const [gen, setGen] = React.useState(0);
   const refresh = React.useCallback(() => setGen((n) => n + 1), []);
   const quiz = useData<QuizDetailShape | undefined>(() => api.getQuiz(id), [id, gen], undefined);
@@ -345,7 +348,7 @@ function QuizDetail({
       refresh();
       onListChanged();
     } else {
-      setBanner({ text: res.error?.message ?? t("updateError"), warn: true });
+      setBanner({ text: errorText(res.error, t("updateError")), warn: true });
     }
   };
 
@@ -373,7 +376,7 @@ function QuizDetail({
       const impact = await api.getQuizImpact(id);
       setCheckingImpact(false);
       if (impact.status !== "success" || !impact.data) {
-        setBanner({ text: impact.error?.message ?? t("deleteError"), warn: true });
+        setBanner({ text: errorText(impact.error, t("deleteError")), warn: true });
         return;
       }
       if (!impact.data.canDelete) {
@@ -402,7 +405,7 @@ function QuizDetail({
       setBanner({ text: t("deleteConflict"), warn: true });
       return;
     }
-    setBanner({ text: res.error?.message ?? t("deleteError"), warn: true });
+    setBanner({ text: errorText(res.error, t("deleteError")), warn: true });
   };
 
   const removeQuestion = async (questionId: string) => {
@@ -415,7 +418,7 @@ function QuizDetail({
       refresh();
       onListChanged();
     } else {
-      setBanner({ text: res.error?.message ?? t("questionDeleteError"), warn: true });
+      setBanner({ text: errorText(res.error, t("questionDeleteError")), warn: true });
     }
   };
 
@@ -664,6 +667,7 @@ function DetailsEditor({
   onSaved: () => void;
 }) {
   const t = useTranslations(NS);
+  const errorText = useErrorText();
   const [title, setTitle] = React.useState(quiz.title);
   const [subject, setSubject] = React.useState(quiz.subject ?? "");
   const [touched, setTouched] = React.useState(false);
@@ -682,7 +686,7 @@ function DetailsEditor({
       setBanner({ text: t("saved") });
       onSaved();
     } else {
-      setBanner({ text: res.error?.message ?? t("updateError"), warn: true });
+      setBanner({ text: errorText(res.error, t("updateError")), warn: true });
     }
   };
 
@@ -743,6 +747,7 @@ function AddQuestion({
   onAdded: () => void;
 }) {
   const t = useTranslations(NS);
+  const errorText = useErrorText();
   const [type, setType] = React.useState<QuizQuestionType>("multiple_choice");
   const [prompt, setPrompt] = React.useState("");
   const [options, setOptions] = React.useState<string[]>(["", ""]);
@@ -793,7 +798,7 @@ function AddQuestion({
       setBanner({ text: t("questionAdded") });
       onAdded();
     } else {
-      setBanner({ text: res.error?.message ?? t("addQuestionError"), warn: true });
+      setBanner({ text: errorText(res.error, t("addQuestionError")), warn: true });
     }
   };
 

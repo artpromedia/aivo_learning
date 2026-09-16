@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { Search, Send, Lock, Check, Star } from "lucide-react";
 import type { Conversation, Message } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
@@ -152,6 +153,7 @@ function ConvoRow({ convo, active, onClick }: { convo: Conversation; active: boo
 
 function Thread({ convo, name }: { convo: Conversation; name: string }) {
   const t = useTranslations("parent.messages");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const messages = useResult(() => api.listMessages(convo.id), [convo.id]);
   const [sent, setSent] = React.useState<Message[]>([]);
@@ -177,7 +179,7 @@ function Thread({ convo, name }: { convo: Conversation; name: string }) {
       setDraft("");
     } else {
       // Keep the draft so nothing the parent typed is lost, and say so.
-      toast(r.status === "error" && r.error?.message ? r.error.message : tc("states.errorBody"), { tone: "error" });
+      toast(errorText(r.error, tc("states.errorBody")), { tone: "error" });
     }
   };
 

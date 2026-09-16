@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { Report, MasteryMap, IEP, LessonRun } from "@mobile/shared";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { formatDate } from "@/lib/time";
 import { shareReportPdf } from "@mobile/lib/reportFile";
 import { LearnerSwitcher, useGuardianLearners } from "@mobile/components/LearnerPicker";
@@ -114,6 +115,7 @@ type RequestNote = { kind: "ok" } | { kind: "error"; text: string } | null;
  *  the OS share sheet) and the custom-report request. */
 export function ParentReports() {
   const t = useTranslations("mobile.pages.parentReports");
+  const errorText = useErrorText();
   const ta = useTranslations("mobile.actions");
   // Shared web catalog (parent.reports.*) — the exact labels/desc/feedback the
   // web ReportsView renders and bakes into the PDF context.
@@ -194,7 +196,7 @@ export function ParentReports() {
     if (res.status === "success") {
       setRequestNote({ kind: "ok" });
     } else {
-      setRequestNote({ kind: "error", text: res.error?.message ?? t("requestFailed") });
+      setRequestNote({ kind: "error", text: errorText(res.error, t("requestFailed")) });
     }
     setRequesting(false);
   };

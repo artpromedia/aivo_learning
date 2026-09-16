@@ -11,6 +11,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   FOCUS_POLICY_LIMITS,
   FOCUS_RELEASE_ROLES,
@@ -30,6 +31,7 @@ const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 
 export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string; learnerName: string }) {
   const t = useTranslations("parent.focus.policy");
+  const errorText = useErrorText();
   const tSession = useTranslations("parent.focus.session");
   const tc = useTranslations("common");
   const policy = useResult(() => api.getFocusPolicy(learnerId), [learnerId]);
@@ -69,7 +71,7 @@ export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string;
       policy.reload();
       return;
     }
-    setSaveError(res.error?.message ?? t("saveFailed"));
+    setSaveError(errorText(res.error, t("saveFailed")));
   };
 
   const limits = FOCUS_POLICY_LIMITS;

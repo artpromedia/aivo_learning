@@ -6,6 +6,7 @@ import type { Session } from "@mobile/shared";
 import { useSessionTenantId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 
@@ -41,6 +42,7 @@ const kindTone: Record<string, "ok" | "warn" | "info"> = { ai_lesson: "info", th
  */
 export function TherapistSessions() {
   const t = useTranslations("mobile.pages.therapistSessions");
+  const errorText = useErrorText();
   // Tenant-scoped: real tenant required, never a synthetic "family" (RS-P1-04).
   const tid = useSessionTenantId();
   const r = useData<Session[]>(() => api.listTherapySessions(tid), [tid], []);
@@ -102,7 +104,7 @@ export function TherapistSessions() {
         message:
           res.error?.code === "learner_mismatch"
             ? t("learnerMismatch")
-            : (res.error?.message ?? t("saveError")),
+            : (errorText(res.error, t("saveError"))),
       });
     }
   };

@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   User as UserIcon,
   Users,
@@ -651,6 +652,7 @@ function openInvoiceDocument(inv: { pdfUrl?: string; date: string; amount: strin
 
 function BillingOverview({ b, planInfo, planLabel, name, go, tenantId, reloadBilling }: { b: BillingState; planInfo?: BillingPlan; planLabel: string; name: string; go: (v: BillingView) => void; tenantId: string; reloadBilling: () => void }) {
   const t = useTranslations("parent.settings.billing");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
   const pm = b.paymentMethod;
@@ -674,7 +676,7 @@ function BillingOverview({ b, planInfo, planLabel, name, go, tenantId, reloadBil
     }
     setUpdatingPayment(false);
     // Fail LOUD with the server's actionable message (e.g. "subscribe first").
-    toast(r.error?.message ?? tc("states.errorToast"), { tone: "error" });
+    toast(errorText(r.error, tc("states.errorToast")), { tone: "error" });
   };
 
   return (
@@ -1067,6 +1069,7 @@ function InvoicesView({ tenantId, planLabel, back }: { tenantId: string; planLab
 
 function CancelFlow({ name, tenantId, b, back, onCancelled }: { name: string; tenantId: string; b: BillingState; back: () => void; onCancelled: () => void }) {
   const t = useTranslations("parent.settings.billing");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
   const reasons = t.raw("reasons") as string[];
@@ -1084,7 +1087,7 @@ function CancelFlow({ name, tenantId, b, back, onCancelled }: { name: string; te
       onCancelled();
     } else {
       // Fail LOUD with the server's actionable message — the cancel did NOT happen.
-      toast(r.error?.message ?? tc("states.errorToast"), { tone: "error" });
+      toast(errorText(r.error, tc("states.errorToast")), { tone: "error" });
     }
   };
   return (
@@ -1130,6 +1133,7 @@ function CancelFlow({ name, tenantId, b, back, onCancelled }: { name: string; te
 /** Pending cancellation (cancel_at_period_end) — the plan won't renew; offer reactivation. */
 function CancelledCard({ b, name, tenantId, onReactivate }: { b: BillingState; name: string; tenantId: string; onReactivate: () => void }) {
   const t = useTranslations("parent.settings.billing");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
   const [busy, setBusy] = React.useState(false);
@@ -1145,7 +1149,7 @@ function CancelledCard({ b, name, tenantId, onReactivate }: { b: BillingState; n
       toast(t("reactivatedToast"), { tone: "success" });
       onReactivate();
     } else {
-      toast(res.error?.message ?? tc("states.errorTitle"), { tone: "error" });
+      toast(errorText(res.error, tc("states.errorTitle")), { tone: "error" });
     }
   }
   return (

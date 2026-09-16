@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { DataState } from "@mobile/components/StateKit";
 import { BackToHome } from "@mobile/components/LearnerBits";
 import { Card, Tag } from "@mobile/components/ui";
@@ -22,6 +23,7 @@ const SURFACES: { id: WorkSurfaceKind; label: string }[] = [
 export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
   const {  } = useApp();
   const t = useTranslations("mobile.pages.learnerSurfaces");
+  const errorText = useErrorText();
   const learnerId = useSessionUserId();
   const r = useData<LearnerSurfacesData | null>(() => api.getLearnerSurfaces(learnerId), [learnerId], null);
   const [surface, setSurface] = React.useState<WorkSurfaceKind>("ink");
@@ -36,7 +38,7 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
       setBanner(`${res.data.description}${outcome}`);
       setDraft("");
     } else {
-      setBanner(res.error?.message ?? t("saveFailed"));
+      setBanner(errorText(res.error, t("saveFailed")));
     }
   };
 
@@ -114,6 +116,7 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
  */
 function MobileScratchPad({ learnerId, onBanner }: { learnerId: string; onBanner: (m: string) => void }) {
   const t = useTranslations("mobile.pages.learnerSurfaces");
+  const errorText = useErrorText();
   const [open, setOpen] = React.useState<ScratchPadCreateResult | null>(null);
   const [phase, setPhase] = React.useState<"idle" | "opening" | "drawing" | "submitted" | "error">("idle");
 
@@ -125,7 +128,7 @@ function MobileScratchPad({ learnerId, onBanner }: { learnerId: string; onBanner
       setPhase("drawing");
     } else {
       setPhase("error");
-      onBanner(res.error?.message ?? t("scratchOpenFailed"));
+      onBanner(errorText(res.error, t("scratchOpenFailed")));
     }
   };
 

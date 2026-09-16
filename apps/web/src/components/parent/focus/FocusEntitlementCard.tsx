@@ -22,6 +22,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { BadgeCheck, CreditCard, ExternalLink, Info, RefreshCw, Sparkles, TabletSmartphone } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -69,6 +70,7 @@ export function FocusEntitlementCard({
   hasPadDevice?: boolean;
 }) {
   const t = useTranslations("parent.focus.entitlement");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const ent = useResult(() => api.getFocusEntitlement(learnerId), [learnerId]);
 
@@ -123,7 +125,7 @@ export function FocusEntitlementCard({
       return; // navigating away — keep the button busy
     }
     setBusy(false);
-    setPurchaseError(res.error?.message ?? t("purchase.failed"));
+    setPurchaseError(errorText(res.error, t("purchase.failed")));
   };
 
   return (

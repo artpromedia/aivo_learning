@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { UserCircle2, Building2, Check, ArrowLeftRight, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
 import type { Workspace } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -28,6 +29,7 @@ import { useToast } from "@/components/primitives/Toast";
  */
 export function AdminAccountMenu({ workspaceName }: { workspaceName?: string }) {
   const t = useTranslations("admin.accountMenu");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const workspaces = useResult<Workspace[]>(() => api.getMyWorkspaces(), []);
   const list: Workspace[] = workspaces.status === "success" && workspaces.data ? workspaces.data : [];
@@ -51,7 +53,7 @@ export function AdminAccountMenu({ workspaceName }: { workspaceName?: string }) 
       window.location.assign("/admin");
     } else {
       setSwitching(null);
-      toast(r.error?.message ?? t("switchFailed"), { tone: "error" });
+      toast(errorText(r.error, t("switchFailed")), { tone: "error" });
     }
   };
 

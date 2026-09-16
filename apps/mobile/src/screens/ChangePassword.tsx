@@ -5,6 +5,7 @@ import { PASSWORD_MIN_LENGTH } from "@aivo/security/password-policy-shared";
 import { api } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { Card, GradientButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
@@ -13,6 +14,7 @@ import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 export function ChangePassword({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
   const t = useTranslations("mobile.pages.changePassword");
+  const errorText = useErrorText();
   const tPolicy = useTranslations("auth.passwordPolicy");
   const [cur, setCur] = React.useState("");
   const [pw, setPw] = React.useState("");
@@ -37,7 +39,7 @@ export function ChangePassword({ tablet }: { tablet?: boolean }) {
       // reasons[] in the error details; show those over the generic line.
       const details = res.error?.details as { reasons?: string[]; minLength?: number } | undefined;
       const reasonText = passwordPolicyMessage(tPolicy, details?.reasons, details?.minLength ?? PASSWORD_MIN_LENGTH);
-      setMessage({ ok: false, text: reasonText ?? res.error?.message ?? t("failed") });
+      setMessage({ ok: false, text: reasonText ?? errorText(res.error, t("failed")) });
     }
   };
 

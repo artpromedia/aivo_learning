@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { DataState } from "@mobile/components/StateKit";
 import { BackToHome } from "@mobile/components/LearnerBits";
 import { Card, Tag } from "@mobile/components/ui";
@@ -22,6 +23,7 @@ const MODES: { id: Mode; label: string }[] = [
 export function SpecialNeeds({ tablet }: { tablet?: boolean }) {
   const {  } = useApp();
   const t = useTranslations("mobile.pages.specialNeeds");
+  const errorText = useErrorText();
   const learnerId = useSessionUserId();
   const result = useData<SpecialNeedsData | null>(() => api.getSpecialNeeds(learnerId), [learnerId], null);
   const [data, setData] = React.useState<SpecialNeedsData | null>(null);
@@ -38,7 +40,7 @@ export function SpecialNeeds({ tablet }: { tablet?: boolean }) {
       setData((prev) => (prev ? { ...prev, ...res.data } : prev));
       setBanner(message);
     } else {
-      setBanner(res.error?.message ?? t("saveError"));
+      setBanner(errorText(res.error, t("saveError")));
     }
   };
 

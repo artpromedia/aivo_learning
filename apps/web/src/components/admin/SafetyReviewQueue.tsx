@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ShieldCheck, AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
 import type { SafetyReview, TrustSafetyData } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
@@ -24,6 +25,7 @@ import { useToast } from "@/components/primitives/Toast";
  */
 export function SafetyReviewQueue() {
   const t = useTranslations("trust");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
 
@@ -43,7 +45,7 @@ export function SafetyReviewQueue() {
         setConfirming(null);
         res.reload();
       } else {
-        toast(r.error?.message ?? t("review.actionFailed"), { tone: "error" });
+        toast(errorText(r.error, t("review.actionFailed")), { tone: "error" });
       }
     } catch {
       toast(t("review.actionFailed"), { tone: "error" });

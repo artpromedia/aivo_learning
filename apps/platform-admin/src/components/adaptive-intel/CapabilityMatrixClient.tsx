@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { IntelBadge, MonoCode, ConsoleFooter } from "@/components/intel/IntelChrome";
 import {
   CAPABILITY_STATE_META,
@@ -25,22 +26,41 @@ import { cn } from "@/lib/cn";
  *     carry their downgrade reason inline;
  *   · verification columns render absence as absence ("No receipt"), never
  *     as a dash that could read as fine.
+ *
+ * Localization boundary (audit UI-STR-06). Product-owned copy — headings,
+ * filter labels, counts, empty and unavailable states, the state words —
+ * comes from the admin catalogs. Operator DATA does not: worker names,
+ * evidence references, locale tags, fallbacks, owners, runbook refs and the
+ * raw read-state/reason codes stay verbatim, because those are precisely
+ * what an authorized operator opened this console to read. Translating an
+ * evidence reference would destroy it.
+ *
+ * The unavailable state used to end with an engineering handoff — a backend
+ * instruction and the filename of an internal dependency document. That is
+ * not a next action for the operator reading it. It is replaced by a real
+ * one (retry, then escalate to the owning on-call), with the diagnostic
+ * codes kept in an explicitly labelled technical-details area rather than
+ * standing in for the explanation.
  */
 
 const FACETS = ["surface", "locale", "modality", "state"] as const;
 type Facet = (typeof FACETS)[number];
 
-const dtf = (iso: string | null): string => (iso ? iso.replace("T", " ").slice(0, 16) + " UTC" : "");
-
 export function CapabilityMatrixClient({
   rows,
   readState,
   reasonCode,
+  onRetry,
 }: {
   rows: CapabilityRow[] | null;
   readState: string;
   reasonCode: string | null;
+  /** Re-reads the registry. Omitted when the host page cannot re-fetch — the
+   *  action is then not offered at all, rather than shown and doing nothing. */
+  onRetry?: () => void;
 }) {
+  const t = useTranslations("intel");
+  const format = useFormatter();
   const [filters, setFilters] = useState<Record<Facet, string>>({
     surface: "all",
     locale: "all",
@@ -48,6 +68,15 @@ export function CapabilityMatrixClient({
     state: "all",
   });
   const [q, setQ] = useState("");
+
+  /** A verification timestamp, in the operator's locale and timezone.
+   *  Previously this sliced the ISO string and appended " UTC", which is
+   *  neither localized nor the reader's own clock. */
+  const verifiedAt = (iso: string | null): string =>
+    iso ? format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) : "";
+
+  /** The reviewed word for a capability state; the raw code stays on the row. */
+  const stateWord = (state: CapabilityState): string => t(`capability.states.${state}`);
 
   const all = useMemo(() => rows ?? [], [rows]);
   const facetOptions = useMemo(
@@ -84,27 +113,42 @@ export function CapabilityMatrixClient({
     return (
       <div className="rounded-[20px] border border-plane-200 bg-white p-8 text-center shadow-sm">
         <h2 className="font-heading text-lg font-semibold text-ink">
-          The capability registry could not be read
+          {t("capability.unavailable.title")}
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-[13px] font-semibold leading-relaxed text-slate-500">
-          Capability states are unknown from this console right now — unknown, not green and not
-          red. No capability is claimed live and none is claimed down; states come only from the
-          registry&apos;s signed verification receipts, and a route&apos;s existence never renders
-          green.
+          {t("capability.unavailable.body")}
         </p>
-        <p className="mt-3 text-[12px] font-semibold text-slate-400">
-          Read state: <MonoCode className="text-red-600">{readState.toUpperCase()}</MonoCode>
-          {reasonCode ? (
-            <>
-              {" · "}
-              <MonoCode className="text-red-600">{reasonCode.toUpperCase()}</MonoCode>
-            </>
-          ) : null}
+        {onRetry ? (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-4 min-h-[44px] rounded-xl border border-plane-200 px-4 text-[13px] font-bold text-ink hover:bg-plane-50 focus:outline-none focus:ring-2 focus:ring-aivo-primary/30"
+          >
+            {t("capability.unavailable.action")}
+          </button>
+        ) : null}
+        <p className="mx-auto mt-3 max-w-xl text-[12.5px] font-semibold text-slate-500">
+          {t("capability.unavailable.escalate")}
         </p>
-        <p className="mt-1 text-[12px] font-semibold text-slate-400">
-          Runbook: model-serving-svc must serve the capability registry
-          (28-CLAUDE-CODE-BACKEND-DEPENDENCIES.md · item 9, verification receipts feed).
-        </p>
+        {/* Authorized operator diagnostics, kept and clearly labelled as such
+            — available to the people who need them, without standing in for
+            the explanation above. */}
+        <details className="mx-auto mt-4 max-w-xl text-left">
+          <summary className="cursor-pointer text-[12px] font-extrabold uppercase tracking-[0.05em] text-slate-400">
+            {t("capability.technicalDetails")}
+          </summary>
+          <p className="mt-2 text-[12px] font-semibold text-slate-400">
+            {t("capability.readState")}:{" "}
+            <MonoCode className="text-red-600">{readState.toUpperCase()}</MonoCode>
+            {reasonCode ? (
+              <>
+                {" · "}
+                {t("capability.reasonCode")}:{" "}
+                <MonoCode className="text-red-600">{reasonCode.toUpperCase()}</MonoCode>
+              </>
+            ) : null}
+          </p>
+        </details>
       </div>
     );
   }
@@ -113,60 +157,64 @@ export function CapabilityMatrixClient({
     <div className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
       <div className="flex flex-wrap items-center gap-2 border-b border-plane-100 px-5 py-3">
         <label className="relative">
+          <span className="sr-only">{t("search.capability")}</span>
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" aria-hidden />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search capability, tutor, worker, owner…"
+            placeholder={t("search.capability")}
             className="h-9 w-64 rounded-xl border border-plane-200 bg-plane-50/50 pl-8 pr-3 text-[12.5px] font-semibold text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-aivo-primary/30"
           />
         </label>
         {FACETS.map((facet) => (
           <label key={facet} className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.05em] text-slate-400">
-            {facet}
+            {t(`filters.${facet}`)}
             <select
               value={filters[facet]}
               onChange={(e) => setFilters((f) => ({ ...f, [facet]: e.target.value }))}
               className="h-9 rounded-xl border border-plane-200 bg-white px-2 text-[12.5px] font-bold normal-case tracking-normal text-ink focus:outline-none focus:ring-2 focus:ring-aivo-primary/30"
             >
-              <option value="all">All</option>
+              <option value="all">{t("filters.all")}</option>
               {facetOptions[facet].map((v) => (
+                // A state gets its reviewed word; a surface/locale/modality is
+                // registry DATA and is shown exactly as the registry has it.
                 <option key={v} value={v}>
-                  {facet === "state" ? CAPABILITY_STATE_META[v as CapabilityState].word : v}
+                  {facet === "state" ? stateWord(v as CapabilityState) : v}
                 </option>
               ))}
             </select>
           </label>
         ))}
         <span className="ml-auto text-[11.5px] font-semibold text-slate-400">
-          {visible.length} of {all.length} rows
+          {t("rowCount", {
+            visible: format.number(visible.length),
+            total: format.number(all.length),
+          })}
         </span>
       </div>
 
       {visible.length === 0 ? (
         <div className="px-5 py-10 text-center text-[13px] font-semibold text-slate-400">
-          {all.length === 0
-            ? "The registry answered with zero capability rows — a truthful empty, not a failure."
-            : "No rows match the current filters."}
+          {all.length === 0 ? t("capability.emptyRegistry") : t("capability.noMatches")}
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1080px] text-left text-[12.5px]">
             <thead>
               <tr className="border-b border-plane-100 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
-                <th className="sticky left-0 bg-white px-5 py-2.5">Capability</th>
-                <th className="px-3 py-2.5">Surface</th>
-                <th className="px-3 py-2.5">Tutor / subject</th>
-                <th className="px-3 py-2.5">Grade band</th>
-                <th className="px-3 py-2.5">Locale</th>
-                <th className="px-3 py-2.5">Modality</th>
-                <th className="px-3 py-2.5">Worker</th>
-                <th className="px-3 py-2.5">State</th>
-                <th className="px-3 py-2.5">Last verified</th>
-                <th className="px-3 py-2.5">Evidence</th>
-                <th className="px-3 py-2.5">Fallback</th>
-                <th className="px-3 py-2.5">Owner</th>
-                <th className="px-3 py-2.5">Runbook</th>
+                <th scope="col" className="sticky left-0 bg-white px-5 py-2.5">{t("capability.columns.capability")}</th>
+                <th scope="col" className="px-3 py-2.5">{t("capability.columns.surface")}</th>
+                <th scope="col" className="px-3 py-2.5">{t("capability.columns.tutorSubject")}</th>
+                <th scope="col" className="px-3 py-2.5">{t("capability.columns.gradeBand")}</th>
+                <th scope="col" className="px-3 py-2.5">{t("capability.columns.locale")}</th>
+                <th scope="col" className="px-3 py-2.5">{t("capability.columns.modality")}</th>
+                <th scope="col" className="px-3 py-2.5">{t("capability.columns.worker")}</th>
+                <th scope="col" className="px-3 py-2.5">{t("capability.columns.state")}</th>
+                <th scope="col" className="px-3 py-2.5">{t("capability.columns.lastVerified")}</th>
+                <th scope="col" className="px-3 py-2.5">{t("capability.columns.evidence")}</th>
+                <th scope="col" className="px-3 py-2.5">{t("capability.columns.fallback")}</th>
+                <th scope="col" className="px-3 py-2.5">{t("capability.columns.owner")}</th>
+                <th scope="col" className="px-3 py-2.5">{t("capability.columns.runbook")}</th>
               </tr>
             </thead>
             <tbody>
@@ -181,24 +229,32 @@ export function CapabilityMatrixClient({
                     <td className="px-3 py-2.5"><MonoCode>{r.locale ?? "—"}</MonoCode></td>
                     <td className="px-3 py-2.5 font-semibold text-slate-600">{r.modality ?? "—"}</td>
                     <td className="px-3 py-2.5"><MonoCode>{r.worker ?? "—"}</MonoCode></td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-3 py-2.5" data-capability-state={r.state}>
                       <IntelBadge tone={meta.tone} title={r.stateReason ?? undefined}>
-                        {meta.word}
+                        {stateWord(r.state)}
                       </IntelBadge>
                       {r.claimedState ? (
+                        // The claim the adapter DOWNGRADED, kept visible so the
+                        // downgrade is auditable. The claimed value and its
+                        // reason are registry data and stay verbatim.
                         <div className="mt-1 text-[10.5px] font-bold text-slate-400">
-                          claimed <MonoCode>{r.claimedState}</MonoCode> · {r.stateReason}
+                          {t("capability.claimed", {
+                            state: r.claimedState,
+                            reason: r.stateReason ?? "—",
+                          })}
                         </div>
                       ) : null}
                     </td>
                     <td className={cn("px-3 py-2.5 font-semibold", r.lastVerifiedAt ? "text-slate-600" : "text-slate-400")}>
-                      {r.lastVerifiedAt ? dtf(r.lastVerifiedAt) : "Never verified"}
+                      {r.lastVerifiedAt ? verifiedAt(r.lastVerifiedAt) : t("capability.neverVerified")}
                     </td>
                     <td className="px-3 py-2.5">
                       {r.evidenceRef ? (
                         <MonoCode title={r.evidenceRef}>{r.evidenceRef}</MonoCode>
                       ) : (
-                        <span className="text-[11px] font-bold text-slate-400">No receipt</span>
+                        <span className="text-[11px] font-bold text-slate-400">
+                          {t("capability.noReceipt")}
+                        </span>
                       )}
                     </td>
                     <td className="px-3 py-2.5 font-semibold text-slate-600">{r.fallback ?? "—"}</td>
@@ -213,11 +269,8 @@ export function CapabilityMatrixClient({
       )}
 
       <ConsoleFooter>
-        <span>
-          States come from signed verification receipts — a route&apos;s existence never renders
-          green. Rows without a receipt render Not run by construction.
-        </span>
-        <span>Read-only console · aggregate only, no learner data on this wire.</span>
+        <span>{t("capability.footer.receipts")}</span>
+        <span>{t("capability.footer.scope")}</span>
       </ConsoleFooter>
     </div>
   );

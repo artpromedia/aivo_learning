@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Globe2, ShieldCheck, ShieldAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
 import type { ResidencyEvaluation, ResidencyPolicy, ResidencyRegion } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -22,6 +23,7 @@ const REGIONS: ResidencyRegion[] = ["us", "eu", "in", "africa"];
  */
 export function ResidencyConsole() {
   const t = useTranslations("admin.residency");
+  const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
 
@@ -53,7 +55,7 @@ export function ResidencyConsole() {
         toast(t("saved"), { tone: "success" });
         res.reload();
       } else {
-        toast(r.error?.message ?? t("saveFailed"), { tone: "error" });
+        toast(errorText(r.error, t("saveFailed")), { tone: "error" });
       }
     } catch {
       toast(t("saveFailed"), { tone: "error" });
@@ -75,7 +77,7 @@ export function ResidencyConsole() {
     const r = await api.evaluateResidencyAccess(ip.trim());
     setChecking(false);
     if (r.status === "success" && r.data) setVerdict(r.data);
-    else setCheckError(r.error?.message ?? t("checkFailed"));
+    else setCheckError(errorText(r.error, t("checkFailed")));
   };
 
   return (

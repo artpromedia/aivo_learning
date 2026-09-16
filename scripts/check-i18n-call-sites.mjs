@@ -334,11 +334,43 @@ function finiteSets(src) {
  * monorepo: a wrong resolution invents a wall of missing keys in code that is
  * perfectly correct, which is worse than reporting an honest coverage gap.
  */
-let GLOBAL_INDEX = null;
-function globalIndex() {
-  if (GLOBAL_INDEX) return GLOBAL_INDEX;
-  GLOBAL_INDEX = { unions: new Map(), returns: new Map() };
-  for (const dir of [...SURFACES.map((s) => s.dir), "packages"]) {
+/**
+ * Record a name's value set, marking the name AMBIGUOUS when a second,
+ * different set appears under it.
+ *
+ * A monorepo has more than one `CapabilityState`. Resolving by name and taking
+ * whichever definition was indexed first produces a confidently wrong value set
+ * — and therefore a list of missing keys for code that is entirely correct. An
+ * ambiguous name resolves to nothing, which sends the call site to the honest
+ * "bounded dynamic key" path instead.
+ */
+function remember(index, name, values) {
+  const existing = index.get(name);
+  if (existing === undefined) {
+    index.set(name, values);
+    return;
+  }
+  if (existing === null) return; // already ambiguous
+  if (existing.length !== values.length || existing.some((v, i) => v !== values[i])) {
+    index.set(name, null);
+  }
+}
+
+const APP_INDEX = new Map();
+
+/**
+ * The index is built PER APP (that app's sources plus the shared packages),
+ * not across the whole monorepo. Three different `CapabilityState` types exist
+ * — one each in web, mobile and platform-admin — and a repo-wide index resolves
+ * whichever it happened to see first, reporting a wall of missing keys against
+ * a component that names a completely different set of states.
+ */
+function globalIndex(surfaceDir) {
+  const cacheKey = surfaceDir ?? "*";
+  if (APP_INDEX.has(cacheKey)) return APP_INDEX.get(cacheKey);
+  const GLOBAL_INDEX = { unions: new Map(), returns: new Map() };
+  APP_INDEX.set(cacheKey, GLOBAL_INDEX);
+  for (const dir of [surfaceDir ?? SURFACES[0].dir, "packages"]) {
     for (const file of walk(join(ROOT, dir))) {
       let src;
       try {
@@ -350,13 +382,22 @@ function globalIndex() {
         /type\s+([A-Za-z_$][\w$]*)\s*=\s*((?:\s*\|?\s*["'][^"']+["'])+)\s*;/g,
       )) {
         const values = [...m[2].matchAll(/["']([^"']+)["']/g)].map((v) => v[1]);
-        if (values.length && !GLOBAL_INDEX.unions.has(m[1])) GLOBAL_INDEX.unions.set(m[1], values);
+        if (values.length) remember(GLOBAL_INDEX.unions, m[1], values);
+      }
+      // `type X = (typeof XS)[number]` — the union IS the array's values, and
+      // that array is the declaration the call site really depends on.
+      const arrays = finiteSets(src);
+      for (const m of src.matchAll(
+        /type\s+([A-Za-z_$][\w$]*)\s*=\s*\(typeof\s+([A-Za-z_$][\w$]*)\)\[number\]/g,
+      )) {
+        const values = arrays.get(m[2]);
+        if (values) remember(GLOBAL_INDEX.unions, m[1], values);
       }
       for (const m of src.matchAll(
         /function\s+([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*:\s*((?:\s*\|?\s*["'][^"']+["'])+)\s*\{/g,
       )) {
         const values = [...m[2].matchAll(/["']([^"']+)["']/g)].map((v) => v[1]);
-        if (values.length && !GLOBAL_INDEX.returns.has(m[1])) GLOBAL_INDEX.returns.set(m[1], values);
+        if (values.length) remember(GLOBAL_INDEX.returns, m[1], values);
       }
       // A helper that returns key suffixes out of frozen maps (the FOCUS_*_LABEL_KEYS
       // shape) is closed too — union the values of the maps it actually returns.
@@ -372,7 +413,7 @@ function globalIndex() {
           ).exec(src);
           if (decl) values.push(...[...decl[1].matchAll(/:\s*["']([^"']+)["']/g)].map((v) => v[1]));
         }
-        if (values.length && !GLOBAL_INDEX.returns.has(m[1])) GLOBAL_INDEX.returns.set(m[1], values);
+        if (values.length) remember(GLOBAL_INDEX.returns, m[1], values);
       }
     }
   }
@@ -384,9 +425,9 @@ function globalIndex() {
  * resolved with confidence. Null means "report as a reviewed coverage gap" —
  * guessing here manufactures defects, so every rule below is exact-match.
  */
-function resolveHole(expr, localSets, src) {
+function resolveHole(expr, localSets, src, surfaceDir) {
   const trimmed = expr.trim();
-  const { unions, returns } = globalIndex();
+  const { unions, returns } = globalIndex(surfaceDir);
 
   // `dueCopyKey(due.tone)` → the helper's declared return union.
   const call = /^([A-Za-z_$][\w$]*)\s*\(/.exec(trimmed);
@@ -423,7 +464,7 @@ function resolveHole(expr, localSets, src) {
     if (name.length < 3) return null;
     const m = new RegExp(`\\b${name}\\s*[?]?\\s*:\\s*([A-Za-z_$][\\w$]*)\\s*([|&])?`).exec(src);
     if (!m || m[2]) return null; // a union/intersection with anything else
-    return unions.get(m[1]) ?? null;
+    return unions.get(m[1]) ?? null; // null when unknown OR ambiguous
   };
   const viaIdent = annotation(ident);
   if (viaIdent) return viaIdent;
@@ -513,7 +554,7 @@ function suppliedArgs(text) {
 }
 
 /** Every `<binding>("key"…)` / `<binding>.raw("key")` call in the source. */
-function translationCalls(src, bindings, boundaries, sets) {
+function translationCalls(src, bindings, boundaries, sets, surfaceDir) {
   // `src` is threaded through so a hole's expression can be resolved against
   // the declarations in this very file before falling back to the repo index.
   const calls = [];
@@ -547,7 +588,7 @@ function translationCalls(src, bindings, boundaries, sets) {
           calls.push({ ns, key: body, line, raw, vals: args[1], dynamic: null });
           continue;
         }
-        const expansions = holes.map((h) => resolveHole(h[1], sets, src));
+        const expansions = holes.map((h) => resolveHole(h[1], sets, src, surfaceDir));
         if (expansions.every(Boolean)) {
           const cartesian = expansions.reduce(
             (acc, values) => acc.flatMap((prefix) => values.map((v) => [...prefix, v])),
@@ -571,13 +612,13 @@ function translationCalls(src, bindings, boundaries, sets) {
 
 /* --------------------------------- checking -------------------------------- */
 
-export function checkSource({ src, file, catalog, bounded = [] }) {
+export function checkSource({ src, file, catalog, bounded = [], surfaceDir }) {
   const findings = [];
   const bindings = translatorBindings(src);
   if (bindings.length === 0) return findings;
   const sets = finiteSets(src);
 
-  for (const call of translationCalls(src, bindings, scopeBoundaries(src), sets)) {
+  for (const call of translationCalls(src, bindings, scopeBoundaries(src), sets, surfaceDir)) {
     const path = call.ns ? `${call.ns}.${call.key}` : call.key;
     if (call.dynamic && call.raw) continue; // t.raw intentionally returns structured content
     if (call.dynamic) {
@@ -676,7 +717,7 @@ function run() {
       if (!src.includes("useTranslations")) continue;
       files++;
       const rel = relative(ROOT, file);
-      findings.push(...checkSource({ src, file: rel, catalog, bounded }));
+      findings.push(...checkSource({ src, file: rel, catalog, bounded, surfaceDir: surface.dir }));
     }
   }
   return { findings, bounded, files };
