@@ -17,16 +17,16 @@
       "teacher": 20,
       "therapist": 12
     },
-    "controls": 644,
+    "controls": 646,
     "serviceWired": 435,
-    "nextLocal": 209,
+    "nextLocal": 211,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
         "routes": 324,
         "apis": 261,
-        "controls": 644
+        "controls": 646
       },
       "platform-admin": {
         "routes": 56,
@@ -48,7 +48,7 @@
       "routes": 394,
       "apis": 285,
       "screens": 85,
-      "controls": 1494
+      "controls": 1496
     }
   },
   "routes": [
@@ -4713,6 +4713,13 @@
       "persona": "parent",
       "controls": [
         {
+          "name": "getConsentStatus",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
           "name": "grantConsent",
           "wire": "next-local",
           "store": "web-bff",
@@ -4728,6 +4735,13 @@
         },
         {
           "name": "revokeConsent",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/compliance/consent",
+          "auditWired": false
+        },
+        {
+          "name": "setAiProcessingConsent",
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/compliance/consent",

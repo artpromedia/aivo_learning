@@ -4289,7 +4289,16 @@
       "thisDevice": "このデバイス",
       "aiProcessingRevoke": "パートナーAIをオフにする",
       "aiProcessingAllow": "パートナーAIを許可する",
-      "aiProcessingHint": "外部のAIアシスタントがこのお子さまの授業データを処理できるかどうかを設定します。オフにすると、すべての機能がAIVO独自のモデルで提供されます。"
+      "aiProcessingHint": "外部のAIアシスタントがこのお子さまの授業データを処理できるかどうかを設定します。オフにすると、すべての機能がAIVO独自のモデルで提供されます。",
+      "aiProcessingLabel": "パートナーAIが{name}のレッスン内容を処理することを許可する",
+      "aiProcessingLearnMore": "AIVOのパートナーAIの利用について",
+      "aiProcessingLoading": "現在の設定を確認しています…",
+      "aiProcessingUnavailable": "現在この設定を読み込めません。しばらくしてからもう一度お試しください。",
+      "aiProcessingNeedsConsent": "まずこの学習者の同意を登録してください。パートナーAIは有効な同意がある場合にのみ許可できます。",
+      "aiProcessingStateOn": "パートナーAIはオンです。いつでもオフにできます。学習者はAIVO独自のモデルで引き続き学習できます。",
+      "aiProcessingStateOff": "パートナーAIはオフです。この学習者のレッスン内容は外部のAIプロバイダーに送信されません。",
+      "aiProcessingSavedOn": "パートナーAIをオンにしました。",
+      "aiProcessingSavedOff": "パートナーAIをオフにしました。"
     },
     "recommendations": {
       "accept": "承認",

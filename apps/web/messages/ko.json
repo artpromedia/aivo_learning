@@ -4289,7 +4289,16 @@
       "thisDevice": "이 기기",
       "aiProcessingRevoke": "파트너 AI 끄기",
       "aiProcessingAllow": "파트너 AI 허용",
-      "aiProcessingHint": "외부 AI 도우미가 이 학습자의 수업 내용을 처리할 수 있는지 여부를 설정합니다. 끄면 모든 기능이 AIVO의 자체 모델에서만 실행됩니다."
+      "aiProcessingHint": "외부 AI 도우미가 이 학습자의 수업 내용을 처리할 수 있는지 여부를 설정합니다. 끄면 모든 기능이 AIVO의 자체 모델에서만 실행됩니다.",
+      "aiProcessingLabel": "파트너 AI가 {name}의 수업 내용을 처리하도록 허용",
+      "aiProcessingLearnMore": "AIVO의 파트너 AI 활용 방식",
+      "aiProcessingLoading": "현재 설정을 확인하는 중…",
+      "aiProcessingUnavailable": "지금은 이 설정을 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.",
+      "aiProcessingNeedsConsent": "먼저 이 학습자에 대한 동의를 등록하세요. 파트너 AI는 유효한 동의가 있을 때만 허용할 수 있습니다.",
+      "aiProcessingStateOn": "파트너 AI가 켜져 있습니다. 언제든지 끌 수 있으며, 학습자는 AIVO 자체 모델로 계속 학습합니다.",
+      "aiProcessingStateOff": "파트너 AI가 꺼져 있습니다. 이 학습자의 수업 내용은 외부 AI 제공업체로 전송되지 않습니다.",
+      "aiProcessingSavedOn": "파트너 AI를 켰습니다.",
+      "aiProcessingSavedOff": "파트너 AI를 껐습니다."
     },
     "recommendations": {
       "accept": "수락",

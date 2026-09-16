@@ -4289,7 +4289,16 @@
       "thisDevice": "Dieses Gerät",
       "aiProcessingRevoke": "Partner-KI deaktivieren",
       "aiProcessingAllow": "Partner-KI zulassen",
-      "aiProcessingHint": "Legt fest, ob externe KI-Dienste den Lernkontext dieses Lernenden verarbeiten dürfen. Wenn Sie dies deaktivieren, wird das vollständige Erlebnis ausschließlich über AIVO's eigene Modelle bereitgestellt."
+      "aiProcessingHint": "Legt fest, ob externe KI-Dienste den Lernkontext dieses Lernenden verarbeiten dürfen. Wenn Sie dies deaktivieren, wird das vollständige Erlebnis ausschließlich über AIVO's eigene Modelle bereitgestellt.",
+      "aiProcessingLabel": "Partner-KI erlauben, den Unterrichtskontext von {name} zu verarbeiten",
+      "aiProcessingLearnMore": "Wie AIVO Partner-KI einsetzt",
+      "aiProcessingLoading": "Aktuelle Einstellung wird geprüft…",
+      "aiProcessingUnavailable": "Diese Einstellung konnte gerade nicht geladen werden. Bitte versuche es in Kürze erneut.",
+      "aiProcessingNeedsConsent": "Erteile zuerst die Einwilligung für diesen Lernenden – Partner-KI kann nur auf Basis einer aktiven Einwilligung erlaubt werden.",
+      "aiProcessingStateOn": "Partner-KI ist aktiviert. Du kannst sie jederzeit deaktivieren; der Lernende wird weiterhin mit AIVOs eigenen Modellen unterstützt.",
+      "aiProcessingStateOff": "Partner-KI ist deaktiviert. Nichts aus den Lektionen dieses Lernenden wird an externe KI-Anbieter gesendet.",
+      "aiProcessingSavedOn": "Partner-KI aktiviert.",
+      "aiProcessingSavedOff": "Partner-KI deaktiviert."
     },
     "recommendations": {
       "accept": "Annehmen",

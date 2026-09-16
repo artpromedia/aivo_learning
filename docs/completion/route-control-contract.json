@@ -6,7 +6,7 @@
       "web": {
         "routes": 324,
         "apis": 261,
-        "controls": 644
+        "controls": 646
       },
       "platform-admin": {
         "routes": 56,
@@ -28,7 +28,7 @@
       "routes": 394,
       "apis": 285,
       "screens": 85,
-      "controls": 1494
+      "controls": 1496
     }
   },
   "apps": {
@@ -4695,6 +4695,13 @@
           "persona": "parent",
           "controls": [
             {
+              "name": "getConsentStatus",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}",
+              "auditWired": null
+            },
+            {
               "name": "grantConsent",
               "wire": "next-local",
               "store": "web-bff",
@@ -4710,6 +4717,13 @@
             },
             {
               "name": "revokeConsent",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/compliance/consent",
+              "auditWired": false
+            },
+            {
+              "name": "setAiProcessingConsent",
               "wire": "next-local",
               "store": "web-bff",
               "path": "/api/compliance/consent",
@@ -7020,6 +7034,7 @@
         {
           "route": "/api/compliance/consent",
           "methods": [
+            "GET",
             "POST"
           ]
         },

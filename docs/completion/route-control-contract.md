@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 324 | 261 | 644 |
+| apps/web | 324 | 261 | 646 |
 | apps/platform-admin | 56 | 14 | 471 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 85 (85 registered) | — | 309 |
-| **Repo** | **394 + 85 screens** | **285** | **1494** |
+| **Repo** | **394 + 85 screens** | **285** | **1496** |
 
 ## apps/web
 
@@ -235,7 +235,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/messages` | parent | listConversations (service → services/comms-svc)<br>listLearnersForParent (service → services/family-svc)<br>listMessages (service → services/comms-svc)<br>sendMessage (service → services/comms-svc) |
 | `/parent/notifications` | parent | listLearnersForParent (service → services/family-svc)<br>listNotifications (service → services/comms-svc)<br>listParentTasks (next-local → web-bff)<br>listRecommendations (service → services/family-svc)<br>markNotificationRead (service → services/comms-svc)<br>respondToRecommendation (service → services/family-svc) |
 | `/parent/privacy` | parent | — |
-| `/parent/privacy/consent` | parent | grantConsent (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc)<br>revokeConsent (next-local → web-bff) |
+| `/parent/privacy/consent` | parent | getConsentStatus (next-local → web-bff)<br>grantConsent (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc)<br>revokeConsent (next-local → web-bff)<br>setAiProcessingConsent (next-local → web-bff) |
 | `/parent/privacy/delete` | parent | cancelAccountDeletionRequest (next-local → web-bff)<br>getAccountDeletionRequest (next-local → web-bff)<br>requestAccountDeletion (next-local → web-bff) |
 | `/parent/privacy/export` | parent | exportLearnerData (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc) |
 | `/parent/progress` | parent | getMasteryMap (service → services/family-svc)<br>listLearnersForParent (service → services/family-svc) |
