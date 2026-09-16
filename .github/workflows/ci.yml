@@ -79,29 +79,17 @@ jobs:
       ) }}
     uses: ./.github/workflows/migrations.yml
 
-  verify:
+  # The green gate is three parallel jobs (static / test / build) fanned into
+  # the required `verify` context below. They were one job until 2026-09-16:
+  # the single-job COLD path had grown to 54–55 min (install 2.5 + typecheck
+  # 5 + vitest 35 + build 11) and hit the 55-minute ceiling on main (95559dec)
+  # and on PRs alike, cancelling `turbo build` mid-way. Raising one ceiling
+  # again would only reset the coin flip; splitting bounds each half on its
+  # own. Every job still needs its dependencies' `^build` outputs (turbo task
+  # graph), which is why each keeps an install + turbo-cache prologue.
+  verify-static:
     runs-on: ubuntu-latest
-    # The full cold pipeline (typecheck + lint + test + build across 64 packages)
-    # measures ~25 min; 20 min killed `turbo build` on every push and kept main
-    # red. The .turbo cache below makes warm runs far faster.
-    #
-    # AIVO Focus pushed the COLD path to ~34.5 min — measured twice on the Focus
-    # branch: 34m31s (vitest 22m41s + build 6m39s) and 34m23s (vitest 21m57s +
-    # build 7m38s). Both passed under the old 35 min cap with well under a
-    # minute to spare, which is not a margin — it is a coin flip on runner
-    # variance.
-    #
-    # The cold path is what MAIN actually runs after a merge like this one:
-    # Actions scopes caches so a default-branch run cannot restore a feature
-    # branch's cache, and Focus touches four shared packages (focus-contract,
-    # billing-entitlements, mobile-store-contract, db) that nearly the whole
-    # graph depends on, so main's restored cache is invalidated almost
-    # everywhere. 55 min restores real headroom over the measured cold path
-    # while still bounding a genuine hang.
-    #
-    # If this creeps up again, the fix is to split test and build into separate
-    # jobs rather than to keep raising one ceiling.
-    timeout-minutes: 55
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -118,14 +106,15 @@ jobs:
 
       # Persist turbo's local task cache across runs (keyed to the commit,
       # restored from the nearest ancestor) so unchanged packages replay their
-      # typecheck/test/build results instead of re-executing.
+      # typecheck/test/build results instead of re-executing. One lineage per
+      # job — two jobs saving the same key would race and drop one's outputs.
       - name: Restore turbo cache
         uses: actions/cache@v4
         with:
           path: .turbo
-          key: ${{ runner.os }}-turbo-${{ github.sha }}
+          key: ${{ runner.os }}-turbo-static-${{ github.sha }}
           restore-keys: |
-            ${{ runner.os }}-turbo-
+            ${{ runner.os }}-turbo-static-
 
       - name: Install (clean, lockfile-pinned)
         run: pnpm install --frozen-lockfile
@@ -316,6 +305,37 @@ jobs:
           node scripts/ci/check-no-large-weights.mjs
           node --test scripts/ci/__tests__/check-no-large-weights.test.mjs
 
+  verify-test:
+    runs-on: ubuntu-latest
+    # vitest alone measures ~35 min cold (2026-09-16, four consecutive runs:
+    # 34.5 / 35.0 / 35.6 / 35.7 min) on top of install + ^build; 55 leaves
+    # real headroom while still bounding a hang.
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Restore turbo cache
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-test-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-test-
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 
@@ -337,6 +357,35 @@ jobs:
       - name: i18n ICU + glossary parity
         run: pnpm --filter @aivo/web i18n:check
 
+  verify-build:
+    runs-on: ubuntu-latest
+    # `turbo build --concurrency=2` measures ~11 min cold on top of install.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Restore turbo cache
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-build-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-build-
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
       # --concurrency=2: the graph holds three Next.js builds (web,
       # platform-admin, help-center) that each peak at several GB; when a
       # shared package (e.g. design-tokens) invalidates the whole cache they
@@ -345,7 +394,7 @@ jobs:
       # exits 1 in CI while the identical tree builds clean locally). Two
       # slots keeps at most two heavy builds in flight; cache hits are
       # near-instant regardless, so warm runs are unaffected and the cold
-      # build stays well inside the job's 55-minute cap.
+      # build stays well inside the job's cap.
       # NODE_OPTIONS: the web Next.js build sits right at Node's default
       # ~2 GB old-space ceiling and OOMs nondeterministically (observed: the
       # identical tree built green one push and died with "Reached heap
@@ -361,6 +410,33 @@ jobs:
       # response-schema baseline. Blocking — new routes must ship a typed envelope.
       - name: OpenAPI coverage gate (family-svc)
         run: pnpm --filter @aivo/family-svc run check:openapi-coverage
+
+  # Fail-closed fan-in. `verify` is the required status-check context on main
+  # (scripts/ci/check-branch-protection.mjs) and the dependency of
+  # cross-platform-status, so the name is load-bearing; it must run even when
+  # a leg fails (always()) — a skipped required check counts as passing.
+  verify:
+    needs: [verify-static, verify-test, verify-build]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Enforce every verify leg (fail closed)
+        env:
+          RESULTS: ${{ toJson(needs) }}
+        run: |
+          set -euo pipefail
+          echo "Leg results: ${RESULTS}"
+          fail=0
+          while IFS=$'\t' read -r job result; do
+            if [ "${result}" = "success" ]; then
+              continue
+            fi
+            echo "::error title=verify failed::${job} => ${result}"
+            fail=1
+          done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
+          [ "${fail}" -eq 0 ] || exit 1
+          echo "verify-static, verify-test and verify-build all passed." >> "$GITHUB_STEP_SUMMARY"
 
   # Production-readiness release gate: the full suite of incomplete-implementation
   # auditors (no-coming-soon, prod-gaps, surface-contract, persistence-stubs,
