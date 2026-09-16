@@ -305,6 +305,17 @@ jobs:
           node scripts/ci/check-no-large-weights.mjs
           node --test scripts/ci/__tests__/check-no-large-weights.test.mjs
 
+      # Every workspace runtime dependency of a Node service must resolve to
+      # compiled dist/*.js. The service image runs plain `node dist/index.js`
+      # and Node refuses to type-strip under node_modules; vitest/tsx hide
+      # the defect, so it surfaced only as family-svc CrashLoopBackOff in
+      # Deploy — Staging #840 (@aivo/role-tasks exporting src/index.ts).
+      - name: Service workspace entry-point gate (compiled dist, not .ts)
+        run: |
+          node scripts/ci/check-service-workspace-entrypoints.mjs --self-test
+          node scripts/ci/check-service-workspace-entrypoints.mjs
+          node --test scripts/ci/__tests__/check-service-workspace-entrypoints.test.mjs
+
   verify-test:
     runs-on: ubuntu-latest
     # vitest alone measures ~35 min cold (2026-09-16, four consecutive runs:
