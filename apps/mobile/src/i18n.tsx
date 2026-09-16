@@ -11,9 +11,14 @@
  *   • mirrors the UI for RTL (Arabic) through React Native's I18nManager, and signals when a
  *     reload is needed for the native layout flip to fully apply.
  *
- * next-intl is web-only, so this stays a tiny ICU-lite shim with the surface the components
- * rely on: `useTranslations(ns)` -> `t(key, vals)` + `t.raw(key)`. The provider is OPTIONAL —
- * without it, `useTranslations` resolves against English, so existing screens never break.
+ * next-intl is web-only, so this stays a small shim with the surface the components rely on:
+ * `useTranslations(ns)` -> `t(key, vals)` + `t.raw(key)`. The provider is OPTIONAL — without
+ * it, `useTranslations` resolves against English, so existing screens never break.
+ *
+ * `t` CANNOT return a translation key. A key that resolves to nothing, or to an object, or to
+ * a message whose arguments do not resolve, goes to ./i18n-resolve's defect path: it throws in
+ * development and tests, and in production records the defect and renders independent recovery
+ * copy. That closes the route by which `parent.curriculum.title` could appear on a button.
  */
 import {
   createContext,
@@ -34,8 +39,11 @@ import {
   isRTL,
   type SupportedLocale,
 } from "@aivo/i18n-contract";
-import { formatMessage } from "./i18n-format";
+import { type Vals } from "./i18n-format";
 import { recordLocaleDecision } from "./localeTelemetry";
+// Lookup + defect recovery live in ./i18n-resolve (pure, node-testable), so
+// the test suite exercises the code the app actually runs.
+import { lookupMessage, resolveMessage as resolve, type Json } from "./i18n-resolve";
 
 import en from "@messages/en.json";
 import es from "@messages/es.json";
@@ -48,23 +56,12 @@ import ko from "@messages/ko.json";
 import ar from "@messages/ar.json";
 import hi from "@messages/hi.json";
 
-type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
-
 /** Every supported catalog, keyed by locale id. English is the source/fallback. */
 const CATALOGS: Record<SupportedLocale, unknown> = { en, es, fr, de, pt, zh, ja, ko, ar, hi };
 
-function lookupIn(catalog: unknown, path: string): Json | undefined {
-  return path.split(".").reduce<Json | undefined>((o, k) => {
-    if (o && typeof o === "object" && !Array.isArray(o)) return (o as Record<string, Json>)[k];
-    return undefined;
-  }, catalog as Json);
-}
-
-/** Look a key up in the active locale, falling back to English when it is missing/blank. */
+/** Look a key up in the active locale, falling back to English per key. */
 function lookup(locale: SupportedLocale, path: string): Json | undefined {
-  const primary = lookupIn(CATALOGS[locale], path);
-  if (primary !== undefined && primary !== "") return primary;
-  return lookupIn(CATALOGS.en, path);
+  return lookupMessage(CATALOGS, locale, path);
 }
 
 // Formatting lives in ./i18n-format (pure, node-testable): full CLDR plural
@@ -204,17 +201,14 @@ export function LocaleProvider({
 
 /* --------------------------------- translations ------------------------------ */
 
-export type TFn = ((key: string, vals?: Record<string, string | number>) => string) & {
+export type TFn = ((key: string, vals?: Vals) => string) & {
   raw: <T = Json>(key: string) => T;
 };
 
 export function useTranslations(ns?: string): TFn {
   const { locale } = useLocale();
   const base = ns ? ns + "." : "";
-  const t = ((key: string, vals?: Record<string, string | number>) => {
-    const v = lookup(locale, base + key);
-    return typeof v === "string" ? formatMessage(v, locale, vals) : base + key;
-  }) as TFn;
+  const t = ((key: string, vals?: Vals) => resolve(CATALOGS, locale, base + key, vals)) as TFn;
   t.raw = <T,>(key: string) => lookup(locale, base + key) as T;
   return t;
 }

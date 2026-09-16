@@ -238,7 +238,7 @@ export function Baseline({
       notAuthorized: { title: t("finalizeNotAuthorizedTitle"), sub: t("finalizeNotAuthorizedSub", { name }) },
       sessionMissing: { title: t("finalizeMissingTitle"), sub: t("finalizeMissingSub", { name }) },
       bankIntegrity: { title: t("finalizeIntegrityTitle"), sub: t("finalizeIntegritySub", { name }) },
-      gradeUnresolvable: { title: t("finalizeGradeTitle"), sub: t("finalizeGradeSub", { name }) },
+      gradeUnresolvable: { title: t("finalizeGradeTitle", { name }), sub: t("finalizeGradeSub", { name }) },
       unavailable: { title: t("finalizeUnavailableTitle"), sub: t("finalizeUnavailableSub", { name }), cta: t("tryAgain") },
       transaction: { title: t("finalizeErrorTitle"), sub: t("finalizeErrorSub", { name }) },
     };

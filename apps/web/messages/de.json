@@ -65,7 +65,8 @@
       "downloadToast": "Dein Download wird vorbereitet…",
       "errorToast": "Etwas ist schiefgelaufen",
       "saveFailedToast": "Einstellungen konnten nicht gespeichert werden",
-      "invalidCodeToast": "Ungültiger Code – bitte versuche es erneut"
+      "invalidCodeToast": "Ungültiger Code – bitte versuche es erneut",
+      "empty": "Hier ist noch nichts"
     },
     "billing": {
       "paymentFailedBody": "Wir versuchen es in 3 Tagen erneut. Aktualisieren Sie Ihre Karte, damit das Lernen von {learner} ununterbrochen weitergeht.",
@@ -12941,7 +12942,12 @@
         "caregiver": "{inviter} möchte, dass Sie {learner} anfeuern. Sie sehen den Fortschritt und können Ermutigung senden – Abrechnung und Datenschutz bleiben bei {inviter}.",
         "parent": "{inviter} hat {learner} in AIVO in der Schule eingerichtet und Sie als Elternteil eingeladen – damit Sie das Lernen verfolgen und den Plan zu Hause mitgestalten können.",
         "teacher": "{inviter} möchte, dass Sie dem Betreuungsteam von {learner} beitreten, damit Sie die Schularbeit am AIVO-Lernen ausrichten und IEP-Ziele gemeinsam verfolgen können.",
-        "therapist": "{inviter} hat Sie eingeladen, die Sprachziele von {learner} zu unterstützen. Sie können Therapieziele beitragen, die in ihr IEP einfließen."
+        "therapist": "{inviter} hat Sie eingeladen, die Sprachziele von {learner} zu unterstützen. Sie können Therapieziele beitragen, die in ihr IEP einfließen.",
+        "learner": "{inviter} hat Sie eingeladen, dem Lernweg von {learner} bei AIVO beizutreten.",
+        "school_admin": "{inviter} hat Sie eingeladen, das Schulkonto von {learner} bei AIVO zu verwalten.",
+        "district_admin": "{inviter} hat Sie eingeladen, das Bezirkskonto von {learner} bei AIVO zu verwalten.",
+        "sped_lead": "{inviter} hat Sie eingeladen, die sonderpädagogische Förderung von {learner} bei AIVO zu leiten.",
+        "platform_admin": "{inviter} hat Sie zu einer AIVO-Plattformadministration für die Organisation von {learner} eingeladen."
       },
       "dashboardCta": "Zu meinem Dashboard",
       "decline": "Einladung ablehnen",
@@ -19200,7 +19206,11 @@
       "learner": "Lernende:r",
       "parent": "Elternteil",
       "teacher": "Lehrkraft",
-      "therapist": "Therapeut:in"
+      "therapist": "Therapeut:in",
+      "platform_admin": "Plattform-Administrator",
+      "district_admin": "Bezirksadministrator",
+      "school_admin": "Schuladministrator",
+      "sped_lead": "Leitung Sonderpädagogik"
     },
     "roleSwitcher": {
       "title": "Rolle wechseln"
@@ -19498,6 +19508,9 @@
         "report": "diesen Bericht",
         "invitation": "diese Einladung"
       }
+    },
+    "errors": {
+      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
     }
   },
   "homeworkHelper": {
@@ -19744,7 +19757,8 @@
       "title": "Notizblock",
       "hint": "zeichne mit Maus, Finger oder Stift",
       "note": "Bleibt auf diesem Gerät · wird nie benotet",
-      "done": "Fertig — zurück zu meiner Frage"
+      "done": "Fertig — zurück zu meiner Frage",
+      "clear": "Neu beginnen"
     },
     "presym": {
       "caregiverNote": "🤝 Mit Begleitung der Betreuungsperson: Sie lesen die Frage laut vor; Ihr Lernkind antwortet mit den großen Bildtasten.",
@@ -22141,7 +22155,13 @@
       "heroBody": "Eine transparente Spur der letzten Anpassung – die Signale, die Regel und die Aktion. Entwickelt für kritische Pädagogen und die Einhaltung von KI-Transparenz.",
       "heroTitle": "Warum hat das Virtual Brain dies gewählt?",
       "humanReviewable": "Von Menschen überprüfbar",
-      "override": "Übersteuern & unterrichten"
+      "override": "Übersteuern & unterrichten",
+      "toast": {
+        "flagged": "Zur Prüfung markiert.",
+        "overridden": "Ihre Entscheidung hat diese ersetzt.",
+        "exported": "Verlauf exportiert.",
+        "exportFailed": "Der Verlauf konnte nicht exportiert werden. Bitte versuchen Sie es erneut."
+      }
     }
   },
   "therapist": {
@@ -22318,7 +22338,8 @@
       "noteError": "Diese Notiz konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
       "noteVersion": "Notiz v{version}",
       "noteFiledAndCleared": "Notiz erfasst – diese Sitzung braucht keine mehr",
-      "noteLearnerMismatch": "Diese Notiz wurde für eine andere Person geschrieben als die Sitzung betrifft. Es wurde nichts gespeichert."
+      "noteLearnerMismatch": "Diese Notiz wurde für eine andere Person geschrieben als die Sitzung betrifft. Es wurde nichts gespeichert.",
+      "notesLoadError": "Frühere Notizen konnten nicht geladen werden. Was Sie jetzt schreiben, wird trotzdem gespeichert."
     },
     "settings": {
       "billingBody": "Vom Bezirk finanzierte Klienten werden dem Bezirk in Rechnung gestellt. Für Ihre {count} privaten (von Eltern eingeladenen) Klienten verwalten Sie die Rechnungsstellung hier.",

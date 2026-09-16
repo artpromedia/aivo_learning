@@ -65,7 +65,8 @@
       "downloadToast": "正在准备下载…",
       "errorToast": "出错了",
       "saveFailedToast": "无法保存设置",
-      "invalidCodeToast": "验证码无效——请重试"
+      "invalidCodeToast": "验证码无效——请重试",
+      "empty": "这里还没有内容"
     },
     "billing": {
       "paymentFailedBody": "我们将在 3 天后重试。请更新你的银行卡，以确保 {learner} 的学习不中断。",
@@ -12941,7 +12942,12 @@
         "caregiver": "{inviter} 希望您帮忙为 {learner} 加油鼓劲。您将看到其进度并送上鼓励——账单和隐私由 {inviter} 掌管。",
         "parent": "{inviter} 在学校将 {learner} 设置进了 AIVO，并邀请您以家长身份加入——这样您就能关注其学习并在家塑造其计划。",
         "teacher": "{inviter} 希望您加入 {learner} 的关护团队，以便您将课堂作业与其 AIVO 学习对齐，并共同追踪 IEP 目标。",
-        "therapist": "{inviter} 邀请您支持 {learner} 的言语目标。您将能够贡献治疗目标，纳入其 IEP。"
+        "therapist": "{inviter} 邀请您支持 {learner} 的言语目标。您将能够贡献治疗目标，纳入其 IEP。",
+        "learner": "{inviter} 邀请你加入 {learner} 在 AIVO 的学习。",
+        "school_admin": "{inviter} 邀请你管理 {learner} 在 AIVO 的学校账户。",
+        "district_admin": "{inviter} 邀请你管理 {learner} 在 AIVO 的学区账户。",
+        "sped_lead": "{inviter} 邀请你在 AIVO 上负责 {learner} 的特殊教育支持。",
+        "platform_admin": "{inviter} 邀请你担任 {learner} 所属机构的 AIVO 平台管理角色。"
       },
       "dashboardCta": "前往我的仪表板",
       "decline": "拒绝邀请",
@@ -19200,7 +19206,11 @@
       "learner": "学习者",
       "parent": "家长",
       "teacher": "老师",
-      "therapist": "治疗师"
+      "therapist": "治疗师",
+      "platform_admin": "平台管理员",
+      "district_admin": "学区管理员",
+      "school_admin": "学校管理员",
+      "sped_lead": "特殊教育负责人"
     },
     "roleSwitcher": {
       "title": "切换角色"
@@ -19498,6 +19508,9 @@
         "report": "报告",
         "invitation": "邀请"
       }
+    },
+    "errors": {
+      "generic": "出了点问题，请重试。"
     }
   },
   "homeworkHelper": {
@@ -19744,7 +19757,8 @@
       "title": "草稿板",
       "hint": "用鼠标、手指或触控笔画",
       "note": "只保存在这台设备上 · 不打分",
-      "done": "画好了——回到题目"
+      "done": "画好了——回到题目",
+      "clear": "重新开始"
     },
     "presym": {
       "caregiverNote": "🤝 照护者陪伴模式：由您把题目读出来，孩子用大图片按钮来回答。",
@@ -22141,7 +22155,13 @@
       "heroBody": "对上一次适应的透明追踪——信号、规则和操作。专为持怀疑态度的教育者及 AI 透明度合规而打造。",
       "heroTitle": "虚拟大脑为何做出此选择？",
       "humanReviewable": "可供人工审查",
-      "override": "覆盖并教授"
+      "override": "覆盖并教授",
+      "toast": {
+        "flagged": "已标记待复核。",
+        "overridden": "您的决定已取代此项。",
+        "exported": "追溯记录已导出。",
+        "exportFailed": "无法导出追溯记录，请重试。"
+      }
     }
   },
   "therapist": {
@@ -22318,7 +22338,8 @@
       "noteError": "无法保存该记录，请重试。",
       "noteVersion": "记录 v{version}",
       "noteFiledAndCleared": "记录已归档——该会话不再需要记录",
-      "noteLearnerMismatch": "此记录是为另一位学习者撰写的，与该会话不符。未保存任何内容。"
+      "noteLearnerMismatch": "此记录是为另一位学习者撰写的，与该会话不符。未保存任何内容。",
+      "notesLoadError": "无法加载早前的记录。您现在写的内容仍会保存。"
     },
     "settings": {
       "billingBody": "学区资助的客户由学区结算。对于您的 {count} 名私人（家长邀请）客户，请在此管理开票。",

@@ -65,7 +65,8 @@
       "downloadToast": "Preparando o seu download…",
       "errorToast": "Algo deu errado",
       "saveFailedToast": "Não foi possível salvar as configurações",
-      "invalidCodeToast": "Código inválido — tente novamente"
+      "invalidCodeToast": "Código inválido — tente novamente",
+      "empty": "Ainda não há nada aqui"
     },
     "billing": {
       "paymentFailedBody": "Tentaremos novamente em 3 dias. Atualize seu cartão para manter a aprendizagem de {learner} sem interrupções.",
@@ -12941,7 +12942,12 @@
         "caregiver": "{inviter} quer que você ajude a incentivar {learner}. Você verá o progresso dele(a) e enviará incentivo — faturamento e privacidade permanecem com {inviter}.",
         "parent": "{inviter} configurou {learner} na AIVO na escola e convidou você a participar como responsável — para que você acompanhe o aprendizado e molde o plano dele(a) em casa.",
         "teacher": "{inviter} gostaria que você entrasse na equipe de apoio de {learner} para alinhar o trabalho em sala de aula com o aprendizado na AIVO e acompanhar as metas de IEP juntos.",
-        "therapist": "{inviter} convidou você para apoiar as metas de fala de {learner}. Você poderá contribuir com metas de terapia que alimentam o IEP dele(a)."
+        "therapist": "{inviter} convidou você para apoiar as metas de fala de {learner}. Você poderá contribuir com metas de terapia que alimentam o IEP dele(a).",
+        "learner": "{inviter} convidou-o a juntar-se à aprendizagem de {learner} na AIVO.",
+        "school_admin": "{inviter} convidou-o a administrar a conta escolar de {learner} na AIVO.",
+        "district_admin": "{inviter} convidou-o a administrar a conta do distrito de {learner} na AIVO.",
+        "sped_lead": "{inviter} convidou-o a liderar o apoio de educação especial de {learner} na AIVO.",
+        "platform_admin": "{inviter} convidou-o para uma função de administração da plataforma AIVO na organização de {learner}."
       },
       "dashboardCta": "Ir para o meu painel",
       "decline": "Recusar convite",
@@ -19200,7 +19206,11 @@
       "learner": "Aluno",
       "parent": "Responsável",
       "teacher": "Professor",
-      "therapist": "Terapeuta"
+      "therapist": "Terapeuta",
+      "platform_admin": "Administrador da plataforma",
+      "district_admin": "Administrador do distrito",
+      "school_admin": "Administrador da escola",
+      "sped_lead": "Responsável pela educação especial"
     },
     "roleSwitcher": {
       "title": "Trocar de função"
@@ -19498,6 +19508,9 @@
         "report": "esse relatório",
         "invitation": "esse convite"
       }
+    },
+    "errors": {
+      "generic": "Algo deu errado. Tente novamente."
     }
   },
   "homeworkHelper": {
@@ -19744,7 +19757,8 @@
       "title": "Bloco de rascunho",
       "hint": "desenhe com o mouse, o dedo ou uma caneta",
       "note": "Fica salvo neste aparelho · nunca vale nota",
-      "done": "Pronto — voltar à minha questão"
+      "done": "Pronto — voltar à minha questão",
+      "clear": "Começar de novo"
     },
     "presym": {
       "caregiverNote": "🤝 Guiado pelo cuidador: você lê a questão em voz alta; seu aprendiz responde com os botões grandes de figuras.",
@@ -22141,7 +22155,13 @@
       "heroBody": "Um rastro transparente da última adaptação — os sinais, a regra e a ação. Feito para educadores céticos e para conformidade com a transparência de IA.",
       "heroTitle": "Por que o Cérebro Virtual escolheu isto?",
       "humanReviewable": "Revisável por humanos",
-      "override": "Substituir e ensinar"
+      "override": "Substituir e ensinar",
+      "toast": {
+        "flagged": "Assinalado para revisão.",
+        "overridden": "A sua decisão substituiu esta.",
+        "exported": "Registo exportado.",
+        "exportFailed": "Não foi possível exportar o registo. Tente novamente."
+      }
     }
   },
   "therapist": {
@@ -22318,7 +22338,8 @@
       "noteError": "Não foi possível salvar essa nota. Tente novamente.",
       "noteVersion": "Nota v{version}",
       "noteFiledAndCleared": "Nota registada — esta sessão já não precisa de uma",
-      "noteLearnerMismatch": "Esta nota foi escrita para um aluno diferente daquele a que a sessão pertence. Nada foi guardado."
+      "noteLearnerMismatch": "Esta nota foi escrita para um aluno diferente daquele a que a sessão pertence. Nada foi guardado.",
+      "notesLoadError": "Não foi possível carregar as notas anteriores. O que escrever agora será guardado na mesma."
     },
     "settings": {
       "billingBody": "Clientes financiados pelo distrito são faturados ao distrito. Para seus {count} clientes particulares (convidados pelo responsável), gerencie o faturamento aqui.",

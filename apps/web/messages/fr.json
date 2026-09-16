@@ -65,7 +65,8 @@
       "downloadToast": "Préparation de votre téléchargement…",
       "errorToast": "Une erreur est survenue",
       "saveFailedToast": "Impossible d’enregistrer les paramètres",
-      "invalidCodeToast": "Code invalide — veuillez réessayer"
+      "invalidCodeToast": "Code invalide — veuillez réessayer",
+      "empty": "Rien ici pour l’instant"
     },
     "billing": {
       "paymentFailedBody": "Nous réessaierons dans 3 jours. Mettez à jour votre carte pour que l'apprentissage de {learner} ne soit pas interrompu.",
@@ -12941,7 +12942,12 @@
         "caregiver": "{inviter} souhaite que vous aidiez à encourager {learner}. Vous verrez sa progression et pourrez lui envoyer des encouragements — la facturation et la confidentialité restent gérées par {inviter}.",
         "parent": "{inviter} a configuré {learner} dans AIVO à l'école et vous a invité à le rejoindre en tant que parent — afin que vous puissiez suivre son apprentissage et façonner son plan à la maison.",
         "teacher": "{inviter} aimerait que vous rejoigniez l'équipe d'accompagnement de {learner} afin d'aligner le travail en classe sur son apprentissage AIVO et de suivre ensemble les objectifs d'IEP.",
-        "therapist": "{inviter} vous a invité à soutenir les objectifs d'orthophonie de {learner}. Vous pourrez contribuer à des objectifs thérapeutiques intégrés à son IEP."
+        "therapist": "{inviter} vous a invité à soutenir les objectifs d'orthophonie de {learner}. Vous pourrez contribuer à des objectifs thérapeutiques intégrés à son IEP.",
+        "learner": "{inviter} vous a invité à rejoindre l’apprentissage de {learner} sur AIVO.",
+        "school_admin": "{inviter} vous a invité à administrer le compte scolaire de {learner} sur AIVO.",
+        "district_admin": "{inviter} vous a invité à administrer le compte du district de {learner} sur AIVO.",
+        "sped_lead": "{inviter} vous a invité à piloter le soutien en éducation spécialisée de {learner} sur AIVO.",
+        "platform_admin": "{inviter} vous a invité à un rôle d’administration de la plateforme AIVO pour l’organisation de {learner}."
       },
       "dashboardCta": "Accéder à mon tableau de bord",
       "decline": "Refuser l'invitation",
@@ -19200,7 +19206,11 @@
       "learner": "Apprenant",
       "parent": "Parent",
       "teacher": "Enseignant",
-      "therapist": "Thérapeute"
+      "therapist": "Thérapeute",
+      "platform_admin": "Administrateur de la plateforme",
+      "district_admin": "Administrateur du district",
+      "school_admin": "Administrateur de l’établissement",
+      "sped_lead": "Responsable de l’éducation spécialisée"
     },
     "roleSwitcher": {
       "title": "Changer de rôle"
@@ -19498,6 +19508,9 @@
         "report": "ce rapport",
         "invitation": "cette invitation"
       }
+    },
+    "errors": {
+      "generic": "Une erreur s’est produite. Veuillez réessayer."
     }
   },
   "homeworkHelper": {
@@ -19744,7 +19757,8 @@
       "title": "Bloc-notes",
       "hint": "dessine avec la souris, le doigt ou un stylet",
       "note": "Enregistré sur cet appareil · jamais noté",
-      "done": "Terminé — retour à ma question"
+      "done": "Terminé — retour à ma question",
+      "clear": "Recommencer"
     },
     "presym": {
       "caregiverNote": "🤝 Guidé par l’aidant : vous lisez la question à voix haute ; votre apprenant répond avec les grands boutons illustrés.",
@@ -22141,7 +22155,13 @@
       "heroBody": "Une trace transparente de la dernière adaptation — les signaux, la règle et l'action. Conçue pour les éducateurs sceptiques et la conformité en matière de transparence de l'IA.",
       "heroTitle": "Pourquoi le Cerveau Virtuel a-t-il fait ce choix ?",
       "humanReviewable": "Vérifiable par un humain",
-      "override": "Remplacer et enseigner"
+      "override": "Remplacer et enseigner",
+      "toast": {
+        "flagged": "Signalé pour examen.",
+        "overridden": "Votre décision a remplacé celle-ci.",
+        "exported": "Historique exporté.",
+        "exportFailed": "Impossible d’exporter l’historique. Veuillez réessayer."
+      }
     }
   },
   "therapist": {
@@ -22318,7 +22338,8 @@
       "noteError": "Nous n’avons pas pu enregistrer cette note. Veuillez réessayer.",
       "noteVersion": "Note v{version}",
       "noteFiledAndCleared": "Note déposée — cette séance n’en attend plus",
-      "noteLearnerMismatch": "Cette note a été écrite pour un autre apprenant que celui de la séance. Rien n’a été enregistré."
+      "noteLearnerMismatch": "Cette note a été écrite pour un autre apprenant que celui de la séance. Rien n’a été enregistré.",
+      "notesLoadError": "Impossible de charger les notes précédentes. Ce que vous écrivez maintenant sera tout de même enregistré."
     },
     "settings": {
       "billingBody": "Les clients financés par la circonscription sont facturés à celle-ci. Pour vos {count} clients privés (invités par un parent), gérez la facturation ici.",
