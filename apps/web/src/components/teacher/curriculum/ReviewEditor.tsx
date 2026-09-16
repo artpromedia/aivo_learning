@@ -140,7 +140,6 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
   if (detail.status === "error" || !detail.data) {
     return (
       <ErrorState
-        body={detail.error?.message}
         onRetry={detail.reload}
         refText={detail.error?.ref ? tc("states.errorRef", { ref: detail.error.ref }) : undefined}
       />

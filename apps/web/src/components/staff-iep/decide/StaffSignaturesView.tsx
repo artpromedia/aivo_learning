@@ -81,11 +81,12 @@ function SignatureLines({
 }) {
   const t = useTranslations("staffIep.author.signatures");
   const errorText = useErrorText();
+  const tErrors = useTranslations("errors");
   const [status, setStatus] = React.useState<SignatureStatusWire | null>(null);
   const [signatures, setSignatures] = React.useState<SignatureRowWire[] | null>(null);
   const [loadState, setLoadState] = React.useState<"loading" | "ready" | "error">("loading");
   const [loadMessage, setLoadMessage] = React.useState<string | null>(null);
-  const [signError, setSignError] = React.useState<{ code: string; message: string } | null>(null);
+  const [signError, setSignError] = React.useState<{ code: string; message: string; ref?: string } | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [typedName, setTypedName] = React.useState("");
   const [reloadTick, setReloadTick] = React.useState(0);
@@ -148,7 +149,11 @@ function SignatureLines({
       setReloadTick((n) => n + 1);
       return;
     }
-    setSignError({ code: result.error?.code ?? "error", message: errorText(result.error, t("signFailed")) });
+    setSignError({
+      code: result.error?.code ?? "error",
+      message: errorText(result.error, t("signFailed")),
+      ref: result.error?.ref,
+    });
     if (result.error?.code === "version_hash_mismatch") {
       // The content changed under us — re-read so the rendered hash is current.
       setReloadTick((n) => n + 1);
@@ -167,8 +172,16 @@ function SignatureLines({
 
       {signError && (
         <div role="alert" className="rounded-[12px] border border-[#F6C6C2] bg-[#FEF5F4] px-4 py-3">
+          {/* Reviewed copy for the structured code. The bare code used to be
+              printed underneath it — untranslated system vocabulary in a
+              signature banner. The support reference replaces it when the
+              service gave one: that is what support can act on. */}
           <p className="text-[12.5px] font-bold text-[#B91C1C]">{signError.message}</p>
-          <p className="mt-0.5 font-mono text-[11px] text-[#7F1D1D]">{signError.code}</p>
+          {signError.ref ? (
+            <p className="mt-0.5 font-mono text-[11px] text-[#7F1D1D]">
+              {tErrors("supportRef", { ref: signError.ref })}
+            </p>
+          ) : null}
           {signError.code === "version_hash_mismatch" && (
             <p className="mt-1 text-[12px] text-[#7F1D1D]">{t("hashMismatchHint")}</p>
           )}

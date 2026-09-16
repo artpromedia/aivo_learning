@@ -129,7 +129,7 @@ export function StudentTransition({ learnerId }: { learnerId: string }) {
     if (isCanonicalNotEnabled(r.error)) return <NotEnabledState />;
     return (
       <div className="mx-auto max-w-lg p-5">
-        <ErrorState title="Could not load your transition plan" body={r.error?.message} onRetry={r.reload} />
+        <ErrorState title="Could not load your transition plan" onRetry={r.reload} />
       </div>
     );
   }

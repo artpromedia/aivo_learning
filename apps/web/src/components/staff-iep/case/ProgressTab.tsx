@@ -30,7 +30,7 @@ export function ProgressTab({ record, onRetry }: { record: CaseRecord; onRetry: 
     );
   }
   if (!record.renderedVersion.ok) {
-    return <ErrorState title={t("versionLoadFailed")} body={record.renderedVersion.error.message} onRetry={onRetry} />;
+    return <ErrorState title={t("versionLoadFailed")} onRetry={onRetry} />;
   }
 
   const goals = record.renderedVersion.data.goals;

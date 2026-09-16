@@ -74,7 +74,7 @@ export function CompliancePackAdmin() {
     if (isCanonicalNotEnabled(r.error)) return <NotEnabledState />;
     return (
       <div className="mx-auto max-w-lg p-5">
-        <ErrorState title="Could not load compliance packs" body={r.error?.message} onRetry={r.reload} />
+        <ErrorState title="Could not load compliance packs" onRetry={r.reload} />
       </div>
     );
   }
@@ -135,7 +135,7 @@ function PackDetail({ id, onChanged }: { id: string; onChanged: () => void }) {
   if (r.status === "error" || !r.data) {
     return (
       <div className="max-w-md">
-        <ErrorState title="Could not load pack detail" body={r.error?.message} onRetry={r.reload} />
+        <ErrorState title="Could not load pack detail" onRetry={r.reload} />
       </div>
     );
   }

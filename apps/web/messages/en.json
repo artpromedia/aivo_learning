@@ -24850,6 +24850,10 @@
     "badResponse": "We got an unexpected reply. Please try again.",
     "subscriptionRequired": "This is part of a different plan.",
     "stepUpRequired": "Please confirm it’s you to continue.",
-    "supportRef": "Support reference: {ref}"
+    "supportRef": "Support reference: {ref}",
+    "alreadyDecided": "This has already been decided. Reload to see the recorded decision.",
+    "detailsLabel": "Details from the file check",
+    "versionChanged": "This plan changed after it was shown to you. Nothing was signed — review the new version, then sign.",
+    "capabilityRequired": "Your account doesn't hold the permission this action needs. Ask your school administrator to grant it."
   }
 }

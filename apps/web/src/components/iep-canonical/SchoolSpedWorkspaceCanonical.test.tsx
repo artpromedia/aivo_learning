@@ -380,7 +380,11 @@ describe("SchoolSpedWorkspaceCanonical — first case-manager assignment (Surfac
       (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click();
       for (let i = 0; i < 10; i++) await Promise.resolve();
     });
-    expect(dialog.querySelector('[role="alert"]')?.textContent).toMatch(/needs a capability your account doesn't hold/);
+    // The capability refusal is explained in reviewed copy with a real next
+    // action, not quoted from the service.
+    expect(dialog.querySelector('[role="alert"]')?.textContent).toMatch(
+      /doesn.t hold the permission this action needs/,
+    );
     expect(container!.textContent).not.toContain("Case manager assigned.");
   });
 });

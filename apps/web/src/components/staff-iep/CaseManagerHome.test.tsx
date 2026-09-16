@@ -162,7 +162,7 @@ describe("CaseManagerHome — truthful error states (§3.4: banners only from re
     await render(<CaseManagerHome />);
 
     const banner = container!.querySelector('[role="alert"]');
-    expect(banner?.textContent).toContain("actions feed down");
+    expect(banner?.textContent).toContain('We couldn’t reach Aivo. Please try again in a moment.');
     // Subtitle admits the count is unavailable instead of claiming zero.
     expect(text()).toContain("open-action count unavailable");
     // Action-derived KPI tiles are unavailable, not zero.

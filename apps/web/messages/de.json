@@ -24852,6 +24852,10 @@
     "badResponse": "Wir haben eine unerwartete Antwort erhalten. Bitte versuchen Sie es erneut.",
     "subscriptionRequired": "Das gehört zu einem anderen Tarif.",
     "stepUpRequired": "Bitte bestätigen Sie Ihre Identität, um fortzufahren.",
-    "supportRef": "Support-Referenz: {ref}"
+    "supportRef": "Support-Referenz: {ref}",
+    "alreadyDecided": "Darüber wurde bereits entschieden. Neu laden, um die erfasste Entscheidung zu sehen.",
+    "detailsLabel": "Details der Dateiprüfung",
+    "versionChanged": "Dieser Plan hat sich geändert, nachdem er Ihnen angezeigt wurde. Es wurde nichts unterschrieben — prüfen Sie die neue Fassung und unterschreiben Sie dann.",
+    "capabilityRequired": "Ihrem Konto fehlt die für diese Aktion nötige Berechtigung. Bitten Sie Ihre Schulverwaltung darum."
   }
 }

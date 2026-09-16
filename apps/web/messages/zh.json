@@ -24852,6 +24852,10 @@
     "badResponse": "我们收到了意外的响应，请重试。",
     "subscriptionRequired": "此功能属于其他套餐。",
     "stepUpRequired": "请确认身份后继续。",
-    "supportRef": "支持参考编号：{ref}"
+    "supportRef": "支持参考编号：{ref}",
+    "alreadyDecided": "此项已做出决定。请重新加载以查看已记录的决定。",
+    "detailsLabel": "文件检查详情",
+    "versionChanged": "此计划在向您展示后发生了变更。尚未签署任何内容——请查看新版本后再签署。",
+    "capabilityRequired": "您的账户没有执行此操作所需的权限。请向学校管理员申请。"
   }
 }

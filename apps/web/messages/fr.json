@@ -24852,6 +24852,10 @@
     "badResponse": "Nous avons reçu une réponse inattendue. Veuillez réessayer.",
     "subscriptionRequired": "Cet élément fait partie d’une autre formule.",
     "stepUpRequired": "Veuillez confirmer votre identité pour continuer.",
-    "supportRef": "Référence d’assistance : {ref}"
+    "supportRef": "Référence d’assistance : {ref}",
+    "alreadyDecided": "La décision a déjà été prise. Rechargez pour voir la décision enregistrée.",
+    "detailsLabel": "Détails du contrôle du fichier",
+    "versionChanged": "Ce plan a changé après vous avoir été présenté. Rien n'a été signé — examinez la nouvelle version, puis signez.",
+    "capabilityRequired": "Votre compte ne dispose pas de l'autorisation requise pour cette action. Demandez-la à l'administration de votre établissement."
   }
 }

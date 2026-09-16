@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { defaultLocale, isValidLocale, LOCALE_COOKIE, dirForLocale, type Locale } from "./config";
 import { EffectiveLanguageResolver } from "@aivo/i18n-contract/resolver";
 import { normalizeToSupported, readinessByLocale } from "@aivo/i18n-contract";
+import { countFallbacks, recordCatalogFallback } from "./fallbackTelemetry";
 
 // Re-export the locale API that server code and tests import from this module.
 export { locales, defaultLocale, LOCALE_COOKIE } from "./config";
@@ -117,18 +118,42 @@ export function deepMerge(base: Messages, over: Messages): Messages {
   return out;
 }
 
-/** Load a locale's messages, deep-merged over English so a partial translation
- *  gracefully falls back to the source string instead of throwing. */
+/**
+ * Load a locale's messages, deep-merged over English so a partial translation
+ * gracefully falls back to the source string instead of throwing.
+ *
+ * The fallback stays — blanking a page over a missing key would be the worse
+ * failure — but it is no longer SILENT. Both shapes are recorded: a catalog
+ * that could not be imported at all (every screen renders English), and a
+ * catalog that loaded with some keys still resolving through English. English
+ * substitution is an observable defect on a journey certified in another
+ * supported locale, never evidence that the journey is translated.
+ */
 export async function loadMessages(locale: Locale): Promise<Messages> {
   const en = (await import("../../messages/en.json")).default as Messages;
   if (locale === defaultLocale) return en;
+  let translated: Messages;
   try {
-    const translated = (await import(`../../messages/${locale}.json`)).default as Messages;
-    return deepMerge(en, translated);
+    translated = (await import(`../../messages/${locale}.json`)).default as Messages;
   } catch {
-    // No catalog yet for this locale -> English fallback (every key still resolves).
+    // No catalog for this locale: every key still resolves, in English. For a
+    // SUPPORTED locale this is always unexpected, so it is reported as its own
+    // event rather than blending into the per-key count.
+    recordCatalogFallback({
+      kind: "catalog-missing",
+      locale,
+      fallbackKeys: 0,
+      totalKeys: 0,
+      sampleKeys: [],
+    });
     return en;
   }
+  const merged = deepMerge(en, translated);
+  const counted = countFallbacks(en, merged);
+  if (counted.fallbackKeys > 0) {
+    recordCatalogFallback({ kind: "keys-missing", locale, ...counted });
+  }
+  return merged;
 }
 
 export default getRequestConfig(async () => {

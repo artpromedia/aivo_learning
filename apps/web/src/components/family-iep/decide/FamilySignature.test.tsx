@@ -191,7 +191,7 @@ describe("FamilySignature", () => {
     expect(push).toHaveBeenCalledWith(`/family/${L1}/signature/done`);
   });
 
-  it("renders a 409 version_hash_mismatch verbatim, never 'signed', and re-reads the status", async () => {
+  it("explains a 409 version_hash_mismatch, never 'signed', and re-reads the status", async () => {
     createVersionSignature.mockResolvedValue({
       status: "error",
       error: {
@@ -208,9 +208,11 @@ describe("FamilySignature", () => {
     });
 
     const text = container.textContent ?? "";
-    // The server's words, verbatim, with the code.
-    expect(text).toContain("The version's content has changed since it was presented for signature.");
-    expect(text).toContain("version_hash_mismatch");
+    // Reviewed copy for the code, in the reader's language. The point of this
+    // message is safety — the family must RE-READ, not simply "try again" —
+    // so it says that, rather than quoting the service's sentence at them.
+    expect(text).toContain("This plan changed after it was shown to you.");
+    expect(text).not.toContain("version_hash_mismatch");
     // Never shown as signed, never navigated, nothing handed off.
     expect(text).not.toContain("Signed and recorded");
     expect(push).not.toHaveBeenCalled();

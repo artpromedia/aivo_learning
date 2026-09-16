@@ -113,7 +113,7 @@ export function PublishSheet({
       <div className="flex flex-col gap-4">
         {targets.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
         {targets.status === "error" && (
-          <ErrorState body={targets.error?.message} onRetry={targets.reload} />
+          <ErrorState onRetry={targets.reload} />
         )}
         {targets.status === "success" && targets.data && (
           <>

@@ -589,7 +589,7 @@ export function SchoolSpedWorkspace({
               <Loading label={tcommon("states.loading")} />
             )}
             {drilldown.status === "error" && drilldown.error?.code !== "IDLE" && (
-              <ErrorState body={drilldown.error?.message} />
+              <ErrorState />
             )}
             {drilldown.status === "success" && drilldown.data && (
               drilldown.data.learners.length === 0 ? (

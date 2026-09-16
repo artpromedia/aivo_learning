@@ -156,8 +156,8 @@ describe("StaffSignaturesView", () => {
     );
     const text = container.textContent ?? "";
     // …and the server's refusal renders verbatim, code included.
-    expect(text).toContain("The version's content has changed since it was presented for signature.");
-    expect(text).toContain("version_hash_mismatch");
+    expect(text).toContain("This plan changed after it was shown to you.");
+    expect(text).not.toContain("version_hash_mismatch");
     // The line is still pending — never optimistically signed.
     expect(text).toContain("Pending");
     expect(text).not.toContain("Signed 20");

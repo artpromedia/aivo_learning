@@ -122,7 +122,7 @@ export function SchoolSpedWorkspaceCanonical({ schoolId, initialTab = "overview"
     if (isCanonicalNotEnabled(queuesR.error)) return <NotEnabledState />;
     return (
       <div className="mx-auto max-w-lg p-5">
-        <ErrorState title={t("loadErrorTitle")} body={queuesR.error?.message} onRetry={queuesR.reload} />
+        <ErrorState title={t("loadErrorTitle")} onRetry={queuesR.reload} />
       </div>
     );
   }
@@ -239,7 +239,7 @@ function CaseloadSection({
 
       {caseloadR.status === "loading" && <TileSkeleton count={2} />}
       {caseloadR.status === "error" && !isCanonicalNotEnabled(caseloadR.error) && (
-        <ErrorState title={t("caseloadErrorTitle")} body={caseloadR.error?.message} onRetry={caseloadR.reload} />
+        <ErrorState title={t("caseloadErrorTitle")} onRetry={caseloadR.reload} />
       )}
       {caseloadR.status === "success" && (
         rows.length === 0 ? (

@@ -24852,6 +24852,10 @@
     "badResponse": "Recebemos uma resposta inesperada. Tente novamente.",
     "subscriptionRequired": "Isto faz parte de outro plano.",
     "stepUpRequired": "Confirme a sua identidade para continuar.",
-    "supportRef": "Referência de apoio: {ref}"
+    "supportRef": "Referência de apoio: {ref}",
+    "alreadyDecided": "Isto já foi decidido. Recarregue para ver a decisão registada.",
+    "detailsLabel": "Detalhes da verificação do ficheiro",
+    "versionChanged": "Este plano mudou depois de lhe ser mostrado. Nada foi assinado — reveja a nova versão e depois assine.",
+    "capabilityRequired": "A sua conta não tem a permissão necessária para esta ação. Peça-a à administração da escola."
   }
 }

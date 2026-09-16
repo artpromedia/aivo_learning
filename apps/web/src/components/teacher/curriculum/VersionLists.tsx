@@ -74,7 +74,7 @@ export function MineTab({
 
   if (versions.status === "loading") return <Loading label={tc("states.loading")} />;
   if (versions.status === "error") {
-    return <ErrorState body={versions.error?.message} onRetry={versions.reload} />;
+    return <ErrorState onRetry={versions.reload} />;
   }
   const rows = versions.data ?? [];
   if (rows.length === 0) {
@@ -108,7 +108,7 @@ export function NeedsReviewTab({ onOpen }: { onOpen: (versionId: string) => void
 
   if (versions.status === "loading") return <Loading label={tc("states.loading")} />;
   if (versions.status === "error") {
-    return <ErrorState body={versions.error?.message} onRetry={versions.reload} />;
+    return <ErrorState onRetry={versions.reload} />;
   }
   const rows = versions.data ?? [];
   if (rows.length === 0) {

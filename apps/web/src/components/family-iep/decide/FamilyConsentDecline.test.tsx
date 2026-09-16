@@ -132,7 +132,7 @@ describe("FamilyConsentDecline", () => {
     expect(text).toContain(EXACT_TEXT);
   });
 
-  it("renders a server refusal verbatim and stays undecided", async () => {
+  it("explains a server refusal in the reader's language and stays undecided", async () => {
     decideConsent.mockResolvedValue({
       status: "error",
       error: { code: "already_decided", message: "Consent already declined.", ref: "AIVO-IEP-CANONICAL-409" },
@@ -142,8 +142,11 @@ describe("FamilyConsentDecline", () => {
       declineButton()!.click();
     });
     const text = container.textContent ?? "";
-    expect(text).toContain("Consent already declined.");
-    expect(text).toContain("already_decided");
+    // The refusal is explained, not quoted: `already_decided` is a domain code
+    // with reviewed copy, and the service's own sentence never reaches the
+    // family as product text.
+    expect(text).toContain("This has already been decided.");
+    expect(text).not.toContain("Consent already declined.");
     expect(text).not.toContain("Declined and recorded");
   });
 

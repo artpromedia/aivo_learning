@@ -122,7 +122,6 @@ export function DistrictSpedCommandCenter({ districtId }: { districtId: string }
       <div className="mx-auto max-w-lg p-5">
         <ErrorState
           title="Could not load the district SPED summary"
-          body={summaryR.error?.message}
           onRetry={summaryR.reload}
         />
       </div>
@@ -237,7 +236,7 @@ function RecommendationPipelineSection({
             className="px-6 py-7"
           />
         ) : (
-          <ErrorState title="Could not load the recommendation pipeline" body={pipelineR.error?.message} onRetry={pipelineR.reload} />
+          <ErrorState title="Could not load the recommendation pipeline" onRetry={pipelineR.reload} />
         )
       )}
 

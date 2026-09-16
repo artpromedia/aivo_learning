@@ -14,6 +14,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
+import type { ResultError } from "@/lib/errors/presentation";
 import { useResult } from "@/lib/api/useResult";
 import { getCurriculumCoverage } from "@/lib/api/curriculum-admin";
 import {
@@ -28,6 +29,7 @@ import { useToast } from "@/components/primitives/Toast";
 export function CalendarImportCard() {
   const t = useTranslations("admin.readiness.import");
   const errorText = useErrorText();
+  const tErrors = useTranslations("errors");
   const { toast } = useToast();
   const coverage = useResult(() => getCurriculumCoverage(), []);
 
@@ -37,7 +39,9 @@ export function CalendarImportCard() {
   const [name, setName] = React.useState<string>("");
   const [academicYear, setAcademicYear] = React.useState<string>("");
   const [preview, setPreview] = React.useState<CalendarImportPreview | null>(null);
-  const [previewError, setPreviewError] = React.useState<string | null>(null);
+  // The FAILURE, so the card can present a localized explanation AND keep the
+  // service's row-level validation detail for the admin who uploaded the file.
+  const [previewFailure, setPreviewFailure] = React.useState<ResultError | null>(null);
   const [busy, setBusy] = React.useState<"preview" | "publish" | null>(null);
 
   const districts =
@@ -50,14 +54,14 @@ export function CalendarImportCard() {
     setFileName(file.name);
     setContent(await file.text());
     setPreview(null);
-    setPreviewError(null);
+    setPreviewFailure(null);
   };
 
   const runPreview = async () => {
     if (!content || !effectiveDistrict) return;
     setBusy("preview");
     setPreview(null);
-    setPreviewError(null);
+    setPreviewFailure(null);
     const r = await previewCalendarImport({
       scopeType: "DISTRICT",
       scopeId: effectiveDistrict,
@@ -69,7 +73,7 @@ export function CalendarImportCard() {
     if (r.status === "success" && r.data) {
       setPreview(r.data);
     } else {
-      setPreviewError(errorText(r.error, t("previewFailedToast")));
+      setPreviewFailure(r.error ?? null);
     }
   };
 
@@ -113,7 +117,7 @@ export function CalendarImportCard() {
                   // The preview is scoped to ONE district; switching the
                   // target invalidates it — publish must re-preview.
                   setPreview(null);
-                  setPreviewError(null);
+                  setPreviewFailure(null);
                 }}
                 className="min-h-[40px] rounded-lg border border-default bg-card px-3 text-[13px] font-semibold text-ink"
               >
@@ -180,10 +184,29 @@ export function CalendarImportCard() {
             </Button>
           </div>
 
-          {previewError ? (
-            <p role="alert" className="text-[13px] font-bold text-red-700">
-              {previewError}
-            </p>
+          {previewFailure ? (
+            <div role="alert" className="flex flex-col gap-1">
+              <p className="text-[13px] font-bold text-red-700">
+                {errorText(previewFailure, t("previewFailedToast"))}
+              </p>
+              {/* The service's row-level validation text is about THIS admin's
+                  own uploaded file, so it is genuinely theirs to read and is
+                  kept — as labelled detail under the localized explanation,
+                  never as the explanation itself. */}
+              {previewFailure.message ? (
+                <details className="text-[12px] text-slate-500">
+                  <summary className="cursor-pointer font-extrabold uppercase tracking-[0.05em]">
+                    {tErrors("detailsLabel")}
+                  </summary>
+                  <p className="mt-1 font-mono" data-import-detail>
+                    {previewFailure.message}
+                  </p>
+                  {previewFailure.ref ? (
+                    <p className="mt-1">{tErrors("supportRef", { ref: previewFailure.ref })}</p>
+                  ) : null}
+                </details>
+              ) : null}
+            </div>
           ) : null}
 
           {preview ? (

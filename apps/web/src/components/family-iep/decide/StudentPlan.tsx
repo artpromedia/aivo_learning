@@ -144,7 +144,7 @@ export function StudentPlan({ learnerId }: { learnerId: string }) {
     if (isCanonicalNotEnabled(r.error)) return <NotEnabledState />;
     return (
       <div className="mx-auto max-w-lg p-5">
-        <ErrorState title={t("loadFailed")} body={r.error?.message} onRetry={r.reload} />
+        <ErrorState title={t("loadFailed")} onRetry={r.reload} />
       </div>
     );
   }

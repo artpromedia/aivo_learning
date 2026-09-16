@@ -76,7 +76,7 @@ export function TeacherLearnerImplementation({ learnerId }: { learnerId: string 
     }
     return (
       <div className="mx-auto max-w-lg p-5">
-        <ErrorState title={t("loadErrorTitle")} body={r.error?.message} onRetry={r.reload} />
+        <ErrorState title={t("loadErrorTitle")} onRetry={r.reload} />
       </div>
     );
   }

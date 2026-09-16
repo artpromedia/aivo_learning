@@ -213,7 +213,7 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
           </p>
         )}
         {consentsResult.status === "error" && !isCanonicalNotEnabled(consentsResult.error) && (
-          <ErrorState title={t("docsConsentErrorTitle")} body={consentsResult.error?.message} onRetry={consentsResult.reload} />
+          <ErrorState title={t("docsConsentErrorTitle")} onRetry={consentsResult.reload} />
         )}
         {consentsResult.status === "success" &&
           ((consentsResult.data ?? []).length === 0 ? (
