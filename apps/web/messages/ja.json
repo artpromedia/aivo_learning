@@ -65,7 +65,8 @@
       "downloadToast": "ダウンロードを準備中…",
       "errorToast": "問題が発生しました",
       "saveFailedToast": "設定を保存できませんでした",
-      "invalidCodeToast": "無効なコードです——もう一度お試しください"
+      "invalidCodeToast": "無効なコードです——もう一度お試しください",
+      "empty": "まだ何もありません"
     },
     "billing": {
       "paymentFailedBody": "3日後に再試行します。{learner}さんの学習を途切れさせないよう、カード情報を更新してください。",
@@ -12941,7 +12942,12 @@
         "caregiver": "{inviter}は、あなたに{learner}を応援してほしいと考えています。進捗を確認し、励ましを送れます — 請求とプライバシーは{inviter}が管理します。",
         "parent": "{inviter}は学校でAIVOに{learner}を登録し、保護者として参加するようあなたを招待しました — お子さまの学習をフォローし、家庭での計画を形作れます。",
         "teacher": "{inviter}は、あなたに{learner}のケアチームへの参加を希望しています。授業をAIVOの学習と整合させ、IEP目標を一緒に追跡できます。",
-        "therapist": "{inviter}は、{learner}のスピーチ目標を支援するためにあなたを招待しました。IEPに反映されるセラピー目標に貢献できます。"
+        "therapist": "{inviter}は、{learner}のスピーチ目標を支援するためにあなたを招待しました。IEPに反映されるセラピー目標に貢献できます。",
+        "learner": "{inviter} さんがあなたを AIVO の {learner} さんの学習に招待しました。",
+        "school_admin": "{inviter} さんがあなたを AIVO の {learner} さんの学校アカウント管理に招待しました。",
+        "district_admin": "{inviter} さんがあなたを AIVO の {learner} さんの学区アカウント管理に招待しました。",
+        "sped_lead": "{inviter} さんがあなたを AIVO の {learner} さんの特別支援教育の担当に招待しました。",
+        "platform_admin": "{inviter} さんがあなたを {learner} さんの組織の AIVO プラットフォーム管理者に招待しました。"
       },
       "dashboardCta": "マイダッシュボードへ",
       "decline": "招待を辞退",
@@ -19200,7 +19206,11 @@
       "learner": "学習者",
       "parent": "保護者",
       "teacher": "教師",
-      "therapist": "セラピスト"
+      "therapist": "セラピスト",
+      "platform_admin": "プラットフォーム管理者",
+      "district_admin": "学区管理者",
+      "school_admin": "学校管理者",
+      "sped_lead": "特別支援教育リーダー"
     },
     "roleSwitcher": {
       "title": "役割を切り替える"
@@ -19498,6 +19508,9 @@
         "report": "レポート",
         "invitation": "招待"
       }
+    },
+    "errors": {
+      "generic": "問題が発生しました。もう一度お試しください。"
     }
   },
   "homeworkHelper": {
@@ -19744,7 +19757,8 @@
       "title": "スクラッチパッド",
       "hint": "マウス・指・ペンでかけるよ",
       "note": "この端末に保存されるよ · 採点はないよ",
-      "done": "できた — 問題にもどる"
+      "done": "できた — 問題にもどる",
+      "clear": "最初からやり直す"
     },
     "presym": {
       "caregiverNote": "🤝 ケア提供者の方と一緒に：質問を声に出して読んであげてください。お子さまは大きな絵のボタンで答えます。",
@@ -22141,7 +22155,13 @@
       "heroBody": "直近の適応の透明なトレース — シグナル、ルール、アクションを示します。懐疑的な教育者やAI透明性コンプライアンスのために構築されています。",
       "heroTitle": "なぜバーチャル・ブレインはこれを選んだのか？",
       "humanReviewable": "人間によるレビュー可能",
-      "override": "オーバーライドして指導"
+      "override": "オーバーライドして指導",
+      "toast": {
+        "flagged": "確認のためフラグを立てました。",
+        "overridden": "この判断をあなたの決定で置き換えました。",
+        "exported": "トレースを書き出しました。",
+        "exportFailed": "トレースを書き出せませんでした。もう一度お試しください。"
+      }
     }
   },
   "therapist": {
@@ -22318,7 +22338,8 @@
       "noteError": "メモを保存できませんでした。もう一度お試しください。",
       "noteVersion": "ノート v{version}",
       "noteFiledAndCleared": "ノートを記録しました — このセッションに未記録はありません",
-      "noteLearnerMismatch": "このノートはセッションの学習者とは別の学習者向けに書かれています。何も保存されていません。"
+      "noteLearnerMismatch": "このノートはセッションの学習者とは別の学習者向けに書かれています。何も保存されていません。",
+      "notesLoadError": "以前のメモを読み込めませんでした。今入力した内容は問題なく保存されます。"
     },
     "settings": {
       "billingBody": "地区負担のクライアントは地区に請求されます。{count}人の自費（保護者が招待）クライアントについては、ここで請求を管理してください。",

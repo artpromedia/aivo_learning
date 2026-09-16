@@ -154,7 +154,7 @@ export function LessonStateScreen({
       // yet; the learner sees a warm wait — never the unsuitable passage,
       // never a grade or provenance detail (Station L missing-content).
       title = t("states.variantPreparingTitle", { tutor: name });
-      sub = t("states.variantPreparingSub");
+      sub = t("states.variantPreparingSub", { tutor: name });
       ctas = [
         { label: t("states.variantPreparingCta"), onClick: onRetry, variant: "primary", testId: "lesson-gate-retry" },
         backCta(t("states.variantPreparingCta2"), "ghost"),

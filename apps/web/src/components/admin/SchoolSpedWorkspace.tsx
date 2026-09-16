@@ -114,7 +114,9 @@ export function SchoolSpedWorkspace({
 
   if (overview.status === "loading") return <Loading label={tcommon("states.loading")} />;
   if (overview.status === "error") {
-    return <ErrorState body={overview.error?.message} />;
+    // The server's own message is diagnostic text, not product copy — the
+    // shared ErrorState already renders reviewed, localized wording.
+    return <ErrorState />;
   }
   if (!overview.data) return <EmptyState title={tcommon("states.empty")} />;
 

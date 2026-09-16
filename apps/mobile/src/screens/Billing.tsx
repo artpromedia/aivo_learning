@@ -8,7 +8,7 @@ import type {
 } from "@mobile/shared";
 import { useApp, useRouteIntent, useSessionTenantId, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
-import { useTranslations } from "@mobile/i18n";
+import { useLocale, useTranslations } from "@mobile/i18n";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { DataState } from "@mobile/components/StateKit";
 import { GradientButton, OutlineButton } from "@mobile/components/ui";
@@ -55,8 +55,25 @@ const EXTERNAL_CHECKOUT_ENABLED = isExternalCheckoutEnabled();
  *     (changePlan), plus the Stripe Billing Portal for card/cancel/invoices.
  * Tenant comes from the signed-in user.
  */
+/**
+ * The day a trial of `days` ends, formatted for the reader's locale.
+ *
+ * The catalog message is "Trial — ends {date}", so the call site owes it a
+ * DATE. It used to pass `{ days }`, which left a literal "{date}" in the
+ * checkout box: the argument the message needed was never supplied.
+ */
+function trialEndsOn(days: number, locale: string): string {
+  const end = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+  try {
+    return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(end);
+  } catch {
+    return end.toISOString().slice(0, 10);
+  }
+}
+
 export function Billing({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
+  const { locale } = useLocale();
   const t = useTranslations("mobile.pages.billing");
   const tr = useTranslations("mobile.components.recovery");
   // Billing is a tenant-scoped surface: a real tenant and user are REQUIRED.
@@ -943,7 +960,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
         <View style={s.checkoutBox}>
           {chosenDef && chosenDef.trialDays > 0 ? (
             <Text style={s.trialNote}>
-              {t("trialNote", { days: chosenDef.trialDays })}
+              {t("trialNote", { date: trialEndsOn(chosenDef.trialDays, locale) })}
             </Text>
           ) : null}
           {learnersR.status === "error" ? (

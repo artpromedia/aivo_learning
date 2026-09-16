@@ -63,7 +63,8 @@
       "downloadToast": "Preparing your download…",
       "errorToast": "Something went wrong",
       "saveFailedToast": "Could not save settings",
-      "invalidCodeToast": "Invalid code — please try again"
+      "invalidCodeToast": "Invalid code — please try again",
+      "empty": "Nothing here yet"
     },
     "validation": {
       "required": "This field is required",
@@ -6851,7 +6852,8 @@
       "title": "Scratchpad",
       "hint": "draw with mouse, finger, or stylus",
       "note": "Saves on this device · never graded",
-      "done": "Done, back to my question"
+      "done": "Done, back to my question",
+      "clear": "Start fresh"
     },
     "presym": {
       "caregiverNote": "🤝 Caregiver-guided: you read the question aloud; your learner answers with the big picture buttons.",
@@ -7815,7 +7817,8 @@
       "errorTitle": "We couldn’t load sessions",
       "noteVersion": "Note v{version}",
       "noteFiledAndCleared": "Note filed — this session no longer needs one",
-      "noteLearnerMismatch": "This note was written for a different learner than the session belongs to. Nothing was saved."
+      "noteLearnerMismatch": "This note was written for a different learner than the session belongs to. Nothing was saved.",
+      "notesLoadError": "We couldn’t load earlier notes. Anything you write now will still save."
     },
     "reports": {
       "title": "Reports",
@@ -8349,7 +8352,12 @@
         "teacher": "{inviter} would like you to join {learner}’s care team so you can align classwork with their AIVO learning and track IEP goals together.",
         "therapist": "{inviter} invited you to support {learner}’s speech goals. You’ll be able to contribute therapy goals that feed into their IEP.",
         "caregiver": "{inviter} wants you to help cheer {learner} on. You’ll see their progress and send encouragement — billing and privacy stay with {inviter}.",
-        "parent": "{inviter} set up {learner} in AIVO at school and invited you to join as their parent — so you can follow their learning and shape their plan at home."
+        "parent": "{inviter} set up {learner} in AIVO at school and invited you to join as their parent — so you can follow their learning and shape their plan at home.",
+        "learner": "{inviter} invited you to join {learner}’s learning on AIVO.",
+        "school_admin": "{inviter} invited you to administer {learner}’s school account on AIVO.",
+        "district_admin": "{inviter} invited you to administer {learner}’s district account on AIVO.",
+        "sped_lead": "{inviter} invited you to lead special education support for {learner} on AIVO.",
+        "platform_admin": "{inviter} invited you to an AIVO platform administration role for {learner}’s organization."
       },
       "actionError": "We couldn't complete that. Please try again."
     }
@@ -17040,7 +17048,11 @@
       "parent": "Parent",
       "teacher": "Teacher",
       "caregiver": "Caregiver",
-      "therapist": "Therapist"
+      "therapist": "Therapist",
+      "platform_admin": "Platform admin",
+      "district_admin": "District admin",
+      "school_admin": "School admin",
+      "sped_lead": "Special education lead"
     },
     "roleSwitcher": {
       "title": "Switch role"
@@ -20364,6 +20376,9 @@
         "report": "report",
         "invitation": "invitation"
       }
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again."
     }
   },
   "iep": {
@@ -21955,7 +21970,13 @@
       "decisionAt": "Decision · {time}",
       "flag": "Flag this decision",
       "override": "Override & teach",
-      "exportTrace": "Export trace (audit)"
+      "exportTrace": "Export trace (audit)",
+      "toast": {
+        "flagged": "Flagged for review.",
+        "overridden": "Your decision replaced this one.",
+        "exported": "Trace exported.",
+        "exportFailed": "We couldn’t export the trace. Please try again."
+      }
     },
     "toast": {
       "flagged": "Decision flagged for review",

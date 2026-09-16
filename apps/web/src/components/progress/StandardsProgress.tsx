@@ -262,7 +262,9 @@ function TraceTab({ learnerId, trace, readOnly }: { learnerId: string; trace: De
             // (RS-P1-01). The server already audits the export.
             const res = await api.exportTrace(learnerId);
             if (res.status === "success") toast(t("toast.exported"), { tone: "success" });
-            else toast(res.error?.message ?? t("toast.exported"), { tone: "error" });
+            // A failed export is reported as a failed export: never the raw
+            // backend message, and never the success copy with an error tone.
+            else toast(t("toast.exportFailed"), { tone: "error" });
           }} />
         </div>
       )}

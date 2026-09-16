@@ -2,7 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { formatMessage } from "../i18n-format.ts";
+import {
+  formatMessage,
+  tryFormatMessage,
+  messageArguments,
+  messageArgumentKinds,
+  MessageFormatError,
+} from "../i18n-format.ts";
 
 /**
  * The mobile ICU-lite formatter must handle every plural shape the shared web
@@ -102,7 +108,160 @@ test("nested braces inside a branch survive and substitute", () => {
   assert.equal(formatMessage(str, "en", { count: 2, name: "Ada" }), "Ada has 2 tasks");
 });
 
-test("missing values leave the block untouched rather than corrupting it", () => {
+/* ------------------------------------------------------------------------- *
+ * The repaired contract: an unresolvable message RAISES rather than rendering
+ * partially-substituted template syntax.
+ *
+ * The audit's five synthetic failures are the regression seeds below. The old
+ * formatter returned its own source for each of them, which is how `{name}`
+ * and `{total, number}` reached a label. A correct implementation must not
+ * reproduce those outputs — and must not paper over them with a blank string
+ * or a guessed value either.
+ * ------------------------------------------------------------------------- */
+
+test("a missing plural argument raises instead of emitting raw ICU", () => {
   const str = "{count, plural, one {# item} other {# items}}";
-  assert.equal(formatMessage(str, "en", { other: 1 }), str);
+  const outcome = tryFormatMessage(str, "en", { other: 1 });
+  assert.equal(outcome.ok, false);
+  assert.equal(outcome.ok === false && outcome.error.reason, "missing-argument");
+  assert.throws(() => formatMessage(str, "en", { other: 1 }), MessageFormatError);
+});
+
+test("audit seed: `Hello {name}` with no value never renders the placeholder", () => {
+  for (const vals of [undefined, {}, { name: null }, { name: undefined }]) {
+    const outcome = tryFormatMessage("Hello {name}", "en", vals as never);
+    assert.equal(outcome.ok, false, `${JSON.stringify(vals)} should not format`);
+    assert.equal(outcome.ok === false && outcome.error.argName, "name");
+  }
+});
+
+test("audit seed: `{total, number}` formats instead of being copied through", () => {
+  assert.equal(formatMessage("Total: {total, number}", "en", { total: 1234 }), "Total: 1,234");
+  assert.equal(formatMessage("Total: {total, number}", "de", { total: 1234 }), "Total: 1.234");
+  // …and still refuses to emit the expression when the value is absent.
+  assert.throws(() => formatMessage("Total: {total, number}", "en", {}), MessageFormatError);
+});
+
+test("audit seed: a select expression resolves, including its `other` branch", () => {
+  const str = "{role, select, parent {Parent} teacher {Teacher} other {Family member}}";
+  assert.equal(formatMessage(str, "en", { role: "parent" }), "Parent");
+  assert.equal(formatMessage(str, "en", { role: "cousin" }), "Family member");
+});
+
+test("audit seed: a nested plural resolves recursively", () => {
+  const str =
+    "{groups, plural, one {# group with {count, plural, one {# learner} other {# learners}}} " +
+    "other {# groups with {count, plural, one {# learner} other {# learners}}}}";
+  assert.equal(formatMessage(str, "en", { groups: 1, count: 2 }), "1 group with 2 learners");
+  assert.equal(formatMessage(str, "en", { groups: 3, count: 1 }), "3 groups with 1 learner");
+  for (const out of [
+    formatMessage(str, "en", { groups: 1, count: 2 }),
+    formatMessage(str, "en", { groups: 3, count: 1 }),
+  ]) {
+    assert.ok(!out.includes("plural"), `inner plural leaked: ${out}`);
+    assert.ok(!/[{}]/.test(out), `braces leaked: ${out}`);
+  }
+});
+
+test("plural offset adjusts both the branch choice and #", () => {
+  const str = "{count, plural, offset:1 =0 {nobody} one {you and # other} other {you and # others}}";
+  assert.equal(formatMessage(str, "en", { count: 2 }), "you and 1 other");
+  assert.equal(formatMessage(str, "en", { count: 4 }), "you and 3 others");
+});
+
+test("selectordinal uses the ordinal plural rules", () => {
+  const str = "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}";
+  assert.equal(formatMessage(str, "en", { n: 1 }), "1st");
+  assert.equal(formatMessage(str, "en", { n: 2 }), "2nd");
+  assert.equal(formatMessage(str, "en", { n: 3 }), "3rd");
+  assert.equal(formatMessage(str, "en", { n: 11 }), "11th");
+});
+
+test("date/time arguments format for the locale rather than leaking the expression", () => {
+  const at = new Date(Date.UTC(2026, 8, 16, 12, 0, 0));
+  const out = formatMessage("Set on {date, date, medium}", "en", { date: at });
+  assert.ok(!out.includes("{"), out);
+  assert.ok(out.includes("2026"), out);
+  // An unusable value is an error, not an "Invalid Date" on screen.
+  assert.throws(() => formatMessage("{date, date, medium}", "en", { date: "not a date" }));
+});
+
+test("ICU apostrophe escaping keeps authored braces literal", () => {
+  assert.equal(formatMessage("The set '{'1, 2'}' has {n} members", "en", { n: 2 }),
+    "The set {1, 2} has 2 members");
+  // A plain apostrophe in French/Italian copy is just an apostrophe.
+  assert.equal(formatMessage("aujourd'hui", "fr", {}), "aujourd'hui");
+  assert.equal(formatMessage("it''s fine", "en", {}), "it's fine");
+});
+
+test("authored mathematics and code survive untouched", () => {
+  // Nothing here is a placeholder, so nothing is substituted or stripped.
+  for (const authored of ["f(x) = {x | x > 0}", "const a = { b: 1 };", "∑{i=1}"]) {
+    assert.equal(formatMessage(authored, "en"), authored);
+  }
+});
+
+test("a message with no placeholders needs no arguments", () => {
+  assert.equal(formatMessage("Plain label", "en"), "Plain label");
+  assert.equal(formatMessage("Plain label", "ar", {}), "Plain label");
+});
+
+test("the declared argument list matches what the message truly needs", () => {
+  assert.deepEqual(messageArguments("Hello {name}").sort(), ["name"]);
+  assert.deepEqual(
+    messageArguments("{count, plural, one {{name} has # task} other {{name} has # tasks}}").sort(),
+    ["count", "name"],
+  );
+  assert.deepEqual(messageArguments("No placeholders here"), []);
+});
+
+test("every catalog message in every locale parses and declares its arguments", () => {
+  // Compilation coverage: a message that cannot be parsed can only ever reach
+  // the screen as recovery copy, so the catalogs themselves must be valid.
+  for (const loc of ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"]) {
+    const cat = catalog(loc);
+    const walk = (node: unknown, path: string) => {
+      if (typeof node === "string") {
+        assert.doesNotThrow(
+          () => messageArguments(node),
+          `${loc} ${path} is not parseable ICU: ${node}`,
+        );
+        return;
+      }
+      if (node && typeof node === "object") {
+        for (const [k, v] of Object.entries(node)) walk(v, path ? `${path}.${k}` : k);
+      }
+    };
+    walk(cat, "");
+  }
+});
+
+test("every catalog message formats with its declared arguments — no syntax survives", () => {
+  // The end-to-end property the audit asked for: give each message exactly the
+  // arguments it declares, and nothing template-shaped may remain in the output.
+  // The sample value is chosen from the message's own declared argument KIND,
+  // not guessed from the name — that is the same information a call site owes
+  // the message, so this exercises the real contract.
+  const sample = (kind: string): string | number | Date =>
+    kind === "number" ? 3 : kind === "date" ? new Date(Date.UTC(2026, 8, 16)) : "X";
+  for (const loc of ["en", "ar", "ja"]) {
+    const cat = catalog(loc);
+    const walk = (node: unknown, path: string) => {
+      if (typeof node === "string") {
+        const args = Object.fromEntries(
+          Object.entries(messageArgumentKinds(node)).map(([a, kind]) => [a, sample(kind)]),
+        );
+        const out = formatMessage(node, loc, args);
+        assert.ok(
+          !/\{\s*\w+\s*(,|\})/.test(out),
+          `${loc} ${path} left template syntax: ${out}`,
+        );
+        return;
+      }
+      if (node && typeof node === "object") {
+        for (const [k, v] of Object.entries(node)) walk(v, path ? `${path}.${k}` : k);
+      }
+    };
+    walk(cat, "");
+  }
 });
