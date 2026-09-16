@@ -226,7 +226,7 @@ monorepo root and `npm ci` in `apps/mobile` (npm-standalone).
 | `apps/mobile` · `npx tsc --noEmit` | **0 errors** |
 | `apps/platform-admin` · `npx tsc --noEmit` | **0 errors** |
 | `apps/mobile` · `npm test` (node suite) | **1083 pass / 0 fail** |
-| `apps/web` · `npx vitest run` | see §3.1 |
+| `apps/web` · `npx vitest run` | **460 files / 4288 tests pass, 0 fail** (see §3.1 for the 16 tests updated) |
 | `apps/web` · `npx next lint` | **0 errors**; the 2 exhaustive-deps warnings this change introduced were fixed by memoizing `useErrorText` and listing it in both dependency arrays |
 | `pnpm i18n:call-sites` | **0 defects**, 651 files |
 | `pnpm i18n:call-sites:selftest` | all mutations detected, no false positives |
