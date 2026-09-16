@@ -190,6 +190,18 @@ fails if the gate misses one, and asserts a clean-fixture set (authored
 mathematics, comments describing the old defect, operator diagnostics in a
 labelled area, mapped statuses rendering reviewed copy) produces no finding.
 
+**Release-gate wiring — one decision left to the team.** `i18n:call-sites` is
+listed in `run-all-audits.mjs` GATES and passes with zero findings.
+`ui:backend-values` is deliberately **not** listed yet. The engine is
+zero-tolerance (P2 blocks as hard as P0), every gate currently listed emits
+zero findings, and the two other ratcheted gates were only listed once their
+baselines reached empty. Listing `ui:backend-values` today would turn the
+release gate red until all 241 sites are fixed — a release-policy decision, not
+a wiring detail, so it is left to be taken deliberately rather than by side
+effect. The gate is not optional in the meantime: `pnpm i18n:all` runs it, it
+exits 1 on any NEW leak, and its count prints on every run. The exact line to
+add, and the condition for adding it, are in a comment at the GATES list.
+
 **`scripts/check-mobile-i18n-consumption.mjs` strengthened.** The audit's
 objection was that a screen qualified merely by *containing* the string
 `useTranslations` — an import, a comment or a type annotation was enough. A

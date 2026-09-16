@@ -1,9 +1,9 @@
 {
   "schema": "aivo.ui-string-remediation/1",
-  "generatedAt": "2026-09-16T23:08:41.542Z",
+  "generatedAt": "2026-09-16T23:28:48.930Z",
   "source": {
     "branch": "claude/elegant-darwin-0nyris",
-    "headSha": "18c4e25c9c22ac59f4ab39b44e90c3d72870158e",
+    "headSha": "63d5482df4f37429e5b46cefcc07c5f9cc9848a6",
     "auditBaselineSha": "0c2eee703f8fc7325971a526ccb812b4e32cd1e7",
     "remediationStartedFromSha": "63770ed28675fc28e538d94dd25458e1e7c9371e"
   },
@@ -284,18 +284,21 @@
           "tutors.subjects"
         ]
       },
-      "selfTest": "pass — every defect class detected, no false positives"
+      "selfTest": "pass — every defect class detected, no false positives",
+      "releaseGateListed": true
     },
     "ui:backend-values": {
       "command": "node scripts/check-backend-values-in-ui.mjs",
       "blocking": 0,
-      "knownShrinkOnly": 250,
+      "knownShrinkOnly": 241,
       "baseline": "scripts/backend-values-in-ui-baseline.json",
       "coverage": {
         "filesScanned": 2262
       },
       "selfTest": "pass — every defect class detected, no false positives",
-      "mutationProof": "injecting one new leak yields exit 1 and 1 NEW (blocking); reverting yields exit 0"
+      "mutationProof": "injecting one new leak yields exit 1 and 1 NEW (blocking); reverting yields exit 0",
+      "releaseGateListed": false,
+      "releaseGateNote": "Not listed in run-all-audits GATES: the engine is zero-tolerance (P2 blocks), so listing it would turn the release gate red until all known sites are fixed. That is a release-policy decision left to the team. It runs in `pnpm i18n:all` and exits 1 on any NEW leak."
     }
   },
   "executed": {
@@ -323,8 +326,9 @@
     "English-fallback telemetry has no analytics sink attached."
   ],
   "remainingBlockers": [
-    "250 itemized backend-value render sites remain, concentrated in district- and platform-admin consoles (see scripts/backend-values-in-ui-baseline.json). Shrink-only; a new occurrence fails the build.",
+    "241 itemized backend-value render sites remain, concentrated in district- and platform-admin consoles (see scripts/backend-values-in-ui-baseline.json). Shrink-only; a new occurrence fails the build.",
     "SourcesClient explanatory prose beyond the localized chrome is still hardcoded English.",
-    "Qualified translation review is a release blocker for any journey certified in a non-English locale."
+    "Qualified translation review is a release blocker for any journey certified in a non-English locale.",
+    "Decide whether to list ui:backend-values in the release GATES now (turning the gate red until the remainder is zero) or when the remainder reaches zero."
   ]
 }
