@@ -96,10 +96,25 @@ export const GATES = [
   // or an unsupplied argument is how a dotted identifier or a raw `{name}`
   // reaches a label. No baseline — this gate starts at zero and stays there.
   { key: "i18n:call-sites",        findings: ".sweep/findings-check-i18n-call-sites.json" },
-  // UI-STR-03/04: a service's error.message, a persisted enum, or a
-  // de-underscored code rendered as product copy. Shrink-only ratchet: the
-  // remaining sites are itemized and non-blocking, a NEW one fails the build.
-  { key: "ui:backend-values",      findings: ".sweep/findings-check-backend-values-in-ui.json" },
+  // NOT YET LISTED — `ui:backend-values` (UI-STR-03/04: a service's
+  // error.message, a persisted enum, or a de-underscored code rendered as
+  // product copy).
+  //
+  // This engine is zero-tolerance: P2 blocks as hard as P0. Every gate listed
+  // here emits ZERO findings today, and that is the convention — the two other
+  // ratcheted gates (i18n:surface-copy, mobile:i18n-consumption) were listed
+  // only once their baselines reached empty.
+  //
+  // `ui:backend-values` currently carries 241 itemized sites
+  // (scripts/backend-values-in-ui-baseline.json). Listing it now would make
+  // the release gate red until all 241 are fixed — a real decision about
+  // release policy, not a wiring detail, so it is left for the team to take
+  // deliberately rather than taken here by side effect.
+  //
+  // Meanwhile the gate is NOT optional: `pnpm i18n:all` runs it, it exits 1 on
+  // any NEW leak, and its count prints on every run. Add the line below when
+  // the baseline reaches zero:
+  //   { key: "ui:backend-values", findings: ".sweep/findings-check-backend-values-in-ui.json" },
   { key: "adaptive:no-bypass",     findings: ".sweep/findings-check-adaptive-no-bypass.json" },
   // Syllabus-sync WS16 — the canonical instructional-target plane must stay
   // wired end to end (resolution before selection, planner preservation,
