@@ -21,7 +21,7 @@ only to the checks named here.
 | UI-STR-01 mobile returns the translation key | **Confirmed present** | Fixed |
 | UI-STR-02 mobile formatter preserves unresolved syntax | **Confirmed present** | Fixed |
 | UI-STR-03 parent Curriculum renders backend vocabulary | **Confirmed present** | Fixed |
-| UI-STR-04 mobile learner-edit prefers backend messages | **Confirmed present** | Fixed; 211 further sites swept |
+| UI-STR-04 mobile learner-edit prefers backend messages | **Confirmed present** | Fixed; 219 further sites swept |
 | UI-STR-05 web English fallback is silent | **Confirmed present** | Fallback kept, now observable |
 | UI-STR-06 platform-admin hardcoded English + handoff prose | **Confirmed present** | Fixed for the two named consoles |
 | UI-STR-07 existing checks do not establish zero defects | **Confirmed** | Two new gates, both mutation-tested |
@@ -106,12 +106,13 @@ the structured `error.code` to reviewed copy, grouped by what the reader can
 `<SERVICE>_SERVICE_UNAVAILABLE` gets correct copy instead of falling through.
 `message` is never read.
 
-* **176 call sites** swept (68 mobile, 108 web) to
+* **185 call sites** swept (68 mobile, 108 web mechanically, plus the
+  staff-IEP ICU-argument sites in §4.1) to
   `errorText(res.error, <the screen's own fallback>)`. Every existing fallback
   is preserved, so an unrecognised failure still says something specific to
   what the reader was doing. Nothing was hidden, blanked, or flattened to a
   generic "Error".
-* **35 `<ErrorState body={x.error?.message} />` overrides dropped.** That
+* **34 `<ErrorState body={x.error?.message} />` overrides dropped.** That
   component already carries reviewed localized defaults; passing the service's
   message was overriding them.
 * `supportRef` keeps the opaque correlation id when the service returned one,
