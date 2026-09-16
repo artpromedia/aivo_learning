@@ -74,7 +74,7 @@ export function EvidenceMap({ learnerId }: { learnerId: string }) {
     if (isCanonicalNotEnabled(r.error)) return <NotEnabledState />;
     return (
       <div className="mx-auto max-w-lg p-5">
-        <ErrorState title="Could not load evidence readiness" body={r.error?.message} onRetry={r.reload} />
+        <ErrorState title="Could not load evidence readiness" onRetry={r.reload} />
       </div>
     );
   }

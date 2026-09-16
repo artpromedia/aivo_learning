@@ -75,6 +75,18 @@ const CODE_MESSAGE_KEY: Readonly<Record<string, string>> = Object.freeze({
   SUBSCRIPTION_REQUIRED: "subscriptionRequired",
   STEP_UP_REQUIRED: "stepUpRequired",
 
+  // Domain refusals that are not faults: the request was understood and
+  // declined for a reason the reader can act on.
+  already_decided: "alreadyDecided",
+  ALREADY_DECIDED: "alreadyDecided",
+  // The document changed under the signer. Safety-critical: the reader must
+  // not be told "try again" for something they must re-READ first.
+  version_hash_mismatch: "versionChanged",
+  VERSION_HASH_MISMATCH: "versionChanged",
+  // The account is authorized to be here but lacks this specific capability.
+  IEP_CAPABILITY_REQUIRED: "capabilityRequired",
+  CAPABILITY_REQUIRED: "capabilityRequired",
+
   // The envelope itself was unusable.
   SVC_PARSE: "badResponse",
   BAD_ENVELOPE: "badResponse",

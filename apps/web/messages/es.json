@@ -24852,6 +24852,10 @@
     "badResponse": "Recibimos una respuesta inesperada. Inténtalo de nuevo.",
     "subscriptionRequired": "Esto forma parte de otro plan.",
     "stepUpRequired": "Confirma tu identidad para continuar.",
-    "supportRef": "Referencia de soporte: {ref}"
+    "supportRef": "Referencia de soporte: {ref}",
+    "alreadyDecided": "Esto ya se ha decidido. Vuelve a cargar para ver la decisión registrada.",
+    "detailsLabel": "Detalles de la comprobación del archivo",
+    "versionChanged": "Este plan cambió después de mostrártelo. No se ha firmado nada: revisa la nueva versión y luego firma.",
+    "capabilityRequired": "Tu cuenta no tiene el permiso que requiere esta acción. Pide a la administración del centro que te lo conceda."
   }
 }

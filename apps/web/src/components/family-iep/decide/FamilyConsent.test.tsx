@@ -184,7 +184,7 @@ describe("FamilyConsent", () => {
       findButton("Grant consent")!.click();
     });
     const text = container.textContent ?? "";
-    expect(text).toContain("Forbidden");
+    expect(text).toContain('You don’t have access to this.');
     expect(text).toContain("SVC_403");
     // Still pending — both decision buttons remain, nothing granted.
     expect(text).not.toContain("Granted");

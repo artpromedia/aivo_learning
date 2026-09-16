@@ -74,7 +74,7 @@ export function PublishedTab() {
     <>
       {published.status === "loading" && <Loading label={tc("states.loading")} />}
       {published.status === "error" && (
-        <ErrorState body={published.error?.message} onRetry={published.reload} />
+        <ErrorState onRetry={published.reload} />
       )}
       {published.status === "success" && (published.data ?? []).length === 0 && (
         <EmptyState

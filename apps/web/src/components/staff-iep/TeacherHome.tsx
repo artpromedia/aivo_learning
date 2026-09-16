@@ -48,7 +48,7 @@ export function TeacherHome() {
       <div className="mx-auto max-w-lg p-5">
         <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
         <div className="mt-4">
-          <ErrorState title={t("loadErrorTitle")} body={r.error?.message} onRetry={r.reload} />
+          <ErrorState title={t("loadErrorTitle")} onRetry={r.reload} />
         </div>
       </div>
     );

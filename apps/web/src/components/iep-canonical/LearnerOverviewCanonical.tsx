@@ -44,7 +44,7 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
     }
     return (
       <div className="p-7">
-        <ErrorState title="Could not load the IEP overview" body={r.error?.message} onRetry={r.reload} />
+        <ErrorState title="Could not load the IEP overview" onRetry={r.reload} />
       </div>
     );
   }

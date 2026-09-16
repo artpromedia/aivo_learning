@@ -1066,6 +1066,27 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   // Verified identical after translation (platform-admin settings tab): the German and
   // French words for webhooks are the English loanword.
   "Webhooks",
+  // Verified identical after translation (platform-admin intel consoles):
+  // · "Worker" / "Runbook" — the ops loanwords es/fr/de/pt actually use for a
+  //   model-serving worker process and an operations runbook. zh/ja/ko/ar/hi
+  //   carry their own terms and are NOT exempt.
+  // · "Surface" / "Locale" / "Source" — French homographs of the English word.
+  "Worker",
+  "Runbook",
+  "Surface",
+  "Locale",
+  "Source",
+  // Verified identical after translation (UI-string remediation round):
+  // · "v{number}" — the version badge on the parent Curriculum hub. es/fr/de/pt
+  //   all write a version as "v3"; ja/ko/hi/zh/ar carry their own notation and
+  //   are NOT exempt here.
+  // · "Parent" — the French word for parent is the English word
+  //   (mobile.roleName.parent).
+  // · "Code: {code}" — "Code" is also the German word, and the rest is an ICU
+  //   placeholder (parent.curriculum.unknownCode).
+  "v{number}",
+  "Parent",
+  "Code: {code}",
   // Apple's brand (marketing.appDownload.appStoreShort): App Store is not localized —
   // Apple's own storefront branding is identical across every supported locale.
   "App Store",

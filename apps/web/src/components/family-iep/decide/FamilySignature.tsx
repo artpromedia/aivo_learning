@@ -99,7 +99,7 @@ export function FamilySignature({ learnerId, viewer }: { learnerId: string; view
     if (overviewResult.status === "error") {
       return (
         <div className="p-7">
-          <ErrorState title={t("loadFailed")} body={overviewResult.error?.message} onRetry={overviewResult.reload} />
+          <ErrorState title={t("loadFailed")} onRetry={overviewResult.reload} />
         </div>
       );
     }
@@ -137,6 +137,7 @@ function SignatureLine({
 }) {
   const t = useTranslations("familyIep.decide.sign");
   const errorText = useErrorText();
+  const tErrors = useTranslations("errors");
   const router = useRouter();
   const [status, setStatus] = React.useState<SignatureStatusWire | null>(null);
   const [loadState, setLoadState] = React.useState<"loading" | "ready" | "denied" | "error">("loading");
@@ -144,7 +145,7 @@ function SignatureLine({
   const [aff, setAff] = React.useState<Record<number, boolean>>({});
   const [typedName, setTypedName] = React.useState("");
   const [busy, setBusy] = React.useState(false);
-  const [signError, setSignError] = React.useState<{ code: string; message: string } | null>(null);
+  const [signError, setSignError] = React.useState<{ code: string; message: string; ref?: string } | null>(null);
   const [recorded, setRecorded] = React.useState<SignatureRowWire | null>(null);
   const [reloadTick, setReloadTick] = React.useState(0);
 
@@ -254,6 +255,7 @@ function SignatureLine({
     setSignError({
       code: (result.status === "error" && result.error?.code) || "error",
       message: errorText(result.error, t("signFailed")),
+      ref: (result.status === "error" && result.error?.ref) || undefined,
     });
     if (result.status === "error" && result.error?.code === "version_hash_mismatch") {
       // The content changed under us — re-read so the rendered hash is current.
@@ -271,9 +273,18 @@ function SignatureLine({
 
       {signError && (
         <div role="alert" className="rounded-[12px] border border-[#F6C6C2] bg-[#FEF5F4] px-4 py-3">
-          {/* The server's words, verbatim. */}
+          {/* Reviewed copy for the structured code, in the reader's language.
+              The bare code used to be printed underneath it: a machine token in
+              a signature banner is untranslated system vocabulary, and it is
+              not what the person needs in order to decide what to do. The
+              support reference below replaces it when the service gave one —
+              that is the value support can actually act on. */}
           <p className="text-[12.5px] font-bold text-[#B91C1C]">{signError.message}</p>
-          <p className="mt-0.5 font-mono text-[11px] text-[#7F1D1D]">{signError.code}</p>
+          {signError.ref ? (
+            <p className="mt-0.5 font-mono text-[11px] text-[#7F1D1D]">
+              {tErrors("supportRef", { ref: signError.ref })}
+            </p>
+          ) : null}
           {signError.code === "version_hash_mismatch" && (
             <p className="mt-1 text-[12px] leading-relaxed text-[#7F1D1D]">{t("hashMismatchHint")}</p>
           )}

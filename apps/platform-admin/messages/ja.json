@@ -320,7 +320,7 @@
         "gradeBand": "学年帯",
         "locale": "ロケール",
         "modality": "モダリティ",
-        "worker": "Worker",
+        "worker": "ワーカー",
         "state": "状態",
         "lastVerified": "最終検証",
         "evidence": "エビデンス",

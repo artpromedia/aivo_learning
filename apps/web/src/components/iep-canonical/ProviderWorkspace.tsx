@@ -96,7 +96,7 @@ export function ProviderWorkspace() {
     if (isCanonicalNotEnabled(r.error)) return <NotEnabledState />;
     return (
       <div className="mx-auto max-w-lg p-5">
-        <ErrorState title={t("errorBootTitle")} body={r.error?.message} onRetry={r.reload} />
+        <ErrorState title={t("errorBootTitle")} onRetry={r.reload} />
       </div>
     );
   }

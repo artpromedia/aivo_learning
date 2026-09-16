@@ -112,7 +112,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
     }
     return (
       <div className="p-7">
-        <ErrorState title={t("loadFailed")} body={r.error?.message} onRetry={r.reload} />
+        <ErrorState title={t("loadFailed")} onRetry={r.reload} />
       </div>
     );
   }

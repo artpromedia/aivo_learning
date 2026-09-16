@@ -40,7 +40,6 @@ export function DataStateBoundary<T>({
   if (result.status === "error" || result.data === undefined) {
     return (
       <ErrorState
-        body={result.error?.message}
         refText={result.error?.ref}
         onRetry={onRetry}
       />

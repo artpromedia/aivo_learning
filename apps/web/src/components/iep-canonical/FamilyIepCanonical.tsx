@@ -42,7 +42,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
     if (isCanonicalNotEnabled(overviewResult.error)) return <NotEnabledState />;
     return (
       <div className="p-7">
-        <ErrorState title="Could not load the IEP" body={overviewResult.error?.message} onRetry={overviewResult.reload} />
+        <ErrorState title="Could not load the IEP" onRetry={overviewResult.reload} />
       </div>
     );
   }
@@ -110,7 +110,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
         <h2 id="family-consent-heading" className="text-[14px] font-extrabold text-ink">Consent center</h2>
         {consentsResult.status === "loading" && <Loading label="Loading consent requests…" card={false} />}
         {consentsResult.status === "error" && !isCanonicalNotEnabled(consentsResult.error) && (
-          <ErrorState title="Could not load consent requests" body={consentsResult.error?.message} onRetry={consentsResult.reload} />
+          <ErrorState title="Could not load consent requests" onRetry={consentsResult.reload} />
         )}
         {consents && consents.length === 0 && (
           <EmptyState title="No consent requests" body="Any consent request from the team will appear here for your decision." />

@@ -85,7 +85,6 @@ export function RequestsInbox({ onStart }: { onStart: (request: CurriculumReques
   if (requests.status === "error") {
     return (
       <ErrorState
-        body={requests.error?.message}
         onRetry={requests.reload}
         refText={requests.error?.ref ? tc("states.errorRef", { ref: requests.error.ref }) : undefined}
       />

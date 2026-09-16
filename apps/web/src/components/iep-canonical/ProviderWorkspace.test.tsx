@@ -224,7 +224,10 @@ describe("ProviderWorkspace — log session flow", () => {
       for (let i = 0; i < 10; i++) await Promise.resolve();
     });
 
-    expect(text()).toContain("Not found");
+    expect(text()).toContain('We couldn’t find this. It may have been moved or removed.');
+    // The service's own "Not found" is engineer-facing English and must not
+    // reach a provider as product copy.
+    expect(text()).not.toContain("Not found");
   });
 });
 

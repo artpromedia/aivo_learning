@@ -93,7 +93,7 @@ export function PlanTab({
     );
   }
   if (!record.renderedVersion.ok) {
-    return <ErrorState title={t("versionLoadFailed")} body={record.renderedVersion.error.message} onRetry={onRetry} />;
+    return <ErrorState title={t("versionLoadFailed")} onRetry={onRetry} />;
   }
 
   const v = record.renderedVersion.data;

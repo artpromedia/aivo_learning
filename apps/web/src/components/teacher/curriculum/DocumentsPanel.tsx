@@ -44,7 +44,7 @@ export function DocumentsPanel() {
 
       {docs.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
       {docs.status === "error" && (
-        <ErrorState body={docs.error?.message} onRetry={docs.reload} className="px-4 py-6" />
+        <ErrorState onRetry={docs.reload} className="px-4 py-6" />
       )}
       {docs.status === "success" && (docs.data ?? []).length === 0 && (
         <p className="rounded-input border border-dashed border-default bg-surface/40 px-3 py-5 text-center text-[13px] text-muted">

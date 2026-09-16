@@ -320,7 +320,7 @@
         "gradeBand": "年级段",
         "locale": "语言",
         "modality": "模态",
-        "worker": "Worker",
+        "worker": "工作进程",
         "state": "状态",
         "lastVerified": "最后验证时间",
         "evidence": "证据",

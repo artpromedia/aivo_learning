@@ -91,6 +91,15 @@ export const GATES = [
   // Switcher-adjacent chrome (web, help-center, platform-admin shell/auth) may not carry
   // hard-coded user-facing copy; pre-existing console backlog is baselined, shrink-only.
   { key: "i18n:surface-copy",      findings: ".sweep/findings-check-language-surface-copy.json" },
+  // UI-STR-01/02: every t() call site must resolve to a STRING leaf with the
+  // ICU arguments the message requires. A missing key, an object used as text
+  // or an unsupplied argument is how a dotted identifier or a raw `{name}`
+  // reaches a label. No baseline — this gate starts at zero and stays there.
+  { key: "i18n:call-sites",        findings: ".sweep/findings-check-i18n-call-sites.json" },
+  // UI-STR-03/04: a service's error.message, a persisted enum, or a
+  // de-underscored code rendered as product copy. Shrink-only ratchet: the
+  // remaining sites are itemized and non-blocking, a NEW one fails the build.
+  { key: "ui:backend-values",      findings: ".sweep/findings-check-backend-values-in-ui.json" },
   { key: "adaptive:no-bypass",     findings: ".sweep/findings-check-adaptive-no-bypass.json" },
   // Syllabus-sync WS16 — the canonical instructional-target plane must stay
   // wired end to end (resolution before selection, planner preservation,

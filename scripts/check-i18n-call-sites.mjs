@@ -25,12 +25,18 @@
  * like a static key. What cannot be resolved is reported as an explicit,
  * reviewed coverage gap — never an implicit pass.
  *
+ * Every defect is a P1: a key, an unresolved template or an [object Object] in
+ * a label is user-visible and untranslated by construction. There is NO
+ * baseline here — this gate starts at zero and must stay there.
+ *
+ * Findings land in .sweep/findings-check-i18n-call-sites.json (harness schema).
+ *
  * Usage:
  *   node scripts/check-i18n-call-sites.mjs            # report + fail on defects
  *   node scripts/check-i18n-call-sites.mjs --quiet    # summary only
  *   node scripts/check-i18n-call-sites.mjs --self-test # prove the gate detects
  */
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -820,6 +826,43 @@ if (!QUIET) {
     console.log(`${f.file}:${f.line}  ${f.code}  ${f.path}  — ${f.detail}`);
   }
 }
+
+if (bounded.length > 0) {
+  // Explicit, reviewed coverage: these keys are built at runtime, but every
+  // value they can take lands inside a namespace of string leaves, so none can
+  // render an object or escape the resolver's recovery path. Named here so the
+  // gap stays visible rather than becoming an implicit pass.
+  const namespaces = [...new Set(bounded.map((b) => b.prefix))].sort();
+  console.log(
+    `\nbounded dynamic keys: ${bounded.length} call site(s) across ${namespaces.length} namespace(s) of string leaves` +
+      (QUIET ? "" : `\n  ${namespaces.join("\n  ")}`),
+  );
+}
+
+// Release-gate evidence. Written on EVERY run, including a clean one — a gate
+// with no evidence does not exist as far as certification is concerned.
+mkdirSync(join(ROOT, ".sweep"), { recursive: true });
+writeFileSync(
+  join(ROOT, ".sweep", "findings-check-i18n-call-sites.json"),
+  JSON.stringify(
+    {
+      findings: findings.map((f) => ({
+        severity: "P1",
+        file: f.file,
+        line: f.line,
+        message: `${f.code} ${f.path} — ${f.detail}`,
+      })),
+      coverage: {
+        filesScanned: files,
+        boundedDynamicKeys: bounded.length,
+        boundedNamespaces: [...new Set(bounded.map((b) => b.prefix))].sort(),
+      },
+    },
+    null,
+    2,
+  ) + "\n",
+);
+
 console.log(
   `\ni18n call sites: scanned ${files} file(s); ${findings.length} defect(s)` +
     (findings.length ? ` ${JSON.stringify(byCode)}` : ""),

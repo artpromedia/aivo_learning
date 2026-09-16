@@ -87,7 +87,7 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
     if (isCanonicalNotEnabled(consentsResult.error)) return <NotEnabledState />;
     return (
       <div className="p-7">
-        <ErrorState title={t("loadFailed")} body={consentsResult.error?.message} onRetry={consentsResult.reload} />
+        <ErrorState title={t("loadFailed")} onRetry={consentsResult.reload} />
       </div>
     );
   }

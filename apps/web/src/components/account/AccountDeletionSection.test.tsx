@@ -60,7 +60,10 @@ const OPEN: AccountDeletionRequestView = {
   cancelledAt: null,
 };
 const ok = (data: unknown) => Promise.resolve({ status: "success", data });
-const err = (message: string) => Promise.resolve({ status: "error", error: { code: "X", message, ref: "AIVO-X" } });
+/** A realistic failure envelope: services return a structured CODE, and the
+ *  code — not the message — is what the UI is allowed to present. */
+const err = (message: string, code = "SVC_429") =>
+  Promise.resolve({ status: "error", error: { code, message, ref: "AIVO-X" } });
 const tick = () => act(async () => { await Promise.resolve(); await Promise.resolve(); });
 
 let container: HTMLDivElement | null = null;
@@ -141,7 +144,7 @@ describe("AccountDeletionSection", () => {
     expect(toastSpy).toHaveBeenCalledWith("Deletion request received.", { tone: "success" });
   });
 
-  it("a failed POST shows the server error and never fakes the pending state", async () => {
+  it("a failed POST explains the failure and never fakes the pending state", async () => {
     getMock.mockReturnValue(ok(null));
     await render(<AccountDeletionSection />);
     click(buttonByText("Delete my account")!);
@@ -156,7 +159,10 @@ describe("AccountDeletionSection", () => {
     click(buttonByText("Request deletion")!);
     await tick();
     await tick();
-    expect(document.body.textContent).toContain("Too many requests — slow down");
+    // Reviewed copy for the rate-limit code; the service's own sentence must
+    // not reach the account holder as product text.
+    expect(document.body.textContent).toContain("Too many attempts.");
+    expect(document.body.textContent).not.toContain("Too many requests — slow down");
     expect(document.body.textContent).not.toContain("Account deletion requested");
   });
 

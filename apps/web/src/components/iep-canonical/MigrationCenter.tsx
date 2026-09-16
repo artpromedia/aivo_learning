@@ -80,7 +80,7 @@ export function MigrationCenter() {
     if (isCanonicalNotEnabled(r.error)) return <NotEnabledState />;
     return (
       <div className="mx-auto max-w-lg p-5">
-        <ErrorState title="Could not load migration runs" body={r.error?.message} onRetry={r.reload} />
+        <ErrorState title="Could not load migration runs" onRetry={r.reload} />
       </div>
     );
   }
@@ -183,7 +183,7 @@ function RunDetail({ id, onChanged }: { id: string; onChanged: () => void }) {
   if (r.status === "error" || !r.data) {
     return (
       <div className="max-w-md">
-        <ErrorState title="Could not load run detail" body={r.error?.message} onRetry={r.reload} />
+        <ErrorState title="Could not load run detail" onRetry={r.reload} />
       </div>
     );
   }

@@ -5493,7 +5493,7 @@
         "ARCHIVED": "アーカイブ済み",
         "unknown": "このバージョンの状態は認識できません"
       },
-      "versionLabel": "v{number}",
+      "versionLabel": "第{number}版",
       "degradationReason": {
         "schooling_mode_unclassified": "{name} さんの就学の形をまだ確認できていません。",
         "no_school_pacing_plan": "学校からの進度計画はまだ共有されていません。",
@@ -24852,6 +24852,10 @@
     "badResponse": "想定外の応答を受け取りました。もう一度お試しください。",
     "subscriptionRequired": "こちらは別のプランに含まれています。",
     "stepUpRequired": "続けるには本人確認をお願いします。",
-    "supportRef": "サポート参照番号: {ref}"
+    "supportRef": "サポート参照番号: {ref}",
+    "alreadyDecided": "これはすでに決定済みです。再読み込みして記録された決定をご確認ください。",
+    "detailsLabel": "ファイル検査の詳細",
+    "versionChanged": "この計画は提示後に変更されました。署名は行われていません。新しい版を確認してから署名してください。",
+    "capabilityRequired": "この操作に必要な権限がアカウントに付与されていません。学校の管理者に付与を依頼してください。"
   }
 }
