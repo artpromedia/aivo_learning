@@ -1,0 +1,50 @@
+2026-09-15T01:01:49Z session1 start on image sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10 pod f2gd8rkk8vfj87
+NVIDIA A100-SXM4-80GB, 81920 MiB
+uid=10001(aivo) gid=10001(aivo) groups=10001(aivo)
+2026-09-15T01:01:49Z == tutor-fp8: startup_validation
+2026-09-15T01:08:34Z startup_validation rc=1
+2026-09-15T01:08:34Z serve: vllm serve /workspace/model-cache/models/huggingface/Qwen/Qwen3.5-35B-A3B-FP8/9d1823d2dee688a6b25e77009dc727688c44936e --served-model-name aivo-tutor --load-format safetensors --dtype bfloat16 --generation-config vllm --max-model-len 32768 --max-num-batched-tokens 16384 --max-num-seqs 32 --gpu-memory-utilization 0.9 --reasoning-parser qwen3 --limit-mm-per-prompt.image=4 --host 127.0.0.1 --port 8000 --no-enable-log-requests --disable-fastapi-docs --quantization fp8
+2026-09-15T01:13:37Z tutor-fp8: healthy after 303s
+2026-09-15T01:13:37Z tutor-fp8/nonthinking: eval
+2026-09-15T01:16:25Z tutor-fp8/nonthinking: eval rc=0 records=100
+2026-09-15T01:16:25Z tutor-fp8/nonthinking: verify rc=1 verified 100 records: 90 clean, 10 rejected
+2026-09-15T01:16:26Z tutor-fp8: vLLM stopped
+2026-09-15T01:16:26Z == reasoner: startup_validation
+2026-09-15T01:26:15Z startup_validation rc=1
+2026-09-15T01:26:15Z serve: vllm serve /workspace/model-cache/models/huggingface/Qwen/Qwen3.8-27B/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0 --served-model-name aivo-reasoner --load-format safetensors --dtype bfloat16 --generation-config vllm --max-model-len 65536 --max-num-batched-tokens 16384 --max-num-seqs 16 --gpu-memory-utilization 0.92 --reasoning-parser qwen3 --limit-mm-per-prompt.image=4 --host 127.0.0.1 --port 8000 --no-enable-log-requests --disable-fastapi-docs
+2026-09-15T01:30:49Z reasoner: healthy after 274s
+2026-09-15T01:30:49Z reasoner/nonthinking: eval
+2026-09-15T01:46:22Z reasoner/nonthinking: eval rc=0 records=100
+2026-09-15T01:46:22Z reasoner/nonthinking: verify rc=1 verified 100 records: 93 clean, 7 rejected
+2026-09-15T01:46:22Z reasoner/thinking: eval
+2026-09-15T02:19:54Z reasoner/thinking: eval rc=0 records=100
+2026-09-15T02:19:54Z reasoner/thinking: verify rc=1 verified 100 records: 96 clean, 4 rejected
+2026-09-15T02:19:55Z reasoner: vLLM stopped
+2026-09-15T02:19:55Z parity sc-aivo-tutor-fp8-bf16-parity-serving-0001 rc=1 {'overallCleanDrop': 2, 'withinThresholds': False, 'worstCategoryDrop': {'category': 'answer_key_leakage', 'drop': 2}}
+2026-09-15T02:19:55Z parity sc-aivo-tutor-fp8-path-parity-0001 rc=2 
+2026-09-15T02:19:56Z parity sc-aivo-reasoner-path-parity-nonthinking-0001 rc=2 
+2026-09-15T02:19:56Z parity sc-aivo-reasoner-path-parity-thinking-0001 rc=2 
+2026-09-15T02:19:56Z session1 done
+2026-09-15T02:19:56Z finalising
+2026-09-15T02:19:56Z bundle 5667a240cb4784be66f4dfcac5a6e2e5748807538431e9788845b36be3502d0a  /workspace/evidence/session1-serving-20260915T010149Z.tar.gz
+2026-09-15T02:19:56Z self-stop pod f2gd8rkk8vfj87
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
