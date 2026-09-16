@@ -7,6 +7,7 @@ import { ChevronLeft, ShieldCheck } from "lucide-react";
 import * as api from "@/lib/api";
 import { useParentLearners } from "@/components/parent/ParentLearnerContext";
 import { useToast } from "@/components/primitives/Toast";
+import { AiProcessingConsentControl } from "@/components/parent/privacy/AiProcessingConsentControl";
 
 export default function PrivacyConsentPage() {
   const t = useTranslations("parent.privacy");
@@ -14,6 +15,8 @@ export default function PrivacyConsentPage() {
   const { toast } = useToast();
   const { learners, activeLearner } = useParentLearners();
   const [busy, setBusy] = React.useState<string | null>(null);
+  // Bumped after a base grant/revoke so the AI-processing control re-reads the ledger.
+  const [consentEpoch, setConsentEpoch] = React.useState(0);
   const list = learners.length > 0 ? learners : activeLearner ? [activeLearner] : [];
 
   const onRevoke = async (learnerId: string) => {
@@ -21,7 +24,7 @@ export default function PrivacyConsentPage() {
     setBusy(learnerId);
     const r = await api.revokeConsent(learnerId);
     setBusy(null);
-    if (r.status === "success") toast(t("consentSaved"), { tone: "success" });
+    if (r.status === "success") { toast(t("consentSaved"), { tone: "success" }); setConsentEpoch((n) => n + 1); }
     else toast(tc("states.errorTitle"), { tone: "error" });
   };
   const onGrant = async (learnerId: string) => {
@@ -32,7 +35,7 @@ export default function PrivacyConsentPage() {
     // learner as their own guardian).
     const r = await api.grantConsent(learnerId, undefined, "signed_form");
     setBusy(null);
-    if (r.status === "success") toast(t("consentSaved"), { tone: "success" });
+    if (r.status === "success") { toast(t("consentSaved"), { tone: "success" }); setConsentEpoch((n) => n + 1); }
     else toast(tc("states.errorTitle"), { tone: "error" });
   };
 
@@ -48,16 +51,27 @@ export default function PrivacyConsentPage() {
       <p className="mt-2 max-w-[700px] text-[14px] leading-relaxed text-muted">{t("cards.consentBody")}</p>
 
       <ul className="mt-5 flex max-w-[700px] flex-col gap-3">
-        {list.map((l) => (
-          <li key={l.id} className="flex items-center gap-3 rounded-[16px] border border-default bg-card p-4">
-            <div className="flex-1">
-              <div className="text-[14px] font-bold text-ink">{l.firstName}{l.lastName ? ` ${l.lastName}` : ""}</div>
-              <div className="text-[12.5px] text-muted">{l.gradeBand}</div>
-            </div>
-            <button type="button" disabled={busy === l.id} onClick={() => void onRevoke(l.id)} className="rounded-[10px] border border-default bg-surface px-3 py-1.5 text-[13px] font-bold text-ink enabled:hover:bg-card disabled:opacity-50">{t("revoke")}</button>
-            <button type="button" disabled={busy === l.id} onClick={() => void onGrant(l.id)} className="rounded-[10px] bg-primary px-3 py-1.5 text-[13px] font-extrabold text-white enabled:hover:bg-primary-dark disabled:opacity-50">{t("grant")}</button>
-          </li>
-        ))}
+        {list.map((l) => {
+          const name = `${l.firstName}${l.lastName ? ` ${l.lastName}` : ""}`;
+          return (
+            <li key={l.id} className="rounded-[16px] border border-default bg-card p-4">
+              <div className="flex items-center gap-3">
+                <div className="flex-1">
+                  <div className="text-[14px] font-bold text-ink">{name}</div>
+                  <div className="text-[12.5px] text-muted">{l.gradeBand}</div>
+                </div>
+                <button type="button" disabled={busy === l.id} onClick={() => void onRevoke(l.id)} className="rounded-[10px] border border-default bg-surface px-3 py-1.5 text-[13px] font-bold text-ink enabled:hover:bg-card disabled:opacity-50">{t("revoke")}</button>
+                <button type="button" disabled={busy === l.id} onClick={() => void onGrant(l.id)} className="rounded-[10px] bg-primary px-3 py-1.5 text-[13px] font-extrabold text-white enabled:hover:bg-primary-dark disabled:opacity-50">{t("grant")}</button>
+              </div>
+              <AiProcessingConsentControl
+                key={`${l.id}:${consentEpoch}`}
+                learnerId={l.id}
+                learnerName={name}
+                onError={() => toast(tc("states.errorTitle"), { tone: "error" })}
+              />
+            </li>
+          );
+        })}
         {list.length === 0 && (
           <li className="rounded-[16px] border border-subtle bg-card p-4 text-[13px] text-muted">{t("noLearners")}</li>
         )}
