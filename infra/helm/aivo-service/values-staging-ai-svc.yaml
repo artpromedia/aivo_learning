@@ -38,6 +38,12 @@ env:
   # sends it as the bearer assertion; audience = the ONE scope this caller
   # needs (model-serving:invoke). The volume is declared below.
   AIVO_WORKLOAD_TOKEN_FILE: /var/run/secrets/aivo/workload-identity/model-serving-invoke
+  # The ONE self-hosted inference boundary: the staging gateway (already
+  # deployed here). Unavailable plane = hosted-cascade fallback, never an
+  # outage; serving starts only once a traffic-stage binding exists. This
+  # exercises the CC-05 auth path (auth_decision soak) ahead of production.
+  AIVO_MODEL_GATEWAY_URL: "http://model-serving-svc.aivo-staging.svc.cluster.local:3000"
+  AIVO_SELF_HOSTED_MODELS: "aivo-educore"
   # AGENT MODEL TIERS: none pinned here on purpose. The decision tier follows
   # ai-svc's own default chain (agent/tiering.py MODEL_TIERS), which is
   # Anthropic-primary with Gemini behind it:

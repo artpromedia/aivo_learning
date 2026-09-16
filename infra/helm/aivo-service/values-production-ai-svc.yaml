@@ -36,6 +36,18 @@ env:
   # sends it as the bearer assertion; audience = the ONE scope this caller
   # needs (model-serving:invoke). The volume is declared below.
   AIVO_WORKLOAD_TOKEN_FILE: /var/run/secrets/aivo/workload-identity/model-serving-invoke
+  # The ONE self-hosted inference boundary (charter invariant 13): the
+  # model-serving-svc gateway in this namespace. With this set, self-hosted
+  # routing is attempted for the models listed below; an unavailable plane
+  # falls back to the hosted cascade (logged, breaker-bounded) — never an
+  # outage. Serving actually starts only when a traffic-stage binding exists
+  # in the gateway's registry (the governed ladder, ADR 0018/0023).
+  AIVO_MODEL_GATEWAY_URL: "http://model-serving-svc.aivo-prod.svc.cluster.local:3000"
+  # Models AIVO serves itself (explicit operator allowlist; never guessed).
+  # aivo-educore = Qwen2.5-7B-Instruct on the RunPod pair behind the
+  # aivo-runtime-balancer. The ADR 0024 pool ids (aivo-tutor, aivo-reasoner)
+  # join this list when their pools are provisioned and bound.
+  AIVO_SELF_HOSTED_MODELS: "aivo-educore"
   # AGENT MODEL TIERS: none pinned here on purpose. The decision tier follows
   # ai-svc's own default chain (agent/tiering.py MODEL_TIERS), which is
   # Anthropic-primary with Gemini behind it:
