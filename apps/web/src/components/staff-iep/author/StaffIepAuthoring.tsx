@@ -194,7 +194,7 @@ function AuthoringBody({
       setChip({ state: "error", message: errorText(result.error, t("saveFailed")) });
       return null;
     },
-    [t],
+    [t, errorText],
   );
 
   if (loadState === "loading") return <div className="p-6"><Loading label={t("loading")} /></div>;
