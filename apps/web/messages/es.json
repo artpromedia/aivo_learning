@@ -21542,7 +21542,7 @@
       "loadFailed": "No se pudo cargar este caso de IEP",
       "retry": "Reintentar",
       "degradedBanner": "Algunas secciones no se pudieron cargar: {sections}. Lo que se muestra en el resto sigue siendo información real.",
-      "sliceUnavailable": "{section} no se pudo cargar — {reason}",
+      "sliceUnavailable": "{section} no se pudo cargar. {reason}",
       "tabsLabel": "Secciones del caso",
       "severity": {
         "blocking": "Bloqueante",
@@ -21665,7 +21665,7 @@
       },
       "perm": {
         "title": "No tienes acceso a este caso",
-        "body": "Este expediente de IEP no está disponible para tu cuenta. Los expedientes de IEP están restringidos al equipo del estudiante. El servicio informó: {reason} ({ref}). Si crees que deberías tener acceso, pide al gestor del caso que te agregue al equipo.",
+        "body": "Este expediente de IEP no está disponible para tu cuenta. Los expedientes de IEP están restringidos al equipo del estudiante. Referencia de soporte: {ref}. Si crees que deberías tener acceso, pide al gestor del caso que te agregue al equipo.",
         "backToCaseload": "Volver a mi lista de casos"
       },
       "noPlan": {

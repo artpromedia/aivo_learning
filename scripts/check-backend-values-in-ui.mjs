@@ -96,6 +96,16 @@ function stripComments(src) {
  * The distinction is the whole point of this gate. `data-status={row.status}`
  * and `key={row.status}` carry the same value and are entirely correct.
  */
+/**
+ * A translator binding, by the naming convention this repo uses: bare `t`, a
+ * short suffix (`tc`, `tp`), or camelCase (`tErrors`, `tCommon`).
+ *
+ * Deliberately NOT `t` followed by three or more lowercase letters — that
+ * matches `track(`, `trace(` and `toast(`, and analytics calls carry exactly
+ * the same enum values as a render without displaying any of them.
+ */
+const TRANSLATOR_CALL = /(?:^|[^\w$.])(?:t|t[a-z]{1,2}|t[A-Z][\w$]*)$/;
+
 /** Calls whose argument BECOMES visible text. */
 const DISPLAY_SINKS =
   /(?:^|[^\w$.])(toast|alert|setError|setErr|setBanner|setNote|setFeedback|setFormError|setActionError|setSaveError|setSaveErr|setFailure|setConflict|setErrorText|showMessage)$/;
@@ -103,47 +113,79 @@ const DISPLAY_SINKS =
 function renderedPosition(src, index) {
   const before = src.slice(Math.max(0, index - 400), index);
 
-  // Innermost unclosed "(" before the match: the value is an ARGUMENT.
-  let depth = 0;
-  let callOpen = -1;
+  // Walk OUTWARD from the match, collecting the enclosing delimiters that are
+  // still open, nearest first. An object-literal `{` is not a context — the
+  // values object of `t("k", { … })` sits between the value and the call that
+  // gives it meaning — so the scan steps over it and keeps going.
+  const enclosing = [];
+  let paren = 0;
+  let brace = 0;
+  let bracket = 0;
   for (let i = before.length - 1; i >= 0; i--) {
     const ch = before[i];
-    if (ch === ")") depth++;
+    if (ch === ")") paren++;
+    else if (ch === "}") brace++;
+    else if (ch === "]") bracket++;
     else if (ch === "(") {
-      if (depth === 0) {
-        callOpen = i;
-        break;
-      }
-      depth--;
-    } else if (ch === "{" && depth === 0) break; // left the call, into JSX
-  }
-  if (callOpen !== -1) {
-    // Only a display sink renders its argument. `t(...)`, `statusDisplay(...)`,
-    // `cn(...)`, `format(...)` consume the value and render something else —
-    // flagging those would punish exactly the mapping this gate asks for.
-    const callee = DISPLAY_SINKS.exec(before.slice(0, callOpen).trimEnd());
-    return callee ? `call ${callee[1]}` : null;
+      if (paren === 0) enclosing.push({ kind: "(", at: i });
+      else paren--;
+    } else if (ch === "{") {
+      if (brace === 0) enclosing.push({ kind: "{", at: i });
+      else brace--;
+    } else if (ch === "[") {
+      if (bracket === 0) enclosing.push({ kind: "[", at: i });
+      else bracket--;
+    }
   }
 
-  // Otherwise: a JSX expression child, or a prop that renders.
-  const openBrace = before.lastIndexOf("{");
-  if (openBrace === -1) return null;
-  const prefix = before.slice(0, openBrace);
-  const attr = /([A-Za-z-]+)\s*=\s*$/.exec(prefix);
-  if (attr) {
-    const name = attr[1];
-    const RENDERS =
-      /^(label|title|placeholder|alt|body|text|heading|caption|summary|description|message|accessibilityLabel|accessibilityHint|aria-label|retryLabel|helpLabel|confirmLabel|cancelLabel|emptyLabel|errorLabel)$/;
-    // A prop that never renders: routing, identity, styling, instrumentation.
-    return RENDERS.test(name) ? `prop ${name}` : null;
+  for (const { kind, at } of enclosing) {
+    const head = before.slice(0, at).trimEnd();
+
+    // An index expression (`META[row.state]`) is a lookup, never a render.
+    if (kind === "[") return null;
+
+    if (kind === "(") {
+      const callee = DISPLAY_SINKS.exec(head);
+      if (callee) return `call ${callee[1]}`;
+      // A TRANSLATOR call is normally a consumer — `t(statusKey(row.status))`
+      // renders reviewed copy, not the code. But an ICU ARGUMENT is different:
+      // `t("perm.body", { reason: err.message })` interpolates the service's
+      // own English into an otherwise translated sentence — an English hole in
+      // every locale. So the key position is fine; the values object is not.
+      if (TRANSLATOR_CALL.test(head)) {
+        const args = before.slice(at + 1);
+        let d = 0;
+        for (let i = 0; i < args.length; i++) {
+          const c = args[i];
+          if ("([{".includes(c)) d++;
+          else if (")]}".includes(c)) d--;
+          else if (c === "," && d === 0) return "ICU argument";
+        }
+        return null; // the key position
+      }
+      // Any other call consumes the value and renders something else.
+      return null;
+    }
+
+    // kind === "{"
+    const attr = /([A-Za-z-]+)\s*=\s*$/.exec(head);
+    if (attr) {
+      const RENDERS =
+        /^(label|title|placeholder|alt|body|text|heading|caption|summary|description|message|accessibilityLabel|accessibilityHint|aria-label|retryLabel|helpLabel|confirmLabel|cancelLabel|emptyLabel|errorLabel)$/;
+      // A prop that never renders: routing, identity, styling, instrumentation.
+      return RENDERS.test(attr[1]) ? `prop ${attr[1]}` : null;
+    }
+    if (/>\s*$/.test(head) || /\}\s*$/.test(head)) {
+      // A `{` that opens a BLOCK — an arrow body, a map callback — is not a JSX
+      // expression child. `{visible.map((r) => { const meta = META[r.state]; …`
+      // is a lookup, and reads identically to a render without this check.
+      const inner = before.slice(at + 1);
+      if (/(^|[;\n])\s*(const|let|var|return|if|for|switch)\b/.test(inner)) return null;
+      return "jsx child";
+    }
+    // An object literal or a block we cannot classify: step outward.
   }
-  if (!/>\s*$/.test(prefix) && !/\}\s*$/.test(prefix)) return null;
-  // A `{` that opens a BLOCK — an arrow body, a map callback — is not a JSX
-  // expression child. `{visible.map((r) => { const meta = META[r.state]; …` is
-  // a lookup, not a render, and reads identically to one without this check.
-  const inner = before.slice(openBrace + 1);
-  if (/(^|[;\n])\s*(const|let|var|return|if|for|switch)\b/.test(inner)) return null;
-  return "jsx child";
+  return null;
 }
 
 /** True when the site sits inside an explicitly labelled diagnostics area. */
@@ -241,6 +283,11 @@ function selfTest() {
     ["a raw changeType in a JSX child", `<span>{h.changeType}</span>`, "RAW_ENUM"],
     ["a humanized code presented as copy", `<p>{humanizeReason(row.degradationReason)}</p>`, "HUMANIZED_CODE"],
     ["an unmapped value falling through to itself", "<span>{known ? t(`sources.${row.type}`) : row.type}</span>", "RAW_ENUM"],
+    [
+      "a backend message interpolated INTO a translated sentence",
+      `<p>{t("perm.body", { reason: r.error?.message, ref: r.error?.ref })}</p>`,
+      "BACKEND_MESSAGE",
+    ],
   ];
   const clean = [
     ["a status used as a data attribute", `<span data-status={row.status} />`],
@@ -249,6 +296,10 @@ function selfTest() {
     ["a status used as a test id", `<div testID={row.status} />`],
     ["a status used to choose a class", `<span className={TONE[row.status]} />`],
     ["a mapped status rendering reviewed copy", `<span>{t(statusDisplay(row.status).messageKey)}</span>`],
+    ["a status used to BUILD a translation key", "<span>{t(`sources.${row.status}`)}</span>"],
+    ["a support ref interpolated into a translated sentence", `<p>{t("perm.body", { ref: r.error?.ref })}</p>`],
+    ["an enum sent to ANALYTICS, not to the screen", `trackLearnerEvent("resolved", { state: resolution.state });`],
+    ["an enum sent to an auth analytics event", `trackAuthEvent("failed", { reason: failure.reason });`],
     ["an operator code inside labelled diagnostics", `<details><summary>{t("technicalDetails")}</summary><MonoCode>{reasonCode}</MonoCode><p>{readState}</p></details>`],
     ["authored prose that merely mentions the field", `<p>{t("explainer")}</p>`],
     ["a comment describing the old defect", `// we used to render {row.source.status} here\nconst x = 1;`],

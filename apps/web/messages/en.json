@@ -21463,7 +21463,7 @@
       "loadFailed": "Could not load this IEP case",
       "retry": "Retry",
       "degradedBanner": "Some sections could not load: {sections}. What is shown elsewhere is still real data.",
-      "sliceUnavailable": "{section} could not load — {reason}",
+      "sliceUnavailable": "{section} could not load. {reason}",
       "tabsLabel": "Case sections",
       "severity": {
         "blocking": "Blocking",
@@ -21586,7 +21586,7 @@
       },
       "perm": {
         "title": "You don't have access to this case",
-        "body": "This IEP record isn't available to your account. IEP records are restricted to the learner's team. The service reported: {reason} ({ref}). If you believe you should have access, ask the case manager to add you to the team.",
+        "body": "This IEP record isn’t available to your account. IEP records are restricted to the learner’s team. Support reference: {ref}. If you believe you should have access, ask the case manager to add you to the team.",
         "backToCaseload": "Back to my caseload"
       },
       "noPlan": {

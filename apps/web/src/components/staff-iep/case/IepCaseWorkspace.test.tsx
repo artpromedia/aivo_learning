@@ -492,24 +492,34 @@ describe("next action derives from the wire's lifecycle state", () => {
 });
 
 describe("error and permission semantics", () => {
-  it("a failed plan read renders a truthful error state with the service's message", async () => {
+  it("a failed plan read renders a truthful, localized error state", async () => {
     listLearnerPlans.mockResolvedValue({
       status: "error",
       error: { code: "SERVICE_UNREACHABLE", message: "Could not reach the IEP record service.", ref: "AIVO-IEP-CANONICAL-502" },
     });
     await render(<IepCaseWorkspace learnerId={L1} />);
     expect(text()).toContain(en.loadFailed);
-    expect(text()).toContain("Could not reach the IEP record service.");
+    // Reviewed copy for the structured code. The service's own sentence is
+    // engineer-facing English and must not be the case manager's explanation —
+    // but the failure is still reported as a failure, not hidden.
+    // The shared ErrorState's own reviewed, localized body. It used to be
+    // OVERRIDDEN by the service's message — engineer-facing English replacing
+    // copy this component already had. The failure is still reported as a
+    // failure, with a retry; only the wording changed.
+    expect(text()).toContain('We couldn’t load this right now. Your data is safe — please try again.');
+    expect(text()).not.toContain("Could not reach the IEP record service.");
   });
 
-  it("403 renders the honest permission screen carrying the API's own reason", async () => {
+  it("403 renders the honest permission screen, explained in the reader's language", async () => {
     listLearnerPlans.mockResolvedValue({
       status: "error",
       error: { code: "SVC_403", message: "Forbidden", ref: "AIVO-IEP-CANONICAL-403" },
     });
     await render(<IepCaseWorkspace learnerId={L1} />);
+    // The screen's OWN permission copy, which is more specific than the
+    // generic denial message — and the API's "Forbidden" never appears.
     expect(text()).toContain(en.perm.title);
-    expect(text()).toContain("Forbidden");
+    expect(text()).not.toContain("Forbidden");
     expect(container!.querySelector('a[href="/staff/me/caseload"]')).toBeTruthy();
   });
 

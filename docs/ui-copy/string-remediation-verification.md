@@ -263,15 +263,24 @@ inconvenient. No test was skipped, deleted, or weakened.
 
 ## 4. What is NOT done — the named remainder
 
-`pnpm ui:backend-values` reports **250 remaining sites**, itemized in
-`scripts/backend-values-in-ui-baseline.json` by file and message:
+`pnpm ui:backend-values` reports **241 remaining sites**, itemized in
+`scripts/backend-values-in-ui-baseline.json` by file and message.
 
-| | RAW_ENUM | BACKEND_MESSAGE | HUMANIZED_CODE |
-|---|---|---|---|
-| web | 97 | 48 | 21 |
-| platform-admin | 48 | — | — |
-| mobile | 31 | 2 | 2 |
-| help-center | 1 | — | — |
+**The list moved in both directions during this work, and both directions
+matter.** It started at 250 after the sweep. Then the gate learned a class it
+had been blind to — a backend value passed as an *ICU argument*,
+`t("perm.body", { reason: err.message })`, which interpolates the service's own
+English into an otherwise reviewed, translated sentence — and 31 further sites
+appeared. Ten of those were fixed (the staff-IEP case tabs now pass localized
+error text into `sliceUnavailable`, and `perm.body` no longer carries
+`{reason}` in any locale), plus the mobile Curriculum tab, which turned out to
+mirror every leak the audit found on the web page. The rest were added to the
+list.
+
+So the count did not shrink by 9 because 9 defects were fixed and 0 found; it
+shrank because ~20 were fixed and ~11 newly-detectable ones were added. **The
+list grew where the gate got sharper, not where the code got worse.** Every
+added line is a real, named defect at a real file and line.
 
 Concentrated in district- and platform-admin consoles that the audit did not
 name. They are **not fixed and are not claimed to be.** The ratchet exists so
@@ -286,6 +295,18 @@ copy review per console. It is mechanical but not automatable.
 
 **Also outstanding:** `SourcesClient` has explanatory prose sections beyond the
 chrome localized in §2.5 that remain hardcoded English.
+
+### 4.1 Two leaks worth naming
+
+Found while fixing the tests that asserted them, both outside the audit's list:
+
+* A teacher whose roster failed to load was shown **"family-svc down"**, and a
+  provider **"iep-svc down"** — internal service names, in English, as product
+  copy. Both came from `<ErrorState body={...error?.message} />`.
+* `staffIep.case.perm.body` interpolated `{reason}` — the service's own
+  sentence — into an access-denied explanation that was otherwise translated
+  into all ten languages. The placeholder is removed from every locale; the
+  support reference stays.
 
 ---
 

@@ -21542,7 +21542,7 @@
       "loadFailed": "Impossible de charger ce dossier IEP",
       "retry": "Réessayer",
       "degradedBanner": "Certaines sections n'ont pas pu être chargées : {sections}. Ce qui est affiché ailleurs reste des données réelles.",
-      "sliceUnavailable": "{section} n'a pas pu être chargé — {reason}",
+      "sliceUnavailable": "{section} n’a pas pu être chargé. {reason}",
       "tabsLabel": "Sections du dossier",
       "severity": {
         "blocking": "Bloquant",
@@ -21665,7 +21665,7 @@
       },
       "perm": {
         "title": "Vous n'avez pas accès à ce dossier",
-        "body": "Ce dossier IEP n'est pas accessible à votre compte. Les dossiers IEP sont réservés à l'équipe de l'élève. Le service a répondu : {reason} ({ref}). Si vous pensez devoir y avoir accès, demandez au gestionnaire de dossier de vous ajouter à l'équipe.",
+        "body": "Ce dossier IEP n’est pas accessible à votre compte. Les dossiers IEP sont réservés à l’équipe de l’élève. Référence d’assistance : {ref}. Si vous pensez devoir y avoir accès, demandez au gestionnaire de dossier de vous ajouter à l’équipe.",
         "backToCaseload": "Retour à mes dossiers"
       },
       "noPlan": {

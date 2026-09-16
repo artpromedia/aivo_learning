@@ -8,6 +8,17 @@ import { useData } from "@mobile/useData";
 import { HolidayPlanCard } from "@mobile/components/HolidayPlanCard";
 import { HolidayAssistantSection } from "@mobile/components/HolidayAssistantSection";
 import { useTranslations } from "@mobile/i18n";
+// The SAME display boundary the web Curriculum hub uses — one set of typed
+// code→message mappings, so the two surfaces cannot drift into disagreeing
+// about what a backend status means.
+import {
+  changeTypeDisplay,
+  degradationReasonDisplay,
+  requestStatusDisplay,
+  sourceStatusDisplay,
+  sourceTypeDisplay,
+  versionStatusDisplay,
+} from "@/lib/curriculum/display";
 import { DataState, EmptyState, FieldError, RateLimited } from "@mobile/components/StateKit";
 import { Card, GradientButton } from "@mobile/components/ui";
 
@@ -55,18 +66,8 @@ const OPEN_REQUEST_STATUSES: ReadonlySet<string> = new Set([
   "SENT", "DELIVERED", "ACCEPTED", "IN_PROGRESS", "NEEDS_REVIEW",
 ]);
 
-const KNOWN_SOURCES: ReadonlySet<string> = new Set([
-  "teacher_uploaded_plan", "school_curriculum", "district_curriculum",
-  "jurisdictional_curriculum", "homeschool_framework", "grade_level_fallback",
-]);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/** Server reason codes → plain readable text (no i18n keys exist for these — web parity). */
-function humanizeReason(reason: string): string {
-  const plain = reason.replace(/[_-]+/g, " ").trim();
-  return plain.charAt(0).toUpperCase() + plain.slice(1);
-}
 
 function fmtDate(value: string | null | undefined): string {
   if (!value) return "—";
@@ -256,6 +257,7 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
                 key={row.subject}
                 row={row}
                 label={subjectLabel(row.subject)}
+                learnerName={name}
                 districtName={aff.districtName}
                 fullRequest={fullRequestFor(row.request?.id)}
                 readOnly={readOnly}
@@ -274,7 +276,14 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
               <Card key={r.id}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   <Text style={s.subjName}>{subjectLabel(r.subject)}</Text>
-                  <StateBadge state="TEACHER_REQUESTED" label={r.status} />
+                  <StateBadge
+                    state="TEACHER_REQUESTED"
+                    label={
+                      requestStatusDisplay(r.status).known
+                        ? t(requestStatusDisplay(r.status).messageKey!)
+                        : t("requestStatus.unknown")
+                    }
+                  />
                 </View>
                 {r.expiresAt ? <Text style={s.metaLine}>{t("requestExpires", { date: fmtDate(r.expiresAt) })}</Text> : null}
               </Card>
@@ -310,7 +319,12 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
                   <View key={v.id} style={[s.histRow, i > 0 && s.divider]}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                       <Text style={s.histTitle}>{v.title}</Text>
-                      <Text style={s.metaLine}>{subjectLabel(v.subject)} · v{v.versionNumber} · {v.status}</Text>
+                      <Text style={s.metaLine} accessibilityLabel={undefined}>
+                        {subjectLabel(v.subject)} · {t("versionLabel", { number: v.versionNumber })} ·{" "}
+                        {versionStatusDisplay(v.status).known
+                          ? t(versionStatusDisplay(v.status).messageKey!)
+                          : t("versionStatus.unknown")}
+                      </Text>
                     </View>
                     {v.publishedAt ? <Text style={s.metaLine}>{fmtDate(v.publishedAt)}</Text> : null}
                     {v.changeSummary ? <Text style={s.objText}>{v.changeSummary}</Text> : null}
@@ -325,7 +339,11 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
                 <Text style={s.cardHead}>{t("affiliationHistory")}</Text>
                 {data!.affiliationHistory.map((h, i) => (
                   <View key={h.id} style={[s.histRow, i > 0 && s.divider]}>
-                    <Text style={s.histTitle}>{humanizeReason(h.changeType)}</Text>
+                    <Text style={s.histTitle}>
+                      {changeTypeDisplay(h.changeType).known
+                        ? t(changeTypeDisplay(h.changeType).messageKey!)
+                        : t("changeType.unknown")}
+                    </Text>
                     <Text style={s.metaLine}>{fmtDate(h.at)}</Text>
                   </View>
                 ))}
@@ -341,6 +359,7 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
 function SubjectCard({
   row,
   label,
+  learnerName,
   districtName,
   fullRequest,
   readOnly,
@@ -353,6 +372,8 @@ function SubjectCard({
 }: {
   row: CurriculumHubSubject;
   label: string;
+  /** The learner's first name — degradation copy is written about a person. */
+  learnerName: string;
   districtName: string | null;
   fullRequest: CurriculumRequest | null;
   readOnly: boolean;
@@ -367,7 +388,9 @@ function SubjectCard({
   const teacherName = row.request?.teacherEmail ?? row.source?.authority ?? null;
   const upcomingDate = row.upcoming[0]?.effectiveFrom ?? null;
   const known = Object.prototype.hasOwnProperty.call(STATE_STYLE, row.state);
-  // Unknown server states render verbatim (visible, never mistranslated) — web parity.
+  // An unrecognised server state is reported AS unrecognised, in the reader's
+  // language. It used to render verbatim, so a state this build does not know
+  // about put a raw enum in a parent's badge — web parity, same fix.
   const stateLabel = known
     ? t(`states.${row.state}`, {
         district: districtName ?? row.source?.authority ?? "—",
@@ -376,8 +399,9 @@ function SubjectCard({
         teacher: teacherName ?? "—",
         date: upcomingDate ? fmtDate(upcomingDate) : "—",
       })
-    : row.state;
-  const sourceKnown = row.source != null && KNOWN_SOURCES.has(row.source.type);
+    : t("states.unknown");
+  const sourceType = sourceTypeDisplay(row.source?.type);
+  const sourceStatus = sourceStatusDisplay(row.source?.status);
   const busy = row.request != null && rowBusy === row.request.id;
   const request = row.request;
 
@@ -391,7 +415,13 @@ function SubjectCard({
       {row.state === "STANDARDS_ALIGNED" ? (
         <Text style={s.disclaimer}>{t("states.STANDARDS_ALIGNED_disclaimer")}</Text>
       ) : null}
-      {row.degradationReason ? <Text style={s.metaLine}>{humanizeReason(row.degradationReason)}</Text> : null}
+      {row.degradationReason ? (
+        <Text style={s.metaLine}>
+          {degradationReasonDisplay(row.degradationReason).known
+            ? t(degradationReasonDisplay(row.degradationReason).messageKey!, { name: learnerName })
+            : t("degradationReason.unknown")}
+        </Text>
+      ) : null}
       {upcomingDate && row.state !== "SCHEDULED" ? (
         <Text style={s.upcoming}>{t("upcoming", { date: fmtDate(upcomingDate) })}</Text>
       ) : null}
@@ -409,15 +439,27 @@ function SubjectCard({
       <View style={{ marginTop: 10 }}>
         <Text style={s.sectionLabel}>{t("sourceLabel")}</Text>
         <Text style={s.sourceText}>
-          {row.source ? (sourceKnown ? t(`sources.${row.source.type}`) : row.source.type) : "—"}
-          {row.source?.status ? ` · ${row.source.status}` : ""}
+          {row.source
+            ? sourceType.known
+              ? t(sourceType.messageKey!)
+              : t("sources.unknown")
+            : "—"}
+          {row.source?.status
+            ? ` · ${sourceStatus.known ? t(sourceStatus.messageKey!) : t("sourceStatus.unknown")}`
+            : ""}
         </Text>
       </View>
 
       {request ? (
         <View style={s.requestBox}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <StateBadge state="TEACHER_REQUESTED" label={fullRequest?.status ?? request.status} />
+            <StateBadge
+              state="TEACHER_REQUESTED"
+              label={(() => {
+                const status = requestStatusDisplay(fullRequest?.status ?? request.status);
+                return status.known ? t(status.messageKey!) : t("requestStatus.unknown");
+              })()}
+            />
             {request.expiresAt ? (
               <Text style={s.metaLine}>{t("requestExpires", { date: fmtDate(request.expiresAt) })}</Text>
             ) : null}

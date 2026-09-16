@@ -21542,7 +21542,7 @@
       "loadFailed": "이 IEP 사례를 불러올 수 없습니다",
       "retry": "다시 시도",
       "degradedBanner": "일부 섹션을 불러오지 못했습니다: {sections}. 다른 곳에 표시된 내용은 여전히 실제 데이터입니다.",
-      "sliceUnavailable": "{section}을(를) 불러오지 못했습니다 — {reason}",
+      "sliceUnavailable": "{section}을(를) 불러오지 못했습니다. {reason}",
       "tabsLabel": "사례 섹션",
       "severity": {
         "blocking": "차단",
@@ -21665,7 +21665,7 @@
       },
       "perm": {
         "title": "이 사례에 대한 접근 권한이 없습니다",
-        "body": "이 IEP 기록은 회원님의 계정에서 볼 수 없습니다. IEP 기록은 학생의 팀으로 제한됩니다. 서비스 응답: {reason}({ref}). 접근 권한이 있어야 한다고 생각되면 사례 관리자에게 팀 추가를 요청하세요.",
+        "body": "이 IEP 기록은 회원님의 계정에서 볼 수 없습니다. IEP 기록은 학생의 팀으로 제한됩니다. 고객지원 참조 번호: {ref}. 접근 권한이 있어야 한다고 생각되면 사례 관리자에게 팀 추가를 요청하세요.",
         "backToCaseload": "내 담당 학생 목록으로 돌아가기"
       },
       "noPlan": {

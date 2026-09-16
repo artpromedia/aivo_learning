@@ -15,6 +15,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/errors/useErrorText";
 import { Pill } from "@/components/iep-canonical/Pill";
 import {
   CONSENT_STATE_META,
@@ -44,6 +45,8 @@ function Unavailable({ text }: { text: string }) {
 
 export function TeamTab({ record }: { record: CaseRecord }) {
   const t = useTranslations("staffIep.case.team");
+  const tCommon = useTranslations("common");
+  const errorText = useErrorText();
   const tCase = useTranslations("staffIep.case");
 
   const activeTeam = record.team.ok ? record.team.data.filter((m) => m.state === "active") : [];
@@ -66,7 +69,7 @@ export function TeamTab({ record }: { record: CaseRecord }) {
     <div className="flex flex-col gap-3.5">
       <Card title={t("roster")} footer={t("rosterFooter")}>
         {!record.team.ok ? (
-          <Unavailable text={tCase("sliceUnavailable", { section: t("roster"), reason: record.team.error.message })} />
+          <Unavailable text={tCase("sliceUnavailable", { section: t("roster"), reason: errorText(record.team.error, tCommon("states.errorBody")) })} />
         ) : activeTeam.length === 0 ? (
           <p className="text-[12.5px] font-semibold text-muted">{t("rosterEmpty")}</p>
         ) : (
@@ -93,7 +96,7 @@ export function TeamTab({ record }: { record: CaseRecord }) {
 
       <Card title={t("meetings")}>
         {!record.meetings.ok ? (
-          <Unavailable text={tCase("sliceUnavailable", { section: t("meetings"), reason: record.meetings.error.message })} />
+          <Unavailable text={tCase("sliceUnavailable", { section: t("meetings"), reason: errorText(record.meetings.error, tCommon("states.errorBody")) })} />
         ) : record.meetings.data.length === 0 ? (
           <p className="text-[12.5px] font-semibold text-muted">{t("meetingsEmpty")}</p>
         ) : (
@@ -143,7 +146,7 @@ export function TeamTab({ record }: { record: CaseRecord }) {
       <Card title={t("recommendations")}>
         {!record.recommendations.ok ? (
           <Unavailable
-            text={tCase("sliceUnavailable", { section: t("recommendations"), reason: record.recommendations.error.message })}
+            text={tCase("sliceUnavailable", { section: t("recommendations"), reason: errorText(record.recommendations.error, tCommon("states.errorBody")) })}
           />
         ) : openRecs.length === 0 ? (
           <p className="text-[12.5px] font-semibold text-muted">{t("recommendationsEmpty")}</p>
@@ -173,7 +176,7 @@ export function TeamTab({ record }: { record: CaseRecord }) {
             <p className="text-[12.5px] font-semibold text-muted">{t("signaturesNoVersion")}</p>
           ) : !record.signatureStatus.ok ? (
             <Unavailable
-              text={tCase("sliceUnavailable", { section: t("signatures"), reason: record.signatureStatus.error.message })}
+              text={tCase("sliceUnavailable", { section: t("signatures"), reason: errorText(record.signatureStatus.error, tCommon("states.errorBody")) })}
             />
           ) : record.signatureStatus.data.required.length === 0 ? (
             <p className="text-[12.5px] font-semibold text-muted">{t("signaturesEmpty")}</p>
@@ -193,7 +196,7 @@ export function TeamTab({ record }: { record: CaseRecord }) {
 
         <Card title={t("consents")} footer={t("consentFooter")}>
           {!record.consents.ok ? (
-            <Unavailable text={tCase("sliceUnavailable", { section: t("consents"), reason: record.consents.error.message })} />
+            <Unavailable text={tCase("sliceUnavailable", { section: t("consents"), reason: errorText(record.consents.error, tCommon("states.errorBody")) })} />
           ) : record.consents.data.length === 0 ? (
             <p className="text-[12.5px] font-semibold text-muted">{t("consentsEmpty")}</p>
           ) : (
