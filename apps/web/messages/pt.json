@@ -4289,7 +4289,16 @@
       "thisDevice": "Este dispositivo",
       "aiProcessingRevoke": "Desativar IA parceira",
       "aiProcessingAllow": "Permitir IA parceira",
-      "aiProcessingHint": "Controla se assistentes de IA externos podem processar o contexto das aulas deste aluno. Desativar mantém a experiência completa nos modelos próprios do AIVO."
+      "aiProcessingHint": "Controla se assistentes de IA externos podem processar o contexto das aulas deste aluno. Desativar mantém a experiência completa nos modelos próprios do AIVO.",
+      "aiProcessingLabel": "Permitir que a IA parceira processe o contexto das aulas de {name}",
+      "aiProcessingLearnMore": "Como a AIVO usa a IA parceira",
+      "aiProcessingLoading": "Verificando a configuração atual…",
+      "aiProcessingUnavailable": "Não foi possível carregar esta configuração agora. Tente novamente em breve.",
+      "aiProcessingNeedsConsent": "Conceda primeiro o consentimento para este aluno — a IA parceira só pode ser permitida sobre um consentimento ativo.",
+      "aiProcessingStateOn": "A IA parceira está ativada. Você pode desativá-la a qualquer momento; o aluno continua recebendo tutoria com os modelos próprios da AIVO.",
+      "aiProcessingStateOff": "A IA parceira está desativada. Nada das aulas deste aluno é enviado a provedores de IA externos.",
+      "aiProcessingSavedOn": "IA parceira ativada.",
+      "aiProcessingSavedOff": "IA parceira desativada."
     },
     "recommendations": {
       "accept": "Aceitar",

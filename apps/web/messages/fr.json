@@ -4289,7 +4289,16 @@
       "thisDevice": "Cet appareil",
       "aiProcessingRevoke": "Désactiver l'IA partenaire",
       "aiProcessingAllow": "Autoriser l'IA partenaire",
-      "aiProcessingHint": "Détermine si des assistants IA externes peuvent traiter le contexte des leçons de cet apprenant. En désactivant cette option, l'expérience complète reste sur les modèles propres à AIVO."
+      "aiProcessingHint": "Détermine si des assistants IA externes peuvent traiter le contexte des leçons de cet apprenant. En désactivant cette option, l'expérience complète reste sur les modèles propres à AIVO.",
+      "aiProcessingLabel": "Autoriser l'IA partenaire à traiter le contexte des leçons de {name}",
+      "aiProcessingLearnMore": "Comment AIVO utilise l'IA partenaire",
+      "aiProcessingLoading": "Vérification du réglage actuel…",
+      "aiProcessingUnavailable": "Impossible de charger ce réglage pour le moment. Réessayez dans quelques instants.",
+      "aiProcessingNeedsConsent": "Accordez d'abord le consentement pour cet apprenant : l'IA partenaire ne peut être autorisée que sur un consentement actif.",
+      "aiProcessingStateOn": "L'IA partenaire est activée. Vous pouvez la désactiver à tout moment ; l'apprenant continue d'être accompagné par les modèles propres d'AIVO.",
+      "aiProcessingStateOff": "L'IA partenaire est désactivée. Rien des leçons de cet apprenant n'est transmis à des fournisseurs d'IA externes.",
+      "aiProcessingSavedOn": "IA partenaire activée.",
+      "aiProcessingSavedOff": "IA partenaire désactivée."
     },
     "recommendations": {
       "accept": "Accepter",

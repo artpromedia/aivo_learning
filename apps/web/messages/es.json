@@ -4289,7 +4289,16 @@
       "thisDevice": "Este dispositivo",
       "aiProcessingRevoke": "Desactivar IA de socios",
       "aiProcessingAllow": "Permitir IA de socios",
-      "aiProcessingHint": "Controla si los asistentes de IA externos pueden procesar el contexto de las lecciones de este estudiante. Desactivarlo mantiene la experiencia completa en los modelos propios de AIVO."
+      "aiProcessingHint": "Controla si los asistentes de IA externos pueden procesar el contexto de las lecciones de este estudiante. Desactivarlo mantiene la experiencia completa en los modelos propios de AIVO.",
+      "aiProcessingLabel": "Permitir que la IA de socios procese el contexto de las lecciones de {name}",
+      "aiProcessingLearnMore": "Cómo usa AIVO la IA de socios",
+      "aiProcessingLoading": "Comprobando la configuración actual…",
+      "aiProcessingUnavailable": "No pudimos cargar esta configuración ahora. Inténtalo de nuevo en breve.",
+      "aiProcessingNeedsConsent": "Primero otorga el consentimiento para este estudiante: la IA de socios solo puede permitirse sobre un consentimiento activo.",
+      "aiProcessingStateOn": "La IA de socios está activada. Puedes desactivarla en cualquier momento; el estudiante sigue recibiendo tutoría con los modelos propios de AIVO.",
+      "aiProcessingStateOff": "La IA de socios está desactivada. Nada de las lecciones de este estudiante se envía a proveedores de IA externos.",
+      "aiProcessingSavedOn": "IA de socios activada.",
+      "aiProcessingSavedOff": "IA de socios desactivada."
     },
     "recommendations": {
       "accept": "Aceptar",

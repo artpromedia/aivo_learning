@@ -4289,7 +4289,16 @@
       "thisDevice": "此设备",
       "aiProcessingRevoke": "关闭合作方 AI",
       "aiProcessingAllow": "允许合作方 AI",
-      "aiProcessingHint": "控制外部 AI 助手是否可以处理该学习者的课程内容。关闭后，完整体验将仅由 AIVO 自有模型提供。"
+      "aiProcessingHint": "控制外部 AI 助手是否可以处理该学习者的课程内容。关闭后，完整体验将仅由 AIVO 自有模型提供。",
+      "aiProcessingLabel": "允许合作方 AI 处理 {name} 的课程内容",
+      "aiProcessingLearnMore": "AIVO 如何使用合作方 AI",
+      "aiProcessingLoading": "正在检查当前设置…",
+      "aiProcessingUnavailable": "目前无法加载此设置，请稍后重试。",
+      "aiProcessingNeedsConsent": "请先为该学习者授予同意——只有在有效同意的基础上才能允许合作方 AI。",
+      "aiProcessingStateOn": "合作方 AI 已开启。您可以随时关闭；学习者将继续使用 AIVO 自有模型进行辅导。",
+      "aiProcessingStateOff": "合作方 AI 已关闭。该学习者的课程内容不会发送给外部 AI 提供方。",
+      "aiProcessingSavedOn": "已开启合作方 AI。",
+      "aiProcessingSavedOff": "已关闭合作方 AI。"
     },
     "recommendations": {
       "accept": "接受",
