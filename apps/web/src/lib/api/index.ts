@@ -5722,12 +5722,24 @@ export const grantConsent = (
 /** Narrow/extend ONLY the third-party-AI permission (base COPPA grant untouched).
  * The Settings revocation path WS6 requires: after `allowed=false`, no active
  * consent row carries the `third_party_ai` scope token, so scope-gated
- * routing refuses future third-party transfers. */
-export const setAiProcessingConsent = (learnerId: ID, allowed: boolean) =>
+ * routing refuses future third-party transfers. `evidenceRef` names the
+ * surface + policy text the adult acted on (e.g. the web Settings control). */
+export const setAiProcessingConsent = (learnerId: ID, allowed: boolean, evidenceRef?: string) =>
   call<{ updated: boolean; id?: string; allowed?: boolean }>(`/api/compliance/consent`, {
     method: "POST",
-    body: JSON.stringify({ action: "set_ai_processing", learnerId, allowed }),
+    body: JSON.stringify({ action: "set_ai_processing", learnerId, allowed, ...(evidenceRef ? { evidenceRef } : {}) }),
   });
+/** Current consent state for one learner: whether a base COPPA grant is active
+ * and whether the `third_party_ai` scope token is on it. The Settings control
+ * renders from THIS, never from a default, so the box is only ever checked when
+ * the ledger says the adult opted in. */
+export interface ConsentStatus {
+  learnerId: ID;
+  active: boolean;
+  thirdPartyAi: boolean;
+}
+export const getConsentStatus = (learnerId: ID) =>
+  call<ConsentStatus>(`/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}`);
 export const revokeConsent = (learnerId: ID) =>
   call<{ revoked: boolean }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "revoke", learnerId }) });
 /** FERPA data-subject rights: export / correct / erase a learner's education record. */

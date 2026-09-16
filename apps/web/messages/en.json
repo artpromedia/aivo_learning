@@ -3392,7 +3392,16 @@
       "thisDevice": "This device",
       "aiProcessingRevoke": "Turn off partner AI",
       "aiProcessingAllow": "Allow partner AI",
-      "aiProcessingHint": "Controls whether outside AI helpers may process this learner's lesson context. Turning it off keeps the full experience on AIVO's own models."
+      "aiProcessingHint": "Controls whether outside AI helpers may process this learner's lesson context. Turning it off keeps the full experience on AIVO's own models.",
+      "aiProcessingLabel": "Allow partner AI to process {name}'s lesson context",
+      "aiProcessingLearnMore": "How AIVO uses partner AI",
+      "aiProcessingLoading": "Checking current setting…",
+      "aiProcessingUnavailable": "We couldn't load this setting right now. Try again shortly.",
+      "aiProcessingNeedsConsent": "Grant consent for this learner first — partner AI can only be allowed on an active consent.",
+      "aiProcessingStateOn": "Partner AI is on. You can turn it off at any time; the learner keeps tutoring on AIVO's own models.",
+      "aiProcessingStateOff": "Partner AI is off. Nothing from this learner's lessons is sent to outside AI providers.",
+      "aiProcessingSavedOn": "Partner AI turned on.",
+      "aiProcessingSavedOff": "Partner AI turned off."
     },
     "notifications": {
       "title": "Notifications",

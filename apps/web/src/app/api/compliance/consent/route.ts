@@ -3,11 +3,32 @@ import { authorize, ok, fail, guard } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
 import { assertCanReadLearner } from "@/server/core/scope";
 import { getDb } from "@/server/db/client";
-import { recordConsent, revokeConsent, setThirdPartyAiConsent } from "@/server/services/compliance/consent";
+import { hasActiveConsent, hasThirdPartyAiConsent, recordConsent, revokeConsent, setThirdPartyAiConsent } from "@/server/services/compliance/consent";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+/**
+ * Current consent state for ONE learner, so the parent-facing control can render
+ * the third-party-AI permission as it actually is (never pre-checked from a
+ * guess). Scoped exactly like POST: a parent sees only their own learner.
+ */
+export async function GET(req: Request) {
+  return guard(async () => {
+    const auth = await authorize("iep:read");
+    if (auth instanceof NextResponse) return auth;
+    const learnerId = new URL(req.url).searchParams.get("learnerId")?.trim() ?? "";
+    if (!learnerId) return fail("VALIDATION", "learnerId required", 400);
+    const db = await getDb();
+    if (!(await assertCanReadLearner(db, auth.actor, learnerId))) return fail("FORBIDDEN", "Not permitted for this learner", 403);
+    const [active, thirdPartyAi] = await Promise.all([
+      hasActiveConsent(db, auth.actor.tenantId, learnerId),
+      hasThirdPartyAiConsent(db, auth.actor.tenantId, learnerId),
+    ]);
+    return ok({ learnerId, active, thirdPartyAi });
+  });
+}
 
 const Body = z.object({
   // set_ai_processing narrows/extends ONLY the third-party-AI scope token,
