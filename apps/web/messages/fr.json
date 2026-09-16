@@ -5396,7 +5396,8 @@
         "LMS_SYNC_STALE": "Les travaux de l'école peuvent être en retard",
         "LMS_PERMISSION_REQUIRED": "La connexion à la classe de l'école demande une attention",
         "LMS_NO_MAPPED_COURSES": "Connecté — en attente de l'association des classes",
-        "LMS_PARTIAL_SYNC": "Certains travaux de l'école peuvent manquer"
+        "LMS_PARTIAL_SYNC": "Certains travaux de l'école peuvent manquer",
+        "unknown": "Un état que nous ne reconnaissons pas encore"
       },
       "nowLearning": "En cours d’apprentissage",
       "sourceLabel": "Provenance",
@@ -5453,13 +5454,71 @@
         "district_curriculum": "Programme du district",
         "jurisdictional_curriculum": "Standards de l’État",
         "homeschool_framework": "Le cadre que vous avez choisi",
-        "grade_level_fallback": "Base du niveau scolaire"
+        "grade_level_fallback": "Base du niveau scolaire",
+        "unknown": "Source que nous ne reconnaissons pas encore"
       },
       "contextSetup": {
         "title": "Terminez la configuration du contexte d'apprentissage",
         "body": "Seul ce qui manque est demandé — rien de confirmé n'est redemandé. Manquant : {facts}.",
-        "cta": "Compléter maintenant"
-      }
+        "cta": "Compléter maintenant",
+        "unknownFact": "un autre élément"
+      },
+      "sourceStatus": {
+        "published": "Publié",
+        "legacy_active_upload": "Issu d’un import antérieur",
+        "standards_catalogue": "Issu du catalogue de référentiels",
+        "parent_selected": "Vous l’avez choisi",
+        "fallback": "Remplacement au niveau scolaire",
+        "unknown": "Nous ne reconnaissons pas cet état de source"
+      },
+      "requestStatus": {
+        "SENT": "Demande envoyée",
+        "DELIVERED": "Demande remise",
+        "ACCEPTED": "L’enseignant a accepté",
+        "DECLINED": "L’enseignant a décliné",
+        "IN_PROGRESS": "Plan en cours",
+        "NEEDS_REVIEW": "En attente d’une relecture",
+        "PUBLISHED": "Publié",
+        "CANCELLED": "Demande annulée",
+        "EXPIRED": "Demande expirée",
+        "unknown": "Nous ne reconnaissons pas cet état de demande",
+        "detailUnavailable": "Impossible de charger le suivi complet — voici le dernier état connu."
+      },
+      "versionStatus": {
+        "DRAFT": "Brouillon",
+        "PARSING": "En cours de lecture",
+        "NEEDS_REVIEW": "À relire",
+        "APPROVED": "Approuvé",
+        "PUBLISHED": "Publié",
+        "ARCHIVED": "Archivé",
+        "unknown": "Nous ne reconnaissons pas cet état de version"
+      },
+      "versionLabel": "v{number}",
+      "degradationReason": {
+        "schooling_mode_unclassified": "Nous devons encore savoir comment {name} est scolarisé.",
+        "no_school_pacing_plan": "L’établissement n’a pas encore partagé de progression.",
+        "no_school_calendar": "Le calendrier scolaire n’est pas encore disponible.",
+        "no_authoritative_curriculum_source": "Impossible de confirmer un programme officiel pour cette matière.",
+        "no_catalogue_units_for_grade": "Aucune unité n’est encore répertoriée pour ce niveau.",
+        "no_next_grade_catalogue_units": "Aucune unité n’est encore répertoriée pour le niveau suivant.",
+        "degraded": "Certaines informations de l’établissement manquent encore.",
+        "degraded_fallback": "L’apprentissage par niveau se poursuit le temps de compléter les informations de l’établissement.",
+        "grade_level_fallback": "L’apprentissage par niveau est utilisé pour l’instant.",
+        "resolver_unavailable": "Nous n’avons pas pu vérifier le programme à l’instant.",
+        "resolver_error": "Une erreur s’est produite lors de la vérification du programme.",
+        "standard_validation_unavailable": "Nous n’avons pas pu confirmer les référentiels à l’instant.",
+        "catalogue_unavailable_standards_dropped": "La liste des référentiels est indisponible ; ce plan fonctionne donc sans elle.",
+        "unknown": "Nous ne reconnaissons pas encore ce motif."
+      },
+      "changeType": {
+        "confirmed": "Établissement confirmé",
+        "disputed": "Informations de l’établissement contestées",
+        "mode_changed": "Le mode de scolarisation a changé",
+        "school_changed": "Établissement modifié",
+        "district_changed": "District modifié",
+        "unknown": "Dossier de l’établissement mis à jour"
+      },
+      "unknownCode": "Code : {code}"
     },
     "readiness": {
       "title": "Préparation du bilan initial",
@@ -22094,7 +22153,8 @@
         "untitled": "Pièce jointe",
         "open": "Ouvrir",
         "openAtSource": "Ouvrir à la source"
-      }
+      },
+      "unknownStatus": "État non reconnu"
     }
   },
   "progress": {

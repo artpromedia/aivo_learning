@@ -5396,7 +5396,8 @@
         "LMS_SYNC_STALE": "قد تكون واجبات المدرسة متأخرة",
         "LMS_PERMISSION_REQUIRED": "اتصال فصل المدرسة يحتاج إلى انتباه",
         "LMS_NO_MAPPED_COURSES": "متصل — بانتظار ربط الصفوف",
-        "LMS_PARTIAL_SYNC": "قد تكون بعض واجبات المدرسة ناقصة"
+        "LMS_PARTIAL_SYNC": "قد تكون بعض واجبات المدرسة ناقصة",
+        "unknown": "حالة لا نتعرّف عليها بعد"
       },
       "nowLearning": "يتعلم الآن",
       "sourceLabel": "المصدر",
@@ -5453,13 +5454,71 @@
         "district_curriculum": "منهج المنطقة التعليمية",
         "jurisdictional_curriculum": "معايير الولاية",
         "homeschool_framework": "الإطار الذي اخترته",
-        "grade_level_fallback": "المستوى الأساسي للصف"
+        "grade_level_fallback": "المستوى الأساسي للصف",
+        "unknown": "مصدر لا نتعرّف عليه بعد"
       },
       "contextSetup": {
         "title": "أكمل إعداد سياق التعلّم",
         "body": "نسأل فقط عمّا ينقص — ولا نعيد سؤالك عن أي شيء مؤكد. الناقص: {facts}.",
-        "cta": "أكمله الآن"
-      }
+        "cta": "أكمله الآن",
+        "unknownFact": "تفصيل آخر"
+      },
+      "sourceStatus": {
+        "published": "منشور",
+        "legacy_active_upload": "من رفع سابق",
+        "standards_catalogue": "من فهرس المعايير",
+        "parent_selected": "اخترته أنت",
+        "fallback": "بديل حسب المستوى الدراسي",
+        "unknown": "لا نتعرّف على حالة المصدر هذه"
+      },
+      "requestStatus": {
+        "SENT": "تم إرسال الطلب",
+        "DELIVERED": "تم تسليم الطلب",
+        "ACCEPTED": "قبِل المعلّم الطلب",
+        "DECLINED": "اعتذر المعلّم عن الطلب",
+        "IN_PROGRESS": "الخطة قيد الإعداد",
+        "NEEDS_REVIEW": "في انتظار المراجعة",
+        "PUBLISHED": "منشور",
+        "CANCELLED": "تم إلغاء الطلب",
+        "EXPIRED": "انتهت صلاحية الطلب",
+        "unknown": "لا نتعرّف على حالة الطلب هذه",
+        "detailUnavailable": "تعذّر تحميل المسار الكامل — هذه آخر حالة لدينا."
+      },
+      "versionStatus": {
+        "DRAFT": "مسودة",
+        "PARSING": "قيد القراءة",
+        "NEEDS_REVIEW": "بحاجة إلى مراجعة",
+        "APPROVED": "معتمَد",
+        "PUBLISHED": "منشور",
+        "ARCHIVED": "مؤرشف",
+        "unknown": "لا نتعرّف على حالة الإصدار هذه"
+      },
+      "versionLabel": "الإصدار {number}",
+      "degradationReason": {
+        "schooling_mode_unclassified": "ما زلنا بحاجة لمعرفة نظام دراسة {name}.",
+        "no_school_pacing_plan": "لم تشارك المدرسة خطة الوتيرة بعد.",
+        "no_school_calendar": "التقويم المدرسي غير متاح بعد.",
+        "no_authoritative_curriculum_source": "تعذّر علينا تأكيد منهج رسمي لهذه المادة.",
+        "no_catalogue_units_for_grade": "لا توجد وحدات مدرجة لهذا الصف بعد.",
+        "no_next_grade_catalogue_units": "لا توجد وحدات مدرجة للصف التالي بعد.",
+        "degraded": "لا تزال بعض بيانات المدرسة ناقصة.",
+        "degraded_fallback": "يستمر التعلّم حسب المستوى الدراسي ريثما تكتمل بيانات المدرسة.",
+        "grade_level_fallback": "يجري التعلّم حسب المستوى الدراسي في الوقت الحالي.",
+        "resolver_unavailable": "تعذّر علينا التحقق من المنهج الآن.",
+        "resolver_error": "حدث خطأ أثناء التحقق من المنهج.",
+        "standard_validation_unavailable": "تعذّر علينا تأكيد المعايير الآن.",
+        "catalogue_unavailable_standards_dropped": "قائمة المعايير غير متاحة، لذا تسير هذه الخطة بدونها.",
+        "unknown": "لا نتعرّف على هذا السبب بعد."
+      },
+      "changeType": {
+        "confirmed": "تم تأكيد المدرسة",
+        "disputed": "اعتراض على بيانات المدرسة",
+        "mode_changed": "تغيّر نظام الدراسة",
+        "school_changed": "تغيّرت المدرسة",
+        "district_changed": "تغيّرت المنطقة التعليمية",
+        "unknown": "تم تحديث سجل المدرسة"
+      },
+      "unknownCode": "الرمز: {code}"
     },
     "readiness": {
       "title": "جاهزية خط الأساس",
@@ -22094,7 +22153,8 @@
         "untitled": "مرفق",
         "open": "فتح",
         "openAtSource": "فتح في المصدر"
-      }
+      },
+      "unknownStatus": "حالة غير معروفة"
     }
   },
   "progress": {

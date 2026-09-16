@@ -5396,7 +5396,8 @@
         "LMS_SYNC_STALE": "学校作业可能滞后",
         "LMS_PERMISSION_REQUIRED": "学校课堂的连接需要处理",
         "LMS_NO_MAPPED_COURSES": "已连接 — 等待关联班级",
-        "LMS_PARTIAL_SYNC": "部分学校作业可能缺失"
+        "LMS_PARTIAL_SYNC": "部分学校作业可能缺失",
+        "unknown": "我们尚未识别的状态"
       },
       "nowLearning": "正在学习",
       "sourceLabel": "来源",
@@ -5453,13 +5454,71 @@
         "district_curriculum": "学区课程",
         "jurisdictional_curriculum": "州标准",
         "homeschool_framework": "您选择的课程框架",
-        "grade_level_fallback": "年级水平基础内容"
+        "grade_level_fallback": "年级水平基础内容",
+        "unknown": "尚未识别的来源"
       },
       "contextSetup": {
         "title": "完成学习环境设置",
         "body": "只询问缺少的内容——已确认的不会再次询问。缺少:{facts}。",
-        "cta": "立即完成"
-      }
+        "cta": "立即完成",
+        "unknownFact": "另一项信息"
+      },
+      "sourceStatus": {
+        "published": "已发布",
+        "legacy_active_upload": "来自早前上传",
+        "standards_catalogue": "来自标准目录",
+        "parent_selected": "由你选择",
+        "fallback": "年级水平替代方案",
+        "unknown": "我们无法识别此来源状态"
+      },
+      "requestStatus": {
+        "SENT": "请求已发送",
+        "DELIVERED": "请求已送达",
+        "ACCEPTED": "老师已接受",
+        "DECLINED": "老师已婉拒",
+        "IN_PROGRESS": "计划进行中",
+        "NEEDS_REVIEW": "等待复核",
+        "PUBLISHED": "已发布",
+        "CANCELLED": "请求已取消",
+        "EXPIRED": "请求已过期",
+        "unknown": "我们无法识别此请求状态",
+        "detailUnavailable": "无法加载完整进度——这是我们掌握的最新状态。"
+      },
+      "versionStatus": {
+        "DRAFT": "草稿",
+        "PARSING": "正在读取",
+        "NEEDS_REVIEW": "需要复核",
+        "APPROVED": "已批准",
+        "PUBLISHED": "已发布",
+        "ARCHIVED": "已归档",
+        "unknown": "我们无法识别此版本状态"
+      },
+      "versionLabel": "第 {number} 版",
+      "degradationReason": {
+        "schooling_mode_unclassified": "我们还需要了解 {name} 的就学方式。",
+        "no_school_pacing_plan": "学校尚未共享教学进度计划。",
+        "no_school_calendar": "学校日历尚不可用。",
+        "no_authoritative_curriculum_source": "我们无法确认该科目的官方课程。",
+        "no_catalogue_units_for_grade": "该年级尚未列出任何单元。",
+        "no_next_grade_catalogue_units": "下一年级尚未列出任何单元。",
+        "degraded": "部分学校信息仍然缺失。",
+        "degraded_fallback": "在学校信息补齐前，按年级水平继续学习。",
+        "grade_level_fallback": "目前按年级水平学习。",
+        "resolver_unavailable": "我们暂时无法查询课程。",
+        "resolver_error": "查询课程时出了点问题。",
+        "standard_validation_unavailable": "我们暂时无法确认标准。",
+        "catalogue_unavailable_standards_dropped": "标准列表不可用，因此该计划暂不使用标准。",
+        "unknown": "我们尚未识别此原因。"
+      },
+      "changeType": {
+        "confirmed": "已确认学校",
+        "disputed": "学校信息有异议",
+        "mode_changed": "就学方式已更改",
+        "school_changed": "学校已更改",
+        "district_changed": "学区已更改",
+        "unknown": "学校记录已更新"
+      },
+      "unknownCode": "代码：{code}"
     },
     "readiness": {
       "title": "基线就绪情况",
@@ -22094,7 +22153,8 @@
         "untitled": "附件",
         "open": "打开",
         "openAtSource": "在源处打开"
-      }
+      },
+      "unknownStatus": "无法识别的状态"
     }
   },
   "progress": {

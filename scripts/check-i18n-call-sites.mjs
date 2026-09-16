@@ -490,7 +490,12 @@ function readCall(src, open) {
 
 /** Argument names an object literal supplies: `{ name, count: n, ...rest }`. */
 function suppliedArgs(text) {
-  const trimmed = text.trim();
+  // Comments inside the values object are common (they explain why a value is
+  // shaped the way it is) and must not hide the property that follows them.
+  const trimmed = text
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/(^|[^:])\/\/[^\n]*/g, "$1 ")
+    .trim();
   if (!trimmed.startsWith("{")) return null; // not an inspectable literal
   if (/\.\.\./.test(trimmed)) return null; // spread — cannot be verified statically
   const names = new Set();

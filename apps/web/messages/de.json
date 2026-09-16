@@ -5396,7 +5396,8 @@
         "LMS_SYNC_STALE": "Schulaufgaben sind evtl. nicht aktuell",
         "LMS_PERMISSION_REQUIRED": "Die Verbindung zum Klassenzimmer braucht Aufmerksamkeit",
         "LMS_NO_MAPPED_COURSES": "Verbunden — Klassen müssen noch verknüpft werden",
-        "LMS_PARTIAL_SYNC": "Einige Schulaufgaben fehlen evtl."
+        "LMS_PARTIAL_SYNC": "Einige Schulaufgaben fehlen evtl.",
+        "unknown": "Ein Status, den wir noch nicht kennen"
       },
       "nowLearning": "Lernt gerade",
       "sourceLabel": "Quelle",
@@ -5453,13 +5454,71 @@
         "district_curriculum": "Lehrplan des Bezirks",
         "jurisdictional_curriculum": "Standards des Bundesstaats",
         "homeschool_framework": "Ihr gewählter Rahmen",
-        "grade_level_fallback": "Basis der Klassenstufe"
+        "grade_level_fallback": "Basis der Klassenstufe",
+        "unknown": "Quelle, die wir noch nicht kennen"
       },
       "contextSetup": {
         "title": "Lernkontext fertig einrichten",
         "body": "Nur Fehlendes wird abgefragt — Bestätigtes wird nie erneut gefragt. Offen: {facts}.",
-        "cta": "Jetzt vervollständigen"
-      }
+        "cta": "Jetzt vervollständigen",
+        "unknownFact": "eine weitere Angabe"
+      },
+      "sourceStatus": {
+        "published": "Veröffentlicht",
+        "legacy_active_upload": "Aus einem früheren Upload",
+        "standards_catalogue": "Aus dem Standardkatalog",
+        "parent_selected": "Von Ihnen gewählt",
+        "fallback": "Vorläufig nach Klassenstufe",
+        "unknown": "Dieser Quellzustand ist uns nicht bekannt"
+      },
+      "requestStatus": {
+        "SENT": "Anfrage gesendet",
+        "DELIVERED": "Anfrage zugestellt",
+        "ACCEPTED": "Lehrkraft hat angenommen",
+        "DECLINED": "Lehrkraft hat abgelehnt",
+        "IN_PROGRESS": "Plan in Arbeit",
+        "NEEDS_REVIEW": "Wartet auf eine Prüfung",
+        "PUBLISHED": "Veröffentlicht",
+        "CANCELLED": "Anfrage abgebrochen",
+        "EXPIRED": "Anfrage abgelaufen",
+        "unknown": "Dieser Anfragezustand ist uns nicht bekannt",
+        "detailUnavailable": "Der vollständige Verlauf konnte nicht geladen werden — das ist der letzte bekannte Stand."
+      },
+      "versionStatus": {
+        "DRAFT": "Entwurf",
+        "PARSING": "Wird eingelesen",
+        "NEEDS_REVIEW": "Prüfung nötig",
+        "APPROVED": "Freigegeben",
+        "PUBLISHED": "Veröffentlicht",
+        "ARCHIVED": "Archiviert",
+        "unknown": "Dieser Versionszustand ist uns nicht bekannt"
+      },
+      "versionLabel": "v{number}",
+      "degradationReason": {
+        "schooling_mode_unclassified": "Wir müssen noch wissen, wie {name} beschult wird.",
+        "no_school_pacing_plan": "Die Schule hat noch keinen Zeitplan geteilt.",
+        "no_school_calendar": "Der Schulkalender liegt noch nicht vor.",
+        "no_authoritative_curriculum_source": "Für dieses Fach konnte kein offizieller Lehrplan bestätigt werden.",
+        "no_catalogue_units_for_grade": "Für diese Klassenstufe sind noch keine Einheiten hinterlegt.",
+        "no_next_grade_catalogue_units": "Für die nächste Klassenstufe sind noch keine Einheiten hinterlegt.",
+        "degraded": "Einige Schulangaben fehlen noch.",
+        "degraded_fallback": "Bis die Schulangaben vollständig sind, läuft das Lernen nach Klassenstufe.",
+        "grade_level_fallback": "Vorläufig wird nach Klassenstufe gelernt.",
+        "resolver_unavailable": "Der Lehrplan konnte gerade nicht geprüft werden.",
+        "resolver_error": "Beim Prüfen des Lehrplans ist etwas schiefgelaufen.",
+        "standard_validation_unavailable": "Die Standards konnten gerade nicht bestätigt werden.",
+        "catalogue_unavailable_standards_dropped": "Die Standardliste ist nicht verfügbar, daher läuft dieser Plan ohne sie.",
+        "unknown": "Diesen Grund kennen wir noch nicht."
+      },
+      "changeType": {
+        "confirmed": "Schule bestätigt",
+        "disputed": "Schulangaben bestritten",
+        "mode_changed": "Die Art der Beschulung hat sich geändert",
+        "school_changed": "Schule gewechselt",
+        "district_changed": "Bezirk gewechselt",
+        "unknown": "Schuleintrag aktualisiert"
+      },
+      "unknownCode": "Code: {code}"
     },
     "readiness": {
       "title": "Baseline-Bereitschaft",
@@ -22094,7 +22153,8 @@
         "untitled": "Anhang",
         "open": "Öffnen",
         "openAtSource": "Im Original öffnen"
-      }
+      },
+      "unknownStatus": "Unbekannter Status"
     }
   },
   "progress": {

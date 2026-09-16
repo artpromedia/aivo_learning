@@ -3549,7 +3549,8 @@
         "LMS_SYNC_STALE": "School classwork may be behind",
         "LMS_PERMISSION_REQUIRED": "The school's classroom connection needs attention",
         "LMS_NO_MAPPED_COURSES": "Connected — waiting for classes to be linked",
-        "LMS_PARTIAL_SYNC": "Some school classwork may be missing"
+        "LMS_PARTIAL_SYNC": "Some school classwork may be missing",
+        "unknown": "A status we don’t recognise yet"
       },
       "nowLearning": "Now learning",
       "sourceLabel": "Source",
@@ -3606,13 +3607,71 @@
         "district_curriculum": "District curriculum",
         "jurisdictional_curriculum": "State standards",
         "homeschool_framework": "Your chosen framework",
-        "grade_level_fallback": "Grade-level baseline"
+        "grade_level_fallback": "Grade-level baseline",
+        "unknown": "Source we don’t recognise yet"
       },
       "contextSetup": {
         "title": "Finish setting up the learning context",
         "body": "Only what's missing is asked — nothing you've confirmed is asked again. Missing: {facts}.",
-        "cta": "Complete it now"
-      }
+        "cta": "Complete it now",
+        "unknownFact": "another detail"
+      },
+      "sourceStatus": {
+        "published": "Published",
+        "legacy_active_upload": "From an earlier upload",
+        "standards_catalogue": "From the standards catalogue",
+        "parent_selected": "You chose this",
+        "fallback": "Grade-level stand-in",
+        "unknown": "We don’t recognise this source state"
+      },
+      "requestStatus": {
+        "SENT": "Request sent",
+        "DELIVERED": "Request delivered",
+        "ACCEPTED": "Teacher accepted",
+        "DECLINED": "Teacher declined",
+        "IN_PROGRESS": "Plan in progress",
+        "NEEDS_REVIEW": "Waiting on a review",
+        "PUBLISHED": "Published",
+        "CANCELLED": "Request cancelled",
+        "EXPIRED": "Request expired",
+        "unknown": "We don’t recognise this request state",
+        "detailUnavailable": "We couldn’t load the full timeline — this is the latest status we have."
+      },
+      "versionStatus": {
+        "DRAFT": "Draft",
+        "PARSING": "Being read",
+        "NEEDS_REVIEW": "Needs review",
+        "APPROVED": "Approved",
+        "PUBLISHED": "Published",
+        "ARCHIVED": "Archived",
+        "unknown": "We don’t recognise this version state"
+      },
+      "versionLabel": "v{number}",
+      "degradationReason": {
+        "schooling_mode_unclassified": "We still need to know how {name} is schooled.",
+        "no_school_pacing_plan": "The school hasn’t shared a pacing plan yet.",
+        "no_school_calendar": "The school calendar isn’t available yet.",
+        "no_authoritative_curriculum_source": "We couldn’t confirm an official curriculum for this subject.",
+        "no_catalogue_units_for_grade": "No units are listed for this grade yet.",
+        "no_next_grade_catalogue_units": "No units are listed for the next grade yet.",
+        "degraded": "Some school details are still missing.",
+        "degraded_fallback": "Grade-level learning is running while the school details are completed.",
+        "grade_level_fallback": "Grade-level learning is in place for now.",
+        "resolver_unavailable": "We couldn’t check the curriculum just now.",
+        "resolver_error": "Something went wrong while checking the curriculum.",
+        "standard_validation_unavailable": "We couldn’t confirm the standards just now.",
+        "catalogue_unavailable_standards_dropped": "The standards list is unavailable, so this plan is running without it.",
+        "unknown": "We don’t recognise this reason yet."
+      },
+      "changeType": {
+        "confirmed": "School confirmed",
+        "disputed": "School details disputed",
+        "mode_changed": "How schooling happens changed",
+        "school_changed": "School changed",
+        "district_changed": "District changed",
+        "unknown": "School record updated"
+      },
+      "unknownCode": "Code: {code}"
     },
     "focus": {
       "title": "Focus Center",
@@ -22082,7 +22141,8 @@
         "untitled": "Attachment",
         "open": "Open",
         "openAtSource": "Open at source"
-      }
+      },
+      "unknownStatus": "Status we don’t recognise"
     }
   },
   "trust": {

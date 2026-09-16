@@ -5396,7 +5396,8 @@
         "LMS_SYNC_STALE": "El trabajo escolar puede estar desactualizado",
         "LMS_PERMISSION_REQUIRED": "La conexión con el aula escolar necesita atención",
         "LMS_NO_MAPPED_COURSES": "Conectado — a la espera de vincular las clases",
-        "LMS_PARTIAL_SYNC": "Puede faltar parte del trabajo escolar"
+        "LMS_PARTIAL_SYNC": "Puede faltar parte del trabajo escolar",
+        "unknown": "Un estado que aún no reconocemos"
       },
       "nowLearning": "Aprendiendo ahora",
       "sourceLabel": "Fuente",
@@ -5453,13 +5454,71 @@
         "district_curriculum": "Plan de estudios del distrito",
         "jurisdictional_curriculum": "Estándares estatales",
         "homeschool_framework": "El marco que elegiste",
-        "grade_level_fallback": "Base del nivel de grado"
+        "grade_level_fallback": "Base del nivel de grado",
+        "unknown": "Fuente que aún no reconocemos"
       },
       "contextSetup": {
         "title": "Termina de configurar el contexto de aprendizaje",
         "body": "Solo se pide lo que falta — nada de lo confirmado se vuelve a preguntar. Falta: {facts}.",
-        "cta": "Completarlo ahora"
-      }
+        "cta": "Completarlo ahora",
+        "unknownFact": "otro dato"
+      },
+      "sourceStatus": {
+        "published": "Publicado",
+        "legacy_active_upload": "De una carga anterior",
+        "standards_catalogue": "Del catálogo de estándares",
+        "parent_selected": "Lo has elegido tú",
+        "fallback": "Sustituto del nivel de grado",
+        "unknown": "No reconocemos este estado de la fuente"
+      },
+      "requestStatus": {
+        "SENT": "Solicitud enviada",
+        "DELIVERED": "Solicitud entregada",
+        "ACCEPTED": "El profesorado la aceptó",
+        "DECLINED": "El profesorado la rechazó",
+        "IN_PROGRESS": "Plan en preparación",
+        "NEEDS_REVIEW": "A la espera de revisión",
+        "PUBLISHED": "Publicado",
+        "CANCELLED": "Solicitud cancelada",
+        "EXPIRED": "Solicitud caducada",
+        "unknown": "No reconocemos este estado de la solicitud",
+        "detailUnavailable": "No pudimos cargar el historial completo; este es el último estado que tenemos."
+      },
+      "versionStatus": {
+        "DRAFT": "Borrador",
+        "PARSING": "En lectura",
+        "NEEDS_REVIEW": "Necesita revisión",
+        "APPROVED": "Aprobado",
+        "PUBLISHED": "Publicado",
+        "ARCHIVED": "Archivado",
+        "unknown": "No reconocemos este estado de la versión"
+      },
+      "versionLabel": "v{number}",
+      "degradationReason": {
+        "schooling_mode_unclassified": "Todavía necesitamos saber cómo estudia {name}.",
+        "no_school_pacing_plan": "El centro aún no ha compartido un plan de ritmo.",
+        "no_school_calendar": "El calendario escolar aún no está disponible.",
+        "no_authoritative_curriculum_source": "No pudimos confirmar un currículo oficial para esta asignatura.",
+        "no_catalogue_units_for_grade": "Todavía no hay unidades para este curso.",
+        "no_next_grade_catalogue_units": "Todavía no hay unidades para el curso siguiente.",
+        "degraded": "Faltan algunos datos del centro.",
+        "degraded_fallback": "Se usa el aprendizaje por nivel mientras se completan los datos del centro.",
+        "grade_level_fallback": "Por ahora se usa el aprendizaje por nivel.",
+        "resolver_unavailable": "No pudimos comprobar el currículo en este momento.",
+        "resolver_error": "Algo salió mal al comprobar el currículo.",
+        "standard_validation_unavailable": "No pudimos confirmar los estándares en este momento.",
+        "catalogue_unavailable_standards_dropped": "La lista de estándares no está disponible, así que este plan funciona sin ella.",
+        "unknown": "Todavía no reconocemos este motivo."
+      },
+      "changeType": {
+        "confirmed": "Centro confirmado",
+        "disputed": "Datos del centro en disputa",
+        "mode_changed": "Cambió la forma de escolarización",
+        "school_changed": "Cambió el centro",
+        "district_changed": "Cambió el distrito",
+        "unknown": "Registro del centro actualizado"
+      },
+      "unknownCode": "Código: {code}"
     },
     "readiness": {
       "title": "Preparación de la línea base",
@@ -22094,7 +22153,8 @@
         "untitled": "Adjunto",
         "open": "Abrir",
         "openAtSource": "Abrir en el origen"
-      }
+      },
+      "unknownStatus": "Estado que no reconocemos"
     }
   },
   "progress": {
