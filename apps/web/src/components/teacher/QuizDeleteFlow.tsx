@@ -60,7 +60,7 @@ export function QuizDeleteFlow({ quiz, open, onClose, onDeleted, onStateRefreshe
       setImpact(null);
       setError(errorText(r.error, t("deleteError")));
     }
-  }, [quiz.id, t]);
+  }, [quiz.id, t, errorText]);
 
   React.useEffect(() => {
     if (open) {

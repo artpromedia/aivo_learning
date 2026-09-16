@@ -23,6 +23,7 @@
  * web app; the mobile bundle maps it to the native shim (see the mobile
  * Metro/babel alias), which exposes the same `useTranslations` surface.
  */
+import { useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { errorText as resolveErrorText, supportRef, type ResultError } from "./presentation";
 
@@ -37,7 +38,13 @@ export type ErrorTextFn = (error: ResultError | null | undefined, fallback: stri
  */
 export function useErrorText(): ErrorTextFn {
   const t = useTranslations("errors");
-  return (error, fallback) => resolveErrorText(error, (key) => t(key), fallback);
+  // Memoized so a call site can list it in a useCallback/useEffect dependency
+  // array — which exhaustive-deps correctly requires — without the dependency
+  // changing identity on every render.
+  return useCallback(
+    (error, fallback) => resolveErrorText(error, (key) => t(key), fallback),
+    [t],
+  );
 }
 
 /**
@@ -46,8 +53,11 @@ export function useErrorText(): ErrorTextFn {
  */
 export function useSupportRefText(): (error: ResultError | null | undefined) => string | null {
   const t = useTranslations("errors");
-  return (error) => {
-    const ref = supportRef(error);
-    return ref ? t("supportRef", { ref }) : null;
-  };
+  return useCallback(
+    (error) => {
+      const ref = supportRef(error);
+      return ref ? t("supportRef", { ref }) : null;
+    },
+    [t],
+  );
 }

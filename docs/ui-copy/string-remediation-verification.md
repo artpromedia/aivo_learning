@@ -214,6 +214,7 @@ monorepo root and `npm ci` in `apps/mobile` (npm-standalone).
 | `apps/platform-admin` · `npx tsc --noEmit` | **0 errors** |
 | `apps/mobile` · `npm test` (node suite) | **1083 pass / 0 fail** |
 | `apps/web` · `npx vitest run` | see §3.1 |
+| `apps/web` · `npx next lint` | **0 errors**; the 2 exhaustive-deps warnings this change introduced were fixed by memoizing `useErrorText` and listing it in both dependency arrays |
 | `pnpm i18n:call-sites` | **0 defects**, 651 files |
 | `pnpm i18n:call-sites:selftest` | all mutations detected, no false positives |
 | `pnpm ui:backend-values` | **0 NEW**, 250 known (§4) |
@@ -238,6 +239,12 @@ regenerated with `pnpm gen:json`, so the drift test still passes.
 **Baseline comparison.** Before any change, `apps/mobile npm test` failed 7
 suites (`focus-*`, `metro-singleton-resolution`) purely because dependencies
 were not installed. With dependencies installed, the suite is green.
+
+All 135 auto-inserted `useErrorText()` bindings were verified to sit inside a
+component or hook (the sweep only edits a scope that already binds a
+translator, and a separate scan confirmed the enclosing declaration for every
+one), so no rules-of-hooks violation was introduced — `next lint` reports zero
+errors.
 
 ### 3.1 Tests updated, and why
 
