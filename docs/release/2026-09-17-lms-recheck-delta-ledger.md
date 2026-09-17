@@ -71,3 +71,39 @@ Suites executed against local Postgres 16 (`DATABASE_URL=postgres://postgres@loc
 with migrations `0270`–`0272` applied; web/platform-admin/mobile typechecks clean at `95d5f515`. Web
 vitest, service node:test and mobile node suites all pass at that head. Live-provider, device and staging
 evidence remain outstanding exactly where marked `environment-blocked`.
+
+---
+
+## Correction — 2026-09-17 final pack recheck (appended; history above unchanged)
+
+The final production prompt pack (HOLD at `08c8d5d3`) adversarially re-checked this ledger and found
+several `verified` rows **broader than their evidence**: the state was earned by the named suites for
+the named paths, but the row's phrasing implied the whole finding was closed while reachable sibling
+paths still failed. Per CC-00 the original rows above are preserved as written; this section narrows
+them. Dispositions marked *(fixed on `claude/modest-ritchie-cr6mu4`)* are closed at source with
+executed evidence in `docs/release/2026-09-17-final-pack-closure-ledger.md` — which also keeps
+`source-fixed` / `integration-proven` / `candidate-qualified` distinct. Nothing here is
+candidate-qualified.
+
+| Row above | What `verified` actually covered | What it did NOT cover (final-pack finding) | Disposition |
+|---|---|---|---|
+| R01 | Registry CRUD, versioning, console | Runtime consumers still on fixed definitions; publish not bound to a passing receipt for the current digest (**B01**) | open |
+| R02 | Catalog-first page, idempotent mirror row | Credential/token collection, Schoology OAuth branch, `authorized` projection, first-connect uniqueness (**B02**) | open |
+| R03 | Instructional runner invokes refresh | Consent scope derivation, serialized/version-checked broker shared with roster/probe paths (**B03**) | open |
+| R04 | Item-detail/review/bulk class authority | The sibling `items/:itemId/learners` roster read; unbound scheduled producers + permanent legacy fallback (**B04**) | *(fixed on `claude/modest-ritchie-cr6mu4`)* |
+| R05 | Off-origin pagination/redirect guards | First-request destination policy; roster clients outside the guard (**B03**) | open |
+| R07 | Planner prioritizes same-version alignment | Complete objective resolution (mixed tuples), consumed-flag truth, all entry points, receipts (**B05/B08**) | source-fixed for the resolver/fold/progression *(this branch)*; entry-point consumers still open |
+| R08 | Subject routing | Empty extracted/adapted arrays persisted as ready companion homework (**B09**) | *(fixed on `claude/modest-ritchie-cr6mu4`)* |
+| R09 | Detail/companion eligibility checks | Queue/tutor consumption trusting stale ACTIVE rows and future `availableAt` (**B05**) | *(fixed at the planner + internal-focus read on this branch)* |
+| R10 | Enum mapping, counts, outage view | Rollup masking never-synced/stale peers behind one fresh peer; partial/unrelated jobs as freshness (**B16**) | *(fixed on `claude/modest-ritchie-cr6mu4`)* |
+| R11 | Correction selectors, canonical ids, handoffs | Upload→plan convergence, context preservation, stale previews (**B06/B10**) | parser bridge + preview binding fixed *(this branch)*; D01-editor and native-intake edges open |
+| R14 | Existing-object purge + honest console claim | A paused exporter recreating bytes after completion (**B14**, P0) | *(fixed on `claude/modest-ritchie-cr6mu4`: durable fence + atomic fenced publish)* |
+| R15 | Wired hooks, partial status, durable cursor | Rejected `markApplied` still counted replayed; `ok:true` over unknown cursor (**B15**) | *(fixed on `claude/modest-ritchie-cr6mu4`)* |
+| R19 | Producers, feed, respond flow, evidence preview | Reads/completion without CURRENT grants; completion without linked work; unregistered destinations; evidence Retry defect (**B12/B13**) | B12 + the Retry defect *(fixed on this branch)*; B13's remaining evidence kinds/copy open |
+
+Also corrected by the final pack and fixed on this branch: **B11** (P0 — revoked canonical grants
+resurrected by legacy links; R13's row above was about note filtering and made no claim over the
+policy bridge, so no row is narrowed, but the finding is recorded here) and **B19** (frontend deploys
+bypassed the migration gate; discovered from the staging run, not claimed above). **B07** (weekly
+extraction/timezone/races) narrows the D07 row in the design table: the durable states existed, but
+extraction accepted headings as objectives and transitions were not atomic — fixed on this branch.
