@@ -827,6 +827,12 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
             type: jobType,
             tenantId: connection.tenantId,
             connectorId: connection.connectorId,
+            // B04: roster jobs carry the same immutable connection + grant
+            // binding as instructional jobs.
+            connectionId: connection.id,
+            grantGeneration: connection.connectedAt
+              ? new Date(connection.connectedAt).toISOString()
+              : null,
             syncLogId: syncLog.id,
             attempt: 1,
           });

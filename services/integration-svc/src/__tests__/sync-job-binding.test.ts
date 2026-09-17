@@ -175,16 +175,15 @@ describe("sync job connection/grant binding (R04)", () => {
     expect(logger.events.find((e) => e.level === "info" && e.m?.msg === "sync job done")).toBeTruthy();
   });
 
-  it("refuses an ambiguous legacy job (no binding, several live connections)", async () => {
+  it("quarantines an unbound job by default — the compatibility lookup is not a permanent path (B04)", async () => {
+    delete process.env.AIVO_ALLOW_UNBOUND_SYNC_JOBS;
     const db = makeDb({
-      connections: [
-        connectionRow({ id: "conn-a", status: "error" }),
-        connectionRow({ id: "conn-b", status: "syncing" }),
-      ],
+      connections: [connectionRow()],
       syncLogs: [{ id: "log-1", status: "pending" }],
     });
     const queue = new InMemorySyncQueue();
     const logger = makeLogger();
+    const run = vi.spyOn(syncRunner, "runInstructionalJob");
     const handler = createSyncJobHandler({ db, queue, logger });
 
     await handler({
@@ -195,31 +194,72 @@ describe("sync job connection/grant binding (R04)", () => {
       attempt: 1,
     });
 
+    expect(run).not.toHaveBeenCalled();
     expect(queue.jobs).toHaveLength(0);
-    expect(logger.events.find((e) => e.level === "error")?.m?.error).toContain("ambiguous connection");
+    const err = logger.events.find((e) => e.level === "error");
+    expect(err?.m?.msg).toBe("sync job refused — binding violation");
+    expect(err?.m?.error).toContain("quarantined");
   });
 
-  it("still resolves a legacy job when exactly one live connection matches", async () => {
-    const db = makeDb({
-      connections: [connectionRow(), connectionRow({ id: "conn-dead", status: "disconnected" })],
-      syncLogs: [{ id: "log-1", status: "pending" }],
-    });
-    const queue = new InMemorySyncQueue();
-    const logger = makeLogger();
-    const run = vi
-      .spyOn(syncRunner, "runInstructionalJob")
-      .mockResolvedValue({ status: "completed", counts: {}, errors: [] } as any);
-    const handler = createSyncJobHandler({ db, queue, logger });
+  it("refuses an ambiguous legacy job (no binding, several live connections)", async () => {
+    process.env.AIVO_ALLOW_UNBOUND_SYNC_JOBS = "true";
+    try {
+      const db = makeDb({
+        connections: [
+          connectionRow({ id: "conn-a", status: "error" }),
+          connectionRow({ id: "conn-b", status: "syncing" }),
+        ],
+        syncLogs: [{ id: "log-1", status: "pending" }],
+      });
+      const queue = new InMemorySyncQueue();
+      const logger = makeLogger();
+      const handler = createSyncJobHandler({ db, queue, logger });
 
-    await handler({
-      type: "instructional.delta",
-      tenantId: TENANT,
-      connectorId: "google_classroom",
-      syncLogId: "log-1",
-      attempt: 1,
-    });
+      await handler({
+        type: "instructional.delta",
+        tenantId: TENANT,
+        connectorId: "google_classroom",
+        syncLogId: "log-1",
+        attempt: 1,
+      });
 
-    expect(run).toHaveBeenCalledTimes(1);
-    expect(run.mock.calls[0][1]).toMatchObject({ id: "conn-1" });
+      expect(queue.jobs).toHaveLength(0);
+      expect(logger.events.find((e) => e.level === "error")?.m?.error).toContain("ambiguous connection");
+    } finally {
+      delete process.env.AIVO_ALLOW_UNBOUND_SYNC_JOBS;
+    }
+  });
+
+  it("resolves an unambiguous legacy job only inside the explicit migration window", async () => {
+    process.env.AIVO_ALLOW_UNBOUND_SYNC_JOBS = "true";
+    try {
+      const db = makeDb({
+        connections: [connectionRow(), connectionRow({ id: "conn-dead", status: "disconnected" })],
+        syncLogs: [{ id: "log-1", status: "pending" }],
+      });
+      const queue = new InMemorySyncQueue();
+      const logger = makeLogger();
+      const run = vi
+        .spyOn(syncRunner, "runInstructionalJob")
+        .mockResolvedValue({ status: "completed", counts: {}, errors: [] } as any);
+      const handler = createSyncJobHandler({ db, queue, logger });
+
+      await handler({
+        type: "instructional.delta",
+        tenantId: TENANT,
+        connectorId: "google_classroom",
+        syncLogId: "log-1",
+        attempt: 1,
+      });
+
+      expect(run).toHaveBeenCalledTimes(1);
+      expect(run.mock.calls[0][1]).toMatchObject({ id: "conn-1" });
+      // The compatibility path is loudly deprecated even when it works.
+      expect(
+        logger.events.find((e) => e.level === "warn" && String(e.m?.msg ?? "").includes("UNBOUND")),
+      ).toBeTruthy();
+    } finally {
+      delete process.env.AIVO_ALLOW_UNBOUND_SYNC_JOBS;
+    }
   });
 });

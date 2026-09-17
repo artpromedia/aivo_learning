@@ -113,10 +113,16 @@ async function start() {
             .where(eq(integrationConnections.id, connectionId))
             .limit(1);
           if (!connection) continue;
+          // B04: scheduled producers carry the same immutable connection +
+          // grant binding as manual jobs — the worker refuses stale work.
           await queue.enqueue({
             type: "instructional.notifications",
             tenantId: connection.tenantId,
             connectorId: connection.connectorId,
+            connectionId: connection.id,
+            grantGeneration: connection.connectedAt
+              ? new Date(connection.connectedAt).toISOString()
+              : null,
             attempt: 1,
           });
         }
@@ -142,10 +148,16 @@ async function start() {
         for (const connection of rows) {
           const mode = (connection.config as { syncMode?: string } | null)?.syncMode;
           if (mode !== "classwork" && mode !== "classwork_submissions") continue;
+          // B04: bind reconciliation to the exact connection + grant
+          // generation it was scheduled against.
           await queue.enqueue({
             type: "instructional.reconcile",
             tenantId: connection.tenantId,
             connectorId: connection.connectorId,
+            connectionId: connection.id,
+            grantGeneration: connection.connectedAt
+              ? new Date(connection.connectedAt).toISOString()
+              : null,
             attempt: 1,
           });
           sent++;

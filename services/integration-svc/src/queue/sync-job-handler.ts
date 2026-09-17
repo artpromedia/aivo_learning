@@ -96,9 +96,21 @@ export function createSyncJobHandler(opts: SyncJobHandlerOptions) {
         }
         connection = bound;
       } else {
-        // Legacy jobs without a binding (in flight across a deploy): resolve
-        // by (tenantId, connectorId) but only over live rows, and refuse an
-        // ambiguous match rather than picking an arbitrary historical one.
+        // B04: every in-repo producer now binds connectionId at enqueue, so
+        // an unbound job is pre-deploy in-flight work at most. The
+        // compatibility lookup is NOT a permanent path for new work — it is
+        // refused unless the operator explicitly opens the migration window
+        // (AIVO_ALLOW_UNBOUND_SYNC_JOBS=true) to drain old queues. Refused
+        // jobs are quarantined (dropped with a recorded reason), never
+        // guessed onto a live connection.
+        if (process.env.AIVO_ALLOW_UNBOUND_SYNC_JOBS !== "true") {
+          throw new JobBindingError(
+            `job carries no connectionId binding (tenantId=${job.tenantId} connectorId=${job.connectorId}) — unbound sync jobs are quarantined; set AIVO_ALLOW_UNBOUND_SYNC_JOBS=true only while draining a pre-binding queue`,
+          );
+        }
+        // Migration window only: resolve by (tenantId, connectorId) over
+        // live rows, refusing an ambiguous match rather than picking an
+        // arbitrary historical one.
         const rows = await db
           .select()
           .from(integrationConnections)
@@ -121,6 +133,13 @@ export function createSyncJobHandler(opts: SyncJobHandlerOptions) {
             `no integration_connection for tenantId=${job.tenantId} connectorId=${job.connectorId}`,
           );
         }
+        logger.warn({
+          msg: "sync job executed through the UNBOUND compatibility lookup (migration window)",
+          type: job.type,
+          tenantId: job.tenantId,
+          connectorId: job.connectorId,
+          resolvedConnectionId: connection.id,
+        });
       }
 
       // R04: a targeted course row must still belong to the job's connection.

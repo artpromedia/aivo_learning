@@ -8,9 +8,18 @@
  * "no connection found" branch (real error path) and the "max attempts"
  * dead-letter branch.
  */
-import { describe, it, expect } from "vitest";
+import { afterAll, beforeAll, describe, it, expect } from "vitest";
 import { createSyncJobHandler } from "../queue/sync-job-handler.js";
 import { InMemorySyncQueue, DEFAULT_BACKOFF, type SyncJob } from "../queue/retry.js";
+
+// These cases exercise the LEGACY (unbound) resolution's retry semantics,
+// which since B04 only runs inside the explicit migration window.
+beforeAll(() => {
+  process.env.AIVO_ALLOW_UNBOUND_SYNC_JOBS = "true";
+});
+afterAll(() => {
+  delete process.env.AIVO_ALLOW_UNBOUND_SYNC_JOBS;
+});
 
 function makeDb(connectionRows: Array<{ id: string; status: string }>) {
   // Drizzle-shaped chainable: db.select().from(t).where(cond) -> array

@@ -1585,6 +1585,25 @@ export function registerClassroomSyncRoutes(
     if (!item || (!isPlatform(user) && item.tenantId !== tenantOf(user))) {
       return reply.code(404).send({ error: "Item not found" });
     }
+    if (user.role === "TEACHER") {
+      // B04: this sibling read returns learner names/progress — it needs the
+      // same course-mapped-to-own-classroom rule as the item detail route.
+      // No mapping to a class this teacher owns → 404 (no existence leak).
+      const myClassrooms = await teacherClassrooms(user);
+      const [mapping] = await db
+        .select()
+        .from(externalCourseMappings)
+        .where(
+          and(
+            eq(externalCourseMappings.externalCourseId, item.externalCourseId),
+            inArray(externalCourseMappings.mappingStatus, ["CONFIRMED", "AUTO_MATCHED"]),
+          ),
+        )
+        .limit(1);
+      if (!mapping?.aivoClassId || !myClassrooms.has(String(mapping.aivoClassId))) {
+        return reply.code(404).send({ error: "Item not found" });
+      }
+    }
     const assignments = await db
       .select({
         assignment: externalLearnerAssignments,
