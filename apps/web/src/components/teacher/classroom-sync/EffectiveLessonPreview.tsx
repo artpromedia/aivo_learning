@@ -37,15 +37,30 @@ export function EffectiveLessonPreview({
   const t = useTranslations("teacher.classSync.preview");
   const [learnerId, setLearnerId] = React.useState<string>("");
   const [state, setState] = React.useState<PreviewState>({ kind: "idle" });
+  // B10: every load carries a sequence number; a response that isn't the
+  // NEWEST request is discarded, so reverse-order responses can never put
+  // an old child's preview under a new context.
+  const seqRef = React.useRef(0);
+
+  // B10: a context change (subject or class) clears the result INSTANTLY —
+  // old preview content never lingers under another class/subject, and any
+  // in-flight response for the old context is ignored when it lands.
+  React.useEffect(() => {
+    seqRef.current += 1;
+    setLearnerId("");
+    setState({ kind: "idle" });
+  }, [subject, classId]);
 
   async function load(id: string) {
     setLearnerId(id);
+    const seq = ++seqRef.current;
     if (!id) {
       setState({ kind: "idle" });
       return;
     }
     setState({ kind: "loading" });
     const result = await getTargetPreview({ learnerId: id, subject, classId });
+    if (seq !== seqRef.current) return; // a newer context/selection owns the pane
     if (result.status === "success" && result.data) setState({ kind: "loaded", data: result.data });
     else setState({ kind: "error" });
   }

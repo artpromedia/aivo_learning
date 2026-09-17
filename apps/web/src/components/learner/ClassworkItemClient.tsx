@@ -40,7 +40,9 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
   const t = useTranslations("learner.classwork");
   const router = useRouter();
   const detail = useResult(() => getLearnerClassworkItem(learnerId, itemId), [learnerId, itemId]);
-  const [launch, setLaunch] = React.useState<"idle" | "preparing" | "failed" | "source_unavailable">("idle");
+  const [launch, setLaunch] = React.useState<
+    "idle" | "preparing" | "failed" | "source_unavailable" | "preparation_unavailable"
+  >("idle");
 
   // Record "opened" once — AIVO-side state only; the provider is untouched.
   React.useEffect(() => {
@@ -97,9 +99,16 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
       router.push(`/learner/homework/${encodeURIComponent(res.data.assignmentId)}`);
       return;
     }
-    // D04: the source vanished between the read and the launch — the same
-    // honest no-fault state as a 410 on the detail read.
+    // D04/B09: two DIFFERENT semantic 422s. `preparation_unavailable` means
+    // the material has no text Aivo can turn into practice (content lives in
+    // an attachment/video) — a specific state with the provider link, never
+    // a photo-upload retry. `source_unavailable` means the source vanished
+    // between the read and the launch — the same no-fault state as a 410.
     if (res.status === "error" && res.error?.code === "SVC_422") {
+      if (res.error?.message === "preparation_unavailable") {
+        setLaunch("preparation_unavailable");
+        return;
+      }
       setLaunch("source_unavailable");
       return;
     }
@@ -158,6 +167,25 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
             alternateUrl={item.alternateUrl ?? null}
           />
         )}
+
+        {launch === "preparation_unavailable" ? (
+          <div role="status" className="mt-4 rounded-input border border-amber-200 bg-amber-50 p-3">
+            <p className="text-[13px] font-bold text-amber-900">{t("prepUnavailableTitle")}</p>
+            <p className="mt-1 text-[12.5px] leading-5 text-amber-800">
+              {t("prepUnavailableBody", { provider })}
+            </p>
+            {item.alternateUrl ? (
+              <a
+                href={item.alternateUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-2 inline-flex min-h-[44px] items-center rounded-input border border-amber-300 bg-card px-4 text-[13px] font-bold text-amber-900"
+              >
+                {t("openInProvider", { provider })}
+              </a>
+            ) : null}
+          </div>
+        ) : null}
 
         {launch === "preparing" || launch === "failed" ? (
           <PracticePreparationState

@@ -6167,7 +6167,10 @@
       "prepFailedBody": "Nothing went wrong on my side. Let's try again.",
       "tryAgain": "Try again",
       "receiptTitle": "Nice work · practice done",
-      "receiptTurnIn": "Turning it in still happens in {provider}."
+      "receiptTurnIn": "Turning it in still happens in {provider}.",
+      "prepUnavailableTitle": "Aivo can't make practice from this one yet",
+      "prepUnavailableBody": "This assignment's content isn't text Aivo can prepare practice from — it may live in an attachment or video. Open it in {provider}, or ask your teacher for a worksheet version.",
+      "openInProvider": "Open in {provider}"
     },
     "holiday": {
       "cardTitle": "Your break plan for today",

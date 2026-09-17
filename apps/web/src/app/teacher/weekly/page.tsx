@@ -83,12 +83,25 @@ export default function TeacherWeeklyPage() {
             )}
           </section>
 
-          {active.kind === "learner" && (
-            <EffectiveLessonPreview
-              subject={active.subject ?? "math"}
-              learners={[{ id: active.id, name: active.name }]}
-            />
-          )}
+          {active.kind === "learner" &&
+            (() => {
+              // B10: the preview subject is the CURRENT plan's subject — a
+              // Reading plan must never preview as Math. Preference order:
+              // the active plan, any live plan, then the context's own
+              // subject; with no subject known there is no preview to show.
+              const livePlans = (plans.status === "success" ? (plans.data ?? []) : []).filter(
+                (p) => p.state !== "SUPERSEDED" && p.state !== "WITHDRAWN",
+              );
+              const planSubject =
+                livePlans.find((p) => p.status === "active")?.subject ?? livePlans[0]?.subject;
+              const previewSubject = planSubject ?? active.subject ?? null;
+              return previewSubject ? (
+                <EffectiveLessonPreview
+                  subject={previewSubject}
+                  learners={[{ id: active.id, name: active.name }]}
+                />
+              ) : null;
+            })()}
         </>
       )}
     </div>
