@@ -183,7 +183,9 @@ describe("ClassworkItemClient (D04 states)", () => {
     await render(<ClassworkItemClient learnerId="l-1" itemId="item-1" />);
     await flush();
     const text = host!.textContent!;
-    expect(text).toContain("Nice work — practice done");
+    // Middot, not em-dash: learner copy keeps to the learner-safety
+    // punctuation set (scripts/check-learner-safety.mjs).
+    expect(text).toContain("Nice work · practice done");
     // Source submission is a SEPARATE truth: no read scope → check-in copy,
     // never a claimed turn-in.
     expect(text).toContain("Turning it in still happens in Google Classroom.");
