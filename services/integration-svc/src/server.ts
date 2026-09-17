@@ -12,6 +12,7 @@ import { createDbLtiStore, createMemoryLtiStore } from "./lti/store.js";
 import { registerConnectorRoutes } from "./routes/connectors.js";
 import { registerClassroomSyncRoutes } from "./routes/classroom-sync.js";
 import { registerTeacherClassSyncRoutes } from "./routes/teacher-class-sync.js";
+import { registerProviderRegistryRoutes } from "./routes/provider-registry.js";
 import { registerInternalInstructionalFocusRoutes } from "./routes/internal-instructional-focus.js";
 import { registerHealthRoutes as registerConnectorHealthRoutes } from "./routes/connectors-health.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
@@ -127,6 +128,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // D03: class-sync overview (replaces the approval inbox as the primary
   // teacher read) + internal post-syllabus-link re-resolution hook.
   registerTeacherClassSyncRoutes(app, db ?? null);
+  // CC-01: platform provider registry — the single provider authority.
+  registerProviderRegistryRoutes(app, db ?? null);
   registerInternalInstructionalFocusRoutes(app, db ?? null);
   registerInternalReportsRoutes(app, db ?? null);
   registerConnectorHealthRoutes(app);

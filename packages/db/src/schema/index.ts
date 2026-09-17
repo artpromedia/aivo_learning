@@ -129,3 +129,4 @@ export * from "./curriculum-crosswalks.js";
 export * from "./shadow-model-estimates.js";
 export * from "./role-task-requests.js";
 export * from "./weekly-plans.js";
+export * from "./integration-provider-registry.js";

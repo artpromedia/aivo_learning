@@ -1905,6 +1905,13 @@
       "when": 1788000200037,
       "tag": "0271_weekly_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 272,
+      "version": "7",
+      "when": 1788000200038,
+      "tag": "0272_provider_registry",
+      "breakpoints": true
     }
   ]
 }
