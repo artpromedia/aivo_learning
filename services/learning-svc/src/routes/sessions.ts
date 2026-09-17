@@ -1175,7 +1175,11 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         // (contractVersion "2"); a payload built against other beats is
         // refused as STALE_CONTENT_VERSION.
         contentVersion: servedContentVersion(stagePlan.beats as unknown[]),
-        curriculumVersionId: supplementalRun ? null : (provenance.curriculumVersionId ?? null),
+        // R07: the RETURNED pin is the ROW's pin, verbatim. The pre-fix
+        // response returned the resolver's version even on an external-focus
+        // run whose row persisted the ALIGNMENT's version — returned and
+        // stored pins must never disagree.
+        curriculumVersionId: (session as { curriculumVersionId?: string | null }).curriculumVersionId ?? null,
         qualityScore: generated.qualityScore,
         // GEN-ED Curriculum Alignment: echo the provenance persisted on this
         // run (exactly what the row records — grounding-failure marker

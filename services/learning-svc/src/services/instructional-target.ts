@@ -285,6 +285,13 @@ export interface ResolvedTargetBundle {
   focusEnabled: boolean;
   /** Planner input preserving the published objective. */
   canonicalForPlanner: CanonicalCurriculumTargetLike | null;
+  /**
+   * R07: which authority shaped the planner's immediate objective —
+   * `external_alignment` ONLY when the selected entry's same-version
+   * alignment actually formed the target the planner receives. Provenance
+   * labels must follow this, never the mere presence of a focus entry.
+   */
+  plannerTargetSource: PlannerTargetSource;
 }
 
 function asStr(v: unknown): string | null {
@@ -435,20 +442,42 @@ export function buildResolvedTarget(args: {
   return target;
 }
 
-/** Planner input preserving the published objective (WS3 rule A/D). */
+/** Which authority shaped the planner's immediate objective. */
+export type PlannerTargetSource = "resolver" | "external_alignment" | "none";
+
+/**
+ * Planner input preserving the published objective (WS3 rule A/D).
+ *
+ * R07 (2026-09-17 recheck): when a policy-selected external classwork entry
+ * is in play (priority mode), its ALIGNMENT — which points INTO the same
+ * published curriculum version — now PRIORITIZES the immediate objective the
+ * planner receives. The pre-fix code recorded the external entry only as
+ * provenance while the planner planned the resolver's default objective, so
+ * the "class aligned" label could overstate what the lesson actually taught.
+ * Guardrails, unchanged in spirit:
+ *   - the published curriculum stays the frame: an alignment referencing a
+ *     DIFFERENT (stale) version never redirects the planner;
+ *   - a task title is never substituted for a validated objective — when the
+ *     aligned objective's text is not among the resolver's current details,
+ *     the id is passed with a null text for the planner to map/enrich;
+ *   - without an authoritative published target there is nothing for the
+ *     alignment to prioritize (it cannot create authority on its own).
+ */
 export function canonicalTargetForPlanner(
   context: Record<string, unknown> | null,
-): CanonicalCurriculumTargetLike | null {
-  if (!context) return null;
+  externalFocusEntry: ExternalFocusEntry | null = null,
+  opts: { supplementalRequested?: boolean } = {},
+): { target: CanonicalCurriculumTargetLike | null; source: PlannerTargetSource } {
+  if (!context) return { target: null, source: "none" };
   const cols = curriculumProvenanceValues(context);
   if (!cols.curriculumSource || !AUTHORITATIVE_CURRICULUM_SOURCES.has(cols.curriculumSource)) {
-    return null;
+    return { target: null, source: "none" };
   }
   const details = objectiveDetailsFrom(context);
   const first = details.find((d) => d.text !== null) ?? null;
   const unitTitle = asStr(context.activeUnit);
-  if (!first && !unitTitle) return null;
-  return {
+  if (!first && !unitTitle) return { target: null, source: "none" };
+  const base: CanonicalCurriculumTargetLike = {
     curriculumVersionId: cols.curriculumVersionId,
     unitId: cols.curriculumUnitId,
     unitTitle,
@@ -461,6 +490,38 @@ export function canonicalTargetForPlanner(
     gradeTarget: asStr(context.gradeLevel),
     sourceType: cols.curriculumSource,
     skillRefs: [],
+  };
+
+  // Supplemental practice deliberately does not steer the canonical target.
+  if (!externalFocusEntry || opts.supplementalRequested === true) {
+    return { target: base, source: "resolver" };
+  }
+  const prov = externalFocusEntry.provenance ?? {};
+  const alignedVersion = asStr(prov.curriculumVersionId);
+  const alignedObjectiveIds = Array.isArray(prov.objectiveIds)
+    ? (prov.objectiveIds as unknown[]).filter((v): v is string => typeof v === "string" && v !== "")
+    : [];
+  // A missing or MISMATCHED version means the alignment predates the active
+  // published version — resolver truth stands (stale alignments never
+  // reactivate an old objective).
+  if (!alignedVersion || alignedVersion !== base.curriculumVersionId || alignedObjectiveIds.length === 0) {
+    return { target: base, source: "resolver" };
+  }
+  const alignedObjectiveId = alignedObjectiveIds[0];
+  const alignedDetail = details.find((d) => d.id === alignedObjectiveId) ?? null;
+  return {
+    target: {
+      ...base,
+      unitId: asStr(prov.unitId) ?? base.unitId,
+      objectiveId: alignedObjectiveId,
+      // The validated objective's own text when the resolver carries it;
+      // otherwise null for the planner to map — NEVER the item title.
+      objectiveText: alignedDetail?.text ?? null,
+      standardCodes: alignedDetail?.standardCodes?.length
+        ? alignedDetail.standardCodes
+        : base.standardCodes,
+    },
+    source: "external_alignment",
   };
 }
 
@@ -497,6 +558,7 @@ export async function resolveInstructionalTarget(
       externalFocusEntry: null,
       focusEnabled: false,
       canonicalForPlanner: null,
+      plannerTargetSource: "none",
     };
   }
   const context = await fetchCurriculumContext(
@@ -522,12 +584,16 @@ export async function resolveInstructionalTarget(
     externalFocusEntry,
     supplementalRequested: opts.supplementalRequested === true,
   });
+  const planner = canonicalTargetForPlanner(context, externalFocusEntry, {
+    supplementalRequested: opts.supplementalRequested,
+  });
   return {
     context,
     target,
     provenance: curriculumProvenanceValues(context),
     externalFocusEntry,
     focusEnabled,
-    canonicalForPlanner: canonicalTargetForPlanner(context),
+    canonicalForPlanner: planner.target,
+    plannerTargetSource: planner.source,
   };
 }

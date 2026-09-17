@@ -212,18 +212,78 @@ test("parity: one provenance mapping serves every runtime", () => {
 });
 
 test("canonical planner target preserves the published objective identity", () => {
-  const canonical = canonicalTargetForPlanner(CONTEXT as never);
+  const { target: canonical, source } = canonicalTargetForPlanner(CONTEXT as never);
   assert.ok(canonical);
+  assert.equal(source, "resolver");
   assert.equal(canonical.objectiveText, "Use ratio reasoning to solve unit-rate problems.");
   assert.equal(canonical.unitTitle, "Ratios & unit rates");
   assert.equal(canonical.curriculumVersionId, "ver-1");
   assert.equal(canonical.gradeTarget, "6");
   assert.deepEqual(canonical.standardCodes, ["6.RP.A.2"]);
   // Non-authoritative context → no canonical target (graph walk stands).
-  assert.equal(
-    canonicalTargetForPlanner({ ...CONTEXT, curriculumSource: "grade_level_fallback" } as never),
-    null,
+  const fallback = canonicalTargetForPlanner({ ...CONTEXT, curriculumSource: "grade_level_fallback" } as never);
+  assert.equal(fallback.target, null);
+  assert.equal(fallback.source, "none");
+});
+
+test("R07: a selected same-version external alignment PRIORITIZES the planner objective", () => {
+  const entry = {
+    id: "queue-1",
+    sourceType: "EXTERNAL_ASSIGNMENT",
+    priority: 10,
+    priorityReason: "DUE_SOON",
+    state: "ACTIVE",
+    dueAt: null,
+    item: { id: "item-1", title: "Unit rates worksheet 4", itemKind: "ASSIGNMENT", alternateUrl: null },
+    provenance: {
+      provider: "google_classroom",
+      curriculumVersionId: "ver-1",
+      unitId: "unit-override",
+      objectiveIds: ["obj-2"],
+    },
+  };
+  const contextWithSecondObjective = {
+    ...CONTEXT,
+    objectiveDetails: [
+      ...(CONTEXT as any).objectiveDetails,
+      { id: "obj-2", text: "Compare unit rates across representations.", standardCodes: ["6.RP.A.3"] },
+    ],
+  };
+  const { target, source } = canonicalTargetForPlanner(contextWithSecondObjective as never, entry as never);
+  assert.ok(target);
+  assert.equal(source, "external_alignment");
+  // The ALIGNED objective forms the immediate target…
+  assert.equal(target.objectiveId, "obj-2");
+  assert.equal(target.objectiveText, "Compare unit rates across representations.");
+  assert.equal(target.unitId, "unit-override");
+  assert.deepEqual(target.standardCodes, ["6.RP.A.3"]);
+  // …inside the SAME published version — never the item title as objective.
+  assert.equal(target.curriculumVersionId, "ver-1");
+  assert.notEqual(target.objectiveText, "Unit rates worksheet 4");
+
+  // A STALE alignment (different version) never redirects the planner.
+  const stale = canonicalTargetForPlanner(
+    contextWithSecondObjective as never,
+    { ...entry, provenance: { ...entry.provenance, curriculumVersionId: "ver-OLD" } } as never,
   );
+  assert.equal(stale.source, "resolver");
+  assert.equal(stale.target?.objectiveId, (CONTEXT as any).objectiveDetails[0].id);
+
+  // Supplemental practice does not steer the canonical target.
+  const supplemental = canonicalTargetForPlanner(contextWithSecondObjective as never, entry as never, {
+    supplementalRequested: true,
+  });
+  assert.equal(supplemental.source, "resolver");
+
+  // An aligned objective the resolver no longer details keeps the id with a
+  // NULL text for the planner to map — a task title is never substituted.
+  const unknownObjective = canonicalTargetForPlanner(
+    CONTEXT as never,
+    { ...entry, provenance: { ...entry.provenance, objectiveIds: ["obj-unknown"] } } as never,
+  );
+  assert.equal(unknownObjective.source, "external_alignment");
+  assert.equal(unknownObjective.target?.objectiveId, "obj-unknown");
+  assert.equal(unknownObjective.target?.objectiveText, null);
 });
 
 test("wire-contract target: resolved context validates, unavailable is typed + retryable", async () => {

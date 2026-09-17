@@ -832,6 +832,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             externalCourseId: (focusProv.externalCourseId as string | undefined) ?? null,
             alignmentId: (focusProv.alignmentId as string | undefined) ?? null,
             reviewStatus: (focusProv.reviewStatus as string | undefined) ?? null,
+            // R07: TRUE only when the alignment actually formed the planner's
+            // immediate objective (same published version, valid objective) —
+            // a provenance label must never overstate what the lesson taught.
+            plannerConsumedExternalFocus:
+              targetBundle.plannerTargetSource === "external_alignment",
           },
         }
       : { ...targetBundle.provenance.curriculumProvenance, ...holidayProv };

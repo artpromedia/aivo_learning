@@ -490,7 +490,23 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
         // start) and the WS4 legacy-fallback flag is still on.
         const liveContext = await fetchCurriculumContext(session.learnerId, liveSubject);
         if (isAuthoritativeCurriculumContext(liveContext)) {
-          liveBrainContext.curriculum_focus = toCurriculumFocus(liveContext);
+          const refreshedFocus = toCurriculumFocus(liveContext);
+          // R07: re-apply the classwork overlay on EVERY refresh — the
+          // pre-fix rebuild dropped it after the first turn, so chat lost
+          // its class context mid-conversation. Re-SELECTING (never caching
+          // the start-time entry) also revalidates source access each turn:
+          // an item withdrawn since the last message stops steering.
+          const refreshedEntry = selectExternalFocusEntry(
+            await fetchExternalInstructionalFocus(session.learnerId, liveSubject),
+          );
+          if (refreshedEntry?.item) {
+            const focusLine = `Assigned classwork to prioritize: ${refreshedEntry.item.title}`;
+            refreshedFocus.summary =
+              typeof refreshedFocus.summary === "string" && refreshedFocus.summary
+                ? `${focusLine}\n${refreshedFocus.summary}`
+                : focusLine;
+          }
+          liveBrainContext.curriculum_focus = refreshedFocus;
         } else if (legacyUploadsFallbackEnabled()) {
           try {
             const focus = await getActiveCurriculumFocus(db, session.learnerId, liveSubject);
