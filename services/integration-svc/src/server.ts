@@ -11,6 +11,7 @@ import { registerLtiRoutes, registerLtiOidcRoutes } from "./routes/lti.js";
 import { createDbLtiStore, createMemoryLtiStore } from "./lti/store.js";
 import { registerConnectorRoutes } from "./routes/connectors.js";
 import { registerClassroomSyncRoutes } from "./routes/classroom-sync.js";
+import { registerTeacherClassSyncRoutes } from "./routes/teacher-class-sync.js";
 import { registerInternalInstructionalFocusRoutes } from "./routes/internal-instructional-focus.js";
 import { registerHealthRoutes as registerConnectorHealthRoutes } from "./routes/connectors-health.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
@@ -123,6 +124,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // Self-authenticating per route (role-scoped JWTs; the Pub/Sub push leg
   // verifies Google's OIDC push identity itself).
   registerClassroomSyncRoutes(app, db ?? undefined, options.queue ?? null);
+  // D03: class-sync overview (replaces the approval inbox as the primary
+  // teacher read) + internal post-syllabus-link re-resolution hook.
+  registerTeacherClassSyncRoutes(app, db ?? null);
   registerInternalInstructionalFocusRoutes(app, db ?? null);
   registerInternalReportsRoutes(app, db ?? null);
   registerConnectorHealthRoutes(app);
