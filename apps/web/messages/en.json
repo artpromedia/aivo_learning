@@ -20440,7 +20440,8 @@
         "savedNotCompleted": "Your observation was saved, but the request couldn't be marked done yet. It may still show until the next refresh.",
         "respondedTitle": "Observation sent",
         "respondedBody": "Your note joined the learner's record, attributed to you.",
-        "attributionNote": "Sent to the care team and recorded as your contribution."
+        "attributionNote": "Sent to the care team and recorded as your contribution.",
+        "retryCompletion": "Retry completion"
       }
     },
     "caregiverExtras": {
@@ -25125,5 +25126,26 @@
   "tasks": {
     "observationRequested": "Observation requested",
     "iepInputRequested": "IEP input requested"
+  },
+  "careTeam": {
+    "respond": {
+      "title": "Share an observation",
+      "dueBy": "Wanted by {date}",
+      "yourObservation": "Your observation",
+      "placeholder": "What did you notice? Concrete moments help most — what happened, and what helped.",
+      "draftNote": "Draft saved on this device, just for this request.",
+      "submitAndComplete": "Submit & complete",
+      "sending": "Sending…",
+      "retryCompletion": "Retry completion",
+      "savedNotCompleted": "Your observation is safe. Marking the request complete didn't finish — retry completes just that step; it never creates a second observation.",
+      "saveFailed": "The observation didn't save. Nothing was sent — try again.",
+      "doneTitle": "Complete",
+      "doneBody": "Your observation is saved and the request is closed. The requester sees your response linked to it.",
+      "withdrawnTitle": "This request was withdrawn",
+      "withdrawnBody": "The requester withdrew it. Your note was kept as a private draft on this device.",
+      "notAvailableTitle": "This request isn't available",
+      "notAvailableBody": "It may have been withdrawn, completed elsewhere, or your access to this learner may have ended. If you think this is a mistake, ask the family to re-invite you.",
+      "backHome": "Back to your tasks"
+    }
   }
 }

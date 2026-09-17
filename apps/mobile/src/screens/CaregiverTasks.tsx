@@ -125,18 +125,16 @@ function ObservationRequestCard({ task, onDone }: { task: RoleTask; onDone: () =
   const [notes, setNotes] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [phase, setPhase] = React.useState<"idle" | "saved_not_completed" | "failed" | "done">("idle");
+  // B12: the saved contribution's identity — completion references it, and
+  // a retry after a saved response re-attempts ONLY completion (a mobile
+  // retry never creates a second observation).
+  const savedObservationId = React.useRef<string | null>(null);
 
-  const respond = async () => {
-    if (busy || notes.trim().length === 0 || !task.learnerId || !task.subjectId) return;
-    setBusy(true);
-    setPhase("idle");
-    const saved = await api.createObservation({ learnerId: task.learnerId, notes: notes.trim() });
-    if (saved.status !== "success") {
-      setBusy(false);
-      setPhase("failed");
-      return;
-    }
-    const completed = await api.completeTaskRequest(task.subjectId);
+  const completeWithEvidence = async (observationId: string) => {
+    const completed = await api.completeTaskRequest(task.subjectId!, {
+      kind: "observation",
+      id: observationId,
+    });
     setBusy(false);
     if (completed.status === "success") {
       setPhase("done");
@@ -145,6 +143,29 @@ function ObservationRequestCard({ task, onDone }: { task: RoleTask; onDone: () =
       // The observation IS saved; only clearing the card failed.
       setPhase("saved_not_completed");
     }
+  };
+
+  const respond = async () => {
+    if (busy || !task.learnerId || !task.subjectId) return;
+    setBusy(true);
+    setPhase("idle");
+    // Retry path: the response is already saved — retry ONLY the completion.
+    if (savedObservationId.current) {
+      await completeWithEvidence(savedObservationId.current);
+      return;
+    }
+    if (notes.trim().length === 0) {
+      setBusy(false);
+      return;
+    }
+    const saved = await api.createObservation({ learnerId: task.learnerId, notes: notes.trim() });
+    if (saved.status !== "success" || !saved.data?.id) {
+      setBusy(false);
+      setPhase("failed");
+      return;
+    }
+    savedObservationId.current = String(saved.data.id);
+    await completeWithEvidence(savedObservationId.current);
   };
 
   if (phase === "done") {
@@ -179,12 +200,18 @@ function ObservationRequestCard({ task, onDone }: { task: RoleTask; onDone: () =
       ) : null}
       <Pressable
         onPress={() => void respond()}
-        disabled={busy || notes.trim().length === 0}
+        disabled={busy || (phase !== "saved_not_completed" && notes.trim().length === 0)}
         accessibilityRole="button"
-        accessibilityState={{ disabled: busy || notes.trim().length === 0 }}
-        style={[s.primaryBtn, (busy || notes.trim().length === 0) && s.primaryBtnDisabled]}
+        accessibilityState={{ disabled: busy || (phase !== "saved_not_completed" && notes.trim().length === 0) }}
+        style={[s.primaryBtn, (busy || (phase !== "saved_not_completed" && notes.trim().length === 0)) && s.primaryBtnDisabled]}
       >
-        <Text style={s.primaryBtnText}>{busy ? t("sending") : t("sendObservation")}</Text>
+        <Text style={s.primaryBtnText}>
+          {busy
+            ? t("sending")
+            : phase === "saved_not_completed"
+              ? t("retryCompletion")
+              : t("sendObservation")}
+        </Text>
       </Pressable>
       <Text style={s.footNote}>{t("attributionNote")}</Text>
     </View>

@@ -2572,16 +2572,48 @@ export const getRoleTasks = (role: "teacher" | "therapist" | "caregiver") =>
 /**
  * Complete a durable task request (R19: role_task_requests) as its
  * recipient — the write that clears an `observation_requested` /
- * `iep_input_requested` card from the feed authoritatively. Idempotent
- * server-side: completing an already-completed request resolves
- * `deduped: true` instead of erroring, so a double-tap or retried submit
- * cannot fail the flow it finishes.
+ * `iep_input_requested` card from the feed authoritatively. B12: completion
+ * REFERENCES the real contribution it delivered (`evidence`): the server
+ * verifies an observation authored by this recipient for the right child
+ * since the request (or an IEP contribution for the child) — a bare status
+ * flip cannot succeed. Idempotent server-side: completing an
+ * already-completed request resolves `deduped: true` instead of erroring,
+ * so a double-tap or retried submit cannot fail the flow it finishes, and
+ * a retry after a saved response re-attempts ONLY the completion step.
  */
-export const completeTaskRequest = (requestId: ID) =>
+/**
+ * The viewer's durable task requests. `received` (default) carries only the
+ * requests whose receiving relationship the viewer CURRENTLY holds — a
+ * revoked recipient's list simply no longer includes the request (B12), so
+ * a feed deep-link renders the safe not-available state instead of the
+ * private note.
+ */
+export interface TaskRequestRecord {
+  id: ID;
+  kind: "observation_requested" | "iep_input_requested";
+  learnerId: ID;
+  requesterUserId: ID;
+  note: string | null;
+  dueAt: string | null;
+  status: "REQUESTED" | "COMPLETED" | "WITHDRAWN" | "EXPIRED";
+  createdAt: string;
+}
+export const listTaskRequests = (box: "received" | "sent" = "received") =>
+  viaService<{ requests?: TaskRequestRecord[] }, TaskRequestRecord[]>(
+    "family",
+    `/api/family/task-requests${box === "sent" ? "?box=sent" : ""}`,
+    (w) => (Array.isArray(w?.requests) ? w!.requests : []),
+    () => unavailable<TaskRequestRecord[]>("FAMILY_SERVICE_UNAVAILABLE", "Task requests are unavailable right now.", "AIVO-FAMILY-503"),
+  );
+
+export const completeTaskRequest = (
+  requestId: ID,
+  evidence: { kind: "observation" | "iep_goal"; id: ID },
+) =>
   viaServiceWrite<{ deduped?: boolean }, { completed: true; deduped: boolean }>(
     "family",
     `/api/family/task-requests/${encodeURIComponent(requestId)}/complete`,
-    { method: "POST", body: {} },
+    { method: "POST", body: { evidence } },
     (w) => ({ completed: true as const, deduped: w?.deduped === true }),
     () => unavailable<{ completed: true; deduped: boolean }>("FAMILY_SERVICE_UNAVAILABLE", "Task updates are unavailable right now.", "AIVO-FAMILY-503"),
   );

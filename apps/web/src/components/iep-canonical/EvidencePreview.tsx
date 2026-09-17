@@ -57,13 +57,28 @@ export function EvidencePreview({
   const [open, setOpen] = React.useState(false);
   const [fetch, setFetch] = React.useState<FetchState>({ phase: "idle" });
   const detailId = React.useId();
+  // B13: responses are sequence-guarded — a stale response for a previous
+  // learner/evidence identity is discarded instead of rendering under the
+  // new one, and switching identity resets the disclosure.
+  const seqRef = React.useRef(0);
 
-  async function toggle() {
-    const next = !open;
-    setOpen(next);
-    if (!next || fetch.phase === "loaded" || fetch.phase === "loading") return;
+  React.useEffect(() => {
+    seqRef.current += 1;
+    setOpen(false);
+    setFetch({ phase: "idle" });
+    // The citation identity changed — nothing loaded belongs to it anymore.
+  }, [kind, evidenceId, learnerId]);
+
+  /**
+   * B13: the EXPLICIT load function. The audited Retry re-invoked toggle()
+   * against a stale `open` closure, which closed the drawer and never
+   * issued the advertised retry. Load never touches `open`.
+   */
+  async function load() {
+    const seq = ++seqRef.current;
     setFetch({ phase: "loading" });
     const result = await getEvidencePreview(kind, evidenceId, learnerId);
+    if (seq !== seqRef.current) return; // superseded by a newer identity/request
     if (result.status === "success" && result.data) {
       setFetch({ phase: "loaded", preview: result.data });
     } else if (result.error?.code === "SVC_403") {
@@ -75,6 +90,12 @@ export function EvidencePreview({
     }
   }
 
+  function toggle() {
+    const next = !open;
+    setOpen(next);
+    if (next && fetch.phase !== "loaded" && fetch.phase !== "loading") void load();
+  }
+
   return (
     <div className="rounded-[10px] border border-default bg-card">
       <button
@@ -82,7 +103,7 @@ export function EvidencePreview({
         aria-expanded={open}
         aria-controls={detailId}
         className="flex min-h-[44px] w-full items-center gap-2 px-3 py-2 text-left"
-        onClick={() => void toggle()}
+        onClick={() => toggle()}
       >
         {open ? (
           <ChevronDown className="size-4 flex-none text-muted" aria-hidden />
@@ -113,11 +134,7 @@ export function EvidencePreview({
               <button
                 type="button"
                 className="rounded-[8px] border border-default px-2.5 py-1 text-[11.5px] font-extrabold text-primary"
-                onClick={() => {
-                  setFetch({ phase: "idle" });
-                  setOpen(false);
-                  void toggle();
-                }}
+                onClick={() => void load()}
               >
                 Try again
               </button>
