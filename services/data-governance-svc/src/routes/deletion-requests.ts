@@ -45,6 +45,7 @@ import { activeLegalHoldsFor } from "./legal-holds.js";
 import type { LegalHoldRecord } from "../services/legal-hold-store.js";
 import { hasVerifiedStepUp } from "../lib/step-up-internal.js";
 import { runErasureFanout, type ErasureOutcome } from "../orchestrator/erasure.js";
+import { purgeSubjectExportArtifacts } from "../lib/export-artifact-purge.js";
 
 /** LegalHoldRecord → the workflow's RetentionHold shape. */
 function toRetentionHold(hold: LegalHoldRecord): RetentionHold {
@@ -176,7 +177,11 @@ function sendTransitionError(reply: FastifyReply, error: unknown) {
  * keyring the canonical DSAR receipts use so the two surfaces are equally
  * auditable.
  */
-function buildErasureReceipt(outcome: ErasureOutcome, record: DeletionRequest) {
+function buildErasureReceipt(
+  outcome: ErasureOutcome,
+  record: DeletionRequest,
+  exportArtifactsErased: number,
+) {
   const payload = {
     kind: "deletion_request_erasure_receipt",
     receiptVersion: GOVERNANCE_RECEIPT_VERSION,
@@ -187,6 +192,8 @@ function buildErasureReceipt(outcome: ErasureOutcome, record: DeletionRequest) {
     totalAnonymized: outcome.totalAnonymized,
     services: outcome.results.map((r) => r.service),
     requiredServices: outcome.requiredServices,
+    // R14: a receipt asserts the subject's retained exports are gone too.
+    exportArtifactsErased,
   };
   const keyring = signingKeyringFromEnv();
   const signature = keyring ? signReceipt(payload, keyring, "data-governance-svc") : null;
@@ -477,7 +484,38 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
         });
       }
 
-      const receipt = buildErasureReceipt(outcome, record);
+      // R14: the remote fan-out cannot clean up the export artifacts this
+      // service itself retains — data-governance-svc is not one of its own
+      // downstream owners. Purge stored subject exports and revoke their
+      // download authority through the SAME coordinator canonical DSAR
+      // finalization uses, and refuse HARD_DELETED while any artifact's
+      // deletion is unproven: the request stays READY_FOR_HARD_DELETE so
+      // the finalize can be retried once storage recovers.
+      const purge = await purgeSubjectExportArtifacts(record.learnerId);
+      if (!purge.complete) {
+        void emitAuditEvent({
+          actorId: actor.actorId ?? undefined,
+          actorRole: actor.actorRole ?? "platform_admin",
+          tenantId: subject.tenantId ?? undefined,
+          action: "deletion_export_erasure_failed",
+          resourceType: "deletion_request",
+          resourceId: record.id,
+          learnerId: record.learnerId,
+          metadata: {
+            checksum: outcome.checksum,
+            failedArtifactIds: purge.failedArtifactIds,
+            erasedArtifactCount: purge.erasedCount,
+          },
+        });
+        return reply.code(502).send({
+          error: "export artifact deletion could not be verified — request NOT hard-deleted",
+          status: record.status,
+          failedArtifactIds: purge.failedArtifactIds,
+          checksum: outcome.checksum,
+        });
+      }
+
+      const receipt = buildErasureReceipt(outcome, record, purge.erasedCount);
       if (!receipt.signature) {
         request.log?.warn?.(
           { deletionRequestId: record.id },

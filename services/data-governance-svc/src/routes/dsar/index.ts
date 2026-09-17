@@ -45,7 +45,8 @@ import {
   serializeExportArtifact,
   validateArt20Bundle,
 } from "../../orchestrator/export.js";
-import { deleteArtifact, putArtifact, readArtifact } from "../../lib/export-storage.js";
+import { putArtifact, readArtifact } from "../../lib/export-storage.js";
+import { purgeSubjectExportArtifacts } from "../../lib/export-artifact-purge.js";
 import {
   exportArtifactStore,
   hashToken,
@@ -261,26 +262,11 @@ export function registerDsarRoutes(app: FastifyInstance): void {
       }
       // Erasure linkage (PR3-P1-08): no export bundle may outlive the
       // subject's erasure — purge stored artifacts and mark the rows.
-      const artifacts = await exportArtifactStore.listBySubject(record.subjectId);
-      const failedArtifactDeletes: string[] = [];
-      let exportArtifactsErased = 0;
-      for (const artifact of artifacts) {
-        try {
-          if (artifact.storageRef) await deleteArtifact(artifact.storageRef);
-          await exportArtifactStore.update(artifact.id, {
-            status: "erased",
-            storageRef: null,
-            downloadTokenHash: null,
-            downloadExpiresAt: null,
-          });
-          exportArtifactsErased += 1;
-        } catch {
-          // Preserve the storage reference and download metadata for a safe
-          // retry. Never issue an erasure receipt for bytes we cannot prove
-          // were deleted.
-          failedArtifactDeletes.push(artifact.id);
-        }
-      }
+      // R14: the purge is the SHARED coordinator both finalization entry
+      // points (this one and the legacy deletion finalizer) call.
+      const purge = await purgeSubjectExportArtifacts(record.subjectId);
+      const failedArtifactDeletes = purge.failedArtifactIds;
+      const exportArtifactsErased = purge.erasedCount;
       if (failedArtifactDeletes.length > 0) {
         void emitAuditEvent({
           actorId: actor.actorId ?? undefined,
