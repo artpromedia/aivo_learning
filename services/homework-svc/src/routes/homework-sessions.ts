@@ -69,7 +69,22 @@ async function resolveSourceContext(
     .where(eq(externalClassworkItems.id, sourceItemId))
     .limit(1);
   if (!row) return undefined;
-  const authoritative = ["APPROVED", "EDITED"].includes(String(row.alignment?.reviewStatus ?? ""));
+  // R09: one eligibility policy at the session-creation boundary, matching
+  // the feed. A withdrawn/unpublished item, tombstoned course, or a
+  // future-dated availability window is not practicable — a bookmark or a
+  // direct session launch must not out-see the eligible feed.
+  if (row.item.deletedAt || row.course.deletedAt) return undefined;
+  if (String(row.item.sourceState) === "DELETED" || String(row.item.sourceState) === "DRAFT") {
+    return undefined;
+  }
+  if (row.item.availableAt && new Date(row.item.availableAt).getTime() > Date.now()) {
+    return undefined;
+  }
+  // An explicitly rejected/ignored alignment is an exclusion — it must not
+  // fall through to supplemental practice by default.
+  const reviewStatus = String(row.alignment?.reviewStatus ?? "");
+  if (reviewStatus === "REJECTED" || reviewStatus === "IGNORED") return undefined;
+  const authoritative = ["APPROVED", "EDITED"].includes(reviewStatus);
   return {
     itemId: String(row.item.id),
     provider: String(row.item.provider),
@@ -88,6 +103,9 @@ async function resolveSourceContext(
     sourceUpdatedAt: row.item.sourceUpdatedAt ? new Date(row.item.sourceUpdatedAt).toISOString() : null,
     contentFingerprint: row.item.contentFingerprint ? String(row.item.contentFingerprint) : null,
     alignmentId: row.alignment ? String(row.alignment.id) : null,
+    // R08: the alignment's validated subject — what the tutor start should
+    // route on, never topic text.
+    subject: row.alignment?.subject ? String(row.alignment.subject) : null,
     curriculumVersionId: row.alignment?.curriculumVersionId ? String(row.alignment.curriculumVersionId) : null,
     unitId: row.alignment?.unitId ? String(row.alignment.unitId) : null,
     objectiveIds: Array.isArray(row.alignment?.objectiveIds) ? row.alignment.objectiveIds.map(String) : [],
@@ -101,7 +119,7 @@ async function resolveSourceContext(
 /** Companion start = the feed entry moves to SELECTED (AIVO-side state only). */
 async function markQueueEntrySelected(db: any, learnerId: string, itemId: string): Promise<void> {
   const { learnerInstructionalQueue } = await import("@aivo/db");
-  const { and, eq } = await import("drizzle-orm");
+  const { and, eq, inArray } = await import("drizzle-orm");
   await db
     .update(learnerInstructionalQueue)
     .set({ state: "SELECTED", selectedAt: new Date(), updatedAt: new Date() })
@@ -109,6 +127,9 @@ async function markQueueEntrySelected(db: any, learnerId: string, itemId: string
       and(
         eq(learnerInstructionalQueue.learnerId, learnerId),
         eq(learnerInstructionalQueue.itemKey, itemId),
+        // R09: a SUPERSEDED (or already COMPLETED) entry stays that way — a
+        // bookmark/race must not resurrect a withdrawn feed row.
+        inArray(learnerInstructionalQueue.state, ["ACTIVE", "SELECTED"]),
       ),
     );
 }
@@ -187,6 +208,10 @@ export function registerHomeworkSessionRoutes(
       learnerId: ownership.learnerId,
       subject: body.subject,
       topic: body.topic,
+      // R08: only a validated source alignment supplies a detected subject;
+      // topic text never does, and absent detection stays null so the tutor
+      // start falls back to the assignment's own subject.
+      detectedSubject: sourceContext?.subject ? sourceContext.subject.toUpperCase() : null,
     });
     if (!persisted && process.env.NODE_ENV === "production") {
       throw new Error("homework-svc failed to create a durable session");

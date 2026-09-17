@@ -38,6 +38,8 @@ export interface HomeworkSessionRecord {
     sourceUpdatedAt: string | null;
     contentFingerprint: string | null;
     alignmentId: string | null;
+    /** The alignment's validated subject (lowercase enum), or null. */
+    subject: string | null;
     curriculumVersionId: string | null;
     unitId: string | null;
     objectiveIds: string[];
@@ -80,6 +82,13 @@ export interface PersistSessionInput {
   topic?: string;
   homeworkMode?: "STANDARD" | "SUPPORTED" | "LOW_VERBAL" | "NON_VERBAL" | "PRE_SYMBOLIC";
   tutorSku?: string;
+  /**
+   * R08: a REAL detected subject (the OCR/alignment subject enum, e.g.
+   * "MATH"), never topic text. The pre-fix code wrote `topic` here, so a
+   * "Poetry unit" companion could route the tutor start to the Math tutor
+   * and its entitlement check. Absent detection stays honest null.
+   */
+  detectedSubject?: string | null;
 }
 
 export async function persistHomeworkSessionStart(
@@ -98,7 +107,7 @@ export async function persistHomeworkSessionStart(
         status: "IN_PROGRESS",
         extractedProblems: [],
         adaptedProblems: [],
-        detectedSubject: input.topic ?? null,
+        detectedSubject: input.detectedSubject ?? null,
       })
       .returning();
     if (!assignment) return undefined;

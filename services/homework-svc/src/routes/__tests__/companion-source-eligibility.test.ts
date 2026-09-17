@@ -1,0 +1,225 @@
+/**
+ * R08/R09 (2026-09-17 recheck): companion session creation.
+ *
+ *   R09 — source eligibility is enforced at the session-creation boundary:
+ *   withdrawn/unpublished items, tombstoned courses, future availability
+ *   windows and explicitly rejected/ignored alignments cannot become a
+ *   companion session via a bookmark or a direct call.
+ *
+ *   R08 — detectedSubject persists the alignment's VALIDATED subject
+ *   (uppercased enum), never topic text, so the tutor start cannot route
+ *   another subject's work (or its entitlement check) to the Math tutor.
+ */
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  externalClassworkItems,
+  externalLearnerAssignments,
+  homeworkAssignments,
+  homeworkSessions,
+  learners,
+} from "@aivo/db";
+import { buildApp } from "../../server.js";
+import { clearHomeworkSessionsForTest } from "../homework-sessions.js";
+
+const learnerId = "11111111-1111-1111-1111-111111111111";
+const parentId = "33333333-3333-3333-3333-333333333333";
+const tenantId = "00000000-0000-0000-0000-000000000001";
+const ITEM_ID = "22222222-2222-2222-2222-222222222222";
+
+interface SourceFixture {
+  assignment?: Record<string, unknown> | null;
+  item?: Record<string, unknown>;
+  course?: Record<string, unknown>;
+  alignment?: Record<string, unknown> | null;
+}
+
+/**
+ * Table-dispatching stub for the companion-create flow. Inserts into
+ * homework_assignments are captured so detectedSubject can be asserted.
+ */
+function makeDb(fixture: SourceFixture) {
+  const inserts: Array<{ table: unknown; values: Record<string, unknown> }> = [];
+  const item = {
+    id: ITEM_ID,
+    provider: "google_classroom",
+    connectionId: "conn-1",
+    externalId: "gc-item-1",
+    externalCourseId: "course-1",
+    title: "Weekly reading response",
+    itemKind: "ASSIGNMENT",
+    sourceState: "PUBLISHED",
+    deletedAt: null,
+    availableAt: null,
+    dueAt: null,
+    sourceUpdatedAt: null,
+    contentFingerprint: null,
+    alternateUrl: null,
+    ...fixture.item,
+  };
+  const course = {
+    id: "course-1",
+    externalId: "gc-course-1",
+    name: "ELA Period 2",
+    deletedAt: null,
+    ...fixture.course,
+  };
+  const alignment =
+    fixture.alignment === null
+      ? null
+      : {
+          id: "align-1",
+          reviewStatus: "APPROVED",
+          subject: "ela",
+          curriculumVersionId: "ver-1",
+          unitId: "unit-1",
+          objectiveIds: ["obj-1"],
+          standardIds: [],
+          ...fixture.alignment,
+        };
+  const assignment =
+    fixture.assignment === null
+      ? null
+      : { classworkItemId: ITEM_ID, learnerId, deletedAt: null, dueAt: null, ...fixture.assignment };
+
+  return {
+    inserts,
+    select() {
+      let table: unknown;
+      const q: any = {
+        from(t: unknown) {
+          table = t;
+          return q;
+        },
+        innerJoin: () => q,
+        leftJoin: () => q,
+        where: () => q,
+        orderBy: () => q,
+        limit: async () => {
+          if (table === learners) return [{ id: learnerId, userId: "u", parentId, tenantId }];
+          if (table === externalLearnerAssignments) return assignment ? [assignment] : [];
+          if (table === externalClassworkItems) return [{ item, course, alignment }];
+          return [];
+        },
+        then: (res: any, rej: any) => Promise.resolve([]).then(res, rej),
+      };
+      return q;
+    },
+    insert(t: unknown) {
+      return {
+        values(values: Record<string, unknown>) {
+          inserts.push({ table: t, values });
+          return { returning: async () => [{ id: `row-${inserts.length}` }] };
+        },
+      };
+    },
+    update() {
+      return {
+        set() {
+          return {
+            where() {
+              return { returning: async () => [{ id: "row" }] };
+            },
+          };
+        },
+      };
+    },
+  } as any;
+}
+
+async function createCompanion(db: any) {
+  const app = await buildApp({ skipAuth: true, db });
+  app.addHook("onRequest", async (req) => {
+    (req as any).enterpriseContext = {
+      actorId: parentId,
+      actorRole: "parent",
+      tenant: { tenantId, role: "parent" },
+      sourceService: "test",
+    };
+  });
+  await app.ready();
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/homework-sessions",
+    payload: { learnerId, subject: "ela", sourceItemId: ITEM_ID },
+  });
+  await app.close();
+  return res;
+}
+
+afterEach(() => {
+  clearHomeworkSessionsForTest();
+});
+
+describe("companion source eligibility (R09)", () => {
+  it("refuses a withdrawn (tombstoned) item", async () => {
+    const res = await createCompanion(makeDb({ item: { deletedAt: new Date() } }));
+    expect(res.statusCode).toBe(404);
+  });
+
+  it("refuses an item whose source deleted it", async () => {
+    const res = await createCompanion(makeDb({ item: { sourceState: "DELETED" } }));
+    expect(res.statusCode).toBe(404);
+  });
+
+  it("refuses a draft (unpublished) item", async () => {
+    const res = await createCompanion(makeDb({ item: { sourceState: "DRAFT" } }));
+    expect(res.statusCode).toBe(404);
+  });
+
+  it("refuses a tombstoned course", async () => {
+    const res = await createCompanion(makeDb({ course: { deletedAt: new Date() } }));
+    expect(res.statusCode).toBe(404);
+  });
+
+  it("refuses a future-dated availability window at request time", async () => {
+    const res = await createCompanion(
+      makeDb({ item: { availableAt: new Date(Date.now() + 3600_000) } }),
+    );
+    expect(res.statusCode).toBe(404);
+  });
+
+  it("an explicitly REJECTED alignment cannot fall through to supplemental practice", async () => {
+    const res = await createCompanion(makeDb({ alignment: { reviewStatus: "REJECTED" } }));
+    expect(res.statusCode).toBe(404);
+  });
+
+  it("an IGNORED alignment is an exclusion too", async () => {
+    const res = await createCompanion(makeDb({ alignment: { reviewStatus: "IGNORED" } }));
+    expect(res.statusCode).toBe(404);
+  });
+
+  it("a live assignment on a published item creates the companion", async () => {
+    const res = await createCompanion(makeDb({}));
+    expect(res.statusCode).toBe(201);
+    const body = res.json();
+    expect(body.sourceContext.mode).toBe("authoritative");
+    expect(body.sourceContext.subject).toBe("ela");
+  });
+
+  it("a PENDING alignment stays practicable as supplemental (not excluded)", async () => {
+    const res = await createCompanion(makeDb({ alignment: { reviewStatus: "PENDING" } }));
+    expect(res.statusCode).toBe(201);
+    expect(res.json().sourceContext.mode).toBe("supplemental");
+  });
+});
+
+describe("companion subject persistence (R08)", () => {
+  it("persists the alignment's validated subject as detectedSubject — never topic text", async () => {
+    const db = makeDb({});
+    const res = await createCompanion(db);
+    expect(res.statusCode).toBe(201);
+    const assignmentInsert = db.inserts.find((i: any) => i.table === homeworkAssignments);
+    expect(assignmentInsert).toBeDefined();
+    expect(assignmentInsert!.values.detectedSubject).toBe("ELA");
+    // The session row is created against the assignment.
+    expect(db.inserts.some((i: any) => i.table === homeworkSessions)).toBe(true);
+  });
+
+  it("no alignment subject → detectedSubject stays honestly null", async () => {
+    const db = makeDb({ alignment: { subject: null, reviewStatus: "PENDING" } });
+    const res = await createCompanion(db);
+    expect(res.statusCode).toBe(201);
+    const assignmentInsert = db.inserts.find((i: any) => i.table === homeworkAssignments);
+    expect(assignmentInsert!.values.detectedSubject).toBeNull();
+  });
+});

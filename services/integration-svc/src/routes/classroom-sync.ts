@@ -1750,7 +1750,9 @@ export function registerClassroomSyncRoutes(
       .where(eq(externalClassworkItems.id, req.params.itemId))
       .limit(1);
     if (!row) return reply.code(404).send({ error: "Item not found" });
-    // The learner must actually be assigned this item.
+    // R09: the SAME eligibility the feed applies — a live (non-tombstoned)
+    // assignment, a current item/course, and a reached availability window.
+    // A direct URL must not out-see the eligible feed.
     const [assignment] = await db
       .select()
       .from(externalLearnerAssignments)
@@ -1758,10 +1760,17 @@ export function registerClassroomSyncRoutes(
         and(
           eq(externalLearnerAssignments.classworkItemId, row.item.id),
           eq(externalLearnerAssignments.learnerId, req.params.learnerId),
+          isNull(externalLearnerAssignments.deletedAt),
         ),
       )
       .limit(1);
     if (!assignment) return reply.code(404).send({ error: "Item not found" });
+    if (row.item.deletedAt || row.course.deletedAt || String(row.item.sourceState) === "DELETED") {
+      return reply.code(404).send({ error: "Item not found" });
+    }
+    if (row.item.availableAt && new Date(row.item.availableAt).getTime() > Date.now()) {
+      return reply.code(404).send({ error: "Item not found" });
+    }
     const attachments = await db
       .select()
       .from(externalClassworkAttachments)
@@ -1821,6 +1830,12 @@ export function registerClassroomSyncRoutes(
           : body.action === "started"
             ? { state: "SELECTED", selectedAt: now, updatedAt: now }
             : { updatedAt: now };
+      // R09: transitions run forward from live states only — a SUPERSEDED
+      // entry (withdrawn/changed source) cannot become SELECTED or COMPLETED
+      // through a stale client or a race. Re-completing a COMPLETED entry
+      // stays idempotent.
+      const allowedStates =
+        body.action === "started" ? ["ACTIVE", "SELECTED"] : ["ACTIVE", "SELECTED", "COMPLETED"];
       const [updated] = await db
         .update(learnerInstructionalQueue)
         .set(patch)
@@ -1828,6 +1843,7 @@ export function registerClassroomSyncRoutes(
           and(
             eq(learnerInstructionalQueue.learnerId, req.params.learnerId),
             eq(learnerInstructionalQueue.itemKey, String(req.params.itemId)),
+            inArray(learnerInstructionalQueue.state, allowedStates),
           ),
         )
         .returning();

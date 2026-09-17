@@ -240,6 +240,24 @@ const SUBJECT_TO_SKU: Record<string, string> = {
   CODING: "ADDON_TUTOR_CODING",
 };
 
+/**
+ * R08: resolve the tutor from REAL subject facts — the detected subject
+ * (OCR/alignment enum) when present, else the assignment's own subject.
+ * The pre-fix fallback sent every unresolved subject to the Math tutor,
+ * misrouting other subjects and their entitlement checks; an unresolvable
+ * subject now returns null and runs ungated by a subject tutor rather than
+ * gated by the WRONG one.
+ */
+export function resolveHomeworkTutorSku(
+  detectedSubject: string | null | undefined,
+  assignmentSubject: string | null | undefined,
+): string | null {
+  const detectedKey = String(detectedSubject ?? "").trim().toUpperCase();
+  if (SUBJECT_TO_SKU[detectedKey]) return SUBJECT_TO_SKU[detectedKey];
+  const subjectKey = String(assignmentSubject ?? "").trim().toUpperCase();
+  return SUBJECT_TO_SKU[subjectKey] ?? null;
+}
+
 async function extractAuth(request: FastifyRequest): Promise<JWTPayload | null> {
   const authHeader = request.headers.authorization;
   if (!authHeader?.startsWith("Bearer ")) {
@@ -572,7 +590,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(404).send({ error: "Assignment not found" });
       }
 
-      const tutorSku = SUBJECT_TO_SKU[assignment.detectedSubject || "OTHER"] || "ADDON_TUTOR_MATH";
+      // R08: never default unrelated work to the Math tutor.
+      const tutorSku = resolveHomeworkTutorSku(assignment.detectedSubject, assignment.subject);
 
       const [learnerTenantRow] = await db
         .select({ tenantId: learners.tenantId })
@@ -585,7 +604,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       // weekly pooled quota; other subjects prompt an upgrade. Service
       // callers bypass, matching the chat/agent paths.
       let gate: Awaited<ReturnType<typeof checkLearnerSessionAccess>> = null;
-      if (authUser.role !== "service" && isTutorSku(tutorSku)) {
+      if (authUser.role !== "service" && tutorSku !== null && isTutorSku(tutorSku)) {
         gate = await checkLearnerSessionAccess({
           db,
           learnerId,
@@ -638,7 +657,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       // Meter usage-limited (Free) learners against the weekly pool.
       let usage: Awaited<ReturnType<typeof meterTutorSessionStart>> = null;
-      if (gate?.access.allowed && gate.access.usageLimited && isTutorSku(tutorSku)) {
+      if (gate?.access.allowed && gate.access.usageLimited && tutorSku !== null && isTutorSku(tutorSku)) {
         try {
           usage = await meterTutorSessionStart({
             db,
@@ -666,7 +685,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           learnerId,
           sessionId: session.id,
           subject: assignment.subject,
-          tutorSku,
+          tutorSku: tutorSku ?? undefined,
         });
       }
 
