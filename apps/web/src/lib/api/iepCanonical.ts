@@ -859,6 +859,37 @@ export function decideRecommendation(
   return callCanonical(`/recommendations/${encodeURIComponent(id)}/decision`, { method: "POST", body: input });
 }
 
+/* --------------------------------- Evidence ---------------------------------- */
+
+/**
+ * D05 `EvidencePreview` (R19): the authorized readable resolution of one
+ * EvidenceRef. `state` is the server's honest vocabulary — `available`
+ * carries real fields of the cited record, `redacted` names why content is
+ * withheld, `unavailable` names the missing resolver. A 403 (denied) and a
+ * 404 surface through the Result error channel.
+ */
+export interface EvidencePreviewWire {
+  evidenceId: string;
+  kind: string;
+  state: "available" | "redacted" | "unavailable";
+  title: string | null;
+  excerpt: string | null;
+  location: string | null;
+  observedAt: string | null;
+  version: string | null;
+  reason?: string;
+}
+
+export function getEvidencePreview(
+  kind: string,
+  evidenceId: string,
+  learnerId: string,
+): Promise<Result<EvidencePreviewWire>> {
+  return callCanonical(
+    `/evidence/${encodeURIComponent(kind)}/${encodeURIComponent(evidenceId)}?learnerId=${encodeURIComponent(learnerId)}`,
+  );
+}
+
 /* ---------------------------------- Notices ---------------------------------- */
 
 export interface NoticeWire {

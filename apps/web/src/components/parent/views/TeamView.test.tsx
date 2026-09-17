@@ -214,7 +214,11 @@ describe("TeamView — grant actions (F13)", () => {
   });
 
   it("REGRESSION: a failed action shows a VISIBLE retryable error instead of silence", async () => {
-    const failure = new Error("You are not the granting parent for this access.");
+    // The wire layer's error shape: raw service text on message, status +
+    // code as classification. R19: only the CLASSIFICATION may render.
+    const failure = Object.assign(new Error("You are not the granting parent for this access."), {
+      status: 403,
+    });
     suspendGrant.mockRejectedValueOnce(failure);
     await render();
 
@@ -222,8 +226,12 @@ describe("TeamView — grant actions (F13)", () => {
     await settle();
 
     // Pre-fix: an unhandled rejection, an unchanged row, and nothing said.
-    expect(text()).toContain("Access was not paused.");
-    expect(text()).toContain("You are not the granting parent for this access.");
+    // Post-R19: reviewed localized copy with the person context…
+    expect(text()).toContain("We couldn't pause Dana Rivera's access");
+    expect(text()).toContain("still has the same access as before");
+    expect(text()).toContain("doesn't have permission");
+    // …and the RAW backend text never reaches the DOM.
+    expect(text()).not.toContain("You are not the granting parent for this access.");
     const retry = byText("Try again");
     expect(retry).toBeTruthy();
     expect(document.body.querySelector('[role="alert"]')).toBeTruthy();
@@ -233,7 +241,7 @@ describe("TeamView — grant actions (F13)", () => {
     act(() => retry!.click());
     await settle();
     expect(suspendGrant).toHaveBeenCalledTimes(2);
-    expect(text()).not.toContain("Access was not paused.");
+    expect(text()).not.toContain("We couldn't pause Dana Rivera's access");
   });
 
   it("REGRESSION: repeated clicks produce ONE effect", async () => {
@@ -291,12 +299,17 @@ describe("TeamView — grant actions (F13)", () => {
 
   it("restore runs through the same contract", async () => {
     listGrantsForLearner.mockResolvedValue({ grants: [{ ...GRANT, status: "SUSPENDED" }] });
-    restoreGrant.mockRejectedValueOnce(new Error("Grant is already active."));
+    restoreGrant.mockRejectedValueOnce(
+      Object.assign(new Error("Grant is already active."), { status: 409 }),
+    );
     await render();
 
     act(() => byText("Restore")!.click());
     await settle();
-    expect(text()).toContain("Access was not restored.");
+    expect(text()).toContain("We couldn't restore Dana Rivera's access");
+    // 409 renders the reviewed conflict detail, never the raw service text.
+    expect(text()).toContain("changed somewhere else");
+    expect(text()).not.toContain("Grant is already active.");
     expect(byText("Try again")).toBeTruthy();
   });
 

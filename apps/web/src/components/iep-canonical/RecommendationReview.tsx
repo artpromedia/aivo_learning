@@ -40,6 +40,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { FormErrorBanner } from "@/components/states/FieldError";
 import { NotEnabledState } from "./NotEnabledState";
+import { EvidencePreview } from "./EvidencePreview";
 import { Pill } from "./Pill";
 import { PatchFieldEditor } from "./PatchFieldEditor";
 import { editorSpecFor, humanizeKind, validateFields, type FieldProblem } from "./patch-editors";
@@ -454,22 +455,20 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
         {rec.evidence.length === 0 ? (
           <p className="mt-1 text-[12.5px] font-semibold text-error">No evidence citations recorded.</p>
         ) : (
-          <ul className="mt-1.5 space-y-1">
+          <ul className="mt-1.5 space-y-1.5">
+            {/* R19 / D05 EvidencePreview: each citation expands into the
+                AUTHORIZED readable resolution (title, excerpt, location,
+                date, version) with honest available/redacted/denied/
+                unavailable states — fetched per viewer, never fabricated. */}
             {rec.evidence.map((e, i) => (
-              <li key={i} className="text-[12px] text-ink-2">
-                <span className="font-extrabold">{EVIDENCE_KIND_LABELS[e.kind] ?? humanizeKind(e.kind)}</span>
-                {e.anchor ? <span className="text-muted"> · {e.anchor}</span> : null}
-                {/* The canonical EvidenceRef carries only an id, a kind and an
-                    optional anchor — no title and no excerpt. D06 asks for a
-                    readable source-document preview with an availability flag;
-                    that needs a NEW authorized server read (the excerpt is a
-                    child's clinical data and must be scoped per viewer), so
-                    the gap is stated here rather than filled with a fabricated
-                    title. The opaque id is kept out of the reviewer's way but
-                    remains available for support via the title attribute. */}
-                <span className="block text-[11.5px] text-muted" title={e.evidenceId}>
-                  Source preview not available in this build — the reference is recorded.
-                </span>
+              <li key={i}>
+                <EvidencePreview
+                  kind={e.kind}
+                  evidenceId={e.evidenceId}
+                  learnerId={learnerId}
+                  anchor={e.anchor}
+                  kindLabel={EVIDENCE_KIND_LABELS[e.kind] ?? humanizeKind(e.kind)}
+                />
               </li>
             ))}
           </ul>
