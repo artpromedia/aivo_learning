@@ -1,0 +1,224 @@
+import * as React from "react";
+import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
+import { api } from "@mobile/shared";
+import { hasUnreadableKinds, tasksOfKind, unreadableFeed, type RoleTask, type RoleTaskFeed } from "@aivo/role-tasks";
+import { useApp } from "@mobile/AppContext";
+import { useData } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
+import { ErrorState, Skeleton } from "@mobile/components/StateKit";
+
+/**
+ * Caregiver Tasks (D05 mobile parity, 2026-09-17 handoff) — the respond
+ * flow for the durable task feed (GL-F08 / R19).
+ *
+ * The screen renders the caregiver's REAL feed with its coverage verdicts:
+ * an unreadable kind shows as "couldn't check", never as "all caught up".
+ * An `observation_requested` card completes by TWO authoritative writes in
+ * order — createObservation (the contribution, attributed to the caregiver
+ * and joining the learner's evidence) then completeTaskRequest (recipient-
+ * only, idempotent, clears the card). Scope note: this surface carries no
+ * billing, privacy or clinical-notes actions — those are not caregiver
+ * surfaces.
+ */
+export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
+  const t = useTranslations("mobile.pages.caregiverTasks");
+  const { navigate } = useApp();
+  const feed = useData<RoleTaskFeed>(
+    () => api.getRoleTasks("caregiver"),
+    [],
+    unreadableFeed("caregiver", "not loaded yet"),
+  );
+
+  if (feed.status === "loading") {
+    return (
+      <View>
+        <Text style={s.title}>{t("title")}</Text>
+        <Skeleton />
+      </View>
+    );
+  }
+  if (feed.status === "error") {
+    return (
+      <View>
+        <Text style={s.title}>{t("title")}</Text>
+        <ErrorState onRetry={feed.reload} />
+      </View>
+    );
+  }
+
+  const data = feed.data ?? unreadableFeed("caregiver", "not loaded yet");
+  const observationAsks = tasksOfKind(data, "observation_requested");
+  const sharedToday = tasksOfKind(data, "shared_assignment_today");
+  const upcoming = tasksOfKind(data, "upcoming_session");
+  const anyTasks =
+    (observationAsks?.length ?? 0) + (sharedToday?.length ?? 0) + (upcoming?.length ?? 0) > 0;
+
+  return (
+    <View style={{ maxWidth: tablet ? 640 : undefined, width: "100%" }}>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("lead")}</Text>
+
+      {/* Coverage honesty: a kind that could not be read is said out loud —
+          this screen never renders "all caught up" over a failed read. */}
+      {hasUnreadableKinds(data) ? (
+        <View style={s.degraded} accessibilityRole="alert">
+          <Text style={s.degradedText}>◌ {t("partialUnavailable")}</Text>
+          <Pressable onPress={feed.reload} accessibilityRole="button" hitSlop={8}>
+            <Text style={s.degradedRetry}>{t("retry")}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      {!anyTasks && !hasUnreadableKinds(data) ? (
+        <View style={[s.card, shadow(1)]}>
+          <Text style={s.cardHead}>✓ {t("emptyTitle")}</Text>
+          <Text style={s.cardBody}>{t("emptyBody")}</Text>
+        </View>
+      ) : null}
+
+      <View style={{ gap: 12 }}>
+        {(observationAsks ?? []).map((task) => (
+          <ObservationRequestCard key={task.id} task={task} onDone={feed.reload} />
+        ))}
+        {(sharedToday ?? []).map((task) => (
+          <View key={task.id} style={[s.card, shadow(1)]}>
+            <Text style={s.cardHead}>📚 {t("sharedAssignmentTitle", { name: task.learnerName ?? t("aLearner") })}</Text>
+            <Pressable
+              onPress={() => navigate("assignments")}
+              accessibilityRole="button"
+              style={{ minHeight: TARGET.min, justifyContent: "center" }}
+            >
+              <Text style={s.link}>{t("openAssignments")} ›</Text>
+            </Pressable>
+          </View>
+        ))}
+        {(upcoming ?? []).map((task) => (
+          <View key={task.id} style={[s.card, shadow(1)]}>
+            <Text style={s.cardHead}>🗣️ {t("upcomingSessionTitle", { name: task.learnerName ?? t("aLearner") })}</Text>
+            {task.dueAt ? <Text style={s.cardBody}>{new Date(task.dueAt).toLocaleString()}</Text> : null}
+            <Pressable
+              onPress={() => navigate("sessions")}
+              accessibilityRole="button"
+              style={{ minHeight: TARGET.min, justifyContent: "center" }}
+            >
+              <Text style={s.link}>{t("openSessions")} ›</Text>
+            </Pressable>
+          </View>
+        ))}
+      </View>
+
+      <Text style={s.scopeNote}>{t("scopeNote")}</Text>
+    </View>
+  );
+}
+
+/**
+ * One observation ask. The order of the two writes matters: the observation
+ * is saved FIRST (the contribution the professional asked for — server-side
+ * access is re-verified against this caregiver's grant), and only a
+ * successful save completes the request. A failed completion after a saved
+ * observation says so honestly instead of pretending the card is done.
+ */
+function ObservationRequestCard({ task, onDone }: { task: RoleTask; onDone: () => void }) {
+  const t = useTranslations("mobile.pages.caregiverTasks");
+  const [notes, setNotes] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [phase, setPhase] = React.useState<"idle" | "saved_not_completed" | "failed" | "done">("idle");
+
+  const respond = async () => {
+    if (busy || notes.trim().length === 0 || !task.learnerId || !task.subjectId) return;
+    setBusy(true);
+    setPhase("idle");
+    const saved = await api.createObservation({ learnerId: task.learnerId, notes: notes.trim() });
+    if (saved.status !== "success") {
+      setBusy(false);
+      setPhase("failed");
+      return;
+    }
+    const completed = await api.completeTaskRequest(task.subjectId);
+    setBusy(false);
+    if (completed.status === "success") {
+      setPhase("done");
+      onDone();
+    } else {
+      // The observation IS saved; only clearing the card failed.
+      setPhase("saved_not_completed");
+    }
+  };
+
+  if (phase === "done") {
+    return (
+      <View style={[s.card, shadow(1)]}>
+        <Text style={s.cardHead}>✓ {t("respondedTitle")}</Text>
+        <Text style={s.cardBody}>{t("respondedBody")}</Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={[s.card, s.askCard, shadow(2)]}>
+      <Text style={s.cardHead}>📝 {t("observationTitle", { name: task.learnerName ?? t("aLearner") })}</Text>
+      <Text style={s.cardBody}>{t("observationLead")}</Text>
+      {task.dueAt ? (
+        <Text style={s.due}>○ {t("dueBy", { date: new Date(task.dueAt).toLocaleDateString() })}</Text>
+      ) : null}
+      <TextInput
+        value={notes}
+        onChangeText={setNotes}
+        multiline
+        numberOfLines={4}
+        placeholder={t("observationPlaceholder")}
+        placeholderTextColor={C.muted}
+        style={s.input}
+        accessibilityLabel={t("observationLead")}
+      />
+      {phase === "failed" ? <Text style={s.errorText}>⚠ {t("saveFailed")}</Text> : null}
+      {phase === "saved_not_completed" ? (
+        <Text style={s.errorText}>◐ {t("savedNotCompleted")}</Text>
+      ) : null}
+      <Pressable
+        onPress={() => void respond()}
+        disabled={busy || notes.trim().length === 0}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: busy || notes.trim().length === 0 }}
+        style={[s.primaryBtn, (busy || notes.trim().length === 0) && s.primaryBtnDisabled]}
+      >
+        <Text style={s.primaryBtnText}>{busy ? t("sending") : t("sendObservation")}</Text>
+      </Pressable>
+      <Text style={s.footNote}>{t("attributionNote")}</Text>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  title: { fontFamily: FONT.heading, fontSize: 22, color: C.ink, marginBottom: 2 },
+  sub: { fontFamily: FONT.adultRegular, fontSize: 13, color: C.muted, marginBottom: 12 },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 14 },
+  askCard: { borderColor: C.primary },
+  cardHead: { fontFamily: FONT.adultBold, fontSize: 15, color: C.ink },
+  cardBody: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.muted, marginTop: 4 },
+  due: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2, marginTop: 6 },
+  input: {
+    borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 12,
+    minHeight: 96, textAlignVertical: "top", paddingTop: 10, fontFamily: FONT.adultRegular,
+    fontSize: 14, color: C.ink, backgroundColor: C.card, marginTop: 10,
+  },
+  primaryBtn: {
+    backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: TARGET.min,
+    alignItems: "center", justifyContent: "center", marginTop: 12,
+  },
+  primaryBtnDisabled: { opacity: 0.5 },
+  primaryBtnText: { color: "#fff", fontFamily: FONT.adultBold, fontSize: 13.5 },
+  link: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.primary },
+  degraded: {
+    flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: C.warnBorderTan,
+    backgroundColor: C.warnWash, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10,
+    marginBottom: 12,
+  },
+  degradedText: { flex: 1, fontFamily: FONT.adultBold, fontSize: 12.5, color: C.warnInk },
+  degradedRetry: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.warnInk, textDecorationLine: "underline" },
+  errorText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.dangerInk, marginTop: 8 },
+  footNote: { fontFamily: FONT.adultRegular, fontSize: 11.5, color: C.muted, marginTop: 10 },
+  scopeNote: { fontFamily: FONT.adultRegular, fontSize: 11.5, color: C.muted, textAlign: "center", marginTop: 16 },
+});

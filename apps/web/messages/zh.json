@@ -7580,7 +7580,8 @@
         "keepExisting": "保留现有计划",
         "existingUnknown": "已覆盖本周的计划",
         "failed": "未能保存。没有任何更改 — 请重试。"
-      }
+      },
+      "listTitle": "每周计划"
     }
   },
   "marketing": {
@@ -19217,7 +19218,10 @@
         "weekUnavailable": "本周的摘要暂时无法获取。",
         "accessUnavailable": "我们暂时无法确认与您分享的内容。",
         "restrictedMessage": "部分内容未与您分享",
-        "restrictedDetail": "由家庭决定看护人可以查看的内容。"
+        "restrictedDetail": "由家庭决定看护人可以查看的内容。",
+        "primaryObservationTitle": "照护团队请你提供观察记录",
+        "primaryObservationWhy": "你在家中的观察会以你的名义加入学习者的证据。",
+        "primaryObservationCta": "去回应"
       },
       "careTeam": {
         "pickLearnerTitle": "请先选择一名学习者",
@@ -19461,6 +19465,37 @@
       },
       "focus": {
         "resumeIntent": "打开你点按的内容"
+      },
+      "teacherWeekly": {
+        "openOnWeb": "在网页版 Aivo 中打开教学大纲",
+        "overviewUnavailable": "暂时无法读取班级同步概览。每周计划仍会正常保存并生效。",
+        "needsLookCount": "{count} 项待查看 — 只有真正无法判断的内容才会出现在这里。",
+        "weekOfFormat": "YYYY-MM-DD"
+      },
+      "caregiverTasks": {
+        "title": "你的任务",
+        "lead": "照护团队的请求和今天共享的作业 — 只显示属于你的部分。",
+        "partialUnavailable": "部分任务暂时无法核实 — 此列表可能不完整。",
+        "retry": "重试",
+        "emptyTitle": "全部完成",
+        "emptyBody": "现在没有需要你处理的事。团队的新请求会显示在这里。",
+        "aLearner": "一位学习者",
+        "sharedAssignmentTitle": "今天为 {name} 共享了一份作业",
+        "openAssignments": "打开作业",
+        "upcomingSessionTitle": "{name} 即将开始的课程",
+        "openSessions": "打开课程安排",
+        "scopeNote": "这里用于观察记录和鼓励 — 账单、隐私和临床记录不属于照护者任务。",
+        "observationTitle": "请提供关于 {name} 的观察记录",
+        "observationLead": "分享你在家中注意到的情况 — 帮助团队看到完整的画面。",
+        "observationPlaceholder": "最近你注意到了什么？",
+        "dueBy": "请在 {date} 前提供",
+        "sendObservation": "发送观察记录",
+        "sending": "发送中…",
+        "saveFailed": "发送失败。未保存任何内容 — 请重试。",
+        "savedNotCompleted": "你的观察已保存，但该请求暂时无法标记为完成。在下次刷新前它可能仍会显示。",
+        "respondedTitle": "观察记录已发送",
+        "respondedBody": "你的记录已以你的名义加入学习者档案。",
+        "attributionNote": "已发送给照护团队，并记录为你的贡献。"
       }
     },
     "roleName": {
@@ -25060,5 +25095,9 @@
     "detailsLabel": "文件检查详情",
     "versionChanged": "此计划在向您展示后发生了变更。尚未签署任何内容——请查看新版本后再签署。",
     "capabilityRequired": "您的账户没有执行此操作所需的权限。请向学校管理员申请。"
+  },
+  "tasks": {
+    "observationRequested": "请求观察记录",
+    "iepInputRequested": "请求 IEP 意见"
   }
 }

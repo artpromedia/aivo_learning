@@ -7580,7 +7580,8 @@
         "keepExisting": "Mantener el plan existente",
         "existingUnknown": "El plan que ya cubre esta semana",
         "failed": "No se guardó. Nada cambió — inténtalo de nuevo."
-      }
+      },
+      "listTitle": "Planes semanales"
     }
   },
   "marketing": {
@@ -19217,7 +19218,10 @@
         "weekUnavailable": "El resumen de esta semana no está disponible en este momento.",
         "accessUnavailable": "No pudimos verificar lo que se comparte contigo en este momento.",
         "restrictedMessage": "Algunas cosas no se comparten contigo",
-        "restrictedDetail": "La familia decide lo que pueden ver los cuidadores."
+        "restrictedDetail": "La familia decide lo que pueden ver los cuidadores.",
+        "primaryObservationTitle": "El equipo de apoyo pidió tu observación",
+        "primaryObservationWhy": "Lo que notas en casa se suma a la evidencia del estudiante, atribuido a ti.",
+        "primaryObservationCta": "Responder"
       },
       "careTeam": {
         "pickLearnerTitle": "Elige primero un estudiante",
@@ -19461,6 +19465,37 @@
       },
       "focus": {
         "resumeIntent": "Abrir lo que tocaste"
+      },
+      "teacherWeekly": {
+        "openOnWeb": "Abrir el programa en Aivo en la web",
+        "overviewUnavailable": "No se pudo leer el resumen de sincronización de la clase. Los planes semanales se siguen guardando y activando.",
+        "needsLookCount": "{count} por revisar — aquí solo llega lo realmente ambiguo.",
+        "weekOfFormat": "AAAA-MM-DD"
+      },
+      "caregiverTasks": {
+        "title": "Tus tareas",
+        "lead": "Solicitudes del equipo de apoyo y el trabajo compartido de hoy — solo lo que te corresponde.",
+        "partialUnavailable": "Algunas tareas no se pudieron comprobar ahora — esta lista puede estar incompleta.",
+        "retry": "Reintentar",
+        "emptyTitle": "Todo al día",
+        "emptyBody": "Nada te necesita ahora. Las nuevas solicitudes del equipo aparecen aquí.",
+        "aLearner": "un estudiante",
+        "sharedAssignmentTitle": "Hoy se compartió una tarea para {name}",
+        "openAssignments": "Abrir tareas",
+        "upcomingSessionTitle": "Próxima sesión de {name}",
+        "openSessions": "Abrir sesiones",
+        "scopeNote": "Este espacio es para observaciones y ánimo — la facturación, la privacidad y las notas clínicas no son tareas del cuidador.",
+        "observationTitle": "Observación solicitada para {name}",
+        "observationLead": "Comparte lo que has notado en casa — ayuda al equipo a ver el panorama completo.",
+        "observationPlaceholder": "¿Qué has notado últimamente?",
+        "dueBy": "Solicitada para el {date}",
+        "sendObservation": "Enviar observación",
+        "sending": "Enviando…",
+        "saveFailed": "No se envió. No se guardó nada — inténtalo de nuevo.",
+        "savedNotCompleted": "Tu observación se guardó, pero la solicitud aún no se pudo marcar como hecha. Puede seguir visible hasta la próxima actualización.",
+        "respondedTitle": "Observación enviada",
+        "respondedBody": "Tu nota se sumó al expediente del estudiante, atribuida a ti.",
+        "attributionNote": "Enviada al equipo de apoyo y registrada como tu contribución."
       }
     },
     "roleName": {
@@ -25060,5 +25095,9 @@
     "detailsLabel": "Detalles de la comprobación del archivo",
     "versionChanged": "Este plan cambió después de mostrártelo. No se ha firmado nada: revisa la nueva versión y luego firma.",
     "capabilityRequired": "Tu cuenta no tiene el permiso que requiere esta acción. Pide a la administración del centro que te lo conceda."
+  },
+  "tasks": {
+    "observationRequested": "Observación solicitada",
+    "iepInputRequested": "Aporte al IEP solicitado"
   }
 }

@@ -2569,6 +2569,23 @@ export const getRoleTasks = (role: "teacher" | "therapist" | "caregiver") =>
     },
   );
 
+/**
+ * Complete a durable task request (R19: role_task_requests) as its
+ * recipient — the write that clears an `observation_requested` /
+ * `iep_input_requested` card from the feed authoritatively. Idempotent
+ * server-side: completing an already-completed request resolves
+ * `deduped: true` instead of erroring, so a double-tap or retried submit
+ * cannot fail the flow it finishes.
+ */
+export const completeTaskRequest = (requestId: ID) =>
+  viaServiceWrite<{ deduped?: boolean }, { completed: true; deduped: boolean }>(
+    "family",
+    `/api/family/task-requests/${encodeURIComponent(requestId)}/complete`,
+    { method: "POST", body: {} },
+    (w) => ({ completed: true as const, deduped: w?.deduped === true }),
+    () => unavailable<{ completed: true; deduped: boolean }>("FAMILY_SERVICE_UNAVAILABLE", "Task updates are unavailable right now.", "AIVO-FAMILY-503"),
+  );
+
 // ── Canonical therapy session notes (GL-F06) ────────────────────────────────
 // ONE write path, replacing four: the web Notes page posted a COLLABORATION
 // INSIGHT, mobile posted a CAREGIVER OBSERVATION, and a fourth route wrote to

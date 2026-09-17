@@ -243,10 +243,11 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "": { mobileScreen: "home", component: "TeacherHome" },
     assignments: { mobileScreen: "assignments", component: "TeacherAssignments" },
     calendar: { mobileScreen: "calendar", component: "TeacherCalendar" },
-    // Classroom Sync review surface (ADR 0044): course cards + pending
-    // counts on the phone; the full split-pane alignment inbox is a web
-    // surface (the same reads back both).
-    "classroom-sync": { mobileScreen: "classroom-sync", component: "TeacherClassroomSync" },
+    // Weekly Learning (D03/D07, 2026-09-17 handoff): context chips, the
+    // planned class-focus card and the typed weekly-plan quick add on the
+    // phone; the syllabus-link flow and corrections inbox stay web
+    // surfaces, reached by a working handoff carrying the class context.
+    "classroom-sync": { mobileScreen: "classroom-sync", component: "TeacherWeekly" },
     gradebook: { mobileScreen: "gradebook", component: "TeacherGradebook" },
     iep: { mobileScreen: "iep", component: "TeacherIep" },
     // Classroom implementation (design handoff 2026-09, Surface F): the

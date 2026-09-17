@@ -79,7 +79,7 @@ import { HomeworkSession } from "@mobile/screens/HomeworkSession";
 // Classroom Sync (ADR 0044) surfaces.
 import { Classwork } from "@mobile/screens/Classwork";
 import { ClassworkItem } from "@mobile/screens/ClassworkItem";
-import { TeacherClassroomSync } from "@mobile/screens/TeacherClassroomSync";
+import { TeacherWeekly } from "@mobile/screens/TeacherWeekly";
 import { ParentClasswork } from "@mobile/screens/ParentClasswork";
 import { Quizzes } from "@mobile/screens/Quizzes";
 import { Play } from "@mobile/screens/Play";
@@ -91,6 +91,7 @@ import { CareTeam } from "@mobile/screens/CareTeam";
 import { BaselineReadiness } from "@mobile/screens/BaselineReadiness";
 import { LearnerBaseline } from "@mobile/screens/LearnerBaseline";
 import { CaregiverHome } from "@mobile/screens/CaregiverHome";
+import { CaregiverTasks } from "@mobile/screens/CaregiverTasks";
 import { ParentHome } from "@mobile/screens/ParentHome";
 import { ParentIepReview } from "@mobile/screens/ParentIepReview";
 import { ParentCalendar } from "@mobile/screens/ParentCalendar";
@@ -490,6 +491,10 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     screen === "learner-work" ? <LearnerWork /> :
     (role === "parent" || role === "caregiver") && screen === "calendar" ? <ParentCalendar /> :
     role === "caregiver" && screen === "access" ? <CaregiverAccess /> :
+    // Caregiver task respond flow (GL-F08/R19): reached from the home
+    // primary card; renders BEFORE any generic branch so the learner
+    // shell's "tasks" id never collides with it (that shell is separate).
+    role === "caregiver" && screen === "tasks" ? <CaregiverTasks tablet={tablet} /> :
     role === "caregiver" && screen === "assignments" ? <CaregiverAssignments /> :
     role === "caregiver" && screen === "goals" ? <CaregiverGoals /> :
     // RoleReports carries a caregiver branch (caregiver-surface reads) alongside
@@ -502,7 +507,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "parent" && screen === "iep-review" ? <ParentIepReview /> :
     role === "parent" && screen === "reports" ? <ParentReports /> :
     role === "teacher" && screen === "provision" ? <ProvisionLearner /> :
-    role === "teacher" && screen === "classroom-sync" ? <TeacherClassroomSync tablet={tablet} /> :
+    role === "teacher" && screen === "classroom-sync" ? <TeacherWeekly tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "parent-classwork" ? <ParentClasswork tablet={tablet} /> :
     role === "teacher" && screen === "assignments" ? <TeacherAssignments tablet={tablet} /> :
     role === "teacher" && (screen === "home" || screen === "students") ? <TeacherHome /> :

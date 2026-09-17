@@ -7580,7 +7580,8 @@
         "keepExisting": "Bestehenden Plan behalten",
         "existingUnknown": "Der Plan, der diese Woche bereits abdeckt",
         "failed": "Das wurde nicht gespeichert. Nichts hat sich geändert — erneut versuchen."
-      }
+      },
+      "listTitle": "Wochenpläne"
     }
   },
   "marketing": {
@@ -19217,7 +19218,10 @@
         "weekUnavailable": "Die Wochenübersicht ist gerade nicht verfügbar.",
         "accessUnavailable": "Wir konnten gerade nicht prüfen, was mit Ihnen geteilt wurde.",
         "restrictedMessage": "Einige Inhalte sind nicht mit Ihnen geteilt",
-        "restrictedDetail": "Die Familie legt fest, was Betreuungspersonen sehen können."
+        "restrictedDetail": "Die Familie legt fest, was Betreuungspersonen sehen können.",
+        "primaryObservationTitle": "Das Betreuungsteam bittet um deine Beobachtung",
+        "primaryObservationWhy": "Was dir zu Hause auffällt, fließt in die Nachweise des Lernenden ein — dir zugeschrieben.",
+        "primaryObservationCta": "Antworten"
       },
       "careTeam": {
         "pickLearnerTitle": "Zuerst ein Kind auswählen",
@@ -19461,6 +19465,37 @@
       },
       "focus": {
         "resumeIntent": "Öffnen, was du angetippt hast"
+      },
+      "teacherWeekly": {
+        "openOnWeb": "Lehrplan in Aivo im Web öffnen",
+        "overviewUnavailable": "Die Klassen-Sync-Übersicht konnte gerade nicht gelesen werden. Wochenpläne werden weiterhin gespeichert und aktiviert.",
+        "needsLookCount": "{count} zu prüfen — hier landet nur wirklich Mehrdeutiges.",
+        "weekOfFormat": "JJJJ-MM-TT"
+      },
+      "caregiverTasks": {
+        "title": "Deine Aufgaben",
+        "lead": "Anfragen des Betreuungsteams und die heute geteilte Arbeit — nur, was dir zusteht.",
+        "partialUnavailable": "Einige Aufgaben konnten gerade nicht geprüft werden — diese Liste ist womöglich unvollständig.",
+        "retry": "Erneut versuchen",
+        "emptyTitle": "Alles erledigt",
+        "emptyBody": "Gerade braucht dich nichts. Neue Anfragen des Teams erscheinen hier.",
+        "aLearner": "ein Lernender",
+        "sharedAssignmentTitle": "Heute wurde eine Aufgabe für {name} geteilt",
+        "openAssignments": "Aufgaben öffnen",
+        "upcomingSessionTitle": "Anstehende Sitzung für {name}",
+        "openSessions": "Sitzungen öffnen",
+        "scopeNote": "Dieser Bereich ist für Beobachtungen und Ermutigung — Abrechnung, Datenschutz und klinische Notizen sind keine Betreuungsaufgaben.",
+        "observationTitle": "Beobachtung angefragt für {name}",
+        "observationLead": "Teile, was dir zu Hause aufgefallen ist — es hilft dem Team, das Gesamtbild zu sehen.",
+        "observationPlaceholder": "Was ist dir zuletzt aufgefallen?",
+        "dueBy": "Erbeten bis {date}",
+        "sendObservation": "Beobachtung senden",
+        "sending": "Wird gesendet…",
+        "saveFailed": "Das wurde nicht gesendet. Nichts wurde gespeichert — versuch es erneut.",
+        "savedNotCompleted": "Deine Beobachtung ist gespeichert, aber die Anfrage konnte noch nicht als erledigt markiert werden. Sie bleibt womöglich bis zur nächsten Aktualisierung sichtbar.",
+        "respondedTitle": "Beobachtung gesendet",
+        "respondedBody": "Deine Notiz wurde der Akte des Lernenden hinzugefügt — dir zugeschrieben.",
+        "attributionNote": "An das Betreuungsteam gesendet und als dein Beitrag erfasst."
       }
     },
     "roleName": {
@@ -25060,5 +25095,9 @@
     "detailsLabel": "Details der Dateiprüfung",
     "versionChanged": "Dieser Plan hat sich geändert, nachdem er Ihnen angezeigt wurde. Es wurde nichts unterschrieben — prüfen Sie die neue Fassung und unterschreiben Sie dann.",
     "capabilityRequired": "Ihrem Konto fehlt die für diese Aktion nötige Berechtigung. Bitten Sie Ihre Schulverwaltung darum."
+  },
+  "tasks": {
+    "observationRequested": "Beobachtung angefragt",
+    "iepInputRequested": "IEP-Beitrag angefragt"
   }
 }

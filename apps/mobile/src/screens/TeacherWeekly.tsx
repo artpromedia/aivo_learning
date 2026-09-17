@@ -1,0 +1,500 @@
+import * as React from "react";
+import { View, Text, TextInput, Pressable, StyleSheet, Linking, AppState } from "react-native";
+import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
+import {
+  createWeeklyPlan,
+  correctWeeklyPlan,
+  getLearningContexts,
+  listWeeklyPlans,
+  resolveWeeklyPlanConflict,
+  withdrawWeeklyPlan,
+  type LearningContext,
+  type WeeklyPlan,
+} from "@/lib/api/weekly-plans";
+import { getClassSyncOverview, type ClassSyncOverviewData } from "@/lib/api/class-sync";
+import { useData } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
+import { ErrorState, Skeleton } from "@mobile/components/StateKit";
+
+/**
+ * Teacher Weekly Learning (D03/D07 mobile parity, 2026-09-17 handoff) —
+ * replaces the course-summary-only TeacherClassroomSync screen at the
+ * "classroom-sync" destination.
+ *
+ * Phone scope: relationship-based context chips, the planned class-focus
+ * card for LMS-mapped classes (planned ≠ evidenced-taught), the needs-a-look
+ * count, and the typed weekly-plan quick add with its durable states
+ * (processing / needs one answer / ready / active / pick one). The full
+ * syllabus-link flow and the corrections inbox stay web surfaces, reached by
+ * a WORKING handoff that carries the class context — never a dead
+ * instruction — and the screen refreshes when the app returns to the
+ * foreground after it.
+ */
+
+/** Web origin for the handoff (same env contract as clerkErrors.webSignupUrl). */
+const webOrigin = () =>
+  (process.env.EXPO_PUBLIC_WEB_ORIGIN || "https://aivolearning.com").replace(/\/+$/, "");
+
+/** Status = glyph + word, never color alone (design invariant). */
+const STATUS_GLYPH: Record<WeeklyPlan["status"], string> = {
+  processing: "◐",
+  needs_correction: "⚠",
+  ready: "●",
+  active: "✓",
+  scheduled: "○",
+  expired: "◌",
+  conflict: "⚠",
+  superseded: "≈",
+  withdrawn: "○",
+};
+
+export function TeacherWeekly({ tablet }: { tablet?: boolean }) {
+  const t = useTranslations("teacher.weekly");
+  const contexts = useData<LearningContext[]>(() => getLearningContexts(), [], []);
+  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+
+  const list = contexts.data ?? [];
+  // Same policy as the web page: an explicit pick wins, else the first
+  // context — nothing writes until the teacher acts inside a visible context.
+  const active = list.find((c) => c.id === selectedId) ?? list[0] ?? null;
+
+  const plans = useData<WeeklyPlan[]>(
+    () =>
+      active
+        ? listWeeklyPlans(active.kind === "learner" ? "LEARNER" : "CLASSROOM", active.id)
+        : Promise.resolve({ status: "success" as const, data: [] }),
+    [active?.id],
+    [],
+  );
+  // The class-sync overview exists only for real classes; learner contexts
+  // are the direct operating mode and never fetch it.
+  const overview = useData<ClassSyncOverviewData | null>(
+    () =>
+      active && active.kind === "classroom"
+        ? getClassSyncOverview(active.id)
+        : Promise.resolve({ status: "success" as const, data: null }),
+    [active?.id, active?.kind],
+    null,
+  );
+
+  // Working web handoff: refresh both reads when the app comes back to the
+  // foreground after opening the web surface, so a syllabus linked or a
+  // correction made there shows up here without a manual reload.
+  const wentToWeb = React.useRef(false);
+  const reloadRef = React.useRef<() => void>(() => {});
+  reloadRef.current = () => {
+    plans.reload();
+    overview.reload();
+  };
+  React.useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active" && wentToWeb.current) {
+        wentToWeb.current = false;
+        reloadRef.current();
+      }
+    });
+    return () => sub.remove();
+  }, []);
+
+  const openOnWeb = (path: string) => {
+    wentToWeb.current = true;
+    void Linking.openURL(`${webOrigin()}${path}`);
+  };
+  const openClassSyncOnWeb = (classId: string) =>
+    openOnWeb(`/teacher/classroom-sync?classId=${encodeURIComponent(classId)}`);
+
+  return (
+    <View style={{ maxWidth: tablet ? 760 : undefined, width: "100%" }}>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("lead")}</Text>
+
+      {contexts.status === "loading" ? <Skeleton /> : null}
+      {contexts.status === "error" ? <ErrorState onRetry={contexts.reload} /> : null}
+      {contexts.status === "success" && list.length === 0 ? (
+        <View style={[s.card, shadow(2)]}>
+          <Text style={s.cardHead}>{t("noContextsTitle")}</Text>
+          <Text style={s.cardBody}>{t("noContextsBody")}</Text>
+        </View>
+      ) : null}
+
+      {contexts.status === "success" && list.length > 0 ? (
+        <>
+          {/* Context chips — who this week's plan is for. */}
+          <Text style={s.sectionLabel}>{t("contexts.label")}</Text>
+          <View style={s.chipRow} accessibilityRole="tablist">
+            {list.map((context) => {
+              const isActive = active?.id === context.id;
+              return (
+                <Pressable
+                  key={context.id}
+                  onPress={() => setSelectedId(context.id)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isActive }}
+                  style={[s.chip, isActive && s.chipActive]}
+                >
+                  <Text style={[s.chipText, isActive && s.chipTextActive]} numberOfLines={1}>
+                    {context.name}
+                  </Text>
+                  <Text style={[s.chipBadge, isActive && s.chipTextActive]}>
+                    {context.setting === "direct" ? t("contexts.badgeDirect") : t("contexts.badgeSchool")}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {active ? (
+            <View style={{ gap: 12 }}>
+              {active.kind === "classroom" ? (
+                <ClassFocusCard
+                  overview={overview}
+                  onOpenWeb={() => openClassSyncOnWeb(active.id)}
+                />
+              ) : null}
+
+              {/* key= remounts the composer on context switch: a draft NEVER
+                  carries to another child or class. */}
+              <QuickAdd key={active.id} context={active} onSaved={() => plans.reload()} />
+
+              <Text style={s.sectionLabel}>{t("listTitle")}</Text>
+              {plans.status === "loading" ? <Skeleton /> : null}
+              {plans.status === "error" ? <ErrorState onRetry={plans.reload} /> : null}
+              {plans.status === "success" && (plans.data ?? []).length === 0 ? (
+                <Text style={s.emptyNote}>{t("list.emptyContinues")}</Text>
+              ) : null}
+              {plans.status === "success"
+                ? (plans.data ?? []).map((plan) => (
+                    <PlanRow key={plan.id} plan={plan} onChanged={() => plans.reload()} />
+                  ))
+                : null}
+            </View>
+          ) : null}
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * The planned class focus + needs-a-look card for an LMS-mapped class. A
+ * failed overview read degrades to a quiet honest line — direct weekly plans
+ * keep working without it, so it must not block the composer below.
+ */
+function ClassFocusCard({
+  overview,
+  onOpenWeb,
+}: {
+  overview: { status: "loading" | "error" | "success"; data?: ClassSyncOverviewData | null; reload: () => void };
+  onOpenWeb: () => void;
+}) {
+  const tcs = useTranslations("teacher.classSync");
+  const tm = useTranslations("mobile.pages.teacherWeekly");
+
+  if (overview.status === "loading") return <Skeleton lines={2} />;
+  if (overview.status === "error") {
+    return <Text style={s.degraded}>◌ {tm("overviewUnavailable")}</Text>;
+  }
+  const data = overview.data;
+  if (!data) return null;
+
+  const provider = data.provider;
+  const freshness =
+    provider === "none"
+      ? tcs("header.noProvider")
+      : provider.freshness === "fresh"
+        ? `● ${tcs("header.fresh")}`
+        : provider.freshness === "stale"
+          ? `◐ ${tcs("header.stale")}`
+          : `○ ${tcs("header.never")}`;
+
+  return (
+    <View style={[s.card, shadow(2)]}>
+      <View style={s.cardTopRow}>
+        <Text style={s.cardHead}>{tcs("focus.title")}</Text>
+        <Text style={s.freshness}>{freshness}</Text>
+      </View>
+      {data.focus ? (
+        <>
+          <Text style={s.focusUnit}>{data.focus.unitTitle}</Text>
+          {data.focus.objectiveText ? <Text style={s.cardBody}>{data.focus.objectiveText}</Text> : null}
+          {/* Planned, never evidence of teaching (design invariant). */}
+          <Text style={s.plannedNote}>
+            ○ {tcs("focus.scheduled", { week: data.focus.week })} · {tcs("focus.notEvidenced")}
+          </Text>
+        </>
+      ) : data.syllabus ? (
+        <Text style={s.cardBody}>{tcs("focus.empty")}</Text>
+      ) : (
+        <Text style={s.cardBody}>{tcs("header.noSyllabusYet")}</Text>
+      )}
+
+      {data.counts.needsLook > 0 ? (
+        <Text style={s.needsLook}>⚠ {tm("needsLookCount", { count: data.counts.needsLook })}</Text>
+      ) : null}
+
+      {/* WORKING handoff — carries the class context into the web surface. */}
+      <Pressable
+        onPress={onOpenWeb}
+        accessibilityRole="link"
+        accessibilityLabel={tm("openOnWeb")}
+        style={{ minHeight: TARGET.min, justifyContent: "center" }}
+      >
+        <Text style={s.link}>{tm("openOnWeb")} ↗</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+/** Typed quick add: goals for the week, saved straight to active — no approval. */
+function QuickAdd({ context, onSaved }: { context: LearningContext; onSaved: () => void }) {
+  const t = useTranslations("teacher.weekly");
+  const tm = useTranslations("mobile.pages.teacherWeekly");
+  const [subject, setSubject] = React.useState(context.subject ?? "");
+  const [objectives, setObjectives] = React.useState("");
+  const [weekOf, setWeekOf] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+
+  const lines = objectives
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const canSave = !busy && subject.trim().length > 0 && lines.length > 0;
+
+  const save = async () => {
+    if (!canSave) return;
+    setBusy(true);
+    setFailed(false);
+    const res = await createWeeklyPlan({
+      contextType: context.kind === "learner" ? "LEARNER" : "CLASSROOM",
+      contextId: context.id,
+      subject: subject.trim(),
+      objectives: lines,
+      ...(weekOf.trim() ? { weekOf: weekOf.trim() } : {}),
+    });
+    setBusy(false);
+    if (res.status === "success" && res.data) {
+      setObjectives("");
+      onSaved();
+    } else {
+      setFailed(true);
+    }
+  };
+
+  return (
+    <View style={[s.card, shadow(2)]}>
+      <Text style={s.cardHead}>{t("compose.title", { name: context.name })}</Text>
+      <Text style={s.cardBody}>{t("compose.lead")}</Text>
+      <Text style={s.fieldLabel}>{t("compose.subject")}</Text>
+      <TextInput
+        value={subject}
+        onChangeText={setSubject}
+        style={s.input}
+        accessibilityLabel={t("compose.subject")}
+      />
+      <Text style={s.fieldLabel}>{t("compose.weekOf")} · {t("compose.weekOfHint")}</Text>
+      <TextInput
+        value={weekOf}
+        onChangeText={setWeekOf}
+        placeholder={tm("weekOfFormat")}
+        placeholderTextColor={C.muted}
+        autoCapitalize="none"
+        style={s.input}
+        accessibilityLabel={t("compose.weekOf")}
+      />
+      <Text style={s.fieldLabel}>{t("compose.objectives")}</Text>
+      <TextInput
+        value={objectives}
+        onChangeText={setObjectives}
+        multiline
+        numberOfLines={4}
+        placeholder={t("compose.objectivesPlaceholder")}
+        placeholderTextColor={C.muted}
+        style={[s.input, s.inputMultiline]}
+        accessibilityLabel={t("compose.objectives")}
+      />
+      {failed ? <Text style={s.errorText}>⚠ {t("compose.failed")}</Text> : null}
+      <Pressable
+        onPress={() => void save()}
+        disabled={!canSave}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !canSave }}
+        style={[s.primaryBtn, !canSave && s.primaryBtnDisabled]}
+      >
+        <Text style={s.primaryBtnText}>{busy ? t("compose.saving") : t("compose.save")}</Text>
+      </Pressable>
+      <Text style={s.footNote}>{t("compose.noApproval")}</Text>
+    </View>
+  );
+}
+
+/**
+ * One plan with its durable state. `needs_correction` (week missing) is
+ * answerable in place; `conflict` resolves ONLY by an explicit pick — the
+ * newer plan never silently wins.
+ */
+function PlanRow({ plan, onChanged }: { plan: WeeklyPlan; onChanged: () => void }) {
+  const t = useTranslations("teacher.weekly");
+  const tm = useTranslations("mobile.pages.teacherWeekly");
+  const [weekOf, setWeekOf] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+
+  const act = async (run: () => Promise<{ status: string }>) => {
+    if (busy) return;
+    setBusy(true);
+    setFailed(false);
+    const res = await run();
+    setBusy(false);
+    if (res.status === "success") onChanged();
+    else setFailed(true);
+  };
+
+  const missingWeek =
+    plan.state === "NEEDS_CORRECTION" && (plan.needsCorrection.missing ?? []).includes("weekOf");
+  const canWithdraw = plan.status === "ready" || plan.status === "active" || plan.status === "scheduled";
+
+  return (
+    <View style={[s.card, shadow(1)]}>
+      <View style={s.cardTopRow}>
+        <Text style={s.planSubject} numberOfLines={1}>
+          {plan.subject}
+        </Text>
+        <Text style={s.statusChip}>
+          {STATUS_GLYPH[plan.status]} {t(`status.${plan.status}`)}
+        </Text>
+      </View>
+      {plan.weekStart && plan.weekEnd ? (
+        <Text style={s.cardBody}>{t("list.weekRange", { start: plan.weekStart, end: plan.weekEnd })}</Text>
+      ) : null}
+      {plan.objectives.slice(0, 3).map((objective) => (
+        <Text key={objective.orderIndex} style={s.objective} numberOfLines={1}>
+          · {objective.text}
+        </Text>
+      ))}
+
+      {missingWeek ? (
+        <>
+          <Text style={s.cardBody}>{t("list.missingWeek")}</Text>
+          <TextInput
+            value={weekOf}
+            onChangeText={setWeekOf}
+            placeholder={tm("weekOfFormat")}
+            placeholderTextColor={C.muted}
+            autoCapitalize="none"
+            style={s.input}
+            accessibilityLabel={t("list.missingWeekLabel")}
+          />
+          <Pressable
+            onPress={() => void act(() => correctWeeklyPlan(plan.id, { weekOf: weekOf.trim() }))}
+            disabled={busy || weekOf.trim().length === 0}
+            accessibilityRole="button"
+            style={[s.primaryBtn, (busy || weekOf.trim().length === 0) && s.primaryBtnDisabled]}
+          >
+            <Text style={s.primaryBtnText}>{t("list.saveWeek")}</Text>
+          </Pressable>
+        </>
+      ) : null}
+
+      {plan.state === "CONFLICT" ? (
+        <>
+          <Text style={s.cardBody}>{t("conflict.lead")}</Text>
+          <View style={s.btnRow}>
+            <Pressable
+              onPress={() => void act(() => resolveWeeklyPlanConflict(plan.id, "this"))}
+              disabled={busy}
+              accessibilityRole="button"
+              style={s.primaryBtnSmall}
+            >
+              <Text style={s.primaryBtnText}>{t("conflict.keepNew")}</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => void act(() => resolveWeeklyPlanConflict(plan.id, "existing"))}
+              disabled={busy}
+              accessibilityRole="button"
+              style={s.ghostBtn}
+            >
+              <Text style={s.ghostBtnText}>{t("conflict.keepExisting")}</Text>
+            </Pressable>
+          </View>
+        </>
+      ) : null}
+
+      {canWithdraw ? (
+        <Pressable
+          onPress={() => void act(() => withdrawWeeklyPlan(plan.id))}
+          disabled={busy}
+          accessibilityRole="button"
+          accessibilityLabel={t("list.withdraw")}
+          style={{ minHeight: TARGET.min, justifyContent: "center" }}
+        >
+          <Text style={s.withdraw}>{t("list.withdraw")}</Text>
+        </Pressable>
+      ) : null}
+
+      {failed ? <Text style={s.errorText}>⚠ {t("list.failed")}</Text> : null}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  title: { fontFamily: FONT.heading, fontSize: 22, color: C.ink, marginBottom: 2 },
+  sub: { fontFamily: FONT.adultRegular, fontSize: 13, color: C.muted, marginBottom: 12 },
+  sectionLabel: {
+    fontFamily: FONT.adultBold, fontSize: 11.5, letterSpacing: 0.6, textTransform: "uppercase",
+    color: C.muted, marginBottom: 6, marginTop: 4,
+  },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
+  chip: {
+    flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1, borderColor: C.border,
+    backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 13, minHeight: TARGET.min,
+    maxWidth: "100%",
+  },
+  chipActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
+  chipText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.muted, flexShrink: 1 },
+  chipTextActive: { color: C.primary },
+  chipBadge: { fontFamily: FONT.adultBold, fontSize: 10.5, color: C.muted },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 14 },
+  cardTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  cardHead: { fontFamily: FONT.adultBold, fontSize: 15, color: C.ink, flexShrink: 1 },
+  cardBody: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.muted, marginTop: 4 },
+  freshness: { fontFamily: FONT.adultBold, fontSize: 11.5, color: C.muted },
+  focusUnit: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, marginTop: 6 },
+  plannedNote: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted, marginTop: 6 },
+  needsLook: {
+    fontFamily: FONT.adultBold, fontSize: 12.5, color: C.warnInk, backgroundColor: C.warnWash,
+    borderRadius: RADIUS.md, paddingHorizontal: 10, paddingVertical: 8, marginTop: 10, overflow: "hidden",
+  },
+  degraded: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.muted },
+  link: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.primary },
+  fieldLabel: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2, marginTop: 10, marginBottom: 4 },
+  input: {
+    borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 12,
+    minHeight: TARGET.min, fontFamily: FONT.adultRegular, fontSize: 14, color: C.ink,
+    backgroundColor: C.card,
+  },
+  inputMultiline: { minHeight: 96, textAlignVertical: "top", paddingTop: 10 },
+  primaryBtn: {
+    backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: TARGET.min,
+    alignItems: "center", justifyContent: "center", marginTop: 12,
+  },
+  primaryBtnSmall: {
+    backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: TARGET.min,
+    alignItems: "center", justifyContent: "center", paddingHorizontal: 14, flexShrink: 1,
+  },
+  primaryBtnDisabled: { opacity: 0.5 },
+  primaryBtnText: { color: "#fff", fontFamily: FONT.adultBold, fontSize: 13.5 },
+  ghostBtn: {
+    borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, minHeight: TARGET.min,
+    alignItems: "center", justifyContent: "center", paddingHorizontal: 14, flexShrink: 1,
+  },
+  ghostBtnText: { color: C.ink, fontFamily: FONT.adultBold, fontSize: 13.5 },
+  btnRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
+  footNote: { fontFamily: FONT.adultRegular, fontSize: 11.5, color: C.muted, marginTop: 10 },
+  emptyNote: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.muted },
+  planSubject: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, flexShrink: 1 },
+  statusChip: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2 },
+  objective: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.ink2, marginTop: 3 },
+  withdraw: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.muted, textDecorationLine: "underline" },
+  errorText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.dangerInk, marginTop: 8 },
+});

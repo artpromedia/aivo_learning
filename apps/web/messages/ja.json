@@ -7580,7 +7580,8 @@
         "keepExisting": "既存のプランを残す",
         "existingUnknown": "この週をすでにカバーしているプラン",
         "failed": "保存できませんでした。何も変わっていません — もう一度お試しください。"
-      }
+      },
+      "listTitle": "週間プラン"
     }
   },
   "marketing": {
@@ -19217,7 +19218,10 @@
         "weekUnavailable": "今週のまとめは今は表示できません。",
         "accessUnavailable": "共有されている内容を今は確認できませんでした。",
         "restrictedMessage": "共有されていない項目があります",
-        "restrictedDetail": "サポーターが見られる範囲はご家族が管理しています。"
+        "restrictedDetail": "サポーターが見られる範囲はご家族が管理しています。",
+        "primaryObservationTitle": "ケアチームから観察の依頼があります",
+        "primaryObservationWhy": "家庭で気づいたことは、あなたの記録として学習者のエビデンスに加わります。",
+        "primaryObservationCta": "回答する"
       },
       "careTeam": {
         "pickLearnerTitle": "先に学習者を選んでください",
@@ -19461,6 +19465,37 @@
       },
       "focus": {
         "resumeIntent": "タップしたものを開く"
+      },
+      "teacherWeekly": {
+        "openOnWeb": "ウェブ版Aivoでシラバスを開く",
+        "overviewUnavailable": "クラス同期の概要を今は読み込めませんでした。週間プランの保存と有効化はそのまま行えます。",
+        "needsLookCount": "要確認 {count} 件 — 本当に判断が難しいものだけがここに届きます。",
+        "weekOfFormat": "YYYY-MM-DD"
+      },
+      "caregiverTasks": {
+        "title": "あなたのタスク",
+        "lead": "ケアチームからの依頼と今日共有された課題 — あなたに関わるものだけを表示します。",
+        "partialUnavailable": "一部のタスクを今確認できませんでした — この一覧は不完全な可能性があります。",
+        "retry": "再試行",
+        "emptyTitle": "すべて完了",
+        "emptyBody": "今は対応が必要なものはありません。チームからの新しい依頼はここに表示されます。",
+        "aLearner": "学習者",
+        "sharedAssignmentTitle": "今日 {name} さんへの課題が共有されました",
+        "openAssignments": "課題を開く",
+        "upcomingSessionTitle": "{name} さんの今後のセッション",
+        "openSessions": "セッションを開く",
+        "scopeNote": "ここは観察と応援のための場所です — 請求・プライバシー・臨床メモは介助者のタスクではありません。",
+        "observationTitle": "{name} さんの観察が依頼されています",
+        "observationLead": "家庭で気づいたことを共有してください — チームが全体像を把握する助けになります。",
+        "observationPlaceholder": "最近どんな様子に気づきましたか？",
+        "dueBy": "{date} までに依頼",
+        "sendObservation": "観察を送信",
+        "sending": "送信中…",
+        "saveFailed": "送信できませんでした。何も保存されていません — もう一度お試しください。",
+        "savedNotCompleted": "観察は保存されましたが、依頼をまだ完了にできませんでした。次の更新まで表示が残ることがあります。",
+        "respondedTitle": "観察を送信しました",
+        "respondedBody": "あなたのメモが、あなたの記録として学習者の記録に加わりました。",
+        "attributionNote": "ケアチームに送信され、あなたの貢献として記録されます。"
       }
     },
     "roleName": {
@@ -25060,5 +25095,9 @@
     "detailsLabel": "ファイル検査の詳細",
     "versionChanged": "この計画は提示後に変更されました。署名は行われていません。新しい版を確認してから署名してください。",
     "capabilityRequired": "この操作に必要な権限がアカウントに付与されていません。学校の管理者に付与を依頼してください。"
+  },
+  "tasks": {
+    "observationRequested": "観察の依頼",
+    "iepInputRequested": "IEPへの入力依頼"
   }
 }

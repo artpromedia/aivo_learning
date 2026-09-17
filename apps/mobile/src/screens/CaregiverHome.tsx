@@ -208,7 +208,18 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
   });
 
   const primary =
-    primaryKind === "sharedAssignment" && hwList[0] ? (
+    // R19: observation_requested HAS a producer now (role_task_requests) —
+    // the top rung of the ladder finally reaches, and it lands on the task
+    // respond flow rather than a generic tab.
+    primaryKind === "observationRequested" ? (
+      <PrimaryActionCard
+        icon="📝"
+        title={t("primaryObservationTitle")}
+        why={t("primaryObservationWhy")}
+        ctaLabel={t("primaryObservationCta")}
+        onAct={() => navigate("tasks")}
+      />
+    ) : primaryKind === "sharedAssignment" && hwList[0] ? (
       <PrimaryActionCard
         icon="📚"
         title={t("primaryAssignmentTitle", { name })}

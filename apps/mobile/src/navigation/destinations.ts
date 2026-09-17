@@ -61,7 +61,10 @@ const FLOW_SCREENS: Partial<Record<Role, readonly string[]>> = {
   // an OFF build renders the unknown-screen surface for it, same as any
   // unregistered id, so listing it here leaks nothing).
   parent: ["onboarding", "activation", "assessment", "learner-detail", "brain-clone-watch", "brain", "change-password", "billing", "link-recovery"],
-  caregiver: ["assessment", "learner-detail", "brain", "change-password", "link-recovery"],
+  // "tasks" is the caregiver task respond flow (GL-F08/R19) — entered from
+  // the home primary card; web renders the same feed inline on the home, so
+  // there is no parity row to derive it from.
+  caregiver: ["assessment", "learner-detail", "brain", "change-password", "tasks", "link-recovery"],
   teacher: [
     "assessment", "learner-detail", "learner-work", "adaptive", "provision",
     "iep-living", "iep-create", "iep-import", "change-password", "link-recovery",

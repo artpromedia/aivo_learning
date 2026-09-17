@@ -7923,7 +7923,8 @@
         "keepExisting": "Keep the existing plan",
         "existingUnknown": "The plan already covering this week",
         "failed": "That didn't save. Nothing changed — try again."
-      }
+      },
+      "listTitle": "Weekly plans"
     }
   },
   "therapist": {
@@ -20134,7 +20135,10 @@
         "weekUnavailable": "This week's summary isn't available right now.",
         "accessUnavailable": "We couldn't check what's shared with you right now.",
         "restrictedMessage": "Some things aren't shared with you",
-        "restrictedDetail": "The family manages what caregivers can see."
+        "restrictedDetail": "The family manages what caregivers can see.",
+        "primaryObservationTitle": "The care team asked for your observation",
+        "primaryObservationWhy": "What you notice at home joins the learner's evidence, attributed to you.",
+        "primaryObservationCta": "Respond"
       },
       "careTeam": {
         "pickLearnerTitle": "Pick a learner first",
@@ -20378,6 +20382,37 @@
       },
       "focus": {
         "resumeIntent": "Open what you tapped"
+      },
+      "teacherWeekly": {
+        "openOnWeb": "Open syllabus in Aivo on the web",
+        "overviewUnavailable": "The class sync overview couldn't be read right now. Weekly plans still save and activate.",
+        "needsLookCount": "{count} to look at — only genuinely ambiguous items land here.",
+        "weekOfFormat": "YYYY-MM-DD"
+      },
+      "caregiverTasks": {
+        "title": "Your tasks",
+        "lead": "Requests from the care team and today's shared work — only what's yours to do.",
+        "partialUnavailable": "Some tasks couldn't be checked right now — this list may be incomplete.",
+        "retry": "Retry",
+        "emptyTitle": "All caught up",
+        "emptyBody": "Nothing needs you right now. New requests from the care team appear here.",
+        "aLearner": "a learner",
+        "sharedAssignmentTitle": "An assignment was shared today for {name}",
+        "openAssignments": "Open assignments",
+        "upcomingSessionTitle": "Upcoming session for {name}",
+        "openSessions": "Open sessions",
+        "scopeNote": "This space is for observations and encouragement — billing, privacy and clinical notes are not caregiver tasks.",
+        "observationTitle": "Observation requested for {name}",
+        "observationLead": "Share what you've noticed at home — it helps the team see the whole picture.",
+        "observationPlaceholder": "What have you noticed lately?",
+        "dueBy": "Requested by {date}",
+        "sendObservation": "Send observation",
+        "sending": "Sending…",
+        "saveFailed": "That didn't send. Nothing was saved — try again.",
+        "savedNotCompleted": "Your observation was saved, but the request couldn't be marked done yet. It may still show until the next refresh.",
+        "respondedTitle": "Observation sent",
+        "respondedBody": "Your note joined the learner's record, attributed to you.",
+        "attributionNote": "Sent to the care team and recorded as your contribution."
       }
     },
     "caregiverExtras": {
@@ -25058,5 +25093,9 @@
     "detailsLabel": "Details from the file check",
     "versionChanged": "This plan changed after it was shown to you. Nothing was signed — review the new version, then sign.",
     "capabilityRequired": "Your account doesn't hold the permission this action needs. Ask your school administrator to grant it."
+  },
+  "tasks": {
+    "observationRequested": "Observation requested",
+    "iepInputRequested": "IEP input requested"
   }
 }
