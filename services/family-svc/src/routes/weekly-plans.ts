@@ -55,18 +55,55 @@ interface PlanObjective {
   sourceAnchor?: { line: number } | null;
 }
 
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+/**
+ * B07: a real calendar date, not merely YYYY-MM-DD-shaped. An impossible
+ * month used to throw RangeError out of the handler and February 30
+ * silently normalized into March — both now answer 400.
+ */
+export function isValidCalendarDate(iso: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const d = new Date(`${iso}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === iso;
 }
 
-/** ACTIVE/SCHEDULED/EXPIRED are read-time facts, never stored state. */
+/** B07: only supported IANA timezones are stored — never free text. */
+export function isSupportedTimezone(tz: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The current calendar date IN THE GIVEN TIMEZONE (YYYY-MM-DD). */
+export function todayInTimezone(timezone: string, now: Date = new Date()): string {
+  try {
+    // en-CA formats as YYYY-MM-DD.
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(now);
+  } catch {
+    return now.toISOString().slice(0, 10);
+  }
+}
+
+/**
+ * ACTIVE/SCHEDULED/EXPIRED are read-time facts, never stored state.
+ * B07: the boundary is the plan's OWN timezone — a Monday plan must not
+ * activate while it is still Sunday where the class lives.
+ */
 function computedStatus(plan: {
   state: string;
   weekStart: string | null;
   weekEnd: string | null;
+  timezone?: string | null;
 }): string {
   if (plan.state !== "READY") return plan.state.toLowerCase();
-  const today = todayIso();
+  const today = todayInTimezone(String(plan.timezone ?? "UTC"));
   if (plan.weekStart && plan.weekStart > today) return "scheduled";
   if (plan.weekEnd && plan.weekEnd < today) return "expired";
   return "active";
@@ -74,8 +111,8 @@ function computedStatus(plan: {
 
 function weekWindow(weekOf: string, timezone: string): { weekStart: string; weekEnd: string } {
   // weekOf is any date inside the intended week; normalize to Mon–Sun in
-  // plain date math (the stored timezone governs display and boundary
-  // interpretation downstream).
+  // plain date math (the stored timezone governs the activation boundary in
+  // computedStatus and downstream target selection).
   void timezone;
   const d = new Date(`${weekOf}T00:00:00Z`);
   const dow = (d.getUTCDay() + 6) % 7; // Monday = 0
@@ -97,17 +134,46 @@ function normalizeObjectives(raw: unknown): PlanObjective[] | null {
 }
 
 /**
+ * B07: administrative metadata is NOT an instructional objective. The audit
+ * probe turned "Weekly Lesson Plan", the teacher name and the date into
+ * lesson objectives (and the first became the learning focus). These
+ * deterministic shape checks reject document headings, dates/week labels,
+ * and labelled metadata lines; they never guess at meaning.
+ */
+const MONTHS =
+  "january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec";
+const ADMIN_LABEL_RE =
+  /^(teacher|instructor|tutor|name|grade|class|classroom|subject|school|room|date|week|term|semester|period|prepared by|created by|author)\s*[:\-–]/i;
+const HEADING_RE =
+  /^(weekly\s+(lesson\s+)?plan|lesson\s+plan|weekly\s+overview|unit\s+plan|plan\s+of\s+the\s+week|weekly\s+planner)\b[\s:.\-–]*$/i;
+const DATE_LINE_RE = new RegExp(
+  `^(week\\s+of[\\s:]*)?((${MONTHS})[\\s.,]+\\d{1,2}([\\s.,]+\\d{2,4})?|\\d{1,2}[\\/.\\-]\\d{1,2}([\\/.\\-]\\d{2,4})?|\\d{4}-\\d{2}-\\d{2})([\\s]*[\\-–—to]+[\\s]*((${MONTHS})[\\s.,]+\\d{1,2}([\\s.,]+\\d{2,4})?|\\d{1,2}[\\/.\\-]\\d{1,2}([\\/.\\-]\\d{2,4})?|\\d{4}-\\d{2}-\\d{2}))?[\\s.,]*$`,
+  "i",
+);
+
+export function isAdministrativeLine(text: string): boolean {
+  const t = text.trim();
+  if (HEADING_RE.test(t)) return true;
+  if (ADMIN_LABEL_RE.test(t)) return true;
+  if (DATE_LINE_RE.test(t)) return true;
+  return false;
+}
+
+/**
  * Deterministic, traceable extraction from the document's ALREADY-SCANNED
- * text: non-empty lines become objectives with line provenance. Nothing is
- * inferred or invented — an unreadable document yields null and the plan
- * asks for objectives instead.
+ * text: credible instructional lines become objectives with line
+ * provenance; headings, dates and labelled metadata are excluded (B07).
+ * Nothing is inferred or invented — a document with no credible objective
+ * lines yields null and the plan asks for objectives instead of shipping a
+ * misleading READY built from its own title.
  */
 function objectivesFromExtractedText(text: string | null | undefined): PlanObjective[] | null {
   if (!text || !text.trim()) return null;
   const lines = text
     .split(/\r?\n/)
     .map((l, i) => ({ line: i, text: l.trim() }))
-    .filter((l) => l.text.length >= 3);
+    .filter((l) => l.text.length >= 3)
+    .filter((l) => !isAdministrativeLine(l.text));
   if (lines.length === 0) return null;
   return lines.slice(0, MAX_OBJECTIVES).map((l, i) => ({
     orderIndex: i,
@@ -291,8 +357,13 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
       if (!(await authorizeContext(claims, body.contextType, body.contextId))) {
         return reply.code(404).send({ error: "Context not found" });
       }
-      if (body.weekOf && !/^\d{4}-\d{2}-\d{2}$/.test(body.weekOf)) {
-        return reply.code(400).send({ error: "weekOf must be YYYY-MM-DD" });
+      // B07: real calendar dates only — an impossible month used to throw
+      // RangeError out of the handler and Feb 30 normalized into March.
+      if (body.weekOf && !isValidCalendarDate(body.weekOf)) {
+        return reply.code(400).send({ error: "weekOf must be a real calendar date (YYYY-MM-DD)" });
+      }
+      if (body.timezone && !isSupportedTimezone(body.timezone)) {
+        return reply.code(400).send({ error: "timezone must be a supported IANA timezone" });
       }
 
       let linkedVersionId: string | null = null;
@@ -309,6 +380,18 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
           (version.tenantId != null && String(version.tenantId) !== String(claims.tenantId ?? ""))
         ) {
           return reply.code(404).send({ error: "Curriculum version not found" });
+        }
+        // B07: the linked syllabus must actually cover this plan's subject —
+        // a Reading plan cannot ride a Math syllabus version.
+        if (
+          version.subject &&
+          String(version.subject).toLowerCase() !== String(body.subject).toLowerCase()
+        ) {
+          return reply.code(422).send({
+            error: "curriculum_version_subject_mismatch",
+            planSubject: body.subject,
+            versionSubject: version.subject,
+          });
         }
         linkedVersionId = version.id;
       }
@@ -507,8 +590,11 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
         objectives?: unknown[];
         resourceLinks?: unknown[];
       };
-      if (body.weekOf && !/^\d{4}-\d{2}-\d{2}$/.test(body.weekOf)) {
-        return reply.code(400).send({ error: "weekOf must be YYYY-MM-DD" });
+      if (body.weekOf && !isValidCalendarDate(body.weekOf)) {
+        return reply.code(400).send({ error: "weekOf must be a real calendar date (YYYY-MM-DD)" });
+      }
+      if (body.timezone && !isSupportedTimezone(body.timezone)) {
+        return reply.code(400).send({ error: "timezone must be a supported IANA timezone" });
       }
       const objectives = body.objectives !== undefined ? normalizeObjectives(body.objectives) : undefined;
       if (body.objectives !== undefined && objectives === null) {
@@ -523,10 +609,61 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
       const missing: string[] = [];
       if (!nextWeekStart) missing.push("weekOf");
       if (!Array.isArray(nextObjectives) || nextObjectives.length === 0) missing.push("objectives");
-      const nextState =
-        plan.state === "CONFLICT" ? "CONFLICT" : missing.length > 0 ? "NEEDS_CORRECTION" : "READY";
+
+      // B07: rescheduling re-checks overlap — an edit must not move a plan
+      // into a week another live plan already holds without the same
+      // explicit CONFLICT resolution creation enforces.
+      let conflictWith: any = null;
+      if (window && missing.length === 0) {
+        const live = await db
+          .select()
+          .from(weeklyPlans)
+          .where(
+            and(
+              eq(weeklyPlans.scopeType, plan.scopeType),
+              eq(weeklyPlans.scopeId, plan.scopeId),
+              eq(weeklyPlans.subject, plan.subject),
+              inArray(weeklyPlans.state, ["READY", "PROCESSING", "NEEDS_CORRECTION"]),
+            ),
+          );
+        conflictWith =
+          live.find(
+            (p: any) =>
+              p.id !== plan.id &&
+              p.weekStart &&
+              p.weekEnd &&
+              !(p.weekEnd < window.weekStart || p.weekStart > window.weekEnd),
+          ) ?? null;
+      }
+      const nextState = conflictWith
+        ? "CONFLICT"
+        : plan.state === "CONFLICT"
+          ? "CONFLICT"
+          : missing.length > 0
+            ? "NEEDS_CORRECTION"
+            : "READY";
+
+      // B07: the fingerprint pins the exact content this revision validated
+      // from — an edit that changes content must change it.
+      const nextFingerprint = createHash("sha256")
+        .update(
+          JSON.stringify({
+            doc: null,
+            objectives: Array.isArray(nextObjectives)
+              ? (nextObjectives as PlanObjective[]).map((o) => o.text)
+              : null,
+            weekStart: nextWeekStart ?? null,
+            subject: plan.subject,
+          }),
+        )
+        .digest("hex")
+        .slice(0, 64);
 
       const now = new Date();
+      // B07: expected-revision + non-terminal predicate ON THE UPDATE — the
+      // audited race (withdraw, then a delayed PATCH read before the
+      // withdraw) reactivated a withdrawn plan and silently dropped the
+      // withdrawal audit event. The DB decides, not an earlier read.
       const [updated] = await db
         .update(weeklyPlans)
         .set({
@@ -537,6 +674,8 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
           ...(body.resourceLinks !== undefined ? { resourceLinks: body.resourceLinks } : {}),
           state: nextState,
           needsCorrection: missing.length > 0 ? { missing } : {},
+          ...(conflictWith ? { conflictWithId: conflictWith.id } : {}),
+          sourceFingerprint: nextFingerprint,
           revision: Number(plan.revision) + 1,
           statusEvents: [
             ...(plan.statusEvents as unknown[]),
@@ -551,8 +690,27 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
           ],
           updatedAt: now,
         })
-        .where(eq(weeklyPlans.id, plan.id))
+        .where(
+          and(
+            eq(weeklyPlans.id, plan.id),
+            eq(weeklyPlans.revision, Number(plan.revision)),
+            inArray(weeklyPlans.state, [...LIVE_STATES]),
+          ),
+        )
         .returning();
+      if (!updated) {
+        // The row changed under us. Re-read and answer honestly: terminal
+        // stays terminal, anything else is a concurrent-edit retry.
+        const [current] = await db
+          .select()
+          .from(weeklyPlans)
+          .where(eq(weeklyPlans.id, plan.id))
+          .limit(1);
+        if (current && (current.state === "WITHDRAWN" || current.state === "SUPERSEDED")) {
+          return reply.code(409).send({ error: "plan_terminal", state: current.state });
+        }
+        return reply.code(409).send({ error: "plan_concurrently_modified", retry: true });
+      }
       await emitFamilyAudit({
         db,
         request,
@@ -584,6 +742,9 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
       if (!plan) return reply.code(404).send({ error: "Plan not found" });
       if (plan.state === "WITHDRAWN") return { plan: serialize(plan) };
       const now = new Date();
+      // B07: terminal predicate in the UPDATE — withdrawing is idempotent
+      // and can never resurrect or double-transition a row that changed
+      // under us.
       const [updated] = await db
         .update(weeklyPlans)
         .set({
@@ -594,8 +755,18 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
           ],
           updatedAt: now,
         })
-        .where(eq(weeklyPlans.id, plan.id))
+        .where(and(eq(weeklyPlans.id, plan.id), inArray(weeklyPlans.state, [...LIVE_STATES])))
         .returning();
+      if (!updated) {
+        const [current] = await db
+          .select()
+          .from(weeklyPlans)
+          .where(eq(weeklyPlans.id, plan.id))
+          .limit(1);
+        // Already withdrawn (idempotent) or superseded meanwhile — report
+        // the actual state, never a fabricated transition.
+        return { plan: serialize(current ?? plan) };
+      }
       await emitFamilyAudit({
         db,
         request,
@@ -647,8 +818,11 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
         missing.push("objectives");
       }
 
-      async function setState(row: any, to: string, reason: string) {
-        await db
+      // B07: each transition is state-guarded in the UPDATE itself — two
+      // concurrent resolutions cannot both win, and a row that moved to a
+      // terminal state meanwhile is left alone.
+      async function setState(row: any, to: string, reason: string): Promise<boolean> {
+        const [changed] = await db
           .update(weeklyPlans)
           .set({
             state: to,
@@ -660,14 +834,22 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
             ],
             updatedAt: now,
           })
-          .where(eq(weeklyPlans.id, row.id));
+          .where(and(eq(weeklyPlans.id, row.id), eq(weeklyPlans.state, row.state)))
+          .returning({ id: weeklyPlans.id });
+        return Boolean(changed);
       }
 
       if (keep === "this") {
-        await setState(plan, missing.length > 0 ? "NEEDS_CORRECTION" : "READY", "conflict_pick_winner");
+        const won = await setState(
+          plan,
+          missing.length > 0 ? "NEEDS_CORRECTION" : "READY",
+          "conflict_pick_winner",
+        );
+        if (!won) return reply.code(409).send({ error: "plan_concurrently_modified", retry: true });
         if (other && other.state !== "WITHDRAWN") await setState(other, "SUPERSEDED", "conflict_pick_loser");
       } else {
-        await setState(plan, "SUPERSEDED", "conflict_pick_loser");
+        const done = await setState(plan, "SUPERSEDED", "conflict_pick_loser");
+        if (!done) return reply.code(409).send({ error: "plan_concurrently_modified", retry: true });
       }
       await emitFamilyAudit({
         db,
