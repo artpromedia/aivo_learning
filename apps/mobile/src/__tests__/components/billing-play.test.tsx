@@ -223,13 +223,20 @@ describe("Android Billing — Google Play Billing rail (Play distribution)", () 
   });
 
   it("a verify failure surfaces honestly and NEVER renders active (token retained server/store side)", async () => {
-    mockVerify.mockImplementation(async () => ({ status: "error", error: { message: "Google Play token failed verification" } }) as never);
+    mockVerify.mockImplementation(async () => ({
+      status: "error",
+      error: { code: "PLAY_VERIFY_REJECTED", message: "Google Play token failed verification" },
+    }) as never);
     renderBilling();
     await selectProAndConsent();
     fireEvent.press(screen.getByText(/^Start Pro/));
 
     await waitFor(() => expect(mockVerify).toHaveBeenCalled());
-    await waitFor(() => expect(screen.getByText(/failed verification/i)).toBeTruthy());
+    // The screen's OWN reviewed copy renders — the failure is reported, the
+    // payment reassured, and the SERVICE's engineer-facing `message` never
+    // crosses the display boundary (audit UI-STR-04).
+    await waitFor(() => expect(screen.getByText(/couldn.t confirm your purchase with AIVO yet/i)).toBeTruthy());
+    expect(screen.queryByText(/failed verification/i)).toBeNull();
     expect(screen.queryByText(/your Pro plan is active/i)).toBeNull();
   });
 
