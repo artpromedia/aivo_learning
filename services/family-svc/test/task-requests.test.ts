@@ -161,7 +161,23 @@ test("creation is idempotent on clientRequestId", { skip: SKIP }, async () => {
   await h.app.close();
 });
 
-test("authoritative completion by the RECIPIENT clears the card", { skip: SKIP }, async () => {
+/** A real caregiver_observations row for the learner, authored by the caregiver. */
+async function insertObservation(h: Harness, submittedBy: string, learnerId?: string) {
+  const { caregiverObservations } = await import("@aivo/db");
+  const [row] = await h.db
+    .insert(caregiverObservations)
+    .values({
+      tenantId: h.tenantId,
+      learnerId: learnerId ?? h.learnerId,
+      submittedBy,
+      category: "General",
+      notes: "Focused well during the morning routine.",
+    })
+    .returning();
+  return row as { id: string };
+}
+
+test("authoritative completion by the RECIPIENT clears the card — with a REAL linked contribution", { skip: SKIP }, async () => {
   const h = await seed();
   const created = (await createRequest(h, h.therapistToken, {})).json() as any;
 
@@ -170,16 +186,42 @@ test("authoritative completion by the RECIPIENT clears the card", { skip: SKIP }
     method: "POST",
     url: `/api/family/task-requests/${created.request.id}/complete`,
     headers: auth(h.therapistToken),
+    payload: {},
   });
   assert.equal(wrong.statusCode, 403);
 
+  // B12: a bare status flip cannot succeed — completion requires evidence.
+  const bare = await h.app.inject({
+    method: "POST",
+    url: `/api/family/task-requests/${created.request.id}/complete`,
+    headers: auth(h.caregiverToken),
+    payload: {},
+  });
+  assert.equal(bare.statusCode, 400);
+  assert.equal((bare.json() as any).error, "completion_requires_evidence");
+
+  // B12: evidence must be the recipient's own contribution for THIS child.
+  const otherAuthor = await insertObservation(h, h.parentId);
+  const forged = await h.app.inject({
+    method: "POST",
+    url: `/api/family/task-requests/${created.request.id}/complete`,
+    headers: auth(h.caregiverToken),
+    payload: { evidence: { kind: "observation", id: otherAuthor.id } },
+  });
+  assert.equal(forged.statusCode, 422);
+  assert.equal((forged.json() as any).error, "evidence_not_found");
+
+  const observation = await insertObservation(h, h.caregiverId);
   const done = await h.app.inject({
     method: "POST",
     url: `/api/family/task-requests/${created.request.id}/complete`,
     headers: auth(h.caregiverToken),
+    payload: { evidence: { kind: "observation", id: observation.id } },
   });
-  assert.equal(done.statusCode, 200);
+  assert.equal(done.statusCode, 200, done.body);
   assert.equal((done.json() as any).request.status, "COMPLETED");
+  assert.equal((done.json() as any).request.completionEvidenceId, observation.id);
+  assert.equal((done.json() as any).request.completionEvidenceKind, "observation");
 
   const feed = await caregiverFeed(h);
   assert.equal(feed.tasks.filter((t: any) => t.kind === "observation_requested").length, 0);
@@ -188,9 +230,79 @@ test("authoritative completion by the RECIPIENT clears the card", { skip: SKIP }
     method: "POST",
     url: `/api/family/task-requests/${created.request.id}/complete`,
     headers: auth(h.caregiverToken),
+    payload: { evidence: { kind: "observation", id: observation.id } },
   });
   assert.equal(again.statusCode, 200);
   assert.equal((again.json() as any).deduped, true);
+  await h.teardown();
+  await h.app.close();
+});
+
+test("B12: a recipient whose relationship ended can no longer read or complete the request", { skip: SKIP }, async () => {
+  const h = await seed();
+  const created = (await createRequest(h, h.therapistToken, { note: "Private context for the caregiver" })).json() as any;
+  const observation = await insertObservation(h, h.caregiverId);
+
+  // The caregiver link ends AFTER the request was created.
+  const { learnerCaregivers } = await import("@aivo/db");
+  const { and, eq } = await import("drizzle-orm");
+  await h.db
+    .update(learnerCaregivers)
+    .set({ status: "REVOKED", revokedAt: new Date() })
+    .where(
+      and(
+        eq(learnerCaregivers.learnerId, h.learnerId),
+        eq(learnerCaregivers.caregiverUserId, h.caregiverId),
+      ),
+    );
+
+  // The received list no longer carries the request (or its private note).
+  const list = await h.app.inject({
+    method: "GET",
+    url: "/api/family/task-requests",
+    headers: auth(h.caregiverToken),
+  });
+  assert.equal(list.statusCode, 200);
+  assert.equal(
+    (list.json() as any).requests.some((r: any) => r.id === created.request.id),
+    false,
+    "a revoked recipient must not read the request",
+  );
+  assert.ok(!list.body.includes("Private context for the caregiver"));
+
+  // The feed card is gone too.
+  const feed = await caregiverFeed(h);
+  assert.equal(feed.tasks.filter((t: any) => t.kind === "observation_requested").length, 0);
+
+  // And completion is refused even with otherwise-valid evidence.
+  const done = await h.app.inject({
+    method: "POST",
+    url: `/api/family/task-requests/${created.request.id}/complete`,
+    headers: auth(h.caregiverToken),
+    payload: { evidence: { kind: "observation", id: observation.id } },
+  });
+  assert.equal(done.statusCode, 403);
+  await h.teardown();
+  await h.app.close();
+});
+
+test("B12: an overdue (EXPIRED) request still accepts a late real contribution", { skip: SKIP }, async () => {
+  const h = await seed();
+  const created = (await createRequest(h, h.therapistToken, {
+    dueAt: new Date(Date.now() - 3600_000).toISOString(),
+  })).json() as any;
+  // The feed sweep persists EXPIRED for the overdue row.
+  await caregiverFeed(h);
+
+  const observation = await insertObservation(h, h.caregiverId);
+  const done = await h.app.inject({
+    method: "POST",
+    url: `/api/family/task-requests/${created.request.id}/complete`,
+    headers: auth(h.caregiverToken),
+    payload: { evidence: { kind: "observation", id: observation.id } },
+  });
+  assert.equal(done.statusCode, 200, done.body);
+  assert.equal((done.json() as any).request.status, "COMPLETED");
   await h.teardown();
   await h.app.close();
 });

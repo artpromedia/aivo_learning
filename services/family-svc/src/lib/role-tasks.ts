@@ -558,7 +558,7 @@ function taskRequestProducer(kind: "observation_requested" | "iep_input_requeste
     } catch {
       // Expiry is hygiene, not the obligation.
     }
-    const rows = await ctx.db
+    const allRows = await ctx.db
       .select()
       .from(roleTaskRequests)
       .where(
@@ -571,6 +571,20 @@ function taskRequestProducer(kind: "observation_requested" | "iep_input_requeste
       )
       .orderBy(roleTaskRequests.createdAt)
       .limit(100);
+    // B12: the card (and its private note) only surfaces while the viewer
+    // CURRENTLY holds the receiving relationship — a recipient id on the
+    // row is routing, not authority.
+    const { loadViewerLearnerRelationships, recipientEligibleForKind } = await import(
+      "./task-request-eligibility.js"
+    );
+    const rel = await loadViewerLearnerRelationships(
+      ctx.db,
+      ctx.viewerUserId,
+      allRows.map((r: any) => String(r.learnerId)),
+    );
+    const rows = allRows.filter((row: any) =>
+      recipientEligibleForKind(kind, String(row.learnerId), rel),
+    );
     const tasks: RoleTask[] = rows.map((row: any) => ({
       id: `task-request:${row.id}`,
       kind,

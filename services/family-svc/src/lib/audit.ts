@@ -50,6 +50,7 @@ export type FamilyAuditEventType =
   | "FAMILY_GOAL_DECIDED"
   // R19: durable role-task requests (observation / IEP input asks)
   | "ROLE_TASK_REQUESTED"
+  | "ROLE_TASK_COMPLETED"
   // Caregiver/therapist learner-scoped access grants
   | "ACCESS_GRANT_CREATED"
   | "ACCESS_GRANT_ACCEPTED"

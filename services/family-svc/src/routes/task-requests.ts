@@ -21,8 +21,10 @@
  * rows for the recipient, so authoritative completion clears the card.
  */
 import type { FastifyInstance } from "fastify";
-import { and, eq } from "drizzle-orm";
+import { and, eq, gte, inArray } from "drizzle-orm";
 import {
+  caregiverObservations,
+  iepGoals,
   learnerCaregivers,
   learnerTeachers,
   learnerTherapists,
@@ -31,6 +33,10 @@ import {
 } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import {
+  loadViewerLearnerRelationships,
+  recipientEligibleForKind,
+} from "../lib/task-request-eligibility.js";
 
 // Typed envelopes for the api-client drift gate (check:openapi-coverage);
 // passthrough payloads, same convention as routes/schemas.ts.
@@ -279,15 +285,17 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
     },
   );
 
-  app.post<{ Params: { id: string } }>(
+  app.post<{ Params: { id: string }; Body: { evidence?: { kind?: string; id?: string } } }>(
     "/api/family/task-requests/:id/complete",
     {
       schema: {
         tags: ["TaskRequests"],
         operationId: "completeTaskRequest",
-        summary: "Recipient completes a request (idempotent; clears the feed card)",
+        summary:
+          "Recipient completes a request with a linked real contribution (idempotent; clears the feed card)",
         params: ID_PARAMS,
-        response: { 200: REQUEST_ENVELOPE, 403: ERROR, 404: ERROR, 409: ERROR },
+        body: LOOSE,
+        response: { 200: REQUEST_ENVELOPE, 400: ERROR, 403: ERROR, 404: ERROR, 409: ERROR, 422: ERROR },
       },
     },
     async (request, reply) => {
@@ -299,16 +307,112 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
         return reply.code(403).send({ error: "Only the recipient may complete a request" });
       }
       if (row.status === "COMPLETED") return { request: row, deduped: true };
-      if (row.status !== "REQUESTED") {
+      // B12: an OVERDUE (lazily EXPIRED) request is still answerable — a
+      // late contribution is a contribution; dueAt is a deadline, not a
+      // revocation. WITHDRAWN stays terminal.
+      if (row.status !== "REQUESTED" && row.status !== "EXPIRED") {
         return reply.code(409).send({ error: `Cannot complete a ${row.status} request` });
       }
+
+      // B12: the recipient id on the row is routing, not authority — the
+      // CURRENT relationship to the learner is rechecked at completion.
+      const rel = await loadViewerLearnerRelationships(db, claims.sub, [String(row.learnerId)]);
+      if (!recipientEligibleForKind(row.kind as TaskRequestKind, String(row.learnerId), rel)) {
+        return reply
+          .code(403)
+          .send({ error: "You no longer hold the receiving role for this learner" });
+      }
+
+      // B12: completion must reference the REAL domain contribution it
+      // claims — a bare status flip cannot succeed.
+      const evidence = (request.body ?? {}).evidence;
+      if (!evidence || !isUuid(evidence.id)) {
+        return reply.code(400).send({
+          error: "completion_requires_evidence",
+          detail:
+            row.kind === "observation_requested"
+              ? "Link the submitted observation: { evidence: { kind: 'observation', id } }"
+              : "Link the submitted IEP contribution: { evidence: { kind: 'iep_goal', id } }",
+        });
+      }
+      const requestedAt = new Date(row.createdAt);
+      if (row.kind === "observation_requested") {
+        if (evidence.kind !== "observation") {
+          return reply.code(400).send({ error: "evidence.kind must be 'observation' for this request" });
+        }
+        const [obs] = await db
+          .select()
+          .from(caregiverObservations)
+          .where(
+            and(
+              eq(caregiverObservations.id, evidence.id),
+              eq(caregiverObservations.learnerId, row.learnerId),
+              eq(caregiverObservations.submittedBy, claims.sub),
+              gte(caregiverObservations.createdAt, requestedAt),
+            ),
+          )
+          .limit(1);
+        if (!obs) {
+          return reply.code(422).send({
+            error: "evidence_not_found",
+            detail:
+              "No observation by you for this learner since the request was made matches that id",
+          });
+        }
+      } else {
+        if (evidence.kind !== "iep_goal") {
+          return reply.code(400).send({ error: "evidence.kind must be 'iep_goal' for this request" });
+        }
+        // iep_goals carries no author column (schema limitation recorded in
+        // the closure ledger) — the binding here is learner + recency; the
+        // current-relationship check above supplies the actor authority.
+        const [goal] = await db
+          .select()
+          .from(iepGoals)
+          .where(
+            and(
+              eq(iepGoals.id, evidence.id),
+              eq(iepGoals.learnerId, row.learnerId),
+              gte(iepGoals.createdAt, requestedAt),
+            ),
+          )
+          .limit(1);
+        if (!goal) {
+          return reply.code(422).send({
+            error: "evidence_not_found",
+            detail: "No IEP contribution for this learner since the request was made matches that id",
+          });
+        }
+      }
+
       const now = new Date();
       const [updated] = await db
         .update(roleTaskRequests)
-        .set({ status: "COMPLETED", completedAt: now, updatedAt: now })
-        .where(and(eq(roleTaskRequests.id, row.id), eq(roleTaskRequests.status, "REQUESTED")))
+        .set({
+          status: "COMPLETED",
+          completionEvidenceKind: evidence.kind,
+          completionEvidenceId: evidence.id,
+          completedAt: now,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(roleTaskRequests.id, row.id),
+            inArray(roleTaskRequests.status, ["REQUESTED", "EXPIRED"]),
+          ),
+        )
         .returning();
       if (!updated) return reply.code(409).send({ error: "Request changed concurrently" });
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "ROLE_TASK_COMPLETED",
+        tenantId: String(row.tenantId),
+        learnerId: String(row.learnerId),
+        resourceId: String(row.id),
+        actor: { userId: claims.sub, role: claims.role },
+        details: { kind: row.kind, evidenceKind: evidence.kind, evidenceId: evidence.id },
+      });
       return { request: updated, deduped: false };
     },
   );
@@ -338,6 +442,19 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
       .where(and(eq(roleTaskRequests.tenantId, claims.tenantId), mine))
       .orderBy(roleTaskRequests.createdAt)
       .limit(200);
-    return { requests: rows };
+    if (box === "sent") return { requests: rows };
+    // B12: a received request (its private note included) is readable only
+    // while the viewer CURRENTLY holds the receiving relationship to the
+    // learner — a revoked caregiver/therapist loses the cards immediately.
+    const rel = await loadViewerLearnerRelationships(
+      db,
+      claims.sub,
+      rows.map((r: any) => String(r.learnerId)),
+    );
+    return {
+      requests: rows.filter((r: any) =>
+        recipientEligibleForKind(r.kind as TaskRequestKind, String(r.learnerId), rel),
+      ),
+    };
   });
 }

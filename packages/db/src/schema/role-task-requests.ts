@@ -49,6 +49,11 @@ export const roleTaskRequests = pgTable(
     status: varchar("status", { length: 16 }).default("REQUESTED").notNull(),
     /** Idempotency key: a retried create returns the existing request. */
     clientRequestId: varchar("client_request_id", { length: 64 }),
+    /** B12: what completion actually delivered — `observation` (a
+     *  caregiver_observations row) or `iep_goal` (an iep_goals row).
+     *  Completion without a real linked contribution cannot succeed. */
+    completionEvidenceKind: varchar("completion_evidence_kind", { length: 24 }),
+    completionEvidenceId: uuid("completion_evidence_id"),
     completedAt: timestamp("completed_at", { withTimezone: true }),
     withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
