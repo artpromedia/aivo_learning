@@ -691,7 +691,18 @@ jobs:
           echo "Sealed scorecard Secret published to aivo-prod." >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
-    needs: [verify-promotion, preflight, verify-certification, clerk-capability-gate, verify-branch-governance]
+    # B19: the production frontend is gated on the migration/compatibility
+    # decision exactly like deploy-backend — a failed migration check must
+    # block incompatible frontend advancement as well as backend changes.
+    needs:
+      [
+        verify-promotion,
+        preflight,
+        verify-certification,
+        clerk-capability-gate,
+        verify-branch-governance,
+        verify-migrations-current,
+      ]
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: production

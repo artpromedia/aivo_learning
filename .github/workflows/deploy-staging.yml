@@ -448,7 +448,12 @@ jobs:
           echo "Sealed scorecard Secret published to aivo-staging." >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
-    needs: [resolve, preflight, verify-certification, clerk-capability-gate]
+    # B19: the frontend advances ONLY behind the same migration gate as the
+    # backend — a failed verify-migrations-current run (journal entries newer
+    # than the target database's recorded head) previously blocked backend
+    # deployment and journey certification while the frontend deployed
+    # anyway, letting incompatible parts of the stack advance separately.
+    needs: [resolve, preflight, verify-certification, clerk-capability-gate, verify-migrations-current]
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: staging

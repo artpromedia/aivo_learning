@@ -311,6 +311,19 @@ for (const [name, src] of [
       `deploy-backend needs [${backendNeeds.trim()}] must include verify-migrations-current — otherwise services can roll onto a database missing their columns`,
     );
   });
+
+  // ── B19 (2026-09-17 final pack): the FRONTEND is gated too ────────────────
+  // Deploy — Staging #35248161524 failed its migration check (journal
+  // 0268–0272 newer than the target database's head); backend deployment and
+  // journey certification correctly skipped — but the frontend deployed
+  // anyway. Incompatible parts of the stack must never advance separately.
+  test(`${name}: frontend deploy waits on the pending-migration gate`, () => {
+    const frontendNeeds = src.match(/\n {2}deploy:\n(?:.*\n)*?\s+needs:\s*\n?\s*\[([^\]]*)\]/)?.[1] ?? "";
+    assert.ok(
+      frontendNeeds.includes("verify-migrations-current"),
+      `deploy (frontend) needs [${frontendNeeds.trim()}] must include verify-migrations-current — a failed migration check must block frontend advancement as well as backend changes`,
+    );
+  });
 }
 
 // ── reusable-db-migrate.yml: the gate's read-only contract ──────────────────
