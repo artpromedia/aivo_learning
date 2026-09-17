@@ -564,7 +564,12 @@ export const unlinkSchoolPerson = (rosterMappingId: string) =>
  * persists the source provenance on the session (never writes to the
  * provider). No fixture fallback: a fabricated session would dead-end.
  */
-export const startCompanionSession = (input: { learnerId: string; subject: string; sourceItemId: string }) =>
+export const startCompanionSession = (input: {
+  learnerId: string;
+  subject: string;
+  /** Omitted = honest GENERAL practice (D04 source-unavailable fallback). */
+  sourceItemId?: string;
+}) =>
   viaServiceWrite<CompanionSession, CompanionSession>(
     "homework", "/api/homework-sessions",
     { method: "POST", body: input },

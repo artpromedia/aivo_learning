@@ -151,41 +151,47 @@ afterEach(() => {
 });
 
 describe("companion source eligibility (R09)", () => {
+  // D04: these items WERE the learner's assignment — the source withdrew or
+  // excluded them. That is 422 source_unavailable (a calm "not your fault"
+  // state client-side), never a 404 that reads like it was never theirs.
   it("refuses a withdrawn (tombstoned) item", async () => {
     const res = await createCompanion(makeDb({ item: { deletedAt: new Date() } }));
-    expect(res.statusCode).toBe(404);
+    expect(res.statusCode).toBe(422);
+    expect(res.json().error).toBe("source_unavailable");
   });
 
   it("refuses an item whose source deleted it", async () => {
     const res = await createCompanion(makeDb({ item: { sourceState: "DELETED" } }));
-    expect(res.statusCode).toBe(404);
+    expect(res.statusCode).toBe(422);
+    expect(res.json().error).toBe("source_unavailable");
   });
 
   it("refuses a draft (unpublished) item", async () => {
     const res = await createCompanion(makeDb({ item: { sourceState: "DRAFT" } }));
-    expect(res.statusCode).toBe(404);
+    expect(res.statusCode).toBe(422);
   });
 
   it("refuses a tombstoned course", async () => {
     const res = await createCompanion(makeDb({ course: { deletedAt: new Date() } }));
-    expect(res.statusCode).toBe(404);
+    expect(res.statusCode).toBe(422);
   });
 
   it("refuses a future-dated availability window at request time", async () => {
     const res = await createCompanion(
       makeDb({ item: { availableAt: new Date(Date.now() + 3600_000) } }),
     );
-    expect(res.statusCode).toBe(404);
+    expect(res.statusCode).toBe(422);
   });
 
   it("an explicitly REJECTED alignment cannot fall through to supplemental practice", async () => {
     const res = await createCompanion(makeDb({ alignment: { reviewStatus: "REJECTED" } }));
-    expect(res.statusCode).toBe(404);
+    expect(res.statusCode).toBe(422);
+    expect(res.json().error).toBe("source_unavailable");
   });
 
   it("an IGNORED alignment is an exclusion too", async () => {
     const res = await createCompanion(makeDb({ alignment: { reviewStatus: "IGNORED" } }));
-    expect(res.statusCode).toBe(404);
+    expect(res.statusCode).toBe(422);
   });
 
   it("a live assignment on a published item creates the companion", async () => {

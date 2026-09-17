@@ -3107,7 +3107,19 @@
       "linkBrokenBody": "मैं सूची से अपना काम खोल सकता/सकती हूँ।",
       "wasDueStillOpen": "{day} तक था, अब भी खुला है",
       "dueOn": "{day} तक",
-      "restrictedAttachment": "{provider} से अनुलग्नक"
+      "restrictedAttachment": "{provider} से अनुलग्नक",
+      "sourceUnavailableTitle": "यह काम अब नहीं है",
+      "sourceUnavailableBody": "मेरे शिक्षक या स्कूल ने इसे {provider} से हटा दिया। यह मेरी वजह से नहीं हुआ — मेरा अभ्यास और प्रगति सुरक्षित है।",
+      "sourceUnavailableProviderFallback": "मेरे स्कूल की कक्षा",
+      "generalPracticeCta": "इसके बजाय मेरे लिए कुछ अभ्यास करें",
+      "generalPracticeNote": "यह अभ्यास मेरे लिए चुना गया है — यह उस कक्षा असाइनमेंट से जुड़ा नहीं है।",
+      "prepTitle": "अभ्यास तैयार हो रहा है…",
+      "prepBody": "AIVO इस असाइनमेंट के लिए असली अभ्यास बना रहा है। अगर मैं चला जाऊँ, तो मेरी जगह सहेजी रहती है।",
+      "prepFailedTitle": "अभ्यास शुरू नहीं हो सका",
+      "prepFailedBody": "मेरी तरफ़ से कुछ गलत नहीं हुआ। चलो फिर से कोशिश करें।",
+      "tryAgain": "फिर से कोशिश करें",
+      "receiptTitle": "शाबाश — अभ्यास पूरा",
+      "receiptTurnIn": "जमा करना अब भी {provider} में ही होता है।"
     },
     "holiday": {
       "cardTitle": "आज की आपकी छुट्टी योजना",

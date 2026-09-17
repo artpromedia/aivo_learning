@@ -32,12 +32,21 @@ const SESSIONS = new Map<string, HomeworkSessionRecord>();
  * as this learner's companion-session source. Requires a live (non-tombstoned)
  * learner assignment row — an item another learner was assigned is a 404,
  * never a leak. Returns the provenance block persisted on the session.
+ *
+ * D04: the two failure shapes are DIFFERENT states for the learner —
+ * "not_found" (never theirs / never existed → 404) vs "unavailable" (it WAS
+ * their assignment, the source withdrew or excluded it → 422, so the client
+ * can say "not your fault" and honestly offer general practice instead).
  */
+type SourceResolution =
+  | { ok: true; context: NonNullable<HomeworkSessionRecord["sourceContext"]> }
+  | { ok: false; reason: "not_found" | "unavailable" };
+
 async function resolveSourceContext(
   db: any,
   learnerId: string,
   sourceItemId: string,
-): Promise<HomeworkSessionRecord["sourceContext"] | undefined> {
+): Promise<SourceResolution> {
   const {
     externalClassworkItems,
     externalContentAlignments,
@@ -56,7 +65,7 @@ async function resolveSourceContext(
       ),
     )
     .limit(1);
-  if (!assignment) return undefined;
+  if (!assignment) return { ok: false, reason: "not_found" };
   const [row] = await db
     .select({
       item: externalClassworkItems,
@@ -68,17 +77,17 @@ async function resolveSourceContext(
     .leftJoin(externalContentAlignments, eq(externalContentAlignments.classworkItemId, externalClassworkItems.id))
     .where(eq(externalClassworkItems.id, sourceItemId))
     .limit(1);
-  if (!row) return undefined;
+  if (!row) return { ok: false, reason: "not_found" };
   // R09: one eligibility policy at the session-creation boundary, matching
   // the feed. A withdrawn/unpublished item, tombstoned course, or a
   // future-dated availability window is not practicable — a bookmark or a
   // direct session launch must not out-see the eligible feed.
-  if (row.item.deletedAt || row.course.deletedAt) return undefined;
+  if (row.item.deletedAt || row.course.deletedAt) return { ok: false, reason: "unavailable" };
   if (String(row.item.sourceState) === "DELETED" || String(row.item.sourceState) === "DRAFT") {
-    return undefined;
+    return { ok: false, reason: "unavailable" };
   }
   if (row.item.availableAt && new Date(row.item.availableAt).getTime() > Date.now()) {
-    return undefined;
+    return { ok: false, reason: "unavailable" };
   }
   // Eligibility follows the alignment's machine state (2026-09 automatic
   // model); rows without one (pre-0270) fall back to the legacy review
@@ -94,37 +103,40 @@ async function resolveSourceContext(
           ? "EXCLUDED"
           : "UNRESOLVED";
   if (machineState === "EXCLUDED" || machineState === "UNAVAILABLE" || machineState === "SUPERSEDED") {
-    return undefined;
+    return { ok: false, reason: "unavailable" };
   }
   const authoritative = machineState === "ALIGNED";
   return {
-    itemId: String(row.item.id),
-    provider: String(row.item.provider),
-    connectionId: String(row.item.connectionId),
-    externalCourseId: String(row.course.externalId),
-    externalItemId: String(row.item.externalId),
-    title: String(row.item.title),
-    courseName: row.course.name ? String(row.course.name) : null,
-    itemKind: String(row.item.itemKind),
-    alternateUrl: row.item.alternateUrl ? String(row.item.alternateUrl) : null,
-    dueAt: assignment.dueAt
-      ? new Date(assignment.dueAt).toISOString()
-      : row.item.dueAt
-        ? new Date(row.item.dueAt).toISOString()
-        : null,
-    sourceUpdatedAt: row.item.sourceUpdatedAt ? new Date(row.item.sourceUpdatedAt).toISOString() : null,
-    contentFingerprint: row.item.contentFingerprint ? String(row.item.contentFingerprint) : null,
-    alignmentId: row.alignment ? String(row.alignment.id) : null,
-    // R08: the alignment's validated subject — what the tutor start should
-    // route on, never topic text.
-    subject: row.alignment?.subject ? String(row.alignment.subject) : null,
-    curriculumVersionId: row.alignment?.curriculumVersionId ? String(row.alignment.curriculumVersionId) : null,
-    unitId: row.alignment?.unitId ? String(row.alignment.unitId) : null,
-    objectiveIds: Array.isArray(row.alignment?.objectiveIds) ? row.alignment.objectiveIds.map(String) : [],
-    standardIds: Array.isArray(row.alignment?.standardIds) ? row.alignment.standardIds.map(String) : [],
-    reviewStatus: row.alignment ? String(row.alignment.reviewStatus) : null,
-    mode: authoritative ? "authoritative" : "supplemental",
-    selectionReason: authoritative ? "approved_external_item" : "supplemental_external_item",
+    ok: true,
+    context: {
+      itemId: String(row.item.id),
+      provider: String(row.item.provider),
+      connectionId: String(row.item.connectionId),
+      externalCourseId: String(row.course.externalId),
+      externalItemId: String(row.item.externalId),
+      title: String(row.item.title),
+      courseName: row.course.name ? String(row.course.name) : null,
+      itemKind: String(row.item.itemKind),
+      alternateUrl: row.item.alternateUrl ? String(row.item.alternateUrl) : null,
+      dueAt: assignment.dueAt
+        ? new Date(assignment.dueAt).toISOString()
+        : row.item.dueAt
+          ? new Date(row.item.dueAt).toISOString()
+          : null,
+      sourceUpdatedAt: row.item.sourceUpdatedAt ? new Date(row.item.sourceUpdatedAt).toISOString() : null,
+      contentFingerprint: row.item.contentFingerprint ? String(row.item.contentFingerprint) : null,
+      alignmentId: row.alignment ? String(row.alignment.id) : null,
+      // R08: the alignment's validated subject — what the tutor start should
+      // route on, never topic text.
+      subject: row.alignment?.subject ? String(row.alignment.subject) : null,
+      curriculumVersionId: row.alignment?.curriculumVersionId ? String(row.alignment.curriculumVersionId) : null,
+      unitId: row.alignment?.unitId ? String(row.alignment.unitId) : null,
+      objectiveIds: Array.isArray(row.alignment?.objectiveIds) ? row.alignment.objectiveIds.map(String) : [],
+      standardIds: Array.isArray(row.alignment?.standardIds) ? row.alignment.standardIds.map(String) : [],
+      reviewStatus: row.alignment ? String(row.alignment.reviewStatus) : null,
+      mode: authoritative ? "authoritative" : "supplemental",
+      selectionReason: authoritative ? "approved_external_item" : "supplemental_external_item",
+    },
   };
 }
 
@@ -200,10 +212,17 @@ export function registerHomeworkSessionRoutes(
     let sourceContext: HomeworkSessionRecord["sourceContext"];
     if (body.sourceItemId) {
       if (!db) return reply.code(503).send({ error: "Companion sessions require a database" });
-      sourceContext = await resolveSourceContext(db, ownership.learnerId, body.sourceItemId);
-      if (!sourceContext) {
+      const resolved = await resolveSourceContext(db, ownership.learnerId, body.sourceItemId);
+      if (!resolved.ok) {
+        // D04: a withdrawn/excluded source is 422 source_unavailable — a
+        // different learner-facing state than "not yours" (404); the client
+        // says so calmly and offers honestly-labeled general practice.
+        if (resolved.reason === "unavailable") {
+          return reply.code(422).send({ error: "source_unavailable" });
+        }
         return reply.code(404).send({ error: "Classwork item not found for this learner" });
       }
+      sourceContext = resolved.context;
     }
 
     const adaptation = body.profile

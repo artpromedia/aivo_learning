@@ -3107,7 +3107,19 @@
       "linkBrokenBody": "Ich kann meine Aufgaben stattdessen aus der Liste öffnen.",
       "wasDueStillOpen": "war fällig {day}, noch offen",
       "dueOn": "Fällig {day}",
-      "restrictedAttachment": "Anhang aus {provider}"
+      "restrictedAttachment": "Anhang aus {provider}",
+      "sourceUnavailableTitle": "Das ist nicht mehr da",
+      "sourceUnavailableBody": "Meine Lehrkraft oder Schule hat das aus {provider} entfernt. Ich habe nichts falsch gemacht — mein Üben und mein Fortschritt sind sicher.",
+      "sourceUnavailableProviderFallback": "dem Klassenzimmer meiner Schule",
+      "generalPracticeCta": "Stattdessen etwas für mich üben",
+      "generalPracticeNote": "Dieses Üben ist für mich ausgesucht — es gehört nicht zu dieser Klassenaufgabe.",
+      "prepTitle": "Übung wird vorbereitet…",
+      "prepBody": "AIVO baut echtes Üben für diese Aufgabe. Wenn ich gehe, bleibt mein Platz gespeichert.",
+      "prepFailedTitle": "Das Üben konnte nicht starten",
+      "prepFailedBody": "Bei mir ist nichts schiefgelaufen. Versuchen wir es nochmal.",
+      "tryAgain": "Nochmal versuchen",
+      "receiptTitle": "Gut gemacht — Üben fertig",
+      "receiptTurnIn": "Abgeben passiert weiterhin in {provider}."
     },
     "holiday": {
       "cardTitle": "Dein Ferienplan für heute",

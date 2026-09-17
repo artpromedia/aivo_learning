@@ -1763,6 +1763,11 @@ export function registerClassroomSyncRoutes(
     // R09: the SAME eligibility the feed applies — a live (non-tombstoned)
     // assignment, a current item/course, and a reached availability window.
     // A direct URL must not out-see the eligible feed.
+    //
+    // D04: an item that WAS this learner's assignment but was withdrawn at
+    // the source (assignment tombstoned, or item/course deleted) is 410
+    // source_unavailable — a distinct, no-fault state the client renders
+    // calmly — while "never yours" stays an indistinguishable 404.
     const [assignment] = await db
       .select()
       .from(externalLearnerAssignments)
@@ -1770,13 +1775,17 @@ export function registerClassroomSyncRoutes(
         and(
           eq(externalLearnerAssignments.classworkItemId, row.item.id),
           eq(externalLearnerAssignments.learnerId, req.params.learnerId),
-          isNull(externalLearnerAssignments.deletedAt),
         ),
       )
       .limit(1);
     if (!assignment) return reply.code(404).send({ error: "Item not found" });
-    if (row.item.deletedAt || row.course.deletedAt || String(row.item.sourceState) === "DELETED") {
-      return reply.code(404).send({ error: "Item not found" });
+    if (
+      assignment.deletedAt ||
+      row.item.deletedAt ||
+      row.course.deletedAt ||
+      String(row.item.sourceState) === "DELETED"
+    ) {
+      return reply.code(410).send({ error: "source_unavailable" });
     }
     if (row.item.availableAt && new Date(row.item.availableAt).getTime() > Date.now()) {
       return reply.code(404).send({ error: "Item not found" });

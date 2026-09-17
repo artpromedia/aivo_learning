@@ -3107,7 +3107,19 @@
       "linkBrokenBody": "Je peux ouvrir mes travaux depuis la liste.",
       "wasDueStillOpen": "était pour {day}, encore ouvert",
       "dueOn": "À rendre {day}",
-      "restrictedAttachment": "Pièce jointe de {provider}"
+      "restrictedAttachment": "Pièce jointe de {provider}",
+      "sourceUnavailableTitle": "Celui-ci a disparu",
+      "sourceUnavailableBody": "Mon enseignant ou mon école l'a retiré de {provider}. Ce n'est pas de ma faute — mes exercices et mes progrès sont en sécurité.",
+      "sourceUnavailableProviderFallback": "la classe de mon école",
+      "generalPracticeCta": "M'entraîner sur autre chose à la place",
+      "generalPracticeNote": "Cet entraînement est choisi pour moi — il n'est pas lié à ce devoir de classe.",
+      "prepTitle": "Préparation de l'entraînement…",
+      "prepBody": "AIVO prépare un vrai entraînement pour ce devoir. Si je pars, ma place est gardée.",
+      "prepFailedTitle": "L'entraînement n'a pas pu démarrer",
+      "prepFailedBody": "Rien de ma faute. Réessayons.",
+      "tryAgain": "Réessayer",
+      "receiptTitle": "Bravo — entraînement terminé",
+      "receiptTurnIn": "La remise se fait toujours dans {provider}."
     },
     "holiday": {
       "cardTitle": "Ton plan de vacances pour aujourd'hui",

@@ -3107,7 +3107,19 @@
       "linkBrokenBody": "可以从列表打开我的作业。",
       "wasDueStillOpen": "原来{day}到期，还开着",
       "dueOn": "{day} 截止",
-      "restrictedAttachment": "来自 {provider} 的附件"
+      "restrictedAttachment": "来自 {provider} 的附件",
+      "sourceUnavailableTitle": "这项作业不见了",
+      "sourceUnavailableBody": "老师或学校把它从{provider}移除了。不是我做错了什么 — 我的练习和进度都安全保存着。",
+      "sourceUnavailableProviderFallback": "学校的课堂",
+      "generalPracticeCta": "改为练习适合我的内容",
+      "generalPracticeNote": "这个练习是为我挑选的 — 和那项班级作业没有关联。",
+      "prepTitle": "正在准备练习…",
+      "prepBody": "AIVO 正在为这项作业生成真正的练习。就算离开，我的进度也会保存。",
+      "prepFailedTitle": "练习没能开始",
+      "prepFailedBody": "不是我这边的问题。再试一次吧。",
+      "tryAgain": "再试一次",
+      "receiptTitle": "真棒 — 练习完成",
+      "receiptTurnIn": "提交仍然在{provider}里进行。"
     },
     "holiday": {
       "cardTitle": "你今天的假期计划",

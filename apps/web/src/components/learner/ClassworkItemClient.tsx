@@ -12,27 +12,35 @@ import {
   startCompanionSession,
 } from "@/lib/api/classroom-sync";
 import { useResult } from "@/lib/api/useResult";
-import { useToast } from "@/components/primitives/Toast";
 import { ErrorState } from "@/components/states/ErrorState";
 import { Loading } from "@/components/states/Loading";
 import { EmptyState } from "@/components/states/EmptyState";
 import {
   AttachmentRow, DueDateChip, PracticeChip, ProviderChip, SourceStatusChip, providerLabel,
 } from "@/components/classroom-sync/bits";
+import { SourceUnavailableState } from "@/components/learner/work/SourceUnavailableState";
+import { PracticePreparationState } from "@/components/learner/work/PracticePreparationState";
+import { PracticeReceipt } from "@/components/learner/work/PracticeReceipt";
 
 /**
- * Classwork item detail (Classroom Sync L2/L3): instructions + attachments
- * (permission-denied variant included), the source "Open in {provider}"
- * primary path, the dual status block (source truth vs AIVO practice — never
- * merged), and the "Practice with AIVO" companion launch → homework session.
- * Turning in always happens at the source; AIVO never claims otherwise.
+ * Classwork item detail (Classroom Sync L2/L3 + D04): instructions +
+ * attachments (permission-denied variant included), the source "Open in
+ * {provider}" primary path, the dual status block (source truth vs AIVO
+ * practice — never merged), and the "Practice with AIVO" companion launch →
+ * homework session. Turning in always happens at the source; AIVO never
+ * claims otherwise.
+ *
+ * D04 states: a withdrawn source (410 on the read, 422 on the launch) is
+ * the calm no-fault SourceUnavailableState with an honestly-labeled general
+ * practice offer; a failed launch is a retryable preparation state, never a
+ * blame message; a completed practice renders the receipt — AIVO practice
+ * done, source submission a SEPARATE truth.
  */
 export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; itemId: string }) {
   const t = useTranslations("learner.classwork");
   const router = useRouter();
-  const { toast } = useToast();
   const detail = useResult(() => getLearnerClassworkItem(learnerId, itemId), [learnerId, itemId]);
-  const [launching, setLaunching] = React.useState(false);
+  const [launch, setLaunch] = React.useState<"idle" | "preparing" | "failed" | "source_unavailable">("idle");
 
   // Record "opened" once — AIVO-side state only; the provider is untouched.
   React.useEffect(() => {
@@ -48,6 +56,14 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
         </div>
       );
     }
+    // D04: the source withdrew this item (410) — a no-fault state, not an error.
+    if (detail.status === "error" && detail.error?.code === "SVC_410") {
+      return (
+        <div className="py-8">
+          <SourceUnavailableState learnerId={learnerId} provider={null} subject={null} />
+        </div>
+      );
+    }
     return (
       <div className="mx-auto max-w-xl py-8">
         <ErrorState onRetry={detail.reload} />
@@ -58,20 +74,38 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
   const { item, dualStatus, dueAt } = detail.data;
   const provider = providerLabel(item.provider);
 
+  if (launch === "source_unavailable") {
+    return (
+      <div className="py-8">
+        <SourceUnavailableState
+          learnerId={learnerId}
+          provider={provider}
+          subject={item.alignment?.subject ?? null}
+        />
+      </div>
+    );
+  }
+
   const practice = async () => {
-    setLaunching(true);
+    setLaunch("preparing");
     const res = await startCompanionSession({
       learnerId,
       subject: item.alignment?.subject ?? "general",
       sourceItemId: item.id,
     });
-    setLaunching(false);
     if (res.status === "success" && res.data?.assignmentId) {
       router.push(`/learner/homework/${encodeURIComponent(res.data.assignmentId)}`);
       return;
     }
-    // No fabricated success: if the session did not start, say so.
-    toast(t("practiceFailed"), { tone: "error" });
+    // D04: the source vanished between the read and the launch — the same
+    // honest no-fault state as a 410 on the detail read.
+    if (res.status === "error" && res.error?.code === "SVC_422") {
+      setLaunch("source_unavailable");
+      return;
+    }
+    // No fabricated success: if the session did not start, say so — calmly,
+    // retryably, and without blame.
+    setLaunch("failed");
   };
 
   return (
@@ -116,16 +150,32 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
           </div>
         ) : null}
 
+        {/* D04 receipt: practice done, source submission a SEPARATE truth. */}
+        {dualStatus.practice.state === "COMPLETE" && (
+          <PracticeReceipt
+            provider={provider}
+            sourceStatus={dualStatus.source?.state ?? null}
+            alternateUrl={item.alternateUrl ?? null}
+          />
+        )}
+
+        {launch === "preparing" || launch === "failed" ? (
+          <PracticePreparationState
+            state={launch === "preparing" ? "preparing" : "failed"}
+            onRetry={() => void practice()}
+          />
+        ) : null}
+
         <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
           {/* Practice is AIVO's; turning in stays at the source. */}
           <button
             type="button"
-            disabled={launching}
+            disabled={launch === "preparing"}
             onClick={() => void practice()}
             className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-[15px] font-extrabold text-white shadow-card hover:bg-primary-dark disabled:opacity-50"
           >
             <Sparkles className="size-[18px]" aria-hidden />
-            {launching ? t("practiceStarting") : t("practiceCta")}
+            {launch === "preparing" ? t("practiceStarting") : t("practiceCta")}
           </button>
           {item.alternateUrl ? (
             <a

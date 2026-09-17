@@ -3107,7 +3107,19 @@
       "linkBrokenBody": "يمكنني فتح واجباتي من القائمة.",
       "wasDueStillOpen": "كان موعده {day}، ما زال مفتوحًا",
       "dueOn": "الاستحقاق {day}",
-      "restrictedAttachment": "مرفق من {provider}"
+      "restrictedAttachment": "مرفق من {provider}",
+      "sourceUnavailableTitle": "هذا الواجب لم يعد موجودًا",
+      "sourceUnavailableBody": "أزاله معلّمي أو مدرستي من {provider}. لم أفعل شيئًا خاطئًا — تدريبي وتقدّمي محفوظان.",
+      "sourceUnavailableProviderFallback": "فصل مدرستي",
+      "generalPracticeCta": "التدرّب على شيء يناسبني بدلًا منه",
+      "generalPracticeNote": "هذا التدريب مختار لي — وليس مرتبطًا بذلك الواجب الصفّي.",
+      "prepTitle": "جارٍ تجهيز التدريب…",
+      "prepBody": "يبني AIVO تدريبًا حقيقيًا لهذا الواجب. إذا غادرت، يبقى مكاني محفوظًا.",
+      "prepFailedTitle": "تعذّر بدء التدريب",
+      "prepFailedBody": "لم يحدث خطأ من جهتي. لنحاول مرة أخرى.",
+      "tryAgain": "المحاولة مرة أخرى",
+      "receiptTitle": "أحسنت — اكتمل التدريب",
+      "receiptTurnIn": "التسليم ما زال يتم في {provider}."
     },
     "holiday": {
       "cardTitle": "خطة عطلتك لليوم",

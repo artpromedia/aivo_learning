@@ -3107,7 +3107,19 @@
       "linkBrokenBody": "課題は一覧から開けます。",
       "wasDueStillOpen": "{day} まででした、まだ取り組めるよ",
       "dueOn": "{day} 提出",
-      "restrictedAttachment": "{provider} の添付ファイル"
+      "restrictedAttachment": "{provider} の添付ファイル",
+      "sourceUnavailableTitle": "この課題はなくなりました",
+      "sourceUnavailableBody": "先生か学校が{provider}からこれを取り下げました。ぼくのせいではありません — 練習も記録もちゃんと残っています。",
+      "sourceUnavailableProviderFallback": "学校のクラスルーム",
+      "generalPracticeCta": "かわりに自分に合う練習をする",
+      "generalPracticeNote": "この練習はぼく向けに選ばれたもので、あの課題とはつながっていません。",
+      "prepTitle": "練習を準備中…",
+      "prepBody": "AIVOがこの課題のための本物の練習を作っています。離れても続きは保存されます。",
+      "prepFailedTitle": "練習を始められませんでした",
+      "prepFailedBody": "ぼくのせいではありません。もう一度やってみましょう。",
+      "tryAgain": "もう一度",
+      "receiptTitle": "よくできました — 練習完了",
+      "receiptTurnIn": "提出はこれからも{provider}でします。"
     },
     "holiday": {
       "cardTitle": "今日の休みの計画",
