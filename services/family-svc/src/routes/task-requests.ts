@@ -32,6 +32,34 @@ import {
 import { authenticateRequest } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 
+// Typed envelopes for the api-client drift gate (check:openapi-coverage);
+// passthrough payloads, same convention as routes/schemas.ts.
+const LOOSE = { type: "object", additionalProperties: true } as const;
+const ERROR = {
+  type: "object",
+  required: ["error"],
+  additionalProperties: true,
+  properties: { error: { type: "string" } },
+} as const;
+const REQUEST_ENVELOPE = {
+  type: "object",
+  required: ["request"],
+  additionalProperties: true,
+  properties: { request: LOOSE, deduped: { type: "boolean" } },
+} as const;
+const LIST_ENVELOPE = {
+  type: "object",
+  required: ["requests"],
+  additionalProperties: true,
+  properties: { requests: { type: "array", items: LOOSE } },
+} as const;
+const ID_PARAMS = {
+  type: "object",
+  required: ["id"],
+  additionalProperties: true,
+  properties: { id: { type: "string" } },
+} as const;
+
 export const TASK_REQUEST_KINDS = ["observation_requested", "iep_input_requested"] as const;
 export type TaskRequestKind = (typeof TASK_REQUEST_KINDS)[number];
 
@@ -101,7 +129,18 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
     return requesterHasAuthority(userId, learner);
   }
 
-  app.post("/api/family/task-requests", async (request, reply) => {
+  app.post(
+    "/api/family/task-requests",
+    {
+      schema: {
+        tags: ["TaskRequests"],
+        operationId: "createTaskRequest",
+        summary: "Ask a team member for an observation or IEP input (durable request record)",
+        body: LOOSE,
+        response: { 200: REQUEST_ENVELOPE, 201: REQUEST_ENVELOPE, 400: ERROR, 403: ERROR, 404: ERROR },
+      },
+    },
+    async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const body = (request.body ?? {}) as {
@@ -208,6 +247,15 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
 
   app.post<{ Params: { id: string } }>(
     "/api/family/task-requests/:id/withdraw",
+    {
+      schema: {
+        tags: ["TaskRequests"],
+        operationId: "withdrawTaskRequest",
+        summary: "Requester withdraws an open request (idempotent)",
+        params: ID_PARAMS,
+        response: { 200: REQUEST_ENVELOPE, 403: ERROR, 404: ERROR, 409: ERROR },
+      },
+    },
     async (request, reply) => {
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
@@ -233,6 +281,15 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
 
   app.post<{ Params: { id: string } }>(
     "/api/family/task-requests/:id/complete",
+    {
+      schema: {
+        tags: ["TaskRequests"],
+        operationId: "completeTaskRequest",
+        summary: "Recipient completes a request (idempotent; clears the feed card)",
+        params: ID_PARAMS,
+        response: { 200: REQUEST_ENVELOPE, 403: ERROR, 404: ERROR, 409: ERROR },
+      },
+    },
     async (request, reply) => {
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
@@ -257,7 +314,17 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
   );
 
   /** The viewer's requests: what they were asked for, and what they asked. */
-  app.get("/api/family/task-requests", async (request, reply) => {
+  app.get(
+    "/api/family/task-requests",
+    {
+      schema: {
+        tags: ["TaskRequests"],
+        operationId: "listTaskRequests",
+        summary: "The viewer's task requests — received by default, ?box=sent for asked",
+        response: { 200: LIST_ENVELOPE },
+      },
+    },
+    async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { box } = (request.query ?? {}) as { box?: string };

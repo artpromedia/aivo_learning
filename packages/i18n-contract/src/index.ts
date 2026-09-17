@@ -637,6 +637,9 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "AIVO Learning",
   "A",
   "AAC",
+  // fr homograph: the teacher-weekly "Direct" context badge (direct
+  // instruction, out-of-school) — the French adjective is spelled the same.
+  "Direct",
   "{n} · {text}",
   "Quiz",
   "Effort",
