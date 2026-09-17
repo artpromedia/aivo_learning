@@ -7867,7 +7867,11 @@
         "failed": "The link didn't save. Nothing changed — try again.",
         "linkedTitle": "Syllabus linked",
         "linkedBody": "Aivo is aligning your classwork now. New items match automatically — you'll only hear about the genuinely ambiguous ones.",
-        "backToOverview": "Back to the overview"
+        "backToOverview": "Back to the overview",
+        "courseConnectedTitle": "Course connected, syllabus pending",
+        "courseConnectedBody": "This class's course is connected, but no syllabus is linked yet — Aivo is using the district curriculum default. Link one to set scope.",
+        "courseConnectedAction": "Link a syllabus",
+        "linkedBodyVersioned": "Version {versionId} now guides this class's scope. Aivo is aligning your classwork now — you'll only hear about the genuinely ambiguous ones."
       }
     },
     "weekly": {
@@ -7924,7 +7928,28 @@
         "existingUnknown": "The plan already covering this week",
         "failed": "That didn't save. Nothing changed — try again."
       },
-      "listTitle": "Weekly plans"
+      "listTitle": "Weekly plans",
+      "processing": {
+        "extracting": "Reading the document…",
+        "safeToLeave": "Extraction continues on our side — closing this tab is safe. The plan activates on its own, or asks you for exactly what's missing.",
+        "preparing": "Preparing this plan…"
+      },
+      "corrections": {
+        "title": "This plan needs a couple of specific things",
+        "body": "Everything else was read cleanly. Fix these and the plan activates on its own.",
+        "extractionFailedTitle": "We couldn't read that document",
+        "extractionFailedBody": "The file couldn't be turned into text. Type the objectives below, or withdraw this plan and upload a different file.",
+        "weekQuestion": "Which week does this plan cover?",
+        "timezoneNote": "Timezone: {timezone} — the plan activates Monday 12:00 AM local time.",
+        "objectivesQuestion": "What are this week's objectives?",
+        "objectivesPlaceholder": "One objective per line",
+        "save": "Save — plan activates for its week",
+        "saving": "Saving…",
+        "activatesAlone": "No approval step — saving activates it.",
+        "badDate": "That isn't a real calendar date — check the month and day.",
+        "conflictRetry": "This plan changed in another tab — reload and try again.",
+        "failed": "The correction didn't save. Nothing changed — try again."
+      }
     }
   },
   "therapist": {

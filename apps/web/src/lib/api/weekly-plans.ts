@@ -71,7 +71,9 @@ export interface WeeklyPlan {
   resourceLinks: Array<{ title?: string; url?: string }>;
   state: WeeklyPlanState;
   status: WeeklyPlanStatus;
-  needsCorrection: { missing?: string[] };
+  /** D03: `reason: "extraction_failed"` marks a document the parser could
+   *  not read — the correction form says so instead of a generic ask. */
+  needsCorrection: { missing?: string[]; reason?: string };
   conflictWithId: string | null;
   revision: number;
   updatedAt: string;

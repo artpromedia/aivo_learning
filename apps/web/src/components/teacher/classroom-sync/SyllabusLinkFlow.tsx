@@ -31,6 +31,9 @@ type LinkOutcome =
   | { kind: "idle" }
   | { kind: "saving" }
   | { kind: "linked"; versionId?: string }
+  /** B10: a 200 whose payload says syllabusLinked:false — the course is
+   *  connected but NO syllabus guides scope yet. Never rendered as done. */
+  | { kind: "courseConnectedOnly" }
   | { kind: "parsing"; jobId: string }
   | { kind: "conflict" }
   | { kind: "failed" };
@@ -68,7 +71,17 @@ export function SyllabusLinkFlow() {
   async function linkLmsCourse() {
     setOutcome({ kind: "saving" });
     const result = await postSyllabusLink({ classId, source: "lms_course" });
-    setOutcome(result.status === "success" ? { kind: "linked" } : { kind: "failed" });
+    if (result.status !== "success" || !result.data) {
+      setOutcome({ kind: "failed" });
+      return;
+    }
+    // B10: course-connected is not syllabus-linked. A 200 with
+    // syllabusLinked:false renders the honest pending card, never success.
+    if (result.data.syllabusLinked === false) {
+      setOutcome({ kind: "courseConnectedOnly" });
+      return;
+    }
+    setOutcome({ kind: "linked", versionId: result.data.versionId });
   }
 
   async function handleUpload(file: File) {
@@ -248,10 +261,26 @@ export function SyllabusLinkFlow() {
         />
       )}
 
+      {outcome.kind === "courseConnectedOnly" && (
+        <div role="status" className="rounded-card border border-amber-200 bg-amber-50 p-4">
+          <p className="text-[13px] font-bold text-amber-900">◐ {t("courseConnectedTitle")}</p>
+          <p className="mt-1 text-[12px] leading-5 text-amber-800">{t("courseConnectedBody")}</p>
+          <button
+            type="button"
+            onClick={() => setOutcome({ kind: "idle" })}
+            className="mt-2 min-h-[44px] rounded-input border border-amber-300 bg-card px-4 text-[13px] font-bold text-amber-900"
+          >
+            {t("courseConnectedAction")}
+          </button>
+        </div>
+      )}
+
       {outcome.kind === "linked" && (
         <div role="status" className="rounded-card border border-emerald-200 bg-emerald-50 p-4">
           <p className="text-[13px] font-bold text-emerald-800">✓ {t("linkedTitle")}</p>
-          <p className="mt-1 text-[12px] leading-5 text-emerald-800">{t("linkedBody")}</p>
+          <p className="mt-1 text-[12px] leading-5 text-emerald-800">
+            {outcome.versionId ? t("linkedBodyVersioned", { versionId: outcome.versionId }) : t("linkedBody")}
+          </p>
           <button
             type="button"
             onClick={() => router.push(`/teacher/classroom-sync?classId=${encodeURIComponent(classId)}`)}

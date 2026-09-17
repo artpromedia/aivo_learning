@@ -123,10 +123,12 @@ describe("WeeklyPlanList", () => {
         onChanged={() => {}}
       />,
     );
-    expect(host!.textContent).toContain("only the week is missing");
-    // Exactly one date input — no other fields are re-asked.
+    expect(host!.textContent).toContain("Which week does this plan cover?");
+    // Exactly one date input, and NO objectives field — only the missing
+    // field is re-asked (D03: focused correction, not item approval).
     const dates = host!.querySelectorAll('input[type="date"]');
     expect(dates.length).toBe(1);
+    expect(host!.querySelectorAll("textarea").length).toBe(0);
 
     await act(async () => {
       const input = dates[0] as HTMLInputElement;
@@ -134,10 +136,55 @@ describe("WeeklyPlanList", () => {
       setter.call(input, "2026-09-21");
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    const save = [...host!.querySelectorAll("button")].find((b) => b.textContent?.includes("Save the week"))!;
+    const save = [...host!.querySelectorAll("button")].find((b) => b.textContent?.includes("Save"))!;
     await act(async () => save.click());
     await flush();
     expect(correctWeeklyPlan).toHaveBeenCalledWith("p-2", { weekOf: "2026-09-21" });
+  });
+
+  it("missing objectives after a failed extraction says so and sends exactly {objectives}", async () => {
+    correctWeeklyPlan.mockResolvedValue({ status: "success", data: plan({ state: "READY", status: "active" }) });
+    render(
+      <WeeklyPlanList
+        plans={[plan({
+          id: "p-3",
+          state: "NEEDS_CORRECTION",
+          status: "needs_correction",
+          needsCorrection: { missing: ["objectives"], reason: "extraction_failed" },
+        })]}
+        onChanged={() => {}}
+      />,
+    );
+    // The parser failure is named — never a generic ask (B06).
+    expect(host!.textContent).toContain("We couldn't read that document");
+    // Only the objectives field — the week is not re-asked.
+    expect(host!.querySelectorAll('input[type="date"]').length).toBe(0);
+    const area = host!.querySelector("textarea") as HTMLTextAreaElement;
+    expect(area).toBeTruthy();
+
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")!.set!;
+      setter.call(area, "Compare fractions with unlike denominators");
+      area.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const save = [...host!.querySelectorAll("button")].find((b) => b.textContent?.includes("Save"))!;
+    await act(async () => save.click());
+    await flush();
+    expect(correctWeeklyPlan).toHaveBeenCalledWith("p-3", {
+      objectives: ["Compare fractions with unlike denominators"],
+    });
+  });
+
+  it("a processing plan shows the durable extraction stage, not a correction ask", () => {
+    render(
+      <WeeklyPlanList
+        plans={[plan({ id: "p-4", state: "PROCESSING", status: "processing", documentId: "doc-1" })]}
+        onChanged={() => {}}
+      />,
+    );
+    expect(host!.textContent).toContain("Reading the document");
+    expect(host!.textContent).toContain("closing this tab is safe");
+    expect(host!.querySelectorAll('input[type="date"]').length).toBe(0);
   });
 
   it("a conflict resolves only by an explicit pick", async () => {
