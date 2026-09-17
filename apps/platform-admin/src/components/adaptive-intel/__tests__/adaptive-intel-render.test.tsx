@@ -13,9 +13,12 @@
  *   • Plan/Retention health: the honest cross-plane unavailable state with
  *     runbook copy — no fabricated metric anywhere.
  */
+import type { ComponentProps, ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { NextIntlClientProvider } from "next-intl";
 
+import { loadMessages } from "@/i18n/messages";
 import { CapabilityMatrixClient } from "../CapabilityMatrixClient";
 import { StateGallery } from "../StateGallery";
 import { PlanRetentionHealth } from "../PlanRetentionHealth";
@@ -25,6 +28,20 @@ import {
   LEARNER_STATES,
   WORKFLOW_STATES,
 } from "@/lib/adaptive-intel/state-vocabulary";
+
+// The Capability Matrix reads its product copy from the admin catalogs now
+// (UI-STR-06), so rendering it requires the intl context — the same provider
+// wrapper the shell-i18n suite uses. timeZone pinned so the "Last verified"
+// column formats deterministically under renderToStaticMarkup.
+const messages = (await loadMessages("en")) as ComponentProps<
+  typeof NextIntlClientProvider
+>["messages"];
+const renderIntl = (el: ReactElement) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
+      {el}
+    </NextIntlClientProvider>,
+  );
 
 const rows = () =>
   adaptCapabilityRegistry({
@@ -65,7 +82,7 @@ const rows = () =>
 
 describe("Capability Matrix — defensive states", () => {
   it("registry unreachable renders the designed unavailable state, never a table", () => {
-    const html = renderToStaticMarkup(
+    const html = renderIntl(
       <CapabilityMatrixClient rows={null} readState="unavailable" reasonCode="http_503" />,
     );
     expect(html).toContain("could not be read");
@@ -78,7 +95,7 @@ describe("Capability Matrix — defensive states", () => {
   });
 
   it("verified live renders Live; unverified live claim and unknown state render Not run", () => {
-    const html = renderToStaticMarkup(
+    const html = renderIntl(
       <CapabilityMatrixClient rows={rows()} readState="ok" reasonCode={null} />,
     );
     // Exactly one verified-live badge (the state-filter <option> is not a badge).
@@ -95,7 +112,7 @@ describe("Capability Matrix — defensive states", () => {
   });
 
   it("a truthful empty registry says so — distinct from unavailable", () => {
-    const html = renderToStaticMarkup(
+    const html = renderIntl(
       <CapabilityMatrixClient rows={[]} readState="empty" reasonCode={null} />,
     );
     expect(html).toContain("truthful empty");
