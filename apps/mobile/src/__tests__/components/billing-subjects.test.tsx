@@ -177,7 +177,7 @@ test("at the server's limit, further chips are disabled hints (server stays auth
   expect(screen.getByText("2 / 2 chosen")).toBeTruthy();
 });
 
-test("a server rejection surfaces its own message and never fakes success", async () => {
+test("a server rejection surfaces honestly — localized copy, never fake success", async () => {
   api.setLearnerSubjects.mockImplementation(() =>
     Promise.resolve({
       status: "error",
@@ -188,11 +188,14 @@ test("a server rejection surfaces its own message and never fakes success", asyn
   await waitFor(() => expect(screen.getByText("Science")).toBeTruthy(), WAIT);
   fireEvent.press(screen.getByText("Science"));
   fireEvent.press(screen.getByText("Save subjects"));
-  // The server's message renders verbatim…
+  // The failure renders as the screen's OWN reviewed copy — the SERVICE's
+  // engineer-facing `message` never crosses the display boundary
+  // (audit UI-STR-04).
   await waitFor(
-    () => expect(screen.getByText("Pro includes at most 2 additional subjects")).toBeTruthy(),
+    () => expect(screen.getByText("Your subject selection couldn't be saved. Please try again.")).toBeTruthy(),
     WAIT,
   );
+  expect(screen.queryByText("Pro includes at most 2 additional subjects")).toBeNull();
   // …and no saved confirmation appears anywhere.
   expect(screen.queryByText(/Subjects saved/)).toBeNull();
   // The dirty state persists so the parent can adjust and retry.

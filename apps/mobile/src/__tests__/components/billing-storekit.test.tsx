@@ -123,13 +123,19 @@ describe("iOS Billing — StoreKit purchase rail", () => {
   });
 
   it("a server rejection surfaces honestly and does NOT finish the transaction (no fabricated success)", async () => {
-    mockVerify.mockImplementation(async () => ({ status: "error", error: { message: "Apple signed transaction failed verification" } }) as any);
+    mockVerify.mockImplementation(async () => ({
+      status: "error",
+      error: { code: "APPLE_VERIFY_REJECTED", message: "Apple signed transaction failed verification" },
+    }) as any);
     renderBilling();
     await selectProAndConsent();
     fireEvent.press(screen.getByText(/^Start Pro/));
 
     await waitFor(() => expect(mockVerify).toHaveBeenCalled());
-    await waitFor(() => expect(screen.getByText(/failed verification/i)).toBeTruthy());
+    // The screen's OWN reviewed copy renders — the SERVICE's engineer-facing
+    // `message` never crosses the display boundary (audit UI-STR-04).
+    await waitFor(() => expect(screen.getByText(/couldn.t verify your purchase/i)).toBeTruthy());
+    expect(screen.queryByText(/failed verification/i)).toBeNull();
     expect(mockFinishTransaction).not.toHaveBeenCalled();
     expect(screen.queryByText(/your Pro plan is active/i)).toBeNull();
   });

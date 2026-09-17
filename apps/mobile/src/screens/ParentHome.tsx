@@ -392,28 +392,44 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       });
 
       // Genuine numbers only: a failed dashboard renders the labeled partial
-      // state below, never zero-defaulted chips.
+      // state below, never zero-defaulted chips — and a counter missing off
+      // the wire drops ITS chip rather than feeding `undefined` into an ICU
+      // {count} argument (a render throw in dev, recovery copy in prod).
+      const finiteCount = (n: number | null | undefined): n is number =>
+        typeof n === "number" && Number.isFinite(n);
       const metrics: MetricChipData[] = engagement
         ? [
-            {
-              key: "streak",
-              icon: "🔥",
-              value: tp("today.streakValue", { count: engagement.currentStreakDays }),
-              label: tp("today.streakLabel"),
-              a11yLabel: tp("today.streakAria", { count: engagement.currentStreakDays }),
-            },
-            {
-              key: "lessons",
-              value: String(engagement.lessonsToday),
-              label: tp("today.lessonsLabel"),
-              a11yLabel: tp("today.lessonsAria", { count: engagement.lessonsToday }),
-            },
-            {
-              key: "minutes",
-              value: String(engagement.minutesToday),
-              label: tp("today.minutesLabel"),
-              a11yLabel: tp("today.minutesAria", { count: engagement.minutesToday }),
-            },
+            ...(finiteCount(engagement.currentStreakDays)
+              ? [
+                  {
+                    key: "streak",
+                    icon: "🔥",
+                    value: tp("today.streakValue", { count: engagement.currentStreakDays }),
+                    label: tp("today.streakLabel"),
+                    a11yLabel: tp("today.streakAria", { count: engagement.currentStreakDays }),
+                  },
+                ]
+              : []),
+            ...(finiteCount(engagement.lessonsToday)
+              ? [
+                  {
+                    key: "lessons",
+                    value: String(engagement.lessonsToday),
+                    label: tp("today.lessonsLabel"),
+                    a11yLabel: tp("today.lessonsAria", { count: engagement.lessonsToday }),
+                  },
+                ]
+              : []),
+            ...(finiteCount(engagement.minutesToday)
+              ? [
+                  {
+                    key: "minutes",
+                    value: String(engagement.minutesToday),
+                    label: tp("today.minutesLabel"),
+                    a11yLabel: tp("today.minutesAria", { count: engagement.minutesToday }),
+                  },
+                ]
+              : []),
           ]
         : [];
       const activeRun = runs.find((run) => run.status === "in_progress");

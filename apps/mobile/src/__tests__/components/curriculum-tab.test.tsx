@@ -134,8 +134,10 @@ describe("CurriculumTab (parent curriculum hub)", () => {
     expect(screen.getByText("Aligned to CA-CCSS standards")).toBeTruthy();
     expect(screen.getByText("School pacing is not connected.")).toBeTruthy();
 
-    // The requested subject shows its request status.
-    expect(screen.getAllByText(/SENT/).length).toBeGreaterThan(0);
+    // The requested subject shows its request status as reviewed, localized
+    // copy — never the backend's raw enum token (audit UI-STR-03).
+    expect(screen.getAllByText("Request sent").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/\bSENT\b/)).toBeNull();
   });
 
   it("resend fires the real write; cancel needs the explicit second (confirm) tap", async () => {

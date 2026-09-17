@@ -152,11 +152,19 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   const chosenDef = plans.find((p) => p.id === chosen) ?? null;
   // Consent copy mirrors the web checkbox: catalog price + trial terms straight
   // from the plan catalog (priceLabel / trialDays) — never a re-derived amount.
-  const consentCopy = chosenDef
-    ? chosenDef.trialDays > 0
-      ? t("consentTrial", { price: chosenDef.priceLabel, days: chosenDef.trialDays })
-      : t("consentNoTrial", { price: chosenDef.priceLabel })
-    : t("consentDefault");
+  // A catalog row missing its priceLabel can't honestly state a price, so it
+  // gets the plain consent line rather than feeding undefined into the ICU
+  // {price} argument (a render throw in dev, recovery copy in prod).
+  const consentPrice =
+    chosenDef && typeof chosenDef.priceLabel === "string" && chosenDef.priceLabel.trim().length > 0
+      ? chosenDef.priceLabel
+      : null;
+  const consentCopy =
+    chosenDef && consentPrice
+      ? typeof chosenDef.trialDays === "number" && chosenDef.trialDays > 0
+        ? t("consentTrial", { price: consentPrice, days: chosenDef.trialDays })
+        : t("consentNoTrial", { price: consentPrice })
+      : t("consentDefault");
   const checkoutReady = termsAgreed && !!checkoutLearner;
 
   const startCheckout = async (plan: "pro" | "premium") => {
