@@ -250,6 +250,90 @@ export interface ReviewInput {
     subject?: string | null;
   };
   note?: string;
+  /**
+   * R04: the classroom IDs the caller actually teaches. When present, the
+   * alignment must belong to a course mapped to one of these classes —
+   * role + tenant alone is NOT authority over another class's alignment.
+   * Leave undefined ONLY for callers with tenant-wide review authority
+   * (district/platform admins).
+   */
+  authorizedClassIds?: string[];
+}
+
+/** An `edit` referenced a curriculum version/unit/objective that does not exist in scope. */
+export class AlignmentEditValidationError extends Error {
+  constructor(
+    public readonly field: "curriculumVersionId" | "unitId" | "objectiveIds",
+    message: string,
+  ) {
+    super(message);
+    this.name = "AlignmentEditValidationError";
+  }
+}
+
+/**
+ * R04: an edited alignment must reference a real curriculum version in this
+ * tenant's scope, a unit of THAT version, and objectives of THAT unit —
+ * otherwise an approved-looking row can point learners at another tenant's
+ * (or a withdrawn) curriculum.
+ */
+async function validateEditReferences(
+  db: any,
+  tenantId: string,
+  current: Record<string, any>,
+  edit: NonNullable<ReviewInput["edit"]>,
+): Promise<void> {
+  const versionId = edit.curriculumVersionId ?? current.curriculumVersionId;
+  const unitId = edit.unitId ?? current.unitId;
+  const objectiveIds = edit.objectiveIds ?? [];
+  if (edit.curriculumVersionId) {
+    const [version] = await db
+      .select({ id: curriculumVersions.id, tenantId: curriculumVersions.tenantId })
+      .from(curriculumVersions)
+      .where(eq(curriculumVersions.id, edit.curriculumVersionId))
+      .limit(1);
+    if (!version || (version.tenantId != null && String(version.tenantId) !== String(tenantId))) {
+      throw new AlignmentEditValidationError(
+        "curriculumVersionId",
+        "curriculum version not found in this tenant",
+      );
+    }
+  }
+  if (edit.unitId) {
+    if (!versionId) {
+      throw new AlignmentEditValidationError("unitId", "a unit requires a curriculum version");
+    }
+    const [unit] = await db
+      .select({ id: curriculumVersionUnits.id })
+      .from(curriculumVersionUnits)
+      .where(
+        and(eq(curriculumVersionUnits.id, edit.unitId), eq(curriculumVersionUnits.versionId, versionId)),
+      )
+      .limit(1);
+    if (!unit) {
+      throw new AlignmentEditValidationError("unitId", "unit does not belong to the curriculum version");
+    }
+  }
+  if (edit.objectiveIds && edit.objectiveIds.length > 0) {
+    if (!unitId) {
+      throw new AlignmentEditValidationError("objectiveIds", "objectives require a unit");
+    }
+    const rows = await db
+      .select({ id: curriculumUnitObjectives.id })
+      .from(curriculumUnitObjectives)
+      .where(
+        and(
+          inArray(curriculumUnitObjectives.id, objectiveIds),
+          eq(curriculumUnitObjectives.unitId, unitId),
+        ),
+      );
+    if (rows.length !== objectiveIds.length) {
+      throw new AlignmentEditValidationError(
+        "objectiveIds",
+        "one or more objectives do not belong to the unit",
+      );
+    }
+  }
 }
 
 /** Apply a teacher/district review decision to one alignment. */
@@ -266,6 +350,36 @@ export async function reviewAlignment(
     .where(and(eq(externalContentAlignments.id, alignmentId), eq(externalContentAlignments.tenantId, tenantId)))
     .limit(1);
   if (!current) return null;
+
+  // R04: a class-scoped reviewer may only touch alignments whose course is
+  // mapped to a class they teach. Resolved here, in the SHARED service, so
+  // every route (single, bulk, pin) is covered. Out of scope reads as
+  // not-found — no existence leak.
+  if (input.authorizedClassIds) {
+    const [item] = await db
+      .select({ externalCourseId: externalClassworkItems.externalCourseId })
+      .from(externalClassworkItems)
+      .where(eq(externalClassworkItems.id, current.classworkItemId))
+      .limit(1);
+    if (!item) return null;
+    const [mapping] = await db
+      .select({ aivoClassId: externalCourseMappings.aivoClassId })
+      .from(externalCourseMappings)
+      .where(
+        and(
+          eq(externalCourseMappings.externalCourseId, item.externalCourseId),
+          inArray(externalCourseMappings.mappingStatus, ["CONFIRMED", "AUTO_MATCHED"]),
+        ),
+      )
+      .limit(1);
+    if (!mapping?.aivoClassId || !input.authorizedClassIds.includes(String(mapping.aivoClassId))) {
+      return null;
+    }
+  }
+
+  if (input.action === "edit" && input.edit) {
+    await validateEditReferences(db, tenantId, current, input.edit);
+  }
 
   if (input.action === "pin" || input.action === "unpin") {
     const [updated] = await db

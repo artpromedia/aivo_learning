@@ -10,7 +10,7 @@
  * No stubs: this is the production handler the worker pool runs.
  */
 import { and, eq } from "drizzle-orm";
-import { integrationConnections, integrationSyncLogs } from "@aivo/db";
+import { externalCourses, integrationConnections, integrationSyncLogs } from "@aivo/db";
 import { runSyncInBackground } from "../routes/connectors.js";
 import { isInstructionalJobType, runInstructionalJob } from "../instructional/sync-runner.js";
 import {
@@ -20,6 +20,18 @@ import {
   type SyncJob,
   type SyncQueue,
 } from "./retry.js";
+
+/**
+ * R04: the job's binding (connection, grant generation, targeted course) no
+ * longer holds. Retrying can never succeed — the job is dropped without
+ * re-enqueue, and its sync log (when present) records why.
+ */
+export class JobBindingError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "JobBindingError";
+  }
+}
 
 export interface SyncJobHandlerOptions {
   db: any;
@@ -33,29 +45,101 @@ export function createSyncJobHandler(opts: SyncJobHandlerOptions) {
   const { db, queue, logger } = opts;
   const policy = opts.policy ?? DEFAULT_BACKOFF;
 
+  /** Mark the job's sync log failed with the binding violation, best-effort. */
+  async function recordBindingFailure(job: SyncJob, message: string): Promise<void> {
+    if (!job.syncLogId) return;
+    await db
+      .update(integrationSyncLogs)
+      .set({
+        status: "failed",
+        errors: [message],
+        details: { queueJob: true, attempt: job.attempt, bindingViolation: true },
+        completedAt: new Date(),
+      })
+      .where(eq(integrationSyncLogs.id, job.syncLogId))
+      .catch(() => undefined);
+  }
+
   return async function handle(job: SyncJob): Promise<void> {
     const start = Date.now();
     try {
-      // Resolve connection by (tenantId, connectorId). Prefer "active"; otherwise
-      // fall back to syncing/error so we can still flip a stuck connector forward.
-      const rows = await db
-        .select()
-        .from(integrationConnections)
-        .where(
-          and(
-            eq(integrationConnections.tenantId, job.tenantId),
-            eq(integrationConnections.connectorId, job.connectorId),
-          ),
-        );
-      const connection =
-        rows.find((r: any) => r.status === "active") ??
-        rows.find((r: any) => r.status === "syncing" || r.status === "error") ??
-        rows[0];
+      let connection: any;
+      if (job.connectionId) {
+        // R04: the job is bound to the EXACT connection it was authorized
+        // against. Load by id and re-verify the relationships; a reconnect
+        // (new grant generation) or a re-pointed row refuses the old work.
+        const [bound] = await db
+          .select()
+          .from(integrationConnections)
+          .where(eq(integrationConnections.id, job.connectionId))
+          .limit(1);
+        if (!bound) {
+          throw new JobBindingError(`connection ${job.connectionId} no longer exists`);
+        }
+        if (bound.tenantId !== job.tenantId || bound.connectorId !== job.connectorId) {
+          throw new JobBindingError(
+            `connection ${job.connectionId} tenant/connector no longer matches the job binding`,
+          );
+        }
+        if (bound.status === "disconnected") {
+          throw new JobBindingError(`connection ${job.connectionId} is disconnected`);
+        }
+        if (job.grantGeneration !== undefined) {
+          const currentGeneration = bound.connectedAt
+            ? new Date(bound.connectedAt).toISOString()
+            : null;
+          if (currentGeneration !== job.grantGeneration) {
+            throw new JobBindingError(
+              `connection ${job.connectionId} was re-authorized after this job was enqueued — stale grant generation`,
+            );
+          }
+        }
+        connection = bound;
+      } else {
+        // Legacy jobs without a binding (in flight across a deploy): resolve
+        // by (tenantId, connectorId) but only over live rows, and refuse an
+        // ambiguous match rather than picking an arbitrary historical one.
+        const rows = await db
+          .select()
+          .from(integrationConnections)
+          .where(
+            and(
+              eq(integrationConnections.tenantId, job.tenantId),
+              eq(integrationConnections.connectorId, job.connectorId),
+            ),
+          );
+        const live = rows.filter((r: any) => r.status !== "disconnected");
+        const active = live.filter((r: any) => r.status === "active");
+        connection = active.length === 1 ? active[0] : live.length === 1 ? live[0] : undefined;
+        if (!connection) {
+          if (live.length > 1) {
+            throw new JobBindingError(
+              `ambiguous connection for tenantId=${job.tenantId} connectorId=${job.connectorId} — job carries no connectionId binding`,
+            );
+          }
+          throw new Error(
+            `no integration_connection for tenantId=${job.tenantId} connectorId=${job.connectorId}`,
+          );
+        }
+      }
 
-      if (!connection) {
-        throw new Error(
-          `no integration_connection for tenantId=${job.tenantId} connectorId=${job.connectorId}`,
-        );
+      // R04: a targeted course row must still belong to the job's connection.
+      if (job.externalCourseRowId) {
+        const [course] = await db
+          .select({ id: externalCourses.id })
+          .from(externalCourses)
+          .where(
+            and(
+              eq(externalCourses.id, job.externalCourseRowId),
+              eq(externalCourses.connectionId, connection.id),
+            ),
+          )
+          .limit(1);
+        if (!course) {
+          throw new JobBindingError(
+            `course row ${job.externalCourseRowId} does not belong to connection ${connection.id}`,
+          );
+        }
       }
 
       // Use the sync-log row the API tier opened at enqueue time (so the
@@ -144,6 +228,22 @@ export function createSyncJobHandler(opts: SyncJobHandlerOptions) {
       });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
+      if (err instanceof JobBindingError) {
+        // The binding can never become valid again — dropping is the ONLY
+        // correct outcome. Retrying would keep probing for a connection this
+        // job was never authorized against.
+        await recordBindingFailure(job, message);
+        logger.error({
+          msg: "sync job refused — binding violation",
+          type: job.type,
+          tenantId: job.tenantId,
+          connectorId: job.connectorId,
+          connectionId: job.connectionId ?? null,
+          attempt: job.attempt,
+          error: message,
+        });
+        return;
+      }
       // Exponential-backoff re-enqueue (or dead-letter). BullMQ attempts is pinned
       // to 1 in bullmq-adapter; the retry policy lives here in app code so jitter
       // and dead-lettering are deterministic and unit-testable.

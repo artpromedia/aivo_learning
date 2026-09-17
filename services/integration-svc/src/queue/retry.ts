@@ -26,6 +26,20 @@ export interface SyncJob {
   type: SyncJobType;
   tenantId: string;
   connectorId: string;
+  /**
+   * R04: the EXACT connection this job was authorized against at enqueue.
+   * The worker resolves the connection by this id and verifies tenant +
+   * connector still match; it never picks a historical connection by
+   * (tenantId, connectorId) for a job that carries this binding.
+   */
+  connectionId?: string;
+  /**
+   * R04: the connection's grant generation at enqueue — the ISO value of
+   * integration_connections.connected_at. Reconnect/reauthorize refreshes
+   * connected_at, so a stale job fails its binding check instead of
+   * executing old work against the new grant.
+   */
+  grantGeneration?: string | null;
   /** For sync.row: the entity kind + sourcedId being (re)applied. */
   row?: { kind: string; sourcedId: string };
   /** For instructional.delta/submissions: the external course row targeted. */

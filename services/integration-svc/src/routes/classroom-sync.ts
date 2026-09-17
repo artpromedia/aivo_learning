@@ -43,13 +43,15 @@ import {
   learnerInstructionalQueue,
   learners,
   schoolCalendars,
+  schools,
+  users,
 } from "@aivo/db";
 import { killSwitchEnvVar, readBooleanFromSource, resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { requireFeature, isFeatureEnabled } from "../lib/feature-gate.js";
 import { decryptConnectionCredentials } from "../lib/credentials.js";
 import { getInstructionalConnector } from "../instructional/registry.js";
 import { catalogCapabilities, resolveCapabilities } from "../instructional/capabilities.js";
-import { reviewAlignment, type ReviewAction } from "../instructional/alignment.js";
+import { AlignmentEditValidationError, reviewAlignment, type ReviewAction } from "../instructional/alignment.js";
 import { convergeCourseCurriculum, ConvergenceError } from "../instructional/convergence.js";
 import { rebuildQueuesForCourse } from "../instructional/focus.js";
 import { resolveLearnerAssignments } from "../instructional/ingest.js";
@@ -221,6 +223,23 @@ export function registerClassroomSyncRoutes(
     user: any,
     externalCourseRowId?: string,
   ) {
+    // R04: a targeted course row must belong to THIS connection (and so this
+    // tenant) before any job is accepted — a supplied row id is not authority.
+    if (externalCourseRowId) {
+      const [course] = await db
+        .select({ id: externalCourses.id })
+        .from(externalCourses)
+        .where(
+          and(
+            eq(externalCourses.id, externalCourseRowId),
+            eq(externalCourses.connectionId, connection.id),
+          ),
+        )
+        .limit(1);
+      if (!course) {
+        return reply.code(404).send({ error: "Course not found on this connection" });
+      }
+    }
     const durable = queue !== null && !(queue instanceof InMemorySyncQueue);
     const [syncLog] = await db
       .insert(integrationSyncLogs)
@@ -237,6 +256,13 @@ export function registerClassroomSyncRoutes(
           type,
           tenantId: connection.tenantId,
           connectorId: connection.connectorId,
+          // R04: immutable connection + grant binding. The worker refuses a
+          // job whose connection or grant generation no longer matches, so
+          // reconnect history can never redirect old work to a new grant.
+          connectionId: connection.id,
+          grantGeneration: connection.connectedAt
+            ? new Date(connection.connectedAt).toISOString()
+            : null,
           syncLogId: syncLog.id,
           externalCourseRowId,
           attempt: 1,
@@ -395,11 +421,45 @@ export function registerClassroomSyncRoutes(
         return reply.code(404).send({ error: "Mapping not found" });
       }
       const body = (req.body ?? {}) as { aivoClassId?: string };
+      // R04: a supplied class ID is not authority. The confirmation target
+      // must be a real classroom whose school belongs to the MAPPING's
+      // tenant, and a delegated school admin stays inside their own school.
+      const effectiveClassId = body.aivoClassId ?? (mapping.aivoClassId ? String(mapping.aivoClassId) : null);
+      let targetClassroom: { id: string; schoolId: string } | null = null;
+      if (effectiveClassId) {
+        const [target] = await db
+          .select({ id: classrooms.id, schoolId: classrooms.schoolId, tenantId: schools.tenantId })
+          .from(classrooms)
+          .innerJoin(schools, eq(classrooms.schoolId, schools.id))
+          .where(eq(classrooms.id, effectiveClassId))
+          .limit(1);
+        if (!target || String(target.tenantId) !== String(mapping.tenantId)) {
+          return reply.code(400).send({ error: "aivoClassId is not a class in this mapping's tenant" });
+        }
+        targetClassroom = { id: String(target.id), schoolId: String(target.schoolId) };
+        if (
+          user.role === "SCHOOL_ADMIN" &&
+          user.schoolId &&
+          String(target.schoolId) !== String(user.schoolId)
+        ) {
+          return reply.code(403).send({ error: "class is outside your delegated school scope" });
+        }
+      }
+      if (
+        user.role === "SCHOOL_ADMIN" &&
+        user.schoolId &&
+        mapping.schoolId &&
+        String(mapping.schoolId) !== String(user.schoolId)
+      ) {
+        return reply.code(404).send({ error: "Mapping not found" });
+      }
       const [updated] = await db
         .update(externalCourseMappings)
         .set({
           mappingStatus: "CONFIRMED",
           ...(body.aivoClassId ? { aivoClassId: body.aivoClassId } : {}),
+          // Keep the course→school binding consistent with the validated class.
+          ...(body.aivoClassId && targetClassroom ? { schoolId: targetClassroom.schoolId } : {}),
           mappedBy: user.sub || user.userId,
           mappedAt: now,
           statusEvents: sql`${externalCourseMappings.statusEvents} || ${JSON.stringify([
@@ -445,6 +505,15 @@ export function registerClassroomSyncRoutes(
         .where(eq(externalCourseMappings.id, req.params.mappingId))
         .limit(1);
       if (!mapping || (!isPlatform(user) && mapping.tenantId !== tenantOf(user))) {
+        return reply.code(404).send({ error: "Mapping not found" });
+      }
+      // R04: delegated school admins act only inside their own school.
+      if (
+        user.role === "SCHOOL_ADMIN" &&
+        user.schoolId &&
+        mapping.schoolId &&
+        String(mapping.schoolId) !== String(user.schoolId)
+      ) {
         return reply.code(404).send({ error: "Mapping not found" });
       }
       const [updated] = await db
@@ -1344,12 +1413,25 @@ export function registerClassroomSyncRoutes(
       if (!body.action || !actions.includes(body.action)) {
         return reply.code(400).send({ error: `action must be one of ${actions.join(", ")}` });
       }
-      const updated = await reviewAlignment(db, tenantOf(user), req.params.alignmentId, {
-        action: body.action,
-        reviewerId: String(user.sub ?? user.userId ?? ""),
-        edit: body.edit,
-        note: body.note,
-      });
+      // R04: a teacher's review authority is their OWN classes, not the
+      // whole tenant — supplying another class's alignment ID must fail.
+      const authorizedClassIds =
+        user.role === "TEACHER" ? [...(await teacherClassrooms(user)).keys()] : undefined;
+      let updated;
+      try {
+        updated = await reviewAlignment(db, tenantOf(user), req.params.alignmentId, {
+          action: body.action,
+          reviewerId: String(user.sub ?? user.userId ?? ""),
+          edit: body.edit,
+          note: body.note,
+          authorizedClassIds,
+        });
+      } catch (err) {
+        if (err instanceof AlignmentEditValidationError) {
+          return reply.code(400).send({ error: err.message, field: err.field });
+        }
+        throw err;
+      }
       if (!updated) return reply.code(404).send({ error: "Alignment not found" });
       // Review changes what learners see: rebuild the touched course's queues.
       const [item] = await db
@@ -1386,12 +1468,16 @@ export function registerClassroomSyncRoutes(
       const succeeded: string[] = [];
       const failed: Array<{ id: string; reason: string }> = [];
       const touchedCourses = new Map<string, string>();
+      // R04: same class-scoped authority as the single-review route.
+      const authorizedClassIds =
+        user.role === "TEACHER" ? [...(await teacherClassrooms(user)).keys()] : undefined;
       for (const id of body.alignmentIds) {
         try {
           const updated = await reviewAlignment(db, tenantOf(user), id, {
             action: body.action,
             reviewerId: String(user.sub ?? user.userId ?? ""),
             note: body.note,
+            authorizedClassIds,
           });
           if (!updated) {
             failed.push({ id, reason: "not_found" });
@@ -1879,6 +1965,18 @@ export function registerClassroomSyncRoutes(
           .limit(1);
         if (!learner || String(learner.tenantId) !== String(mapping.connection.tenantId)) {
           return reply.code(404).send({ error: "Learner not found in this tenant" });
+        }
+      } else {
+        // R04: teacher links previously wrote the supplied id unchecked. The
+        // target must be a real user in the connection's own tenant — a
+        // foreign or invented id must never become a provider identity link.
+        const [target] = await db
+          .select({ id: users.id, tenantId: users.tenantId })
+          .from(users)
+          .where(eq(users.id, body.aivoId))
+          .limit(1);
+        if (!target || String(target.tenantId) !== String(mapping.connection.tenantId)) {
+          return reply.code(404).send({ error: "User not found in this tenant" });
         }
       }
       const [updated] = await db
