@@ -96,6 +96,10 @@ export function planQueueEntry(input: {
   const now = input.now ?? new Date();
   const focusInfluence = input.focusInfluenceEnabled ?? isFeatureEnabled("classroomSyncFocus");
   if (item.deletedAt || item.sourceState !== "PUBLISHED") return null;
+  // B05: an item the provider has not made available yet is not queueable —
+  // the audit probe enqueued a future-availableAt item as ACTIVE work. The
+  // next rebuild (delta/notification/reconciliation) admits it on time.
+  if (item.availableAt && item.availableAt.getTime() > now.getTime()) return null;
   if (!alignment) return null;
   const machineState = alignment.machineState ?? machineStateFromLegacyReview(alignment.reviewStatus);
   if (machineState !== "ALIGNED" && machineState !== "UNRESOLVED") {

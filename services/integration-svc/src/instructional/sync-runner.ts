@@ -241,6 +241,9 @@ export async function runInstructionalJob(
     tenantId: connection.tenantId,
     connectorId: connection.connectorId,
     config: connection.config ?? {},
+    // B05: alignment rows persist the authorization generation from this
+    // timestamp — dropping it stored null for every normal sync.
+    connectedAt: connection.connectedAt ?? null,
   };
   const ctx = await buildCtx(db, connection, opts.fetchImpl);
   const mode = resolveSyncMode(ctx.config);

@@ -170,6 +170,26 @@ function suggestion(confidence: number): MatchSuggestion {
   return { classroomId: `c-${confidence}`, confidence, evidence: [] };
 }
 
+describe("chooseAssignmentForClassSubject (B05)", () => {
+  const math = { subject: "math" };
+  const reading = { subject: "reading" };
+
+  it("a known class subject aligns ONLY against that subject's assignment", async () => {
+    const { chooseAssignmentForClassSubject } = await import("../instructional/alignment.js");
+    expect(chooseAssignmentForClassSubject([reading, math], "math")).toBe(math);
+    // The audited defect: no subject match fell back to assignments[0]
+    // (an unrelated subject). Unresolved must win instead.
+    expect(chooseAssignmentForClassSubject([reading], "math")).toBeUndefined();
+  });
+
+  it("without a class subject, only a single assignment is unambiguous", async () => {
+    const { chooseAssignmentForClassSubject } = await import("../instructional/alignment.js");
+    expect(chooseAssignmentForClassSubject([math], undefined)).toBe(math);
+    expect(chooseAssignmentForClassSubject([reading, math], undefined)).toBeUndefined();
+    expect(chooseAssignmentForClassSubject([], undefined)).toBeUndefined();
+  });
+});
+
 describe("suggestionStatus", () => {
   it("empty candidate list → PENDING", () => {
     expect(suggestionStatus([])).toBe("PENDING");

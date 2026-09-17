@@ -73,6 +73,14 @@ describe("planQueueEntry — exclusion rules (null = never reaches the learner)"
     expect(plan({ deletedAt: new Date("2026-08-01T00:00:00Z") }, alignment())).toBeNull();
   });
 
+  it("B05 probe: an item before its availableAt never enters the queue", () => {
+    const future = new Date(NOW.getTime() + 24 * 3600_000);
+    expect(plan({ availableAt: future }, alignment())).toBeNull();
+    // At/after availability it plans normally.
+    const past = new Date(NOW.getTime() - 3600_000);
+    expect(plan({ availableAt: past }, alignment())).not.toBeNull();
+  });
+
   it("items with no alignment row are excluded", () => {
     expect(plan({}, null)).toBeNull();
   });

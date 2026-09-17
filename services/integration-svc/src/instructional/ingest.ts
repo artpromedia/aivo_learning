@@ -42,6 +42,9 @@ export interface ConnectionRow {
   tenantId: string;
   connectorId: string;
   config?: Record<string, unknown> | null;
+  /** B05: the grant generation source — alignment rows persist it, so the
+   *  normal sync path must carry it (it used to be dropped here). */
+  connectedAt?: Date | string | null;
 }
 
 export interface IngestCounts {

@@ -91,6 +91,23 @@ export function scoreUnitMatch(
 }
 
 /**
+ * B05 (pure): pick the effective syllabus assignment for a classroom.
+ * A known classroom subject aligns ONLY against that subject's assignment;
+ * without a classroom subject a single active assignment is unambiguous,
+ * while several candidates are not — unresolved beats aligning classwork
+ * to an unrelated subject's first assignment.
+ */
+export function chooseAssignmentForClassSubject<T extends { subject: unknown }>(
+  assignments: T[],
+  classSubject: string | undefined,
+): T | undefined {
+  if (classSubject) {
+    return assignments.find((a) => String(a.subject).toLowerCase() === classSubject);
+  }
+  return assignments.length === 1 ? assignments[0] : undefined;
+}
+
+/**
  * Build a deterministic alignment suggestion for one imported item, using
  * the CONFIRMED course mapping's classroom to find the active published
  * curriculum. Returns null when no curriculum is resolvable — the item is
@@ -143,8 +160,12 @@ export async function suggestAlignment(db: any, itemRowId: string): Promise<Alig
         sql`(${curriculumAssignments.effectiveTo} IS NULL OR ${curriculumAssignments.effectiveTo} >= ${today})`,
       ),
     );
-  const assignment =
-    assignments.find((a: any) => !subject || String(a.subject).toLowerCase() === subject) ?? assignments[0];
+  // B05: never fall back to an unrelated subject's syllabus.
+  const assignment = chooseAssignmentForClassSubject<{
+    versionId: string;
+    subject: string;
+    scopeType: string;
+  }>(assignments, subject);
   if (!assignment) return null;
 
   const units = await db

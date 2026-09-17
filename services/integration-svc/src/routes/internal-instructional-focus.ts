@@ -87,6 +87,15 @@ export function registerInternalInstructionalFocusRoutes(app: FastifyInstance, d
               "EXTERNAL_MATERIAL",
             ]),
             inArray(learnerInstructionalQueue.state, ["ACTIVE", "SELECTED"]),
+            // B05: a stale ACTIVE queue row is not authority — eligibility is
+            // decided against the item's and alignment's CURRENT state at
+            // every read. A withdrawn/unpublished item, a not-yet-available
+            // item, or an alignment that moved to EXCLUDED/UNAVAILABLE/
+            // SUPERSEDED never shapes a session, whatever the queue row says.
+            sql`${externalClassworkItems.deletedAt} IS NULL`,
+            sql`${externalClassworkItems.sourceState} = 'PUBLISHED'`,
+            sql`(${externalClassworkItems.availableAt} IS NULL OR ${externalClassworkItems.availableAt} <= now())`,
+            sql`(${externalContentAlignments.machineState} IS NULL OR ${externalContentAlignments.machineState} IN ('ALIGNED','UNRESOLVED'))`,
             subject
               ? sql`lower(coalesce(${externalContentAlignments.subject}, '')) = ${subject}`
               : sql`true`,
