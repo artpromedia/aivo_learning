@@ -32,6 +32,11 @@ const SERVICE_ENV: Record<string, string> = {
   // incident / maintenance store — the single status source the public page
   // renders. Mutations are PLATFORM_ADMIN-gated by the service itself.
   status: "STATUS_PAGE_SVC_URL",
+  // LMS provider registry (CC-01/D01): integration-svc's PLATFORM_ADMIN
+  // /api/platform/providers lifecycle — versioned definitions, durable test
+  // receipts, publish impact. No tenant learner/course content crosses this
+  // boundary; the service itself enforces the platform role.
+  integration: "INTEGRATION_SVC_URL",
 };
 
 export function isAllowedService(svc: string): boolean {
