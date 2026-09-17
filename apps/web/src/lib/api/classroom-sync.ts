@@ -441,7 +441,7 @@ export const reviewItemAlignment = (
   alignmentId: string,
   input: {
     action: AlignmentReviewAction;
-    edit?: { unitId?: string; objectiveIds?: string[]; subject?: string };
+    edit?: { curriculumVersionId?: string; unitId?: string; objectiveIds?: string[]; subject?: string };
     note?: string;
   },
 ) =>

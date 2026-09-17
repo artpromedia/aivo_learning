@@ -7397,6 +7397,123 @@
       "masteryObservations": "{count} Beobachtungen",
       "masteryStale": "letzte Erhebung vor {days} Tagen",
       "goalProgressUnrecorded": "kein Fortschritt erfasst"
+    },
+    "classSync": {
+      "title": "Lehrplan-Sync",
+      "disabledTitle": "Klassen-Sync ist nicht aktiviert",
+      "disabledBody": "Ihre Schule hat den Klassen-Sync noch nicht aktiviert. Der direkte Lehrplan-Upload funktioniert weiterhin über den Verknüpfen-Bildschirm.",
+      "noClassesTitle": "Noch keine Klassen",
+      "noClassesBody": "Sobald Ihnen eine Klasse zugewiesen ist, können Sie einen Lehrplan verknüpfen und Aivo hält die Aufgaben automatisch abgeglichen.",
+      "classPicker": "Klasse wählen",
+      "noApprovalsBody": "Sobald ein Lehrplan verknüpft ist, gleicht Aivo die Aufgaben automatisch ab. Sie greifen nur ein, wenn etwas wirklich mehrdeutig ist.",
+      "header": {
+        "noSyllabusYet": "Noch kein Lehrplan verknüpft",
+        "changeSyllabus": "Lehrplan ändern",
+        "addSyllabus": "Lehrplan hinzufügen",
+        "adjustPacing": "Tempo anpassen",
+        "fresh": "Synchron",
+        "stale": "Letzter Stand",
+        "never": "Noch nicht synchronisiert",
+        "noProvider": "Direkter Upload"
+      },
+      "focus": {
+        "title": "Diese Woche arbeitet die Klasse an",
+        "objective": "Lernziel",
+        "scheduled": "Für diese Woche geplant (Woche {week})",
+        "notEvidenced": "Im Unterricht behandelt: noch nicht belegt",
+        "explain": "Aivo übt dieses Lernziel mit jedem Kind auf seinem eigenen Stand — ein geplantes Thema zwingt nicht alle auf dieselbe Schwierigkeit.",
+        "empty": "Für heute ist keine Woche geplant — der Lehrplan hat für diesen Zeitraum keine Datumsangaben."
+      },
+      "changes": {
+        "summary": "{matched} automatisch zugeordnet · {needsLook} zur Durchsicht.",
+        "futureReflects": "Künftiges Üben berücksichtigt die Änderungen bereits.",
+        "dismiss": "Ausblenden"
+      },
+      "upcoming": {
+        "title": "Anstehende Aufgaben",
+        "syncedAutomatically": "Automatisch synchronisiert",
+        "empty": "Keine anstehenden Aufgaben aus dem verbundenen Kurs.",
+        "due": "Fällig am {date}",
+        "takeALook": "Ansehen",
+        "match": {
+          "matched": "Zugeordnet",
+          "auto": "Automatisch zugeordnet",
+          "needs_look": "Zur Durchsicht"
+        }
+      },
+      "health": {
+        "title": "Sync-Status",
+        "lastSync": "Letzte erfolgreiche Synchronisierung",
+        "linked": "Verknüpfte Aufgaben",
+        "needsLook": "Zur Durchsicht"
+      },
+      "corrections": {
+        "title": "Zur Durchsicht",
+        "lead": "Nur wirklich mehrdeutige Elemente landen hier. Alles andere bleibt von selbst synchron.",
+        "empty": "Im Moment gibt es nichts durchzusehen.",
+        "noneBlockers": "Nichts hiervon blockiert das Lernen — die Kinder üben währenddessen ihr letztes gültiges Lernziel weiter.",
+        "noQueue": "Es gibt keine Freigabe-Warteschlange. Zugeordnete Aufgaben warten nie auf Sie — Korrekturen gibt es nur für die seltenen Fälle, die Aivo wirklich nicht einordnen kann.",
+        "ambiguousTitle": "Aivo konnte dieses Element nicht einordnen",
+        "pickUnit": "Diese Aufgabe könnte zu mehreren Einheiten gehören. Wählen Sie eine — Aivo übernimmt ab da.",
+        "matchedNote": "Zugeordnet. Künftiges Üben für dieses Element zielt jetzt auf die gewählte Einheit.",
+        "failed": "Das wurde nicht gespeichert. Nichts hat sich geändert — bitte erneut versuchen."
+      },
+      "preview": {
+        "title": "Was ein Kind bekommt",
+        "sameResolver": "Diese Vorschau nutzt dasselbe aufgelöste Lernziel wie die echte Lektion — kein Mockup.",
+        "pickLearner": "Kind wählen",
+        "unavailable": "Die Vorschau ist gerade nicht verfügbar — das Üben selbst ist nicht betroffen.",
+        "degraded": "Der Lektions-Resolver war nicht erreichbar. Das ist derselbe ehrliche Zustand, den eine echte Lektion melden würde — für die Vorschau wird nichts erfunden.",
+        "objective": "Lernziel",
+        "objectiveById": "Ein Lehrplan-Lernziel (Bezeichnung lädt)",
+        "source": "Gewählt aus",
+        "gradeTarget": "Zielklasse",
+        "plannerSource": {
+          "resolver": "dem verknüpften Lehrplan-Tempo",
+          "external_alignment": "aktuellen synchronisierten Aufgaben",
+          "none": "keinem auflösbaren Ziel"
+        }
+      },
+      "parse": {
+        "stage": {
+          "extracting": "Lehrplan wird gelesen…",
+          "ready": "Fertig — Entwurf prüfen",
+          "failed": "Datei konnte nicht gelesen werden"
+        },
+        "failedBody": "Die Datei konnte nicht ausgewertet werden. Es wurde nichts verknüpft — versuchen Sie eine andere Datei oder einen klareren Scan.",
+        "statusUnavailable": "Der Status konnte gerade nicht aktualisiert werden — er läuft auf dem Server weiter.",
+        "keepsRunning": "Das läuft weiter, auch wenn Sie die Seite verlassen — der Status wird gespeichert, nicht nur angezeigt."
+      },
+      "link": {
+        "title": "Lehrplan hinzufügen",
+        "lead": "Verknüpfen Sie den Lehrplan mit Ihrer Klasse — Aivo folgt ihm ab dann und passt sich jedem Kind an.",
+        "pickClass": "1 · Klasse wählen",
+        "pickSource": "2 · Lehrplan hinzufügen",
+        "noClasses": "Ihnen sind noch keine Klassen zugewiesen.",
+        "upload": {
+          "title": "Datei hochladen",
+          "hint": "PDF, DOCX oder Bild · bis 20 MB",
+          "choose": "Datei wählen & verknüpfen",
+          "uploading": "Wird hochgeladen…",
+          "tooLarge": "Die Datei ist größer als 20 MB. Versuchen Sie einen kleineren Export.",
+          "failed": "Der Upload hat nicht geklappt. Es wurde nichts verknüpft — bitte erneut versuchen."
+        },
+        "published": {
+          "title": "Veröffentlichten Lehrplan verwenden",
+          "hint": "Aus der Lehrplan-Bibliothek Ihrer Schule",
+          "empty": "Noch keine veröffentlichten Lehrpläne."
+        },
+        "lms": {
+          "title": "Verbundenen Kurs verknüpfen",
+          "hint": "Nutzt den Kurs, der dieser Klasse bereits zugeordnet ist",
+          "action": "Kurs verknüpfen"
+        },
+        "authorityConflict": "Dieser Klasse ist bereits ein Lehrplan auf Bezirksebene zugewiesen — Ihre Verknüpfung hat ihn nicht ersetzt. Nichts hat sich geändert.",
+        "failed": "Die Verknüpfung wurde nicht gespeichert. Nichts hat sich geändert — bitte erneut versuchen.",
+        "linkedTitle": "Lehrplan verknüpft",
+        "linkedBody": "Aivo gleicht Ihre Aufgaben jetzt ab. Neue Elemente werden automatisch zugeordnet — Sie hören nur von den wirklich mehrdeutigen.",
+        "backToOverview": "Zurück zur Übersicht"
+      }
     }
   },
   "marketing": {

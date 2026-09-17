@@ -7397,6 +7397,123 @@
       "masteryObservations": "{count} observaciones",
       "masteryStale": "última medición hace {days} días",
       "goalProgressUnrecorded": "sin progreso registrado"
+    },
+    "classSync": {
+      "title": "Sincronización del plan de estudios",
+      "disabledTitle": "La sincronización de clases no está activada",
+      "disabledBody": "Tu escuela aún no ha activado la sincronización de clases. La carga directa del programa sigue funcionando desde la pantalla de vinculación.",
+      "noClassesTitle": "Aún no hay clases",
+      "noClassesBody": "Cuando tengas una clase asignada, podrás vincular un programa y Aivo mantendrá las tareas alineadas automáticamente.",
+      "classPicker": "Elige una clase",
+      "noApprovalsBody": "Una vez vinculado un programa, Aivo mantiene las tareas alineadas automáticamente. Solo intervienes si algo es realmente ambiguo.",
+      "header": {
+        "noSyllabusYet": "Aún no hay programa vinculado",
+        "changeSyllabus": "Cambiar programa",
+        "addSyllabus": "Añadir un programa",
+        "adjustPacing": "Ajustar ritmo",
+        "fresh": "Sincronizado",
+        "stale": "Último estado",
+        "never": "Sin sincronizar aún",
+        "noProvider": "Carga directa"
+      },
+      "focus": {
+        "title": "Esta semana la clase trabaja en",
+        "objective": "Objetivo",
+        "scheduled": "Programado esta semana (semana {week})",
+        "notEvidenced": "Visto en clase: aún sin evidencia",
+        "explain": "Aivo practica este objetivo con cada estudiante a su propio nivel — programar un tema no obliga a todos a la misma dificultad.",
+        "empty": "No hay ninguna semana programada para hoy — el programa no tiene fechas de ritmo para este período."
+      },
+      "changes": {
+        "summary": "{matched} emparejados automáticamente · {needsLook} por revisar.",
+        "futureReflects": "La práctica futura ya refleja los cambios.",
+        "dismiss": "Descartar"
+      },
+      "upcoming": {
+        "title": "Próximas tareas",
+        "syncedAutomatically": "Sincronizado automáticamente",
+        "empty": "No hay tareas próximas del curso conectado.",
+        "due": "Entrega {date}",
+        "takeALook": "Ver",
+        "match": {
+          "matched": "Emparejado",
+          "auto": "Emparejado automáticamente",
+          "needs_look": "Por revisar"
+        }
+      },
+      "health": {
+        "title": "Estado de sincronización",
+        "lastSync": "Última sincronización correcta",
+        "linked": "Tareas vinculadas",
+        "needsLook": "Por revisar"
+      },
+      "corrections": {
+        "title": "Por revisar",
+        "lead": "Aquí solo llegan elementos realmente ambiguos. Todo lo demás se mantiene sincronizado solo.",
+        "empty": "No hay nada por revisar ahora mismo.",
+        "noneBlockers": "Nada de esto bloquea el aprendizaje — mientras tanto, los estudiantes siguen practicando su último objetivo válido.",
+        "noQueue": "No hay cola de aprobación. Las tareas emparejadas nunca te esperan — las correcciones existen solo para el raro elemento que Aivo de verdad no puede ubicar.",
+        "ambiguousTitle": "Aivo no pudo ubicar este elemento",
+        "pickUnit": "Esta tarea podría pertenecer a más de una unidad. Elige una y Aivo se encarga desde ahí.",
+        "matchedNote": "Emparejado. La práctica futura de este elemento ahora apunta a la unidad que elegiste.",
+        "failed": "No se guardó. Nada cambió — inténtalo de nuevo."
+      },
+      "preview": {
+        "title": "Lo que recibirá un estudiante",
+        "sameResolver": "Esta vista previa usa el mismo objetivo resuelto que la lección real — no es una maqueta.",
+        "pickLearner": "Elige un estudiante",
+        "unavailable": "La vista previa no está disponible ahora — la práctica en sí no se ve afectada.",
+        "degraded": "No se pudo contactar el resolutor de lecciones. Es el mismo estado honesto que reportaría una lección real — nada se inventa para la vista previa.",
+        "objective": "Objetivo",
+        "objectiveById": "Un objetivo del programa (cargando etiqueta)",
+        "source": "Elegido de",
+        "gradeTarget": "Grado objetivo",
+        "plannerSource": {
+          "resolver": "el ritmo del programa vinculado",
+          "external_alignment": "las tareas sincronizadas actuales",
+          "none": "ningún objetivo resoluble"
+        }
+      },
+      "parse": {
+        "stage": {
+          "extracting": "Leyendo el programa…",
+          "ready": "Listo — revisa el borrador",
+          "failed": "No se pudo leer este archivo"
+        },
+        "failedBody": "El archivo no se pudo procesar. No se vinculó nada — prueba otro archivo o un escaneo más claro.",
+        "statusUnavailable": "El estado no se pudo actualizar ahora — sigue ejecutándose en el servidor.",
+        "keepsRunning": "Esto sigue en marcha aunque salgas de la página — el estado se guarda, no solo se muestra."
+      },
+      "link": {
+        "title": "Añadir un programa",
+        "lead": "Vincula el programa a tu clase — Aivo lo sigue desde ahí y se adapta a cada estudiante.",
+        "pickClass": "1 · Elige la clase",
+        "pickSource": "2 · Añade el programa",
+        "noClasses": "Aún no tienes clases asignadas.",
+        "upload": {
+          "title": "Subir un archivo",
+          "hint": "PDF, DOCX o imagen · hasta 20 MB",
+          "choose": "Elegir archivo y vincular",
+          "uploading": "Subiendo…",
+          "tooLarge": "Ese archivo supera los 20 MB. Prueba una exportación más pequeña.",
+          "failed": "La subida no se completó. No se vinculó nada — inténtalo de nuevo."
+        },
+        "published": {
+          "title": "Usar un programa publicado",
+          "hint": "De la biblioteca curricular de tu escuela",
+          "empty": "Aún no hay programas publicados."
+        },
+        "lms": {
+          "title": "Vincular el curso conectado",
+          "hint": "Usa el curso ya asignado a esta clase",
+          "action": "Vincular curso"
+        },
+        "authorityConflict": "Esta clase ya tiene asignado un programa a nivel de distrito, así que tu vínculo no lo reemplazó. Nada cambió.",
+        "failed": "El vínculo no se guardó. Nada cambió — inténtalo de nuevo.",
+        "linkedTitle": "Programa vinculado",
+        "linkedBody": "Aivo está alineando tus tareas ahora. Los elementos nuevos se emparejan automáticamente — solo sabrás de los realmente ambiguos.",
+        "backToOverview": "Volver al resumen"
+      }
     }
   },
   "marketing": {

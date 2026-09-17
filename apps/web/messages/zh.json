@@ -7397,6 +7397,123 @@
       "masteryObservations": "{count} 次观察",
       "masteryStale": "最近一次测量为 {days} 天前",
       "goalProgressUnrecorded": "未记录进展"
+    },
+    "classSync": {
+      "title": "课程大纲同步",
+      "disabledTitle": "班级同步未启用",
+      "disabledBody": "您的学校尚未开启班级同步。仍可在链接页面直接上传大纲。",
+      "noClassesTitle": "还没有班级",
+      "noClassesBody": "分配班级后，您就可以链接大纲，Aivo 会自动保持课业对齐。",
+      "classPicker": "选择班级",
+      "noApprovalsBody": "链接大纲后，Aivo 会自动保持课业对齐。只有确实存在歧义时才需要您介入。",
+      "header": {
+        "noSyllabusYet": "尚未链接大纲",
+        "changeSyllabus": "更换大纲",
+        "addSyllabus": "添加大纲",
+        "adjustPacing": "调整进度",
+        "fresh": "已同步",
+        "stale": "上次已知状态",
+        "never": "尚未同步",
+        "noProvider": "直接上传"
+      },
+      "focus": {
+        "title": "本周班级学习内容",
+        "objective": "目标",
+        "scheduled": "本周计划（第 {week} 周）",
+        "notEvidenced": "课堂讲授：尚无凭据",
+        "explain": "Aivo 会按每个学习者自己的水平练习这个目标 — 安排某个主题并不会强迫所有孩子学同样的难度。",
+        "empty": "今天没有对应的计划周 — 大纲在此期间没有进度日期。"
+      },
+      "changes": {
+        "summary": "{matched} 项已自动匹配 · {needsLook} 项待查看。",
+        "futureReflects": "之后的练习已经反映了这些变化。",
+        "dismiss": "关闭"
+      },
+      "upcoming": {
+        "title": "即将到来的课业",
+        "syncedAutomatically": "自动同步",
+        "empty": "所连课程暂无即将到来的课业。",
+        "due": "截止 {date}",
+        "takeALook": "查看",
+        "match": {
+          "matched": "已匹配",
+          "auto": "已自动匹配",
+          "needs_look": "待查看"
+        }
+      },
+      "health": {
+        "title": "同步状况",
+        "lastSync": "上次成功同步",
+        "linked": "已链接课业",
+        "needsLook": "待查看"
+      },
+      "corrections": {
+        "title": "待查看",
+        "lead": "只有确实存在歧义的条目才会出现在这里。其余的会自行保持同步。",
+        "empty": "目前没有需要查看的内容。",
+        "noneBlockers": "这里的内容不会阻碍学习 — 与此同时，学习者会继续练习最近的有效目标。",
+        "noQueue": "没有审批队列。已匹配的课业从不等待您 — 更正只针对 Aivo 确实无法归位的少数条目。",
+        "ambiguousTitle": "Aivo 无法归位此条目",
+        "pickUnit": "这项作业可能属于多个单元。选择一个，之后由 Aivo 接手。",
+        "matchedNote": "已匹配。此条目之后的练习将指向您选择的单元。",
+        "failed": "未能保存。没有任何更改 — 请重试。"
+      },
+      "preview": {
+        "title": "学习者将获得的内容",
+        "sameResolver": "此预览使用与真实课程相同的已解析目标 — 不是示意图。",
+        "pickLearner": "选择学习者",
+        "unavailable": "预览暂不可用 — 练习本身不受影响。",
+        "degraded": "无法连接课程解析器。这与真实课程会报告的诚实状态相同 — 预览不会编造任何内容。",
+        "objective": "目标",
+        "objectiveById": "大纲目标（标签加载中）",
+        "source": "选取自",
+        "gradeTarget": "目标年级",
+        "plannerSource": {
+          "resolver": "已链接大纲的进度",
+          "external_alignment": "当前同步的课业",
+          "none": "无可解析目标"
+        }
+      },
+      "parse": {
+        "stage": {
+          "extracting": "正在读取大纲…",
+          "ready": "完成 — 请审阅草稿",
+          "failed": "无法读取此文件"
+        },
+        "failedBody": "文件无法解析。未链接任何内容 — 请尝试其他文件或更清晰的扫描件。",
+        "statusUnavailable": "暂时无法刷新状态 — 服务器上仍在继续处理。",
+        "keepsRunning": "即使离开此页面，处理仍会继续 — 状态会被保存，而不只是显示。"
+      },
+      "link": {
+        "title": "添加大纲",
+        "lead": "将大纲链接到您的班级 — 之后 Aivo 会跟随它并适配每个孩子。",
+        "pickClass": "1 · 选择班级",
+        "pickSource": "2 · 添加大纲",
+        "noClasses": "尚未给您分配班级。",
+        "upload": {
+          "title": "上传文件",
+          "hint": "PDF、DOCX 或图片 · 最大 20 MB",
+          "choose": "选择文件并链接",
+          "uploading": "上传中…",
+          "tooLarge": "文件超过 20 MB。请尝试较小的导出文件。",
+          "failed": "上传未完成。未链接任何内容 — 请重试。"
+        },
+        "published": {
+          "title": "使用已发布的大纲",
+          "hint": "来自学校的课程库",
+          "empty": "还没有已发布的大纲。"
+        },
+        "lms": {
+          "title": "链接已连接的课程",
+          "hint": "使用已映射到此班级的课程",
+          "action": "链接课程"
+        },
+        "authorityConflict": "此班级已分配了学区级大纲，您的链接没有替换它。没有任何更改。",
+        "failed": "链接未保存。没有任何更改 — 请重试。",
+        "linkedTitle": "大纲已链接",
+        "linkedBody": "Aivo 正在对齐您的课业。新条目会自动匹配 — 只有确实存在歧义时才会通知您。",
+        "backToOverview": "返回概览"
+      }
     }
   },
   "marketing": {

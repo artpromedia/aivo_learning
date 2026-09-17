@@ -7397,6 +7397,123 @@
       "masteryObservations": "{count} observações",
       "masteryStale": "última medição há {days} dias",
       "goalProgressUnrecorded": "sem progresso registrado"
+    },
+    "classSync": {
+      "title": "Sincronização do plano de ensino",
+      "disabledTitle": "A sincronização de turmas não está ativada",
+      "disabledBody": "Sua escola ainda não ativou a sincronização de turmas. O envio direto do plano continua funcionando pela tela de vinculação.",
+      "noClassesTitle": "Ainda sem turmas",
+      "noClassesBody": "Quando uma turma for atribuída a você, poderá vincular um plano e o Aivo manterá as tarefas alinhadas automaticamente.",
+      "classPicker": "Escolha uma turma",
+      "noApprovalsBody": "Depois que um plano é vinculado, o Aivo mantém as tarefas alinhadas automaticamente. Você só intervém se algo for realmente ambíguo.",
+      "header": {
+        "noSyllabusYet": "Nenhum plano vinculado ainda",
+        "changeSyllabus": "Trocar plano",
+        "addSyllabus": "Adicionar plano",
+        "adjustPacing": "Ajustar ritmo",
+        "fresh": "Sincronizado",
+        "stale": "Último estado",
+        "never": "Ainda não sincronizado",
+        "noProvider": "Envio direto"
+      },
+      "focus": {
+        "title": "Nesta semana a turma está trabalhando em",
+        "objective": "Objetivo",
+        "scheduled": "Programado para esta semana (semana {week})",
+        "notEvidenced": "Visto em aula: ainda sem evidência",
+        "explain": "O Aivo pratica este objetivo com cada aluno no seu próprio nível — programar um tema não força todos à mesma dificuldade.",
+        "empty": "Nenhuma semana está programada para hoje — o plano não tem datas de ritmo para este período."
+      },
+      "changes": {
+        "summary": "{matched} correspondidos automaticamente · {needsLook} para revisar.",
+        "futureReflects": "A prática futura já reflete as mudanças.",
+        "dismiss": "Dispensar"
+      },
+      "upcoming": {
+        "title": "Próximas tarefas",
+        "syncedAutomatically": "Sincronizado automaticamente",
+        "empty": "Nenhuma tarefa próxima do curso conectado.",
+        "due": "Entrega {date}",
+        "takeALook": "Ver",
+        "match": {
+          "matched": "Correspondido",
+          "auto": "Correspondido automaticamente",
+          "needs_look": "Para revisar"
+        }
+      },
+      "health": {
+        "title": "Saúde da sincronização",
+        "lastSync": "Última sincronização bem-sucedida",
+        "linked": "Tarefas vinculadas",
+        "needsLook": "Para revisar"
+      },
+      "corrections": {
+        "title": "Para revisar",
+        "lead": "Só itens realmente ambíguos chegam aqui. Todo o resto continua sincronizado sozinho.",
+        "empty": "Nada para revisar agora.",
+        "noneBlockers": "Nada aqui bloqueia o aprendizado — enquanto isso, os alunos continuam praticando seu último objetivo válido.",
+        "noQueue": "Não há fila de aprovação. Tarefas correspondidas nunca esperam por você — correções existem só para o raro item que o Aivo realmente não consegue posicionar.",
+        "ambiguousTitle": "O Aivo não conseguiu posicionar este item",
+        "pickUnit": "Esta tarefa pode pertencer a mais de uma unidade. Escolha uma e o Aivo cuida do resto.",
+        "matchedNote": "Correspondido. A prática futura deste item agora mira a unidade escolhida.",
+        "failed": "Não foi salvo. Nada mudou — tente de novo."
+      },
+      "preview": {
+        "title": "O que um aluno vai receber",
+        "sameResolver": "Esta prévia usa o mesmo alvo resolvido da lição real — não é uma maquete.",
+        "pickLearner": "Escolha um aluno",
+        "unavailable": "A prévia não está disponível agora — a prática em si não é afetada.",
+        "degraded": "O resolvedor de lições não pôde ser alcançado. É o mesmo estado honesto que uma lição real reportaria — nada é inventado para a prévia.",
+        "objective": "Objetivo",
+        "objectiveById": "Um objetivo do plano (carregando rótulo)",
+        "source": "Escolhido de",
+        "gradeTarget": "Série alvo",
+        "plannerSource": {
+          "resolver": "o ritmo do plano vinculado",
+          "external_alignment": "as tarefas sincronizadas atuais",
+          "none": "nenhum alvo resolvível"
+        }
+      },
+      "parse": {
+        "stage": {
+          "extracting": "Lendo o plano…",
+          "ready": "Pronto — revise o rascunho",
+          "failed": "Não foi possível ler este arquivo"
+        },
+        "failedBody": "O arquivo não pôde ser processado. Nada foi vinculado — tente outro arquivo ou uma digitalização mais nítida.",
+        "statusUnavailable": "O status não pôde ser atualizado agora — ele continua rodando no servidor.",
+        "keepsRunning": "Isto continua mesmo se você sair da página — o status é salvo, não apenas mostrado."
+      },
+      "link": {
+        "title": "Adicionar um plano",
+        "lead": "Vincule o plano à sua turma — o Aivo o segue a partir daí e se adapta a cada aluno.",
+        "pickClass": "1 · Escolha a turma",
+        "pickSource": "2 · Adicione o plano",
+        "noClasses": "Nenhuma turma atribuída a você ainda.",
+        "upload": {
+          "title": "Enviar um arquivo",
+          "hint": "PDF, DOCX ou imagem · até 20 MB",
+          "choose": "Escolher arquivo e vincular",
+          "uploading": "Enviando…",
+          "tooLarge": "Esse arquivo passa de 20 MB. Tente uma exportação menor.",
+          "failed": "O envio não foi concluído. Nada foi vinculado — tente de novo."
+        },
+        "published": {
+          "title": "Usar um plano publicado",
+          "hint": "Da biblioteca curricular da sua escola",
+          "empty": "Ainda não há planos publicados."
+        },
+        "lms": {
+          "title": "Vincular o curso conectado",
+          "hint": "Usa o curso já mapeado para esta turma",
+          "action": "Vincular curso"
+        },
+        "authorityConflict": "Esta turma já tem um plano de nível distrital atribuído, então seu vínculo não o substituiu. Nada mudou.",
+        "failed": "O vínculo não foi salvo. Nada mudou — tente de novo.",
+        "linkedTitle": "Plano vinculado",
+        "linkedBody": "O Aivo está alinhando suas tarefas agora. Itens novos correspondem automaticamente — você só saberá dos realmente ambíguos.",
+        "backToOverview": "Voltar à visão geral"
+      }
     }
   },
   "marketing": {

@@ -7740,6 +7740,123 @@
       "masteryObservations": "{count} observations",
       "masteryStale": "last measured {days} days ago",
       "goalProgressUnrecorded": "no progress recorded"
+    },
+    "classSync": {
+      "title": "Curriculum sync",
+      "disabledTitle": "Classroom sync isn't enabled",
+      "disabledBody": "Your school hasn't turned on classroom sync yet. Direct syllabus upload still works from the link screen.",
+      "noClassesTitle": "No classes yet",
+      "noClassesBody": "Once a class is assigned to you, you can link a syllabus and Aivo keeps classwork aligned automatically.",
+      "classPicker": "Choose a class",
+      "noApprovalsBody": "Once a syllabus is linked, Aivo keeps classwork aligned automatically. You only step in if something is genuinely ambiguous.",
+      "header": {
+        "noSyllabusYet": "No syllabus linked yet",
+        "changeSyllabus": "Change syllabus",
+        "addSyllabus": "Add a syllabus",
+        "adjustPacing": "Adjust pacing",
+        "fresh": "Synced",
+        "stale": "Last known",
+        "never": "Not synced yet",
+        "noProvider": "Direct upload"
+      },
+      "focus": {
+        "title": "This week the class is working on",
+        "objective": "Objective",
+        "scheduled": "Scheduled this week (week {week})",
+        "notEvidenced": "Covered in class: not yet evidenced",
+        "explain": "Aivo practices this objective with each learner at their own readiness — scheduling a topic doesn't force every child to the same difficulty.",
+        "empty": "No week is scheduled for today — the syllabus has no pacing dates for this period."
+      },
+      "changes": {
+        "summary": "{matched} matched automatically · {needsLook} needs a look.",
+        "futureReflects": "Future practice already reflects the changes.",
+        "dismiss": "Dismiss"
+      },
+      "upcoming": {
+        "title": "Upcoming classwork",
+        "syncedAutomatically": "Synced automatically",
+        "empty": "No upcoming classwork from your class's connected course.",
+        "due": "Due {date}",
+        "takeALook": "Take a look",
+        "match": {
+          "matched": "Matched",
+          "auto": "Matched automatically",
+          "needs_look": "Needs a look"
+        }
+      },
+      "health": {
+        "title": "Sync health",
+        "lastSync": "Last successful sync",
+        "linked": "Classwork items linked",
+        "needsLook": "Needs a look"
+      },
+      "corrections": {
+        "title": "Needs a look",
+        "lead": "Only genuinely ambiguous items land here. Everything else stays synced on its own.",
+        "empty": "Nothing needs a look right now.",
+        "noneBlockers": "Nothing here blocks learning — learners keep practicing their last valid objective meanwhile.",
+        "noQueue": "There is no approval queue. Matched classwork never waits for you — corrections exist only for the rare item Aivo genuinely can't place.",
+        "ambiguousTitle": "Aivo couldn't place this item",
+        "pickUnit": "This assignment could belong to more than one unit. Pick one and Aivo takes it from there.",
+        "matchedNote": "Matched. Future practice for this item now targets the unit you picked.",
+        "failed": "That didn't save. Nothing changed — try again."
+      },
+      "preview": {
+        "title": "What a learner will get",
+        "sameResolver": "This preview uses the same resolved target as the actual lesson — not a mockup.",
+        "pickLearner": "Choose a learner",
+        "unavailable": "The preview isn't available right now — practice itself is unaffected.",
+        "degraded": "The lesson resolver couldn't be reached. This is the same honest state a real lesson would report — nothing is invented for the preview.",
+        "objective": "Objective",
+        "objectiveById": "A syllabus objective (label loading)",
+        "source": "Chosen from",
+        "gradeTarget": "Grade target",
+        "plannerSource": {
+          "resolver": "the linked syllabus pacing",
+          "external_alignment": "current synced classwork",
+          "none": "no resolvable target"
+        }
+      },
+      "parse": {
+        "stage": {
+          "extracting": "Reading the syllabus…",
+          "ready": "Ready — review the draft",
+          "failed": "Couldn't read this file"
+        },
+        "failedBody": "The file couldn't be parsed. Nothing was linked — try another file or a clearer scan.",
+        "statusUnavailable": "The status couldn't be refreshed just now — it keeps running on the server.",
+        "keepsRunning": "This keeps running if you leave the page — the status is saved, not just shown."
+      },
+      "link": {
+        "title": "Add a syllabus",
+        "lead": "Link the syllabus to your class — Aivo follows it from there and adapts to each child.",
+        "pickClass": "1 · Choose the class",
+        "pickSource": "2 · Add the syllabus",
+        "noClasses": "No classes are assigned to you yet.",
+        "upload": {
+          "title": "Upload a file",
+          "hint": "PDF, DOCX or image · up to 20 MB",
+          "choose": "Choose file & link",
+          "uploading": "Uploading…",
+          "tooLarge": "That file is over 20 MB. Try a smaller export.",
+          "failed": "The upload didn't go through. Nothing was linked — try again."
+        },
+        "published": {
+          "title": "Use a published syllabus",
+          "hint": "From your school's curriculum library",
+          "empty": "No published syllabi yet."
+        },
+        "lms": {
+          "title": "Link the connected course",
+          "hint": "Uses the course already mapped to this class",
+          "action": "Link course"
+        },
+        "authorityConflict": "A district-level syllabus is already assigned to this class, so your link didn't replace it. Nothing changed.",
+        "failed": "The link didn't save. Nothing changed — try again.",
+        "linkedTitle": "Syllabus linked",
+        "linkedBody": "Aivo is aligning your classwork now. New items match automatically — you'll only hear about the genuinely ambiguous ones.",
+        "backToOverview": "Back to the overview"
+      }
     }
   },
   "therapist": {
