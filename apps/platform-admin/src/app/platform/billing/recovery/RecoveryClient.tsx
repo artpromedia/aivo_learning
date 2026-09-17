@@ -24,9 +24,14 @@ interface RailView {
 
 interface RecoveryView {
   ok: boolean;
+  /** B15: the rail picture alone — ok additionally requires a KNOWN
+   *  reconciliation cursor, so railsOk true + ok false means degraded
+   *  cursor durability, not payment backlog. */
+  railsOk?: boolean;
   rails: RailView[];
   reconciliation: {
     state: "unknown" | "never_ran" | "mid_sweep" | "tail_reached";
+    degraded?: boolean;
     sweepEpoch?: number;
     resumeCursorPresent?: boolean;
     updatedAt?: string;
@@ -39,7 +44,18 @@ interface ReplayOutcome {
   replayed: number;
   failed: number;
   unrecoverable: number;
-  rails: Array<{ rail: string; due: number; replayed: number; failed: number; unrecoverable: number; skipped?: string }>;
+  /** B15: domain effect ran but the durable applied transition was another
+   *  worker's — pending, never counted as this pass's success. */
+  leaseLost?: number;
+  rails: Array<{
+    rail: string;
+    due: number;
+    replayed: number;
+    failed: number;
+    unrecoverable: number;
+    leaseLost?: number;
+    skipped?: string;
+  }>;
 }
 
 const getRecovery = () =>
@@ -95,7 +111,11 @@ export function RecoveryClient() {
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[14px] font-bold text-ink">
-            {view.ok ? "✓ All rails clean" : "⚠ Unrecovered payment events exist"}
+            {view.ok
+              ? "✓ All rails clean"
+              : view.railsOk && view.reconciliation.state === "unknown"
+                ? "◐ Rails clean — reconciliation durability degraded"
+                : "⚠ Unrecovered payment events exist"}
           </p>
           <button
             type="button"
@@ -106,7 +126,12 @@ export function RecoveryClient() {
             {replaying ? "Replaying…" : "Run replay pass"}
           </button>
         </div>
-        {!view.ok && (
+        {!view.ok && view.railsOk && view.reconciliation.state === "unknown" && (
+          <p className="mt-1 text-[12.5px] text-slate-500">
+            The sweep cursor could not be read — resumability is unknown, so this screen is not green (B15).
+          </p>
+        )}
+        {!view.ok && !(view.railsOk && view.reconciliation.state === "unknown") && (
           <p className="mt-1 text-[12.5px] text-slate-500">
             A green banner never hides dead-letter or unrecoverable rows — the per-rail truth is below.
           </p>
@@ -155,13 +180,15 @@ export function RecoveryClient() {
         <Card>
           <h3 className="text-[14px] font-bold text-ink">Replay pass result</h3>
           <p className="mt-1 text-[12.5px] text-slate-600">
-            {outcome.replayed} replayed · {outcome.failed} failed · {outcome.unrecoverable} unrecoverable —
-            failures and unrecoverable rows stay in the queue; nothing was cleared optimistically.
+            {outcome.replayed} durably applied · {outcome.failed} failed · {outcome.unrecoverable} unrecoverable
+            {(outcome.leaseLost ?? 0) > 0 ? ` · ${outcome.leaseLost} lease lost (owned by another worker — pending, not applied here)` : ""}
+            {" "}— failures, unrecoverable and lease-lost rows stay in the queue; nothing was cleared optimistically.
           </p>
           <ul className="mt-2 space-y-1 font-mono text-[11.5px] text-slate-500">
             {outcome.rails.map((r) => (
               <li key={r.rail}>
                 {r.rail}: due {r.due}, replayed {r.replayed}, failed {r.failed}, unrecoverable {r.unrecoverable}
+                {(r.leaseLost ?? 0) > 0 ? `, lease lost ${r.leaseLost}` : ""}
                 {r.skipped ? ` (skipped: ${r.skipped})` : ""}
               </li>
             ))}
@@ -172,7 +199,10 @@ export function RecoveryClient() {
       <Card>
         <h3 className="text-[14px] font-bold text-ink">Reconciliation sweep</h3>
         {view.reconciliation.state === "unknown" && (
-          <p className="mt-1 text-[12.5px] text-slate-500">◌ Cursor state couldn&apos;t be read — unknown, not fresh.</p>
+          <p className="mt-1 text-[12.5px] text-amber-700">
+            ◌ Cursor state couldn&apos;t be read — DEGRADED durability: the sweep may not resume where it left
+            off. Unknown is never shown as fresh.
+          </p>
         )}
         {view.reconciliation.state === "never_ran" && (
           <p className="mt-1 text-[12.5px] text-slate-500">○ No reconciliation sweep has recorded a cursor yet.</p>

@@ -562,6 +562,19 @@ export interface FleetProviderRow {
   statusCounts: Partial<Record<"connected" | "disconnected" | "error" | "unknown", number>>;
   health: FleetHealth;
   lastSuccessfulSync: string | null;
+  /** B16: per-connection freshness truth the roll-up was computed FROM —
+   *  one fresh peer can never hide stale or never-synced siblings. */
+  freshCount?: number;
+  staleCount?: number;
+  neverSyncedCount?: number;
+  /** B16: instructional readiness judged ONLY from instructional job
+   *  successes for classwork-mode connections. */
+  instructional?: {
+    enabledConnections: number;
+    freshCount: number;
+    staleCount: number;
+    neverSyncedCount: number;
+  };
 }
 
 export interface NotificationPref {

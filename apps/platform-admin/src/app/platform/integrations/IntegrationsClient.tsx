@@ -85,6 +85,7 @@ export function IntegrationsClient({ fleet }: { fleet: OverviewSourceResult<Flee
                 <th className="px-4 py-3 font-bold">Kind</th>
                 <th className="px-4 py-3 font-bold">Connections</th>
                 <th className="px-4 py-3 font-bold">Health</th>
+                <th className="px-4 py-3 font-bold">Freshness</th>
                 <th className="px-4 py-3 font-bold">Last successful sync</th>
                 <th className="px-4 py-3 font-bold"><span className="sr-only">Details</span></th>
               </tr>
@@ -103,6 +104,27 @@ export function IntegrationsClient({ fleet }: { fleet: OverviewSourceResult<Flee
                       <Badge tone={meta.tone === "warn" ? "neutral" : meta.tone}>
                         <span aria-hidden>{meta.glyph}</span> {meta.label}
                       </Badge>
+                    </td>
+                    <td className="px-4 py-3 text-[12px]">
+                      {/* B16: per-connection truth — one fresh peer never
+                          hides stale or never-synced siblings. */}
+                      {row.freshCount == null && row.staleCount == null && row.neverSyncedCount == null ? (
+                        <span className="text-slate-400">—</span>
+                      ) : (
+                        <span className="space-x-1.5">
+                          <span className="text-emerald-700">✓ {row.freshCount ?? 0} fresh</span>
+                          {(row.staleCount ?? 0) > 0 && <span className="text-amber-700">◐ {row.staleCount} stale</span>}
+                          {(row.neverSyncedCount ?? 0) > 0 && (
+                            <span className="text-amber-700">○ {row.neverSyncedCount} never synced</span>
+                          )}
+                          {row.instructional && row.instructional.enabledConnections > 0 && (
+                            <span className="block text-[11px] text-slate-500">
+                              classwork: {row.instructional.freshCount} fresh · {row.instructional.staleCount} stale ·{" "}
+                              {row.instructional.neverSyncedCount} never synced
+                            </span>
+                          )}
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-slate-400">{row.lastSuccessfulSync ?? "never"}</td>
                     <td className="px-4 py-3">

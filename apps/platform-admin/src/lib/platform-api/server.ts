@@ -1063,6 +1063,18 @@ export const getIntegrationsFleet = (): Promise<OverviewSourceResult<FleetProvid
           ? r.health
           : "unknown",
         lastSuccessfulSync: r.lastSuccessfulSync ? iso(r.lastSuccessfulSync) : null,
+        freshCount: Number.isFinite(Number(r.freshCount)) ? Number(r.freshCount) : undefined,
+        staleCount: Number.isFinite(Number(r.staleCount)) ? Number(r.staleCount) : undefined,
+        neverSyncedCount: Number.isFinite(Number(r.neverSyncedCount)) ? Number(r.neverSyncedCount) : undefined,
+        instructional:
+          r.instructional && typeof r.instructional === "object"
+            ? {
+                enabledConnections: Number(r.instructional.enabledConnections ?? 0),
+                freshCount: Number(r.instructional.freshCount ?? 0),
+                staleCount: Number(r.instructional.staleCount ?? 0),
+                neverSyncedCount: Number(r.instructional.neverSyncedCount ?? 0),
+              }
+            : undefined,
       })),
     fixture: () => [
       { providerId: "clever", provider: "Clever", kind: "rostering", connections: 3, statusCounts: { connected: 3 }, health: "connected", lastSuccessfulSync: "2026-06-28T05:30:00Z" },
