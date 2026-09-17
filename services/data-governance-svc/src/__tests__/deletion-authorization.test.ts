@@ -23,6 +23,7 @@ import {
 } from "../routes/deletion-requests.js";
 import { clearLegalHoldStoreForTest, getLegalHoldStore } from "../routes/legal-holds.js";
 import { InMemoryDeletionStore } from "../services/deletion-store.js";
+import { clearExportArtifactStoreForTest } from "../services/export-artifact-store.js";
 import { createFakeDb, LEARNER_COLUMN_MAP } from "./helpers/fake-db.js";
 import { learners } from "@aivo/db";
 import * as stepUp from "../lib/step-up-internal.js";
@@ -120,6 +121,7 @@ describe("legacy deletion mutations are scoped to the subject", () => {
     // double only implements SELECT (it exists to make the SUBJECT-SCOPE
     // query real), so lifecycle persistence stays in-memory here.
     setDeletionStore(new InMemoryDeletionStore());
+    clearExportArtifactStoreForTest();
     clearLegalHoldStoreForTest();
     built.addHook("onRequest", async (req) => {
       const actorId = req.headers["x-test-actor-id"] as string | undefined;
@@ -294,6 +296,7 @@ describe("finalization evaluates holds against the SUBJECT", () => {
     // double only implements SELECT (it exists to make the SUBJECT-SCOPE
     // query real), so lifecycle persistence stays in-memory here.
     setDeletionStore(new InMemoryDeletionStore());
+    clearExportArtifactStoreForTest();
     clearLegalHoldStoreForTest();
     built.addHook("onRequest", async (req) => {
       const actorId = req.headers["x-test-actor-id"] as string | undefined;
@@ -418,6 +421,7 @@ describe("HARD_DELETED requires verified erasure", () => {
     // double only implements SELECT (it exists to make the SUBJECT-SCOPE
     // query real), so lifecycle persistence stays in-memory here.
     setDeletionStore(new InMemoryDeletionStore());
+    clearExportArtifactStoreForTest();
     clearLegalHoldStoreForTest();
     built.addHook("onRequest", async (req) => {
       (req as { enterpriseContext?: unknown }).enterpriseContext = {
@@ -531,6 +535,7 @@ describe("HARD_DELETED requires verified erasure", () => {
     const built = await buildApp({ skipAuth: true, db: fakeDb() });
     app = built;
     setDeletionStore(new InMemoryDeletionStore());
+    clearExportArtifactStoreForTest();
     clearLegalHoldStoreForTest();
     built.addHook("onRequest", async (req) => {
       (req as { enterpriseContext?: unknown }).enterpriseContext = {

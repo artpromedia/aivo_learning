@@ -45,7 +45,7 @@ import {
   serializeExportArtifact,
   validateArt20Bundle,
 } from "../../orchestrator/export.js";
-import { putArtifact, readArtifact } from "../../lib/export-storage.js";
+import { deleteArtifact, putArtifact, readArtifact } from "../../lib/export-storage.js";
 import { purgeSubjectExportArtifacts } from "../../lib/export-artifact-purge.js";
 import {
   exportArtifactStore,
@@ -332,6 +332,14 @@ export function registerDsarRoutes(app: FastifyInstance): void {
     // download route below.
     const regulation = (record as { regulation?: string }).regulation ?? "gdpr";
     const scope = { services: "all-subscribed", subjectId: record.subjectId, subjectType: record.subjectType };
+    // B14: no new export intake while the subject's erasure fence is active.
+    const fence = await exportArtifactStore.getErasureFence(record.subjectId);
+    if (fence?.active) {
+      return reply.code(409).send({
+        error: "subject erasure fence is active — export intake refused",
+        subjectId: record.subjectId,
+      });
+    }
     const artifact = await exportArtifactStore.create({
       dsarId: record.id,
       tenantId: record.tenantId,
@@ -353,7 +361,9 @@ export function registerDsarRoutes(app: FastifyInstance): void {
         scope,
       });
     } catch (err: any) {
-      await exportArtifactStore.update(artifact.id, { status: "failed", error: String(err?.message ?? err), completedAt: new Date() });
+      // B14: CAS from the live build states — if the purge already settled
+      // this row to `erased`, it stays erased.
+      await exportArtifactStore.updateIf(artifact.id, ["queued", "building"], { status: "failed", error: String(err?.message ?? err), completedAt: new Date() });
       throw err;
     }
     const check = validateArt20Bundle(bundle);
@@ -365,7 +375,7 @@ export function registerDsarRoutes(app: FastifyInstance): void {
     // PATHS are recorded — never the values.
     const sensitive = findSensitiveFields(bundle.data);
     if (sensitive.length > 0) {
-      await exportArtifactStore.update(artifact.id, {
+      await exportArtifactStore.updateIf(artifact.id, ["queued", "building"], {
         status: "failed",
         error: `refused: credential-shaped fields in bundle (${sensitive
           .map((f) => f.path)
@@ -398,7 +408,7 @@ export function registerDsarRoutes(app: FastifyInstance): void {
     // COMPLETE, VALID bundle; anything else is persisted as an explicitly
     // labelled `partial` artifact and the DSAR stays open.
     if (!completeness.complete || !check.valid) {
-      await exportArtifactStore.update(artifact.id, {
+      await exportArtifactStore.updateIf(artifact.id, ["queued", "building"], {
         status: "partial",
         manifest: bundle.manifest as unknown as Record<string, unknown>,
         error: [...completeness.reasons, ...check.errors].join("; "),
@@ -446,17 +456,50 @@ export function registerDsarRoutes(app: FastifyInstance): void {
     try {
       stored = await putArtifact(`dsar/${record.id}/${artifact.id}.json`, serialized.body);
     } catch (err: any) {
-      await exportArtifactStore.update(artifact.id, { status: "failed", error: String(err?.message ?? err), completedAt: new Date() });
+      await exportArtifactStore.updateIf(artifact.id, ["queued", "building"], { status: "failed", error: String(err?.message ?? err), completedAt: new Date() });
       return reply.code(502).send({ error: "export artifact storage failed", detail: String(err?.message ?? err) });
     }
-    await exportArtifactStore.update(artifact.id, {
-      status: "ready",
-      manifest: serialized.manifest as unknown as Record<string, unknown>,
-      checksum: serialized.checksum,
-      storageRef: stored.storageRef,
-      sizeBytes: stored.sizeBytes,
-      completedAt: new Date(),
-    });
+    // B14: publication is a single atomic compare-and-set that BOTH requires
+    // the row to still be `building` AND requires no active erasure fence
+    // for the subject. A purge that raised the fence (or settled this row)
+    // strictly wins: this exporter loses publication rights, the bytes it
+    // just wrote are deleted as orphans, and nothing becomes retrievable.
+    const published = await exportArtifactStore.updateIf(
+      artifact.id,
+      ["building"],
+      {
+        status: "ready",
+        manifest: serialized.manifest as unknown as Record<string, unknown>,
+        checksum: serialized.checksum,
+        storageRef: stored.storageRef,
+        sizeBytes: stored.sizeBytes,
+        completedAt: new Date(),
+      },
+      { requireNoActiveFence: true },
+    );
+    if (!published) {
+      try {
+        await deleteArtifact(stored.storageRef);
+      } catch (cleanupErr: any) {
+        request.log?.error?.(
+          { artifactId: artifact.id, storageRef: stored.storageRef, err: String(cleanupErr?.message ?? cleanupErr) },
+          "orphan export bytes could not be deleted after fenced publish — manual cleanup required",
+        );
+      }
+      void emitAuditEvent({
+        actorId: actor.actorId ?? undefined,
+        actorRole: actor.actorRole ?? "system",
+        action: "dsar_export_publish_fenced",
+        resourceType: "dsar_export_artifact",
+        resourceId: artifact.id,
+        metadata: { dsarId: record.id, subjectId: record.subjectId },
+      });
+      return reply.code(409).send({
+        error:
+          "export publication refused — the subject was erased (or the artifact settled) while this export was building",
+        jobId: artifact.id,
+      });
+    }
     await recordServiceResponse(record.id, {
       kind: "export_built",
       jobId: artifact.id,

@@ -256,6 +256,33 @@ export const dsarExportArtifacts = pgTable(
 );
 
 /**
+ * Durable subject-scoped erasure fence (B14). Raised BEFORE a subject's
+ * export artifacts are purged and never lowered implicitly: while a fence
+ * is active, export publication and new export intake for the subject are
+ * refused ATOMICALLY (the publish UPDATE itself checks the fence), so a
+ * paused/stale exporter that gathered data before erasure can no longer
+ * store bytes or mark an artifact ready afterwards. `generation` increments
+ * on every raise so workers can pin the exact fence state they validated.
+ * A process lock cannot give this guarantee across instances/restarts —
+ * the fence is a database row on purpose.
+ */
+export const dsarErasureFences = pgTable(
+  "dsar_erasure_fences",
+  {
+    subjectId: uuid("subject_id").primaryKey(),
+    generation: integer("generation").default(1).notNull(),
+    active: boolean("active").default(true).notNull(),
+    raisedAt: timestamp("raised_at").defaultNow().notNull(),
+    /** Set when the purge verified every artifact settled — audit only;
+     *  the fence STAYS active as the subject's erasure tombstone. */
+    completedAt: timestamp("completed_at"),
+    /** Explicit administrative release (policy decision, audited elsewhere). */
+    releasedAt: timestamp("released_at"),
+  },
+  (table) => [index("idx_dsar_erasure_fences_active").on(table.active)],
+);
+
+/**
  * First-class legal-hold entity (GL-A3-6). The ONE authoritative record —
  * deletion workflows consult this server-side and ignore caller-asserted
  * holds. Active = released_at IS NULL AND (expires_at IS NULL OR future).
