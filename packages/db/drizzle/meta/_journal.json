@@ -1898,6 +1898,13 @@
       "when": 1788000200036,
       "tag": "0270_alignment_machine_states",
       "breakpoints": true
+    },
+    {
+      "idx": 271,
+      "version": "7",
+      "when": 1788000200037,
+      "tag": "0271_weekly_plans",
+      "breakpoints": true
     }
   ]
 }
