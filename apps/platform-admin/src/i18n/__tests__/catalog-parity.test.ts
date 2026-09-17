@@ -53,6 +53,20 @@ const IDENTICAL_ALLOWED = new Set<string>([
   "OK",
   "Name",
   "Compliance",
+  // Intel-console ops loanwords (UI-string remediation round): es/fr/de/pt
+  // genuinely use the English words for a model-serving worker process and an
+  // operations runbook, so their correct forms are identical to English.
+  // zh/ja/ko/ar/hi carry their own terms in the catalogs and do not rely on
+  // this entry. Sanctioned in the contract registry's identicalAllowed list
+  // (packages/i18n-contract/locales.json) with the same rationale.
+  "Worker",
+  "Runbook",
+  // French homographs of the English word (intel-console filter/column labels)
+  // — same footing as fr Menu/Action/Notifications above, and sanctioned in
+  // the contract registry's identicalAllowed list.
+  "Surface",
+  "Locale",
+  "Source",
 ]);
 
 /** ICU argument names, brace-depth aware (plural/select branch text is literal). */
