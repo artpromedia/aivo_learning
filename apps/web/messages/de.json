@@ -3119,7 +3119,10 @@
       "prepFailedBody": "Bei mir ist nichts schiefgelaufen. Versuchen wir es nochmal.",
       "tryAgain": "Nochmal versuchen",
       "receiptTitle": "Gut gemacht: Üben fertig",
-      "receiptTurnIn": "Abgeben passiert weiterhin in {provider}."
+      "receiptTurnIn": "Abgeben passiert weiterhin in {provider}.",
+      "prepUnavailableTitle": "Aivo kann daraus noch keine Übungen machen",
+      "prepUnavailableBody": "Der Inhalt dieser Aufgabe ist kein Text, aus dem Aivo Übungen erstellen kann. Er steckt vielleicht in einem Anhang oder Video. Öffne sie in {provider}, oder bitte deine Lehrkraft um eine Arbeitsblatt-Version.",
+      "openInProvider": "In {provider} öffnen"
     },
     "holiday": {
       "cardTitle": "Dein Ferienplan für heute",
@@ -7524,7 +7527,11 @@
         "failed": "Die Verknüpfung wurde nicht gespeichert. Nichts hat sich geändert — bitte erneut versuchen.",
         "linkedTitle": "Lehrplan verknüpft",
         "linkedBody": "Aivo gleicht Ihre Aufgaben jetzt ab. Neue Elemente werden automatisch zugeordnet — Sie hören nur von den wirklich mehrdeutigen.",
-        "backToOverview": "Zurück zur Übersicht"
+        "backToOverview": "Zurück zur Übersicht",
+        "courseConnectedTitle": "Kurs verbunden, Lehrplan ausstehend",
+        "courseConnectedBody": "Der Kurs dieser Klasse ist verbunden, aber noch ist kein Lehrplan verknüpft — Aivo nutzt den Standard-Lehrplan des Bezirks. Verknüpfen Sie einen, um den Rahmen festzulegen.",
+        "courseConnectedAction": "Lehrplan verknüpfen",
+        "linkedBodyVersioned": "Version {versionId} bestimmt jetzt den Rahmen dieser Klasse. Aivo gleicht Ihre Aufgaben gerade ab — Sie hören nur von den wirklich mehrdeutigen Fällen."
       }
     },
     "weekly": {
@@ -7581,7 +7588,28 @@
         "existingUnknown": "Der Plan, der diese Woche bereits abdeckt",
         "failed": "Das wurde nicht gespeichert. Nichts hat sich geändert — erneut versuchen."
       },
-      "listTitle": "Wochenpläne"
+      "listTitle": "Wochenpläne",
+      "processing": {
+        "extracting": "Dokument wird gelesen…",
+        "safeToLeave": "Die Extraktion läuft auf unserer Seite weiter — Sie können diesen Tab gefahrlos schließen. Der Plan aktiviert sich von selbst oder fragt genau nach dem, was fehlt.",
+        "preparing": "Dieser Plan wird vorbereitet…"
+      },
+      "corrections": {
+        "title": "Diesem Plan fehlen ein paar konkrete Angaben",
+        "body": "Alles andere wurde sauber gelesen. Korrigieren Sie diese Punkte, und der Plan aktiviert sich von selbst.",
+        "extractionFailedTitle": "Wir konnten dieses Dokument nicht lesen",
+        "extractionFailedBody": "Die Datei ließ sich nicht in Text umwandeln. Tippen Sie die Ziele unten ein, oder ziehen Sie diesen Plan zurück und laden Sie eine andere Datei hoch.",
+        "weekQuestion": "Welche Woche deckt dieser Plan ab?",
+        "timezoneNote": "Zeitzone: {timezone} — der Plan aktiviert sich Montag um 0:00 Uhr Ortszeit.",
+        "objectivesQuestion": "Was sind die Ziele dieser Woche?",
+        "objectivesPlaceholder": "Ein Ziel pro Zeile",
+        "save": "Speichern — der Plan aktiviert sich für seine Woche",
+        "saving": "Wird gespeichert…",
+        "activatesAlone": "Kein Freigabeschritt — Speichern aktiviert ihn.",
+        "badDate": "Das ist kein echtes Kalenderdatum — prüfen Sie Monat und Tag.",
+        "conflictRetry": "Dieser Plan wurde in einem anderen Tab geändert — neu laden und erneut versuchen.",
+        "failed": "Die Korrektur wurde nicht gespeichert. Nichts hat sich geändert — versuchen Sie es erneut."
+      }
     }
   },
   "marketing": {
@@ -14508,7 +14536,9 @@
         "impactMappings": "{count} bestätigte Zuordnungen",
         "impactTombstoned": "werden aus AIVO entfernt",
         "impactUnlinked": "werden getrennt",
-        "notConnectable": "Für diesen Bezirk nicht zur Verbindung verfügbar"
+        "notConnectable": "Für diesen Bezirk nicht zur Verbindung verfügbar",
+        "statusAuthorized": "Autorisiert — Einrichtung fortsetzen",
+        "continueSetup": "Einrichtung fortsetzen"
       }
     },
     "schoolIntegrations": {
@@ -19495,7 +19525,10 @@
         "savedNotCompleted": "Deine Beobachtung ist gespeichert, aber die Anfrage konnte noch nicht als erledigt markiert werden. Sie bleibt womöglich bis zur nächsten Aktualisierung sichtbar.",
         "respondedTitle": "Beobachtung gesendet",
         "respondedBody": "Deine Notiz wurde der Akte des Lernenden hinzugefügt — dir zugeschrieben.",
-        "attributionNote": "An das Betreuungsteam gesendet und als dein Beitrag erfasst."
+        "attributionNote": "An das Betreuungsteam gesendet und als dein Beitrag erfasst.",
+        "retryCompletion": "Abschluss erneut versuchen",
+        "requestNotAvailableTitle": "Diese Anfrage ist nicht verfügbar",
+        "requestNotAvailableBody": "Sie wurde vielleicht zurückgezogen oder anderswo abgeschlossen, oder Ihr Zugang ist beendet. Alles Weitere unten bleibt bei Ihnen."
       }
     },
     "roleName": {
@@ -20530,6 +20563,12 @@
       "inbox": {
         "sourcesUnavailable": "Einige Aufgabenquellen sind nicht verfügbar – diese Liste kann unvollständig sein.",
         "open": "Öffnen"
+      },
+      "primaryObservation": {
+        "title": "Das Team von {name} bittet um Ihren Blick",
+        "why": "Eine Therapeutin oder Lehrkraft hat um eine Beobachtung von zu Hause gebeten. Ein konkreter Moment genügt.",
+        "cta": "Teilen Sie, was Ihnen aufgefallen ist",
+        "aLearner": "Ihr Kind"
       }
     },
     "learnersPicker": {
@@ -25099,5 +25138,26 @@
   "tasks": {
     "observationRequested": "Beobachtung angefragt",
     "iepInputRequested": "IEP-Beitrag angefragt"
+  },
+  "careTeam": {
+    "respond": {
+      "title": "Eine Beobachtung teilen",
+      "dueBy": "Erbeten bis {date}",
+      "yourObservation": "Ihre Beobachtung",
+      "placeholder": "Was ist Ihnen aufgefallen? Konkrete Momente helfen am meisten — was passiert ist und was geholfen hat.",
+      "draftNote": "Entwurf auf diesem Gerät gespeichert, nur für diese Anfrage.",
+      "submitAndComplete": "Absenden und abschließen",
+      "sending": "Wird gesendet…",
+      "retryCompletion": "Abschluss erneut versuchen",
+      "savedNotCompleted": "Ihre Beobachtung ist sicher gespeichert. Nur das Abschließen der Anfrage hat nicht geklappt — der neue Versuch wiederholt nur diesen Schritt; es entsteht nie eine zweite Beobachtung.",
+      "saveFailed": "Die Beobachtung wurde nicht gespeichert. Nichts wurde gesendet — versuchen Sie es erneut.",
+      "doneTitle": "Abgeschlossen",
+      "doneBody": "Ihre Beobachtung ist gespeichert und die Anfrage geschlossen. Die anfragende Person sieht Ihre Antwort damit verknüpft.",
+      "withdrawnTitle": "Diese Anfrage wurde zurückgezogen",
+      "withdrawnBody": "Die anfragende Person hat sie zurückgezogen. Ihre Notiz bleibt als privater Entwurf auf diesem Gerät erhalten.",
+      "notAvailableTitle": "Diese Anfrage ist nicht verfügbar",
+      "notAvailableBody": "Sie wurde vielleicht zurückgezogen oder anderswo abgeschlossen, oder Ihr Zugang zu diesem Kind ist beendet. Wenn Sie das für einen Fehler halten, bitten Sie die Familie, Sie erneut einzuladen.",
+      "backHome": "Zurück zu Ihren Aufgaben"
+    }
   }
 }

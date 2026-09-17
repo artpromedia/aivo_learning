@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 327 | 261 | 646 |
+| apps/web | 328 | 261 | 649 |
 | apps/platform-admin | 61 | 14 | 515 |
 | apps/help-center | 14 | 10 | 70 |
-| apps/mobile | 86 (86 registered) | — | 312 |
-| **Repo** | **402 + 86 screens** | **285** | **1543** |
+| apps/mobile | 86 (86 registered) | — | 313 |
+| **Repo** | **403 + 86 screens** | **285** | **1547** |
 
 ## apps/web
 
@@ -98,6 +98,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/caregiver/learners` | caregiver | getIEPForLearner (next-local → web-bff)<br>getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listReports (service → services/family-svc)<br>listSessions (service → services/family-svc)<br>updateNotificationPreferences (service → services/comms-svc) |
 | `/caregiver/messages` | caregiver | listConversations (service → services/comms-svc)<br>listMessages (service → services/comms-svc)<br>sendMessage (service → services/comms-svc) |
 | `/caregiver/notifications` | caregiver | getIEPForLearner (next-local → web-bff)<br>getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listReports (service → services/family-svc)<br>listSessions (service → services/family-svc)<br>updateNotificationPreferences (service → services/comms-svc) |
+| `/caregiver/observations/respond/[requestId]` | caregiver | completeTaskRequest (service → services/family-svc)<br>createObservation (service → services/family-svc)<br>listTaskRequests (service → services/family-svc) |
 | `/caregiver/progress` | caregiver | getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc) |
 | `/caregiver/reports` | caregiver | getIEPForLearner (next-local → web-bff)<br>getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listReports (service → services/family-svc)<br>listSessions (service → services/family-svc)<br>updateNotificationPreferences (service → services/comms-svc) |
 | `/caregiver/resources` | caregiver | getLearner (service → services/family-svc)<br>getResourceLibrary (next-local → web-bff) |
@@ -481,7 +482,7 @@ this contract — drift means an unreviewed surface shipped.
 | CaregiverExtras | yes | getIEPForLearner (next-local → web-bff)<br>getMasteryMap (service → services/family-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listReports (service → services/family-svc)<br>listSessions (service → services/family-svc) |
 | CaregiverHome | yes | getActivityFeed (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getLearnerEngagement (service → services/family-svc)<br>getRoleTasks (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listSessions (service → services/family-svc)<br>sendMessage (service → services/comms-svc) |
 | CaregiverIepAdvisory | yes | createObservation (service → services/family-svc)<br>getIepTeam (next-local → web-bff)<br>recordIepDecision (next-local → web-bff) |
-| CaregiverTasks | yes | completeTaskRequest (service → services/family-svc)<br>createObservation (service → services/family-svc)<br>getRoleTasks (service → services/family-svc) |
+| CaregiverTasks | yes | completeTaskRequest (service → services/family-svc)<br>createObservation (service → services/family-svc)<br>getRoleTasks (service → services/family-svc)<br>listTaskRequests (service → services/family-svc) |
 | ChangePassword | yes | changePassword (service → services/identity-svc) |
 | Classwork | yes | — |
 | ClassworkItem | yes | — |

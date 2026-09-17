@@ -3119,7 +3119,10 @@
       "prepFailedBody": "ぼくのせいではありません。もう一度やってみましょう。",
       "tryAgain": "もう一度",
       "receiptTitle": "よくできました。練習完了",
-      "receiptTurnIn": "提出はこれからも{provider}でします。"
+      "receiptTurnIn": "提出はこれからも{provider}でします。",
+      "prepUnavailableTitle": "Aivoはまだこの内容から練習を作れません",
+      "prepUnavailableBody": "この課題の内容は、Aivoが練習を用意できるテキストではありません。添付ファイルや動画の中にあるのかもしれません。{provider}で開くか、先生にワークシート版をお願いしてみてください。",
+      "openInProvider": "{provider}で開く"
     },
     "holiday": {
       "cardTitle": "今日の休みの計画",
@@ -7524,7 +7527,11 @@
         "failed": "リンクを保存できませんでした。何も変わっていません — もう一度お試しください。",
         "linkedTitle": "シラバスをリンクしました",
         "linkedBody": "Aivoが課題の対応付けを進めています。新しい項目は自動で対応付けられ、本当に曖昧なものだけお知らせします。",
-        "backToOverview": "概要に戻る"
+        "backToOverview": "概要に戻る",
+        "courseConnectedTitle": "コースは接続済み、シラバスは未連携",
+        "courseConnectedBody": "このクラスのコースは接続されていますが、シラバスはまだ連携されていません — Aivoは学区の既定カリキュラムを使っています。連携すると範囲が決まります。",
+        "courseConnectedAction": "シラバスを連携する",
+        "linkedBodyVersioned": "バージョン{versionId}がこのクラスの範囲を導くようになりました。Aivoは今、課題の整合を進めています — 本当に曖昧なものだけお知らせします。"
       }
     },
     "weekly": {
@@ -7581,7 +7588,28 @@
         "existingUnknown": "この週をすでにカバーしているプラン",
         "failed": "保存できませんでした。何も変わっていません — もう一度お試しください。"
       },
-      "listTitle": "週間プラン"
+      "listTitle": "週間プラン",
+      "processing": {
+        "extracting": "文書を読み取っています…",
+        "safeToLeave": "抽出はこちら側で続きます — このタブを閉じても大丈夫です。プランは自動で有効になるか、足りないものだけを尋ねます。",
+        "preparing": "このプランを準備しています…"
+      },
+      "corrections": {
+        "title": "このプランには具体的な情報がいくつか必要です",
+        "body": "それ以外はきれいに読み取れました。ここを直せばプランは自動で有効になります。",
+        "extractionFailedTitle": "その文書を読み取れませんでした",
+        "extractionFailedBody": "ファイルをテキストに変換できませんでした。下に目標を入力するか、このプランを取り下げて別のファイルをアップロードしてください。",
+        "weekQuestion": "このプランはどの週のものですか？",
+        "timezoneNote": "タイムゾーン：{timezone} — プランは月曜の現地時間0:00に有効になります。",
+        "objectivesQuestion": "今週の目標は何ですか？",
+        "objectivesPlaceholder": "1行に1つの目標",
+        "save": "保存 — プランはその週に有効になります",
+        "saving": "保存しています…",
+        "activatesAlone": "承認ステップはありません — 保存すると有効になります。",
+        "badDate": "実在するカレンダーの日付ではありません — 月と日を確認してください。",
+        "conflictRetry": "このプランは別のタブで変更されました — 再読み込みしてやり直してください。",
+        "failed": "修正は保存されませんでした。何も変わっていません — もう一度お試しください。"
+      }
     }
   },
   "marketing": {
@@ -14508,7 +14536,9 @@
         "impactMappings": "確定済み対応付け {count} 件",
         "impactTombstoned": "が AIVO から削除されます",
         "impactUnlinked": "の関連付けが解除されます",
-        "notConnectable": "この学区では接続できません"
+        "notConnectable": "この学区では接続できません",
+        "statusAuthorized": "認可済み — セットアップを続ける",
+        "continueSetup": "セットアップを続ける"
       }
     },
     "schoolIntegrations": {
@@ -19495,7 +19525,10 @@
         "savedNotCompleted": "観察は保存されましたが、依頼をまだ完了にできませんでした。次の更新まで表示が残ることがあります。",
         "respondedTitle": "観察を送信しました",
         "respondedBody": "あなたのメモが、あなたの記録として学習者の記録に加わりました。",
-        "attributionNote": "ケアチームに送信され、あなたの貢献として記録されます。"
+        "attributionNote": "ケアチームに送信され、あなたの貢献として記録されます。",
+        "retryCompletion": "完了を再試行",
+        "requestNotAvailableTitle": "その依頼は利用できません",
+        "requestNotAvailableBody": "取り下げられたか、別の場所で完了したか、アクセスが終了した可能性があります。下にあるものは引き続きあなたのタスクです。"
       }
     },
     "roleName": {
@@ -20530,6 +20563,12 @@
       "inbox": {
         "sourcesUnavailable": "一部のタスクソースが利用できません。この一覧は不完全な可能性があります。",
         "open": "開く"
+      },
+      "primaryObservation": {
+        "title": "{name}のケアチームがあなたの気づきを求めています",
+        "why": "セラピストや先生が、家庭からの観察をお願いしています。具体的なひとつの場面で十分です。",
+        "cta": "気づいたことを共有する",
+        "aLearner": "お子さん"
       }
     },
     "learnersPicker": {
@@ -25099,5 +25138,26 @@
   "tasks": {
     "observationRequested": "観察の依頼",
     "iepInputRequested": "IEPへの入力依頼"
+  },
+  "careTeam": {
+    "respond": {
+      "title": "観察を共有する",
+      "dueBy": "{date}までに",
+      "yourObservation": "あなたの観察",
+      "placeholder": "何に気づきましたか？具体的な場面が一番役立ちます — 何が起きて、何が助けになったか。",
+      "draftNote": "下書きはこの端末に、この依頼専用に保存されます。",
+      "submitAndComplete": "送信して完了",
+      "sending": "送信しています…",
+      "retryCompletion": "完了を再試行",
+      "savedNotCompleted": "あなたの観察は無事に保存されています。依頼を完了にする処理だけが終わりませんでした — 再試行はそのステップだけをやり直し、観察が二重に作られることはありません。",
+      "saveFailed": "観察は保存されませんでした。何も送信されていません — もう一度お試しください。",
+      "doneTitle": "完了",
+      "doneBody": "観察が保存され、依頼は閉じられました。依頼した人には、あなたの回答が紐づいて表示されます。",
+      "withdrawnTitle": "この依頼は取り下げられました",
+      "withdrawnBody": "依頼した人が取り下げました。あなたのメモはこの端末に私的な下書きとして残っています。",
+      "notAvailableTitle": "この依頼は利用できません",
+      "notAvailableBody": "取り下げられたか、別の場所で完了したか、このお子さんへのアクセスが終了した可能性があります。誤りだと思う場合は、ご家族に再招待を頼んでください。",
+      "backHome": "タスクに戻る"
+    }
   }
 }

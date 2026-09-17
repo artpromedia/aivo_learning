@@ -34,7 +34,7 @@ import type {
 } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import { hasKind } from "@aivo/role-tasks";
+import { hasKind, tasksOfKind } from "@aivo/role-tasks";
 import { cn } from "@/lib/cn";
 import { weekdayNarrow } from "@/lib/time";
 import { useToast } from "@/components/primitives/Toast";
@@ -354,8 +354,32 @@ function CaregiverHomeV2Content({
   });
   const common = { role: "caregiver", actionType: primaryKind } as const;
 
+  // D05/B12: the top-priority rung is the professional's observation ask.
+  // The card opens the feed's EXACT advertised destination (the respond
+  // flow for that request), never a role landing page.
+  const firstObservationAsk = taskFeed
+    ? ((tasksOfKind(taskFeed, "observation_requested") ?? [])[0] ?? null)
+    : null;
+  const observationHref =
+    firstObservationAsk?.actions.find((a) => a.primary)?.href ??
+    firstObservationAsk?.actions[0]?.href ??
+    (firstObservationAsk?.subjectId
+      ? `/caregiver/observations/respond/${encodeURIComponent(firstObservationAsk.subjectId)}`
+      : null);
+
   const primary =
-    primaryKind === "sharedAssignment" && activeHwToday[0] ? (
+    primaryKind === "observationRequested" && firstObservationAsk && observationHref ? (
+      <PrimaryActionCard
+        {...common}
+        icon="📝"
+        title={t("primaryObservation.title", {
+          name: firstObservationAsk.learnerName ?? t("primaryObservation.aLearner"),
+        })}
+        why={t("primaryObservation.why")}
+        ctaLabel={t("primaryObservation.cta")}
+        href={observationHref}
+      />
+    ) : primaryKind === "sharedAssignment" && activeHwToday[0] ? (
       <PrimaryActionCard
         {...common}
         icon="📚"

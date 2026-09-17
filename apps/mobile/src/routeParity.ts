@@ -232,6 +232,11 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     learners: { mobileScreen: "home", component: "CaregiverHome" },
     messages: { mobileScreen: "messages", component: "Messages" },
     notifications: { mobileScreen: "notifications", component: "ParentNotifications" },
+    // D05/B12: an observation request's respond deep link (the role-task
+    // feed's exact destination). CaregiverTasks consumes intent.params
+    // .requestId — the named request's card renders first (or the safe
+    // not-available state when the server no longer lists it).
+    "observations/respond/[requestId]": { mobileScreen: "tasks", component: "CaregiverTasks" },
     progress: { mobileScreen: "progress", component: "GuardianProgress" },
     reports: { mobileScreen: "reports", component: "RoleReports" },
     resources: { mobileScreen: "resources", component: "Resources" },

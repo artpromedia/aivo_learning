@@ -232,6 +232,17 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useApp("],
   },
   {
+    // D05/B12: web /caregiver/observations/respond/[requestId]. The screen
+    // consumes the request id — the named card renders first, and a request
+    // the feed no longer lists gets the safe not-available state.
+    component: "CaregiverTasks",
+    consumes: ["requestId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "intent?.params.requestId", "focusRequestId"],
+  },
+  {
     component: "LearnerWork",
     consumes: ["learnerId"],
     optionalQuery: [],

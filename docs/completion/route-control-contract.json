@@ -4,9 +4,9 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 327,
+        "routes": 328,
         "apis": 261,
-        "controls": 646
+        "controls": 649
       },
       "platform-admin": {
         "routes": 61,
@@ -21,14 +21,14 @@
       "mobile": {
         "screens": 86,
         "registered": 86,
-        "controls": 312
+        "controls": 313
       }
     },
     "repo": {
-      "routes": 402,
+      "routes": 403,
       "apis": 285,
       "screens": 86,
-      "controls": 1543
+      "controls": 1547
     }
   },
   "apps": {
@@ -1759,6 +1759,34 @@
               "wire": "service",
               "store": "services/comms-svc",
               "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+              "auditWired": null
+            }
+          ]
+        },
+        {
+          "route": "/caregiver/observations/respond/[requestId]",
+          "file": "apps/web/src/app/caregiver/observations/respond/[requestId]/page.tsx",
+          "persona": "caregiver",
+          "controls": [
+            {
+              "name": "completeTaskRequest",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/task-requests/${encodeURIComponent(requestId)}/complete",
+              "auditWired": null
+            },
+            {
+              "name": "createObservation",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/observations",
+              "auditWired": null
+            },
+            {
+              "name": "listTaskRequests",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/task-requests${box",
               "auditWired": null
             }
           ]
@@ -14039,6 +14067,12 @@
               "wire": "service",
               "store": "services/family-svc",
               "path": "/api/family/tasks?role=${encodeURIComponent(role)}"
+            },
+            {
+              "name": "listTaskRequests",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/task-requests${box"
             }
           ]
         },

@@ -3119,7 +3119,10 @@
       "prepFailedBody": "Rien de ma faute. Réessayons.",
       "tryAgain": "Réessayer",
       "receiptTitle": "Bravo : entraînement terminé",
-      "receiptTurnIn": "La remise se fait toujours dans {provider}."
+      "receiptTurnIn": "La remise se fait toujours dans {provider}.",
+      "prepUnavailableTitle": "Aivo ne peut pas encore créer d'exercices à partir de ceci",
+      "prepUnavailableBody": "Le contenu de ce devoir n'est pas un texte dont Aivo peut tirer des exercices. Il se trouve peut-être dans une pièce jointe ou une vidéo. Ouvre-le dans {provider}, ou demande à ton enseignant une version sur fiche.",
+      "openInProvider": "Ouvrir dans {provider}"
     },
     "holiday": {
       "cardTitle": "Ton plan de vacances pour aujourd'hui",
@@ -7524,7 +7527,11 @@
         "failed": "La liaison n'a pas été enregistrée. Rien n'a changé — réessayez.",
         "linkedTitle": "Programme lié",
         "linkedBody": "Aivo aligne vos travaux maintenant. Les nouveaux éléments s'apparient automatiquement — vous n'entendrez parler que des vraiment ambigus.",
-        "backToOverview": "Retour à l'aperçu"
+        "backToOverview": "Retour à l'aperçu",
+        "courseConnectedTitle": "Cours connecté, programme en attente",
+        "courseConnectedBody": "Le cours de cette classe est connecté, mais aucun programme n'est encore lié — Aivo utilise le programme par défaut du district. Liez-en un pour fixer le périmètre.",
+        "courseConnectedAction": "Lier un programme",
+        "linkedBodyVersioned": "La version {versionId} guide désormais le périmètre de cette classe. Aivo aligne vos travaux en ce moment — vous ne serez sollicité que pour les cas vraiment ambigus."
       }
     },
     "weekly": {
@@ -7581,7 +7588,28 @@
         "existingUnknown": "Le plan couvrant déjà cette semaine",
         "failed": "Enregistrement impossible. Rien n'a changé — réessayez."
       },
-      "listTitle": "Plans hebdomadaires"
+      "listTitle": "Plans hebdomadaires",
+      "processing": {
+        "extracting": "Lecture du document…",
+        "safeToLeave": "L'extraction continue de notre côté — vous pouvez fermer cet onglet sans risque. Le plan s'active tout seul, ou vous demande exactement ce qui manque.",
+        "preparing": "Préparation de ce plan…"
+      },
+      "corrections": {
+        "title": "Ce plan a besoin de quelques précisions",
+        "body": "Tout le reste a été lu correctement. Corrigez ces points et le plan s'active tout seul.",
+        "extractionFailedTitle": "Nous n'avons pas pu lire ce document",
+        "extractionFailedBody": "Le fichier n'a pas pu être converti en texte. Saisissez les objectifs ci-dessous, ou retirez ce plan et téléversez un autre fichier.",
+        "weekQuestion": "Quelle semaine ce plan couvre-t-il ?",
+        "timezoneNote": "Fuseau horaire : {timezone} — le plan s'active le lundi à 0 h, heure locale.",
+        "objectivesQuestion": "Quels sont les objectifs de la semaine ?",
+        "objectivesPlaceholder": "Un objectif par ligne",
+        "save": "Enregistrer — le plan s'active pour sa semaine",
+        "saving": "Enregistrement…",
+        "activatesAlone": "Aucune étape d'approbation — l'enregistrement l'active.",
+        "badDate": "Ce n'est pas une date réelle du calendrier — vérifiez le mois et le jour.",
+        "conflictRetry": "Ce plan a été modifié dans un autre onglet — rechargez et réessayez.",
+        "failed": "La correction n'a pas été enregistrée. Rien n'a changé — réessayez."
+      }
     }
   },
   "marketing": {
@@ -14508,7 +14536,9 @@
         "impactMappings": "{count} associations confirmées",
         "impactTombstoned": "seront retirés d'AIVO",
         "impactUnlinked": "seront dissociées",
-        "notConnectable": "Connexion non disponible pour ce district"
+        "notConnectable": "Connexion non disponible pour ce district",
+        "statusAuthorized": "Autorisé — poursuivre la configuration",
+        "continueSetup": "Poursuivre la configuration"
       }
     },
     "schoolIntegrations": {
@@ -19495,7 +19525,10 @@
         "savedNotCompleted": "Votre observation est enregistrée, mais la demande n'a pas encore pu être marquée comme faite. Elle peut rester affichée jusqu'à la prochaine actualisation.",
         "respondedTitle": "Observation envoyée",
         "respondedBody": "Votre note a rejoint le dossier de l'élève, attribuée à vous.",
-        "attributionNote": "Envoyée à l'équipe d'accompagnement et enregistrée comme votre contribution."
+        "attributionNote": "Envoyée à l'équipe d'accompagnement et enregistrée comme votre contribution.",
+        "retryCompletion": "Réessayer la clôture",
+        "requestNotAvailableTitle": "Cette demande n'est pas disponible",
+        "requestNotAvailableBody": "Elle a peut-être été retirée, clôturée ailleurs, ou votre accès a peut-être pris fin. Ce qui suit reste à faire."
       }
     },
     "roleName": {
@@ -20530,6 +20563,12 @@
       "inbox": {
         "sourcesUnavailable": "Certaines sources de tâches sont indisponibles — cette liste peut être incomplète.",
         "open": "Ouvrir"
+      },
+      "primaryObservation": {
+        "title": "L'équipe de {name} demande votre regard",
+        "why": "Un thérapeute ou un enseignant a demandé une observation depuis la maison. Un moment concret suffit.",
+        "cta": "Partagez ce que vous avez remarqué",
+        "aLearner": "Votre enfant"
       }
     },
     "learnersPicker": {
@@ -25099,5 +25138,26 @@
   "tasks": {
     "observationRequested": "Observation demandée",
     "iepInputRequested": "Contribution à l'IEP demandée"
+  },
+  "careTeam": {
+    "respond": {
+      "title": "Partager une observation",
+      "dueBy": "Attendue pour le {date}",
+      "yourObservation": "Votre observation",
+      "placeholder": "Qu'avez-vous remarqué ? Les moments concrets aident le plus — ce qui s'est passé, et ce qui a aidé.",
+      "draftNote": "Brouillon enregistré sur cet appareil, uniquement pour cette demande.",
+      "submitAndComplete": "Envoyer et clôturer",
+      "sending": "Envoi…",
+      "retryCompletion": "Réessayer la clôture",
+      "savedNotCompleted": "Votre observation est en sécurité. La clôture de la demande n'a pas abouti — réessayer ne refait que cette étape ; cela ne crée jamais une seconde observation.",
+      "saveFailed": "L'observation n'a pas été enregistrée. Rien n'a été envoyé — réessayez.",
+      "doneTitle": "Terminé",
+      "doneBody": "Votre observation est enregistrée et la demande est clôturée. Son auteur voit votre réponse qui y est liée.",
+      "withdrawnTitle": "Cette demande a été retirée",
+      "withdrawnBody": "Son auteur l'a retirée. Votre note a été conservée comme brouillon privé sur cet appareil.",
+      "notAvailableTitle": "Cette demande n'est pas disponible",
+      "notAvailableBody": "Elle a peut-être été retirée, clôturée ailleurs, ou votre accès à cet enfant a peut-être pris fin. Si vous pensez qu'il s'agit d'une erreur, demandez à la famille de vous réinviter.",
+      "backHome": "Retour à vos tâches"
+    }
   }
 }

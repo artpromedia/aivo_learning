@@ -184,6 +184,13 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "ParentFocus:api.getFocusEntitlement",
   "ParentFocus:api.listFocusReleases",
   "ParentFocus:api.listFocusPairings",
+  // (A) CaregiverTasks backs /caregiver/observations/respond/[requestId]
+  // (D05/B12). The phone IA consolidates the respond flow into the durable
+  // task-feed screen, so the screen also reads the feed (api.getRoleTasks) —
+  // the read that renders every card around the deep-linked one. The web
+  // respond page is a single-request flow with no feed. The request itself
+  // is read by BOTH platforms through the same api.listTaskRequests.
+  "CaregiverTasks:api.getRoleTasks",
   // (B) Every persona settings page renders the shared linked-identities
   // surface (components/account/ConnectedAccountsPanel — the exact
   // api.listAccountLinks read mobile Settings performs), but the panel is

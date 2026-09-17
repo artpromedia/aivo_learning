@@ -3119,7 +3119,10 @@
       "prepFailedBody": "Não foi nada meu. Vamos tentar de novo.",
       "tryAgain": "Tentar de novo",
       "receiptTitle": "Muito bem: prática concluída",
-      "receiptTurnIn": "Entregar continua sendo no {provider}."
+      "receiptTurnIn": "Entregar continua sendo no {provider}.",
+      "prepUnavailableTitle": "O Aivo ainda não consegue criar prática com isto",
+      "prepUnavailableBody": "O conteúdo desta tarefa não é um texto do qual o Aivo consiga preparar prática. Ele pode estar em um anexo ou vídeo. Abra em {provider}, ou peça ao seu professor uma versão em folha de exercícios.",
+      "openInProvider": "Abrir em {provider}"
     },
     "holiday": {
       "cardTitle": "Seu plano de férias para hoje",
@@ -7524,7 +7527,11 @@
         "failed": "O vínculo não foi salvo. Nada mudou — tente de novo.",
         "linkedTitle": "Plano vinculado",
         "linkedBody": "O Aivo está alinhando suas tarefas agora. Itens novos correspondem automaticamente — você só saberá dos realmente ambíguos.",
-        "backToOverview": "Voltar à visão geral"
+        "backToOverview": "Voltar à visão geral",
+        "courseConnectedTitle": "Curso conectado, plano de ensino pendente",
+        "courseConnectedBody": "O curso desta turma está conectado, mas nenhum plano de ensino foi vinculado ainda — o Aivo está usando o currículo padrão do distrito. Vincule um para definir o escopo.",
+        "courseConnectedAction": "Vincular um plano de ensino",
+        "linkedBodyVersioned": "A versão {versionId} agora guia o escopo desta turma. O Aivo está alinhando suas atividades — você só ouvirá sobre os casos realmente ambíguos."
       }
     },
     "weekly": {
@@ -7581,7 +7588,28 @@
         "existingUnknown": "O plano que já cobre esta semana",
         "failed": "Não foi salvo. Nada mudou — tente de novo."
       },
-      "listTitle": "Planos semanais"
+      "listTitle": "Planos semanais",
+      "processing": {
+        "extracting": "Lendo o documento…",
+        "safeToLeave": "A extração continua do nosso lado — fechar esta aba é seguro. O plano se ativa sozinho, ou pede exatamente o que falta.",
+        "preparing": "Preparando este plano…"
+      },
+      "corrections": {
+        "title": "Este plano precisa de algumas coisas específicas",
+        "body": "Todo o resto foi lido sem problemas. Corrija estes pontos e o plano se ativa sozinho.",
+        "extractionFailedTitle": "Não conseguimos ler esse documento",
+        "extractionFailedBody": "O arquivo não pôde ser convertido em texto. Digite os objetivos abaixo, ou retire este plano e envie outro arquivo.",
+        "weekQuestion": "Qual semana este plano cobre?",
+        "timezoneNote": "Fuso horário: {timezone} — o plano se ativa na segunda-feira à 0h, hora local.",
+        "objectivesQuestion": "Quais são os objetivos desta semana?",
+        "objectivesPlaceholder": "Um objetivo por linha",
+        "save": "Salvar — o plano se ativa para a sua semana",
+        "saving": "Salvando…",
+        "activatesAlone": "Sem etapa de aprovação — salvar já o ativa.",
+        "badDate": "Essa não é uma data real do calendário — confira o mês e o dia.",
+        "conflictRetry": "Este plano mudou em outra aba — recarregue e tente de novo.",
+        "failed": "A correção não foi salva. Nada mudou — tente de novo."
+      }
     }
   },
   "marketing": {
@@ -14508,7 +14536,9 @@
         "impactMappings": "{count} associações confirmadas",
         "impactTombstoned": "serão removidos do AIVO",
         "impactUnlinked": "serão desvinculadas",
-        "notConnectable": "Não disponível para conexão neste distrito"
+        "notConnectable": "Não disponível para conexão neste distrito",
+        "statusAuthorized": "Autorizado — continue a configuração",
+        "continueSetup": "Continuar configuração"
       }
     },
     "schoolIntegrations": {
@@ -19495,7 +19525,10 @@
         "savedNotCompleted": "Sua observação foi salva, mas o pedido ainda não pôde ser marcado como concluído. Ele pode continuar aparecendo até a próxima atualização.",
         "respondedTitle": "Observação enviada",
         "respondedBody": "Sua nota entrou no registro do aluno, atribuída a você.",
-        "attributionNote": "Enviada à equipe de apoio e registrada como sua contribuição."
+        "attributionNote": "Enviada à equipe de apoio e registrada como sua contribuição.",
+        "retryCompletion": "Tentar concluir de novo",
+        "requestNotAvailableTitle": "Essa solicitação não está disponível",
+        "requestNotAvailableBody": "Ela pode ter sido retirada, concluída em outro lugar, ou seu acesso pode ter terminado. O que está abaixo continua com você."
       }
     },
     "roleName": {
@@ -20530,6 +20563,12 @@
       "inbox": {
         "sourcesUnavailable": "Algumas fontes de tarefas estão indisponíveis — esta lista pode estar incompleta.",
         "open": "Abrir"
+      },
+      "primaryObservation": {
+        "title": "A equipe de {name} pediu o seu olhar",
+        "why": "Um terapeuta ou professor pediu uma observação de casa. Um momento concreto basta.",
+        "cta": "Compartilhe o que você notou",
+        "aLearner": "Sua criança"
       }
     },
     "learnersPicker": {
@@ -25099,5 +25138,26 @@
   "tasks": {
     "observationRequested": "Observação solicitada",
     "iepInputRequested": "Contribuição ao IEP solicitada"
+  },
+  "careTeam": {
+    "respond": {
+      "title": "Compartilhe uma observação",
+      "dueBy": "Esperada até {date}",
+      "yourObservation": "Sua observação",
+      "placeholder": "O que você notou? Momentos concretos ajudam mais — o que aconteceu e o que ajudou.",
+      "draftNote": "Rascunho salvo neste dispositivo, só para esta solicitação.",
+      "submitAndComplete": "Enviar e concluir",
+      "sending": "Enviando…",
+      "retryCompletion": "Tentar concluir de novo",
+      "savedNotCompleted": "Sua observação está segura. Só a conclusão da solicitação não terminou — tentar de novo repete apenas essa etapa; nunca cria uma segunda observação.",
+      "saveFailed": "A observação não foi salva. Nada foi enviado — tente de novo.",
+      "doneTitle": "Concluído",
+      "doneBody": "Sua observação foi salva e a solicitação está encerrada. Quem pediu vê sua resposta vinculada a ela.",
+      "withdrawnTitle": "Esta solicitação foi retirada",
+      "withdrawnBody": "Quem a enviou a retirou. Sua nota foi mantida como rascunho privado neste dispositivo.",
+      "notAvailableTitle": "Esta solicitação não está disponível",
+      "notAvailableBody": "Ela pode ter sido retirada, concluída em outro lugar, ou seu acesso a esta criança pode ter terminado. Se você acha que é um engano, peça à família para convidá-lo de novo.",
+      "backHome": "Voltar às suas tarefas"
+    }
   }
 }

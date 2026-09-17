@@ -120,5 +120,21 @@
     {
       "table": "holiday_learning_progress_events"
     }
+  ],
+  "0273_dsar_erasure_fences": [
+    {
+      "table": "dsar_erasure_fences"
+    }
+  ],
+  "0274_task_request_completion_evidence": [
+    {
+      "table": "role_task_requests",
+      "columns": [
+        "id",
+        "completion_evidence_kind",
+        "completion_evidence_id"
+      ],
+      "where": "completion_evidence_kind IS NOT NULL OR completion_evidence_id IS NOT NULL"
+    }
   ]
 }

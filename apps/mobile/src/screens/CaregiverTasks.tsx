@@ -2,9 +2,10 @@ import * as React from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
+import type { TaskRequestRecord } from "@mobile/shared";
 import { hasUnreadableKinds, tasksOfKind, unreadableFeed, type RoleTask, type RoleTaskFeed } from "@aivo/role-tasks";
-import { useApp } from "@mobile/AppContext";
-import { useData } from "@mobile/useData";
+import { useApp, useRouteIntent } from "@mobile/AppContext";
+import { present, useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { ErrorState, Skeleton } from "@mobile/components/StateKit";
 
@@ -24,10 +25,24 @@ import { ErrorState, Skeleton } from "@mobile/components/StateKit";
 export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
   const t = useTranslations("mobile.pages.caregiverTasks");
   const { navigate } = useApp();
+  // D05/B12 deep link (web /caregiver/observations/respond/[requestId]):
+  // the intent names the EXACT request — its card renders first, and a
+  // request the feed no longer lists gets the safe not-available state
+  // instead of silently showing everyone else's cards.
+  const intent = useRouteIntent("tasks");
+  const focusRequestId = intent?.params.requestId ?? null;
   const feed = useData<RoleTaskFeed>(
     () => api.getRoleTasks("caregiver"),
     [],
     unreadableFeed("caregiver", "not loaded yet"),
+  );
+  // The deep-linked request's own record (same read the web respond flow
+  // makes): it carries the requester's note, and its absence is the server
+  // truth that the request is no longer this viewer's to answer.
+  const received = useData<TaskRequestRecord[]>(
+    () => (focusRequestId ? api.listTaskRequests("received") : present<TaskRequestRecord[]>([])),
+    [focusRequestId],
+    [],
   );
 
   if (feed.status === "loading") {
@@ -48,7 +63,22 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
   }
 
   const data = feed.data ?? unreadableFeed("caregiver", "not loaded yet");
-  const observationAsks = tasksOfKind(data, "observation_requested");
+  const allObservationAsks = tasksOfKind(data, "observation_requested");
+  // The deep-linked request's card first; the rest keep their feed order.
+  const observationAsks = focusRequestId
+    ? [...(allObservationAsks ?? [])].sort((a, b) =>
+        (b.subjectId === focusRequestId ? 1 : 0) - (a.subjectId === focusRequestId ? 1 : 0),
+      )
+    : allObservationAsks;
+  // Server truth for the named request (same read as the web respond flow):
+  // not listed for this viewer (withdrawn, completed elsewhere, access ended)
+  // → the safe not-available state, with no other child's data implied.
+  const focusedRequest =
+    focusRequestId && received.status === "success"
+      ? ((received.data ?? []).find((r) => String(r.id) === focusRequestId) ?? null)
+      : null;
+  const focusMissing =
+    focusRequestId !== null && received.status === "success" && focusedRequest === null;
   const sharedToday = tasksOfKind(data, "shared_assignment_today");
   const upcoming = tasksOfKind(data, "upcoming_session");
   const anyTasks =
@@ -70,7 +100,14 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
         </View>
       ) : null}
 
-      {!anyTasks && !hasUnreadableKinds(data) ? (
+      {focusMissing ? (
+        <View style={[s.card, shadow(1)]} accessibilityRole="alert">
+          <Text style={s.cardHead}>○ {t("requestNotAvailableTitle")}</Text>
+          <Text style={s.cardBody}>{t("requestNotAvailableBody")}</Text>
+        </View>
+      ) : null}
+
+      {!anyTasks && !hasUnreadableKinds(data) && !focusMissing ? (
         <View style={[s.card, shadow(1)]}>
           <Text style={s.cardHead}>✓ {t("emptyTitle")}</Text>
           <Text style={s.cardBody}>{t("emptyBody")}</Text>
@@ -79,7 +116,12 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
 
       <View style={{ gap: 12 }}>
         {(observationAsks ?? []).map((task) => (
-          <ObservationRequestCard key={task.id} task={task} onDone={feed.reload} />
+          <ObservationRequestCard
+            key={task.id}
+            task={task}
+            note={task.subjectId === focusRequestId ? (focusedRequest?.note ?? null) : null}
+            onDone={feed.reload}
+          />
         ))}
         {(sharedToday ?? []).map((task) => (
           <View key={task.id} style={[s.card, shadow(1)]}>
@@ -120,7 +162,7 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
  * successful save completes the request. A failed completion after a saved
  * observation says so honestly instead of pretending the card is done.
  */
-function ObservationRequestCard({ task, onDone }: { task: RoleTask; onDone: () => void }) {
+function ObservationRequestCard({ task, note, onDone }: { task: RoleTask; note?: string | null; onDone: () => void }) {
   const t = useTranslations("mobile.pages.caregiverTasks");
   const [notes, setNotes] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -181,6 +223,7 @@ function ObservationRequestCard({ task, onDone }: { task: RoleTask; onDone: () =
     <View style={[s.card, s.askCard, shadow(2)]}>
       <Text style={s.cardHead}>📝 {t("observationTitle", { name: task.learnerName ?? t("aLearner") })}</Text>
       <Text style={s.cardBody}>{t("observationLead")}</Text>
+      {note ? <Text style={s.note}>“{note}”</Text> : null}
       {task.dueAt ? (
         <Text style={s.due}>○ {t("dueBy", { date: new Date(task.dueAt).toLocaleDateString() })}</Text>
       ) : null}
@@ -226,6 +269,11 @@ const s = StyleSheet.create({
   cardHead: { fontFamily: FONT.adultBold, fontSize: 15, color: C.ink },
   cardBody: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.muted, marginTop: 4 },
   due: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2, marginTop: 6 },
+  note: {
+    fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.ink, marginTop: 8,
+    borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, backgroundColor: C.bg,
+    paddingHorizontal: 10, paddingVertical: 8,
+  },
   input: {
     borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 12,
     minHeight: 96, textAlignVertical: "top", paddingTop: 10, fontFamily: FONT.adultRegular,

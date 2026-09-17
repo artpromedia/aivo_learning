@@ -6169,7 +6169,7 @@
       "receiptTitle": "Nice work · practice done",
       "receiptTurnIn": "Turning it in still happens in {provider}.",
       "prepUnavailableTitle": "Aivo can't make practice from this one yet",
-      "prepUnavailableBody": "This assignment's content isn't text Aivo can prepare practice from — it may live in an attachment or video. Open it in {provider}, or ask your teacher for a worksheet version.",
+      "prepUnavailableBody": "This assignment's content isn't text Aivo can prepare practice from. It may live in an attachment or video. Open it in {provider}, or ask your teacher for a worksheet version.",
       "openInProvider": "Open in {provider}"
     },
     "holiday": {
@@ -8397,6 +8397,12 @@
       "inbox": {
         "sourcesUnavailable": "Some task sources are unavailable — this list may be incomplete.",
         "open": "Open"
+      },
+      "primaryObservation": {
+        "title": "{name}'s care team asked for your eyes",
+        "why": "A therapist or teacher asked for an observation from home. A concrete moment is enough.",
+        "cta": "Share what you noticed",
+        "aLearner": "Your learner"
       }
     },
     "progress": {
@@ -20443,7 +20449,9 @@
         "respondedTitle": "Observation sent",
         "respondedBody": "Your note joined the learner's record, attributed to you.",
         "attributionNote": "Sent to the care team and recorded as your contribution.",
-        "retryCompletion": "Retry completion"
+        "retryCompletion": "Retry completion",
+        "requestNotAvailableTitle": "That request isn't available",
+        "requestNotAvailableBody": "It may have been withdrawn, completed elsewhere, or your access may have ended. Anything below is still yours to do."
       }
     },
     "caregiverExtras": {

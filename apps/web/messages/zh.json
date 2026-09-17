@@ -3119,7 +3119,10 @@
       "prepFailedBody": "不是我这边的问题。再试一次吧。",
       "tryAgain": "再试一次",
       "receiptTitle": "真棒！练习完成",
-      "receiptTurnIn": "提交仍然在{provider}里进行。"
+      "receiptTurnIn": "提交仍然在{provider}里进行。",
+      "prepUnavailableTitle": "Aivo 还不能用这个内容生成练习",
+      "prepUnavailableBody": "这项作业的内容不是 Aivo 能用来准备练习的文字。它可能在附件或视频里。请在 {provider} 中打开，或请老师提供练习卷版本。",
+      "openInProvider": "在 {provider} 中打开"
     },
     "holiday": {
       "cardTitle": "你今天的假期计划",
@@ -7524,7 +7527,11 @@
         "failed": "链接未保存。没有任何更改 — 请重试。",
         "linkedTitle": "大纲已链接",
         "linkedBody": "Aivo 正在对齐您的课业。新条目会自动匹配 — 只有确实存在歧义时才会通知您。",
-        "backToOverview": "返回概览"
+        "backToOverview": "返回概览",
+        "courseConnectedTitle": "课程已连接，大纲待关联",
+        "courseConnectedBody": "这个班级的课程已连接，但还没有关联大纲 — Aivo 正在使用学区默认课程。关联一个大纲来确定范围。",
+        "courseConnectedAction": "关联大纲",
+        "linkedBodyVersioned": "版本 {versionId} 现在决定这个班级的范围。Aivo 正在对齐你的课堂作业 — 只有真正含糊的情况才会来问你。"
       }
     },
     "weekly": {
@@ -7581,7 +7588,28 @@
         "existingUnknown": "已覆盖本周的计划",
         "failed": "未能保存。没有任何更改 — 请重试。"
       },
-      "listTitle": "每周计划"
+      "listTitle": "每周计划",
+      "processing": {
+        "extracting": "正在读取文档…",
+        "safeToLeave": "提取会在我们这边继续进行 — 关闭此标签页没有影响。计划会自动激活，或只向你询问缺少的内容。",
+        "preparing": "正在准备此计划…"
+      },
+      "corrections": {
+        "title": "这个计划还需要几项具体信息",
+        "body": "其余内容都已顺利读取。补上这些，计划就会自动激活。",
+        "extractionFailedTitle": "我们无法读取那个文档",
+        "extractionFailedBody": "该文件无法转换为文字。请在下方输入目标，或撤回此计划并上传其他文件。",
+        "weekQuestion": "这个计划覆盖哪一周？",
+        "timezoneNote": "时区：{timezone} — 计划将在周一当地时间 0:00 激活。",
+        "objectivesQuestion": "本周的目标是什么？",
+        "objectivesPlaceholder": "每行一个目标",
+        "save": "保存 — 计划将在对应周激活",
+        "saving": "正在保存…",
+        "activatesAlone": "没有审批环节 — 保存即激活。",
+        "badDate": "这不是真实的日历日期 — 请检查月份和日期。",
+        "conflictRetry": "这个计划在另一个标签页被改动了 — 请刷新后重试。",
+        "failed": "更正没有保存。一切未变 — 请重试。"
+      }
     }
   },
   "marketing": {
@@ -14508,7 +14536,9 @@
         "impactMappings": "{count} 个已确认映射",
         "impactTombstoned": "将从 AIVO 移除",
         "impactUnlinked": "将被取消关联",
-        "notConnectable": "此学区暂不可连接"
+        "notConnectable": "此学区暂不可连接",
+        "statusAuthorized": "已授权 — 继续设置",
+        "continueSetup": "继续设置"
       }
     },
     "schoolIntegrations": {
@@ -19495,7 +19525,10 @@
         "savedNotCompleted": "你的观察已保存，但该请求暂时无法标记为完成。在下次刷新前它可能仍会显示。",
         "respondedTitle": "观察记录已发送",
         "respondedBody": "你的记录已以你的名义加入学习者档案。",
-        "attributionNote": "已发送给照护团队，并记录为你的贡献。"
+        "attributionNote": "已发送给照护团队，并记录为你的贡献。",
+        "retryCompletion": "重试完成",
+        "requestNotAvailableTitle": "那条请求不可用",
+        "requestNotAvailableBody": "它可能已被撤回、在别处完成，或你的访问权限已结束。下面的事项仍然需要你处理。"
       }
     },
     "roleName": {
@@ -20530,6 +20563,12 @@
       "inbox": {
         "sourcesUnavailable": "部分任务来源不可用——此列表可能不完整。",
         "open": "打开"
+      },
+      "primaryObservation": {
+        "title": "{name} 的照护团队想听听你的观察",
+        "why": "治疗师或老师请求一次来自家里的观察。一个具体的时刻就足够了。",
+        "cta": "分享你注意到的",
+        "aLearner": "你的孩子"
       }
     },
     "learnersPicker": {
@@ -25099,5 +25138,26 @@
   "tasks": {
     "observationRequested": "请求观察记录",
     "iepInputRequested": "请求 IEP 意见"
+  },
+  "careTeam": {
+    "respond": {
+      "title": "分享一次观察",
+      "dueBy": "希望在 {date} 前收到",
+      "yourObservation": "你的观察",
+      "placeholder": "你注意到了什么？具体的时刻最有帮助 — 发生了什么，什么起了作用。",
+      "draftNote": "草稿已保存在此设备上，仅用于这条请求。",
+      "submitAndComplete": "提交并完成",
+      "sending": "正在发送…",
+      "retryCompletion": "重试完成",
+      "savedNotCompleted": "你的观察已安全保存。只是把请求标记为完成没有成功 — 重试只会重做这一步，绝不会创建第二条观察。",
+      "saveFailed": "观察没有保存。什么都没有发送 — 请重试。",
+      "doneTitle": "已完成",
+      "doneBody": "你的观察已保存，请求已关闭。发起人会看到与之关联的回复。",
+      "withdrawnTitle": "这条请求已撤回",
+      "withdrawnBody": "发起人撤回了它。你的笔记已作为私人草稿保留在此设备上。",
+      "notAvailableTitle": "这条请求不可用",
+      "notAvailableBody": "它可能已被撤回、在别处完成，或你对这个孩子的访问权限已结束。如果你认为有误，请让家长重新邀请你。",
+      "backHome": "返回你的任务"
+    }
   }
 }

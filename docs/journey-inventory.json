@@ -2,10 +2,10 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 327,
+    "routes": 328,
     "personas": {
       "any_authenticated": 2,
-      "caregiver": 16,
+      "caregiver": 17,
       "district_admin": 35,
       "internal": 1,
       "learner": 22,
@@ -17,16 +17,16 @@
       "teacher": 23,
       "therapist": 12
     },
-    "controls": 646,
-    "serviceWired": 435,
+    "controls": 649,
+    "serviceWired": 438,
     "nextLocal": 211,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 327,
+        "routes": 328,
         "apis": 261,
-        "controls": 646
+        "controls": 649
       },
       "platform-admin": {
         "routes": 61,
@@ -41,14 +41,14 @@
       "mobile": {
         "screens": 86,
         "registered": 86,
-        "controls": 312
+        "controls": 313
       }
     },
     "repo": {
-      "routes": 402,
+      "routes": 403,
       "apis": 285,
       "screens": 86,
-      "controls": 1543
+      "controls": 1547
     }
   },
   "routes": [
@@ -1777,6 +1777,34 @@
           "wire": "service",
           "store": "services/comms-svc",
           "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/caregiver/observations/respond/[requestId]",
+      "file": "apps/web/src/app/caregiver/observations/respond/[requestId]/page.tsx",
+      "persona": "caregiver",
+      "controls": [
+        {
+          "name": "completeTaskRequest",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/task-requests/${encodeURIComponent(requestId)}/complete",
+          "auditWired": null
+        },
+        {
+          "name": "createObservation",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/observations",
+          "auditWired": null
+        },
+        {
+          "name": "listTaskRequests",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/task-requests${box",
           "auditWired": null
         }
       ]
@@ -12460,6 +12488,12 @@
             "wire": "service",
             "store": "services/family-svc",
             "path": "/api/family/tasks?role=${encodeURIComponent(role)}"
+          },
+          {
+            "name": "listTaskRequests",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/task-requests${box"
           }
         ]
       },
