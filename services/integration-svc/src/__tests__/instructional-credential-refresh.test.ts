@@ -159,3 +159,132 @@ describe("instructional runner credential refresh (R03)", () => {
     expect(db.persisted.filter((p: any) => p.credentials)).toHaveLength(0);
   });
 });
+
+describe("credential lock loser (B03)", () => {
+  it("a runner that loses the lock uses the WINNER'S stored rotation, never its pre-lock snapshot", async () => {
+    vi.stubEnv("AIVO_FEATURE_CLASSROOM_SYNC", "true");
+    vi.stubEnv("GOOGLE_CLIENT_ID", "gid");
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "gsecret");
+
+    // Table-aware db: the credentials advisory lock is LOST; the stored
+    // integration_connections row already carries the winner's rotation.
+    const paramValues = (node: any, out: string[] = []): string[] => {
+      if (!node || typeof node !== "object") return out;
+      if ("value" in node && typeof node.value === "string") out.push(node.value);
+      if (Array.isArray(node.queryChunks)) for (const c of node.queryChunks) paramValues(c, out);
+      return out;
+    };
+    const storedRow = {
+      credentials: {
+        accessToken: "winner-token",
+        refreshToken: "refresh-2",
+        expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+        scope: "https://www.googleapis.com/auth/classroom.courses.readonly",
+      },
+    };
+    const persisted: any[] = [];
+    const chain = (rows: any[]) => {
+      const q: any = {
+        from: () => q,
+        innerJoin: () => q,
+        where: () => q,
+        orderBy: () => q,
+        limit: () => Promise.resolve(rows),
+        then: (res: any, rej: any) => Promise.resolve(rows).then(res, rej),
+      };
+      return q;
+    };
+    let connectionReads = 0;
+    const db: any = {
+      execute: async (query: any) => {
+        const params = paramValues(query);
+        // Lose ONLY the credentials lock; domain locks stay winnable.
+        if (params.some((p) => p.startsWith("classroom-sync:credentials:"))) {
+          return [{ locked: false }];
+        }
+        return [{ locked: true }];
+      },
+      select: (projection?: any) => {
+        // The in-lock/loser re-read projects exactly { credentials }.
+        if (projection && "credentials" in projection) {
+          connectionReads += 1;
+          return chain([storedRow]);
+        }
+        return chain([]);
+      },
+      selectDistinct: () => chain([]),
+      insert: () => ({
+        values: (v: any) => ({
+          returning: () => Promise.resolve([{ id: "row-1", ...v }]),
+          onConflictDoUpdate: () => Promise.resolve(undefined),
+          then: (res: any, rej: any) => Promise.resolve(undefined).then(res, rej),
+        }),
+      }),
+      update: () => ({
+        set: (v: any) => ({
+          where: () => {
+            persisted.push(v);
+            return {
+              returning: () => Promise.resolve([]),
+              then: (res: any, rej: any) => Promise.resolve([]).then(res, rej),
+              catch: () => Promise.resolve([]),
+            };
+          },
+        }),
+      }),
+    };
+
+    const providerAuthHeaders: string[] = [];
+    let tokenCalls = 0;
+    const fetchImpl = (async (url: string, init?: any) => {
+      const u = String(url);
+      if (u.startsWith(GOOGLE_TOKEN_URL)) {
+        tokenCalls += 1;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ access_token: "should-never-mint", expires_in: 3600 }),
+          headers: { get: () => null },
+          text: async () => "{}",
+        } as unknown as Response;
+      }
+      providerAuthHeaders.push(String(init?.headers?.Authorization ?? init?.headers?.authorization ?? ""));
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ courses: [] }),
+        headers: { get: () => null },
+        text: async () => "{}",
+      } as unknown as Response;
+    }) as unknown as typeof fetch;
+
+    const connection = {
+      id: "conn-3",
+      tenantId: "tenant-1",
+      connectorId: "google_classroom",
+      status: "active",
+      // The caller's snapshot is STALE: dead access token, already-used
+      // (rotated-away) refresh token. Pre-fix, the loser ran with this.
+      credentials: {
+        accessToken: "stale-token",
+        refreshToken: "refresh-1-used-up",
+        expiresAt: new Date(Date.now() - 3_600_000).toISOString(),
+        scope: "https://www.googleapis.com/auth/classroom.courses.readonly",
+      },
+      config: { syncMode: "classwork" },
+    };
+
+    const result = await runInstructionalJob(db, connection, { type: "instructional.discovery" }, { fetchImpl });
+
+    expect(result.status).toBe("completed");
+    expect(connectionReads).toBeGreaterThan(0);
+    // The loser NEVER refreshes concurrently (non-destructive skip)…
+    expect(tokenCalls).toBe(0);
+    // …and every provider call carried the winner's persisted token.
+    expect(providerAuthHeaders.length).toBeGreaterThan(0);
+    for (const header of providerAuthHeaders) {
+      expect(header).toBe("Bearer winner-token");
+    }
+    expect(persisted.filter((p: any) => p.credentials)).toHaveLength(0);
+  });
+});

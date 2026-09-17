@@ -110,7 +110,16 @@ async function withDomainLock<T>(
  * the winner's persisted rotation.
  */
 async function buildCtx(db: any, connection: any, fetchImpl?: typeof fetch): Promise<ConnectorContext> {
-  let credentials = decryptConnectionCredentials(connection.credentials) as Record<string, unknown>;
+  // B03: the pre-fix code decrypted credentials BEFORE the advisory lock,
+  // so the lock's loser kept a pre-lock snapshot and never saw the winner's
+  // persisted rotation (a rotated single-use refresh token then failed the
+  // whole run). Credentials are now read AFTER the lock outcome is known:
+  //  - the winner re-reads the CURRENT row inside the lock, refreshes, and
+  //    persists the rotation;
+  //  - the loser (or a lock error) re-reads the stored row too — which
+  //    already carries the winner's rotation once it committed — and never
+  //    refreshes concurrently (non-destructive skip).
+  let credentials: Record<string, unknown> | null = null;
   try {
     const lockKey = `classroom-sync:credentials:${connection.id}`;
     const [row] = await db.execute(
@@ -120,6 +129,14 @@ async function buildCtx(db: any, connection: any, fetchImpl?: typeof fetch): Pro
       (row as any)?.locked === true || (Array.isArray(row) && (row as any)[0]?.locked === true);
     if (locked) {
       try {
+        const [current] = await db
+          .select({ credentials: integrationConnections.credentials })
+          .from(integrationConnections)
+          .where(eq(integrationConnections.id, connection.id))
+          .limit(1);
+        credentials = decryptConnectionCredentials(
+          current?.credentials ?? connection.credentials,
+        ) as Record<string, unknown>;
         const refresh = await refreshOAuthCredsIfNeeded(connection.connectorId, credentials, {
           fetchImpl,
         });
@@ -136,10 +153,23 @@ async function buildCtx(db: any, connection: any, fetchImpl?: typeof fetch): Pro
           .execute(sql`SELECT pg_advisory_unlock(hashtextextended(${lockKey}, 42))`)
           .catch(() => undefined);
       }
+    } else {
+      // Lock lost: read the winner's (possibly rotated) stored grant.
+      const [current] = await db
+        .select({ credentials: integrationConnections.credentials })
+        .from(integrationConnections)
+        .where(eq(integrationConnections.id, connection.id))
+        .limit(1);
+      credentials = decryptConnectionCredentials(
+        current?.credentials ?? connection.credentials,
+      ) as Record<string, unknown>;
     }
   } catch {
     // Refresh is best-effort: the stored credential still drives this run,
     // and an expired token surfaces as the adapter's own REAUTH_REQUIRED.
+  }
+  if (!credentials) {
+    credentials = decryptConnectionCredentials(connection.credentials) as Record<string, unknown>;
   }
   return {
     tenantId: connection.tenantId,
