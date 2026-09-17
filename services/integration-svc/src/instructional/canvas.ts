@@ -51,17 +51,60 @@ function canvasToken(ctx: ConnectorContext): string {
   return token;
 }
 
+/**
+ * R05: resolve a request target against the configured instance origin.
+ * Canvas paginates with provider-supplied ABSOLUTE Link URLs; the bearer
+ * token must never follow one off the configured origin (credential
+ * forwarding), and a misbehaving/compromised response must not be able to
+ * steer authenticated requests at arbitrary or internal hosts (SSRF).
+ * Same-origin covers scheme+host+port, so an https instance cannot be
+ * downgraded to http either.
+ */
+function resolveCanvasUrl(ctx: ConnectorContext, path: string): string {
+  const base = canvasBase(ctx);
+  if (!path.startsWith("http")) return `${base}${path}`;
+  let target: URL;
+  let origin: URL;
+  try {
+    target = new URL(path);
+    origin = new URL(base);
+  } catch {
+    throw new InstructionalError("PROVIDER_UNAVAILABLE", "Canvas returned an unparseable URL");
+  }
+  if (target.origin !== origin.origin) {
+    throw new InstructionalError(
+      "PROVIDER_UNAVAILABLE",
+      `Canvas returned an off-origin URL (${target.origin}); refusing to forward credentials`,
+    );
+  }
+  return target.toString();
+}
+
+const MAX_REDIRECTS = 3;
+
 async function canvasRequest(ctx: ConnectorContext, path: string): Promise<{ body: any; next?: string }> {
   const doFetch = ctx.fetchImpl ?? fetch;
-  const url = path.startsWith("http") ? path : `${canvasBase(ctx)}${path}`;
+  let url = resolveCanvasUrl(ctx, path);
   let res: Response;
-  try {
-    res = await doFetch(url, {
-      headers: { authorization: `Bearer ${canvasToken(ctx)}`, accept: "application/json" },
-      signal: AbortSignal.timeout(20_000),
-    });
-  } catch (err: any) {
-    throw new InstructionalError("PROVIDER_UNAVAILABLE", `Canvas unreachable: ${err?.message ?? err}`);
+  // Verified manual redirects: each hop is re-validated against the
+  // configured origin before the authorized request is re-issued, so a
+  // redirect can never carry the bearer token elsewhere.
+  for (let hop = 0; ; hop += 1) {
+    try {
+      res = await doFetch(url, {
+        headers: { authorization: `Bearer ${canvasToken(ctx)}`, accept: "application/json" },
+        redirect: "manual",
+        signal: AbortSignal.timeout(20_000),
+      });
+    } catch (err: any) {
+      throw new InstructionalError("PROVIDER_UNAVAILABLE", `Canvas unreachable: ${err?.message ?? err}`);
+    }
+    if (res.status < 300 || res.status >= 400) break;
+    const location = res.headers.get("location");
+    if (!location || hop >= MAX_REDIRECTS) {
+      throw new InstructionalError("PROVIDER_UNAVAILABLE", `Canvas redirect could not be followed for ${path}`);
+    }
+    url = resolveCanvasUrl(ctx, new URL(location, url).toString());
   }
   if (!res.ok) {
     if (res.status === 401) throw new InstructionalError("REAUTH_REQUIRED", "Canvas API token rejected (401)");
@@ -79,10 +122,21 @@ async function canvasRequest(ctx: ConnectorContext, path: string): Promise<{ bod
   return { body: await res.json(), next: nextMatch?.[1] };
 }
 
+/** R05: bound pagination — a hostile/looping Link chain must terminate. */
+const MAX_PAGES = 1000;
+
 async function canvasPaged(ctx: ConnectorContext, path: string): Promise<any[]> {
   const out: any[] = [];
+  const seen = new Set<string>();
   let next: string | undefined = path;
   while (next) {
+    if (seen.has(next)) {
+      throw new InstructionalError("PROVIDER_UNAVAILABLE", "Canvas pagination cycle detected");
+    }
+    seen.add(next);
+    if (seen.size > MAX_PAGES) {
+      throw new InstructionalError("PROVIDER_UNAVAILABLE", "Canvas pagination exceeded the page budget");
+    }
     const page = await canvasRequest(ctx, next);
     if (Array.isArray(page.body)) out.push(...page.body);
     next = page.next;

@@ -27,7 +27,9 @@ import {
   integrationSyncCursors,
   integrationSyncLogs,
 } from "@aivo/db";
-import { decryptConnectionCredentials } from "../lib/credentials.js";
+import { decryptConnectionCredentials, encryptConnectionCredentials } from "../lib/credentials.js";
+import { refreshOAuthCredsIfNeeded } from "../routes/connectors.js";
+import { integrationConnections } from "@aivo/db";
 import { isFeatureEnabled } from "../lib/feature-gate.js";
 import { getInstructionalConnector } from "./registry.js";
 import { grantedScopes, resolveCapabilities, resolveSyncMode } from "./capabilities.js";
@@ -97,11 +99,52 @@ async function withDomainLock<T>(
   }
 }
 
-function buildCtx(connection: any, fetchImpl?: typeof fetch): ConnectorContext {
+/**
+ * R03: instructional jobs previously decrypted credentials directly, so a
+ * scheduled classwork sync depended on a ROSTER job having refreshed the
+ * token first. Refresh here through the SAME shared helper roster sync uses,
+ * serialized per connection with an advisory lock so two concurrent runners
+ * cannot race a rotated (single-use) refresh token: the loser skips the
+ * refresh (non-destructive) and uses the stored token — if that token is
+ * already dead its requests fail REAUTH_REQUIRED and the next run picks up
+ * the winner's persisted rotation.
+ */
+async function buildCtx(db: any, connection: any, fetchImpl?: typeof fetch): Promise<ConnectorContext> {
+  let credentials = decryptConnectionCredentials(connection.credentials) as Record<string, unknown>;
+  try {
+    const lockKey = `classroom-sync:credentials:${connection.id}`;
+    const [row] = await db.execute(
+      sql`SELECT pg_try_advisory_lock(hashtextextended(${lockKey}, 42)) AS locked`,
+    );
+    const locked =
+      (row as any)?.locked === true || (Array.isArray(row) && (row as any)[0]?.locked === true);
+    if (locked) {
+      try {
+        const refresh = await refreshOAuthCredsIfNeeded(connection.connectorId, credentials, {
+          fetchImpl,
+        });
+        if (refresh.refreshed) {
+          credentials = refresh.creds as Record<string, unknown>;
+          // Persist the rotation so the NEXT job starts from the new grant.
+          await db
+            .update(integrationConnections)
+            .set({ credentials: encryptConnectionCredentials(credentials), updatedAt: new Date() })
+            .where(eq(integrationConnections.id, connection.id));
+        }
+      } finally {
+        await db
+          .execute(sql`SELECT pg_advisory_unlock(hashtextextended(${lockKey}, 42))`)
+          .catch(() => undefined);
+      }
+    }
+  } catch {
+    // Refresh is best-effort: the stored credential still drives this run,
+    // and an expired token surfaces as the adapter's own REAUTH_REQUIRED.
+  }
   return {
     tenantId: connection.tenantId,
     connectionId: connection.id,
-    credentials: decryptConnectionCredentials(connection.credentials) as Record<string, unknown>,
+    credentials,
     config: (connection.config ?? {}) as Record<string, unknown>,
     fetchImpl,
   };
@@ -199,7 +242,7 @@ export async function runInstructionalJob(
     connectorId: connection.connectorId,
     config: connection.config ?? {},
   };
-  const ctx = buildCtx(connection, opts.fetchImpl);
+  const ctx = await buildCtx(db, connection, opts.fetchImpl);
   const mode = resolveSyncMode(ctx.config);
   const reviewPolicy = ((connection.config as any)?.reviewPolicy ?? {}) as { autoMatchedIsAuthoritative?: boolean };
   const allowAutoMatched = reviewPolicy.autoMatchedIsAuthoritative === true;
