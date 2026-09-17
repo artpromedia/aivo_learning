@@ -98,6 +98,15 @@ export const appleNotificationEvents = pgTable(
     subtype: varchar("subtype", { length: 64 }),
     /** Apple's `signedDate` on the notification payload. */
     signedDate: timestamp("signed_date"),
+    /**
+     * R15: the Apple-signed JWS exactly as delivered. Stored so the replay
+     * job can recover a row after Apple stops redelivering: replay
+     * RE-VERIFIES this token through the same cert-chain verifier as the
+     * live webhook before any application — table access alone cannot forge
+     * an applied notification. Null on rows recorded before this column
+     * existed (those stay unrecoverable-by-replay, owned by reconciliation).
+     */
+    signedPayload: text("signed_payload"),
     receivedAt: timestamp("received_at").defaultNow().notNull(),
     processedAt: timestamp("processed_at"),
     error: text("error"),

@@ -27,7 +27,7 @@
  * createAppleVerifier() (env + Apple root CAs, fail-closed).
  */
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import {
   verifyJWT,
   type JWTPayload,
@@ -70,6 +70,7 @@ import { reconcileLearnerAssignment, loadLearnerRow } from "../lib/learner-assig
 import { emitBillingAudit } from "../lib/audit.js";
 import { claimEvent, markApplied, markFailed } from "../lib/provider-inbox.js";
 import { APPLE_INBOX } from "../lib/provider-inbox-rails.js";
+import { setAppleReplayHook } from "../lib/replay-hooks.js";
 import {
   appleVerifications,
   appleNotificationsReceived,
@@ -398,6 +399,32 @@ export function registerAppleIapRoutes(
       throw err;
     }
   }
+
+  // R15: publish the Apple replay dispatcher for the scheduled inbox-replay
+  // job. Replay NEVER trusts stored bytes: the stored signedPayload is
+  // re-verified through the same cert-chain verifier as the live webhook
+  // before any application. Rows without a stored payload (recorded before
+  // the column existed) stay unrecoverable-by-replay — reconciliation's.
+  setAppleReplayHook(async (db2, row) => {
+    const signedPayload = typeof row.signedPayload === "string" ? row.signedPayload : null;
+    if (!signedPayload) return "unrecoverable";
+    let verifier: AppleVerifier;
+    try {
+      verifier = await verifierFactory();
+    } catch (err) {
+      if (err instanceof AppleNotConfiguredError) return "unrecoverable";
+      throw err;
+    }
+    let payload: ResponseBodyV2DecodedPayload;
+    try {
+      payload = await verifier.verifyAndDecodeNotification(signedPayload);
+    } catch {
+      // A payload that no longer verifies must never be applied.
+      return "unrecoverable";
+    }
+    await handleAppleNotification(db2, verifier, payload);
+    return "replayed";
+  });
 
   /**
    * Authenticated purchase verification. The mobile client sends the raw
@@ -953,7 +980,29 @@ export function registerAppleIapRoutes(
         notificationType,
         subtype,
         signedDate: appleMsToDate(payload.signedDate),
+        // R15: the Apple-signed JWS, stored VERIFIED-AS-DELIVERED so the
+        // replay job can re-verify and re-apply this row after Apple stops
+        // redelivering. Replay never trusts the stored bytes: it runs them
+        // through the same cert-chain verifier as this webhook.
+        signedPayload: body.signedPayload,
       });
+      // A redelivery of a pre-existing row conflicts on insert and keeps the
+      // old columns — backfill the payload for rows recorded before it was
+      // stored, so they become replayable too. Best-effort: a failed
+      // backfill must never fail the claim it rides on.
+      try {
+        await db
+          .update(appleNotificationEvents)
+          .set({ signedPayload: body.signedPayload })
+          .where(
+            and(
+              eq(appleNotificationEvents.notificationUUID, notificationUUID),
+              isNull(appleNotificationEvents.signedPayload),
+            ),
+          );
+      } catch {
+        // Ignored — the stored-at-claim payload path already covers new rows.
+      }
     } catch (err: any) {
       log.error("apple notification inbox claim failed", {
         notificationUUID,

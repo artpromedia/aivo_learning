@@ -102,3 +102,25 @@ export const freshnessWatchdogDiscoveries = pgTable("freshness_watchdog_discover
 });
 
 export type FreshnessWatchdogDiscovery = typeof freshnessWatchdogDiscoveries.$inferSelect;
+
+/**
+ * R15 — durable per-job sweep cursors.
+ *
+ * The Stripe reconciliation sweep pages by keyset within one run, but the
+ * SCHEDULED wrapper previously restarted from the beginning on every run:
+ * above the per-run row budget (default 5,000) later rows were re-walked
+ * never-reached — the tail starved. One row per job persists where a
+ * truncated sweep stopped so the next run resumes there, and `sweepEpoch`
+ * counts completed full passes so dashboards can tell "no drift found"
+ * from "has never finished a pass".
+ */
+export const billingJobCursors = pgTable("billing_job_cursors", {
+  jobName: varchar("job_name", { length: 100 }).primaryKey(),
+  /** Keyset cursor of the last processed row; null = next run starts a fresh pass. */
+  cursor: text("cursor"),
+  /** Completed full passes over the population. */
+  sweepEpoch: integer("sweep_epoch").default(0).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export type BillingJobCursor = typeof billingJobCursors.$inferSelect;

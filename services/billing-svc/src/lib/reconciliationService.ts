@@ -40,6 +40,7 @@ import { createLogger } from "@aivo/observability";
 import { getStripe, StripeNotConfiguredError, STRIPE_METADATA_TUTOR_SKU_KEY } from "./stripe.js";
 import { isTutorSku, type TutorSku } from "@aivo/billing-entitlements";
 import { reconciliationRuns, reconciliationDrift } from "./metrics.js";
+import { loadJobCursor, saveJobCursor } from "./job-cursors.js";
 
 const log = createLogger("billing-svc.reconciliation");
 
@@ -380,21 +381,62 @@ export async function sweepStripeOrphans(input: {
   return { found, repairable, unattributable, complete };
 }
 
-/** Scheduler-friendly wrapper. */
+/** Durable-cursor key for the scheduled sweep (billing_job_cursors). */
+const RECONCILIATION_CURSOR_JOB = "billing.daily-stripe-reconciliation";
+
+/**
+ * Scheduler-friendly wrapper.
+ *
+ * R15: the sweep RESUMES from the persisted cursor of the previous run.
+ * The pre-fix wrapper restarted from the beginning every run, so above the
+ * per-run row budget (default 5,000) each run re-walked the same head rows
+ * and the tail of the population starved. A truncated run persists where it
+ * stopped; a completed run clears the cursor and advances the sweep epoch.
+ */
 export async function runReconciliationForScheduler(db: any): Promise<JobOutcome> {
-  const r = await runStripeReconciliation({ db });
+  let startAfter: string | null = null;
+  let sweepEpoch = 0;
+  try {
+    const saved = await loadJobCursor(db, RECONCILIATION_CURSOR_JOB);
+    startAfter = saved.cursor;
+    sweepEpoch = saved.sweepEpoch;
+  } catch (err: any) {
+    // A missing cursor store degrades to the old restart-from-zero pass —
+    // never a skipped sweep.
+    log.warn("reconciliation cursor load failed — starting from the beginning", {
+      err: err?.message ?? String(err),
+    });
+  }
+  const r = await runStripeReconciliation({ db, startAfter });
+  try {
+    await saveJobCursor(db, RECONCILIATION_CURSOR_JOB, r.complete ? null : r.nextCursor);
+  } catch (err: any) {
+    log.warn("reconciliation cursor save failed — next run repeats this page range", {
+      err: err?.message ?? String(err),
+      nextCursor: r.nextCursor,
+    });
+  }
   if (!r.complete) {
     // A truncated sweep is not a clean sweep. Surface it so a dashboard can
     // tell "no drift" from "did not finish looking".
     log.warn("reconciliation stopped on its row budget with pages remaining", {
       walked: r.walked,
       nextCursor: r.nextCursor,
+      resumedFrom: startAfter,
     });
   }
-  // JobOutcome carries `status` plus free-form counters; `complete` rides
-  // along so the ledger row distinguishes a clean sweep from a truncated one.
+  // JobOutcome carries `status` plus free-form counters; `complete` and the
+  // sweep epoch ride along so the ledger row distinguishes a clean sweep
+  // from a truncated one and shows full passes actually finishing.
   return {
     status: r.status,
-    ...{ walked: r.walked, drift: r.drift, errors: r.errors, complete: r.complete },
+    ...{
+      walked: r.walked,
+      drift: r.drift,
+      errors: r.errors,
+      complete: r.complete,
+      resumedFrom: startAfter,
+      sweepEpoch,
+    },
   } as JobOutcome;
 }

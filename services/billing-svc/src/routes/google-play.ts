@@ -58,6 +58,7 @@ import {
 import { createLogger } from "@aivo/observability";
 import { claimEvent, markApplied, markFailed } from "../lib/provider-inbox.js";
 import { GOOGLE_INBOX } from "../lib/provider-inbox-rails.js";
+import { setGoogleReplayHook } from "../lib/replay-hooks.js";
 import {
   GoogleNotConfiguredError,
   GooglePurchaseInvalidError,
@@ -123,6 +124,11 @@ const RTDN_TYPE_NAMES: Readonly<Record<number, string>> = {
 function rtdnTypeName(code: number): string {
   return RTDN_TYPE_NAMES[code] ?? `TYPE_${code}`;
 }
+
+/** R15: name → code, for rebuilding a replay input from the inbox row. */
+const RTDN_CODE_BY_NAME: Readonly<Record<string, number>> = Object.fromEntries(
+  Object.entries(RTDN_TYPE_NAMES).map(([code, name]) => [name, Number(code)]),
+);
 
 /** Latest canonical subscription row for the tenant (any rail). */
 async function loadTenantSubscription(db: any, tenantId: string) {
@@ -522,6 +528,45 @@ export function registerGooglePlayRoutes(
       throw err;
     }
   }
+
+  // R15: publish the Google replay dispatcher for the scheduled inbox-replay
+  // job. The inbox row's purchase token is all that is needed: the handler
+  // VERIFIES-THEN-WRITES from a fresh purchases.subscriptionsv2.get, so
+  // Google stays the authority on its own state — nothing replays a stored
+  // pushed body.
+  setGoogleReplayHook(async (db2, row) => {
+    const typeName = String(row.notificationType ?? "");
+    const purchaseToken = typeof row.purchaseToken === "string" ? row.purchaseToken : null;
+    if (!purchaseToken) {
+      // Test notifications carry no token and applied as a no-op record.
+      return typeName === "TEST" ? "replayed" : "unrecoverable";
+    }
+    let verifier: GoogleVerifier;
+    try {
+      verifier = await verifierFactory();
+    } catch (err) {
+      if (err instanceof GoogleNotConfiguredError) return "unrecoverable";
+      throw err;
+    }
+    const typeCode = RTDN_CODE_BY_NAME[typeName] ?? NaN;
+    const notification =
+      typeName === "VOIDED_PURCHASE"
+        ? { voidedPurchaseNotification: { purchaseToken } }
+        : {
+            subscriptionNotification: {
+              purchaseToken,
+              notificationType: typeCode,
+              ...(row.subscriptionId ? { subscriptionId: String(row.subscriptionId) } : {}),
+            },
+          };
+    await handleRtdnNotification(db2, verifier, {
+      notification,
+      typeCode,
+      typeName,
+      eventTime: row.eventTime ? new Date(row.eventTime) : new Date(),
+    });
+    return "replayed";
+  });
 
   /**
    * Authenticated purchase verification. The Android client sends the

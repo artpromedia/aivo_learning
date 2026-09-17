@@ -49,6 +49,7 @@ import {
   type InboxTable,
 } from "../lib/provider-inbox.js";
 import { APPLE_INBOX, GOOGLE_INBOX, STRIPE_INBOX } from "../lib/provider-inbox-rails.js";
+import { getAppleReplayHook, getGoogleReplayHook, type ReplayOne } from "../lib/replay-hooks.js";
 
 const log = createLogger("billing-svc.provider-inbox-replay");
 
@@ -76,11 +77,9 @@ export interface ReplayResult extends JobOutcome {
   unrecoverable: number;
 }
 
-/** Per-rail replay: fetch authoritative state, re-dispatch, record. */
-export type ReplayOne = (
-  db: any,
-  row: Record<string, any>,
-) => Promise<"replayed" | "unrecoverable">;
+// Per-rail replay contract — defined next to the hook registry so the rail
+// route modules can register theirs without importing this job module.
+export type { ReplayOne } from "../lib/replay-hooks.js";
 
 async function replayRail(
   db: any,
@@ -231,9 +230,16 @@ export interface RunReplayInput {
   limit?: number;
   config?: InboxConfig;
   /**
-   * Google replay hook. Wired by the caller because the RTDN handler is a
-   * closure over the route's verifier; when absent, Google rows are reported
-   * as reconciliation's to own rather than silently passed.
+   * Apple replay hook (R15). Registered by registerAppleIapRoutes (it holds
+   * the rail's verifier): re-verifies the STORED signed payload through the
+   * cert chain before dispatching. Absent → Apple rows are reported as
+   * reconciliation's to own rather than silently passed.
+   */
+  appleReplay?: ReplayOne | null;
+  /**
+   * Google replay hook. Registered by registerGooglePlayRoutes; re-runs the
+   * verify-then-write from the row's purchase token, so Google stays the
+   * authority on its own state.
    */
   googleReplay?: ReplayOne | null;
   /** Test seam. */
@@ -245,26 +251,37 @@ export async function runProviderInboxReplay(input: RunReplayInput): Promise<Rep
   const config = input.config ?? {};
   const stripeReplay =
     input.stripeReplay !== undefined ? input.stripeReplay : makeStripeReplay();
+  const appleReplay =
+    input.appleReplay !== undefined ? input.appleReplay : getAppleReplayHook();
+  const googleReplay =
+    input.googleReplay !== undefined ? input.googleReplay : getGoogleReplayHook();
 
   const rails: ReplayRailResult[] = [];
   rails.push(await replayRail(input.db, STRIPE_INBOX, stripeReplay, limit, config));
-  // Apple has no notification-history client in this service yet. Reported
-  // as unrecoverable-by-replay, never as recovered.
-  rails.push(await replayRail(input.db, APPLE_INBOX, null, limit, config));
-  rails.push(
-    await replayRail(input.db, GOOGLE_INBOX, input.googleReplay ?? null, limit, config),
-  );
+  rails.push(await replayRail(input.db, APPLE_INBOX, appleReplay, limit, config));
+  rails.push(await replayRail(input.db, GOOGLE_INBOX, googleReplay, limit, config));
 
   const replayed = rails.reduce((s, r) => s + r.replayed, 0);
   const failed = rails.reduce((s, r) => s + r.failed, 0);
   const unrecoverable = rails.reduce((s, r) => s + r.unrecoverable, 0);
+  // R15: unresolved due work can NEVER aggregate to a clean ok — the
+  // pre-fix status ignored unrecoverable rows, so a tick that recovered
+  // nothing on a backlogged rail still read `ok`.
   const status: "ok" | "partial" | "failed" =
-    failed === 0 ? "ok" : replayed === 0 ? "failed" : "partial";
+    failed === 0 && unrecoverable === 0
+      ? "ok"
+      : replayed === 0 && failed > 0 && unrecoverable === 0
+        ? "failed"
+        : "partial";
   log.info("provider inbox replay complete", { replayed, failed, unrecoverable, status });
   return { status, rails, replayed, failed, unrecoverable };
 }
 
-/** Scheduler-friendly wrapper. */
+/**
+ * Scheduler-friendly wrapper. The rail hooks come from the registry the
+ * route registrars populate at boot (R15) — the actual boot-scheduled entry
+ * point now dispatches real Apple and Google recovery, not just Stripe.
+ */
 export async function runProviderInboxReplayForScheduler(db: any): Promise<JobOutcome> {
   const r = await runProviderInboxReplay({ db });
   // JobOutcome carries `status` plus free-form counters; spread the tallies
