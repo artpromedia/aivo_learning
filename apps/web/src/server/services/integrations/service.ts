@@ -20,7 +20,8 @@ import { parseOneRosterCsv, mapOneRosterUser, type RosterRecord } from "./connec
 import { mapCleverUser } from "./connectors/clever";
 import { mapGoogleClassroomMember } from "./connectors/google-classroom";
 import { buildAgsScore, agsScoresUrl } from "./connectors/lti";
-import { PROVIDER_TO_CONNECTOR, integrationSvcConfigured, remoteAgsScore, remoteAuthorize, remoteConnect, remoteGetConnection, remoteListConnections, remoteSisImport, remoteTriggerSync } from "./remote";
+import { integrationSvcConfigured, providerToConnector, remoteAgsScore, remoteAuthorize, remoteConnect, remoteGetConnection, remoteListConnections, remoteSisImport, remoteTriggerSync } from "./remote";
+import { PROVIDER_DISPLAY, REMOTE_CONNECTOR_IDS, canonicalProviderId } from "./canonical-provider";
 import type { IntegrationsData, EnterpriseKpi, DataExport } from "@/lib/contracts/types";
 
 function relTime(d: Date | null): string | undefined {
@@ -89,19 +90,62 @@ export async function getIntegrations(db: Db, actor: Actor): Promise<Integration
   const rosterMax = conns.filter((c) => c.connected).reduce((m, c) => Math.max(m, c.records), 0);
   const kpis = await computeKpis(db, actor.tenantId, rosterMax);
 
-  return {
-    district: tenant?.name ?? "District",
-    rostering: conns.map((c) => ({
+  // R02: published providers render INDEPENDENTLY of local rows, and the
+  // canonical connection list reconciles the truth — a fresh district with
+  // zero seeded roster_connections still sees the full catalog, and a
+  // canonical connection created upstream shows connected even before a
+  // local mirror row exists. Remote unreachable → the local mirror renders
+  // as last-known (never invented connections).
+  const localByProvider = new Map(conns.map((c) => [canonicalProviderId(c.provider), c]));
+  const remoteList = integrationSvcConfigured() ? await remoteListConnections(actor.tenantId) : null;
+  const remoteByConnector = new Map<string, { id: string; status: string }>();
+  if (remoteList?.ok) {
+    for (const rc of remoteList.data.connections) {
+      const current = remoteByConnector.get(rc.connectorId);
+      const live = ["active", "syncing"].includes(rc.status);
+      if (!current || live) remoteByConnector.set(rc.connectorId, { id: rc.id, status: rc.status });
+    }
+  }
+
+  const rostering: IntegrationsData["rostering"] = [];
+  const seen = new Set<string>();
+  for (const providerId of REMOTE_CONNECTOR_IDS) {
+    const local = localByProvider.get(providerId);
+    const remote = remoteByConnector.get(providerId);
+    const display = PROVIDER_DISPLAY[providerId];
+    if (!local && !remote && !display) continue;
+    seen.add(providerId);
+    const remoteLive = remote ? ["active", "syncing"].includes(remote.status) : false;
+    rostering.push({
+      id: local?.id ?? providerId,
+      name: local?.name ?? display?.name ?? providerId,
+      mark: local?.mark ?? display?.mark ?? "",
+      brand: local?.brand ?? display?.brand ?? "#7C3AED",
+      detail: local?.detail ?? display?.detail ?? "",
+      // Canonical truth wins when readable; the local mirror is last-known.
+      connected: remoteList?.ok ? remoteLive : (local?.connected ?? false),
+      records: local && local.records > 0 ? local.records.toLocaleString("en-US") : undefined,
+      lastSync: relTime(local?.lastSyncAt ?? null),
+      provider: providerId,
+      remoteConnectionId: remote?.id ?? local?.remoteConnectionId ?? null,
+    });
+  }
+  // Local-only providers (e.g. OneRoster CSV import) keep their rows.
+  for (const c of conns) {
+    if (seen.has(canonicalProviderId(c.provider))) continue;
+    rostering.push({
       id: c.id, name: c.name, mark: c.mark, brand: c.brand, detail: c.detail,
       connected: c.connected,
       records: c.records > 0 ? c.records.toLocaleString("en-US") : undefined,
       lastSync: relTime(c.lastSyncAt),
-      // Classroom Sync (ADR 0044): the district console needs the connector id
-      // to join the provider catalog, and the canonical integration-svc
-      // connection uuid to drive /api/classroom-sync/connections/* reads.
-      provider: c.provider,
+      provider: canonicalProviderId(c.provider),
       remoteConnectionId: c.remoteConnectionId,
-    })),
+    });
+  }
+
+  return {
+    district: tenant?.name ?? "District",
+    rostering,
     writeback: platforms.map((p) => ({
       id: p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: p.name, icon: p.icon, iconBg: p.iconBg,
       detail: p.detail, status: p.statusKind === "active" ? "Active" : "Available", statusKind: p.statusKind as "active" | "available",
@@ -145,7 +189,7 @@ export async function connectIntegration(
   id: string,
   input: IntegrationConnectionInput = {},
 ): Promise<IntegrationConnectionResult> {
-  const [conn] = await db
+  let [conn] = await db
     .select()
     .from(s.rosterConnections)
     .where(
@@ -154,8 +198,44 @@ export async function connectIntegration(
         eq(s.rosterConnections.id, id),
       ),
     );
+  if (!conn) {
+    // R02: a FRESH district has no seeded mirror rows — the catalog renders
+    // published providers by canonical id, and first connect creates the
+    // local mirror on demand (idempotently) instead of demanding a seed.
+    const providerId = canonicalProviderId(id);
+    if (REMOTE_CONNECTOR_IDS.has(providerId)) {
+      const [existing] = await db
+        .select()
+        .from(s.rosterConnections)
+        .where(
+          and(
+            eq(s.rosterConnections.tenantId, actor.tenantId),
+            eq(s.rosterConnections.provider, providerId),
+          ),
+        );
+      if (existing) {
+        conn = existing;
+      } else {
+        const display = PROVIDER_DISPLAY[providerId];
+        const [created] = await db
+          .insert(s.rosterConnections)
+          .values({
+            tenantId: actor.tenantId,
+            provider: providerId,
+            name: display?.name ?? providerId,
+            mark: display?.mark ?? "",
+            brand: display?.brand ?? "#7C3AED",
+            detail: display?.detail ?? "",
+            connected: false,
+          })
+          .returning();
+        conn = created;
+      }
+      id = conn.id;
+    }
+  }
   if (!conn) throw new Error("connection_not_found");
-  const connectorId = PROVIDER_TO_CONNECTOR[conn.provider];
+  const connectorId = providerToConnector(conn.provider);
   if (!connectorId) {
     throw new Error(
       `provider ${conn.provider} has no remote connector — use the roster import flow`,
@@ -288,7 +368,7 @@ export async function reconcileIntegrationConnection(
       ),
     );
   if (!local) throw new Error("connection_not_found");
-  const expectedConnectorId = PROVIDER_TO_CONNECTOR[local.provider];
+  const expectedConnectorId = providerToConnector(local.provider);
   if (!expectedConnectorId) throw new Error("provider_not_supported");
 
   const result = await remoteGetConnection(remoteConnectionId);

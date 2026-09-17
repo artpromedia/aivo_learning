@@ -26,15 +26,18 @@ export interface FetchLike {
   (url: string, init?: RequestInit): Promise<Response>;
 }
 
-/** Web roster_connections.provider → canonical integration-svc connector id. */
-export const PROVIDER_TO_CONNECTOR: Record<string, string> = {
-  clever: "clever",
-  classlink: "classlink",
-  google_classroom: "google_classroom",
-  canvas: "canvas_lms",
-  schoology: "schoology",
-  powerschool: "powerschool",
-};
+import { REMOTE_CONNECTOR_IDS, canonicalProviderId } from "./canonical-provider";
+
+/**
+ * Web roster_connections.provider → canonical integration-svc connector id.
+ * R11: ONE canonicalization path — the alias map lives in
+ * canonical-provider.ts; anything not a known remote connector maps to null
+ * (roster-import-only providers).
+ */
+export function providerToConnector(provider: string): string | null {
+  const canonical = canonicalProviderId(provider);
+  return REMOTE_CONNECTOR_IDS.has(canonical) ? canonical : null;
+}
 
 let fetchImpl: FetchLike = (...args) => fetch(...args);
 /** Test seam — swap the transport. */

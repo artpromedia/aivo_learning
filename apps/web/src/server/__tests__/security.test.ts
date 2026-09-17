@@ -47,7 +47,16 @@ describe("multi-tenant isolation — no cross-tenant read on any surface", () =>
 
     const integrations = await getIntegrations(db, adminT2);
     expect(integrations.district).toBe("Riverside USD");
-    expect(integrations.rostering.length).toBe(0); // T1's Clever/ClassLink are invisible
+    // CC-02: the PUBLISHED provider catalog renders for every district
+    // (tenant-free rows) — the no-bleed contract is that NONE of T1's
+    // connection state (connected flags, record counts, sync times,
+    // canonical connection ids) is visible to T2.
+    for (const row of integrations.rostering) {
+      expect(row.connected).toBe(false);
+      expect(row.records).toBeUndefined();
+      expect(row.lastSync).toBeUndefined();
+      expect(row.remoteConnectionId ?? null).toBeNull();
+    }
 
     const content = await getContentStudio(db, adminT2);
     expect(content.lessons.length).toBe(0);         // T1's lessons are invisible
