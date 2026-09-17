@@ -108,6 +108,8 @@ export function registerTeacherTargetPreviewRoutes(app: FastifyInstance, db: any
       learnerId,
       subject,
       tenantId: String(learner.tenantId),
+      // CC-14: the preview sees the weekly-plan overlay exactly as delivery does.
+      db,
       ctx: { learnerId, correlationId: (request as any).id },
     });
     return {
@@ -118,6 +120,8 @@ export function registerTeacherTargetPreviewRoutes(app: FastifyInstance, db: any
       plannerTarget: bundle.canonicalForPlanner,
       plannerTargetSource: bundle.plannerTargetSource,
       focusEnabled: bundle.focusEnabled,
+      // null = truthfully "no weekly plan this week; the syllabus continues".
+      weeklyPlan: bundle.weeklyPlan,
     };
   });
 }

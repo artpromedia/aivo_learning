@@ -728,6 +728,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       subject: identity.subject,
       tenantId,
       supplementalRequested: body.supplemental === true,
+      // CC-14: enables the direct weekly-plan overlay (no-LMS mode).
+      db,
       ctx: { learnerId, correlationId: (request as any).id },
     });
     // Holiday-plan item launch (WS3 rule F): a parent-approved ACTIVE plan

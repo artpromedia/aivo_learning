@@ -37,6 +37,7 @@ import {
 } from "@aivo/aivo-intelligence-contracts";
 import type { CanonicalCurriculumTargetLike } from "@aivo/pedagogy";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { fetchActiveWeeklyPlan, plannerTargetFromWeeklyPlan } from "./weekly-plan-target.js";
 import {
   reportDownstreamFailure,
   type DowntreamCallContext,
@@ -270,6 +271,12 @@ export interface ResolveTargetOptions {
   supplementalRequested?: boolean;
   /** Skip the external-focus overlay entirely (e.g. holiday items). */
   skipExternalFocus?: boolean;
+  /**
+   * CC-14: a db handle enables the direct weekly-plan overlay (the no-LMS
+   * operating mode). Callers without one simply resolve without it — the
+   * syllabus sequence continues, never a blocked state.
+   */
+  db?: unknown;
   ctx?: DowntreamCallContext;
 }
 
@@ -288,10 +295,18 @@ export interface ResolvedTargetBundle {
   /**
    * R07: which authority shaped the planner's immediate objective —
    * `external_alignment` ONLY when the selected entry's same-version
-   * alignment actually formed the target the planner receives. Provenance
-   * labels must follow this, never the mere presence of a focus entry.
+   * alignment actually formed the target the planner receives, and
+   * `weekly_plan` ONLY when an applicable direct plan did (CC-14).
+   * Provenance labels must follow this, never the mere presence of a
+   * focus entry or plan row.
    */
   plannerTargetSource: PlannerTargetSource;
+  /**
+   * CC-14: the applicable direct weekly plan, when one shaped (or could
+   * shape) this week. null = truthfully absent — the syllabus sequence
+   * continues; surfaces say "no weekly plan", never "blocked".
+   */
+  weeklyPlan: { id: string; revision: number; weekStart: string; weekEnd: string } | null;
 }
 
 function asStr(v: unknown): string | null {
@@ -443,7 +458,7 @@ export function buildResolvedTarget(args: {
 }
 
 /** Which authority shaped the planner's immediate objective. */
-export type PlannerTargetSource = "resolver" | "external_alignment" | "none";
+export type PlannerTargetSource = "resolver" | "external_alignment" | "weekly_plan" | "none";
 
 /**
  * Planner input preserving the published objective (WS3 rule A/D).
@@ -559,6 +574,7 @@ export async function resolveInstructionalTarget(
       focusEnabled: false,
       canonicalForPlanner: null,
       plannerTargetSource: "none",
+      weeklyPlan: null,
     };
   }
   const context = await fetchCurriculumContext(
@@ -587,13 +603,45 @@ export async function resolveInstructionalTarget(
   const planner = canonicalTargetForPlanner(context, externalFocusEntry, {
     supplementalRequested: opts.supplementalRequested,
   });
+
+  // CC-14: the direct weekly-plan overlay. By default the teacher's explicit
+  // plan for THIS week outranks the LMS classwork overlay — LMS is not
+  // inherently more authoritative than a direct plan
+  // (AIVO_WEEKLY_PLAN_PRIORITY=below_external flips the configured order).
+  // Absent plan or absent db → the syllabus sequence simply continues.
+  let plannerTarget = planner.target;
+  let plannerSource: PlannerTargetSource = planner.source;
+  let weeklyPlanSummary: ResolvedTargetBundle["weeklyPlan"] = null;
+  if (opts.db && opts.supplementalRequested !== true) {
+    const plan = await fetchActiveWeeklyPlan(
+      opts.db,
+      opts.learnerId,
+      opts.subject,
+      target.effectiveDate ?? opts.on ?? null,
+    ).catch(() => null);
+    if (plan) {
+      weeklyPlanSummary = {
+        id: plan.id,
+        revision: plan.revision,
+        weekStart: plan.weekStart,
+        weekEnd: plan.weekEnd,
+      };
+      const weeklyBeatsExternal = process.env.AIVO_WEEKLY_PLAN_PRIORITY !== "below_external";
+      if (plannerSource !== "external_alignment" || weeklyBeatsExternal) {
+        plannerTarget = plannerTargetFromWeeklyPlan(plan, planner.target);
+        plannerSource = "weekly_plan";
+      }
+    }
+  }
+
   return {
     context,
     target,
     provenance: curriculumProvenanceValues(context),
     externalFocusEntry,
     focusEnabled,
-    canonicalForPlanner: planner.target,
-    plannerTargetSource: planner.source,
+    canonicalForPlanner: plannerTarget,
+    plannerTargetSource: plannerSource,
+    weeklyPlan: weeklyPlanSummary,
   };
 }
