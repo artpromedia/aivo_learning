@@ -116,7 +116,20 @@ export async function getIntegrations(db: Db, actor: Actor): Promise<Integration
     if (!local && !remote && !display) continue;
     seen.add(providerId);
     const remoteLive = remote ? ["active", "syncing"].includes(remote.status) : false;
+    // B02: a successful OAuth callback writes `authorized` — a usable
+    // next-step state (discovery comes next), never projected back to
+    // disconnected. Unreadable remote keeps the local last-known phase.
+    const phase: "connected" | "authorized" | "disconnected" = remoteList?.ok
+      ? remoteLive
+        ? "connected"
+        : remote?.status === "authorized"
+          ? "authorized"
+          : "disconnected"
+      : (local?.connected ?? false)
+        ? "connected"
+        : "disconnected";
     rostering.push({
+      phase,
       id: local?.id ?? providerId,
       name: local?.name ?? display?.name ?? providerId,
       mark: local?.mark ?? display?.mark ?? "",
@@ -216,6 +229,9 @@ export async function connectIntegration(
       if (existing) {
         conn = existing;
       } else {
+        // B02: first-connect is backed by the (tenant, provider) unique
+        // index — a concurrent create loses the insert and re-reads the
+        // winner's row instead of minting a duplicate mirror.
         const display = PROVIDER_DISPLAY[providerId];
         const [created] = await db
           .insert(s.rosterConnections)
@@ -228,8 +244,24 @@ export async function connectIntegration(
             detail: display?.detail ?? "",
             connected: false,
           })
+          .onConflictDoNothing({
+            target: [s.rosterConnections.tenantId, s.rosterConnections.provider],
+          })
           .returning();
-        conn = created;
+        if (created) {
+          conn = created;
+        } else {
+          const [winner] = await db
+            .select()
+            .from(s.rosterConnections)
+            .where(
+              and(
+                eq(s.rosterConnections.tenantId, actor.tenantId),
+                eq(s.rosterConnections.provider, providerId),
+              ),
+            );
+          conn = winner;
+        }
       }
       id = conn.id;
     }

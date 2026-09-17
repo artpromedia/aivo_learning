@@ -1,8 +1,8 @@
 # Closure ledger — final production prompt pack (B01–B19), 2026-09-17
 
 **Pack:** “AIVO — final remediation and production qualification prompt pack” (HOLD at `08c8d5d3`).
-**Work branch:** `claude/modest-ritchie-cr6mu4` (this ledger's own commit is its head; the remediation
-commits are `47d14d23..b7e97b95`).
+**Work branch:** `claude/modest-ritchie-cr6mu4` (remediation commits from `47d14d23`; the scoped
+B03 and B02 closures landed after this ledger's first commit and are reflected in their rows).
 **Fields** (per the pack's shared contract — kept distinct, never merged):
 
 - **source-fixed** — the named defect is closed in code on this branch, with the failure reproduced
@@ -23,8 +23,8 @@ the CI Mobile validation lane owns it).
 | # | Sev | Finding (short) | source-fixed | integration-proven | candidate-qualified | Where / evidence |
 |---|---|---|---|---|---|---|
 | B01 | P1 | Provider registry does not control the runtime | **no** | no | no | Not started here. Registry CRUD/console exist (prior branch); catalog/OAuth/dispatch/scheduled work still use fixed definitions; publish still lifecycle-checked, not receipt-bound. C01 remains open. |
-| B02 | P1 | Fresh-district journey cannot configure every advertised provider | **no** | no | no | Not started here (C02). Token/base-URL collection, Schoology OAuth branch, `authorized`-state projection and first-connect uniqueness all still open. |
-| B03 | P1 | Consent scopes, refresh concurrency, outbound destination policy | **no** | no | no | Not started here (C03). Google scope derivation, serialized single-broker refresh with generation compare, first-request/roster origin+address policy all still open. |
+| B02 | P1 | Fresh-district journey cannot configure every advertised provider | **partially** | **yes** for the fixed pieces | no | Scoped: `authorized` is now a projected phase (canonical `authorized` grant renders "Authorized — continue setup" with the panel affordance, never "Not connected" restarting OAuth; unreadable canonical keeps the local last-known state) — pre-fix reproduced. First-connect is DB-guaranteed unique per (tenant, provider): web migration `0061` dedupes race-minted mirror rows (upstream-linked wins, then oldest) and adds the unique index; the service insert is `ON CONFLICT DO NOTHING` + winner re-read. Evidence: `authorized-phase.test.ts` (3), `roster-connection-uniqueness-migration.test.ts` (full-chain PGlite). Remaining (C02): token/base-URL credential collection UI, the Schoology OAuth branch, end-to-end fresh-district configuration of EVERY advertised provider. |
+| B03 | P1 | Consent scopes, refresh concurrency, outbound destination policy | **partially** (`c6f59c04`) | **yes** for the fixed piece | no | Scoped: `buildCtx` now reads credentials INSIDE the per-connection advisory lock — the winner re-reads the current stored row before refreshing; a lock loser re-reads the winner's persisted rotation instead of running on its stale pre-lock snapshot (fatal with single-use refresh tokens; reproduced pre-fix). Evidence: `instructional-credential-refresh.test.ts` (real PG). Remaining (C03): Google consent-scope derivation, ONE shared refresh broker across roster/notification/probe paths with generation compare, first-request/roster origin+address destination policy. |
 | B04 | P0/P1 | Sibling roster read unprotected; unbound scheduled producers | **yes** (`bc6ce12a`) | **yes** | no | `teacher/items/:itemId/learners` now enforces course-mapped-to-own-classroom (probe reproduced pre-fix: unrelated teacher read the roster). Notification-renewal/reconciliation crons + roster trigger enqueue bound `connectionId`+`grantGeneration`; unbound jobs quarantined unless `AIVO_ALLOW_UNBOUND_SYNC_JOBS=true` migration window. Evidence: `classroom-sync-item-learners-authority.test.ts` (real PG, 3), `sync-job-binding.test.ts` (10). |
 | B05 | P1 | Alignment subject fallback; stale queue rows trusted at consumption | **yes** (`fa088a3c`) | **yes** (unit + read-boundary predicates; full worker-path integration pending) | no | No unrelated-subject fallback (`chooseAssignmentForClassSubject`); planner refuses pre-`availableAt` items (audit probe pinned); internal-focus read re-decides eligibility against CURRENT item/alignment state; sync passes `connectedAt` so stored authorization generations stop being null. Evidence: `instructional-focus.test.ts`, `instructional-matching.test.ts` (55 across files). Remaining: grant-generation recheck inside feed/queue transitions beyond the read boundary. |
 | B06 | P1 | Direct uploads do not converge into a ready plan | **yes** (`6a917930`) | **yes** | no | Parser-completion bridge converges waiting plans on extraction success/parse success/dead-letter; plan on a still-extracting document is PROCESSING, not NEEDS_CORRECTION; terminal failure names `extraction_failed`. Withdrawn plans and teacher-typed corrections are never overwritten (revision CAS + empty-objectives predicate). Evidence: `weekly-plan-parse-bridge.test.ts` (real PG, 5). Remaining: the syllabus draft/`versionId` handoff and no-school syllabus association trace (C05 second half). |
@@ -44,7 +44,10 @@ the CI Mobile validation lane owns it).
 
 ## What remains (explicit, not hidden)
 
-1. **C01–C03 backends** (B01/B02/B03) and their D01/D02 canvases — untouched here.
+1. **C01 backend** (B01) and the D01 canvas — untouched here. **C02/C03** (B02/B03) are
+   partially closed (scoped rows above); the rest — credential-collection UI, Schoology OAuth,
+   Google scope derivation, serialized single-broker refresh beyond lock-then-read, outbound
+   destination policy, and the D02 canvas beyond the authorized-state rule — remains open.
 2. **C07 consumers**: general sessions, agentic opening, chat and Today do not yet resolve through
    `resolveInstructionalTarget`; receipts beyond lesson-shell; preview returning planned activities
    from the delivery pipeline (D04's ContextBoundLessonPreview full form).

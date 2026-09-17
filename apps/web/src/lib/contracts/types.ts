@@ -1368,6 +1368,9 @@ export interface EnterpriseKpi { label: string; value: string; note: string; col
 export interface RosterConnection {
   id: ID; name: string; mark: string; brand: string; detail: string;
   connected: boolean; records?: string; lastSync?: string;
+  /** B02: authorized (OAuth done, discovery next) is a usable next-step
+   *  state, distinct from connected AND from disconnected. */
+  phase?: "connected" | "authorized" | "disconnected";
   /** Connector id (e.g. "google_classroom") — keys the Classroom Sync provider catalog. */
   provider?: string;
   /** Canonical integration-svc connection uuid — the id every /api/classroom-sync/connections/* route takes. */

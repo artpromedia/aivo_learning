@@ -224,9 +224,13 @@ export default function DistrictIntegrationsPage() {
                 </div>
                 <span className={cn(
                   "rounded-pill px-2.5 py-1 text-[11px] font-extrabold",
-                  row.connected ? "bg-emerald-50 text-emerald-700" : "bg-surface text-muted",
+                  row.connected ? "bg-emerald-50 text-emerald-700"
+                    : row.phase === "authorized" ? "bg-amber-50 text-amber-700"
+                    : "bg-surface text-muted",
                 )}>
-                  {row.connected ? `✓ ${t("statusConnected")}` : `○ ${t("statusNotConnected")}`}
+                  {row.connected ? `✓ ${t("statusConnected")}`
+                    : row.phase === "authorized" ? `◐ ${t("statusAuthorized")}`
+                    : `○ ${t("statusNotConnected")}`}
                 </span>
               </div>
             ))}
@@ -278,9 +282,12 @@ function ProviderCard({
   onManage: () => void;
 }) {
   const name = providerLabel(provider.id);
-  // "Connected" requires live grant AND ≥1 confirmed mapping.
-  const status: "connected" | "finishSetup" | "notConnected" | "unavailable" =
+  // "Connected" requires live grant AND ≥1 confirmed mapping. B02: a grant
+  // whose import hasn't run yet is `authorized` — a usable next-step state
+  // (continue setup), never rendered as disconnected.
+  const status: "connected" | "finishSetup" | "authorized" | "notConnected" | "unavailable" =
     !row ? "unavailable"
+    : row.phase === "authorized" ? "authorized"
     : !row.connected ? "notConnected"
     : (mappedCourses ?? 0) >= 1 ? "connected"
     : "finishSetup";
@@ -301,6 +308,7 @@ function ProviderCard({
           <div className="text-[11.5px] font-bold text-muted">
             {status === "connected" ? `✓ ${t("statusConnected")}`
               : status === "finishSetup" ? `✓ ${t("statusFinishSetup")}`
+              : status === "authorized" ? `◐ ${t("statusAuthorized")}`
               : status === "notConnected" ? `○ ${t("statusNotConnected")}`
               : `⊘ ${t("statusUnavailable")}`}
           </div>
@@ -312,20 +320,27 @@ function ProviderCard({
         ))}
       </div>
       <div className="mt-3.5 flex gap-2">
-        {row && !row.connected ? (
+        {/* Authorized: the grant exists — the next step is discovery/mapping
+            in the panel, not a second OAuth round. */}
+        {status === "authorized" ? (
+          <button type="button" onClick={onManage} aria-pressed={selected}
+            className="rounded-pill bg-primary px-3.5 py-1.5 text-[12.5px] font-extrabold text-white hover:bg-primary-dark">
+            {t("continueSetup")}
+          </button>
+        ) : row && !row.connected ? (
           <button type="button" onClick={onConnect}
             className="rounded-pill bg-primary px-3.5 py-1.5 text-[12.5px] font-extrabold text-white hover:bg-primary-dark">
             {t("connect")}
           </button>
         ) : null}
-        {row ? (
+        {row && status !== "authorized" ? (
           <button type="button" onClick={onManage} aria-pressed={selected}
             className="rounded-pill border border-default px-3.5 py-1.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface">
             {t("manage")}
           </button>
-        ) : (
+        ) : !row ? (
           <span className="text-[12px] font-bold text-muted">{t("notConnectable")}</span>
-        )}
+        ) : null}
       </div>
     </article>
   );

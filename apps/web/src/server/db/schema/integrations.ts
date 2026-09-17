@@ -5,7 +5,7 @@
  * LTI 1.3 + AGS write-back, and analytics egress (Caliper 1.2 / xAPI). Ports the legacy
  * integration-svc connector model + sync-health tables; adds the missing Caliper/xAPI emitters.
  */
-import { pgTable, text, timestamp, integer, boolean, jsonb, real, index } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, integer, boolean, jsonb, real, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { pk, tenantCol, createdAt } from "./_shared";
 
 export const rosterConnections = pgTable(
@@ -26,7 +26,12 @@ export const rosterConnections = pgTable(
     lastSyncAt: timestamp("last_sync_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
-  (t) => [index("roster_conn_tenant_idx").on(t.tenantId)],
+  (t) => [
+    index("roster_conn_tenant_idx").on(t.tenantId),
+    // B02: one mirror row per (tenant, provider) — the DB guarantee behind
+    // the idempotent first-connect (select-then-insert raced before).
+    uniqueIndex("roster_conn_tenant_provider_uq").on(t.tenantId, t.provider),
+  ],
 );
 
 export const syncRuns = pgTable(
