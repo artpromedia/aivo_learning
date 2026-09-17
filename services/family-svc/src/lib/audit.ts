@@ -154,6 +154,7 @@ export type FamilyAuditEventType =
   | "CURRICULUM_VERSION_ARCHIVED"
   | "CURRICULUM_VERSION_SUPERSEDED"
   | "CURRICULUM_STANDARDS_VALIDATED"
+  | "SYLLABUS_LINKED"
   | "CURRICULUM_ASSIGNMENT_CREATED"
   | "CURRICULUM_ASSIGNMENT_ENDED"
   // Holiday-learning plans (syllabus-sync WS10/11) — parent-approved break
