@@ -31,6 +31,9 @@ export interface HomeworkSessionRecord {
     externalCourseId: string;
     externalItemId: string;
     title: string;
+    /** The item's sanitized plain-text instructions — the authorized source
+     *  text companion problems are extracted from (B09). */
+    description: string | null;
     courseName: string | null;
     itemKind: string;
     alternateUrl: string | null;
@@ -89,6 +92,14 @@ export interface PersistSessionInput {
    * and its entitlement check. Absent detection stays honest null.
    */
   detectedSubject?: string | null;
+  /**
+   * B09: the REAL problems this session was prepared with. The pre-fix code
+   * hardcoded empty arrays here, so companion practice persisted "ready"
+   * homework with no content. Companion sessions must pass a nonempty set;
+   * tutor-led freeform practice may legitimately start empty.
+   */
+  extractedProblems?: Array<Record<string, unknown>>;
+  adaptedProblems?: Array<Record<string, unknown>>;
 }
 
 export async function persistHomeworkSessionStart(
@@ -105,8 +116,8 @@ export async function persistHomeworkSessionStart(
         subject: input.subject,
         homeworkMode: input.homeworkMode ?? "STANDARD",
         status: "IN_PROGRESS",
-        extractedProblems: [],
-        adaptedProblems: [],
+        extractedProblems: input.extractedProblems ?? [],
+        adaptedProblems: input.adaptedProblems ?? [],
         detectedSubject: input.detectedSubject ?? null,
       })
       .returning();
@@ -131,6 +142,34 @@ export async function persistHomeworkSessionStart(
     );
     return undefined;
   }
+}
+
+/**
+ * B09: the open companion session for (learner, source item), when one
+ * exists — a repeat launch resumes it instead of creating a second
+ * homework/tutor identity for the same handoff.
+ */
+export async function findOpenCompanionSession(
+  db: any | null | undefined,
+  learnerId: string,
+  sourceItemId: string,
+): Promise<HomeworkSessionRecord | undefined> {
+  if (!db) return undefined;
+  const { sql, isNull, and, eq, desc: descOp } = await import("drizzle-orm");
+  const rows = await db
+    .select({ runtimeState: homeworkSessions.runtimeState })
+    .from(homeworkSessions)
+    .where(
+      and(
+        eq(homeworkSessions.learnerId, learnerId),
+        isNull(homeworkSessions.endedAt),
+        sql`${homeworkSessions.runtimeState} -> 'sourceContext' ->> 'itemId' = ${sourceItemId}`,
+      ),
+    )
+    .orderBy(descOp(homeworkSessions.startedAt))
+    .limit(1);
+  const state = rows[0]?.runtimeState;
+  return isSessionRecord(state) ? state : undefined;
 }
 
 function isSessionRecord(value: unknown): value is HomeworkSessionRecord {

@@ -46,6 +46,7 @@ function makeDb(fixture: SourceFixture) {
     externalId: "gc-item-1",
     externalCourseId: "course-1",
     title: "Weekly reading response",
+    description: "1. Read pages 12-14 of the story.\n\n2. Write two sentences about the main character.",
     itemKind: "ASSIGNMENT",
     sourceState: "PUBLISHED",
     deletedAt: null,
@@ -227,5 +228,71 @@ describe("companion subject persistence (R08)", () => {
     expect(res.statusCode).toBe(201);
     const assignmentInsert = db.inserts.find((i: any) => i.table === homeworkAssignments);
     expect(assignmentInsert!.values.detectedSubject).toBeNull();
+  });
+});
+
+
+describe("companion preparation requires a real artifact (B09)", () => {
+  it("the created session carries REAL extracted problems, persisted and served", async () => {
+    const db = makeDb({});
+    const res = await createCompanion(db);
+    expect(res.statusCode).toBe(201);
+    const body = res.json();
+    // The session the learner opens has actual problems from the item's text.
+    expect(body.problems.length).toBeGreaterThan(0);
+    expect(body.problems[0].prompt).toContain("Read pages 12-14");
+    expect(body.problems[0].subject).toBe("ela");
+    // And the durable assignment row records the same nonempty artifact —
+    // the audited defect persisted empty extracted/adapted arrays.
+    const assignmentInsert = db.inserts.find((i: any) => i.table === homeworkAssignments);
+    expect((assignmentInsert!.values.extractedProblems as unknown[]).length).toBeGreaterThan(0);
+    expect((assignmentInsert!.values.adaptedProblems as unknown[]).length).toBeGreaterThan(0);
+  });
+
+  it("an item with no extractable text is a specific recoverable state, not an empty workspace", async () => {
+    const db = makeDb({ item: { description: null, alternateUrl: "https://classroom.google.com/x" } });
+    const res = await createCompanion(db);
+    expect(res.statusCode).toBe(422);
+    const body = res.json();
+    expect(body.error).toBe("preparation_unavailable");
+    expect(body.reason).toBe("no_extractable_content");
+    expect(body.alternateUrl).toBe("https://classroom.google.com/x");
+    // Nothing half-created: no assignment/session rows were persisted.
+    expect(db.inserts.length).toBe(0);
+  });
+
+  it("a repeat launch resumes the open companion session instead of creating a second one", async () => {
+    const db = makeDb({});
+    // The open-session probe finds an existing session for this source item.
+    const openSession = {
+      id: "sess-open-1",
+      learnerId,
+      tenantId,
+      subject: "ela",
+      stepState: { currentStep: "warmup", history: [] },
+      events: [],
+      problems: [{ id: "prob-1", prompt: "Existing problem" }],
+      sourceContext: { itemId: ITEM_ID },
+    };
+    const origSelect = db.select.bind(db);
+    db.select = (...args: unknown[]) => {
+      const q = origSelect(...args);
+      const origFrom = q.from.bind(q);
+      q.from = (t: unknown) => {
+        const chained = origFrom(t);
+        if (t === homeworkSessions) {
+          chained.limit = async () => [{ runtimeState: openSession }];
+        }
+        return chained;
+      };
+      return q;
+    };
+    const res = await createCompanion(db);
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.resumed).toBe(true);
+    expect(body.id).toBe("sess-open-1");
+    // No second assignment/session identity was created.
+    expect(db.inserts.some((i: any) => i.table === homeworkAssignments)).toBe(false);
   });
 });

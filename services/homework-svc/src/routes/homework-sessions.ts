@@ -13,6 +13,7 @@ import { recommendSelfRegulationPrompt } from "../services/self-regulation-recom
 import { emitHomeworkAudit } from "../lib/audit.js";
 import { requireLearnerAccess } from "../lib/learner-access.js";
 import {
+  findOpenCompanionSession,
   listHomeworkSessionStates,
   loadHomeworkSessionState,
   persistHomeworkSessionStart,
@@ -115,6 +116,7 @@ async function resolveSourceContext(
       externalCourseId: String(row.course.externalId),
       externalItemId: String(row.item.externalId),
       title: String(row.item.title),
+      description: row.item.description ? String(row.item.description) : null,
       courseName: row.course.name ? String(row.course.name) : null,
       itemKind: String(row.item.itemKind),
       alternateUrl: row.item.alternateUrl ? String(row.item.alternateUrl) : null,
@@ -225,6 +227,48 @@ export function registerHomeworkSessionRoutes(
       sourceContext = resolved.context;
     }
 
+    // B09: one canonical companion session per (learner, source item) — a
+    // second tap/retry resumes the open session instead of orphaning the
+    // first and double-reserving usage.
+    if (sourceContext && db) {
+      const existing = await findOpenCompanionSession(
+        db,
+        ownership.learnerId,
+        sourceContext.itemId,
+      ).catch(() => null);
+      if (existing) {
+        SESSIONS.set(existing.id, existing);
+        return reply.code(200).send({ ...existing, resumed: true });
+      }
+    }
+
+    // B09: a companion session must be prepared from the item's ACTUAL
+    // authorized text — empty problem arrays were persisted as ready
+    // homework before. Unsupported material (no extractable text, e.g. the
+    // content lives in an attachment) is a specific recoverable state, not
+    // an empty workspace and not an unrelated photo-upload screen.
+    let companionProblems: Array<{ id: string; prompt: string; subject?: string }> = [];
+    if (sourceContext) {
+      const { splitIntoProblems } = await import("../services/homework-ocr.js");
+      companionProblems = splitIntoProblems(sourceContext.description ?? "")
+        .filter((problem) => problem.prompt.trim().length >= 3)
+        .map((problem) => ({
+          id: problem.id,
+          prompt: problem.prompt,
+          ...(sourceContext!.subject ? { subject: sourceContext!.subject } : {}),
+        }));
+      if (companionProblems.length === 0) {
+        return reply.code(422).send({
+          error: "preparation_unavailable",
+          reason: "no_extractable_content",
+          message:
+            "This assignment's content is not text Aivo can prepare practice from. Open it in your class app, or add a photo of the work to practice with Aivo.",
+          title: sourceContext.title,
+          alternateUrl: sourceContext.alternateUrl,
+        });
+      }
+    }
+
     const adaptation = body.profile
       ? adaptHomeworkForProfile(body.subject, body.topic, body.profile)
       : undefined;
@@ -243,6 +287,8 @@ export function registerHomeworkSessionRoutes(
       // topic text never does, and absent detection stays null so the tutor
       // start falls back to the assignment's own subject.
       detectedSubject: sourceContext?.subject ? sourceContext.subject.toUpperCase() : null,
+      extractedProblems: companionProblems,
+      adaptedProblems: companionProblems,
     });
     if (!persisted && process.env.NODE_ENV === "production") {
       throw new Error("homework-svc failed to create a durable session");
@@ -261,7 +307,9 @@ export function registerHomeworkSessionRoutes(
       stepState: initialStepState(),
       sourceContext,
       events: [],
-      problems: [],
+      // B09: companion sessions carry the prepared problems; tutor-led
+      // freeform practice still builds its set as the learner works.
+      problems: companionProblems.map((problem) => ({ ...problem })),
     };
     SESSIONS.set(session.id, session);
     await persistHomeworkSessionState(db, session);

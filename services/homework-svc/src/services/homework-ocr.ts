@@ -32,7 +32,12 @@ export interface HomeworkOcrProvider {
   extract(input: OcrExtractInput): Promise<OcrExtractResult>;
 }
 
-function splitIntoProblems(text: string): DetectedProblem[] {
+/**
+ * B09: exported — companion sessions extract REAL problems from the source
+ * item's own sanitized text through this same deterministic splitter,
+ * instead of persisting empty arrays.
+ */
+export function splitIntoProblems(text: string): DetectedProblem[] {
   const trimmed = text.trim();
   if (!trimmed) return [];
   const blocks = trimmed.split(/\n\s*\n+/);
