@@ -57,7 +57,7 @@ export interface ReplayRailResult {
   rail: string;
   /** Rows eligible for replay this tick. */
   due: number;
-  /** Rows re-applied successfully. */
+  /** Rows whose durable applied transition THIS worker committed. */
   replayed: number;
   /** Rows whose replay failed again (still retryable, or dead-lettered). */
   failed: number;
@@ -67,6 +67,13 @@ export interface ReplayRailResult {
    * NOT a silent drop — reconciliation owns these.
    */
   unrecoverable: number;
+  /**
+   * B15: rows whose domain effect ran here but whose lease was stolen before
+   * the applied transition committed — the durable state is another
+   * worker's to report. NOT counted as replayed; the row's authoritative
+   * status decides what happens next.
+   */
+  leaseLost: number;
   skipped?: string;
 }
 
@@ -75,6 +82,7 @@ export interface ReplayResult extends JobOutcome {
   replayed: number;
   failed: number;
   unrecoverable: number;
+  leaseLost: number;
 }
 
 // Per-rail replay contract — defined next to the hook registry so the rail
@@ -94,6 +102,7 @@ async function replayRail(
     replayed: 0,
     failed: 0,
     unrecoverable: 0,
+    leaseLost: 0,
   };
   if (!replayOne) {
     result.skipped = "no replay path wired for this rail — reconciliation owns these rows";
@@ -142,9 +151,23 @@ async function replayRail(
         result.unrecoverable += 1;
         continue;
       }
-      await markApplied(db, spec, key, claim.leaseOwner, config);
-      result.replayed += 1;
-      log.info("replayed provider event", { rail: spec.rail, key, attempt: claim.attempt });
+      // B15: markApplied is lease-guarded — a false return means the lease
+      // was stolen mid-flight and the durable applied transition did NOT
+      // commit here. Lease loss is not confirmed recovery: count it
+      // separately and leave the row to its current owner (or the next
+      // sweep). Only a committed transition counts as replayed.
+      const applied = await markApplied(db, spec, key, claim.leaseOwner, config);
+      if (applied) {
+        result.replayed += 1;
+        log.info("replayed provider event", { rail: spec.rail, key, attempt: claim.attempt });
+      } else {
+        result.leaseLost += 1;
+        log.warn("replay domain effect ran but the lease was stolen before markApplied — not counted as replayed", {
+          rail: spec.rail,
+          key,
+          attempt: claim.attempt,
+        });
+      }
     } catch (err) {
       const failure = await markFailed(
         db,
@@ -264,17 +287,20 @@ export async function runProviderInboxReplay(input: RunReplayInput): Promise<Rep
   const replayed = rails.reduce((s, r) => s + r.replayed, 0);
   const failed = rails.reduce((s, r) => s + r.failed, 0);
   const unrecoverable = rails.reduce((s, r) => s + r.unrecoverable, 0);
+  const leaseLost = rails.reduce((s, r) => s + r.leaseLost, 0);
   // R15: unresolved due work can NEVER aggregate to a clean ok — the
   // pre-fix status ignored unrecoverable rows, so a tick that recovered
-  // nothing on a backlogged rail still read `ok`.
+  // nothing on a backlogged rail still read `ok`. B15: a lost lease is
+  // pending work owned elsewhere, not this tick's success — it also keeps
+  // the tick from reading `ok`.
   const status: "ok" | "partial" | "failed" =
-    failed === 0 && unrecoverable === 0
+    failed === 0 && unrecoverable === 0 && leaseLost === 0
       ? "ok"
-      : replayed === 0 && failed > 0 && unrecoverable === 0
+      : replayed === 0 && failed > 0 && unrecoverable === 0 && leaseLost === 0
         ? "failed"
         : "partial";
-  log.info("provider inbox replay complete", { replayed, failed, unrecoverable, status });
-  return { status, rails, replayed, failed, unrecoverable };
+  log.info("provider inbox replay complete", { replayed, failed, unrecoverable, leaseLost, status });
+  return { status, rails, replayed, failed, unrecoverable, leaseLost };
 }
 
 /**
@@ -288,6 +314,6 @@ export async function runProviderInboxReplayForScheduler(db: any): Promise<JobOu
   // so the ledger row records what the tick actually did.
   return {
     status: r.status,
-    ...{ replayed: r.replayed, failed: r.failed, unrecoverable: r.unrecoverable },
+    ...{ replayed: r.replayed, failed: r.failed, unrecoverable: r.unrecoverable, leaseLost: r.leaseLost },
   } as JobOutcome;
 }

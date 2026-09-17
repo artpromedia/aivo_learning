@@ -93,6 +93,30 @@ test("unresolved due work can NEVER aggregate to a clean ok", async () => {
   assert.equal(r.status, "partial");
 });
 
+test("B15: a rejected markApplied is NOT counted as replayed (lease stolen mid-flight)", async () => {
+  seedDueGoogleRow();
+  // The domain effect "succeeds", but another worker steals the lease before
+  // markApplied commits — the lease guard must reject the applied write and
+  // the tick must not report the event as replayed.
+  setGoogleReplayHook(async () => {
+    const row = db.rows(googlePlayNotificationEvents)[0] as Record<string, unknown>;
+    row.leaseOwner = "another-worker";
+    return "applied";
+  });
+  const r = await runProviderInboxReplay({
+    db,
+    stripeReplay: null,
+    appleReplay: null,
+  });
+  assert.equal(r.replayed, 0, "a rejected durable transition must not count as replayed");
+  assert.equal(r.leaseLost, 1);
+  assert.equal(r.failed, 0);
+  assert.notEqual(r.status, "ok", "lease loss is pending work, never a clean tick");
+  // The row still belongs to the thief — nothing here forced it applied.
+  const row = db.rows(googlePlayNotificationEvents)[0] as Record<string, unknown>;
+  assert.notEqual(row.status, "applied");
+});
+
 test("a genuinely clean tick still reads ok", async () => {
   const r = await runProviderInboxReplay({
     db,

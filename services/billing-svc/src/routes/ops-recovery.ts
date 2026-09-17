@@ -130,27 +130,34 @@ export function registerOpsRecoveryRoutes(app: FastifyInstance, db: any): void {
 
       // Global ok ONLY when every rail is clean — unrecoverable or
       // dead-letter work is never rolled up into a green banner.
-      const ok = rails.every(
+      const railsOk = rails.every(
         (r: any) =>
           (r.counts.retryable ?? 0) === 0 &&
           (r.counts.dead_letter ?? 0) === 0 &&
           r.staleLeases === 0,
       );
+      const reconciliation =
+        cursorRow === undefined
+          ? // B15: an unreadable cursor is DEGRADED durability — the sweep
+            // may not be able to resume where it left off. Never green.
+            { state: "unknown" as const, degraded: true }
+          : cursorRow === null || !cursorRow
+            ? { state: "never_ran" as const }
+            : {
+                state: cursorRow.cursor ? ("mid_sweep" as const) : ("tail_reached" as const),
+                sweepEpoch: cursorRow.sweepEpoch,
+                resumeCursorPresent: Boolean(cursorRow.cursor),
+                updatedAt: cursorRow.updatedAt,
+              };
+      // B15: top-level ok requires the cursor state to be KNOWN — a green
+      // banner over unknown reconciliation durability was the audited defect.
+      const ok = railsOk && reconciliation.state !== "unknown";
 
       return {
         ok,
+        railsOk,
         rails,
-        reconciliation:
-          cursorRow === undefined
-            ? { state: "unknown" }
-            : cursorRow === null || !cursorRow
-              ? { state: "never_ran" }
-              : {
-                  state: cursorRow.cursor ? "mid_sweep" : "tail_reached",
-                  sweepEpoch: cursorRow.sweepEpoch,
-                  resumeCursorPresent: Boolean(cursorRow.cursor),
-                  updatedAt: cursorRow.updatedAt,
-                },
+        reconciliation,
         generatedAt: new Date().toISOString(),
       };
     },
@@ -175,15 +182,18 @@ export function registerOpsRecoveryRoutes(app: FastifyInstance, db: any): void {
           replayed: result.replayed,
           failed: result.failed,
           unrecoverable: result.unrecoverable,
+          leaseLost: result.leaseLost,
         },
       });
-      // Honest per-rail effects — nothing is optimistically cleared.
+      // Honest per-rail effects — nothing is optimistically cleared, and a
+      // lost lease (durable transition not committed here) is not clean.
       return {
-        ok: result.failed === 0 && result.unrecoverable === 0,
+        ok: result.failed === 0 && result.unrecoverable === 0 && result.leaseLost === 0,
         rails: result.rails,
         replayed: result.replayed,
         failed: result.failed,
         unrecoverable: result.unrecoverable,
+        leaseLost: result.leaseLost,
       };
     },
   );
