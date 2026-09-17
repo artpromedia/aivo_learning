@@ -334,23 +334,28 @@ export async function persistCourseDelta(
         fingerprint,
         changed: true,
       });
-      // Changed at source: an approved/edited alignment needs re-review.
-      // The prior decision survives in status_events; review returns to
-      // PENDING so the teacher sees the cyan re-approve banner, and the
-      // item stops driving instructional focus until re-approved.
+      // Changed at source: the stored resolution (and any teacher
+      // correction, which was made against the OLD content) no longer
+      // describes this item. Reset to AUTO/RESOLVING so the same sync run
+      // re-resolves it against current sources — automatically, not via an
+      // approval queue. The prior decision survives in status_events.
+      // Explicit exclusions are preserved: a teacher's "never use this"
+      // outlives content edits.
       await db
         .update(externalContentAlignments)
         .set({
-          reviewStatus: "PENDING",
+          machineState: "RESOLVING",
+          alignmentSource: "AUTO",
+          resolvedAt: null,
           statusEvents: sql`${externalContentAlignments.statusEvents} || ${JSON.stringify([
-            { at: now.toISOString(), from: "APPROVED_OR_EDITED", to: "PENDING", reason: "changed_at_source" },
+            { at: now.toISOString(), to: "RESOLVING", reason: "changed_at_source" },
           ])}::jsonb`,
           updatedAt: now,
         })
         .where(
           and(
             eq(externalContentAlignments.classworkItemId, itemRowId),
-            inArray(externalContentAlignments.reviewStatus, ["APPROVED", "EDITED"]),
+            sql`${externalContentAlignments.machineState} <> 'EXCLUDED'`,
           ),
         );
     } else {
@@ -420,6 +425,29 @@ export async function persistCourseDelta(
       )
       .returning({ id: externalClassworkItems.id });
     itemCounts.tombstoned += goneItems.length;
+    if (goneItems.length > 0) {
+      // Withdrawn upstream: the alignment is honestly UNAVAILABLE (except
+      // an explicit exclusion, which stays the stronger statement).
+      await db
+        .update(externalContentAlignments)
+        .set({
+          machineState: "UNAVAILABLE",
+          resolvedAt: now,
+          statusEvents: sql`${externalContentAlignments.statusEvents} || ${JSON.stringify([
+            { at: now.toISOString(), to: "UNAVAILABLE", reason: "withdrawn_at_source" },
+          ])}::jsonb`,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            inArray(
+              externalContentAlignments.classworkItemId,
+              goneItems.map((g: any) => g.id),
+            ),
+            sql`${externalContentAlignments.machineState} <> 'EXCLUDED'`,
+          ),
+        );
+    }
     for (const gone of goneItems) {
       await emitEvent(db, connection, "external.classwork.deleted", gone.id, { at: now.toISOString() });
     }

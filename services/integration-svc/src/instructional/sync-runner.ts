@@ -347,7 +347,8 @@ export async function runInstructionalJob(
               allItems.map((r: any) => String(r.id)),
             );
             bump("alignmentsSuggested", aligned.suggested);
-            bump("alignmentsAutoApproved", aligned.autoApproved);
+            bump("alignmentsAligned", aligned.aligned);
+            bump("alignmentsUnresolved", aligned.unresolved);
             const learners = await resolveLearnerAssignments(db, connRow, course.id, { allowAutoMatched });
             bump("learnerAssignments", learners.created + learners.updated);
             bump("learnerAssignmentsRemoved", learners.tombstoned);

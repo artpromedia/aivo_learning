@@ -1,13 +1,17 @@
 /**
- * Classroom Sync — curriculum-alignment pipeline for imported classwork.
+ * Classroom Sync — automatic curriculum alignment for imported classwork.
  *
  * Deterministic rules first (subject/course context → active published
  * curriculum version → unit/objective keyword match), producing a versioned
- * suggestion with confidence and a plain-language rationale. Teacher review
- * is REQUIRED before an item becomes instructional authority, unless
- * district policy explicitly enables high-confidence auto-approval
- * (connection.config.reviewPolicy.autoApproveThreshold). Every transition
- * appends to status_events — edits never erase provenance.
+ * resolution with confidence and a plain-language rationale. Alignment is
+ * AUTOMATIC: a confident match binds as ALIGNED and becomes instructional
+ * authority without a teacher approval step; an ambiguous or unalignable
+ * item lands UNRESOLVED and can only serve as truthfully-labeled
+ * supplemental work. Teacher actions are corrections and exclusions
+ * (class-scoped, R04), not gates — an EXCLUDED row is never overwritten by
+ * re-resolution, and a TEACHER-sourced correction is preserved until the
+ * item itself changes at source. Every transition appends to status_events;
+ * edits never erase provenance.
  */
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
@@ -23,6 +27,42 @@ import {
 import { jaccard, nameTokens } from "./matching.js";
 
 export const ALIGNMENT_RULES_VERSION = "align-rules-v1";
+/** Policy that maps a scored suggestion to a machine state. Bump on any
+ * threshold/shape change so stored resolutions are distinguishable. */
+export const ALIGNMENT_POLICY_VERSION = "align-policy-v2-machine";
+/** ALIGNED requires a unit + at least one objective AND this confidence.
+ * The score is deterministic vocabulary overlap against the class's own
+ * active published curriculum — validated evidence, not a model score. */
+export const ALIGNED_CONFIDENCE_MIN = 0.6;
+
+export type AlignmentMachineState =
+  | "RESOLVING"
+  | "ALIGNED"
+  | "UNRESOLVED"
+  | "UNAVAILABLE"
+  | "EXCLUDED"
+  | "SUPERSEDED";
+
+/**
+ * Rows written before migration 0270 (and fake rows in tests) may carry only
+ * the legacy review decision; map it to the equivalent machine state.
+ */
+export function machineStateFromLegacyReview(
+  reviewStatus: string | null | undefined,
+): AlignmentMachineState {
+  switch (reviewStatus) {
+    case "APPROVED":
+    case "EDITED":
+      return "ALIGNED";
+    case "REJECTED":
+    case "IGNORED":
+      return "EXCLUDED";
+    case "SUPPLEMENTAL":
+      return "UNRESOLVED";
+    default:
+      return "RESOLVING";
+  }
+}
 
 export interface AlignmentSuggestion {
   subject?: string;
@@ -158,32 +198,57 @@ export async function suggestAlignment(db: any, itemRowId: string): Promise<Alig
 }
 
 /**
- * Ensure an alignment row exists for each new/changed item. Auto-approval
- * happens ONLY when the district's review policy explicitly allows it and
- * the confidence clears the configured threshold; the transition is
- * recorded as AUTO with a status event, never disguised as a human review.
+ * Resolve (or re-resolve) the alignment for each item. Automatic: a
+ * confident, evidence-backed match binds as ALIGNED with no approval step;
+ * anything else is UNRESOLVED (or UNAVAILABLE for withdrawn items). Each
+ * resolution is bound to the item's content fingerprint, this policy
+ * version, and the connection's grant generation. Teacher corrections
+ * (alignmentSource TEACHER) and exclusions (EXCLUDED) are never overwritten
+ * here — ingest resets them to AUTO/RESOLVING only when the item itself
+ * changes at source.
  */
 export async function upsertAlignmentSuggestions(
   db: any,
-  connection: { id: string; tenantId: string; config?: Record<string, unknown> | null },
+  connection: {
+    id: string;
+    tenantId: string;
+    config?: Record<string, unknown> | null;
+    connectedAt?: Date | string | null;
+  },
   itemRowIds: string[],
-): Promise<{ suggested: number; autoApproved: number }> {
+): Promise<{ suggested: number; aligned: number; unresolved: number }> {
   const now = new Date();
-  const result = { suggested: 0, autoApproved: 0 };
-  const reviewPolicy = ((connection.config as any)?.reviewPolicy ?? {}) as {
-    autoApprove?: boolean;
-    autoApproveThreshold?: number;
-  };
-  const threshold = typeof reviewPolicy.autoApproveThreshold === "number" ? reviewPolicy.autoApproveThreshold : 0.9;
+  const result = { suggested: 0, aligned: 0, unresolved: 0 };
+  const authorizationGeneration = connection.connectedAt
+    ? new Date(connection.connectedAt).toISOString()
+    : null;
 
   for (const itemId of itemRowIds) {
-    const suggestion = await suggestAlignment(db, itemId);
-    const autoApprove =
-      reviewPolicy.autoApprove === true && suggestion !== null && suggestion.confidence >= threshold;
-    const reviewStatus = autoApprove ? "APPROVED" : "PENDING";
-    const statusEvent = autoApprove
-      ? [{ at: now.toISOString(), from: "PENDING", to: "APPROVED", actorId: null, reason: "policy_auto_approve" }]
-      : [];
+    const [item] = await db
+      .select({
+        id: externalClassworkItems.id,
+        contentFingerprint: externalClassworkItems.contentFingerprint,
+        deletedAt: externalClassworkItems.deletedAt,
+        sourceState: externalClassworkItems.sourceState,
+      })
+      .from(externalClassworkItems)
+      .where(eq(externalClassworkItems.id, itemId))
+      .limit(1);
+    if (!item) continue;
+
+    const withdrawn = Boolean(item.deletedAt) || item.sourceState === "DELETED";
+    const suggestion = withdrawn ? null : await suggestAlignment(db, itemId);
+    const machineState: AlignmentMachineState = withdrawn
+      ? "UNAVAILABLE"
+      : suggestion !== null &&
+          suggestion.unitId &&
+          suggestion.objectiveIds.length > 0 &&
+          suggestion.confidence >= ALIGNED_CONFIDENCE_MIN
+        ? "ALIGNED"
+        : "UNRESOLVED";
+    const transitionEvent = JSON.stringify([
+      { at: now.toISOString(), to: machineState, actorId: null, reason: "machine_resolution" },
+    ]);
 
     await db
       .insert(externalContentAlignments)
@@ -199,18 +264,21 @@ export async function upsertAlignmentSuggestions(
         confidence: suggestion?.confidence ?? null,
         rationale:
           suggestion?.rationale ??
-          "No published curriculum could be resolved for this course — review as supplemental or map the course first.",
+          (withdrawn
+            ? "The source item was deleted or withdrawn upstream."
+            : "No published curriculum could be resolved for this course — link a syllabus or map the course, or correct the match."),
         rulesVersion: ALIGNMENT_RULES_VERSION,
-        reviewStatus,
-        reviewedAt: autoApprove ? now : null,
-        statusEvents: statusEvent,
+        machineState,
+        sourceFingerprint: item.contentFingerprint ?? null,
+        policyVersion: ALIGNMENT_POLICY_VERSION,
+        authorizationGeneration,
+        resolvedAt: now,
+        statusEvents: JSON.parse(transitionEvent),
         updatedAt: now,
       })
       .onConflictDoUpdate({
         target: [externalContentAlignments.classworkItemId],
         set: {
-          // Refresh ONLY machine suggestions still awaiting review; human
-          // decisions (any other review status) are never overwritten here.
           subject: suggestion?.subject ?? null,
           curriculumVersionId: suggestion?.curriculumVersionId ?? null,
           unitId: suggestion?.unitId ?? null,
@@ -218,12 +286,24 @@ export async function upsertAlignmentSuggestions(
           confidence: suggestion?.confidence ?? null,
           rationale: suggestion?.rationale ?? null,
           rulesVersion: ALIGNMENT_RULES_VERSION,
+          machineState,
+          sourceFingerprint: item.contentFingerprint ?? null,
+          policyVersion: ALIGNMENT_POLICY_VERSION,
+          authorizationGeneration,
+          resolvedAt: now,
+          // Append a transition event only when the state actually moves —
+          // steady-state re-resolutions must not grow the log unbounded.
+          statusEvents: sql`CASE WHEN ${externalContentAlignments.machineState} = ${machineState} THEN ${externalContentAlignments.statusEvents} ELSE ${externalContentAlignments.statusEvents} || ${transitionEvent}::jsonb END`,
           updatedAt: now,
         },
-        setWhere: sql`${externalContentAlignments.reviewStatus} = 'PENDING' AND ${externalContentAlignments.alignmentSource} = 'AUTO'`,
+        // Machine refresh never overwrites a teacher correction or an
+        // explicit exclusion; ingest flips those back to AUTO/RESOLVING
+        // when (and only when) the source content changes.
+        setWhere: sql`${externalContentAlignments.alignmentSource} = 'AUTO' AND ${externalContentAlignments.machineState} <> 'EXCLUDED'`,
       });
     result.suggested++;
-    if (autoApprove) result.autoApproved++;
+    if (machineState === "ALIGNED") result.aligned++;
+    if (machineState === "UNRESOLVED") result.unresolved++;
   }
   return result;
 }
@@ -236,6 +316,16 @@ const ACTION_TO_STATUS: Record<Exclude<ReviewAction, "pin" | "unpin">, string> =
   reject: "REJECTED",
   supplemental: "SUPPLEMENTAL",
   ignore: "IGNORED",
+};
+
+/** Human decisions move the machine state too: corrections confirm the
+ * binding, reject/ignore are explicit exclusions, supplemental demotes. */
+const ACTION_TO_MACHINE_STATE: Record<Exclude<ReviewAction, "pin" | "unpin">, AlignmentMachineState> = {
+  approve: "ALIGNED",
+  edit: "ALIGNED",
+  reject: "EXCLUDED",
+  supplemental: "UNRESOLVED",
+  ignore: "EXCLUDED",
 };
 
 export interface ReviewInput {
@@ -415,6 +505,8 @@ export async function reviewAlignment(
     .set({
       ...editSet,
       reviewStatus: nextStatus,
+      machineState: ACTION_TO_MACHINE_STATE[input.action],
+      resolvedAt: now,
       reviewedBy: input.reviewerId,
       reviewedAt: now,
       statusEvents: sql`${externalContentAlignments.statusEvents} || ${JSON.stringify([

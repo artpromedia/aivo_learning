@@ -80,11 +80,23 @@ async function resolveSourceContext(
   if (row.item.availableAt && new Date(row.item.availableAt).getTime() > Date.now()) {
     return undefined;
   }
-  // An explicitly rejected/ignored alignment is an exclusion — it must not
-  // fall through to supplemental practice by default.
+  // Eligibility follows the alignment's machine state (2026-09 automatic
+  // model); rows without one (pre-0270) fall back to the legacy review
+  // decision. Excluded/withdrawn/superseded items are not practicable —
+  // they must not fall through to supplemental practice by default.
   const reviewStatus = String(row.alignment?.reviewStatus ?? "");
-  if (reviewStatus === "REJECTED" || reviewStatus === "IGNORED") return undefined;
-  const authoritative = ["APPROVED", "EDITED"].includes(reviewStatus);
+  const machineState =
+    row.alignment?.machineState != null
+      ? String(row.alignment.machineState)
+      : reviewStatus === "APPROVED" || reviewStatus === "EDITED"
+        ? "ALIGNED"
+        : reviewStatus === "REJECTED" || reviewStatus === "IGNORED"
+          ? "EXCLUDED"
+          : "UNRESOLVED";
+  if (machineState === "EXCLUDED" || machineState === "UNAVAILABLE" || machineState === "SUPERSEDED") {
+    return undefined;
+  }
+  const authoritative = machineState === "ALIGNED";
   return {
     itemId: String(row.item.id),
     provider: String(row.item.provider),

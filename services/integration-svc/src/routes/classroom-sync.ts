@@ -201,6 +201,8 @@ function serializeItem(item: any, course: any, alignment: any | null) {
           alignmentSource: alignment.alignmentSource,
           confidence: alignment.confidence,
           rationale: alignment.rationale,
+          machineState: alignment.machineState ?? null,
+          resolvedAt: alignment.resolvedAt ?? null,
           reviewStatus: alignment.reviewStatus,
           reviewedAt: alignment.reviewedAt,
           pinnedAt: alignment.pinnedAt,
@@ -694,6 +696,8 @@ export function registerClassroomSyncRoutes(
       .select({ items: sql<number>`count(*)` })
       .from(externalClassworkItems)
       .where(and(eq(externalClassworkItems.connectionId, connection.id), isNull(externalClassworkItems.deletedAt)));
+    // 2026-09 model: the "backlog" is unresolved/ambiguous alignments that
+    // would benefit from a teacher correction — nothing waits for approval.
     const [reviewBacklog] = await db
       .select({ pending: sql<number>`count(*)` })
       .from(externalContentAlignments)
@@ -701,7 +705,7 @@ export function registerClassroomSyncRoutes(
       .where(
         and(
           eq(externalClassworkItems.connectionId, connection.id),
-          eq(externalContentAlignments.reviewStatus, "PENDING"),
+          eq(externalContentAlignments.machineState, "UNRESOLVED"),
         ),
       );
     const lastSyncs = await db
@@ -946,13 +950,13 @@ export function registerClassroomSyncRoutes(
             .where(
               and(
                 eq(externalClassworkItems.connectionId, connection.id),
-                eq(externalContentAlignments.reviewStatus, "PENDING"),
+                eq(externalContentAlignments.machineState, "UNRESOLVED"),
               ),
             );
           const n = Number(backlog?.n ?? 0);
           return n <= REVIEW_BACKLOG_FLOOR
-            ? { state: "READY", detail: `${n} pending review(s) (floor ${REVIEW_BACKLOG_FLOOR})` }
-            : { state: "PENDING_REVIEW", detail: `${n} pending review(s) exceed the ${REVIEW_BACKLOG_FLOOR}-item floor` };
+            ? { state: "READY", detail: `${n} unresolved alignment(s) (floor ${REVIEW_BACKLOG_FLOOR})` }
+            : { state: "PENDING_REVIEW", detail: `${n} unresolved alignment(s) exceed the ${REVIEW_BACKLOG_FLOOR}-item floor` };
         }),
       );
 
@@ -1102,9 +1106,9 @@ export function registerClassroomSyncRoutes(
 
         const [alignmentCounts] = await db
           .select({
-            approvedFocus: sql<number>`count(*) filter (where ${externalContentAlignments.reviewStatus} in ('APPROVED', 'EDITED'))`,
-            supplemental: sql<number>`count(*) filter (where ${externalContentAlignments.reviewStatus} = 'SUPPLEMENTAL')`,
-            unreviewed: sql<number>`count(*) filter (where ${externalContentAlignments.reviewStatus} = 'PENDING')`,
+            approvedFocus: sql<number>`count(*) filter (where ${externalContentAlignments.machineState} = 'ALIGNED')`,
+            supplemental: sql<number>`count(*) filter (where ${externalContentAlignments.machineState} = 'UNRESOLVED')`,
+            unreviewed: sql<number>`count(*) filter (where ${externalContentAlignments.machineState} = 'RESOLVING')`,
           })
           .from(externalContentAlignments)
           .innerJoin(externalClassworkItems, eq(externalContentAlignments.classworkItemId, externalClassworkItems.id))
@@ -1290,7 +1294,7 @@ export function registerClassroomSyncRoutes(
         .where(
           and(
             eq(externalClassworkItems.externalCourseId, course.id),
-            eq(externalContentAlignments.reviewStatus, "PENDING"),
+            eq(externalContentAlignments.machineState, "UNRESOLVED"),
             isNull(externalClassworkItems.deletedAt),
           ),
         );
@@ -1345,11 +1349,17 @@ export function registerClassroomSyncRoutes(
       .orderBy(desc(externalClassworkItems.sourceUpdatedAt));
 
     let items = rows.map(({ item, course, alignment }: any) => serializeItem(item, course, alignment));
-    if (filter === "pending") items = items.filter((i: any) => i.alignment?.reviewStatus === "PENDING" && !i.deletedAt);
-    if (filter === "approved") items = items.filter((i: any) => ["APPROVED", "EDITED"].includes(i.alignment?.reviewStatus));
-    if (filter === "conflicts") items = items.filter((i: any) => i.alignment?.reviewStatus === "REJECTED");
+    // Legacy filter names mapped onto machine states (D03 replaces this UI):
+    // "pending" = needs attention (unresolved/still resolving),
+    // "approved" = aligned, "conflicts" = excluded, "supplemental" = unresolved.
+    if (filter === "pending")
+      items = items.filter(
+        (i: any) => ["UNRESOLVED", "RESOLVING"].includes(i.alignment?.machineState) && !i.deletedAt,
+      );
+    if (filter === "approved") items = items.filter((i: any) => i.alignment?.machineState === "ALIGNED");
+    if (filter === "conflicts") items = items.filter((i: any) => i.alignment?.machineState === "EXCLUDED");
     if (filter === "deleted") items = items.filter((i: any) => i.deletedAt);
-    if (filter === "supplemental") items = items.filter((i: any) => i.alignment?.reviewStatus === "SUPPLEMENTAL");
+    if (filter === "supplemental") items = items.filter((i: any) => i.alignment?.machineState === "UNRESOLVED");
     return { items };
   });
 

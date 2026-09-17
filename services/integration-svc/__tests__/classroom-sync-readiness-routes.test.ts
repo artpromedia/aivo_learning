@@ -228,8 +228,9 @@ describeIf("classroom-sync readiness + convergence routes (real Postgres)", () =
         dueAt: new Date("2026-09-10T15:00:00Z"),
       })
       .returning();
-    // One PENDING alignment → readiness review_backlog=1 and convergence
-    // counts.unreviewed=1.
+    // One not-yet-resolved alignment (machine_state defaults RESOLVING) →
+    // convergence counts.unreviewed=1; the readiness review_backlog counts
+    // UNRESOLVED only, so this row leaves it READY at 0.
     await db.insert(externalContentAlignments).values({
       tenantId,
       classworkItemId: item.id,

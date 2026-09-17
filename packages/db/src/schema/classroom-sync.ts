@@ -363,12 +363,27 @@ export const externalSubmissions = pgTable(
 );
 
 /**
- * Alignment of an imported item to AIVO's published curriculum — the review
- * gate between "synced" and "instructional authority". AUTO suggestions are
- * deterministic-rules-first with versioned rationale; teacher review is
- * required unless district policy explicitly allows high-confidence
- * auto-approval. Edits never overwrite provenance: transitions append to
- * `status_events`.
+ * Alignment of an imported item to AIVO's published curriculum.
+ *
+ * `machine_state` is the eligibility authority (2026-09 model): Aivo aligns
+ * automatically and re-aligns on source/mapping/enrollment change — no
+ * per-item teacher approval gates the normal journey. States:
+ *   RESOLVING   — awaiting (re-)resolution; not instructional authority yet
+ *   ALIGNED     — confidently bound to an active published curriculum
+ *   UNRESOLVED  — no curriculum resolvable or match ambiguous; usable only
+ *                 as truthfully-labeled supplemental work
+ *   UNAVAILABLE — upstream item deleted/withdrawn or access lost
+ *   EXCLUDED    — teacher/district explicitly excluded it (preserved across
+ *                 re-resolution)
+ *   SUPERSEDED  — a newer resolution (version/policy change) replaced this
+ *                 binding
+ * Each resolution is bound to the item content (`source_fingerprint`), the
+ * policy that produced it (`policy_version`) and the connection's grant
+ * generation (`authorization_generation`), so delayed jobs cannot
+ * reactivate changed or withdrawn content. `review_status` records the
+ * optional human decision (corrections/exclusions) — it no longer gates
+ * eligibility. Transitions append to `status_events`; edits never erase
+ * provenance.
  */
 export const externalContentAlignments = pgTable(
   "external_content_alignments",
@@ -394,7 +409,17 @@ export const externalContentAlignments = pgTable(
     rationale: text("rationale"),
     /** Version of the rules/model that produced the suggestion. */
     rulesVersion: varchar("rules_version", { length: 60 }),
-    /** PENDING | APPROVED | EDITED | REJECTED | SUPPLEMENTAL | IGNORED */
+    /** RESOLVING | ALIGNED | UNRESOLVED | UNAVAILABLE | EXCLUDED | SUPERSEDED */
+    machineState: varchar("machine_state", { length: 24 }).notNull().default("RESOLVING"),
+    /** external_classwork_items.content_fingerprint this resolution saw. */
+    sourceFingerprint: varchar("source_fingerprint", { length: 80 }),
+    /** Alignment policy (threshold set) that produced machine_state. */
+    policyVersion: varchar("policy_version", { length: 60 }),
+    /** Connection grant generation (connected_at ISO) at resolution time. */
+    authorizationGeneration: varchar("authorization_generation", { length: 40 }),
+    /** When machine_state last changed by resolution or human decision. */
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    /** Legacy human decision: PENDING | APPROVED | EDITED | REJECTED | SUPPLEMENTAL | IGNORED */
     reviewStatus: varchar("review_status", { length: 24 }).notNull().default("PENDING"),
     reviewedBy: uuid("reviewed_by").references(() => users.id),
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
@@ -409,6 +434,7 @@ export const externalContentAlignments = pgTable(
   (t) => [
     uniqueIndex("external_content_alignments_item_uq").on(t.classworkItemId),
     index("external_content_alignments_tenant_idx").on(t.tenantId, t.reviewStatus),
+    index("external_content_alignments_state_idx").on(t.tenantId, t.machineState),
     index("external_content_alignments_version_idx").on(t.curriculumVersionId),
   ],
 );

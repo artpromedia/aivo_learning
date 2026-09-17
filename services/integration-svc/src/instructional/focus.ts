@@ -7,15 +7,18 @@
  * priority ladder:
  *
  *   0   teacher-pinned active external item        (TEACHER_PINNED)
- *   100 approved assigned item due in the window   (DUE_SOON)
- *   200 approved newly published material          (NEW_MATERIAL)
+ *   100 aligned assigned item due in the window    (DUE_SOON)
+ *   200 aligned newly published material           (NEW_MATERIAL)
  *   300 active curriculum objective                (CURRICULUM_ACTIVE)
  *   900 existing fallback                          (FALLBACK)
  *
- * An item only enters bands 0–200 when its alignment review permits
- * (APPROVED / EDITED — or SUPPLEMENTAL as non-authoritative). An unreviewed
- * or low-confidence item can NEVER override the approved curriculum: it
- * simply never materializes above band 300. Rebuilds are deterministic and
+ * Eligibility follows the alignment's MACHINE state (2026-09 model): an
+ * ALIGNED item is instructional authority with no approval step; an
+ * UNRESOLVED item still reaches the learner feed but only as
+ * truthfully-labeled supplemental work in the curriculum band; EXCLUDED,
+ * UNAVAILABLE, SUPERSEDED and still-RESOLVING items never materialize.
+ * An ambiguous item can therefore NEVER override the published curriculum:
+ * it simply never rises above band 300. Rebuilds are deterministic and
  * idempotent (natural-key upserts + supersede sweep), so replaying an event
  * converges.
  */
@@ -29,6 +32,7 @@ import {
   learnerInstructionalQueue,
 } from "@aivo/db";
 import { isFeatureEnabled } from "../lib/feature-gate.js";
+import { machineStateFromLegacyReview } from "./alignment.js";
 
 export const PRIORITY_BANDS = {
   TEACHER_PINNED: 0,
@@ -42,8 +46,6 @@ export const PRIORITY_BANDS = {
 const DUE_WINDOW_DAYS = 7;
 /** "New material" horizon: published within this window. */
 const NEW_MATERIAL_DAYS = 14;
-
-const AUTHORITATIVE_REVIEW = ["APPROVED", "EDITED"];
 
 export interface QueueEntryPlan {
   sourceType: "EXTERNAL_ASSIGNMENT" | "EXTERNAL_MATERIAL";
@@ -59,8 +61,8 @@ export interface QueueEntryPlan {
 
 /**
  * Pure priority decision for one learner-visible item. Returns null when
- * the item may not enter the queue at all (deleted, draft, unreviewed
- * without supplemental standing, or rejected/ignored).
+ * the item may not enter the queue at all (deleted, draft, excluded,
+ * withdrawn, superseded, or still resolving).
  */
 export function planQueueEntry(input: {
   item: {
@@ -73,7 +75,13 @@ export function planQueueEntry(input: {
     publishedAt: Date | null;
     sourceCreatedAt: Date | null;
   };
-  alignment: { id: string; reviewStatus: string; pinnedAt: Date | null } | null;
+  alignment: {
+    id: string;
+    reviewStatus: string;
+    pinnedAt: Date | null;
+    /** Absent on pre-0270 rows/fakes: derived from reviewStatus instead. */
+    machineState?: string | null;
+  } | null;
   provenance: Record<string, unknown>;
   now?: Date;
   /**
@@ -89,13 +97,15 @@ export function planQueueEntry(input: {
   const focusInfluence = input.focusInfluenceEnabled ?? isFeatureEnabled("classroomSyncFocus");
   if (item.deletedAt || item.sourceState !== "PUBLISHED") return null;
   if (!alignment) return null;
-  if (!AUTHORITATIVE_REVIEW.includes(alignment.reviewStatus) && alignment.reviewStatus !== "SUPPLEMENTAL") {
-    return null; // PENDING / REJECTED / IGNORED never reach the learner feed.
+  const machineState = alignment.machineState ?? machineStateFromLegacyReview(alignment.reviewStatus);
+  if (machineState !== "ALIGNED" && machineState !== "UNRESOLVED") {
+    // EXCLUDED / UNAVAILABLE / SUPERSEDED / RESOLVING never reach the feed.
+    return null;
   }
-  const reviewAuthoritative = AUTHORITATIVE_REVIEW.includes(alignment.reviewStatus);
+  const machineAligned = machineState === "ALIGNED";
   // Banding authority additionally requires the focus-influence gate; the
-  // provenance keeps the honest review truth either way.
-  const authoritative = reviewAuthoritative && focusInfluence;
+  // provenance keeps the honest alignment truth either way.
+  const authoritative = machineAligned && focusInfluence;
   const isAssignment = item.itemKind !== "MATERIAL" && item.itemKind !== "ANNOUNCEMENT";
   const sourceType = isAssignment ? ("EXTERNAL_ASSIGNMENT" as const) : ("EXTERNAL_MATERIAL" as const);
 
@@ -117,8 +127,8 @@ export function planQueueEntry(input: {
   ) {
     priorityReason = "NEW_MATERIAL";
   } else {
-    // Approved-but-old, or supplemental: sits with the curriculum band so it
-    // never outranks the active published curriculum.
+    // Aligned-but-old, or unresolved/supplemental: sits with the curriculum
+    // band so it never outranks the active published curriculum.
     priorityReason = "CURRICULUM_ACTIVE";
   }
 
@@ -133,8 +143,9 @@ export function planQueueEntry(input: {
     dueAt: item.dueAt,
     provenance: {
       ...provenance,
-      supplemental: !reviewAuthoritative,
+      supplemental: !machineAligned,
       focusInfluence,
+      machineState,
       reviewStatus: alignment.reviewStatus,
     },
   };
@@ -176,7 +187,12 @@ export async function rebuildLearnerQueue(
     const plan = planQueueEntry({
       item: row.item,
       alignment: row.alignment
-        ? { id: row.alignment.id, reviewStatus: row.alignment.reviewStatus, pinnedAt: row.alignment.pinnedAt }
+        ? {
+            id: row.alignment.id,
+            reviewStatus: row.alignment.reviewStatus,
+            pinnedAt: row.alignment.pinnedAt,
+            machineState: row.alignment.machineState,
+          }
         : null,
       provenance: {
         provider: row.course.provider,
