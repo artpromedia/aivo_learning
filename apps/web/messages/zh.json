@@ -7526,6 +7526,61 @@
         "linkedBody": "Aivo 正在对齐您的课业。新条目会自动匹配 — 只有确实存在歧义时才会通知您。",
         "backToOverview": "返回概览"
       }
+    },
+    "weekly": {
+      "title": "本周的学习",
+      "lead": "为每个孩子或班级添加大纲或本周计划 — Aivo 会据此生成真正的练习，并适配每个孩子。无需连接任何学校系统。",
+      "noContextsTitle": "还没有孩子或班级",
+      "noContextsBody": "当有班级分配给您，或家庭接受您的教学邀请时，会显示在这里。",
+      "contexts": {
+        "label": "选择对象",
+        "empty": "还没有与您关联的孩子或班级。",
+        "badgeDirect": "直接",
+        "badgeSchool": "学校"
+      },
+      "compose": {
+        "title": "为{name}添加本周计划",
+        "lead": "输入本周目标、以文件形式附上计划，或两者都做。保存即生效 — 无需等待批准。",
+        "subject": "科目",
+        "weekOf": "所在周",
+        "weekOfHint": "目标周内的任意一天",
+        "objectives": "本周目标（每行一条）",
+        "objectivesPlaceholder": "五个五个地数\n认识乘法阵列",
+        "attachFile": "附加文件（PDF、DOCX 或图片）",
+        "save": "保存本周",
+        "saving": "保存中…",
+        "noApproval": "普通保存即可激活计划。只有确实缺少信息时 Aivo 才会提问 — 绝不会要求连接学校系统。",
+        "failed": "未能保存。没有任何更改 — 请重试。",
+        "tooLarge": "文件超过 20 MB。请尝试较小的导出文件。"
+      },
+      "status": {
+        "processing": "处理中",
+        "needs_correction": "需要一个回答",
+        "ready": "就绪",
+        "active": "本周生效",
+        "scheduled": "已排期",
+        "expired": "过去的周",
+        "conflict": "请选择",
+        "superseded": "已替换",
+        "withdrawn": "已撤回"
+      },
+      "list": {
+        "emptyContinues": "还没有周计划 — 大纲会按每个孩子自己的节奏继续。没有任何东西被阻塞。",
+        "weekRange": "{start} – {end}",
+        "withdraw": "撤回",
+        "missingWeek": "目标已收到 — 只缺所在周。这个计划覆盖哪一周？",
+        "missingWeekLabel": "该计划覆盖的周",
+        "saveWeek": "保存本周",
+        "failed": "未能保存。没有任何更改 — 请重试。"
+      },
+      "conflict": {
+        "title": "两个计划覆盖同一周",
+        "lead": "选择哪个生效。在您选择之前不会替换任何内容 — 较新的计划绝不会悄悄获胜。",
+        "keepNew": "使用新计划",
+        "keepExisting": "保留现有计划",
+        "existingUnknown": "已覆盖本周的计划",
+        "failed": "未能保存。没有任何更改 — 请重试。"
+      }
     }
   },
   "marketing": {

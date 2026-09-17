@@ -7526,6 +7526,61 @@
         "linkedBody": "Aivo gleicht Ihre Aufgaben jetzt ab. Neue Elemente werden automatisch zugeordnet — Sie hören nur von den wirklich mehrdeutigen.",
         "backToOverview": "Zurück zur Übersicht"
       }
+    },
+    "weekly": {
+      "title": "Lernen diese Woche",
+      "lead": "Fügen Sie für jedes Kind oder jede Klasse einen Lehrplan oder den Wochenplan hinzu — Aivo erstellt daraus echtes Üben und passt sich jedem Kind an. Keine Schulsystem-Verbindung nötig.",
+      "noContextsTitle": "Noch keine Kinder oder Klassen",
+      "noContextsBody": "Sobald Ihnen eine Klasse zugewiesen ist oder eine Familie Ihre Unterrichts-Einladung annimmt, erscheinen sie hier.",
+      "contexts": {
+        "label": "Wählen, für wen das ist",
+        "empty": "Noch keine Kinder oder Klassen mit Ihnen verbunden.",
+        "badgeDirect": "Direkt",
+        "badgeSchool": "Schule"
+      },
+      "compose": {
+        "title": "Wochenplan für {name} hinzufügen",
+        "lead": "Tippen Sie die Ziele der Woche, hängen Sie den Plan als Datei an, oder beides. Speichern aktiviert ihn — nichts wartet auf Freigabe.",
+        "subject": "Fach",
+        "weekOf": "Woche vom",
+        "weekOfHint": "Ein beliebiger Tag der gemeinten Woche",
+        "objectives": "Ziele dieser Woche (eins pro Zeile)",
+        "objectivesPlaceholder": "In Fünferschritten zählen\nEinführung in Felder",
+        "attachFile": "Datei anhängen (PDF, DOCX oder Bild)",
+        "save": "Woche speichern",
+        "saving": "Wird gespeichert…",
+        "noApproval": "Normales Speichern aktiviert den Plan. Aivo fragt nur nach, wenn wirklich etwas fehlt — nie nach einer Schulsystem-Verbindung.",
+        "failed": "Das wurde nicht gespeichert. Nichts hat sich geändert — erneut versuchen.",
+        "tooLarge": "Die Datei ist größer als 20 MB. Versuchen Sie einen kleineren Export."
+      },
+      "status": {
+        "processing": "In Bearbeitung",
+        "needs_correction": "Eine Antwort nötig",
+        "ready": "Bereit",
+        "active": "Diese Woche aktiv",
+        "scheduled": "Geplant",
+        "expired": "Vergangene Woche",
+        "conflict": "Bitte wählen",
+        "superseded": "Ersetzt",
+        "withdrawn": "Zurückgezogen"
+      },
+      "list": {
+        "emptyContinues": "Noch kein Wochenplan — der Lehrplan läuft einfach im Tempo jedes Kindes weiter. Nichts ist blockiert.",
+        "weekRange": "{start} – {end}",
+        "withdraw": "Zurückziehen",
+        "missingWeek": "Die Ziele sind angekommen — nur die Woche fehlt. Welche Woche deckt dieser Plan ab?",
+        "missingWeekLabel": "Woche dieses Plans",
+        "saveWeek": "Woche speichern",
+        "failed": "Das wurde nicht gespeichert. Nichts hat sich geändert — erneut versuchen."
+      },
+      "conflict": {
+        "title": "Zwei Pläne decken dieselbe Woche ab",
+        "lead": "Wählen Sie, welcher gilt. Nichts wird ersetzt, bis Sie wählen — der neuere gewinnt nie stillschweigend.",
+        "keepNew": "Neuen Plan verwenden",
+        "keepExisting": "Bestehenden Plan behalten",
+        "existingUnknown": "Der Plan, der diese Woche bereits abdeckt",
+        "failed": "Das wurde nicht gespeichert. Nichts hat sich geändert — erneut versuchen."
+      }
     }
   },
   "marketing": {

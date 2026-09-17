@@ -7526,6 +7526,61 @@
         "linkedBody": "Aivo가 지금 과제를 정렬하고 있습니다. 새 항목은 자동으로 매칭되며, 정말 모호한 것만 알려드립니다.",
         "backToOverview": "개요로 돌아가기"
       }
+    },
+    "weekly": {
+      "title": "이번 주의 학습",
+      "lead": "아이나 학급마다 실라버스나 이번 주 계획을 추가하세요 — Aivo가 그것으로 진짜 연습을 만들고 각 아이에게 맞춥니다. 학교 시스템 연결은 필요 없습니다.",
+      "noContextsTitle": "아직 아이나 학급이 없습니다",
+      "noContextsBody": "학급이 배정되거나 가족이 수업 초대를 수락하면 여기에 나타납니다.",
+      "contexts": {
+        "label": "누구를 위한 것인지 선택",
+        "empty": "아직 연결된 아이나 학급이 없습니다.",
+        "badgeDirect": "직접",
+        "badgeSchool": "학교"
+      },
+      "compose": {
+        "title": "{name}의 이번 주 계획 추가",
+        "lead": "이번 주 목표를 입력하거나, 계획을 파일로 첨부하거나, 둘 다 하세요. 저장하면 활성화됩니다 — 승인을 기다리지 않습니다.",
+        "subject": "과목",
+        "weekOf": "해당 주",
+        "weekOfHint": "해당 주의 아무 날짜",
+        "objectives": "이번 주 목표(한 줄에 하나)",
+        "objectivesPlaceholder": "5씩 건너 세기\n배열 소개",
+        "attachFile": "파일 첨부(PDF, DOCX 또는 이미지)",
+        "save": "주 저장",
+        "saving": "저장 중…",
+        "noApproval": "저장만 하면 계획이 활성화됩니다. Aivo는 정말 빠진 것이 있을 때만 묻습니다 — 학교 시스템 연결을 요구하지 않습니다.",
+        "failed": "저장되지 않았습니다. 아무것도 바뀌지 않았습니다 — 다시 시도해 주세요.",
+        "tooLarge": "파일이 20 MB를 초과합니다. 더 작은 내보내기를 시도해 보세요."
+      },
+      "status": {
+        "processing": "처리 중",
+        "needs_correction": "답 하나 필요",
+        "ready": "준비됨",
+        "active": "이번 주 활성",
+        "scheduled": "예약됨",
+        "expired": "지난 주",
+        "conflict": "하나 선택",
+        "superseded": "대체됨",
+        "withdrawn": "철회됨"
+      },
+      "list": {
+        "emptyContinues": "아직 주간 계획이 없습니다 — 실라버스가 각 아이의 속도로 그대로 이어집니다. 아무것도 막히지 않았습니다.",
+        "weekRange": "{start} – {end}",
+        "withdraw": "철회",
+        "missingWeek": "목표는 잘 도착했습니다 — 주만 빠져 있습니다. 이 계획은 어느 주를 다루나요?",
+        "missingWeekLabel": "이 계획이 다루는 주",
+        "saveWeek": "주 저장",
+        "failed": "저장되지 않았습니다. 아무것도 바뀌지 않았습니다 — 다시 시도해 주세요."
+      },
+      "conflict": {
+        "title": "두 계획이 같은 주를 다룹니다",
+        "lead": "어느 것을 쓸지 선택하세요. 선택 전까지 아무것도 대체되지 않습니다 — 최신 계획이 조용히 이기지 않습니다.",
+        "keepNew": "새 계획 사용",
+        "keepExisting": "기존 계획 유지",
+        "existingUnknown": "이미 이 주를 다루는 계획",
+        "failed": "저장되지 않았습니다. 아무것도 바뀌지 않았습니다 — 다시 시도해 주세요."
+      }
     }
   },
   "marketing": {

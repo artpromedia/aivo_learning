@@ -7869,6 +7869,61 @@
         "linkedBody": "Aivo is aligning your classwork now. New items match automatically — you'll only hear about the genuinely ambiguous ones.",
         "backToOverview": "Back to the overview"
       }
+    },
+    "weekly": {
+      "title": "This week's learning",
+      "lead": "Add a syllabus or this week's plan for each child or class — Aivo builds real practice from it and adapts to each child. No school system connection is needed.",
+      "noContextsTitle": "No children or classes yet",
+      "noContextsBody": "When a class is assigned to you, or a family accepts your teaching invitation, they appear here.",
+      "contexts": {
+        "label": "Choose who this is for",
+        "empty": "No children or classes are connected to you yet.",
+        "badgeDirect": "Direct",
+        "badgeSchool": "School"
+      },
+      "compose": {
+        "title": "Add this week's plan for {name}",
+        "lead": "Type the goals for the week, attach the plan as a file, or both. Saving activates it — nothing waits for approval.",
+        "subject": "Subject",
+        "weekOf": "Week of",
+        "weekOfHint": "Any day in the intended week",
+        "objectives": "This week's goals (one per line)",
+        "objectivesPlaceholder": "Skip counting by fives\nIntro to arrays",
+        "attachFile": "Attach a file (PDF, DOCX or image)",
+        "save": "Save the week",
+        "saving": "Saving…",
+        "noApproval": "Ordinary save activates the plan. Aivo only asks a question when something is genuinely missing — never to connect a school system.",
+        "failed": "That didn't save. Nothing changed — try again.",
+        "tooLarge": "That file is over 20 MB. Try a smaller export."
+      },
+      "status": {
+        "processing": "Processing",
+        "needs_correction": "Needs one answer",
+        "ready": "Ready",
+        "active": "Active this week",
+        "scheduled": "Scheduled",
+        "expired": "Past week",
+        "conflict": "Pick one",
+        "superseded": "Replaced",
+        "withdrawn": "Withdrawn"
+      },
+      "list": {
+        "emptyContinues": "No weekly plan yet — the syllabus simply continues at each child's own pace. Nothing is blocked.",
+        "weekRange": "{start} – {end}",
+        "withdraw": "Withdraw",
+        "missingWeek": "The goals came through fine — only the week is missing. Which week does this plan cover?",
+        "missingWeekLabel": "Week this plan covers",
+        "saveWeek": "Save the week",
+        "failed": "That didn't save. Nothing changed — try again."
+      },
+      "conflict": {
+        "title": "Two plans cover the same week",
+        "lead": "Pick which one holds the week. Nothing is replaced until you choose — the newer plan never silently wins.",
+        "keepNew": "Use the new plan",
+        "keepExisting": "Keep the existing plan",
+        "existingUnknown": "The plan already covering this week",
+        "failed": "That didn't save. Nothing changed — try again."
+      }
     }
   },
   "therapist": {

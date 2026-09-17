@@ -1,0 +1,96 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { useResult } from "@/lib/api/useResult";
+import { getLearningContexts, listWeeklyPlans, type LearningContext } from "@/lib/api/weekly-plans";
+import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
+import { EmptyState } from "@/components/states/EmptyState";
+import { LearningContextPicker } from "@/components/teacher/weekly/LearningContextPicker";
+import { WeeklyPlanUpload } from "@/components/teacher/weekly/WeeklyPlanUpload";
+import { WeeklyPlanList } from "@/components/teacher/weekly/WeeklyPlanList";
+import { EffectiveLessonPreview } from "@/components/teacher/classroom-sync/EffectiveLessonPreview";
+
+/**
+ * ★Teacher Weekly Learning (D07/CC-14): direct syllabus + weekly-plan
+ * instruction for homeschool, out-of-school and no-LMS classes — a
+ * complete operating mode, never an LMS-error fallback.
+ *
+ * Contexts are relationship-based; switching context REMOUNTS the compose
+ * form (key=) so drafts, attachments and cached state never carry to
+ * another child. The per-learner preview reuses the SAME delivery
+ * resolver as lessons (R07); two children on one plan can and should
+ * differ.
+ */
+export default function TeacherWeeklyPage() {
+  const t = useTranslations("teacher.weekly");
+  const contexts = useResult(() => getLearningContexts(), []);
+  const [selected, setSelected] = React.useState<LearningContext | null>(null);
+
+  const list = contexts.status === "success" ? (contexts.data ?? []) : [];
+  const active = selected ?? list[0] ?? null;
+
+  const plans = useResult(
+    () =>
+      active
+        ? listWeeklyPlans(active.kind === "learner" ? "LEARNER" : "CLASSROOM", active.id)
+        : Promise.resolve({ status: "success" as const, data: [] }),
+    [active?.id],
+  );
+
+  if (contexts.status === "loading") return <Loading label={t("title")} />;
+  if (contexts.status === "error") {
+    return (
+      <div>
+        <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
+        <div className="mt-6 max-w-xl">
+          <ErrorState onRetry={contexts.reload} />
+        </div>
+      </div>
+    );
+  }
+  if (list.length === 0) {
+    return (
+      <div className="mx-auto max-w-xl py-8">
+        <EmptyState title={t("noContextsTitle")} body={t("noContextsBody")} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <header>
+        <h1 className="font-heading text-[24px] font-bold text-ink">{t("title")}</h1>
+        <p className="mt-1 text-[13px] leading-5 text-muted-strong">{t("lead")}</p>
+      </header>
+
+      <LearningContextPicker contexts={list} selectedId={active?.id ?? null} onSelect={setSelected} />
+
+      {active && (
+        <>
+          {/* key= remounts on context switch: drafts NEVER carry across children. */}
+          <WeeklyPlanUpload key={active.id} context={active} onSaved={() => plans.reload()} />
+
+          <section aria-labelledby="weekly-list-title" className="space-y-2">
+            <h2 id="weekly-list-title" className="text-[15px] font-bold text-ink">
+              {t("listTitle")}
+            </h2>
+            {plans.status === "loading" && <Loading label={t("listTitle")} />}
+            {plans.status === "error" && <ErrorState onRetry={plans.reload} />}
+            {plans.status === "success" && (
+              <WeeklyPlanList plans={plans.data ?? []} onChanged={() => plans.reload()} />
+            )}
+          </section>
+
+          {active.kind === "learner" && (
+            <EffectiveLessonPreview
+              subject={active.subject ?? "math"}
+              learners={[{ id: active.id, name: active.name }]}
+            />
+          )}
+        </>
+      )}
+    </div>
+  );
+}

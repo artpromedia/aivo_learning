@@ -7526,6 +7526,61 @@
         "linkedBody": "Aivo está alineando tus tareas ahora. Los elementos nuevos se emparejan automáticamente — solo sabrás de los realmente ambiguos.",
         "backToOverview": "Volver al resumen"
       }
+    },
+    "weekly": {
+      "title": "El aprendizaje de esta semana",
+      "lead": "Añade un programa o el plan de esta semana para cada niño o clase — Aivo crea práctica real a partir de él y se adapta a cada niño. No se necesita conexión con ningún sistema escolar.",
+      "noContextsTitle": "Aún no hay niños ni clases",
+      "noContextsBody": "Cuando te asignen una clase, o una familia acepte tu invitación docente, aparecerán aquí.",
+      "contexts": {
+        "label": "Elige para quién es",
+        "empty": "Aún no hay niños ni clases conectados contigo.",
+        "badgeDirect": "Directo",
+        "badgeSchool": "Escuela"
+      },
+      "compose": {
+        "title": "Añadir el plan de esta semana para {name}",
+        "lead": "Escribe las metas de la semana, adjunta el plan como archivo, o ambas cosas. Guardar lo activa — nada espera aprobación.",
+        "subject": "Materia",
+        "weekOf": "Semana del",
+        "weekOfHint": "Cualquier día de la semana prevista",
+        "objectives": "Metas de esta semana (una por línea)",
+        "objectivesPlaceholder": "Contar de cinco en cinco\nIntroducción a las matrices",
+        "attachFile": "Adjuntar archivo (PDF, DOCX o imagen)",
+        "save": "Guardar la semana",
+        "saving": "Guardando…",
+        "noApproval": "Guardar activa el plan. Aivo solo pregunta cuando falta algo de verdad — nunca pide conectar un sistema escolar.",
+        "failed": "No se guardó. Nada cambió — inténtalo de nuevo.",
+        "tooLarge": "Ese archivo supera los 20 MB. Prueba una exportación más pequeña."
+      },
+      "status": {
+        "processing": "Procesando",
+        "needs_correction": "Falta una respuesta",
+        "ready": "Listo",
+        "active": "Activo esta semana",
+        "scheduled": "Programado",
+        "expired": "Semana pasada",
+        "conflict": "Elige uno",
+        "superseded": "Reemplazado",
+        "withdrawn": "Retirado"
+      },
+      "list": {
+        "emptyContinues": "Aún no hay plan semanal — el programa simplemente continúa al ritmo de cada niño. Nada está bloqueado.",
+        "weekRange": "{start} – {end}",
+        "withdraw": "Retirar",
+        "missingWeek": "Las metas llegaron bien — solo falta la semana. ¿Qué semana cubre este plan?",
+        "missingWeekLabel": "Semana que cubre este plan",
+        "saveWeek": "Guardar la semana",
+        "failed": "No se guardó. Nada cambió — inténtalo de nuevo."
+      },
+      "conflict": {
+        "title": "Dos planes cubren la misma semana",
+        "lead": "Elige cuál vale. Nada se reemplaza hasta que elijas — el más nuevo nunca gana en silencio.",
+        "keepNew": "Usar el plan nuevo",
+        "keepExisting": "Mantener el plan existente",
+        "existingUnknown": "El plan que ya cubre esta semana",
+        "failed": "No se guardó. Nada cambió — inténtalo de nuevo."
+      }
     }
   },
   "marketing": {

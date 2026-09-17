@@ -7526,6 +7526,61 @@
         "linkedBody": "Aivo aligne vos travaux maintenant. Les nouveaux éléments s'apparient automatiquement — vous n'entendrez parler que des vraiment ambigus.",
         "backToOverview": "Retour à l'aperçu"
       }
+    },
+    "weekly": {
+      "title": "L'apprentissage de la semaine",
+      "lead": "Ajoutez un programme ou le plan de la semaine pour chaque enfant ou classe — Aivo en fait de vrais exercices et s'adapte à chaque enfant. Aucune connexion à un système scolaire n'est requise.",
+      "noContextsTitle": "Pas encore d'enfants ni de classes",
+      "noContextsBody": "Quand une classe vous est attribuée, ou qu'une famille accepte votre invitation d'enseignement, elles apparaissent ici.",
+      "contexts": {
+        "label": "Choisir pour qui",
+        "empty": "Aucun enfant ni classe n'est encore relié à vous.",
+        "badgeDirect": "Direct",
+        "badgeSchool": "École"
+      },
+      "compose": {
+        "title": "Ajouter le plan de la semaine pour {name}",
+        "lead": "Saisissez les objectifs de la semaine, joignez le plan en fichier, ou les deux. Enregistrer l'active — rien n'attend d'approbation.",
+        "subject": "Matière",
+        "weekOf": "Semaine du",
+        "weekOfHint": "N'importe quel jour de la semaine visée",
+        "objectives": "Objectifs de la semaine (un par ligne)",
+        "objectivesPlaceholder": "Compter de cinq en cinq\nDécouverte des tableaux",
+        "attachFile": "Joindre un fichier (PDF, DOCX ou image)",
+        "save": "Enregistrer la semaine",
+        "saving": "Enregistrement…",
+        "noApproval": "Un simple enregistrement active le plan. Aivo ne pose une question que s'il manque vraiment quelque chose — jamais pour connecter un système scolaire.",
+        "failed": "Enregistrement impossible. Rien n'a changé — réessayez.",
+        "tooLarge": "Ce fichier dépasse 20 Mo. Essayez un export plus léger."
+      },
+      "status": {
+        "processing": "En traitement",
+        "needs_correction": "Une réponse manque",
+        "ready": "Prêt",
+        "active": "Actif cette semaine",
+        "scheduled": "Planifié",
+        "expired": "Semaine passée",
+        "conflict": "À choisir",
+        "superseded": "Remplacé",
+        "withdrawn": "Retiré"
+      },
+      "list": {
+        "emptyContinues": "Pas encore de plan hebdomadaire — le programme continue simplement au rythme de chaque enfant. Rien n'est bloqué.",
+        "weekRange": "{start} – {end}",
+        "withdraw": "Retirer",
+        "missingWeek": "Les objectifs sont bien arrivés — seule la semaine manque. Quelle semaine ce plan couvre-t-il ?",
+        "missingWeekLabel": "Semaine couverte par ce plan",
+        "saveWeek": "Enregistrer la semaine",
+        "failed": "Enregistrement impossible. Rien n'a changé — réessayez."
+      },
+      "conflict": {
+        "title": "Deux plans couvrent la même semaine",
+        "lead": "Choisissez lequel s'applique. Rien n'est remplacé avant votre choix — le plus récent ne gagne jamais en silence.",
+        "keepNew": "Utiliser le nouveau plan",
+        "keepExisting": "Garder le plan existant",
+        "existingUnknown": "Le plan couvrant déjà cette semaine",
+        "failed": "Enregistrement impossible. Rien n'a changé — réessayez."
+      }
     }
   },
   "marketing": {

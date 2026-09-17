@@ -28,7 +28,9 @@ export function EffectiveLessonPreview({
   subject,
   learners,
 }: {
-  classId: string;
+  /** Omitted for direct (homeschool/out-of-school) contexts — the teaching
+   * relationship itself authorizes the preview (D07 reuse). */
+  classId?: string;
   subject: string;
   learners: PreviewLearner[];
 }) {
