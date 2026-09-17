@@ -271,17 +271,44 @@ export async function resolveLearnerAccess(
       }
     }
 
-    // 2) Load every active learner_access_grant for (user, learner)
-    const grantRows = await tx
+    // 2) Load every learner_access_grant row for (user, learner) — ALL
+    //    statuses, not only the live ones. Live rows
+    //    (PENDING/ACCEPTED/SUSPENDED, not past expiresAt) become candidate
+    //    grants. Terminated rows (REVOKED, EXPIRED, or live-status rows past
+    //    their expiresAt) act as relationship TOMBSTONES: the canonical
+    //    relationship existed and was ended, so the legacy collaboration
+    //    fallback in step 3b must never resurrect it (B11). DECLINED /
+    //    CANCELLED / DRAFT rows are invitations that never became
+    //    relationships — they neither grant nor tombstone.
+    const allGrantRows = await tx
       .select()
       .from(learnerAccessGrants)
       .where(
         and(
           eq(learnerAccessGrants.userId, user.sub),
           eq(learnerAccessGrants.learnerId, learnerId),
-          inArray(learnerAccessGrants.status, ["PENDING", "ACCEPTED", "SUSPENDED"]),
         ),
       );
+    const LIVE_STATUSES = ["PENDING", "ACCEPTED", "SUSPENDED"];
+    const isTimeExpired = (g: { expiresAt: Date | null }) =>
+      g.expiresAt != null && g.expiresAt.getTime() <= now.getTime();
+    const grantRows = allGrantRows.filter(
+      (g) => LIVE_STATUSES.includes(g.status) && !isTimeExpired(g),
+    );
+    const revokedRelationships = new Set<RelationshipKind>(
+      allGrantRows
+        .filter((g) => g.status === "REVOKED")
+        .map((g) => g.relationship as RelationshipKind),
+    );
+    const expiredRelationships = new Set<RelationshipKind>(
+      allGrantRows
+        .filter(
+          (g) =>
+            g.status === "EXPIRED" ||
+            (LIVE_STATUSES.includes(g.status) && isTimeExpired(g)),
+        )
+        .map((g) => g.relationship as RelationshipKind),
+    );
 
     // 3) Per-grant permission rows
     const grantIds = grantRows.map((g) => g.id);
@@ -314,8 +341,12 @@ export async function resolveLearnerAccess(
     //     real relationship even when no learner_access_grants row exists (the
     //     collaboration accept path writes only the legacy table). Explicit
     //     grants win per relationship — a legacy link never overrides a
-    //     parent-curated permission set.
+    //     parent-curated permission set. A relationship the canonical store
+    //     has ENDED (revoked/expired tombstone) is covered too: the stale
+    //     legacy link cannot re-supply permissions the parent took away.
     const coveredRelationships = new Set(active.map((g) => g.relationship));
+    for (const r of revokedRelationships) coveredRelationships.add(r);
+    for (const r of expiredRelationships) coveredRelationships.add(r);
     const legacy = await loadLegacyLinkGrants(tx, user.sub, learnerId);
     for (const link of legacy) {
       if (coveredRelationships.has(link.relationship)) continue;
@@ -361,7 +392,18 @@ export async function resolveLearnerAccess(
       }
     }
 
-    if (active.length === 0) return { allow: false, reason: "policy.denied_no_grant" };
+    if (active.length === 0) {
+      // No live authority at all — report an ended canonical relationship
+      // distinctly so clients can explain "access was revoked/expired"
+      // instead of "never had access".
+      if ([...revokedRelationships].some((r) => def.validFor.includes(r))) {
+        return { allow: false, reason: "policy.denied_status_revoked" };
+      }
+      if ([...expiredRelationships].some((r) => def.validFor.includes(r))) {
+        return { allow: false, reason: "policy.denied_status_expired" };
+      }
+      return { allow: false, reason: "policy.denied_no_grant" };
+    }
 
     // 5) Pick the candidate grant whose relationship is valid for the action
     //    and which carries the permission key.
@@ -373,9 +415,15 @@ export async function resolveLearnerAccess(
 
     if (!candidate) {
       // No grant carries this permission — but maybe a grant exists in
-      // a SUSPENDED/EXPIRED state, which we report distinctly.
+      // a SUSPENDED/REVOKED/EXPIRED state, which we report distinctly.
       const suspended = active.find((g) => g.status === "SUSPENDED");
       if (suspended) return { allow: false, reason: "policy.denied_status_suspended" };
+      if ([...revokedRelationships].some((r) => def.validFor.includes(r))) {
+        return { allow: false, reason: "policy.denied_status_revoked" };
+      }
+      if ([...expiredRelationships].some((r) => def.validFor.includes(r))) {
+        return { allow: false, reason: "policy.denied_status_expired" };
+      }
       return { allow: false, reason: "policy.denied_no_grant" };
     }
 
@@ -426,16 +474,24 @@ export async function resolveEffectivePermissions(
     return { grants: [] };
   }
   return withTenantContext(db, user.tenantId, async (tx) => {
-    const rows = await tx
+    // All statuses: REVOKED/EXPIRED rows are excluded from the returned
+    // grants but still tombstone their relationship against the legacy
+    // fallback below (B11).
+    const allRows = await tx
       .select()
       .from(learnerAccessGrants)
       .where(
         and(
           eq(learnerAccessGrants.userId, user.sub),
           eq(learnerAccessGrants.learnerId, learnerId),
-          inArray(learnerAccessGrants.status, ["ACCEPTED", "SUSPENDED"]),
         ),
       );
+    const rows = allRows.filter((r) => ["ACCEPTED", "SUSPENDED"].includes(r.status));
+    const endedRelationships = new Set<RelationshipKind>(
+      allRows
+        .filter((r) => r.status === "REVOKED" || r.status === "EXPIRED")
+        .map((r) => r.relationship as RelationshipKind),
+    );
     const ids = rows.map((r) => r.id);
     const perms = ids.length
       ? await tx
@@ -472,8 +528,10 @@ export async function resolveEffectivePermissions(
     // Bridge accepted legacy collaboration links (learner_caregivers /
     // learner_therapists / learner_teachers) so a caregiver accepted via the
     // collaboration flow resolves real scope. Explicit grants win per
-    // relationship.
+    // relationship, and an ended (revoked/expired) canonical relationship
+    // suppresses its legacy fallback entirely (B11).
     const covered = new Set(grants.map((g) => g.relationship));
+    for (const r of endedRelationships) covered.add(r);
     const legacy = await loadLegacyLinkGrants(tx, user.sub, learnerId);
     for (const link of legacy) {
       if (covered.has(link.relationship)) continue;
@@ -507,7 +565,11 @@ export async function listAccessibleLearners(
   if (!isUuid(user.sub) || !isUuid(user.tenantId)) return [];
 
   return withTenantContext(db, user.tenantId, async (tx) => {
-    const fromGrants = await tx
+    // Load ACCEPTED grants plus ended (REVOKED/EXPIRED) rows: the ended rows
+    // are never listed, but they tombstone their (learner, relationship)
+    // pair so the legacy-link bridge below cannot re-list a learner whose
+    // canonical relationship the parent ended (B11).
+    const grantRows = await tx
       .select({
         learnerId: learnerAccessGrants.learnerId,
         relationship: learnerAccessGrants.relationship,
@@ -517,9 +579,15 @@ export async function listAccessibleLearners(
       .where(
         and(
           eq(learnerAccessGrants.userId, user.sub),
-          eq(learnerAccessGrants.status, "ACCEPTED"),
+          inArray(learnerAccessGrants.status, ["ACCEPTED", "REVOKED", "EXPIRED"]),
         ),
       );
+    const fromGrants = grantRows.filter((g) => g.status === "ACCEPTED");
+    const endedPairs = new Set(
+      grantRows
+        .filter((g) => g.status !== "ACCEPTED")
+        .map((g) => `${g.learnerId}:${g.relationship}`),
+    );
 
     const fromCaseload = await tx
       .select({
@@ -557,6 +625,7 @@ export async function listAccessibleLearners(
     const legacy = await loadLegacyLinkGrants(tx, user.sub);
     for (const link of legacy) {
       if (link.status !== "ACCEPTED") continue;
+      if (endedPairs.has(`${link.learnerId}:${link.relationship}`)) continue;
       if (!out.has(link.learnerId)) {
         out.set(link.learnerId, {
           learnerId: link.learnerId,

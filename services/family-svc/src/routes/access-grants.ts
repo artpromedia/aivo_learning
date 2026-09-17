@@ -24,7 +24,7 @@
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
 import { reassignCaseloadSchema } from "./schemas.js";
-import { and, eq, inArray, or } from "drizzle-orm";
+import { and, eq, inArray, notInArray, or } from "drizzle-orm";
 import {
   learnerAccessGrants,
   accessGrantPermissions,
@@ -33,6 +33,9 @@ import {
   relationshipStatusHistory,
   accessRevocations,
   learners,
+  learnerCaregivers,
+  learnerTeachers,
+  learnerTherapists,
   users,
   withTenantContext,
   type AccessInvitation,
@@ -931,6 +934,88 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     return reply.send({ ok: true, grantId: id, permissions: validated.permissions });
   });
 
+  /**
+   * Propagate a canonical grant transition onto the matching legacy
+   * collaboration rows (learner_caregivers / learner_therapists /
+   * learner_teachers) in the SAME transaction, so readers that still query
+   * the legacy tables directly converge with the canonical decision (B11).
+   * The policy resolver additionally tombstones ended canonical
+   * relationships, so this is defense-in-depth, not the only guard.
+   *
+   * Source matters: a parent-invited grant only touches parent-invited
+   * legacy rows and a district grant only district/school rows — a separate
+   * legitimate district teaching/therapy authority is never revoked by a
+   * parent transition (and vice versa).
+   */
+  async function reconcileLegacyLinks(
+    tx: any,
+    grant: { userId: string; learnerId: string; relationship: string },
+    kind: "suspend" | "restore" | "revoke",
+  ) {
+    const districtSources = ["district", "school"];
+    const targets: Array<{ table: any; userCol: any; sourceCol: any; wantDistrict: boolean | null }> = [];
+    if (grant.relationship === "caregiver") {
+      // Policy maps every learner_caregivers row to the `caregiver`
+      // relationship regardless of source.
+      targets.push({
+        table: learnerCaregivers,
+        userCol: learnerCaregivers.caregiverUserId,
+        sourceCol: learnerCaregivers.source,
+        wantDistrict: null,
+      });
+    } else if (
+      grant.relationship === "parent_invited_therapist" ||
+      grant.relationship === "district_therapist"
+    ) {
+      targets.push({
+        table: learnerTherapists,
+        userCol: learnerTherapists.therapistUserId,
+        sourceCol: learnerTherapists.source,
+        wantDistrict: grant.relationship === "district_therapist",
+      });
+    } else if (
+      grant.relationship === "parent_invited_teacher" ||
+      grant.relationship === "district_teacher"
+    ) {
+      targets.push({
+        table: learnerTeachers,
+        userCol: learnerTeachers.teacherUserId,
+        sourceCol: learnerTeachers.source,
+        wantDistrict: grant.relationship === "district_teacher",
+      });
+    }
+    const now = new Date();
+    for (const t of targets) {
+      const sourceCond =
+        t.wantDistrict === null
+          ? []
+          : t.wantDistrict
+            ? [inArray(t.sourceCol, districtSources)]
+            : [notInArray(t.sourceCol, districtSources)];
+      const priorStatuses =
+        kind === "restore" ? ["SUSPENDED"] : kind === "suspend"
+          ? ["ACCEPTED", "ACTIVE"]
+          : ["PENDING", "ACCEPTED", "ACTIVE", "SUSPENDED"];
+      const set =
+        kind === "revoke"
+          ? { status: "REVOKED", revokedAt: now, updatedAt: now }
+          : kind === "suspend"
+            ? { status: "SUSPENDED", suspendedAt: now, updatedAt: now }
+            : { status: "ACCEPTED", suspendedAt: null, updatedAt: now };
+      await tx
+        .update(t.table)
+        .set(set)
+        .where(
+          and(
+            eq(t.table.learnerId, grant.learnerId),
+            eq(t.userCol, grant.userId),
+            inArray(t.table.status, priorStatuses),
+            ...sourceCond,
+          ),
+        );
+    }
+  }
+
   async function transitionGrant(
     request: any,
     reply: any,
@@ -991,6 +1076,13 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
         actorUserId: claims.sub,
         reason: body.reason ?? null,
       });
+      // B11: converge the legacy collaboration rows with the canonical
+      // decision inside the same transaction.
+      await reconcileLegacyLinks(
+        tx,
+        { userId: grant.userId, learnerId: grant.learnerId, relationship: grant.relationship },
+        revocationKind,
+      );
       // Durable readiness mirror (ADR 0014 D4) — same tx as the status write.
       await mirrorRelationshipLifecycle(tx, {
         tenantId: grant.tenantId,
