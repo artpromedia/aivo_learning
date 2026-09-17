@@ -9,7 +9,7 @@ import type {
   PlatformKpi, PlatformHealthRow, TenantRow, BillingRow, FeatureFlagRow, AuditRow,
   SecurityIncidentRow, JobRow, ComplianceRow, AiCostRow, SafetyIncidentRow,
   SupportTicketRow, ContentItemRow, ImpersonationRow, LearnerRow, OperatorRow,
-  SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref, EmailEventRow,
+  SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, FleetProviderRow, NotificationPref, EmailEventRow,
   CurriculumMappingRow, SeatRow, PlatformMetrics, UsageTrends, PilotStatusRow,
   CouponRow, CouponAnalytics, SupportTicketDetail, SupportTicketComment,
   PadWaitlistView, PadWaitlistRow, OverviewSourceResult, EvidenceBundleRow,
@@ -1025,19 +1025,51 @@ export const getWebhooks = (): Promise<WebhookRow[]> =>
     })),
     () => [{ id: "wh_1", url: "https://hooks.aivolearning.com/audit", events: "audit.*", status: "active", lastDelivery: "2026-06-28T06:00:00Z" }]);
 
-export const getIntegrations = (): Promise<IntegrationRow[]> =>
-  read("admin", "/api/admin-svc/integrations",
-    (w) => A(w, "integrations", "items").map((r: any) => ({
-      provider: str(r.provider ?? r.name, "Provider"),
-      kind: ((k) => (["rostering", "lms", "sis", "sso"].includes(k) ? k : "lms"))(str(r.kind ?? r.type).toLowerCase()) as IntegrationRow["kind"],
-      status: ((s) => (s.includes("error") || s.includes("fail") ? "error" : s.includes("connect") && !s.includes("dis") ? "connected" : "disconnected"))(str(r.status, "disconnected").toLowerCase()) as IntegrationRow["status"],
-      lastSync: r.lastSyncAt ? iso(r.lastSyncAt) : null,
-    })),
-    () => [
-      { provider: "Clever", kind: "rostering", status: "connected", lastSync: "2026-06-28T05:30:00Z" },
-      { provider: "Google Classroom", kind: "lms", status: "disconnected", lastSync: null },
-      { provider: "Canvas", kind: "lms", status: "error", lastSync: "2026-06-26T05:30:00Z" },
-    ]);
+/**
+ * Canonical fleet read (CC-01, fixes R10). The adapt is EXACT: server
+ * fields pass through with no substring status guessing and true counts,
+ * and a failed read comes back as a typed unavailable state — the page
+ * renders the outage, never an empty "healthy" fleet. The dev-only
+ * fixture (NEXT_PUBLIC_PLATFORM_FIXTURES) never runs in production.
+ */
+/** Legacy summary rows for the settings page — derived from the same
+ * canonical fleet read (exact mapping, no substring guessing). A failed
+ * read yields [] here; the fleet page renders the typed outage state. */
+export const getIntegrations = async (): Promise<IntegrationRow[]> => {
+  const fleet = await getIntegrationsFleet();
+  return (fleet.data ?? []).map((r) => ({
+    provider: r.provider,
+    kind: r.kind,
+    status: r.health === "error" ? "error" : r.health === "disconnected" || r.health === "unknown" ? "disconnected" : "connected",
+    lastSync: r.lastSuccessfulSync,
+  }));
+};
+
+export const getIntegrationsFleet = (): Promise<OverviewSourceResult<FleetProviderRow[]>> =>
+  readSource<FleetProviderRow[]>({
+    svc: "admin",
+    path: "/api/admin-svc/integrations",
+    source: "admin-svc · integrations fleet",
+    adapt: (w) =>
+      A(w, "integrations").map((r: any): FleetProviderRow => ({
+        providerId: str(r.providerId ?? r.provider, "provider"),
+        provider: str(r.provider ?? r.providerId, "Provider"),
+        kind: ((k) => (["rostering", "lms", "sis", "sso"].includes(k) ? k : "lms"))(
+          str(r.kind).toLowerCase(),
+        ) as FleetProviderRow["kind"],
+        connections: Number.isFinite(Number(r.connections)) ? Number(r.connections) : 0,
+        statusCounts: (r.statusCounts ?? {}) as FleetProviderRow["statusCounts"],
+        health: (["connected", "degraded", "stale", "disconnected", "error", "unknown"] as const).includes(r.health)
+          ? r.health
+          : "unknown",
+        lastSuccessfulSync: r.lastSuccessfulSync ? iso(r.lastSuccessfulSync) : null,
+      })),
+    fixture: () => [
+      { providerId: "clever", provider: "Clever", kind: "rostering", connections: 3, statusCounts: { connected: 3 }, health: "connected", lastSuccessfulSync: "2026-06-28T05:30:00Z" },
+      { providerId: "google_classroom", provider: "Google Classroom", kind: "lms", connections: 12, statusCounts: { connected: 10, disconnected: 2 }, health: "degraded", lastSuccessfulSync: "2026-06-27T05:30:00Z" },
+      { providerId: "canvas_lms", provider: "Canvas Lms", kind: "lms", connections: 1, statusCounts: { error: 1 }, health: "error", lastSuccessfulSync: "2026-06-26T05:30:00Z" },
+    ],
+  });
 
 export const getNotificationPrefs = (): Promise<NotificationPref[]> =>
   read("admin", "/api/admin-svc/me/notification-prefs",

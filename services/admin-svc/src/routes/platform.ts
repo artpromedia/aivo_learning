@@ -12,7 +12,7 @@
  * append-only history row; `GET /config/history` returns the trail.
  */
 import { FastifyInstance, FastifyReply } from "fastify";
-import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformConfig, platformOperatorNotificationPrefs, platformOperatorNotificationReads, seatPools, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
+import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, integrationConnections, integrationSyncLogs, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformConfig, platformOperatorNotificationPrefs, platformOperatorNotificationReads, seatPools, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { Permission, verifyJWT, isPlatformRole } from "@aivo/security";
 import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
@@ -1451,47 +1451,149 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     },
   );
 
-  // EdTech integrations catalog — platform-wide rollup of the rostering/SIS
-  // connections (enterprise_sis_connections) across districts: one row per
-  // vendor with the freshest connection status + last sync. Read-only; the
-  // connect/sync/disconnect mutations belong to integration-svc.
+  // Fleet integrations read model (CC-01, fixes R10) — the CANONICAL
+  // connection tables (integration_connections for LMS, plus the
+  // enterprise_sis_connections rostering/SIS rows), with EXACT status
+  // mapping (no substring guessing), true per-provider counts, and the
+  // last SUCCESSFUL sync from integration_sync_logs. A source that cannot
+  // be read is a typed 503 — a service outage must never render as an
+  // empty, healthy fleet. Content-free by contract: provider-level
+  // aggregates only, no tenant/learner/course strings.
   app.get(
     "/api/admin-svc/integrations",
     { preHandler: requireAdmin },
-    async () => {
+    async (_req, reply) => {
       const VENDOR_KIND: Record<string, "rostering" | "lms" | "sis" | "sso"> = {
         clever: "rostering", classlink: "rostering",
-        google: "lms", "google_classroom": "lms", canvas: "lms", schoology: "lms",
+        google: "lms", "google_classroom": "lms", canvas: "lms", canvas_lms: "lms", schoology: "lms",
         powerschool: "sis", infinite_campus: "sis", skyward: "sis", aeries: "sis",
       };
-      let rows: any[] = [];
-      try {
-        rows = await db
-          .select({ vendor: enterpriseSisConnections.vendor, status: enterpriseSisConnections.status, updatedAt: enterpriseSisConnections.updatedAt })
-          .from(enterpriseSisConnections)
-          .orderBy(desc(enterpriseSisConnections.updatedAt))
-          .limit(500);
-      } catch { rows = []; }
+      // integration_connections.status is the pg enum — mapped EXACTLY.
+      const LMS_STATUS: Record<string, "connected" | "disconnected" | "error" | "unknown"> = {
+        active: "connected",
+        syncing: "connected",
+        authorized: "disconnected", // granted but not yet live — never "connected"
+        pending: "disconnected",
+        disconnected: "disconnected",
+        error: "error",
+      };
+      // enterprise_sis_connections.status known writer vocabulary.
+      const SIS_STATUS: Record<string, "connected" | "disconnected" | "error" | "unknown"> = {
+        active: "connected",
+        inactive: "disconnected",
+        error: "error",
+      };
+      const STALE_HOURS = 26;
 
-      const byVendor = new Map<string, { status: string; updatedAt: Date | null; count: number }>();
-      for (const r of rows) {
-        const v = String(r.vendor).toLowerCase();
-        const e = byVendor.get(v);
-        if (!e) byVendor.set(v, { status: String(r.status), updatedAt: r.updatedAt ?? null, count: 1 });
-        else e.count += 1;
+      type Agg = {
+        providerId: string;
+        kind: "rostering" | "lms" | "sis" | "sso";
+        connections: number;
+        statusCounts: Record<string, number>;
+        lastSuccessfulSync: Date | null;
+      };
+      const byProvider = new Map<string, Agg>();
+      const bump = (
+        providerId: string,
+        kind: Agg["kind"],
+        health: string,
+        lastSuccess: Date | null,
+      ) => {
+        const agg =
+          byProvider.get(providerId) ??
+          ({ providerId, kind, connections: 0, statusCounts: {}, lastSuccessfulSync: null } as Agg);
+        agg.connections += 1;
+        agg.statusCounts[health] = (agg.statusCounts[health] ?? 0) + 1;
+        if (lastSuccess && (!agg.lastSuccessfulSync || lastSuccess > agg.lastSuccessfulSync)) {
+          agg.lastSuccessfulSync = lastSuccess;
+        }
+        byProvider.set(providerId, agg);
+      };
+
+      try {
+        const lmsRows = await db
+          .select({
+            id: integrationConnections.id,
+            connectorId: integrationConnections.connectorId,
+            status: integrationConnections.status,
+          })
+          .from(integrationConnections)
+          .limit(5000);
+        // Last SUCCESSFUL sync per connection — completed/partial only;
+        // a running or failed attempt is not a success.
+        const successRows = lmsRows.length
+          ? await db
+              .select({
+                connectionId: integrationSyncLogs.connectionId,
+                lastSuccess: sql<Date | null>`max(${integrationSyncLogs.completedAt})`,
+              })
+              .from(integrationSyncLogs)
+              .where(sql`${integrationSyncLogs.status} in ('completed', 'partial')`)
+              .groupBy(integrationSyncLogs.connectionId)
+          : [];
+        const successByConnection = new Map<string, Date | null>(
+          successRows.map((r: any): [string, Date | null] => [
+            String(r.connectionId),
+            r.lastSuccess ? new Date(r.lastSuccess as string | number | Date) : null,
+          ]),
+        );
+        for (const row of lmsRows) {
+          const providerId = String(row.connectorId).toLowerCase();
+          const mapped = LMS_STATUS[String(row.status)] ?? "unknown";
+          bump(providerId, VENDOR_KIND[providerId] ?? "lms", mapped, successByConnection.get(String(row.id)) ?? null);
+        }
+
+        const sisRows = await db
+          .select({
+            vendor: enterpriseSisConnections.vendor,
+            status: enterpriseSisConnections.status,
+            updatedAt: enterpriseSisConnections.updatedAt,
+          })
+          .from(enterpriseSisConnections)
+          .limit(5000);
+        for (const row of sisRows) {
+          const providerId = String(row.vendor).toLowerCase();
+          const mapped = SIS_STATUS[String(row.status).toLowerCase()] ?? "unknown";
+          bump(providerId, VENDOR_KIND[providerId] ?? "sis", mapped, null);
+        }
+      } catch (err) {
+        logger.error({ err: String(err) }, "fleet integrations read failed");
+        return reply.code(503).send({ error: "fleet_unavailable" });
       }
-      const integrations = [...byVendor.entries()].map(([vendor, e]) => {
-        const s = e.status.toLowerCase();
-        const status = s.includes("error") || s.includes("fail") ? "error" : s.includes("active") || s.includes("connect") ? "connected" : "disconnected";
-        return {
-          provider: vendor.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-          kind: VENDOR_KIND[vendor] ?? "sis",
-          status,
-          lastSync: e.updatedAt ? new Date(e.updatedAt).toISOString() : null,
-          connections: e.count,
-        };
-      });
-      return { integrations };
+
+      const now = Date.now();
+      const integrations = [...byProvider.values()]
+        .map((agg) => {
+          // Roll-up: any error > any unknown > any disconnected > stale > connected.
+          // "Disconnected" NEVER rolls up as connected, and unreadable
+          // statuses are unknown (unhealthy), never guessed.
+          const health =
+            (agg.statusCounts.error ?? 0) > 0
+              ? "error"
+              : (agg.statusCounts.unknown ?? 0) > 0
+                ? "unknown"
+                : (agg.statusCounts.disconnected ?? 0) > 0 && (agg.statusCounts.connected ?? 0) === 0
+                  ? "disconnected"
+                  : (agg.statusCounts.disconnected ?? 0) > 0
+                    ? "degraded"
+                    : agg.lastSuccessfulSync && now - agg.lastSuccessfulSync.getTime() > STALE_HOURS * 3600_000
+                      ? "stale"
+                      : "connected";
+          return {
+            providerId: agg.providerId,
+            provider: agg.providerId.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+            kind: agg.kind,
+            connections: agg.connections,
+            statusCounts: agg.statusCounts,
+            health,
+            // Back-compat fields for older clients.
+            status: health === "connected" || health === "stale" || health === "degraded" ? "connected" : health === "error" ? "error" : "disconnected",
+            lastSync: agg.lastSuccessfulSync ? agg.lastSuccessfulSync.toISOString() : null,
+            lastSuccessfulSync: agg.lastSuccessfulSync ? agg.lastSuccessfulSync.toISOString() : null,
+          };
+        })
+        .sort((a, b) => a.providerId.localeCompare(b.providerId));
+      return { integrations, generatedAt: new Date().toISOString() };
     },
   );
 

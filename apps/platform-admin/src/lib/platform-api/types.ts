@@ -538,6 +538,32 @@ export interface IntegrationRow {
   lastSync: string | null;
 }
 
+/** Roll-up health vocabulary of the canonical fleet read (CC-01/R10). */
+export type FleetHealth =
+  | "connected"
+  | "degraded"
+  | "stale"
+  | "disconnected"
+  | "error"
+  | "unknown";
+
+/**
+ * One provider row of the canonical fleet read model: exact status enums
+ * aggregated server-side into true counts — `connections` is the REAL
+ * number of connection rows (12 shows 12), `lastSuccessfulSync` is the
+ * newest completed/partial sync, and `unknown` marks statuses the server
+ * could not map (unhealthy, never guessed).
+ */
+export interface FleetProviderRow {
+  providerId: string;
+  provider: string;
+  kind: "rostering" | "lms" | "sis" | "sso";
+  connections: number;
+  statusCounts: Partial<Record<"connected" | "disconnected" | "error" | "unknown", number>>;
+  health: FleetHealth;
+  lastSuccessfulSync: string | null;
+}
+
 export interface NotificationPref {
   key: string;
   label: string;

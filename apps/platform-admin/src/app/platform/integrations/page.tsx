@@ -1,6 +1,6 @@
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
-import { getIntegrations } from "@/lib/platform-api/server";
+import { getIntegrationsFleet } from "@/lib/platform-api/server";
 import { IntegrationsClient } from "./IntegrationsClient";
 
 /**
@@ -16,7 +16,7 @@ import { IntegrationsClient } from "./IntegrationsClient";
  */
 export default async function PlatformIntegrationsPage() {
   await requireConsole("integrations");
-  const integrations = await getIntegrations();
+  const fleet = await getIntegrationsFleet();
 
   return (
     <>
@@ -24,7 +24,7 @@ export default async function PlatformIntegrationsPage() {
         title="Integrations health"
         subtitle="Fleet-wide provider connections — aggregates only; district consoles hold the tenant-scoped detail."
       />
-      <IntegrationsClient integrations={integrations} />
+      <IntegrationsClient fleet={fleet} />
     </>
   );
 }

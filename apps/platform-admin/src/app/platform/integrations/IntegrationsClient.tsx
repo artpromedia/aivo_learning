@@ -3,57 +3,58 @@
 import { useMemo, useState } from "react";
 import { Badge, Card } from "@/components/primitives";
 import { cn } from "@/lib/cn";
-import type { IntegrationRow } from "@/lib/platform-api/types";
+import type { FleetHealth, FleetProviderRow, OverviewSourceResult } from "@/lib/platform-api/types";
 
 /**
- * Fleet integrations table (Classroom Sync A1). Aggregated per provider:
- * connection count, worst status, most recent sync. Redaction contract: rows
- * carry provider/kind/status/lastSync only — the admin-svc read is already
- * content-free, and this island adds nothing beyond it. Row identifiers for
- * support live inside the "details" disclosure, never in the primary table.
+ * Fleet health table (D01/CC-01, fixes R10). Canonical connection data
+ * only: `connections` is the TRUE row count (12 shows 12), status roll-ups
+ * come from exact enums server-side (disconnected never reads connected,
+ * unmappable = ◌ Unknown, unhealthy), "last sync" is the last SUCCESSFUL
+ * sync, and a failed read renders the outage explicitly — never an empty
+ * fleet pretending to be healthy. Redaction contract unchanged: provider-
+ * level aggregates only; per-status counts live behind the details
+ * disclosure.
  */
 
-type FleetRow = {
-  provider: string;
-  kind: IntegrationRow["kind"];
-  connections: number;
-  status: IntegrationRow["status"];
-  lastSync: string | null;
-  raw: IntegrationRow[];
-};
-
-const STATUS_META: Record<IntegrationRow["status"], { label: string; glyph: string; tone: "ok" | "neutral" | "danger" }> = {
+const HEALTH_META: Record<FleetHealth, { label: string; glyph: string; tone: "ok" | "neutral" | "danger" | "warn" }> = {
   connected: { label: "Connected", glyph: "✓", tone: "ok" },
+  degraded: { label: "Partially connected", glyph: "◐", tone: "warn" },
+  stale: { label: "Stale", glyph: "◐", tone: "warn" },
   disconnected: { label: "Not connected", glyph: "○", tone: "neutral" },
   error: { label: "Error", glyph: "⚠", tone: "danger" },
+  unknown: { label: "Unknown", glyph: "◌", tone: "warn" },
 };
 
 const KINDS = ["all", "lms", "rostering", "sis", "sso"] as const;
 
-export function IntegrationsClient({ integrations }: { integrations: IntegrationRow[] }) {
+export function IntegrationsClient({ fleet }: { fleet: OverviewSourceResult<FleetProviderRow[]> }) {
   const [kind, setKind] = useState<(typeof KINDS)[number]>("all");
 
-  const rows = useMemo<FleetRow[]>(() => {
-    const byProvider = new Map<string, FleetRow>();
-    for (const row of integrations) {
-      if (kind !== "all" && row.kind !== kind) continue;
-      const existing = byProvider.get(row.provider);
-      if (!existing) {
-        byProvider.set(row.provider, {
-          provider: row.provider, kind: row.kind, connections: 1,
-          status: row.status, lastSync: row.lastSync, raw: [row],
-        });
-        continue;
-      }
-      existing.connections += 1;
-      existing.raw.push(row);
-      // Worst status wins the roll-up (error > disconnected > connected).
-      const rank = { error: 2, disconnected: 1, connected: 0 } as const;
-      if (rank[row.status] > rank[existing.status]) existing.status = row.status;
-      if (row.lastSync && (!existing.lastSync || row.lastSync > existing.lastSync)) existing.lastSync = row.lastSync;
-    }
-    return [...byProvider.values()].sort((a, b) => a.provider.localeCompare(b.provider));
-  }, [integrations, kind]);
+  const rows = useMemo<FleetProviderRow[]>(
+    () => (fleet.data ?? []).filter((row) => kind === "all" || row.kind === kind),
+    [fleet.data, kind],
+  );
+
+  if (fleet.state !== "ok" && fleet.state !== "empty") {
+    // A service outage is an OUTAGE view — not an empty healthy fleet.
+    return (
+      <Card>
+        <div className="grid place-items-center gap-1 py-8 text-center">
+          <p className="text-sm font-bold text-ink">◌ Fleet health couldn&apos;t be read</p>
+          <p className="text-[12.5px] text-slate-500">
+            {fleet.state === "not_configured"
+              ? "The admin service is not configured in this environment."
+              : fleet.state === "permission_limited"
+                ? "Limited by backend policy for your role."
+                : "The connection data source is unreachable — connection states are unknown right now, not healthy."}
+          </p>
+          <p className="font-mono text-[11px] text-slate-400">
+            {fleet.source} · {fleet.reasonCode ?? "unavailable"} · read {fleet.readAt}
+          </p>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <div>
@@ -83,34 +84,35 @@ export function IntegrationsClient({ integrations }: { integrations: Integration
                 <th className="px-5 py-3 font-bold">Provider</th>
                 <th className="px-4 py-3 font-bold">Kind</th>
                 <th className="px-4 py-3 font-bold">Connections</th>
-                <th className="px-4 py-3 font-bold">Status</th>
-                <th className="px-4 py-3 font-bold">Last sync</th>
+                <th className="px-4 py-3 font-bold">Health</th>
+                <th className="px-4 py-3 font-bold">Last successful sync</th>
                 <th className="px-4 py-3 font-bold"><span className="sr-only">Details</span></th>
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => {
-                const meta = STATUS_META[row.status];
+                const meta = HEALTH_META[row.health] ?? HEALTH_META.unknown;
                 return (
-                  <tr key={row.provider} className="border-t border-plane-100 align-top">
+                  <tr key={row.providerId} className="border-t border-plane-100 align-top">
                     <td className="px-5 py-3 font-semibold text-ink">{row.provider}</td>
                     <td className="px-4 py-3 uppercase text-slate-400">{row.kind}</td>
+                    {/* True count — 12 connections show 12. */}
                     <td className="px-4 py-3 text-ink">{row.connections}</td>
                     <td className="px-4 py-3">
                       {/* Symbol + word — never color alone. */}
-                      <Badge tone={meta.tone}>
+                      <Badge tone={meta.tone === "warn" ? "neutral" : meta.tone}>
                         <span aria-hidden>{meta.glyph}</span> {meta.label}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-slate-400">{row.lastSync ?? "—"}</td>
+                    <td className="px-4 py-3 text-slate-400">{row.lastSuccessfulSync ?? "never"}</td>
                     <td className="px-4 py-3">
-                      {/* Correlation-grade identifiers stay behind the disclosure. */}
+                      {/* Correlation-grade breakdown stays behind the disclosure. */}
                       <details>
                         <summary className="cursor-pointer text-[12px] font-bold text-slate-400 hover:text-ink">details</summary>
                         <ul className="mt-1.5 space-y-1">
-                          {row.raw.map((r, i) => (
-                            <li key={i} className="font-mono text-[11px] text-slate-400">
-                              {r.kind} · {r.status} · {r.lastSync ?? "never"}
+                          {Object.entries(row.statusCounts).map(([status, count]) => (
+                            <li key={status} className="font-mono text-[11px] text-slate-400">
+                              {status}: {count}
                             </li>
                           ))}
                         </ul>
@@ -125,7 +127,7 @@ export function IntegrationsClient({ integrations }: { integrations: Integration
       )}
       <p className="mt-3 text-[11.5px] text-slate-400">
         Content-free view: tenant-scoped course, learner and mapping detail lives in each district&apos;s own
-        Integrations console.
+        Integrations console. Adapters are installed by engineering — publishing a name or URL never installs a vendor.
       </p>
     </div>
   );
