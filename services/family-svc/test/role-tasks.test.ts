@@ -199,12 +199,14 @@ test("class_starting_soon is declared NO_PRODUCER, not reported as false", { ski
   await h.teardown();
 });
 
-test("observation_requested and iep_input_requested are declared gaps too", { skip: SKIP }, async () => {
+test("observation_requested and iep_input_requested are PRODUCED now (R19)", { skip: SKIP }, async () => {
   const h = await seed();
+  // The durable request table is their producer: an empty queue reads as
+  // available-with-no-tasks, no longer as a declared gap.
   const caregiver = await build(h, "caregiver");
-  assert.equal(verdict(caregiver, "observation_requested"), "no_producer");
+  assert.equal(verdict(caregiver, "observation_requested"), "available");
   const therapist = await build(h, "therapist");
-  assert.equal(verdict(therapist, "iep_input_requested"), "no_producer");
+  assert.equal(verdict(therapist, "iep_input_requested"), "available");
   await h.teardown();
 });
 

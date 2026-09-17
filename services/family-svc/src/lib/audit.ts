@@ -48,6 +48,8 @@ export type FamilyAuditEventType =
   | "SPEECH_BUDDY_CONSENT_CHANGED"
   | "TRANSITION_PLAN_UPDATED"
   | "FAMILY_GOAL_DECIDED"
+  // R19: durable role-task requests (observation / IEP input asks)
+  | "ROLE_TASK_REQUESTED"
   // Caregiver/therapist learner-scoped access grants
   | "ACCESS_GRANT_CREATED"
   | "ACCESS_GRANT_ACCEPTED"

@@ -1884,6 +1884,13 @@
       "when": 1788000200034,
       "tag": "0268_payment_replay_recovery",
       "breakpoints": true
+    },
+    {
+      "idx": 269,
+      "version": "7",
+      "when": 1788000200035,
+      "tag": "0269_role_task_requests",
+      "breakpoints": true
     }
   ]
 }

@@ -81,6 +81,11 @@ import { Loading } from "@/components/states/Loading";
 import { EmptyState } from "@/components/states/EmptyState";
 import { ErrorState } from "@/components/states/ErrorState";
 import { useParentLearners } from "../ParentLearnerContext";
+import {
+  GrantActionFeedback,
+  type GrantAction,
+  type GrantFailure,
+} from "./GrantActionFeedback";
 
 type Tab = "caregivers" | "therapists" | "invitations" | "activity";
 
@@ -91,8 +96,6 @@ type Tab = "caregivers" | "therapists" | "invitations" | "activity";
  * Center — so the two hubs can never disagree. Null while unavailable
  * (nothing rendered; never an invented state).
  */
-/** The three status mutations a parent can run on a grant. */
-type GrantAction = "suspend" | "restore" | "revoke";
 
 /**
  * The learner's display name, so a confirmation can say whose team the
@@ -446,8 +449,13 @@ function GrantRow({
    * D01: "Repeated clicks produce one effect."
    */
   const inFlight = React.useRef(false);
-  /** The last failure, retryable in place. */
-  const [failure, setFailure] = React.useState<{ action: GrantAction; message: string } | null>(null);
+  /**
+   * The last failure, retryable in place. R19: only the action plus the
+   * status/code classification are kept — the API's raw error text is
+   * NEVER stored for rendering (GrantActionFeedback shows reviewed,
+   * localized copy with an opaque support reference instead).
+   */
+  const [failure, setFailure] = React.useState<GrantFailure | null>(null);
   const [confirmRevoke, setConfirmRevoke] = React.useState(false);
   /** Where focus returns after a dialog closes or an action settles. */
   const actionsRef = React.useRef<HTMLDivElement | null>(null);
@@ -479,12 +487,11 @@ function GrantRow({
       // afterwards is what the server actually holds.
       await reload();
     } catch (err) {
+      const typed = err as (Error & { status?: number; code?: string }) | undefined;
       setFailure({
         action,
-        message:
-          err instanceof Error && err.message
-            ? err.message
-            : t(`actionFailed.${action}` as never),
+        status: typeof typed?.status === "number" ? typed.status : undefined,
+        code: typeof typed?.code === "string" ? typed.code : undefined,
       });
     } finally {
       inFlight.current = false;
@@ -588,26 +595,16 @@ function GrantRow({
         </p>
       )}
 
-      {/* A failed mutation is VISIBLE and retryable in place. This is the
-          F13 core: the old handlers had no catch at all, so a refused
-          revoke left an unchanged row and said nothing. */}
+      {/* A failed mutation is VISIBLE and retryable in place (F13), with
+          reviewed localized copy and an opaque support reference — the
+          API's raw error body never renders (R19 / D05). */}
       {failure !== null && (
-        <div
-          role="alert"
-          className="mt-2 flex flex-wrap items-center gap-2.5 rounded-[12px] border border-rose-200 bg-rose-50 px-3 py-2.5"
-        >
-          <p className="flex-1 text-[12.5px] font-extrabold text-rose-800">
-            {t(`actionFailed.${failure.action}` as never)} {failure.message}
-          </p>
-          <button
-            type="button"
-            disabled={pending !== null}
-            className="min-h-[44px] rounded-[10px] bg-rose-700 px-3 py-1 text-[12px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose-400 focus-visible:ring-offset-2"
-            onClick={() => void runGrantAction(failure.action)}
-          >
-            {t("actions.retry")}
-          </button>
-        </div>
+        <GrantActionFeedback
+          failure={failure}
+          personName={memberName}
+          retrying={pending !== null}
+          onRetry={() => void runGrantAction(failure.action)}
+        />
       )}
 
       {/* Localized, and it names the person, the learner and the exact

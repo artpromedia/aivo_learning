@@ -5341,6 +5341,25 @@
         "cancel": "Conserver l'accès",
         "scopeUnknown": "les informations partagées",
         "scopeMore": "{first} et {more} autres"
+      },
+      "grantFeedback": {
+        "failedTitle": {
+          "suspend": "Impossible de suspendre l'accès de {person}",
+          "restore": "Impossible de rétablir l'accès de {person}",
+          "revoke": "Impossible de retirer l'accès de {person}"
+        },
+        "nothingChanged": "Rien n'a changé — {person} conserve le même accès qu'avant.",
+        "detail": {
+          "notAuthorized": "Votre compte n'est pas autorisé à effectuer cette modification.",
+          "notFound": "Cette entrée d'accès n'existe plus — elle a peut-être été modifiée sur un autre appareil.",
+          "conflict": "Cet accès vient d'être modifié ailleurs. Actualisez pour voir la dernière version.",
+          "unavailable": "Le service est temporairement indisponible. Réessayez dans un instant.",
+          "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+          "generic": "Une erreur s'est produite de notre côté. Réessayer suffit généralement."
+        },
+        "retry": "Réessayer",
+        "supportDetails": "Détails pour l'assistance",
+        "supportRef": "réf : {ref}"
       }
     },
     "lessonSummary": {

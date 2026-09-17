@@ -30,6 +30,7 @@ import {
   learnerTherapists,
   learners,
   quizSubmissions,
+  roleTaskRequests,
   teacherQuizzes,
   therapyGoals,
   therapySessionNoteEntries,
@@ -529,6 +530,82 @@ const upcomingSession: Producer = async (ctx) => {
   };
 };
 
+/**
+ * R19: the durable request records (role_task_requests) are the producer the
+ * contract previously declared missing for observation_requested and
+ * iep_input_requested. The feed carries the recipient's REQUESTED rows;
+ * dueAt in the past is persisted EXPIRED lazily here so an overdue ask
+ * leaves the feed instead of nagging forever, and authoritative completion
+ * (routes/task-requests.ts) clears the card.
+ */
+function taskRequestProducer(kind: "observation_requested" | "iep_input_requested"): Producer {
+  return async (ctx) => {
+    // Lazy expiry — best-effort: a failed sweep must not fail the read
+    // (rows past due would simply still show until the next sweep).
+    try {
+      await ctx.db
+        .update(roleTaskRequests)
+        .set({ status: "EXPIRED", updatedAt: ctx.now })
+        .where(
+          and(
+            eq(roleTaskRequests.recipientUserId, ctx.viewerUserId),
+            eq(roleTaskRequests.kind, kind),
+            eq(roleTaskRequests.status, "REQUESTED"),
+            isNotNull(roleTaskRequests.dueAt),
+            lt(roleTaskRequests.dueAt, ctx.now),
+          ),
+        );
+    } catch {
+      // Expiry is hygiene, not the obligation.
+    }
+    const rows = await ctx.db
+      .select()
+      .from(roleTaskRequests)
+      .where(
+        and(
+          eq(roleTaskRequests.tenantId, ctx.tenantId),
+          eq(roleTaskRequests.recipientUserId, ctx.viewerUserId),
+          eq(roleTaskRequests.kind, kind),
+          eq(roleTaskRequests.status, "REQUESTED"),
+        ),
+      )
+      .orderBy(roleTaskRequests.createdAt)
+      .limit(100);
+    const tasks: RoleTask[] = rows.map((row: any) => ({
+      id: `task-request:${row.id}`,
+      kind,
+      learnerId: String(row.learnerId),
+      learnerName: ctx.learnerNames.get(String(row.learnerId)) ?? null,
+      subjectId: String(row.id),
+      subjectType: "role_task_request",
+      dueAt: row.dueAt ? new Date(row.dueAt).toISOString() : null,
+      observedAt: new Date(row.updatedAt ?? row.createdAt).toISOString(),
+      source: "role_task_requests",
+      labelKey:
+        kind === "observation_requested"
+          ? "tasks.observationRequested"
+          : "tasks.iepInputRequested",
+      actions: [
+        kind === "observation_requested"
+          ? {
+              id: "respond_observation",
+              // The EXACT request, not a role landing page.
+              href: `/caregiver/observations/respond/${encodeURIComponent(String(row.id))}`,
+              native: { screen: "CaregiverObservationRespond", params: { requestId: String(row.id) } },
+              primary: true,
+            }
+          : {
+              id: "provide_iep_input",
+              href: `/therapist/iep-input/${encodeURIComponent(String(row.id))}`,
+              native: { screen: "TherapistIepInput", params: { requestId: String(row.id) } },
+              primary: true,
+            },
+      ],
+    }));
+    return { tasks };
+  };
+}
+
 const PRODUCERS: Partial<Record<RoleTaskRole, Partial<Record<RoleTaskKind, Producer>>>> = {
   teacher: {
     grading_due: gradingDue,
@@ -539,10 +616,12 @@ const PRODUCERS: Partial<Record<RoleTaskRole, Partial<Record<RoleTaskKind, Produ
     session_within_hour: sessionWithinHour,
     session_note_due: sessionNoteDue,
     goal_review_due: goalReviewDue,
+    iep_input_requested: taskRequestProducer("iep_input_requested"),
   },
   caregiver: {
     shared_assignment_today: sharedAssignmentToday,
     upcoming_session: upcomingSession,
+    observation_requested: taskRequestProducer("observation_requested"),
   },
 };
 

@@ -5341,6 +5341,25 @@
         "cancel": "Manter o acesso",
         "scopeUnknown": "as informações compartilhadas",
         "scopeMore": "{first} e mais {more}"
+      },
+      "grantFeedback": {
+        "failedTitle": {
+          "suspend": "Não foi possível pausar o acesso de {person}",
+          "restore": "Não foi possível restaurar o acesso de {person}",
+          "revoke": "Não foi possível remover o acesso de {person}"
+        },
+        "nothingChanged": "Nada mudou — {person} continua com o mesmo acesso de antes.",
+        "detail": {
+          "notAuthorized": "Sua conta não tem permissão para fazer esta alteração.",
+          "notFound": "Esta entrada de acesso não existe mais — pode ter sido alterada em outro dispositivo.",
+          "conflict": "Este acesso acabou de ser alterado em outro lugar. Atualize para ver a versão mais recente.",
+          "unavailable": "O serviço está temporariamente indisponível. Tente novamente em instantes.",
+          "network": "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.",
+          "generic": "Algo deu errado do nosso lado. Tentar novamente costuma resolver."
+        },
+        "retry": "Tentar novamente",
+        "supportDetails": "Detalhes para o suporte",
+        "supportRef": "ref: {ref}"
       }
     },
     "lessonSummary": {

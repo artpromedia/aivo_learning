@@ -5198,6 +5198,25 @@
         "cancel": "접근 유지",
         "scopeUnknown": "공유된 정보",
         "scopeMore": "{first} 및 {more}개 더"
+      },
+      "grantFeedback": {
+        "failedTitle": {
+          "suspend": "{person} 님의 접근을 일시중지하지 못했습니다",
+          "restore": "{person} 님의 접근을 복원하지 못했습니다",
+          "revoke": "{person} 님의 접근을 제거하지 못했습니다"
+        },
+        "nothingChanged": "변경된 사항이 없습니다. {person} 님은 이전과 동일한 접근 권한을 유지합니다.",
+        "detail": {
+          "notAuthorized": "계정에 이 변경을 수행할 권한이 없습니다.",
+          "notFound": "이 접근 항목이 더 이상 존재하지 않습니다. 다른 기기에서 변경되었을 수 있습니다.",
+          "conflict": "이 접근이 방금 다른 곳에서 변경되었습니다. 새로고침하여 최신 상태를 확인하세요.",
+          "unavailable": "서비스를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+          "network": "서버에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도해 주세요.",
+          "generic": "저희 쪽에서 문제가 발생했습니다. 다시 시도하면 대부분 해결됩니다."
+        },
+        "retry": "다시 시도",
+        "supportDetails": "지원용 세부정보",
+        "supportRef": "참조: {ref}"
       }
     },
     "lessonSummary": {

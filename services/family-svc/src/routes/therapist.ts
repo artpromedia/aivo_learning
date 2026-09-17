@@ -1,5 +1,5 @@
 import { FastifyInstance, FastifyRequest } from "fastify";
-import { eq, and, gte, inArray, lt, desc } from "drizzle-orm";
+import { asc, eq, and, gte, inArray, lt, desc, sql } from "drizzle-orm";
 import { learnerTherapists, learnerTeachers, learners, brainStates, iepGoals, therapyGoals, therapySessions } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
 import {
@@ -11,7 +11,8 @@ import {
   postTherapistSessionNoteSchema,
 } from "./schemas.js";
 import { emitFamilyAudit } from "../lib/audit.js";
-import { normalizeMasteryPct } from "../lib/mastery.js";
+import { insufficientEvidence, measureMastery } from "../lib/mastery.js";
+import { pageRoster, resolvePageSize, ROSTER_SCAN_LIMIT } from "../lib/teacher-roster.js";
 import { assertLegacyIepWritesAllowed, IepCanonicalCutoverError } from "../lib/iep-cutover.js";
 import { buildRoleTaskFeed } from "../lib/role-tasks.js";
 import type { RoleTaskRole } from "@aivo/role-tasks";
@@ -38,17 +39,9 @@ function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
   if (pct >= 40) return "building";
   return "new";
 }
-function masteryAvg(levels: Record<string, Record<string, number> | number>): number {
-  let total = 0;
-  let n = 0;
-  // Leaves may be 0..1 floats (brain-svc / mastery-svc writers) or 0..100 pcts
-  // (completion rollup / seeds) — normalize each before averaging.
-  for (const v of Object.values(levels ?? {})) {
-    if (typeof v === "number") { total += normalizeMasteryPct(v); n += 1; }
-    else if (v && typeof v === "object") for (const x of Object.values(v)) if (typeof x === "number") { total += normalizeMasteryPct(x); n += 1; }
-  }
-  return n ? Math.round(total / n) : 0;
-}
+// masteryAvg is gone (R19): averaging "no evidence" to 0 is exactly the
+// defect — the caseload now uses the canonical measureMastery, whose
+// insufficient-evidence result is null, never zero ability.
 const COLORS = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
 const initials = (name: string) => (name.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("") || "?").toUpperCase();
 
@@ -152,6 +145,17 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     });
   }
 
+  /**
+   * Bounded caseload read model (R19, 2026-09-17 recheck) — the therapist
+   * mirror of the teacher roster fix (lib/teacher-roster.ts).
+   *
+   * The pre-fix loop ran SIX sequential queries PER learner over an
+   * unbounded id list, and averaged missing mastery evidence to 0 — an
+   * unassessed child read as "0% · new". Now: seven flat statements
+   * regardless of caseload size (capped in SQL, truncation REPORTED), and
+   * mastery uses the canonical measurement — no evidence is
+   * `insufficient_evidence` with null pct/level, never zero ability.
+   */
   async function caseload(therapistSub: string, day: DayRange) {
     const links = await db
       .select({ learnerId: learnerTherapists.learnerId })
@@ -163,55 +167,147 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     // count derived from it (caseload size, active goals, sessions today)
     // was inflated once per extra role.
     const learnerIds = [...new Set(links.map((l) => l.learnerId))];
-    const out = [];
-    for (const learnerId of learnerIds) {
-      const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
-      if (!learner) continue;
-      const [brain] = await db.select({ masteryLevels: brainStates.masteryLevels }).from(brainStates).where(eq(brainStates.learnerId, learnerId)).limit(1);
-      const goals = await db.select({ id: iepGoals.id }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
-      // The most recent session that has actually HAPPENED (upper-bounded at
-      // now), so a future appointment is not reported as "last active".
-      const [lastTherapy] = await db
-        .select({ sessionDate: therapySessions.sessionDate })
-        .from(therapySessions)
-        .where(and(eq(therapySessions.learnerId, learnerId), lt(therapySessions.sessionDate, new Date())))
-        .orderBy(desc(therapySessions.sessionDate))
-        .limit(1);
-      // GL-F05: TODAY is a half-open range in the CLINICIAN's timezone, and
-      // there may be more than one. The pre-fix code took the single newest
-      // session and asked only whether it was after midnight server-local —
-      // so a future appointment appeared as today's, and a later future one
-      // displaced a real appointment today.
-      const todayRows = await db
-        .select()
-        .from(therapySessions)
-        .where(
-          and(
-            eq(therapySessions.learnerId, learnerId),
-            gte(therapySessions.sessionDate, day.start),
-            lt(therapySessions.sessionDate, day.endExclusive),
-          ),
-        )
-        .orderBy(therapySessions.sessionDate);
-      const todaySessions = await projectSessions(todayRows, learner.tenantId ?? null);
-      const [latestGoal] = await db
-        .select({ domain: therapyGoals.domain })
-        .from(therapyGoals)
-        .where(eq(therapyGoals.learnerId, learnerId))
-        .orderBy(desc(therapyGoals.createdAt))
-        .limit(1);
-      const pct = masteryAvg((brain?.masteryLevels ?? {}) as Record<string, Record<string, number> | number>);
+    if (learnerIds.length === 0) return { rows: [], truncated: false, linkedTotal: 0 };
+
+    // Learners, ordered and CAPPED in SQL; one extra row detects truncation.
+    const learnerRows = await db
+      .select({ id: learners.id, name: learners.name, tenantId: learners.tenantId })
+      .from(learners)
+      .where(inArray(learners.id, learnerIds))
+      .orderBy(asc(learners.name), asc(learners.id))
+      .limit(ROSTER_SCAN_LIMIT + 1);
+    const truncated = learnerRows.length > ROSTER_SCAN_LIMIT;
+    const scoped = truncated ? learnerRows.slice(0, ROSTER_SCAN_LIMIT) : learnerRows;
+    const ids = scoped.map((r) => String(r.id));
+    if (ids.length === 0) return { rows: [], truncated, linkedTotal: learnerIds.length };
+
+    const now = new Date();
+    const [brainRows, goalCountRows, therapyGoalRows, lastSessionRows, todayRows] =
+      await Promise.all([
+        db
+          .select({
+            learnerId: brainStates.learnerId,
+            masteryLevels: brainStates.masteryLevels,
+            updatedAt: brainStates.updatedAt,
+          })
+          .from(brainStates)
+          .where(inArray(brainStates.learnerId, ids)),
+        db
+          .select({ learnerId: iepGoals.learnerId, goals: sql<number>`count(*)::int` })
+          .from(iepGoals)
+          .where(inArray(iepGoals.learnerId, ids))
+          .groupBy(iepGoals.learnerId),
+        db
+          .select({
+            learnerId: therapyGoals.learnerId,
+            domain: therapyGoals.domain,
+            createdAt: therapyGoals.createdAt,
+          })
+          .from(therapyGoals)
+          .where(inArray(therapyGoals.learnerId, ids)),
+        // The most recent session that has actually HAPPENED (upper-bounded
+        // at now), so a future appointment is not reported as "last active".
+        db
+          .select({
+            learnerId: therapySessions.learnerId,
+            lastAt: sql<Date | null>`max(${therapySessions.sessionDate})`,
+          })
+          .from(therapySessions)
+          .where(and(inArray(therapySessions.learnerId, ids), lt(therapySessions.sessionDate, now)))
+          .groupBy(therapySessions.learnerId),
+        // GL-F05: TODAY is a half-open range in the CLINICIAN's timezone —
+        // one ranged query across the whole caseload, kept in order.
+        db
+          .select()
+          .from(therapySessions)
+          .where(
+            and(
+              inArray(therapySessions.learnerId, ids),
+              gte(therapySessions.sessionDate, day.start),
+              lt(therapySessions.sessionDate, day.endExclusive),
+            ),
+          )
+          .orderBy(therapySessions.sessionDate),
+      ]);
+
+    // A learner can hold more than one brain row historically; keep the newest.
+    const brainByLearner = new Map<string, { masteryLevels: unknown; updatedAt: Date | null }>();
+    for (const row of brainRows as any[]) {
+      const prev = brainByLearner.get(String(row.learnerId));
+      const at = row.updatedAt ? new Date(row.updatedAt) : null;
+      if (!prev || (at && (!prev.updatedAt || at > prev.updatedAt))) {
+        brainByLearner.set(String(row.learnerId), { masteryLevels: row.masteryLevels, updatedAt: at });
+      }
+    }
+    const goalsByLearner = new Map<string, number>(
+      (goalCountRows as any[]).map((r) => [String(r.learnerId), Number(r.goals) || 0]),
+    );
+    // Latest therapy-goal domain per learner (flat read, reduced here —
+    // caseloads are tens, goals per learner a handful).
+    const focusByLearner = new Map<string, { domain: string | null; at: number }>();
+    for (const row of therapyGoalRows as any[]) {
+      const at = row.createdAt ? new Date(row.createdAt).getTime() : 0;
+      const prev = focusByLearner.get(String(row.learnerId));
+      if (!prev || at > prev.at) {
+        focusByLearner.set(String(row.learnerId), { domain: row.domain ?? null, at });
+      }
+    }
+    const lastByLearner = new Map<string, Date | null>(
+      (lastSessionRows as any[]).map((r) => [
+        String(r.learnerId),
+        r.lastAt ? new Date(r.lastAt) : null,
+      ]),
+    );
+    // Project today's sessions ONCE per tenant (practitioner resolution is
+    // tenant-scoped), then bucket per learner in their stored order.
+    const tenantByLearner = new Map<string, string | null>(
+      scoped.map((r) => [String(r.id), r.tenantId ? String(r.tenantId) : null]),
+    );
+    const todayByTenant = new Map<string | null, Record<string, any>[]>();
+    for (const row of todayRows as any[]) {
+      const tenantId = tenantByLearner.get(String(row.learnerId)) ?? null;
+      const list = todayByTenant.get(tenantId) ?? [];
+      list.push(row);
+      todayByTenant.set(tenantId, list);
+    }
+    const todayByLearner = new Map<string, ProjectedSession[]>();
+    for (const [tenantId, rows] of todayByTenant) {
+      const projected = await projectSessions(rows, tenantId);
+      for (const session of projected) {
+        const list = todayByLearner.get(String(session.learnerId)) ?? [];
+        list.push(session);
+        todayByLearner.set(String(session.learnerId), list);
+      }
+    }
+
+    const rows = scoped.map((learner: any) => {
+      const brain = brainByLearner.get(String(learner.id));
+      // No evidence is UNKNOWN, never 0% ability (R19).
+      const mastery = brain
+        ? measureMastery(brain.masteryLevels, brain.updatedAt, now)
+        : insufficientEvidence();
+      const measured = mastery.value !== null;
+      const goalsCount = goalsByLearner.get(String(learner.id)) ?? 0;
       const name = (learner.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim();
-      const lastAt = lastTherapy?.sessionDate ? new Date(lastTherapy.sessionDate) : null;
+      const lastAt = lastByLearner.get(String(learner.id)) ?? null;
+      const todaySessions = todayByLearner.get(String(learner.id)) ?? [];
       const firstToday = todaySessions[0];
-      out.push({
-        id: learner.id, name, initials: initials(name), avatarColor: COLORS[name.length % COLORS.length],
+      return {
+        id: learner.id,
+        name,
+        initials: initials(name),
+        avatarColor: COLORS[name.length % COLORS.length],
         // No therapy goal on file is NOT "Therapy" — say nothing rather than
         // implying a focus nobody recorded.
-        focus: latestGoal?.domain ?? null, hasIep: goals.length > 0, masteryPct: pct, masteryLevel: level(pct),
+        focus: focusByLearner.get(String(learner.id))?.domain ?? null,
+        hasIep: goalsCount > 0,
+        masteryPct: measured ? Math.round(mastery.value!) : null,
+        masteryLevel: measured ? level(mastery.value!) : null,
+        /** The measurement with its provenance — render this, not a bare number. */
+        mastery,
         lastActive: lastAt ? lastAt.toISOString().slice(0, 10) : null,
         lastActiveAt: lastAt ? lastAt.toISOString() : null,
-        goalsCount: goals.length,
+        goalsCount,
         /** EVERY session today, in order — not just the first. */
         todaySessions,
         todaySessionCount: todaySessions.length,
@@ -221,16 +317,29 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
               time: fmtTimeInZone(new Date(firstToday.startsAt), day.timeZone),
             }
           : {}),
-      });
-    }
-    return out;
+      };
+    });
+    return { rows, truncated, linkedTotal: learnerIds.length };
   }
 
   app.get("/api/family/therapist/caseload", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const day = await viewerDay(request, claims.sub);
-    return caseload(claims.sub, day);
+    const facts = await caseload(claims.sub, day);
+    const query = (request.query ?? {}) as { pageSize?: string; cursor?: string };
+    // Paged shape ONLY when asked for (D05 "support paged caseloads"): the
+    // shipped clients read the plain array and keep doing so.
+    if (query.pageSize !== undefined || query.cursor !== undefined) {
+      return pageRoster(
+        facts.rows,
+        query.cursor ?? null,
+        resolvePageSize(query.pageSize),
+        facts.truncated,
+      );
+    }
+    reply.header("x-caseload-truncated", String(facts.truncated));
+    return facts.rows;
   });
 
   // Today's REAL sessions across the caseload (drives the therapist home
@@ -240,15 +349,16 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const day = await viewerDay(request, claims.sub);
-    const c = await caseload(claims.sub, day);
-    return c.filter((s) => s.todaySessionCount > 0);
+    const facts = await caseload(claims.sub, day);
+    return facts.rows.filter((s) => s.todaySessionCount > 0);
   });
 
   app.get("/api/family/therapist/kpis", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const day = await viewerDay(request, claims.sub);
-    const c = await caseload(claims.sub, day);
+    const facts = await caseload(claims.sub, day);
+    const c = facts.rows;
     const goals = c.reduce((a, s) => a + (s.goalsCount ?? 0), 0);
     const ids = c.map((s) => s.id);
     let sessionsToday = 0;

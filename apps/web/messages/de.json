@@ -5341,6 +5341,25 @@
         "cancel": "Zugriff behalten",
         "scopeUnknown": "die geteilten Informationen",
         "scopeMore": "{first} und {more} weitere"
+      },
+      "grantFeedback": {
+        "failedTitle": {
+          "suspend": "Der Zugriff von {person} konnte nicht pausiert werden",
+          "restore": "Der Zugriff von {person} konnte nicht wiederhergestellt werden",
+          "revoke": "Der Zugriff von {person} konnte nicht entfernt werden"
+        },
+        "nothingChanged": "Nichts wurde geändert — {person} hat weiterhin denselben Zugriff wie zuvor.",
+        "detail": {
+          "notAuthorized": "Ihr Konto hat keine Berechtigung für diese Änderung.",
+          "notFound": "Dieser Zugriffseintrag existiert nicht mehr — er wurde möglicherweise auf einem anderen Gerät geändert.",
+          "conflict": "Dieser Zugriff wurde gerade an anderer Stelle geändert. Aktualisieren Sie die Ansicht.",
+          "unavailable": "Der Dienst ist vorübergehend nicht verfügbar. Bitte versuchen Sie es gleich noch einmal.",
+          "network": "Der Server war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+          "generic": "Bei uns ist etwas schiefgelaufen. Ein erneuter Versuch behebt das meist."
+        },
+        "retry": "Erneut versuchen",
+        "supportDetails": "Details für den Support",
+        "supportRef": "Ref: {ref}"
       }
     },
     "lessonSummary": {

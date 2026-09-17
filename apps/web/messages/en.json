@@ -1668,6 +1668,25 @@
         "cancel": "Keep access",
         "scopeUnknown": "shared information",
         "scopeMore": "{first} and {more} more"
+      },
+      "grantFeedback": {
+        "failedTitle": {
+          "suspend": "We couldn't pause {person}'s access",
+          "restore": "We couldn't restore {person}'s access",
+          "revoke": "We couldn't remove {person}'s access"
+        },
+        "nothingChanged": "Nothing changed — {person} still has the same access as before.",
+        "detail": {
+          "notAuthorized": "Your account doesn't have permission to make this change.",
+          "notFound": "This access entry no longer exists — it may have been changed on another device.",
+          "conflict": "This access was just changed somewhere else. Refresh to see the latest.",
+          "unavailable": "The service is temporarily unavailable. Please try again in a moment.",
+          "network": "We couldn't reach the server. Check your connection and try again.",
+          "generic": "Something went wrong on our side. Trying again usually fixes it."
+        },
+        "retry": "Try again",
+        "supportDetails": "Details for support",
+        "supportRef": "ref: {ref}"
       }
     },
     "home": {

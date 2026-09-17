@@ -5341,6 +5341,25 @@
         "cancel": "アクセスを維持",
         "scopeUnknown": "共有されている情報",
         "scopeMore": "{first} ほか {more} 件"
+      },
+      "grantFeedback": {
+        "failedTitle": {
+          "suspend": "{person}さんのアクセスを一時停止できませんでした",
+          "restore": "{person}さんのアクセスを復元できませんでした",
+          "revoke": "{person}さんのアクセスを削除できませんでした"
+        },
+        "nothingChanged": "変更は行われていません。{person}さんのアクセスは以前と同じままです。",
+        "detail": {
+          "notAuthorized": "お使いのアカウントにはこの変更を行う権限がありません。",
+          "notFound": "このアクセス設定は存在しません。別の端末で変更された可能性があります。",
+          "conflict": "このアクセスは直前に別の場所で変更されました。最新の状態に更新してください。",
+          "unavailable": "サービスが一時的に利用できません。しばらくしてからもう一度お試しください。",
+          "network": "サーバーに接続できませんでした。通信環境を確認して、もう一度お試しください。",
+          "generic": "こちら側で問題が発生しました。再試行すると解決することがほとんどです。"
+        },
+        "retry": "再試行",
+        "supportDetails": "サポート用の詳細",
+        "supportRef": "参照番号: {ref}"
       }
     },
     "lessonSummary": {

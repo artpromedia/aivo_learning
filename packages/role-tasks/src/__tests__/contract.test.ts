@@ -125,10 +125,11 @@ describe("no_producer is declared, not disguised as false", () => {
     }
   });
 
-  it("the three kinds the audit named as unimplemented are the declared gaps", () => {
-    expect(Object.keys(NO_PRODUCER).sort()).toEqual(
-      ["class_starting_soon", "iep_input_requested", "observation_requested"].sort(),
-    );
+  it("only the schedule-derived kind remains a declared gap (R19)", () => {
+    // observation_requested and iep_input_requested left this list on
+    // 2026-09-17: role_task_requests is their durable producer. A kind may
+    // only leave when a REAL producer is wired — never by deleting the entry.
+    expect(Object.keys(NO_PRODUCER).sort()).toEqual(["class_starting_soon"]);
   });
 });
 

@@ -150,12 +150,10 @@ export const NO_PRODUCER: Partial<Record<RoleTaskKind, string>> = {
   class_starting_soon:
     "no class-schedule source carries start times (enterprise_classes has none), " +
     "so 'starting soon' cannot be derived from a fact",
-  observation_requested:
-    "nothing writes a caregiver observation REQUEST; caregiver_observations is " +
-    "the submission side only",
-  iep_input_requested:
-    "nothing writes an IEP input REQUEST; contribution_acknowledgements records " +
-    "input already folded, not input asked for",
+  // observation_requested and iep_input_requested left this list on
+  // 2026-09-17 (R19): role_task_requests is their durable producer — a real
+  // request record with requester/recipient authority, lifecycle and
+  // idempotency (family-svc routes/task-requests.ts).
 };
 
 /** Tasks of one kind, or undefined when the kind was not readable. */

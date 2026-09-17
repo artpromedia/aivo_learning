@@ -5305,6 +5305,25 @@
         "cancel": "保留访问权限",
         "scopeUnknown": "共享的信息",
         "scopeMore": "{first} 等 {more} 项"
+      },
+      "grantFeedback": {
+        "failedTitle": {
+          "suspend": "无法暂停 {person} 的访问权限",
+          "restore": "无法恢复 {person} 的访问权限",
+          "revoke": "无法移除 {person} 的访问权限"
+        },
+        "nothingChanged": "没有任何更改——{person} 的访问权限与之前相同。",
+        "detail": {
+          "notAuthorized": "您的账户没有权限进行此更改。",
+          "notFound": "此访问条目已不存在——可能已在其他设备上被更改。",
+          "conflict": "此访问权限刚刚在其他地方被更改。请刷新以查看最新状态。",
+          "unavailable": "服务暂时不可用。请稍后再试。",
+          "network": "无法连接到服务器。请检查网络连接后重试。",
+          "generic": "我们这边出了点问题。重试通常可以解决。"
+        },
+        "retry": "重试",
+        "supportDetails": "支持详情",
+        "supportRef": "参考号：{ref}"
       }
     },
     "lessonSummary": {
