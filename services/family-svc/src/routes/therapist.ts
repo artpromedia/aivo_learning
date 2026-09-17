@@ -548,20 +548,56 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     });
   });
 
-  /** The shared note history — the SAME rows on web and mobile. */
+  /**
+   * The shared note history — the SAME rows on web and mobile.
+   *
+   * R13 (2026-09-17 recheck): this list previously checked the caseload only
+   * when a learnerId filter was supplied — a session-only or unfiltered
+   * request reached the tenant-wide note list with no permitted-learner
+   * predicate, and no note-read role was asserted. Now:
+   *   - only THERAPIST (or PLATFORM_ADMIN) may read this clinical list;
+   *   - a sessionId is resolved to ITS learner and checked against the
+   *     caller's caseload before listing (same rule as the history route);
+   *   - conflicting learner/session filters fail closed;
+   *   - every non-admin query carries the caseload predicate in SQL, so an
+   *     unfiltered list returns only the caller's own subjects.
+   */
   app.get("/api/family/therapist/session-notes", { schema: getTherapistSessionNotesSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
+    const role = String(claims.role ?? "").toUpperCase();
+    if (role !== "THERAPIST" && role !== "PLATFORM_ADMIN") {
+      return reply.code(403).send({ error: "Access denied" });
+    }
+    const isPlatformAdmin = role === "PLATFORM_ADMIN";
     const query = (request.query ?? {}) as { sessionId?: string; learnerId?: string; limit?: string };
-    if (query.learnerId) {
-      const ids = await caseloadIds(claims.sub);
-      if (!ids.includes(query.learnerId) && claims.role !== "PLATFORM_ADMIN") {
+    const ids = isPlatformAdmin ? null : await caseloadIds(claims.sub);
+    if (query.learnerId && ids && !ids.includes(query.learnerId)) {
+      return reply.code(403).send({ error: "Access denied" });
+    }
+    if (query.sessionId) {
+      const [session] = await db
+        .select({ learnerId: therapySessions.learnerId })
+        .from(therapySessions)
+        .where(eq(therapySessions.id, query.sessionId))
+        .limit(1);
+      // An unknown session has no notes; an empty list reveals nothing new.
+      if (!session) return [];
+      if (ids && !ids.includes(session.learnerId)) {
         return reply.code(403).send({ error: "Access denied" });
+      }
+      if (query.learnerId && query.learnerId !== session.learnerId) {
+        // Conflicting filters fail closed: the caller's context has drifted
+        // (e.g. a learner switch), so refuse rather than guess which one wins.
+        return reply.code(400).send({ error: "learner_session_mismatch" });
       }
     }
     const notes = await listSessionNotes(db, claims.tenantId, {
       sessionId: query.sessionId,
       learnerId: query.learnerId,
+      // The caseload predicate rides inside the query itself — an omitted
+      // filter can only ever return the caller's own subjects.
+      allowedLearnerIds: ids ?? undefined,
       // The caller sees their OWN draft, never another author's working copy.
       forAuthorUserId: claims.sub,
       limit: query.limit ? Number.parseInt(query.limit, 10) : undefined,

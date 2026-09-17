@@ -239,6 +239,10 @@ export function registerHomeworkSessionRoutes(
     async (request, reply) => {
       try {
         const session = await requireSession(request.params.id, db);
+        // Session ID possession is not authorization: the caller must be
+        // allowed to act for the session's learner (same rule as /answer).
+        const ownership = await requireLearnerAccess(db, request, reply, session.learnerId);
+        if (!ownership) return;
         session.stepState = nextStep(session.stepState);
         session.events.push({ at: new Date().toISOString(), eventType: "step_advance" });
         await persistHomeworkSessionState(db, session);
@@ -313,6 +317,10 @@ export function registerHomeworkSessionRoutes(
   }>("/api/homework-sessions/:id/focus-check", async (request, reply) => {
     try {
       const session = await requireSession(request.params.id, db);
+      // Focus observations read the session's adaptation profile — that is
+      // learner data, so the caller must be authorized for this learner.
+      const ownership = await requireLearnerAccess(db, request, reply, session.learnerId);
+      if (!ownership) return;
       const observation = observeFocus(request.body?.signals ?? {});
       const regulation = recommendSelfRegulationPrompt(
         observation,
@@ -332,6 +340,15 @@ export function registerHomeworkSessionRoutes(
     async (request, reply) => {
       try {
         const session = await requireSession(request.params.id, db);
+        // Completing a session emits that learner's mastery outcomes — an
+        // unauthorized caller must not be able to trigger (or replay) them.
+        const ownership = await requireLearnerAccess(db, request, reply, session.learnerId);
+        if (!ownership) return;
+        // Idempotent completion: a retry/double-click must not publish the
+        // mastery event a second time.
+        if (session.stepState.currentStep === "complete") {
+          return reply.send({ stepState: session.stepState });
+        }
         session.stepState = { currentStep: "complete", history: [...session.stepState.history] };
         session.events.push({ at: new Date().toISOString(), eventType: "session_complete" });
         await persistHomeworkSessionState(db, session);

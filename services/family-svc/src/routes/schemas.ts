@@ -2492,10 +2492,17 @@ export const getTherapistSessionNotesSchema = {
     properties: {
       learnerId: { type: "string" },
       sessionId: { type: "string" },
+      limit: { type: "string" },
     },
     additionalProperties: false,
   },
-  response: { 200: sessionNoteListResponse, 401: errorResponse, 403: errorResponse },
+  // 400: conflicting learner/session filters fail closed (R13).
+  response: {
+    200: sessionNoteListResponse,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+  },
 } as const;
 
 export const getTherapistSessionNoteHistorySchema = {

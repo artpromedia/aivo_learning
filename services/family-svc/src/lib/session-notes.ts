@@ -36,7 +36,7 @@
  * Authorization is re-checked on the server at submit time, against the
  * session's own learner — never against a learner the client asserts.
  */
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   learnerTherapists,
   therapySessionNoteEntries,
@@ -313,6 +313,14 @@ export interface ListSessionNotesFilter {
   /** Include the author's own draft (never another author's). */
   forAuthorUserId?: string;
   limit?: number;
+  /**
+   * Server-side authorization predicate (R13): when set, only notes for
+   * these learners can leave the query — whatever the other filters say.
+   * An empty array means the viewer is authorized for no learner and the
+   * list is empty without touching the database. Leave undefined ONLY for
+   * a caller that has already established an unscoped read (platform admin).
+   */
+  allowedLearnerIds?: string[];
 }
 
 /**
@@ -325,6 +333,10 @@ export async function listSessionNotes(
   filter: ListSessionNotesFilter,
 ): Promise<SessionNoteEntry[]> {
   const conds = [eq(therapySessionNoteEntries.tenantId, tenantId)];
+  if (filter.allowedLearnerIds) {
+    if (filter.allowedLearnerIds.length === 0) return [];
+    conds.push(inArray(therapySessionNoteEntries.learnerId, filter.allowedLearnerIds));
+  }
   if (filter.sessionId) conds.push(eq(therapySessionNoteEntries.sessionId, filter.sessionId));
   if (filter.learnerId) conds.push(eq(therapySessionNoteEntries.learnerId, filter.learnerId));
   // A draft is a working copy: visible to the author who typed it, nobody else.
