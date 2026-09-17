@@ -26,6 +26,7 @@ import { registerPlanRoutes } from "./routes/plans.js";
 import { registerWebhookRoutes } from "./routes/webhooks.js";
 import { registerAppleIapRoutes } from "./routes/apple-iap.js";
 import { registerGooglePlayRoutes } from "./routes/google-play.js";
+import { registerOpsRecoveryRoutes } from "./routes/ops-recovery.js";
 import { registerDailyJobsRoutes } from "./routes/daily-jobs.js";
 import { registerCouponRoutes } from "./routes/coupons.js";
 import { registerPilotProvisioningRoutes } from "./routes/pilot-provisioning.js";
@@ -121,6 +122,7 @@ export async function buildApp(
   // (server-side Play API verification + acknowledgement; same rows again).
   registerGooglePlayRoutes(app, db);
   registerDailyJobsRoutes(app, db);
+  registerOpsRecoveryRoutes(app, db);
   registerCouponRoutes(app, db);
   registerPilotProvisioningRoutes(app, db);
   registerPilotStatusRoutes(app, db);
