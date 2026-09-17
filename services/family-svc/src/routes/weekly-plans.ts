@@ -28,7 +28,6 @@
  * POST /api/teacher/weekly-plans/:id/withdraw
  * POST /api/teacher/weekly-plans/:id/resolve-conflict { keep: "this" | "existing" }
  */
-import { createHash } from "node:crypto";
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import {
@@ -49,11 +48,16 @@ const LIVE_STATES = ["PROCESSING", "NEEDS_CORRECTION", "READY", "CONFLICT"] as c
 const MAX_OBJECTIVES = 20;
 const MAX_OBJECTIVE_CHARS = 300;
 
-interface PlanObjective {
-  orderIndex: number;
-  text: string;
-  sourceAnchor?: { line: number } | null;
-}
+import {
+  isAdministrativeLine,
+  objectivesFromExtractedText,
+  weeklyPlanFingerprint,
+  type PlanObjective,
+} from "../lib/weekly-plan-parse-bridge.js";
+
+// Re-exported for the hardening suite and any consumer that validated
+// against this module before the helpers moved to the bridge lib.
+export { isAdministrativeLine, objectivesFromExtractedText };
 
 /**
  * B07: a real calendar date, not merely YYYY-MM-DD-shaped. An impossible
@@ -131,55 +135,6 @@ function normalizeObjectives(raw: unknown): PlanObjective[] | null {
     .filter((o) => o.text.length > 0)
     .slice(0, MAX_OBJECTIVES);
   return cleaned.length > 0 ? cleaned : null;
-}
-
-/**
- * B07: administrative metadata is NOT an instructional objective. The audit
- * probe turned "Weekly Lesson Plan", the teacher name and the date into
- * lesson objectives (and the first became the learning focus). These
- * deterministic shape checks reject document headings, dates/week labels,
- * and labelled metadata lines; they never guess at meaning.
- */
-const MONTHS =
-  "january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec";
-const ADMIN_LABEL_RE =
-  /^(teacher|instructor|tutor|name|grade|class|classroom|subject|school|room|date|week|term|semester|period|prepared by|created by|author)\s*[:\-–]/i;
-const HEADING_RE =
-  /^(weekly\s+(lesson\s+)?plan|lesson\s+plan|weekly\s+overview|unit\s+plan|plan\s+of\s+the\s+week|weekly\s+planner)\b[\s:.\-–]*$/i;
-const DATE_LINE_RE = new RegExp(
-  `^(week\\s+of[\\s:]*)?((${MONTHS})[\\s.,]+\\d{1,2}([\\s.,]+\\d{2,4})?|\\d{1,2}[\\/.\\-]\\d{1,2}([\\/.\\-]\\d{2,4})?|\\d{4}-\\d{2}-\\d{2})([\\s]*[\\-–—to]+[\\s]*((${MONTHS})[\\s.,]+\\d{1,2}([\\s.,]+\\d{2,4})?|\\d{1,2}[\\/.\\-]\\d{1,2}([\\/.\\-]\\d{2,4})?|\\d{4}-\\d{2}-\\d{2}))?[\\s.,]*$`,
-  "i",
-);
-
-export function isAdministrativeLine(text: string): boolean {
-  const t = text.trim();
-  if (HEADING_RE.test(t)) return true;
-  if (ADMIN_LABEL_RE.test(t)) return true;
-  if (DATE_LINE_RE.test(t)) return true;
-  return false;
-}
-
-/**
- * Deterministic, traceable extraction from the document's ALREADY-SCANNED
- * text: credible instructional lines become objectives with line
- * provenance; headings, dates and labelled metadata are excluded (B07).
- * Nothing is inferred or invented — a document with no credible objective
- * lines yields null and the plan asks for objectives instead of shipping a
- * misleading READY built from its own title.
- */
-function objectivesFromExtractedText(text: string | null | undefined): PlanObjective[] | null {
-  if (!text || !text.trim()) return null;
-  const lines = text
-    .split(/\r?\n/)
-    .map((l, i) => ({ line: i, text: l.trim() }))
-    .filter((l) => l.text.length >= 3)
-    .filter((l) => !isAdministrativeLine(l.text));
-  if (lines.length === 0) return null;
-  return lines.slice(0, MAX_OBJECTIVES).map((l, i) => ({
-    orderIndex: i,
-    text: l.text.slice(0, MAX_OBJECTIVE_CHARS),
-    sourceAnchor: { line: l.line },
-  }));
 }
 
 export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
@@ -414,22 +369,30 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
         if (!objectives) objectives = objectivesFromExtractedText(doc.extractedText);
       }
 
+      // B06: an unfinished extraction is NOT a correction the teacher owes.
+      // The plan waits in PROCESSING and the parser-completion bridge
+      // converges it when the document's durable extraction lands; only a
+      // terminally failed extraction (or a document with no credible
+      // objective lines) asks the teacher for objectives.
+      const extractionPending = Boolean(
+        doc &&
+          !objectives &&
+          !doc.extractedText &&
+          doc.extractionStatus !== "failed" &&
+          doc.parseStatus !== "failed",
+      );
+
       const missing: string[] = [];
       if (!body.weekOf) missing.push("weekOf");
-      if (!objectives) missing.push("objectives");
+      if (!objectives && !extractionPending) missing.push("objectives");
       const window = body.weekOf ? weekWindow(body.weekOf, body.timezone ?? "UTC") : null;
 
-      const fingerprint = createHash("sha256")
-        .update(
-          JSON.stringify({
-            doc: doc?.sha256 ?? null,
-            objectives: objectives?.map((o) => o.text) ?? null,
-            weekStart: window?.weekStart ?? null,
-            subject: body.subject,
-          }),
-        )
-        .digest("hex")
-        .slice(0, 64);
+      const fingerprint = weeklyPlanFingerprint({
+        docSha256: doc?.sha256 ?? null,
+        objectives,
+        weekStart: window?.weekStart ?? null,
+        subject: body.subject,
+      });
 
       // Idempotent: the same validated content for the same scope+week is
       // ONE plan, not a duplicate.
@@ -471,7 +434,13 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
       }
 
       const now = new Date();
-      const state = conflictWith ? "CONFLICT" : missing.length > 0 ? "NEEDS_CORRECTION" : "READY";
+      const state = conflictWith
+        ? "CONFLICT"
+        : extractionPending
+          ? "PROCESSING"
+          : missing.length > 0
+            ? "NEEDS_CORRECTION"
+            : "READY";
       const [plan] = await db
         .insert(weeklyPlans)
         .values({
@@ -645,19 +614,12 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
 
       // B07: the fingerprint pins the exact content this revision validated
       // from — an edit that changes content must change it.
-      const nextFingerprint = createHash("sha256")
-        .update(
-          JSON.stringify({
-            doc: null,
-            objectives: Array.isArray(nextObjectives)
-              ? (nextObjectives as PlanObjective[]).map((o) => o.text)
-              : null,
-            weekStart: nextWeekStart ?? null,
-            subject: plan.subject,
-          }),
-        )
-        .digest("hex")
-        .slice(0, 64);
+      const nextFingerprint = weeklyPlanFingerprint({
+        docSha256: null,
+        objectives: Array.isArray(nextObjectives) ? (nextObjectives as PlanObjective[]) : null,
+        weekStart: nextWeekStart ?? null,
+        subject: String(plan.subject),
+      });
 
       const now = new Date();
       // B07: expected-revision + non-terminal predicate ON THE UPDATE — the

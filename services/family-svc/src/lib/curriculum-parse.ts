@@ -25,6 +25,7 @@ import {
 } from "@aivo/db";
 import { extractSyllabusText } from "./syllabus-alignment.js";
 import { readCurriculumDocument } from "./curriculum-storage.js";
+import { bridgeDocumentIntoWeeklyPlans } from "./weekly-plan-parse-bridge.js";
 
 const AI_SVC_URL = process.env.AI_SVC_URL || "http://localhost:3004";
 const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
@@ -181,6 +182,12 @@ export async function runOneParseJob(
         updatedAt: new Date(),
       })
       .where(eq(curriculumDocuments.id, due.documentId));
+    if (dead) {
+      // B06: plans waiting on this document must not wait forever — a
+      // terminally failed extraction converges them to NEEDS_CORRECTION
+      // naming the failure (never a silent PROCESSING strand).
+      await bridgeDocumentIntoWeeklyPlans(db, String(due.documentId)).catch(() => undefined);
+    }
     return { ran: true as const, jobId: due.id as string, outcome: dead ? ("dead_letter" as const) : ("retry" as const), error: message };
   };
 
@@ -212,6 +219,11 @@ export async function runOneParseJob(
           updatedAt: new Date(),
         })
         .where(eq(curriculumDocuments.id, due.documentId));
+      if (text) {
+        // B06: the durable extraction just landed — converge every weekly
+        // plan created against this document while it was still extracting.
+        await bridgeDocumentIntoWeeklyPlans(db, String(due.documentId)).catch(() => undefined);
+      }
     }
     if (!text || text.length < 20) return fail("extraction_empty");
 
@@ -312,6 +324,9 @@ export async function runOneParseJob(
       .update(curriculumDocuments)
       .set({ parseStatus: "parsed", errorMeta: {}, updatedAt: new Date() })
       .where(eq(curriculumDocuments.id, due.documentId));
+
+    // B06: idempotent — fills only still-empty waiting plans.
+    await bridgeDocumentIntoWeeklyPlans(db, String(due.documentId)).catch(() => undefined);
 
     return { ran: true, jobId: due.id, outcome: "succeeded", versionId: version.id };
   } catch (err) {
