@@ -1491,56 +1491,107 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         connections: number;
         statusCounts: Record<string, number>;
         lastSuccessfulSync: Date | null;
+        // B16: per-connection freshness BEFORE aggregation — one fresh peer
+        // must never hide stale or never-synced peers.
+        freshCount: number;
+        staleCount: number;
+        neverSyncedCount: number;
+        instructional: {
+          enabledConnections: number;
+          freshCount: number;
+          staleCount: number;
+          neverSyncedCount: number;
+        };
       };
       const byProvider = new Map<string, Agg>();
+      const emptyAgg = (providerId: string, kind: Agg["kind"]): Agg => ({
+        providerId,
+        kind,
+        connections: 0,
+        statusCounts: {},
+        lastSuccessfulSync: null,
+        freshCount: 0,
+        staleCount: 0,
+        neverSyncedCount: 0,
+        instructional: { enabledConnections: 0, freshCount: 0, staleCount: 0, neverSyncedCount: 0 },
+      });
+      const now = Date.now();
+      const isFresh = (d: Date | null) => d != null && now - d.getTime() <= STALE_HOURS * 3600_000;
       const bump = (
         providerId: string,
         kind: Agg["kind"],
         health: string,
         lastSuccess: Date | null,
+        instructionalState?: { enabled: boolean; lastSuccess: Date | null },
       ) => {
-        const agg =
-          byProvider.get(providerId) ??
-          ({ providerId, kind, connections: 0, statusCounts: {}, lastSuccessfulSync: null } as Agg);
+        const agg = byProvider.get(providerId) ?? emptyAgg(providerId, kind);
         agg.connections += 1;
         agg.statusCounts[health] = (agg.statusCounts[health] ?? 0) + 1;
         if (lastSuccess && (!agg.lastSuccessfulSync || lastSuccess > agg.lastSuccessfulSync)) {
           agg.lastSuccessfulSync = lastSuccess;
         }
+        // Freshness is judged PER CONNECTION, and only for connections that
+        // claim to be live — a disconnected/error row is already unhealthy.
+        if (health === "connected") {
+          if (lastSuccess == null) agg.neverSyncedCount += 1;
+          else if (isFresh(lastSuccess)) agg.freshCount += 1;
+          else agg.staleCount += 1;
+          if (instructionalState?.enabled) {
+            agg.instructional.enabledConnections += 1;
+            if (instructionalState.lastSuccess == null) agg.instructional.neverSyncedCount += 1;
+            else if (isFresh(instructionalState.lastSuccess)) agg.instructional.freshCount += 1;
+            else agg.instructional.staleCount += 1;
+          }
+        }
         byProvider.set(providerId, agg);
       };
 
+      const ROW_CAP = 5000;
+      let lmsTruncated = false;
+      let sisTruncated = false;
       try {
         const lmsRows = await db
           .select({
             id: integrationConnections.id,
             connectorId: integrationConnections.connectorId,
             status: integrationConnections.status,
+            config: integrationConnections.config,
           })
           .from(integrationConnections)
-          .limit(5000);
-        // Last SUCCESSFUL sync per connection — completed/partial only;
-        // a running or failed attempt is not a success.
+          .limit(ROW_CAP);
+        lmsTruncated = lmsRows.length >= ROW_CAP;
+        // Last FULLY successful sync per connection — completed only. A
+        // `partial` run is real work but not proof of freshness, and a
+        // running or failed attempt is not a success. Instructional
+        // freshness comes ONLY from instructional job types — roster or
+        // unrelated job success must not certify classwork readiness (B16).
         const successRows = lmsRows.length
           ? await db
               .select({
                 connectionId: integrationSyncLogs.connectionId,
                 lastSuccess: sql<Date | null>`max(${integrationSyncLogs.completedAt})`,
+                lastInstructionalSuccess: sql<Date | null>`max(${integrationSyncLogs.completedAt}) filter (where ${integrationSyncLogs.syncType} like 'instructional%')`,
               })
               .from(integrationSyncLogs)
-              .where(sql`${integrationSyncLogs.status} in ('completed', 'partial')`)
+              .where(sql`${integrationSyncLogs.status} = 'completed'`)
               .groupBy(integrationSyncLogs.connectionId)
           : [];
-        const successByConnection = new Map<string, Date | null>(
-          successRows.map((r: any): [string, Date | null] => [
+        const asDate = (v: unknown) => (v ? new Date(v as string | number | Date) : null);
+        const successByConnection = new Map<string, { any: Date | null; instructional: Date | null }>(
+          successRows.map((r: any): [string, { any: Date | null; instructional: Date | null }] => [
             String(r.connectionId),
-            r.lastSuccess ? new Date(r.lastSuccess as string | number | Date) : null,
+            { any: asDate(r.lastSuccess), instructional: asDate(r.lastInstructionalSuccess) },
           ]),
         );
         for (const row of lmsRows) {
           const providerId = String(row.connectorId).toLowerCase();
           const mapped = LMS_STATUS[String(row.status)] ?? "unknown";
-          bump(providerId, VENDOR_KIND[providerId] ?? "lms", mapped, successByConnection.get(String(row.id)) ?? null);
+          const success = successByConnection.get(String(row.id));
+          const syncMode = (row.config as { syncMode?: string } | null)?.syncMode;
+          bump(providerId, VENDOR_KIND[providerId] ?? "lms", mapped, success?.any ?? null, {
+            enabled: syncMode === "classwork" || syncMode === "classwork_submissions",
+            lastSuccess: success?.instructional ?? null,
+          });
         }
 
         const sisRows = await db
@@ -1550,7 +1601,8 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
             updatedAt: enterpriseSisConnections.updatedAt,
           })
           .from(enterpriseSisConnections)
-          .limit(5000);
+          .limit(ROW_CAP);
+        sisTruncated = sisRows.length >= ROW_CAP;
         for (const row of sisRows) {
           const providerId = String(row.vendor).toLowerCase();
           const mapped = SIS_STATUS[String(row.status).toLowerCase()] ?? "unknown";
@@ -1561,12 +1613,15 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         return reply.code(503).send({ error: "fleet_unavailable" });
       }
 
-      const now = Date.now();
       const integrations = [...byProvider.values()]
         .map((agg) => {
-          // Roll-up: any error > any unknown > any disconnected > stale > connected.
-          // "Disconnected" NEVER rolls up as connected, and unreadable
-          // statuses are unknown (unhealthy), never guessed.
+          // Roll-up: any error > any unknown > any disconnected > any
+          // never-synced/stale peer > connected. "Disconnected" NEVER rolls
+          // up as connected, unreadable statuses are unknown (unhealthy),
+          // and one fresh peer cannot make the provider read healthy while
+          // a sibling connection has never synced or has gone stale (B16).
+          // SIS rows carry no sync-log linkage here, so their freshness
+          // counters stay zero and the status mapping decides alone.
           const health =
             (agg.statusCounts.error ?? 0) > 0
               ? "error"
@@ -1576,7 +1631,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
                   ? "disconnected"
                   : (agg.statusCounts.disconnected ?? 0) > 0
                     ? "degraded"
-                    : agg.lastSuccessfulSync && now - agg.lastSuccessfulSync.getTime() > STALE_HOURS * 3600_000
+                    : agg.kind === "lms" && (agg.statusCounts.connected ?? 0) > 0 && agg.neverSyncedCount + agg.staleCount > 0
                       ? "stale"
                       : "connected";
           return {
@@ -1586,6 +1641,11 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
             connections: agg.connections,
             statusCounts: agg.statusCounts,
             health,
+            // Per-connection freshness truth the roll-up was computed FROM.
+            freshCount: agg.freshCount,
+            staleCount: agg.staleCount,
+            neverSyncedCount: agg.neverSyncedCount,
+            instructional: agg.instructional,
             // Back-compat fields for older clients.
             status: health === "connected" || health === "stale" || health === "degraded" ? "connected" : health === "error" ? "error" : "disconnected",
             lastSync: agg.lastSuccessfulSync ? agg.lastSuccessfulSync.toISOString() : null,
@@ -1593,7 +1653,14 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           };
         })
         .sort((a, b) => a.providerId.localeCompare(b.providerId));
-      return { integrations, generatedAt: new Date().toISOString() };
+      return {
+        integrations,
+        // B16: an admin must know when the projection could not see the
+        // whole fleet — a capped read is reported, never silently partial.
+        truncated: lmsTruncated || sisTruncated,
+        truncatedSources: { lms: lmsTruncated, sis: sisTruncated },
+        generatedAt: new Date().toISOString(),
+      };
     },
   );
 
