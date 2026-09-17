@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
@@ -26,7 +27,18 @@ export default async function BillingPage() {
       <PageHeader
         title="Global billing"
         subtitle="Cross-tenant billing operations."
-        actions={canManage ? undefined : <ReadOnlyPill />}
+        actions={
+          <span className="flex items-center gap-3">
+            {/* Provider payment-event recovery console (D06/R15). */}
+            <Link
+              href="/platform/billing/recovery"
+              className="text-[12.5px] font-bold text-aivo-primary hover:underline"
+            >
+              Payment recovery →
+            </Link>
+            {canManage ? null : <ReadOnlyPill />}
+          </span>
+        }
       />
       <StatStrip
         provenance={src}

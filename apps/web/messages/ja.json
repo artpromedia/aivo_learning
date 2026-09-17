@@ -3109,7 +3109,7 @@
       "dueOn": "{day} 提出",
       "restrictedAttachment": "{provider} の添付ファイル",
       "sourceUnavailableTitle": "この課題はなくなりました",
-      "sourceUnavailableBody": "先生か学校が{provider}からこれを取り下げました。ぼくのせいではありません — 練習も記録もちゃんと残っています。",
+      "sourceUnavailableBody": "先生か学校が{provider}からこれを取り下げました。ぼくのせいではありません。練習も記録もちゃんと残っています。",
       "sourceUnavailableProviderFallback": "学校のクラスルーム",
       "generalPracticeCta": "かわりに自分に合う練習をする",
       "generalPracticeNote": "この練習はぼく向けに選ばれたもので、あの課題とはつながっていません。",
@@ -3118,7 +3118,7 @@
       "prepFailedTitle": "練習を始められませんでした",
       "prepFailedBody": "ぼくのせいではありません。もう一度やってみましょう。",
       "tryAgain": "もう一度",
-      "receiptTitle": "よくできました — 練習完了",
+      "receiptTitle": "よくできました。練習完了",
       "receiptTurnIn": "提出はこれからも{provider}でします。"
     },
     "holiday": {

@@ -27,6 +27,7 @@
  *   waiting for the next scheduled sync.
  */
 import type { FastifyInstance } from "fastify";
+import { audited } from "@aivo/audit-client";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   classrooms,
@@ -288,7 +289,14 @@ export function registerTeacherClassSyncRoutes(app: FastifyInstance, db: any): v
 
   app.post(
     "/api/internal/classroom-sync/classes/:classId/re-resolve",
-    { schema: { response: { 200: LOOSE } }, preHandler: requireServiceToken },
+    {
+      schema: { response: { 200: LOOSE } },
+      preHandler: requireServiceToken,
+      ...audited("integration.classroom_sync.re_resolved", {
+        entityType: "classroom",
+        entityId: (r) => String((r.params as { classId?: string })?.classId ?? ""),
+      }),
+    },
     async (req: any, reply: any) => {
       if (!db) return reply.code(503).send({ error: "database unavailable" });
       const classId = String((req.params as any).classId ?? "");

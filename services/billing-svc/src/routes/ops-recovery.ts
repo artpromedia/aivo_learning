@@ -19,7 +19,9 @@ import type { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
 import { billingJobCursors } from "@aivo/db";
 import { eq } from "drizzle-orm";
+import { createLogger } from "@aivo/observability";
 import { Permission, requirePlatformPermission } from "../lib/platform-authz.js";
+import { emitBillingAudit } from "../lib/audit.js";
 import { APPLE_INBOX, GOOGLE_INBOX, STRIPE_INBOX } from "../lib/provider-inbox-rails.js";
 import type { InboxTable } from "../lib/provider-inbox.js";
 import { runProviderInboxReplay } from "../jobs/provider-inbox-replay.js";
@@ -61,6 +63,8 @@ function stripeReplayCapable(): boolean {
     throw err;
   }
 }
+
+const log = createLogger("billing-svc.ops-recovery");
 
 export function registerOpsRecoveryRoutes(app: FastifyInstance, db: any): void {
   app.get(
@@ -161,6 +165,18 @@ export function registerOpsRecoveryRoutes(app: FastifyInstance, db: any): void {
       if (!db) return reply.code(503).send({ error: "database unavailable" });
       const limit = Math.min(Math.max(Number((req.body as any)?.limit ?? 50), 1), 200);
       const result = await runProviderInboxReplay({ db, limit });
+      // Operator-initiated replay is a sensitive billing mutation: record
+      // who dispatched it and its honest per-rail effect in the audit trail.
+      await emitBillingAudit(db, log, {
+        eventType: "billing.recovery.replay_dispatched",
+        userId: me.sub ?? null,
+        details: {
+          limit,
+          replayed: result.replayed,
+          failed: result.failed,
+          unrecoverable: result.unrecoverable,
+        },
+      });
       // Honest per-rail effects — nothing is optimistically cleared.
       return {
         ok: result.failed === 0 && result.unrecoverable === 0,

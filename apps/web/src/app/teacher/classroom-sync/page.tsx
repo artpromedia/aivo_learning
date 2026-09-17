@@ -31,6 +31,7 @@ import { EffectiveLessonPreview } from "@/components/teacher/classroom-sync/Effe
  */
 function TeacherClassSyncPageInner() {
   const t = useTranslations("teacher.classSync");
+  const tw = useTranslations("teacher.weekly");
   const params = useSearchParams();
   const targets = useResult(() => listAssignableCurriculumTargets(), []);
   const [classId, setClassId] = React.useState<string | null>(params.get("classId"));
@@ -61,6 +62,13 @@ function TeacherClassSyncPageInner() {
     return (
       <div className="mx-auto max-w-xl py-8">
         <EmptyState title={t("noClassesTitle")} body={t("noClassesBody")} />
+        {/* No classes is exactly the direct operating mode's audience —
+            weekly learning needs no class or LMS at all (D07). */}
+        <p className="mt-4 text-center">
+          <Link href="/teacher/weekly" className="text-[13px] font-bold text-sky-800 hover:underline">
+            {tw("title")} →
+          </Link>
+        </p>
       </div>
     );
   }
@@ -111,6 +119,10 @@ function TeacherClassSyncPageInner() {
             {t("noApprovalsBody")}{" "}
             <Link href="/teacher/classroom-sync/corrections" className="font-bold text-sky-800 hover:underline">
               {t("corrections.title")}
+            </Link>
+            {" · "}
+            <Link href="/teacher/weekly" className="font-bold text-sky-800 hover:underline">
+              {tw("title")}
             </Link>
           </p>
         </>

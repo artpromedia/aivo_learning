@@ -4,14 +4,14 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 324,
+        "routes": 327,
         "apis": 261,
         "controls": 646
       },
       "platform-admin": {
-        "routes": 56,
+        "routes": 61,
         "apis": 14,
-        "controls": 471
+        "controls": 515
       },
       "help-center": {
         "routes": 14,
@@ -19,16 +19,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 85,
-        "registered": 85,
-        "controls": 309
+        "screens": 86,
+        "registered": 86,
+        "controls": 312
       }
     },
     "repo": {
-      "routes": 394,
+      "routes": 402,
       "apis": 285,
-      "screens": 85,
-      "controls": 1496
+      "screens": 86,
+      "controls": 1543
     }
   },
   "apps": {
@@ -5837,6 +5837,18 @@
           "controls": []
         },
         {
+          "route": "/teacher/classroom-sync/corrections",
+          "file": "apps/web/src/app/teacher/classroom-sync/corrections/page.tsx",
+          "persona": "teacher",
+          "controls": []
+        },
+        {
+          "route": "/teacher/classroom-sync/link",
+          "file": "apps/web/src/app/teacher/classroom-sync/link/page.tsx",
+          "persona": "teacher",
+          "controls": []
+        },
+        {
           "route": "/teacher/gradebook",
           "file": "apps/web/src/app/teacher/gradebook/page.tsx",
           "persona": "teacher",
@@ -6285,6 +6297,12 @@
         {
           "route": "/teacher/syllabus/assistant",
           "file": "apps/web/src/app/teacher/syllabus/assistant/page.tsx",
+          "persona": "teacher",
+          "controls": []
+        },
+        {
+          "route": "/teacher/weekly",
+          "file": "apps/web/src/app/teacher/weekly/page.tsx",
           "persona": "teacher",
           "controls": []
         },
@@ -8290,6 +8308,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -8521,6 +8547,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -8597,6 +8631,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -8687,6 +8729,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -8766,6 +8816,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -8824,6 +8882,12 @@
           ]
         },
         {
+          "route": "/platform/billing/recovery",
+          "file": "apps/platform-admin/src/app/platform/billing/recovery/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
           "route": "/platform/collaboration-limits",
           "file": "apps/platform-admin/src/app/platform/collaboration-limits/page.tsx",
           "persona": "operator",
@@ -8865,6 +8929,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -8966,6 +9038,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -9096,6 +9176,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -9196,6 +9284,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -9306,6 +9402,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -9396,6 +9500,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -9494,6 +9606,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -9578,6 +9698,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -9668,6 +9796,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -9747,7 +9883,7 @@
               "store": "services/admin-svc"
             },
             {
-              "name": "getIntegrations",
+              "name": "getIntegrationsFleet",
               "kind": "read",
               "wire": "server-read",
               "method": "GET",
@@ -9805,6 +9941,18 @@
           ]
         },
         {
+          "route": "/platform/integrations/providers",
+          "file": "apps/platform-admin/src/app/platform/integrations/providers/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
+          "route": "/platform/integrations/providers/[id]",
+          "file": "apps/platform-admin/src/app/platform/integrations/providers/[id]/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
           "route": "/platform/intel",
           "file": "apps/platform-admin/src/app/platform/intel/page.tsx",
           "persona": "operator",
@@ -9823,6 +9971,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -9894,6 +10050,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -9976,6 +10140,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -10044,6 +10216,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -10118,6 +10298,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -10186,6 +10374,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -10260,6 +10456,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -10328,6 +10532,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -10402,6 +10614,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -10470,6 +10690,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -10544,6 +10772,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -10615,6 +10851,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -10683,6 +10927,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -10763,6 +11015,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -10831,6 +11091,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -10921,6 +11189,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -11008,6 +11284,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -11087,6 +11371,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -11163,6 +11455,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -11261,6 +11561,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -11319,6 +11627,18 @@
           ]
         },
         {
+          "route": "/platform/privacy/requests",
+          "file": "apps/platform-admin/src/app/platform/privacy/requests/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
+          "route": "/platform/privacy/requests/[id]",
+          "file": "apps/platform-admin/src/app/platform/privacy/requests/[id]/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
           "route": "/platform/provision",
           "file": "apps/platform-admin/src/app/platform/provision/page.tsx",
           "persona": "operator",
@@ -11352,6 +11672,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -11447,6 +11775,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -11569,7 +11905,7 @@
               "store": "services/admin-svc"
             },
             {
-              "name": "getIntegrations",
+              "name": "getIntegrationsFleet",
               "kind": "read",
               "wire": "server-read",
               "method": "GET",
@@ -11693,6 +12029,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -11831,6 +12175,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -11934,6 +12286,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -12021,6 +12381,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -12097,6 +12465,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -12211,6 +12587,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -12282,6 +12666,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getNotificationsPage",
               "kind": "read",
               "wire": "bff-service",
@@ -12350,6 +12742,14 @@
               "wire": "server-read",
               "method": "GET",
               "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
               "store": "services/admin-svc"
             },
             {
@@ -13614,6 +14014,31 @@
               "wire": "next-local",
               "store": "web-bff",
               "path": "/api/iep/${encodeURIComponent(learnerId)}/decision"
+            }
+          ]
+        },
+        {
+          "screen": "CaregiverTasks",
+          "file": "apps/mobile/src/screens/CaregiverTasks.tsx",
+          "registered": true,
+          "controls": [
+            {
+              "name": "completeTaskRequest",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/task-requests/${encodeURIComponent(requestId)}/complete"
+            },
+            {
+              "name": "createObservation",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/observations"
+            },
+            {
+              "name": "getRoleTasks",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/tasks?role=${encodeURIComponent(role)}"
             }
           ]
         },
@@ -15159,12 +15584,6 @@
           ]
         },
         {
-          "screen": "TeacherClassroomSync",
-          "file": "apps/mobile/src/screens/TeacherClassroomSync.tsx",
-          "registered": true,
-          "controls": []
-        },
-        {
           "screen": "TeacherGradebook",
           "file": "apps/mobile/src/screens/TeacherGradebook.tsx",
           "registered": true,
@@ -15378,6 +15797,12 @@
               "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/validate-standards"
             }
           ]
+        },
+        {
+          "screen": "TeacherWeekly",
+          "file": "apps/mobile/src/screens/TeacherWeekly.tsx",
+          "registered": true,
+          "controls": []
         },
         {
           "screen": "TherapistCalendar",

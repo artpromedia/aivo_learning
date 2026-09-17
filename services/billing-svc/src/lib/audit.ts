@@ -94,7 +94,9 @@ export type BillingAuditEventType =
   | "billing.household.cancel_scheduled"
   | "billing.household.cancel_restored"
   | "billing.household.provider_transition"
-  | "billing.household.verified";
+  | "billing.household.verified"
+  // Operator recovery console (R15/D06): manual provider-inbox replay.
+  | "billing.recovery.replay_dispatched";
 
 export interface EmitArgs {
   eventType: BillingAuditEventType;

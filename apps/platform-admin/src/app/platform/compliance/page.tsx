@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
@@ -34,7 +35,18 @@ export default async function CompliancePage() {
       <PageHeader
         title="Compliance"
         subtitle="Frameworks, controls, and evidence."
-        actions={canManage ? undefined : <ReadOnlyPill />}
+        actions={
+          <span className="flex items-center gap-3">
+            {/* DSAR/erasure queue with honest completion evidence (D06/R14). */}
+            <Link
+              href="/platform/privacy/requests"
+              className="text-[12.5px] font-bold text-aivo-primary hover:underline"
+            >
+              Privacy requests →
+            </Link>
+            {canManage ? null : <ReadOnlyPill />}
+          </span>
+        }
       />
       <StatStrip
         provenance={src}

@@ -25,6 +25,7 @@
  */
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
+import { audited } from "@aivo/audit-client";
 import { and, desc, eq, sql } from "drizzle-orm";
 import {
   integrationConnections,
@@ -225,7 +226,14 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
 
   app.post(
     "/api/platform/providers",
-    { schema: { body: LOOSE, response: { 201: LOOSE, 400: LOOSE, 409: LOOSE, 422: LOOSE } } },
+    {
+      schema: { body: LOOSE, response: { 201: LOOSE, 400: LOOSE, 409: LOOSE, 422: LOOSE } },
+      ...audited("integration.provider.created", {
+        entityType: "integration_provider",
+        entityId: (r) => String((r.body as { canonicalId?: string })?.canonicalId ?? ""),
+        detailsAllowlist: ["canonicalId", "adapterFamily"],
+      }),
+    },
     async (req: any, reply: any) => {
       const user = await requirePlatformAdmin(req, reply);
       if (!user) return;
@@ -299,7 +307,13 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
 
   app.patch(
     "/api/platform/providers/:providerId",
-    { schema: { body: LOOSE, response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE } } },
+    {
+      schema: { body: LOOSE, response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE } },
+      ...audited("integration.provider.updated", {
+        entityType: "integration_provider",
+        entityId: (r) => String((r.params as { providerId?: string })?.providerId ?? ""),
+      }),
+    },
     async (req: any, reply: any) => {
       const user = await requirePlatformAdmin(req, reply);
       if (!user) return;
@@ -360,7 +374,13 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
 
   app.post(
     "/api/platform/providers/:providerId/test",
-    { schema: { response: { 200: LOOSE, 404: LOOSE } } },
+    {
+      schema: { response: { 200: LOOSE, 404: LOOSE } },
+      ...audited("integration.provider.tested", {
+        entityType: "integration_provider",
+        entityId: (r) => String((r.params as { providerId?: string })?.providerId ?? ""),
+      }),
+    },
     async (req: any, reply: any) => {
       const user = await requirePlatformAdmin(req, reply);
       if (!user) return;
@@ -404,7 +424,13 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
 
   app.post(
     "/api/platform/providers/:providerId/publish",
-    { schema: { response: { 200: LOOSE, 404: LOOSE, 409: LOOSE } } },
+    {
+      schema: { response: { 200: LOOSE, 404: LOOSE, 409: LOOSE } },
+      ...audited("integration.provider.published", {
+        entityType: "integration_provider",
+        entityId: (r) => String((r.params as { providerId?: string })?.providerId ?? ""),
+      }),
+    },
     async (req: any, reply: any) => {
       const user = await requirePlatformAdmin(req, reply);
       if (!user) return;
@@ -470,7 +496,13 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
   for (const action of ["pause", "resume", "retire"] as const) {
     app.post(
       `/api/platform/providers/:providerId/${action}`,
-      { schema: { response: { 200: LOOSE, 404: LOOSE, 409: LOOSE } } },
+      {
+        schema: { response: { 200: LOOSE, 404: LOOSE, 409: LOOSE } },
+        ...audited(`integration.provider.${action}`, {
+          entityType: "integration_provider",
+          entityId: (r) => String((r.params as { providerId?: string })?.providerId ?? ""),
+        }),
+      },
       async (req: any, reply: any) => {
         const user = await requirePlatformAdmin(req, reply);
         if (!user) return;

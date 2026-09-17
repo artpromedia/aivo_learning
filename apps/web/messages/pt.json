@@ -3109,16 +3109,16 @@
       "dueOn": "Entrega: {day}",
       "restrictedAttachment": "Anexo de {provider}",
       "sourceUnavailableTitle": "Este item saiu",
-      "sourceUnavailableBody": "Meu professor ou minha escola o removeu do {provider}. Não foi nada que eu fiz — minha prática e meu progresso estão seguros.",
+      "sourceUnavailableBody": "Meu professor ou minha escola o removeu do {provider}. Não foi nada que eu fiz. Minha prática e meu progresso estão seguros.",
       "sourceUnavailableProviderFallback": "a sala da minha escola",
       "generalPracticeCta": "Praticar outra coisa para mim",
-      "generalPracticeNote": "Esta prática é escolhida para mim — não está ligada àquela tarefa da turma.",
+      "generalPracticeNote": "Esta prática é escolhida para mim: não está ligada àquela tarefa da turma.",
       "prepTitle": "Preparando a prática…",
       "prepBody": "O AIVO está montando prática de verdade para esta tarefa. Se eu sair, meu lugar fica salvo.",
       "prepFailedTitle": "A prática não pôde começar",
       "prepFailedBody": "Não foi nada meu. Vamos tentar de novo.",
       "tryAgain": "Tentar de novo",
-      "receiptTitle": "Muito bem — prática concluída",
+      "receiptTitle": "Muito bem: prática concluída",
       "receiptTurnIn": "Entregar continua sendo no {provider}."
     },
     "holiday": {
@@ -5371,7 +5371,7 @@
         },
         "retry": "Tentar novamente",
         "supportDetails": "Detalhes para o suporte",
-        "supportRef": "ref: {ref}"
+        "supportRef": "referência: {ref}"
       }
     },
     "lessonSummary": {

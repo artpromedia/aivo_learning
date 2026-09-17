@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { getIntegrationsFleet } from "@/lib/platform-api/server";
@@ -23,6 +24,15 @@ export default async function PlatformIntegrationsPage() {
       <PageHeader
         title="Integrations health"
         subtitle="Fleet-wide provider connections — aggregates only; district consoles hold the tenant-scoped detail."
+        actions={
+          /* Versioned provider lifecycle console (D01/CC-01). */
+          <Link
+            href="/platform/integrations/providers"
+            className="text-[12.5px] font-bold text-aivo-primary hover:underline"
+          >
+            Provider registry →
+          </Link>
+        }
       />
       <IntegrationsClient fleet={fleet} />
     </>

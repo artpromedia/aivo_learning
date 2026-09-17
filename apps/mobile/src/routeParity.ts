@@ -248,6 +248,12 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // phone; the syllabus-link flow and corrections inbox stay web
     // surfaces, reached by a working handoff carrying the class context.
     "classroom-sync": { mobileScreen: "classroom-sync", component: "TeacherWeekly" },
+    // The corrections inbox and syllabus-link flow are web surfaces; their
+    // deep links land on the SAME class context natively (TeacherWeekly),
+    // which carries the working `?classId=` handoff back to each web flow —
+    // never a silent drop, never a dead instruction.
+    "classroom-sync/corrections": { mobileScreen: "classroom-sync", component: "TeacherWeekly" },
+    "classroom-sync/link": { mobileScreen: "classroom-sync", component: "TeacherWeekly" },
     gradebook: { mobileScreen: "gradebook", component: "TeacherGradebook" },
     iep: { mobileScreen: "iep", component: "TeacherIep" },
     // Classroom implementation (design handoff 2026-09, Surface F): the
@@ -271,6 +277,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "students/[learnerId]/adaptive": { mobileScreen: "adaptive", component: "BrainInsights" },
     "students/[learnerId]/work": { mobileScreen: "learner-work", component: "LearnerWork" },
     syllabus: { mobileScreen: "syllabus", component: "TeacherSyllabus" },
+    // Weekly Learning (D07): web /teacher/weekly and the classroom-sync
+    // destination are the same native surface — TeacherWeekly renders the
+    // context chips, weekly-plan quick add and planned focus for both.
+    weekly: { mobileScreen: "classroom-sync", component: "TeacherWeekly" },
     // Planning assistant (WS14): the native twin is the inline
     // TeacherAssistantSection at the top of the syllabus screen.
     "syllabus/assistant": { mobileScreen: "syllabus", component: "TeacherSyllabus", subview: "assistant" },
