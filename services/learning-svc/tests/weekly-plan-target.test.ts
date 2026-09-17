@@ -100,7 +100,8 @@ after(async () => {
   if (!db) return;
   const dbmod = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
-  const { weeklyPlans, classroomEnrollments, classrooms, schools, learners, users, tenants } = dbmod as any;
+  const { lessonSessions, weeklyPlans, classroomEnrollments, classrooms, schools, learners, users, tenants } = dbmod as any;
+  await db.delete(lessonSessions).where(eq(lessonSessions.tenantId, ids.tenantId));
   await db.delete(weeklyPlans).where(eq(weeklyPlans.tenantId, ids.tenantId));
   await db.delete(classroomEnrollments).where(eq(classroomEnrollments.classroomId, ids.classroomId));
   await db.delete(classrooms).where(eq(classrooms.schoolId, ids.schoolId));
@@ -176,4 +177,142 @@ test("plannerTargetFromWeeklyPlan folds the authored objective, never a relabel"
   assert.equal(foreign.unitId, null);
   assert.equal(foreign.unitTitle, null);
   assert.equal(foreign.curriculumVersionId, "v-2");
+});
+
+// ── B08: per-learner weekly progression ─────────────────────────────────────
+
+test("selectWeeklyObjective advances past completed objectives; a week never forces mastery", { skip: SKIP }, async () => {
+  const { selectWeeklyObjective } = await import("../src/services/weekly-plan-target.js");
+  const plan: ActiveWeeklyPlan = {
+    id: "p-prog",
+    revision: 1,
+    scopeType: "LEARNER",
+    subject: "math",
+    curriculumVersionId: null,
+    weekStart: "2026-09-14",
+    weekEnd: "2026-09-20",
+    timezone: "UTC",
+    objectives: [
+      { orderIndex: 0, text: "Objective zero", syllabusUnitId: null, syllabusObjectiveId: null },
+      { orderIndex: 1, text: "Objective one", syllabusUnitId: null, syllabusObjectiveId: "syl-1" },
+      { orderIndex: 2, text: "Objective two", syllabusUnitId: null, syllabusObjectiveId: null },
+    ],
+  };
+  // No evidence → the first objective (previous behavior preserved).
+  assert.equal(selectWeeklyObjective(plan, new Set()).index, 0);
+  // Evidence for 0 → objective one is next; the fold carries ITS identity.
+  const afterZero = selectWeeklyObjective(plan, new Set([0]));
+  assert.equal(afterZero.index, 1);
+  assert.equal(afterZero.syllabusObjectiveId, "syl-1");
+  const folded = plannerTargetFromWeeklyPlan(plan, null, afterZero);
+  assert.equal(folded.objectiveText, "Objective one");
+  assert.equal(folded.objectiveId, "syl-1");
+  // Gaps don't strand the learner: 0 and 2 done → 1 is next.
+  assert.equal(selectWeeklyObjective(plan, new Set([0, 2])).index, 1);
+  // Everything done → the LAST objective continues as practice, flagged.
+  const done = selectWeeklyObjective(plan, new Set([0, 1, 2]));
+  assert.equal(done.index, 2);
+  assert.equal(done.allCompleted, true);
+});
+
+test("fetchCompletedWeeklyObjectiveIndexes reads only COMPLETED sessions pinned to THIS plan", { skip: SKIP }, async () => {
+  await boot();
+  const { fetchCompletedWeeklyObjectiveIndexes } = await import("../src/services/weekly-plan-target.js");
+  const dbmod = await import("@aivo/db");
+  const { lessonSessions } = dbmod as any;
+  const planId = randomUUID();
+  const otherPlanId = randomUUID();
+  const mkSession = async (status: string, objectiveIndex: number | null, pinnedPlanId: string | null) => {
+    await db.insert(lessonSessions).values({
+      tenantId: ids.tenantId,
+      learnerId: ids.learnerId,
+      tutorSku: "math-tutor",
+      subject: "math",
+      status,
+      curriculumProvenance: pinnedPlanId
+        ? { weeklyPlan: { id: pinnedPlanId, objectiveIndex } }
+        : {},
+    });
+  };
+  await mkSession("COMPLETED", 0, planId); // counts
+  await mkSession("COMPLETED", 2, planId); // counts
+  await mkSession("IN_PROGRESS", 1, planId); // not completed → no evidence
+  await mkSession("COMPLETED", 1, otherPlanId); // another plan → no evidence
+  await mkSession("COMPLETED", null, null); // no weekly pin → no evidence
+
+  const completed = await fetchCompletedWeeklyObjectiveIndexes(db, ids.learnerId, planId);
+  assert.deepEqual([...completed].sort(), [0, 2]);
+});
+
+// ── B08: complete objective enrichment ──────────────────────────────────────
+
+test("fetchObjectiveDetail resolves the COMPLETE objective, version-pinned", { skip: SKIP }, async () => {
+  await boot();
+  const { fetchObjectiveDetail } = await import("../src/services/instructional-target.js");
+  const dbmod = await import("@aivo/db");
+  const {
+    curriculumSources,
+    curriculumVersions,
+    curriculumVersionUnits,
+    curriculumUnitObjectives,
+    curriculumObjectiveStandards,
+    users,
+  } = dbmod as any;
+  const { eq } = await import("drizzle-orm");
+  const [teacher] = await db.select().from(users).where(eq(users.tenantId, ids.tenantId));
+  const [source] = await db
+    .insert(curriculumSources)
+    .values({
+      tenantId: ids.tenantId,
+      authorityType: "school",
+      authorityName: `Detail Source ${RUN}`,
+      sourceType: "teacher_supplied",
+    })
+    .returning();
+  const [version] = await db
+    .insert(curriculumVersions)
+    .values({
+      sourceId: source.id,
+      tenantId: ids.tenantId,
+      subject: "math",
+      title: `Detail Math ${RUN}`,
+      status: "PUBLISHED",
+      createdBy: teacher.id,
+    })
+    .returning();
+  const [unit] = await db
+    .insert(curriculumVersionUnits)
+    .values({ versionId: version.id, termNumber: 1, orderIndex: 0, title: "Fractions", durationWeeks: 2 })
+    .returning();
+  const [objective] = await db
+    .insert(curriculumUnitObjectives)
+    .values({ unitId: unit.id, orderIndex: 0, objectiveText: "Compare fractions with unlike denominators" })
+    .returning();
+  await db.insert(curriculumObjectiveStandards).values({
+    objectiveId: objective.id,
+    standardCode: "4.NF.A.2",
+    validationStatus: "valid",
+  });
+
+  try {
+    // The complete tuple: text + unit + validated standards, version-pinned.
+    const detail = await fetchObjectiveDetail(db, String(objective.id), String(version.id));
+    assert.ok(detail);
+    assert.equal(detail!.objectiveText, "Compare fractions with unlike denominators");
+    assert.equal(detail!.unitId, String(unit.id));
+    assert.equal(detail!.unitTitle, "Fractions");
+    assert.deepEqual(detail!.standardCodes, ["4.NF.A.2"]);
+
+    // A DIFFERENT expected version refuses — stale alignments cannot pull
+    // an objective from another version into the target.
+    assert.equal(await fetchObjectiveDetail(db, String(objective.id), randomUUID()), null);
+    // A missing objective refuses — no half-resolved target ships.
+    assert.equal(await fetchObjectiveDetail(db, randomUUID(), String(version.id)), null);
+  } finally {
+    await db.delete(curriculumObjectiveStandards).where(eq(curriculumObjectiveStandards.objectiveId, objective.id));
+    await db.delete(curriculumUnitObjectives).where(eq(curriculumUnitObjectives.unitId, unit.id));
+    await db.delete(curriculumVersionUnits).where(eq(curriculumVersionUnits.versionId, version.id));
+    await db.delete(curriculumVersions).where(eq(curriculumVersions.id, version.id));
+    await db.delete(curriculumSources).where(eq(curriculumSources.id, source.id));
+  }
 });

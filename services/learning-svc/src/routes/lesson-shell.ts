@@ -816,10 +816,29 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           },
         }
       : {};
+    // B08/CC-14: persist the weekly plan's EXACT identity + the objective
+    // this session teaches — the per-learner progression evidence
+    // (fetchCompletedWeeklyObjectiveIndexes) reads this block back, and a
+    // receipt can name what was actually planned instead of objectives[0].
+    const weeklyPlanProv =
+      targetBundle.plannerTargetSource === "weekly_plan" && targetBundle.weeklyPlan
+        ? {
+            weeklyPlan: {
+              id: targetBundle.weeklyPlan.id,
+              revision: targetBundle.weeklyPlan.revision,
+              weekStart: targetBundle.weeklyPlan.weekStart,
+              weekEnd: targetBundle.weeklyPlan.weekEnd,
+              objectiveIndex: targetBundle.weeklyPlan.selectedObjective?.index ?? null,
+              objectiveId: targetBundle.weeklyPlan.selectedObjective?.id ?? null,
+              objectiveText: targetBundle.weeklyPlan.selectedObjective?.text ?? null,
+            },
+          }
+        : {};
     const curriculumProvenanceBlob: Record<string, unknown> = externalFocusRun
       ? {
           ...targetBundle.provenance.curriculumProvenance,
           ...holidayProv,
+          ...weeklyPlanProv,
           externalFocus: {
             queueEntryId: externalFocusEntry!.id,
             sourceType: externalFocusEntry!.sourceType,
@@ -841,7 +860,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               targetBundle.plannerTargetSource === "external_alignment",
           },
         }
-      : { ...targetBundle.provenance.curriculumProvenance, ...holidayProv };
+      : { ...targetBundle.provenance.curriculumProvenance, ...holidayProv, ...weeklyPlanProv };
 
     // Selection + composition (deterministic; failure = tutor_unavailable, never a chat fallback).
     let composed;

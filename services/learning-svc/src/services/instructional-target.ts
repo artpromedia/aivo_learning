@@ -37,7 +37,14 @@ import {
 } from "@aivo/aivo-intelligence-contracts";
 import type { CanonicalCurriculumTargetLike } from "@aivo/pedagogy";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
-import { fetchActiveWeeklyPlan, plannerTargetFromWeeklyPlan } from "./weekly-plan-target.js";
+import { eq } from "drizzle-orm";
+import { curriculumObjectiveStandards, curriculumUnitObjectives, curriculumVersionUnits } from "@aivo/db";
+import {
+  fetchActiveWeeklyPlan,
+  fetchCompletedWeeklyObjectiveIndexes,
+  plannerTargetFromWeeklyPlan,
+  selectWeeklyObjective,
+} from "./weekly-plan-target.js";
 import {
   reportDownstreamFailure,
   type DowntreamCallContext,
@@ -306,7 +313,21 @@ export interface ResolvedTargetBundle {
    * shape) this week. null = truthfully absent — the syllabus sequence
    * continues; surfaces say "no weekly plan", never "blocked".
    */
-  weeklyPlan: { id: string; revision: number; weekStart: string; weekEnd: string } | null;
+  weeklyPlan: {
+    id: string;
+    revision: number;
+    weekStart: string;
+    weekEnd: string;
+    /** B08: the per-learner progression pick — which objective this session
+     *  is FOR, so consumers persist an exact, evidence-advancing identity
+     *  instead of a permanent objectives[0]. */
+    selectedObjective: {
+      index: number;
+      id: string | null;
+      text: string;
+      allCompleted: boolean;
+    } | null;
+  } | null;
 }
 
 function asStr(v: unknown): string | null {
@@ -457,6 +478,49 @@ export function buildResolvedTarget(args: {
   return target;
 }
 
+/**
+ * B08: load ONE objective's complete detail (text, unit, validated standard
+ * codes) from the published curriculum's own rows, verifying it belongs to
+ * the expected version. Null when the objective cannot be fully resolved —
+ * a half-resolved target must never ship.
+ */
+export async function fetchObjectiveDetail(
+  db: any,
+  objectiveId: string,
+  expectedVersionId: string | undefined,
+): Promise<{
+  objectiveText: string;
+  unitId: string;
+  unitTitle: string | null;
+  standardCodes: string[];
+} | null> {
+  const [row] = await db
+    .select({
+      objectiveText: curriculumUnitObjectives.objectiveText,
+      unitId: curriculumUnitObjectives.unitId,
+      unitTitle: curriculumVersionUnits.title,
+      versionId: curriculumVersionUnits.versionId,
+    })
+    .from(curriculumUnitObjectives)
+    .innerJoin(curriculumVersionUnits, eq(curriculumUnitObjectives.unitId, curriculumVersionUnits.id))
+    .where(eq(curriculumUnitObjectives.id, objectiveId))
+    .limit(1);
+  if (!row?.objectiveText) return null;
+  if (expectedVersionId && String(row.versionId) !== expectedVersionId) return null;
+  const standardRows = await db
+    .select({ code: curriculumObjectiveStandards.standardCode })
+    .from(curriculumObjectiveStandards)
+    .where(eq(curriculumObjectiveStandards.objectiveId, objectiveId));
+  return {
+    objectiveText: String(row.objectiveText),
+    unitId: String(row.unitId),
+    unitTitle: row.unitTitle ? String(row.unitTitle) : null,
+    standardCodes: standardRows
+      .map((r: any) => (r.code ? String(r.code) : ""))
+      .filter((c: string) => c.length > 0),
+  };
+}
+
 /** Which authority shaped the planner's immediate objective. */
 export type PlannerTargetSource = "resolver" | "external_alignment" | "weekly_plan" | "none";
 
@@ -600,9 +664,50 @@ export async function resolveInstructionalTarget(
     externalFocusEntry,
     supplementalRequested: opts.supplementalRequested === true,
   });
-  const planner = canonicalTargetForPlanner(context, externalFocusEntry, {
+  let planner = canonicalTargetForPlanner(context, externalFocusEntry, {
     supplementalRequested: opts.supplementalRequested,
   });
+
+  // B08: an external-alignment fold whose objective sits OUTSIDE the
+  // resolver's current details carries the id with a null text. The audit
+  // probe showed the downstream pedagogy resolver then taught another
+  // objective's content under the new id ("fractions id, addition text").
+  // Resolve the COMPLETE objective from the published version's own rows;
+  // when it cannot be resolved, external alignment did not actually form
+  // the target — the resolver's own objective stands and no consumed flag
+  // may claim otherwise.
+  if (
+    planner.source === "external_alignment" &&
+    planner.target &&
+    planner.target.objectiveId &&
+    !planner.target.objectiveText
+  ) {
+    const enriched = opts.db
+      ? await fetchObjectiveDetail(
+          opts.db,
+          String(planner.target.objectiveId),
+          asStr(planner.target.curriculumVersionId) ?? undefined,
+        ).catch(() => null)
+      : null;
+    if (enriched) {
+      planner = {
+        source: "external_alignment",
+        target: {
+          ...planner.target,
+          unitId: enriched.unitId,
+          unitTitle: enriched.unitTitle ?? planner.target.unitTitle,
+          objectiveText: enriched.objectiveText,
+          standardCodes: enriched.standardCodes.length
+            ? enriched.standardCodes
+            : planner.target.standardCodes,
+        },
+      };
+    } else {
+      planner = canonicalTargetForPlanner(context, null, {
+        supplementalRequested: opts.supplementalRequested,
+      });
+    }
+  }
 
   // CC-14: the direct weekly-plan overlay. By default the teacher's explicit
   // plan for THIS week outranks the LMS classwork overlay — LMS is not
@@ -620,15 +725,30 @@ export async function resolveInstructionalTarget(
       target.effectiveDate ?? opts.on ?? null,
     ).catch(() => null);
     if (plan) {
+      // B08: per-learner progression from persisted completion evidence —
+      // objectives[0] is never the permanent target, and absent evidence
+      // (fresh learner, read failure) keeps the first objective honestly.
+      const completed = await fetchCompletedWeeklyObjectiveIndexes(
+        opts.db,
+        opts.learnerId,
+        plan.id,
+      ).catch(() => new Set<number>());
+      const selected = selectWeeklyObjective(plan, completed);
       weeklyPlanSummary = {
         id: plan.id,
         revision: plan.revision,
         weekStart: plan.weekStart,
         weekEnd: plan.weekEnd,
+        selectedObjective: {
+          index: selected.index,
+          id: selected.syllabusObjectiveId,
+          text: selected.text,
+          allCompleted: selected.allCompleted,
+        },
       };
       const weeklyBeatsExternal = process.env.AIVO_WEEKLY_PLAN_PRIORITY !== "below_external";
       if (plannerSource !== "external_alignment" || weeklyBeatsExternal) {
-        plannerTarget = plannerTargetFromWeeklyPlan(plan, planner.target);
+        plannerTarget = plannerTargetFromWeeklyPlan(plan, planner.target, selected);
         plannerSource = "weekly_plan";
       }
     }

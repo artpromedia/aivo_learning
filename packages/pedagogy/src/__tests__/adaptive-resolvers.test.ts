@@ -33,6 +33,60 @@ describe("resolveCurriculumTarget — the target is sacred", () => {
     expect(target.curriculumSource).toBe("aivo_default");
   });
 
+  it("B08 probe: an objectiveId WITHOUT its text can never form a mixed tuple", () => {
+    // The audited contradiction: the fold passed the fractions objective's
+    // ID with a null text (outside the resolver's detail); this function
+    // then taught the SKILL's addition content while the canonical claim —
+    // unit title, standards, source — stayed attached to the fractions id.
+    const ADDITION_SKILL = {
+      id: "ccss-math.2.NBT.B.5",
+      title: "Add within 100",
+      description: "Fluently add within 100.",
+      gradeBand: "2",
+      frameworkRefs: [{ framework: "CCSS-Math", code: "2.NBT.B.5" }],
+    };
+    const target = resolveCurriculumTarget({
+      subjectId: "Mathematics",
+      enrolledGrade: "4",
+      skill: ADDITION_SKILL,
+      canonicalTarget: {
+        curriculumVersionId: "v-1",
+        unitId: "unit-fractions",
+        unitTitle: "Fractions",
+        objectiveId: "obj-fractions",
+        objectiveText: null, // incomplete: id without its own text
+        standardCodes: ["4.NF.A.1"],
+        sourceType: "school_curriculum",
+        gradeTarget: "4",
+      },
+    });
+    // The incomplete canonical claim is DROPPED entirely — no fractions
+    // unit/standard/source may decorate an addition lesson.
+    expect(target.curriculumSource).toBe("aivo_default");
+    expect(target.unit).not.toBe("Fractions");
+    expect(target.standardCode).toBe("2.NBT.B.5");
+    expect(target.lessonObjective).toBe("Add within 100");
+    // A COMPLETE canonical objective still rules, exactly as before.
+    const complete = resolveCurriculumTarget({
+      subjectId: "Mathematics",
+      enrolledGrade: "4",
+      skill: ADDITION_SKILL,
+      canonicalTarget: {
+        curriculumVersionId: "v-1",
+        unitId: "unit-fractions",
+        unitTitle: "Fractions",
+        objectiveId: "obj-fractions",
+        objectiveText: "Explain equivalent fractions using visual models",
+        standardCodes: ["4.NF.A.1"],
+        sourceType: "school_curriculum",
+        gradeTarget: "4",
+      },
+    });
+    expect(complete.lessonObjective).toBe("Explain equivalent fractions using visual models");
+    expect(complete.standardCode).toBe("4.NF.A.1");
+    expect(complete.curriculumSource).toBe("school_curriculum");
+  });
+
   it("NEGATIVE: there is no input by which access evidence can lower the target", () => {
     // The resolver's input surface has no reading level, no delivery level,
     // no functioning level, no diagnosis — by construction. The only

@@ -15,8 +15,8 @@
  * READY plans qualify — SUPERSEDED/WITHDRAWN revisions can never resurface
  * here regardless of job timing, and expired windows fail the date bound.
  */
-import { and, eq, inArray, isNull, lte, gte } from "drizzle-orm";
-import { classroomEnrollments, weeklyPlans } from "@aivo/db";
+import { and, eq, inArray, isNull, lte, gte, sql } from "drizzle-orm";
+import { classroomEnrollments, lessonSessions, weeklyPlans } from "@aivo/db";
 import type { CanonicalCurriculumTargetLike } from "@aivo/pedagogy";
 
 export interface ActiveWeeklyPlan {
@@ -119,26 +119,94 @@ export async function fetchActiveWeeklyPlan(
   return candidates[0];
 }
 
+export interface SelectedWeeklyObjective {
+  index: number;
+  text: string;
+  syllabusUnitId: string | null;
+  syllabusObjectiveId: string | null;
+  /** True when every objective on the plan already has completion evidence —
+   *  the last objective continues as practice; a week never forces mastery. */
+  allCompleted: boolean;
+}
+
+/**
+ * B08: per-learner weekly progression. objectives[0] is never the permanent
+ * target — the selected objective is the FIRST one without completion
+ * evidence for this learner; when every objective carries evidence, the
+ * final objective continues as practice (calendar change does not force
+ * mastery, and the plan never runs past its own content).
+ */
+export function selectWeeklyObjective(
+  plan: ActiveWeeklyPlan,
+  completedIndexes: ReadonlySet<number>,
+): SelectedWeeklyObjective {
+  const ordered = [...plan.objectives].sort((a, b) => a.orderIndex - b.orderIndex);
+  const next = ordered.find((o) => !completedIndexes.has(o.orderIndex)) ?? null;
+  const chosen = next ?? ordered[ordered.length - 1]!;
+  return {
+    index: chosen.orderIndex,
+    text: chosen.text,
+    syllabusUnitId: chosen.syllabusUnitId ?? null,
+    syllabusObjectiveId: chosen.syllabusObjectiveId ?? null,
+    allCompleted: next === null,
+  };
+}
+
+/**
+ * The learner's completion evidence for a plan: objective indexes taught by
+ * COMPLETED sessions whose persisted provenance pins this exact plan.
+ * Reads the same `curriculum_provenance.weeklyPlan` block the lesson shell
+ * persists at launch — no evidence, no advancement.
+ */
+export async function fetchCompletedWeeklyObjectiveIndexes(
+  db: any,
+  learnerId: string,
+  planId: string,
+): Promise<Set<number>> {
+  const out = new Set<number>();
+  if (!db) return out;
+  const rows = await db
+    .select({
+      objectiveIndex: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'objectiveIndex'`,
+    })
+    .from(lessonSessions)
+    .where(
+      and(
+        eq(lessonSessions.learnerId, learnerId),
+        eq(lessonSessions.status, "COMPLETED"),
+        sql`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'id' = ${planId}`,
+      ),
+    );
+  for (const row of rows) {
+    const idx = Number(row.objectiveIndex);
+    if (Number.isInteger(idx) && idx >= 0) out.add(idx);
+  }
+  return out;
+}
+
 /**
  * Pure: fold the plan into the planner target. The plan's objective TEXT is
  * the teacher's authored instruction for the week — a legitimate objective,
  * not a task title. Syllabus ids ride along only when the plan itself pins
  * them (or shares the base target's version); nothing is re-labeled as the
- * resolver's objective.
+ * resolver's objective. The SELECTED objective comes from per-learner
+ * progression (B08) — callers without evidence pass none and get the
+ * first objective, exactly as before.
  */
 export function plannerTargetFromWeeklyPlan(
   plan: ActiveWeeklyPlan,
   base: CanonicalCurriculumTargetLike | null,
+  selected?: SelectedWeeklyObjective,
 ): CanonicalCurriculumTargetLike {
-  const first = plan.objectives[0];
+  const chosen = selected ?? selectWeeklyObjective(plan, new Set());
   const sameVersion =
     plan.curriculumVersionId != null && base?.curriculumVersionId === plan.curriculumVersionId;
   return {
     curriculumVersionId: plan.curriculumVersionId ?? base?.curriculumVersionId ?? null,
-    unitId: first.syllabusUnitId ?? (sameVersion ? (base?.unitId ?? null) : null),
+    unitId: chosen.syllabusUnitId ?? (sameVersion ? (base?.unitId ?? null) : null),
     unitTitle: sameVersion ? (base?.unitTitle ?? null) : null,
-    objectiveId: first.syllabusObjectiveId ?? null,
-    objectiveText: first.text,
+    objectiveId: chosen.syllabusObjectiveId ?? null,
+    objectiveText: chosen.text,
     gradeTarget: base?.gradeTarget ?? null,
     sourceType: "teacher_uploaded_plan",
   };

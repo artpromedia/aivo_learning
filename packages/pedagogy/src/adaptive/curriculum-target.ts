@@ -93,7 +93,16 @@ export interface ResolveCurriculumTargetInput {
 export function resolveCurriculumTarget(input: ResolveCurriculumTargetInput): CurriculumTarget {
   const modified = input.authorizedModifiedTarget ?? null;
   const canonical = input.canonicalTarget ?? null;
-  const canonicalUsable = Boolean(canonical && (canonical.objectiveText || canonical.unitTitle));
+  // B08: a canonical claim that names an objective ID but carries no
+  // objective text is INCOMPLETE — using it produced a mixed tuple (the
+  // new objective's id over another objective's lesson text, the audited
+  // fractions-vs-addition probe). An incomplete canonical target is not
+  // usable at all: the resolver either supplies the complete objective or
+  // no canonical authority is claimed.
+  const canonicalComplete = !canonical?.objectiveId || Boolean(canonical?.objectiveText);
+  const canonicalUsable = Boolean(
+    canonical && canonicalComplete && (canonical.objectiveText || canonical.unitTitle),
+  );
 
   const canonicalGrade = canonicalUsable ? (canonical?.gradeTarget ?? null) : null;
   const targetGrade =
