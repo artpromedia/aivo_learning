@@ -2079,20 +2079,48 @@ export function registerClassroomSyncRoutes(
     const messageId = body.message?.messageId;
     if (!messageId) return reply.code(400).send({ error: "not a Pub/Sub push envelope" });
 
-    // Dedupe on the provider message id with a 7-day retention horizon.
+    // R06: durable inbox states. The event is recorded RECEIVED first and
+    // becomes PROCESSED only after its delta jobs are actually enqueued —
+    // the pre-fix code wrote PROCESSED before enqueueing, so a Redis
+    // failure (or a crash in the window) made the redelivery read the dedup
+    // row and acknowledge WITHOUT restoring the job. A redelivery of an
+    // incomplete event now re-processes it under the same row.
     const inserted = await db
       .insert(integrationEventDedup)
       .values({
         provider: "google_classroom",
         eventId: messageId,
-        outcome: "PROCESSED",
+        outcome: "RECEIVED",
         expiresAt: new Date(Date.now() + 7 * 24 * 3600_000),
       })
       .onConflictDoNothing({ target: [integrationEventDedup.provider, integrationEventDedup.eventId] })
       .returning({ id: integrationEventDedup.id });
+    let dedupRowId: string;
     if (inserted.length === 0) {
-      return reply.code(200).send({ ok: true, deduplicated: true });
+      const [existing] = await db
+        .select({ id: integrationEventDedup.id, outcome: integrationEventDedup.outcome })
+        .from(integrationEventDedup)
+        .where(
+          and(
+            eq(integrationEventDedup.provider, "google_classroom"),
+            eq(integrationEventDedup.eventId, messageId),
+          ),
+        )
+        .limit(1);
+      if (!existing) {
+        // Row raced away (retention purge mid-request): let Pub/Sub redeliver.
+        return reply.code(503).send({ error: "event inbox unavailable — will retry" });
+      }
+      if (existing.outcome !== "RECEIVED" && existing.outcome !== "ENQUEUE_FAILED") {
+        // Terminal: already processed or deliberately skipped.
+        return reply.code(200).send({ ok: true, deduplicated: true });
+      }
+      dedupRowId = String(existing.id);
+    } else {
+      dedupRowId = String(inserted[0].id);
     }
+    const settleDedup = (patch: Record<string, unknown>) =>
+      db.update(integrationEventDedup).set(patch).where(eq(integrationEventDedup.id, dedupRowId));
 
     let courseId: string | null = null;
     try {
@@ -2103,49 +2131,94 @@ export function registerClassroomSyncRoutes(
       courseId = null;
     }
     if (!courseId) {
-      await db
-        .update(integrationEventDedup)
-        .set({ outcome: "SKIPPED_UNKNOWN" })
-        .where(eq(integrationEventDedup.id, inserted[0].id));
+      await settleDedup({ outcome: "SKIPPED_UNKNOWN" });
       return reply.code(200).send({ ok: true, skipped: "no courseId in payload" });
     }
 
-    const [courseRow] = await db
-      .select({ course: externalCourses, connection: integrationConnections })
-      .from(externalCourses)
-      .innerJoin(integrationConnections, eq(externalCourses.connectionId, integrationConnections.id))
-      .where(and(eq(externalCourses.externalId, String(courseId)), eq(externalCourses.provider, "google_classroom")))
-      .limit(1);
-    if (!courseRow) {
-      await db
-        .update(integrationEventDedup)
-        .set({ outcome: "SKIPPED_UNKNOWN" })
-        .where(eq(integrationEventDedup.id, inserted[0].id));
-      return reply.code(200).send({ ok: true, skipped: "unknown course" });
-    }
-    await db
-      .update(integrationEventDedup)
-      .set({ tenantId: courseRow.connection.tenantId, connectionId: courseRow.connection.id })
-      .where(eq(integrationEventDedup.id, inserted[0].id));
-    await db
-      .update(integrationNotificationRegistrations)
-      .set({ lastNotificationAt: new Date(), updatedAt: new Date() })
+    // R06: resolve the EXACT notification registrations for this upstream
+    // course — never "the first course row sharing an externalId". Two
+    // legitimate connections registered on one upstream course each get
+    // their own delta, bound to their own connection and grant generation.
+    const registrations = await db
+      .select({
+        registration: integrationNotificationRegistrations,
+        connection: integrationConnections,
+      })
+      .from(integrationNotificationRegistrations)
+      .innerJoin(
+        integrationConnections,
+        eq(integrationNotificationRegistrations.connectionId, integrationConnections.id),
+      )
       .where(
         and(
-          eq(integrationNotificationRegistrations.connectionId, courseRow.connection.id),
           eq(integrationNotificationRegistrations.courseKey, String(courseId)),
+          eq(integrationNotificationRegistrations.feedType, "COURSE_WORK_CHANGES"),
+          eq(integrationNotificationRegistrations.status, "ACTIVE"),
+          isNull(integrationNotificationRegistrations.deletedAt),
+          eq(integrationConnections.connectorId, "google_classroom"),
         ),
       );
+    const targets: Array<{ course: any; connection: any }> = [];
+    for (const { connection } of registrations) {
+      const [course] = await db
+        .select()
+        .from(externalCourses)
+        .where(
+          and(
+            eq(externalCourses.connectionId, connection.id),
+            eq(externalCourses.externalId, String(courseId)),
+            isNull(externalCourses.deletedAt),
+          ),
+        )
+        .limit(1);
+      if (course) targets.push({ course, connection });
+    }
+    if (targets.length === 0) {
+      await settleDedup({ outcome: "SKIPPED_UNKNOWN" });
+      return reply.code(200).send({ ok: true, skipped: "no active registration for course" });
+    }
+
+    for (const target of targets) {
+      await db
+        .update(integrationNotificationRegistrations)
+        .set({ lastNotificationAt: new Date(), updatedAt: new Date() })
+        .where(
+          and(
+            eq(integrationNotificationRegistrations.connectionId, target.connection.id),
+            eq(integrationNotificationRegistrations.courseKey, String(courseId)),
+          ),
+        );
+    }
 
     if (queue) {
-      await queue.enqueue({
-        type: "instructional.delta",
-        tenantId: courseRow.connection.tenantId,
-        connectorId: courseRow.connection.connectorId,
-        externalCourseRowId: courseRow.course.id,
-        attempt: 1,
-      });
+      try {
+        for (const target of targets) {
+          await queue.enqueue({
+            type: "instructional.delta",
+            tenantId: target.connection.tenantId,
+            connectorId: target.connection.connectorId,
+            connectionId: target.connection.id,
+            grantGeneration: target.connection.connectedAt
+              ? new Date(target.connection.connectedAt).toISOString()
+              : null,
+            externalCourseRowId: target.course.id,
+            attempt: 1,
+          });
+        }
+      } catch (err: any) {
+        // Enqueue failed (e.g. Redis down): keep the event recoverable and
+        // let Pub/Sub redeliver — never acknowledge dropped work. A partial
+        // multi-target enqueue is safe to repeat: delta jobs are idempotent.
+        await settleDedup({ outcome: "ENQUEUE_FAILED" }).catch(() => undefined);
+        req.log?.error?.({ err: String(err?.message ?? err), messageId }, "google push enqueue failed");
+        return reply.code(503).send({ error: "sync queue unavailable — will retry" });
+      }
     }
-    return reply.code(200).send({ ok: true });
+    await settleDedup({
+      outcome: "PROCESSED",
+      tenantId: targets[0].connection.tenantId,
+      connectionId: targets[0].connection.id,
+    });
+    return reply.code(200).send({ ok: true, enqueued: queue ? targets.length : 0 });
   });
 }

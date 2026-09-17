@@ -513,7 +513,12 @@ export const integrationEventDedup = pgTable(
     provider: varchar("provider", { length: 64 }).notNull(),
     /** Provider event/message id (Pub/Sub messageId). */
     eventId: varchar("event_id", { length: 255 }).notNull(),
-    /** PROCESSED | SKIPPED_DUPLICATE | SKIPPED_UNKNOWN | FAILED */
+    /**
+     * Durable inbox states (R06): RECEIVED (accepted, work not yet enqueued)
+     * | ENQUEUE_FAILED (recoverable — a redelivery re-processes) | PROCESSED
+     * | SKIPPED_DUPLICATE | SKIPPED_UNKNOWN | FAILED. Only PROCESSED and the
+     * SKIPPED_* states are terminal for deduplication.
+     */
     outcome: varchar("outcome", { length: 24 }).notNull().default("PROCESSED"),
     receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
     /** Retention horizon; expired rows are purged by the maintenance cron. */
