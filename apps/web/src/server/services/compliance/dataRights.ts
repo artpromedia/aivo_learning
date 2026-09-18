@@ -3,7 +3,7 @@
  * education record. Every action is RBAC-scoped (guardian or staff), logged to data_subject_requests,
  * and written to the tamper-evident audit chain. Erasure cascades across every learner-scoped table.
  */
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
@@ -12,8 +12,18 @@ import { appendAudit } from "../../core/audit";
 import { getConsentLedger } from "./consent";
 import { purgeAdapter } from "../brain/personalization";
 
-async function logRequest(db: Db, actor: Actor, learnerId: string, kind: "export" | "correction" | "deletion", detail: string) {
-  await db.insert(s.dataSubjectRequests).values({ tenantId: actor.tenantId, learnerId, kind, requestedBy: actor.id, status: "completed", detail, completedAt: new Date() });
+async function logRequest(
+  db: Db,
+  actor: Actor,
+  learnerId: string,
+  kind: "export" | "correction" | "deletion",
+  detail: string,
+  status: "completed" | "pending" = "completed",
+) {
+  await db.insert(s.dataSubjectRequests).values({
+    tenantId: actor.tenantId, learnerId, kind, requestedBy: actor.id, status, detail,
+    completedAt: status === "completed" ? new Date() : null,
+  });
 }
 
 /** Full FERPA export of a learner's education record (scoped + audited). */
@@ -33,11 +43,20 @@ export async function exportLearnerData(db: Db, actor: Actor, learnerId: string)
           services: await db.select().from(s.iepServices).where(eq(s.iepServices.profileId, profile.id)),
         }
       : null,
-    progress: {
-      series: await db.select().from(s.cbmSeries).where(and(eq(s.cbmSeries.tenantId, tid), eq(s.cbmSeries.learnerId, learnerId))),
-      probes: await db.select().from(s.cbmProbes).where(eq(s.cbmProbes.tenantId, tid)),
-      alignments: await db.select().from(s.standardAlignments).where(and(eq(s.standardAlignments.tenantId, tid), eq(s.standardAlignments.learnerId, learnerId))),
-    },
+    progress: await (async () => {
+      // Probes carry no learnerId — they bind to a series. Scope them through
+      // THIS learner's series (plus tenant): a tenant-only filter exported
+      // every same-tenant learner's probes inside A's bundle.
+      const series = await db.select().from(s.cbmSeries).where(and(eq(s.cbmSeries.tenantId, tid), eq(s.cbmSeries.learnerId, learnerId)));
+      const seriesIds = series.map((row) => row.id);
+      return {
+        series,
+        probes: seriesIds.length > 0
+          ? await db.select().from(s.cbmProbes).where(and(eq(s.cbmProbes.tenantId, tid), inArray(s.cbmProbes.seriesId, seriesIds)))
+          : [],
+        alignments: await db.select().from(s.standardAlignments).where(and(eq(s.standardAlignments.tenantId, tid), eq(s.standardAlignments.learnerId, learnerId))),
+      };
+    })(),
     brain: {
       state: await db.select().from(s.brainStates).where(and(eq(s.brainStates.tenantId, tid), eq(s.brainStates.learnerId, learnerId))),
       traces: await db.select().from(s.decisionTraces).where(and(eq(s.decisionTraces.tenantId, tid), eq(s.decisionTraces.learnerId, learnerId))),
@@ -80,10 +99,43 @@ export async function correctLearnerField(db: Db, actor: Actor, learnerId: strin
 /**
  * Right to erasure — delete the learner's records across every learner-scoped table (cascade), then
  * revoke consent. The audit chain is RETAINED (legal record of access); the erasure itself is logged.
+ *
+ * Truthful completion: local stores confirm synchronously, but the remote
+ * personalization purge can fail or go unverified. In that case the result is
+ * an honest partial (`erased:false`, the pending store named), the adapter row
+ * and a pending data-subject request survive as the RESTRICTED retry linkage,
+ * and a later call finishes the job idempotently once the store confirms.
  */
-export async function eraseLearnerData(db: Db, actor: Actor, learnerId: string): Promise<{ erased: boolean; tables: number }> {
-  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+export async function eraseLearnerData(db: Db, actor: Actor, learnerId: string): Promise<{ erased: boolean; tables: number; pending?: string[] }> {
   const tid = actor.tenantId;
+  if (!(await assertCanReadLearner(db, actor, learnerId))) {
+    // Retry path: the local cascade already removed the learner row on an
+    // earlier attempt whose remote purge never confirmed. The pending
+    // deletion request — created by that attempt for this exact learner —
+    // is what authorizes finishing the remote cleanup; anything else stays
+    // forbidden exactly as before.
+    const [pendingRequest] = await db.select().from(s.dataSubjectRequests).where(and(
+      eq(s.dataSubjectRequests.tenantId, tid),
+      eq(s.dataSubjectRequests.learnerId, learnerId),
+      eq(s.dataSubjectRequests.kind, "deletion"),
+      eq(s.dataSubjectRequests.status, "pending"),
+    ));
+    if (!pendingRequest) throw new Error("forbidden");
+    const retry = await purgeAdapter(tid, learnerId, db);
+    await appendAudit(db, {
+      tenantId: tid, actorId: actor.id, actorRole: actor.role,
+      action: "lora_adapter_erasure", resource: `personalization/lora/${learnerId}`, subjectId: learnerId,
+      outcome: retry.verified ? "OK" : "Blocked",
+      details: { verified: retry.verified, detail: retry.detail, retryOf: pendingRequest.id },
+    });
+    if (!retry.verified) return { erased: false, tables: 0, pending: ["personalization_adapter"] };
+    await db.delete(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tid), eq(s.learnerAdapters.learnerId, learnerId)));
+    await db.update(s.dataSubjectRequests)
+      .set({ status: "completed", completedAt: new Date(), detail: `${pendingRequest.detail} — completed on retry (${retry.detail})` })
+      .where(eq(s.dataSubjectRequests.id, pendingRequest.id));
+    await appendAudit(db, { tenantId: tid, actorId: actor.id, actorRole: actor.role, action: "ferpa_erasure", resource: "data_rights/erase", subjectId: learnerId, outcome: "Blocked", details: { note: "erasure completed on retry: personalization store confirmed deletion" } });
+    return { erased: true, tables: 1 };
+  }
   const [profile] = await db.select().from(s.iepProfiles).where(and(eq(s.iepProfiles.tenantId, tid), eq(s.iepProfiles.learnerId, learnerId)));
 
   if (profile) {
@@ -97,8 +149,13 @@ export async function eraseLearnerData(db: Db, actor: Actor, learnerId: string):
   for (const ing of ingestions) await db.delete(s.iepIngestionItems).where(eq(s.iepIngestionItems.ingestionId, ing.id));
   await db.delete(s.iepIngestions).where(and(eq(s.iepIngestions.tenantId, tid), eq(s.iepIngestions.learnerId, learnerId)));
   await db.delete(s.iepGoalProgress).where(and(eq(s.iepGoalProgress.tenantId, tid), eq(s.iepGoalProgress.learnerId, learnerId)));
-  // progress + standards
-  await db.delete(s.cbmProbes).where(eq(s.cbmProbes.tenantId, tid)); // probes are series-bound; scoped below
+  // progress + standards — probes bind to a series, not a learner: delete
+  // ONLY the probes of THIS learner's series (a tenant-wide probes delete
+  // erased every other learner's probes in the tenant).
+  const ownSeries = await db.select({ id: s.cbmSeries.id }).from(s.cbmSeries).where(and(eq(s.cbmSeries.tenantId, tid), eq(s.cbmSeries.learnerId, learnerId)));
+  if (ownSeries.length > 0) {
+    await db.delete(s.cbmProbes).where(and(eq(s.cbmProbes.tenantId, tid), inArray(s.cbmProbes.seriesId, ownSeries.map((row) => row.id))));
+  }
   await db.delete(s.cbmSeries).where(and(eq(s.cbmSeries.tenantId, tid), eq(s.cbmSeries.learnerId, learnerId)));
   await db.delete(s.standardAlignments).where(and(eq(s.standardAlignments.tenantId, tid), eq(s.standardAlignments.learnerId, learnerId)));
   // brain
@@ -124,7 +181,11 @@ export async function eraseLearnerData(db: Db, actor: Actor, learnerId: string):
     outcome: adapterErasure.verified ? "OK" : "Blocked",
     details: { verified: adapterErasure.verified, detail: adapterErasure.detail },
   });
-  await db.delete(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tid), eq(s.learnerAdapters.learnerId, learnerId)));
+  // Drop the local adapter row ONLY once the remote store confirmed: an
+  // unverified purge keeps the row as the restricted reference a retry needs.
+  if (adapterErasure.verified) {
+    await db.delete(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tid), eq(s.learnerAdapters.learnerId, learnerId)));
+  }
   // learn interventions
   await db.delete(s.efPlans).where(and(eq(s.efPlans.tenantId, tid), eq(s.efPlans.learnerId, learnerId)));
   await db.delete(s.slpTrials).where(and(eq(s.slpTrials.tenantId, tid), eq(s.slpTrials.learnerId, learnerId)));
@@ -142,6 +203,19 @@ export async function eraseLearnerData(db: Db, actor: Actor, learnerId: string):
   await db.delete(s.consents).where(and(eq(s.consents.tenantId, tid), eq(s.consents.learnerId, learnerId)));
   await db.delete(s.consentEvents).where(and(eq(s.consentEvents.tenantId, tid), eq(s.consentEvents.learnerId, learnerId)));
   await db.delete(s.learners).where(and(eq(s.learners.tenantId, tid), eq(s.learners.id, learnerId)));
+
+  if (!adapterErasure.verified) {
+    // Honest partial: every local store is erased, but completion means ALL
+    // required stores confirmed. The pending request records exactly what is
+    // outstanding and authorizes the retry; nothing reports done.
+    await logRequest(
+      db, actor, learnerId, "deletion",
+      `Right-to-erasure cascade: local stores erased; personalization adapter purge NOT confirmed (${adapterErasure.detail}) — retry required`,
+      "pending",
+    );
+    await appendAudit(db, { tenantId: tid, actorId: actor.id, actorRole: actor.role, action: "ferpa_erasure", resource: "data_rights/erase", subjectId: learnerId, outcome: "Blocked", details: { note: "local cascade complete; awaiting personalization-store confirmation", pending: ["personalization_adapter"] } });
+    return { erased: false, tables: 27, pending: ["personalization_adapter"] };
+  }
 
   await logRequest(db, actor, learnerId, "deletion", "Right-to-erasure cascade");
   await appendAudit(db, { tenantId: tid, actorId: actor.id, actorRole: actor.role, action: "ferpa_erasure", resource: "data_rights/erase", subjectId: learnerId, outcome: "Blocked", details: { note: "learner record erased on request (full cascade)" } });

@@ -5795,7 +5795,7 @@ export const revokeConsent = (learnerId: ID) =>
 export const exportLearnerData = (learnerId: ID) =>
   call<unknown>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "export" }) });
 export const eraseLearnerData = (learnerId: ID) =>
-  call<{ erased: boolean; tables: number }>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "erase" }) });
+  call<{ erased: boolean; tables: number; pending?: string[] }>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "erase" }) });
 
 // ---------- Account deletion requests (Apple 5.1.1(v) + Play policy — REAL backend) ----------
 // BFF-local /api route (same-origin, session-cookie auth) → the compliance
