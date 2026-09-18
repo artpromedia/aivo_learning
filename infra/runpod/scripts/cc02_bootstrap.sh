@@ -167,8 +167,13 @@ log "control-plane invocation rc=$RC"
 
 if [ "$RC" -ne 1 ] && [ "$RC" -ne 4 ]; then
   RC=0
+  # capacity probes the REAL snapshot when the pod env names it (VERIFIED_FIT
+  # against a fixture is HOLD by design)
+  SNAP_ARGS=()
+  [ -n "${AIVO_CAPACITY_SNAPSHOT_DIR:-}" ] && SNAP_ARGS=(--snapshot-config "$AIVO_CAPACITY_SNAPSHOT_DIR")
   bash infra/runpod/scripts/run_pod_qualification.sh \
     --steps probe,storage,image,repo-tests,capacity,dry-run,smoke,recovery,security,cost \
+    "${SNAP_ARGS[@]}" \
     --phase "$PHASE" --host-role pod --base-sha "$BASE_SHA" >> "$LOG" 2>&1 || RC=$?
   log "main steps rc=$RC"
 fi
