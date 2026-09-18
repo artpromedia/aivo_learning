@@ -140,14 +140,13 @@ command -v node >/dev/null 2>&1 || {
 # mirror how CI runners behave and typically speed the suite up severalfold
 export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false
 
-# a stale FAIL record from a prior attempt in this same extracted tree would
-# poison the summary decision; a FRESH pre-restart phase starts from the
-# committed skeleton only
-if [ "$PHASE" = "pre-restart" ]; then
-  rm -rf "docs/aivo-model-program/evidence/cc-02"
-  mkdir -p "docs/aivo-model-program/evidence/cc-02"
-  log "evidence dir reset for a fresh pre-restart run"
-fi
+# stale records from a prior attempt poison the summary decision (measured
+# twice); every boot regenerates all selected step records, phase continuity
+# lives in the checkpoint-dir state, and each run's records are archived in
+# its own tarball — so every run starts from a clean evidence dir
+rm -rf "docs/aivo-model-program/evidence/cc-02"
+mkdir -p "docs/aivo-model-program/evidence/cc-02"
+log "evidence dir reset for a fresh $PHASE run"
 
 export AIVO_POD_ID="${RUNPOD_POD_ID:?}"
 export AIVO_PRIVATE_EVIDENCE_DIR=/workspace/private-evidence
