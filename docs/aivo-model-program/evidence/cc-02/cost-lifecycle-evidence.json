@@ -1,5 +1,5 @@
 {
-  "at": "2026-09-01T22:56:11Z",
+  "at": "2026-09-18T20:45:21Z",
   "billingExportSchema": {
     "forbidden": "any Pod id / IP / port / endpoint / credential (the export is refused)",
     "kind": "runpod-billing-export",
@@ -39,7 +39,7 @@
   "checklistSection": "\u00a710",
   "command": "python3 infra/runpod/scripts/qualification_steps.py cost --config infra/runpod/deployments/aivo-ali-training-a100.json --evidence-dir docs/aivo-model-program/evidence/cc-02 --out docs/aivo-model-program/evidence/cc-02/cost-lifecycle-evidence.json --billing-export <runpod-billing-export.json>",
   "detail": "13 of 13 cost/lifecycle measurements absent: hourlyPodCostUsd,hourlyStorageCostUsd,networkEgressCostUsd,startupModelLoadSeconds,idleVsTrainingUtilization,tokensExamplesStepsPerSecond,checkpointTransferCostUsd,failedRetriedRunCostUsd,totalSmokeCampaignCostUsd,budgetAlertObserved,hardStopObserved,idleShutdownObserved,finalArtifactSyncBeforeTerminationObserved (billing export not supplied (--billing-export); smoke metrics absent); the template ceiling is not a measurement",
-  "hostRole": "local-rehearsal",
+  "hostRole": "pod",
   "issues": [],
   "kind": "runpod-qualification-step",
   "measured": {
@@ -74,10 +74,20 @@
   ],
   "note": "production inference hardware is never selected from training-Pod economics (CC-36 cost-per-successful-interaction)",
   "rule": "PASS only when all 13 measurements are present, the hourly rate is within the template ceiling and equals the control plane's, the total is within maxTotalSpendUsd and every control (alert, hard stop, idle shutdown, final sync) was observed",
-  "signature": null,
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 3,
+    "payloadSha256": "sha256:c67529fef3d79545f86a6572961cd598ace59760a80bfae21840ed7de7b7b851",
+    "signature": "3c12a30e63bd2bdcfe8277edb5d814198dde6dc92fe9679fc631fcc3fff81e36",
+    "signedAt": "2026-09-18T20:45:21Z",
+    "signer": "infra.runpod.qualification.cost"
+  },
   "sources": {
     "billingExport": null,
-    "controlPlane": null,
+    "controlPlane": {
+      "costPerHourUsd": 1.59,
+      "measured": true
+    },
     "smokeReceipt": null
   },
   "status": "BLOCKED_REAL_ENV",
@@ -90,6 +100,5 @@
       "maxRunHours": 24.0,
       "maxTotalSpendUsd": 60.0
     }
-  },
-  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured"
+  }
 }

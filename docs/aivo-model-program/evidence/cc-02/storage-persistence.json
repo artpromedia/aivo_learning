@@ -1,31 +1,50 @@
 {
-  "at": "2026-09-01T22:52:04Z",
+  "at": "2026-09-18T20:16:51Z",
   "checklistSection": "\u00a74",
-  "checkpointDir": "<checkpoint-dir>",
-  "command": "python3 infra/runpod/scripts/storage_persistence_test.py --phase all --checkpoint-dir <checkpoint-dir> --out docs/aivo-model-program/evidence/cc-02/storage-persistence.json",
-  "detail": "write:HOLD (probe object written and fsynced; restart the Pod/container, then run --phase post-restart); self-test:PASS (verifier refusals proven locally); round-trip:BLOCKED_REAL_ENV (object-store credentials for aivo-model-training-rw are not configured (AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY/AIVO_TRAINING_OBJECT_STORE_SECRET_KEY))",
-  "hostRole": "local-rehearsal",
+  "checkpointDir": "/workspace/checkpoints",
+  "command": "python3 infra/runpod/scripts/storage_persistence_test.py --phase post-restart --checkpoint-dir /workspace/checkpoints --out docs/aivo-model-program/evidence/cc-02/storage-persistence.json",
+  "detail": "post-restart:PASS (digest verified after restart); self-test:PASS (verifier refusals proven locally); round-trip:PASS (round trip verified via s3:zwm555gmyp:aivo-model-training-rw)",
+  "hostRole": "pod",
   "kind": "runpod-qualification-step",
   "phaseStatuses": {
-    "round-trip": "BLOCKED_REAL_ENV",
-    "self-test": "PASS",
-    "write": "HOLD"
+    "post-restart": "PASS",
+    "round-trip": "PASS",
+    "self-test": "PASS"
   },
   "phases": {
+    "post-restart": {
+      "bootIdChanged": true,
+      "byteSize": 4194304,
+      "instanceChanged": true,
+      "issues": [],
+      "kind": "checkpoint-persistence-restart-verification",
+      "outcome": "PASS",
+      "restartObserved": true,
+      "sha256": "26c64df882b3b84a80cee46b1776ce456b47c183c513890b1b7c7510596a307a",
+      "verifiedAt": "2026-09-18T20:16:49Z"
+    },
     "round-trip": {
-      "finishedAt": "2026-09-01T22:52:04Z",
-      "issues": [
-        "object-store credentials for aivo-model-training-rw are not configured (AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY/AIVO_TRAINING_OBJECT_STORE_SECRET_KEY)"
-      ],
-      "key": "checkpoints/qualification/persistence-probe/step-0/5e8530d90fc23ac9986ff1b843d98fac9e45f2fb87194df564d6e09770867e50/aivo-persistence-probe.bin",
+      "finishedAt": "2026-09-18T20:16:51Z",
+      "get": {
+        "byteSize": 4194304,
+        "key": "checkpoints/qualification/persistence-probe/step-0/26c64df882b3b84a80cee46b1776ce456b47c183c513890b1b7c7510596a307a/aivo-persistence-probe.bin",
+        "outcome": "fetched",
+        "sha256": "26c64df882b3b84a80cee46b1776ce456b47c183c513890b1b7c7510596a307a"
+      },
+      "issues": [],
+      "key": "checkpoints/qualification/persistence-probe/step-0/26c64df882b3b84a80cee46b1776ce456b47c183c513890b1b7c7510596a307a/aivo-persistence-probe.bin",
       "kind": "object-store-round-trip",
-      "operatorCommand": "export AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY=\u2026 AIVO_TRAINING_OBJECT_STORE_SECRET_KEY=\u2026 && python3 infra/runpod/scripts/storage_persistence_test.py --phase round-trip --checkpoint-dir <checkpoint-dir> --bucket aivo-model-artifacts --endpoint-url <approved> --campaign-id qualification --run-id persistence-probe --out <evidence>/storage-persistence.json",
-      "outcome": "BLOCKED_REAL_ENV",
-      "startedAt": "2026-09-01T22:52:04Z",
-      "storeIdentity": "s3:aivo-model-artifacts:aivo-model-training-rw"
+      "outcome": "PASS",
+      "put": {
+        "key": "checkpoints/qualification/persistence-probe/step-0/26c64df882b3b84a80cee46b1776ce456b47c183c513890b1b7c7510596a307a/aivo-persistence-probe.bin",
+        "outcome": "already-present-identical",
+        "sha256": "26c64df882b3b84a80cee46b1776ce456b47c183c513890b1b7c7510596a307a"
+      },
+      "startedAt": "2026-09-18T20:16:49Z",
+      "storeIdentity": "s3:zwm555gmyp:aivo-model-training-rw"
     },
     "self-test": {
-      "at": "2026-09-01T22:52:04Z",
+      "at": "2026-09-18T20:16:49Z",
       "checks": {
         "corruptedRefused": true,
         "identicalRePutIsNoOp": true,
@@ -40,22 +59,18 @@
       "kind": "storage-verifier-self-test",
       "outcome": "PASS",
       "scope": "verifier-self-test (local; proves the refusals, not the Pod volume)"
-    },
-    "write": {
-      "bootIdSha256": "3915adf16586f87ef9e51f476f1b80d67610e366e58082cf29ca43770e721c69",
-      "byteSize": 4194304,
-      "kind": "checkpoint-persistence-probe",
-      "note": "random os.urandom bytes; carries no data, no secret",
-      "object": "aivo-persistence-probe.bin",
-      "secret": false,
-      "sha256": "5e8530d90fc23ac9986ff1b843d98fac9e45f2fb87194df564d6e09770867e50",
-      "writtenAt": "2026-09-01T22:52:04Z"
     }
   },
   "principal": "aivo-model-training-rw",
-  "signature": null,
-  "status": "BLOCKED_REAL_ENV",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 3,
+    "payloadSha256": "sha256:18a914f526baaaa83dda11519fdc05855e95ba18aa4a2eb3709d90f6a7635e4f",
+    "signature": "b0b0e1d3e76aa5d87398091bc8d3768295a74eb276c6c080967e64086826430a",
+    "signedAt": "2026-09-18T20:16:51Z",
+    "signer": "infra.runpod.storage_persistence_test"
+  },
+  "status": "PASS",
   "step": "storage",
-  "storeIdentity": "s3:aivo-model-artifacts",
-  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured"
+  "storeIdentity": "s3:zwm555gmyp"
 }

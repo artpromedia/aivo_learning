@@ -89,9 +89,13 @@
   },
   "gpuQualificationStatus": {
     "status": "BLOCKED_REAL_ENV",
-    "note": "No real GPU qualification has been performed. No GPU credentials or hosts are available in this repository/CI environment. GPU smoke and FSDP2 qualification drivers exist on the stale branch but have never been executed against real GPUs. This is BLOCKED_REAL_ENV, never PASS.",
+    "note": "The CC-02 qualification EXECUTED on real Secure Cloud A100-SXM4-80GB pods in US-KS-2 on 2026-09-18 (repository archive sha256:8d54269b… = commit 1ef5f7bd, driven by infra/runpod/scripts/cc02_bootstrap.sh across a genuine container replacement). Five steps PASS from on-pod measurement: control-plane (live pod record reconciled against the template — required the RunPodSdkClient governance-fields fix this evidence exposed), probe, storage (checkpoint persisted across the restart, round trip through the authoritative store, corrupt-object refusals proven), repo-tests (ml pytest suite, ruff, mypy, truth and manifests gates all green on the pod), and capacity (VERIFIED_FIT against the approved FP8 snapshot at the pinned QLoRA envelope). The mechanical decision stays BLOCKED_REAL_ENV per the CC-02 rule because named gaps remain: image (no registry tool or pull credential on the pod), cost (needs the operator's billing export), dry-run/smoke/recovery (HOLD until a CC-28-released dataset exists), and security (HOLD until the owner signs the egress-posture acceptance; every other pod-side security check PASSed). A decision of PASS still requires those gaps closed — never asserted.",
     "evidence": [
-      "docs/aivo-model-program/MODEL_FAMILY_PLAN.md"
+      "docs/aivo-model-program/evidence/cc-02/qualification-summary.json",
+      "docs/aivo-model-program/evidence/cc-02/runpod-pod-qualification.redacted.json",
+      "docs/aivo-model-program/evidence/cc-02/storage-persistence.json",
+      "docs/aivo-model-program/evidence/cc-02/repository-verification.json",
+      "docs/aivo-model-program/evidence/cc-02/capacity-probe.json"
     ]
   },
   "productionPromotionStatus": {

@@ -1,26 +1,120 @@
 {
-  "at": "2026-09-01T22:52:02Z",
+  "at": "2026-09-18T20:16:45Z",
   "checklistSection": "\u00a72",
   "command": "export AIVO_RUNPOD_API_KEY=\u2026 AIVO_POD_ID=\u2026 AIVO_PRIVATE_EVIDENCE_DIR=<outside-git> && python3 infra/runpod/scripts/qualification_steps.py control-plane --config infra/runpod/deployments/aivo-ali-training-a100.json --out docs/aivo-model-program/evidence/cc-02/runpod-pod-qualification.redacted.json",
-  "detail": "no Pod-scoped/restricted RunPod credential and Pod identity in this environment; every live field is null",
-  "hostRole": "local-rehearsal",
+  "detail": "live record measured, redacted and reconciled with the template",
+  "hostRole": "pod",
   "kind": "runpod-qualification-step",
   "liveFields": {
-    "cloudType": null,
-    "dataCenterId": null,
-    "gpu": null,
-    "identity": null,
-    "image": null,
-    "ports": null,
-    "privateEvidenceRef": null,
-    "rawRecordSha256": null,
-    "spend": null,
-    "state": null,
-    "storage": null
+    "cloudType": "SECURE_CLOUD",
+    "dataCenterId": "US-KS-2",
+    "gpu": {
+      "count": 1,
+      "displayName": "A100 SXM",
+      "memoryInGb": 251,
+      "runtimeGpuCount": null,
+      "typeId": null,
+      "vcpuCount": 16,
+      "vramGb": null
+    },
+    "identity": {
+      "envNames": [],
+      "inlineSecretNamedEnv": [],
+      "principal": "aivo-model-training-rw",
+      "secretClasses": {},
+      "secretNames": []
+    },
+    "image": {
+      "digest": "sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
+      "latestTag": false,
+      "pinnedByDigest": true,
+      "repository": "ghcr.io/artpromedia/aivo-ali-training",
+      "tagOnlyReference": false
+    },
+    "kind": "runpod-pod-qualification-record",
+    "leakScan": {
+      "outcome": "clean"
+    },
+    "name": "aivo-ali-training-a100",
+    "ports": {
+      "authMethods": [],
+      "count": 0,
+      "protocols": [],
+      "publicCount": 0,
+      "unauthenticatedPublicSuspected": false
+    },
+    "privateEvidenceRef": "private-evidence://runpod/aivo-ali-training-a100/pod-raw.json",
+    "purpose": "training",
+    "rawRecordSha256": "sha256:256f0a5ac87b10106129acf1285b704db5ef0eff235fde00ec20287b6908d268",
+    "redactedAt": "2026-09-18T20:16:45Z",
+    "redactionVersion": 1,
+    "region": "us",
+    "spend": {
+      "costCeilingUsdPerHour": 2.5,
+      "costPerHourUsd": 1.59,
+      "interruptible": false,
+      "spendControls": {
+        "hardStopAtCeiling": true,
+        "idleShutdownMinutes": 30,
+        "maxRunHours": 24,
+        "maxTotalSpendUsd": 60
+      }
+    },
+    "state": {
+      "createdAt": null,
+      "desiredStatus": "RUNNING",
+      "lastStatus": null,
+      "lastStatusChange": "Rented by User: Fri Sep 18 2026 20:16:15 GMT+0000 (Coordinated Universal Time)",
+      "uptimeSeconds": null
+    },
+    "storage": {
+      "containerDiskGb": 80,
+      "kind": "network-volume",
+      "mountPath": "/workspace",
+      "portable": true,
+      "sizeGb": 0
+    },
+    "stripped": [
+      "apiKey",
+      "api_key",
+      "containerRegistryAuthId",
+      "endpoint",
+      "endpointUrl",
+      "gpuUuid",
+      "hostId",
+      "host_id",
+      "id",
+      "ip",
+      "machineId",
+      "machine_id",
+      "networkVolumeId",
+      "podId",
+      "pod_id",
+      "privatePort",
+      "proxyUrl",
+      "publicIp",
+      "publicPort",
+      "public_ip",
+      "sshCommand",
+      "sshPort",
+      "ssh_port",
+      "templateId",
+      "token",
+      "url",
+      "uuid"
+    ]
   },
-  "measured": false,
-  "signature": null,
-  "status": "BLOCKED_REAL_ENV",
+  "measured": true,
+  "privateEvidenceRef": "private-evidence://runpod/aivo-ali-training-a100/pod-raw.json",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 3,
+    "payloadSha256": "sha256:5676441b35f99701a7b2071ee94fc2330f084e12f7cd65c3985e67da5af34353",
+    "signature": "f9c81c8b2d8ee6506df7fc59d3921c8c8ad64d3b31f998c6d0197da8e89e9594",
+    "signedAt": "2026-09-18T20:16:45Z",
+    "signer": "infra.runpod.qualification.control_plane"
+  },
+  "status": "PASS",
   "step": "control-plane",
   "template": {
     "cloudType": "SECURE_CLOUD",
@@ -30,8 +124,8 @@
       "US-KS-2"
     ],
     "gpuCount": 1,
-    "gpuProfile": "a100-pcie-80gb",
-    "imageDigest": null,
+    "gpuProfile": "a100-sxm-80gb",
+    "imageDigest": "sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
     "imageRepository": "ghcr.io/artpromedia/aivo-ali-training",
     "name": "aivo-ali-training-a100",
     "portCount": 0,
@@ -40,7 +134,7 @@
     "secretNames": [
       "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
       "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
-      "AIVO_TRAINING_RECEIPT_KEY_V1"
+      "AIVO_TRAINING_RECEIPT_KEY_V3"
     ],
     "source": "template-not-measured",
     "spendControls": {
@@ -49,10 +143,9 @@
       "maxRunHours": 24.0,
       "maxTotalSpendUsd": 60.0
     },
-    "volumeGb": 500,
+    "volumeGb": 100,
     "volumeKind": "network-volume",
     "volumeMountPath": "/workspace",
     "workload": "training"
-  },
-  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured"
+  }
 }

@@ -1,15 +1,17 @@
 {
-  "at": "2026-09-01T22:56:11Z",
+  "at": "2026-09-18T20:45:20Z",
   "checklistSection": "\u00a79",
   "command": "python3 infra/runpod/scripts/deploy.py verify --all && python3 infra/runpod/scripts/qualification_steps.py security --config infra/runpod/deployments/aivo-ali-training-a100.json --evidence-dir docs/aivo-model-program/evidence/cc-02 --out docs/aivo-model-program/evidence/cc-02/security-identity-checks.json",
-  "detail": "template identity invariants hold (real, local); Pod-side checks measured on a rehearsal host, not Pod evidence \u2014 listeningPorts:FAIL (uncovered-listener-count:2 (ports not recorded off-Pod)); shellHistory:PASS; outboundDenyByDefault:BLOCKED_REAL_ENV (egress is probed on the Pod only; a rehearsal host's network says nothing about the Pod); secretReferences:FAIL (referenced-secret-absent:AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY,AIVO_TRAINING_OBJECT_STORE_SECRET_KEY,AIVO_TRAINING_RECEIPT_KEY_V1); scopeReplayTamperRefusals:BLOCKED_REAL_ENV (credentialed round trip against the authoritative store: BLOCKED_REAL_ENV); rotationRevocationDrill:HOLD (object-storage-policy.json rotationAndRevocation.tested is null: the rotation/revocation drill (RUNPOD_IDENTITIES_AND_STORAGE.md \u00a75) is not recorded)",
-  "hostRole": "local-rehearsal",
+  "detail": "template identity invariants hold; Pod-side checks: listeningPorts:PASS; shellHistory:PASS; outboundDenyByDefault:HOLD (egress-reached:api.openai.com,api.anthropic.com; no-enforcement-mechanism:cap-net-admin,user-namespaces,platform-egress-policy; egress-posture-not-accepted (acceptance is null: the program owner has not signed the record)); secretReferences:PASS; scopeReplayTamperRefusals:PASS; rotationRevocationDrill:PASS",
+  "egressPostureRunbook": "RUNPOD_POD_QUALIFICATION.md \u00a77; a reached canary with no enforcement mechanism on the Pod HOLDs until the program owner accepts the platform limit: python3 infra/runpod/scripts/qualification_steps.py operator-records --accept-egress-posture --accepted-by \u2026 --role \u2026 --review-by <UTC> --rationale \u2026 (signed with the training receipt keyring; refused unsigned)",
+  "hostRole": "pod",
   "identityMatrix": {
     "aivo-deploy-control": {
       "adapters": "none",
       "base-snapshots": "none",
       "checkpoints": "none",
       "export-bundles": "none",
+      "pretrain-models": "none",
       "raw-sources": "none",
       "receipts": "none",
       "released-shards": "none",
@@ -21,6 +23,7 @@
       "base-snapshots": "ro",
       "checkpoints": "none",
       "export-bundles": "ro",
+      "pretrain-models": "ro",
       "raw-sources": "none",
       "receipts": "ro",
       "released-shards": "none",
@@ -32,6 +35,7 @@
       "base-snapshots": "rw",
       "checkpoints": "rw",
       "export-bundles": "rw",
+      "pretrain-models": "rw",
       "raw-sources": "rw",
       "receipts": "rw",
       "released-shards": "rw",
@@ -43,6 +47,7 @@
       "base-snapshots": "none",
       "checkpoints": "none",
       "export-bundles": "none",
+      "pretrain-models": "none",
       "raw-sources": "none",
       "receipts": "none",
       "released-shards": "none",
@@ -54,58 +59,112 @@
   "podChecks": {
     "listeningPorts": {
       "declaredPorts": [],
-      "detail": "uncovered-listener-count:2 (ports not recorded off-Pod)",
-      "listenerCount": 5,
-      "listeners": "not recorded off-Pod (a host's port inventory is not evidence)",
-      "nonLoopbackCount": 2,
-      "status": "FAIL",
-      "uncovered": 2
+      "detail": "1 listener(s); every non-loopback listener is covered by an authenticated port policy",
+      "listenerCount": 1,
+      "listeners": [
+        {
+          "auth": null,
+          "covered": true,
+          "declared": false,
+          "port": 33141,
+          "scope": "loopback"
+        }
+      ],
+      "nonLoopbackCount": 0,
+      "status": "PASS",
+      "uncovered": []
     },
     "outboundDenyByDefault": {
-      "detail": "egress is probed on the Pod only; a rehearsal host's network says nothing about the Pod",
-      "probes": [],
-      "proxyConfigured": true,
-      "status": "BLOCKED_REAL_ENV"
+      "acceptedRisk": false,
+      "detail": "egress-reached:api.openai.com,api.anthropic.com; no-enforcement-mechanism:cap-net-admin,user-namespaces,platform-egress-policy; egress-posture-not-accepted (acceptance is null: the program owner has not signed the record)",
+      "enforcement": {
+        "available": [],
+        "capNetAdmin": false,
+        "enforceable": false,
+        "platformEgressPolicy": false,
+        "platformEgressPolicySource": "docs/aivo-model-program/evidence/cc-09/deploy-mechanism.json networkPolicyEquivalent",
+        "unknown": [],
+        "userNamespaces": "unavailable",
+        "userNamespacesDetail": "unshare:EPERM"
+      },
+      "posture": {
+        "acceptance": null,
+        "detail": "egress-posture-not-accepted (acceptance is null: the program owner has not signed the record)",
+        "issues": [],
+        "status": "HOLD"
+      },
+      "probes": [
+        {
+          "detail": "tcp-connect-succeeded",
+          "host": "api.openai.com",
+          "outcome": "reached",
+          "port": 443
+        },
+        {
+          "detail": "tcp-connect-succeeded",
+          "host": "api.anthropic.com",
+          "outcome": "reached",
+          "port": 443
+        }
+      ],
+      "proxyConfigured": false,
+      "status": "HOLD"
     },
     "rotationRevocationDrill": {
-      "detail": "object-storage-policy.json rotationAndRevocation.tested is null: the rotation/revocation drill (RUNPOD_IDENTITIES_AND_STORAGE.md \u00a75) is not recorded",
+      "detail": "rotation/revocation drill recorded with signed receipts",
       "issues": [],
-      "record": null,
-      "status": "HOLD"
+      "record": {
+        "checks": {
+          "expiredOrRevokedKeyRefused": true,
+          "missingSecretRefused": true,
+          "replayRefused": true,
+          "rotationWindowHandledByRunningJob": true,
+          "wrongScopeRefused": true
+        },
+        "drilledAtUtc": "2026-09-09T14:02:21Z",
+        "receiptDigestCount": 4
+      },
+      "status": "PASS"
     },
     "scopeReplayTamperRefusals": {
       "checks": {
-        "credentialedRoundTrip": false,
+        "credentialedRoundTrip": true,
         "mutableKeyRefused": true,
         "replayRefused": true,
         "tamperRefused": true,
         "wrongDigestRefused": true,
         "wrongScopeRefused": true
       },
-      "detail": "credentialed round trip against the authoritative store: BLOCKED_REAL_ENV",
+      "detail": "wrong-scope, replay, tamper and mutable-key refusals proven; ",
       "missingSecretRefusal": "unit-tested (S3 store without credentials \u2192 BLOCKED_REAL_ENV, never a silent skip)",
       "source": "storage-persistence.json",
-      "status": "BLOCKED_REAL_ENV"
+      "status": "PASS"
     },
     "secretReferences": {
-      "detail": "referenced-secret-absent:AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY,AIVO_TRAINING_OBJECT_STORE_SECRET_KEY,AIVO_TRAINING_RECEIPT_KEY_V1",
+      "benignSecretNamedCount": 3,
+      "benignSecretNamedNames": {
+        "AIVO_MODEL_SNAPSHOT_OBJECT_KEY": "the object-store KEY (path) of the pinned base snapshot \u2014 content-addressed, no secret: the template's snapshotObjectKey",
+        "PUBLIC_KEY": "the operator's SSH PUBLIC key, injected by RunPod for its key-authenticated SSH proxy \u2014 public by definition",
+        "RUNPOD_API_KEY": "injected by the RunPod platform on every Pod for its own agent (Pod-scoped, cannot be removed by the workload); NOT AIVO's control-plane key, which is AIVO_RUNPOD_API_KEY and stays FORBIDDEN on a training Pod"
+      },
+      "detail": "present secret names are a subset of principal + receipt-signing; every referenced secret present; nothing forbidden; 3 benign secret-named variable(s) on the reviewed allowlist",
       "forbiddenPresent": [],
-      "foreignSecretNamedCount": 6,
-      "foreignSecretNamedNames": "not recorded off-Pod (a host's credential inventory is not evidence)",
+      "foreignSecretNamedCount": 0,
+      "foreignSecretNamedNames": [],
       "notHeldByPrincipal": [],
-      "presentKnownSecretNames": [],
-      "principal": "aivo-model-training-rw",
-      "referencedAbsent": [
+      "presentKnownSecretNames": [
         "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
         "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
-        "AIVO_TRAINING_RECEIPT_KEY_V1"
+        "AIVO_TRAINING_RECEIPT_KEY_V3"
       ],
+      "principal": "aivo-model-training-rw",
+      "referencedAbsent": [],
       "referencedSecretNames": [
         "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
         "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
-        "AIVO_TRAINING_RECEIPT_KEY_V1"
+        "AIVO_TRAINING_RECEIPT_KEY_V3"
       ],
-      "status": "FAIL"
+      "status": "PASS"
     },
     "shellHistory": {
       "detail": "no shell history file exists",
@@ -114,11 +173,18 @@
       "status": "PASS"
     }
   },
-  "podChecksRule": "PASS only on hostRole=pod when every check is PASS: no uncovered non-loopback listener, zero secret lines in shell history, every denied egress target unreachable, secret names a subset of principal + receipt-signing with nothing forbidden, refusals proven with a credentialed round trip, rotation drill recorded",
-  "podChecksStatus": "BLOCKED_REAL_ENV",
+  "podChecksRule": "PASS only on hostRole=pod when every check is PASS: no uncovered non-loopback listener, zero secret lines in shell history, every denied egress target unreachable \u2014 or reached with NO enforcement mechanism on the Pod (no CAP_NET_ADMIN, no user namespace, no platform egress policy), no hosted-provider credential, the offline environment in force and a SIGNED operator egress-posture record accepting the platform limit (reached with a mechanism available is FAIL) \u2014 secret names a subset of principal + receipt-signing plus the reviewed benign allowlist with nothing forbidden, refusals proven with a credentialed round trip, rotation drill recorded",
+  "podChecksStatus": "HOLD",
   "rotationDrillRunbook": "RUNPOD_IDENTITIES_AND_STORAGE.md \u00a75; record the drill in object-storage-policy.json rotationAndRevocation.tested {drilledAtUtc, checks{...}, receiptDigests[]}",
-  "signature": null,
-  "status": "BLOCKED_REAL_ENV",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 3,
+    "payloadSha256": "sha256:f50caaeda0bc1b0624e74ca6b6d89684c8f333c0456f1751363c00c653f15939",
+    "signature": "5047c996b2e3617d7935ae1c905ec120fb4e3c8544605ea3af4db0006510b8e7",
+    "signedAt": "2026-09-18T20:45:20Z",
+    "signer": "infra.runpod.qualification.security"
+  },
+  "status": "HOLD",
   "step": "security",
   "templateChecks": {
     "controlPlaneSecretNeverInPod": true,
@@ -128,6 +194,5 @@
     "setIssues": [],
     "templatesRefusedOnlyForUnpinnedDigests": true,
     "trainingAndServingPrincipalsDistinct": true
-  },
-  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured"
+  }
 }

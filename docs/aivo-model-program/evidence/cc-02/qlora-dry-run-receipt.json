@@ -1,48 +1,71 @@
 {
-  "at": "2026-09-01T22:56:09Z",
+  "at": "2026-09-18T20:45:16Z",
   "checklistSection": "\u00a77",
-  "command": "python3 ml/scripts/train_qlora.py --config ml/configs/sft/aivo-ali-pedagogy-v0.1.json --allow-unsigned",
-  "detail": "dry-run receipt is UNSIGNED (no AIVO_TRAINING_RECEIPT_KEY_V<N>); an unsigned receipt is not evidence",
-  "hostRole": "local-rehearsal",
+  "command": "python3 ml/scripts/train_qlora.py --config ml/configs/sft/aivo-ali-pedagogy-tutor-v0.1.json",
+  "detail": "signed dry run refused for missing inputs (no approved snapshot / released dataset receipt): dataset-not-released:None: training requires a dataset that passed every release gate; dataset-receipt-unsigned; invalid:baseWeightsDigest; invalid:datasetManifestDigest; target-modules-unverified: no loaded model to inspect \u2014 a real run must verify against named_modules()",
+  "hostRole": "pod",
   "kind": "runpod-qualification-step",
   "note": "train_qlora.py exits 1 for every dry run because target-modules-unverified is always present without a loaded model; the receipt JSON, not the exit code, is the evidence",
   "receipt": {
     "adapterDigest": null,
-    "adapterName": "aivo-ali-pedagogy-v0.1",
+    "adapterName": "aivo-ali-pedagogy-tutor-v0.1",
     "baseWeightsDigest": "",
-    "codeCommit": "0b4d036b24b5f163ac2cc6b14bd1df35eb258b5f",
-    "configDigest": "sha256:e39dcbe485023390bc91fa5132326a2d26d47877790c0e6a5a6f17c89b444c7a",
-    "containerDigest": "not-recorded:bare-host-run",
+    "codeCommit": "unknown",
+    "configDigest": "sha256:6b68b1e25e78d58949ed0a9c8eaf25bd82f26cd397f514c1994fbd33824a633d",
+    "containerDigest": "sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
     "datasetManifestDigest": "",
     "environment": {
-      "gpu": null,
-      "platform": "Linux-6.18.44-fc-v22-x86_64-with-glibc2.39",
-      "python": "3.11.15",
-      "torch": "2.14.0+cpu"
+      "gpu": {
+        "name": "NVIDIA A100-SXM4-80GB",
+        "vramBytes": 85093777408
+      },
+      "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.35",
+      "python": "3.11.13",
+      "torch": "2.8.0+cu128"
     },
-    "finishedAt": "2026-09-01T22:56:08Z",
+    "finishedAt": "2026-09-18T20:45:15Z",
     "issues": [
       "dataset-not-released:None: training requires a dataset that passed every release gate",
       "dataset-receipt-unsigned",
       "invalid:baseWeightsDigest",
       "invalid:datasetManifestDigest",
-      "unknown-architecture-family:",
-      "unknown-architecture-family:"
+      "target-modules-unverified: no loaded model to inspect \u2014 a real run must verify against named_modules()"
     ],
     "kind": "adapter-training-receipt",
     "mergePolicy": "adapter-stored-separately; never merged into base weights",
     "metrics": {
-      "targetModuleCandidates": []
+      "targetModuleCandidates": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ]
     },
     "seed": 20260828,
-    "signature": null,
-    "startedAt": "2026-09-01T22:56:07Z",
+    "signature": {
+      "alg": "hmac-sha256",
+      "keyVersion": 3,
+      "payloadSha256": "sha256:c0e641c4b7a73300ac0271deddddbfce2c5bb8b6d6ea78a430c35464971e1711",
+      "signature": "3da08425991bd8ef5ae5939cd01d4754d74cc4937365867c1b35b426c8c67f93",
+      "signedAt": "2026-09-18T20:45:15Z",
+      "signer": "aivo_ml.training.qlora"
+    },
+    "startedAt": "2026-09-18T20:45:13Z",
     "status": "dry_run"
   },
-  "receiptSigned": false,
-  "signature": null,
-  "status": "BLOCKED_REAL_ENV",
+  "receiptSigned": true,
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 3,
+    "payloadSha256": "sha256:6a3d5e95184556d72c50a2d3fe5189cdf84259678149eecb97d632bd98978cec",
+    "signature": "9283e9a9ae7cef87c876f41f854cb841b51e3246961d5c57d7c008e3231d6056",
+    "signedAt": "2026-09-18T20:45:16Z",
+    "signer": "infra.runpod.qualification.dry_run"
+  },
+  "status": "HOLD",
   "step": "dry-run",
-  "trainQloraExitCode": 1,
-  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured"
+  "trainQloraExitCode": 1
 }

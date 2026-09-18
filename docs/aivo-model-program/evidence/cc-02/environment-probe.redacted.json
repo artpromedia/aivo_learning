@@ -1,34 +1,61 @@
 {
   "checklistSection": "\u00a73",
-  "command": "python3 infra/runpod/scripts/qualify_pod.py --out docs/aivo-model-program/evidence/cc-02/environment-probe.redacted.json --host-role local-rehearsal",
+  "command": "python3 infra/runpod/scripts/qualify_pod.py --out docs/aivo-model-program/evidence/cc-02/environment-probe.redacted.json --host-role pod",
   "cpu": {
     "architecture": "x86_64",
-    "cpus": 4,
-    "model": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+    "cpus": 128,
+    "model": "AMD EPYC 7742 64-Core Processor",
     "status": "measured",
     "threadsPerCore": 1
   },
-  "detail": "gpu:BLOCKED_REAL_ENV; torch-cuda:BLOCKED_REAL_ENV; persistent-network-volume:not-mounted; required-env-missing:5; host-role:local-rehearsal (never PASS for a Pod gate)",
+  "detail": "every mandatory measurement succeeded",
   "disks": [
     {
-      "availBytes": 26633584640,
-      "fstype": "ext4",
-      "sizeBytes": 270553174016,
+      "availBytes": 85387776000,
+      "fstype": "overlay",
+      "sizeBytes": 85899345920,
       "target": "/",
-      "usedBytes": 13147303936
+      "usedBytes": 511569920
+    },
+    {
+      "availBytes": 214246791512064,
+      "fstype": "fuse",
+      "sizeBytes": 959597695598592,
+      "target": "/workspace",
+      "usedBytes": 745350904086528
+    },
+    {
+      "availBytes": 25124450414592,
+      "fstype": "xfs",
+      "sizeBytes": 30723891265536,
+      "target": "/models",
+      "usedBytes": 5599440850944
     }
   ],
   "forbiddenEnvPresent": [],
   "gpu": {
-    "count": 0,
-    "devices": [],
-    "reason": "nvidia-smi not found",
-    "status": "BLOCKED_REAL_ENV"
+    "count": 1,
+    "devices": [
+      {
+        "driverVersion": "580.159.04",
+        "index": 0,
+        "memoryTotalMiB": 81920.0,
+        "name": "NVIDIA A100-SXM4-80GB",
+        "powerLimitW": 400.0,
+        "pstate": "P0",
+        "temperatureC": 20.0,
+        "uuid": "\u00abredacted\u00bb",
+        "uuidSha256Prefix": "cb5dfc45eea6"
+      }
+    ],
+    "driverVersion": "580.159.04",
+    "reason": null,
+    "status": "measured"
   },
-  "hostRole": "local-rehearsal",
+  "hostRole": "pod",
   "kernel": {
     "machine": "x86_64",
-    "release": "6.18.44-fc-v22",
+    "release": "6.8.0-134-generic",
     "status": "measured",
     "sysname": "Linux"
   },
@@ -44,12 +71,12 @@
       "soft": 8388608
     },
     "nofile": {
-      "hard": 20000,
-      "soft": 20000
+      "hard": 524288,
+      "soft": 1024
     },
     "nproc": {
-      "hard": 64262,
-      "soft": 64262
+      "hard": -1,
+      "soft": -1
     },
     "stack": {
       "hard": -1,
@@ -57,35 +84,37 @@
     }
   },
   "memory": {
-    "availableBytes": 14576271360,
+    "availableBytes": 2048143527936,
     "status": "measured",
-    "totalBytes": 16856133632
+    "totalBytes": 2164300029952
   },
   "mounts": [
     {
-      "fstype": null,
-      "sourceKind": null,
-      "status": "absent",
+      "fstype": "fuse",
+      "optionsRedacted": "rw,nosuid,nodev,relatime,user_id=0,group_id=0,allow_other",
+      "sourceKind": "network-volume",
+      "sourceSha256Prefix": "34cad050879f",
       "target": "/workspace"
     },
     {
-      "fstype": null,
-      "sourceKind": null,
-      "status": "absent",
+      "fstype": "xfs",
+      "optionsRedacted": "rw,relatime,attr2,inode64,logbufs=8,logbsize=32k,usrquota,prjquota",
+      "sourceKind": "local-pod-volume",
+      "sourceSha256Prefix": "ec8e7b41c855",
       "target": "/models"
     }
   ],
   "optionalEnvPresenceOnly": {
     "AIVO_IDEMPOTENCY_KEY": false,
-    "AIVO_MODEL_SNAPSHOT_OBJECT_KEY": false,
-    "AIVO_PRINCIPAL": false,
+    "AIVO_MODEL_SNAPSHOT_OBJECT_KEY": true,
+    "AIVO_PRINCIPAL": true,
     "HF_TOKEN": false
   },
   "osRelease": {
     "ID": "ubuntu",
     "NAME": "Ubuntu",
-    "PRETTY_NAME": "Ubuntu 24.04.4 LTS",
-    "VERSION_ID": "24.04"
+    "PRETTY_NAME": "Ubuntu 22.04.5 LTS",
+    "VERSION_ID": "22.04"
   },
   "probeVersion": 1,
   "redaction": {
@@ -96,37 +125,48 @@
     "mountSources": "hashed; address options redacted"
   },
   "repo": {
-    "clean": false,
-    "dirtyFiles": 149,
-    "sha": "0b4d036b24b5f163ac2cc6b14bd1df35eb258b5f",
-    "status": "measured"
+    "reason": "not-found:git",
+    "sha": null,
+    "status": "BLOCKED_REAL_ENV"
   },
   "requiredEnvPresenceOnly": {
-    "AIVO_MODEL_SNAPSHOT_DIGEST": false,
-    "AIVO_RUNTIME_IMAGE_DIGEST": false,
-    "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY": false,
-    "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY": false,
-    "AIVO_TRAINING_RECEIPT_KEY_V<N>": false
+    "AIVO_MODEL_SNAPSHOT_DIGEST": true,
+    "AIVO_RUNTIME_IMAGE_DIGEST": true,
+    "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY": true,
+    "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY": true,
+    "AIVO_TRAINING_RECEIPT_KEY_V<N>": true
   },
-  "signature": null,
-  "signingKeyNamesPresent": [],
-  "status": "BLOCKED_REAL_ENV",
-  "statusReasons": [
-    "gpu:BLOCKED_REAL_ENV",
-    "torch-cuda:BLOCKED_REAL_ENV",
-    "persistent-network-volume:not-mounted",
-    "required-env-missing:5",
-    "host-role:local-rehearsal (never PASS for a Pod gate)"
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 3,
+    "payloadSha256": "sha256:a641f0a271acc4cacd43c85659f2b166ec25d5e96da555d49f20613ac3af7b2f",
+    "signature": "644685ae761a6e6619060573613db6fda286914ee1b5deed77ba8311fe3ffd66",
+    "signedAt": "2026-09-18T20:16:48Z",
+    "signer": "infra.runpod.qualify_pod"
+  },
+  "signingKeyNamesPresent": [
+    "AIVO_TRAINING_RECEIPT_KEY_V3"
   ],
+  "status": "PASS",
+  "statusReasons": [],
   "step": "probe",
   "torch": {
-    "cudaAvailable": false,
-    "cudaVersion": null,
-    "deviceCount": 0,
-    "devices": [],
+    "cudaAvailable": true,
+    "cudaVersion": "12.8",
+    "deviceCount": 1,
+    "devices": [
+      {
+        "capability": [
+          8,
+          0
+        ],
+        "index": 0,
+        "name": "NVIDIA A100-SXM4-80GB",
+        "totalMemoryBytes": 85093777408
+      }
+    ],
     "status": "measured",
-    "version": "2.14.0+cpu"
+    "version": "2.8.0+cu128"
   },
-  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured",
-  "utc": "2026-09-01T22:52:04Z"
+  "utc": "2026-09-18T20:16:48Z"
 }

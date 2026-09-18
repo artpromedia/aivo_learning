@@ -1,9 +1,9 @@
 {
-  "at": "2026-09-01T22:56:05Z",
+  "at": "2026-09-18T20:45:09Z",
   "checklistSection": "\u00a76",
   "command": "python3 infra/runpod/scripts/qualification_steps.py repo-tests --out docs/aivo-model-program/evidence/cc-02/repository-verification.json",
-  "detail": "truth-gate:PASS; manifests-gate:PASS; pytest:PASS {'passed': 765, 'xfailed': 1}; ruff:HOLD; mypy:HOLD",
-  "hostRole": "local-rehearsal",
+  "detail": "truth-gate:PASS; manifests-gate:PASS; pytest:PASS {'passed': 2548, 'skipped': 2}; ruff:PASS; mypy:PASS",
+  "hostRole": "pod",
   "kind": "runpod-qualification-step",
   "note": "skipped tests due to an absent GPU/storage/DB are BLOCKED_REAL_ENV, never PASS; counts are recorded verbatim",
   "results": {
@@ -12,40 +12,48 @@
       "returncode": 0,
       "status": "PASS",
       "tail": [
-        "check-model-serving-manifests \u2014 self-test passed; 26 manifests, 3 RunPod configs",
+        "check-model-serving-manifests \u2014 self-test passed; 49 manifests, 11 RunPod configs",
         "PASS: total=0"
       ]
     },
     "mypy": {
-      "detail": "not selected in this invocation: ruff + mypy: on the shared working tree `ruff check ml infra/runpod` (40 errors) and `cd ml && python -m mypy` (40 errors in 3 files) fail ONLY in other missions' in-flight files (ml/src/aivo_ml/corpus/normalize/**, ml/src/aivo_ml/corpus/sft_corpus/example_contract.py, ml/src/aivo_ml/evals/{holdouts,fingerprints,suite_signing}.py; git status ?? / foreign) at 2026-09-01T22:52Z, outside CC-02/CC-03; every CC-02/CC-03 file passes ruff check + ruff format --check (22 files) and mypy (19 source files); the failing shared-tree run is preserved verbatim in repository-verification.shared-tree-halt.json",
-      "status": "HOLD"
+      "command": "(cd ml && /opt/conda/bin/python3 -m mypy)",
+      "returncode": 0,
+      "status": "PASS",
+      "tail": [
+        "Success: no issues found in 169 source files"
+      ]
     },
     "pytest": {
-      "command": "(cd ml && /usr/local/bin/python3 -m pytest -q tests -p no:cacheprovider)",
+      "command": "(cd ml && /opt/conda/bin/python3 -m pytest -q tests -p no:cacheprovider)",
       "counts": {
-        "passed": 765,
-        "xfailed": 1
+        "passed": 2548,
+        "skipped": 2
       },
       "returncode": 0,
       "status": "PASS",
       "tail": [
-        "",
         "tests/test_post_training.py::test_quantization_reports_measured_size_and_loss",
-        "  <repo>/ml/src/aivo_ml/training/quantize.py:138: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. ",
+        "  <repo>/ml/src/aivo_ml/training/quantize.py:144: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. ",
         "  For migrations of users: ",
         "  1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead ",
         "  2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) ",
         "  3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) ",
         "  see https://github.com/pytorch/ao/issues/2259 for more details",
-        "    quantized = torch.ao.quantization.quantize_dynamic(",
+        "    quantized = torch.ao.quantization.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)",
         "",
         "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
-        "765 passed, 1 xfailed, 8 warnings in 238.60s (0:03:58)"
+        "hermetic env: stripped 30 ambient variable(s) for the session: AIVO_BUILD_SHA, AIVO_CAPACITY_SNAPSHOT_DIR, AIVO_CHECKPOINT_DIR, AIVO_MODEL_SNAPSHOT_DIGEST, AIVO_MODEL_SNAPSHOT_OBJECT_KEY, AIVO_OBJECT_STORE_BUCKET, AIVO_OBJECT_STORE_ENDPOINT_HOST, AIVO_POD_ID, AIVO_POOL, AIVO_PRINCIPAL, AIVO_PRIVATE_EVIDENCE_DIR, AIVO_QUALIFICATION_BASE_SHA, AIVO_REPLICA_NAME, AIVO_REPO_ARCHIVE_SHA256, AIVO_RUNTIME_IMAGE_DIGEST, AIVO_TRAINING_IMAGE_REF, AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY, AIVO_TRAINING_OBJECT_STORE_SECRET_KEY, AIVO_TRAINING_RECEIPT_KEY_V3, AIVO_TRUST_REMOTE_CODE, AIVO_WORKLOAD, RUNPOD_API_KEY, RUNPOD_CPU_COUNT, RUNPOD_DC_ID, RUNPOD_GPU_COUNT, RUNPOD_GPU_NAME, RUNPOD_MEM_GB, RUNPOD_POD_HOSTNAME, RUNPOD_POD_ID, RUNPOD_VOLUME_ID",
+        "2548 passed, 2 skipped, 11 warnings in 1681.30s (0:28:01)"
       ]
     },
     "ruff": {
-      "detail": "not selected in this invocation: ruff + mypy: on the shared working tree `ruff check ml infra/runpod` (40 errors) and `cd ml && python -m mypy` (40 errors in 3 files) fail ONLY in other missions' in-flight files (ml/src/aivo_ml/corpus/normalize/**, ml/src/aivo_ml/corpus/sft_corpus/example_contract.py, ml/src/aivo_ml/evals/{holdouts,fingerprints,suite_signing}.py; git status ?? / foreign) at 2026-09-01T22:52Z, outside CC-02/CC-03; every CC-02/CC-03 file passes ruff check + ruff format --check (22 files) and mypy (19 source files); the failing shared-tree run is preserved verbatim in repository-verification.shared-tree-halt.json",
-      "status": "HOLD"
+      "command": "(cd . && /opt/conda/bin/python3 -m ruff check ml infra/runpod)",
+      "returncode": 0,
+      "status": "PASS",
+      "tail": [
+        "All checks passed!"
+      ]
     },
     "truth-gate": {
       "command": "(cd . && node scripts/ci/check-model-program-truth.mjs)",
@@ -57,8 +65,14 @@
       ]
     }
   },
-  "signature": null,
-  "status": "HOLD",
-  "step": "repo-tests",
-  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured"
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 3,
+    "payloadSha256": "sha256:171164a1b4b638405276af3970c59bc15178ba5478c837fbd5a81270ffd52177",
+    "signature": "f70814231222c4c6694ad1c5bd417c6fdaf4e6290741871c8196df7375c6188b",
+    "signedAt": "2026-09-18T20:45:09Z",
+    "signer": "infra.runpod.qualification.repo_tests"
+  },
+  "status": "PASS",
+  "step": "repo-tests"
 }

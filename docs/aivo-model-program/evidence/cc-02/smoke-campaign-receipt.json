@@ -1,10 +1,11 @@
 {
-  "at": "2026-09-01T22:56:10Z",
+  "at": "2026-09-18T20:45:18Z",
+  "campaignReceipt": null,
   "checklistSection": "\u00a78",
-  "command": "python3 ml/scripts/train_qlora.py --config ml/configs/sft/aivo-ali-pedagogy-v0.1.json --snapshot <approved-snapshot> --snapshot-doc <snapshot.json> --dataset-receipt <released-receipt.json> --execute --release-authority  # bounded: maxSteps small, fixture dataset; then cancel (SIGINT) after the first checkpoint, restart, resume",
-  "cudaAvailable": false,
-  "detail": "no CUDA device: the smoke campaign cannot run here; no repository-owned QLoRA smoke-campaign runner with checkpoint-every-N / SIGTERM\u2192cancelled receipt / --resume-from exists (ml/src/aivo_ml/training/qlora.py delegates the loop to a campaign runner that is not implemented) \u2014 HOLD for the ml owner; no approved snapshot / released dataset receipt supplied (none exists in the program yet)",
-  "hostRole": "local-rehearsal",
+  "command": "python3 ml/scripts/train_qlora.py --config ml/configs/sft/aivo-ali-pedagogy-tutor-v0.1.json --snapshot <approved-snapshot> --snapshot-doc <snapshot.json> --dataset-receipt <released-receipt.json> --execute --release-authority  # bounded: maxSteps small, fixture dataset; then cancel (SIGINT) after the first checkpoint, restart, resume",
+  "cudaAvailable": true,
+  "detail": "no approved snapshot / released dataset receipt supplied (none exists in the program yet); no campaign receipt supplied (--smoke-receipt): run the bounded campaign, then re-run this step against its signed receipt",
+  "hostRole": "pod",
   "kind": "runpod-qualification-step",
   "mustProve": [
     "exact config/data/base/image/code pins",
@@ -20,8 +21,14 @@
     "Pod restart recovery"
   ],
   "receipt": null,
-  "signature": null,
-  "status": "BLOCKED_REAL_ENV",
-  "step": "smoke",
-  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured"
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 3,
+    "payloadSha256": "sha256:40db399a906aa153aadb08e5b66385ddf99ff1766032ee379e137b66b6467355",
+    "signature": "8ffe849616560ce290a5819a4b27439fe26e2fc9b117d9c9575c1a60553b8300",
+    "signedAt": "2026-09-18T20:45:18Z",
+    "signer": "infra.runpod.qualification.smoke"
+  },
+  "status": "HOLD",
+  "step": "smoke"
 }

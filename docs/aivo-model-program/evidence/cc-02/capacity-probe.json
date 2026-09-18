@@ -1,38 +1,40 @@
 {
-  "at": "2026-09-01T22:56:07Z",
+  "at": "2026-09-18T20:45:12Z",
   "checklistSection": "\u00a77",
-  "command": "python3 ml/scripts/capacity_probe.py --snapshot-config ml/tests/fixtures/probe-snapshot-config.json --quantization nf4 --mode sft --context-length 16384 --batch-size 1 --grad-accum 8 --adapter-params 40000000",
-  "detail": "no CUDA device available; the allocation test cannot run here; estimate only, not evidence",
-  "estimatedOnly": true,
-  "hostRole": "local-rehearsal",
+  "command": "python3 ml/scripts/capacity_probe.py --snapshot-config /workspace/model-cache/models/huggingface/Qwen/Qwen3.5-35B-A3B-FP8/9d1823d2dee688a6b25e77009dc727688c44936e --quantization nf4 --mode sft --context-length 16384 --batch-size 1 --grad-accum 8 --adapter-params 40000000",
+  "detail": "VERIFIED_FIT: real allocation held on the device",
+  "estimatedOnly": false,
+  "hostRole": "pod",
   "kind": "runpod-qualification-step",
-  "probeExitCode": 1,
+  "probeExitCode": 0,
   "probeReport": {
     "allocationTest": {
-      "outcome": "BLOCKED_REAL_ENV",
-      "reason": "no CUDA device available; the allocation test cannot run here"
+      "deviceName": "NVIDIA A100-SXM4-80GB",
+      "deviceVramBytes": 85093777408,
+      "heldBytes": 4969876480,
+      "outcome": "VERIFIED_FIT"
     },
     "componentsBytes": {
-      "activations": 587202560,
+      "activations": 293601280,
       "gradients": 80000000,
-      "kvCacheAtFullContext": 2684354560,
-      "logits": 1228800000,
+      "kvCacheAtFullContext": 1342177280,
+      "logits": 2034237440,
       "optimizerStates": 480000000,
-      "weights": 5474304000
+      "weights": 2082037760
     },
-    "estimatedPeakBytes": 7850306560,
+    "estimatedPeakBytes": 4969876480,
     "kind": "ESTIMATE",
     "note": "arithmetic estimate from the model config; only a real allocation test on a real GPU verifies it",
     "profiles": {
       "a100-pcie-80gb": {
         "displayName": "A100 PCIe 80GB",
-        "headroomBytes": 71177091686,
+        "headroomBytes": 74057521766,
         "usableBytes": 79027398246,
         "verdict": "FITS_ESTIMATED"
       },
       "rtx-6000-ada-48gb": {
         "displayName": "RTX 6000 Ada 48GB",
-        "headroomBytes": 39566132387,
+        "headroomBytes": 42446562467,
         "usableBytes": 47416438947,
         "verdict": "FITS_ESTIMATED"
       }
@@ -44,7 +46,7 @@
       "gradientAccumulation": 8,
       "gradientCheckpointing": true,
       "mode": "sft",
-      "parameterCount": 9953280000,
+      "parameterCount": 3785523200,
       "precision": "bf16",
       "quantization": "nf4",
       "sequenceLength": 2048,
@@ -52,10 +54,16 @@
     }
   },
   "requirement": "VERIFIED_FIT on the intended real configuration; an estimate is never evidence",
-  "signature": null,
-  "snapshotConfigIsFixture": true,
-  "status": "BLOCKED_REAL_ENV",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 3,
+    "payloadSha256": "sha256:85f692881cf8c25c8be870b67a92475b2d917160e4009aacd985a6ed87c5e82c",
+    "signature": "1686404c61cb5f6fe7c2f3c7b24ca7dbd784bae7f2d4b32e37b90c3ca88625e6",
+    "signedAt": "2026-09-18T20:45:12Z",
+    "signer": "infra.runpod.qualification.capacity"
+  },
+  "snapshotConfigIsFixture": false,
+  "status": "PASS",
   "step": "capacity",
-  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured",
-  "verifiedFit": false
+  "verifiedFit": true
 }
