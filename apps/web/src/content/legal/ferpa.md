@@ -1,6 +1,6 @@
 # AIVO FERPA Compliance Notice
 
-**Version:** 2.1 · **Last updated:** August 15, 2026
+**Version:** 2.2 · **Last updated:** September 18, 2026
 
 Aivo AI Learning Technologies Inc. ("**AIVO**," "**we**," "**us**") provides an AI‑powered adaptive learning platform to schools and districts. This Notice explains, in detail, how we protect student education records in accordance with the **Family Educational Rights and Privacy Act ("FERPA"), 20 U.S.C. § 1232g, and its regulations, 34 CFR Part 99**; the **Individuals with Disabilities Education Act ("IDEA")**, 34 CFR §§ 300.610–300.626, where IEP information is involved; the **Protection of Pupil Rights Amendment ("PPRA")** where applicable; and applicable **state student‑privacy laws**.
 
@@ -43,7 +43,7 @@ Depending on configuration, AIVO may process:
 | Learning records (education records) | Assessments, lessons attempted, responses, hints, AI‑tutor interactions, progress, mastery signals, Virtual Brain data |
 | Special‑education indicators | Where the school provides them, IEP‑related indicators and accommodations used to personalize learning |
 
-AIVO processes this information **only** to provide the Services to the school and its students. We do **not** sell student data, use it for behavioral advertising, build non‑educational profiles, or use personally identifiable student data to train third‑party AI foundation models.
+AIVO processes this information **only** to provide the Services to the school and its students. We do **not** sell student data, use it for behavioral advertising, build non‑educational profiles, use it — or content derived from it — to train shared AI models or systems (ours or any third party's), or use one student's records to personalize another learner's experience. De‑identifying student data does not lift these restrictions (Section 12).
 
 ---
 
@@ -62,9 +62,9 @@ AIVO uses student education records solely to:
 1. provide and personalize the learning experience for the student;
 2. make progress and results available to authorized teachers, administrators, and (where applicable) parents and invited collaborators;
 3. maintain security and integrity and prevent abuse; and
-4. provide support, and improve the Services using **aggregated or de‑identified** data consistent with FERPA and applicable state law.
+4. provide support, and maintain service reliability using **non‑identifying operational aggregates** that contain no student content, responses, or profiles, consistent with FERPA and applicable state law (Section 12).
 
-AIVO **does not re‑disclose** personally identifiable information from education records except as described in Section 6. Where AIVO re‑discloses on behalf of the school under FERPA, AIVO does so only on the school's instruction and consistent with the recordkeeping requirements of **34 CFR § 99.32**, and AIVO will provide the school the information it needs to maintain the required record of disclosures.
+Access within AIVO is checked against the particular records involved and the requester's current authority for them: a district or school role alone does not give unrestricted access to student records, and access ends when the school revokes it. AIVO **does not re‑disclose** personally identifiable information from education records except as described in Section 6. Where AIVO re‑discloses on behalf of the school under FERPA, AIVO does so only on the school's instruction and consistent with the recordkeeping requirements of **34 CFR § 99.32**, and AIVO will provide the school the information it needs to maintain the required record of disclosures.
 
 ---
 
@@ -131,7 +131,7 @@ On expiration or termination of a District Agreement, or upon the school's instr
 <a id="12"></a>
 ## 12. De‑Identified and Aggregated Data
 
-AIVO may create and use **de‑identified or aggregated** data — data that does not reasonably identify a student — to operate, secure, analyze, and improve the Services and for research consistent with **FERPA (34 CFR § 99.31(b))** and applicable state law. AIVO applies recognized de‑identification techniques, commits to maintain and use such data only in de‑identified form, and contractually prohibits re‑identification by recipients. AIVO does not attempt to re‑identify de‑identified data except to test its de‑identification.
+AIVO may create and use **de‑identified or aggregated** data — data that does not reasonably identify a student — only to operate, secure, and report on the Services, consistent with **FERPA (34 CFR § 99.31(b))** and applicable state law. De‑identification and aggregation are not an exemption from AIVO's confidentiality commitments: AIVO does not use student education records or content derived from them — de‑identified or otherwise — to train shared models or systems, to personalize another learner's experience, or to support unrelated research, and every aggregate measure AIVO uses excludes student content, responses, and profiles. AIVO applies recognized de‑identification techniques, commits to maintain and use such data only in de‑identified form, and contractually prohibits re‑identification by recipients. AIVO does not attempt to re‑identify de‑identified data except to test its de‑identification.
 
 ---
 

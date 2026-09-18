@@ -1,6 +1,6 @@
 # AIVO Terms of Service
 
-**Version:** 2.1 · **Last updated:** August 15, 2026 · **Effective date:** August 15, 2026
+**Version:** 2.2 · **Last updated:** September 18, 2026 · **Effective date:** September 18, 2026
 
 These Terms of Service (the "**Terms**") are a binding agreement between you and **Aivo AI Learning Technologies Inc.**, a Delaware corporation ("**AIVO**," "**we**," "**us**," or "**our**") governing your access to and use of the AIVO website at aivolearning.com, the learning application at app.aivolearning.com, our mobile and tablet applications, any AIVO hardware we make available, and the related features, content, and services we provide (collectively, the "**Services**").
 
@@ -30,6 +30,7 @@ By creating an account, clicking "I agree," or accessing or using the Services, 
 | **District Agreement** | A written agreement (and any DPA/order form) governing institutional use. |
 | **Documentation** | User guides and help materials we make available. |
 | **Learner / Child User** | An individual who uses the learning experience, including a child under 13. |
+| **Learner Information** | All personal information about a Learner and everything derived from it — identities and pseudonymous identifiers; answers, scores, and progress; profiles and inferences (including the Virtual Brain); IEP and care‑team records; media and transcripts; uploaded materials associated with a Learner; AI prompts and responses; embeddings and other derived representations; and export bundles — as defined in the [Privacy Policy](/privacy-policy). |
 | **Parent** | A parent or legal guardian who creates and manages a family Account. |
 | **School Personnel** | A teacher, administrator, therapist, or other authorized staff member of a school/district. |
 | **Subscription** | A paid plan billed on a recurring basis. |
@@ -185,7 +186,7 @@ As between you and AIVO, **you (or your school) retain ownership of your User Co
 
 ### 11.2 License to operate the Services
 
-You grant AIVO a worldwide, non‑exclusive, royalty‑free, sublicensable‑only‑to‑our‑sub‑processors license to host, store, reproduce, process, adapt, and display User Content **solely to provide, secure, maintain, and improve the Services for you** — including to generate and update the relevant Learner's Virtual Brain and to deliver AI‑tutor responses. This license **does not** permit AIVO to sell User Content or to use personally identifiable learner data to train third‑party foundation models. Our processing of personal information is governed by the **[Privacy Policy](/privacy-policy)**, **[COPPA Notice](/coppa-compliance)**, and **[FERPA Notice](/ferpa-compliance)**.
+You grant AIVO a worldwide, non‑exclusive, royalty‑free, sublicensable‑only‑to‑our‑sub‑processors license to host, store, reproduce, process, adapt, and display User Content **solely to provide, secure, maintain, and support the Services for you** — including to generate and update the relevant Learner's Virtual Brain and to deliver AI‑tutor responses. This license **does not** permit AIVO to sell User Content, or to use User Content or Learner Information — or content derived from either, whether or not names or identifiers have been removed — to train, fine‑tune, or evaluate shared models or systems (AIVO's or any third party's), to build another Learner's experience, or for unrelated research or advertising. Uploaded materials confer only the limited rights needed to provide the authorized service to your Learner, never a shared‑training license, and a consent flag collected under an earlier version of the Services does not reinstate any excluded use. Our processing of personal information is governed by the **[Privacy Policy](/privacy-policy)**, **[COPPA Notice](/coppa-compliance)**, and **[FERPA Notice](/ferpa-compliance)**.
 
 ### 11.3 Your responsibilities and warranties
 
@@ -193,7 +194,7 @@ You represent that you have the rights necessary to submit your User Content and
 
 ### 11.4 De‑identified and aggregated data
 
-AIVO may create and use **aggregated or de‑identified** data (that does not reasonably identify an individual) to operate, secure, analyze, and improve the Services and for research, consistent with the Privacy Policy and applicable student‑privacy law. We do not attempt to re‑identify de‑identified data except to test our de‑identification.
+AIVO may create and use **aggregated or de‑identified** data (that does not reasonably identify an individual) only to operate, secure, and report on the Services, consistent with the Privacy Policy and applicable student‑privacy law. De‑identification is not an exemption from Section 11.2: aggregated or de‑identified data is never a route into shared model training, another Learner's personalization, or external research, and the aggregate measures we use exclude Learner content, responses, and profiles. We do not attempt to re‑identify de‑identified data except to test our de‑identification.
 
 ### 11.5 Backups and retention
 
@@ -210,6 +211,7 @@ You understand and agree that:
 - **No guaranteed outcomes.** We do not guarantee any particular educational result, score, skill gain, focus metric, or developmental outcome. Statistics, case studies, or testimonials describe past or representative experiences, not promised results.
 - **Not medical, clinical, diagnostic, or therapeutic services.** AIVO is an **educational tool**, not a medical device, and does **not** provide medical, psychological, diagnostic, behavioral‑health, special‑education evaluation, or therapeutic services or advice. Features that support IEP goals or adapt to a learner's profile are aids for parents and educators, not a substitute for evaluation, diagnosis, or treatment by qualified professionals. Always consult appropriate professionals regarding a learner's health, development, or special‑education needs, and do not disregard professional advice because of the Services.
 - **Human oversight.** AI‑Enabled Features support — they do not replace — the judgment of parents, teachers, and therapists, who retain control over a learner's program.
+- **How adaptation works.** The Aivo Adaptive Learning Engine adapts instruction using the individual Learner's current learning profile. Authorized syllabus and weekly lesson‑plan materials align topics with the Learner's classwork — through an optional supported LMS connection or a direct authorized upload, including for homeschooled, out‑of‑school, and non‑LMS learners. Teachers and parents do not need to approve each individual activity the engine serves; oversight is at the program level, alongside the statutory IEP, consent, and profile‑correction responsibilities described in our policies.
 
 ### 12.1 Beta Features
 
@@ -320,7 +322,7 @@ You may stop using the Services and delete your Account at any time through Acco
 
 ### 20.2 By AIVO
 
-We may suspend or terminate access, with or without notice, if (a) you breach these Terms, (b) your use poses a risk to other users or to AIVO, (c) required by law or to address fraud/security, or (d) we discontinue the Services. Where feasible and consistent with child‑safety obligations, we will give notice and an opportunity to cure. For paid plans we terminate **without cause**, we will provide a **pro‑rata refund of prepaid, unused fees**.
+We may suspend or terminate access, with or without notice, if (a) you breach these Terms, (b) your use poses a risk to other users or to AIVO, (c) required by law or to address fraud/security, or (d) we discontinue the Services. Where feasible and consistent with child‑safety obligations, we will give notice and an opportunity to cure. If we terminate a paid plan **without cause**, we will provide a **pro‑rata refund of prepaid, unused fees**.
 
 ### 20.3 Effect of termination
 
@@ -375,7 +377,7 @@ Minneapolis, MN 55413, USA
 <a id="annex-a"></a>
 ## Annex A — Billing, Proration, and Refund Scenarios
 
-*Illustrative; the plan terms and any order form/District Agreement control. Bracketed values to confirm.*
+*The plan terms shown at your purchase and any order form/District Agreement control.*
 
 | Scenario | What happens |
 |---|---|
@@ -383,7 +385,7 @@ Minneapolis, MN 55413, USA
 | **Upgrade mid‑cycle** | New plan takes effect immediately; you are charged a **prorated** amount for the remainder of the current period; full new rate applies at next renewal. |
 | **Downgrade mid‑cycle** | Lower tier takes effect at the **next renewal**; no partial‑period credit for the current cycle. |
 | **Cancel mid‑cycle** | Access continues until the end of the paid period; no partial‑period refund except where required by law. |
-| **Payment fails** | We retry per a defined schedule (e.g., on days [1, 3, 5, 7]), notify you, and may suspend or downgrade access until payment succeeds. |
+| **Payment fails** | We retry the charge over a bounded recovery window, notify you at the address on the Account, and may suspend or downgrade access until payment succeeds. Nothing is silently escalated: you can always see and fix the payment state in billing settings. |
 | **Card expired** | We may use account‑updater services to obtain new card details where available; otherwise we notify you to update payment. |
 | **Annual plan, early cancellation** | Access continues to the end of the prepaid annual term; no partial refund except where required or stated. |
 | **Termination by AIVO without cause** | Pro‑rata refund of prepaid, unused fees. |

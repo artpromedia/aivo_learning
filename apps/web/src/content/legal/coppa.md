@@ -1,6 +1,6 @@
 # AIVO COPPA Compliance Notice (Children's Privacy)
 
-**Version:** 2.1 · **Last updated:** August 15, 2026
+**Version:** 2.2 · **Last updated:** September 18, 2026
 
 Aivo AI Learning Technologies Inc. ("**AIVO**," "**we**," "**us**") operates an AI‑powered adaptive learning platform used by children, including children under 13. This Notice explains, in detail, how we comply with the **Children's Online Privacy Protection Act of 1998 and the FTC's COPPA Rule, 16 CFR Part 312, including the amendments adopted in 2025**, and how parents and schools exercise their rights.
 
@@ -30,7 +30,8 @@ Any third party that collects personal information directly from children throug
 - We obtain **verifiable parental consent** (or valid **school authorization**) **before** collecting personal information from a child under 13.
 - We **never sell or rent** children's personal information.
 - We **never show third‑party advertising** to children and never allow third‑party behavioral‑tracking technologies on child‑directed surfaces.
-- We **never use children's personal information to train third‑party AI foundation models.**
+- We **never use children's personal information — or content derived from it — to train shared AI models or systems, ours or any third party's, or to build another learner's experience.** Removing names or de‑identifying the information does not lift this rule.
+- **Consent never requires payment.** The Free plan's consent path uses no payment method, and we do not condition consent on a purchase.
 - We obtain **separate verifiable parental consent** before disclosing a child's personal information to third parties for purposes that are not integral to the Services (where such disclosure occurs), consistent with the amended Rule.
 - We give parents and schools the ability to **review, correct, delete, and stop further collection** of a child's information at any time.
 - We maintain a **written data‑retention policy** and a **written information‑security program** for children's data, and we delete children's data when it is no longer needed for the purpose collected.
@@ -66,7 +67,7 @@ We use children's personal information only to:
 3. maintain the security and integrity of the Services and detect/prevent abuse; and
 4. comply with our legal obligations.
 
-We do **not** use children's personal information for behavioral advertising, to build non‑educational profiles, or to train third‑party foundation models.
+We do **not** use children's personal information for behavioral advertising, to build non‑educational profiles, to train shared AI models or systems (ours or any third party's), or to personalize another learner's experience.
 
 ---
 
@@ -80,15 +81,15 @@ For family accounts, before collecting personal information from a child under 1
 <a id="6"></a>
 ## 6. Verifiable Parental Consent (Family Accounts)
 
-Before collecting personal information from a child under 13 through a **family account**, we obtain **verifiable parental consent** using a method reasonably designed to ensure that the person providing consent is the child's parent. Depending on the context, we use one or more FTC‑recognized methods, which may include:
+Before collecting personal information from a child under 13 through a **family account**, we obtain **verifiable parental consent** using a method reasonably designed to ensure that the person providing consent is the child's parent. Consent is obtained **before** any collection from the child, and providing consent **never requires a payment method** — the Free plan's consent path is free.
 
-- a consent form signed by the parent and returned electronically;
-- requiring a transaction (such as a payment‑card transaction with confirmation) that provides notice of the charge;
-- a toll‑free telephone or video‑conference confirmation with trained personnel;
-- a knowledge‑based authentication challenge; or
-- another method the FTC recognizes as reasonably designed to verify parental identity.
+**Methods we support today:**
 
-We will update our accepted methods as technology and FTC guidance evolve. We collect a parent's contact information solely to provide notice and obtain consent and, if consent is not obtained within a reasonable time, we delete it.
+- **In‑app parental attestation.** The parent who created and controls the family account (a child cannot create an account) reviews the direct notice and affirmatively attests, while signed in, to the specific permissions requested. We record the method, the date and time, the policy versions shown, the scope granted, and an evidence reference for the surface where consent was given.
+- **Payment‑card transaction with notice** (paid plans only). When a parent chooses to start a paid plan, the payment‑card transaction — together with the direct notice and a confirmation of the charge — provides additional verification. A purchase is never required to consent.
+- **School authorization** for school accounts (Section 7).
+
+Annex A describes the mechanics of each supported method. We adopt additional FTC‑recognized methods as we implement them and update this Notice **before** any new method is used. We collect a parent's contact information solely to provide notice and obtain consent and, if consent is not obtained within a reasonable time, we delete it.
 
 ---
 
@@ -155,7 +156,7 @@ Consistent with the amended COPPA Rule, where we would disclose a child's person
 <a id="12"></a>
 ## 12. Data Retention and Deletion
 
-We retain children's personal information only as long as **reasonably necessary** to provide the Services and fulfill the purpose for which it was collected, after which we delete or de‑identify it, consistent with our **written retention policy**. We delete a child's personal information promptly upon a verified parental deletion request, upon a school's instruction, or when an account is closed, subject to any legal‑hold requirements. We do **not** retain children's information indefinitely, and we do not retain it for secondary purposes.
+We retain children's personal information only as long as **reasonably necessary** to provide the Services and fulfill the purpose for which it was collected, after which we delete or de‑identify it, consistent with our **written retention policy**. For family accounts: a child's personal information is collected for the educational purpose described in Section 4, kept only while the account remains active and the information continues to serve that purpose, and deleted within **30 days** of a verified parental deletion request or account closure — residual copies in encrypted backups are purged within **90 days** — subject to any legal‑hold requirements and the narrow retained categories described on the **[Delete Your Account](/delete-account)** page. We delete a child's personal information promptly upon a school's instruction for school accounts. We do **not** retain children's information indefinitely, and we do not retain it for secondary purposes.
 
 ---
 
@@ -176,7 +177,7 @@ Where a child uses assistive input — **AAC devices, switch access, or eye‑ga
 <a id="15"></a>
 ## 15. No Targeted Advertising; No Model Training on Children's Data
 
-We do not deliver targeted or behavioral advertising to children, do not allow third‑party advertising or tracking technologies on child‑directed surfaces, do not build non‑educational profiles of children, and do not use children's personal information to train third‑party AI foundation models. Our AI model providers are contractually barred from training or improving their public models on our learners' data.
+We do not deliver targeted or behavioral advertising to children, do not allow third‑party advertising or tracking technologies on child‑directed surfaces, do not build non‑educational profiles of children, and do not use children's personal information — or content derived from it — to train shared AI models or systems, ours or any third party's, or to personalize another learner's experience. Removing names does not lift this rule. Our AI model providers are contractually barred from training or improving their public models on our learners' data.
 
 ---
 
@@ -202,18 +203,14 @@ To learn more about COPPA and children's privacy, see the FTC's resources for pa
 <a id="annex-a"></a>
 ## Annex A — Verifiable Parental Consent Methods (Mechanics)
 
-For **family accounts**, we select a method reasonably designed to ensure the person consenting is the child's parent, calibrated to how we use the child's information. Methods we may use include:
+For **family accounts**, we use the following methods today. We do not describe a method here until it is actually available in the product.
 
-| Method | How it works | Typically used when |
+| Method | How it works | Notes |
 |---|---|---|
-| **Signed consent form** ("print‑and‑send" or e‑signature) | Parent reviews the direct notice and signs electronically or returns a signed form | General collection for the learning experience |
-| **Monetary transaction with notice** | A payment‑card transaction (e.g., starting a paid plan) that sends the parent a confirmation of the charge | When the account involves a verifiable payment method |
-| **Government‑ID check (delete after match)** | Parent submits a government‑issued ID checked against a database; the ID copy is **promptly deleted** after verification | Higher‑assurance verification |
-| **Knowledge‑based authentication** | Parent answers dynamic, multiple‑choice questions that are difficult for someone other than the parent to answer | Where supported and reliable |
-| **Video conference / trained personnel** | A live or recorded confirmation reviewed by trained staff | Alternative high‑assurance path |
-| **Toll‑free verification** | Parent confirms via a monitored toll‑free number | Alternative path |
+| **In‑app parental attestation** | The parent who created and controls the family account signs in, reviews the direct notice, and affirmatively attests to the specific permissions requested. We record the method, date/time, the policy versions shown, the scope granted, and an evidence reference for the consent surface. | Used for the learning experience, including the no‑cost Free path. No payment method is required. |
+| **Monetary transaction with notice** | A payment‑card transaction (for example, starting a paid plan) that provides the direct notice and sends the parent a confirmation of the charge. | Adds verification when a family chooses a paid plan; never a requirement for consent. |
 
-We update accepted methods as the FTC recognizes new ones (for example, evolving knowledge‑based or facial‑match approaches). We collect a parent's contact information solely to give notice and obtain consent and **delete it** if consent is not completed within a reasonable time.
+Higher‑assurance methods recognized by the FTC — a signed consent form returned electronically, government‑ID verification with prompt deletion after matching, knowledge‑based authentication, video‑conference confirmation with trained personnel, and toll‑free verification — are adopted as we implement them, and this table is updated **before** any of them is used. We collect a parent's contact information solely to give notice and obtain consent and **delete it** if consent is not completed within a reasonable time.
 
 <a id="annex-b"></a>
 ## Annex B — Consent, Authorization, and Deletion Records
@@ -238,7 +235,7 @@ Records are retained only as long as needed to evidence compliance and are prote
 |---|---|---|
 | Sign‑in | Username/first name; hashed credentials | Persistent advertising identifiers |
 | Adaptive lessons | Responses, hints, progress | Precise geolocation |
-| AI tutor | Prompt/response content for the session | Data used for third‑party model training |
+| AI tutor | Prompt/response content for the session | Data used to train shared models — ours or any third party's |
 | Virtual Brain | Learning‑interaction signals for that learner | Cross‑service behavioral profiles |
 | Assistive input (eye‑gaze/switch/AAC) | Operational input to run the interface | Biometric identifier/template (unless separately noticed + consented) |
 | App diagnostics | App version, device identifier, error logs (internal operations) | Marketing/behavioral tracking |

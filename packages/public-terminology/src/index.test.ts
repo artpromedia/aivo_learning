@@ -43,9 +43,12 @@ describe("public terminology canon", () => {
     expect(CORE_MESSAGE).toContain(CANONICAL_TERMS.engine);
   });
 
-  it("Brain Clone and digital twin are deprecated public terms", () => {
+  it("Brain Clone, digital twin, and the old engine name are deprecated public terms", () => {
     expect(DEPRECATED_PUBLIC_TERMS).toContain("Brain Clone");
     expect(DEPRECATED_PUBLIC_TERMS).toContain("digital twin");
+    // Renamed by owner direction (legal-alignment review, 2026-09-18).
+    expect(DEPRECATED_PUBLIC_TERMS).toContain("AIVO Adaptive Intelligence Engine");
+    expect(CANONICAL_TERMS.engine).toBe("Aivo Adaptive Learning Engine");
   });
 
   it("AIVO EduCore is readiness-gated, never a default public term", () => {

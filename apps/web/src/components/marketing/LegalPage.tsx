@@ -2,9 +2,10 @@ import * as React from "react";
 import fs from "node:fs/promises";
 import path from "node:path";
 import Link from "next/link";
-import { ArrowLeft, FileText, ShieldAlert } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { PageHero } from "./PageHero";
+import { LEGAL_PATHS } from "./legal-metadata";
 import { parseLegalMarkdown } from "@/lib/legal-markdown";
 import { findLegalContentViolations } from "@/lib/legal-publication-guard";
 import {
@@ -37,31 +38,158 @@ const RELATED: { key: LegalKey; href: string; label: string }[] = [
   { key: "trust", href: "/trust", label: "Trust Center" },
 ];
 
-/** Honest notice rendered when a document is withheld instead of served as draft text. */
-function WithheldDocument({ pageKey, reason }: { pageKey: LegalKey; reason: string }) {
+/** The privacy page's up-front question cards: translated copy + the binding section each links to. */
+const PRIVACY_QUESTIONS: { t: string; b: string; ref: string; href: string }[] = [
+  { t: "q1t", b: "q1b", ref: "§5–7", href: "#5" },
+  { t: "q2t", b: "q2b", ref: "§11", href: "#11" },
+  { t: "q3t", b: "q3b", ref: "§12", href: "#12" },
+  { t: "q4t", b: "q4b", ref: "§15–16", href: "#15" },
+  { t: "q5t", b: "q5b", ref: "§3", href: "#3" },
+  { t: "q6t", b: "q6b", ref: "§26", href: "#26" },
+];
+
+/**
+ * Neutral unavailable state (D3 screen 6): a rendering failure shows a plain
+ * "not available right now" with contact + retry routes — never draft text,
+ * never "withheld for review" language. The publication guard itself stays.
+ */
+async function UnavailableDocument({ pageKey, reason }: { pageKey: LegalKey; reason: string }) {
+  const t = await getTranslations("legalX.unavailable");
   return (
     <>
-      <PageHero eyebrow={EYEBROW[pageKey]} title="This document is being revised" sub="" align="left" />
+      <PageHero eyebrow={EYEBROW[pageKey]} title={t("title")} sub="" align="left" />
       <div className="mx-auto max-w-[800px] px-6 pb-20 pt-2">
-        <div className="flex items-start gap-3 rounded-[16px] border border-[#EAE4F7] bg-[#FBFAFE] p-6 text-[15px] leading-relaxed text-[#3A3553]">
-          <ShieldAlert className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-          <div>
-            <p className="mb-2">
-              We only publish documents on this page when every statement in them is accurate and
-              verifiable. This document is being revised to meet that bar, so we have taken it down
-              rather than show you something we cannot stand behind.
+        <div className="rounded-[20px] border border-[#EAE4F7] bg-white p-8 text-center">
+          <span className="inline-grid size-12 place-items-center rounded-pill bg-[#F1F5F9] text-[20px]" aria-hidden>
+            📄
+          </span>
+          <p className="mx-auto mt-3 max-w-[46ch] text-[15px] leading-relaxed text-[#5B5470]">
+            {t("body", { email: "compliance@aivolearning.com" })}
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <a
+              href={LEGAL_PATHS[pageKey]}
+              className="rounded-pill border-[1.5px] border-primary px-5 py-2.5 text-[13.5px] font-extrabold text-primary hover:bg-primary/5"
+            >
+              {t("tryAgain")}
+            </a>
+            <a
+              href="mailto:compliance@aivolearning.com"
+              className="rounded-pill border-[1.5px] border-[#E2D9CC] px-5 py-2.5 text-[13.5px] font-extrabold text-[#6B6459] hover:border-primary/40 hover:text-primary"
+            >
+              {t("emailUs")}
+            </a>
+          </div>
+          {process.env.NODE_ENV !== "production" ? (
+            <p className="mt-4 text-[13px] text-[#6B6383]" data-legal-withheld-reason={reason}>
+              Unavailable ({reason}). This diagnostic line renders in development builds only.
             </p>
-            <p>
-              For questions in the meantime, contact{" "}
-              <a href="mailto:legal@aivolearning.com" className="font-semibold text-primary hover:underline">legal@aivolearning.com</a>{" "}
-              or{" "}
-              <a href="mailto:privacy@aivolearning.com" className="font-semibold text-primary hover:underline">privacy@aivolearning.com</a>.
-            </p>
-            {process.env.NODE_ENV !== "production" ? (
-              <p className="mt-3 text-[13px] text-[#6B6383]" data-legal-withheld-reason={reason}>
-                Withheld ({reason}). This diagnostic line renders in development builds only.
-              </p>
-            ) : null}
+          ) : null}
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** Version / effective chips (+ change-summary anchor when this version has one). */
+async function MetaChips({ pageKey, onDark }: { pageKey: LegalKey; onDark: boolean }) {
+  const t = await getTranslations("legalX.meta");
+  const record = LEGAL_PUBLICATION[pageKey];
+  const chip = onDark
+    ? "rounded-pill border border-white/25 bg-white/10 px-3.5 py-1.5 text-[12.5px] font-extrabold text-white/85"
+    : "rounded-pill border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-1.5 text-[12.5px] font-extrabold text-[#475569]";
+  return (
+    <div className="flex flex-wrap gap-2">
+      <span className={chip}>{t("version", { version: record.version })}</span>
+      <span className={chip}>{t("effective", { date: record.lastUpdated })}</span>
+      {record.changeSummary.length > 0 ? (
+        <a
+          href="#changes"
+          className={
+            onDark
+              ? "rounded-pill border border-[#A78BFA]/50 bg-primary/25 px-3.5 py-1.5 text-[12.5px] font-extrabold text-[#DDD6FE] hover:bg-primary/35"
+              : "rounded-pill border border-primary/40 bg-[#F3EEFE] px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-[#EBE3FC]"
+          }
+        >
+          {t("whatChanged")}
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+/** What-changed box, rendered from publication metadata (real dates, factual notes). */
+async function ChangeSummary({ pageKey }: { pageKey: LegalKey }) {
+  const t = await getTranslations("legalX.meta");
+  const record = LEGAL_PUBLICATION[pageKey];
+  if (record.changeSummary.length === 0) return null;
+  return (
+    <div id="changes" className="mb-8 rounded-[16px] border border-[#F1F5F9] bg-[#F8FAFC] p-5">
+      <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-[#64748B]">
+        {t("changesTitle", { version: record.version, date: record.lastUpdated })}
+      </p>
+      <ul className="mt-2 list-disc space-y-1 ps-5 text-[13.5px] leading-relaxed text-[#475569]">
+        {record.changeSummary.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      <a
+        href="mailto:legal@aivolearning.com?subject=Prior%20policy%20versions"
+        className="mt-2 inline-block text-[13px] font-extrabold text-primary hover:underline"
+      >
+        {t("allVersions")}
+      </a>
+    </div>
+  );
+}
+
+/**
+ * The privacy page leads with the learner-confidentiality commitment (D3
+ * screen 1): dark hero with the binding headline, then a plain-language
+ * summary card and question cards that LINK INTO the binding sections and
+ * never replace them.
+ */
+async function PrivacyLead() {
+  const t = await getTranslations("legalX.privacy");
+  return (
+    <>
+      <div className="relative overflow-hidden bg-[#0F172A]">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-36 end-[-60px] size-[420px] rounded-full bg-[rgba(124,58,237,0.35)] blur-[70px]"
+        />
+        <div className="relative mx-auto max-w-[1080px] px-6 pb-12 pt-14">
+          <p className="text-[12.5px] font-extrabold uppercase tracking-[0.12em] text-[#A78BFA]">{t("eyebrow")}</p>
+          <h1 className="mt-3 max-w-[22ch] font-heading text-[clamp(28px,3.6vw,44px)] font-bold leading-[1.1] text-white">
+            {t("headline")}
+          </h1>
+          <p className="mt-3.5 max-w-[66ch] text-[16.5px] leading-[1.65] text-white/75">{t("lead")}</p>
+          <div className="mt-4">
+            <MetaChips pageKey="privacy" onDark />
+          </div>
+        </div>
+      </div>
+      <div className="mx-auto max-w-[1080px] px-6 pt-10">
+        <div className="rounded-[20px] border border-[#EDE9FE] bg-[#FAF8FE] p-6">
+          <p className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-[#6D28D9]">{t("accessTitle")}</p>
+          <p className="mt-2.5 max-w-[90ch] text-[15px] leading-[1.65] text-[#334155]">{t("accessBody")}</p>
+          <p className="mt-2.5 text-[13px] font-bold text-[#6B6383]">{t("accessNote")}</p>
+        </div>
+        <div className="mt-8">
+          <p className="mb-3.5 font-heading text-[20px] font-semibold text-[#0F172A]">{t("questionsTitle")}</p>
+          <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))]">
+            {PRIVACY_QUESTIONS.map((q) => (
+              <a
+                key={q.t}
+                href={q.href}
+                className="block rounded-[16px] border border-[#F1F5F9] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition hover:border-primary/30"
+              >
+                <p className="text-[14px] font-extrabold text-[#0F172A]">{t(q.t)}</p>
+                <p className="mt-1 text-[13px] leading-[1.55] text-[#64748B]">
+                  {t(q.b, { email: "compliance@aivolearning.com" })} <span className="font-extrabold text-primary">→ {q.ref}</span>
+                </p>
+              </a>
+            ))}
           </div>
         </div>
       </div>
@@ -72,10 +200,11 @@ function WithheldDocument({ pageKey, reason }: { pageKey: LegalKey; reason: stri
 /** Shared renderer for the public legal / compliance pages, driven by src/content/legal/<key>.md. */
 export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
   const tm = await getTranslations("marketing");
+  const tMeta = await getTranslations("legalX.meta");
 
   const publication = LEGAL_PUBLICATION[pageKey];
   if (publication.status !== "published") {
-    return <WithheldDocument pageKey={pageKey} reason="publication status is draft" />;
+    return <UnavailableDocument pageKey={pageKey} reason="publication status is draft" />;
   }
 
   const md = await fs.readFile(path.join(process.cwd(), "src/content/legal", `${pageKey}.md`), "utf8");
@@ -86,21 +215,39 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
   const violations = findLegalContentViolations(md);
   if (violations.length > 0) {
     console.error(`[legal] withheld ${pageKey}.md: ${violations.join("; ")}`);
-    return <WithheldDocument pageKey={pageKey} reason={violations.join("; ")} />;
+    return <UnavailableDocument pageKey={pageKey} reason={violations.join("; ")} />;
   }
 
   const { title, meta, toc, body } = parseLegalMarkdown(md);
+  const isPrivacy = pageKey === "privacy";
 
   return (
     <>
-      <PageHero eyebrow={EYEBROW[pageKey]} title={title} sub={meta} align="left" />
+      {/* Print header: title, version, effective date, canonical URL on paper. */}
+      <div className="hidden border-b-2 border-[#0F172A] pb-2 print:flex print:items-baseline print:justify-between print:gap-3">
+        <span className="font-heading text-[16px] font-semibold text-[#0F172A]">{title}</span>
+        <span className="text-[11px] font-bold text-[#475569]">
+          v{publication.version} · {publication.lastUpdated} · aivolearning.com{LEGAL_PATHS[pageKey]}
+        </span>
+      </div>
 
-      <div className="mx-auto grid max-w-[1180px] gap-10 px-6 pb-20 pt-2 lg:grid-cols-[232px_minmax(0,1fr)]">
-        {/* Sticky section nav (desktop) */}
+      {isPrivacy ? (
+        <PrivacyLead />
+      ) : (
+        <>
+          <PageHero eyebrow={EYEBROW[pageKey]} title={title} sub={meta} align="left" />
+          <div className="mx-auto max-w-[1180px] px-6">
+            <MetaChips pageKey={pageKey} onDark={false} />
+          </div>
+        </>
+      )}
+
+      <div className="mx-auto grid max-w-[1180px] gap-10 px-6 pb-20 pt-8 lg:grid-cols-[232px_minmax(0,1fr)]">
+        {/* Sticky section nav (desktop); logical properties keep it RTL-safe. */}
         <aside className="hidden lg:block">
           <div className="sticky top-24">
-            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#6B6383]">{tm("common.onThisPage")}</p>
-            <nav className="flex max-h-[72vh] flex-col gap-1 overflow-y-auto border-l border-[#ECE7F6] pl-3 text-[13px]">
+            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#6B6383]">{tMeta("onThisPage")}</p>
+            <nav className="flex max-h-[72vh] flex-col gap-1 overflow-y-auto border-s border-[#ECE7F6] ps-3 text-[13px]">
               {toc.map((s) => (
                 <a key={s.id} href={`#${s.id}`} className="rounded py-1 leading-snug text-[#6B6383] transition hover:text-primary">{s.label}</a>
               ))}
@@ -111,16 +258,18 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
         {/* Document body */}
         <div className="min-w-0 max-w-[800px]">
           <Link href="/" className="mb-6 inline-flex items-center gap-1.5 text-sm font-extrabold text-primary hover:underline">
-            <ArrowLeft className="size-4" aria-hidden /> {tm("back")}
+            <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden /> {tm("back")}
           </Link>
 
           {/* Mobile inline TOC */}
           <details className="mb-6 rounded-[14px] border border-[#EAE4F7] bg-[#FBFAFE] p-4 lg:hidden">
-            <summary className="cursor-pointer text-sm font-extrabold text-[#1C1733]">{tm("common.onThisPage")}</summary>
+            <summary className="cursor-pointer text-sm font-extrabold text-[#1C1733]">{tMeta("onThisPage")}</summary>
             <nav className="mt-3 flex flex-col gap-1.5 text-[13.5px]">
               {toc.map((s) => <a key={s.id} href={`#${s.id}`} className="text-[#6B6383] hover:text-primary">{s.label}</a>)}
             </nav>
           </details>
+
+          <ChangeSummary pageKey={pageKey} />
 
           {/* Machine-readable governed-claim ids (dev/test builds only). */}
           <article

@@ -22,7 +22,7 @@ const TITLES: Record<LegalKey, string> = {
   "delete-account": "Delete Your Account",
 };
 
-const PATHS: Record<LegalKey, string> = {
+export const LEGAL_PATHS: Record<LegalKey, string> = {
   privacy: "/privacy",
   terms: "/terms",
   cookie: "/cookie",
@@ -37,7 +37,7 @@ const PATHS: Record<LegalKey, string> = {
 export async function legalPageMetadata(pageKey: LegalKey): Promise<Metadata> {
   const title = TITLES[pageKey];
   const description = LEGAL_PUBLICATION[pageKey].summary;
-  const path = PATHS[pageKey];
+  const path = LEGAL_PATHS[pageKey];
   return {
     title: `${title} · AIVO Learning`,
     description,
