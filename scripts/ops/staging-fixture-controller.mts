@@ -364,6 +364,21 @@ export function buildFixturesApi(
         submissionsCleared: j.submissionsCleared === true || typeof j.submissionsCleared === "number",
       };
     },
+    async therapySession(input) {
+      const j = await testRoute<{ sessionId?: string; learnerId?: string; discipline?: string; reused?: boolean }>(
+        "family-svc",
+        "therapy-session",
+        input,
+        [200],
+      );
+      if (!j.sessionId) throw new Error("family-svc /api/__test__/therapy-session answered without a sessionId");
+      return {
+        sessionId: j.sessionId,
+        learnerId: j.learnerId ?? input.learnerId,
+        discipline: j.discipline ?? input.discipline ?? "SLP",
+        reused: j.reused === true,
+      };
+    },
     async homeworkAssignment(input) {
       const j = await testRoute<{ assignmentId?: string; status?: string; problemCount?: number }>(
         "tutor-svc",

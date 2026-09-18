@@ -39,6 +39,35 @@
 # Preconditions: the app is RUNNING (launched by the caller).
 appId: com.aivo.mobile
 ---
+# iOS only: a custom-scheme openLink in an EARLIER flow — the shard's
+# driver-warmup scheme warm-up, or any legacy-door / deeplink flow — can leave
+# SpringBoard's `Open in "AIVO Learning"?` confirmation (Cancel / Open) on
+# screen. That modal outlives launchApp/clearState and floats above the freshly
+# launched app, occluding BOTH auth-signed-out-root and auth-signed-in-shell —
+# every branch below then sees nothing and the hard assert fails on a launch
+# that is actually fine. Nightly 35304423184's iOS shard 1: all five clerk-*
+# flows died here on the dialog driver-warmup left behind (their launch
+# hierarchies contain only "Open in AIVO Learning?" / Cancel / Open). Cancel,
+# never Open: dismissing must NOT route aivo://signin into the app (in dual
+# mode Open swaps the Clerk start for the legacy door and breaks
+# clerk-start-methods). adult-sign-in.yaml already carries this guard; the
+# clerk flows reach the app only through this normalizer, which did not. Poll-
+# and-tap for SpringBoard's unbounded presentation latency (the same reason
+# legacy-door polls). No-op when no dialog is present and on Android.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - repeat:
+          times: 4
+          commands:
+            - runFlow:
+                when:
+                  visible: "Open in .*AIVO.*"
+                commands:
+                  - tapOn: "Cancel"
+            - waitForAnimationToEnd:
+                timeout: 3000
 # Let the JS tree mount whichever root restored (a VIEW intent landing before
 # the tree exists is dropped by the platform — same reasoning as legacy-door).
 - extendedWaitUntil:

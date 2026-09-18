@@ -60,19 +60,42 @@ tags:
     visible: "Therapy and support notes for your caseload. Only assigned learners are shown."
     timeout: 20000
 
+# Select the CANONICAL learner by its contract testID. The staging caseload
+# accretes duplicate-named clients (nightly #525: many "E2E Alpha" chips),
+# and the composer auto-selects the FIRST — which may be a duplicate with no
+# session, so the note composer never renders ("A note belongs to a
+# session."). The canonical learner.alpha is the one converge seeds a therapy
+# session for. A no-op on a single-client caseload (the row is hidden there).
+- runFlow:
+    when:
+      visible:
+        id: "therapist-client-${MAESTRO_LEARNER_ID}"
+    commands:
+      - tapOn:
+          id: "therapist-client-${MAESTRO_LEARNER_ID}"
+
 # The note field by its contract testID — iOS folds the input's label and
 # placeholder into one accessibility string ("New session note for … Session
 # observations, …"), so the placeholder copy alone is not a target there
-# (nightly 34434510318, ios shard 2).
+# (nightly 34434510318, ios shard 2). The converge seeds a TODAY therapy
+# session for this learner, so the composer (not the "no sessions" empty
+# state) is what renders.
 - tapOn:
     id: "therapist-note-input"
 - inputText: "Maestro journey check — articulation practice, /s/ blends in structured play."
 - hideKeyboard
-- tapOn: "Save note"
+# File the note by its contract testID. The button label is localized and
+# flips to "File amendment" once a note exists (the old `tapOn: "Save note"`
+# neither rendered label — "File note" / "File amendment").
+- tapOn:
+    id: "therapist-file-note"
 # Server-confirmed only: the banner is rendered from the create call's success
-# envelope, so asserting it asserts the real persisted write.
+# envelope, so asserting it asserts the real persisted write. Filing a note
+# against a session that owed one clears the obligation ("Note filed — this
+# session no longer needs one."); a session that didn't shows "Note saved."
+# — accept either server-confirmed success banner.
 - extendedWaitUntil:
-    visible: "Note saved."
+    visible: "Note (saved|filed).*"
     timeout: 30000
 
 # ── More menu: Goals ─────────────────────────────────────────────────────────

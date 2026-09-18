@@ -953,6 +953,8 @@ export interface ControllerApi {
     seedAccount(input: { email: string; password: string; role: "CAREGIVER" | "THERAPIST"; name?: string }): Promise<{ userId: string; created: boolean }>;
     /** family-svc POST /api/__test__/quiz-fixture → published+linked quiz for the learner, submissions cleared. */
     quizFixture(input: { teacherEmail: string; learnerId: string; title?: string }): Promise<{ quizId: string; linked: boolean; published: boolean; questionCount: number; submissionsCleared: boolean }>;
+    /** family-svc POST /api/__test__/therapy-session → one TODAY therapy_sessions row for (learner, accepted therapist link) so the note-write path has a session. */
+    therapySession(input: { therapistEmail: string; learnerId: string; discipline?: string }): Promise<{ sessionId: string; learnerId: string; discipline: string; reused: boolean }>;
     /** tutor-svc POST /api/__test__/homework-assignment → 201 READY assignment with adapted problems. */
     homeworkAssignment(input: { learnerId: string; subject?: string; problems?: string[]; replaceExisting?: boolean }): Promise<{ assignmentId: string; status: "READY"; problemCount: number }>;
     /** learning-svc POST /api/__test__/lesson-session → 201 CONTENT_READY (not-started) session for the learner. */
@@ -2949,12 +2951,52 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         }
         if (listed) {
           observedRoles[which.alias] = which.role;
+          // A session note belongs to a therapy_sessions row: TherapistNotes
+          // renders the composer only when the selected learner has a session
+          // (otherwise the honest "A note belongs to a session" empty state —
+          // where therapist-journey died on every nightly, caseload present
+          // but no session). Converge ONE recent session for learner.alpha so
+          // the note-write path the journey proves has a session to write
+          // against. Non-blocking on a reader verb; on a converge it must
+          // succeed (the flow needs it), so a failure fails the alias.
+          let sessionConverged: boolean | undefined;
+          if (mutating) {
+            if (!api.fixtures?.therapySession) {
+              put(
+                which.alias,
+                action,
+                failedV(
+                  "therapy-session fixture op not wired (expected family-svc POST /api/__test__/therapy-session) — update the live CLI",
+                ),
+                res.userId ? { userId: res.userId } : {},
+                { role: which.role, caseloadHasAlpha: true },
+              );
+              continue;
+            }
+            try {
+              const sess = await api.fixtures.therapySession({ therapistEmail: email, learnerId: alphaId });
+              sessionConverged = true;
+              log(`[therapist.primary] therapy session converged (${sess.reused ? "reused" : "created"}) → ${sess.sessionId}`);
+            } catch (err) {
+              put(
+                which.alias,
+                action,
+                failedV(darkOr(err, "therapy-session convergence failed — the note-write path has no session to write against")),
+                res.userId ? { userId: res.userId } : {},
+                { role: which.role, caseloadHasAlpha: true },
+              );
+              continue;
+            }
+          }
           put(
             which.alias,
             action,
-            verified(`therapist sign-in ok (${tok.detail}); learner.alpha on the caseload (ordinary caseload read)`),
+            verified(
+              `therapist sign-in ok (${tok.detail}); learner.alpha on the caseload (ordinary caseload read)` +
+                (sessionConverged ? "; a therapy session is on file (note-write path ready)" : ""),
+            ),
             res.userId ? { userId: res.userId } : {},
-            { role: which.role, caseloadHasAlpha: true },
+            { role: which.role, caseloadHasAlpha: true, ...(sessionConverged ? { sessionOnFile: true } : {}) },
           );
         } else {
           put(

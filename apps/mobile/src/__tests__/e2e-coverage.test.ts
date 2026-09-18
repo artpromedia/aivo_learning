@@ -61,8 +61,18 @@ for (const role of ROLES) {
     // A flow "goes past login" when it acts on the app AFTER the sign-in
     // subflow: at least one tap/scroll of its own, plus an assertion. A flow
     // whose only commands are runFlow + one wait is a login check.
+    //
+    // Measure EVERYTHING after the first (sign-in) runFlow block, not just the
+    // slice up to the next runFlow: a real journey may open with a conditional
+    // `runFlow: when:` guard right after sign-in (e.g. pick a learner when the
+    // accreted staging roster forces an explicit choice), and splitting on
+    // every runFlow would score only the empty gap before that guard and
+    // misread a multi-screen journey as a login check. Slicing from the FIRST
+    // runFlow's end keeps the whole body — nested guard taps included — so the
+    // depth signal is honest for guarded and unguarded flows alike.
     const journeys = roleFlows.filter((f) => {
-      const afterSignIn = f.body.split(/runFlow:[\s\S]*?\n\n/)[1] ?? f.body;
+      const signIn = /runFlow:[\s\S]*?\n\n/.exec(f.body);
+      const afterSignIn = signIn ? f.body.slice(signIn.index + signIn[0].length) : f.body;
       const interactions = (afterSignIn.match(/^\s*-\s*(tapOn|scrollUntilVisible|inputText|back|launchApp):/gm) ?? []).length;
       const assertions = (afterSignIn.match(/^\s*-?\s*(assertVisible|assertNotVisible|extendedWaitUntil):/gm) ?? []).length;
       return interactions >= 2 && assertions >= 2;

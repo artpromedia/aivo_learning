@@ -47,8 +47,14 @@ tags:
       - tapOn:
           id: "caregiver-learner-${MAESTRO_LEARNER_ID}"
 # The scope is stated on the surface itself — a caregiver must always be able
-# to see that their access is delegated and enforced server-side.
-- assertVisible: ".*Shared access is enforced by the backend.*"
+# to see that their access is delegated and enforced server-side. The PHONE
+# home states it as the scope chip built from the REAL granted keys
+# (caregiver.home scope.summary — "You can see: {list}"); the old assert
+# carried web's hero subtitle ("Shared access is enforced by the backend"),
+# which the recomposed mobile home never renders (nightly #525: the home was
+# fully mounted — chip, cheer card, week summary — and the assert still
+# failed on copy the screen does not own).
+- assertVisible: ".*You can see:.*"
 
 # ── Granted surfaces ─────────────────────────────────────────────────────────
 - tapOn: "Progress"

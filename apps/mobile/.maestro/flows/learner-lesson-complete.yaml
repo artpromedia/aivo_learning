@@ -142,10 +142,20 @@ tags:
     commands:
       - tapOn:
           id: "lesson-resume-start-fresh"
-      - extendedWaitUntil:
-          visible:
+      # SCROLL, never a bare wait: on the a11y large-font lane
+      # (small-phone-api30, accessibility-medium) the re-prepared welcome
+      # card's Start sits below the fold, so a plain visibility wait for
+      # lesson-start timed out on a correct screen while the reveal scroll
+      # below was never reached (nightly #525: the resume block failed here
+      # before the outer scroll). scrollUntilVisible waits AND reveals it, so
+      # "Start fresh" landing on the welcome step is confirmed on every
+      # form factor and font scale.
+      - scrollUntilVisible:
+          element:
             id: "lesson-start"
+          direction: DOWN
           timeout: 30000
+          centerElement: true
 - assertNotVisible:
     id: "lesson-step-counter"
 # The welcome card's Start sits below its "why it matters" copy; on the

@@ -79,6 +79,11 @@ const POST_V1_EXCLUDED = new Set(["post-v1"]);
 // Mirror of e2e-plan.mjs FLAG_GATED_TAGS — features dark behind a build
 // flag; their flows run only on the flagged lane.
 const FLAG_GATED = new Set(["flag-gated"]);
+// Mirror of e2e-plan.mjs DEVICE_OWNER_EXCLUDED_TAGS — flows that need a
+// device-owner enrolled AIVO Pad (Lock Task Mode). Neither the Android
+// emulator nor the iOS simulator can enroll one, so they are dropped on
+// EVERY platform (kept in-tree for the physical device lab).
+const DEVICE_OWNER_EXCLUDED = new Set(["aivo-pad"]);
 function inSuite(tags, suite) {
   // Comma-joined suites union their members (push runs auth,deeplink).
   if (suite.includes(",")) return suite.split(",").some((s) => inSuite(tags, s.trim()));
@@ -95,8 +100,11 @@ function inSuite(tags, suite) {
 function onPlatform(tags, platform) {
   if (tags.some((t) => POST_V1_EXCLUDED.has(t))) return false;
   if (tags.some((t) => FLAG_GATED.has(t))) return false;
+  // Device-owner flows drop on BOTH platforms — no emulator/simulator can
+  // enroll a device owner or engage real Lock Task Mode.
+  if (tags.some((t) => DEVICE_OWNER_EXCLUDED.has(t))) return false;
   if (platform === "ios") return !tags.some((t) => IOS_EXCLUDED.has(t));
-  return true; // android runs everything today
+  return true; // android runs everything else today
 }
 
 export function manifest({ suite = "full", platform = "android" } = {}) {

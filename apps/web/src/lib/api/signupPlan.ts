@@ -268,6 +268,28 @@ export async function activateFreePlan(tenantId: string | undefined): Promise<Re
     // Cookie-only requests reaching billing-svc directly get 401 — that's a
     // topology mismatch, not the user's answer. The BFF's own 401 is final.
     if (!isBff && (res.status === 401 || res.status === 403)) continue;
+    if (res.status === 409) {
+      // billing-svc refuses tenant-level Free activation while the tenant
+      // holds an active or trialing subscription ("cancel it to downgrade").
+      // That is a STATE answer, not a failure of this request: the family is
+      // already covered by a paid plan. Surface it as its own code, with the
+      // plan the server named, so onboarding can render the honest
+      // plan-active state instead of a dead-end conflict banner.
+      const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+      return {
+        status: "error",
+        error: {
+          code: "SUBSCRIPTION_ACTIVE",
+          message:
+            typeof body?.error === "string" ? body.error : "Tenant has an active subscription",
+          ref: "AIVO-SIGNUP-PLAN-409",
+          details: {
+            ...(typeof body?.plan === "string" ? { plan: body.plan } : {}),
+            ...(typeof body?.status === "string" ? { status: body.status } : {}),
+          },
+        },
+      };
+    }
     last = await readResult<FreeActivation>(res, (data) => {
       if (data.status === "activated" || data.activated === true || data.plan === "free") {
         return {

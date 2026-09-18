@@ -145,6 +145,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     previewInvite: [],
     seedAccount: [],
     quizFixture: [],
+    therapySession: [],
     homeworkAssignment: [],
     lessonSession: [],
     brainState: [],
@@ -449,6 +450,18 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         calls.quizFixture.push({ ...input });
         state.quiz = { id: id("quiz"), published: true, assigned: true, submitted: false };
         return { quizId: state.quiz.id, linked: true, published: true, questionCount: 3, submissionsCleared: true };
+      },
+      async therapySession(input) {
+        calls.therapySession.push({ ...input });
+        // Idempotent like the live route: one session per (learner, therapist).
+        const had = state.therapySessions?.has(input.learnerId) === true;
+        (state.therapySessions ??= new Set()).add(input.learnerId);
+        return {
+          sessionId: id("therapy-session"),
+          learnerId: input.learnerId,
+          discipline: input.discipline ?? "SLP",
+          reused: had,
+        };
       },
       async homeworkAssignment(input) {
         calls.homeworkAssignment.push({ ...input });

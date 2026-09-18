@@ -49,15 +49,23 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
   const t = useTranslations("mobile.pages.caregiverHome");
   // Shared web catalog keys (caregiver.home.*) — e.g. the no-thread cheer copy.
   const tch = useTranslations("caregiver.home");
-  const { navigate } = useApp();
+  const { navigate, activeLearnerId, setActiveLearnerId } = useApp();
   const caregiverId = useSessionUserId();
   // CGV-01: a caregiver's learners come from their ACCEPTED access grants —
   // the same resolver web's CaregiverScope uses — never from a parent-style
   // roster read. The grant list is re-fetched on every mount, so a revoked or
   // suspended grant disappears at the next read (no client-cached authority).
   const grantRefs = useData<CaregiverLearnerRef[]>(() => listCaregiverLearners(), [caregiverId], []);
-  const [activeId, setActiveId] = React.useState<string | null>(null);
   const list = grantRefs.data ?? [];
+  // The pick lives in the APP context (the same activeLearnerId every other
+  // caregiver surface reads through useGuardianLearners) — a home-local
+  // useState meant the home's explicit pick evaporated on the very next
+  // screen and Progress/Assignments/Reports each asked again (nightly 525,
+  // caregiver-restricted-section: Reports stuck on "Choose a learner" after
+  // the home pick). Guarded by grant membership so a stale id from an
+  // earlier session or a revoked grant can never scope a read.
+  const activeId = activeLearnerId && list.some((l) => l.learnerId === activeLearnerId) ? activeLearnerId : null;
+  const setActiveId = setActiveLearnerId;
   // Canonical selection policy (same as useGuardianLearners): an explicit
   // choice wins; a SINGLE grant auto-selects; MULTIPLE grants with no explicit
   // choice select NOTHING — the switcher above the fold forces a deliberate

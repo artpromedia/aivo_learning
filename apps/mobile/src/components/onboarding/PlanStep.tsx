@@ -85,6 +85,11 @@ export function PlanStep({
   // envelope — a StoreKit receipt alone never flips this.
   const [verifiedPlan, setVerifiedPlan] = React.useState<"pro" | "premium" | null>(null);
   const [awaitingPayment, setAwaitingPayment] = React.useState(false);
+  // The tenant already holds a live paid subscription (billing-svc 409 on
+  // Free activation) — the plan id the server named. This learner is covered
+  // by the family's existing plan; the station renders the plan-active
+  // done-state instead of a dead-end conflict banner.
+  const [coveredByPlan, setCoveredByPlan] = React.useState<string | null>(null);
   const [actionError, setActionError] = React.useState<string | null>(null);
   const [iapBusy, setIapBusy] = React.useState(false);
   const [restoring, setRestoring] = React.useState(false);
@@ -186,6 +191,21 @@ export function PlanStep({
     if (res.status === "success") {
       setSelected("free");
       setFreeDone(true);
+    } else if (res.error?.code === "SUBSCRIPTION_ACTIVE") {
+      // The family already carries a live paid subscription, so tenant-level
+      // Free activation is the wrong action — not a failure of THIS
+      // learner's onboarding (billing-svc: "cancel it to downgrade to
+      // Free"). Render the same plan-active done-state a resumed wizard
+      // shows and let the parent continue; nightly 525 dead-ended here on
+      // a conflict banner with no way forward.
+      const planId = typeof res.error.details?.plan === "string" ? res.error.details.plan : null;
+      if (planId) {
+        setCoveredByPlan(planId);
+      } else {
+        // A 409 without the plan name is not the shape billing-svc sends —
+        // degrade to the honest error rather than claiming a plan we can't name.
+        setActionError(errorText(res.error, tp("freeErr")));
+      }
     } else {
       setActionError(errorText(res.error, tp("freeErr")));
     }
@@ -358,13 +378,15 @@ export function PlanStep({
 
   // ---------------------------------------------------------------- render
 
-  // Server shows a real (non-free) plan, or StoreKit verify confirmed one:
-  // the paid path is complete — say so and continue.
-  if (serverPaidActive || verifiedPlan) {
+  // Server shows a real (non-free) plan, StoreKit verify confirmed one, or
+  // Free activation answered "the tenant already holds a live subscription":
+  // the paid path is complete for this family — say so and continue.
+  if (serverPaidActive || verifiedPlan || coveredByPlan) {
     const activeName =
       (lp && lp.planId !== "free" ? lp.displayName : null) ??
-      selectable.find((p) => p.id === verifiedPlan)?.name ??
+      selectable.find((p) => p.id === (verifiedPlan ?? coveredByPlan))?.name ??
       verifiedPlan ??
+      coveredByPlan ??
       "";
     return (
       <View>

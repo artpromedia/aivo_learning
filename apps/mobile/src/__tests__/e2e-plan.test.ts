@@ -10,13 +10,16 @@ import { test } from "node:test";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import {
   plan, flowCounts, zeroFlowPlatforms, IOS_EXCLUDED_TAGS, POST_V1_EXCLUDED_TAGS, FLAG_GATED_TAGS,
+  DEVICE_OWNER_EXCLUDED_TAGS,
 } from "../../scripts/e2e-plan.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { manifest } from "../../scripts/maestro-fixture-manifest.mjs";
 
-/** Every first-release selection drops post-v1 flows on BOTH platforms —
- *  they exercise surfaces the shipping binary deliberately does not expose. */
-const POST_V1_ARM = `--exclude-tags ${[...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS].join(",")}`;
+/** Every first-release selection drops post-v1, flag-gated and device-owner
+ *  flows on BOTH platforms — the shipping emulator/simulator lanes cannot run
+ *  surfaces the binary hides (post-v1), flag-dark features, or a device-owner
+ *  AIVO Pad's Lock Task Mode (aivo-pad). */
+const POST_V1_ARM = `--exclude-tags ${[...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS].join(",")}`;
 
 test("pull_request → android-only PR smoke (Prompt 4 WS2 level A: blocking, cheap)", () => {
   const p = plan({ event: "pull_request" });
@@ -105,7 +108,7 @@ test("iOS excludes EXACTLY the five documented tags plus post-v1 — and never `
     // quietly restore whichever exclusion was written earlier.
     assert.deepEqual(
       excluded,
-      [...IOS_EXCLUDED_TAGS, ...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS],
+      [...IOS_EXCLUDED_TAGS, ...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS],
       `iOS exclusion drifted (${event})`,
     );
     assert.equal(
@@ -142,6 +145,28 @@ test("Android also drops post-v1 flows on every first-release lane", () => {
         `Android plan includes AND excludes "${tag}" (${event})`,
       );
     }
+  }
+});
+
+test("device-owner (aivo-pad) flows drop on BOTH platforms — no emulator/simulator can enroll a device owner", () => {
+  assert.deepEqual(DEVICE_OWNER_EXCLUDED_TAGS, ["aivo-pad"]);
+  for (const event of ["pull_request", "push", "workflow_run", "schedule"]) {
+    const p = plan({ event });
+    for (const tags of [p.androidTags, p.iosTags]) {
+      if (!tags) continue; // iOS not planned on the PR lane
+      const excluded = /--exclude-tags (\S+)/.exec(tags)?.[1]?.split(",") ?? [];
+      assert.ok(excluded.includes("aivo-pad"), `${event}: device-owner exclusion missing from "${tags}"`);
+    }
+  }
+  // The lesson-lock flow is EXCLUDED, NOT DELETED: it stays in the tree
+  // (for the device lab) but never enters an emulator/simulator lane's
+  // fixture set on either platform.
+  for (const platform of ["android", "ios"] as const) {
+    const flows = Object.keys(manifest({ suite: "full", platform }).flows);
+    assert.ok(
+      !flows.includes("learner-lesson-lock.yaml"),
+      `${platform} full suite must not run learner-lesson-lock (needs a device-owner AIVO Pad)`,
+    );
   }
 });
 
