@@ -93,11 +93,11 @@ Individual Parents and Learners on a School Account remain subject to these Term
 
 ### 6.1 Plans and pricing
 
-AIVO offers free and paid plans, which may include a limited free plan, family/consumer Subscriptions, and institutional plans under a District Agreement. Current features and prices are shown on our pricing page and at checkout. **Plans, features, and prices may change; the price and features in effect at your purchase or renewal apply.**
+AIVO offers a **Free** plan and paid consumer plans, plus institutional plans under a District Agreement. Consumer plans are priced **per learner**. The **Free** plan costs **$0**, requires **no payment method**, is **not** a time‑limited trial, and does **not** convert to a paid plan on its own; you choose it during subscription selection and can stay on it. Paid consumer plans are billed per learner on a recurring basis; a **household with more than one paid learner** earns an automatic graduated multi‑learner discount that reduces price only and never changes a learner's included features. Optional **add‑ons** (for example, AIVO Focus) are selected separately and billed independently of the base plan. Current features, plan inclusions, seat counts, any trial length, and prices are shown on our pricing page and at checkout, and any household discount is shown as a server‑calculated amount at checkout. **Plans, features, and prices may change; the price and features in effect at your purchase or renewal apply.** We do not restate specific prices here, so this section never contradicts the live catalog.
 
 ### 6.2 Billing cycle and authorization
 
-Paid Subscriptions are billed **in advance** on a recurring basis (e.g., monthly) via our payment processor (currently **Stripe**). **By starting a paid Subscription, you authorize AIVO and its processor to charge your payment method the then‑current fee plus taxes on each renewal until you cancel.** You authorize us to store a tokenized payment method for recurring billing.
+Paid Subscriptions are billed **in advance** on a recurring basis (e.g., monthly) per learner. **The billing channel depends on where you purchased:** a Subscription bought on our website or web app is processed by our payment processor (currently **Stripe**); a Subscription bought inside our iOS/iPadOS app is processed by **Apple** through the App Store, and one bought inside our Android app is processed by **Google** through Google Play, under those stores' terms. **By starting a paid Subscription, you authorize the applicable processor to charge your payment method the then‑current fee plus taxes on each renewal until you cancel.** For web billing you authorize us to store a tokenized payment method for recurring billing; App Store and Google Play manage the payment method on their side.
 
 ### 6.3 Taxes
 
@@ -113,7 +113,7 @@ If you initiate a chargeback or payment dispute, we may suspend the Account pend
 
 ### 6.6 Cancellation
 
-You may cancel any time through Account settings or by contacting us. **Cancellation stops future renewals and takes effect at the end of the current billing period;** you retain access until then.
+You may cancel any time. **Cancel through the same channel you purchased from:** a web/app‑web Subscription through Account settings (or by contacting us); an App Store purchase through your Apple subscription settings; a Google Play purchase through your Google Play subscriptions. We route you to the correct place in‑product. **Cancellation stops future renewals and takes effect at the end of the current billing period;** you retain access until then. Because a store‑billed Subscription can only be cancelled through that store, deleting your AIVO account does not by itself stop an App Store or Google Play charge (see Section 20.1).
 
 ### 6.7 Refunds
 
@@ -131,12 +131,16 @@ Where required by California's Automatic Renewal Law or similar state laws, we p
 
 Promotions, discounts, and referral credits are subject to additional posted terms and may be modified or withdrawn. They have no cash value unless required by law.
 
+### 6.11 Add‑ons and feature availability
+
+Optional add‑ons (for example, **AIVO Focus**) are selected and billed separately from your base plan, and can be cancelled independently of it through the channel you purchased them from. A feature's availability can depend on the device and platform: where a feature such as Focus is offered on the web, it operates within the AIVO experience and is not a device‑level lock over the rest of the device. We describe each feature's actual scope where you enable it and do not promise capabilities a given device or platform does not support.
+
 ---
 
 <a id="7"></a>
 ## 7. Free Trials
 
-We may offer a free trial (for example, **14 days**). Unless stated otherwise at sign‑up, a trial does not require a credit card. If you provide a payment method for a trial that converts to a paid Subscription, **you authorize us to charge the applicable fee when the trial ends unless you cancel before then.** We may limit eligibility for, modify, or withdraw trials at any time, and limit one trial per person or household.
+A paid plan may offer a free trial; the trial length in effect for a plan is shown at sign‑up (paid consumer plans currently offer a 14‑day trial). Unless stated otherwise at sign‑up, a trial does not require a payment method up front. If you do provide a payment method for a trial that converts to a paid Subscription, **you authorize the applicable processor to charge the fee when the trial ends unless you cancel before then**; a trial never charges you without a payment arrangement you agreed to. We may limit eligibility for, modify, or withdraw trials at any time, and limit one trial per person or household. **The Free plan is not a trial** — it is a $0 subscription option that does not expire and does not convert to a paid plan.
 
 ---
 
@@ -318,7 +322,7 @@ These Terms are governed by the laws of the **State of Delaware**, without regar
 
 ### 20.1 By you
 
-You may stop using the Services and delete your Account at any time through Account settings or by contacting us, subject to our retention obligations in the Privacy Policy.
+You may stop using the Services and delete your Account at any time through Account settings or by contacting us, subject to our retention obligations in the Privacy Policy. **Deleting your Account is not the same as cancelling a paid Subscription.** If you bought a Subscription through the App Store or Google Play, you must cancel it in that store (Section 6.6); otherwise the store may keep charging you even after your AIVO data is deleted. We tell you this in the deletion flow and link you to the right cancellation route for your purchase.
 
 ### 20.2 By AIVO
 
