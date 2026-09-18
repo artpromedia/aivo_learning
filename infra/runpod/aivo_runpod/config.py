@@ -139,6 +139,7 @@ KNOWN_SECRET_NAMES: tuple[str, ...] = (
     "AIVO_TRAINING_RECEIPT_KEY_V1",
     "AIVO_SERVING_RECEIPT_KEY_V1",
     "HF_TOKEN",
+    "AIVO_GHCR_READ_TOKEN",
 )
 
 _VERSIONED_SECRET_RES: tuple[re.Pattern[str], ...] = (
@@ -168,6 +169,7 @@ SECRET_CLASSES: dict[str, str] = {
     "AIVO_TRAINING_RECEIPT_KEY_V*": "signing",
     "AIVO_SERVING_RECEIPT_KEY_V*": "signing",
     "HF_TOKEN": "acquisition",
+    "AIVO_GHCR_READ_TOKEN": "acquisition",
 }
 
 
@@ -253,6 +255,9 @@ PRINCIPALS: dict[str, Principal] = {
             "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
             "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
             "HF_TOKEN",
+            # read:packages ONLY — the Pod verifies its own image digest
+            # against the registry (CC-02 image step); it can pull nothing new.
+            "AIVO_GHCR_READ_TOKEN",
         ),
         object_access={
             "raw-sources": "rw",

@@ -53,6 +53,7 @@ REQUIRED_ENV_NAMES: tuple[str, ...] = (
 )
 OPTIONAL_ENV_NAMES: tuple[str, ...] = (
     "HF_TOKEN",
+    "AIVO_GHCR_READ_TOKEN",
     "AIVO_MODEL_SNAPSHOT_OBJECT_KEY",
     "AIVO_PRINCIPAL",
     "AIVO_IDEMPOTENCY_KEY",

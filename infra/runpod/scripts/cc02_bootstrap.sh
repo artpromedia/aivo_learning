@@ -136,6 +136,26 @@ command -v node >/dev/null 2>&1 || {
     || log "node install failed — truth/manifests gates stay BLOCKED_REAL_ENV"
 }
 
+# the image step's registry confirmation needs a registry tool; crane is
+# pinned by tarball digest like everything else the bootstrap fetches
+command -v crane >/dev/null 2>&1 || {
+  log "installing crane (user-site)"
+  CRANE_V=v0.20.2
+  CRANE_SHA256=c14340087103ba9dadf61d45acd20675490fd0ccbd56ac7901fc1b502137f44b
+  python3 -c "import urllib.request; urllib.request.urlretrieve('https://github.com/google/go-containerregistry/releases/download/${CRANE_V}/go-containerregistry_Linux_x86_64.tar.gz', '/tmp/crane.tar.gz')" >> "$LOG" 2>&1 \
+    && echo "$CRANE_SHA256  /tmp/crane.tar.gz" | sha256sum -c - >> "$LOG" 2>&1 \
+    && mkdir -p "$HOME/.local/bin" \
+    && tar -xzf /tmp/crane.tar.gz -C "$HOME/.local/bin" crane \
+    && log "crane $(crane version 2>/dev/null || echo install-failed)" \
+    || log "crane install failed — image step stays BLOCKED_REAL_ENV"
+}
+# GHCR images are private: authenticate crane with the read-only token the
+# template references (absent = the image step records the registry refusal)
+if command -v crane >/dev/null 2>&1 && [ -n "${AIVO_GHCR_READ_TOKEN:-}" ]; then
+  printf '%s' "$AIVO_GHCR_READ_TOKEN" | crane auth login ghcr.io -u "${AIVO_GHCR_READ_USER:-artpromedia}" --password-stdin >/dev/null 2>>"$LOG" \
+    && log "ghcr login OK" || log "ghcr login failed — image step will record the refusal"
+fi
+
 # toy CPU training tests thrash when torch claims every host core; the caps
 # mirror how CI runners behave and typically speed the suite up severalfold
 export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false

@@ -34,14 +34,14 @@
       "workload": "inference"
     },
     "infra/runpod/deployments/aivo-ali-training-a100.json": {
-      "configDigest": "sha256:44f8c202e692f54bd277c28c6ecdcc8d3c7be98fbca4da7014bcce14a11f4df5",
+      "configDigest": "sha256:74c14e3771b69b8665ab56f8b2960cd6a681345ce91b6f0a6110102c990a01f6",
       "executeIssues": [],
-      "fileSha256": "sha256:86cbcb09f983d7d6cc0d949262efb59da24d559df6a3152098aaa01014effa9f",
+      "fileSha256": "sha256:1afbdf06dead62330a6302ccd2be279bdc010e589106918d724a69e69f899a25",
       "imageReference": "ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
       "name": "aivo-ali-training-a100",
       "planIssues": [],
       "principal": "aivo-model-training-rw",
-      "renderedSpecDigest": "sha256:d9809f02fb41e4e692545c40e72a73e487ee4b563b7476dbff22f5a0a0f4380c",
+      "renderedSpecDigest": "sha256:49beaa64026402d49eb71af1b56e6d9264332feeaa6f8b6e5963d81a81a63992",
       "workload": "training"
     },
     "infra/runpod/deployments/benchmarks/aivo-ali-bench-a100-80gb.json": {
@@ -137,21 +137,21 @@
       "workload": "inference"
     },
     "infra/runpod/deployments/dual-model/aivo-ali-training-reasoner-a100.json": {
-      "configDigest": "sha256:ec53c9d42ad664a3ae684901fdd630e131a2a6a4de1601a0b3c04ed60c66cf76",
+      "configDigest": "sha256:1d1800f870a19b06940117788184d26897788fd842e0b8f649930e73c5c6e8ec",
       "executeIssues": [],
-      "fileSha256": "sha256:2a3bc39a327848916eaa986ae7be36023685c07a9234a189eb5f2af9695bfabd",
+      "fileSha256": "sha256:beae9a55148668c36b387443b6298b162d5391c355bdd125ec284574f81bb87b",
       "imageReference": "ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
       "name": "aivo-ali-training-reasoner-a100",
       "planIssues": [],
       "principal": "aivo-model-training-rw",
-      "renderedSpecDigest": "sha256:a85bb338052f2fc1c3ff869c7e22e491d94ff19b2a193f75ce5c8147de2bc111",
+      "renderedSpecDigest": "sha256:ddc3b061157925d3dbfa5024416765ae5e1d97f7610047f3562bd04cd21480c9",
       "workload": "training"
     }
   },
-  "generatedAtUtc": "2026-09-18T14:10:14Z",
+  "generatedAtUtc": "2026-09-18T23:38:03Z",
   "kind": "runpod-rendered-config-digests",
   "note": "Digests of the TEMPLATES as committed (imageDigest/modelSnapshotDigest null on purpose). planIssues lists exactly why each template is refused until pinned; a template that validates clean here would be plannable, not deployed.",
   "regenerate": "python3 infra/runpod/scripts/deploy.py verify --all --allow-unpinned --base-sha <audited base SHA> --write-digests docs/aivo-model-program/evidence/cc-03/rendered-config-digests.json",
-  "runHeadSha": "0339f4ec0fea9f521573ccf93d8676c243b90e32",
+  "runHeadSha": "bed00a3e3fe82487c811f4a97481036e809d5d71",
   "setIssues": []
 }

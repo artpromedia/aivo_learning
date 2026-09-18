@@ -892,6 +892,7 @@ def _pod_env():
         "AIVO_TRAINING_RECEIPT_KEY_V1": "receipt-key-value-xyz",
         "AIVO_TRAINING_RECEIPT_KEY_V2": "receipt-key-value-v2-abc",
         "AIVO_TRAINING_RECEIPT_KEY_V3": "receipt-key-value-v3-def",
+        "AIVO_GHCR_READ_TOKEN": "ghcr-read-packages-value",
         "AIVO_RUNTIME_IMAGE_DIGEST": DIGEST_A,
         "AIVO_MODEL_SNAPSHOT_DIGEST": DIGEST_B,
         "HOME": "/home/aivo",
@@ -2376,6 +2377,7 @@ def test_pod_side_security_checks_pass_on_a_clean_pod_and_fail_on_planted_defect
     ]
     assert clean["checks"]["outboundDenyByDefault"]["probes"][0]["host"] == "api.openai.com"
     assert clean["checks"]["secretReferences"]["presentKnownSecretNames"] == [
+        "AIVO_GHCR_READ_TOKEN",
         "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
         "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
         "AIVO_TRAINING_RECEIPT_KEY_V1",

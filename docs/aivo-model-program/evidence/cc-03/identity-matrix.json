@@ -283,7 +283,8 @@
         "secretNames": [
           "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
           "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
-          "HF_TOKEN"
+          "HF_TOKEN",
+          "AIVO_GHCR_READ_TOKEN"
         ],
         "signsReceipts": false
       },

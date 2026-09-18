@@ -22,7 +22,7 @@
 
 | Principal | Held secrets (NAMES) | Object access | Granted to | Control plane |
 |---|---|---|---|---|
-| `aivo-model-training-rw` | `AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY`, `AIVO_TRAINING_OBJECT_STORE_SECRET_KEY`, `HF_TOKEN` (acquisition only) | **rw** on every object class (write-once) | `training` Pods | no |
+| `aivo-model-training-rw` | `AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY`, `AIVO_TRAINING_OBJECT_STORE_SECRET_KEY`, `HF_TOKEN` (acquisition only), `AIVO_GHCR_READ_TOKEN` (read:packages only — the Pod verifies its own image digest against the registry) | **rw** on every object class (write-once) | `training` Pods | no |
 | `aivo-model-inference-ro` | `AIVO_MODEL_OBJECT_STORE_ACCESS_KEY`, `AIVO_MODEL_OBJECT_STORE_SECRET_KEY`, `AIVO_RUNTIME_PROXY_TOKEN`, `AIVO_SERVICE_ASSERTION_KEY_V*`, `AIVO_CACHE_SALT_SECRET`, `AIVO_SERVING_RECEIPT_KEY_V*` | **ro** on base-snapshots, adapters, export-bundles, receipts, scorecards, rollback-targets; **none** on raw-sources, released-shards, checkpoints | `inference` Pods and the ONE cache synchronizer | no |
 | `aivo-receipt-signing` | `AIVO_TRAINING_RECEIPT_KEY_V*` | none | `training` Pods + operator host (lifecycle receipts) | no |
 | `aivo-deploy-control` | `AIVO_RUNPOD_API_KEY` | none | **never a Pod** (operator/CI only) | yes |
