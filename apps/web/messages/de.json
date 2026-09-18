@@ -11274,7 +11274,9 @@
       "familyPricing": "Familienpreise",
       "reviewPilotOptions": "Pilot-Optionen prüfen",
       "visitTrustCenter": "Zum Trust Center",
-      "logIn": "Anmelden"
+      "logIn": "Anmelden",
+      "startMyChildFreeAssessment": "Kostenlose Einschätzung meines Kindes starten",
+      "seeExampleProfile": "Ein Beispiel-Lernprofil ansehen"
     },
     "consent": {
       "regionLabel": "Cookie-Auswahl",
@@ -11333,7 +11335,9 @@
           "whyLabel": "Warum das, warum jetzt",
           "why": "Maya hat am Dienstag 3/4 und 4/3 verwechselt. Nova erklärt es mit visuellen Bruchbalken neu, bevor neuer Stoff kommt.",
           "transparency": "Auch Erwachsene sehen diese Begründung. Nichts ist eine Blackbox."
-        }
+        },
+        "offerDetails": "Erstellen Sie Ihr Elternkonto und wählen Sie Aivo Free auf dem Tarif-Bildschirm. Keine Kreditkarte.",
+        "scopeLine": "Pädagogische Orientierung, keine Autismus- oder medizinische Diagnose."
       },
       "audience": {
         "eyebrow": "Wen unterstützen Sie?",
@@ -11596,6 +11600,129 @@
         "partner": {
           "title": "Fördern Sie den Zugang, betreiben Sie einen Piloten oder kooperieren Sie in der Forschung.",
           "body": "Stiftungen, Interessenverbände, Anbieter und Bildungsbehörden gehen mit Aivo eine Partnerschaft ein, um Lernende zu erreichen, die tägliche Unterstützung am dringendsten brauchen."
+        }
+      },
+      "freeAssessment": {
+        "includes": {
+          "eyebrow": "Die kostenlose Einschätzung",
+          "title": "Ein klarerer Ausgangspunkt für das Lernen Ihres Kindes",
+          "sub": "Was Sie mit Aivo Free erhalten, bevor Sie etwas bezahlen.",
+          "items": {
+            "demonstrated": {
+              "title": "Fähigkeiten, die Ihr Kind gezeigt hat",
+              "body": "Aus den tatsächlich abgeschlossenen Aktivitäten — nie aus einer Vorlage abgeleitet."
+            },
+            "shared": {
+              "title": "Stärken und Bedürfnisse, die Sie geteilt haben",
+              "body": "Ihre Beobachtungen, klar als das gekennzeichnet, was Sie berichtet haben."
+            },
+            "suggestions": {
+              "title": "Anregungen zum Erkunden",
+              "body": "Mit einer klaren Unterscheidung zwischen dem, was wir beobachtet haben, und dem, was eine Möglichkeit ist."
+            },
+            "nextStep": {
+              "title": "Ein nächster Lernschritt",
+              "body": "Eine konkrete Aktivität, aus dem Profil ausgewählt, mit der Begründung für Erwachsene sichtbar."
+            }
+          },
+          "honestyNote": "Eine Einschätzung kann nicht jeden Bedarf in einer einzigen Sitzung sicher erkennen. Die Ergebnisse Ihres Kindes sagen, was nicht erhoben wurde, und bleiben offen für Korrekturen, während Aivo weitere Lernbelege sammelt."
+        },
+        "steps": {
+          "eyebrow": "So funktioniert es",
+          "title": "Fünf Schritte, keine Überraschungen",
+          "steps": {
+            "account": {
+              "title": "Konto erstellen und Ihr Kind hinzufügen",
+              "body": "Familien-Einrichtung, mit den geltenden Einwilligungen, die vor allem geprüft werden, das sie erfordert."
+            },
+            "choosePlan": {
+              "title": "Aivo Free wählen",
+              "body": "Wählen Sie das 0-$-Abo auf dem Tarif-Bildschirm. Keine Karte, kein Ablauf einer Testphase."
+            },
+            "assessment": {
+              "title": "Die Lern-Einschätzung abschließen",
+              "body": "Teilen Sie Ihre Beobachtungen; Ihr Kind probiert angeleitete Aktivitäten mit Zugangshilfen und Pausen."
+            },
+            "profile": {
+              "title": "Das Lernprofil erkunden",
+              "body": "Beobachtungen, berichteter Kontext, Unsicherheit und ein praktischer nächster Schritt."
+            },
+            "continue": {
+              "title": "Mit personalisiertem Lernen fortfahren",
+              "body": "Die Grenzen von Free werden klar erklärt, mit optionalen kostenpflichtigen Upgrades."
+            }
+          }
+        },
+        "example": {
+          "eyebrow": "So wirkt es",
+          "title": "Verstehen ist der Anfang. Personalisiertes Lernen kommt danach.",
+          "body": "Aivo nutzt das Lernprofil, um Unterricht, Schwierigkeit, Tempo und unterstützte Antwortwege anzupassen. Der Ablauf unten ist ein gekennzeichnetes synthetisches Beispiel.",
+          "result": {
+            "step": "1 · Das Ergebnis",
+            "title": "Mayas Profil zeigt",
+            "demonstrated": "Gezeigt: Stellenwert bis 100, Lesefluss beim Vorlesen",
+            "reported": "Von den Eltern berichtet: verwechselt die Bruchschreibweise, ermüdet in langen Sitzungen",
+            "notAssessed": "Nicht erhoben: Schreibausdauer"
+          },
+          "reason": {
+            "step": "2 · Der Grund",
+            "title": "Warum diese nächste Aktivität",
+            "body": "Maya schrieb in ihrer zweiten Aktivität 4/3 für „drei Viertel“. Nova erklärt mit visuellen Bruchstreifen neu, bevor neuer Stoff eingeführt wird — in einer kurzen Sitzung, weil lange Sitzungen als ermüdend berichtet wurden.",
+            "transparency": "Erwachsene sehen diese Begründung ebenfalls. Nichts ist eine Blackbox."
+          },
+          "lesson": {
+            "step": "3 · Die angepasste Lektion",
+            "title": "Brüche-Aufwärmen mit Nova",
+            "meta": "15 Min. · Kurzsitzungs-Tempo · Audio-Unterstützung an",
+            "start": "Starten",
+            "body": "Dasselbe Fach passt sich für ein anderes Kind anders an — Tempo, Modalität und Hilfen ergeben sich aus den eigenen Belegen jedes Lernenden."
+          }
+        },
+        "contexts": {
+          "eyebrow": "Ist Aivo etwas für meine Familie?",
+          "title": "Jede Familie beginnt gleich: mit Verstehen",
+          "sub": "Für den Familienweg sind keine Diagnose, kein Förderplan, kein Schulkonto und keine zweite erwachsene Person erforderlich.",
+          "cards": {
+            "startingPoint": {
+              "title": "Ein klarerer Ausgangspunkt",
+              "body": "Sie haben bemerkt, dass Lernen schwerer fällt als es sollte, und möchten verstehen, warum. Beginnen Sie mit der kostenlosen Einschätzung."
+            },
+            "school": {
+              "title": "Ergänzend zur Schule",
+              "body": "Üben zu Hause, das berücksichtigt, wie Ihr Kind lernt — ob die Schule Aivo nutzt oder nicht."
+            },
+            "homeschool": {
+              "title": "Hausunterricht",
+              "body": "Nutzen Sie das Lernprofil, um den täglichen Unterricht über Fächer hinweg im Tempo Ihrer Familie zu leiten."
+            },
+            "iep": {
+              "title": "Förderplan- und neurodivergente Familien",
+              "body": "Die vertieften Unterstützungswege bleiben: Zielsichtbarkeit, Dokumentationshilfe und Abstimmung im Betreuungsteam."
+            }
+          }
+        },
+        "faq": {
+          "eyebrow": "Familien-FAQ",
+          "title": "Bevor Sie beginnen",
+          "items": {
+            "diagnosis": {
+              "q": "Ist das eine Autismus-, ADHS- oder Lernstörungs-Diagnose?",
+              "a": "Nein. Die Einschätzung von Aivo hilft, ein pädagogisches Lernprofil aufzubauen. Sie diagnostiziert oder schließt keine Erkrankung aus. Bei Sorgen um die Entwicklung Ihres Kindes sprechen Sie mit einer qualifizierten Fachperson."
+            },
+            "prerequisites": {
+              "q": "Braucht mein Kind eine Diagnose, einen Förderplan oder ein Schulkonto?",
+              "a": "Der Familienweg ist so gestaltet, dass er ohne diese Voraussetzungen für den unterstützten Alters- und Sprachbereich funktioniert. Wenn die Klassenstufe, Sprache oder Antwortweise Ihres Kindes noch nicht unterstützt wird, sagen wir es Ihnen, bevor Sie Zeit investieren."
+            },
+            "whatIsFree": {
+              "q": "Was genau ist kostenlos?",
+              "a": "Mit Aivo Free: die abgeschlossene Lern-Einschätzung, die Ergebnisse auf dem Bildschirm und das Lernprofil Ihres Kindes — plus wöchentlich kostenlose Lernzeit. Kostenpflichtige Tarife ergänzen Fächer, Zeit und Plätze für das Betreuungsteam, deren Testbedingungen vor Ihrer Wahl aus dem Live-Katalog angezeigt werden."
+            },
+            "breaks": {
+              "q": "Können wir eine Pause machen?",
+              "a": "Ja. Der Fortschritt wird gespeichert und Sie können später zurückkehren — nach einer Pause, einem Neuladen oder einem schwierigen Nachmittag. Drängen Sie ein überfordertes Kind nie, alles auf einmal zu beenden; die Einschätzung wartet."
+            }
+          },
+          "ctaNote": "Erstellen Sie Ihr Elternkonto und wählen Sie Aivo Free. Keine Kreditkarte. Pädagogische Orientierung, keine Diagnose."
         }
       }
     },
