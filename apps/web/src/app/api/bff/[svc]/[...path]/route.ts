@@ -108,8 +108,18 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
       }
       const { getDb } = await import("@/server/db/client");
       const { hasActiveConsent } = await import("@/server/services/compliance/consent");
+      const { learnerExistsInTenant } = await import("@/server/core/scope");
       const db = await getDb();
-      if (!(await hasActiveConsent(db, session.tenantId, gatedLearnerId))) {
+      // Authorization precedes consent: the gate is only meaningful for a
+      // learner in the requester's own tenant. A learner in another tenant is
+      // not "unconsented" — it is simply not theirs, so it falls through to the
+      // upstream service's authorization, which fails closed with 403/404. This
+      // keeps the cross-tenant boundary a pure access decision and never
+      // answers a consent prompt about someone else's child.
+      if (
+        (await learnerExistsInTenant(db, session.tenantId, gatedLearnerId)) &&
+        !(await hasActiveConsent(db, session.tenantId, gatedLearnerId))
+      ) {
         return NextResponse.json(
           {
             status: "error",

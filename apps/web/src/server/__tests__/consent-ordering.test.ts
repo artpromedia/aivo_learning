@@ -10,7 +10,7 @@
  *  • The recorded method is HONEST: an on-screen guardian affirmation is
  *    `in_app_attestation` with its surface as evidence — never a signed form.
  */
-import { describe, it, expect, beforeAll, vi } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import os from "node:os";
 import path from "node:path";
 
@@ -36,6 +36,14 @@ const postConsent = async (body: unknown) => {
   const { POST } = await import("../../app/api/compliance/consent/route");
   return POST(new Request("http://localhost/api/compliance/consent", { method: "POST", body: JSON.stringify(body) }));
 };
+/** Drive the BFF child-data gate for an adaptive-baseline START on `learnerId`. */
+const postBaselineStartBff = async (learnerId: string) => {
+  const { POST } = await import("../../app/api/bff/[svc]/[...path]/route");
+  return POST(
+    new Request(`http://localhost/api/bff/assessment/api/baseline/${learnerId}/start`, { method: "POST", body: "{}" }),
+    { params: Promise.resolve({ svc: "assessment", path: ["api", "baseline", learnerId, "start"] }) },
+  );
+};
 
 let T: string;
 beforeAll(async () => {
@@ -47,6 +55,9 @@ beforeAll(async () => {
   const s = await import("../db/schema");
   await db.insert(s.learners).values([
     { id: "co-kid", tenantId: T, firstName: "Kai", lastName: "Ordering", grade: "Grade 1", guardianIds: ["co-parent"] },
+    // A second in-tenant learner that never receives consent — pins the BFF
+    // gate's 409 without depending on co-kid's grant state.
+    { id: "co-kid-unconsented", tenantId: T, firstName: "Rae", lastName: "Ordering", grade: "Grade 1", guardianIds: ["co-parent"] },
   ]).onConflictDoNothing();
   const { sealSession } = await import("../../lib/auth/cookie-crypto");
   currentCookie = await sealSession({ userId: "co-parent", role: "parent", tenantId: T });
@@ -92,5 +103,33 @@ describe("BFF child-data gate addresses the adaptive baseline start", () => {
     expect(childDataGateLearnerId("assessment", ["api", "baseline", "co-kid", "respond"])).toBeNull();
     expect(childDataGateLearnerId("family", ["api", "baseline", "co-kid", "start"])).toBeNull();
     expect(childDataGateLearnerId("assessment", ["api", "health"])).toBeNull();
+  });
+
+  // The gate only runs once a service URL is configured (an unconfigured
+  // service short-circuits to 503 before the gate — exactly what happens in a
+  // plain unit env, and NOT what happens on staging where the service is
+  // configured). Point at a dead port so the gate runs but any proxied request
+  // fails fast at connect.
+  const priorUrl = process.env.ASSESSMENT_SVC_URL;
+  beforeAll(() => { process.env.ASSESSMENT_SVC_URL = "http://127.0.0.1:9"; });
+  afterAll(() => {
+    if (priorUrl === undefined) delete process.env.ASSESSMENT_SVC_URL;
+    else process.env.ASSESSMENT_SVC_URL = priorUrl;
+  });
+
+  it("returns 409 COPPA_CONSENT_REQUIRED for an IN-TENANT learner without consent", async () => {
+    const res = await postBaselineStartBff("co-kid-unconsented");
+    expect(res.status).toBe(409);
+    expect((await json(res)).error?.code).toBe("COPPA_CONSENT_REQUIRED");
+  });
+
+  it("does NOT answer a consent prompt for a FOREIGN learner — authorization precedes consent", async () => {
+    // A learner in another tenant is not "unconsented", just not theirs: the
+    // gate falls through to the upstream service (which fails closed on
+    // authorization), never a 409 that implies consent would grant access.
+    // Here the dead upstream yields 502, proving the gate did NOT short-circuit.
+    const res = await postBaselineStartBff("foreign-tenant-kid");
+    expect(res.status).not.toBe(409);
+    expect((await json(res)).error?.code).not.toBe("COPPA_CONSENT_REQUIRED");
   });
 });
