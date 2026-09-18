@@ -534,6 +534,7 @@
     "Dimension",
     "Intervention",
     "Version {version}",
+    "Session",
     "Accessibility Conformance Report (ACR)",
     "Campus",
     "~{minutes} min",

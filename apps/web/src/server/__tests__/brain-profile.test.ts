@@ -70,3 +70,53 @@ describe("deriveBrainProfile tolerates an empty learner", () => {
     expect(p.status).toBe("pending_review");
   });
 });
+
+describe("M04 — evidence flags keep conclusions honest", () => {
+  it("a fully answered assessment marks every basis as reported", () => {
+    const p = deriveBrainProfile("liam", { answers });
+    expect(p.evidence).toEqual({
+      sensoryReported: true,
+      energyReported: true,
+      interestsReported: true,
+      guideChosen: true,
+    });
+  });
+
+  it("an empty assessment yields defaults FLAGGED as unreported — never individualized findings", () => {
+    const p = deriveBrainProfile("nova-kid", { answers: {} });
+    expect(p.evidence).toEqual({
+      sensoryReported: false,
+      energyReported: false,
+      interestsReported: false,
+      guideChosen: false,
+    });
+    // The defaults still exist for the engine — but nothing marks them as
+    // this child's reported traits.
+    expect(p.attention.focusWindowMin).toBe(20);
+    expect(p.sensory.sensitivities).toEqual([]);
+  });
+
+  it("two differently-answered learners derive DIFFERENT supported conclusions", () => {
+    const a = deriveBrainProfile("a", { answers });
+    const b = deriveBrainProfile("b", {
+      answers: {
+        "focus.subjects": ["science"],
+        "interests.interests": ["music"],
+        "energy.focus": ["quietSpace"],
+        "sensory.sensory": ["smells"],
+      },
+    });
+    expect(a.attention.focusWindowMin).not.toBe(b.attention.focusWindowMin);
+    expect(a.attention.breakStyle).not.toBe(b.attention.breakStyle);
+    expect(a.tutorPersona).not.toBe(b.tutorPersona);
+    expect(a.sensory.sensitivities).not.toEqual(b.sensory.sensitivities);
+  });
+
+  it("a stored sensory profile counts as reported evidence", () => {
+    const p = deriveBrainProfile("liam", {
+      answers: {},
+      brainState: { sensoryProfile: { pattern: "Sensitive", sensitivities: ["Loud noises"] } },
+    });
+    expect(p.evidence?.sensoryReported).toBe(true);
+  });
+});

@@ -4,6 +4,7 @@ import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { learnerBaselines } from "@/server/db/schema";
 import { assertCanReadLearner } from "@/server/core/scope";
+import { hasActiveConsent } from "@/server/services/compliance/consent";
 import { publishBaselineCompleted, accessCompatLevelForLearner } from "@/server/services/assessment/baselineEvents";
 import { ensureCbmSeries } from "@/server/services/progress/service";
 
@@ -39,6 +40,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     const db = await getDb();
     if (!(await assertCanReadLearner(db, auth.actor, learnerId))) {
       return fail("FORBIDDEN", "No access to this learner", 403);
+    }
+    // COPPA ordering (M06): these are the CHILD's own responses. Persisting
+    // them is covered child-data processing, so an active guardian consent
+    // must exist BEFORE the write — the flow collects it ahead of the child
+    // activities, and this gate enforces it whatever the client did.
+    if (!(await hasActiveConsent(db, auth.actor.tenantId, learnerId))) {
+      return fail("COPPA_CONSENT_REQUIRED", "A guardian's consent is required before the child's baseline responses can be processed.", 409);
     }
 
     const body = (await req.json().catch(() => null)) as

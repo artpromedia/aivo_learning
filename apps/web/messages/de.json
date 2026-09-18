@@ -1314,21 +1314,16 @@
       "editProfile": "Profil bearbeiten",
       "feelRight": "Fühlt sich das richtig an?",
       "feelRightBody": "Genehmigen Sie, wenn es passt – oder entfernen Sie zunächst ein Tag oben (×), fügen Sie Kontext hinzu oder fordern Sie Änderungen an. Sie haben immer die Kontrolle.",
-      "guideName": "Cloud Coach",
-      "guideSub": "Geduldig & beruhigend",
       "inControlBody": "AIVO lernt und passt sich kontinuierlich an. Sie können dieses Profil jederzeit aktualisieren, und {name}s Daten gehören immer Ihnen.",
       "inControlTitle": "Sie behalten die Kontrolle",
       "intro": "Wir haben Ihre Erkenntnisse mit {name}s Basis-Entdeckung kombiniert. Prüfen Sie das Profil, passen Sie an, was sich nicht richtig anfühlt, und genehmigen Sie, um mit dem Lernen zu beginnen!",
       "pacingLevel": "Tempostufe",
-      "pacingSub": "Kürzere Sitzungen",
-      "pacingValue": "Sanfter Einstieg",
       "preClone": "Prüfung vor dem Klonen",
       "ready": "Ich bin bereit! 🧠",
       "removedNote": "{count, plural, one {# Vorschlag entfernt} other {# Vorschläge entfernt}} – AIVO verwendet diese nicht",
       "requestChanges": "Änderungen anfordern",
       "securePrivate": "Sicher & vertraulich",
       "sendToAivo": "An AIVO senden",
-      "sensoryBlurb": "Bevorzugt ruhige Umgebungen. Braucht möglicherweise mehr Verarbeitungszeit. Visuelle Hinweise sind sehr wirksam.",
       "sensoryProfile": "Sensorisches Profil",
       "setup": "Einrichtung",
       "stepper": {
@@ -1343,7 +1338,17 @@
       "suggestedGuide": "Empfohlener Guide",
       "superpowers": "Superkräfte",
       "supportAreas": "Förderbereiche",
-      "title": "Lernen Sie {name}s virtuelles Gehirn kennen"
+      "title": "Lernen Sie {name}s virtuelles Gehirn kennen",
+      "sensoryReported": "Basierend auf Ihren Angaben – sensorisches Muster: {pattern}.",
+      "sensoryNone": "Bisher keine sensorischen Empfindlichkeiten angegeben. Sie können sie jederzeit ergänzen, und Aivo passt sich an.",
+      "pacingFocusWindow": "Fokusblöcke von {min} Minuten",
+      "pacingBreakMovement": "Mit Bewegungspausen",
+      "pacingBreakQuiet": "Mit ruhigen Pausen",
+      "pacingBreakShort": "Mit kurzen Pausen",
+      "pacingNotAssessed": "Noch nicht erhoben",
+      "pacingNotAssessedSub": "Aivo beginnt behutsam und passt sich an, während Ihr Kind lernt",
+      "guideMatched": "Vorgeschlagen aus Ihren Schwerpunkten – jederzeit änderbar",
+      "guideDefault": "Ein erster Vorschlag – jederzeit änderbar"
     },
     "brainBuild": {
       "continue": "Weiter zur PIN-Einrichtung"
@@ -4547,7 +4552,8 @@
       "plainReadyTitle": "„{title}“ ist bereit für {learner}.",
       "plainCompletedBody": "Abgeschlossen am {date}.",
       "plainInProgressBody": "Begonnen am {date} – noch nicht fertig.",
-      "plainReadyBody": "Noch nicht begonnen."
+      "plainReadyBody": "Noch nicht begonnen.",
+      "dataAsOf": "Daten mit Stand"
     },
     "resources": {
       "categories": {
@@ -7636,7 +7642,7 @@
         "partners": "Partner"
       },
       "notes": {
-        "readinessGated": "An Lernbereitschaft gekoppelt",
+        "readinessGated": "Noch nicht verfügbar",
         "device": "Gerät"
       },
       "items": {
@@ -8957,7 +8963,7 @@
           },
           {
             "q": "Wie viel kostet es?",
-            "a": "Familien können mit einer 14-tägigen kostenlosen Testphase starten — ohne Karte. Die Preise für Schulen und Schulbezirke sind auf Größe und Bedarf zugeschnitten — siehe Preise oder sprechen Sie mit unserem Team."
+            "a": "Familien können kostenlos starten: der 0-$-Tarif Aivo Free braucht keine Kreditkarte und ist keine Testphase. Bezahltarife bieten mehr und enthalten eine 14-tägige kostenlose Testphase. Preise für Schulen und Bezirke richten sich nach Größe und Bedarf – siehe Preise oder sprechen Sie mit unserem Team."
           }
         ]
       },
@@ -11268,7 +11274,9 @@
       "familyPricing": "Familienpreise",
       "reviewPilotOptions": "Pilot-Optionen prüfen",
       "visitTrustCenter": "Zum Trust Center",
-      "logIn": "Anmelden"
+      "logIn": "Anmelden",
+      "startMyChildFreeAssessment": "Kostenlose Einschätzung meines Kindes starten",
+      "seeExampleProfile": "Ein Beispiel-Lernprofil ansehen"
     },
     "consent": {
       "regionLabel": "Cookie-Auswahl",
@@ -11304,7 +11312,8 @@
         "customer_observation": "Kundenbeobachtung",
         "pilot_finding": "Pilotergebnis",
         "independent_evaluation": "Unabhängige Evaluierung",
-        "causal_result": "Kausales Ergebnis"
+        "causal_result": "Kausales Ergebnis",
+        "not_measured": "Noch nicht gemessen"
       }
     },
     "home": {
@@ -11326,7 +11335,9 @@
           "whyLabel": "Warum das, warum jetzt",
           "why": "Maya hat am Dienstag 3/4 und 4/3 verwechselt. Nova erklärt es mit visuellen Bruchbalken neu, bevor neuer Stoff kommt.",
           "transparency": "Auch Erwachsene sehen diese Begründung. Nichts ist eine Blackbox."
-        }
+        },
+        "offerDetails": "Erstellen Sie Ihr Elternkonto und wählen Sie Aivo Free auf dem Tarif-Bildschirm. Keine Kreditkarte.",
+        "scopeLine": "Pädagogische Orientierung, keine Autismus- oder medizinische Diagnose."
       },
       "audience": {
         "eyebrow": "Wen unterstützen Sie?",
@@ -11450,9 +11461,9 @@
       },
       "wedge": {
         "eyebrow": "Aivo Learning · eine Plattform",
-        "title": "Beginnen Sie mit dem Einstieg. Wachsen Sie in die Plattform hinein.",
-        "body": "Familien und Einrichtungen starten mit einer Sache: personalisierte tägliche Unterstützung. Alles Weitere baut darauf auf.",
-        "wedgeBadge": "Hier starten: der Einstieg",
+        "title": "Beginnen Sie mit täglicher Unterstützung. Wachsen Sie zur ganzen Plattform.",
+        "body": "Familien und Einrichtungen beginnen mit einer Sache: personalisierter täglicher Unterstützung für Ihr Kind. Alles andere baut darauf auf.",
+        "wedgeBadge": "Hier beginnen",
         "wedgeTitle": "Personalisierte tägliche Unterstützung",
         "wedgeBody": "Das Aivo Adaptive Learner Profile versteht, wie Ihr Kind lernt. Aivo Tutors, Spezialisten für akademische und entwicklungsbezogene Bereiche, machen aus diesem Verständnis jeden Tag die passende nächste Lektion.",
         "moreSpecialists": "+{count} weitere Spezialisten",
@@ -11473,7 +11484,7 @@
         "focus": {
           "title": "Aivo Focus",
           "body": "Ablenkungsreduzierung & begleitetes Lernen, wenn es passt.",
-          "gated": "Optional · nach Bereitschaft freigeschaltet",
+          "gated": "Optional · noch nicht verfügbar",
           "available": "Optionale Erweiterung"
         },
         "pad": {
@@ -11589,6 +11600,129 @@
         "partner": {
           "title": "Fördern Sie den Zugang, betreiben Sie einen Piloten oder kooperieren Sie in der Forschung.",
           "body": "Stiftungen, Interessenverbände, Anbieter und Bildungsbehörden gehen mit Aivo eine Partnerschaft ein, um Lernende zu erreichen, die tägliche Unterstützung am dringendsten brauchen."
+        }
+      },
+      "freeAssessment": {
+        "includes": {
+          "eyebrow": "Die kostenlose Einschätzung",
+          "title": "Ein klarerer Ausgangspunkt für das Lernen Ihres Kindes",
+          "sub": "Was Sie mit Aivo Free erhalten, bevor Sie etwas bezahlen.",
+          "items": {
+            "demonstrated": {
+              "title": "Fähigkeiten, die Ihr Kind gezeigt hat",
+              "body": "Aus den tatsächlich abgeschlossenen Aktivitäten — nie aus einer Vorlage abgeleitet."
+            },
+            "shared": {
+              "title": "Stärken und Bedürfnisse, die Sie geteilt haben",
+              "body": "Ihre Beobachtungen, klar als das gekennzeichnet, was Sie berichtet haben."
+            },
+            "suggestions": {
+              "title": "Anregungen zum Erkunden",
+              "body": "Mit einer klaren Unterscheidung zwischen dem, was wir beobachtet haben, und dem, was eine Möglichkeit ist."
+            },
+            "nextStep": {
+              "title": "Ein nächster Lernschritt",
+              "body": "Eine konkrete Aktivität, aus dem Profil ausgewählt, mit der Begründung für Erwachsene sichtbar."
+            }
+          },
+          "honestyNote": "Eine Einschätzung kann nicht jeden Bedarf in einer einzigen Sitzung sicher erkennen. Die Ergebnisse Ihres Kindes sagen, was nicht erhoben wurde, und bleiben offen für Korrekturen, während Aivo weitere Lernbelege sammelt."
+        },
+        "steps": {
+          "eyebrow": "So funktioniert es",
+          "title": "Fünf Schritte, keine Überraschungen",
+          "steps": {
+            "account": {
+              "title": "Konto erstellen und Ihr Kind hinzufügen",
+              "body": "Familien-Einrichtung, mit den geltenden Einwilligungen, die vor allem geprüft werden, das sie erfordert."
+            },
+            "choosePlan": {
+              "title": "Aivo Free wählen",
+              "body": "Wählen Sie das 0-$-Abo auf dem Tarif-Bildschirm. Keine Karte, kein Ablauf einer Testphase."
+            },
+            "assessment": {
+              "title": "Die Lern-Einschätzung abschließen",
+              "body": "Teilen Sie Ihre Beobachtungen; Ihr Kind probiert angeleitete Aktivitäten mit Zugangshilfen und Pausen."
+            },
+            "profile": {
+              "title": "Das Lernprofil erkunden",
+              "body": "Beobachtungen, berichteter Kontext, Unsicherheit und ein praktischer nächster Schritt."
+            },
+            "continue": {
+              "title": "Mit personalisiertem Lernen fortfahren",
+              "body": "Die Grenzen von Free werden klar erklärt, mit optionalen kostenpflichtigen Upgrades."
+            }
+          }
+        },
+        "example": {
+          "eyebrow": "So wirkt es",
+          "title": "Verstehen ist der Anfang. Personalisiertes Lernen kommt danach.",
+          "body": "Aivo nutzt das Lernprofil, um Unterricht, Schwierigkeit, Tempo und unterstützte Antwortwege anzupassen. Der Ablauf unten ist ein gekennzeichnetes synthetisches Beispiel.",
+          "result": {
+            "step": "1 · Das Ergebnis",
+            "title": "Mayas Profil zeigt",
+            "demonstrated": "Gezeigt: Stellenwert bis 100, Lesefluss beim Vorlesen",
+            "reported": "Von den Eltern berichtet: verwechselt die Bruchschreibweise, ermüdet in langen Sitzungen",
+            "notAssessed": "Nicht erhoben: Schreibausdauer"
+          },
+          "reason": {
+            "step": "2 · Der Grund",
+            "title": "Warum diese nächste Aktivität",
+            "body": "Maya schrieb in ihrer zweiten Aktivität 4/3 für „drei Viertel“. Nova erklärt mit visuellen Bruchstreifen neu, bevor neuer Stoff eingeführt wird — in einer kurzen Sitzung, weil lange Sitzungen als ermüdend berichtet wurden.",
+            "transparency": "Erwachsene sehen diese Begründung ebenfalls. Nichts ist eine Blackbox."
+          },
+          "lesson": {
+            "step": "3 · Die angepasste Lektion",
+            "title": "Brüche-Aufwärmen mit Nova",
+            "meta": "15 Min. · Kurzsitzungs-Tempo · Audio-Unterstützung an",
+            "start": "Starten",
+            "body": "Dasselbe Fach passt sich für ein anderes Kind anders an — Tempo, Modalität und Hilfen ergeben sich aus den eigenen Belegen jedes Lernenden."
+          }
+        },
+        "contexts": {
+          "eyebrow": "Ist Aivo etwas für meine Familie?",
+          "title": "Jede Familie beginnt gleich: mit Verstehen",
+          "sub": "Für den Familienweg sind keine Diagnose, kein Förderplan, kein Schulkonto und keine zweite erwachsene Person erforderlich.",
+          "cards": {
+            "startingPoint": {
+              "title": "Ein klarerer Ausgangspunkt",
+              "body": "Sie haben bemerkt, dass Lernen schwerer fällt als es sollte, und möchten verstehen, warum. Beginnen Sie mit der kostenlosen Einschätzung."
+            },
+            "school": {
+              "title": "Ergänzend zur Schule",
+              "body": "Üben zu Hause, das berücksichtigt, wie Ihr Kind lernt — ob die Schule Aivo nutzt oder nicht."
+            },
+            "homeschool": {
+              "title": "Hausunterricht",
+              "body": "Nutzen Sie das Lernprofil, um den täglichen Unterricht über Fächer hinweg im Tempo Ihrer Familie zu leiten."
+            },
+            "iep": {
+              "title": "Förderplan- und neurodivergente Familien",
+              "body": "Die vertieften Unterstützungswege bleiben: Zielsichtbarkeit, Dokumentationshilfe und Abstimmung im Betreuungsteam."
+            }
+          }
+        },
+        "faq": {
+          "eyebrow": "Familien-FAQ",
+          "title": "Bevor Sie beginnen",
+          "items": {
+            "diagnosis": {
+              "q": "Ist das eine Autismus-, ADHS- oder Lernstörungs-Diagnose?",
+              "a": "Nein. Die Einschätzung von Aivo hilft, ein pädagogisches Lernprofil aufzubauen. Sie diagnostiziert oder schließt keine Erkrankung aus. Bei Sorgen um die Entwicklung Ihres Kindes sprechen Sie mit einer qualifizierten Fachperson."
+            },
+            "prerequisites": {
+              "q": "Braucht mein Kind eine Diagnose, einen Förderplan oder ein Schulkonto?",
+              "a": "Der Familienweg ist so gestaltet, dass er ohne diese Voraussetzungen für den unterstützten Alters- und Sprachbereich funktioniert. Wenn die Klassenstufe, Sprache oder Antwortweise Ihres Kindes noch nicht unterstützt wird, sagen wir es Ihnen, bevor Sie Zeit investieren."
+            },
+            "whatIsFree": {
+              "q": "Was genau ist kostenlos?",
+              "a": "Mit Aivo Free: die abgeschlossene Lern-Einschätzung, die Ergebnisse auf dem Bildschirm und das Lernprofil Ihres Kindes — plus wöchentlich kostenlose Lernzeit. Kostenpflichtige Tarife ergänzen Fächer, Zeit und Plätze für das Betreuungsteam, deren Testbedingungen vor Ihrer Wahl aus dem Live-Katalog angezeigt werden."
+            },
+            "breaks": {
+              "q": "Können wir eine Pause machen?",
+              "a": "Ja. Der Fortschritt wird gespeichert und Sie können später zurückkehren — nach einer Pause, einem Neuladen oder einem schwierigen Nachmittag. Drängen Sie ein überfordertes Kind nie, alles auf einmal zu beenden; die Einschätzung wartet."
+            }
+          },
+          "ctaNote": "Erstellen Sie Ihr Elternkonto und wählen Sie Aivo Free. Keine Kreditkarte. Pädagogische Orientierung, keine Diagnose."
         }
       }
     },
@@ -13132,7 +13266,7 @@
           {
             "title": "Auswirkungen auf schulische Ergebnisse",
             "body": "Die Wirkung von Aivo auf schulische Ergebnisse. Noch nicht gemessen – genau dafür gibt es Pilotprojekte und Forschungspartnerschaften, um dies ehrlich zu belegen.",
-            "level": "capability"
+            "level": "not_measured"
           }
         ],
         "sections": []
@@ -23054,6 +23188,19 @@
         "unsupportedBody": "Dieses Aufwärmen ist für dich noch nicht eingerichtet — die Erwachsenen bereiten es gerade vor. Das liegt nicht an dir, und du musst nichts tun. Für jetzt bist du hier fertig!",
         "unsupportedHome": "Zurück zu meinen Tutoren",
         "ungradedNote": "wir finden dein Level — Antworten werden nicht als richtig oder falsch bewertet"
+      },
+      "consentGate": {
+        "kicker": "Bevor wir beginnen",
+        "title": "Zuerst Ihre Einwilligung, dann die Aktivitäten von {name}",
+        "body": "Der nächste Teil ist für {name}: kurze angeleitete Aktivitäten, deren Antworten beim Aufbau des Lernprofils helfen. Da diese Antworten die eigenen Informationen Ihres Kindes sind, bitten wir vor jeder Erhebung um Ihre Einwilligung.",
+        "point1": "Wir erheben die Antworten und Aktivitätsentscheidungen von {name}, um das Lernprofil aufzubauen und die nächste Aktivität auszuwählen.",
+        "point2": "Nur Sie und die von Ihnen autorisierten Erwachsenen können es sehen. Es wird niemals verkauft oder zum Trainieren gemeinsam genutzter Systeme verwendet.",
+        "point3": "Sie können es jederzeit in den Datenschutzeinstellungen ändern – die Erhebung endet und Sie behalten die Kontrolle über die Daten.",
+        "attest": "Ich bin ein Elternteil oder der gesetzliche Vormund von {name} und willige ein, dass Aivo die Bewertungsantworten von {name} erhebt, um das Lernprofil und personalisiertes Lernen bereitzustellen, wie in der Datenschutzerklärung beschrieben.",
+        "cta": "Ich stimme zu – weiter",
+        "saving": "Wird gespeichert…",
+        "notNow": "Jetzt nicht – zurück zur Startseite",
+        "error": "Ihre Einwilligung wurde nicht gespeichert. Es wurde nichts erhoben – bitte versuchen Sie es erneut."
       }
     },
     "roleRunner": {
@@ -25158,6 +25305,158 @@
       "notAvailableTitle": "Diese Anfrage ist nicht verfügbar",
       "notAvailableBody": "Sie wurde vielleicht zurückgezogen oder anderswo abgeschlossen, oder Ihr Zugang zu diesem Kind ist beendet. Wenn Sie das für einen Fehler halten, bitten Sie die Familie, Sie erneut einzuladen.",
       "backHome": "Zurück zu Ihren Aufgaben"
+    }
+  },
+  "legalX": {
+    "nav": {
+      "privacy": "Datenschutz",
+      "terms": "Bedingungen",
+      "coppa": "COPPA",
+      "ferpa": "FERPA",
+      "trust": "Vertrauen"
+    },
+    "meta": {
+      "version": "Version {version}",
+      "effective": "Gültig ab {date}",
+      "whatChanged": "Was sich in dieser Version geändert hat →",
+      "allVersions": "Alle früheren Versionen →",
+      "onThisPage": "Auf dieser Seite",
+      "changesTitle": "Änderungen in Version {version} · {date}"
+    },
+    "privacy": {
+      "eyebrow": "Datenschutzerklärung",
+      "headline": "Die Informationen Ihres Lernenden bleiben privat.",
+      "lead": "Die adaptive Lern-Engine von Aivo verkauft, veröffentlicht oder gestattet keine unbefugte Weitergabe von Lernenden-Informationen. Aivo verwendet Lernenden-Informationen ausschließlich, um die autorisierten Bildungsleistungen dieses Lernenden bereitzustellen, zu personalisieren, zu sichern und zu unterstützen — niemals, um gemeinsame Systeme zu trainieren, das Erlebnis eines anderen Lernenden zu personalisieren oder fremde Forschung oder Werbung zu unterstützen.",
+      "accessTitle": "Wer die Informationen Ihres Lernenden sehen kann",
+      "accessBody": "Der Zugriff ist auf den Lernenden und Erwachsene mit aktueller Befugnis über die betreffenden Datensätze beschränkt — verifizierte Eltern oder Erziehungsberechtigte, autorisierte Pädagogen, Mitglieder des Betreuungsteams und Schulpersonal. Beauftragte Dienstleister dürfen nur das verarbeiten, was zur Bereitstellung von Aivo erforderlich ist, nach unseren Weisungen und unter Vertraulichkeits-, Sicherheits- und Nutzungsbeschränkungen; sie dürfen die Daten weder eigenständig nutzen noch an unbefugte Empfänger weitergeben. Das Entfernen von Namen hebt diese Schutzmaßnahmen nicht auf.",
+      "accessNote": "Diese Zusammenfassung steht neben der vollständigen Erklärung — sie verlinkt auf die verbindlichen Abschnitte und ersetzt sie nie.",
+      "questionsTitle": "Ihre Fragen, vorab beantwortet",
+      "q1t": "Was wir erheben und warum",
+      "q1b": "Antworten, Fortschritt, das Lernprofil, Ihre Uploads — jeweils mit Zweck.",
+      "q2t": "Wer sie verarbeitet",
+      "q2b": "Das tatsächliche Anbieterregister: Empfänger, Zweck, Region, Beschränkungen.",
+      "q3t": "Wie lange wir sie aufbewahren",
+      "q3b": "Aufbewahrung nach Datensatztyp — Zweck, Erfordernis, Löschfrist.",
+      "q4t": "Exportieren, korrigieren, löschen",
+      "q4b": "Ihre Kontrollen, je Lernendem und je Datensatzbefugnis.",
+      "q5t": "Familien- vs. Schuldatensätze",
+      "q5b": "Wer was entscheidet, wenn eine Schule den Bildungsdatensatz verwaltet.",
+      "q6t": "An wen Sie sich wenden",
+      "q6b": "{email} — und wie Anfragen verifiziert werden."
+    },
+    "cookie": {
+      "eyebrow": "Cookie- & Speicherhinweis",
+      "headline": "Was diese Website auf Ihrem Gerät speichert",
+      "lead": "Hier steht, was Aivo heute tatsächlich speichert und misst — auf der Marketing-Website, in der Lern-App, im Hilfecenter und in den Mobil-Apps — und welche Wahlmöglichkeiten Sie haben. Lernenden-Seiten nutzen nur unbedingt erforderliche Speicherung; Bildungsdatensätze von Lernenden werden nie für Marketingmessung verwendet.",
+      "changeChoices": "Meine Cookie-Einstellungen ändern",
+      "inventoryTitle": "Das vollständige Verzeichnis",
+      "colName": "Name",
+      "colPurpose": "Zweck",
+      "colCategory": "Kategorie",
+      "colLifetime": "Laufzeit",
+      "catNecessary": "Unbedingt erforderlich",
+      "catFunctional": "Funktional",
+      "catOptional": "Optional — Ihre Wahl",
+      "lifeSession": "Sitzung",
+      "lifeMonths": "{count} Monate",
+      "lifeUntilWithdrawn": "Bis zum Widerruf",
+      "pSession": "Hält Sie angemeldet (signiert, httpOnly)",
+      "pLocale": "Spracheinstellung",
+      "pProfiles": "Zeigt die richtigen Lernprofile auf einem gemeinsam genutzten Familiengerät",
+      "pConsent": "Merkt sich Ihre Entscheidung zur optionalen Messung der Marketing-Website",
+      "pAnalytics": "Nur Marketing-Seiten für Erwachsene, aus bis Sie zustimmen; mit Ihrem Besuch verknüpft, also nicht anonym",
+      "doNotUse": "Wir verwenden auf keiner Oberfläche Werbe- oder Targeting-Cookies, Marketing-Pixel, Drittanbieter-Cookies, seitenübergreifendes Tracking oder mobile Werbe-IDs. Ein Widerruf stoppt die optionale Erhebung und verwirft alles in der Warteschlange.",
+      "banner": {
+        "title": "Ihre Cookie-Einstellungen",
+        "body": "Anmelde- und Einstellungsspeicherung ist immer aktiv — ohne sie funktioniert die Website nicht. Die optionale Messung der Marketing-Seiten für Erwachsene bleibt aus, bis Sie zustimmen, und gleiche Schaltflächen bedeuten gleiche Wahlmöglichkeiten.",
+        "alwaysOn": "Immer aktiv",
+        "necessary": "Unbedingt erforderlich",
+        "optionalMeasurement": "Optionale Website-Messung",
+        "adultOnly": "nur Erwachsenen-Seiten",
+        "accept": "Meine Auswahl übernehmen",
+        "decline": "Optionales ablehnen"
+      }
+    },
+    "trust": {
+      "eyebrow": "Trust Center",
+      "headline": "Jede Aussage, gekennzeichnet mit ihrem echten Nachweis",
+      "lead": "Wir sagen, was verifiziert ist, was läuft und was noch nicht gemessen wurde — und stellen einen zukünftigen Meilenstein nie als erreicht dar.",
+      "statusVerified": "Verifiziert · in Produktion",
+      "statusInProgress": "In Arbeit",
+      "statusNotMeasured": "Noch nicht gemessen",
+      "evidenceLink": "Nachweis →",
+      "providersTitle": "Wer Lernenden-Informationen verarbeitet",
+      "providersLead": "Das aktuelle Anbieterregister — nur Anbieter, die heute tatsächlich Daten erhalten, jeweils mit Zweck, Region und Beschränkungen. Der Status stammt aus der realen Konfiguration, nie aus einem fest kodierten Etikett „alle Anbieter aktiv“.",
+      "colProvider": "Anbieter",
+      "colRegion": "Region",
+      "colStatus": "Status",
+      "statusActiveDpa": "Aktiv · AVV unterzeichnet",
+      "statusActiveNoTraining": "Aktiv · kein Training",
+      "statusReconciling": "Ein aktiver Anbieter — Register wird abgeglichen",
+      "dpaBand": "Für Schulen und Schulbezirke: unser genehmigter Auftragsverarbeitungsvertrag, bereit zur Prüfung und Unterzeichnung.",
+      "dpaDownload": "AVV herunterladen (PDF) →"
+    },
+    "hub": {
+      "eyebrow": "Familienkonto · Datenschutz & Daten",
+      "title": "{learner}s Informationen, unter Ihrer Kontrolle",
+      "lead": "Familiengeführte Datensätze: Sie entscheiden. Jede Kontrolle unten wirkt nur auf {learner}s Datensätze — die Zugehörigkeit zu einer Schule oder einem Betreuungsteam gewährt niemandem uneingeschränkten Zugriff.",
+      "permissionsTitle": "Von Ihnen erteilte Berechtigungen",
+      "permRequired": "Zum Lernen erforderlich · erteilt am {date} · Einwilligung {version}",
+      "permOptional": "Optional · erteilt am {date}",
+      "withdraw": "Widerrufen",
+      "notOfferedNote": "Nie angefragt — Aivo nutzt {learner}s Datensätze nicht für gemeinsame Forschung",
+      "statusActive": "Aktiv",
+      "statusNotOffered": "Nicht angeboten",
+      "withdrawNote": "Der Widerruf einer Berechtigung stoppt diese Verarbeitung für die Zukunft und entfernt anstehende Arbeiten. Er löscht nie {learner}s Lernverlauf — das ist die separate Kontrolle unten.",
+      "collaboratorsTitle": "Wer {learner}s Datensätze sehen kann",
+      "roleParent": "Sie (Elternteil)",
+      "roleParentSub": "Volle Datensatzbefugnis",
+      "statusCurrent": "Aktuell",
+      "statusInvited": "Eingeladen",
+      "statusRevoked": "Widerrufen",
+      "invitedSub": "Eingeladen am {date} · kein Zugriff bis zur Annahme",
+      "revokedSub": "Zugriff beendet am {date} · Links und Exporte funktionieren nicht mehr",
+      "dataTitle": "{learner}s Daten",
+      "exportAll": "Alles exportieren",
+      "exportCta": "Export anfordern →",
+      "correct": "Das Lernprofil korrigieren",
+      "correctCta": "Prüfen & korrigieren →",
+      "delete": "{learner}s Daten löschen",
+      "deleteCta": "Löschung starten →",
+      "dataNote": "Exporte umfassen nur {learner}s Datensätze — nie die eines anderen Lernenden, auch nicht in derselben Familie oder Schule. Daten löschen ist etwas anderes als ein Abo kündigen; wir zeigen beides deutlich."
+    },
+    "deletion": {
+      "eyebrow": "{learner}s Daten löschen",
+      "title": "Löschung läuft — wir sagen Ihnen die Wahrheit",
+      "requested": "Angefordert am {datetime} · Anfrage Nr. {id}. Die Löschung ist erst „abgeschlossen“, wenn jeder erforderliche Speicher bestätigt. Bis dahin zeigt diese Seite genau, wo die Dinge stehen.",
+      "storeRecords": "Lernaufzeichnungen & Bewertungsantworten",
+      "storeExports": "Exporte & Download-Links",
+      "storePersonalization": "Personalisierungsdienst — noch nicht bestätigt",
+      "storeBackups": "Verschlüsselte Backups",
+      "confirmedAt": "Löschung bestätigt · {datetime}",
+      "confirmedLinks": "Löschung bestätigt · bestehende Links funktionieren nicht mehr",
+      "retryBody": "Die Anfrage erhielt beim ersten Versuch keine Bestätigung. Wir versuchen es automatisch erneut und behalten nur die minimale Referenz, die zum Abschluss nötig ist. Wir markieren dies erst als abgeschlossen, wenn es wirklich so ist.",
+      "retryMeta": "Nächster Versuch in ~{minutes} Min. · {used} von {max} Versuchen genutzt",
+      "backupsBody": "Werden in der normalen Rotation gelöscht, innerhalb von {days} Tagen. Backups werden nicht verwendet, um gelöschte Lernenden-Daten wiederherzustellen.",
+      "whatStays": "Was bleibt: der Löschbeleg selbst und alle Datensätze, die Ihre Schule kontrolliert oder das Gesetz verlangt — namentlich aufgeführt, nichts Vages.",
+      "overallInProgress": "Gesamtstatus: läuft — noch nicht abgeschlossen",
+      "cancelNote": "Ihr Abo zu kündigen ist etwas anderes als Daten zu löschen — verwalten Sie Ihr Abo hier, einschließlich Käufen über Apple oder Google.",
+      "manageSubscription": "verwalten Sie Ihr Abo hier"
+    },
+    "mobile": {
+      "title": "Datenschutz & Rechtliches",
+      "lead": "Die Informationen Ihres Lernenden bleiben privat. Dieselben Richtlinien wie im Web, immer synchron.",
+      "rowPrivacy": "Datenschutzerklärung",
+      "rowCoppa": "Kinderdatenschutz (COPPA)",
+      "rowTerms": "Nutzungsbedingungen",
+      "rowStorage": "App-Speicher & Benachrichtigungen",
+      "parityNote": "Jede Zeile öffnet das aktuell veröffentlichte Dokument — keine separate mobile Zusammenfassung, die veralten kann."
+    },
+    "unavailable": {
+      "title": "Dieses Dokument ist gerade nicht verfügbar",
+      "body": "Bitte versuchen Sie es gleich noch einmal. Wenn Sie es dringend benötigen, schreiben Sie an {email} und wir senden Ihnen die aktuelle Version.",
+      "tryAgain": "Erneut versuchen",
+      "emailUs": "E-Mail senden"
     }
   }
 }

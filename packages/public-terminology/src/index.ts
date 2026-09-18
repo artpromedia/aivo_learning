@@ -24,7 +24,7 @@ import {
  * design handoff (2026-08-15) and the shipped /functioning-levels surface.
  */
 export const CANONICAL_TERMS = {
-  engine: "AIVO Adaptive Intelligence Engine",
+  engine: "Aivo Adaptive Learning Engine",
   learnerProfileFamily: "Virtual Brain",
   learnerProfileProcurement: "Governed Learner Profile",
   tutorNetwork: "AIVO Tutor Network",
@@ -37,10 +37,16 @@ export const CANONICAL_TERMS = {
  * The one canonical sentence tying the system together (approved copy).
  */
 export const CORE_MESSAGE =
-  "The AIVO Adaptive Intelligence Engine decides what to teach, how to adapt it, and which approved supports to use. The AIVO tutors turn that decision into a clear, encouraging learning experience.";
+  "The Aivo Adaptive Learning Engine decides what to teach, how to adapt it, and which approved supports to use. The AIVO tutors turn that decision into a clear, encouraging learning experience.";
 
-/** Terms retired from all public surfaces. Code identifiers may remain until refactor. */
-export const DEPRECATED_PUBLIC_TERMS = ["Brain Clone", "digital twin"] as const;
+/**
+ * Terms retired from all public surfaces. Code identifiers may remain until
+ * refactor. "AIVO Adaptive Intelligence Engine" was renamed to
+ * "Aivo Adaptive Learning Engine" by owner direction in the 2026-09-18
+ * legal-alignment review (educational-purpose naming; no implementation
+ * discussion in public copy).
+ */
+export const DEPRECATED_PUBLIC_TERMS = ["Brain Clone", "digital twin", "AIVO Adaptive Intelligence Engine"] as const;
 
 /**
  * Terms that may render publicly only when their gate passes. AIVO EduCore is
@@ -106,7 +112,7 @@ export function tutorSubjectLabel(tutor: TutorKey): string {
 
 /** The approved one-line scope sentence. */
 export const SCOPE_SENTENCE =
-  "14 specialized tutors covering 16 subjects, coordinated by one AIVO Adaptive Intelligence Engine.";
+  "14 specialized tutors covering 16 subjects, coordinated by one Aivo Adaptive Learning Engine.";
 
 /* ------------------------------ Checks --------------------------------- */
 

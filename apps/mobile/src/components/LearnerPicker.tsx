@@ -175,6 +175,12 @@ export function LearnerSwitcher({ list, activeId, onPick }: {
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             style={[s.chip, selected && s.chipActive]}
+            // Role-neutral contract id (this switcher serves parent, guardian
+            // AND caregiver surfaces): first names on an accreted staging
+            // roster duplicate and run far past the fold (nightly 525: 20+
+            // parent chips, several "E2E"), so E2E scrolls to and picks the
+            // canonical learner by id, never by the rendered name.
+            testID={`learner-switch-chip-${l.id}`}
           >
             <Text style={[s.chipText, selected && s.chipTextActive]}>{l.firstName}</Text>
           </Pressable>

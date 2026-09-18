@@ -13,7 +13,15 @@ import { buildCloneForConsentedLearner } from "../assessment/baselineEvents";
 import { publish } from "../../events/bus";
 import { EVENTS, type ConsentChangedPayload } from "../../events/types";
 
-export type ConsentMethod = "signed_form" | "credit_card" | "gov_id" | "district_authority";
+/**
+ * How the guardian's consent was actually obtained. `in_app_attestation` is
+ * the honest label for a signed-in guardian's explicit on-screen affirmation
+ * (M06): it is NOT a signed form and is never recorded as one — the
+ * evidenceRef names the surface and policy revision the adult acted on.
+ * A parent-role login by itself is not consent; only the recorded
+ * affirmative action is.
+ */
+export type ConsentMethod = "signed_form" | "credit_card" | "gov_id" | "district_authority" | "in_app_attestation";
 
 /** Append-only consent timeline for a learner (verifiable history for audit + DSAR export). */
 export async function getConsentLedger(db: Db, tenantId: string, learnerId: string): Promise<ConsentEventRow[]> {

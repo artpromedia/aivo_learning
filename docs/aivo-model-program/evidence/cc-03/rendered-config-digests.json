@@ -93,67 +93,47 @@
       "workload": "inference"
     },
     "infra/runpod/deployments/dual-model/aivo-ali-inference-reasoner-a.json": {
-      "configDigest": "sha256:525ed4e617664078e91c63ad11a92b130307d1b4518fc77e17a605e995f179ff",
-      "executeIssues": [
-        "execute-refused:model-snapshot-digest-null: a resolved sha256 digest is required",
-        "execute-refused:snapshot-object-key-missing: the snapshot must come from the approved object store (base-snapshots layout)"
-      ],
-      "fileSha256": "sha256:06ab258b2b2986f99627402124b120e880c2fdf93dd7a7b3b6eba90ed8d7fec9",
+      "configDigest": "sha256:5e16d57ea80a253f9e1767455db23b675d4c556bde14705efbca487b83ca5547",
+      "executeIssues": [],
+      "fileSha256": "sha256:beda72f8d4f3eed1944b1b44afd060e1d3421e7c61702cc7fb7cb384d411ccab",
       "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
       "name": "aivo-ali-inference-reasoner-a",
-      "planIssues": [
-        "model-snapshot-digest-not-pinned"
-      ],
+      "planIssues": [],
       "principal": "aivo-model-inference-ro",
-      "renderedSpecDigest": "sha256:16b0d52eedcf3d8e81fad32446db01d3c3d623ea1b07160180dd5a65a33eb289",
+      "renderedSpecDigest": "sha256:aca030bbdda5dbf5ba0c1424a5c438c688e60860facc856658338537d17136b0",
       "workload": "inference"
     },
     "infra/runpod/deployments/dual-model/aivo-ali-inference-reasoner-b.json": {
-      "configDigest": "sha256:63676fa5b55ff907d9e3027254282e690bd6537c9d4745fac9898d787a675dae",
-      "executeIssues": [
-        "execute-refused:model-snapshot-digest-null: a resolved sha256 digest is required",
-        "execute-refused:snapshot-object-key-missing: the snapshot must come from the approved object store (base-snapshots layout)"
-      ],
-      "fileSha256": "sha256:a6253f7972d09a3e5b2d40a6611921213939a94c11f6e3c898a706e2ed4ac394",
+      "configDigest": "sha256:976c8097a68b383dc08e85839d47b395cb80a5674e14d07d9044a0137bdb0fb7",
+      "executeIssues": [],
+      "fileSha256": "sha256:7ab6be2602cfa46b7e6b5818d95c099c7ff84ddc086689f9dee3b09b63c4da67",
       "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
       "name": "aivo-ali-inference-reasoner-b",
-      "planIssues": [
-        "model-snapshot-digest-not-pinned"
-      ],
+      "planIssues": [],
       "principal": "aivo-model-inference-ro",
-      "renderedSpecDigest": "sha256:77b739de48f3c94829aa55408f1ee53b671fc7177f043be2c3524601b429bbe4",
+      "renderedSpecDigest": "sha256:1c02b7cc2c636e0fc74da025b594f23f405257d1f03e7cd7e09d1a04f1360b7d",
       "workload": "inference"
     },
     "infra/runpod/deployments/dual-model/aivo-ali-inference-tutor-a.json": {
-      "configDigest": "sha256:025dbd2fc3b9404f6367de37e3d786a45ee40e4e1b1d213de9b31bd2c65068ee",
-      "executeIssues": [
-        "execute-refused:model-snapshot-digest-null: a resolved sha256 digest is required",
-        "execute-refused:snapshot-object-key-missing: the snapshot must come from the approved object store (base-snapshots layout)"
-      ],
-      "fileSha256": "sha256:21e8f794d7f5f07bfa0bc75d420b18f1e02e8854de82bdf11ff2bcadec354116",
+      "configDigest": "sha256:fde1a709a1464be80be732c1b5a4268a32eba97e5a9d5b61e3abea3558abc7f2",
+      "executeIssues": [],
+      "fileSha256": "sha256:3149f71a08230a3dda797fcae3a330088362969f58433d10b2a4594bf65134d8",
       "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
       "name": "aivo-ali-inference-tutor-a",
-      "planIssues": [
-        "model-snapshot-digest-not-pinned"
-      ],
+      "planIssues": [],
       "principal": "aivo-model-inference-ro",
-      "renderedSpecDigest": "sha256:ecf8faf0444985d2d38bdab919a88c8eb6f54ab3dc79ab65d8d40d6f8318e4cb",
+      "renderedSpecDigest": "sha256:df03dc698a297d88a38c77aa89addb85ba543521eb70e780149b856d752baeb7",
       "workload": "inference"
     },
     "infra/runpod/deployments/dual-model/aivo-ali-inference-tutor-b.json": {
-      "configDigest": "sha256:2474e64c393ca207684abf1d3ee8614ff88d1b68353106ce592073d17ba39e3d",
-      "executeIssues": [
-        "execute-refused:model-snapshot-digest-null: a resolved sha256 digest is required",
-        "execute-refused:snapshot-object-key-missing: the snapshot must come from the approved object store (base-snapshots layout)"
-      ],
-      "fileSha256": "sha256:230c6d8ae0000928fa1c2bcaab5338468a81d22600b297a5f77938f6dd709423",
+      "configDigest": "sha256:277c7ac545ee64c3b525d4f129cf8dd199ebced6fe46146b94168d7760c11ff5",
+      "executeIssues": [],
+      "fileSha256": "sha256:392f391712a5ebed3ee9fcfbba6100acbc597a1f0f6174c640c0b38a388ec23d",
       "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
       "name": "aivo-ali-inference-tutor-b",
-      "planIssues": [
-        "model-snapshot-digest-not-pinned"
-      ],
+      "planIssues": [],
       "principal": "aivo-model-inference-ro",
-      "renderedSpecDigest": "sha256:7a18f99ec8c7f095ce03ac04f8aef43b70295ddeb4aff29368892a5487d5b9e2",
+      "renderedSpecDigest": "sha256:3f95b0f10a622a0634d36fd7f461b252da1f293b58fc23809381cc95b1c4034e",
       "workload": "inference"
     },
     "infra/runpod/deployments/dual-model/aivo-ali-training-reasoner-a100.json": {
@@ -168,10 +148,10 @@
       "workload": "training"
     }
   },
-  "generatedAtUtc": "2026-09-13T15:49:11Z",
+  "generatedAtUtc": "2026-09-18T02:29:38Z",
   "kind": "runpod-rendered-config-digests",
   "note": "Digests of the TEMPLATES as committed (imageDigest/modelSnapshotDigest null on purpose). planIssues lists exactly why each template is refused until pinned; a template that validates clean here would be plannable, not deployed.",
   "regenerate": "python3 infra/runpod/scripts/deploy.py verify --all --allow-unpinned --base-sha <audited base SHA> --write-digests docs/aivo-model-program/evidence/cc-03/rendered-config-digests.json",
-  "runHeadSha": "a5ad0a0a529c1b750c20f035ff0b6e321f7c1014",
+  "runHeadSha": "585e330b8772a6b66f9c2f4c9b38ad9f56b4a60d",
   "setIssues": []
 }

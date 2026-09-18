@@ -48,6 +48,18 @@ tags:
 - tapOn: "More"
 - tapOn: ${MAESTRO_CAREGIVER_UNGRANTED_SECTION}
 
+# The home pick now travels: it writes the app-wide activeLearnerId every
+# section surface reads (a home-LOCAL pick was nightly #525's failure — the
+# Reports screen re-asked "Choose a learner" and the Not-shared state could
+# never mount). The guard below stays as belt-and-braces for a surface that
+# still asks (e.g. a future direct deep link into the section).
+- runFlow:
+    when:
+      visible: "Choose a learner"
+    commands:
+      - tapOn:
+          id: "caregiver-learner-${MAESTRO_LEARNER_ID}"
+
 # The restricted state, rendered by ScopeGate from the caregiver's REAL
 # effective permissions for the active learner (re-read on every mount — no
 # cached permission decision).

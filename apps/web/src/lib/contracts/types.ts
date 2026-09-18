@@ -217,6 +217,15 @@ export interface BrainProfile {
   superpowers: string[];
   supportAreas: string[];
   status: "draft" | "pending_review" | "approved";
+  /**
+   * M04: which parts of this profile rest on REAL reported evidence for this
+   * learner (parent answers or a stored brain state) versus engine defaults.
+   * Surfaces use it to render derived values as findings, defaults as labeled
+   * suggestions, and absences as honest not-assessed states — two different
+   * children must never see the same unsupported "individualized" conclusion.
+   * Optional for backward compatibility with older projections.
+   */
+  evidence?: { sensoryReported: boolean; energyReported: boolean; interestsReported: boolean; guideChosen: boolean };
 }
 
 // ---------- assessment ----------
@@ -353,6 +362,11 @@ export interface Report {
   id: ID; learnerId: ID; title: string;
   type: "progress" | "iep" | "subject" | "therapy" | "assessment";
   generatedAt: ISODate; pdfUrl?: string;
+  /** M05: live derived-on-view report — `generatedAt` carries the REAL
+   *  source-data as-of time, and surfaces label it "Data as of", never
+   *  "Generated" (there is no stored artifact to have generated). */
+  derivedLive?: boolean;
+  sourceAsOf?: ISODate;
 }
 
 // ---------- recommendations (AIVO → parent) ----------

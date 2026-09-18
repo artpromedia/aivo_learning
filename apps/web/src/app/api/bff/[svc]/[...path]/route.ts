@@ -15,6 +15,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { mintServiceToken, verifyServiceToken } from "@/lib/services/auth";
+import { childDataGateLearnerId } from "@/lib/services/childDataGates";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -87,6 +88,41 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
     else headers.delete("authorization");
   } else {
     headers.delete("authorization"); // never forward an unverified client token
+  }
+
+  // Enforce the consent-before-collection gates for child-data writes. The
+  // check runs against the web app's consent ledger (the family-managed
+  // source of record, mirrored to governance) and fails CLOSED: no verified
+  // session, or no active guardian consent for the addressed learner, means
+  // the child's responses are never proxied to the collector.
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    const gatedLearnerId = childDataGateLearnerId(svc, segments);
+    if (gatedLearnerId) {
+      // Fail CLOSED: without a verified session AND a resolved tenant we cannot
+      // check consent, so the child's responses are never proxied.
+      if (!session || !session.tenantId) {
+        return NextResponse.json(
+          { status: "error", error: { code: "UNAUTHORIZED", message: "Sign in to continue", ref: "AIVO-BFF-401" } },
+          { status: 401 },
+        );
+      }
+      const { getDb } = await import("@/server/db/client");
+      const { hasActiveConsent } = await import("@/server/services/compliance/consent");
+      const db = await getDb();
+      if (!(await hasActiveConsent(db, session.tenantId, gatedLearnerId))) {
+        return NextResponse.json(
+          {
+            status: "error",
+            error: {
+              code: "COPPA_CONSENT_REQUIRED",
+              message: "A guardian's consent is required before the child's assessment responses can be processed.",
+              ref: "AIVO-BFF-COPPA-409",
+            },
+          },
+          { status: 409 },
+        );
+      }
+    }
   }
 
   const init: RequestInit = { method: req.method, headers, redirect: "manual" };

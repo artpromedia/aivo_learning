@@ -596,6 +596,7 @@ def test_templates_are_refused_only_for_their_deliberately_null_digests():
     assert re.fullmatch(r"sha256:[0-9a-f]{64}", inference_image)
     assert re.fullmatch(r"sha256:[0-9a-f]{64}", training_image)
     training_snapshots: dict[str, str] = {}
+    pool_snapshots: dict[str, str] = {}
     for path in _templates():
         config = load_config_file(path)
         issues = config.validate()
@@ -605,9 +606,14 @@ def test_templates_are_refused_only_for_their_deliberately_null_digests():
             assert issues == [], (path.name, issues)
             assert config.image_digest == training_image, path.name
             training_snapshots[config.name] = config.model_snapshot_digest
+        elif path.parent.name == "dual-model":
+            # ADR 0024 pool replicas: pinned to the ladder-approved pool snapshot
+            assert issues == [], (path.name, issues)
+            assert config.image_digest == inference_image, path.name
+            pool_snapshots[config.name] = config.model_snapshot_digest
         else:
-            # every inference template pins the ONE signed inference build; only
-            # the snapshot stays null until a ladder-approved import exists
+            # benchmarks and the original inference-a/b pin the ONE signed build;
+            # the snapshot stays null until an operator binds one
             assert config.image_digest == inference_image, path.name
             assert {i.split(":")[0] for i in issues} == {
                 "model-snapshot-digest-not-pinned",
@@ -625,6 +631,12 @@ def test_templates_are_refused_only_for_their_deliberately_null_digests():
     assert training_snapshots == {
         "aivo-ali-training-a100": tutor["weightsDigest"],
         "aivo-ali-training-reasoner-a100": reasoner["weightsDigest"],
+    }
+    assert pool_snapshots == {
+        "aivo-ali-inference-tutor-a": tutor["weightsDigest"],
+        "aivo-ali-inference-tutor-b": tutor["weightsDigest"],
+        "aivo-ali-inference-reasoner-a": reasoner["weightsDigest"],
+        "aivo-ali-inference-reasoner-b": reasoner["weightsDigest"],
     }
     retired = json.loads(
         (REPO_ROOT / "ml/approvals/qwen2.5-7b-instruct/00-snapshot.json").read_text()
@@ -673,11 +685,22 @@ def test_verify_all_reports_unpinned_templates_and_passes_the_template_gate(caps
     assert deploy.main(["verify", "--all"]) == 1
     report = json.loads(capsys.readouterr().out)
     assert report["outcome"] == "refused" and report["setIssues"] == []
+    # snapshot-pinned templates: the training campaigns and the ADR 0024 pools
+    # (pinned to the ladder-approved snapshots); benchmarks and the original
+    # inference-a/b stay template-null until an operator binds a snapshot
+    pinned = {
+        "aivo-ali-training-a100",
+        "aivo-ali-training-reasoner-a100",
+        "aivo-ali-inference-tutor-a",
+        "aivo-ali-inference-tutor-b",
+        "aivo-ali-inference-reasoner-a",
+        "aivo-ali-inference-reasoner-b",
+    }
     for row in report["deployments"]:
         assert all(
             issue.startswith("model-snapshot-digest-not-pinned") for issue in row["planIssues"]
         )
-        if row["name"] in ("aivo-ali-training-a100", "aivo-ali-training-reasoner-a100"):
+        if row["name"] in pinned:
             assert row["planIssues"] == [] and row["executeIssues"] == []
         else:
             assert row["planIssues"]
@@ -1185,6 +1208,19 @@ def test_redaction_refuses_when_a_stripped_value_survives():
     tag_only = {**_raw_pod(), "imageName": "ghcr.io/artpromedia/aivo-ali-training:latest"}
     doc = redact_pod_record(tag_only, "private-evidence://runpod/x")
     assert doc["image"]["tagOnlyReference"] and doc["image"]["latestTag"]
+
+
+def test_committed_template_env_values_survive_projection_but_credentials_never_do():
+    """The pinned snapshotObjectKey is committed repo content: a plan receipt's
+    projected spec may carry it (CC-03 pinning made every dual-model receipt
+    withhold its projection otherwise). A credential smuggled under the same
+    name is still stripped and still refused."""
+    key = "snapshots/qwen3.5-35b-a3b-fp8/9d1823d2dee688a6b25e77009dc727688c44936e/x.json"
+    raw = {"spec": {"env": {"AIVO_MODEL_SNAPSHOT_OBJECT_KEY": key, "AIVO_IDEMPOTENCY_KEY": "t-v1"}}}
+    assert redact_leak_scan({"pod": {"spec": raw["spec"]}}, raw) == []
+    smuggled = {"spec": {"env": {"AIVO_MODEL_SNAPSHOT_OBJECT_KEY": "hf_" + "A" * 30}}}
+    hits = redact_leak_scan({"pod": {"spec": smuggled["spec"]}}, smuggled)
+    assert any(h.startswith("stripped-value-survived:$.spec.env.AIVO_MODEL") for h in hits)
 
 
 def test_redact_cli_round_trip(tmp_path):

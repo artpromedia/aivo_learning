@@ -1,6 +1,6 @@
 # AIVO Privacy Policy
 
-**Version:** 2.1 · **Last updated:** August 15, 2026 · **Effective date:** August 15, 2026
+**Version:** 2.2 · **Last updated:** September 18, 2026 · **Effective date:** September 18, 2026
 
 Aivo AI Learning Technologies Inc. ("**AIVO**," "**we**," "**us**," or "**our**") provides an AI‑powered adaptive learning platform engineered for neurodiverse K‑12 learners. This Privacy Policy is the primary, comprehensive description of how we collect, use, disclose, retain, secure, and otherwise process personal information, and of the rights and choices available to learners, parents, teachers, schools, and districts.
 
@@ -13,11 +13,17 @@ Aivo AI Learning Technologies Inc. ("**AIVO**," "**we**," "**us**," or "**our**"
 <a id="1"></a>
 ## 1. Our Privacy Principles
 
+**Your learner's information stays private.** The Aivo Adaptive Learning Engine does not sell, publish or permit unauthorized sharing of any learner information. Aivo uses learner information only to provide, personalize, secure and support that learner's authorized educational services. We do not use private learner information or content derived from it to train shared systems, personalize another learner's experience, or support unrelated research or advertising. We do not permit our service providers to do so.
+
+Access is limited to the learner and adults with current authority for the relevant records, such as verified parents or guardians, authorized educators, care‑team members and school personnel. Contracted service providers may process only the information necessary to deliver Aivo under our instructions and confidentiality, security and use restrictions. They may not use it independently or pass it to an unauthorized recipient. Sections 10–11 explain these limited disclosures, your choices, and any disclosures required by law.
+
+Removing names or replacing them with identifiers does not remove these protections. A learner's responses, educational profile, progress, records and derived learning information remain protected. Personalization for one learner does not make that information available to another learner, family, school or organization.
+
 These commitments are binding and apply across all products and services:
 
 1. **Transparency.** We tell you what we collect, why, and with whom we share it.
 2. **No sale or rental of learner or family data.** We do not sell or rent personal information about learners or their families, and we do not show third‑party advertising on learner‑directed surfaces.
-3. **No third‑party model training on learner data.** We do not use personally identifiable learner information — including chat transcripts, Virtual Brain interactions, assessment results, or other learning data — to train, fine‑tune, or otherwise improve any third‑party AI foundation model.
+3. **No shared training on learner information.** We do not use Learner Information — including chat transcripts, Virtual Brain interactions, assessment results, uploaded materials, and content derived from any of them — to train, fine‑tune, evaluate, or otherwise improve any shared model or system, ours or a third party's, or to build another learner's experience. De‑identifying Learner Information or removing names does not lift this rule, and a consent flag collected under an earlier version of this Policy does not override it.
 4. **Data minimization.** We collect only what is reasonably necessary, and we apply heightened minimization on surfaces directed to children.
 5. **Purpose limitation.** We use personal information only for the purposes described here or compatible purposes, or as you or your school authorize.
 6. **Security by design and default.** We apply reasonable administrative, technical, and physical safeguards proportionate to the sensitivity of the data.
@@ -39,7 +45,8 @@ These commitments are binding and apply across all products and services:
 | **De‑identified data** | Information that cannot reasonably be used to infer information about, or otherwise be linked to, an identifiable individual or device, and that we maintain and use subject to the controls in Section 13. |
 | **District Agreement** | A written agreement between AIVO and a school, district, or institution governing institutional use of the Services, which may include a Data Processing Addendum ("DPA"). |
 | **Education record** | A record directly related to a student and maintained by an educational agency/institution (or by AIVO on its behalf), as defined by FERPA. |
-| **Integrated Service** | A third‑party sign‑in or rostering service (e.g., Google, Clever, ClassLink) you or your school authorize. |
+| **Integrated Service** | A third‑party sign‑in, rostering, or learning‑management service (e.g., Google, Clever, ClassLink, or a supported LMS) you or your school authorize. An LMS connection is always optional. |
+| **Learner Information** | All personal information about a learner and everything derived from it: identities and pseudonymous identifiers; answers, scores, and progress; profiles and inferences (including the Virtual Brain); IEP and care‑team records; media and transcripts; uploaded materials associated with a learner; AI prompts and responses; embeddings and other derived representations; and export bundles. Shared curriculum content that contains no learner records (for example, a class syllabus) is not Learner Information. |
 | **Parent / Parent User** | A parent or legal guardian who creates and manages a family account. |
 | **Personal information / personal data** | Information that identifies, relates to, describes, is reasonably capable of being associated with, or could reasonably be linked, directly or indirectly, with a particular individual or household, as defined by Applicable Privacy Law. |
 | **Process / Processing** | Any operation performed on personal information (e.g., collection, use, storage, disclosure, deletion). |
@@ -90,6 +97,8 @@ We organize the personal information we process into the categories below. The d
 - **(H) Communications & support data** — emails, support tickets, survey responses, and their contents.
 - **(I) Marketing & contact data (adults)** — newsletter subscriptions, lead‑form submissions, and engagement metrics on adult‑facing pages.
 - **(J) Assistive‑input signals** — input derived from AAC devices, switch access, or eye‑gaze used to operate the interface (see Section 5.5).
+- **(K) Curriculum & plan inputs** — syllabus and weekly lesson‑plan materials an authorized adult uploads or an authorized LMS connection provides (including homework/classwork uploads), plus the extracted topics used to align learning with current classwork.
+- **(L) Focus session data** — where Focus is used on a supported platform, the session schedule and state and the allowlist choices configured by the authorized adult.
 
 ### 5.1 Data inventory (what, why, how long, who)
 
@@ -99,7 +108,7 @@ We organize the personal information we process into the categories below. The d
 |---|---|---|---|---|---|
 | (A) Identifiers & account | Name/username, email, parent email, age band, grade, hashed password, preferences | Create/secure account; authenticate; communicate | Contract; LI (security) | Hosting, email, support sub‑processors | Life of account; deleted/de‑identified after closure (see §12) |
 | (B) Learner profile & setup | Questionnaire answers, sensory profile, functioning level, IEP indicators | Personalize learning; configure accommodations | Contract; Consent/Legal (sensitive); school direction | Authorized parent/school; hosting | While active; deleted on request/closure |
-| (C) Learning & interaction | Assessments, answers, hints, AI‑tutor messages, progress, Virtual Brain data | Deliver & adapt learning; report progress | Contract; LI (improve via de‑identified) | Authorized parent/school; AI model providers (scoped); hosting | While active; deleted on request/closure |
+| (C) Learning & interaction | Assessments, answers, hints, AI‑tutor messages, progress, Virtual Brain data | Deliver & adapt learning; report progress | Contract; LI (security/reliability) | Authorized parent/school; AI model providers (scoped); hosting | While active; deleted on request/closure |
 | (D) Device, log & technical | IP, device IDs, browser/OS, logs, session metrics | Operate, secure, debug, prevent abuse | LI (security/reliability); Legal | Hosting, monitoring sub‑processors | Limited period appropriate to security/reliability |
 | (E) Cookie data | Cookie/SDK identifiers, preferences | Sign‑in, preferences, analytics (adult), limited marketing (adult) | Consent (non‑essential); LI/Contract (essential) | Analytics/marketing sub‑processors (adult only) | Per Cookie Policy durations |
 | (F) Roster & school | Name, grade, class, teacher, school ID, SSO ID, IEP indicators | Provision school accounts; personalize; report | Contract (with school); school direction | Authorized school; SSO/rostering; hosting | Per District Agreement; returned/deleted on termination |
@@ -107,6 +116,8 @@ We organize the personal information we process into the categories below. The d
 | (H) Communications & support | Email/ticket contents, survey responses | Provide support; improve service | LI; Contract | Support/email sub‑processors | As needed plus a limited period |
 | (I) Marketing & contact (adults) | Subscription status, lead data, engagement | Outreach to parents/schools; measure campaigns | Consent; LI | Email/marketing sub‑processors | Until unsubscribe + limited period |
 | (J) Assistive‑input signals | Eye‑gaze selection coordinates, switch/AAC events | Operate the interface for the learner | Contract; Consent (if biometric law applies) | None beyond operation; hosting | Not retained as a biometric template (see §5.5) |
+| (K) Curriculum & plan inputs | Syllabi, weekly lesson plans, homework uploads, extracted topics | Align learning with the learner's current classwork | Contract | Hosting; authorized parent/school; connected LMS (if authorized) | While active; deleted on request/closure |
+| (L) Focus session data | Session schedule/state, allowlist choices | Operate Focus sessions as configured | Contract | Hosting | While active |
 
 *Representative, not exhaustive; specific elements vary by configuration and plan.*
 
@@ -149,7 +160,7 @@ We use personal information to:
 3. **Support educators and parents** — provide progress reporting and, where authorized, IEP‑aligned tracking and collaboration tools.
 4. **Process payments** — manage subscriptions and trials, prevent payment fraud, and send transactional notices.
 5. **Secure the Services** — detect, investigate, and prevent fraud, abuse, security incidents, and Terms violations.
-6. **Maintain and improve** — debug, analyze, and improve features using aggregated or de‑identified data wherever feasible.
+6. **Maintain and improve** — debug, analyze, and improve the reliability and quality of the Services using operational service data and the narrow aggregate measures described in Section 13. This purpose never includes using Learner Information, or content derived from it, to train shared models or systems or to build another learner's experience (Section 9).
 7. **Communicate** — send service, security, and account messages, and (with appropriate consent) optional product communications.
 8. **Comply with law** — meet obligations under COPPA, FERPA, IDEA, SOPIPA, GDPR/UK GDPR, CCPA/CPRA, tax, and accounting requirements, and respond to lawful requests.
 
@@ -181,7 +192,9 @@ You may withdraw consent at any time without affecting the lawfulness of prior p
 
 **Model providers.** AI‑Enabled Features may call large‑language‑model and other AI APIs operated by third parties. These providers are **contractually prohibited from using learner inputs or outputs to train, fine‑tune, or improve their public foundation models**, and we scope prompts to avoid sending unnecessary personally identifiable information.
 
-**Improving our own service.** We may use **aggregated or de‑identified** data to evaluate and improve our own models and the Services. We do not use personally identifiable learner data to train third‑party foundation models.
+**The engine adapts to one learner at a time.** The Aivo Adaptive Learning Engine personalizes instruction, pacing, difficulty, and supported ways to learn from the individual learner's current learning profile. Authorized syllabus and weekly lesson‑plan materials align topics with that learner's classwork — through an optional supported LMS connection or a direct authorized upload, including for homeschooled, out‑of‑school, and non‑LMS learners. Teachers do not need to approve each activity the engine serves; parents, educators, and therapists keep program‑level oversight, along with the statutory IEP, consent, and profile‑correction responsibilities described in this Policy. Aivo provides educational support: its assessments are educational information, not an autism diagnosis, medical testing, or a substitute for a clinical evaluation.
+
+**No shared training and no cross‑learner reuse.** We do not use Learner Information — or content derived from it, whether or not names or identifiers have been removed — to train, fine‑tune, or evaluate shared models or systems (ours or any third party's), to personalize another learner's experience, or to support unrelated research or advertising, and we do not permit our service providers to do so. A consent flag collected under an earlier version of this Policy does not authorize any of these uses. Improving the reliability of the Services uses only the narrow, non‑identifying operational measures described in Section 13, which contain no learner content, responses, or profiles.
 
 **Automated decisions and profiling (GDPR Art. 22).** AIVO uses automated processing to personalize learning (for example, adjusting difficulty or recommending the next activity). These adjustments **support, and do not replace, human judgment**: parents, teachers, and therapists retain oversight and control, and Virtual Brain state can be reviewed and, where supported, snapshotted or rolled back. We do not use AI‑Enabled Features to make decisions that produce legal or similarly significant effects about a learner without meaningful human involvement. Where Art. 22 applies, you may request human review of, express your view on, or contest an automated adjustment by contacting **privacy@aivolearning.com**.
 
@@ -198,7 +211,7 @@ You may withdraw consent at any time without affecting the lawfulness of prior p
 | **AI model providers** | Scoped prompt content | Power AI‑Enabled Features | Contractual ban on training/improving public models on our data; data minimization |
 | **Schools & parents** | The relevant learner's activity, results, Virtual Brain progress | Provide the service to the authorized parent/school | Access governed by account roles and District Agreement |
 | **Authorized collaborators** | Learner progress you choose to share | Enable a therapist/tutor invited by the parent/school | Permission‑based; revocable |
-| **Integrated Services** | Identity/roster data you authorize | Sign‑in and rostering | Per your/your school's authorization |
+| **Integrated Services** | Identity/roster data you authorize and, for an authorized LMS connection, the course/assignment materials you direct | Sign‑in, rostering, and optional classwork alignment | Per your/your school's authorization; revocable at any time |
 | **Legal & safety** | Information reasonably necessary | Comply with law; enforce Terms; protect rights/safety | Good‑faith, narrowly tailored; school notice where permitted |
 | **Corporate transactions** | Information as part of a transaction | Merger, acquisition, financing, or asset sale | Successor bound to honor learner/student commitments |
 | **With consent** | As described at the time | Other purposes you authorize | Your, your parent's, or your school's consent |
@@ -221,24 +234,26 @@ We retain personal information only as long as necessary for the purposes descri
 
 | Data category | Retention trigger | General period |
 |---|---|---|
-| Account & profile (A) | Account closure | Deleted or de‑identified after closure on our standard retention schedule, subject to legal holds |
-| Learner profile, learning & Virtual Brain (B, C) | Verified deletion request or account closure | Deleted or de‑identified after a verified request on our standard retention schedule |
+| Account & profile (A) | Account closure or verified deletion request | Deleted or de‑identified within 30 days, subject to the limited legal exceptions on the [Delete Your Account](/delete-account) page |
+| Learner profile, learning, Virtual Brain & curriculum inputs (B, C, K, L) | Verified deletion request or account closure | Deleted or de‑identified within 30 days of a verified request |
 | School/student data (F) | District Agreement termination or school instruction | Returned and/or deleted within the period set by the District Agreement |
-| Device/log/technical (D) | Time‑based | Retained for a limited period appropriate to security and reliability |
+| Device/log/technical (D) | Time‑based | Retained for a limited period appropriate to security and reliability, then deleted or de‑identified on a rolling schedule |
 | Cookie data (E) | Per technology | See Cookie Policy |
-| Payment/billing (G) | Tax/accounting requirements | As required by tax and accounting law |
+| Payment/billing (G) | Tax/accounting requirements | As required by tax and accounting law, then deleted |
 | Communications/support (H) | Resolution + limited period | Resolution plus a limited period |
 | Marketing/contact (I) | Unsubscribe + limited period | Until unsubscribe + limited period |
-| Backups | Backup rotation | Deleted on the standard backup cycle after primary deletion |
+| Backups | Backup rotation | Deleted on the standard backup cycle after primary deletion; residual copies in encrypted backups are purged within 90 days |
 
-*Bracketed periods are defaults to confirm and finalize.* Parents and schools may request deletion at any time (Section 16); we honor verified requests under COPPA, FERPA, and other Applicable Privacy Law.
+Parents and schools may request deletion at any time (Section 16); we honor verified requests under COPPA, FERPA, and other Applicable Privacy Law. The **[Delete Your Account](/delete-account)** page describes the deletion workflow, its timing, and the narrow categories retained under legal obligations.
 
 ---
 
 <a id="13"></a>
 ## 13. De‑Identification and Aggregation
 
-When we de‑identify data, we (a) take reasonable measures to ensure the data cannot be associated with an individual or device, (b) publicly commit to maintain and use it only in de‑identified form, and (c) contractually prohibit recipients from re‑identifying it. We do not attempt to re‑identify de‑identified data except to test our de‑identification processes. We use aggregated and de‑identified data to operate, secure, analyze, and improve the Services and for research consistent with this Policy, FERPA (34 CFR § 99.31(b)), and applicable state law.
+When we de‑identify data, we (a) take reasonable measures to ensure the data cannot be associated with an individual or device, (b) publicly commit to maintain and use it only in de‑identified form, and (c) contractually prohibit recipients from re‑identifying it. We do not attempt to re‑identify de‑identified data except to test our de‑identification processes.
+
+We use aggregated and de‑identified data only to operate, secure, and report on the Services — for example, service‑reliability metrics, capacity planning, and the aggregate counts we publish or provide to schools. De‑identification and aggregation are **not** an exemption from Section 9: we do not use Learner Information or content derived from it — de‑identified or otherwise — to train shared models or systems, to build another learner's experience, or for unrelated research, and every aggregate measure we use excludes learner content, responses, and profiles. Where FERPA applies, we follow 34 CFR § 99.31(b) for any de‑identified student data.
 
 ---
 
@@ -273,12 +288,12 @@ Depending on your location and role, you may have rights to:
 ## 16. How to Exercise Your Rights
 
 1. **Submit a request** to **privacy@aivolearning.com** (or **compliance@aivolearning.com** for child/student data). Tell us the right you wish to exercise and the account/learner involved.
-2. **Verification.** We verify your identity and authority before acting, using information associated with the account; for parental requests we confirm the parent relationship; for authorized‑agent requests we require proof of authorization.
+2. **Verification.** We verify your identity and authority before acting, using information associated with the account; for parental requests we confirm the parent relationship; for authorized‑agent requests we require proof of authorization. Requests and access are checked against the particular records involved and the requester's current authority for them: membership in a school or care team does not by itself give unrestricted access to a learner's records, and access ends when the granting family or school revokes it.
 3. **Response timing.** We respond within the timeframe required by Applicable Privacy Law — generally **within 45 days** under U.S. state laws (extendable by an additional 45 days with notice) and **within one month** under the GDPR/UK GDPR (extendable by two further months for complex requests, with notice).
 4. **Fees.** Most requests are free; we may charge a reasonable fee or decline a manifestly unfounded or excessive request, as permitted by law, and will explain any such decision.
 5. **Appeals.** Where a U.S. state law provides an appeal right, you may appeal a denial by replying to our decision; we will inform you of the outcome and of your right to contact your state attorney general.
 
-You can also manage much of your information directly in your account (Section, below).
+You can also manage much of your information directly in your account (Section 16.1, below).
 
 ### 16.1 Account settings and controls
 
@@ -383,7 +398,7 @@ Minneapolis, MN 55413, USA
 
 # Annexes (Detailed Schedules)
 
-*These annexes provide element‑level granularity supporting the body of this Policy. Bracketed values are configuration‑ or operations‑specific and should be confirmed before publication.*
+*These annexes provide element‑level granularity supporting the body of this Policy.*
 
 <a id="annex-a"></a>
 ## Annex A — Detailed Processing Register (Element‑Level)
@@ -397,7 +412,7 @@ Minneapolis, MN 55413, USA
 | 3 | Parent password (hashed+salted) | Registration | U | Authentication | N | K | Hosting | Life of account |
 | 4 | Learner display name/username | Learner setup | U,S | Identify learner in account | N | K | Hosting, authorized parent/school | Life of account plus a deletion window |
 | 5 | Learner age band / grade | Learner setup; roster | U,S | Age‑appropriate content; protections | N | K | Hosting, authorized parent/school | Life of account |
-| 6 | Learner date of birth (if provided) | Learner setup | U | Age verification where required | N | K,O | Hosting | Minimized; [as required] |
+| 6 | Learner date of birth (if provided) | Learner setup | U | Age verification where required | N | K,O | Hosting | Minimized; kept only while needed for the verification, then deleted |
 | 7 | Functioning level selection | Setup; adaptive engine | U,S,A | Decouple content vs. interface complexity | N | K | Hosting | Life of account |
 | 8 | Sensory/display mode (Standard/Calm/High Contrast) | Setup; in‑app | U,L | Accessibility personalization | N | K | Hosting | Life of account |
 | 9 | Intake questionnaire responses | Onboarding | U,S | Personalize learning; configure accommodations | Y* | K,E | Hosting, authorized parent/school | Life of account plus a deletion window |
@@ -409,7 +424,7 @@ Minneapolis, MN 55413, USA
 | 15 | AI‑tutor prompts & responses | AI features | L,A | Provide tutoring; personalize | N* | K | Hosting; AI model providers (scoped) | Life of account plus a deletion window |
 | 16 | Virtual Brain model state / session data | Adaptive engine | A,L | Personalize difficulty, pacing, modality | N* | K | Hosting | Life of account; snapshot/rollback supported |
 | 17 | Progress / mastery signals | Adaptive engine | A | Reporting; adaptation | N | K | Hosting; authorized parent/school | Life of account plus a deletion window |
-| 18 | Session & focus metrics | App telemetry | A | Operate; improve (de‑identified) | N | F | Hosting, monitoring | Limited period |
+| 18 | Session & focus metrics | App telemetry | A | Operate; service reliability (aggregate measures only) | N | F | Hosting, monitoring | Limited period |
 | 19 | IP address | All surfaces | A | Security; fraud prevention; approximate geo | N | F,O | Hosting, monitoring | Limited period (security logs) |
 | 20 | Device identifier / type | All surfaces | A | Operate; secure; debug | N | F | Hosting, monitoring | Limited period |
 | 21 | Browser/app type & version, OS | All surfaces | A | Compatibility; security | N | F | Hosting, monitoring | Limited period |
@@ -418,8 +433,8 @@ Minneapolis, MN 55413, USA
 | 24 | Roster: class, teacher of record, school ID | School provisioning | S,I | Provision; personalize; report | N | K,S‑direction | Authorized school; SSO/rostering | Per District Agreement |
 | 25 | SSO identifiers (Google/Clever/ClassLink) | SSO sign‑in | I | Authenticate; roster | N | K | Hosting; SSO provider | Life of account |
 | 26 | Payment token / card brand / last 4 | Checkout | U,P | Process payments; fraud prevention | N | K,O | Payment processor; accounting | As required by tax law |
-| 27 | Billing postal code / contact | Checkout | U | Tax; invoicing; fraud signals | N | K,O | Payment processor; accounting | [5–7]y |
-| 28 | Transaction / invoice history | Billing | A,P | Accounting; support; tax | N | K,O | Accounting | [5–7]y |
+| 27 | Billing postal code / contact | Checkout | U | Tax; invoicing; fraud signals | N | K,O | Payment processor; accounting | As required by tax and accounting law, then deleted |
+| 28 | Transaction / invoice history | Billing | A,P | Accounting; support; tax | N | K,O | Accounting | As required by tax and accounting law, then deleted |
 | 29 | Support tickets & email content | Support | U,S | Provide support; improve | N* | F,K | Support/email vendors | Resolution plus a limited period |
 | 30 | Survey responses | Feedback | U,S | Improve service | N | C,F | Survey/email vendors | Limited period |
 | 31 | Marketing subscription status (adults) | Sign‑up forms | U | Outreach to parents/schools | N | C,F | Email/marketing vendors | Until unsubscribe + limited |
@@ -427,6 +442,10 @@ Minneapolis, MN 55413, USA
 | 33 | Eye‑gaze selection coordinates | Assistive input | L,A | Operate the interface for the learner | N** | K,C | None beyond operation; hosting | Not retained as biometric template (§5.5) |
 | 34 | Switch/AAC input events | Assistive input | L,A | Operate the interface | N** | K | Hosting | Transient/operational |
 | 35 | Applicant data (if you apply for a role) | Careers portal | U,V | Evaluate application; comply with law | N* | K,O,C | Recruiting/background vendors | Per §23 |
+| 36 | Syllabus / weekly lesson‑plan uploads (incl. extracted text and topics) | Direct upload; LMS connection | U,S,I | Align learning with the learner's current classwork | N* | K | Hosting; authorized parent/school | Life of account plus a deletion window |
+| 37 | LMS connection identifiers & synced course/assignment metadata | LMS authorization | I,S | Optional classwork alignment | N | K | Hosting; the connected LMS | While the connection is authorized |
+| 38 | Care‑team membership & task requests | Invitations; care‑team tools | U,S | Authorized collaboration on the learner's program | N | K | Authorized parent/school/care team | While access is granted plus a deletion window |
+| 39 | Focus session schedule & allowlist (where used) | Focus feature | U,A | Operate Focus sessions as configured | N | K | Hosting | Life of account |
 
 \* *May contain sensitive details if a user volunteers them in free text; we ask users not to submit unnecessary sensitive information.*
 \** *Used only to operate the interface; not used to create a biometric identifier. If a feature would collect a biometric identifier as defined by applicable law, we provide the required notice and obtain consent first.*
@@ -436,17 +455,17 @@ Minneapolis, MN 55413, USA
 
 *General framework; FERPA‑covered student data and certain education/nonprofit processing may be exempt under several state laws, in which case those exemptions apply. Where a law applies to our processing, we honor the rights it grants.*
 
-| State / Law | Core consumer rights | Response deadline | Extension | Cure period (as applicable) | Universal opt‑out honored |
-|---|---|---|---|---|---|
-| California (CCPA/CPRA) | Know, access, delete, correct, opt‑out of sale/share, limit sensitive PI, non‑discrimination | 45 days | +45 days w/ notice | [As provided] | Yes — GPC (adult surfaces) |
-| Virginia (VCDPA) | Access, correct, delete, portability, opt‑out (targeted ads/sale/profiling), appeal | 45 days | +45 days | — | Not mandated; we honor opt‑outs |
-| Colorado (CPA) | Access, correct, delete, portability, opt‑out, appeal | 45 days | +45 days | [60‑day cure (sunset per statute)] | Yes — universal opt‑out signal |
-| Connecticut (CTDPA) | Access, correct, delete, portability, opt‑out, appeal | 45 days | +45 days | [Cure (sunset per statute)] | Yes — universal opt‑out signal |
-| Utah (UCPA) | Access, delete, portability, opt‑out (targeted ads/sale) | 45 days | +45 days | [30‑day cure] | Not mandated |
-| Texas (TDPSA) | Access, correct, delete, portability, opt‑out, appeal | 45 days | +45 days | [30‑day cure] | Yes — universal opt‑out signal |
-| Oregon (OCPA) | Access (incl. list of specific third parties), correct, delete, portability, opt‑out, appeal | 45 days | +45 days | [Cure (sunset per statute)] | Yes |
-| Montana (MCDPA) | Access, correct, delete, portability, opt‑out, appeal | 45 days | +45 days | [Cure (sunset per statute)] | Yes |
-| Other states (as effective) | Generally access/correct/delete/portability/opt‑out/appeal | Typically 45 days | Typically +45 days | Varies | Where required |
+| State / Law | Core consumer rights | Response deadline | Extension | Universal opt‑out honored |
+|---|---|---|---|---|
+| California (CCPA/CPRA) | Know, access, delete, correct, opt‑out of sale/share, limit sensitive PI, non‑discrimination | 45 days | +45 days w/ notice | Yes — GPC (adult surfaces) |
+| Virginia (VCDPA) | Access, correct, delete, portability, opt‑out (targeted ads/sale/profiling), appeal | 45 days | +45 days | Not mandated; we honor opt‑outs |
+| Colorado (CPA) | Access, correct, delete, portability, opt‑out, appeal | 45 days | +45 days | Yes — universal opt‑out signal |
+| Connecticut (CTDPA) | Access, correct, delete, portability, opt‑out, appeal | 45 days | +45 days | Yes — universal opt‑out signal |
+| Utah (UCPA) | Access, delete, portability, opt‑out (targeted ads/sale) | 45 days | +45 days | Not mandated |
+| Texas (TDPSA) | Access, correct, delete, portability, opt‑out, appeal | 45 days | +45 days | Yes — universal opt‑out signal |
+| Oregon (OCPA) | Access (incl. list of specific third parties), correct, delete, portability, opt‑out, appeal | 45 days | +45 days | Yes |
+| Montana (MCDPA) | Access, correct, delete, portability, opt‑out, appeal | 45 days | +45 days | Yes |
+| Other states (as effective) | Generally access/correct/delete/portability/opt‑out/appeal | Typically 45 days | Typically +45 days | Where required |
 
 **How to appeal.** If we decline a request, reply to our decision to appeal; we will respond within the period the applicable law requires (commonly 45–60 days) and inform you how to contact your state attorney general.
 

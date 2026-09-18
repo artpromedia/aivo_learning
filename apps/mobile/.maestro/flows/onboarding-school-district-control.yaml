@@ -114,13 +114,19 @@ tags:
     centerElement: true
 - tapOn:
     id: "onboarding-plan-free-continue"
-# Free activation is tenant-scoped: billing-svc answers 409 ("Tenant has an
-# active subscription; cancel it to downgrade to Free") while the tenant
-# holds an active or trialing subscription row, and PlanStep shows that
-# server text instead of the all-set panel. Both failure copies are asserted
-# absent so the artifact names the cause.
+# Free activation is tenant-scoped, and the canonical staging tenant holds a
+# live subscription for the Pro-subject flows — billing-svc answers 409
+# ("Tenant has an active subscription; cancel it to downgrade to Free").
+# PlanStep resolves BOTH honest outcomes to a server-confirmed done-state
+# that mounts the continue CTA: Free activated ("You're all set on AIVO
+# Free") on a subscription-free tenant, or the family's existing plan named
+# ("Your {plan} plan is active.") on the covered one (nightly #525:
+# the station dead-ended on the conflict banner with no way forward). The
+# CTA id renders in no other state, so waiting on it proves the resolution;
+# the failure copies are still asserted absent so a regression names itself.
 - extendedWaitUntil:
-    visible: "You’re all set on AIVO Free"
+    visible:
+      id: "onboarding-plan-continue-assessment"
     timeout: 30000
 - assertNotVisible: "We couldn’t save your Free selection.*"
 - assertNotVisible: ".*active subscription.*"
