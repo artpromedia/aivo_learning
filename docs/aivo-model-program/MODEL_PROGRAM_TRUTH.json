@@ -265,7 +265,7 @@
       "release rung SIGNED 2026-09-14 (fourth distinct reviewer, nnamdi@aivolearning.com) on both SERVING snapshots -> approved_for_adaptation; APPROVED_BASE_MODELS entries, baseModelApproval and the aivo-tutor parityScorecardId landed in the same commit. Approval admits adaptation only; the release attestations record that inference templates stay unpinned until post-approval and that no learner traffic is authorized",
       "serving-path (Hopper W8A8, production image) parity evidence on edu-eval/1.0.0 for the default pool before any traffic stage",
       "verified real-data scorecards + rollback targets for aivo-tutor / aivo-reasoner bindings",
-      "pin image / snapshot / manifest digests into the pool ConfigMaps and RunPod templates"
+      "image / snapshot / manifest digests PINNED 2026-09-18 into the pool binding ConfigMaps (infra/k8s/model-serving/dual-model-pools.yaml: signed inference build sha256:d524b5ed…, each pool's signed weightsDigest, the snapshot document's fileManifestDigest, the base-snapshots prefix) and the four dual-model RunPod templates (modelSnapshotDigest + snapshotObjectKey from the approved_for_adaptation ladders; deploy.py plan and execute-mode validation clean; ml/tests/test_dual_model_runtime.py and test_runpod_qualification.py refuse drift from the ladder documents). Still unresolved on purpose: the runtime-proxy image (no signed build exists) and each binding's deploymentId (created only by a real ADR 0018 traffic-stage binding)"
     ],
     "offlineEvaluation": "docs/aivo-model-program/evidence/cc-38/routing-evaluation.json (routing + validation on a labeled corpus; live pool quality BLOCKED_REAL_ENV)",
     "evidence": "docs/aivo-model-program/evidence/cc-38/verification.md"
