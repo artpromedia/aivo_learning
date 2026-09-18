@@ -249,7 +249,53 @@ class RunPodSdkClient:
             record = runpod.get_pod(pod_id)
         except Exception as exc:
             raise RunPodUnavailable(f"get_pod failed: {type(exc).__name__}") from None
-        return scrub(dict(record)) if record else None
+        if not record:
+            return None
+        merged = dict(record)
+        for key, value in self._governance_fields(pod_id).items():
+            merged.setdefault(key, value)
+        return scrub(merged)
+
+    def _governance_fields(self, pod_id: str) -> dict[str, Any]:
+        """The reconciliation fields the SDK projection omits (cloud type,
+        network volume, spend), from one GraphQL query that a POD-SCOPED key
+        may run against its own pod. Best-effort: an empty dict on any
+        failure — the reconciler then judges the SDK record alone."""
+        query = (
+            f'query{{pod(input:{{podId:"{pod_id}"}}){{desiredStatus costPerHr containerDiskInGb '
+            "volumeInGb volumeMountPath networkVolumeId "
+            "machine{secureCloud dataCenterId gpuDisplayName}}}"
+        )
+        try:
+            import json as _json
+            import urllib.request
+
+            request = urllib.request.Request(
+                "https://api.runpod.io/graphql",
+                data=_json.dumps({"query": query}).encode(),
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {self._api_key()}",
+                    "User-Agent": "aivo-runpod-client/1.0",
+                },
+            )
+            with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310 — fixed https URL
+                document = _json.load(response)
+        except Exception:  # supplement only; never blocks the read
+            return {}
+        pod = ((document.get("data") or {}).get("pod")) or {}
+        if not isinstance(pod, dict):
+            return {}
+        machine = pod.get("machine") if isinstance(pod.get("machine"), dict) else {}
+        out: dict[str, Any] = {k: v for k, v in pod.items() if k != "machine" and v is not None}
+        if machine:
+            out["machine"] = machine
+            secure = machine.get("secureCloud")
+            if secure is not None:
+                out["cloudType"] = "SECURE" if secure else "COMMUNITY"
+            if machine.get("dataCenterId"):
+                out["dataCenterId"] = machine["dataCenterId"]
+        return out
 
     def list_pods(self, name_prefix: str = "") -> list[dict[str, Any]]:
         runpod = self._api()

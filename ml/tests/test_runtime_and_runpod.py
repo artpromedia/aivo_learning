@@ -496,6 +496,78 @@ def test_sdk_client_without_key_is_blocked_real_env(monkeypatch):
         RunPodSdkClient().list_pods()
 
 
+def test_sdk_get_pod_supplements_governance_fields_without_clobbering(monkeypatch):
+    """The official SDK's pod projection omits what the CC-02 reconciler
+    judges (cloud type, network volume, spend) — measured on-pod 2026-09-18:
+    `cloud-type-not-secure:None; no-persistent-network-volume`. get_pod merges
+    one GraphQL read for exactly those fields; SDK-provided values win and a
+    supplement failure degrades to the SDK record, never an error."""
+
+    class _Sdk:
+        api_key = ""
+
+        @staticmethod
+        def get_pod(pod_id):
+            return {"id": pod_id, "desiredStatus": "RUNNING", "env": {"AIVO_POOL": "x"}}
+
+    client = RunPodSdkClient()
+    client._sdk = _Sdk()
+    monkeypatch.setenv("AIVO_RUNPOD_API_KEY", "rpa_test")
+    monkeypatch.setattr(
+        RunPodSdkClient,
+        "_governance_fields",
+        lambda self, pod_id: {
+            "desiredStatus": "EXITED",  # SDK value must win
+            "cloudType": "SECURE",
+            "networkVolumeId": "vol-x",
+            "volumeMountPath": "/workspace",
+            "machine": {"secureCloud": True, "dataCenterId": "US-KS-2"},
+        },
+    )
+    record = client.get_pod("pod-1")
+    assert record["desiredStatus"] == "RUNNING"
+    assert record["cloudType"] == "SECURE" and record["networkVolumeId"] == "vol-x"
+    monkeypatch.setattr(RunPodSdkClient, "_governance_fields", lambda self, pod_id: {})
+    bare = client.get_pod("pod-1")
+    assert bare["desiredStatus"] == "RUNNING" and "cloudType" not in bare
+
+
+def test_sdk_governance_fields_parse_and_fail_open(monkeypatch):
+    import io
+    import urllib.request
+
+    class _Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    payload = {
+        "data": {
+            "pod": {
+                "desiredStatus": "RUNNING",
+                "networkVolumeId": "vol-1",
+                "costPerHr": 1.59,
+                "machine": {"secureCloud": True, "dataCenterId": "US-KS-2"},
+            }
+        }
+    }
+    monkeypatch.setenv("AIVO_RUNPOD_API_KEY", "rpa_test")
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda req, timeout=0: _Resp(json.dumps(payload).encode())
+    )
+    fields = RunPodSdkClient()._governance_fields("pod-1")
+    assert fields["cloudType"] == "SECURE" and fields["dataCenterId"] == "US-KS-2"
+    assert fields["networkVolumeId"] == "vol-1" and fields["machine"]["secureCloud"] is True
+
+    def _boom(req, timeout=0):
+        raise OSError("egress denied")
+
+    monkeypatch.setattr(urllib.request, "urlopen", _boom)
+    assert RunPodSdkClient()._governance_fields("pod-1") == {}
+
+
 def test_scrub_removes_credential_material():
     assert "rpa_" not in scrub({"note": "key rpa_ABCDEFGHIJKLMNOPQRSTUV012345"})["note"]
 
