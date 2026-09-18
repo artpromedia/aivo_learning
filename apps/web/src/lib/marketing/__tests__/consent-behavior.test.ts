@@ -1,0 +1,110 @@
+/**
+ * L-C4 — the cookie/consent behavior the Cookie Policy now describes must be
+ * the behavior that actually runs:
+ *   • default (no choice): optional analytics do NOT send; events buffer only;
+ *   • accept: the buffered events flush and later events send;
+ *   • decline (essential): the buffer is DISCARDED and nothing sends, before or
+ *     after;
+ *   • reopen + withdraw (accept → decline): sending stops and anything queued
+ *     is discarded, with no leak after withdrawal;
+ *   • the choice persists in the `aivo.marketing.consent` key named in the
+ *     policy inventory.
+ *
+ * The module keeps a process-local buffer, so each case re-imports it fresh
+ * against a stubbed window + localStorage.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const CONSENT_KEY = "aivo.marketing.consent";
+
+function installWindow() {
+  const store = new Map<string, string>();
+  const sent: unknown[] = [];
+  const win = {
+    localStorage: {
+      getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    },
+    aivoAnalytics: { track: (p: unknown) => void sent.push(p) },
+  };
+  (globalThis as unknown as { window: unknown }).window = win;
+  return { store, sent };
+}
+
+async function freshModule() {
+  vi.resetModules();
+  return import("../analytics");
+}
+
+afterEach(() => {
+  delete (globalThis as unknown as { window?: unknown }).window;
+  vi.restoreAllMocks();
+});
+
+describe("marketing consent behavior", () => {
+  let sent: unknown[];
+  let store: Map<string, string>;
+  beforeEach(() => {
+    ({ store, sent } = installWindow());
+  });
+
+  it("default (no choice): nothing sends; events buffer in memory only", async () => {
+    const a = await freshModule();
+    expect(a.getConsent()).toBe("unknown");
+    a.track({ name: "pricing_viewed", surface: "family" });
+    expect(sent).toHaveLength(0);
+    expect(store.has(CONSENT_KEY)).toBe(false); // no storage write before a choice
+  });
+
+  it("accept flushes the pre-consent buffer and sends later events", async () => {
+    const a = await freshModule();
+    a.track({ name: "landing_page_viewed", route: "/" });
+    a.track({ name: "plan_selected", plan: "free" });
+    expect(sent).toHaveLength(0);
+
+    a.setConsent("analytics");
+    expect(sent).toHaveLength(2); // buffer flushed on opt-in
+    expect(store.get(CONSENT_KEY)).toBe("analytics");
+
+    a.track({ name: "account_verified" });
+    expect(sent).toHaveLength(3); // later events send immediately
+  });
+
+  it("decline discards the buffer and never sends, before or after the choice", async () => {
+    const a = await freshModule();
+    a.track({ name: "landing_page_viewed", route: "/" });
+    a.setConsent("essential");
+    expect(sent).toHaveLength(0); // queued events discarded, not flushed
+    expect(store.get(CONSENT_KEY)).toBe("essential");
+
+    a.track({ name: "pricing_viewed", surface: "family" });
+    expect(sent).toHaveLength(0); // and nothing sends afterwards
+  });
+
+  it("withdraw (accept → reopen → decline) stops sending and discards the queue", async () => {
+    const a = await freshModule();
+    a.setConsent("analytics");
+    a.track({ name: "product_tour_opened" });
+    expect(sent).toHaveLength(1);
+
+    // Visitor reopens the banner and withdraws.
+    a.setConsent("essential");
+    const afterWithdraw = sent.length;
+    a.track({ name: "tour_step_viewed", step: 2 });
+    expect(sent).toHaveLength(afterWithdraw); // no further sends after withdrawal
+    expect(a.getConsent()).toBe("essential");
+  });
+
+  it("persists the choice under the policy-named key across a reload", async () => {
+    const a1 = await freshModule();
+    a1.setConsent("analytics");
+    expect(store.get(CONSENT_KEY)).toBe("analytics");
+
+    // Simulate a fresh page load: the module re-imports, storage persists.
+    const a2 = await freshModule();
+    expect(a2.getConsent()).toBe("analytics");
+    a2.track({ name: "account_verified" });
+    expect(sent).toHaveLength(1); // consent restored from storage → sends
+  });
+});

@@ -141,7 +141,7 @@
         "via": "design-handoff-2026-08-15",
         "approvedAt": "2026-08-15"
       },
-      "note": "Listed as pending per the approved register. KNOWN DISCREPANCY: services/comms-svc currently integrates Postmark (src/lib/postmark.ts); the operator must either verify and add a Postmark row or complete the SendGrid migration before activating this row. Tracked in docs/compliance/external-blockers.md row 6.",
+      "note": "Listed as pending per the approved register. As of 2026-09-18 the transactional-email rail integrates BOTH providers (services/comms-svc/src/lib/email-dispatch.ts): Postmark (src/lib/postmark.ts) is the default primary and SendGrid (src/providers/sendgrid.ts) the automatic fallback, selected by EMAIL_PROVIDER_PRIMARY. Neither vendor has a verified executed DPA recorded, and this row must not be marked active/verified until the operator records which provider is configured in production and attaches the executed agreement. Tracked in docs/compliance/external-blockers.md row 6.",
       "parentalPermission": "not_required",
       "declineFallback": null
     },

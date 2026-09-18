@@ -80,11 +80,14 @@ export const LEGAL_PUBLICATION: Record<LegalKey, LegalPublicationRecord> = {
   },
   cookie: {
     status: "published",
-    version: "3.0",
-    lastUpdated: "August 15, 2026",
-    contentSha256: "67e4adba1a87f4f0429d33806e96b2fa08817a562a80c15fc157cc5ab9a58f05",
+    version: "3.1",
+    lastUpdated: "September 18, 2026",
+    contentSha256: "812398cbdb5fdbbb92b78dd06cf92ccd7545e328b17ef51ae803d81bce76ac61",
     summary: "The cookies and similar technologies AIVO Learning actually uses, and your choices.",
-    changeSummary: [],
+    changeSummary: [
+      "The policy now describes the cookie banner the site actually shows and the choice it offers.",
+      "Inventory adds aivo.marketing.consent and optional first-party marketing-page measurement (off until you accept; linked to your visit, so not called anonymous).",
+    ],
     claimIds: [],
   },
   coppa: {
