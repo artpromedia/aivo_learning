@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import statistics
+import subprocess
 import sys
 import time
 import urllib.error
@@ -27,6 +28,46 @@ except ImportError:  # pragma: no cover
     from runtime.adapter import strip_private_reasoning
 
 GENERATOR = "ml/distill/eval_model_serving.py"
+
+
+def gpu_execution_provenance(serve_argv: str) -> dict:
+    """GPU identity and FP8 execution mode, MEASURED via nvidia-smi — never
+    asserted. Empty when unmeasurable (no fabricated provenance). On an FP8
+    serve, sm>=8.9 runs the checkpoint natively (W8A8); below that vLLM falls
+    back to weight-only Marlin kernels (W8A16), which is a different execution
+    path — exactly what the ADR 0024 Hopper parity evidence must distinguish.
+    """
+    out: dict = {}
+    try:
+        r = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name,compute_cap", "--format=csv,noheader"],  # noqa: S607
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return out
+    rows = (r.stdout or "").strip().splitlines()
+    if r.returncode != 0 or not rows:
+        return out
+    name, _, cap = rows[0].partition(",")
+    if name.strip():
+        out["gpuName"] = name.strip()
+    cap = cap.strip()
+    if cap:
+        out["computeCapability"] = cap
+    if "--quantization fp8" in serve_argv and cap:
+        try:
+            major, minor = (int(x) for x in cap.split("."))
+        except ValueError:
+            return out
+        out["quantizedExecution"] = (
+            "native (W8A8)"
+            if (major, minor) >= (8, 9)
+            else f"weight-only (W8A16) on sm{major}{minor}"
+        )
+    return out
 
 
 def _http_base(url: str) -> str:
@@ -120,6 +161,7 @@ def main() -> int:
         "vllmVersion": version.get("version"),
         "serveArgv": args.serve_argv,
         "transport": "openai-chat-completions",
+        **gpu_execution_provenance(args.serve_argv),
     }
 
     prompts = [
