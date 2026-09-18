@@ -86,7 +86,7 @@ describe("consent BEFORE the child's baseline responses", () => {
 
 describe("BFF child-data gate addresses the adaptive baseline start", () => {
   it("names the learner on the gated start path and nothing else", async () => {
-    const { childDataGateLearnerId } = await import("../../app/api/bff/[svc]/[...path]/route");
+    const { childDataGateLearnerId } = await import("../../lib/services/childDataGates");
     expect(childDataGateLearnerId("assessment", ["api", "baseline", "co-kid", "start"])).toBe("co-kid");
     expect(childDataGateLearnerId("assessment", ["api", "baseline", "co%2Dkid", "start"])).toBe("co-kid");
     expect(childDataGateLearnerId("assessment", ["api", "baseline", "co-kid", "respond"])).toBeNull();
