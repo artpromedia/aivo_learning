@@ -202,3 +202,20 @@ export async function teacherCanAccessLearner(db: Db, actor: Actor, learnerId: s
   if (!link && (await syncTeacherLinks(db, actor))) [link] = await findLink();
   return Boolean(link);
 }
+
+/**
+ * True iff a learner row with this id exists in this tenant. Used by the BFF
+ * child-data consent gate to distinguish "my learner, not yet consented"
+ * (apply the gate → 409) from "a learner in another tenant" (skip the gate so
+ * downstream authorization fails closed with 403/404, never a consent prompt
+ * for someone else's child). Deliberately tenant-scoped and relationship-blind:
+ * it only decides whether the consent gate is meaningful, never grants access.
+ */
+export async function learnerExistsInTenant(db: Db, tenantId: string, learnerId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: learners.id })
+    .from(learners)
+    .where(and(eq(learners.tenantId, tenantId), eq(learners.id, learnerId)))
+    .limit(1);
+  return Boolean(row);
+}

@@ -62,6 +62,31 @@ async function startRun(
   data: Record<string, unknown> = {},
 ): Promise<APIResponse> {
   let start = await page.request.post(BFF(LEARNER_ID!, "start"), { data });
+
+  // Self-heal the guardian-consent gate the way a real parent does. The journey
+  // now records an in-app guardian attestation BEFORE the child's assessment
+  // responses are collected (M06 consent-before-collection). The BFF answers
+  // 409 COPPA_CONSENT_REQUIRED until that consent exists; grant it as the
+  // signed-in parent (the same in-app attestation the runner records) and
+  // retry once. This is a real journey step, not a skip — the gate itself is
+  // proven by the cross-tenant test, which stays a pure 403/404 access denial.
+  if (start.status() === 409) {
+    const consentBody = (await start.json().catch(() => null)) as { error?: { code?: string } } | null;
+    if (consentBody?.error?.code === "COPPA_CONSENT_REQUIRED") {
+      const grant = await page.request.post("/api/compliance/consent", {
+        data: {
+          action: "grant",
+          learnerId: LEARNER_ID!,
+          method: "in_app_attestation",
+          evidenceRef: "e2e/staging/journey-evidence#guardian-consent",
+        },
+      });
+      expect(grant.ok(), `guardian consent grant failed: ${await grant.text()}`).toBe(true);
+      start = await page.request.post(BFF(LEARNER_ID!, "start"), { data });
+    }
+  }
+
+  // Then self-heal the baseline-readiness prerequisite gate (a distinct 409).
   if (start.status() !== 409) return start;
   const body = (await start.json().catch(() => null)) as {
     code?: string;
