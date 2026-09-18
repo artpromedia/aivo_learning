@@ -335,14 +335,21 @@ _SECRET_NAMED_ENV_RE = re.compile(
     r"(_KEY|_SECRET|_TOKEN|PASSWORD|PASSWD|CREDENTIAL)S?(_V\d+)?$", re.I
 )
 
+#: Env names whose VALUES are committed template content (an object-store
+#: path, a control-plane idempotency tag), not key material — the narrow
+#: VALUE counterpart of podsecurity.BENIGN_SECRET_NAMED_ENV's presence rule.
+#: RUNPOD_API_KEY and PUBLIC_KEY are absent on purpose: benign to SEE on a
+#: Pod, but their values are real key material and stay stripped. The value
+#: checks below still catch a credential smuggled under these names.
+_COMMITTED_TEMPLATE_ENV = frozenset({"AIVO_IDEMPOTENCY_KEY", "AIVO_MODEL_SNAPSHOT_OBJECT_KEY"})
+
 
 def _env_value_sensitive(name: str, value: str) -> bool:
+    name_sensitive = name not in _COMMITTED_TEMPLATE_ENV and bool(
+        is_known_secret_name(name) or _SECRET_NAMED_ENV_RE.search(name)
+    )
     return bool(
-        is_known_secret_name(name)
-        or _SECRET_NAMED_ENV_RE.search(name)
-        or _CREDENTIAL_RE.search(value)
-        or _IPV4_RE.search(value)
-        or "://" in value
+        name_sensitive or _CREDENTIAL_RE.search(value) or _IPV4_RE.search(value) or "://" in value
     )
 
 

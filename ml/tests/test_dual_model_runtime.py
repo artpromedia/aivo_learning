@@ -565,6 +565,7 @@ def test_runpod_dual_model_templates_carry_the_derived_bounds(profiles):
     )
     inference_image = supply_chain["image"]["imageDigest"]
     assert inference_image is not None
+    ladder_slug = {"default-tutoring": "qwen3.5-35b-a3b-fp8", "advanced-reasoning": "qwen3.8-27b"}
     seen_dcs = {}
     for name, config in configs.items():
         pool = "default-tutoring" if "tutor" in name else "advanced-reasoning"
@@ -574,7 +575,21 @@ def test_runpod_dual_model_templates_carry_the_derived_bounds(profiles):
         assert config["gpuCount"] == 1 and config["cloudType"] == "SECURE_CLOUD"
         assert config["volumeReadOnly"] is True and config["ports"] == []
         assert config["imageDigest"] == inference_image, name
-        assert config["modelSnapshotDigest"] is None and config["snapshotObjectKey"] is None
+        # the snapshot pins are the LADDER document's, never free-standing values
+        ladder = json.loads(
+            (REPO_ROOT / "ml/approvals" / ladder_slug[pool] / "00-snapshot.json").read_text()
+        )
+        assert ladder["approvalState"] == "approved_for_adaptation", name
+        assert ladder["immutableRevision"] == profiles[pool].revision, name
+        assert config["modelSnapshotDigest"] == ladder["weightsDigest"], name
+        index_key = (
+            f"snapshots/{ladder_slug[pool]}/{ladder['immutableRevision']}"
+            "/model.safetensors.index.json"
+        )
+        assert config["snapshotObjectKey"] == index_key, name
+        assert any(
+            row["path"] == "model.safetensors.index.json" for row in ladder["fileManifest"]
+        ), name
         seen_dcs.setdefault(pool, set()).add(tuple(config["dataCenterIds"]))
     # the two replicas of a pool never share every data centre
     assert all(len(dcs) == 2 for dcs in seen_dcs.values())

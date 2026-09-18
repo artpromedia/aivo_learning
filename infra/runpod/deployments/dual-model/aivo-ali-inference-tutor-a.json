@@ -1,5 +1,5 @@
 {
-  "$comment": "ADR 0024 default-tutoring pool replica A (aivo-tutor: hf:Qwen/Qwen3.5-35B-A3B-FP8 @ 9d1823d2dee688a6b25e77009dc727688c44936e, fp8). TEMPLATE: modelSnapshotDigest / snapshotObjectKey are null on purpose (imageDigest is the signed build recorded in infra/k8s/model-serving/supply-chain-record.json image.imageDigest) \u2014 `deploy.py plan` REFUSES this file until an operator fills the real pinned digests from the built image and the ladder-APPROVED acquired snapshot (nothing is approved today; see ml/approvals). Same posture as aivo-ali-inference-a/b: Secure Cloud, one 80 GB card, read-only cache, no public port, read-only serving principal, serving receipt key only, egress disabled, dynamic LoRA off. The AIVO_* bounds are the pool's runtime-bounds ConfigMap verbatim (ml/runtime/pool_profiles.py) \u2014 ml/tests/test_dual_model_runtime.py refuses drift. Secrets are NAMES only; RunPod substitutes values server-side.",
+  "$comment": "ADR 0024 default-tutoring pool replica A (aivo-tutor: hf:Qwen/Qwen3.5-35B-A3B-FP8 @ 9d1823d2dee688a6b25e77009dc727688c44936e, fp8). PINNED to the ladder-approved snapshot (ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json, approved_for_adaptation 2026-09-14): modelSnapshotDigest is the signed weightsDigest, snapshotObjectKey the approved base-snapshots layout; imageDigest is the signed build recorded in infra/k8s/model-serving/supply-chain-record.json image.imageDigest. ml/tests/test_dual_model_runtime.py refuses drift from the ladder documents. Approval admits adaptation only \u2014 a traffic-stage binding still needs a real-data scorecard and rollback target (ADR 0018). Same posture as aivo-ali-inference-a/b: Secure Cloud, one 80 GB card, read-only cache, no public port, read-only serving principal, serving receipt key only, egress disabled, dynamic LoRA off. The AIVO_* bounds are the pool's runtime-bounds ConfigMap verbatim (ml/runtime/pool_profiles.py) \u2014 ml/tests/test_dual_model_runtime.py refuses drift. Secrets are NAMES only; RunPod substitutes values server-side.",
   "name": "aivo-ali-inference-tutor-a",
   "workload": "inference",
   "cloudType": "SECURE_CLOUD",
@@ -7,8 +7,8 @@
   "gpuCount": 1,
   "imageRepository": "ghcr.io/artpromedia/aivo-ali-inference",
   "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
-  "modelSnapshotDigest": null,
-  "snapshotObjectKey": null,
+  "modelSnapshotDigest": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+  "snapshotObjectKey": "snapshots/qwen3.5-35b-a3b-fp8/9d1823d2dee688a6b25e77009dc727688c44936e/model.safetensors.index.json",
   "adapterDigests": [],
   "region": "us",
   "dataCenterIds": [
