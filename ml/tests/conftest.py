@@ -45,13 +45,23 @@ helper pins ``AIVO_EVAL_CODE_SHA`` per child instead of asking the host.
 
 The stripped NAMES (never values) are printed in the pytest header so the
 Pod's repo-tests log records what the suite refused to inherit.
+
+ONE toolchain exception, applied only when measured and reported in the
+same header line: on client CPUs whose oneDNN selects bf16 kernels that
+cannot run backward (``avx2_vnni_2`` — Core Ultra class), the session pins
+``ONEDNN_MAX_CPU_ISA=AVX2`` so the bf16 toy-training tests reach the same
+verdicts as CI and the Pod instead of failing on a kernel-selection quirk.
+An operator's own ``ONEDNN_MAX_CPU_ISA`` is never overridden.
 """
 
 from __future__ import annotations
 
 import os
 import re
+import subprocess
+import sys
 from collections.abc import MutableMapping
+from pathlib import Path
 
 import pytest
 
@@ -61,6 +71,7 @@ import pytest
 AMBIENT_PROGRAM_ENV = re.compile(r"^(AIVO_|RUNPOD_)")
 
 _stripped: dict[str, str] = {}
+_onednn_cap: dict[str, str] = {}
 
 
 def strip_ambient_program_env(environ: MutableMapping[str, str]) -> dict[str, str]:
@@ -69,15 +80,58 @@ def strip_ambient_program_env(environ: MutableMapping[str, str]) -> dict[str, st
     return {name: environ.pop(name) for name in list(environ) if AMBIENT_PROGRAM_ENV.match(name)}
 
 
+def _onednn_bf16_backward_gap() -> bool:
+    """True when this host's oneDNN selects bf16 kernels it cannot run
+    BACKWARD (``avx2_vnni_2`` client CPUs, e.g. Core Ultra): the bf16 toy
+    training runs would fail on a kernel-selection quirk the suite is not
+    measuring. Probed in a SUBPROCESS because oneDNN reads
+    ``ONEDNN_MAX_CPU_ISA`` once, at its first primitive creation."""
+    try:
+        cpuinfo = Path("/proc/cpuinfo").read_text(encoding="ascii", errors="replace")
+    except OSError:
+        return False
+    flags = next((line for line in cpuinfo.splitlines() if line.startswith("flags")), "")
+    # only the client-VNNI family without AVX-512 takes the avx2_vnni_2 path
+    if " avx_vnni" not in flags or " avx512f" in flags:
+        return False
+    probe = (
+        "import torch, torch.nn as nn;"
+        "c = nn.Conv1d(2, 2, 3).to(torch.bfloat16);"
+        "c(torch.randn(1, 2, 8, dtype=torch.bfloat16)).sum().backward()"
+    )
+    try:
+        result = subprocess.run(
+            [sys.executable, "-c", probe],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return result.returncode != 0 and "DNNL" in (result.stderr or "")
+
+
 def pytest_configure(config: pytest.Config) -> None:
     _stripped.update(strip_ambient_program_env(os.environ))
+    if "ONEDNN_MAX_CPU_ISA" not in os.environ and _onednn_bf16_backward_gap():
+        # reference-AVX2 kernels support bf16 backward; the cap reaches CLI
+        # subprocesses through the inherited environment
+        os.environ["ONEDNN_MAX_CPU_ISA"] = "AVX2"
+        _onednn_cap["ONEDNN_MAX_CPU_ISA"] = "AVX2"
 
 
 def _hermetic_env_line() -> str:
     if not _stripped:
-        return "hermetic env: no ambient AIVO_*/RUNPOD_* variables were present"
-    names = ", ".join(sorted(_stripped))
-    return f"hermetic env: stripped {len(_stripped)} ambient variable(s) for the session: {names}"
+        line = "hermetic env: no ambient AIVO_*/RUNPOD_* variables were present"
+    else:
+        names = ", ".join(sorted(_stripped))
+        line = (
+            f"hermetic env: stripped {len(_stripped)} ambient variable(s) for the session: {names}"
+        )
+    if _onednn_cap:
+        line += " | ONEDNN_MAX_CPU_ISA=AVX2 (this CPU's oneDNN lacks bf16 backward on avx2_vnni_2)"
+    return line
 
 
 def pytest_report_header(config: pytest.Config) -> list[str]:
@@ -94,6 +148,9 @@ def pytest_terminal_summary(terminalreporter: pytest.TerminalReporter) -> None:
 def pytest_unconfigure(config: pytest.Config) -> None:
     os.environ.update(_stripped)
     _stripped.clear()
+    if _onednn_cap:
+        os.environ.pop("ONEDNN_MAX_CPU_ISA", None)
+        _onednn_cap.clear()
 
 
 @pytest.fixture
