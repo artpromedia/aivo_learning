@@ -59,6 +59,10 @@ export async function HeroSection() {
               {tc("seeFirstJourney")}
             </Cta>
           </div>
+
+          {/* M01: name the free assessment and its boundary right at the offer. */}
+          <p className="mt-5 font-body text-[13.5px] font-bold text-glass-fg-muted">{t("offerDetails")}</p>
+          <p className="mt-1.5 font-body text-[13.5px] font-bold text-glass-fg-muted">{t("scopeLine")}</p>
         </div>
 
         {/* First-value proof card. Synthetic until product captures are approved;

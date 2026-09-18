@@ -66,7 +66,8 @@ describe("createConsentedLearner", () => {
     const [learnerId, guardianId, method, opts] = (mocked.grantConsent as jest.Mock).mock.calls[0];
     expect(learnerId).toBe("l-1");
     expect(guardianId).toBeUndefined();
-    expect(method).toBe("signed_form");
+    // M06: the guardian's on-screen affirmation is recorded honestly.
+    expect(method).toBe("in_app_attestation");
     expect(opts.scope).toBe("ai_tutoring,data_processing");
     expect(opts.scope).not.toContain("third_party_ai");
     // The evidence reference binds the row to the exact policy the adult saw.

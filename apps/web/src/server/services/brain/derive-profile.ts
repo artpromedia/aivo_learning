@@ -136,5 +136,16 @@ export function deriveBrainProfile(
     superpowers: interestIds.map(label),
     supportAreas: goalIds.length ? goalIds.map(label) : focusIds.map(label),
     status,
+    // M04: what actually rests on reported evidence for THIS learner. The
+    // attention/pacing numbers and the tutor persona above fall back to
+    // engine defaults when the matching answers are absent — surfaces must
+    // render those defaults as labeled suggestions or not-assessed states,
+    // never as individualized findings.
+    evidence: {
+      sensoryReported: Boolean(bs?.sensoryProfile?.sensitivities?.length) || sensoryIds.length > 0,
+      energyReported: energyIds.length > 0,
+      interestsReported: interestIds.length > 0 || focusIds.length > 0,
+      guideChosen: arr(bs?.activeTutors).length > 0 || Boolean(TUTOR_FOR_SUBJECT[focusIds[0] ?? ""]),
+    },
   };
 }

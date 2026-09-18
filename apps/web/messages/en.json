@@ -1351,13 +1351,8 @@
       "superpowers": "Superpowers",
       "supportAreas": "Support areas",
       "sensoryProfile": "Sensory profile",
-      "sensoryBlurb": "Prefers quiet environments. Might need extra processing time. Visual cues are highly effective.",
       "pacingLevel": "Pacing level",
-      "pacingValue": "Gentle Intro",
-      "pacingSub": "Shorter sessions",
       "suggestedGuide": "Suggested guide",
-      "guideName": "Cloud Coach",
-      "guideSub": "Patient & calming",
       "feelRight": "Does this feel right?",
       "feelRightBody": "Approve when it looks good — or remove any tag above (×), add context, or request changes first. You’re always in control.",
       "removedNote": "{count, plural, one {# suggestion removed} other {# suggestions removed}} — AIVO won’t use these",
@@ -1377,7 +1372,17 @@
       "consentLabel": "I am {name}’s parent or legal guardian. I consent to the creation of this Virtual Brain and agree to AIVO’s Privacy Policy and Terms of Service.",
       "approve": "Approve & Create Virtual Brain",
       "approving": "Creating Virtual Brain…",
-      "approveError": "We couldn’t create the Virtual Brain right now. Please try again."
+      "approveError": "We couldn’t create the Virtual Brain right now. Please try again.",
+      "sensoryReported": "Based on what you shared — sensory pattern: {pattern}.",
+      "sensoryNone": "No sensory sensitivities reported yet. You can add them anytime, and Aivo will adjust.",
+      "pacingFocusWindow": "{min}-minute focus blocks",
+      "pacingBreakMovement": "With movement breaks",
+      "pacingBreakQuiet": "With quiet breaks",
+      "pacingBreakShort": "With short breaks",
+      "pacingNotAssessed": "Not assessed yet",
+      "pacingNotAssessedSub": "Aivo starts gently and adapts as your child learns",
+      "guideMatched": "Suggested from your focus areas — change anytime",
+      "guideDefault": "A starting suggestion — change anytime"
     },
     "brainBuild": {
       "continue": "Continue to PIN setup"
@@ -2458,7 +2463,8 @@
       "plainReadyTitle": "“{title}” is ready for {learner} to start.",
       "plainCompletedBody": "Completed on {date}.",
       "plainInProgressBody": "Started on {date} — not finished yet.",
-      "plainReadyBody": "Not started yet."
+      "plainReadyBody": "Not started yet.",
+      "dataAsOf": "Data as of"
     },
     "settings": {
       "title": "Settings",
@@ -11784,7 +11790,7 @@
         "partners": "Partners"
       },
       "notes": {
-        "readinessGated": "Readiness-gated",
+        "readinessGated": "Not yet available",
         "device": "Device"
       },
       "items": {
@@ -13074,7 +13080,7 @@
           },
           {
             "q": "How much does it cost?",
-            "a": "Families can start with a 14-day free trial, no card required. School and district pricing is tailored to size and needs — see pricing or talk to our team."
+            "a": "Families can start free — the $0 Aivo Free plan needs no credit card and isn't a trial. Paid plans add more and include a 14-day free trial. School and district pricing is tailored to size and needs — see pricing or talk to our team."
           }
         ]
       },
@@ -15387,7 +15393,9 @@
       "familyPricing": "Family pricing",
       "reviewPilotOptions": "Review pilot options",
       "visitTrustCenter": "Visit the Trust Center",
-      "logIn": "Log in"
+      "logIn": "Log in",
+      "startMyChildFreeAssessment": "Start my child's free assessment",
+      "seeExampleProfile": "See an example learning profile"
     },
     "consent": {
       "regionLabel": "Cookie choices",
@@ -15423,7 +15431,8 @@
         "customer_observation": "Customer observation",
         "pilot_finding": "Pilot finding",
         "independent_evaluation": "Independent evaluation",
-        "causal_result": "Causal result"
+        "causal_result": "Causal result",
+        "not_measured": "Not yet measured"
       }
     },
     "home": {
@@ -15445,7 +15454,9 @@
           "whyLabel": "Why this, why now",
           "why": "Maya mixed up 3/4 and 4/3 on Tuesday. Nova re-teaches with visual fraction bars before new material.",
           "transparency": "Adults see this reasoning too. Nothing is a black box."
-        }
+        },
+        "offerDetails": "Create your parent account and choose Aivo Free on the plan screen. No credit card.",
+        "scopeLine": "Educational guidance, not an autism or medical diagnosis."
       },
       "audience": {
         "eyebrow": "Who are you supporting?",
@@ -15569,9 +15580,9 @@
       },
       "wedge": {
         "eyebrow": "Aivo Learning · one platform",
-        "title": "Start with the wedge. Expand into the platform.",
-        "body": "Families and institutions start with one thing: personalized daily support. Everything else compounds from there.",
-        "wedgeBadge": "Start here: the wedge",
+        "title": "Start with daily support. Grow into the full platform.",
+        "body": "Families and institutions start with one thing: personalized daily support for your child. Everything else builds from there.",
+        "wedgeBadge": "Start here",
         "wedgeTitle": "Personalized daily support",
         "wedgeBody": "The Aivo Adaptive Learner Profile understands how your learner learns. Aivo Tutors, specialists across academic and developmental domains, turn that understanding into the right next lesson, every day.",
         "moreSpecialists": "+{count} more specialists",
@@ -15592,7 +15603,7 @@
         "focus": {
           "title": "Aivo Focus",
           "body": "Distraction reduction & supervised learning, when it's right.",
-          "gated": "Optional · readiness-gated",
+          "gated": "Optional · not yet available",
           "available": "Optional add-on"
         },
         "pad": {
@@ -15708,6 +15719,129 @@
         "partner": {
           "title": "Sponsor access, host a pilot, or collaborate on research.",
           "body": "Foundations, advocacy organizations, providers, and education authorities partner with Aivo to reach learners who need daily support most."
+        }
+      },
+      "freeAssessment": {
+        "includes": {
+          "eyebrow": "The free assessment",
+          "title": "A clearer starting point for your child's learning",
+          "sub": "What you receive on Aivo Free, before paying anything.",
+          "items": {
+            "demonstrated": {
+              "title": "Skills your child demonstrated",
+              "body": "From the activities they actually completed — never inferred from a template."
+            },
+            "shared": {
+              "title": "Strengths and needs you shared",
+              "body": "Your observations, kept clearly labeled as what you reported."
+            },
+            "suggestions": {
+              "title": "Suggestions to explore",
+              "body": "With a clear distinction between what we observed and what is a possibility."
+            },
+            "nextStep": {
+              "title": "A next learning step",
+              "body": "One concrete activity chosen from the profile, with the reasoning shown to adults."
+            }
+          },
+          "honestyNote": "An assessment can't confidently identify every need in one session. Your child's results say what was not assessed, and stay open to correction as Aivo gathers further learning evidence."
+        },
+        "steps": {
+          "eyebrow": "How it works",
+          "title": "Five steps, no surprises",
+          "steps": {
+            "account": {
+              "title": "Create your account and add your child",
+              "body": "Family setup, with the applicable permissions reviewed before anything that needs them."
+            },
+            "choosePlan": {
+              "title": "Choose Aivo Free",
+              "body": "Pick the $0 subscription on the plan screen. No card, no trial expiration."
+            },
+            "assessment": {
+              "title": "Complete the learning assessment",
+              "body": "Share your observations; your child tries guided activities, with access supports and breaks."
+            },
+            "profile": {
+              "title": "Explore the learning profile",
+              "body": "Observations, reported context, uncertainty, and a practical next step."
+            },
+            "continue": {
+              "title": "Continue with personalized learning",
+              "body": "Ongoing Free limits are explained clearly, with optional paid upgrades."
+            }
+          }
+        },
+        "example": {
+          "eyebrow": "See it work",
+          "title": "Understanding is the beginning. Personalized learning is what comes next.",
+          "body": "Aivo uses the learner profile to adjust instruction, difficulty, pace and supported ways of responding. The walkthrough below is a labeled synthetic example.",
+          "result": {
+            "step": "1 · The result",
+            "title": "Maya's profile shows",
+            "demonstrated": "Demonstrated: place value to 100, read-aloud fluency",
+            "reported": "Parent-reported: mixes up fraction notation, tires in long sessions",
+            "notAssessed": "Not assessed: writing stamina"
+          },
+          "reason": {
+            "step": "2 · The reason",
+            "title": "Why this next activity",
+            "body": "Maya wrote 4/3 for “three quarters” in her second activity. Nova re-teaches with visual fraction bars before introducing new material — in a short session, because long sessions were reported as tiring.",
+            "transparency": "Adults see this reasoning too. Nothing is a black box."
+          },
+          "lesson": {
+            "step": "3 · The adapted lesson",
+            "title": "Fractions warm-up with Nova",
+            "meta": "15 min · short-session pacing · audio support on",
+            "start": "Start",
+            "body": "The same subject adapts differently for a different child — pace, modality and supports come from each learner's own evidence."
+          }
+        },
+        "contexts": {
+          "eyebrow": "Is Aivo for my family?",
+          "title": "Every family starts the same way: with understanding",
+          "sub": "No diagnosis, IEP, school account or second adult is required for the family route.",
+          "cards": {
+            "startingPoint": {
+              "title": "A clearer starting point",
+              "body": "You've noticed learning is harder than it should be, and you want to understand why. Start with the free assessment."
+            },
+            "school": {
+              "title": "Alongside school",
+              "body": "Practice at home that respects how your child learns, whether or not their school uses Aivo."
+            },
+            "homeschool": {
+              "title": "Homeschool",
+              "body": "Use the learning profile to guide daily instruction across subjects, at your family's pace."
+            },
+            "iep": {
+              "title": "IEP & neurodiverse families",
+              "body": "Deep support paths continue: goal visibility, documentation support, and care-team alignment."
+            }
+          }
+        },
+        "faq": {
+          "eyebrow": "Family FAQ",
+          "title": "Before you start",
+          "items": {
+            "diagnosis": {
+              "q": "Is this an autism, ADHD or learning-disability diagnosis?",
+              "a": "No. Aivo's assessment helps build an educational learning profile. It does not diagnose or rule out a condition. For concerns about your child's development, speak with a qualified clinician."
+            },
+            "prerequisites": {
+              "q": "Does my child need a diagnosis, an IEP or a school account?",
+              "a": "The family route is designed to work without those prerequisites for the supported age and language range. If your child's grade, language or way of responding isn't supported yet, we say so before you invest time."
+            },
+            "whatIsFree": {
+              "q": "What exactly is free?",
+              "a": "On Aivo Free: the completed learning assessment, on-screen results, and your child's learning profile — plus ongoing free learning time each week. Paid plans add subjects, time and care-team seats, with their trial terms shown from the live catalog before you choose."
+            },
+            "breaks": {
+              "q": "Can we take a break?",
+              "a": "Yes. Progress saves and you can return later — after a break, a refresh, or a tough afternoon. Never push an overwhelmed child to finish in one sitting; the assessment will wait."
+            }
+          },
+          "ctaNote": "Create your parent account and choose Aivo Free. No credit card. Educational guidance, not a diagnosis."
         }
       }
     },
@@ -17246,7 +17380,7 @@
           {
             "title": "Academic outcome effects",
             "body": "The effect of Aivo on academic outcomes. Not yet measured — this is what pilots and research partnerships exist to establish honestly.",
-            "level": "capability"
+            "level": "not_measured"
           }
         ],
         "honestyNote": "\"Not yet measured\" is a complete sentence here. Solo work and helped work are never blended into one score, and no figure renders without its window and source.",
@@ -23074,6 +23208,19 @@
         "unsupportedBody": "This warm-up isn't set up for you just yet — the grown-ups are still getting it ready. That's nothing you did, and there's nothing you need to do. You're all done here for now!",
         "unsupportedHome": "Back to my tutors",
         "ungradedNote": "finding your level — answers aren't marked right or wrong"
+      },
+      "consentGate": {
+        "kicker": "Before we begin",
+        "title": "Your permission first, then {name}'s activities",
+        "body": "The next part is for {name}: short guided activities where their answers help build their learning profile. Because those answers are your child's own information, we ask for your permission before any of it is collected.",
+        "point1": "We collect {name}'s answers and activity choices to build their learning profile and pick the next activity.",
+        "point2": "Only you and the adults you authorize can see it. It is never sold or used to train shared systems.",
+        "point3": "You can change your mind anytime in Privacy settings — collection stops and you keep control of the data.",
+        "attest": "I am {name}'s parent or legal guardian, and I agree to Aivo collecting {name}'s assessment responses to provide their learning profile and personalized learning, as described in the Privacy Policy.",
+        "cta": "I agree — continue",
+        "saving": "Saving…",
+        "notNow": "Not now — back to home",
+        "error": "Your permission didn't save. Nothing was collected — please try again."
       }
     },
     "roleRunner": {
@@ -25156,6 +25303,158 @@
       "notAvailableTitle": "This request isn't available",
       "notAvailableBody": "It may have been withdrawn, completed elsewhere, or your access to this learner may have ended. If you think this is a mistake, ask the family to re-invite you.",
       "backHome": "Back to your tasks"
+    }
+  },
+  "legalX": {
+    "nav": {
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "coppa": "COPPA",
+      "ferpa": "FERPA",
+      "trust": "Trust"
+    },
+    "meta": {
+      "version": "Version {version}",
+      "effective": "Effective {date}",
+      "whatChanged": "What changed in this version →",
+      "allVersions": "All previous versions →",
+      "onThisPage": "On this page",
+      "changesTitle": "Changes in version {version} · {date}"
+    },
+    "privacy": {
+      "eyebrow": "Privacy Policy",
+      "headline": "Your learner's information stays private.",
+      "lead": "The Aivo Adaptive Learning Engine does not sell, publish or permit unauthorized sharing of any learner information. Aivo uses learner information only to provide, personalize, secure and support that learner's authorized educational services — never to train shared systems, personalize another learner's experience, or support unrelated research or advertising.",
+      "accessTitle": "Who can see your learner's information",
+      "accessBody": "Access is limited to the learner and adults with current authority for the relevant records — verified parents or guardians, authorized educators, care-team members and school personnel. Contracted service providers may process only what is necessary to deliver Aivo, under our instructions and confidentiality, security and use restrictions; they may not use it independently or pass it to an unauthorized recipient. Removing names does not remove these protections.",
+      "accessNote": "This summary sits beside the full policy — it links to the binding sections and never replaces them.",
+      "questionsTitle": "Your questions, answered up front",
+      "q1t": "What we collect, and why",
+      "q1b": "Answers, progress, the learning profile, your uploads — each with its purpose.",
+      "q2t": "Who processes it",
+      "q2b": "The actual provider register: recipient, purpose, region, restrictions.",
+      "q3t": "How long we keep it",
+      "q3b": "Retention by record type — purpose, business need, deletion timeframe.",
+      "q4t": "Export, correct, delete",
+      "q4b": "Your controls, per learner and per record authority.",
+      "q5t": "Family vs. school records",
+      "q5b": "Who decides what, when a school manages the education record.",
+      "q6t": "Who to contact",
+      "q6b": "{email} — and how requests are verified."
+    },
+    "cookie": {
+      "eyebrow": "Cookie & Storage Notice",
+      "headline": "What this site stores on your device",
+      "lead": "This lists what Aivo actually stores and measures today — on the marketing site, the learning app, help center and mobile apps — and the choices you have. Learner pages use only strictly necessary storage; learner educational records are never used for marketing measurement.",
+      "changeChoices": "Change my cookie choices",
+      "inventoryTitle": "The complete inventory",
+      "colName": "Name",
+      "colPurpose": "Purpose",
+      "colCategory": "Category",
+      "colLifetime": "Lifetime",
+      "catNecessary": "Strictly necessary",
+      "catFunctional": "Functional",
+      "catOptional": "Optional — your choice",
+      "lifeSession": "Session",
+      "lifeMonths": "{count} months",
+      "lifeUntilWithdrawn": "Until withdrawn",
+      "pSession": "Keeps you signed in (signed, httpOnly)",
+      "pLocale": "Language preference",
+      "pProfiles": "Shows the right learner profiles on a shared family device",
+      "pConsent": "Remembers your choice about optional marketing-site measurement",
+      "pAnalytics": "Adult marketing pages only, off until you accept; linked to your visit, so not anonymous",
+      "doNotUse": "We do not use advertising or targeting cookies, marketing pixels, third-party cookies, cross-site tracking, or mobile advertising identifiers, on any surface. Withdrawing a choice stops the optional collection and discards anything queued.",
+      "banner": {
+        "title": "Your cookie choices",
+        "body": "Sign-in and preference storage is always on — the site doesn't work without it. Optional measurement of adult marketing pages is off until you say yes, and equal buttons mean equal choices.",
+        "alwaysOn": "Always on",
+        "necessary": "Strictly necessary",
+        "optionalMeasurement": "Optional site measurement",
+        "adultOnly": "adult pages only",
+        "accept": "Accept my selection",
+        "decline": "Decline optional"
+      }
+    },
+    "trust": {
+      "eyebrow": "Trust Center",
+      "headline": "Every claim, labeled with its real evidence",
+      "lead": "We say what is verified, what is in progress, and what is not yet measured — and we never render a future milestone as done.",
+      "statusVerified": "Verified · in production",
+      "statusInProgress": "In progress",
+      "statusNotMeasured": "Not yet measured",
+      "evidenceLink": "Evidence →",
+      "providersTitle": "Who processes learner information",
+      "providersLead": "The live provider register — only providers actually receiving data today, each with purpose, region and restrictions. Status comes from real configuration, never a hardcoded \"all providers active\" label.",
+      "colProvider": "Provider",
+      "colRegion": "Region",
+      "colStatus": "Status",
+      "statusActiveDpa": "Active · DPA executed",
+      "statusActiveNoTraining": "Active · no-training terms",
+      "statusReconciling": "One active provider — register being reconciled",
+      "dpaBand": "For schools & districts: our approved Data Processing Addendum, ready for your review and execution.",
+      "dpaDownload": "Download the DPA (PDF) →"
+    },
+    "hub": {
+      "eyebrow": "Family account · Privacy & data",
+      "title": "{learner}'s information, under your control",
+      "lead": "Family-managed records: you decide. Each control below acts on {learner}'s records only — being in a school or care team never gives anyone unrestricted access.",
+      "permissionsTitle": "Permissions you've given",
+      "permRequired": "Required for learning · granted {date} · consent {version}",
+      "permOptional": "Optional · granted {date}",
+      "withdraw": "Withdraw",
+      "notOfferedNote": "Never asked — Aivo doesn't use {learner}'s records for shared research",
+      "statusActive": "Active",
+      "statusNotOffered": "Not offered",
+      "withdrawNote": "Withdrawing a permission stops that processing going forward and removes queued work. It never deletes {learner}'s learning history — that's the separate control below.",
+      "collaboratorsTitle": "Who can see {learner}'s records",
+      "roleParent": "You (parent)",
+      "roleParentSub": "Full record authority",
+      "statusCurrent": "Current",
+      "statusInvited": "Invited",
+      "statusRevoked": "Revoked",
+      "invitedSub": "Invited {date} · no access until they accept",
+      "revokedSub": "Access ended {date} · links and exports no longer work",
+      "dataTitle": "{learner}'s data",
+      "exportAll": "Export everything",
+      "exportCta": "Request export →",
+      "correct": "Correct the learning profile",
+      "correctCta": "Review & correct →",
+      "delete": "Delete {learner}'s data",
+      "deleteCta": "Start deletion →",
+      "dataNote": "Exports cover {learner}'s records only — never another learner's, even in the same family or school. Deleting data is different from cancelling a subscription; we show both clearly."
+    },
+    "deletion": {
+      "eyebrow": "Delete {learner}'s data",
+      "title": "Deletion in progress — we'll tell you the truth",
+      "requested": "Requested {datetime} · request #{id}. Deletion is only \"done\" when every required store confirms. Until then, this page shows exactly where things stand.",
+      "storeRecords": "Learning records & assessment answers",
+      "storeExports": "Exports & download links",
+      "storePersonalization": "Personalization service — not confirmed yet",
+      "storeBackups": "Encrypted backups",
+      "confirmedAt": "Confirmed deleted · {datetime}",
+      "confirmedLinks": "Confirmed deleted · existing links no longer work",
+      "retryBody": "The request didn't get a confirmation on the first try. We're retrying automatically and keeping only the minimal reference needed to finish the job. We won't mark this complete until it truly is.",
+      "retryMeta": "Next retry in ~{minutes} min · {used} of {max} attempts used",
+      "backupsBody": "Purged on the normal rotation, within {days} days. Backups aren't used to restore deleted learner data.",
+      "whatStays": "What stays: the deletion receipt itself and any records your school controls or law requires — listed by name, nothing vague.",
+      "overallInProgress": "Overall: in progress — not yet complete",
+      "cancelNote": "Cancelling your subscription is separate from deleting data — manage your subscription here, including purchases made through Apple or Google.",
+      "manageSubscription": "manage your subscription here"
+    },
+    "mobile": {
+      "title": "Privacy & legal",
+      "lead": "Your learner's information stays private. The same policies as the web, always in step.",
+      "rowPrivacy": "Privacy Policy",
+      "rowCoppa": "Children's privacy (COPPA)",
+      "rowTerms": "Terms of Service",
+      "rowStorage": "App storage & notifications",
+      "parityNote": "Each row opens the current published document — no separate mobile summary that can drift out of date."
+    },
+    "unavailable": {
+      "title": "This document isn't available right now",
+      "body": "Please try again in a moment. If you need it urgently, email {email} and we'll send you the current version.",
+      "tryAgain": "Try again",
+      "emailUs": "Email us"
     }
   }
 }

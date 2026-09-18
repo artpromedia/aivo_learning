@@ -407,7 +407,9 @@ export function ReportsView() {
                     </div>
                     <div className="hidden text-right sm:block">
                       <div className="text-[12.5px] font-bold text-muted-strong">{formatDate(r.generatedAt)}</div>
-                      <div className="text-[11px] text-muted-faint">{t("generated")}</div>
+                      {/* M05: a live derived report has no stored artifact —
+                          its date is when the SOURCE data was last true. */}
+                      <div className="text-[11px] text-muted-faint">{r.derivedLive ? t("dataAsOf") : t("generated")}</div>
                     </div>
                     <button
                       type="button"

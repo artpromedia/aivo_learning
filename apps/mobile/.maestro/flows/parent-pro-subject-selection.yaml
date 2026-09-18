@@ -35,11 +35,22 @@ tags:
 # half-clipped row's tap point under the tab bar and the swallowed tap left
 # run 33386506732 sitting on Settings with billing-root honestly absent
 # (run-236 class; screenshot shows "Manage billing" split by the fold).
+# BUDGET the scroll explicitly: run 35287989725 failed here after five
+# scroll+check cycles inside the DEFAULT 20s — while the failure screenshot
+# shows the button rendered dead-center and the failure-time hierarchy dump
+# carries it at on-screen bounds. RN iOS exposes only near-viewport rows and
+# the accessibility tree rebuilds AFTER each scroll gesture/commit, so on a
+# loaded CI simulator every in-budget check read a stale tree that the very
+# next snapshot had already caught up on. Slower gestures + a 60s budget
+# give the tree time to settle between checks; the assertion itself is
+# unchanged — the button must really be there.
 - scrollUntilVisible:
     element:
       text: "Manage billing"
     direction: DOWN
     centerElement: true
+    timeout: 60000
+    speed: 30
 - tapOn: "Manage billing"
 # The billing surface, by its billing-root anchor — the shell keeps the
 # ScrollView offset across setScreen, so arriving from a scrolled Settings

@@ -56,3 +56,47 @@ export function isPurposeActive(grant: PurposeGrant, at: string): boolean {
 export function purposesForConsentType(consentType: string): readonly DataPurpose[] {
   return CONSENT_TYPE_PURPOSES[consentType] ?? [];
 }
+
+/**
+ * Product-policy denial for PRIVATE LEARNER INFORMATION and its derivatives.
+ *
+ * The finalized legal policy (Privacy §1/§9, Terms §11, COPPA §15, FERPA §12)
+ * is stronger than any consent grant: a learner's private records — answers,
+ * profiles, transcripts, uploads, embeddings, export bundles, and anything
+ * derived from them, de-identified or not — may NEVER be used to train or
+ * evaluate a shared model, to personalize another learner, or for unrelated
+ * research. These purposes are therefore forbidden for private learner data
+ * regardless of what a `model_training` or `research_participation` consent
+ * grant would otherwise authorize. Removing names is not an exemption, and a
+ * legacy or queued grant cannot bypass this rule.
+ *
+ * The purpose *vocabulary* still contains `cross-tenant-model-training` and
+ * `research` because licensed public/synthetic/non-learner corpora legitimately
+ * use them; this gate governs LEARNER-PRIVATE data specifically.
+ */
+export const LEARNER_PRIVATE_FORBIDDEN_PURPOSES: readonly DataPurpose[] = [
+  "cross-tenant-model-training",
+  "research",
+] as const;
+
+/**
+ * May private learner information (or a derivative of it) be used for `purpose`?
+ * Fails closed for the forbidden shared-reuse purposes above. Same-learner
+ * runtime personalization and the narrow non-identifying operational
+ * improvement purpose remain allowed; safety-incident-review and legal-hold
+ * are lawful-basis purposes, not reuse.
+ */
+export function mayUseLearnerPrivateDataForPurpose(purpose: DataPurpose): boolean {
+  return !LEARNER_PRIVATE_FORBIDDEN_PURPOSES.includes(purpose);
+}
+
+/**
+ * The purposes a consent type authorizes FOR PRIVATE LEARNER DATA — i.e.
+ * `purposesForConsentType` with the product-policy denial applied. A
+ * `model_training` or `research_participation` grant therefore authorizes
+ * NOTHING for a learner's private records (fail closed), which is how the
+ * confidentiality rule survives a legacy consent flag.
+ */
+export function authorizedLearnerDataPurposes(consentType: string): readonly DataPurpose[] {
+  return purposesForConsentType(consentType).filter(mayUseLearnerPrivateDataForPurpose);
+}

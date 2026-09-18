@@ -7,22 +7,30 @@ import {
   softwareApplicationSchema, localizedAlternates,
 } from "@/lib/seo";
 import { HeroSection } from "@/components/marketing/home/HeroSection";
+import { FreeAssessmentIncludes } from "@/components/marketing/home/FreeAssessmentIncludes";
+import { AssessmentSteps } from "@/components/marketing/home/AssessmentSteps";
+import { ProfileToLessonExample } from "@/components/marketing/home/ProfileToLessonExample";
 import { AudienceSection } from "@/components/marketing/home/AudienceSection";
 import { FirstOutcomeSection } from "@/components/marketing/home/FirstOutcomeSection";
 import { DifferenceSection } from "@/components/marketing/home/DifferenceSection";
 import { WedgeSection } from "@/components/marketing/home/WedgeSection";
+import { FamilyContextCards } from "@/components/marketing/home/FamilyContextCards";
 import { EvidenceTrustSection } from "@/components/marketing/home/EvidenceTrustSection";
 import { ChoosePathSection } from "@/components/marketing/home/ChoosePathSection";
+import { AssessmentFAQ } from "@/components/marketing/home/AssessmentFAQ";
 import { FinalCtaSection } from "@/components/marketing/home/FinalCtaSection";
 import { HomepageAppDownload } from "@/components/marketing/app-download/HomepageAppDownload";
+import { MarketingPageView } from "@/components/marketing/MarketingPageView";
 
 /**
- * Marketing homepage — eight sections, fixed order.
+ * Marketing homepage.
  *
- * The order encodes the GTM sequence and should not be rearranged without a
- * positioning decision: category → audience → first value → differentiation →
- * wedge-to-platform → evidence and trust → commercial paths → audience-aware
- * close.
+ * The GTM positioning sequence (category → audience → first value →
+ * differentiation → wedge-to-platform → evidence and trust → commercial paths
+ * → close) is preserved, with the free-assessment story (D1: what parents
+ * receive → how it works → a labeled example → family contexts → FAQ) woven in
+ * so the specific free offer is explained end-to-end. Reordering still needs a
+ * positioning decision.
  *
  * Server component. Only three islands ship JS (audience selection, the header
  * CTAs, and the final CTA band), so the page is fast and the hero is static.
@@ -73,13 +81,19 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd graph={graph} />
+      <MarketingPageView route="/" />
       <HeroSection />
+      <FreeAssessmentIncludes />
+      <AssessmentSteps />
       <AudienceSection />
       <FirstOutcomeSection />
+      <ProfileToLessonExample />
       <DifferenceSection />
       <WedgeSection />
+      <FamilyContextCards />
       <EvidenceTrustSection />
       <ChoosePathSection />
+      <AssessmentFAQ />
       <FinalCtaSection appDownload={<HomepageAppDownload />} />
     </>
   );

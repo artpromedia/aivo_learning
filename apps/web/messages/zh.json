@@ -1314,21 +1314,16 @@
       "editProfile": "编辑档案",
       "feelRight": "这样符合实际吗？",
       "feelRightBody": "看起来满意时即可批准——或者先移除上方任意标签（×）、补充说明或请求修改。一切始终由你掌控。",
-      "guideName": "Cloud Coach",
-      "guideSub": "耐心且平和",
       "inControlBody": "AIVO 会持续学习和适应。你可以随时更新此档案，并且你始终拥有 {name} 的数据。",
       "inControlTitle": "一切由你掌控",
       "intro": "我们已将你的见解与 {name} 的基线探索相结合。请查看档案，调整任何感觉不符的地方，然后批准以开始学习！",
       "pacingLevel": "节奏级别",
-      "pacingSub": "更短的课程",
-      "pacingValue": "温和入门",
       "preClone": "克隆前审阅",
       "ready": "我准备好了！🧠",
       "removedNote": "{count, plural, one {已移除 # 条建议} other {已移除 # 条建议}}——AIVO 将不会使用这些",
       "requestChanges": "请求修改",
       "securePrivate": "安全且私密",
       "sendToAivo": "发送给 AIVO",
-      "sensoryBlurb": "偏好安静的环境。可能需要额外的处理时间。视觉提示非常有效。",
       "sensoryProfile": "感官特征",
       "setup": "设置",
       "stepper": {
@@ -1343,7 +1338,17 @@
       "suggestedGuide": "推荐向导",
       "superpowers": "超能力",
       "supportAreas": "支持领域",
-      "title": "认识 {name} 的虚拟大脑"
+      "title": "认识 {name} 的虚拟大脑",
+      "sensoryReported": "根据你提供的信息——感官特征：{pattern}。",
+      "sensoryNone": "目前尚未记录任何感官敏感情况。你可以随时添加，Aivo 会相应调整。",
+      "pacingFocusWindow": "{min} 分钟专注时段",
+      "pacingBreakMovement": "配合活动休息",
+      "pacingBreakQuiet": "配合安静休息",
+      "pacingBreakShort": "配合短暂休息",
+      "pacingNotAssessed": "尚未评估",
+      "pacingNotAssessedSub": "Aivo 会从舒缓的节奏开始，并随着孩子的学习而调整",
+      "guideMatched": "根据你关注的领域推荐——可随时更改",
+      "guideDefault": "一个初始建议——可随时更改"
     },
     "brainBuild": {
       "continue": "继续设置 PIN 码"
@@ -4511,7 +4516,8 @@
       "plainReadyTitle": "“{title}”已准备好，等待{learner}开始。",
       "plainCompletedBody": "于{date}完成。",
       "plainInProgressBody": "于{date}开始——尚未完成。",
-      "plainReadyBody": "尚未开始。"
+      "plainReadyBody": "尚未开始。",
+      "dataAsOf": "数据截至"
     },
     "resources": {
       "categories": {
@@ -7636,7 +7642,7 @@
         "partners": "合作伙伴"
       },
       "notes": {
-        "readinessGated": "按准备情况开放",
+        "readinessGated": "暂未推出",
         "device": "设备"
       },
       "items": {
@@ -8957,7 +8963,7 @@
           },
           {
             "q": "收费多少？",
-            "a": "家庭可以从 14 天免费试用开始,无需绑定银行卡。学校和学区定价会根据规模和需求量身定制——请查看定价或联系我们的团队。"
+            "a": "家庭可以免费开始：$0 的 Aivo Free 方案无需信用卡，也不是试用。付费方案提供更多功能，并包含 14 天免费试用。学校和学区的价格会根据规模和需求量身定制——请查看价格或联系我们的团队。"
           }
         ]
       },
@@ -11268,7 +11274,9 @@
       "familyPricing": "家庭价格",
       "reviewPilotOptions": "查看试点方案",
       "visitTrustCenter": "访问信任中心",
-      "logIn": "登录"
+      "logIn": "登录",
+      "startMyChildFreeAssessment": "开始我孩子的免费评估",
+      "seeExampleProfile": "查看学习档案示例"
     },
     "consent": {
       "regionLabel": "Cookie 选择",
@@ -11304,7 +11312,8 @@
         "customer_observation": "客户观察",
         "pilot_finding": "试点发现",
         "independent_evaluation": "独立评估",
-        "causal_result": "因果结果"
+        "causal_result": "因果结果",
+        "not_measured": "尚未测量"
       }
     },
     "home": {
@@ -11326,7 +11335,9 @@
           "whyLabel": "为什么是这个，为什么是现在",
           "why": "Maya 在周二混淆了 3/4 和 4/3。Nova 会先用可视化分数条重新讲解，再进入新内容。",
           "transparency": "成年人也能看到这些推理过程。没有任何黑箱。"
-        }
+        },
+        "offerDetails": "创建家长账户，并在方案页面选择 Aivo Free。无需信用卡。",
+        "scopeLine": "教育性指导，并非自闭症或医学诊断。"
       },
       "audience": {
         "eyebrow": "您在支持谁？",
@@ -11450,9 +11461,9 @@
       },
       "wedge": {
         "eyebrow": "Aivo Learning · 一个平台",
-        "title": "从切入点开始，拓展成完整平台。",
-        "body": "家庭和机构从一件事开始：个性化的每日支持。其余一切都由此层层积累。",
-        "wedgeBadge": "从这里开始：切入点",
+        "title": "从每日支持开始，逐步拓展到完整平台。",
+        "body": "家庭和机构都从一件事开始：为孩子提供个性化的每日支持。其余的一切都由此展开。",
+        "wedgeBadge": "从这里开始",
         "wedgeTitle": "个性化的每日支持",
         "wedgeBody": "Aivo 自适应学习者档案了解您的孩子如何学习。Aivo Tutors 是横跨学术与发展领域的专家，他们把这份了解转化为每天最合适的下一节课。",
         "moreSpecialists": "另有 {count} 位专家",
@@ -11473,7 +11484,7 @@
         "focus": {
           "title": "Aivo Focus",
           "body": "在恰当时机减少干扰、进行受监督的学习。",
-          "gated": "可选 · 视准备情况开放",
+          "gated": "可选 · 暂未推出",
           "available": "可选附加功能"
         },
         "pad": {
@@ -11589,6 +11600,129 @@
         "partner": {
           "title": "赞助访问、主办试点或合作研究。",
           "body": "基金会、倡导组织、服务提供商和教育主管部门与 Aivo 合作，触及最需要日常支持的学习者。"
+        }
+      },
+      "freeAssessment": {
+        "includes": {
+          "eyebrow": "免费评估",
+          "title": "为孩子的学习提供更清晰的起点",
+          "sub": "在付费之前，你在 Aivo Free 上获得的内容。",
+          "items": {
+            "demonstrated": {
+              "title": "孩子展示出的技能",
+              "body": "来自他们实际完成的活动——绝不从模板推断。"
+            },
+            "shared": {
+              "title": "你分享的优势与需求",
+              "body": "你的观察会被清楚地标注为你所反馈的内容。"
+            },
+            "suggestions": {
+              "title": "可以探索的建议",
+              "body": "明确区分我们观察到的内容与仅是可能性的内容。"
+            },
+            "nextStep": {
+              "title": "下一步学习",
+              "body": "从档案中选出的一个具体活动，并向成年人展示其推理依据。"
+            }
+          },
+          "honestyNote": "一次评估无法在单次会话中确凿地识别每一项需求。孩子的结果会说明哪些内容尚未评估，并随着 Aivo 收集更多学习证据而保持可更正。"
+        },
+        "steps": {
+          "eyebrow": "运作方式",
+          "title": "五个步骤，没有意外",
+          "steps": {
+            "account": {
+              "title": "创建账户并添加孩子",
+              "body": "完成家庭设置，任何需要相关权限的操作之前都会先审阅这些权限。"
+            },
+            "choosePlan": {
+              "title": "选择 Aivo Free",
+              "body": "在方案页面选择 $0 订阅。无需信用卡，也不会试用到期。"
+            },
+            "assessment": {
+              "title": "完成学习评估",
+              "body": "分享你的观察；孩子在无障碍支持与休息的陪伴下尝试引导式活动。"
+            },
+            "profile": {
+              "title": "查看学习档案",
+              "body": "观察、反馈的背景、不确定之处，以及一个切实可行的下一步。"
+            },
+            "continue": {
+              "title": "继续个性化学习",
+              "body": "清楚说明 Free 方案的持续额度，并提供可选的付费升级。"
+            }
+          }
+        },
+        "example": {
+          "eyebrow": "看看它如何运作",
+          "title": "理解是开始，个性化学习是随之而来的。",
+          "body": "Aivo 会根据学习者档案来调整教学、难度、节奏和受支持的作答方式。下面的演示是一个带标注的合成示例。",
+          "result": {
+            "step": "1 · 结果",
+            "title": "Maya 的档案显示",
+            "demonstrated": "已展示：100 以内的数位、朗读流畅度",
+            "reported": "家长反馈：混淆分数写法，长时间会话易疲劳",
+            "notAssessed": "尚未评估：写作耐力"
+          },
+          "reason": {
+            "step": "2 · 原因",
+            "title": "为什么是这个下一步活动",
+            "body": "Maya 在第二个活动里把“四分之三”写成了 4/3。Nova 在引入新内容前，先用可视化分数条重新讲解——采用较短的会话，因为家长反馈长时间会话会让她疲劳。",
+            "transparency": "成年人也能看到这个推理。没有任何黑箱。"
+          },
+          "lesson": {
+            "step": "3 · 调整后的课程",
+            "title": "与 Nova 一起做分数热身",
+            "meta": "15 分钟 · 短会话节奏 · 已开启音频支持",
+            "start": "开始",
+            "body": "同一科目会为不同的孩子做出不同的调整——节奏、方式和支持都来自每位学习者自身的证据。"
+          }
+        },
+        "contexts": {
+          "eyebrow": "Aivo 适合我的家庭吗？",
+          "title": "每个家庭都以同样的方式开始：从理解开始",
+          "sub": "家庭路径无需诊断、IEP、学校账户或第二位成年人。",
+          "cards": {
+            "startingPoint": {
+              "title": "更清晰的起点",
+              "body": "你注意到学习比应有的更吃力，想弄清原因。就从免费评估开始。"
+            },
+            "school": {
+              "title": "与学校并行",
+              "body": "在家练习，尊重孩子的学习方式，无论学校是否使用 Aivo。"
+            },
+            "homeschool": {
+              "title": "在家教育",
+              "body": "用学习档案按你家庭的节奏，指导各科目的日常教学。"
+            },
+            "iep": {
+              "title": "有 IEP 及神经多样性的家庭",
+              "body": "深入支持路径依然保留：目标可见性、文档支持以及关护团队协同。"
+            }
+          }
+        },
+        "faq": {
+          "eyebrow": "家庭常见问题",
+          "title": "开始之前",
+          "items": {
+            "diagnosis": {
+              "q": "这是自闭症、多动症或学习障碍的诊断吗？",
+              "a": "不会。Aivo 的评估帮助建立教育性的学习档案。它不诊断也不排除任何状况。如果你对孩子的发展有担忧，请咨询合格的临床专业人员。"
+            },
+            "prerequisites": {
+              "q": "我的孩子需要诊断、IEP 或学校账户吗？",
+              "a": "在支持的年龄和语言范围内，家庭路径的设计无需这些前提条件。如果孩子的年级、语言或作答方式尚未支持，我们会在你投入时间之前告知你。"
+            },
+            "whatIsFree": {
+              "q": "到底什么是免费的？",
+              "a": "在 Aivo Free 上：已完成的学习评估、屏幕上的结果，以及孩子的学习档案——外加每周持续的免费学习时间。付费方案会增加科目、时长和关护团队席位，其试用条款会在你选择之前从实时目录中显示。"
+            },
+            "breaks": {
+              "q": "我们可以休息一下吗？",
+              "a": "可以。进度会保存，你可以稍后返回——无论是在休息、刷新还是一个难熬的下午之后。永远不要为了赶进度而逼迫一个不堪重负的孩子一次完成；评估会等你。"
+            }
+          },
+          "ctaNote": "创建家长账户并选择 Aivo Free。无需信用卡。教育性指导，并非诊断。"
         }
       }
     },
@@ -13132,7 +13266,7 @@
           {
             "title": "学业成果影响",
             "body": "Aivo 对学业成果的影响。尚未测量——这正是试点项目和研究合作旨在诚实验证的内容。",
-            "level": "功能"
+            "level": "not_measured"
           }
         ],
         "sections": []
@@ -23054,6 +23188,19 @@
         "unsupportedBody": "这个热身还没有为你准备好——大人们正在加紧准备。这不是你的原因，你也不需要做任何事情。你现在可以休息啦！",
         "unsupportedHome": "回到我的辅导老师",
         "ungradedNote": "正在了解你的水平 — 答案不分对错"
+      },
+      "consentGate": {
+        "kicker": "开始之前",
+        "title": "先获得你的许可，再进行 {name} 的活动",
+        "body": "接下来的部分是给 {name} 的：一些简短的引导式活动，其答案有助于构建学习档案。由于这些答案属于你孩子的个人信息，我们会在收集任何内容之前征得你的许可。",
+        "point1": "我们收集 {name} 的答案和活动选择，用于构建学习档案并挑选下一个活动。",
+        "point2": "只有你和你授权的成年人才能查看。绝不出售，也绝不用于训练共享系统。",
+        "point3": "你可以随时在隐私设置中改变主意——收集会停止，你始终掌控这些数据。",
+        "attest": "我是 {name} 的父母或法定监护人，同意 Aivo 收集 {name} 的评估回答，以提供其学习档案和个性化学习，具体如隐私政策所述。",
+        "cta": "我同意——继续",
+        "saving": "正在保存…",
+        "notNow": "暂不——返回首页",
+        "error": "你的许可未能保存。未收集任何内容——请重试。"
       }
     },
     "roleRunner": {
@@ -25158,6 +25305,158 @@
       "notAvailableTitle": "这条请求不可用",
       "notAvailableBody": "它可能已被撤回、在别处完成，或你对这个孩子的访问权限已结束。如果你认为有误，请让家长重新邀请你。",
       "backHome": "返回你的任务"
+    }
+  },
+  "legalX": {
+    "nav": {
+      "privacy": "隐私",
+      "terms": "条款",
+      "coppa": "COPPA",
+      "ferpa": "FERPA",
+      "trust": "信任中心"
+    },
+    "meta": {
+      "version": "版本 {version}",
+      "effective": "{date} 生效",
+      "whatChanged": "此版本的变更 →",
+      "allVersions": "所有历史版本 →",
+      "onThisPage": "本页目录",
+      "changesTitle": "版本 {version} 变更 · {date}"
+    },
+    "privacy": {
+      "eyebrow": "隐私政策",
+      "headline": "学习者的信息始终保持私密。",
+      "lead": "Aivo 自适应学习引擎不出售、不公开、也不允许未经授权共享任何学习者信息。Aivo 仅将学习者信息用于提供、个性化、保护和支持该学习者获授权的教育服务——绝不用于训练共享系统、个性化其他学习者的体验，或支持无关的研究或广告。",
+      "accessTitle": "谁可以查看学习者的信息",
+      "accessBody": "访问仅限学习者本人及对相关记录拥有现行权限的成年人——经验证的父母或监护人、获授权的教育者、护理团队成员和学校人员。签约服务提供商仅可在提供 Aivo 所必需的范围内处理信息，须遵循我们的指示及保密、安全和使用限制；不得独立使用，也不得转交给未经授权的接收方。删除姓名并不会解除这些保护。",
+      "accessNote": "本摘要与完整政策并列呈现——它链接到具有约束力的条款，绝不取代它们。",
+      "questionsTitle": "你关心的问题，先答为敬",
+      "q1t": "我们收集什么、为什么收集",
+      "q1b": "答题、进度、学习档案、你上传的内容——每项都注明用途。",
+      "q2t": "谁在处理这些信息",
+      "q2b": "真实的服务商登记表：接收方、用途、地区、限制。",
+      "q3t": "我们保留多长时间",
+      "q3b": "按记录类型划分的保留标准——用途、业务需要、删除期限。",
+      "q4t": "导出、更正、删除",
+      "q4b": "你的控制权，按学习者和记录权限划分。",
+      "q5t": "家庭记录与学校记录",
+      "q5b": "当学校管理教育记录时，谁决定什么。",
+      "q6t": "联系方式",
+      "q6b": "{email}——以及请求如何验证。"
+    },
+    "cookie": {
+      "eyebrow": "Cookie 与存储声明",
+      "headline": "本网站在你设备上存储的内容",
+      "lead": "以下列出 Aivo 目前在营销网站、学习应用、帮助中心和移动应用中实际存储和统计的内容，以及你的选择。学习者页面仅使用严格必要的存储；学习者的教育记录绝不用于营销统计。",
+      "changeChoices": "更改我的 Cookie 选择",
+      "inventoryTitle": "完整清单",
+      "colName": "名称",
+      "colPurpose": "用途",
+      "colCategory": "类别",
+      "colLifetime": "有效期",
+      "catNecessary": "严格必要",
+      "catFunctional": "功能性",
+      "catOptional": "可选——由你决定",
+      "lifeSession": "会话期",
+      "lifeMonths": "{count} 个月",
+      "lifeUntilWithdrawn": "直至撤回",
+      "pSession": "保持登录状态（签名，httpOnly）",
+      "pLocale": "语言偏好",
+      "pProfiles": "在家庭共用设备上显示正确的学习者档案",
+      "pConsent": "记住你对营销网站可选统计的选择",
+      "pAnalytics": "仅限成人营销页面，接受前保持关闭；与你的访问相关联，因此并非匿名",
+      "doNotUse": "我们在任何界面都不使用广告或定向 Cookie、营销像素、第三方 Cookie、跨站跟踪或移动广告标识符。撤回选择即停止可选收集，并丢弃排队中的数据。",
+      "banner": {
+        "title": "你的 Cookie 选择",
+        "body": "登录和偏好存储始终开启——没有它网站无法运行。成人营销页面的可选统计在你同意之前保持关闭，同样大小的按钮代表同等的选择。",
+        "alwaysOn": "始终开启",
+        "necessary": "严格必要",
+        "optionalMeasurement": "可选网站统计",
+        "adultOnly": "仅限成人页面",
+        "accept": "接受我的选择",
+        "decline": "拒绝可选项"
+      }
+    },
+    "trust": {
+      "eyebrow": "信任中心",
+      "headline": "每项声明都标注真实的证据状态",
+      "lead": "我们如实说明哪些已验证、哪些正在进行、哪些尚未测量——绝不把未来的里程碑呈现为已完成。",
+      "statusVerified": "已验证 · 生产环境运行中",
+      "statusInProgress": "进行中",
+      "statusNotMeasured": "尚未测量",
+      "evidenceLink": "证据 →",
+      "providersTitle": "谁在处理学习者信息",
+      "providersLead": "实时服务商登记表——仅列出今天实际接收数据的服务商，每家注明用途、地区和限制。状态来自真实配置，绝非写死的\"所有服务商均已启用\"标签。",
+      "colProvider": "服务商",
+      "colRegion": "地区",
+      "colStatus": "状态",
+      "statusActiveDpa": "启用 · 已签署 DPA",
+      "statusActiveNoTraining": "启用 · 禁止训练条款",
+      "statusReconciling": "一家启用中——登记表核对中",
+      "dpaBand": "面向学校和学区：我们经批准的数据处理附录，可供审阅和签署。",
+      "dpaDownload": "下载 DPA（PDF）→"
+    },
+    "hub": {
+      "eyebrow": "家庭账户 · 隐私与数据",
+      "title": "{learner}的信息，由你掌控",
+      "lead": "家庭管理的记录由你决定。以下每项控制仅作用于{learner}的记录——加入学校或护理团队绝不会让任何人获得无限制的访问权。",
+      "permissionsTitle": "你已授予的权限",
+      "permRequired": "学习所必需 · {date} 授予 · 同意书 {version}",
+      "permOptional": "可选 · {date} 授予",
+      "withdraw": "撤回",
+      "notOfferedNote": "从未征求——Aivo 不会将{learner}的记录用于共享研究",
+      "statusActive": "生效中",
+      "statusNotOffered": "未提供",
+      "withdrawNote": "撤回权限会停止后续处理并清除排队中的任务，但绝不会删除{learner}的学习记录——删除是下方单独的控制项。",
+      "collaboratorsTitle": "谁可以查看{learner}的记录",
+      "roleParent": "你（家长）",
+      "roleParentSub": "对记录拥有完整权限",
+      "statusCurrent": "生效中",
+      "statusInvited": "已邀请",
+      "statusRevoked": "已撤销",
+      "invitedSub": "{date} 邀请 · 对方接受前无任何访问权",
+      "revokedSub": "{date} 访问终止 · 链接和导出已失效",
+      "dataTitle": "{learner}的数据",
+      "exportAll": "导出全部",
+      "exportCta": "申请导出 →",
+      "correct": "更正学习档案",
+      "correctCta": "查看并更正 →",
+      "delete": "删除{learner}的数据",
+      "deleteCta": "开始删除 →",
+      "dataNote": "导出仅涵盖{learner}本人的记录——即使在同一家庭或学校，也绝不包含其他学习者的记录。删除数据与取消订阅是两回事，我们会将两者清楚区分。"
+    },
+    "deletion": {
+      "eyebrow": "删除{learner}的数据",
+      "title": "删除进行中——我们如实相告",
+      "requested": "{datetime} 提交 · 请求编号 {id}。只有所有必需的存储系统都确认后，删除才算\"完成\"。在此之前，本页面会如实显示进展。",
+      "storeRecords": "学习记录与测评答题",
+      "storeExports": "导出文件与下载链接",
+      "storePersonalization": "个性化服务——尚未确认",
+      "storeBackups": "加密备份",
+      "confirmedAt": "已确认删除 · {datetime}",
+      "confirmedLinks": "已确认删除 · 现有链接已失效",
+      "retryBody": "首次请求未收到确认。我们正在自动重试，仅保留完成此任务所需的最少引用信息。在真正完成之前，我们不会将其标记为完成。",
+      "retryMeta": "约 {minutes} 分钟后重试 · 已用 {used}/{max} 次",
+      "backupsBody": "按正常轮换周期在 {days} 天内清除。备份不会用于恢复已删除的学习者数据。",
+      "whatStays": "保留的内容：删除凭证本身，以及学校管理或法律要求保留的记录——逐项列名，绝不含糊。",
+      "overallInProgress": "总体状态：进行中——尚未完成",
+      "cancelNote": "取消订阅与删除数据是两回事——请在此管理你的订阅，包括通过 Apple 或 Google 完成的购买。",
+      "manageSubscription": "在此管理订阅"
+    },
+    "mobile": {
+      "title": "隐私与法律",
+      "lead": "学习者的信息始终保持私密。与网页端相同的政策，始终保持一致。",
+      "rowPrivacy": "隐私政策",
+      "rowCoppa": "儿童隐私（COPPA）",
+      "rowTerms": "服务条款",
+      "rowStorage": "应用存储与通知",
+      "parityNote": "每一行都打开当前已发布的文档——没有可能过期的独立移动端摘要。"
+    },
+    "unavailable": {
+      "title": "该文档暂时无法显示",
+      "body": "请稍后重试。如急需，请发邮件至 {email}，我们会把现行版本发给你。",
+      "tryAgain": "重试",
+      "emailUs": "给我们发邮件"
     }
   }
 }

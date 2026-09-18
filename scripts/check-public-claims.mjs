@@ -137,7 +137,7 @@ const add = (file, line, severity, message, evidence) =>
 const DRAFT_MARKERS = [
   [/\[Date\]/, "[Date] placeholder"],
   [/\[confirm/i, "bracketed confirm placeholder"],
-  [/confirm before publishing/i, "confirm-before-publishing instruction"],
+  [/confirm(?:ed)? before publi(?:shing|cation)/i, "confirm-before-publishing instruction"],
   [/confirm\/adjust/i, "confirm/adjust instruction"],
   [/template to populate/i, "template-to-populate instruction"],
   [/populate and (keep|maintain)/i, "populate-and-maintain instruction"],
@@ -145,14 +145,29 @@ const DRAFT_MARKERS = [
   [/state your (committed )?(rpo|rto)/i, "state-your-RPO/RTO instruction"],
   // `](` is a markdown link, not a placeholder.
   [/\[(In progress|Planned|Available|If pursued|Timeline|Observation window|Cadence|Region(\(s\))?|Short.?lived|Browser|OS|Supports|Device|Platform|Tool)\b[^\]]*\](?!\()/, "bracketed status placeholder"],
-  [/\[\d+(?:[–-]\d+)?\]\s*(days?|months?|business days|years?|[hm]\b)/i, "bracketed numeric placeholder"],
+  [/\[\d+(?:[–-]\d+)?\]\s*(days?|months?|business days|years?|y\b|[hm]\b)/i, "bracketed numeric placeholder"],
   [/RPO \[\d+h?\]|RTO \[\d+h?\]/i, "bracketed RPO/RTO placeholder"],
   [/\[participates \/ does not/i, "unresolved participation placeholder"],
   [/\b(TODO|FIXME|HACK)\b/, "TODO/FIXME/HACK marker"],
+  // Observed in the 2026-09-18 legal review: editorial notes explaining a
+  // bracket convention that survived into published documents.
+  [/to confirm and finalize/i, "confirm-and-finalize editorial note"],
+  [/bracketed (values?|periods?|amounts?|dates?)/i, "bracket-convention editorial note"],
+  [/values? to confirm\b/i, "values-to-confirm editorial note"],
 ];
-// Internal drafting notes are only meaningful in prose files.
+// Bracket-shaped placeholders below fire only in prose files: in ts/tsx an
+// ordinary array or index expression would false-positive. Internal drafting
+// notes likewise.
 const PROSE_DRAFT_MARKERS = [
   [/\*?\((Consider|Ensure|Maintain|Populate|Confirm)\b[^)]{0,160}\)\*?/, "internal drafting note"],
+  // [as required], [As provided], [per statute], [Cure (sunset per statute)]
+  [/\[(as|per|cure)\b[^\]]{0,60}\](?!\()/i, "bracketed unresolved-value placeholder"],
+  // [60-day cure], [30-day cure] — any hyphen variant incl. U+2011/U+2013.
+  [/\[\d+[‐‑‒–-]?\s?day[^\]]*\](?!\()/i, "bracketed period placeholder"],
+  // Example value lists left in prose: "on days [1, 3, 5, 7]".
+  [/\[\d+(?:\s*,\s*\d+)+\]/, "bracketed value-list placeholder"],
+  // Unresolved date placeholders beyond the exact [Date] form.
+  [/\[(month|year|mm\/|dd\/|yyyy)[^\]]*\](?!\()/i, "unresolved date placeholder"],
 ];
 
 const DENIAL_RE =

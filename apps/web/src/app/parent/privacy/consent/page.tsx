@@ -33,7 +33,11 @@ export default function PrivacyConsentPage() {
     // guardianId intentionally omitted — the server records the signed-in
     // parent as the consenting guardian (passing learnerId here credited the
     // learner as their own guardian).
-    const r = await api.grantConsent(learnerId, undefined, "signed_form");
+    // Honest method: this is the signed-in guardian's on-screen attestation,
+    // recorded as exactly that with its surface as evidence (M06).
+    const r = await api.grantConsent(learnerId, undefined, "in_app_attestation", {
+      evidenceRef: "web/parent/privacy/consent#grant",
+    });
     setBusy(null);
     if (r.status === "success") { toast(t("consentSaved"), { tone: "success" }); setConsentEpoch((n) => n + 1); }
     else toast(tc("states.errorTitle"), { tone: "error" });

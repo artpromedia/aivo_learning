@@ -48,16 +48,20 @@ export async function AssuranceChip({
 }
 
 /**
- * Evidence level. Five levels, never blurred: an item may only claim the level
- * its underlying evidence actually supports, and a causal claim requires an
- * independent evaluation to exist.
+ * Evidence level. The five substantive levels are never blurred: an item may
+ * only claim the level its underlying evidence actually supports, and a causal
+ * claim requires an independent evaluation to exist. `not_measured` is the
+ * honest sixth value for an area we have NOT measured — it renders the
+ * "Not yet measured" label and carries no evidentiary colour, so an unmeasured
+ * outcome can never wear a capability (or any other) badge.
  */
 export type EvidenceLevel =
   | "capability"
   | "customer_observation"
   | "pilot_finding"
   | "independent_evaluation"
-  | "causal_result";
+  | "causal_result"
+  | "not_measured";
 
 const EVIDENCE_CLASSES: Record<EvidenceLevel, string> = {
   capability: "text-emerald-700 bg-emerald-50 border-emerald-200",
@@ -65,6 +69,7 @@ const EVIDENCE_CLASSES: Record<EvidenceLevel, string> = {
   pilot_finding: "text-amber-700 bg-amber-50 border-amber-200",
   independent_evaluation: "text-violet-800 bg-violet-50 border-violet-200",
   causal_result: "text-slate-600 bg-slate-100 border-default",
+  not_measured: "text-slate-600 bg-slate-100 border-dashed border-slate-300",
 };
 
 export async function EvidenceChip({ level }: { level: EvidenceLevel }) {

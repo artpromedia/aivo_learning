@@ -56,8 +56,6 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     return learnerId;
   }
 
-  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
-
   // SEC (F-45): caregiver-invite hardening. Mirrors the hashed single-use token
   // flow used by learner-team.ts / access-grants.ts. The invite token is a raw
   // secret emailed to the invitee; only its SHA-256 hash is stored. An accepter
@@ -66,17 +64,41 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   const hashInviteToken = (raw: string) => crypto.createHash("sha256").update(raw).digest("hex");
   const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
-  // Report list — one entry per data domain the learner actually has.
+  // Report list — one entry per data domain the learner actually has. These
+  // are LIVE, derived-on-view reports, so each entry's timestamp is the REAL
+  // source-data as-of time (the newest underlying row), never a constructed
+  // relative date (M05: a brand-new learner used to receive a "Monthly
+  // Progress Report" backdated two days by arithmetic).
   app.get("/api/family/learners/:learnerId/reports", { schema: getLearnersByLearnerIdReportsSchema }, async (request, reply) => {
     const learnerId = await authLearnerRead(request, reply);
     if (!learnerId) return;
-    const reports: { id: string; learnerId: string; title: string; type: string; generatedAt: string }[] = [];
-    const [brain] = await db.select({ id: brainStates.id }).from(brainStates).where(eq(brainStates.learnerId, learnerId)).limit(1);
-    if (brain) reports.push({ id: `rpt-progress-${learnerId}`, learnerId, title: "Monthly Progress Report", type: "progress", generatedAt: daysAgo(2) });
-    const goals = await db.select({ id: iepGoals.id }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
-    if (goals.length) reports.push({ id: `rpt-iep-${learnerId}`, learnerId, title: "IEP Goals Summary", type: "iep", generatedAt: daysAgo(5) });
-    const therapists = await db.select({ id: learnerTherapists.id }).from(learnerTherapists).where(and(eq(learnerTherapists.learnerId, learnerId), eq(learnerTherapists.status, "ACCEPTED")));
-    if (therapists.length) reports.push({ id: `rpt-therapy-${learnerId}`, learnerId, title: "Therapy Session Summary", type: "therapy", generatedAt: daysAgo(7) });
+    const asIso = (d: Date | null | undefined) => (d instanceof Date ? d.toISOString() : new Date().toISOString());
+    const reports: { id: string; learnerId: string; title: string; type: string; generatedAt: string; sourceAsOf: string; derivedLive: true }[] = [];
+    const [brain] = await db
+      .select({ id: brainStates.id, updatedAt: brainStates.updatedAt })
+      .from(brainStates).where(eq(brainStates.learnerId, learnerId)).limit(1);
+    if (brain) {
+      const asOf = asIso(brain.updatedAt);
+      reports.push({ id: `rpt-progress-${learnerId}`, learnerId, title: "Progress report", type: "progress", generatedAt: asOf, sourceAsOf: asOf, derivedLive: true });
+    }
+    const goals = await db.select({ id: iepGoals.id, updatedAt: iepGoals.updatedAt }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
+    if (goals.length) {
+      const newest = goals.reduce<Date | null>((acc, g) => (g.updatedAt && (!acc || g.updatedAt > acc) ? g.updatedAt : acc), null);
+      const asOf = asIso(newest);
+      reports.push({ id: `rpt-iep-${learnerId}`, learnerId, title: "IEP goals summary", type: "iep", generatedAt: asOf, sourceAsOf: asOf, derivedLive: true });
+    }
+    const therapists = await db
+      .select({ id: learnerTherapists.id, acceptedAt: learnerTherapists.acceptedAt, updatedAt: learnerTherapists.updatedAt })
+      .from(learnerTherapists)
+      .where(and(eq(learnerTherapists.learnerId, learnerId), eq(learnerTherapists.status, "ACCEPTED")));
+    if (therapists.length) {
+      const newest = therapists.reduce<Date | null>((acc, t) => {
+        const candidate = t.updatedAt ?? t.acceptedAt;
+        return candidate && (!acc || candidate > acc) ? candidate : acc;
+      }, null);
+      const asOf = asIso(newest);
+      reports.push({ id: `rpt-therapy-${learnerId}`, learnerId, title: "Therapy collaboration summary", type: "therapy", generatedAt: asOf, sourceAsOf: asOf, derivedLive: true });
+    }
     return reports;
   });
 

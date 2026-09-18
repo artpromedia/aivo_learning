@@ -33,6 +33,7 @@ import {
   type RespondBaselineResult,
 } from "@/lib/api/baseline-new";
 import { classifyBaselineStartError } from "@/lib/onboarding/baseline-routing";
+import { getConsentStatus, grantConsent } from "@/lib/api";
 
 /** Break-offer cadence — mirrors @aivo/adaptive-baseline BASELINE_BREAK_EVERY. */
 const BREAK_EVERY = 5;
@@ -132,7 +133,7 @@ export default function AdaptiveBaselineRunner({
   const [sessionId, setSessionId] = React.useState<string | null>(null);
   const [answered, setAnswered] = React.useState(0);
   const [phase, setPhase] = React.useState<
-    | "intro" | "assent" | "access" | "loading" | "item" | "exitTicket"
+    | "intro" | "guardianConsent" | "assent" | "access" | "loading" | "item" | "exitTicket"
     | "finalizing" | "finalizeError" | "done" | "declined" | "error" | "waiting"
     // ADR 0014 Decision 5, llm_required: the question maker could not produce
     // a presentation. A TYPED, RESUMABLE pause — never a silent reviewed-bank
@@ -150,6 +151,51 @@ export default function AdaptiveBaselineRunner({
     | "unsupported"
   >("intro");
   const [busy, setBusy] = React.useState(false);
+  // COPPA ordering (M06): the child's activities collect the CHILD's own
+  // responses, so the guardian's consent must exist BEFORE they begin — the
+  // server refuses the run otherwise. "unknown" until the ledger answers;
+  // learner context reaches this surface only for an already-consented
+  // learner (and the server gate still holds if not).
+  const [consentState, setConsentState] = React.useState<"unknown" | "needed" | "active">(
+    isLearner ? "active" : "unknown",
+  );
+  const [attested, setAttested] = React.useState(false);
+  const [consentBusy, setConsentBusy] = React.useState(false);
+  const [consentErr, setConsentErr] = React.useState(false);
+  React.useEffect(() => {
+    if (isLearner || !learnerId) return;
+    let alive = true;
+    void getConsentStatus(learnerId).then((res) => {
+      if (!alive) return;
+      if (res.status === "success" && res.data) setConsentState(res.data.active ? "active" : "needed");
+      else setConsentState("needed");
+    });
+    return () => { alive = false; };
+  }, [isLearner, learnerId]);
+  // Consent already on file (or the ledger answered while the card was open):
+  // continue straight to the child's assent — never re-ask.
+  React.useEffect(() => {
+    if (phase === "guardianConsent" && consentState === "active") setPhase("assent");
+  }, [phase, consentState]);
+
+  const grantGuardianConsent = async () => {
+    if (consentBusy || !attested) return;
+    setConsentBusy(true);
+    setConsentErr(false);
+    // The honest method for an authenticated guardian's on-screen affirmation
+    // — never recorded as a signed form. The evidenceRef names the exact
+    // surface so the ledger row carries real provenance.
+    const res = await grantConsent(learnerId, undefined, "in_app_attestation", {
+      evidenceRef: "web/onboarding/baseline-adaptive#guardian-consent",
+    });
+    setConsentBusy(false);
+    if (res.status === "success") {
+      setConsentState("active");
+      setPhase("assent");
+    } else {
+      setConsentErr(true);
+    }
+  };
   // The action that hit the pause, replayed verbatim by "Try again" (the
   // server committed nothing, so the identical request is the correct retry).
   const resumePaused = React.useRef<(() => Promise<void>) | null>(null);
@@ -420,7 +466,7 @@ export default function AdaptiveBaselineRunner({
           </p>
           <button
             type="button"
-            onClick={() => setPhase("assent")}
+            onClick={() => setPhase(consentState === "active" ? "assent" : "guardianConsent")}
             className="mt-7 inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {c("introCta", { name })} <ArrowRight className="size-5" aria-hidden />
@@ -431,6 +477,55 @@ export default function AdaptiveBaselineRunner({
             className="ml-0 mt-3 block w-full text-sm font-bold text-[#7A728D] hover:underline sm:ml-4 sm:inline sm:w-auto"
           >
             {c("saveLater")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Guardian consent BEFORE the child's activities (M06). The activities
+  // collect the child's own responses; the server refuses the run without an
+  // active consent, and this beat collects it honestly — an authenticated
+  // guardian's explicit attestation, recorded as exactly that (never as a
+  // signed form), with the surface named in the ledger's evidence.
+  if (phase === "guardianConsent") {
+    return (
+      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[560px] rounded-[28px] bg-white px-9 py-10 text-left shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+          <p className="text-sm font-extrabold uppercase tracking-[0.16em] text-teal-600">{t("consentGate.kicker")}</p>
+          <h1 className="mt-2 font-heading text-[28px] font-bold text-[#1C1733]">{t("consentGate.title", { name })}</h1>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#5B5470]">{t("consentGate.body", { name })}</p>
+          <ul className="mt-4 space-y-2 text-[14px] leading-relaxed text-[#5B5470]">
+            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-teal-600" aria-hidden />{t("consentGate.point1", { name })}</li>
+            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-teal-600" aria-hidden />{t("consentGate.point2")}</li>
+            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-teal-600" aria-hidden />{t("consentGate.point3")}</li>
+          </ul>
+          <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-[#E5E0F2] p-4 text-[14px] font-semibold leading-relaxed text-[#1C1733]">
+            <input
+              type="checkbox"
+              checked={attested}
+              onChange={(event) => setAttested(event.target.checked)}
+              className="mt-1 size-4 accent-[--color-primary]"
+            />
+            {t("consentGate.attest", { name })}
+          </label>
+          {consentErr ? (
+            <p role="alert" className="mt-3 text-[13px] font-bold text-rose-700">{t("consentGate.error")}</p>
+          ) : null}
+          <button
+            type="button"
+            disabled={!attested || consentBusy}
+            onClick={() => void grantGuardianConsent()}
+            className="mt-5 inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            {consentBusy ? t("consentGate.saving") : t("consentGate.cta")}
+          </button>
+          <button
+            type="button"
+            onClick={() => router.push("/parent/home")}
+            className="mt-3 block w-full text-center text-sm font-bold text-[#7A728D] hover:underline"
+          >
+            {t("consentGate.notNow")}
           </button>
         </div>
       </div>

@@ -5756,7 +5756,7 @@ export const getTransitionCompliance = () => call<TransitionComplianceRollup>(`/
 export const grantConsent = (
   learnerId: ID,
   guardianId?: ID,
-  method: "signed_form" | "credit_card" | "gov_id" | "district_authority" = "district_authority",
+  method: "signed_form" | "credit_card" | "gov_id" | "district_authority" | "in_app_attestation" = "district_authority",
   // Optional consent SCOPE tokens (comma-separated) — the route already
   // accepts them; the server defaults to "ai_tutoring,data_processing" when
   // absent. Activation v2 passes "third_party_ai" here iff the adult
@@ -5795,7 +5795,7 @@ export const revokeConsent = (learnerId: ID) =>
 export const exportLearnerData = (learnerId: ID) =>
   call<unknown>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "export" }) });
 export const eraseLearnerData = (learnerId: ID) =>
-  call<{ erased: boolean; tables: number }>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "erase" }) });
+  call<{ erased: boolean; tables: number; pending?: string[] }>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "erase" }) });
 
 // ---------- Account deletion requests (Apple 5.1.1(v) + Play policy — REAL backend) ----------
 // BFF-local /api route (same-origin, session-cookie auth) → the compliance
