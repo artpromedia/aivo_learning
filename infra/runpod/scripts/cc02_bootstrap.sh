@@ -111,10 +111,28 @@ if [ ! -d "$REPO/infra" ]; then
 fi
 cd "$REPO"
 
+export PATH="$HOME/.local/node/bin:$HOME/.local/bin:$PATH"
 # the control-plane step needs the official SDK; the training image ships without it
 python3 -c "import runpod" 2>/dev/null || {
   log "installing runpod sdk (user-site)"
   pip install --user --no-input --quiet runpod >> "$LOG" 2>&1 || log "sdk install failed — control-plane will record BLOCKED_REAL_ENV"
+}
+# repo-tests runs pytest/ruff/mypy from the image python; the toolchain is
+# operator-provided user-site (ml/requirements-dev.txt pins tokenizers to the
+# image's transformers floor for exactly this install)
+python3 -m pytest --version >/dev/null 2>&1 || {
+  log "installing ml dev toolchain (user-site)"
+  pip install --user --no-input --quiet -r ml/requirements-dev.txt >> "$LOG" 2>&1 || log "dev toolchain install failed — repo-tests will FAIL honestly"
+}
+# the truth and manifests gates are stdlib-node scripts; provide node user-side
+command -v node >/dev/null 2>&1 || {
+  log "installing node (user-site)"
+  NODE_V=v22.12.0
+  curl -fsSL "https://nodejs.org/dist/${NODE_V}/node-${NODE_V}-linux-x64.tar.xz" -o /tmp/node.tar.xz \
+    && mkdir -p "$HOME/.local/node" \
+    && tar -xJf /tmp/node.tar.xz -C "$HOME/.local/node" --strip-components=1 \
+    && log "node $(node --version 2>/dev/null || echo install-failed)" \
+    || log "node install failed — truth/manifests gates stay BLOCKED_REAL_ENV"
 }
 
 export AIVO_POD_ID="${RUNPOD_POD_ID:?}"
