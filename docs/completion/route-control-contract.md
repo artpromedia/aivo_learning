@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 328 | 261 | 649 |
+| apps/web | 328 | 261 | 650 |
 | apps/platform-admin | 61 | 14 | 515 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 86 (86 registered) | — | 313 |
-| **Repo** | **403 + 86 screens** | **285** | **1547** |
+| **Repo** | **403 + 86 screens** | **285** | **1548** |
 
 ## apps/web
 
@@ -193,7 +193,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/onboarding/baseline` | parent | submitBaseline (next-local → web-bff) |
 | `/onboarding/baseline-adaptive` | parent | — |
 | `/onboarding/brain-build` | parent | approveBrainClone (next-local → web-bff)<br>buildBrainClone (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>regenerateBrainClone (next-local → web-bff) |
-| `/onboarding/brain-review` | parent | approveBrainClone (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>grantConsent (next-local → web-bff)<br>sendContextToAivo (service → services/family-svc)<br>submitChangeRequest (service → services/family-svc) |
+| `/onboarding/brain-review` | parent | approveBrainClone (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getConsentStatus (next-local → web-bff)<br>grantConsent (next-local → web-bff)<br>sendContextToAivo (service → services/family-svc)<br>submitChangeRequest (service → services/family-svc) |
 | `/onboarding/contributors` | parent | inviteBaselineContributor (next-local → web-bff)<br>listTeamMembers (service → services/family-svc) |
 | `/onboarding/create-pin` | parent | addDeviceLearnerProfile (next-local → web-bff)<br>setLearnerPin (next-local → web-bff) |
 | `/onboarding/learner/new` | parent | createLearner (next-local → web-bff) |

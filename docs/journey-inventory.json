@@ -17,16 +17,16 @@
       "teacher": 23,
       "therapist": 12
     },
-    "controls": 649,
+    "controls": 650,
     "serviceWired": 438,
-    "nextLocal": 211,
+    "nextLocal": 212,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
         "routes": 328,
         "apis": 261,
-        "controls": 649
+        "controls": 650
       },
       "platform-admin": {
         "routes": 61,
@@ -48,7 +48,7 @@
       "routes": 403,
       "apis": 285,
       "screens": 86,
-      "controls": 1547
+      "controls": 1548
     }
   },
   "routes": [
@@ -3393,6 +3393,13 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/learners/${encodeURIComponent(id)}/brain",
+          "auditWired": null
+        },
+        {
+          "name": "getConsentStatus",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}",
           "auditWired": null
         },
         {
