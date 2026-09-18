@@ -107,4 +107,66 @@ describe("marketing consent behavior", () => {
     a2.track({ name: "account_verified" });
     expect(sent).toHaveLength(1); // consent restored from storage → sends
   });
+
+  it("survives storage being blocked (private mode): consent still applies, no crash", async () => {
+    // localStorage throws on every access.
+    const win = (globalThis as unknown as { window: { localStorage: Storage } }).window;
+    win.localStorage.getItem = () => {
+      throw new Error("blocked");
+    };
+    win.localStorage.setItem = () => {
+      throw new Error("blocked");
+    };
+    const a = await freshModule();
+    expect(() => a.getConsent()).not.toThrow();
+    expect(a.getConsent()).toBe("unknown"); // unreadable storage = no consent
+    expect(() => a.setConsent("analytics")).not.toThrow();
+    // consent still applies in-memory for this page view
+    a.track({ name: "pricing_viewed", surface: "family" });
+    expect(sent).toHaveLength(1);
+  });
+});
+
+describe("marketing payload safety (M-C4)", () => {
+  let sent: Array<Record<string, unknown>>;
+  beforeEach(() => {
+    ({ sent } = installWindow() as unknown as { sent: Array<Record<string, unknown>> });
+  });
+
+  it("strips query strings and fragments from string fields (no query leakage)", async () => {
+    const a = await freshModule();
+    a.setConsent("analytics");
+    a.setAttribution({ campaign: "spring?token=secret&uid=abc" });
+    a.track({ name: "landing_page_viewed", route: "/families/get-started?ref=email#top" });
+    expect(sent).toHaveLength(1);
+    expect(sent[0].route).toBe("/families/get-started");
+    expect(sent[0].campaign).toBe("spring");
+  });
+
+  it("drops any payload that carries a sensitive key, never sends it", async () => {
+    const a = await freshModule();
+    a.setConsent("analytics");
+    // A malformed caller sneaks a learner id past the types via a cast.
+    a.track({ name: "plan_selected", plan: "free", learnerId: "l-123" } as never);
+    expect(sent).toHaveLength(0); // fail-closed: the whole event is dropped
+  });
+
+  it("ignores non-primitive attribution values instead of forwarding them", async () => {
+    const a = await freshModule();
+    a.setConsent("analytics");
+    // Malformed attribution: an object value must not ride along.
+    a.setAttribution({ campaign: { nested: "x" } as never });
+    a.track({ name: "product_tour_opened" });
+    // event still sends (its own fields are clean); the object attribution was dropped
+    expect(sent).toHaveLength(1);
+    expect(sent[0].campaign).toBeUndefined();
+  });
+
+  it("does not crash the journey when the collector is absent", async () => {
+    const win = (globalThis as unknown as { window: Record<string, unknown> }).window;
+    delete win.aivoAnalytics; // collector never initialized
+    const a = await freshModule();
+    a.setConsent("analytics");
+    expect(() => a.track({ name: "results_viewed" as never })).not.toThrow();
+  });
 });

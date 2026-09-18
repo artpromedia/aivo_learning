@@ -74,23 +74,85 @@ const CONSENT_KEY = "aivo.marketing.consent";
 
 let buffer: MarketingEvent[] = [];
 
+/**
+ * In-memory fallback so a consent choice applies for the current page view
+ * even when localStorage is blocked (private mode, cleared/blocked site data).
+ * Storage is still the source of truth across reloads; this only covers the
+ * live session when storage is unavailable.
+ */
+let memConsent: ConsentState = "unknown";
+
 function readConsent(): ConsentState {
   if (typeof window === "undefined") return "unknown";
   try {
     const v = window.localStorage.getItem(CONSENT_KEY);
-    return v === "analytics" || v === "essential" ? v : "unknown";
+    if (v === "analytics" || v === "essential") return v;
   } catch {
-    return "unknown";
+    /* storage blocked — fall through to the in-memory choice */
   }
+  return memConsent;
+}
+
+/**
+ * Keys that must never reach a marketing/analytics payload, even if a future
+ * event field or a caller mistake introduces one. This is defense in depth:
+ * the MarketingEvent union already admits only enums/ids at compile time, and
+ * this denylist plus the primitive/length rules below stop a leak at runtime.
+ * "Pseudonymous is not anonymous" — learner ids are as forbidden as names.
+ */
+const SENSITIVE_KEY_RE =
+  /learner|child|student|answer|response|profile|report|email|first[_-]?name|last[_-]?name|full[_-]?name|diagnos|clinical|iep|document|upload|transcript|token|password|ssn/i;
+const MAX_VALUE_LEN = 200;
+
+let missingCollectorReported = false;
+
+/**
+ * Reduce a raw payload to marketing-safe fields, or return null to DROP it.
+ * Rules: primitive values only; no sensitive keys; strings are stripped of
+ * any query/fragment (no URL query-string leakage) and length-bounded.
+ */
+function sanitizeForMarketing(payload: Record<string, unknown>): Record<string, unknown> | null {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(payload)) {
+    if (value === undefined || value === null) continue;
+    if (SENSITIVE_KEY_RE.test(key)) return null; // fail closed: drop the whole event
+    if (typeof value === "object" || typeof value === "function") continue; // skip malformed field, keep the event
+    if (typeof value === "string") {
+      // Strip query/fragment so a route/attribution string can never carry
+      // unbounded query data, then bound the length.
+      const clean = value.split(/[?#]/)[0].slice(0, MAX_VALUE_LEN);
+      out[key] = clean;
+    } else {
+      out[key] = value; // number | boolean
+    }
+  }
+  return out;
 }
 
 function send(event: MarketingEvent, attribution: Attribution): void {
   // Wire to the platform analytics client. Kept behind one function so the
   // no-PII and consent guarantees hold at a single choke point.
-  const payload = { ...event, ...attribution, ts: Date.now() };
+  const safe = sanitizeForMarketing({ ...event, ...attribution, ts: Date.now() });
+  if (safe === null) {
+    // A payload that would have leaked sensitive data is dropped, never sent.
+    if (process.env.NODE_ENV !== "production") {
+      console.error("[marketing:analytics] dropped a payload that failed the safety guard", event.name);
+    }
+    return;
+  }
   const w = window as unknown as { aivoAnalytics?: { track: (p: unknown) => void } };
-  if (w.aivoAnalytics) w.aivoAnalytics.track(payload);
-  else if (process.env.NODE_ENV !== "production") console.debug("[marketing:analytics]", payload);
+  if (w.aivoAnalytics) {
+    w.aivoAnalytics.track(safe);
+  } else if (process.env.NODE_ENV === "production") {
+    // Operational failure — the collector never initialized. Surface it once
+    // (not silently swallow every event) without breaking the parent journey.
+    if (!missingCollectorReported) {
+      missingCollectorReported = true;
+      console.error("[marketing:analytics] collector not initialized; events are being dropped");
+    }
+  } else {
+    console.debug("[marketing:analytics]", safe);
+  }
 }
 
 let attribution: Attribution = {};
@@ -117,10 +179,11 @@ export function track(event: MarketingEvent): void {
 
 /** Called by the consent banner. `analytics` flushes the buffer; `essential` discards it. */
 export function setConsent(next: Exclude<ConsentState, "unknown">): void {
+  memConsent = next; // applies for this page view even if storage is blocked
   try {
     window.localStorage.setItem(CONSENT_KEY, next);
   } catch {
-    /* storage blocked — consent still applies for this page view */
+    /* storage blocked — the in-memory choice above still applies */
   }
   if (next === "analytics") {
     const queued = buffer;
