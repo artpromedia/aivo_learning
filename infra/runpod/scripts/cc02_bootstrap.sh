@@ -125,15 +125,25 @@ python3 -m pytest --version >/dev/null 2>&1 || {
   pip install --user --no-input --quiet -r ml/requirements-dev.txt >> "$LOG" 2>&1 || log "dev toolchain install failed — repo-tests will FAIL honestly"
 }
 # the truth and manifests gates are stdlib-node scripts; provide node user-side
+# (.tar.gz: the image has no xz)
 command -v node >/dev/null 2>&1 || {
   log "installing node (user-site)"
   NODE_V=v22.12.0
-  curl -fsSL "https://nodejs.org/dist/${NODE_V}/node-${NODE_V}-linux-x64.tar.xz" -o /tmp/node.tar.xz \
+  curl -fsSL "https://nodejs.org/dist/${NODE_V}/node-${NODE_V}-linux-x64.tar.gz" -o /tmp/node.tar.gz \
     && mkdir -p "$HOME/.local/node" \
-    && tar -xJf /tmp/node.tar.xz -C "$HOME/.local/node" --strip-components=1 \
+    && tar -xzf /tmp/node.tar.gz -C "$HOME/.local/node" --strip-components=1 \
     && log "node $(node --version 2>/dev/null || echo install-failed)" \
     || log "node install failed — truth/manifests gates stay BLOCKED_REAL_ENV"
 }
+
+# a stale FAIL record from a prior attempt in this same extracted tree would
+# poison the summary decision; a FRESH pre-restart phase starts from the
+# committed skeleton only
+if [ "$PHASE" = "pre-restart" ]; then
+  rm -rf "docs/aivo-model-program/evidence/cc-02"
+  mkdir -p "docs/aivo-model-program/evidence/cc-02"
+  log "evidence dir reset for a fresh pre-restart run"
+fi
 
 export AIVO_POD_ID="${RUNPOD_POD_ID:?}"
 export AIVO_PRIVATE_EVIDENCE_DIR=/workspace/private-evidence
