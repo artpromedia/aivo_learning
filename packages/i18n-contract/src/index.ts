@@ -1059,6 +1059,8 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "Dimension",
   "Intervention",
   "Version {version}",
+  // fr keeps the cookie-lifetime label identical (legalX.cookie.lifeSession)
+  "Session",
   "Accessibility Conformance Report (ACR)",
   "Campus",
   "~{minutes} min",
