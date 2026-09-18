@@ -125,16 +125,20 @@ python3 -m pytest --version >/dev/null 2>&1 || {
   pip install --user --no-input --quiet -r ml/requirements-dev.txt >> "$LOG" 2>&1 || log "dev toolchain install failed — repo-tests will FAIL honestly"
 }
 # the truth and manifests gates are stdlib-node scripts; provide node user-side
-# (.tar.gz: the image has no xz)
+# (python fetch: the image ships neither curl nor xz)
 command -v node >/dev/null 2>&1 || {
   log "installing node (user-site)"
   NODE_V=v22.12.0
-  curl -fsSL "https://nodejs.org/dist/${NODE_V}/node-${NODE_V}-linux-x64.tar.gz" -o /tmp/node.tar.gz \
+  python3 -c "import urllib.request; urllib.request.urlretrieve('https://nodejs.org/dist/${NODE_V}/node-${NODE_V}-linux-x64.tar.gz', '/tmp/node.tar.gz')" >> "$LOG" 2>&1 \
     && mkdir -p "$HOME/.local/node" \
     && tar -xzf /tmp/node.tar.gz -C "$HOME/.local/node" --strip-components=1 \
     && log "node $(node --version 2>/dev/null || echo install-failed)" \
     || log "node install failed — truth/manifests gates stay BLOCKED_REAL_ENV"
 }
+
+# toy CPU training tests thrash when torch claims every host core; the caps
+# mirror how CI runners behave and typically speed the suite up severalfold
+export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false
 
 # a stale FAIL record from a prior attempt in this same extracted tree would
 # poison the summary decision; a FRESH pre-restart phase starts from the
