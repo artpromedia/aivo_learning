@@ -27,6 +27,8 @@ import {
   learners,
   learnerPlanAssignments,
   learnerTeachers,
+  learnerTherapists,
+  therapySessions,
   teacherQuizzes,
   quizQuestions,
   quizSubmissions,
@@ -342,6 +344,107 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
     } catch (err: any) {
       app.log.error({ err: err?.message }, "quiz-fixture failed");
       return reply.code(500).send({ error: err?.message ?? "quiz fixture failed" });
+    }
+  });
+
+  // ── Therapy-session converge (mobile E2E: therapist-journey) ─────────────
+  // A therapist SESSION NOTE belongs to a therapy_sessions row (TherapistNotes
+  // renders the composer only when the selected learner has one — otherwise
+  // the honest "A note belongs to a session" empty state, which is where
+  // therapist-journey died on every nightly: the caseload link was
+  // provisioned but no session ever was). This idempotently ensures ONE
+  // recent therapy_sessions row for (learner, therapist), so the note write
+  // path the journey proves has a session to write against. The therapistId
+  // is the learner_therapists LINK id (what therapy_sessions.therapistId
+  // holds), resolved from the ACCEPTED caseload link the controller already
+  // established. Same strict gate as quiz-fixture: FIXTURE_AUTH_TOKEN +
+  // x-fixture-auth per request.
+  app.post("/api/__test__/therapy-session", async (request, reply) => {
+    if (!fixtureAuthOk(request.headers["x-fixture-auth"], fixtureToken)) {
+      return reply.code(404).send({ error: "Not found" });
+    }
+    const body = (request.body ?? {}) as {
+      therapistEmail?: string;
+      learnerId?: string;
+      discipline?: string;
+    };
+    const therapistEmail = (body.therapistEmail ?? "").trim().toLowerCase();
+    const learnerId = (body.learnerId ?? "").trim();
+    const discipline = body.discipline?.trim() || "SLP";
+    if (!therapistEmail) {
+      return reply.code(422).send({ error: "unprocessable_fixture", detail: "therapist_email_required" });
+    }
+    if (!UUID_RE.test(learnerId)) {
+      return reply.code(422).send({ error: "unprocessable_fixture", detail: "learner_id_must_be_uuid" });
+    }
+    try {
+      const [therapist] = await db.select().from(users).where(eq(users.email, therapistEmail)).limit(1);
+      if (!therapist) {
+        return reply.code(422).send({ error: "unprocessable_fixture", detail: "therapist_not_found" });
+      }
+      const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+      if (!learner) {
+        return reply.code(422).send({ error: "unprocessable_fixture", detail: "learner_not_found" });
+      }
+      // The ACCEPTED caseload link the therapist reads through — its id is
+      // what therapy_sessions.therapistId references. The controller runs
+      // this only after confirming the caseload lists the learner, so the
+      // link exists; refuse rather than seed an orphan session if it does not.
+      const [link] = await db
+        .select()
+        .from(learnerTherapists)
+        .where(
+          and(
+            eq(learnerTherapists.learnerId, learnerId),
+            eq(learnerTherapists.therapistUserId, therapist.id),
+            eq(learnerTherapists.status, "ACCEPTED"),
+          ),
+        )
+        .limit(1);
+      if (!link) {
+        return reply
+          .code(422)
+          .send({ error: "unprocessable_fixture", detail: "accepted_caseload_link_not_found" });
+      }
+      // Idempotent: keep at most one E2E session for this (learner, link).
+      // A session dated TODAY (server time) satisfies the sessions read's
+      // range and carries an outstanding note obligation (notes null) so the
+      // composer's file-note path is exercised end to end.
+      const [existing] = await db
+        .select({ id: therapySessions.id })
+        .from(therapySessions)
+        .where(
+          and(
+            eq(therapySessions.learnerId, learnerId),
+            eq(therapySessions.therapistId, link.id),
+          ),
+        )
+        .orderBy(desc(therapySessions.sessionDate))
+        .limit(1);
+      let sessionId: string;
+      if (existing) {
+        await db
+          .update(therapySessions)
+          .set({ sessionDate: new Date(), notes: null } as any)
+          .where(eq(therapySessions.id, existing.id));
+        sessionId = existing.id;
+      } else {
+        const [created] = await db
+          .insert(therapySessions)
+          .values({
+            tenantId: learner.tenantId,
+            learnerId,
+            therapistId: link.id,
+            sessionDate: new Date(),
+            duration: "30 min",
+          } as any)
+          .returning({ id: therapySessions.id });
+        sessionId = created.id;
+      }
+      return reply.code(200).send({ sessionId, learnerId, discipline, reused: !!existing });
+    } catch (err: any) {
+      app.log.error({ err: err?.message }, "therapy-session fixture failed");
+      return reply.code(500).send({ error: err?.message ?? "therapy session fixture failed" });
     }
   });
 

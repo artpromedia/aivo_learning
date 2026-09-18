@@ -225,29 +225,11 @@ export function LanguageTrigger({
 }
 
 /**
- * The complete ANONYMOUS language control: trigger + sheet + restart prompt.
- *
- * Mounted on every pre-auth surface. Behavior:
- *   • Options come synchronously from the bundled registry
- *     (`publicLocaleOptions`) — present before any request, never empty,
- *     fully offline. No account call is made.
- *   • Selection applies immediately via the LocaleProvider's `setLocale`,
- *     which persists through the existing SecureStore contract
- *     (LOCALE_STORAGE_KEY) — the same value sign-in reconciliation promotes.
- *   • Exactly ONE screen-reader announcement per completed change, spoken in
- *     the NEW language (`switcher.announceChanged`). No toast.
- *   • A direction flip opens the actionable RestartPrompt.
+ * The shared ANONYMOUS control state: options, sheet/restart visibility and
+ * the commit path. One hook so the inline control and the floating overlay
+ * cannot drift.
  */
-export function PreAuthLanguageControl({
-  iconOnly = false,
-  testIdPrefix = "preauth-language",
-  testID = "preauth-language-trigger",
-}: {
-  iconOnly?: boolean;
-  testIdPrefix?: string;
-  /** The trigger's testID — a stable, statically-auditable literal per mount. */
-  testID?: string;
-}) {
+function usePreAuthLanguage() {
   const t = useTranslations("language");
   const { locale, setLocale, nativeName } = useLocale();
   const [open, setOpen] = React.useState(false);
@@ -289,25 +271,73 @@ export function PreAuthLanguageControl({
     [locale, setLocale],
   );
 
+  return {
+    locale,
+    nativeName,
+    subtitle: t("auth.keep", { locale: nativeName(locale) }),
+    options,
+    open,
+    setOpen,
+    restartOpen,
+    setRestartOpen,
+    commit,
+  };
+}
+
+/**
+ * The complete ANONYMOUS language control: trigger + sheet + restart prompt.
+ *
+ * Mounted on every pre-auth surface. Behavior:
+ *   • Options come synchronously from the bundled registry
+ *     (`publicLocaleOptions`) — present before any request, never empty,
+ *     fully offline. No account call is made.
+ *   • Selection applies immediately via the LocaleProvider's `setLocale`,
+ *     which persists through the existing SecureStore contract
+ *     (LOCALE_STORAGE_KEY) — the same value sign-in reconciliation promotes.
+ *   • Exactly ONE screen-reader announcement per completed change, spoken in
+ *     the NEW language (`switcher.announceChanged`). No toast.
+ *   • A direction flip opens the actionable RestartPrompt.
+ */
+export function PreAuthLanguageControl({
+  iconOnly = false,
+  testIdPrefix = "preauth-language",
+  testID = "preauth-language-trigger",
+}: {
+  iconOnly?: boolean;
+  testIdPrefix?: string;
+  /** The trigger's testID — a stable, statically-auditable literal per mount. */
+  testID?: string;
+}) {
+  const ctl = usePreAuthLanguage();
   return (
     <>
-      <LanguageTrigger onPress={() => setOpen(true)} iconOnly={iconOnly} testID={testID} />
+      <LanguageTrigger onPress={() => ctl.setOpen(true)} iconOnly={iconOnly} testID={testID} />
       <LanguageSheet
-        visible={open}
-        onClose={() => setOpen(false)}
-        currentLocale={locale}
-        options={options}
-        onSelect={commit}
-        subtitle={t("auth.keep", { locale: nativeName(locale) })}
+        visible={ctl.open}
+        onClose={() => ctl.setOpen(false)}
+        currentLocale={ctl.locale}
+        options={ctl.options}
+        onSelect={ctl.commit}
+        subtitle={ctl.subtitle}
         testIdPrefix={`${testIdPrefix}-sheet`}
       />
-      <RestartPrompt visible={restartOpen} onDismiss={() => setRestartOpen(false)} />
+      <RestartPrompt visible={ctl.restartOpen} onDismiss={() => ctl.setRestartOpen(false)} />
     </>
   );
 }
 
 /** Absolutely-positioned pre-auth mount — floats at the top-end of a surface
- *  without disturbing its layout. Logical `end` inset, so RTL mirrors. */
+ *  without disturbing its layout. Logical `end` inset, so RTL mirrors.
+ *
+ *  Only the TRIGGER lives inside the absolute wrapper. The sheet and restart
+ *  Modals mount as normal-flow siblings: on the Android emulator a Modal
+ *  hosted under this `position:absolute` wrapper opened its window and
+ *  painted the backdrop but never laid out the sheet itself (every nightly
+ *  since 08-30, all five pre-auth language flows; hierarchy shows only the
+ *  full-screen backdrop button), while the SAME LanguageSheet mounted in
+ *  normal flow (LanguageSettings) renders on the same device. A Modal's
+ *  window does not depend on where it sits in the tree, so normal flow is
+ *  free — and provably the working configuration. */
 export function PreAuthLanguageOverlay({
   iconOnly = false,
   top = 6,
@@ -315,10 +345,27 @@ export function PreAuthLanguageOverlay({
   iconOnly?: boolean;
   top?: number;
 }) {
+  const ctl = usePreAuthLanguage();
   return (
-    <View style={[s.overlay, { top }]} pointerEvents="box-none">
-      <PreAuthLanguageControl iconOnly={iconOnly} />
-    </View>
+    <>
+      <View style={[s.overlay, { top }]} pointerEvents="box-none">
+        <LanguageTrigger
+          onPress={() => ctl.setOpen(true)}
+          iconOnly={iconOnly}
+          testID="preauth-language-trigger"
+        />
+      </View>
+      <LanguageSheet
+        visible={ctl.open}
+        onClose={() => ctl.setOpen(false)}
+        currentLocale={ctl.locale}
+        options={ctl.options}
+        onSelect={ctl.commit}
+        subtitle={ctl.subtitle}
+        testIdPrefix="preauth-language-sheet"
+      />
+      <RestartPrompt visible={ctl.restartOpen} onDismiss={() => ctl.setRestartOpen(false)} />
+    </>
   );
 }
 

@@ -50,11 +50,25 @@ export const POST_V1_EXCLUDED_TAGS = ["post-v1"];
  */
 export const FLAG_GATED_TAGS = ["flag-gated"];
 
+/**
+ * Flows that require a DEVICE-OWNER enrolled AIVO Pad (Lock Task Mode via
+ * aivo.device enrollment + a tenant lessonLock policy). Neither the Android
+ * emulator nor the iOS simulator can enroll a device owner or engage real
+ * Lock Task Mode, so the lock never engages and the flow can only false-red
+ * (learner-lesson-lock, every nightly since 2026-08-30 — the pill "Lesson
+ * Lock on" never appears because there is no managed device to lock).
+ * Dropped on BOTH platforms, exactly like the iOS-only real-device set is on
+ * iOS: EXCLUDED, NOT DELETED — the flow stays in the tree and runs in the
+ * physical device lab (its header documents the AIVO Pad configuration).
+ * RE-ENABLE when an enrolled device-owner Pad is wired into this workflow.
+ */
+export const DEVICE_OWNER_EXCLUDED_TAGS = ["aivo-pad"];
+
 /** One --exclude-tags flag per platform: Maestro takes a single comma list,
- *  so the post-v1 tags MERGE into the iOS list rather than adding a second
- *  flag (a second flag silently overrides the first). */
-const ANDROID_EXCLUDE_ARG = `--exclude-tags ${[...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS].join(",")}`;
-const IOS_EXCLUDE_ARG = `--exclude-tags ${[...IOS_EXCLUDED_TAGS, ...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS].join(",")}`;
+ *  so the post-v1 / device-owner tags MERGE into each list rather than adding
+ *  a second flag (a second flag silently overrides the first). */
+const ANDROID_EXCLUDE_ARG = `--exclude-tags ${[...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS].join(",")}`;
+const IOS_EXCLUDE_ARG = `--exclude-tags ${[...IOS_EXCLUDED_TAGS, ...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS].join(",")}`;
 
 const SUITES = new Set(["full", "deeplink", "auth", "auth,deeplink", "smoke", "release-critical"]);
 

@@ -49,20 +49,39 @@ tags:
     timeout: 30000
 
 # ── Select learner A explicitly ──────────────────────────────────────────────
-- tapOn: ${MAESTRO_LEARNER_A_NAME}
+# BY CONTRACT ID, not name: the staging parent roster accretes created
+# learners every run (nightly #525: 20+ chips — E2E duplicates, plus the
+# onboarding-school Ext<run>/Ctl<run> learners), so the canonical A can sit
+# far past the fold and a name is neither unique nor reliably in the a11y
+# tree. Scroll the switcher to A's chip, then tap it.
+- scrollUntilVisible:
+    element:
+      id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
 - extendedWaitUntil:
     visible:
       id: "parent-home-learner-${MAESTRO_LEARNER_ID}"
     timeout: 30000
 - assertVisible:
-    text: ${MAESTRO_LEARNER_A_NAME}
+    id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
     selected: true
 
 # ── Switch to learner B ──────────────────────────────────────────────────────
-- tapOn: ${MAESTRO_LEARNER_B_NAME}
-# The chip caption and the home underneath must move together. Asserting the
-# caption alone is what the old bug would have passed: it flipped to B while
-# the composition stayed keyed to A. The home root's id IS the learner id the
+- scrollUntilVisible:
+    element:
+      id: "learner-switch-chip-${MAESTRO_LEARNER2_ID}"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "learner-switch-chip-${MAESTRO_LEARNER2_ID}"
+# The chip selection and the home underneath must move together. Asserting the
+# chip alone is what the old bug would have passed: it flipped to B while the
+# composition stayed keyed to A. The home root's id IS the learner id the
 # dashboard/IEP/homework/task reads are scoped by, so id-follows-chip is the
 # whole regression.
 - extendedWaitUntil:
@@ -72,19 +91,23 @@ tags:
 - assertNotVisible:
     id: "parent-home-learner-${MAESTRO_LEARNER_ID}"
 - assertVisible:
-    text: ${MAESTRO_LEARNER_B_NAME}
+    id: "learner-switch-chip-${MAESTRO_LEARNER2_ID}"
     selected: true
-- assertNotVisible:
-    text: ${MAESTRO_LEARNER_A_NAME}
-    selected: true
+- assertVisible:
+    id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
+    selected: false
 
 # ── The selection follows the parent across surfaces ─────────────────────────
 - tapOn: "Progress"
-- extendedWaitUntil:
-    visible:
-      text: ${MAESTRO_LEARNER_B_NAME}
-      selected: true
+- scrollUntilVisible:
+    element:
+      id: "learner-switch-chip-${MAESTRO_LEARNER2_ID}"
+    direction: DOWN
     timeout: 30000
+    centerElement: true
+- assertVisible:
+    id: "learner-switch-chip-${MAESTRO_LEARNER2_ID}"
+    selected: true
 
 # The IEP surface renders no switcher chips — the learner's name is in the
 # surface's own copy, so the name regex is the honest follow-the-selection

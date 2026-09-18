@@ -99,6 +99,35 @@ appId: com.aivo.mobile
       - eraseText: 64
       - inputText: ${PASSWORD}
       - pressKey: Enter
+# iOS AutoFill: submitting the password in a secureTextEntry field makes iOS
+# offer to save it — the "Save Password?" system alert (Not Now / Save). It is
+# a SpringBoard/AutoFill window that floats ABOVE the app and occludes the
+# signed-in shell (which HAS rendered behind it), so the shell wait below
+# times out on a sign-in that actually SUCCEEDED. Nightly 35304423184's iOS
+# DEVICE lanes (small-iphone AND ipad, 0/4) died exactly here — the failing
+# hierarchy/screenshot show only "Save Password?" with the fully composed
+# parent shell behind it. The fresh device-lane sims boot with AutoFill
+# Passwords on; the reader shards do not prompt. Dismiss via "Not Now" — never
+# "Save" (no credential should persist into the sim Keychain). Poll-and-tap
+# for SpringBoard's unbounded presentation latency, exactly like the "Open in
+# AIVO" dialog above. No-op on the reader shards and on Android.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - repeat:
+          times: 4
+          commands:
+            - runFlow:
+                when:
+                  visible: "Save Password.*"
+                commands:
+                  # iOS system-dialog button (not app copy) — matched as a
+                  # pattern so the copy-drift gate treats it as unverifiable
+                  # system text, like the "Open in .*AIVO.*" guard above.
+                  - tapOn: ".*Not Now.*"
+            - waitForAnimationToEnd:
+                timeout: 3000
 # Signed in = the shell chrome is PRESENT (positive assertion replaces the
 # old notVisible proxy, which "passed" while an error banner sat on the
 # card). Each caller still asserts its role's real home copy after this.

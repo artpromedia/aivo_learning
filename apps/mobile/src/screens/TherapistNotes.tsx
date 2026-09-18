@@ -145,6 +145,10 @@ export function TherapistNotes() {
                 style={[s.chip, active && s.chipActive]}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
+                // Contract id keyed by learner id: the staging caseload
+                // accretes duplicate-named clients ("E2E Alpha" ×N), so E2E
+                // selects the canonical learner by id, never by rendered name.
+                testID={`therapist-client-${l.id}`}
               >
                 <Text style={[s.chipText, active && s.chipTextActive]}>{l.name}</Text>
               </Pressable>
@@ -222,6 +226,9 @@ export function TherapistNotes() {
               label={busy ? t("saving") : filed ? t("fileAmendment") : t("fileNote")}
               icon="notes"
               onPress={() => void submit("final")}
+              // Contract id: the label is localized AND flips to the amendment
+              // wording once a note is filed, so E2E files the note by id.
+              testID="therapist-file-note"
             />
             <Pressable
               onPress={() => void submit("draft")}
