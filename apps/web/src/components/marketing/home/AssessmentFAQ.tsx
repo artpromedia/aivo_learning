@@ -1,6 +1,6 @@
 import * as React from "react";
 import { getTranslations } from "next-intl/server";
-import { Cta } from "../primitives/Cta";
+import { AssessmentCta } from "../AssessmentCta";
 import { appHostUrl } from "@/lib/marketing-links";
 
 /**
@@ -33,9 +33,9 @@ export async function AssessmentFAQ() {
         </div>
 
         <div className="mt-9 text-center">
-          <Cta href={appHostUrl("/signup")} external variant="primary" size="hero">
+          <AssessmentCta href={appHostUrl("/signup")} from="homepage_faq">
             {tc("startMyChildFreeAssessment")}
-          </Cta>
+          </AssessmentCta>
           <p className="mt-3 font-body text-[13px] font-bold text-muted">{t("ctaNote")}</p>
         </div>
       </div>

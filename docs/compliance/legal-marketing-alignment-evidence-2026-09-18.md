@@ -74,14 +74,21 @@ stay English-canonical per pack C1.
 3. **Backup purge window** — `delete-account.md` publishes the conservative
    90-day figure; the design mock's 35-day figure was not adopted until the
    backup rotation is verified against configuration.
-4. **Marketing C3 net-new slices / C4 call-site instrumentation** — the D1
-   assessment-offer slices (hero rewrite, FreeAssessmentIncludes,
-   AssessmentSteps, LearningProfileExample, FamilyContextCards, AssessmentFAQ)
-   and the funnel event call sites were NOT built. The pack gates the stronger
-   free-assessment offer behind C1/C2 substantiation and C3/C4 verification on
-   a deployed candidate; the truth-critical claim corrections and the payload
-   safety guard (the harm-prevention core) were implemented, and the accurate
-   limited free-start copy is retained meanwhile.
+4. **Marketing C3 net-new slices / C4 call-site instrumentation** — NOW BUILT
+   (later commits `22c73a8b`, and the acquisition-instrumentation commit). The
+   D1 slices (FreeAssessmentIncludes, AssessmentSteps, ProfileToLessonExample
+   with the mandatory SyntheticBadge, FamilyContextCards, AssessmentFAQ) are
+   implemented and composed onto the homepage; the hero names the free-assessment
+   offer and its non-diagnostic scope (M01); all copy ships in 10 locales. The
+   acquisition funnel is instrumented (MarketingPageView → `landing_page_viewed`;
+   AssessmentCta → `family_signup_started`), consent-gated and payload-safe.
+   Building and committing the components is implementation, not publication —
+   deploying the stronger offer stays a manual, gated decision per the pack's
+   release rule, so the accurate copy is what ships until that decision is made.
+   The deeper in-app onboarding signals (assessment start/complete, results
+   viewed) are deliberately kept OUT of the marketing collector: the pack
+   requires child-assessment surfaces to stay out of marketing/ad payloads, so
+   those belong to a separate product-analytics path, not this one.
 5. **Live deployment reconciliation (M10)** — source pricing renders Free's
    seats (one primary parent) from the catalog; any live copy advertising Free
    team invitations is a deployment/configuration mismatch to reconcile against

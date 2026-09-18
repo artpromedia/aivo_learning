@@ -20,6 +20,7 @@ import { ChoosePathSection } from "@/components/marketing/home/ChoosePathSection
 import { AssessmentFAQ } from "@/components/marketing/home/AssessmentFAQ";
 import { FinalCtaSection } from "@/components/marketing/home/FinalCtaSection";
 import { HomepageAppDownload } from "@/components/marketing/app-download/HomepageAppDownload";
+import { MarketingPageView } from "@/components/marketing/MarketingPageView";
 
 /**
  * Marketing homepage.
@@ -80,6 +81,7 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd graph={graph} />
+      <MarketingPageView route="/" />
       <HeroSection />
       <FreeAssessmentIncludes />
       <AssessmentSteps />
