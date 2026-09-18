@@ -11790,7 +11790,7 @@
         "partners": "Partners"
       },
       "notes": {
-        "readinessGated": "Readiness-gated",
+        "readinessGated": "Not yet available",
         "device": "Device"
       },
       "items": {
@@ -13080,7 +13080,7 @@
           },
           {
             "q": "How much does it cost?",
-            "a": "Families can start with a 14-day free trial, no card required. School and district pricing is tailored to size and needs — see pricing or talk to our team."
+            "a": "Families can start free — the $0 Aivo Free plan needs no credit card and isn't a trial. Paid plans add more and include a 14-day free trial. School and district pricing is tailored to size and needs — see pricing or talk to our team."
           }
         ]
       },
@@ -15429,7 +15429,8 @@
         "customer_observation": "Customer observation",
         "pilot_finding": "Pilot finding",
         "independent_evaluation": "Independent evaluation",
-        "causal_result": "Causal result"
+        "causal_result": "Causal result",
+        "not_measured": "Not yet measured"
       }
     },
     "home": {
@@ -15575,9 +15576,9 @@
       },
       "wedge": {
         "eyebrow": "Aivo Learning · one platform",
-        "title": "Start with the wedge. Expand into the platform.",
-        "body": "Families and institutions start with one thing: personalized daily support. Everything else compounds from there.",
-        "wedgeBadge": "Start here: the wedge",
+        "title": "Start with daily support. Grow into the full platform.",
+        "body": "Families and institutions start with one thing: personalized daily support for your child. Everything else builds from there.",
+        "wedgeBadge": "Start here",
         "wedgeTitle": "Personalized daily support",
         "wedgeBody": "The Aivo Adaptive Learner Profile understands how your learner learns. Aivo Tutors, specialists across academic and developmental domains, turn that understanding into the right next lesson, every day.",
         "moreSpecialists": "+{count} more specialists",
@@ -15598,7 +15599,7 @@
         "focus": {
           "title": "Aivo Focus",
           "body": "Distraction reduction & supervised learning, when it's right.",
-          "gated": "Optional · readiness-gated",
+          "gated": "Optional · not yet available",
           "available": "Optional add-on"
         },
         "pad": {
@@ -17252,7 +17253,7 @@
           {
             "title": "Academic outcome effects",
             "body": "The effect of Aivo on academic outcomes. Not yet measured — this is what pilots and research partnerships exist to establish honestly.",
-            "level": "capability"
+            "level": "not_measured"
           }
         ],
         "honestyNote": "\"Not yet measured\" is a complete sentence here. Solo work and helped work are never blended into one score, and no figure renders without its window and source.",

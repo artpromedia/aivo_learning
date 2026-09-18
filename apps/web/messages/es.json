@@ -7642,7 +7642,7 @@
         "partners": "Socios"
       },
       "notes": {
-        "readinessGated": "Según preparación",
+        "readinessGated": "Aún no disponible",
         "device": "Dispositivo"
       },
       "items": {
@@ -8963,7 +8963,7 @@
           },
           {
             "q": "¿Cuánto cuesta?",
-            "a": "Las familias pueden empezar con una prueba gratis de 14 días, sin tarjeta. Los precios para escuelas y distritos se adaptan al tamaño y a las necesidades: consulta los precios o habla con nuestro equipo."
+            "a": "Las familias pueden empezar gratis: el plan Aivo Free de $0 no requiere tarjeta de crédito y no es una prueba. Los planes de pago ofrecen más e incluyen una prueba gratuita de 14 días. El precio para escuelas y distritos se adapta al tamaño y las necesidades: consulta los precios o habla con nuestro equipo."
           }
         ]
       },
@@ -11310,7 +11310,8 @@
         "customer_observation": "Observación del cliente",
         "pilot_finding": "Hallazgo del piloto",
         "independent_evaluation": "Evaluación independiente",
-        "causal_result": "Resultado causal"
+        "causal_result": "Resultado causal",
+        "not_measured": "Aún no medido"
       }
     },
     "home": {
@@ -11456,9 +11457,9 @@
       },
       "wedge": {
         "eyebrow": "Aivo Learning · una sola plataforma",
-        "title": "Empieza por la cuña. Expándete hacia la plataforma.",
-        "body": "Las familias e instituciones comienzan con una sola cosa: apoyo diario personalizado. Todo lo demás se multiplica a partir de ahí.",
-        "wedgeBadge": "Empieza aquí: la cuña",
+        "title": "Empieza con el apoyo diario. Crece hacia la plataforma completa.",
+        "body": "Las familias y las instituciones empiezan por una sola cosa: apoyo diario personalizado para tu hijo o hija. Todo lo demás se construye a partir de ahí.",
+        "wedgeBadge": "Empieza aquí",
         "wedgeTitle": "Apoyo diario personalizado",
         "wedgeBody": "El Perfil de Aprendizaje Adaptativo de Aivo comprende cómo aprende tu estudiante. Los Aivo Tutors, especialistas en áreas académicas y del desarrollo, convierten esa comprensión en la lección adecuada para el siguiente paso, todos los días.",
         "moreSpecialists": "+{count} especialistas más",
@@ -11479,7 +11480,7 @@
         "focus": {
           "title": "Aivo Focus",
           "body": "Reducción de distracciones y aprendizaje supervisado, cuando corresponde.",
-          "gated": "Opcional · según preparación",
+          "gated": "Opcional · aún no disponible",
           "available": "Complemento opcional"
         },
         "pad": {
@@ -13138,7 +13139,7 @@
           {
             "title": "Efectos en los resultados académicos",
             "body": "El efecto de Aivo en los resultados académicos. Aún no medido: esto es lo que los programas piloto y las colaboraciones de investigación buscan establecer con honestidad.",
-            "level": "capability"
+            "level": "not_measured"
           }
         ],
         "sections": []

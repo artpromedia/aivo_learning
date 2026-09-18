@@ -7642,7 +7642,7 @@
         "partners": "Partner"
       },
       "notes": {
-        "readinessGated": "An Lernbereitschaft gekoppelt",
+        "readinessGated": "Noch nicht verfügbar",
         "device": "Gerät"
       },
       "items": {
@@ -8963,7 +8963,7 @@
           },
           {
             "q": "Wie viel kostet es?",
-            "a": "Familien können mit einer 14-tägigen kostenlosen Testphase starten — ohne Karte. Die Preise für Schulen und Schulbezirke sind auf Größe und Bedarf zugeschnitten — siehe Preise oder sprechen Sie mit unserem Team."
+            "a": "Familien können kostenlos starten: der 0-$-Tarif Aivo Free braucht keine Kreditkarte und ist keine Testphase. Bezahltarife bieten mehr und enthalten eine 14-tägige kostenlose Testphase. Preise für Schulen und Bezirke richten sich nach Größe und Bedarf – siehe Preise oder sprechen Sie mit unserem Team."
           }
         ]
       },
@@ -11310,7 +11310,8 @@
         "customer_observation": "Kundenbeobachtung",
         "pilot_finding": "Pilotergebnis",
         "independent_evaluation": "Unabhängige Evaluierung",
-        "causal_result": "Kausales Ergebnis"
+        "causal_result": "Kausales Ergebnis",
+        "not_measured": "Noch nicht gemessen"
       }
     },
     "home": {
@@ -11456,9 +11457,9 @@
       },
       "wedge": {
         "eyebrow": "Aivo Learning · eine Plattform",
-        "title": "Beginnen Sie mit dem Einstieg. Wachsen Sie in die Plattform hinein.",
-        "body": "Familien und Einrichtungen starten mit einer Sache: personalisierte tägliche Unterstützung. Alles Weitere baut darauf auf.",
-        "wedgeBadge": "Hier starten: der Einstieg",
+        "title": "Beginnen Sie mit täglicher Unterstützung. Wachsen Sie zur ganzen Plattform.",
+        "body": "Familien und Einrichtungen beginnen mit einer Sache: personalisierter täglicher Unterstützung für Ihr Kind. Alles andere baut darauf auf.",
+        "wedgeBadge": "Hier beginnen",
         "wedgeTitle": "Personalisierte tägliche Unterstützung",
         "wedgeBody": "Das Aivo Adaptive Learner Profile versteht, wie Ihr Kind lernt. Aivo Tutors, Spezialisten für akademische und entwicklungsbezogene Bereiche, machen aus diesem Verständnis jeden Tag die passende nächste Lektion.",
         "moreSpecialists": "+{count} weitere Spezialisten",
@@ -11479,7 +11480,7 @@
         "focus": {
           "title": "Aivo Focus",
           "body": "Ablenkungsreduzierung & begleitetes Lernen, wenn es passt.",
-          "gated": "Optional · nach Bereitschaft freigeschaltet",
+          "gated": "Optional · noch nicht verfügbar",
           "available": "Optionale Erweiterung"
         },
         "pad": {
@@ -13138,7 +13139,7 @@
           {
             "title": "Auswirkungen auf schulische Ergebnisse",
             "body": "Die Wirkung von Aivo auf schulische Ergebnisse. Noch nicht gemessen – genau dafür gibt es Pilotprojekte und Forschungspartnerschaften, um dies ehrlich zu belegen.",
-            "level": "capability"
+            "level": "not_measured"
           }
         ],
         "sections": []
