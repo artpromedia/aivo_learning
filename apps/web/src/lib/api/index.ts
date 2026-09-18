@@ -5756,7 +5756,7 @@ export const getTransitionCompliance = () => call<TransitionComplianceRollup>(`/
 export const grantConsent = (
   learnerId: ID,
   guardianId?: ID,
-  method: "signed_form" | "credit_card" | "gov_id" | "district_authority" = "district_authority",
+  method: "signed_form" | "credit_card" | "gov_id" | "district_authority" | "in_app_attestation" = "district_authority",
   // Optional consent SCOPE tokens (comma-separated) — the route already
   // accepts them; the server defaults to "ai_tutoring,data_processing" when
   // absent. Activation v2 passes "third_party_ai" here iff the adult

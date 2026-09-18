@@ -17,10 +17,10 @@ import { seed } from "../db/seed";
 import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
 
-const purgeAdapterMock = vi.fn<[], Promise<{ verified: boolean; detail: string }>>();
+const purgeAdapterMock = vi.fn<(...args: unknown[]) => Promise<{ verified: boolean; detail: string }>>();
 vi.mock("../services/brain/personalization", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../services/brain/personalization")>();
-  return { ...actual, purgeAdapter: (...args: unknown[]) => purgeAdapterMock(...(args as [])) };
+  return { ...actual, purgeAdapter: (...args: unknown[]) => purgeAdapterMock(...args) };
 });
 
 import { exportLearnerData, eraseLearnerData } from "../services/compliance/dataRights";

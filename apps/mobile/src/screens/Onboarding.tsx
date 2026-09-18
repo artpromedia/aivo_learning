@@ -338,10 +338,13 @@ function ReviewStep({ learnerId, stationStages, who, onBack, onApproved }: { lea
     if (!consent || busy) return;
     setBusy(true);
     setErr(false);
-    // The guardian's on-screen check IS the verifiable-consent action (signed_form).
-    // Without a persisted consent row the orchestrator rejects every tutor turn with
+    // Record the guardian's on-screen check with its HONEST method: an
+    // authenticated in-app attestation, never a signed form (M06). Without a
+    // persisted consent row the orchestrator rejects every tutor turn with
     // coppa_consent_required (409), so both writes must succeed before advancing.
-    const consentRes = await api.grantConsent(learnerId, undefined, "signed_form");
+    const consentRes = await api.grantConsent(learnerId, undefined, "in_app_attestation", {
+      evidenceRef: "mobile/onboarding#consent",
+    });
     if (consentRes.status !== "success") {
       setBusy(false);
       setErr(true);

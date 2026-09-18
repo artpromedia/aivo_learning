@@ -1314,21 +1314,16 @@
       "editProfile": "プロフィールを編集",
       "feelRight": "これで合っていますか？",
       "feelRightBody": "よさそうなら承認してください — または上のタグを削除（×）したり、コンテキストを追加したり、先に変更をリクエストしたりできます。いつでもあなたがコントロールできます。",
-      "guideName": "Cloud Coach",
-      "guideSub": "忍耐強く穏やか",
       "inControlBody": "AIVOは継続的に学習し適応します。このプロフィールはいつでも更新でき、{name}さんのデータは常にあなたのものです。",
       "inControlTitle": "あなたがコントロールを保ちます",
       "intro": "あなたの洞察と{name}さんのベースラインディスカバリーを組み合わせました。プロフィールを確認し、合わない点を調整し、承認して学習を始めましょう！",
       "pacingLevel": "ペースレベル",
-      "pacingSub": "より短いセッション",
-      "pacingValue": "やさしい導入",
       "preClone": "クローン作成前のレビュー",
       "ready": "準備できました！🧠",
       "removedNote": "{count, plural, one {# 件の提案を削除しました} other {# 件の提案を削除しました}} — AIVOはこれらを使用しません",
       "requestChanges": "変更をリクエスト",
       "securePrivate": "安全＆プライベート",
       "sendToAivo": "AIVOに送信",
-      "sensoryBlurb": "静かな環境を好みます。処理に追加の時間が必要な場合があります。視覚的な手がかりが非常に効果的です。",
       "sensoryProfile": "感覚プロフィール",
       "setup": "セットアップ",
       "stepper": {
@@ -1343,7 +1338,17 @@
       "suggestedGuide": "おすすめのガイド",
       "superpowers": "スーパーパワー",
       "supportAreas": "サポート分野",
-      "title": "{name}さんのバーチャルブレインに会いましょう"
+      "title": "{name}さんのバーチャルブレインに会いましょう",
+      "sensoryReported": "ご共有いただいた内容に基づく感覚の傾向：{pattern}。",
+      "sensoryNone": "感覚の敏感さはまだ登録されていません。いつでも追加でき、Aivo が調整します。",
+      "pacingFocusWindow": "{min} 分の集中ブロック",
+      "pacingBreakMovement": "体を動かす休憩あり",
+      "pacingBreakQuiet": "静かな休憩あり",
+      "pacingBreakShort": "短い休憩あり",
+      "pacingNotAssessed": "まだ評価していません",
+      "pacingNotAssessedSub": "Aivo はゆるやかに始め、お子さまの学びに合わせて調整します",
+      "guideMatched": "重点分野から提案しています——いつでも変更できます",
+      "guideDefault": "最初のおすすめです——いつでも変更できます"
     },
     "brainBuild": {
       "continue": "PIN設定に進む"
@@ -4547,7 +4552,8 @@
       "plainReadyTitle": "「{title}」は{learner}が始められる状態です。",
       "plainCompletedBody": "{date}に完了。",
       "plainInProgressBody": "{date}に開始 — まだ完了していません。",
-      "plainReadyBody": "まだ開始していません。"
+      "plainReadyBody": "まだ開始していません。",
+      "dataAsOf": "データ基準日"
     },
     "resources": {
       "categories": {
@@ -23054,6 +23060,19 @@
         "unsupportedBody": "このウォームアップは、まだきみのために準備中なんだ — 大人たちがいま用意しているよ。きみのせいじゃないし、きみがすることは何もないよ。今日はここでおしまい！",
         "unsupportedHome": "チューターにもどる",
         "ungradedNote": "きみに合うレベルをさがしているよ — 答えに○×はつかないよ"
+      },
+      "consentGate": {
+        "kicker": "はじめる前に",
+        "title": "まず保護者の方の許可、その後に {name} さんのアクティビティ",
+        "body": "次のパートは {name} さん向けです。短いガイド付きアクティビティで、その回答が学習プロファイルの作成に役立ちます。これらの回答はお子さま自身の情報のため、収集する前に保護者の方の許可をお願いしています。",
+        "point1": "{name} さんの回答とアクティビティの選択を収集し、学習プロファイルの作成と次のアクティビティの選択に使用します。",
+        "point2": "閲覧できるのは保護者の方と、許可した大人だけです。販売することも、共有システムの学習に使うこともありません。",
+        "point3": "プライバシー設定でいつでも変更できます——収集は停止し、データの管理はあなたの手に残ります。",
+        "attest": "私は {name} さんの保護者または法定後見人であり、プライバシーポリシーに記載のとおり、学習プロファイルと個別化学習を提供するために Aivo が {name} さんの評価回答を収集することに同意します。",
+        "cta": "同意して続ける",
+        "saving": "保存しています…",
+        "notNow": "今はしない——ホームに戻る",
+        "error": "許可を保存できませんでした。何も収集されていません——もう一度お試しください。"
       }
     },
     "roleRunner": {

@@ -247,10 +247,13 @@ test("mobile onboarding records verifiable COPPA consent before approving the cl
   const onb = read("apps/mobile/src/screens/Onboarding.tsx");
   const consentIdx = onb.indexOf("api.grantConsent");
   const approveIdx = onb.indexOf("api.approveBrainClone");
-  assert.ok(consentIdx > -1, "Onboarding must call api.grantConsent (signed_form)");
+  assert.ok(consentIdx > -1, "Onboarding must call api.grantConsent (in_app_attestation)");
   assert.ok(approveIdx > -1, "Onboarding must call api.approveBrainClone");
   assert.ok(consentIdx < approveIdx, "consent must be recorded before clone approval");
-  assert.match(onb, /signed_form/);
+  // M06: the on-screen check is recorded with its HONEST method — an
+  // authenticated in-app attestation, never mislabeled as a signed form.
+  assert.match(onb, /in_app_attestation/);
+  assert.doesNotMatch(onb, /"signed_form"/);
 });
 
 test("signup / forgot-password / reset-password hit the real identity endpoints", () => {

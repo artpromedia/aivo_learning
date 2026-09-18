@@ -46,7 +46,12 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
     setBusy(null);
     setFeedback(r.status === "success" ? label : tc("states.errorTitle"));
   };
-  const onGrant = (id: string) => run(`grant:${id}`, () => api.grantConsent(id, parentId, "signed_form"));
+  // M06: an authenticated parent tapping Grant is an in-app attestation — the
+  // method is recorded as what it is, never as a signed form.
+  const onGrant = (id: string) =>
+    run(`grant:${id}`, () =>
+      api.grantConsent(id, parentId, "in_app_attestation", { evidenceRef: "mobile/privacy#grant" }),
+    );
   const onRevoke = (id: string) => run(`revoke:${id}`, () => api.revokeConsent(id));
   const onExport = (id: string) => run(`export:${id}`, () => api.exportLearnerData(id));
   // Activation-v2 (WS6): narrow/extend ONLY the third-party-AI scope token —

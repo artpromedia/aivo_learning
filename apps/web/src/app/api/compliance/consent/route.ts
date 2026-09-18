@@ -36,7 +36,7 @@ const Body = z.object({
   action: z.enum(["grant", "revoke", "set_ai_processing"]),
   learnerId: z.string().min(1),
   guardianId: z.string().min(1).optional(),
-  method: z.enum(["signed_form", "credit_card", "gov_id", "district_authority"]).optional(),
+  method: z.enum(["signed_form", "credit_card", "gov_id", "district_authority", "in_app_attestation"]).optional(),
   scope: z.string().max(200).optional(),
   evidenceRef: z.string().max(200).optional(),
   /** set_ai_processing only: the new third-party-AI permission state. */

@@ -99,13 +99,22 @@ export default function BrainReviewPage() {
         return;
       }
     }
-    // The parent's on-screen check IS the verifiable-consent action (signed_form): persist a real
-    // consent row keyed to the signed-in guardian for this learner.
-    const consentRes = await api.grantConsent(learnerId, undefined, "signed_form");
-    if (consentRes.status !== "success") {
-      setApproving(false);
-      setApproveErr(true);
-      return;
+    // M06: consent is collected BEFORE the child's baseline activities (the
+    // adaptive runner's guardian-consent beat; the server gates the run on
+    // it), so normally it already exists here. If it is missing — legacy
+    // session, revocation mid-flow — record it now with the HONEST method:
+    // an authenticated guardian's on-screen attestation, never "signed_form",
+    // with the surface named as evidence.
+    const status = await api.getConsentStatus(learnerId);
+    if (!(status.status === "success" && status.data?.active)) {
+      const consentRes = await api.grantConsent(learnerId, undefined, "in_app_attestation", {
+        evidenceRef: "web/onboarding/brain-review#approve",
+      });
+      if (consentRes.status !== "success") {
+        setApproving(false);
+        setApproveErr(true);
+        return;
+      }
     }
     const approveRes = await api.approveBrainClone(learnerId);
     if (approveRes.status !== "success") {
@@ -257,23 +266,54 @@ export default function BrainReviewPage() {
               <div className="mb-2.5 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-muted-faint">
                 <Settings2 className="size-[15px]" aria-hidden /> {t("sensoryProfile")}
               </div>
+              {/* M04: only what THIS learner's evidence supports. Reported
+                  sensitivities render as findings with their basis; nothing
+                  reported renders the honest not-assessed state — never a
+                  fixed blurb that looks individualized. */}
               <div className="mb-5 rounded-[14px] bg-blue-50 p-4">
-                <p className="mb-2.5 text-sm font-semibold leading-relaxed text-blue-700">{t("sensoryBlurb")}</p>
-                <div className="flex flex-wrap gap-2">
-                  {b.sensory.sensitivities.map((s) => (
-                    <span key={s} className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700">{s}</span>
-                  ))}
-                </div>
+                {b.evidence?.sensoryReported && b.sensory.sensitivities.length > 0 ? (
+                  <>
+                    <p className="mb-2.5 text-sm font-semibold leading-relaxed text-blue-700">
+                      {t("sensoryReported", { pattern: b.sensory.pattern })}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {b.sensory.sensitivities.map((s) => (
+                        <span key={s} className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700">{s}</span>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-sm font-semibold leading-relaxed text-blue-700">{t("sensoryNone")}</p>
+                )}
               </div>
 
+              {/* M04: pacing comes from the learner's OWN energy answers, or
+                  says honestly that it wasn't assessed. The guide is always a
+                  labeled SUGGESTION — matched to reported focus areas when
+                  they exist, otherwise the default starting guide. */}
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <div className="mb-2.5 text-xs font-extrabold uppercase tracking-wide text-muted-faint">{t("pacingLevel")}</div>
                   <div className="flex items-center gap-2.5 rounded-[14px] border-[1.5px] border-subtle p-3.5">
                     <Gauge className="size-[26px] text-amber-500" aria-hidden />
                     <div>
-                      <div className="text-[14.5px] font-bold text-ink">{t("pacingValue")}</div>
-                      <div className="text-[12.5px] text-muted-faint">{t("pacingSub")}</div>
+                      {b.evidence?.energyReported ? (
+                        <>
+                          <div className="text-[14.5px] font-bold text-ink">
+                            {t("pacingFocusWindow", { min: b.attention.focusWindowMin })}
+                          </div>
+                          <div className="text-[12.5px] text-muted-faint">
+                            {b.attention.breakStyle === "Movement break" ? t("pacingBreakMovement")
+                              : b.attention.breakStyle === "Quiet break" ? t("pacingBreakQuiet")
+                              : t("pacingBreakShort")}
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="text-[14.5px] font-bold text-ink">{t("pacingNotAssessed")}</div>
+                          <div className="text-[12.5px] text-muted-faint">{t("pacingNotAssessedSub")}</div>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -282,8 +322,10 @@ export default function BrainReviewPage() {
                   <div className="flex items-center gap-2.5 rounded-[14px] border-[1.5px] border-subtle px-3.5 py-2.5">
                     <img src="/assets/cloud-coach.png" alt="" className="size-9 object-contain" aria-hidden />
                     <div>
-                      <div className="text-[14.5px] font-bold text-ink">{t("guideName")}</div>
-                      <div className="text-[12.5px] text-muted-faint">{t("guideSub")}</div>
+                      <div className="text-[14.5px] font-bold text-ink">{b.tutorPersona}</div>
+                      <div className="text-[12.5px] text-muted-faint">
+                        {b.evidence?.guideChosen ? t("guideMatched") : t("guideDefault")}
+                      </div>
                     </div>
                   </div>
                 </div>

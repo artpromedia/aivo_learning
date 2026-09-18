@@ -1314,21 +1314,16 @@
       "editProfile": "Editar perfil",
       "feelRight": "¿Te parece correcto?",
       "feelRightBody": "Apruébalo cuando te parezca bien, o primero elimina cualquier etiqueta de arriba (×), añade contexto o solicita cambios. Siempre tienes el control.",
-      "guideName": "Cloud Coach",
-      "guideSub": "Paciente y tranquilizador",
       "inControlBody": "AIVO aprende y se adapta de forma continua. Puedes actualizar este perfil en cualquier momento, y siempre eres dueño de los datos de {name}.",
       "inControlTitle": "Tú mantienes el control",
       "intro": "Hemos combinado tus observaciones con el descubrimiento inicial de {name}. ¡Revisa el perfil, ajusta lo que no te parezca correcto y apruébalo para empezar a aprender!",
       "pacingLevel": "Nivel de ritmo",
-      "pacingSub": "Sesiones más cortas",
-      "pacingValue": "Introducción suave",
       "preClone": "Revisión previa a la clonación",
       "ready": "¡Estoy listo! 🧠",
       "removedNote": "{count, plural, one {# sugerencia eliminada} other {# sugerencias eliminadas}}: AIVO no las usará",
       "requestChanges": "Solicitar cambios",
       "securePrivate": "Seguro y privado",
       "sendToAivo": "Enviar a AIVO",
-      "sensoryBlurb": "Prefiere entornos tranquilos. Puede necesitar más tiempo de procesamiento. Las señales visuales son muy eficaces.",
       "sensoryProfile": "Perfil sensorial",
       "setup": "Configuración",
       "stepper": {
@@ -1343,7 +1338,17 @@
       "suggestedGuide": "Guía sugerido",
       "superpowers": "Superpoderes",
       "supportAreas": "Áreas de apoyo",
-      "title": "Conoce el Virtual Brain de {name}"
+      "title": "Conoce el Virtual Brain de {name}",
+      "sensoryReported": "Según lo que nos contaste: patrón sensorial: {pattern}.",
+      "sensoryNone": "Aún no se han indicado sensibilidades sensoriales. Puedes añadirlas cuando quieras y Aivo se ajustará.",
+      "pacingFocusWindow": "Bloques de concentración de {min} minutos",
+      "pacingBreakMovement": "Con pausas de movimiento",
+      "pacingBreakQuiet": "Con pausas tranquilas",
+      "pacingBreakShort": "Con pausas breves",
+      "pacingNotAssessed": "Aún sin evaluar",
+      "pacingNotAssessedSub": "Aivo empieza con calma y se adapta a medida que tu hijo o hija aprende",
+      "guideMatched": "Sugerido a partir de tus áreas de interés; puedes cambiarlo cuando quieras",
+      "guideDefault": "Una sugerencia inicial; puedes cambiarla cuando quieras"
     },
     "brainBuild": {
       "continue": "Continuar a la configuración del PIN"
@@ -4547,7 +4552,8 @@
       "plainReadyTitle": "“{title}” está lista para que {learner} empiece.",
       "plainCompletedBody": "Completada el {date}.",
       "plainInProgressBody": "Iniciada el {date}; aún no está terminada.",
-      "plainReadyBody": "Aún no se ha empezado."
+      "plainReadyBody": "Aún no se ha empezado.",
+      "dataAsOf": "Datos actualizados a"
     },
     "resources": {
       "categories": {
@@ -23054,6 +23060,19 @@
         "unsupportedBody": "Este calentamiento todavía no está preparado para ti: las personas adultas siguen dejándolo listo. No es por nada que hayas hecho, y no tienes que hacer nada. ¡Por ahora has terminado aquí!",
         "unsupportedHome": "Volver a mis tutores",
         "ungradedNote": "buscando tu nivel — las respuestas no se marcan como correctas ni incorrectas"
+      },
+      "consentGate": {
+        "kicker": "Antes de empezar",
+        "title": "Primero tu permiso, luego las actividades de {name}",
+        "body": "La siguiente parte es para {name}: actividades guiadas breves cuyas respuestas ayudan a construir su perfil de aprendizaje. Como esas respuestas son información propia de tu hijo o hija, te pedimos permiso antes de recopilar nada.",
+        "point1": "Recopilamos las respuestas y las elecciones de actividad de {name} para construir su perfil de aprendizaje y elegir la siguiente actividad.",
+        "point2": "Solo tú y las personas adultas que autorices pueden verlo. Nunca se vende ni se usa para entrenar sistemas compartidos.",
+        "point3": "Puedes cambiar de opinión cuando quieras en Ajustes de privacidad: la recopilación se detiene y mantienes el control de los datos.",
+        "attest": "Soy el padre, la madre o tutor/a legal de {name} y acepto que Aivo recopile las respuestas de la evaluación de {name} para ofrecer su perfil de aprendizaje y un aprendizaje personalizado, tal como se describe en la Política de privacidad.",
+        "cta": "Acepto: continuar",
+        "saving": "Guardando…",
+        "notNow": "Ahora no: volver al inicio",
+        "error": "No se guardó tu permiso. No se recopiló nada; inténtalo de nuevo."
       }
     },
     "roleRunner": {

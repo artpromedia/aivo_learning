@@ -1314,21 +1314,16 @@
       "editProfile": "프로필 편집",
       "feelRight": "이게 맞는 것 같나요?",
       "feelRightBody": "괜찮아 보이면 승인하세요 — 또는 위의 태그를 제거하거나(×), 맥락을 추가하거나, 먼저 변경을 요청하세요. 항상 직접 결정하실 수 있습니다.",
-      "guideName": "클라우드 코치",
-      "guideSub": "인내심 있고 차분함",
       "inControlBody": "AIVO는 지속적으로 학습하고 적응합니다. 언제든지 이 프로필을 업데이트할 수 있으며, {name}의 데이터는 항상 본인 소유입니다.",
       "inControlTitle": "항상 직접 결정하세요",
       "intro": "부모님의 통찰을 {name}의 기초 탐색과 결합했습니다. 프로필을 검토하고, 맞지 않는 부분을 조정한 후, 승인하여 학습을 시작하세요!",
       "pacingLevel": "속도 수준",
-      "pacingSub": "더 짧은 세션",
-      "pacingValue": "부드러운 시작",
       "preClone": "복제 전 검토",
       "ready": "준비됐어요! 🧠",
       "removedNote": "{count, plural, one {제안 #개 제거됨} other {제안 #개 제거됨}} — AIVO가 이를 사용하지 않습니다",
       "requestChanges": "변경 요청",
       "securePrivate": "안전하고 비공개",
       "sendToAivo": "AIVO에 보내기",
-      "sensoryBlurb": "조용한 환경을 선호합니다. 추가 처리 시간이 필요할 수 있습니다. 시각적 신호가 매우 효과적입니다.",
       "sensoryProfile": "감각 프로필",
       "setup": "설정",
       "stepper": {
@@ -1343,7 +1338,17 @@
       "suggestedGuide": "추천 가이드",
       "superpowers": "강점",
       "supportAreas": "지원 영역",
-      "title": "{name}의 가상 브레인 만나기"
+      "title": "{name}의 가상 브레인 만나기",
+      "sensoryReported": "공유해 주신 내용을 바탕으로 한 감각 패턴: {pattern}.",
+      "sensoryNone": "아직 등록된 감각 민감성이 없습니다. 언제든지 추가할 수 있으며 Aivo가 이에 맞춰 조정합니다.",
+      "pacingFocusWindow": "{min}분 집중 블록",
+      "pacingBreakMovement": "움직임 휴식 포함",
+      "pacingBreakQuiet": "조용한 휴식 포함",
+      "pacingBreakShort": "짧은 휴식 포함",
+      "pacingNotAssessed": "아직 평가되지 않음",
+      "pacingNotAssessedSub": "Aivo는 부드럽게 시작하여 아이가 배우는 대로 조정합니다",
+      "guideMatched": "관심 영역을 바탕으로 제안됨 — 언제든 변경 가능",
+      "guideDefault": "시작을 위한 제안 — 언제든 변경 가능"
     },
     "brainBuild": {
       "continue": "PIN 설정으로 계속"
@@ -4404,7 +4409,8 @@
       "plainReadyTitle": "“{title}”이(가) {learner}의 시작을 기다리고 있습니다.",
       "plainCompletedBody": "{date}에 완료.",
       "plainInProgressBody": "{date}에 시작 — 아직 끝나지 않았습니다.",
-      "plainReadyBody": "아직 시작하지 않았습니다."
+      "plainReadyBody": "아직 시작하지 않았습니다.",
+      "dataAsOf": "데이터 기준"
     },
     "resources": {
       "categories": {
@@ -23054,6 +23060,19 @@
         "unsupportedBody": "이 준비 운동은 아직 너를 위해 준비 중이야 — 어른들이 지금 만들고 있어. 네 잘못이 아니고, 네가 할 일도 없어. 오늘은 여기까지 하면 돼!",
         "unsupportedHome": "내 튜터에게 돌아가기",
         "ungradedNote": "네 수준을 찾는 중이에요 — 답에 맞고 틀림을 매기지 않아요"
+      },
+      "consentGate": {
+        "kicker": "시작하기 전에",
+        "title": "먼저 보호자의 동의, 그다음 {name}의 활동",
+        "body": "다음 부분은 {name}을(를) 위한 것입니다. 짧은 안내형 활동으로, 그 답변이 학습 프로필을 만드는 데 도움이 됩니다. 이 답변은 자녀 본인의 정보이므로, 수집하기 전에 보호자의 동의를 요청합니다.",
+        "point1": "{name}의 답변과 활동 선택을 수집하여 학습 프로필을 만들고 다음 활동을 선택합니다.",
+        "point2": "보호자와 보호자가 승인한 성인만 볼 수 있습니다. 절대 판매하거나 공유 시스템 학습에 사용하지 않습니다.",
+        "point3": "개인정보 설정에서 언제든 마음을 바꿀 수 있습니다 — 수집이 중단되고 데이터에 대한 통제권은 계속 보호자에게 있습니다.",
+        "attest": "저는 {name}의 부모 또는 법적 보호자이며, 개인정보처리방침에 설명된 대로 학습 프로필과 맞춤형 학습을 제공하기 위해 Aivo가 {name}의 평가 응답을 수집하는 것에 동의합니다.",
+        "cta": "동의하고 계속하기",
+        "saving": "저장 중…",
+        "notNow": "지금은 아니요 — 홈으로 돌아가기",
+        "error": "동의가 저장되지 않았습니다. 수집된 내용은 없습니다 — 다시 시도해 주세요."
       }
     },
     "roleRunner": {

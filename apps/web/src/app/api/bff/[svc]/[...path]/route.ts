@@ -22,6 +22,32 @@ export const dynamic = "force-dynamic";
 const HOP_BY_HOP = new Set(["host", "connection", "content-length", "transfer-encoding"]);
 
 /**
+ * COPPA pre-collection gates (M06). The adaptive baseline collects the
+ * CHILD's own responses through the assessment service, and consent must be
+ * verified BEFORE that processing — not at the review screen afterwards. The
+ * proxy stays generic; this small declarative table names the child-data
+ * write paths that require an active guardian consent for the addressed
+ * learner. Reads and adult-only paths are not listed.
+ */
+const CHILD_DATA_CONSENT_GATES: Array<{ svc: string; pattern: RegExp }> = [
+  // assessment-svc adaptive baseline: start/respond/skip/finalize all carry
+  // or elicit the child's answers. Segment 1 is the learnerId only on start;
+  // respond/skip/finalize address the session, whose start was gated.
+  { svc: "assessment", pattern: /^api\/baseline\/([^/]+)\/start$/ },
+];
+
+/** The learnerId a gated child-data path addresses, or null when ungated. */
+export function childDataGateLearnerId(svc: string, segments: string[]): string | null {
+  const joined = segments.join("/");
+  for (const gate of CHILD_DATA_CONSENT_GATES) {
+    if (gate.svc !== svc) continue;
+    const match = joined.match(gate.pattern);
+    if (match) return decodeURIComponent(match[1]);
+  }
+  return null;
+}
+
+/**
  * Decode the `exp` claim from a JWT (no signature verification — we just need to know if it has
  * already expired). Returns `true` when the token is missing/malformed/expired/about-to-expire,
  * so the caller knows to mint a fresh one. The 30s clock-skew buffer matches the same buffer
@@ -87,6 +113,41 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
     else headers.delete("authorization");
   } else {
     headers.delete("authorization"); // never forward an unverified client token
+  }
+
+  // Enforce the consent-before-collection gates for child-data writes. The
+  // check runs against the web app's consent ledger (the family-managed
+  // source of record, mirrored to governance) and fails CLOSED: no verified
+  // session, or no active guardian consent for the addressed learner, means
+  // the child's responses are never proxied to the collector.
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    const gatedLearnerId = childDataGateLearnerId(svc, segments);
+    if (gatedLearnerId) {
+      // Fail CLOSED: without a verified session AND a resolved tenant we cannot
+      // check consent, so the child's responses are never proxied.
+      if (!session || !session.tenantId) {
+        return NextResponse.json(
+          { status: "error", error: { code: "UNAUTHORIZED", message: "Sign in to continue", ref: "AIVO-BFF-401" } },
+          { status: 401 },
+        );
+      }
+      const { getDb } = await import("@/server/db/client");
+      const { hasActiveConsent } = await import("@/server/services/compliance/consent");
+      const db = await getDb();
+      if (!(await hasActiveConsent(db, session.tenantId, gatedLearnerId))) {
+        return NextResponse.json(
+          {
+            status: "error",
+            error: {
+              code: "COPPA_CONSENT_REQUIRED",
+              message: "A guardian's consent is required before the child's assessment responses can be processed.",
+              ref: "AIVO-BFF-COPPA-409",
+            },
+          },
+          { status: 409 },
+        );
+      }
+    }
   }
 
   const init: RequestInit = { method: req.method, headers, redirect: "manual" };

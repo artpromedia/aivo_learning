@@ -7,7 +7,7 @@
  * REAL BINDINGS:
  *   policy versions   → the shipped legal publication registry (@/content/legal)
  *   learner + consent → api.createLearner + api.grantConsent(learnerId,
- *                       "signed_form", {scope, evidenceRef}) — the same pair
+ *                       "in_app_attestation", {scope, evidenceRef}) — the same pair
  *                       the legacy flow calls, ordered as one retry-idempotent
  *                       operation; `third_party_ai` scope iff the adult opted in
  *   priorities        → patchAssessmentSection(learnerId, "goals", …)   — real section
@@ -116,10 +116,11 @@ export function bindRealActivationApi(deps: BindDeps): ActivationApiClient {
       const scope = affirmation.aiProcessingAllowed
         ? `${BASE_CONSENT_SCOPE},${THIRD_PARTY_AI_SCOPE}`
         : BASE_CONSENT_SCOPE;
-      // The guardian's on-screen affirmative check IS the verifiable-consent
-      // action (signed_form) — the same method the legacy flow records.
-      // evidenceRef binds the row to the exact policy revision the adult saw.
-      const granted = await api.grantConsent(learnerId, undefined, "signed_form", {
+      // The guardian's on-screen affirmative check is recorded with its
+      // HONEST method — an authenticated in-app attestation, not a signed
+      // form (M06). evidenceRef binds the row to the exact policy revision
+      // the adult saw.
+      const granted = await api.grantConsent(learnerId, undefined, "in_app_attestation", {
         scope,
         evidenceRef: `activation-v2:${affirmation.affirmationId}:coppa=${affirmation.coppaVersion}`,
       });

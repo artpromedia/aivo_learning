@@ -1351,13 +1351,8 @@
       "superpowers": "Superpowers",
       "supportAreas": "Support areas",
       "sensoryProfile": "Sensory profile",
-      "sensoryBlurb": "Prefers quiet environments. Might need extra processing time. Visual cues are highly effective.",
       "pacingLevel": "Pacing level",
-      "pacingValue": "Gentle Intro",
-      "pacingSub": "Shorter sessions",
       "suggestedGuide": "Suggested guide",
-      "guideName": "Cloud Coach",
-      "guideSub": "Patient & calming",
       "feelRight": "Does this feel right?",
       "feelRightBody": "Approve when it looks good — or remove any tag above (×), add context, or request changes first. You’re always in control.",
       "removedNote": "{count, plural, one {# suggestion removed} other {# suggestions removed}} — AIVO won’t use these",
@@ -1377,7 +1372,17 @@
       "consentLabel": "I am {name}’s parent or legal guardian. I consent to the creation of this Virtual Brain and agree to AIVO’s Privacy Policy and Terms of Service.",
       "approve": "Approve & Create Virtual Brain",
       "approving": "Creating Virtual Brain…",
-      "approveError": "We couldn’t create the Virtual Brain right now. Please try again."
+      "approveError": "We couldn’t create the Virtual Brain right now. Please try again.",
+      "sensoryReported": "Based on what you shared — sensory pattern: {pattern}.",
+      "sensoryNone": "No sensory sensitivities reported yet. You can add them anytime, and Aivo will adjust.",
+      "pacingFocusWindow": "{min}-minute focus blocks",
+      "pacingBreakMovement": "With movement breaks",
+      "pacingBreakQuiet": "With quiet breaks",
+      "pacingBreakShort": "With short breaks",
+      "pacingNotAssessed": "Not assessed yet",
+      "pacingNotAssessedSub": "Aivo starts gently and adapts as your child learns",
+      "guideMatched": "Suggested from your focus areas — change anytime",
+      "guideDefault": "A starting suggestion — change anytime"
     },
     "brainBuild": {
       "continue": "Continue to PIN setup"
@@ -2458,7 +2463,8 @@
       "plainReadyTitle": "“{title}” is ready for {learner} to start.",
       "plainCompletedBody": "Completed on {date}.",
       "plainInProgressBody": "Started on {date} — not finished yet.",
-      "plainReadyBody": "Not started yet."
+      "plainReadyBody": "Not started yet.",
+      "dataAsOf": "Data as of"
     },
     "settings": {
       "title": "Settings",
@@ -23074,6 +23080,19 @@
         "unsupportedBody": "This warm-up isn't set up for you just yet — the grown-ups are still getting it ready. That's nothing you did, and there's nothing you need to do. You're all done here for now!",
         "unsupportedHome": "Back to my tutors",
         "ungradedNote": "finding your level — answers aren't marked right or wrong"
+      },
+      "consentGate": {
+        "kicker": "Before we begin",
+        "title": "Your permission first, then {name}'s activities",
+        "body": "The next part is for {name}: short guided activities where their answers help build their learning profile. Because those answers are your child's own information, we ask for your permission before any of it is collected.",
+        "point1": "We collect {name}'s answers and activity choices to build their learning profile and pick the next activity.",
+        "point2": "Only you and the adults you authorize can see it. It is never sold or used to train shared systems.",
+        "point3": "You can change your mind anytime in Privacy settings — collection stops and you keep control of the data.",
+        "attest": "I am {name}'s parent or legal guardian, and I agree to Aivo collecting {name}'s assessment responses to provide their learning profile and personalized learning, as described in the Privacy Policy.",
+        "cta": "I agree — continue",
+        "saving": "Saving…",
+        "notNow": "Not now — back to home",
+        "error": "Your permission didn't save. Nothing was collected — please try again."
       }
     },
     "roleRunner": {
