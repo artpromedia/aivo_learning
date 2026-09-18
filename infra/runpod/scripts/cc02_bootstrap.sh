@@ -126,16 +126,21 @@ export AIVO_TRAINING_IMAGE_REF="${AIVO_RUNTIME_IMAGE_DIGEST:+ghcr.io/artpromedia
 # The control-plane step alone gets the pod-scoped credential under the name it
 # reads — env-scoped to the child so the probe (which FORBIDS
 # AIVO_RUNPOD_API_KEY on a training pod) never sees it.
+# Orchestrator exit codes are the overall DECISION (0 PASS / 2 BLOCKED /
+# 3 HOLD — completion; unselected steps record HOLD), so only 1 FAIL and
+# 4 REFUSED mean a halted run.
 RC=0
 env AIVO_RUNPOD_API_KEY="${RUNPOD_API_KEY:?}" bash infra/runpod/scripts/run_pod_qualification.sh \
   --steps control-plane --phase "$PHASE" --host-role pod --base-sha "$BASE_SHA" >> "$LOG" 2>&1 || RC=$?
 log "control-plane invocation rc=$RC"
 
-if [ "$RC" -eq 0 ]; then
+if [ "$RC" -ne 1 ] && [ "$RC" -ne 4 ]; then
+  RC=0
   bash infra/runpod/scripts/run_pod_qualification.sh \
     --steps probe,storage,image,repo-tests,capacity,dry-run,smoke,recovery,security,cost \
     --phase "$PHASE" --host-role pod --base-sha "$BASE_SHA" >> "$LOG" 2>&1 || RC=$?
   log "main steps rc=$RC"
 fi
+case "$RC" in 0|2|3) RC=0 ;; esac  # completed-with-holds advances the phase; FAIL/REFUSED never does
 log "qualification phase=$PHASE rc=$RC"
 exit "$RC"
