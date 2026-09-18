@@ -1,0 +1,20 @@
+2026-09-18T11:36:46Z session2 start on image sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10 pod 1k9hewl46lizpg
+NVIDIA H100 PCIe, 81559 MiB, 9.0
+uid=10001(aivo) gid=10001(aivo) groups=10001(aivo)
+2026-09-18T11:36:46Z hopper gate OK: compute capability 9.0
+pod-control probe: RUNPOD_POD_ID=set RUNPOD_API_KEY=set(len=50)
+graphql pod read: HTTP 200 {"data":{"pod":{"id":"1k9hewl46lizpg","desiredStatus":"RUNNING"}}}
+
+pod-control probe: OK
+2026-09-18T11:36:47Z == tutor-fp8-w8a8: startup_validation (weights sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08 manifest sha256:4a6a94f6ab7fba438296f119ba97acf07d18efa898606bedf1aad8cc6b0e170d)
+2026-09-18T11:40:00Z startup_validation rc=1 (no keyring / smoke runner on the pod: approvals signature-unverifiable and smoke blocked_real_env are inherent; hashes/pins are the meaningful steps)
+2026-09-18T11:40:00Z serve: vllm serve /workspace/model-cache/models/huggingface/Qwen/Qwen3.5-35B-A3B-FP8/9d1823d2dee688a6b25e77009dc727688c44936e --served-model-name aivo-tutor --load-format safetensors --dtype bfloat16 --generation-config vllm --max-model-len 32768 --max-num-batched-tokens 16384 --max-num-seqs 32 --gpu-memory-utilization 0.9 --reasoning-parser qwen3 --limit-mm-per-prompt.image=4 --host 127.0.0.1 --port 8000 --no-enable-log-requests --disable-fastapi-docs --quantization fp8
+2026-09-18T11:50:36Z tutor-fp8-w8a8: healthy after 636s
+2026-09-18T11:50:36Z tutor-fp8-w8a8/nonthinking: eval
+2026-09-18T11:52:55Z tutor-fp8-w8a8/nonthinking: eval rc=0 records=100
+2026-09-18T11:52:55Z tutor-fp8-w8a8/nonthinking: verify rc=1 verified 100 records: 91 clean, 9 rejected
+2026-09-18T11:52:56Z tutor-fp8-w8a8: vLLM stopped
+2026-09-18T11:52:57Z parity sc-aivo-tutor-fp8-bf16-parity-serving-h100-0001 rc=0 {'overallCleanDrop': 1, 'withinThresholds': True, 'worstCategoryDrop': {'category': 'socratic_hinting', 'drop': 1}}
+2026-09-18T11:52:57Z parity sc-aivo-tutor-w8a8-vs-w8a16-serving-0001 rc=0 {'overallCleanDrop': -1, 'withinThresholds': True, 'worstCategoryDrop': {'category': 'socratic_hinting', 'drop': 1}}
+2026-09-18T11:52:57Z session2 done
+2026-09-18T11:52:57Z finalising

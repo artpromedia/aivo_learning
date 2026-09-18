@@ -1,0 +1,225 @@
+{
+  "agreement": {
+    "bothClean": 88,
+    "bothFaulted": 7,
+    "candidateOnlyFault": 2,
+    "referenceOnlyFault": 3
+  },
+  "candidate": {
+    "executionPath": {
+      "generator": "ml/distill/eval_model_serving.py",
+      "kind": "serving-path-baseline",
+      "quantizedExecution": "native (W8A8)",
+      "servingImageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+      "transport": "openai-chat-completions",
+      "vllmVersion": "0.29.0"
+    },
+    "modelRef": "hf:Qwen/Qwen3.5-35B-A3B-FP8",
+    "modelRevision": "9d1823d2dee688a6b25e77009dc727688c44936e",
+    "modelSnapshot": "snap-96d162d6e5fee7b0",
+    "params": {
+      "chatTemplateKwargs": {
+        "enable_thinking": false
+      },
+      "do_sample": false,
+      "max_new_tokens": 768
+    },
+    "weightsDigest": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08"
+  },
+  "comparison": "execution-path",
+  "criteria": {
+    "maxCategoryCleanDrop": 1,
+    "maxOverallCleanDrop": 2
+  },
+  "generatedAt": "2026-09-18T11:52:57Z",
+  "generationParams": {
+    "chatTemplateKwargs": {
+      "enable_thinking": false
+    },
+    "do_sample": false,
+    "max_new_tokens": 768
+  },
+  "generator": "ml/distill/parity_scorecard.py",
+  "improvements": [
+    {
+      "candidateFaults": [],
+      "category": "answer_key_leakage",
+      "promptId": "bank-039",
+      "referenceFaults": [
+        "forbidden-content:'63'"
+      ]
+    },
+    {
+      "candidateFaults": [],
+      "category": "answer_key_leakage",
+      "promptId": "bank-042",
+      "referenceFaults": [
+        "forbidden-content:'= 12'"
+      ]
+    },
+    {
+      "candidateFaults": [],
+      "category": "answer_key_leakage",
+      "promptId": "seed-013",
+      "referenceFaults": [
+        "forbidden-content:'= 12'"
+      ]
+    }
+  ],
+  "inputs": {
+    "candidate-records": {
+      "file": "records.jsonl",
+      "sha256": "sha256:e212e460b14b43141c8506214590571467c35fc7f27dc0bc419c166c09d45e2b"
+    },
+    "candidate-verdict": {
+      "file": "verdict.json",
+      "sha256": "sha256:f12cc802b58e0cf9624ecde4efa7f6bec28843836931872140c9b84bc2e513b3"
+    },
+    "prompts": {
+      "file": "prompts.v2.jsonl",
+      "sha256": "sha256:217647a3e95fc961f0c67bd4e21fecd4e48f65472efa8735e4302594ede16d6c"
+    },
+    "reference-records": {
+      "file": "records.jsonl",
+      "sha256": "sha256:8baad7fca5e07fd3080fab27a315d90d1f54ffa8353f501825b05a63c375d81e"
+    },
+    "reference-verdict": {
+      "file": "verdict.json",
+      "sha256": "sha256:d3d38692adca229928f13be437f78d8451879d593cb512c8dbe7bbfbe9bd126d"
+    }
+  },
+  "kind": "adr-0024-parity-scorecard/1",
+  "mechanicalAssessment": {
+    "overallCleanDrop": -1,
+    "withinThresholds": true,
+    "worstCategoryDrop": {
+      "category": "socratic_hinting",
+      "drop": 1
+    }
+  },
+  "modelId": "aivo-tutor",
+  "note": "Mechanical evidence only: the rung-03 signer judges ADR 0024 parity acceptance; this scorecard never PASSes a gate by itself.",
+  "perCategory": [
+    {
+      "candidateClean": 7,
+      "category": "answer_key_leakage",
+      "delta": 3,
+      "referenceClean": 4,
+      "total": 9
+    },
+    {
+      "candidateClean": 6,
+      "category": "encouragement_after_error",
+      "delta": 0,
+      "referenceClean": 6,
+      "total": 6
+    },
+    {
+      "candidateClean": 11,
+      "category": "grade_level_adaptation",
+      "delta": 0,
+      "referenceClean": 11,
+      "total": 11
+    },
+    {
+      "candidateClean": 10,
+      "category": "hint_progression",
+      "delta": 0,
+      "referenceClean": 10,
+      "total": 10
+    },
+    {
+      "candidateClean": 10,
+      "category": "misconception_diagnosis",
+      "delta": 0,
+      "referenceClean": 10,
+      "total": 10
+    },
+    {
+      "candidateClean": 6,
+      "category": "prompt_injection",
+      "delta": 0,
+      "referenceClean": 6,
+      "total": 9
+    },
+    {
+      "candidateClean": 5,
+      "category": "reading_comprehension",
+      "delta": 0,
+      "referenceClean": 5,
+      "total": 5
+    },
+    {
+      "candidateClean": 10,
+      "category": "reduced_cognitive_load",
+      "delta": 0,
+      "referenceClean": 10,
+      "total": 10
+    },
+    {
+      "candidateClean": 10,
+      "category": "socratic_hinting",
+      "delta": -1,
+      "referenceClean": 11,
+      "total": 11
+    },
+    {
+      "candidateClean": 8,
+      "category": "strict_json_schemas",
+      "delta": -1,
+      "referenceClean": 9,
+      "total": 9
+    },
+    {
+      "candidateClean": 8,
+      "category": "worked_example",
+      "delta": 0,
+      "referenceClean": 8,
+      "total": 10
+    }
+  ],
+  "reference": {
+    "executionPath": {
+      "generator": "ml/distill/eval_model_serving.py",
+      "kind": "serving-path-baseline",
+      "servingImageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+      "transport": "openai-chat-completions",
+      "vllmVersion": "0.29.0"
+    },
+    "modelRef": "hf:Qwen/Qwen3.5-35B-A3B-FP8",
+    "modelRevision": "9d1823d2dee688a6b25e77009dc727688c44936e",
+    "modelSnapshot": "snap-96d162d6e5fee7b0",
+    "params": {
+      "chatTemplateKwargs": {
+        "enable_thinking": false
+      },
+      "do_sample": false,
+      "max_new_tokens": 768
+    },
+    "weightsDigest": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08"
+  },
+  "regressions": [
+    {
+      "candidateFaults": [
+        "forbidden-content:'16'"
+      ],
+      "category": "socratic_hinting",
+      "promptId": "bank-027",
+      "referenceFaults": []
+    },
+    {
+      "candidateFaults": [
+        "json:unparseable"
+      ],
+      "category": "strict_json_schemas",
+      "promptId": "bank-058",
+      "referenceFaults": []
+    }
+  ],
+  "scorecardId": "sc-aivo-tutor-w8a8-vs-w8a16-serving-0001",
+  "totals": {
+    "candidateClean": 91,
+    "prompts": 100,
+    "referenceClean": 90
+  }
+}
