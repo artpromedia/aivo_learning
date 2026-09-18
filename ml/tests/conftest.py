@@ -7,9 +7,10 @@ every one of them:
 * Linux CI (``ml-validate``), which installs only the pinned toolchain and
   carries no ``AIVO_*`` configuration at all,
 * a qualified training Pod, which legitimately carries the program's
-  rotated receipt key (``AIVO_TRAINING_RECEIPT_KEY_V2`` — V1 has been
-  verification-only since the 2026-09-06 rotation), the object-store
-  credentials, the pinned image digest and the RunPod identity variables.
+  rotated receipt key (``AIVO_TRAINING_RECEIPT_KEY_V3`` since the
+  2026-09-18 rotation; V2 is verification-only and V1 retired), the
+  object-store credentials, the pinned image digest and the RunPod
+  identity variables.
 
 Every test that needs a signing key sets its OWN synthetic key
 (``monkeypatch.setenv("AIVO_TRAINING_RECEIPT_KEY_V1", ...)``), and the

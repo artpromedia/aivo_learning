@@ -46,7 +46,7 @@ SECRET_ENV = frozenset(
     {
         "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
         "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
-        "AIVO_TRAINING_RECEIPT_KEY_V2",
+        "AIVO_TRAINING_RECEIPT_KEY_V3",
     }
 )
 _DIGEST_RE = re.compile(r"^[^@]+@sha256:[0-9a-f]{64}$")
@@ -151,6 +151,12 @@ def build_payload(
     env["AIVO_IDEMPOTENCY_KEY"] = REPLACEMENT_NAME + "-v1"
     for name in SECRET_ENV:
         if not str(env.get(name, "")).startswith("{{ RUNPOD_SECRET_"):
+            raise ReplacementRefused("secret-must-be-a-server-side-reference")
+    # any receipt-key version, not just the active one: a rotated-out literal is still a secret
+    for name, value in env.items():
+        if re.fullmatch(r"AIVO_TRAINING_RECEIPT_KEY_V\d+", name) and not str(value).startswith(
+            "{{ RUNPOD_SECRET_"
+        ):
             raise ReplacementRefused("secret-must-be-a-server-side-reference")
     # On-demand create has no price field; price is enforced by the quote check and post-create drift stop.
     return {

@@ -33,7 +33,7 @@
   "secretRefs": [
     { "envVar": "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY", "secretName": "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY" },
     { "envVar": "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY", "secretName": "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY" },
-    { "envVar": "AIVO_TRAINING_RECEIPT_KEY_V2", "secretName": "AIVO_TRAINING_RECEIPT_KEY_V2" }
+    { "envVar": "AIVO_TRAINING_RECEIPT_KEY_V3", "secretName": "AIVO_TRAINING_RECEIPT_KEY_V3" }
   ],
   "env": {
     "AIVO_REPLICA_NAME": "aivo-ali-training-reasoner-a100",
