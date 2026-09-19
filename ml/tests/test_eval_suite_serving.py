@@ -136,6 +136,7 @@ def test_driver_binds_a_scorecard_against_the_fake_endpoint(tmp_path):
         record = json.loads(SUITE_RECORD.read_text())
         scorecard = json.loads((out_dir / "scorecard.json").read_text())
         summary = json.loads((out_dir / "run-summary.json").read_text())
+        assert summary["binding"]["outcome"] == "bound", summary["binding"]
 
         # the registry bindings are the record's, byte for byte
         assert scorecard["evalSuiteVersion"] == record["version"]
@@ -194,3 +195,70 @@ def test_driver_refuses_an_unsigned_suite_record(tmp_path):
     )
     assert proc.returncode == 1
     assert "unsigned" in proc.stdout
+
+
+def test_driver_keeps_the_results_when_binding_is_refused(tmp_path):
+    """An interpreter-version AST drift on the pod must not discard the
+    measured results: the unbound scorecard and the refusal travel in the
+    evidence for an off-pod bind."""
+    record = json.loads(SUITE_RECORD.read_text())
+    record["evaluatorFiles"]["ml/src/aivo_ml/evals/suite.py"] = "sha256:" + "ab" * 32
+    tampered = tmp_path / "drifted.json"
+    tampered.write_text(json.dumps(record))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        snapshot_doc = tmp_path / "snapshot.json"
+        snapshot_doc.write_text(
+            json.dumps(
+                {
+                    "modelRef": "hf:Qwen/Qwen3.5-35B-A3B-FP8",
+                    "immutableRevision": "9d1823d2dee688a6b25e77009dc727688c44936e",
+                    "snapshotId": "snap-96d162d6e5fee7b0",
+                    "weightsDigest": "sha256:" + "ee" * 32,
+                    "approvalState": "approved_for_adaptation",
+                }
+            )
+        )
+        out_dir = tmp_path / "run"
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(DRIVER),
+                "--base-url",
+                f"http://127.0.0.1:{server.server_address[1]}",
+                "--served-model-name",
+                SERVED,
+                "--snapshot-doc",
+                str(snapshot_doc),
+                "--suite-record",
+                str(tampered),
+                "--image-digest",
+                "sha256:" + "d5" * 32,
+                "--code-sha",
+                "0" * 40,
+                "--scorecard-id",
+                "sc-test-refused-bind-0001",
+                "--out-dir",
+                str(out_dir),
+                "--max-new-tokens",
+                "64",
+                "--train-limit",
+                "4",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=300,
+            check=False,
+        )
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        summary = json.loads((out_dir / "run-summary.json").read_text())
+        assert summary["binding"]["outcome"] == "refused-here"
+        assert any("evaluator" in b for b in summary["binding"]["blockers"])
+        unbound = json.loads((out_dir / "scorecard-unbound.json").read_text())
+        assert {r["category"] for r in unbound["results"]}, "measured results preserved"
+        assert "bind-scorecard" in summary["binding"]["operatorCommand"]
+    finally:
+        server.shutdown()
+        thread.join(timeout=5)

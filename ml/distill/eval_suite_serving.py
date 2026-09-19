@@ -203,27 +203,38 @@ def main() -> int:
         },
         asset_digests=dict(bundle.digests),
     )
+    # AST digests are interpreter-version-bound: on a pod whose python differs
+    # from the registration environment the bind refuses — the unbound scorecard
+    # plus the refusal travel in the evidence, and the operator binds off-pod
+    # (eval_registry.py bind-scorecard) where the record was registered.
+    binding: dict = {"outcome": "bound", "blockers": []}
+    final = scorecard
     try:
-        bound = bind_scorecard(scorecard, record, REPO_ROOT)
+        final = bind_scorecard(scorecard, record, REPO_ROOT)
     except ScorecardBindingRefused as exc:
-        print(json.dumps({"outcome": "binding-refused", "blockers": exc.blockers}, indent=2))
-        return 1
+        binding = {"outcome": "refused-here", "blockers": exc.blockers,
+                   "operatorCommand": (
+                       "python ml/scripts/eval_registry.py bind-scorecard <scorecard.json> "
+                       f"--record {args.suite_record} --out <bound.json>"
+                   )}
 
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "scorecard.json").write_text(
-        json.dumps(bound.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    name = "scorecard.json" if binding["outcome"] == "bound" else "scorecard-unbound.json"
+    (out / name).write_text(
+        json.dumps(final.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     summary = {
         "kind": "edu-eval-serving-run/1",
-        "scorecardId": bound.scorecard_id,
-        "scorecardDigest": bound.digest(),
+        "scorecardId": final.scorecard_id,
+        "scorecardDigest": final.digest(),
         "suiteVersion": suite.version,
-        "suiteRecordDigest": bound.eval_suite_record_digest,
+        "suiteRecordDigest": final.eval_suite_record_digest,
+        "binding": binding,
         "categories": {r.category: r.status for r in results},
         "suiteBlockers": suite_result_blockers(suite, results),
         "qualificationBlockers": qualification_blockers(
-            bound, suite, require_registry_binding=True
+            final, suite, require_registry_binding=True
         ),
         "assetProvenance": bundle.provenance,
         "requests": len(calls),
@@ -233,9 +244,10 @@ def main() -> int:
     (out / "run-summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    print(json.dumps({k: summary[k] for k in ("scorecardId", "categories", "suiteBlockers")}, indent=2))
-    # the scorecard is evidence for the signers; a written record is success —
-    # blockers are IN the record, fail-closed readers act on them
+    print(json.dumps({k: summary[k] for k in ("scorecardId", "binding", "categories", "suiteBlockers")}, indent=2))
+    # a written record is success — the measured results exist either way;
+    # an on-pod binding refusal travels IN the record and the operator binds
+    # off-pod where the record was registered
     return 0
 
 
