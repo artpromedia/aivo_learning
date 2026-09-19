@@ -1,7 +1,7 @@
 {
-  "at": "2026-09-18T20:45:09Z",
+  "at": "2026-09-19T03:23:34Z",
   "checklistSection": "\u00a76",
-  "command": "python3 infra/runpod/scripts/qualification_steps.py repo-tests --out docs/aivo-model-program/evidence/cc-02/repository-verification.json",
+  "command": "python3 infra/runpod/scripts/qualification_steps.py repo-tests --out /workspace/qualification/evidence-post-restart-20260919T025655Z/repository-verification.json",
   "detail": "truth-gate:PASS; manifests-gate:PASS; pytest:PASS {'passed': 2548, 'skipped': 2}; ruff:PASS; mypy:PASS",
   "hostRole": "pod",
   "kind": "runpod-qualification-step",
@@ -43,8 +43,8 @@
         "    quantized = torch.ao.quantization.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)",
         "",
         "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
-        "hermetic env: stripped 30 ambient variable(s) for the session: AIVO_BUILD_SHA, AIVO_CAPACITY_SNAPSHOT_DIR, AIVO_CHECKPOINT_DIR, AIVO_MODEL_SNAPSHOT_DIGEST, AIVO_MODEL_SNAPSHOT_OBJECT_KEY, AIVO_OBJECT_STORE_BUCKET, AIVO_OBJECT_STORE_ENDPOINT_HOST, AIVO_POD_ID, AIVO_POOL, AIVO_PRINCIPAL, AIVO_PRIVATE_EVIDENCE_DIR, AIVO_QUALIFICATION_BASE_SHA, AIVO_REPLICA_NAME, AIVO_REPO_ARCHIVE_SHA256, AIVO_RUNTIME_IMAGE_DIGEST, AIVO_TRAINING_IMAGE_REF, AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY, AIVO_TRAINING_OBJECT_STORE_SECRET_KEY, AIVO_TRAINING_RECEIPT_KEY_V3, AIVO_TRUST_REMOTE_CODE, AIVO_WORKLOAD, RUNPOD_API_KEY, RUNPOD_CPU_COUNT, RUNPOD_DC_ID, RUNPOD_GPU_COUNT, RUNPOD_GPU_NAME, RUNPOD_MEM_GB, RUNPOD_POD_HOSTNAME, RUNPOD_POD_ID, RUNPOD_VOLUME_ID",
-        "2548 passed, 2 skipped, 11 warnings in 1681.30s (0:28:01)"
+        "hermetic env: stripped 33 ambient variable(s) for the session: AIVO_BILLING_EXPORT_PATH, AIVO_BUILD_SHA, AIVO_CAPACITY_SNAPSHOT_DIR, AIVO_CHECKPOINT_DIR, AIVO_EGRESS_POSTURE_PATH, AIVO_GHCR_READ_TOKEN, AIVO_MODEL_SNAPSHOT_DIGEST, AIVO_MODEL_SNAPSHOT_OBJECT_KEY, AIVO_OBJECT_STORE_BUCKET, AIVO_OBJECT_STORE_ENDPOINT_HOST, AIVO_POD_ID, AIVO_POOL, AIVO_PRINCIPAL, AIVO_PRIVATE_EVIDENCE_DIR, AIVO_QUALIFICATION_BASE_SHA, AIVO_REPLICA_NAME, AIVO_REPO_ARCHIVE_SHA256, AIVO_RUNTIME_IMAGE_DIGEST, AIVO_TRAINING_IMAGE_REF, AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY, AIVO_TRAINING_OBJECT_STORE_SECRET_KEY, AIVO_TRAINING_RECEIPT_KEY_V3, AIVO_TRUST_REMOTE_CODE, AIVO_WORKLOAD, RUNPOD_API_KEY, RUNPOD_CPU_COUNT, RUNPOD_DC_ID, RUNPOD_GPU_COUNT, RUNPOD_GPU_NAME, RUNPOD_MEM_GB, RUNPOD_POD_HOSTNAME, RUNPOD_POD_ID, RUNPOD_VOLUME_ID",
+        "2548 passed, 2 skipped, 11 warnings in 1355.36s (0:22:35)"
       ]
     },
     "ruff": {
@@ -68,9 +68,9 @@
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:171164a1b4b638405276af3970c59bc15178ba5478c837fbd5a81270ffd52177",
-    "signature": "f70814231222c4c6694ad1c5bd417c6fdaf4e6290741871c8196df7375c6188b",
-    "signedAt": "2026-09-18T20:45:09Z",
+    "payloadSha256": "sha256:15aab9c4fba3062b8ae7bd7fd0a260fcf8ec7825f9203d5116136245e99928b0",
+    "signature": "c42da9b35c49b6c376ee30c465844dcc5b43d45546b265d6df7d573b41914135",
+    "signedAt": "2026-09-19T03:23:34Z",
     "signer": "infra.runpod.qualification.repo_tests"
   },
   "status": "PASS",

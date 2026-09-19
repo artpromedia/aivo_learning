@@ -1,8 +1,8 @@
 {
-  "at": "2026-09-18T20:45:20Z",
+  "at": "2026-09-19T03:23:45Z",
   "checklistSection": "\u00a79",
-  "command": "python3 infra/runpod/scripts/deploy.py verify --all && python3 infra/runpod/scripts/qualification_steps.py security --config infra/runpod/deployments/aivo-ali-training-a100.json --evidence-dir docs/aivo-model-program/evidence/cc-02 --out docs/aivo-model-program/evidence/cc-02/security-identity-checks.json",
-  "detail": "template identity invariants hold; Pod-side checks: listeningPorts:PASS; shellHistory:PASS; outboundDenyByDefault:HOLD (egress-reached:api.openai.com,api.anthropic.com; no-enforcement-mechanism:cap-net-admin,user-namespaces,platform-egress-policy; egress-posture-not-accepted (acceptance is null: the program owner has not signed the record)); secretReferences:PASS; scopeReplayTamperRefusals:PASS; rotationRevocationDrill:PASS",
+  "command": "python3 infra/runpod/scripts/deploy.py verify --all && python3 infra/runpod/scripts/qualification_steps.py security --config infra/runpod/deployments/aivo-ali-training-a100.json --evidence-dir /workspace/qualification/evidence-post-restart-20260919T025655Z --out /workspace/qualification/evidence-post-restart-20260919T025655Z/security-identity-checks.json",
+  "detail": "template identity invariants hold; Pod-side checks: listeningPorts:PASS; shellHistory:PASS; outboundDenyByDefault:PASS; secretReferences:PASS; scopeReplayTamperRefusals:PASS; rotationRevocationDrill:PASS",
   "egressPostureRunbook": "RUNPOD_POD_QUALIFICATION.md \u00a77; a reached canary with no enforcement mechanism on the Pod HOLDs until the program owner accepts the platform limit: python3 infra/runpod/scripts/qualification_steps.py operator-records --accept-egress-posture --accepted-by \u2026 --role \u2026 --review-by <UTC> --rationale \u2026 (signed with the training receipt keyring; refused unsigned)",
   "hostRole": "pod",
   "identityMatrix": {
@@ -66,7 +66,7 @@
           "auth": null,
           "covered": true,
           "declared": false,
-          "port": 33141,
+          "port": 33609,
           "scope": "loopback"
         }
       ],
@@ -75,8 +75,8 @@
       "uncovered": []
     },
     "outboundDenyByDefault": {
-      "acceptedRisk": false,
-      "detail": "egress-reached:api.openai.com,api.anthropic.com; no-enforcement-mechanism:cap-net-admin,user-namespaces,platform-egress-policy; egress-posture-not-accepted (acceptance is null: the program owner has not signed the record)",
+      "acceptedRisk": true,
+      "detail": "egress-reached:api.openai.com,api.anthropic.com; no-enforcement-mechanism:cap-net-admin,user-namespaces,platform-egress-policy; accepted-risk: signed egress-posture record accepted by Ofem Ekapong Ofem (program owner) at 2026-09-19T01:29:01Z, review by 2026-12-17T00:00:00Z, key version 3; compensating controls in force: no hosted-provider credential, offline training environment",
       "enforcement": {
         "available": [],
         "capNetAdmin": false,
@@ -88,10 +88,16 @@
         "userNamespacesDetail": "unshare:EPERM"
       },
       "posture": {
-        "acceptance": null,
-        "detail": "egress-posture-not-accepted (acceptance is null: the program owner has not signed the record)",
+        "acceptance": {
+          "acceptedAtUtc": "2026-09-19T01:29:01Z",
+          "acceptedBy": "Ofem Ekapong Ofem",
+          "keyVersion": 3,
+          "reviewByUtc": "2026-12-17T00:00:00Z",
+          "role": "program owner"
+        },
+        "detail": "signed egress-posture record accepted by Ofem Ekapong Ofem (program owner) at 2026-09-19T01:29:01Z, review by 2026-12-17T00:00:00Z, key version 3",
         "issues": [],
-        "status": "HOLD"
+        "status": "PASS"
       },
       "probes": [
         {
@@ -108,7 +114,7 @@
         }
       ],
       "proxyConfigured": false,
-      "status": "HOLD"
+      "status": "PASS"
     },
     "rotationRevocationDrill": {
       "detail": "rotation/revocation drill recorded with signed receipts",
@@ -153,6 +159,7 @@
       "foreignSecretNamedNames": [],
       "notHeldByPrincipal": [],
       "presentKnownSecretNames": [
+        "AIVO_GHCR_READ_TOKEN",
         "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
         "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
         "AIVO_TRAINING_RECEIPT_KEY_V3"
@@ -160,6 +167,7 @@
       "principal": "aivo-model-training-rw",
       "referencedAbsent": [],
       "referencedSecretNames": [
+        "AIVO_GHCR_READ_TOKEN",
         "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
         "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
         "AIVO_TRAINING_RECEIPT_KEY_V3"
@@ -174,17 +182,17 @@
     }
   },
   "podChecksRule": "PASS only on hostRole=pod when every check is PASS: no uncovered non-loopback listener, zero secret lines in shell history, every denied egress target unreachable \u2014 or reached with NO enforcement mechanism on the Pod (no CAP_NET_ADMIN, no user namespace, no platform egress policy), no hosted-provider credential, the offline environment in force and a SIGNED operator egress-posture record accepting the platform limit (reached with a mechanism available is FAIL) \u2014 secret names a subset of principal + receipt-signing plus the reviewed benign allowlist with nothing forbidden, refusals proven with a credentialed round trip, rotation drill recorded",
-  "podChecksStatus": "HOLD",
+  "podChecksStatus": "PASS",
   "rotationDrillRunbook": "RUNPOD_IDENTITIES_AND_STORAGE.md \u00a75; record the drill in object-storage-policy.json rotationAndRevocation.tested {drilledAtUtc, checks{...}, receiptDigests[]}",
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:f50caaeda0bc1b0624e74ca6b6d89684c8f333c0456f1751363c00c653f15939",
-    "signature": "5047c996b2e3617d7935ae1c905ec120fb4e3c8544605ea3af4db0006510b8e7",
-    "signedAt": "2026-09-18T20:45:20Z",
+    "payloadSha256": "sha256:9fb6d588b9b51f992056d0877f9964170f9be3649f5d638ae42e816094d3cbde",
+    "signature": "9f2615478adc32fa2d20896185ea846b7804613796b8fa4ee01ca54d49f4503c",
+    "signedAt": "2026-09-19T03:23:45Z",
     "signer": "infra.runpod.qualification.security"
   },
-  "status": "HOLD",
+  "status": "PASS",
   "step": "security",
   "templateChecks": {
     "controlPlaneSecretNeverInPod": true,

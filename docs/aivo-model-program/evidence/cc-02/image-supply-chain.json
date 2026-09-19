@@ -1,8 +1,8 @@
 {
-  "at": "2026-09-18T20:16:52Z",
+  "at": "2026-09-19T02:57:07Z",
   "checklistSection": "\u00a75",
-  "command": "python3 infra/runpod/scripts/resolve_image_digest.py --ref ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c --out docs/aivo-model-program/evidence/cc-02/image-supply-chain.json",
-  "detail": "registry:BLOCKED_REAL_ENV (no registry tool succeeded: crane:not-found, skopeo:not-found, docker:not-found); pod-record:PASS (the Pod runs exactly the digest the reference names); dockerfile-posture:PASS; supply-chain-record:PASS",
+  "command": "python3 infra/runpod/scripts/resolve_image_digest.py --ref ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c --out /workspace/qualification/evidence-post-restart-20260919T025655Z/image-supply-chain.json",
+  "detail": "registry:BLOCKED_REAL_ENV (no registry tool succeeded: crane:exit-1, skopeo:not-found, docker:not-found); pod-record:PASS (the Pod runs exactly the digest the reference names); dockerfile-posture:PASS; supply-chain-record:PASS",
   "dockerfile": "docker/Dockerfile.ali-training",
   "dockerfilePostureIssues": [],
   "dockerfilePostureStatus": "PASS",
@@ -46,7 +46,7 @@
       "docker buildx imagetools inspect ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c --format {{.Manifest.Digest}}"
     ],
     "reasons": [
-      "no registry tool succeeded: crane:not-found, skopeo:not-found, docker:not-found",
+      "no registry tool succeeded: crane:exit-1, skopeo:not-found, docker:not-found",
       "reference carries a digest but it is unconfirmed against the registry"
     ],
     "ref": "ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
@@ -58,9 +58,9 @@
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:7944d2d3c6014b9c48cf692300cf313d36d65c6b68a2222a190da7e21e4bc58c",
-    "signature": "d60aba11f1a4c5f508c1e85b63af2f5933f240cce4fad766725794729a5a26b6",
-    "signedAt": "2026-09-18T20:16:52Z",
+    "payloadSha256": "sha256:0a4dac93041c0174ed05b07fab5b6841a2c3159fdb540b436fbe8a0ff478109c",
+    "signature": "2bfd6e0f7738c50647707024ce5ac117834937a4a9191b58ab8a3b141ccda76b",
+    "signedAt": "2026-09-19T02:57:07Z",
     "signer": "infra.runpod.resolve_image_digest"
   },
   "status": "BLOCKED_REAL_ENV",

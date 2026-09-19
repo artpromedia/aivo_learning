@@ -89,13 +89,17 @@
   },
   "gpuQualificationStatus": {
     "status": "BLOCKED_REAL_ENV",
-    "note": "The CC-02 qualification EXECUTED on real Secure Cloud A100-SXM4-80GB pods in US-KS-2 on 2026-09-18 (repository archive sha256:8d54269b… = commit 1ef5f7bd, driven by infra/runpod/scripts/cc02_bootstrap.sh across a genuine container replacement). Five steps PASS from on-pod measurement: control-plane (live pod record reconciled against the template — required the RunPodSdkClient governance-fields fix this evidence exposed), probe, storage (checkpoint persisted across the restart, round trip through the authoritative store, corrupt-object refusals proven), repo-tests (ml pytest suite, ruff, mypy, truth and manifests gates all green on the pod), and capacity (VERIFIED_FIT against the approved FP8 snapshot at the pinned QLoRA envelope). The mechanical decision stays BLOCKED_REAL_ENV per the CC-02 rule because named gaps remain: image (no registry tool or pull credential on the pod), cost (needs the operator's billing export), dry-run/smoke/recovery (HOLD until a CC-28-released dataset exists), and security (HOLD until the owner signs the egress-posture acceptance; every other pod-side security check PASSed). A decision of PASS still requires those gaps closed — never asserted.",
+    "note": "CC-02 executed on a real A100-SXM4-80GB Secure Cloud pod (US-KS-2, final run 2026-09-19T02:54-03:23Z, pod mhjmxeajmf3n1e, archive 12ef68c6b2bc… = commit e0dc5387). SIX steps PASS, measured on-pod: control-plane (pod self-management, operator key absent), probe (GPU/driver/CUDA attestation), storage (restart persistence + credentialed round trip + wrong-scope/replay/tamper refusals), repo-tests (pytest 2548 + ruff + mypy + truth/manifests node gates on-pod), capacity (VERIFIED_FIT against the approved FP8 snapshot 9d1823d2…), and security (all pod-side checks including outboundDenyByDefault under the owner-signed egress-posture record, V3-keyring signature verified on-pod). Decision stays BLOCKED_REAL_ENV naming the honest gaps: image (crane present and authenticated but the registry refused the read token: exit-1 — needs a valid classic read:packages PAT in the RunPod secret AIVO_GHCR_READ_TOKEN), cost (billing export consumed: 6 of 13 measurements present, rate 1.59 within the 2.50 ceiling and matching the control plane; the 7 absent are all smoke-campaign-coupled), and dry-run/smoke/recovery (HOLD until the CC-28 dataset release exists). Evidence bundle ccf6840e… digest-verified.",
     "evidence": [
+      "docs/aivo-model-program/evidence/cc-02/capacity-probe.json",
+      "docs/aivo-model-program/evidence/cc-02/cost-lifecycle-evidence.json",
+      "docs/aivo-model-program/evidence/cc-02/environment-probe.redacted.json",
+      "docs/aivo-model-program/evidence/cc-02/image-supply-chain.json",
       "docs/aivo-model-program/evidence/cc-02/qualification-summary.json",
-      "docs/aivo-model-program/evidence/cc-02/runpod-pod-qualification.redacted.json",
-      "docs/aivo-model-program/evidence/cc-02/storage-persistence.json",
       "docs/aivo-model-program/evidence/cc-02/repository-verification.json",
-      "docs/aivo-model-program/evidence/cc-02/capacity-probe.json"
+      "docs/aivo-model-program/evidence/cc-02/runpod-pod-qualification.redacted.json",
+      "docs/aivo-model-program/evidence/cc-02/security-identity-checks.json",
+      "docs/aivo-model-program/evidence/cc-02/storage-persistence.json"
     ]
   },
   "productionPromotionStatus": {

@@ -1,7 +1,7 @@
 {
-  "at": "2026-09-18T20:16:45Z",
+  "at": "2026-09-19T02:56:59Z",
   "checklistSection": "\u00a72",
-  "command": "export AIVO_RUNPOD_API_KEY=\u2026 AIVO_POD_ID=\u2026 AIVO_PRIVATE_EVIDENCE_DIR=<outside-git> && python3 infra/runpod/scripts/qualification_steps.py control-plane --config infra/runpod/deployments/aivo-ali-training-a100.json --out docs/aivo-model-program/evidence/cc-02/runpod-pod-qualification.redacted.json",
+  "command": "export AIVO_RUNPOD_API_KEY=\u2026 AIVO_POD_ID=\u2026 AIVO_PRIVATE_EVIDENCE_DIR=<outside-git> && python3 infra/runpod/scripts/qualification_steps.py control-plane --config infra/runpod/deployments/aivo-ali-training-a100.json --out /workspace/qualification/evidence-post-restart-20260919T025655Z/runpod-pod-qualification.redacted.json",
   "detail": "live record measured, redacted and reconciled with the template",
   "hostRole": "pod",
   "kind": "runpod-qualification-step",
@@ -45,8 +45,8 @@
     },
     "privateEvidenceRef": "private-evidence://runpod/aivo-ali-training-a100/pod-raw.json",
     "purpose": "training",
-    "rawRecordSha256": "sha256:256f0a5ac87b10106129acf1285b704db5ef0eff235fde00ec20287b6908d268",
-    "redactedAt": "2026-09-18T20:16:45Z",
+    "rawRecordSha256": "sha256:9f571f54a15dd2feaa63bf7083acd4bf66678af35ef4e46f0e2890a3353d77d8",
+    "redactedAt": "2026-09-19T02:56:59Z",
     "redactionVersion": 1,
     "region": "us",
     "spend": {
@@ -64,7 +64,7 @@
       "createdAt": null,
       "desiredStatus": "RUNNING",
       "lastStatus": null,
-      "lastStatusChange": "Rented by User: Fri Sep 18 2026 20:16:15 GMT+0000 (Coordinated Universal Time)",
+      "lastStatusChange": "Rented by User: Sat Sep 19 2026 02:54:33 GMT+0000 (Coordinated Universal Time)",
       "uptimeSeconds": null
     },
     "storage": {
@@ -109,9 +109,9 @@
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:5676441b35f99701a7b2071ee94fc2330f084e12f7cd65c3985e67da5af34353",
-    "signature": "f9c81c8b2d8ee6506df7fc59d3921c8c8ad64d3b31f998c6d0197da8e89e9594",
-    "signedAt": "2026-09-18T20:16:45Z",
+    "payloadSha256": "sha256:5de0049a1d3ff43dc19082e5b343e497fc6e816751f3d13eb601472720009349",
+    "signature": "6f6ed0afbb62d9c5210c73a92fe8a26949869f8d7452395a6051767c65b173e4",
+    "signedAt": "2026-09-19T02:56:59Z",
     "signer": "infra.runpod.qualification.control_plane"
   },
   "status": "PASS",
@@ -132,6 +132,7 @@
     "principal": "aivo-model-training-rw",
     "region": "us",
     "secretNames": [
+      "AIVO_GHCR_READ_TOKEN",
       "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
       "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
       "AIVO_TRAINING_RECEIPT_KEY_V3"

@@ -1,5 +1,5 @@
 {
-  "at": "2026-09-18T20:45:18Z",
+  "at": "2026-09-19T03:23:43Z",
   "campaignReceipt": null,
   "checklistSection": "\u00a78",
   "command": "python3 ml/scripts/train_qlora.py --config ml/configs/sft/aivo-ali-pedagogy-tutor-v0.1.json --snapshot <approved-snapshot> --snapshot-doc <snapshot.json> --dataset-receipt <released-receipt.json> --execute --release-authority  # bounded: maxSteps small, fixture dataset; then cancel (SIGINT) after the first checkpoint, restart, resume",
@@ -24,9 +24,9 @@
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:40db399a906aa153aadb08e5b66385ddf99ff1766032ee379e137b66b6467355",
-    "signature": "8ffe849616560ce290a5819a4b27439fe26e2fc9b117d9c9575c1a60553b8300",
-    "signedAt": "2026-09-18T20:45:18Z",
+    "payloadSha256": "sha256:68a0dee602a2dfe0a7535448c3a87804fa6799816ee3443ca4d07315be88a11d",
+    "signature": "c25d93a4abf60b4641b138a5f009cc276362b2efa148103c651434f37cc26fa2",
+    "signedAt": "2026-09-19T03:23:43Z",
     "signer": "infra.runpod.qualification.smoke"
   },
   "status": "HOLD",

@@ -1,5 +1,5 @@
 {
-  "at": "2026-09-18T20:45:16Z",
+  "at": "2026-09-19T03:23:40Z",
   "checklistSection": "\u00a77",
   "command": "python3 ml/scripts/train_qlora.py --config ml/configs/sft/aivo-ali-pedagogy-tutor-v0.1.json",
   "detail": "signed dry run refused for missing inputs (no approved snapshot / released dataset receipt): dataset-not-released:None: training requires a dataset that passed every release gate; dataset-receipt-unsigned; invalid:baseWeightsDigest; invalid:datasetManifestDigest; target-modules-unverified: no loaded model to inspect \u2014 a real run must verify against named_modules()",
@@ -19,11 +19,11 @@
         "name": "NVIDIA A100-SXM4-80GB",
         "vramBytes": 85093777408
       },
-      "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.35",
+      "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
       "python": "3.11.13",
       "torch": "2.8.0+cu128"
     },
-    "finishedAt": "2026-09-18T20:45:15Z",
+    "finishedAt": "2026-09-19T03:23:40Z",
     "issues": [
       "dataset-not-released:None: training requires a dataset that passed every release gate",
       "dataset-receipt-unsigned",
@@ -48,21 +48,21 @@
     "signature": {
       "alg": "hmac-sha256",
       "keyVersion": 3,
-      "payloadSha256": "sha256:c0e641c4b7a73300ac0271deddddbfce2c5bb8b6d6ea78a430c35464971e1711",
-      "signature": "3da08425991bd8ef5ae5939cd01d4754d74cc4937365867c1b35b426c8c67f93",
-      "signedAt": "2026-09-18T20:45:15Z",
+      "payloadSha256": "sha256:71210824971e6c1739e75bb340a508e8daa21c0f8edf071671e296d263e697b3",
+      "signature": "06da6290837cccf3ef2fd720d22518af9a04f31038123687c0562378f86ab1af",
+      "signedAt": "2026-09-19T03:23:40Z",
       "signer": "aivo_ml.training.qlora"
     },
-    "startedAt": "2026-09-18T20:45:13Z",
+    "startedAt": "2026-09-19T03:23:38Z",
     "status": "dry_run"
   },
   "receiptSigned": true,
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:6a3d5e95184556d72c50a2d3fe5189cdf84259678149eecb97d632bd98978cec",
-    "signature": "9283e9a9ae7cef87c876f41f854cb841b51e3246961d5c57d7c008e3231d6056",
-    "signedAt": "2026-09-18T20:45:16Z",
+    "payloadSha256": "sha256:31b7f1508ba9f8d40ad4429df67a3635559185163dbe9fd596ca1ef00d0f44ad",
+    "signature": "b7fba3b7f281319c18bd6bf781215482171963d2faeac23d15ff21114784a898",
+    "signedAt": "2026-09-19T03:23:40Z",
     "signer": "infra.runpod.qualification.dry_run"
   },
   "status": "HOLD",
