@@ -1,5 +1,5 @@
 {
-  "at": "2026-09-19T03:23:37Z",
+  "at": "2026-09-19T12:48:48Z",
   "checklistSection": "\u00a77",
   "command": "python3 ml/scripts/capacity_probe.py --snapshot-config /workspace/model-cache/models/huggingface/Qwen/Qwen3.5-35B-A3B-FP8/9d1823d2dee688a6b25e77009dc727688c44936e --quantization nf4 --mode sft --context-length 16384 --batch-size 1 --grad-accum 8 --adapter-params 40000000",
   "detail": "VERIFIED_FIT: real allocation held on the device",
@@ -57,9 +57,9 @@
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:949706da683d73b3528efed051e9bb39ed5f4663a4c76db89feb6459695c5f63",
-    "signature": "790f5cbe7a823f0a144d06128effacc624425d2bc6781123345cf0af4d9ca422",
-    "signedAt": "2026-09-19T03:23:37Z",
+    "payloadSha256": "sha256:0ad4528b90cc89c96a19a6dc8479dc35663bd2064f3510775dac4ac634ad5137",
+    "signature": "19560196e9e2f9c7510a9231adec11b33be8173f375abf6199426ae9081bc6f3",
+    "signedAt": "2026-09-19T12:48:48Z",
     "signer": "infra.runpod.qualification.capacity"
   },
   "snapshotConfigIsFixture": false,

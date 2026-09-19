@@ -1,35 +1,35 @@
 {
   "checklistSection": "\u00a73",
-  "command": "python3 infra/runpod/scripts/qualify_pod.py --out /workspace/qualification/evidence-post-restart-20260919T025655Z/environment-probe.redacted.json --host-role pod",
+  "command": "python3 infra/runpod/scripts/qualify_pod.py --out /workspace/qualification/evidence-post-restart-20260919T122021Z/environment-probe.redacted.json --host-role pod",
   "cpu": {
     "architecture": "x86_64",
-    "cpus": 128,
-    "model": "Intel(R) Xeon(R) Platinum 8462Y+",
+    "cpus": 256,
+    "model": "AMD EPYC 7742 64-Core Processor",
     "status": "measured",
     "threadsPerCore": 2
   },
   "detail": "every mandatory measurement succeeded",
   "disks": [
     {
-      "availBytes": 85363798016,
+      "availBytes": 85363793920,
       "fstype": "overlay",
       "sizeBytes": 85899345920,
       "target": "/",
-      "usedBytes": 535547904
+      "usedBytes": 535552000
     },
     {
-      "availBytes": 217423486713856,
+      "availBytes": 215333058576384,
       "fstype": "fuse",
       "sizeBytes": 959597695598592,
       "target": "/workspace",
-      "usedBytes": 742174208884736
+      "usedBytes": 744264637022208
     },
     {
-      "availBytes": 11023249453056,
+      "availBytes": 27593788067840,
       "fstype": "xfs",
-      "sizeBytes": 15358813536256,
+      "sizeBytes": 30723891265536,
       "target": "/models",
-      "usedBytes": 4335564083200
+      "usedBytes": 3130103197696
     }
   ],
   "forbiddenEnvPresent": [],
@@ -41,11 +41,11 @@
         "index": 0,
         "memoryTotalMiB": 81920.0,
         "name": "NVIDIA A100-SXM4-80GB",
-        "powerLimitW": 500.0,
+        "powerLimitW": 400.0,
         "pstate": "P0",
-        "temperatureC": 26.0,
+        "temperatureC": 31.0,
         "uuid": "\u00abredacted\u00bb",
-        "uuidSha256Prefix": "562a0a2b8e51"
+        "uuidSha256Prefix": "f1aebbacc2c9"
       }
     ],
     "driverVersion": "580.159.04",
@@ -55,7 +55,7 @@
   "hostRole": "pod",
   "kernel": {
     "machine": "x86_64",
-    "release": "6.8.0-124-generic",
+    "release": "6.8.0-52-generic",
     "status": "measured",
     "sysname": "Linux"
   },
@@ -84,9 +84,9 @@
     }
   },
   "memory": {
-    "availableBytes": 2033304727552,
+    "availableBytes": 1668932460544,
     "status": "measured",
-    "totalBytes": 2163982512128
+    "totalBytes": 2164247945216
   },
   "mounts": [
     {
@@ -100,7 +100,7 @@
       "fstype": "xfs",
       "optionsRedacted": "rw,relatime,attr2,inode64,logbufs=8,logbsize=32k,usrquota,prjquota",
       "sourceKind": "local-pod-volume",
-      "sourceSha256Prefix": "ebedf45f4465",
+      "sourceSha256Prefix": "895b76789144",
       "target": "/models"
     }
   ],
@@ -140,9 +140,9 @@
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:6b3e19ee382e24fc80101fbfb29df42245abc51e7272bbed7c27dbc6e643e01a",
-    "signature": "de54bf952ea27daac942702dc918573b83a6e039e389de3f91bbbecffedd4c17",
-    "signedAt": "2026-09-19T02:57:03Z",
+    "payloadSha256": "sha256:14ece05a1c3f613a64c8c0a29d4086aec6c90ab901041b3725f83d014a8557f7",
+    "signature": "a411193a3780d0afef05e426b9c9cd6fc41eb2e93fd7e63e45c7324083358ca2",
+    "signedAt": "2026-09-19T12:20:28Z",
     "signer": "infra.runpod.qualify_pod"
   },
   "signingKeyNamesPresent": [
@@ -169,5 +169,5 @@
     "status": "measured",
     "version": "2.8.0+cu128"
   },
-  "utc": "2026-09-19T02:57:03Z"
+  "utc": "2026-09-19T12:20:28Z"
 }

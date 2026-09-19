@@ -1,7 +1,7 @@
 {
-  "at": "2026-09-19T02:56:59Z",
+  "at": "2026-09-19T12:20:24Z",
   "checklistSection": "\u00a72",
-  "command": "export AIVO_RUNPOD_API_KEY=\u2026 AIVO_POD_ID=\u2026 AIVO_PRIVATE_EVIDENCE_DIR=<outside-git> && python3 infra/runpod/scripts/qualification_steps.py control-plane --config infra/runpod/deployments/aivo-ali-training-a100.json --out /workspace/qualification/evidence-post-restart-20260919T025655Z/runpod-pod-qualification.redacted.json",
+  "command": "export AIVO_RUNPOD_API_KEY=\u2026 AIVO_POD_ID=\u2026 AIVO_PRIVATE_EVIDENCE_DIR=<outside-git> && python3 infra/runpod/scripts/qualification_steps.py control-plane --config infra/runpod/deployments/aivo-ali-training-a100.json --out /workspace/qualification/evidence-post-restart-20260919T122021Z/runpod-pod-qualification.redacted.json",
   "detail": "live record measured, redacted and reconciled with the template",
   "hostRole": "pod",
   "kind": "runpod-qualification-step",
@@ -14,7 +14,7 @@
       "memoryInGb": 251,
       "runtimeGpuCount": null,
       "typeId": null,
-      "vcpuCount": 16,
+      "vcpuCount": 32,
       "vramGb": null
     },
     "identity": {
@@ -45,8 +45,8 @@
     },
     "privateEvidenceRef": "private-evidence://runpod/aivo-ali-training-a100/pod-raw.json",
     "purpose": "training",
-    "rawRecordSha256": "sha256:9f571f54a15dd2feaa63bf7083acd4bf66678af35ef4e46f0e2890a3353d77d8",
-    "redactedAt": "2026-09-19T02:56:59Z",
+    "rawRecordSha256": "sha256:a7a2cbcccbda8b598fa675970f185580ff02fe3f151b7d4222a9aefd23d02996",
+    "redactedAt": "2026-09-19T12:20:24Z",
     "redactionVersion": 1,
     "region": "us",
     "spend": {
@@ -64,7 +64,7 @@
       "createdAt": null,
       "desiredStatus": "RUNNING",
       "lastStatus": null,
-      "lastStatusChange": "Rented by User: Sat Sep 19 2026 02:54:33 GMT+0000 (Coordinated Universal Time)",
+      "lastStatusChange": "Rented by User: Sat Sep 19 2026 12:16:47 GMT+0000 (Coordinated Universal Time)",
       "uptimeSeconds": null
     },
     "storage": {
@@ -109,9 +109,9 @@
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:5de0049a1d3ff43dc19082e5b343e497fc6e816751f3d13eb601472720009349",
-    "signature": "6f6ed0afbb62d9c5210c73a92fe8a26949869f8d7452395a6051767c65b173e4",
-    "signedAt": "2026-09-19T02:56:59Z",
+    "payloadSha256": "sha256:fc0d785fcdd9ddc591d21e0a873d4b7c78a4b54db5e3950f1b3d2f4e21007cbc",
+    "signature": "4ac827774cf16a03cf49ec7b7bba15f176556294cc1b0bffb87f027edd6361a9",
+    "signedAt": "2026-09-19T12:20:24Z",
     "signer": "infra.runpod.qualification.control_plane"
   },
   "status": "PASS",

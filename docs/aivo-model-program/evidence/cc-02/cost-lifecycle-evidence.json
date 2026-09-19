@@ -1,5 +1,5 @@
 {
-  "at": "2026-09-19T03:23:45Z",
+  "at": "2026-09-19T12:48:57Z",
   "billingExportSchema": {
     "forbidden": "any Pod id / IP / port / endpoint / credential (the export is refused)",
     "kind": "runpod-billing-export",
@@ -37,7 +37,7 @@
     "totalWithinMaxSpend": null
   },
   "checklistSection": "\u00a710",
-  "command": "python3 infra/runpod/scripts/qualification_steps.py cost --config infra/runpod/deployments/aivo-ali-training-a100.json --evidence-dir /workspace/qualification/evidence-post-restart-20260919T025655Z --out /workspace/qualification/evidence-post-restart-20260919T025655Z/cost-lifecycle-evidence.json --billing-export <runpod-billing-export.json>",
+  "command": "python3 infra/runpod/scripts/qualification_steps.py cost --config infra/runpod/deployments/aivo-ali-training-a100.json --evidence-dir /workspace/qualification/evidence-post-restart-20260919T122021Z --out /workspace/qualification/evidence-post-restart-20260919T122021Z/cost-lifecycle-evidence.json --billing-export <runpod-billing-export.json>",
   "detail": "7 of 13 cost/lifecycle measurements absent: startupModelLoadSeconds,idleVsTrainingUtilization,tokensExamplesStepsPerSecond,totalSmokeCampaignCostUsd,budgetAlertObserved,hardStopObserved,idleShutdownObserved (billing export supplied; smoke metrics absent); the template ceiling is not a measurement",
   "hostRole": "pod",
   "issues": [],
@@ -71,9 +71,9 @@
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:907b95862bd81793e07f60ddee94ecdf579c2d71de1bd037d3b9152daea84d3a",
-    "signature": "f89c09737ec1864fe652f6dd9530ca414dc499245e82802428c7e8a900213596",
-    "signedAt": "2026-09-19T03:23:45Z",
+    "payloadSha256": "sha256:5ed3dbdcdba3a6aeea82f04d7b3b8990a4bd199d7a682043a8d698d306ab29f7",
+    "signature": "b1cb18b331a0f653fcd411b7422c8adec7e608146f721d0ad5583a9e0c65908c",
+    "signedAt": "2026-09-19T12:48:57Z",
     "signer": "infra.runpod.qualification.cost"
   },
   "sources": {

@@ -1,5 +1,5 @@
 {
-  "at": "2026-09-19T03:23:44Z",
+  "at": "2026-09-19T12:48:56Z",
   "cancelResumeProven": false,
   "checklistSection": "\u00a74/\u00a78",
   "command": "python3 infra/runpod/scripts/storage_persistence_test.py --phase write --checkpoint-dir /workspace/checkpoints --out <evidence>/storage-persistence.json && <restart the Pod/container with the approved method> && python3 infra/runpod/scripts/storage_persistence_test.py --phase post-restart --checkpoint-dir /workspace/checkpoints --out <evidence>/storage-persistence.json && bash infra/runpod/scripts/run_pod_qualification.sh --phase post-restart --steps recovery",
@@ -16,9 +16,9 @@
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:2f2be4fe8b11eff9fb8fc1e3cce31d36c7bdbd12e7d3ec3c59c2c7a162dc74eb",
-    "signature": "f574343214ea6a0c1a5d7c7693313eecaff7f36baa5085e71c83244bef013327",
-    "signedAt": "2026-09-19T03:23:44Z",
+    "payloadSha256": "sha256:c411ec92c56ce90f5718c34aad4aa0c847ef56c40b7a1999d1775419d32d89ef",
+    "signature": "767e7709aadcf7e33c21bd21bd440a449d40316227e95d6d49d9254a7e403c29",
+    "signedAt": "2026-09-19T12:48:56Z",
     "signer": "infra.runpod.qualification.recovery"
   },
   "smokeStatus": "HOLD",

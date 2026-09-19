@@ -1,8 +1,8 @@
 {
-  "at": "2026-09-19T02:57:06Z",
+  "at": "2026-09-19T12:20:31Z",
   "checklistSection": "\u00a74",
   "checkpointDir": "/workspace/checkpoints",
-  "command": "python3 infra/runpod/scripts/storage_persistence_test.py --phase post-restart --checkpoint-dir /workspace/checkpoints --out /workspace/qualification/evidence-post-restart-20260919T025655Z/storage-persistence.json",
+  "command": "python3 infra/runpod/scripts/storage_persistence_test.py --phase post-restart --checkpoint-dir /workspace/checkpoints --out /workspace/qualification/evidence-post-restart-20260919T122021Z/storage-persistence.json",
   "detail": "post-restart:PASS (digest verified after restart); self-test:PASS (verifier refusals proven locally); round-trip:PASS (round trip verified via s3:zwm555gmyp:aivo-model-training-rw)",
   "hostRole": "pod",
   "kind": "runpod-qualification-step",
@@ -21,10 +21,10 @@
       "outcome": "PASS",
       "restartObserved": true,
       "sha256": "26c64df882b3b84a80cee46b1776ce456b47c183c513890b1b7c7510596a307a",
-      "verifiedAt": "2026-09-19T02:57:04Z"
+      "verifiedAt": "2026-09-19T12:20:30Z"
     },
     "round-trip": {
-      "finishedAt": "2026-09-19T02:57:06Z",
+      "finishedAt": "2026-09-19T12:20:31Z",
       "get": {
         "byteSize": 4194304,
         "key": "checkpoints/qualification/persistence-probe/step-0/26c64df882b3b84a80cee46b1776ce456b47c183c513890b1b7c7510596a307a/aivo-persistence-probe.bin",
@@ -40,11 +40,11 @@
         "outcome": "already-present-identical",
         "sha256": "26c64df882b3b84a80cee46b1776ce456b47c183c513890b1b7c7510596a307a"
       },
-      "startedAt": "2026-09-19T02:57:04Z",
+      "startedAt": "2026-09-19T12:20:30Z",
       "storeIdentity": "s3:zwm555gmyp:aivo-model-training-rw"
     },
     "self-test": {
-      "at": "2026-09-19T02:57:04Z",
+      "at": "2026-09-19T12:20:30Z",
       "checks": {
         "corruptedRefused": true,
         "identicalRePutIsNoOp": true,
@@ -65,9 +65,9 @@
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:77176c119607a80b3b1949542eeae8b7401c71300b25ddfde1bbb58c2db64ca7",
-    "signature": "fd5fe62d5417a510b1ea980cf16d50affa8e454e40b402f0ed51852123ce599c",
-    "signedAt": "2026-09-19T02:57:06Z",
+    "payloadSha256": "sha256:13d06c0e36f3cfebfc5bb375345ff600f9496fbecc0f90d566e3956e9f0d40d2",
+    "signature": "2f0d924890115255cbb14ddb396b06f0ccf1a6818835200a42d450dcced9a7a5",
+    "signedAt": "2026-09-19T12:20:31Z",
     "signer": "infra.runpod.storage_persistence_test"
   },
   "status": "PASS",

@@ -1,8 +1,8 @@
 {
-  "at": "2026-09-19T02:57:07Z",
+  "at": "2026-09-19T12:20:32Z",
   "checklistSection": "\u00a75",
-  "command": "python3 infra/runpod/scripts/resolve_image_digest.py --ref ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c --out /workspace/qualification/evidence-post-restart-20260919T025655Z/image-supply-chain.json",
-  "detail": "registry:BLOCKED_REAL_ENV (no registry tool succeeded: crane:exit-1, skopeo:not-found, docker:not-found); pod-record:PASS (the Pod runs exactly the digest the reference names); dockerfile-posture:PASS; supply-chain-record:PASS",
+  "command": "python3 infra/runpod/scripts/resolve_image_digest.py --ref ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c --out /workspace/qualification/evidence-post-restart-20260919T122021Z/image-supply-chain.json",
+  "detail": "registry:PASS; pod-record:PASS (the Pod runs exactly the digest the reference names); dockerfile-posture:PASS; supply-chain-record:PASS",
   "dockerfile": "docker/Dockerfile.ali-training",
   "dockerfilePostureIssues": [],
   "dockerfilePostureStatus": "PASS",
@@ -37,33 +37,30 @@
   },
   "referencePinned": true,
   "resolution": {
-    "digest": null,
+    "digest": "sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
     "kind": "image-digest-resolution",
-    "method": null,
+    "method": "crane",
     "operatorCommands": [
       "crane digest ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
       "skopeo inspect --format {{.Digest}} docker://ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
       "docker buildx imagetools inspect ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c --format {{.Manifest.Digest}}"
     ],
-    "reasons": [
-      "no registry tool succeeded: crane:exit-1, skopeo:not-found, docker:not-found",
-      "reference carries a digest but it is unconfirmed against the registry"
-    ],
+    "reasons": [],
     "ref": "ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
     "referenceDigest": "sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
     "referencePinned": true,
     "rule": "PASS only when the reference is digest-pinned and the registry confirms that digest; a bare repository or tag resolves to HOLD; latest is FAIL",
-    "status": "BLOCKED_REAL_ENV"
+    "status": "PASS"
   },
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:0a4dac93041c0174ed05b07fab5b6841a2c3159fdb540b436fbe8a0ff478109c",
-    "signature": "2bfd6e0f7738c50647707024ce5ac117834937a4a9191b58ab8a3b141ccda76b",
-    "signedAt": "2026-09-19T02:57:07Z",
+    "payloadSha256": "sha256:3fa836529d6259c0f9892dc06eee60648503ab578e8c38db93372298b72276da",
+    "signature": "40ebec8c2f3e28d26966ed9f6772ad333132ef11a336a0410d6e136454277c00",
+    "signedAt": "2026-09-19T12:20:32Z",
     "signer": "infra.runpod.resolve_image_digest"
   },
-  "status": "BLOCKED_REAL_ENV",
+  "status": "PASS",
   "step": "image",
   "supplyChainRecord": {
     "fields": {

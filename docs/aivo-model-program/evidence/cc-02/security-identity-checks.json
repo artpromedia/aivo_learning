@@ -1,7 +1,7 @@
 {
-  "at": "2026-09-19T03:23:45Z",
+  "at": "2026-09-19T12:48:57Z",
   "checklistSection": "\u00a79",
-  "command": "python3 infra/runpod/scripts/deploy.py verify --all && python3 infra/runpod/scripts/qualification_steps.py security --config infra/runpod/deployments/aivo-ali-training-a100.json --evidence-dir /workspace/qualification/evidence-post-restart-20260919T025655Z --out /workspace/qualification/evidence-post-restart-20260919T025655Z/security-identity-checks.json",
+  "command": "python3 infra/runpod/scripts/deploy.py verify --all && python3 infra/runpod/scripts/qualification_steps.py security --config infra/runpod/deployments/aivo-ali-training-a100.json --evidence-dir /workspace/qualification/evidence-post-restart-20260919T122021Z --out /workspace/qualification/evidence-post-restart-20260919T122021Z/security-identity-checks.json",
   "detail": "template identity invariants hold; Pod-side checks: listeningPorts:PASS; shellHistory:PASS; outboundDenyByDefault:PASS; secretReferences:PASS; scopeReplayTamperRefusals:PASS; rotationRevocationDrill:PASS",
   "egressPostureRunbook": "RUNPOD_POD_QUALIFICATION.md \u00a77; a reached canary with no enforcement mechanism on the Pod HOLDs until the program owner accepts the platform limit: python3 infra/runpod/scripts/qualification_steps.py operator-records --accept-egress-posture --accepted-by \u2026 --role \u2026 --review-by <UTC> --rationale \u2026 (signed with the training receipt keyring; refused unsigned)",
   "hostRole": "pod",
@@ -66,7 +66,7 @@
           "auth": null,
           "covered": true,
           "declared": false,
-          "port": 33609,
+          "port": 43167,
           "scope": "loopback"
         }
       ],
@@ -187,9 +187,9 @@
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:9fb6d588b9b51f992056d0877f9964170f9be3649f5d638ae42e816094d3cbde",
-    "signature": "9f2615478adc32fa2d20896185ea846b7804613796b8fa4ee01ca54d49f4503c",
-    "signedAt": "2026-09-19T03:23:45Z",
+    "payloadSha256": "sha256:20f2c6e10af380adc2992f2434b7a2727df6c515af256ca01ce27b67850fd6bd",
+    "signature": "b0c9f66d3ca2bb0bb98b27fd7748bd9b1ef6ce6f1fb1bb4ff7f57b6e37b3e664",
+    "signedAt": "2026-09-19T12:48:57Z",
     "signer": "infra.runpod.qualification.security"
   },
   "status": "PASS",

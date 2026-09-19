@@ -1,7 +1,7 @@
 {
-  "at": "2026-09-19T03:23:34Z",
+  "at": "2026-09-19T12:48:45Z",
   "checklistSection": "\u00a76",
-  "command": "python3 infra/runpod/scripts/qualification_steps.py repo-tests --out /workspace/qualification/evidence-post-restart-20260919T025655Z/repository-verification.json",
+  "command": "python3 infra/runpod/scripts/qualification_steps.py repo-tests --out /workspace/qualification/evidence-post-restart-20260919T122021Z/repository-verification.json",
   "detail": "truth-gate:PASS; manifests-gate:PASS; pytest:PASS {'passed': 2548, 'skipped': 2}; ruff:PASS; mypy:PASS",
   "hostRole": "pod",
   "kind": "runpod-qualification-step",
@@ -44,7 +44,7 @@
         "",
         "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
         "hermetic env: stripped 33 ambient variable(s) for the session: AIVO_BILLING_EXPORT_PATH, AIVO_BUILD_SHA, AIVO_CAPACITY_SNAPSHOT_DIR, AIVO_CHECKPOINT_DIR, AIVO_EGRESS_POSTURE_PATH, AIVO_GHCR_READ_TOKEN, AIVO_MODEL_SNAPSHOT_DIGEST, AIVO_MODEL_SNAPSHOT_OBJECT_KEY, AIVO_OBJECT_STORE_BUCKET, AIVO_OBJECT_STORE_ENDPOINT_HOST, AIVO_POD_ID, AIVO_POOL, AIVO_PRINCIPAL, AIVO_PRIVATE_EVIDENCE_DIR, AIVO_QUALIFICATION_BASE_SHA, AIVO_REPLICA_NAME, AIVO_REPO_ARCHIVE_SHA256, AIVO_RUNTIME_IMAGE_DIGEST, AIVO_TRAINING_IMAGE_REF, AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY, AIVO_TRAINING_OBJECT_STORE_SECRET_KEY, AIVO_TRAINING_RECEIPT_KEY_V3, AIVO_TRUST_REMOTE_CODE, AIVO_WORKLOAD, RUNPOD_API_KEY, RUNPOD_CPU_COUNT, RUNPOD_DC_ID, RUNPOD_GPU_COUNT, RUNPOD_GPU_NAME, RUNPOD_MEM_GB, RUNPOD_POD_HOSTNAME, RUNPOD_POD_ID, RUNPOD_VOLUME_ID",
-        "2548 passed, 2 skipped, 11 warnings in 1355.36s (0:22:35)"
+        "2548 passed, 2 skipped, 11 warnings in 1677.70s (0:27:57)"
       ]
     },
     "ruff": {
@@ -68,9 +68,9 @@
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:15aab9c4fba3062b8ae7bd7fd0a260fcf8ec7825f9203d5116136245e99928b0",
-    "signature": "c42da9b35c49b6c376ee30c465844dcc5b43d45546b265d6df7d573b41914135",
-    "signedAt": "2026-09-19T03:23:34Z",
+    "payloadSha256": "sha256:c7e35da41c3df68bb7e20fd1e8f6b6b55279fa218fc43b78eb0e02a7d6e7d985",
+    "signature": "e4c89d409d607da5826eb495d37345f35b840b6c1a31b5943e1889c8d7eccec4",
+    "signedAt": "2026-09-19T12:48:45Z",
     "signer": "infra.runpod.qualification.repo_tests"
   },
   "status": "PASS",

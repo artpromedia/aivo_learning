@@ -2,14 +2,13 @@
   "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
   "decision": "BLOCKED_REAL_ENV",
   "decisionReasons": [
-    "image:BLOCKED_REAL_ENV",
     "dry-run:HOLD",
     "smoke:HOLD",
     "recovery:HOLD",
     "cost:BLOCKED_REAL_ENV"
   ],
   "decisionRule": "PASS only when every mandatory step is PASS on a real Pod (hostRole=pod); any FAIL halts; estimates, local rehearsals, unsigned records and skipped steps never PASS.",
-  "finishedAt": "2026-09-19T03:23:46Z",
+  "finishedAt": "2026-09-19T12:48:58Z",
   "gates": [
     {
       "gate": "Pod identity and actual configuration measured",
@@ -47,7 +46,7 @@
     {
       "gate": "Immutable image digest",
       "required": "PASS",
-      "status": "BLOCKED_REAL_ENV",
+      "status": "PASS",
       "steps": [
         "image"
       ]
@@ -134,12 +133,12 @@
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 3,
-    "payloadSha256": "sha256:95cd469f981c600ea47e060f99d8b2cc79967baf66035d33a150250d1f8a4571",
-    "signature": "e1fa8f7f12ea9318e329aa6c6f9f3700208bd18ec9936970d06784daf1f45e77",
-    "signedAt": "2026-09-19T03:23:46Z",
+    "payloadSha256": "sha256:673249e51b32da0b4ee67cd0325e14eeae2a541ce5ba6b3b1e017887dd08e59d",
+    "signature": "537dadc991886eb182f6fb02545f8982e7841c5e0f1ea053a893bb249b3b48ac",
+    "signedAt": "2026-09-19T12:48:58Z",
     "signer": "infra.runpod.qualification.summary"
   },
-  "startedAt": "2026-09-19T02:57:00Z",
+  "startedAt": "2026-09-19T12:20:25Z",
   "steps": {
     "capacity": {
       "command": "python3 ml/scripts/capacity_probe.py --snapshot-config /workspace/model-cache/models/huggingface/Qwen/Qwen3.5-35B-A3B-FP8/9d1823d2dee688a6b25e77009dc727688c44936e --quantization nf4 --mode sft --context-length 16384 --batch-size 1 --grad-accum 8 --adapter-params 40000000",
@@ -148,13 +147,13 @@
       "status": "PASS"
     },
     "control-plane": {
-      "command": "export AIVO_RUNPOD_API_KEY=\u2026 AIVO_POD_ID=\u2026 AIVO_PRIVATE_EVIDENCE_DIR=<outside-git> && python3 infra/runpod/scripts/qualification_steps.py control-plane --config infra/runpod/deployments/aivo-ali-training-a100.json --out /workspace/qualification/evidence-post-restart-20260919T025655Z/runpod-pod-qualification.redacted.json",
+      "command": "export AIVO_RUNPOD_API_KEY=\u2026 AIVO_POD_ID=\u2026 AIVO_PRIVATE_EVIDENCE_DIR=<outside-git> && python3 infra/runpod/scripts/qualification_steps.py control-plane --config infra/runpod/deployments/aivo-ali-training-a100.json --out /workspace/qualification/evidence-post-restart-20260919T122021Z/runpod-pod-qualification.redacted.json",
       "detail": "live record measured, redacted and reconciled with the template",
       "file": "runpod-pod-qualification.redacted.json",
       "status": "PASS"
     },
     "cost": {
-      "command": "python3 infra/runpod/scripts/qualification_steps.py cost --config infra/runpod/deployments/aivo-ali-training-a100.json --evidence-dir /workspace/qualification/evidence-post-restart-20260919T025655Z --out /workspace/qualification/evidence-post-restart-20260919T025655Z/cost-lifecycle-evidence.json --billing-export <runpod-billing-export.json>",
+      "command": "python3 infra/runpod/scripts/qualification_steps.py cost --config infra/runpod/deployments/aivo-ali-training-a100.json --evidence-dir /workspace/qualification/evidence-post-restart-20260919T122021Z --out /workspace/qualification/evidence-post-restart-20260919T122021Z/cost-lifecycle-evidence.json --billing-export <runpod-billing-export.json>",
       "detail": "7 of 13 cost/lifecycle measurements absent: startupModelLoadSeconds,idleVsTrainingUtilization,tokensExamplesStepsPerSecond,totalSmokeCampaignCostUsd,budgetAlertObserved,hardStopObserved,idleShutdownObserved (billing export supplied; smoke metrics absent); the template ceiling is not a measurement",
       "file": "cost-lifecycle-evidence.json",
       "status": "BLOCKED_REAL_ENV"
@@ -166,13 +165,13 @@
       "status": "HOLD"
     },
     "image": {
-      "command": "python3 infra/runpod/scripts/resolve_image_digest.py --ref ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c --out /workspace/qualification/evidence-post-restart-20260919T025655Z/image-supply-chain.json",
-      "detail": "registry:BLOCKED_REAL_ENV (no registry tool succeeded: crane:exit-1, skopeo:not-found, docker:not-found); pod-record:PASS (the Pod runs exactly the digest the reference names); dockerfile-posture:PASS; supply-chain-record:PASS",
+      "command": "python3 infra/runpod/scripts/resolve_image_digest.py --ref ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c --out /workspace/qualification/evidence-post-restart-20260919T122021Z/image-supply-chain.json",
+      "detail": "registry:PASS; pod-record:PASS (the Pod runs exactly the digest the reference names); dockerfile-posture:PASS; supply-chain-record:PASS",
       "file": "image-supply-chain.json",
-      "status": "BLOCKED_REAL_ENV"
+      "status": "PASS"
     },
     "probe": {
-      "command": "python3 infra/runpod/scripts/qualify_pod.py --out /workspace/qualification/evidence-post-restart-20260919T025655Z/environment-probe.redacted.json --host-role pod",
+      "command": "python3 infra/runpod/scripts/qualify_pod.py --out /workspace/qualification/evidence-post-restart-20260919T122021Z/environment-probe.redacted.json --host-role pod",
       "detail": "every mandatory measurement succeeded",
       "file": "environment-probe.redacted.json",
       "status": "PASS"
@@ -184,13 +183,13 @@
       "status": "HOLD"
     },
     "repo-tests": {
-      "command": "python3 infra/runpod/scripts/qualification_steps.py repo-tests --out /workspace/qualification/evidence-post-restart-20260919T025655Z/repository-verification.json",
+      "command": "python3 infra/runpod/scripts/qualification_steps.py repo-tests --out /workspace/qualification/evidence-post-restart-20260919T122021Z/repository-verification.json",
       "detail": "truth-gate:PASS; manifests-gate:PASS; pytest:PASS {'passed': 2548, 'skipped': 2}; ruff:PASS; mypy:PASS",
       "file": "repository-verification.json",
       "status": "PASS"
     },
     "security": {
-      "command": "python3 infra/runpod/scripts/deploy.py verify --all && python3 infra/runpod/scripts/qualification_steps.py security --config infra/runpod/deployments/aivo-ali-training-a100.json --evidence-dir /workspace/qualification/evidence-post-restart-20260919T025655Z --out /workspace/qualification/evidence-post-restart-20260919T025655Z/security-identity-checks.json",
+      "command": "python3 infra/runpod/scripts/deploy.py verify --all && python3 infra/runpod/scripts/qualification_steps.py security --config infra/runpod/deployments/aivo-ali-training-a100.json --evidence-dir /workspace/qualification/evidence-post-restart-20260919T122021Z --out /workspace/qualification/evidence-post-restart-20260919T122021Z/security-identity-checks.json",
       "detail": "template identity invariants hold; Pod-side checks: listeningPorts:PASS; shellHistory:PASS; outboundDenyByDefault:PASS; secretReferences:PASS; scopeReplayTamperRefusals:PASS; rotationRevocationDrill:PASS",
       "file": "security-identity-checks.json",
       "status": "PASS"
@@ -202,7 +201,7 @@
       "status": "HOLD"
     },
     "storage": {
-      "command": "python3 infra/runpod/scripts/storage_persistence_test.py --phase post-restart --checkpoint-dir /workspace/checkpoints --out /workspace/qualification/evidence-post-restart-20260919T025655Z/storage-persistence.json",
+      "command": "python3 infra/runpod/scripts/storage_persistence_test.py --phase post-restart --checkpoint-dir /workspace/checkpoints --out /workspace/qualification/evidence-post-restart-20260919T122021Z/storage-persistence.json",
       "detail": "post-restart:PASS (digest verified after restart); self-test:PASS (verifier refusals proven locally); round-trip:PASS (round trip verified via s3:zwm555gmyp:aivo-model-training-rw)",
       "file": "storage-persistence.json",
       "status": "PASS"
