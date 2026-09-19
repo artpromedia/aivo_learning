@@ -73,7 +73,7 @@ finish() {
   log "finalising phase=$PHASE rc=${RC:-unset}"
   local out="/workspace/evidence/cc02-$PHASE-$(date -u +%Y%m%dT%H%M%SZ)"
   mkdir -p "$out"
-  cp -r "$REPO/docs/aivo-model-program/evidence/cc-02/." "$out"/ 2>>"$LOG" || true
+  cp -r "${OUT_DIR:-$REPO/docs/aivo-model-program/evidence/cc-02}/." "$out"/ 2>>"$LOG" || true
   ( cd /workspace/evidence && tar -czf "$out.tar.gz" "$(basename "$out")" \
       && sha256sum "$out.tar.gz" > "$out.tar.gz.sha256" ) || true
   log "evidence $(cat "$out.tar.gz.sha256" 2>/dev/null || echo MISSING)"
@@ -161,12 +161,12 @@ fi
 export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false
 
 # stale records from a prior attempt poison the summary decision (measured
-# twice); every boot regenerates all selected step records, phase continuity
-# lives in the checkpoint-dir state, and each run's records are archived in
-# its own tarball — so every run starts from a clean evidence dir
-rm -rf "docs/aivo-model-program/evidence/cc-02"
-mkdir -p "docs/aivo-model-program/evidence/cc-02"
-log "evidence dir reset for a fresh $PHASE run"
+# twice), and deleting the COMMITTED evidence breaks the truth gate the
+# repo-tests step runs (the truth file cites those files) — so every run
+# writes to its own out-dir OUTSIDE the repository tree
+OUT_DIR="$Q/evidence-$PHASE-$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir -p "$OUT_DIR"
+log "run evidence dir: $OUT_DIR (committed evidence left intact)"
 
 export AIVO_POD_ID="${RUNPOD_POD_ID:?}"
 export AIVO_PRIVATE_EVIDENCE_DIR=/workspace/private-evidence
@@ -182,7 +182,7 @@ export AIVO_TRAINING_IMAGE_REF="${AIVO_RUNTIME_IMAGE_DIGEST:+ghcr.io/artpromedia
 # 4 REFUSED mean a halted run.
 RC=0
 env AIVO_RUNPOD_API_KEY="${RUNPOD_API_KEY:?}" bash infra/runpod/scripts/run_pod_qualification.sh \
-  --steps control-plane --phase "$PHASE" --host-role pod --base-sha "$BASE_SHA" >> "$LOG" 2>&1 || RC=$?
+  --steps control-plane --phase "$PHASE" --host-role pod --base-sha "$BASE_SHA" --out "$OUT_DIR" >> "$LOG" 2>&1 || RC=$?
 log "control-plane invocation rc=$RC"
 
 if [ "$RC" -ne 1 ] && [ "$RC" -ne 4 ]; then
@@ -200,7 +200,7 @@ if [ "$RC" -ne 1 ] && [ "$RC" -ne 4 ]; then
   bash infra/runpod/scripts/run_pod_qualification.sh \
     --steps probe,storage,image,repo-tests,capacity,dry-run,smoke,recovery,security,cost \
     "${SNAP_ARGS[@]}" \
-    --phase "$PHASE" --host-role pod --base-sha "$BASE_SHA" >> "$LOG" 2>&1 || RC=$?
+    --phase "$PHASE" --host-role pod --base-sha "$BASE_SHA" --out "$OUT_DIR" >> "$LOG" 2>&1 || RC=$?
   log "main steps rc=$RC"
 fi
 case "$RC" in 0|2|3) RC=0 ;; esac  # completed-with-holds advances the phase; FAIL/REFUSED never does
