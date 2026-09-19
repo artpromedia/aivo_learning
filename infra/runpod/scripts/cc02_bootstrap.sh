@@ -191,6 +191,12 @@ if [ "$RC" -ne 1 ] && [ "$RC" -ne 4 ]; then
   # against a fixture is HOLD by design)
   SNAP_ARGS=()
   [ -n "${AIVO_CAPACITY_SNAPSHOT_DIR:-}" ] && SNAP_ARGS=(--snapshot-config "$AIVO_CAPACITY_SNAPSHOT_DIR")
+  # operator artifacts staged on the volume: the SIGNED egress-posture record
+  # (the committed one stays unaccepted) and the operator-authored billing export
+  [ -n "${AIVO_EGRESS_POSTURE_PATH:-}" ] && [ -f "$AIVO_EGRESS_POSTURE_PATH" ] \
+    && SNAP_ARGS+=(--egress-posture "$AIVO_EGRESS_POSTURE_PATH")
+  [ -n "${AIVO_BILLING_EXPORT_PATH:-}" ] && [ -f "$AIVO_BILLING_EXPORT_PATH" ] \
+    && SNAP_ARGS+=(--billing-export "$AIVO_BILLING_EXPORT_PATH")
   bash infra/runpod/scripts/run_pod_qualification.sh \
     --steps probe,storage,image,repo-tests,capacity,dry-run,smoke,recovery,security,cost \
     "${SNAP_ARGS[@]}" \
