@@ -101,3 +101,25 @@ signed build with real `deploymentId` bindings, serving-principal secrets, a ver
 real-data scorecard and rollback target through the deployment registry (ADR 0018 —
 fail-closed), and the kill switch drill. The operator executes none of these until your
 verdicts are recorded.
+
+## How to record your verdict (terminal, signed, fail-closed)
+
+Each reviewer, in their own shell, with the active receipt key exported — the tool
+prints the measured findings from the evidence files, re-runs the fail-closed
+verification in front of you, asks your role's questions one at a time, shows the exact
+claim your signature goes onto, and refuses to write anything unsigned or hollow:
+
+```bash
+export AIVO_TRAINING_RECEIPT_KEY_V3=...   # your own shell; never an argument
+python ml/scripts/review_serving_scorecards.py review --role educational --reviewer you@example.com
+# roles: educational | security (requires a co-signer) | legal | release
+
+# anyone can re-verify any recorded verdict later:
+python ml/scripts/review_serving_scorecards.py verify \
+  ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/verdicts/<file>.json
+```
+
+Signed verdicts land in
+`ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/verdicts/` and are
+committed by the operator; the security role records the operator dual-role disclosure
+and demands a co-signer before it will sign.
