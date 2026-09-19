@@ -293,6 +293,11 @@ export const ALLOWLIST = [
     rules: ["MODEL-RUNTIME-URL"],
     reason: "serving-path baseline harness driving the eval pod's LOOPBACK vLLM (127.0.0.1) inside the signed inference image for parity scorecards; offline evidence generation only, never imported by an app or service",
   },
+  {
+    path: "ml/distill/eval_suite_serving.py",
+    rules: ["MODEL-RUNTIME-URL"],
+    reason: "registry-bound edu-eval runner driving the eval pod's LOOPBACK vLLM (127.0.0.1) via eval_model_serving's helpers inside the signed inference image; offline evidence generation only, never imported by an app or service",
+  },
   // ── apps/web: build-time tooling only ─────────────────────────────────
   {
     path: "apps/web/scripts/i18n/translate.ts",
