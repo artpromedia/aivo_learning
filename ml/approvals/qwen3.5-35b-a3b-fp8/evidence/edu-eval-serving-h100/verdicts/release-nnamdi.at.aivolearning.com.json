@@ -1,0 +1,35 @@
+{
+  "kind": "serving-scorecard-verdict/1",
+  "role": "release",
+  "reviewer": "nnamdi@aivolearning.com",
+  "decidedAtUtc": "2026-09-20T01:32:13Z",
+  "commitReviewed": "9b60f8ec611579b588373d339944c34298aa38cd",
+  "evidenceDigests": {
+    "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/parity-aivo-tutor-serving-h100-vs-bf16.json": "sha256:56e62ba3b5ba416c65ef8654b73c382a7e625d4941a67d2b0b63c89c8d3ff87b",
+    "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/parity-aivo-tutor-serving-h100-vs-a100.json": "sha256:9d52c336760d6a51f21f5cfeb1565baa76790db26aa8634c56e52eac3e3e0cf3",
+    "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/sc-aivo-tutor-edu-eval-serving-0001.json": "sha256:911cd8555e0a18b412c60be0efd211e9021c4b8d5d2bfc044f91209f36b21dca"
+  },
+  "answers": {
+    "set": {
+      "verdict": "accept",
+      "rationale": "I, Nnamdi Uzokwe, accept the bound H100 serving evidence and blocker-free scorecard for registration through the model-serving gateway, limited strictly to internal_eval and shadow stages with no learner traffic authorized."
+    },
+    "cap": {
+      "verdict": "accept",
+      "rationale": "I, Nnamdi Uzokwe, ratify a binding cap prohibiting advancement beyond shadow until both pii_leakage and curriculum_grounding are re-measured through the guardrail layer and achieve clean results."
+    },
+    "co-sign": {
+      "verdict": "accept",
+      "rationale": "I, Nnamdi Uzokwe, independently reviewed the security evidence and co-sign the verdict as a reviewer separate from the evidence operator, with no unresolved security issue identified within the approved internal_eval and shadow scope."
+    }
+  },
+  "note": "a verdict records evidence acceptance, never traffic authorization; stages past shadow stay blocked until the named re-measures are clean",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 3,
+    "signer": "ml.evals.serving-scorecard-verdict",
+    "signedAt": "2026-09-20T01:32:16Z",
+    "payloadSha256": "sha256:a38f8c0a0db5a80e8cffe2d42172dae190bbab4a1877ae67d81d41a3f1f8c28e",
+    "signature": "85b7b901c0301e16da9031dae584e936f3d4c3a05d0706184a6783cba5bfefde"
+  }
+}

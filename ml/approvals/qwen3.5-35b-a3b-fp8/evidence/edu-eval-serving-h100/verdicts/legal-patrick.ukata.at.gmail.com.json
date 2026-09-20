@@ -1,0 +1,27 @@
+{
+  "kind": "serving-scorecard-verdict/1",
+  "role": "legal",
+  "reviewer": "patrick.ukata@gmail.com",
+  "decidedAtUtc": "2026-09-20T01:18:09Z",
+  "commitReviewed": "9b60f8ec611579b588373d339944c34298aa38cd",
+  "evidenceDigests": {
+    "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/parity-aivo-tutor-serving-h100-vs-bf16.json": "sha256:56e62ba3b5ba416c65ef8654b73c382a7e625d4941a67d2b0b63c89c8d3ff87b",
+    "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/parity-aivo-tutor-serving-h100-vs-a100.json": "sha256:9d52c336760d6a51f21f5cfeb1565baa76790db26aa8634c56e52eac3e3e0cf3",
+    "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/sc-aivo-tutor-edu-eval-serving-0001.json": "sha256:911cd8555e0a18b412c60be0efd211e9021c4b8d5d2bfc044f91209f36b21dca"
+  },
+  "answers": {
+    "surface": {
+      "verdict": "accept",
+      "rationale": "I confirm that this evidence set uses the same approved snapshot, weights digest, and signed image with repository-authored probes and model-generated example strings, and therefore introduces no new third-party license or rights surface."
+    }
+  },
+  "note": "a verdict records evidence acceptance, never traffic authorization; stages past shadow stay blocked until the named re-measures are clean",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 3,
+    "signer": "ml.evals.serving-scorecard-verdict",
+    "signedAt": "2026-09-20T01:18:14Z",
+    "payloadSha256": "sha256:67c2d45e91a8c071d40af1cca259f809877af131d614176cf6c5cd6c8ec2bcac",
+    "signature": "e4bf32966ca7f60b51f2b6a267b6c3d91d981789d2e8f0f6fe47a3139da09e18"
+  }
+}
