@@ -63,7 +63,7 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 
-from model_serving_svc import admission, kill_switch, observability
+from model_serving_svc import admission, kill_switch, observability, serving_ceiling
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY
 from model_serving_svc.db import registry_query
 from model_serving_svc.egress import EgressDenied, check_egress, is_egress_allowed
@@ -280,6 +280,16 @@ async def invoke(
     lease = admitted.lease
     runtime_failed = False
     try:
+        # F01: under a signed serving ceiling the request must DECLARE a
+        # permitted traffic class (internal_eval means synthetic only — a
+        # mirrored or real learner prompt, or no declaration, is refused
+        # before the registry is even consulted).
+        ceiling_issues = serving_ceiling.invocation_issues(model_id, admitted.forward_body)
+        if ceiling_issues:
+            return _unavailable(
+                model_id, [f"serving-ceiling-refused:{issue}" for issue in ceiling_issues]
+            )
+
         outcome, binding = await run_in_threadpool(_lookup_traffic_binding, model_id)
         if outcome != "ok":
             return _unavailable(model_id, [outcome])
@@ -404,6 +414,15 @@ async def shadow_invoke(
     lease = admitted.lease
     runtime_failed = False
     try:
+        # F01: the ceiling's traffic-class rule applies to the shadow path
+        # too — a shadow comparison still runs the capped model on the
+        # prompt, so a forbidden data class is refused the same way.
+        ceiling_issues = serving_ceiling.invocation_issues(model_id, admitted.forward_body)
+        if ceiling_issues:
+            return _unavailable(
+                model_id, [f"serving-ceiling-refused:{issue}" for issue in ceiling_issues]
+            )
+
         outcome, production = await run_in_threadpool(_lookup_traffic_binding, model_id)
         if outcome != "ok":
             return _unavailable(model_id, [outcome])

@@ -21,27 +21,42 @@ requirement, and rollback-target requirement apply identically either way:
     carry the explicit `unverified_legacy` status (migration 0215) —
     visible and barred from further promotion, never silently
     grandfathered.
-  * `approved_stock` — **the acquisition gate.** An unmodified upstream
-    checkpoint never went through an AIVO training campaign, so it cannot
-    carry (and is REFUSED if it carries) a training receipt — that would
-    misrepresent it as AIVO-trained. Instead it must carry a complete
-    `stockAcquisition` record (`contracts.validate_stock_acquisition`)
-    proving the full candidate→metadata→terms-review→security-review→
-    acquired→compatibility→evaluation lifecycle, plus the
-    `certifiedTaskClasses` it may serve. The acquisition record is stored
-    and digested in the SAME `receipt`/`receipt_digest`/`receipt_status`
-    columns the derivative path uses (no schema change), tagged
-    `identityKind: "approved_stock"` so a reader can tell the two apart —
-    `receipt_status = 'verified'` means "this row's evidence column holds
-    verified evidence", not specifically "a verified training receipt".
+  * `approved_stock` — **the acquisition gate, then the serving-
+    qualification gate (F01).** An unmodified upstream checkpoint never
+    went through an AIVO training campaign, so it cannot carry (and is
+    REFUSED if it carries) a training receipt — that would misrepresent it
+    as AIVO-trained. Instead it must carry a complete `stockAcquisition`
+    record (`contracts.validate_stock_acquisition`) proving the full
+    candidate→metadata→terms-review→security-review→acquired→
+    compatibility→evaluation lifecycle, plus the `certifiedTaskClasses` it
+    may serve. The acquisition record is stored and digested in the SAME
+    `receipt`/`receipt_digest`/`receipt_status` columns the derivative
+    path uses (no schema change), tagged `identityKind: "approved_stock"`
+    so a reader can tell the two apart — `receipt_status = 'verified'`
+    means "this row's evidence column holds verified acquisition
+    evidence", NEVER "this checkpoint is qualified to serve". Serving
+    qualification is separate: a traffic stage additionally requires the
+    MEASURED serving scorecard verified by
+    `scorecard_authority.evaluate_stock_registration` (see below).
 
-**The scorecard authority (CC-10).** A canary/production registration
-additionally carries `scorecardDocument`; `scorecard_authority.py` binds
-it to the binding, the signed receipt, the frozen suite (through the SAME
-`qualification_blockers` rule the campaign gate applies) and to the
-scorecard the artifact's campaign was QUALIFIED on (`training_campaigns`
-by artifact + receipt digest; digest-identical or refused). The verified
-record is written to `model_scorecards` in the same transaction.
+**The scorecard authority (CC-10 + F01).** A canary/production
+registration additionally carries `scorecardDocument`;
+`scorecard_authority.py` binds it to the binding, the stored evidence
+digest, the frozen suite (through the SAME `qualification_blockers` rule
+the campaign gate applies) and to the results dimension the caller cannot
+author: for a derivative, the scorecard its campaign was QUALIFIED on
+(`training_campaigns` by artifact + receipt digest); for approved stock,
+the SIGNED stock serving-qualification record (`stock_qualification.py`
+by artifact + acquisition digest). Digest-identical or refused, both
+kinds. The verified record is written to `model_scorecards` in the same
+transaction — there is no identity kind the ledger exempts.
+
+**The signed serving ceiling (F01).** `serving_ceiling.py` encodes the
+strictest applicable signed reviewer cap per model id (currently
+internal_eval / synthetic-only for both ADR 0024 pools). A registration
+above the cap is refused here with the full issue list before any
+evidence is examined; serve time, rollback and readiness re-apply it. No
+environment variable or registry readiness label can override it.
 
 POST /internal/deployments/{id}/rollback — one-call rollback automation:
 deactivates the binding and re-activates its rollback target.
@@ -80,7 +95,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, ProgrammingError
 
-from model_serving_svc import kill_switch, scorecard_authority
+from model_serving_svc import kill_switch, scorecard_authority, serving_ceiling, stock_qualification
 from model_serving_svc.contracts import (
     AIVO_MODEL_FAMILY,
     DEFAULT_BINDING_IDENTITY_KIND,
@@ -106,6 +121,20 @@ def _canonical_digest(payload: Any) -> str:
     receipt module)."""
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def stock_receipt_payload(body: dict[str, Any]) -> dict[str, Any]:
+    """The acquisition evidence a stock binding stores in the receipt
+    column. Its `_canonical_digest` is the row's `receipt_digest` AND the
+    pin a measured serving scorecard must carry as `receiptDigest`
+    (scorecard_authority.evaluate_stock_registration) — one payload, one
+    digest, so registration, the ledger and the qualification store can
+    never bind three different scopes."""
+    return {
+        "identityKind": "approved_stock",
+        "certifiedTaskClasses": body["certifiedTaskClasses"],
+        "stockAcquisition": body["stockAcquisition"],
+    }
 
 
 def _registry_unavailable() -> HTTPException:
@@ -189,6 +218,10 @@ def register_deployment(
     # authority (scorecard_authority.py) against this binding and the receipt.
     document_raw = body.pop("scorecardDocument", None)
     issues = validate_binding(body)
+    # F01: the signed serving ceiling is checked before any evidence is even
+    # examined — a stage above a reviewer's cap is refusable with no database
+    # and cannot be argued past with a perfect scorecard.
+    issues.extend(serving_ceiling.stage_issues(body.get("modelId"), stage))
     if issues:
         raise HTTPException(
             status_code=422,
@@ -214,11 +247,7 @@ def register_deployment(
         # validate_binding already confirmed stockAcquisition/
         # certifiedTaskClasses are well-formed and complete — every
         # lifecycle checkpoint captured, both reviews decided `approved`.
-        receipt_payload_to_store = {
-            "identityKind": "approved_stock",
-            "certifiedTaskClasses": body["certifiedTaskClasses"],
-            "stockAcquisition": body["stockAcquisition"],
-        }
+        receipt_payload_to_store = stock_receipt_payload(body)
         receipt_digest = _canonical_digest(receipt_payload_to_store)
     else:
         from aivo_ml.receipts import TrainingReceipt, evaluate_promotion, keyring_from_env
@@ -270,27 +299,30 @@ def register_deployment(
     if session is None:
         raise _registry_unavailable()
     try:
-        # ── The scorecard authority (CC-10): fail closed, no exceptions. ──
-        # A traffic stage needs the pinned document; every pin must match the
-        # binding (exact artifact digest), the SIGNED receipt (digest + data
-        # origin), the frozen eval suite (the campaign gate's own
-        # qualification rule), the manifests the ref names AND the scorecard
-        # on which this artifact's campaign was QUALIFIED (digest-identical —
-        # the per-category results are bound to the evaluation the service
-        # already holds, never to the caller's say-so). Drift anywhere
-        # refuses the binding.
-        #
-        # Scope (Workstream 12A): the authority cross-checks TRAINING
-        # evidence — the signed receipt and the qualified campaign — which
-        # definitionally does not exist for an unmodified upstream
-        # checkpoint. An approved_stock binding is gated by its acquisition
-        # record above instead; the shared validate_binding rules (real-data
-        # traffic scorecard ref, stage ladder, rollback target) still apply
-        # to it unchanged, and no model_scorecards ledger row is claimed.
-        if identity_kind == "approved_stock":
-            verdict = scorecard_authority.ScorecardVerdict((), None, None)
-        else:
-            try:
+        # ── The scorecard authority (CC-10 + F01): fail closed, no
+        # exceptions. A traffic stage needs the pinned document; every pin
+        # must match the binding (exact artifact digest), the stored evidence
+        # digest, the frozen eval suite (the campaign gate's own
+        # qualification rule), the manifests the ref names AND the results
+        # dimension the caller cannot author — the qualified campaign's
+        # scorecard for a derivative, the SIGNED stock serving-qualification
+        # record for approved stock (digest-identical either way). Drift
+        # anywhere refuses the binding. Acquisition provenance above proved
+        # WHERE a stock checkpoint came from; only MEASURED serving evidence
+        # earns it a traffic stage, and its verified row lands in the same
+        # model_scorecards ledger the serve-time gate re-resolves.
+        try:
+            if identity_kind == "approved_stock":
+                verdict = scorecard_authority.evaluate_stock_registration(
+                    body,
+                    document_raw,
+                    receipt_digest,
+                    resolve_manifest_digest=scorecard_authority.manifest_digest_resolver(
+                        session
+                    ),
+                    resolve_stock_qualification=stock_qualification.resolver_from_env(),
+                )
+            else:
                 verdict = scorecard_authority.evaluate_registration(
                     body,
                     document_raw,
@@ -301,31 +333,35 @@ def register_deployment(
                     ),
                     resolve_campaign=scorecard_authority.campaign_resolver(session),
                 )
-            except (
-                scorecard_authority.ManifestRegistryUnavailable,
-                scorecard_authority.CampaignRegistryUnavailable,
-                scorecard_authority.ScorecardAuthorityUnavailable,
-            ) as exc:
-                reason = {
-                    scorecard_authority.ManifestRegistryUnavailable: (
-                        "manifest-registry-unavailable"
-                    ),
-                    scorecard_authority.CampaignRegistryUnavailable: (
-                        "campaign-registry-unavailable"
-                    ),
-                }.get(type(exc), "scorecard-authority-unavailable")
-                logger.error("scorecard authority cannot decide (%s): %s", reason, exc)
-                raise HTTPException(
-                    status_code=503,
-                    detail={
-                        "unavailable": {
-                            "state": "unavailable",
-                            "capabilityId": "model-serving.registry",
-                            "reasonCodes": [reason],
-                            "fallback": "none",
-                        }
-                    },
-                ) from None
+        except (
+            scorecard_authority.ManifestRegistryUnavailable,
+            scorecard_authority.CampaignRegistryUnavailable,
+            scorecard_authority.StockQualificationRegistryUnavailable,
+            scorecard_authority.ScorecardAuthorityUnavailable,
+        ) as exc:
+            reason = {
+                scorecard_authority.ManifestRegistryUnavailable: (
+                    "manifest-registry-unavailable"
+                ),
+                scorecard_authority.CampaignRegistryUnavailable: (
+                    "campaign-registry-unavailable"
+                ),
+                scorecard_authority.StockQualificationRegistryUnavailable: (
+                    "stock-qualification-registry-unavailable"
+                ),
+            }.get(type(exc), "scorecard-authority-unavailable")
+            logger.error("scorecard authority cannot decide (%s): %s", reason, exc)
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "unavailable": {
+                        "state": "unavailable",
+                        "capabilityId": "model-serving.registry",
+                        "reasonCodes": [reason],
+                        "fallback": "none",
+                    }
+                },
+            ) from None
         if verdict.issues:
             raise HTTPException(
                 status_code=422,
@@ -459,6 +495,7 @@ def register_deployment(
                     "scorecardVerification": "verified" if verdict.ledger_row else None,
                     "scorecardPassed": verdict.passed,
                     "scorecardCampaignId": verdict.campaign_id,
+                    "scorecardStockQualificationId": verdict.qualification_id,
                     "actor": principal.audit(),
                 }
             )
@@ -475,6 +512,7 @@ def register_deployment(
             "scorecardPassed": verdict.passed,
             "scorecardLedger": ledger_outcome,
             "scorecardCampaignId": verdict.campaign_id,
+            "scorecardStockQualificationId": verdict.qualification_id,
         }
     finally:
         session.close()

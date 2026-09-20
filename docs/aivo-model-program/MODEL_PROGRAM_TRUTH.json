@@ -105,10 +105,15 @@
   "productionPromotionStatus": {
     "status": "HOLD",
     "activeTrafficBindings": 0,
-    "note": "No model is promoted to any traffic stage (canary/production). There are zero active canary/production deployment bindings, no production scorecards under docs/quality/model-scorecards/, and hosted providers remain the only working inference path. The deployment registry fails closed: a traffic-stage binding requires a real-data scorecard, a rollback target, and a verified signed receipt (ADR 0018).",
+    "note": "No model is promoted to any traffic stage (canary/production). There are zero active canary/production deployment bindings, no production scorecards under docs/quality/model-scorecards/, and hosted providers remain the only working inference path. The deployment registry fails closed: a traffic-stage binding requires a real-data scorecard, a rollback target, and verified signed evidence (ADR 0018 receipt for aivo_derivative; acquisition record for approved_stock). F01 remediation (2026-09-20, source-implemented-not-yet-deployed): approved_stock acquisition provenance no longer stands in for serving qualification — a stock traffic stage additionally requires the full MEASURED serving scorecard document, digest-bound to a SIGNED stock serving-qualification record (scorecard_authority.evaluate_stock_registration + stock_qualification.py), written as a verified model_scorecards row that invoke/shadow-invoke/rollback/readiness re-resolve with no identity-kind exemption; and the signed reviewer ceiling of 2026-09-19 (internal_eval, synthetic traffic only, both ADR 0024 pools) is machine-enforced in serving_ceiling.py at registration, serve, rollback and readiness, with no env-var or readiness-label override. The pii_leakage and curriculum_grounding failures of sc-aivo-tutor-edu-eval-serving-0001 REMAIN standing blocking evidence: this enforcement makes them block traffic, it does not make them pass.",
     "evidence": [
       "services/model-serving-svc/src/model_serving_svc/routes/deployments.py",
       "services/model-serving-svc/src/model_serving_svc/contracts.py",
+      "services/model-serving-svc/src/model_serving_svc/scorecard_authority.py",
+      "services/model-serving-svc/src/model_serving_svc/serving_ceiling.py",
+      "services/model-serving-svc/src/model_serving_svc/stock_qualification.py",
+      "services/model-serving-svc/tests/test_approved_stock.py",
+      "services/model-serving-svc/tests/test_serving_ceiling.py",
       "packages/db/drizzle/0215_binding_receipt_gate.sql"
     ]
   },
@@ -164,16 +169,16 @@
   ],
   "blockedRealEnvItems": [
     "Real GPU training of any production-grade artifact",
-    "Real GPU qualification (smoke + FSDP2)",
-    "Real baseline evaluation across the 14 educational-quality and safety categories",
+    "Real GPU qualification (smoke + FSDP2) — dataset-gated; the CC-02 pod-qualification steps that could run without the CC-28 release all PASSED on a real A100 pod 2026-09-19 (see gpuQualificationStatus)",
+    "Real baseline evaluation across the 14 educational-quality and safety categories for TRAINED (foundation-track) artifacts — the approved-stock default pool's registry-bound serving-path run EXECUTED on H100 2026-09-19 (sc-aivo-tutor-edu-eval-serving-0001, 12/14; its pii_leakage and curriculum_grounding failures remain standing blocking evidence, see dualModelRoutingStatus)",
     "Production-scale, license-cleared corpus acquisition",
-    "Model serving proven against a real vLLM/ONNX runtime under load",
-    "RunPod Secure Cloud Pod creation (no AIVO_RUNPOD_API_KEY)",
-    "Aivo ALI inference image build, SBOM, scan and signature (no builder/registry credentials)",
+    "Model serving proven against a real vLLM/ONNX runtime UNDER LOAD (full matrix) — single-session H100 serving-path measurements from the signed inference build exist, 2026-09-18/19",
+    "RunPod Secure Cloud Pod creation under platform-held credentials (operator-run CC-02 sessions used operator credentials)",
+    "Aivo ALI inference image REBUILD pipeline under platform-held builder/registry credentials — a signed build (sha256:d524b5ed…) exists, pinned and registry-confirmed 2026-09-19",
     "Two-replica failover demonstration (no deployment)",
-    "GPU benchmark and load-test matrix execution (no GPU endpoint)",
+    "GPU benchmark and load-test matrix execution (no standing GPU endpoint; session-scoped H100 latency/throughput measurements 2026-09-19 are recorded in sc-aivo-tutor-edu-eval-serving-0001)",
     "Cost per successful learner interaction (no real measurements)",
-    "Shadow and canary rollout (no registered candidate)"
+    "Shadow and canary rollout (no registered candidate; canary/production for both ADR 0024 pools additionally sits above the machine-enforced signed ceiling of 2026-09-19)"
   ],
   "servingPlaneStatus": {
     "status": "BLOCKED_REAL_ENV",
@@ -183,7 +188,7 @@
     "costPerSuccessfulInteraction": null,
     "shadowRunning": false,
     "canaryRunning": false,
-    "note": "The RunPod control plane, private vLLM runtime, replica manifests, startup validation, tenant isolation, load-test matrix, cost model and shadow/canary controller are implemented and proven against local fakes. NOTHING has been deployed or measured: no RunPod API key, no object-store credentials, no GPU and no built image exist in this environment.",
+    "note": "The RunPod control plane, private vLLM runtime, replica manifests, startup validation, tenant isolation, load-test matrix, cost model and shadow/canary controller are implemented and proven against local fakes. The DEPLOYED learner-serving plane — what every boolean in this block describes — does not exist: zero RunPod resources under platform control, no standing GPU endpoint, no replicas, no shadow/canary traffic, no cost per interaction. That claim must NOT erase the real, dated GPU work on the pool track: operator-run measurement SESSIONS on A100 (CC-02 pod qualification, final run 2026-09-19) and H100 PCIe (serving-path parity 2026-09-18 and the registry-bound edu-eval run 2026-09-19, both from the signed inference build sha256:d524b5ed…) produced genuine serving-path measurements, recorded with their signatures under gpuQualificationStatus and dualModelRoutingStatus. Sessions are not a deployed plane, so this status stays BLOCKED_REAL_ENV.",
     "evidence": [
       "infra/runpod/aivo_runpod/lifecycle.py",
       "ml/runtime/startup_validation.py",
@@ -265,8 +270,26 @@
         "readiness": "approved_for_adaptation"
       }
     },
-    "featureFlag": "AIVO_FEATURE_DUAL_MODEL_ROUTING (default false); rollout AIVO_DUAL_MODEL_ROLLOUT_STAGE=disabled; kill switch AIVO_KILL_DUAL_MODEL_ROUTING",
+    "featureFlag": "AIVO_FEATURE_DUAL_MODEL_ROUTING (default false); rollout AIVO_DUAL_MODEL_ROLLOUT_STAGE=disabled; kill switch AIVO_KILL_DUAL_MODEL_ROUTING — routing-side flags only; none of them can lift the gateway-side signed serving ceiling (servingCeilingEnforcement)",
     "servesLearnerTraffic": false,
+    "servingCeilingEnforcement": {
+      "status": "source-implemented-not-yet-deployed",
+      "implementedAt": "2026-09-20",
+      "cap": "internal_eval for aivo-tutor (signed security verdict 2026-09-19/20, ratified by release): synthetic traffic only, no mirrored or real learner prompts, no stage past shadow, until pii_leakage re-measures 0 findings and curriculum_grounding is clean through the runtime-proxy guardrail layer; adaptation_only for aivo-reasoner (release rung 2026-09-14: no serving or learner traffic authorized), same machine limits",
+      "signedSources": [
+        "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/verdicts/security-ofemekapongofem.at.gmail.com.json",
+        "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/verdicts/release-nnamdi.at.aivolearning.com.json",
+        "ml/approvals/qwen3.8-27b/04-release.json"
+      ],
+      "enforcement": "model-serving-svc source (each ceiling entry pinned to its signed record's payloadSha256, recomputed by tests/test_serving_ceiling.py): registration at staging/canary/production is refused for both pool ids; serve time, rollback re-activation and the readiness/console read models re-refuse through scorecard_authority.traffic_binding_issues; /invoke and /shadow-invoke refuse any request that does not declare trafficDataClass=synthetic; no environment variable, rollout flag or registry readiness label is consulted. Separately (F01), approved_stock traffic stages now require the MEASURED serving scorecard bound to a SIGNED stock serving-qualification record and a verified model_scorecards ledger row — acquisition provenance alone stops at staging, and the ladder below the cap stops at shadow. Source-level enforcement only: the running deployment predates it, so deployed-service proof is pending the next model-serving-svc rollout.",
+      "evidence": [
+        "services/model-serving-svc/src/model_serving_svc/serving_ceiling.py",
+        "services/model-serving-svc/src/model_serving_svc/scorecard_authority.py",
+        "services/model-serving-svc/src/model_serving_svc/stock_qualification.py",
+        "services/model-serving-svc/tests/test_serving_ceiling.py",
+        "services/model-serving-svc/tests/test_stock_serving_qualification.py"
+      ]
+    },
     "remainingHumanGovernance": [
       "security + legal rungs SIGNED 2026-09-13 (two distinct reviewers) on all three acquired snapshots: FP8 35B-A3B, bf16 27B, and the bf16 35B-A3B parity reference — all license_reviewed",
       "educational rung SIGNED 2026-09-14 (third distinct reviewer) on both SERVING snapshots from on-GPU v2-bank baselines + the ADR 0024 FP8-vs-bf16 parity scorecard sc-aivo-tutor-fp8-bf16-parity-0001 (within thresholds, answer_key_leakage at its limit; measured as W8A16 on A100) — both benchmark_qualified; the bf16 parity reference stays license_reviewed by design",

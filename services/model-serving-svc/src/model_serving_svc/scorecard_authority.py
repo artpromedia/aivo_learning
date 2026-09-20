@@ -42,10 +42,29 @@ that can justify a traffic stage, and makes the other two feed it:
   * **At serve time and at rollback** (routes/invoke.py, deployments.py)
     :func:`traffic_binding_issues` re-resolves the ledger row for the active
     binding: not verified, not real, digest drift, not passed, or missing all
-    refuse — a planted drift after registration cannot serve.
+    refuse — a planted drift after registration cannot serve. The verdict
+    also applies the signed serving ceiling (serving_ceiling.py), so a
+    binding above a reviewer's cap never serves, rolls back into traffic or
+    reads as servable.
   * **Legacy readers** get :func:`legacy_row_traffic_issues`, the Python twin
     of the 0249 CHECK, so a reader can refuse exactly what the database
     refuses.
+
+**Approved stock (F01).** An unmodified upstream checkpoint has acquisition
+provenance instead of a training receipt — but acquisition provenance is
+NOT serving qualification. :func:`evaluate_stock_registration` is the
+serving-qualification authority for `identityKind: approved_stock`: a
+traffic stage requires the full MEASURED serving scorecard document (the
+`sc-*-serving-*` kind the H100 serving-path runs produce), pinned to the
+binding, to the acquisition digest the binding stores as its receipt
+digest, to the frozen suite through the SAME `qualification_blockers`
+rule, and — the results dimension — digest-identical to the scorecard on
+the SIGNED stock serving-qualification record resolved by artifact +
+acquisition digest (stock_qualification.py; the program-governed twin of
+the qualified-campaign cross-link, since no training campaign exists to
+hold the evaluation). The verified record lands in the same
+`model_scorecards` ledger, so the serve-time checks above apply to stock
+rows unchanged: there is no identity kind the ledger exempts.
 """
 
 from __future__ import annotations
@@ -53,12 +72,14 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.orm import Session
 
+from model_serving_svc import serving_ceiling
 from model_serving_svc.contracts import (
     EVALUATION_DATA_ORIGINS,
     SCORECARD_VERIFICATION_STATES,
@@ -66,6 +87,7 @@ from model_serving_svc.contracts import (
 )
 
 PROMOTION_AUTHORITY = "model-serving-svc:binding-registration"
+STOCK_SERVING_AUTHORITY = "model-serving-svc:stock-serving-qualification"
 SCORECARD_LEDGER_TABLE = "model_scorecards"
 VERIFIED = "verified"
 UNVERIFIED_LEGACY = "unverified_legacy"
@@ -90,6 +112,12 @@ class ManifestRegistryUnavailable(RuntimeError):
 class CampaignRegistryUnavailable(RuntimeError):
     """A traffic stage must be cross-checked against its qualified campaign
     but ``training_campaigns`` is not reachable (fail closed)."""
+
+
+class StockQualificationRegistryUnavailable(RuntimeError):
+    """A stock traffic stage must be cross-checked against its signed
+    serving-qualification record but the record store cannot be read or
+    verified (fail closed)."""
 
 
 class ScorecardAuthorityUnavailable(RuntimeError):
@@ -123,8 +151,11 @@ class ScorecardVerdict:
     #: The model_scorecards row to record; None when no document was given.
     ledger_row: dict[str, Any] | None
     passed: bool | None
-    #: The qualified campaign the document was bound to (traffic stages).
+    #: The qualified campaign the document was bound to (derivative traffic).
     campaign_id: str | None = None
+    #: The signed stock serving-qualification record it was bound to instead
+    #: (approved_stock traffic).
+    qualification_id: str | None = None
 
     @property
     def accepted(self) -> bool:
@@ -151,58 +182,25 @@ QUALIFIED_CAMPAIGN_STATES: frozenset[str] = frozenset(
 #: ``model_version``) or None. May raise CampaignRegistryUnavailable.
 CampaignResolver = Callable[[str, str], Mapping[str, Any] | None]
 
+#: (artifact_digest, acquisition_digest) → the SIGNED stock serving-
+#: qualification record for that pinned checkpoint under exactly that
+#: acquisition scope (``qualificationId``, ``status``, ``modelId``,
+#: ``modelVersion``, ``scorecard``, ``expiresAtUtc``) or None. May raise
+#: StockQualificationRegistryUnavailable. stock_qualification.py builds the
+#: production resolver over the signed record store.
+StockQualificationResolver = Callable[[str, str], Mapping[str, Any] | None]
 
-def evaluate_registration(
-    binding: Mapping[str, Any],
-    document: Any,
-    receipt: Mapping[str, Any],
-    receipt_digest: str,
-    *,
-    resolve_manifest_digest: Callable[[str], str | None] | None = None,
-    resolve_campaign: CampaignResolver | None = None,
-) -> ScorecardVerdict:
-    """Verify the scorecard document against binding + receipt + suite +
-    the qualified campaign.
 
-    ``binding`` has already passed contracts.validate_binding; ``receipt``
-    is the receipt dict the receipt gate verified and ``receipt_digest`` its
-    canonical digest. ``resolve_manifest_digest`` maps a manifest registry
-    id (uuid) to its manifest digest and ``resolve_campaign`` maps the
-    artifact + receipt digests to the campaign that produced them — both
-    injected so the rule is testable without a database; either may raise
-    its ``*Unavailable`` error. At a traffic stage a missing resolver is
-    itself a refusal (``manifest-registry-unavailable`` /
-    ``campaign-registry-unavailable``): the authority never decides on
-    evidence it could not consult.
-
-    A traffic stage without a document is refused outright. Below traffic a
-    document is optional; when present it is verified the same way (minus
-    the campaign cross-link — evaluation and qualification come before any
-    traffic rung, offline/shadow/staging registrations precede them) and
-    recorded, with ``passed`` reflecting the honest suite result.
-    """
-    from aivo_ml.evals import ModelScorecard, get_suite, qualification_blockers
-
-    from model_serving_svc.model_program import SCORECARD_REGISTRY_BINDING_REQUIRED
-
-    _require_current_scorecard_shape(ModelScorecard)
-    stage = _str(binding.get("stage"))
-    traffic = stage in TRAFFIC_STAGES
-    if document is None:
-        if traffic:
-            return ScorecardVerdict(("document-required-for-traffic-stage",), None, None)
-        return ScorecardVerdict((), None, None)
-    if not isinstance(document, dict) or not document:
-        return ScorecardVerdict(("document-not-object",), None, None)
-
+def _document_pin_issues(
+    scorecard: Any, binding: Mapping[str, Any], ref: Mapping[str, Any], receipt_digest: str
+) -> list[str]:
+    """The pins EVERY identity kind must satisfy: the document must be THE
+    scorecard the binding cites, for THIS model, version and exact artifact,
+    bound to the evidence digest registration stores (the SIGNED training
+    receipt's digest for a derivative, the canonical acquisition digest for
+    approved stock — the same value either way as the row's receipt_digest
+    column, so the serve-time drift check re-verifies the same bind)."""
     issues: list[str] = []
-    scorecard = ModelScorecard.from_dict(document)
-
-    ref_raw = binding.get("scorecard")
-    ref: Mapping[str, Any] = ref_raw if isinstance(ref_raw, dict) else {}
-
-    # The document must be THE scorecard the binding cites, for THIS model,
-    # version and exact artifact.
     if scorecard.scorecard_id != _str(ref.get("scorecardId")):
         issues.append("scorecard-id-mismatch")
     if scorecard.model_id != _str(binding.get("modelId")):
@@ -215,18 +213,18 @@ def evaluate_registration(
         issues.append("evaluated-at-mismatch")
     if scorecard.data_origin != _str(ref.get("dataOrigin")):
         issues.append("data-origin-mismatch")
-
-    # ...bound to the SIGNED receipt the gate verified.
     if scorecard.receipt_digest != receipt_digest:
         issues.append("receipt-digest-drift")
-    receipt_inputs = receipt.get("inputs") if isinstance(receipt, Mapping) else None
-    receipt_origin = (
-        _str(receipt_inputs.get("data_origin")) if isinstance(receipt_inputs, Mapping) else ""
-    )
-    if scorecard.data_origin != receipt_origin:
-        issues.append("data-origin-receipt-mismatch")
+    return issues
 
-    # ...and every manifest the ref names must be a digest the document pins.
+
+def _manifest_pin_issues(
+    ref: Mapping[str, Any],
+    scorecard: Any,
+    resolve_manifest_digest: Callable[[str], str | None] | None,
+) -> list[str]:
+    """Every manifest the ref names must be a digest the document pins."""
+    issues: list[str] = []
     manifest_ids = ref.get("datasetManifestIds")
     pinned = set(scorecard.dataset_manifest_digests)
     for manifest_id in manifest_ids if isinstance(manifest_ids, list) else []:
@@ -245,35 +243,103 @@ def evaluate_registration(
                 issues.append("manifest-not-pinned")
         else:
             issues.append("manifest-id-unresolvable")
+    return issues
 
-    # The frozen suite and the qualification rule: ONE function decides what
-    # qualifies (aivo_ml.evals.qualification_blockers — the campaign gate in
-    # model_program.scorecard_qualification_blockers calls the same one with
-    # the same registry-binding policy). Structural and suite-identity
-    # blockers refuse at every stage; result blockers refuse at traffic and
-    # are recorded honestly (passed=False) below it.
-    passed: bool | None = None
+
+def _suite_verdict(scorecard: Any, traffic: bool) -> tuple[list[str], bool | None, str | None]:
+    """The frozen suite and the qualification rule: ONE function decides
+    what qualifies (aivo_ml.evals.qualification_blockers — the campaign gate
+    in model_program.scorecard_qualification_blockers calls the same one
+    with the same registry-binding policy). Structural and suite-identity
+    blockers refuse at every stage; result blockers refuse at traffic and
+    are recorded honestly (passed=False) below it. Returns
+    ``(issues, passed, suite_version)``."""
+    from aivo_ml.evals import get_suite, qualification_blockers
+
+    from model_serving_svc.model_program import SCORECARD_REGISTRY_BINDING_REQUIRED
+
+    issues: list[str] = []
     try:
         suite = get_suite(scorecard.eval_suite_version)
     except KeyError:
         issues.append("unknown-eval-suite")
         issues.extend(f"document-invalid:{i}" for i in scorecard.validate())
-        suite = None
-    if suite is not None:
-        structural = set(scorecard.validate())
-        blockers = qualification_blockers(
-            scorecard, suite, require_registry_binding=SCORECARD_REGISTRY_BINDING_REQUIRED
-        )
-        for blocker in blockers:
-            if blocker in structural:
-                issues.append(f"document-invalid:{blocker}")
-            elif blocker == "suite-digest-mismatch" or blocker.startswith("suite-version-mismatch"):
-                issues.append(blocker)
-            elif traffic:
-                issues.append(f"blocker:{blocker}")
-        passed = not blockers
+        return issues, None, None
+    structural = set(scorecard.validate())
+    blockers = qualification_blockers(
+        scorecard, suite, require_registry_binding=SCORECARD_REGISTRY_BINDING_REQUIRED
+    )
+    for blocker in blockers:
+        if blocker in structural:
+            issues.append(f"document-invalid:{blocker}")
+        elif blocker == "suite-digest-mismatch" or blocker.startswith("suite-version-mismatch"):
+            issues.append(blocker)
+        elif traffic:
+            issues.append(f"blocker:{blocker}")
     if traffic and scorecard.data_origin != "real":
         issues.append("traffic-stage-requires-real-scorecard")
+    return issues, not blockers, suite.version
+
+
+def evaluate_registration(
+    binding: Mapping[str, Any],
+    document: Any,
+    receipt: Mapping[str, Any],
+    receipt_digest: str,
+    *,
+    resolve_manifest_digest: Callable[[str], str | None] | None = None,
+    resolve_campaign: CampaignResolver | None = None,
+) -> ScorecardVerdict:
+    """Verify the scorecard document against binding + receipt + suite +
+    the qualified campaign (identityKind ``aivo_derivative``).
+
+    ``binding`` has already passed contracts.validate_binding; ``receipt``
+    is the receipt dict the receipt gate verified and ``receipt_digest`` its
+    canonical digest. ``resolve_manifest_digest`` maps a manifest registry
+    id (uuid) to its manifest digest and ``resolve_campaign`` maps the
+    artifact + receipt digests to the campaign that produced them — both
+    injected so the rule is testable without a database; either may raise
+    its ``*Unavailable`` error. At a traffic stage a missing resolver is
+    itself a refusal (``manifest-registry-unavailable`` /
+    ``campaign-registry-unavailable``): the authority never decides on
+    evidence it could not consult.
+
+    A traffic stage without a document is refused outright. Below traffic a
+    document is optional; when present it is verified the same way (minus
+    the campaign cross-link — evaluation and qualification come before any
+    traffic rung, offline/shadow/staging registrations precede them) and
+    recorded, with ``passed`` reflecting the honest suite result.
+    """
+    from aivo_ml.evals import ModelScorecard
+
+    _require_current_scorecard_shape(ModelScorecard)
+    stage = _str(binding.get("stage"))
+    traffic = stage in TRAFFIC_STAGES
+    if document is None:
+        if traffic:
+            return ScorecardVerdict(("document-required-for-traffic-stage",), None, None)
+        return ScorecardVerdict((), None, None)
+    if not isinstance(document, dict) or not document:
+        return ScorecardVerdict(("document-not-object",), None, None)
+
+    scorecard = ModelScorecard.from_dict(document)
+    ref_raw = binding.get("scorecard")
+    ref: Mapping[str, Any] = ref_raw if isinstance(ref_raw, dict) else {}
+
+    issues = _document_pin_issues(scorecard, binding, ref, receipt_digest)
+
+    # ...and bound to the SIGNED receipt's own data origin (an acquisition
+    # record has no trained-on corpus, so this check is derivative-only).
+    receipt_inputs = receipt.get("inputs") if isinstance(receipt, Mapping) else None
+    receipt_origin = (
+        _str(receipt_inputs.get("data_origin")) if isinstance(receipt_inputs, Mapping) else ""
+    )
+    if scorecard.data_origin != receipt_origin:
+        issues.append("data-origin-receipt-mismatch")
+
+    issues.extend(_manifest_pin_issues(ref, scorecard, resolve_manifest_digest))
+    suite_issues, passed, suite_version = _suite_verdict(scorecard, traffic)
+    issues.extend(suite_issues)
 
     # The results dimension: at a traffic stage the document must be THE
     # scorecard on which this artifact's campaign was qualified.
@@ -286,9 +352,83 @@ def evaluate_registration(
 
     if issues:
         return ScorecardVerdict(tuple(dict.fromkeys(issues)), None, passed, campaign_id)
-    assert suite is not None and passed is not None  # every failure path returned above
+    assert suite_version is not None and passed is not None  # every failure path returned above
     return ScorecardVerdict(
-        (), _ledger_row(scorecard, stage, passed, suite.version), passed, campaign_id
+        (), _ledger_row(scorecard, stage, passed, suite_version), passed, campaign_id
+    )
+
+
+def evaluate_stock_registration(
+    binding: Mapping[str, Any],
+    document: Any,
+    acquisition_digest: str,
+    *,
+    resolve_manifest_digest: Callable[[str], str | None] | None = None,
+    resolve_stock_qualification: StockQualificationResolver | None = None,
+) -> ScorecardVerdict:
+    """The serving-qualification authority for ``identityKind:
+    approved_stock`` (F01).
+
+    Acquisition provenance (contracts.validate_stock_acquisition — the
+    binding's own gate) says WHERE the checkpoint came from; it says nothing
+    about how the checkpoint SERVES. A traffic stage therefore requires the
+    full MEASURED serving scorecard document, verified exactly like a
+    derivative's — same pins, same frozen-suite rule — with two deliberate
+    differences: no ``data-origin-receipt-mismatch`` (an acquisition record
+    binds no training corpus; the traffic real-data rule still applies) and
+    the results dimension binds to the SIGNED stock serving-qualification
+    record (resolved by artifact + acquisition digest) instead of a
+    training campaign, which definitionally does not exist here. A missing
+    resolver, a missing/revoked/expired record, or ANY content drift from
+    the record's scorecard refuses — a promote-scoped caller can never
+    self-author its own results. ``document.receiptDigest`` must equal the
+    canonical acquisition digest (what registration stores in the binding's
+    ``receipt_digest`` column), so the serve-time
+    ``scorecard-receipt-digest-drift`` check re-verifies the same bind and
+    a widened ``certifiedTaskClasses`` scope invalidates the evidence.
+
+    Never invents training evidence: no training receipt is consulted,
+    required or accepted anywhere on this path.
+    """
+    from aivo_ml.evals import ModelScorecard
+
+    _require_current_scorecard_shape(ModelScorecard)
+    stage = _str(binding.get("stage"))
+    traffic = stage in TRAFFIC_STAGES
+    if document is None:
+        if traffic:
+            return ScorecardVerdict(("document-required-for-traffic-stage",), None, None)
+        return ScorecardVerdict((), None, None)
+    if not isinstance(document, dict) or not document:
+        return ScorecardVerdict(("document-not-object",), None, None)
+
+    scorecard = ModelScorecard.from_dict(document)
+    ref_raw = binding.get("scorecard")
+    ref: Mapping[str, Any] = ref_raw if isinstance(ref_raw, dict) else {}
+
+    issues = _document_pin_issues(scorecard, binding, ref, acquisition_digest)
+    issues.extend(_manifest_pin_issues(ref, scorecard, resolve_manifest_digest))
+    suite_issues, passed, suite_version = _suite_verdict(scorecard, traffic)
+    issues.extend(suite_issues)
+
+    qualification_id: str | None = None
+    if traffic:
+        qualification_issues, qualification_id = _stock_qualification_issues(
+            scorecard, binding, acquisition_digest, resolve_stock_qualification
+        )
+        issues.extend(qualification_issues)
+
+    if issues:
+        return ScorecardVerdict(
+            tuple(dict.fromkeys(issues)), None, passed, None, qualification_id
+        )
+    assert suite_version is not None and passed is not None  # every failure path returned above
+    return ScorecardVerdict(
+        (),
+        _ledger_row(scorecard, stage, passed, suite_version, verified_by=STOCK_SERVING_AUTHORITY),
+        passed,
+        None,
+        qualification_id,
     )
 
 
@@ -337,7 +477,83 @@ def _campaign_issues(
     return issues, campaign_id
 
 
-def _ledger_row(scorecard: Any, stage: str, passed: bool, suite_version: str) -> dict[str, Any]:
+def _expired(expires_at: Any) -> bool:
+    """True when the record's expiry has passed — or cannot be read (an
+    unparseable expiry binds nothing, so it fails closed)."""
+    if not isinstance(expires_at, str) or not expires_at.strip():
+        return True
+    try:
+        parsed = datetime.fromisoformat(expires_at.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return True
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed <= datetime.now(UTC)
+
+
+def _stock_qualification_issues(
+    scorecard: Any,
+    binding: Mapping[str, Any],
+    acquisition_digest: str,
+    resolve_stock_qualification: StockQualificationResolver | None,
+) -> tuple[list[str], str | None]:
+    """Why the document is NOT the measured serving evidence the program
+    qualified for this checkpoint — the stock twin of :func:`_campaign_issues`.
+
+    The record is resolved by the pins registration itself established
+    (exact artifact digest + canonical acquisition digest), so a caller
+    cannot point the authority at another checkpoint's qualification. The
+    record's stored scorecard and the presented one are compared by content
+    digest: a flipped category, an edited metric, a different runtime image
+    — anything — refuses.
+    """
+    from aivo_ml.evals import ModelScorecard
+
+    if resolve_stock_qualification is None:
+        # No qualification store is provisioned/configured: refuse, exactly
+        # like a missing campaign resolver — the authority never passes on
+        # evidence it could not consult.
+        return ["stock-qualification-registry-unavailable"], None
+    record = resolve_stock_qualification(
+        _str(binding.get("artifactDigest")), acquisition_digest
+    )
+    if record is None:
+        return ["no-stock-serving-qualification"], None
+    issues: list[str] = []
+    qualification_id = _str(record.get("qualificationId")) or None
+    status = _str(record.get("status"))
+    if status != "qualified":
+        # `revoked` lands here by name: revocation is a first-class refusal.
+        issues.append(f"stock-qualification-not-qualified:{status or 'unknown'}")
+    if _str(record.get("modelId")) != _str(binding.get("modelId")) or _str(
+        record.get("modelVersion")
+    ) != _str(binding.get("modelVersion")):
+        issues.append("stock-qualification-identity-mismatch")
+    expires_at = record.get("expiresAtUtc")
+    if expires_at is not None and _expired(expires_at):
+        issues.append(f"stock-qualification-expired:{_str(expires_at) or 'unreadable'}")
+    stored = record.get("scorecard")
+    if not isinstance(stored, Mapping) or not stored:
+        issues.append("stock-qualification-scorecard-missing")
+        return issues, qualification_id
+    try:
+        stored_digest = ModelScorecard.from_dict(dict(stored)).digest()
+    except (TypeError, ValueError, KeyError, AttributeError):
+        issues.append("stock-qualification-scorecard-unparseable")
+        return issues, qualification_id
+    if stored_digest != scorecard.digest():
+        issues.append("stock-qualification-scorecard-digest-mismatch")
+    return issues, qualification_id
+
+
+def _ledger_row(
+    scorecard: Any,
+    stage: str,
+    passed: bool,
+    suite_version: str,
+    *,
+    verified_by: str = PROMOTION_AUTHORITY,
+) -> dict[str, Any]:
     categories = {
         r.category: {"status": r.status, "metrics": dict(r.metrics)} for r in scorecard.results
     }
@@ -372,7 +588,7 @@ def _ledger_row(scorecard: Any, stage: str, passed: bool, suite_version: str) ->
         "code_sha": scorecard.code_sha,
         "runtime_image_digest": scorecard.runtime_image_digest,
         "verification_state": VERIFIED,
-        "verified_by": PROMOTION_AUTHORITY,
+        "verified_by": verified_by,
     }
 
 
@@ -468,10 +684,22 @@ TRAFFIC_BINDING_ORDER_SQL = (
 def traffic_binding_issues(row: Mapping[str, Any]) -> list[str]:
     """Why this active traffic binding may NOT serve — the authority's
     serve-time reading of a binding row joined to its ledger row
-    (TRAFFIC_BINDING_SQL columns). Empty = serve."""
+    (TRAFFIC_BINDING_SQL columns). Empty = serve.
+
+    The ledger checks apply to EVERY identity kind. An approved_stock row
+    earns its ledger row from the measured serving scorecard
+    (evaluate_stock_registration), never from a training receipt — the row
+    is the proof that MEASURED serving evidence justified this stage, so a
+    binding without one (including any registered before F01 closed the
+    exemption) is refused ``scorecard-not-in-ledger``, not served on
+    caller-declared acquisition JSON. The signed serving ceiling
+    (serving_ceiling.py) is re-applied here too: a binding above a
+    reviewer's cap never serves, whatever its ledger says.
+    """
     issues: list[str] = []
     if row.get("stage") not in TRAFFIC_STAGES:
         issues.append("binding-not-traffic-stage")
+    issues.extend(serving_ceiling.stage_issues(row.get("model_id"), row.get("stage")))
     if row.get("receipt_status") != VERIFIED:
         issues.append("binding-receipt-unverified")
     scorecard_raw = row.get("scorecard")
@@ -485,19 +713,6 @@ def traffic_binding_issues(row: Mapping[str, Any]) -> list[str]:
             if origin in EVALUATION_DATA_ORIGINS
             else "scorecard-origin-unknown"
         )
-    # An approved_stock binding NEVER has a model_scorecards row: registration
-    # exempts it from the scorecard authority on purpose, because that ledger
-    # cross-checks TRAINING evidence which definitionally does not exist for an
-    # unmodified upstream checkpoint (routes/deployments.py, approved_stock
-    # branch: "no model_scorecards ledger row is claimed"). Requiring one here
-    # was therefore not a gate but a deadlock: an approved_stock binding — the
-    # identity kind BOTH ADR 0024 pools use — could climb the whole ladder,
-    # register at production with receipt_status 'verified', and then be
-    # refused at serve time forever with `scorecard-not-in-ledger`.
-    # The checks above (traffic stage, verified receipt, a real-data scorecard
-    # REFERENCE) are the ones registration says still apply, and they do.
-    if str(row.get("identity_kind") or "aivo_derivative") == "approved_stock":
-        return issues
     state = row.get("sc_state")
     if state is None:
         issues.append("scorecard-not-in-ledger")

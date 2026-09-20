@@ -428,40 +428,46 @@ def _joined_row(**overrides):
     return row
 
 
-def test_approved_stock_serves_without_a_ledger_row_but_keeps_every_other_serve_gate():
-    """An approved_stock binding has no model_scorecards row, by design.
-
-    Registration exempts this identity kind from the scorecard authority
-    because that ledger cross-checks TRAINING evidence, which does not exist
-    for an unmodified upstream checkpoint. Serve-time nonetheless demanded the
-    row unconditionally, so an approved_stock binding — the kind BOTH ADR 0024
-    pools use — could register at production and then never serve.
+def test_approved_stock_needs_its_ledger_row_and_keeps_every_other_serve_gate():
+    """F01: acquisition JSON alone never serves. A stock binding earns its
+    model_scorecards row from the MEASURED serving scorecard at registration
+    (evaluate_stock_registration); serve time re-resolves that row with the
+    same checks every identity kind gets, so a stock binding without one —
+    including any registered before the exemption was closed — refuses with
+    `scorecard-not-in-ledger` instead of serving on caller-declared
+    acquisition evidence.
     """
     stock = dict.fromkeys(("sc_state", "sc_origin", "sc_artifact", "sc_model"), None)
     stock.update(sc_version=None, sc_passed=None, sc_receipt=None)
     row = _joined_row(identity_kind="approved_stock", **stock)
-    assert authority.traffic_binding_issues(row) == []
+    assert "scorecard-not-in-ledger" in authority.traffic_binding_issues(row)
 
-    # Every gate registration says still applies to it, still applies.
+    # A VERIFIED stock row serves: the ledger decides, never the identity kind.
+    verified = _joined_row(identity_kind="approved_stock")
+    assert authority.traffic_binding_issues(verified) == []
+
+    # Every other serve gate still applies to it.
     assert "binding-not-traffic-stage" in authority.traffic_binding_issues(
-        {**row, "stage": "offline"}
+        {**verified, "stage": "offline"}
     )
     assert "binding-receipt-unverified" in authority.traffic_binding_issues(
-        {**row, "receipt_status": "pending"}
+        {**verified, "receipt_status": "pending"}
     )
     assert "binding-scorecard-missing" in authority.traffic_binding_issues(
-        {**row, "scorecard": None}
+        {**verified, "scorecard": None}
     )
     assert "scorecard-origin-not-real" in authority.traffic_binding_issues(
-        {**row, "scorecard": {"scorecardId": "sc_1", "dataOrigin": "synthetic"}}
+        {**verified, "scorecard": {"scorecardId": "sc_1", "dataOrigin": "synthetic"}}
     )
 
 
-@pytest.mark.parametrize("identity_kind", [None, "aivo_derivative", "unknown_kind"])
-def test_only_approved_stock_is_exempt_from_the_ledger_row(identity_kind):
-    """Anything that is not explicitly approved_stock keeps the ledger gate —
-    including a NULL/absent identity kind, which must fail safe to the
-    stricter derivative path rather than skipping the check."""
+@pytest.mark.parametrize(
+    "identity_kind", [None, "aivo_derivative", "approved_stock", "unknown_kind"]
+)
+def test_no_identity_kind_is_exempt_from_the_ledger_row(identity_kind):
+    """F01 closed the approved_stock serve-time exemption: EVERY kind —
+    stock, derivative, NULL/absent and unknown alike — needs its verified
+    ledger row before a traffic binding serves."""
     row = _joined_row(identity_kind=identity_kind, sc_state=None)
     assert "scorecard-not-in-ledger" in authority.traffic_binding_issues(row)
     absent = {k: v for k, v in _joined_row(sc_state=None).items() if k != "identity_kind"}
@@ -496,6 +502,14 @@ def test_serve_time_verdict_accepts_only_a_pin_for_pin_identical_verified_row():
         ({"scorecard": {"scorecardId": "sc_1"}}, "scorecard-origin-unknown"),
         ({"scorecard": None}, "binding-scorecard-missing"),
         ({"stage": "staging"}, "binding-not-traffic-stage"),
+        # F01: stock rows walk the same table — no branch skips the ledger.
+        ({"identity_kind": "approved_stock", "sc_state": None}, "scorecard-not-in-ledger"),
+        ({"identity_kind": "approved_stock", "sc_passed": False}, "scorecard-not-passed"),
+        (
+            {"identity_kind": "approved_stock", "sc_receipt": D9},
+            "scorecard-receipt-digest-drift",
+        ),
+        ({"identity_kind": "approved_stock", "sc_artifact": D9}, "scorecard-artifact-digest-drift"),
     ],
 )
 def test_serve_time_verdict_names_every_planted_drift(overrides, expected):
