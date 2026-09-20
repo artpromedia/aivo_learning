@@ -120,3 +120,7 @@ packages/db/.rollback-exports/
 
 # Written into repository archives by the runpod-repository-upload workflow only
 /REVISION
+
+# JVM crash/replay artifacts — never commit
+hs_err_pid*.log
+replay_pid*.log

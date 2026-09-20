@@ -10,17 +10,14 @@
  * replayed in observed order so duplicate / out-of-order deliveries
  * converge, and written with a monotonic `state_seq`.
  *
- * Atomicity, stated honestly: in learning-svc the enqueue is an IDEMPOTENT
- * OUTBOX ENQUEUE ADJACENT TO the session write — separate statements on
- * the same connection, NOT one database transaction (sessions.ts awaits
- * the fold enqueue before its `lessonSessions` update; lesson-shell.ts
- * enqueues the scaffold command after its plan-row update). A crash
- * between the two leaves either a command with no COMPLETED row (harmless:
- * the owner folds evidence that was genuinely observed) or a COMPLETED row
- * with no command (the reconciliation report shows the projection gap and
- * the next completion on the session replays under the same idempotency
- * key). recommendation-svc is the one producer that enqueues inside the
- * same transaction as its governed-profile revision.
+ * Atomicity (F05): both completion routes (sessions.ts and
+ * lesson-shell.ts) now enqueue these commands INSIDE the same
+ * `db.transaction` as the COMPLETED status claim, so a command exists iff
+ * the completion committed — a crash mid-completion aborts the claim and
+ * the client retry replays every enqueue under the same idempotency key.
+ * Pre-fix rows (COMPLETED without commands) are back-filled by
+ * completion-reconciler.ts, which re-enqueues the identical keys from the
+ * durable session evidence.
  *
  * The payload carries EVIDENCE plus this service's proposal; the owner
  * recomputes with the same pure fold and its own computation wins.

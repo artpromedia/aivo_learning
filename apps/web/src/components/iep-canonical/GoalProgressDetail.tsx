@@ -99,7 +99,12 @@ function ObservationChart({
   const plotH = height - padding.top - padding.bottom;
 
   const times = observations.map((o) => new Date(o.observedAt).getTime());
-  const values = observations.map((o) => o.valueRaw).concat([plan.baselineValue, plan.targetValue]);
+  // `valueRaw === null` is an EXPLICIT unknown (C7 / migration 0278) — it
+  // never enters the scale and is never plotted as a zero.
+  const values = observations
+    .map((o) => o.valueRaw)
+    .filter((v): v is number => v !== null && Number.isFinite(v))
+    .concat([plan.baselineValue, plan.targetValue]);
   const minTime = Math.min(new Date(plan.effectiveStart).getTime(), ...(times.length ? times : [Date.now()]));
   const maxTime = Math.max(new Date(plan.targetBy).getTime(), ...(times.length ? times : [Date.now()]), Date.now());
   const minVal = Math.min(...values, 0);
@@ -111,10 +116,14 @@ function ObservationChart({
   const targetY = y(plan.targetValue);
   const included = observations.filter((o) => !o.excludedAt);
   const excluded = observations.filter((o) => !!o.excludedAt);
+  const knownIncluded = included.filter((o) => o.valueRaw !== null);
+  const unknownIncluded = included.filter((o) => o.valueRaw === null);
+  const knownExcluded = excluded.filter((o) => o.valueRaw !== null);
 
   const sentence =
     `Discrete observations for this goal, unit ${plan.unit}, direction ${plan.direction}, target ${plan.targetValue} ${plan.unit} by ${plan.targetBy}. ` +
-    `${included.length} included observation${included.length === 1 ? "" : "s"}, ${excluded.length} excluded, ${missing.length} missing period${missing.length === 1 ? "" : "s"}. ` +
+    `${included.length} included observation${included.length === 1 ? "" : "s"}, ${excluded.length} excluded, ${missing.length} missing period${missing.length === 1 ? "" : "s"}` +
+    `${unknownIncluded.length > 0 ? `, ${unknownIncluded.length} with no reported measurement (shown as unknown, never zero)` : ""}. ` +
     `No line is drawn across missing periods or excluded points.`;
 
   return (
@@ -152,10 +161,10 @@ function ObservationChart({
           );
         })}
 
-        {/* Included points. */}
-        {included.map((o) => {
+        {/* Included points (known measurements only). */}
+        {knownIncluded.map((o) => {
           const cx = x(new Date(o.observedAt).getTime());
-          const cy = y(o.valueRaw);
+          const cy = y(o.valueRaw!);
           const independent = o.channel === "independent";
           return (
             <circle
@@ -175,10 +184,24 @@ function ObservationChart({
           );
         })}
 
+        {/* Explicit unknowns — the source reported NO measurement: an axis
+            marker with the honest words, never a plotted zero. */}
+        {unknownIncluded.map((o) => {
+          const px = x(new Date(o.observedAt).getTime());
+          return (
+            <text key={o.id} x={px} y={padding.top + plotH - 4} textAnchor="middle" fontSize={11} fontWeight={800} fill="#B45309">
+              ?
+              <title>
+                {o.channel} — not reported on {o.observedAt.slice(0, 10)} (the source reported no measurement)
+              </title>
+            </text>
+          );
+        })}
+
         {/* Excluded points — hatched, always with a visible reason. */}
-        {excluded.map((o) => {
+        {knownExcluded.map((o) => {
           const cx = x(new Date(o.observedAt).getTime());
-          const cy = y(o.valueRaw);
+          const cy = y(o.valueRaw!);
           return (
             <g key={o.id} opacity={0.6}>
               <circle cx={cx} cy={cy} r={4.5} fill="url(#hatch)" stroke="#B91C1C" strokeWidth={1.5} strokeDasharray="2 2">
@@ -480,8 +503,16 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                   <td className="px-3 py-2 text-ink-2">{o.observedAt.slice(0, 10)}</td>
                   <td className="px-3 py-2 text-ink-2">{o.channel}</td>
                   <td className="px-3 py-2 font-bold text-ink">
-                    {o.valueRaw}
-                    {plan ? ` ${plan.unit}` : ""}
+                    {o.valueRaw === null ? (
+                      // Explicit unknown (C7): the source reported no
+                      // measurement — never rendered as 0 or left blank.
+                      <span className="font-semibold text-[#B45309]">not reported</span>
+                    ) : (
+                      <>
+                        {o.valueRaw}
+                        {plan ? ` ${plan.unit}` : ""}
+                      </>
+                    )}
                   </td>
                   <td className="px-3 py-2 text-muted">{o.quality}</td>
                   <td className="px-3 py-2 text-muted">{o.sourceKind.replace(/_/g, " ")}</td>
@@ -532,7 +563,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                               type="number"
                               step="any"
                               className={inputCls}
-                              placeholder={`Corrected value (${o.valueRaw})`}
+                              placeholder={o.valueRaw === null ? "Corrected value (was: not reported)" : `Corrected value (${o.valueRaw})`}
                               value={correctValue}
                               onChange={(e) => setCorrectValue(e.target.value)}
                             />
@@ -580,7 +611,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                               onClick={() => {
                                 setCorrectingId(o.id);
                                 setExcludingId(null);
-                                setCorrectValue(String(o.valueRaw));
+                                setCorrectValue(o.valueRaw === null ? "" : String(o.valueRaw));
                               }}
                             >
                               Correct

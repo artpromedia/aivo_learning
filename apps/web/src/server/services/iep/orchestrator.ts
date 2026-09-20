@@ -467,16 +467,25 @@ export async function retryFailedGenerations(db: Db, limit = 10): Promise<number
 }
 
 /** Manual retry (staff action from the failure card). Resets the attempt budget when exhausted. */
-export async function retryGeneration(db: Db, tenantId: string, generationId: string, actorId: string): Promise<RunGenerationResult> {
+export async function retryGeneration(db: Db, tenantId: string, learnerId: string, generationId: string, actorId: string): Promise<RunGenerationResult> {
   // Guarded here, NOT inside runGeneration/retryFailedGenerations: those also
   // run from the background retry sweep, which has no HTTP response to 410 —
   // this is the one manual, request-triggered entry point (the generation
   // POST route).
   await assertLegacyIepWritesAllowed(tenantId, "POST /api/iep/plans/:planId/versions");
+  // learnerId is the AUTHORIZED learner from the route's scope check — binding
+  // the lookup to it means a caller cannot retry another learner's generation
+  // by supplying a foreign generationId from the same tenant.
   const [generation] = await db
     .select()
     .from(s.iepGenerations)
-    .where(and(eq(s.iepGenerations.tenantId, tenantId), eq(s.iepGenerations.id, generationId)));
+    .where(
+      and(
+        eq(s.iepGenerations.tenantId, tenantId),
+        eq(s.iepGenerations.learnerId, learnerId),
+        eq(s.iepGenerations.id, generationId),
+      ),
+    );
   if (!generation) return { status: "failed", error: "generation_not_found" };
   if (generation.status === "succeeded" || generation.status === "running") {
     return { status: "skipped", generationId: generation.id, versionId: generation.resultVersionId || undefined };

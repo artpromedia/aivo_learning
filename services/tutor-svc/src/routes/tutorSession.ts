@@ -56,7 +56,7 @@ import {
 import { resolveInterestContext } from "../lib/interestLoader.js";
 import { getStarterContentPack } from "../content-packs/index.js";
 import { ConsentError, verifyTutorConsent } from "../lib/familyConsent.js";
-import { isServiceCaller, loadAuthorizedLearner } from "../lib/scope.js";
+import { isServiceCaller, loadAuthorizedLearner, requireNamedServiceCaller } from "../lib/scope.js";
 import { checkLearnerSessionAccess, sessionDenialPayload } from "../lib/entitlements.js";
 import { isTutorKey } from "@aivo/billing-entitlements";
 import {
@@ -186,12 +186,16 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         return reply.code(400).send({ error: "learnerId is required" });
       }
 
-      // Scope gate: service-token callers (BFF, ai-svc) pass through with
-      // their declared body.tenantId. Human callers must own the learner;
-      // we ignore body.tenantId in their case and use the learner's own
+      // Scope gate: service-token callers (BFF, ai-svc) are pre-authorized
+      // upstream and pass through with their declared body.tenantId, but
+      // must be attributable — a named x-internal-service — for the
+      // learner they act for. Human callers must own the learner; we
+      // ignore body.tenantId in their case and use the learner's own
       // tenantId so a caller cannot smuggle a foreign tenant into
       // verifyTutorConsent below.
-      if (!isServiceCaller(req)) {
+      if (isServiceCaller(req)) {
+        if (!requireNamedServiceCaller(req, reply, body.learnerId)) return;
+      } else {
         const authedLearner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
         if (!authedLearner) return;
         body.tenantId = authedLearner.tenantId;

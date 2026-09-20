@@ -206,8 +206,14 @@ export interface IepGoalObservation extends CanonicalRecord, LearnerScope {
   /** Prompt/support level detail when channel is `supported`. */
   supportDetail?: string;
   accessBarriers: string[];
-  /** Raw value in the plan's native unit; numerator/denominator when applicable. */
-  value: { raw: number; numerator?: number; denominator?: number };
+  /**
+   * Raw value in the plan's native unit; numerator/denominator when
+   * applicable. `raw: null` is an EXPLICIT unknown — the producing source
+   * reported no measurement — and is never coerced to 0: a real measured
+   * zero and "not reported" must stay distinguishable, and an unknown value
+   * never enters progress computation.
+   */
+  value: { raw: number | null; numerator?: number; denominator?: number };
   /** Normalized value ONLY where mathematically valid for the metric type. */
   normalizedValue?: number;
   quality: "high" | "medium" | "low";

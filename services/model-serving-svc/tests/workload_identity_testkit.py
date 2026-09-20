@@ -228,7 +228,7 @@ def k8s_claims(
     issuer: str = K8S_ISSUER,
     now: float | None = None,
     ttl: int = 600,
-    jti: str | None | bool = True,
+    jti: str | bool | None = True,
     pod_name: str = "caller-7d9f8c-abcde",
     **overrides: Any,
 ) -> dict[str, Any]:

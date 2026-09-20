@@ -125,7 +125,7 @@ function makePlanApp(): FastifyInstance {
   // Service-token caller: scope + entitlement gates are enforced upstream,
   // keeping the flag/gate capability decision the assertion under test.
   app.addHook("onRequest", async (req) => {
-    (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+    (req as any).auth = { sub: "service", role: "service", tenantId: "", serviceName: "web-bff" };
   });
   registerTutorSessionRoutes(app, {} as any);
   return app;
@@ -182,8 +182,10 @@ function makeAgentDb() {
 
 function makeAgentApp(): FastifyInstance {
   const app = Fastify({ logger: false });
+  // Service caller with valid delegation: named service + tenant scope
+  // covering the learner (lib/scope.ts checkServiceDelegation).
   app.addHook("onRequest", async (req) => {
-    (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+    (req as any).auth = { sub: "service", role: "service", tenantId: TENANT, serviceName: "web-bff" };
   });
   registerAgentSessionRoutes(app, makeAgentDb(), {
     async fetchBrainContext() {

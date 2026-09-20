@@ -124,7 +124,12 @@ export function FamilyAskAgent({ learnerId, baseVersionId }: { learnerId: string
             agentAvailable={!response?.deterministicFallback}
             pendingPhase={pendingPhase}
             response={response}
+            // Family-facing: internal retrieval receipts stay in staff/admin
+            // diagnostics — the only product identity shown to families is
+            // the public name below (fidelity check 9).
+            internalProvenance={false}
           />
+          <p className="mt-2 text-[11.5px] text-muted">Powered by the Aivo Adaptive Learning Engine</p>
         </div>
       )}
     </div>

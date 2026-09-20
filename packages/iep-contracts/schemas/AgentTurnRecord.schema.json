@@ -403,6 +403,38 @@
         },
         "createdAt": {
           "$ref": "#/definitions/AgentTurnRecord/properties/envelope/properties/dataFreshAsOf"
+        },
+        "requestedIdentity": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "$ref": "#/definitions/AgentTurnRecord/properties/envelope/properties/agentProfileVersion"
+            },
+            "modelVersion": {
+              "$ref": "#/definitions/AgentTurnRecord/properties/envelope/properties/agentProfileVersion"
+            },
+            "promptVersion": {
+              "$ref": "#/definitions/AgentTurnRecord/properties/envelope/properties/agentProfileVersion"
+            },
+            "deploymentId": {
+              "$ref": "#/definitions/AgentTurnRecord/properties/envelope/properties/agentProfileVersion"
+            },
+            "hostingMode": {
+              "type": "string",
+              "enum": [
+                "hosted",
+                "self_hosted"
+              ]
+            }
+          },
+          "required": [
+            "model",
+            "modelVersion",
+            "promptVersion",
+            "deploymentId",
+            "hostingMode"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [

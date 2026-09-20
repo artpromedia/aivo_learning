@@ -462,7 +462,8 @@ export const iepGoalObservationSchema = z
     accessBarriers: z.array(z.string()),
     value: z
       .object({
-        raw: z.number(),
+        // null = explicit unknown (no measurement reported) — never a 0.
+        raw: z.number().nullable(),
         numerator: z.number().optional(),
         denominator: z.number().optional(),
       })
@@ -1586,6 +1587,8 @@ export const agentTurnResponseSchema = z
     reasonCodes: z.array(agentReasonCodeSchema),
     createdArtifacts: z.array(createdArtifactSchema),
     deterministicFallback: z.boolean(),
+    turnId: uuid.optional(),
+    contentHash: sha256Hex.optional(),
   })
   .strict() satisfies z.ZodType<AgentTurnResponse>;
 
@@ -1605,15 +1608,38 @@ export const modelTurnRequestSchema = z
   })
   .strict() satisfies z.ZodType<ModelTurnRequest>;
 
+/**
+ * Model-wire twins for the shapes nested in `ModelTurnResult`: ai-svc's
+ * pydantic contract declares `EvidenceRef.anchor: str | None = None` and its
+ * FastAPI `response_model=ModelTurnResult` serialization (no `exclude_none`)
+ * emits an absent anchor as `"anchor": null` on the wire. The canonical
+ * `evidenceRefSchema` — and everything persisted from it — stays
+ * key-omitted, so the wire twins accept BOTH absences and normalize the
+ * null away: a legitimate anchor-less citation parses and survives instead
+ * of failing the strict result parse. `anchor` is the ONLY null-emitting
+ * optional field nested in the pydantic result model (every other field is
+ * required, and the nullable `refusal`/`proposal` are already `.nullable()`
+ * here), so nothing else needs a wire twin.
+ */
+const wireEvidenceRefSchema = evidenceRefSchema
+  .extend({ anchor: z.string().min(1).nullish() })
+  .transform(({ anchor, ...rest }) => (anchor == null ? rest : { ...rest, anchor })) satisfies z.ZodType<EvidenceRef, z.ZodTypeDef, unknown>;
+const wireAgentAnswerSegmentSchema = agentAnswerSegmentSchema.extend({
+  cites: z.array(wireEvidenceRefSchema),
+}) satisfies z.ZodType<AgentAnswerSegment, z.ZodTypeDef, unknown>;
+const wireAgentProposalSchema = agentProposalSchema.extend({
+  cites: z.array(wireEvidenceRefSchema),
+}) satisfies z.ZodType<AgentProposal, z.ZodTypeDef, unknown>;
+
 export const modelTurnResultSchema = z
   .object({
     action: agentActionSchema,
-    answer: z.array(agentAnswerSegmentSchema),
+    answer: z.array(wireAgentAnswerSegmentSchema),
     sufficiency: z.string(),
     missing: z.array(z.string()),
     conflicts: z.array(z.string()),
     refusal: agentRefusalSchema.nullable(),
-    proposal: agentProposalSchema.nullable(),
+    proposal: wireAgentProposalSchema.nullable(),
     reasonCodes: z.array(agentReasonCodeSchema),
     model: id,
     modelVersion: id,
@@ -1621,7 +1647,7 @@ export const modelTurnResultSchema = z
     deploymentId: id,
     hostingMode: z.enum(["hosted", "self_hosted"]),
   })
-  .strict() satisfies z.ZodType<ModelTurnResult>;
+  .strict() satisfies z.ZodType<ModelTurnResult, z.ZodTypeDef, unknown>;
 
 export const agentTurnRecordSchema = z
   .object({
@@ -1650,6 +1676,16 @@ export const agentTurnRecordSchema = z
     ),
     createdArtifacts: z.array(createdArtifactSchema),
     createdAt: rfc3339,
+    requestedIdentity: z
+      .object({
+        model: id,
+        modelVersion: id,
+        promptVersion: id,
+        deploymentId: id,
+        hostingMode: z.enum(["hosted", "self_hosted"]),
+      })
+      .strict()
+      .optional(),
   })
   .strict() satisfies z.ZodType<AgentTurnRecord>;
 

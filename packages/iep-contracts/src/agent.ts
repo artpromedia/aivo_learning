@@ -148,6 +148,19 @@ export interface AgentTurnResponse {
   createdArtifacts: { kind: "draft" | "task" | "recommendation"; id: Uuid }[];
   /** True when this response was produced by the deterministic non-AI fallback. */
   deterministicFallback: boolean;
+  /**
+   * The stored turn record's stable id — the immutable validated source a
+   * typed artifact action (save draft / create task / submit recommendation)
+   * references. Present on every persisted turn.
+   */
+  turnId?: Uuid;
+  /**
+   * SHA-256 (lowercase hex) over the canonical form of the validated
+   * user-visible content `{ answer, proposal }`. A typed artifact action
+   * echoes this as its `proposalHash` so the server can prove the client is
+   * acting on exactly the stored validated content, never a paraphrase.
+   */
+  contentHash?: string;
 }
 
 /* ----------------------- ai-svc stateless turn --------------------------- */
@@ -191,6 +204,19 @@ export interface ModelTurnResult {
 
 /* --------------------------- Stored turn record -------------------------- */
 
+/**
+ * Serving-identity slice of an envelope. On a model-backed turn the stored
+ * envelope carries the identity ai-svc VERIFIED IT ACTUALLY SERVED, and the
+ * requested identity is kept beside it — the two are never conflated.
+ */
+export interface AgentServingIdentity {
+  model: string;
+  modelVersion: string;
+  promptVersion: string;
+  deploymentId: string;
+  hostingMode: "hosted" | "self_hosted";
+}
+
 /** What iep-svc persists per turn — no unrestricted scratchpads. */
 export interface AgentTurnRecord {
   id: Uuid;
@@ -208,4 +234,14 @@ export interface AgentTurnRecord {
   policyVerdicts: { policy: string; verdict: "pass" | "block"; detail?: string }[];
   createdArtifacts: { kind: "draft" | "task" | "recommendation"; id: Uuid }[];
   createdAt: IsoDateTime;
+  /**
+   * REQUESTED serving identity (env/config at turn time) — recorded ONLY on
+   * model-backed turns, where `envelope` carries the identity ai-svc
+   * verified it actually served. Non-model turns (refusals, deterministic
+   * fallback, stale-base) keep the requested identity in the envelope
+   * itself, which is truthful because no model served them, and omit this
+   * field. Requested vs served identity is therefore always distinguishable
+   * from the stored record alone (F07-B).
+   */
+  requestedIdentity?: AgentServingIdentity;
 }

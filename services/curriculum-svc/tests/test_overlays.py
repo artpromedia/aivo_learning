@@ -176,6 +176,104 @@ def test_lookup_serves_the_overlay_scope(client):
     assert {p["id"] for p in overlaid.json()["contentPacks"]} == {"pack-class"}
 
 
+def test_lookup_skills_derive_from_the_resolved_packs_not_the_district_union(client):
+    """F12-1(a): with a class overlay, the skill list is exactly the union of
+    the RESOLVED packs' skills — never the district + every-overlay union that
+    used to ride along next to overlay-resolved packs."""
+    res = client.get(
+        "/api/curriculum/lookup",
+        headers=SERVICE,
+        params={"zipCode": "90210", "subject": "math", "classId": "class-1"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert {p["id"] for p in body["contentPacks"]} == {"pack-class"}
+    pack_skill_union = {sid for p in body["contentPacks"] for sid in p["skillIds"]}
+    skill_ids = {s["id"] for s in body["skills"]}
+    assert skill_ids <= pack_skill_union
+    assert skill_ids == {"math.accel"}
+    assert "math.base" not in skill_ids
+    assert "math.iep" not in skill_ids
+
+
+def test_district_lookup_does_not_leak_overlay_only_skills(client):
+    """F12-1(b): a district lookup (no overlay params) serves only skills the
+    district's own (unbound) packs carry — overlay-bound packs that happen to
+    list the district leak neither packs nor skills."""
+    res = client.get(
+        "/api/curriculum/lookup",
+        headers=SERVICE,
+        params={"zipCode": "90210", "subject": "math"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert {p["id"] for p in body["contentPacks"]} == {"pack-district"}
+    skill_ids = {s["id"] for s in body["skills"]}
+    assert skill_ids == {"math.base"}
+    assert "math.accel" not in skill_ids
+    assert "math.iep" not in skill_ids
+
+
+def test_overlay_only_skill_is_served_when_the_overlay_matches(client):
+    """F12-1(c): a skill carried by NO district pack (math.iep lives only in
+    the learner overlay pack) appears in `skills` exactly when the overlay
+    matches."""
+    res = client.get(
+        "/api/curriculum/lookup",
+        headers=SERVICE,
+        params={"zipCode": "90210", "subject": "math", "learnerId": "learner-1"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert {p["id"] for p in body["contentPacks"]} == {"pack-learner"}
+    assert {s["id"] for s in body["skills"]} == {"math.iep"}
+
+
+def test_skill_lookup_respects_the_overlay_scope(client):
+    """F12-1(d): /lookup?skillId honours the same overlay resolution as the
+    pack list — an overlay-only skill 403s for the bare district and serves
+    for the bound learner."""
+    denied = client.get(
+        "/api/curriculum/lookup",
+        headers=SERVICE,
+        params={"skillId": "math.iep", "zipCode": "90210"},
+    )
+    assert denied.status_code == 403
+
+    served = client.get(
+        "/api/curriculum/lookup",
+        headers=SERVICE,
+        params={"skillId": "math.iep", "zipCode": "90210", "learnerId": "learner-1"},
+    )
+    assert served.status_code == 200, served.text
+    assert [s["id"] for s in served.json()["skills"]] == ["math.iep"]
+
+
+def test_skill_availability_to_district_excludes_overlay_bound_packs():
+    """F12-1: the district-availability predicate no longer counts a pack
+    that is bound to a school/class/learner overlay, so /skills/{id}/path
+    and prerequisite filtering stop serving overlay-only skills district-wide."""
+    cat = _store().to_catalogue()
+    assert cat.skill_is_available_to_district("math.base", "d1")
+    assert not cat.skill_is_available_to_district("math.iep", "d1")
+    assert not cat.skill_is_available_to_district("math.accel", "d1")
+    # The scope-aware twin follows the packs it is handed.
+    learner_packs = cat.resolve_packs_for_scope(district_id="d1", learner_id="learner-1")
+    assert cat.skill_is_available_to_scope("math.iep", learner_packs)
+    assert not cat.skill_is_available_to_scope("math.base", learner_packs)
+
+
+def test_skills_for_packs_filters_by_subject_and_band():
+    cat = _store().to_catalogue()
+    packs = cat.resolve_packs_for_scope(district_id="d1", class_id="class-1")
+    assert [s.id for s in cat.skills_for_packs(packs)] == ["math.accel"]
+    assert [s.id for s in cat.skills_for_packs(packs, subject="math", grade_band="K")] == [
+        "math.accel"
+    ]
+    assert cat.skills_for_packs(packs, subject="ela") == []
+    assert cat.skills_for_packs(packs, grade_band="7") == []
+
+
 def test_path_accepts_international_jurisdictions(client):
     # GL-A4-6: /path used to require a US zipCode; a KE learner was locked out.
     res = client.get(

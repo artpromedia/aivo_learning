@@ -1321,6 +1321,42 @@ function printRegistry() {
 // ---------------------------------------------------------------------------
 const OVERRIDES = {
   // ---------------------------------------------------------------------------
+  // Reviewed 2026-09-20 (F10/F11). The generated reverse restored NOT NULL on
+  // sped_goal_observations.value_raw unconditionally, which fails closed the
+  // moment any explicit-unknown observation (value_raw IS NULL — "the source
+  // reported no measurement") exists. Both escape hatches are forbidden for
+  // the IEP legal record: fabricating a number is the exact F10 defect, and
+  // exclusion never deletes. The reviewed reverse restores NOT NULL only on a
+  // database with no unknown rows; otherwise it leaves the column nullable
+  // with a NOTICE naming the rows to resolve (exclude-with-reason or correct
+  // with a real measurement) before re-running.
+  "0278_sped_evidence_amendment_integrity": `
+-- Hand-reviewed reverse (see generator OVERRIDES map).
+ALTER TABLE "sped_consents" DROP COLUMN IF EXISTS "linked_recommendation_id";
+--> statement-breakpoint
+ALTER TABLE "sped_meetings" DROP COLUMN IF EXISTS "linked_recommendation_id";
+--> statement-breakpoint
+-- Rollback analysis: NOT NULL is restored ONLY when no explicit-unknown
+-- observation (value_raw IS NULL) exists. Such rows are honest legal-record
+-- evidence ("the source reported no measurement"); the pre-0278 schema cannot
+-- represent them, and both escape hatches are forbidden — fabricating a
+-- number (the exact F10 defect) or deleting legal-record evidence (exclusion
+-- never deletes). With unknowns present the column stays nullable and the
+-- runner prints a NOTICE naming the rows to resolve (exclude-with-reason or
+-- correct with a real measurement) before re-running if strict pre-0278
+-- shape is required.
+DO $$
+DECLARE unknown_rows bigint;
+BEGIN
+  SELECT count(*) INTO unknown_rows FROM "sped_goal_observations" WHERE "value_raw" IS NULL;
+  IF unknown_rows = 0 THEN
+    ALTER TABLE "sped_goal_observations" ALTER COLUMN "value_raw" SET NOT NULL;
+  ELSE
+    RAISE NOTICE '0278 down: % sped_goal_observations row(s) carry an explicit unknown value_raw; leaving the column NULLABLE rather than fabricating or deleting evidence. Resolve those rows and re-run to restore NOT NULL.', unknown_rows;
+  END IF;
+END $$;
+`,
+  // ---------------------------------------------------------------------------
   // Reviewed 2026-08-29. 0245 is purely additive (one standalone table plus
   // its two indexes). The generated reverse is already correct; the override
   // exists to keep the rollback-analysis note the reviewer wrote, which

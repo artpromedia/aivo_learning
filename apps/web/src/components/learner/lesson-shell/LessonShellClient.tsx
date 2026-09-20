@@ -188,6 +188,10 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
       resumeStepRef.current = null;
     }
   }, [resumedFlash, view.stepIndex]);
+  // RT D1 sync chip: "saved" (the resting truth) is claimed only over an
+  // EMPTY durable outbox; queued work while online renders the honest
+  // "Saved · syncing" treatment (SessionChip's amber "saving" triplet with
+  // its own label) and never blocks the learner or fakes "synced".
   const sessionState: SessionChipState = !view.online
     ? "offline"
     : view.status === "saving"
@@ -196,7 +200,11 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         ? "complete"
         : resumedFlash
           ? "resumed"
-          : "saved";
+          : view.syncState === "syncing"
+            ? "saving"
+            : "saved";
+  const sessionChipLabel =
+    sessionState === "saving" && view.status !== "saving" ? t("session.syncing") : undefined;
   const [chatPrefill, setChatPrefill] = React.useState<string | null>(null);
 
   // AIVO Focus (board 1i): the SERVER's view of an active protected session
@@ -568,7 +576,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     }
     return (
       <ShellStateRoot uiState={uiState}>
-        <CompleteOverlay summary={view.summary} tutor={tutor} />
+        <CompleteOverlay summary={view.summary} tutor={tutor} syncState={view.syncState} />
       </ShellStateRoot>
     );
   }
@@ -856,6 +864,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         stageIndex={view.stageIndex}
         minutesLeft={minutesLeft}
         sessionState={sessionState}
+        sessionLabel={sessionChipLabel}
         onExit={() => void handleExit()}
         exiting={exiting}
         soundMuted={sound.muted}

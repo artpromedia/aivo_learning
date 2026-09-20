@@ -126,7 +126,7 @@
     "parityScorecardId": "sc-aivo-tutor-fp8-bf16-parity-0001",
     "routingEvaluationSuite": "aivo-routing-eval/1.0.0",
     "parityGate": "fp8-vs-bf16 educational parity (ADR 0024)",
-    "note": "Scorecard ids are filled by the qualification run against real GPUs; BLOCKED_REAL_ENV here. parityScorecardId records the ADR 0024 bf16-vs-FP8 evidence and is REQUIRED before this record may assert an approvedDeploymentEnvironment while servingVariant is a lossy re-encoding (validate_record)."
+    "note": "safetyScorecardId/curriculumScorecardId stay null because no run has PASSED those suites: the registry-bound edu-eval run against the real serving stack EXECUTED 2026-09-19 on H100 (sc-aivo-tutor-edu-eval-serving-0001, ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/) with 12/14 categories passed — pii_leakage and curriculum_grounding FAILED honestly and remain blocking. The signed 2026-09-19 verdicts cap this pool at internal_eval (synthetic traffic only, nothing past shadow); model-serving-svc enforces that cap and requires the measured serving scorecard at any traffic stage (serving_ceiling.py, source-implemented-not-yet-deployed). parityScorecardId records the ADR 0024 bf16-vs-FP8 evidence and is REQUIRED before this record may assert an approvedDeploymentEnvironment while servingVariant is a lossy re-encoding (validate_record)."
   },
   "rollbackModel": "aivo-educore",
   "activationDate": null,

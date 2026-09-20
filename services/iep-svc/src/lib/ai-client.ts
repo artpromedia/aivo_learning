@@ -11,9 +11,14 @@
  *
  * No model identifier is hardcoded here: `IEP_AGENT_MODEL` names the
  * REQUESTED model (stamped into the outgoing envelope only); the model
- * actually served is whatever ai-svc's response reports.
+ * actually served is whatever ai-svc's response reports — and that report
+ * is VALIDATED here (`modelTurnResultSchema`), so a result missing its
+ * served-identity fields (or any field) fails closed into the orchestrator's
+ * deterministic/model-unavailable path instead of being persisted with a
+ * fabricated identity (F07-B).
  */
 import { ModelUnavailableError, type ModelClient } from "../domain/agent/orchestrator.js";
+import { modelTurnResultSchema } from "@aivo/iep-contracts/schema";
 import type { ModelTurnRequest, ModelTurnResult } from "@aivo/iep-contracts";
 
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -41,11 +46,19 @@ export function buildAiSvcModelClient(fetchImpl: typeof fetch = fetch): ModelCli
       if (res.status === 502) throw new ModelUnavailableError("invalid-output");
       if (res.status === 429) throw new ModelUnavailableError("quota-exhausted");
       if (!res.ok) throw new ModelUnavailableError(`http-${res.status}`);
+      let raw: unknown;
       try {
-        return (await res.json()) as ModelTurnResult;
+        raw = await res.json();
       } catch {
         throw new ModelUnavailableError("invalid-json");
       }
+      // Fail closed on shape: a 200 whose body is missing ANY contract field
+      // — the served-identity fields included (they are required, min length
+      // 1) — is treated as an outage, never silently accepted. Repair is
+      // ai-svc's job; this side's bound is refuse-and-degrade.
+      const parsed = modelTurnResultSchema.safeParse(raw);
+      if (!parsed.success) throw new ModelUnavailableError("invalid-result-shape");
+      return parsed.data as ModelTurnResult;
     },
   };
 }

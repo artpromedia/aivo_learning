@@ -37,7 +37,8 @@ export type TutorAuditEventType =
   | "TUTOR_SUBSCRIPTION_ACTIVATED"
   | "TUTOR_SUBSCRIPTION_CANCELLED"
   | "TUTOR_CURRICULUM_UPLOADED"
-  | "TUTOR_CURRICULUM_DELETED";
+  | "TUTOR_CURRICULUM_DELETED"
+  | "TUTOR_SUPPORT_ACCESS_READ";
 
 export interface EmitTutorAuditInput {
   db: any;
@@ -46,6 +47,9 @@ export interface EmitTutorAuditInput {
   tenantId: string | null;
   learnerId: string;
   sessionId?: string | null;
+  /** Audited resource kind; defaults to "tutor_session". Admin drilldown
+   *  grants (TUTOR_SUPPORT_ACCESS_READ) use "learner_scope". */
+  resourceType?: string;
   details?: Record<string, unknown>;
 }
 
@@ -57,7 +61,7 @@ export async function emitTutorAudit(input: EmitTutorAuditInput): Promise<void> 
       userId: typeof auth.sub === "string" && auth.sub !== "service" ? auth.sub : null,
       onBehalfOfId: null,
       eventType: input.eventType,
-      resourceType: "tutor_session",
+      resourceType: input.resourceType ?? "tutor_session",
       resourceId: input.sessionId ?? null,
       details: {
         learnerId: input.learnerId,

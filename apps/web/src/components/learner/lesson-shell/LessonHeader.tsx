@@ -19,6 +19,13 @@ export interface LessonHeaderProps {
   minutesLeft: number | null;
   /** W2 §8 session state for the header chip ("saved" is the resting truth). */
   sessionState: SessionChipState;
+  /**
+   * Optional label override for the chip (RT D1: the "saving" token triplet
+   * doubles as the honest outbox "Saved · syncing" treatment, whose words
+   * differ from a completion write's "Saving…"). Absent, the label stays
+   * the catalog string for `sessionState`.
+   */
+  sessionLabel?: string;
   onExit: () => void;
   exiting?: boolean;
   /** Sound-cue toggle (every cue optional; a muted run is fully playable). */
@@ -48,6 +55,7 @@ export function LessonHeader({
   stageIndex,
   minutesLeft,
   sessionState,
+  sessionLabel,
   onExit,
   exiting,
   soundMuted,
@@ -97,7 +105,7 @@ export function LessonHeader({
           >
             {t("stageOf", { current: stageIndex + 1, total: 6 })}
           </span>
-          <SessionChip state={sessionState} label={t(`session.${sessionState}`)} />
+          <SessionChip state={sessionState} label={sessionLabel ?? t(`session.${sessionState}`)} />
           {onToggleSound && (
             <button
               type="button"

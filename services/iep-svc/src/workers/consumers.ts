@@ -6,15 +6,22 @@
  *   1. `POST /api/iep/internal/events` — the HTTP outbox-delivery target a
  *      producer service's transactional outbox configures (mirrors
  *      assessment-svc's `services/outbox-delivery.ts` receiver contract:
- *      `{eventType, tenantId, learnerId, idempotencyKey, payload}`,
- *      authenticated with `x-service-token`).
+ *      `{eventType, tenantId, learnerId, idempotencyKey, payload}`, plus the
+ *      additive optional `occurredAt`, authenticated with `x-service-token`).
  *   2. `subscribeExternalEvidenceEvents` — a best-effort bus subscription
  *      (started in src/index.ts) for producers that publish onto the
  *      canonical `@aivo/events` subject directly instead of routing through
  *      a per-audience outbox row.
  *
- * Every event is deduped on `(consumer, event_id)` via `sped_event_consumers`
- * BEFORE any side effect, so redelivery from either path is a no-op.
+ * Durability contract (F10): deterministic refusals (unsupported type,
+ * missing tenant/learner) return BEFORE any write, so no claim is burned on
+ * an event a later deploy could process. The `(consumer, event_id)` claim
+ * (`sped_event_consumers`) and the ingestion writes share ONE transaction:
+ * if ingestion throws, the claim rolls back with it, the HTTP route 500s,
+ * and the producer outbox's redelivery does real work — a failed ingestion
+ * can never be laundered into `{processed:false, reason:"duplicate"}`. The
+ * claim key is namespaced `${tenantId}:${eventType}:${idempotencyKey}` so
+ * one tenant's (or one producer stream's) key can never consume another's.
  *
  * Contract note (flagged in the wave-1 report): as shipped today, neither
  * `AssessmentEvidencePayload` (assessment.canonical_completed) nor
@@ -48,6 +55,12 @@ export interface IncomingEvidenceEvent {
   tenantId?: string;
   learnerId?: string;
   idempotencyKey: string;
+  /**
+   * Producer's ORIGINAL event time (envelope `occurredAt`; the legacy bus
+   * shape's `at`). When absent, ingestion falls back to receipt time — see
+   * the labeled fallback in `processIncomingEvidenceEvent`.
+   */
+  occurredAt?: string;
   payload: Record<string, unknown>;
 }
 
@@ -85,16 +98,17 @@ export interface ProcessResult {
 }
 
 /**
- * Process one inbound evidence event: dedupe, then (only for the two
- * supported types) resolve + ingest via the shared evidence-ingestion core.
+ * Process one inbound evidence event: deterministic refusals first (no
+ * write), then claim + ingest in ONE transaction via the shared
+ * evidence-ingestion core.
  */
 export async function processIncomingEvidenceEvent(
   db: Database,
   event: IncomingEvidenceEvent,
 ): Promise<ProcessResult> {
-  const isNew = await claimEvent(db, CONSUMER_NAME, event.idempotencyKey);
-  if (!isNew) return { processed: false, reason: "duplicate" };
-
+  // Deterministic refusals BEFORE any write: an event this deploy cannot
+  // process must not burn its claim — a later deploy that supports the type
+  // (or a corrected redelivery) still gets to do real work.
   if (!SUPPORTED_EVENT_TYPES.has(event.eventType)) {
     return { processed: false, reason: "unsupported_event_type" };
   }
@@ -103,29 +117,70 @@ export async function processIncomingEvidenceEvent(
   }
 
   const payload = event.payload ?? {};
-  const ingestion = await ingestEvidence(db, {
-    tenantId: event.tenantId,
-    learnerId: event.learnerId,
-    goalId: pickGoalId(payload),
-    objectiveId: pickString(payload, "objectiveId", "explicitObjectiveId"),
-    skillRefs: pickSkillRefs(payload),
-    sourceKind: event.eventType === EVENTS.MASTERY_UPDATED ? "mastery_evidence" : "external_assessment",
-    instrument: pickString(payload, "canonicalSourceType", "instrument") ?? event.eventType,
-    observerRole: "system",
-    setting: "external",
-    channel: "independent",
-    value: { raw: typeof payload.newScore === "number" ? payload.newScore : 0 },
-    quality: "medium",
-    observedAt: new Date().toISOString(),
-    evidenceArtifact: pickString(payload, "canonicalSourceId")
-      ? { evidenceId: pickString(payload, "canonicalSourceId")!, kind: "assessment" as const }
-      : undefined,
-    sourceEventId: event.idempotencyKey,
-    actorId: "system:consumer",
-    recordSource: "integration_sync",
-  });
 
-  return { processed: true, ingestion };
+  // Assistance/support conditions are the PRODUCER's to declare. Machine
+  // evidence is never assumed independent: absent an explicit declaration it
+  // is recorded in the supported channel with the gap named, so unverified
+  // evidence can never enter the legal independent progress channel.
+  // (Policy default flagged for team sign-off in the wave report.)
+  const declaredChannel =
+    payload.channel === "independent" || payload.channel === "supported" ? payload.channel : undefined;
+  const channel = declaredChannel ?? "supported";
+  const supportDetail =
+    pickString(payload, "supportDetail") ?? (declaredChannel ? undefined : "channel not reported by producer");
+
+  // Original observation time comes from the producer (envelope occurredAt /
+  // legacy `at`, threaded through IncomingEvidenceEvent.occurredAt). Receipt
+  // time is the documented LAST RESORT only — processing time is never
+  // silently presented as observation time, and delayed/batched delivery
+  // must not collapse a real timeline into delivery time.
+  const occurredAt =
+    typeof event.occurredAt === "string" && Number.isFinite(Date.parse(event.occurredAt))
+      ? event.occurredAt
+      : undefined;
+
+  // ONE transaction spans claim + ingestion: a throw rolls the claim back
+  // with every ingestion write (observation, unlinked task, outbox row), the
+  // route 500s, and the producer's bounded-backoff redelivery retries the
+  // whole unit. An event is never consumed before its effects commit.
+  return db.transaction(async (tx) => {
+    const claimKey = `${event.tenantId}:${event.eventType}:${event.idempotencyKey}`;
+    const isNew = await claimEvent(tx, CONSUMER_NAME, claimKey);
+    if (!isNew) return { processed: false as const, reason: "duplicate" as const };
+
+    // Same house pattern as `saveSaga` (lib/apply-saga-runner.ts): the tx
+    // handle is structurally compatible with everything ingestEvidence
+    // calls, but the two nominal drizzle types are not mutually assignable.
+    const ingestion = await ingestEvidence(tx as unknown as Database, {
+      tenantId: event.tenantId!,
+      learnerId: event.learnerId!,
+      goalId: pickGoalId(payload),
+      objectiveId: pickString(payload, "objectiveId", "explicitObjectiveId"),
+      skillRefs: pickSkillRefs(payload),
+      sourceKind: event.eventType === EVENTS.MASTERY_UPDATED ? "mastery_evidence" : "external_assessment",
+      instrument: pickString(payload, "canonicalSourceType", "instrument") ?? event.eventType,
+      observerRole: "system",
+      setting: "external",
+      channel,
+      supportDetail,
+      // A score-less event is an EXPLICIT unknown (no `value`), never a
+      // fabricated 0 — assessment.canonical_completed carries no score field
+      // at all, and an invented zero would be a false below-aim data point.
+      value: typeof payload.newScore === "number" ? { raw: payload.newScore } : undefined,
+      quality: "medium",
+      observedAt: occurredAt ?? new Date().toISOString(),
+      evidenceArtifact: pickString(payload, "canonicalSourceId")
+        ? { evidenceId: pickString(payload, "canonicalSourceId")!, kind: "assessment" as const }
+        : undefined,
+      sourceEventId: event.idempotencyKey,
+      // created_by stays NULL — the honest marker for a system-produced row
+      // (a "system:*" pseudo-uuid fails the insert); source carries the
+      // integration provenance.
+      recordSource: "integration_sync",
+    });
+
+    return { processed: true, ingestion };
+  });
 }
 
 /** `POST /api/iep/internal/events` — the HTTP-outbox-delivery receiver. */
@@ -142,6 +197,9 @@ export function registerInternalEventRoutes(app: FastifyInstance, db: Database):
       if (!body?.eventType || !body?.idempotencyKey) {
         return reply.status(400).send({ error: "eventType and idempotencyKey are required" });
       }
+      // No try/catch: an ingestion failure rolls back claim + writes together
+      // and surfaces as a 500 — the producer outbox owns the bounded retry,
+      // and the redelivery is NOT a duplicate (nothing was claimed).
       const result = await processIncomingEvidenceEvent(db, body);
       return reply.send(result);
     },
@@ -163,13 +221,26 @@ export async function subscribeExternalEvidenceEvents(
   for (const type of SUPPORTED_EVENT_TYPES) {
     try {
       const unsub = await bus.subscribe(subjectFor(type as EventName), (raw) => {
-        const envelope = raw as { id?: string; tenantId?: string; learnerId?: string; payload?: Record<string, unknown> };
+        const envelope = raw as {
+          id?: string;
+          tenantId?: string;
+          learnerId?: string;
+          /** Canonical envelope original-event time. */
+          occurredAt?: string;
+          /** Legacy jetstream publish shape (assessment-svc outbox-delivery). */
+          at?: string;
+          payload?: Record<string, unknown>;
+        };
         if (!envelope?.id) return;
+        // A processing failure here leaves NO claim (the tx rolled back), so
+        // a bus redelivery — or the producer's HTTP outbox path — can still
+        // complete the work; the error is logged, never swallowed as done.
         processIncomingEvidenceEvent(db, {
           eventType: type,
           tenantId: envelope.tenantId,
           learnerId: envelope.learnerId,
           idempotencyKey: envelope.id,
+          occurredAt: typeof envelope.occurredAt === "string" ? envelope.occurredAt : envelope.at,
           payload: envelope.payload ?? {},
         }).catch((err) => log.error({ err: String(err), type }, "[iep-svc] evidence-event processing failed"));
       });

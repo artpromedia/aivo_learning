@@ -46,6 +46,17 @@ export function ConsentControl({ consent, onGrant, onDecline, onRevoke, busy }: 
       </div>
       <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{consent.consentText}</p>
 
+      {/* C7 binding truthfulness: a consent collected for one recommendation
+          is bound to THAT change and the plan version it was drafted
+          against — it never doubles as approval for anything else. */}
+      {consent.linkedRecommendationId && (
+        <p className="mt-1.5 rounded-md bg-[#FAF8FE] px-2.5 py-1.5 text-[12px] font-bold text-[#5B21B6]" data-consent-binding={consent.linkedRecommendationId}>
+          For this specific change only — this consent is bound to one proposed change
+          {consent.versionId ? " and the plan version it was drafted against" : ""}. It is never reused
+          for a different proposal.
+        </p>
+      )}
+
       {consent.state === "pending" && (
         <div className="mt-3.5 flex flex-col gap-2 sm:flex-row" role="group" aria-label={`Decision for ${kindLabel}`}>
           <button

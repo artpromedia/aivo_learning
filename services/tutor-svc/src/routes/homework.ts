@@ -5,6 +5,7 @@ import { verifyJWT, JWTPayload } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
+import { supportReasonFrom } from "../lib/scope.js";
 import { fetchBrainContext, getFunctioningLevel, brainIdentityFrom } from "../lib/brain.js";
 import {
   fetchCurriculumContext,
@@ -281,6 +282,7 @@ async function verifyLearnerOwnership(
   db: any,
   learnerId: string,
   authUser: JWTPayload,
+  request: FastifyRequest,
 ): Promise<boolean> {
   if (authUser.sub === learnerId) return true;
   // Signed by identity-svc: a LEARNER token's sub is the learner's users.id;
@@ -295,12 +297,36 @@ async function verifyLearnerOwnership(
 
   if (!learner) return false;
 
-  // Platform admins are cross-tenant by design; a DISTRICT_ADMIN is scoped to
-  // their OWN tenant only — the old unconditional true let a district-A admin
-  // read/drive homework for any tenant's learner (cross-tenant IDOR).
-  if (authUser.role === "PLATFORM_ADMIN") return true;
-  if (authUser.role === "DISTRICT_ADMIN") {
-    return Boolean(authUser.tenantId) && learner.tenantId === authUser.tenantId;
+  // Admin child-level access follows the platform drilldown convention
+  // (learner-access resolver / iep-svc parity): an explicit audited
+  // x-support-reason is required, and a DISTRICT_ADMIN stays inside their
+  // own tenant. A bare role claim is never authority over a child.
+  if (authUser.role === "PLATFORM_ADMIN" || authUser.role === "DISTRICT_ADMIN") {
+    if (
+      authUser.role === "DISTRICT_ADMIN" &&
+      (!authUser.tenantId || learner.tenantId !== authUser.tenantId)
+    ) {
+      return false;
+    }
+    const reason = supportReasonFrom(request);
+    if (!reason) return false;
+    // Durable, hash-chained drilldown row — the SAME control lib/scope.ts
+    // loadAuthorizedLearner emits. A process log line is ephemeral and
+    // outside the tamper-evident audit chain regulators and parent
+    // dashboards trace; the grant is only auditable if it lands in
+    // audit_events. Attribution only (route, reason, role) — never
+    // learner content.
+    await emitTutorAudit({
+      db,
+      request,
+      eventType: "TUTOR_SUPPORT_ACCESS_READ",
+      tenantId: learner.tenantId ?? null,
+      learnerId,
+      sessionId: null,
+      resourceType: "learner_scope",
+      details: { route: request.url, supportReason: reason, role: authUser.role },
+    });
+    return true;
   }
 
   return learner.parentId === authUser.sub || learner.userId === authUser.sub;
@@ -351,7 +377,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(400).send({ error: "learnerId is required" });
       }
 
-      const hasAccess = await verifyLearnerOwnership(db, learnerId, authUser);
+      const hasAccess = await verifyLearnerOwnership(db, learnerId, authUser, request);
       if (!hasAccess) {
         return reply.code(403).send({ error: "You do not have access to this learner" });
       }
@@ -506,7 +532,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       const { learnerId } = request.params as any;
 
-      const hasAccess = await verifyLearnerOwnership(db, learnerId, authUser);
+      const hasAccess = await verifyLearnerOwnership(db, learnerId, authUser, request);
       if (!hasAccess) {
         return reply.code(403).send({ error: "You do not have access to this learner" });
       }
@@ -550,7 +576,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(404).send({ error: "Assignment not found" });
       }
 
-      const hasAccess = await verifyLearnerOwnership(db, assignment.learnerId, authUser);
+      const hasAccess = await verifyLearnerOwnership(db, assignment.learnerId, authUser, request);
       if (!hasAccess) {
         return reply.code(403).send({ error: "You do not have access to this assignment" });
       }
@@ -571,7 +597,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(400).send({ error: "assignmentId and learnerId required" });
       }
 
-      const hasAccess = await verifyLearnerOwnership(db, learnerId, authUser);
+      const hasAccess = await verifyLearnerOwnership(db, learnerId, authUser, request);
       if (!hasAccess) {
         return reply.code(403).send({ error: "You do not have access to this learner" });
       }
@@ -725,7 +751,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       if (!session) return reply.code(404).send({ error: "Session not found" });
 
-      const hasAccess = await verifyLearnerOwnership(db, session.learnerId, authUser);
+      const hasAccess = await verifyLearnerOwnership(db, session.learnerId, authUser, request);
       if (!hasAccess) {
         return reply.code(403).send({ error: "You do not have access to this session" });
       }
@@ -767,7 +793,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       if (!session) return reply.code(404).send({ error: "Session not found" });
 
-      const hasAccess = await verifyLearnerOwnership(db, session.learnerId, authUser);
+      const hasAccess = await verifyLearnerOwnership(db, session.learnerId, authUser, request);
       if (!hasAccess) {
         return reply.code(403).send({ error: "You do not have access to this session" });
       }
@@ -964,7 +990,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       if (!session) return reply.code(404).send({ error: "Session not found" });
 
-      const hasAccess = await verifyLearnerOwnership(db, session.learnerId, authUser);
+      const hasAccess = await verifyLearnerOwnership(db, session.learnerId, authUser, request);
       if (!hasAccess) {
         return reply.code(403).send({ error: "You do not have access to this session" });
       }

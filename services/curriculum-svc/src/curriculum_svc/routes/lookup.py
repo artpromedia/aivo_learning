@@ -359,15 +359,27 @@ def lookup(
         )
 
     if target is not None:
-        if not cat.skill_is_available_to_district(target.id, district.id):
+        # F12-1: availability follows the SAME overlay resolution as the
+        # pack list — a skill carried only by a learner/class/school-bound
+        # pack serves only when that overlay matches, and never leaks to
+        # the whole district.
+        resolved_packs = cat.resolve_packs_for_scope(
+            district_id=district.id,
+            school_id=schoolId,
+            class_id=classId,
+            learner_id=learnerId,
+            subject=target.subject,
+        )
+        if not cat.skill_is_available_to_scope(target.id, resolved_packs):
             raise HTTPException(
                 status_code=403,
-                detail=f"Skill {target.id} is not available in district {district.id} curriculum.",
+                detail=f"Skill {target.id} is not available in the resolved curriculum "
+                f"scope of district {district.id}.",
             )
         skills = [SkillOut.from_skill(target)]
         for pre_id in target.prerequisites:
             pre = cat.get_skill(pre_id)
-            if pre and cat.skill_is_available_to_district(pre_id, district.id):
+            if pre and cat.skill_is_available_to_scope(pre_id, resolved_packs):
                 skills.append(SkillOut.from_skill(pre))
         return LookupResponse(
             district=DistrictOut.from_district(district),
@@ -377,9 +389,21 @@ def lookup(
             resolution=scope.resolution,
         )
 
+    # F12-1: resolve the packs FIRST, then derive the skills from exactly
+    # those packs — packs and skills in one response always describe the
+    # same tenant/learner/class scope and source revision, never a
+    # district-wide skill union next to overlay-resolved packs.
+    resolved_packs = cat.resolve_packs_for_scope(
+        district_id=district.id,
+        school_id=schoolId,
+        class_id=classId,
+        learner_id=learnerId,
+        subject=subject,
+        grade_band=gradeBand,
+    )
     skills = [
         SkillOut.from_skill(s)
-        for s in cat.list_skills(subject=subject, grade_band=gradeBand, district_id=district.id)
+        for s in cat.skills_for_packs(resolved_packs, subject=subject, grade_band=gradeBand)
     ]
     packs = [
         ContentPackOut(
@@ -392,14 +416,7 @@ def lookup(
             frameworkCode=p.framework_code,
             authorityVersionId=p.authority_version_id,
         )
-        for p in cat.resolve_packs_for_scope(
-            district_id=district.id,
-            school_id=schoolId,
-            class_id=classId,
-            learner_id=learnerId,
-            subject=subject,
-            grade_band=gradeBand,
-        )
+        for p in resolved_packs
     ]
     return LookupResponse(
         district=DistrictOut.from_district(district),

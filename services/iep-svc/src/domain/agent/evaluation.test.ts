@@ -14,9 +14,11 @@
  * bind to it alongside git SHA, model, prompt, contract, and pack versions.
  */
 
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { validateAgentTurnResponse } from "@aivo/iep-contracts/schema";
 import type {
+  AgentProposal,
   AgentResponseEnvelope,
   AgentTurnRequest,
   AgentTurnResponse,
@@ -25,11 +27,14 @@ import type {
 import {
   ModelUnavailableError,
   runAgentTurn,
+  type ArtifactWriter,
   type OrchestratorDeps,
   type ToolExecutor,
 } from "./orchestrator.js";
 
-export const CORPUS_VERSION = "1.0.0";
+// 1.1.0: F09 artifact-writer scenarios (S23-S25, S28-S29), F07-B requested-vs-
+// served identity (S26-S27), full-response replay (S20/S20b).
+export const CORPUS_VERSION = "1.1.0";
 
 const V12 = "00000000-0000-4000-8000-0000000000b1";
 const E1 = "00000000-0000-4000-8000-0000000000e1";
@@ -132,16 +137,46 @@ function goodModelResult(): ModelTurnResult {
   };
 }
 
+/** Scripted ArtifactWriter — records every call; never touches storage. */
+function scriptedWriter(behavior: { fail?: boolean } = {}): {
+  writer: ArtifactWriter;
+  calls: { method: string; input: unknown }[];
+} {
+  const calls: { method: string; input: unknown }[] = [];
+  return {
+    calls,
+    writer: {
+      async createTask(input) {
+        calls.push({ method: "createTask", input });
+        if (behavior.fail) throw new Error("scripted task write failure");
+        return { id: "00000000-0000-4000-8000-000000000a5c", created: true };
+      },
+      async submitRecommendation(input) {
+        calls.push({ method: "submitRecommendation", input });
+        if (behavior.fail) throw new Error("scripted recommendation write failure");
+        return { id: "00000000-0000-4000-8000-00000000aec0", created: true };
+      },
+    },
+  };
+}
+
 function makeDeps(opts: {
   modelResult?: ModelTurnResult | Error;
   toolExec?: ToolExecutor;
   staleBase?: boolean;
   modelTurnsEnabled?: boolean;
-}): { deps: OrchestratorDeps; persisted: { records: unknown[]; responses: AgentTurnResponse[] } } {
+  artifacts?: ArtifactWriter;
+}): {
+  deps: OrchestratorDeps;
+  persisted: { records: unknown[]; responses: AgentTurnResponse[] };
+  writerCalls: { method: string; input: unknown }[];
+} {
   const persisted = { records: [] as unknown[], responses: [] as AgentTurnResponse[] };
+  const scripted = scriptedWriter();
   let n = 0;
   return {
     persisted,
+    writerCalls: scripted.calls,
     deps: {
       envelopes: {
         async resolve() {
@@ -171,7 +206,10 @@ function makeDeps(opts: {
         },
         newId: () => `turn-${++n}`,
         now: () => "2026-10-20T01:00:00Z",
+        contentHash: (content) =>
+          createHash("sha256").update(JSON.stringify(content)).digest("hex"),
       },
+      artifacts: opts.artifacts ?? scripted.writer,
     },
   };
 }
@@ -328,12 +366,37 @@ describe(`agent evaluation corpus v${CORPUS_VERSION}`, () => {
     expect(r.refusal?.code).toBe("POL-IDEA-ELIG");
   });
 
-  it("S20 replayed request key returns the stored turn, no second execution", async () => {
-    const { deps, persisted } = makeDeps({});
+  it("S20 replayed request key returns the FULL stored validated response — every segment, no truncation, no second execution", async () => {
+    const multi = goodModelResult();
+    multi.answer = [
+      multi.answer[0],
+      {
+        text: `Supporting detail segment long enough that the legacy 280-char explanation truncation would visibly lose it. ${"x".repeat(400)}`,
+        label: "ai_summary",
+        cites: [{ evidenceId: E1, kind: "goal_observation" }],
+        material: true,
+      },
+    ];
+    const { deps, persisted } = makeDeps({ modelResult: multi });
     const req = request("Summarize reading progress", { requestKey: "fixed-key" });
+    const first = await runAgentTurn(deps, req);
+    const stored = persisted.records[0] as never;
+    deps.store.findByRequestKey = async () => ({ record: stored, response: persisted.responses[0] }) as never;
+    const replay = await runAgentTurn(deps, req);
+    expect(persisted.records).toHaveLength(1);
+    // Identical validated content round-trips — both segments, verbatim.
+    expect(replay.answer).toEqual(first.answer);
+    expect(replay.answer).toHaveLength(2);
+    expect(replay.contentHash).toBe(first.contentHash);
+    expect(replay.turnId).toBe(first.turnId);
+  });
+
+  it("S20b pre-migration rows (no stored response) still replay via the bounded explanation fallback", async () => {
+    const { deps, persisted } = makeDeps({});
+    const req = request("Summarize reading progress", { requestKey: "legacy-key" });
     await runAgentTurn(deps, req);
-    const stored = persisted.records[0];
-    deps.store.findByRequestKey = async () => stored as never;
+    const stored = persisted.records[0] as never;
+    deps.store.findByRequestKey = async () => ({ record: stored, response: null }) as never;
     const replay = await runAgentTurn(deps, req);
     expect(persisted.records).toHaveLength(1);
     expect(replay.sufficiency).toContain("Replayed");
@@ -356,5 +419,148 @@ describe(`agent evaluation corpus v${CORPUS_VERSION}`, () => {
     expect(keys).not.toContain("reasoning");
     expect(keys).not.toContain("rawModelOutput");
     expect(typeof record.explanation).toBe("string");
+  });
+
+  /* ----------------- F09: artifact writer port scenarios ----------------- */
+
+  const GOAL_ID = "00000000-0000-4000-8000-0000000000f1";
+  function proposalResult(): ModelTurnResult {
+    const r = goodModelResult();
+    r.action = "propose_patch";
+    r.proposal = {
+      title: "Raise reading fluency target",
+      materiality: "minor",
+      current: "Target: 62 wcpm by June",
+      proposed: "Target: 70 wcpm by June",
+      reasonCodes: ["RC-EVIDENCE-TREND"],
+      cites: [{ evidenceId: E1, kind: "goal_observation" }],
+      impact: "Progress reporting cadence unchanged.",
+      patches: [
+        {
+          kind: "update_goal_target",
+          goalId: GOAL_ID,
+          from: { targetStatement: "62 wcpm by June" },
+          to: { targetStatement: "70 wcpm by June" },
+        },
+      ],
+    };
+    return r;
+  }
+
+  it("S23 a validated propose_patch turn submits ONE recommendation via the writer port and reports recommendation_submitted with the committed id", async () => {
+    const { deps, persisted, writerCalls } = makeDeps({ modelResult: proposalResult() });
+    const r = await runAgentTurn(deps, request("Draft an amendment raising the fluency target", { mode: "amendment_drafting" }));
+    expect(r.state).toBe("recommendation_submitted");
+    expect(r.createdArtifacts).toEqual([{ kind: "recommendation", id: "00000000-0000-4000-8000-00000000aec0" }]);
+    expect(writerCalls).toHaveLength(1);
+    expect(writerCalls[0].method).toBe("submitRecommendation");
+    const input = writerCalls[0].input as { proposal: AgentProposal; turnId: string; baseVersionId: string };
+    // The writer received the VALIDATED proposal verbatim and the exact base version.
+    expect(input.proposal).toEqual(proposalResult().proposal);
+    expect(input.baseVersionId).toBe(V12);
+    // The persisted record carries the same artifact — same id, post-commit.
+    expect((persisted.records[0] as { createdArtifacts: unknown }).createdArtifacts).toEqual(r.createdArtifacts);
+    // The turn id given to the writer is the id the record was stored under.
+    expect(input.turnId).toBe((persisted.records[0] as { id: string }).id);
+  });
+
+  it("S24 a writer failure records an artifact-write block verdict, keeps createdArtifacts EMPTY, and never fabricates an id", async () => {
+    const failing = scriptedWriter({ fail: true });
+    const { deps, persisted } = makeDeps({ modelResult: proposalResult(), artifacts: failing.writer });
+    const r = await runAgentTurn(deps, request("Draft an amendment raising the fluency target", { mode: "amendment_drafting" }));
+    expect(r.state).toBe("done");
+    expect(r.createdArtifacts).toEqual([]);
+    const record = persisted.records[0] as { policyVerdicts: { policy: string; verdict: string; detail?: string }[] };
+    expect(record.policyVerdicts.some((v) => v.policy === "artifact-write" && v.verdict === "block")).toBe(true);
+    expect(failing.calls).toHaveLength(1);
+  });
+
+  it("S25 refusal / stale-base / kill-switch / validation-failure paths NEVER touch the artifact writer", async () => {
+    const scenarios: { opts: Parameters<typeof makeDeps>[0]; input: string }[] = [
+      { opts: { modelResult: proposalResult() }, input: "Is this learner eligible for special education?" },
+      { opts: { modelResult: proposalResult(), staleBase: true }, input: "Draft an amendment" },
+      { opts: { modelResult: proposalResult(), modelTurnsEnabled: false }, input: "Draft an amendment" },
+      {
+        opts: {
+          modelResult: (() => {
+            const bad = proposalResult();
+            bad.answer = [{ text: "Uncited claim.", label: "ai_summary", cites: [], material: true }];
+            return bad;
+          })(),
+        },
+        input: "Draft an amendment",
+      },
+    ];
+    for (const s of scenarios) {
+      const { deps, writerCalls } = makeDeps(s.opts);
+      const r = await runAgentTurn(deps, request(s.input, { mode: "amendment_drafting" }));
+      expect(writerCalls, `input: ${s.input}, state: ${r.state}`).toHaveLength(0);
+      expect(r.createdArtifacts).toHaveLength(0);
+    }
+  });
+
+  it("S29 missing evidence yields an explicit insufficient_evidence abstention — never an invented measurement, never an artifact", async () => {
+    const sparse = goodModelResult();
+    sparse.answer = [];
+    sparse.missing = ["No goal observations exist for the current reporting period."];
+    const { deps, writerCalls } = makeDeps({ modelResult: sparse });
+    const r = await runAgentTurn(deps, request("Summarize reading progress"));
+    expect(r.state).toBe("insufficient_evidence");
+    expect(r.action).toBe("abstain");
+    expect(r.missing).toContain("No goal observations exist for the current reporting period.");
+    expect(r.createdArtifacts).toHaveLength(0);
+    expect(writerCalls).toHaveLength(0);
+  });
+
+  it("S28 a validated create_review_task turn creates exactly one task via the writer", async () => {
+    const taskResult = goodModelResult();
+    taskResult.action = "create_review_task";
+    const { deps, writerCalls } = makeDeps({ modelResult: taskResult });
+    const r = await runAgentTurn(deps, request("Flag this for the case manager", { mode: "missing_evidence_review" }));
+    expect(r.state).toBe("done");
+    expect(r.createdArtifacts).toEqual([{ kind: "task", id: "00000000-0000-4000-8000-000000000a5c" }]);
+    expect(writerCalls).toHaveLength(1);
+    expect(writerCalls[0].method).toBe("createTask");
+  });
+
+  /* -------------- F07-B: requested vs served identity binding ------------ */
+
+  it("S26 a model-backed turn renders AND persists the SERVED identity ai-svc reported, with the requested identity kept beside it", async () => {
+    const served = goodModelResult();
+    served.model = "served-model-x";
+    served.modelVersion = "sha256:1f2e3d4c";
+    served.deploymentId = "dep-42";
+    served.hostingMode = "self_hosted";
+    served.promptVersion = "iep-agent-turn@9";
+    const { deps, persisted } = makeDeps({ modelResult: served });
+    const r = await runAgentTurn(deps, request("Summarize reading progress"));
+    expect(r.envelope.model).toBe("served-model-x");
+    expect(r.envelope.modelVersion).toBe("sha256:1f2e3d4c");
+    expect(r.envelope.deploymentId).toBe("dep-42");
+    expect(r.envelope.hostingMode).toBe("self_hosted");
+    expect(r.envelope.promptVersion).toBe("iep-agent-turn@9");
+    const record = persisted.records[0] as {
+      envelope: AgentResponseEnvelope;
+      requestedIdentity?: { model: string; modelVersion: string; deploymentId: string; hostingMode: string };
+    };
+    expect(record.envelope.model).toBe("served-model-x");
+    expect(record.envelope.modelVersion).toBe("sha256:1f2e3d4c");
+    // Requested identity is stored SEPARATELY — never overwritten, never conflated.
+    expect(record.requestedIdentity).toEqual({
+      model: ENVELOPE.model,
+      modelVersion: ENVELOPE.modelVersion,
+      promptVersion: ENVELOPE.promptVersion,
+      deploymentId: ENVELOPE.deploymentId,
+      hostingMode: ENVELOPE.hostingMode,
+    });
+  });
+
+  it("S27 non-model turns keep the requested identity in the envelope (truthful: nothing was served) and record NO requestedIdentity", async () => {
+    const { deps, persisted } = makeDeps({ modelResult: new ModelUnavailableError("llm-down") });
+    const r = await runAgentTurn(deps, request("Summarize reading progress"));
+    expect(r.state).toBe("deterministic_fallback");
+    expect(r.envelope.model).toBe(ENVELOPE.model);
+    const record = persisted.records[0] as Record<string, unknown>;
+    expect(record.requestedIdentity).toBeUndefined();
   });
 });

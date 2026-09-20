@@ -125,5 +125,10 @@ class TestInternationalGrounding:
         out = await curriculum_client.load_curriculum_grounding(
             country="AU", grade_level="Year-1"
         )
-        # Empty, never a US fallback.
-        assert out == {"district": None, "gradeBand": None, "subjects": {}}
+        # Empty and labeled unavailable, never a US fallback.
+        assert out == {
+            "district": None,
+            "gradeBand": None,
+            "subjects": {},
+            "status": "unavailable",
+        }

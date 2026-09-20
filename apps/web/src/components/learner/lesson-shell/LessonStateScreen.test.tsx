@@ -121,6 +121,25 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
     for (const state of ALL_STATES) expect(STATE_ICONS[state].length).toBeGreaterThan(0);
   });
 
+  it("RT D1 fidelity 6: gate cards announce as a POLITE status with exactly one primary CTA", () => {
+    for (const state of ALL_STATES.filter((s) => s !== "resume")) {
+      render(<LessonStateScreen {...baseProps} state={state} />);
+      const card = document.querySelector('[role="status"]');
+      expect(card, state).not.toBeNull();
+      expect(card!.getAttribute("aria-live"), state).toBe("polite");
+      // Never an assertive alert for a calm not-ready state.
+      expect(document.querySelector('[role="alert"]'), state).toBeNull();
+      // Exactly ONE primary way forward; anything further is a quiet ghost.
+      // (Primary Buttons carry the gradient primary class; ghosts do not.)
+      const primaries = ctas().filter((el) => el.className.includes("bg-gradient-primary"));
+      expect(primaries.length, state).toBe(1);
+      act(() => root!.unmount());
+      host?.remove();
+      root = null;
+      host = null;
+    }
+  });
+
   it("keeps the tutor emoji chip when the identity payload is present", () => {
     render(
       <LessonStateScreen

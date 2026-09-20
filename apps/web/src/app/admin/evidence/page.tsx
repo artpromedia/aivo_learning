@@ -148,6 +148,17 @@ export default async function EvidenceDashboardPage({
       <p className="mt-1 text-[12px] text-slate-500">
         Data as of: {vm.sourceAsOf ? new Date(vm.sourceAsOf).toUTCString() : "no data yet"} · Generated:{" "}
         {new Date(vm.generatedAt).toUTCString()}
+        {" · "}
+        {/* Same aggregates-only model over the same audit:read gate — the
+            operator/tooling surface for this dashboard. */}
+        <a
+          className="underline underline-offset-2"
+          href={`/api/evidence?days=${days}${Object.entries(cohortFilter)
+            .map(([k, v]) => `&${k}=${encodeURIComponent(v)}`)
+            .join("")}`}
+        >
+          Open as JSON (API)
+        </a>
       </p>
 
       {/* Overall verdict. Never a fabricated pass. */}

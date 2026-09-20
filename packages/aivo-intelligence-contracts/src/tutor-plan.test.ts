@@ -415,6 +415,28 @@ describe("validateTutorOutcomeRecordV1", () => {
     expect(codes).toContain("insufficient_mastery_signal");
   });
 
+  it("refuses a deterministic_scorer label that cites no receipt (F13)", () => {
+    const r = record();
+    r.masteryEvidence[0]!.signalSources = ["deterministic_scorer"];
+    const codes = validateTutorOutcomeRecordV1(r).map((i) => i.code);
+    expect(codes).toContain("scorer_label_without_receipt");
+  });
+
+  it("accepts deterministic_scorer evidence backed by a receipt: source", () => {
+    const r = record();
+    r.masteryEvidence[0]!.signalSources = ["deterministic_scorer", "receipt:r1"];
+    expect(validateTutorOutcomeRecordV1(r)).toEqual([]);
+  });
+
+  it("adult observations and model hypotheses never certify mastery alone", () => {
+    for (const source of ["adult_observation", "model_hypothesis"]) {
+      const r = record();
+      r.masteryEvidence[0]!.signalSources = [source];
+      const codes = validateTutorOutcomeRecordV1(r).map((i) => i.code);
+      expect(codes).toContain("insufficient_mastery_signal");
+    }
+  });
+
   it("refuses recommendations that are not human-gated", () => {
     const r = record();
     (r.adultRecommendations[0] as { requiresHumanApproval: boolean }).requiresHumanApproval = false;

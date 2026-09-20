@@ -141,3 +141,91 @@ describe("mapCurriculumObjectiveRow (read_curriculum_objectives)", () => {
     expect(item.content).toContain("cognitiveLevel=understand");
   });
 });
+
+/* ------------------- F08: mode plans + audience filtering ------------------- */
+
+import type { Database } from "@aivo/db";
+import type { AgentMode, AgentToolName } from "@aivo/iep-contracts";
+import { audienceAllows, buildAgentToolExecutor, MODE_TOOLS } from "./agent-tools.js";
+import { TOOL_REGISTRY } from "../domain/agent/tools.js";
+
+describe("MODE_TOOLS (F08) — drafting modes carry the implemented evidence readers", () => {
+  const expectPlan = (mode: AgentMode, tools: AgentToolName[]) => {
+    for (const tool of tools) {
+      expect(MODE_TOOLS[mode], `${mode} should include ${tool}`).toContain(tool);
+    }
+  };
+
+  it("goal_drafting reads assessments, classroom evidence, family input and curriculum objectives", () => {
+    expectPlan("goal_drafting", ["read_assessments", "read_classroom_evidence", "read_parent_input", "read_curriculum_objectives", "read_goal_measurement_plans", "read_goal_observations"]);
+  });
+
+  it("iep_section_drafting reads assessments, family input, team observations, classroom evidence, curriculum objectives and the approved brain profile", () => {
+    expectPlan("iep_section_drafting", ["read_assessments", "read_parent_input", "read_team_observations", "read_classroom_evidence", "read_curriculum_objectives", "read_brain_profile"]);
+  });
+
+  it("transition_planning reads curriculum objectives and family input", () => {
+    expectPlan("transition_planning", ["read_curriculum_objectives", "read_parent_input"]);
+  });
+
+  it("amendment_drafting reads assessments and family input; progress_report_drafting reads team + classroom evidence", () => {
+    expectPlan("amendment_drafting", ["read_assessments", "read_parent_input", "compare_iep_versions"]);
+    expectPlan("progress_report_drafting", ["read_team_observations", "read_classroom_evidence"]);
+  });
+
+  it("parent_explanation and learner_summary include family input (an all-audience tool)", () => {
+    expectPlan("parent_explanation", ["read_parent_input"]);
+    expectPlan("learner_summary", ["read_parent_input", "read_curriculum_objectives"]);
+  });
+
+  it("every planned tool exists in the closed registry", () => {
+    for (const plan of Object.values(MODE_TOOLS)) {
+      for (const tool of plan) expect(TOOL_REGISTRY[tool]).toBeDefined();
+    }
+  });
+});
+
+describe("audienceAllows (F04 preserved under F08)", () => {
+  it("filters STAFF-audience tools for a family caller and admits them for staff", () => {
+    for (const tool of ["read_assessments", "read_brain_profile", "read_team_observations", "read_classroom_evidence"] as const) {
+      expect(audienceAllows(TOOL_REGISTRY[tool], "parent_guardian", false)).toBe(false);
+      expect(audienceAllows(TOOL_REGISTRY[tool], "eligible_student", false)).toBe(false);
+      expect(audienceAllows(TOOL_REGISTRY[tool], "case_manager", true)).toBe(true);
+    }
+  });
+
+  it("all-audience tools pass for every audience", () => {
+    for (const audience of ["parent_guardian", "eligible_student", "case_manager"]) {
+      expect(audienceAllows(TOOL_REGISTRY.read_parent_input, audience, audience === "case_manager")).toBe(true);
+      expect(audienceAllows(TOOL_REGISTRY.read_active_iep_version, audience, false)).toBe(true);
+    }
+  });
+});
+
+describe("buildAgentToolExecutor.allowedTools — audience-filtered plans (no denied receipts for filtered tools)", () => {
+  const dbStub = {} as unknown as Database;
+  const scope = { tenantId: "t", districtId: "d", schoolId: "s", learnerId: "l", planId: "p" };
+
+  it("a family caller's iep_section_drafting plan carries NO staff readers", () => {
+    const familyExec = buildAgentToolExecutor(dbStub, scope, false);
+    const plan = familyExec.allowedTools("iep_section_drafting", "parent_guardian");
+    expect(plan).toContain("read_active_iep_version");
+    expect(plan).toContain("read_parent_input");
+    for (const tool of plan) {
+      expect(TOOL_REGISTRY[tool].audiences, `${tool} must be all-audience for a family caller`).toBe("all");
+    }
+  });
+
+  it("a staff caller's iep_section_drafting plan carries the full evidence-reader set", () => {
+    const staffExec = buildAgentToolExecutor(dbStub, scope, true);
+    const plan = staffExec.allowedTools("iep_section_drafting", "case_manager");
+    for (const tool of ["read_assessments", "read_parent_input", "read_team_observations", "read_classroom_evidence", "read_curriculum_objectives", "read_brain_profile"]) {
+      expect(plan).toContain(tool);
+    }
+  });
+
+  it("an unknown mode still falls back to grounding against the active version", () => {
+    const exec = buildAgentToolExecutor(dbStub, scope, false);
+    expect(exec.allowedTools("pwn_drafting", "parent_guardian")).toContain("read_active_iep_version");
+  });
+});

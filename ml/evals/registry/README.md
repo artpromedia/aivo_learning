@@ -42,6 +42,14 @@ Rules:
   equals the derivation — a record that does not match its code is not a
   suite. The `aivo-ali-eval` record follows its JSON manifest's
   `suiteVersion`; bump the manifest to change it.
+* The `release-eval` record (C8 release suite) is generated — never
+  hand-written — by its committed, deterministic generator
+  `ml/evals/release/make_registry_record.py`, which computes every digest
+  through the same library functions and writes through
+  `write_suite_record` (same-version drift refused). Its `--check` mode is
+  the drift gate, run by `ml/tests/test_release_eval_suite.py`; the
+  runnable/blocked evaluation procedure is
+  `docs/aivo-model-program/RELEASE_EVALUATION_PROCEDURES.md`.
 * A suite record is **signed** with `AIVO_EVALUATION_SUITE_KEY_V<N>` (repo
   receipt-signing convention: HMAC-SHA256, key from the environment, never
   committed). Records committed here are unsigned and say so

@@ -16,6 +16,7 @@ import {
   spedMeetingParticipants,
   spedMeetings,
   spedParentParticipationAttempts,
+  spedRecommendations,
   type Database,
 } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
@@ -24,6 +25,7 @@ import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
+import { retriggerPlanSagas } from "../lib/apply-saga-runner.js";
 import { evaluateMeetingReadiness } from "../domain/compliance/evaluate.js";
 import { computeMeetingRoleSatisfaction, excusalGrantIssues, excusalRequestIssues } from "../domain/meetings.js";
 import {
@@ -50,6 +52,33 @@ async function loadMeetingWithPlan(db: Database, meetingId: string, tenantId: st
   return meeting ?? null;
 }
 
+/**
+ * A `linkedRecommendationId` must reference a recommendation on the SAME
+ * plan in the SAME tenant — the binding is what lets a held amendment
+ * meeting satisfy that one recommendation's chain step (F11), so a dangling
+ * or foreign link is refused at write time, never silently stored.
+ * Returns null when valid; an error message otherwise.
+ */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function linkedRecommendationIssue(
+  db: Database,
+  tenantId: string,
+  planId: string,
+  linkedRecommendationId: string,
+): Promise<string | null> {
+  // The shared uuidString body schema only enforces non-empty — refuse a
+  // malformed id here (400) instead of 500ing on the Postgres uuid cast.
+  if (!UUID_RE.test(linkedRecommendationId)) return "linkedRecommendationId must be a uuid.";
+  const [rec] = await db
+    .select({ id: spedRecommendations.id, planId: spedRecommendations.planId })
+    .from(spedRecommendations)
+    .where(and(eq(spedRecommendations.id, linkedRecommendationId), eq(spedRecommendations.tenantId, tenantId)));
+  if (!rec) return "linkedRecommendationId does not reference a recommendation in this tenant.";
+  if (rec.planId !== planId) return "linkedRecommendationId references a recommendation on a different plan.";
+  return null;
+}
+
 export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void {
   app.post(
     "/api/iep/plans/:planId/meetings",
@@ -69,6 +98,7 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
         communicationMode?: string;
         agenda?: unknown[];
         documentIds?: string[];
+        linkedRecommendationId?: string;
       };
 
       const [plan] = await db.select().from(spedIepPlans).where(and(eq(spedIepPlans.id, planId), eq(spedIepPlans.tenantId, claims.tenantId ?? "")));
@@ -76,6 +106,11 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
 
       const access = await authorizeIepAction(req, reply, db, "meeting.coordinate", { learnerId: plan.learnerId, planId: plan.id });
       if (!access) return;
+
+      if (body.linkedRecommendationId) {
+        const issue = await linkedRecommendationIssue(db, plan.tenantId, planId, body.linkedRecommendationId);
+        if (issue) return reply.status(400).send({ error: issue, code: "invalid_linked_recommendation" });
+      }
 
       const meeting = await db.transaction(async (tx) => {
         const [row] = await tx
@@ -86,6 +121,7 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
             schoolId: plan.schoolId,
             learnerId: plan.learnerId,
             planId,
+            linkedRecommendationId: body.linkedRecommendationId,
             meetingType: body.meetingType,
             purpose: body.purpose,
             proposedTimes: body.proposedTimes ?? [],
@@ -157,6 +193,11 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
       const access = await authorizeIepAction(req, reply, db, "meeting.coordinate", { learnerId: meeting.learnerId, planId: meeting.planId });
       if (!access) return;
 
+      if (typeof body.linkedRecommendationId === "string") {
+        const issue = await linkedRecommendationIssue(db, meeting.tenantId, meeting.planId, body.linkedRecommendationId);
+        if (issue) return reply.status(400).send({ error: issue, code: "invalid_linked_recommendation" });
+      }
+
       const updated = await db.transaction(async (tx) => {
         const [row] = await tx
           .update(spedMeetings)
@@ -172,6 +213,7 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
             ...(body.unresolvedIssues !== undefined ? { unresolvedIssues: body.unresolvedIssues } : {}),
             ...(body.recordingPolicy !== undefined ? { recordingPolicy: body.recordingPolicy as string } : {}),
             ...(body.status !== undefined ? { status: body.status as string } : {}),
+            ...(body.linkedRecommendationId !== undefined ? { linkedRecommendationId: body.linkedRecommendationId as string } : {}),
             updatedBy: claims.sub,
             updatedAt: new Date(),
           })
@@ -190,6 +232,16 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
       });
 
       await emitIepAudit({ db, request: req, eventType: "IEP_MEETING_UPDATED", tenantId: meeting.tenantId, learnerId: meeting.learnerId, resourceId: id, resourceType: "sped_meeting", details: { fields: Object.keys(body) } });
+
+      // A meeting turning HELD (or being retro-linked to its recommendation)
+      // may be exactly the chain step an approved recommendation was waiting
+      // on — re-evaluate now, same best-effort contract as the consent and
+      // notice paths.
+      if (body.status === "held" || body.linkedRecommendationId !== undefined) {
+        await retriggerPlanSagas(db, meeting.planId, req.id).catch((err) => {
+          req.log.error({ err: String(err), planId: meeting.planId }, "[iep-svc] saga re-trigger after meeting update failed");
+        });
+      }
       return reply.send(updated);
     },
   );

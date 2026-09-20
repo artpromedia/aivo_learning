@@ -36,7 +36,7 @@ from ..services.llm_gateway import generate_chat_completion, generate_completion
 from ..services.prompt_builder import build_content_generation_prompt, build_tutor_system_prompt
 from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
-from ..services.routing_receipts import attach_gate_outcome
+from ..services.routing_receipts import attach_gate_outcome, attach_grounding_status
 from ..services.scaffold_enforcer import (
     build_pre_symbolic_observation_payload,
     enforce_batch as enforce_scaffold_batch,
@@ -453,6 +453,11 @@ class BaselineResponse(BaseModel):
     model: str
     prompt_tokens: int
     completion_tokens: int
+    # F12-4 — honest grounding provenance: "grounded" | "general" |
+    # "unavailable" (curriculum_client.GROUNDING_STATUSES). Defaults to
+    # "unavailable" so a path that never consulted the curriculum can never
+    # be presented as curriculum-aligned. assessment-svc persists it.
+    curriculum_grounding_status: str = "unavailable"
 
 
 def _district_location(district: dict | None) -> tuple[str | None, str | None]:
@@ -490,6 +495,61 @@ def _district_pins(district: dict | None) -> tuple[str | None, str | None, str |
     return _text("districtId"), _text("schoolId"), _text("language", "curriculumLanguage")
 
 
+def _overlay_pins(
+    district: dict | None, parent_assessment: dict | None
+) -> tuple[str | None, str | None]:
+    """``(learner_id, class_id)`` overlay pins (F12-3). The learner id comes
+    from the assessment payload (assessment-svc always carries it); a class
+    pin only from the district context when the caller supplies one. Absent
+    means ``None`` — never invented, so a homeschool learner with a
+    learner-bound overlay pack resolves it and everyone else is unaffected."""
+
+    def _text(source: dict | None, *keys: str) -> str | None:
+        if not isinstance(source, dict):
+            return None
+        for key in keys:
+            value = source.get(key)
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+        return None
+
+    return (
+        _text(parent_assessment, "learnerId", "learner_id"),
+        _text(district, "classId", "class_id"),
+    )
+
+
+def _grounding_status(curriculum_grounding: dict | None) -> str:
+    """The client's closed status label, failing closed on anything else."""
+    status = (curriculum_grounding or {}).get("status")
+    return status if status in ("grounded", "general", "unavailable") else "unavailable"
+
+
+def _record_grounding_status(
+    entry_point: str, receipt_id: Any, curriculum_grounding: dict | None
+) -> str:
+    """Content-free log + receipt provenance for the grounding status
+    (F12-4). Returns the status so the route can surface it in the response.
+    Empty grounding still generates (product decision) — but labeled."""
+    status = _grounding_status(curriculum_grounding)
+    district_known = (curriculum_grounding or {}).get("district") is not None
+    subject_count = len((curriculum_grounding or {}).get("subjects") or {})
+    logger.info(
+        "%s curriculum grounding status=%s district_known=%s subjects=%d",
+        entry_point,
+        status,
+        district_known,
+        subject_count,
+    )
+    attach_grounding_status(
+        receipt_id if isinstance(receipt_id, str) else None,
+        status,
+        district_known=district_known,
+        subject_count=subject_count,
+    )
+    return status
+
+
 @router.post("/generate-baseline", response_model=BaselineResponse)
 async def generate_baseline(req: BaselineRequest):
     from ..services.baseline_generator import SUBJECTS
@@ -520,6 +580,7 @@ async def generate_baseline(req: BaselineRequest):
     ) or (req.parent_assessment or {}).get("gradeLevel")
     country, region = _district_location(req.district)
     district_id, school_id, language = _district_pins(req.district)
+    learner_pin, class_pin = _overlay_pins(req.district, req.parent_assessment)
     curriculum_grounding = await load_curriculum_grounding(
         zip_code=req.zip_code,
         grade_level=grade_for_grounding,
@@ -528,6 +589,8 @@ async def generate_baseline(req: BaselineRequest):
         district_id=district_id,
         school_id=school_id,
         language=language,
+        learner_id=learner_pin,
+        class_id=class_pin,
     )
 
     system_prompt, user_prompt = build_baseline_generation_prompt(
@@ -631,6 +694,12 @@ async def generate_baseline(req: BaselineRequest):
         except Exception as e:
             logger.warning("baseline repair retry failed: %s", e)
 
+    # F12-4 — persist the grounding provenance on the (final) receipt and
+    # surface it in the response; empty grounding still generates, labeled.
+    grounding_status = _record_grounding_status(
+        "generate-baseline", result.get("receipt_id"), curriculum_grounding
+    )
+
     # Sprint 2 — partial-success salvage. If full validation still
     # fails, accept every individually-valid question rather than 502-ing
     # the entire generation; the >=14 threshold guards against thin
@@ -694,6 +763,7 @@ async def generate_baseline(req: BaselineRequest):
         model=result["model"],
         prompt_tokens=result["prompt_tokens"],
         completion_tokens=result["completion_tokens"],
+        curriculum_grounding_status=grounding_status,
     )
 
 
@@ -722,6 +792,58 @@ class DiscoveryChapterResponse(BaseModel):
     model: str
     prompt_tokens: int
     completion_tokens: int
+    # F12-4 — same closed vocabulary and default as BaselineResponse.
+    curriculum_grounding_status: str = "unavailable"
+
+
+def _strip_code_fences(raw: str) -> str:
+    raw = (raw or "").strip()
+    if raw.startswith("```"):
+        raw = raw.split("\n", 1)[1] if "\n" in raw else raw[3:]
+        if raw.endswith("```"):
+            raw = raw[:-3]
+    return raw
+
+
+def _filter_discovery_activities(activities: dict) -> tuple[dict, int]:
+    """Keep only well-formed activities per tier (id/title/narration/
+    interaction present, >= 2 choices, at least one marked correct).
+    Mutates and returns ``activities`` plus the surviving total."""
+    for tier in ("easy", "medium", "hard"):
+        tier_acts = activities.get(tier, [])
+        valid = []
+        for act in tier_acts if isinstance(tier_acts, list) else []:
+            if not isinstance(act, dict):
+                continue
+            if not all(k in act for k in ("id", "title", "narration", "interaction")):
+                continue
+            choices = act.get("choices", [])
+            if isinstance(choices, list) and len(choices) >= 2:
+                has_correct = any(c.get("isCorrect") for c in choices if isinstance(c, dict))
+                if has_correct:
+                    valid.append(act)
+        activities[tier] = valid
+    total = sum(len(activities.get(t, [])) for t in ("easy", "medium", "hard"))
+    return activities, total
+
+
+def _discovery_validator(text: str) -> tuple[Any, list[str]]:
+    """The discovery payload contract for the validation pipeline's schema
+    stage — the same shape the route itself enforces below."""
+    raw = _strip_code_fences(text)
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError:
+        return None, ["payload: response was not valid JSON"]
+    if not isinstance(parsed, dict):
+        return None, ["payload: response was not a JSON object"]
+    activities = parsed.get("activities", {})
+    if not isinstance(activities, dict):
+        return None, ["payload: activities missing"]
+    _, total = _filter_discovery_activities({**activities})
+    if total < 2:
+        return None, [f"payload: only {total} valid activities"]
+    return parsed, []
 
 
 @router.post("/generate-discovery-chapter", response_model=DiscoveryChapterResponse)
@@ -733,6 +855,7 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
     ) or (req.parent_assessment or {}).get("gradeLevel")
     country, region = _district_location(req.district)
     district_id, school_id, language = _district_pins(req.district)
+    learner_pin, class_pin = _overlay_pins(req.district, req.parent_assessment)
     curriculum_grounding = await load_curriculum_grounding(
         zip_code=req.zip_code,
         grade_level=grade_for_grounding,
@@ -741,6 +864,8 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
         district_id=district_id,
         school_id=school_id,
         language=language,
+        learner_id=learner_pin,
+        class_id=class_pin,
         # Discovery chapters scope to one domain at a time — only fetch
         # anchors for that domain (cheaper, sharper prompt).
         subjects=(str(req.chapter["domain"]),) if req.chapter.get("domain") else (),
@@ -760,6 +885,20 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
         curriculum_grounding=curriculum_grounding,
     )
 
+    # ADR 0024 / F12-4: this entry point used to pass no routing at all, so
+    # its output was never validated. Discovery is practice content — the
+    # routing flags gate serving exactly as they do for generate-baseline,
+    # and practice_generation is fallback-eligible, so the legacy chain
+    # still serves when the pools cannot.
+    routing = routing_signals.for_discovery_chapter(
+        functioning_level=normalize_functioning_level(req.functioning_level),
+        grade_level=grade_for_grounding,
+        tenant_id=req.tenant_id,
+        learner_id=learner_pin,
+        curriculum_grounding=curriculum_grounding,
+        response_validator=_discovery_validator,
+    )
+
     try:
         result = await generate_completion(
             system_prompt=system_prompt,
@@ -767,17 +906,20 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
             max_tokens=8000,
             temperature=0.7,
             tenant_id=req.tenant_id,
+            routing=routing,
         )
     except Exception as e:
         raise HTTPException(
             status_code=503, detail=f"LLM discovery generation failed: {e!s}"
         ) from e
 
-    raw = result["content"].strip()
-    if raw.startswith("```"):
-        raw = raw.split("\n", 1)[1] if "\n" in raw else raw[3:]
-        if raw.endswith("```"):
-            raw = raw[:-3]
+    # F12-4 — persist the grounding provenance on the receipt and surface it
+    # in the response; empty grounding still generates, labeled.
+    grounding_status = _record_grounding_status(
+        "generate-discovery-chapter", result.get("receipt_id"), curriculum_grounding
+    )
+
+    raw = _strip_code_fences(result["content"])
 
     try:
         parsed = json.loads(raw)
@@ -791,22 +933,9 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
             status_code=502, detail="AI returned invalid JSON for discovery chapter"
         ) from err
 
-    for tier in ("easy", "medium", "hard"):
-        tier_acts = activities.get(tier, [])
-        valid = []
-        for act in tier_acts:
-            if not isinstance(act, dict):
-                continue
-            if not all(k in act for k in ("id", "title", "narration", "interaction")):
-                continue
-            choices = act.get("choices", [])
-            if isinstance(choices, list) and len(choices) >= 2:
-                has_correct = any(c.get("isCorrect") for c in choices if isinstance(c, dict))
-                if has_correct:
-                    valid.append(act)
-        activities[tier] = valid
-
-    total_valid = sum(len(activities.get(t, [])) for t in ("easy", "medium", "hard"))
+    activities, total_valid = _filter_discovery_activities(
+        activities if isinstance(activities, dict) else {}
+    )
     if total_valid < 2:
         raise HTTPException(
             status_code=502, detail=f"AI generated too few valid activities ({total_valid})"
@@ -818,6 +947,7 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
         model=result["model"],
         prompt_tokens=result["prompt_tokens"],
         completion_tokens=result["completion_tokens"],
+        curriculum_grounding_status=grounding_status,
     )
 
 

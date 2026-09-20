@@ -14,7 +14,12 @@
 # (overlays live OUTSIDE this directory: kustomize refuses a base that contains
 #  its own overlay — "cycle detected".)
 #
-# Apply (operator, kubeconfig from the environment secret):
+# Apply (operator, kubeconfig from the environment secret). The deployable
+# gate comes FIRST and must exit 0: it refuses the repo's HOLD placeholders
+# (all-zero image/binding digests, PLACEHOLDER deploymentIds — F02,
+# BINDING-PLACEHOLDER-HELD) that the default audit lane deliberately
+# tolerates; only a signed build / real ADR 0018 binding resolves them:
+#   node scripts/ci/check-model-serving-manifests.mjs --deployable
 #   kustomize build infra/k8s/overlays/model-serving/<env> | kubectl apply --server-side -f -
 #
 # conformance/ is deliberately NOT a resource here: it is the on-demand live

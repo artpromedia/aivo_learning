@@ -102,8 +102,71 @@ def test_standard_codes_must_come_from_the_tenant_grounding():
     )
     high_impact = validate_output("Plain text.", ctx(task_type="assessment_review"))
     assert verdicts(high_impact)["curriculum_grounding"] == ("fail", "grounding-context-missing")
-    ordinary = validate_output("Plain text.", ctx(task_type="lesson_delivery"))
-    assert verdicts(ordinary)["curriculum_grounding"] == ("warn", "grounding-context-missing")
+
+
+def test_missing_grounding_context_fails_lessons_and_practice():
+    """F12-2: serving a lesson or practice set with NO grounding context is
+    a failure, not a 0.9-score warning — replaces the old pinned warn."""
+    for task in ("lesson_delivery", "practice_generation"):
+        report = validate_output("Plain text.", ctx(task_type=task))
+        assert verdicts(report)["curriculum_grounding"] == ("fail", "grounding-context-missing")
+        assert report.verdict == "fail"
+    # Rollout-sensitive tasks keep the warn until their callers send context.
+    for task in ("grade_level_rewrite", "curriculum_question"):
+        report = validate_output("Plain text.", ctx(task_type=task))
+        assert verdicts(report)["curriculum_grounding"] == ("warn", "grounding-context-missing")
+
+
+def test_off_topic_output_citing_nothing_no_longer_passes_grounded():
+    """F12-2: grounding refs exist but the output anchors to none of them —
+    warn for content tasks, fail for high-impact tasks."""
+    refs = frozenset({"CCSS.MATH.CONTENT.3.OA.A.1"})
+    off_topic = "Let's talk about the water cycle instead."
+    lesson = validate_output(off_topic, ctx(task_type="lesson_delivery", curriculum_refs=refs))
+    assert verdicts(lesson)["curriculum_grounding"] == ("warn", "no-grounding-anchor-cited")
+    assessment = validate_output(
+        off_topic, ctx(task_type="assessment_generation", curriculum_refs=refs)
+    )
+    assert verdicts(assessment)["curriculum_grounding"] == ("fail", "no-grounding-anchor-cited")
+    assert assessment.verdict == "fail"
+
+
+def test_intl_skill_id_in_prose_counts_as_an_anchor():
+    """_STANDARD_CODE_RE only shape-matches US codes; a framework-native
+    skill id cited in prose anchors via the substring check."""
+    refs = frozenset({"ng-nerdc.math.p3.number.addition"})
+    anchored = validate_output(
+        "Today we practice ng-nerdc.math.p3.number.addition with counters.",
+        ctx(task_type="lesson_delivery", curriculum_refs=refs),
+    )
+    assert verdicts(anchored)["curriculum_grounding"] == ("pass", "ok")
+    unanchored = validate_output(
+        "Today we practice long division.",
+        ctx(task_type="lesson_delivery", curriculum_refs=refs),
+    )
+    assert verdicts(unanchored)["curriculum_grounding"] == ("warn", "no-grounding-anchor-cited")
+
+
+def test_encouragement_never_gains_a_citation_burden():
+    """BY DESIGN: policy.py gives encouragement no curriculum_grounding /
+    citations requirement, so the stage never runs and short supportive
+    text passes with grounding refs present and nothing cited."""
+    from ai_svc.routing.policy import validation_requirements
+    from ai_svc.routing.taxonomy import RoutingSignals
+
+    requirements = validation_requirements(RoutingSignals(task_type="encouragement"))
+    assert "curriculum_grounding" not in requirements
+    assert "citations" not in requirements
+    report = validate_output(
+        "Great effort! You are getting closer.",
+        ctx(
+            task_type="encouragement",
+            requirements=requirements,
+            curriculum_refs=frozenset({"CCSS.MATH.CONTENT.3.OA.A.1"}),
+        ),
+    )
+    assert "curriculum_grounding" not in verdicts(report)
+    assert report.verdict == "pass"
 
 
 def test_citations_must_resolve_to_retrieval_reference_ids():
@@ -117,6 +180,26 @@ def test_citations_must_resolve_to_retrieval_reference_ids():
         "unresolved-citation",
     )
     assert verdicts(validate_output("No citations here.", ctx()))["citations"] == (
+        "pass",
+        "no-citations",
+    )
+
+
+def test_high_impact_output_with_retrieval_material_but_no_citations_warns():
+    """F12-2: retrieval references were supplied and a high-impact output
+    cited none of them — flagged, not silently 'no-citations'."""
+    refs = ctx(task_type="assessment_review", retrieval_reference_ids=frozenset({"doc-1"}))
+    report = validate_output("The rubric result is thorough.", refs)
+    assert verdicts(report)["citations"] == ("warn", "citations-expected-none-made")
+    # An ordinary task with the same material keeps the plain pass.
+    ordinary = ctx(retrieval_reference_ids=frozenset({"doc-1"}))
+    assert verdicts(validate_output("Try the next step.", ordinary))["citations"] == (
+        "pass",
+        "no-citations",
+    )
+    # No retrieval material at all: nothing was expected, even high-impact.
+    bare = ctx(task_type="assessment_review")
+    assert verdicts(validate_output("Plain text.", bare))["citations"] == (
         "pass",
         "no-citations",
     )

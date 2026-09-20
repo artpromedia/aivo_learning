@@ -63,7 +63,7 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 
-from model_serving_svc import admission, kill_switch, observability
+from model_serving_svc import admission, kill_switch, observability, serving_ceiling
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY
 from model_serving_svc.db import registry_query
 from model_serving_svc.egress import EgressDenied, check_egress, is_egress_allowed
@@ -139,6 +139,26 @@ async def _post_to_runtime(url: str, body: dict[str, Any], timeout: float) -> tu
 
 async def _client_disconnected(request: Request) -> bool:
     return await request.is_disconnected()
+
+
+def _served_identity_issue(binding: dict[str, Any], output: Any) -> tuple[str | None, str | None]:
+    """F07-A — the runtime identity guard's verdict on one runtime response.
+
+    Returns ``(issue, reported_digest)``. ``issue`` is None ONLY when the
+    runtime itself claimed the exact artifact the binding registered
+    (``digest_matches``: absence of a claim is never agreement with one).
+    Every runtime this repo builds reports ``artifactDigest`` on every
+    response (ml/src/aivo_ml/runtime.py, infra/runpod/serving/adapter.py),
+    so a response without the claim is a misdeployed or unfronted runtime —
+    unverified identity is refused, mirroring routes/readiness.py's
+    fail-closed healthz probe, never attested as the registered artifact.
+    """
+    reported = output.get("artifactDigest") if isinstance(output, dict) else None
+    if not isinstance(reported, str) or not reported:
+        return f"runtime-identity-unverified:{binding['model_id']}", None
+    if not digest_matches(binding["artifact_digest"], reported):
+        return f"runtime-identity-mismatch:{reported}!={binding['artifact_digest']}", reported
+    return None, reported
 
 
 # ── Bounds + admission (before the registry, before the runtime) ──────────
@@ -280,6 +300,16 @@ async def invoke(
     lease = admitted.lease
     runtime_failed = False
     try:
+        # F01: under a signed serving ceiling the request must DECLARE a
+        # permitted traffic class (internal_eval means synthetic only — a
+        # mirrored or real learner prompt, or no declaration, is refused
+        # before the registry is even consulted).
+        ceiling_issues = serving_ceiling.invocation_issues(model_id, admitted.forward_body)
+        if ceiling_issues:
+            return _unavailable(
+                model_id, [f"serving-ceiling-refused:{issue}" for issue in ceiling_issues]
+            )
+
         outcome, binding = await run_in_threadpool(_lookup_traffic_binding, model_id)
         if outcome != "ok":
             return _unavailable(model_id, [outcome])
@@ -340,33 +370,35 @@ async def invoke(
             runtime_failed = True
             return _unavailable(model_id, [f"runtime-error:http_{status_code}"])
 
-        # Workstream 12C — the runtime identity guard. Every runtime this
-        # repo builds reports its own artifactDigest on each response
-        # (ml/src/aivo_ml/runtime.py: "every response carries the model
-        # identity and artifact digest"). When the runtime makes that claim
-        # and it does NOT match the binding this gateway believes it
-        # activated, something is running that is not the registered
-        # artifact — refuse (and feed the breaker) rather than serve an
-        # unattributable result. A runtime that reports no digest at all is
-        # unchanged behavior (nothing proven wrong yet).
-        reported_digest = output.get("artifactDigest") if isinstance(output, dict) else None
-        if reported_digest is not None and not digest_matches(
-            binding["artifact_digest"], reported_digest
-        ):
+        # Workstream 12C / F07-A — the runtime identity guard, fail closed.
+        # Every runtime this repo builds reports its own artifactDigest on
+        # each response (ml/src/aivo_ml/runtime.py: "every response carries
+        # the model identity and artifact digest"). The receipt below attests
+        # a served identity, so the identity must be PROVEN by the runtime's
+        # own claim: a mismatch is something running that is not the
+        # registered artifact, and a missing claim is an unverifiable
+        # runtime — both refuse (and feed the breaker) rather than stamp the
+        # registry's expectation onto an unattributable result.
+        identity_issue, reported_digest = _served_identity_issue(binding, output)
+        if identity_issue is not None:
             runtime_failed = True
             return _unavailable(
                 model_id,
-                [f"runtime-identity-mismatch:{reported_digest}!={binding['artifact_digest']}"],
+                [identity_issue, f"deployment:{binding['deployment_id']}"],
             )
 
         # The receipt rides with every result: which deployment, which
         # artifact, which stage — output is version-attributable by
-        # construction.
+        # construction. `artifactDigest` is now guaranteed runtime-proven
+        # (== the binding's); the explicit pair below keeps requested-vs-
+        # served auditable in every downstream store.
         return {
             "modelId": model_id,
             "deploymentId": binding["deployment_id"],
             "modelVersion": binding["model_version"],
             "artifactDigest": binding["artifact_digest"],
+            "runtimeArtifactDigest": reported_digest,
+            "identityVerified": True,
             "stage": binding["stage"],
             "latencyMs": latency_ms,
             "output": output,
@@ -404,6 +436,15 @@ async def shadow_invoke(
     lease = admitted.lease
     runtime_failed = False
     try:
+        # F01: the ceiling's traffic-class rule applies to the shadow path
+        # too — a shadow comparison still runs the capped model on the
+        # prompt, so a forbidden data class is refused the same way.
+        ceiling_issues = serving_ceiling.invocation_issues(model_id, admitted.forward_body)
+        if ceiling_issues:
+            return _unavailable(
+                model_id, [f"serving-ceiling-refused:{issue}" for issue in ceiling_issues]
+            )
+
         outcome, production = await run_in_threadpool(_lookup_traffic_binding, model_id)
         if outcome != "ok":
             return _unavailable(model_id, [outcome])
@@ -429,6 +470,19 @@ async def shadow_invoke(
         if served is None:
             runtime_failed = True
             return _unavailable(model_id, [f"runtime-unavailable:{model_id}"])
+
+        # F07-A: the SERVED (production) output is gated by the same
+        # fail-closed identity guard as /invoke — the receipt below attaches
+        # the production identity, so it must be runtime-proven first. The
+        # shadow candidate's output stays best-effort/diagnostic (never
+        # served), so no identity gate applies there.
+        identity_issue, reported_digest = _served_identity_issue(production, served)
+        if identity_issue is not None:
+            runtime_failed = True
+            return _unavailable(
+                model_id,
+                [identity_issue, f"deployment:{production['deployment_id']}"],
+            )
 
         shadow_binding = await run_in_threadpool(_active_binding, model_id, ("shadow",))
         shadow_block: dict[str, Any] | None = None
@@ -465,6 +519,8 @@ async def shadow_invoke(
             "deploymentId": production["deployment_id"],
             "modelVersion": production["model_version"],
             "artifactDigest": production["artifact_digest"],
+            "runtimeArtifactDigest": reported_digest,
+            "identityVerified": True,
             "stage": production["stage"],
             "output": served,
             "shadow": shadow_block,

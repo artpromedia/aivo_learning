@@ -18,6 +18,14 @@ Fails closed by construction: an unreachable runtime, a non-200 response,
 a malformed body, or a body missing `artifactDigest` is
 "identity-unverified" and is NEVER treated as a match. A probe never
 raises — a failure is data the caller renders honestly, not an exception.
+
+serving-ceiling-exempt: no caller-supplied prompt content — this module's
+only runtime request is the bare ``GET /healthz`` identity probe, so the
+F01 serving ceiling's traffic-class rule (serving_ceiling.py) has nothing
+to classify here. test_serving_ceiling.py enforces the pairing: every
+module that resolves a runtime URL either consults
+``serving_ceiling.invocation_issues`` or carries this exemption AND never
+POSTs a request body to a runtime.
 """
 from __future__ import annotations
 

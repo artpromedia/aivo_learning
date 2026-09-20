@@ -73,10 +73,31 @@ export interface CreateRecommendationInput {
 }
 
 /**
+ * Thrown by `createRecommendationRecord` when the candidate fails semantic
+ * validation — BEFORE anything is persisted. The HTTP route maps it to the
+ * existing 400 `{error, issues}` shape; any in-process caller (the agent's
+ * `submit_recommendation` tool) inherits the same refusal.
+ */
+export class RecommendationValidationError extends Error {
+  constructor(public readonly issues: string[]) {
+    super(`recommendation failed validation: ${issues.join("; ")}`);
+    this.name = "RecommendationValidationError";
+  }
+}
+
+/**
  * Insert a recommendation row (idempotent on tenant + idempotencyKey).
  * Exported so the agent path (routes/agent.ts, `submit_recommendation`
  * tool) can create `origin: iep_agent` recommendations in-process — the
  * HTTP route below never accepts that origin value directly.
+ *
+ * Semantic validation runs BEFORE the idempotent lookup/insert: an invalid
+ * submission persists NOTHING and throws `RecommendationValidationError`,
+ * so a retry with the same idempotencyKey re-validates deterministically
+ * instead of replaying a laundered invalid row — any row this function ever
+ * returns passed validation when it was created. Accepts a transaction
+ * handle (cast to `Database`, the house `saveSaga` pattern) so the caller
+ * can make row + outbox enqueue atomic.
  */
 export async function createRecommendationRecord(
   db: Database,
@@ -90,6 +111,38 @@ export async function createRecommendationRecord(
     signaturesComplete: false,
     parentNotified: false,
   });
+
+  const now = new Date();
+  const candidate = toContractRecommendation({
+    id: crypto.randomUUID(),
+    tenantId: input.tenantId,
+    districtId: input.districtId,
+    schoolId: input.schoolId,
+    learnerId: input.learnerId,
+    planId: input.planId,
+    baseVersionId: input.baseVersionId,
+    baseVersionHash: input.baseVersionHash,
+    origin: input.origin,
+    originAgentTurnId: input.originAgentTurnId ?? null,
+    title: input.title,
+    rationale: input.rationale,
+    reasonCodes: input.reasonCodes ?? [],
+    evidence: input.evidence ?? [],
+    sufficiency: input.sufficiency,
+    materiality: input.materiality,
+    patches: input.patches,
+    requiredChain,
+    impact: input.impact,
+    state: "open",
+    idempotencyKey: input.idempotencyKey,
+    createdAt: now,
+    updatedAt: now,
+  } as unknown as SpedRecommendationRow);
+  const issues = validateRecommendation(candidate);
+  if (issues.length > 0) {
+    throw new RecommendationValidationError(issues);
+  }
+
   const existing = await db
     .select()
     .from(spedRecommendations)
@@ -120,7 +173,7 @@ export async function createRecommendationRecord(
       expiresAt: input.expiresAt ? new Date(input.expiresAt) : undefined,
       idempotencyKey: input.idempotencyKey,
       createdBy: input.actorId,
-      source: input.origin === "iep_agent" ? "human_entry" : "human_entry",
+      source: "human_entry",
     })
     .onConflictDoNothing({ target: [spedRecommendations.tenantId, spedRecommendations.idempotencyKey] })
     .returning();
@@ -199,42 +252,57 @@ export function registerRecommendationsRoutes(app: FastifyInstance, db: Database
     const [baseVersion] = await db.select().from(spedIepVersions).where(and(eq(spedIepVersions.id, body.baseVersionId), eq(spedIepVersions.planId, planId)));
     if (!baseVersion) return reply.status(400).send({ error: "baseVersionId does not belong to this plan.", code: "invalid_base_version" });
 
-    const { row, created } = await createRecommendationRecord(db, {
-      planId,
-      tenantId: plan.tenantId,
-      districtId: plan.districtId,
-      schoolId: plan.schoolId,
-      learnerId: plan.learnerId,
-      baseVersionId: body.baseVersionId,
-      baseVersionHash: baseVersion.contentHash,
-      origin: isService ? "brain_engine" : "team_member",
-      title: body.title,
-      rationale: body.rationale,
-      reasonCodes: body.reasonCodes,
-      evidence: body.evidence,
-      sufficiency: body.sufficiency,
-      materiality: body.materiality,
-      patches: body.patches,
-      impact: body.impact,
-      expiresAt: body.expiresAt,
-      idempotencyKey: body.idempotencyKey,
-      actorId,
-    });
+    let row: SpedRecommendationRow;
+    let created: boolean;
+    try {
+      // Row + outbox event commit atomically: a crash between them can never
+      // leave a recommendation whose creation event was silently lost (the
+      // idempotent replay would otherwise skip the enqueue forever).
+      ({ row, created } = await db.transaction(async (tx) => {
+        const result = await createRecommendationRecord(tx as unknown as Database, {
+          planId,
+          tenantId: plan.tenantId,
+          districtId: plan.districtId,
+          schoolId: plan.schoolId,
+          learnerId: plan.learnerId,
+          baseVersionId: body.baseVersionId,
+          baseVersionHash: baseVersion.contentHash,
+          origin: isService ? "brain_engine" : "team_member",
+          title: body.title,
+          rationale: body.rationale,
+          reasonCodes: body.reasonCodes,
+          evidence: body.evidence,
+          sufficiency: body.sufficiency,
+          materiality: body.materiality,
+          patches: body.patches,
+          impact: body.impact,
+          expiresAt: body.expiresAt,
+          idempotencyKey: body.idempotencyKey,
+          actorId,
+        });
+        if (result.created) {
+          await enqueueOutboxEvent(tx, {
+            eventType: EVENTS.IEP_RECOMMENDATION_CREATED,
+            tenantId: plan.tenantId,
+            learnerId: plan.learnerId,
+            correlationId: req.id,
+            payload: { recommendationId: result.row.id, planId, materiality: body.materiality, origin: result.row.origin },
+          });
+        }
+        return result;
+      }));
+    } catch (err) {
+      // Semantic validation refused the candidate BEFORE any insert: no row,
+      // no outbox side effect, and the identical retry gets the identical
+      // refusal (never a laundered 200 replay of an invalid row).
+      if (err instanceof RecommendationValidationError) {
+        return reply.status(400).send({ error: "Recommendation failed validation.", issues: err.issues });
+      }
+      throw err;
+    }
 
     if (!created) return reply.status(200).send(row);
 
-    const validation = validateRecommendation(toContractRecommendation(row));
-    if (validation.length > 0) {
-      return reply.status(400).send({ error: "Recommendation failed validation.", issues: validation });
-    }
-
-    await enqueueOutboxEvent(db, {
-      eventType: EVENTS.IEP_RECOMMENDATION_CREATED,
-      tenantId: plan.tenantId,
-      learnerId: plan.learnerId,
-      correlationId: req.id,
-      payload: { recommendationId: row.id, planId, materiality: body.materiality, origin: row.origin },
-    });
     await emitIepAudit({ db, request: req, eventType: "IEP_RECOMMENDATION_CREATED", tenantId: plan.tenantId, learnerId: plan.learnerId, resourceId: row.id, resourceType: "sped_recommendation", details: { origin: row.origin, materiality: body.materiality } });
     return reply.status(201).send(row);
   });
@@ -350,6 +418,19 @@ export function registerRecommendationsRoutes(app: FastifyInstance, db: Database
           }
         } catch (err) {
           req.log.error({ err: String(err), recommendationId: id }, "[iep-svc] apply saga failed to start");
+          // An approved-but-unapplied decision is a durable, auditable fact —
+          // tryRunApplySaga already persisted a state:'failed' saga row bound
+          // to the decision; this makes it visible in the audit trail too.
+          await emitIepAudit({
+            db,
+            request: req,
+            eventType: "IEP_APPLY_SAGA_FAILED",
+            tenantId: recommendation.tenantId,
+            learnerId: recommendation.learnerId,
+            resourceId: id,
+            resourceType: "sped_recommendation",
+            details: { decisionId: decision!.id, error: String(err) },
+          });
         }
       }
 

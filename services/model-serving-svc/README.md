@@ -143,6 +143,14 @@ literals against the FROZEN JSON Schema artifacts in
 `packages/aivo-intelligence-contracts/schemas/` — a drift on either side
 fails CI.
 
+Placeholder pins (F02): registration refuses the repo's HOLD markers with
+`artifact-digest-placeholder` (the all-zero `sha256:0…0` digest — valid
+hex, evidence of nothing) and `deployment-id-placeholder` (a
+`PLACEHOLDER`-carrying id; real ids are minted only by an ADR 0018
+traffic-stage binding). The rule is mirrored across all four lock-stepped
+layers via the golden corpus (Zod, generated JSON Schema, this twin, and
+the PostgreSQL CHECKs of migration 0277).
+
 ## Two binding identity kinds (Workstream 12A)
 
 `POST /internal/deployments` accepts an optional `identityKind`
@@ -200,9 +208,17 @@ self-reported `artifactDigest` (`GET {runtime}/healthz`, the identity
 contract `ml/src/aivo_ml/runtime.py` already documents) matches the
 binding's declared digest. A binding that looks servable but whose
 runtime reports a DIFFERENT artifact renders `degraded`, never `live`.
-`invoke.py` enforces the same digest check on the live serving path (a
-proven mismatch refuses to serve; a runtime that reports no identity at
-all is unchanged behavior — the guard blocks a proven lie, not silence).
+`invoke.py` enforces the same check on the live serving path and, since
+F07-A, FAILS CLOSED on silence too: a mismatch refuses with
+`runtime-identity-mismatch:<got>!=<want>` and a runtime that reports no
+`artifactDigest` at all refuses with `runtime-identity-unverified:<model>`
+(every runtime this repo builds reports it; an identity nobody proved is
+never attested). `/shadow-invoke` gates its SERVED (production) output the
+same way — the shadow candidate's output stays best-effort diagnostics.
+A served receipt now carries the explicit requested-vs-served pair:
+`artifactDigest` (the binding's, runtime-proven equal),
+`runtimeArtifactDigest` (the runtime's own claim) and
+`identityVerified: true` — a receipt is only ever emitted verified.
 
 Today, with no qualified binding anywhere, every alias honestly renders
 `unavailable` with `fallback: "hosted/deterministic"` — that is the truth

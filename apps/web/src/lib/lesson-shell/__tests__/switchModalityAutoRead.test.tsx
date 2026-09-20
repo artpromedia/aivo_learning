@@ -41,6 +41,10 @@ const api = vi.hoisted(() => ({
   flushLessonShellEventOutbox: vi.fn(),
   sendLessonShellExplainerEvent: vi.fn(),
   queueLessonShellExplainerEvent: vi.fn(),
+  // RT D1 sync chip source: an empty queue and an inert subscription keep
+  // the honest sync state at its resting "synced" for these suites.
+  pendingLessonShellEventCount: vi.fn(() => 0),
+  subscribeLessonShellOutbox: vi.fn(() => () => {}),
 }));
 vi.mock("@/lib/api/lesson-shell", () => api);
 vi.mock("@/lib/lesson/source-label", () => ({ readContentProvenance: () => null }));

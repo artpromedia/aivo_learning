@@ -168,33 +168,41 @@ function makeCaptured(): Captured {
   return { sessionInserts: [], sessionUpdates: [], traceInserts: [] };
 }
 
+/** Chainable, thenable rows so drizzle-shaped `.where().orderBy().limit()`
+ *  (and bare awaits at any link) all resolve to the same scripted rows. */
+function rowChain(get: () => unknown[]): any {
+  const chain: any = {
+    where: () => chain,
+    orderBy: () => chain,
+    limit: () => chain,
+    then: <R>(res: (v: unknown[]) => R, rej?: (e: unknown) => R) =>
+      Promise.resolve(get()).then(res, rej),
+  };
+  return chain;
+}
+
 /** Table-identity-routed drizzle fake (superset of the route test's fake:
- *  adds tutor_agent_controls, which loadControls awaits WITHOUT .where). */
+ *  adds tutor_agent_controls, which loadControls awaits WITHOUT .where).
+ *  `transaction` reuses the same handle (the F05 close claim runs in one)
+ *  and `execute` satisfies the audit hash chain. */
 function makeFakeDb(opts: {
   sessionRow: Record<string, unknown> | null;
   captured: Captured;
   controlsRows?: Record<string, unknown>[];
 }) {
-  return {
+  const db: any = {
     select(_projection?: unknown) {
       return {
         from(table: unknown) {
           if (table === tutorAgentControls) {
-            // loadControls awaits the from() result directly (no .where),
-            // so this branch must be a plain promise of rows.
-            return Promise.resolve(opts.controlsRows ?? []);
+            // loadControls awaits the from() result directly (no .where).
+            return rowChain(() => opts.controlsRows ?? []);
           }
-          return {
-            where() {
-              if (table === learners) return Promise.resolve([{ tenantId: TENANT }]);
-              if (table === tutorSessions) {
-                return Promise.resolve(opts.sessionRow ? [opts.sessionRow] : []);
-              }
-              if (table === tutorDecisionTraces) return Promise.resolve([]);
-              if (table === tutorSessionEvidence) return Promise.resolve([]);
-              return Promise.resolve([]);
-            },
-          };
+          if (table === learners) return rowChain(() => [{ tenantId: TENANT }]);
+          if (table === tutorSessions) {
+            return rowChain(() => (opts.sessionRow ? [opts.sessionRow] : []));
+          }
+          return rowChain(() => []);
         },
       };
     },
@@ -222,11 +230,25 @@ function makeFakeDb(opts: {
       return {
         set(values: Record<string, unknown>) {
           if (table === tutorSessions) opts.captured.sessionUpdates.push(values);
-          return { where: () => Promise.resolve(undefined) };
+          return {
+            where: () => ({
+              returning: () =>
+                Promise.resolve(
+                  table === tutorSessions && opts.sessionRow && !opts.sessionRow.completedAt
+                    ? [{ id: SESSION }]
+                    : [],
+                ),
+              then: <R>(res: (v: unknown) => R, rej?: (e: unknown) => R) =>
+                Promise.resolve(undefined).then(res, rej),
+            }),
+          };
         },
       };
     },
+    transaction: async (fn: (tx: any) => Promise<unknown>) => fn(db),
+    execute: async () => [],
   };
+  return db;
 }
 
 interface Harness {
@@ -245,10 +267,11 @@ function makeApp(opts: {
   const aiCalls: Array<Record<string, unknown>> = [];
   const domainCalls: Array<{ name: string; args: Record<string, unknown> }> = [];
   const app = Fastify({ logger: false });
-  // Trusted service-token caller (BFF) — scope gate bypass, matching the
-  // existing route-contract tests; the per-tutor gates stay under test.
+  // Trusted service-token caller (BFF) with valid delegation (named service
+  // + tenant scope covering the learner), matching the route-contract
+  // tests; the per-tutor gates stay under test.
   app.addHook("onRequest", async (req) => {
-    (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+    (req as any).auth = { sub: "service", role: "service", tenantId: TENANT, serviceName: "web-bff" };
   });
   const script = [...opts.aiScript];
   registerAgentSessionRoutes(

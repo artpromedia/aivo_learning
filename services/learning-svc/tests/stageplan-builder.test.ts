@@ -5,8 +5,13 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildStagePlan } from "../src/services/stageplan-builder.js";
+import {
+  RECALL_RUBRIC_VERSION,
+  buildStagePlan,
+  redactStagePlanForClient,
+} from "../src/services/stageplan-builder.js";
 import { validateStagePlan } from "../src/services/stageplan-validator.js";
+import { servedItemHasAnswerKey } from "../src/services/mastery-observation-contract.js";
 
 const SAMPLE = `# Counting by tens
 
@@ -71,6 +76,59 @@ test("math computation topics get a show-your-work scratch pad beat", () => {
   assert.equal(plan.beats[plan.beats.length - 1].surface.type, "choice_grid");
   const validated = validateStagePlan(plan, { subject: "math", topic: "two-digit addition" });
   assert.equal(validated.valid, true, JSON.stringify(validated.issues));
+});
+
+test("grading contract (F05): content-derived recall beats carry server-held keys; the self-rating never does", () => {
+  const plan = buildStagePlan(SAMPLE, { subject: "math", topic: "Counting by tens" });
+  assert.ok(plan.grading.gradableBeatIds.length > 0, "rich content yields keyed recall beats");
+  assert.equal(plan.grading.rubricVersion, RECALL_RUBRIC_VERSION);
+  for (const beatId of plan.grading.gradableBeatIds) {
+    const beat = plan.beats.find((b) => b.id === beatId)!;
+    assert.ok(beat.id.startsWith("recall-"));
+    assert.equal(servedItemHasAnswerKey(beat as never), true, beatId);
+    assert.equal(beat.surface.gradingKey?.kind, "recall_cloze");
+    assert.equal(beat.surface.gradingKey?.rubricVersion, RECALL_RUBRIC_VERSION);
+    // Exactly one correct choice, and it is what the served sentence said
+    // (the blank in the prompt is that term's slot).
+    const correct = beat.surface.choices!.filter((c) => c.correct === true);
+    assert.equal(correct.length, 1, beatId);
+    assert.ok(beat.surface.prompt.includes("____"), "cloze prompt carries the blank");
+  }
+  // The dignity-first closing check stays ungraded.
+  const check = plan.beats[plan.beats.length - 1];
+  assert.equal(check.id, "check-1");
+  assert.equal(servedItemHasAnswerKey(check as never), false);
+  // The keyed plan still passes the runtime quality gate.
+  const result = validateStagePlan(plan, { subject: "math", topic: "Counting by tens" });
+  assert.equal(result.valid, true, JSON.stringify(result.issues));
+});
+
+test("grading contract (F05): thin content and reduced profiles yield an honestly ungradable plan — never a fabricated key", () => {
+  const thin = buildStagePlan("", { subject: "science", topic: "Plants" });
+  assert.deepEqual(thin.grading, { rubricVersion: null, gradableBeatIds: [] });
+  assert.equal(thin.beats.filter((b) => servedItemHasAnswerKey(b as never)).length, 0);
+
+  const reduced = buildStagePlan(SAMPLE, { subject: "math", topic: "Counting by tens", functioningLevel: "NON_VERBAL" });
+  assert.deepEqual(reduced.grading, { rubricVersion: null, gradableBeatIds: [] });
+  assert.equal(reduced.beats.some((b) => b.id.startsWith("recall-")), false, "no text-recognition items for reduced profiles");
+});
+
+test("redactStagePlanForClient strips every key field and leaves the renderable plan intact", () => {
+  const plan = buildStagePlan(SAMPLE, { subject: "math", topic: "Counting by tens" });
+  assert.ok(plan.grading.gradableBeatIds.length > 0);
+  const wire = redactStagePlanForClient(plan) as Record<string, unknown> & { beats: typeof plan.beats };
+  assert.doesNotMatch(JSON.stringify(wire), /"correct(Answer)?"|"gradingKey"|"grading"/);
+  // Same beats, same ids/labels — the learner surface renders unchanged.
+  assert.equal(wire.beats.length, plan.beats.length);
+  for (let i = 0; i < plan.beats.length; i++) {
+    assert.equal(wire.beats[i].id, plan.beats[i].id);
+    assert.deepEqual(
+      (wire.beats[i].surface.choices ?? []).map((c) => c.id),
+      (plan.beats[i].surface.choices ?? []).map((c) => c.id),
+    );
+  }
+  // The stored plan is untouched (redaction is a projection, not a mutation).
+  assert.ok(plan.beats.some((b) => b.surface.choices?.some((c) => c.correct === true)));
 });
 
 test("science plans get a diagram scratch pad; non-writing ELA does not", () => {

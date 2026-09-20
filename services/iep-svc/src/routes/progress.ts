@@ -180,10 +180,13 @@ export function registerProgressRoutes(app: FastifyInstance, db: Database): void
 
       const goalEntries: Record<string, unknown>[] = [];
       for (const g of body.goals) {
+        // A caller-supplied goalId resolves ONLY within this plan's own
+        // tenant+plan scope — a foreign goal (even one with snapshots) gets
+        // the byte-identical missing_snapshot response as an unknown id.
         const [snapshot] = await db
           .select()
           .from(spedProgressSnapshots)
-          .where(eq(spedProgressSnapshots.goalId, g.goalId))
+          .where(and(eq(spedProgressSnapshots.goalId, g.goalId), eq(spedProgressSnapshots.tenantId, plan.tenantId), eq(spedProgressSnapshots.planId, plan.id)))
           .orderBy(desc(spedProgressSnapshots.computedAt))
           .limit(1);
         if (!snapshot) {

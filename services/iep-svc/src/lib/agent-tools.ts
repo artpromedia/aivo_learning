@@ -67,25 +67,54 @@ import type {
 import { TOOL_REGISTRY } from "../domain/agent/tools.js";
 import type { ToolExecutor } from "../domain/agent/orchestrator.js";
 import { missingEvidenceSegments, progressReviewSegments, type GoalFacts, type MissingEvidenceFact } from "../domain/agent/deterministic.js";
+import { assembleVersionContent } from "./version-content.js";
 
-/** Mode -> tool plan. Every mode also always grounds against the active version. */
-const MODE_TOOLS: Partial<Record<AgentMode, AgentToolName[]>> = {
+/**
+ * Mode -> tool plan. Every mode also always grounds against the active
+ * version. F08: the drafting modes carry the FULL set of implemented
+ * cross-domain evidence readers their sections legitimately need —
+ * assessments, family input, team observations, classroom evidence,
+ * curriculum objectives, brain profile revision — so drafting turns run on
+ * substantive evidence, not version metadata alone. STAFF-audience tools in
+ * these plans are FILTERED (not attempted-then-denied) for family callers
+ * via `audienceAllows`, so a parent/student turn in a shared mode never
+ * flips to `access_denied` and never gains staff readers (F04 preserved).
+ */
+export const MODE_TOOLS: Partial<Record<AgentMode, AgentToolName[]>> = {
   progress_review: ["read_active_iep_version", "read_goal_measurement_plans", "read_goal_observations", "read_progress_snapshots"],
   missing_evidence_review: ["read_active_iep_version", "read_goal_measurement_plans", "read_goal_observations", "read_tasks_deadlines"],
   recommendation_review: ["read_active_iep_version", "compare_iep_versions"],
   compliance_check: ["read_active_iep_version", "read_meetings", "read_notices"],
   migration_review: ["read_active_iep_version"],
-  learner_summary: ["read_active_iep_version", "read_goal_measurement_plans", "read_progress_snapshots", "read_accommodations", "read_service_prescriptions"],
+  learner_summary: ["read_active_iep_version", "read_goal_measurement_plans", "read_progress_snapshots", "read_accommodations", "read_service_prescriptions", "read_parent_input", "read_curriculum_objectives"],
   provider_implementation_summary: ["read_active_iep_version", "read_accommodations", "read_service_prescriptions"],
   meeting_preparation: ["read_active_iep_version", "read_meetings", "read_tasks_deadlines"],
-  parent_explanation: ["read_active_iep_version", "read_accommodations", "read_notices"],
-  goal_drafting: ["read_active_iep_version", "read_goal_measurement_plans", "read_goal_observations"],
-  progress_report_drafting: ["read_active_iep_version", "read_progress_snapshots", "read_progress_reports"],
-  iep_section_drafting: ["read_active_iep_version"],
-  amendment_drafting: ["read_active_iep_version", "compare_iep_versions"],
+  parent_explanation: ["read_active_iep_version", "read_accommodations", "read_notices", "read_parent_input"],
+  goal_drafting: ["read_active_iep_version", "read_goal_measurement_plans", "read_goal_observations", "read_assessments", "read_classroom_evidence", "read_parent_input", "read_curriculum_objectives"],
+  progress_report_drafting: ["read_active_iep_version", "read_progress_snapshots", "read_progress_reports", "read_team_observations", "read_classroom_evidence"],
+  iep_section_drafting: ["read_active_iep_version", "read_assessments", "read_parent_input", "read_team_observations", "read_classroom_evidence", "read_curriculum_objectives", "read_brain_profile"],
+  amendment_drafting: ["read_active_iep_version", "compare_iep_versions", "read_assessments", "read_parent_input"],
   pwn_drafting: ["read_active_iep_version", "read_notices"],
-  transition_planning: ["read_active_iep_version"],
+  transition_planning: ["read_active_iep_version", "read_curriculum_objectives", "read_parent_input"],
 };
+
+/**
+ * Whether `audience` (with resolved staff-ness) may run this tool at all.
+ * Used to FILTER mode plans before execution: a tool outside the caller's
+ * audience is not attempted (no receipt), while a tool that survives the
+ * filter but still fails the in-loop check receipts `denied` — defense in
+ * depth, preserving the module invariant that every ATTEMPTED tool is
+ * receipted.
+ */
+export function audienceAllows(
+  spec: { audiences: readonly string[] | "all_staff" | "all" },
+  audience: string,
+  staff: boolean,
+): boolean {
+  if (spec.audiences === "all") return true;
+  if (spec.audiences === "all_staff") return staff;
+  return spec.audiences.includes(audience);
+}
 
 function digestFor(tool: string, request: AgentTurnRequest): string {
   return createHash("sha256").update(`${tool}:${request.sessionId}:${request.baseVersionId}:${request.mode}`).digest("hex").slice(0, 32);
@@ -208,8 +237,19 @@ interface ToolResult {
   missing?: string[];
 }
 
-async function loadActiveVersionId(db: Database, planId: string): Promise<string | null> {
-  const [plan] = await db.select({ activeVersionId: spedIepPlans.activeVersionId }).from(spedIepPlans).where(eq(spedIepPlans.id, planId));
+/**
+ * The plan's active version — resolved ONLY within the session's
+ * tenant+learner scope, like every read below: a poisoned plan/version id
+ * (or the `?? request.baseVersionId` fallbacks) can never pull rows outside
+ * the scope the route already authorized. Route-level validation binds
+ * `baseVersionId` to the session's plan first; these predicates are the
+ * defense-in-depth layer under it.
+ */
+async function loadActiveVersionId(db: Database, scope: AgentToolScope): Promise<string | null> {
+  const [plan] = await db
+    .select({ activeVersionId: spedIepPlans.activeVersionId })
+    .from(spedIepPlans)
+    .where(and(eq(spedIepPlans.id, scope.planId), eq(spedIepPlans.tenantId, scope.tenantId), eq(spedIepPlans.learnerId, scope.learnerId)));
   return plan?.activeVersionId ?? null;
 }
 
@@ -217,17 +257,87 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
   const empty: ToolResult = { ids: [], evidence: [], facts: [] };
   switch (tool) {
     case "read_active_iep_version": {
-      const versionId = (await loadActiveVersionId(db, scope.planId)) ?? request.baseVersionId;
-      const [version] = await db.select().from(spedIepVersions).where(eq(spedIepVersions.id, versionId));
+      const versionId = (await loadActiveVersionId(db, scope)) ?? request.baseVersionId;
+      const [version] = await db
+        .select()
+        .from(spedIepVersions)
+        .where(and(eq(spedIepVersions.id, versionId), eq(spedIepVersions.tenantId, scope.tenantId), eq(spedIepVersions.learnerId, scope.learnerId)));
       if (!version) return empty;
+      // F08: drafting needs SUBSTANTIVE content, not a state string and a
+      // hash. Load the version's typed child rows (the same assembler the
+      // content hash and compliance evaluator use) and emit bounded,
+      // dated, minimum-necessary excerpts — present levels, goal
+      // statements, accommodations, transition plans — with every emitted
+      // row id in `ids` so the citation gate accepts citations to them.
+      // Row caps honor minimum-necessary; nothing is ever invented for a
+      // family that has no rows (an empty family is simply absent).
+      const content = await assembleVersionContent(db, version.id);
+      const evidence: ModelTurnRequest["evidence"] = [
+        { id: version.id, kind: "iep_version", label: `Active version v${version.versionNumber}`, content: `state=${version.state} reason=${version.reason} contentHash=${version.contentHash}` },
+      ];
+      const ids: string[] = [version.id];
+      const dateOf = (row: Record<string, unknown>): string => {
+        const d = row.updatedAt ?? row.createdAt;
+        return d instanceof Date ? d.toISOString().slice(0, 10) : "undated";
+      };
+      for (const row of (content.presentLevels as Record<string, unknown>[]).slice(0, 10)) {
+        ids.push(String(row.id));
+        evidence.push({
+          id: String(row.id),
+          kind: "present_level",
+          label: `Present levels: ${String(row.area ?? "unspecified area")}`,
+          content: truncateExcerpt(`${dateOf(row)}: ${String(row.narrative ?? row.summary ?? "")}`),
+        });
+      }
+      for (const row of (content.goals as Record<string, unknown>[]).slice(0, 10)) {
+        ids.push(String(row.id));
+        evidence.push({
+          id: String(row.id),
+          kind: "iep_goal",
+          label: `Goal (${String(row.domain ?? "unspecified")})`,
+          content: truncateExcerpt(`${dateOf(row)}: ${String(row.statement ?? "")} | baseline: ${String(row.baselineStatement ?? "not recorded")} | target: ${String(row.targetStatement ?? "not recorded")}`),
+        });
+      }
+      for (const row of (content.accommodations as Record<string, unknown>[]).slice(0, 10)) {
+        ids.push(String(row.id));
+        evidence.push({
+          id: String(row.id),
+          kind: "accommodation",
+          label: String(row.name ?? "Accommodation"),
+          content: truncateExcerpt(`${dateOf(row)}: ${String(row.description ?? "")}`),
+        });
+      }
+      for (const row of (content.transitionPlans as Record<string, unknown>[]).slice(0, 5)) {
+        ids.push(String(row.id));
+        const psGoals = Array.isArray(row.postsecondaryGoals) ? (row.postsecondaryGoals as { area?: string; goal?: string }[]) : [];
+        const goalText = psGoals
+          .slice(0, 3)
+          .map((g) => `${g.area ?? "area"}: ${g.goal ?? ""}`.trim())
+          .join("; ");
+        evidence.push({
+          id: String(row.id),
+          kind: "transition_plan",
+          label: `Transition plan (${psGoals.length} postsecondary goal(s))`,
+          content: truncateExcerpt(`${dateOf(row)}: ${goalText || "no postsecondary goals recorded"}${row.learnerVoiceText ? ` | learner voice: ${String(row.learnerVoiceText)}` : ""}`),
+        });
+      }
       return {
-        ids: [version.id],
-        evidence: [{ id: version.id, kind: "iep_version", label: `Active version v${version.versionNumber}`, content: `state=${version.state} reason=${version.reason} contentHash=${version.contentHash}` }],
-        facts: [{ id: `version:${version.id}`, label: "Active version number", value: String(version.versionNumber) }],
+        ids,
+        evidence,
+        facts: [
+          { id: `version:${version.id}`, label: "Active version number", value: String(version.versionNumber) },
+          { id: "present_levels:count", label: "Present-levels areas on active version", value: String(content.presentLevels.length) },
+          { id: "goals:on_version", label: "Goals on active version", value: String(content.goals.length) },
+        ],
       };
     }
     case "compare_iep_versions": {
-      const versions = await db.select().from(spedIepVersions).where(eq(spedIepVersions.planId, scope.planId)).orderBy(desc(spedIepVersions.versionNumber)).limit(2);
+      const versions = await db
+        .select()
+        .from(spedIepVersions)
+        .where(and(eq(spedIepVersions.planId, scope.planId), eq(spedIepVersions.tenantId, scope.tenantId), eq(spedIepVersions.learnerId, scope.learnerId)))
+        .orderBy(desc(spedIepVersions.versionNumber))
+        .limit(2);
       return {
         ids: versions.map((v) => v.id),
         evidence: versions.map((v) => ({ id: v.id, kind: "iep_version", label: `v${v.versionNumber} (${v.state})`, content: `reason=${v.reason} contentHash=${v.contentHash}` })),
@@ -235,9 +345,9 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_goal_measurement_plans": {
-      const versionId = (await loadActiveVersionId(db, scope.planId)) ?? request.baseVersionId;
-      const goals = await db.select().from(spedGoals).where(eq(spedGoals.versionId, versionId));
-      const plans = await db.select().from(spedMeasurementPlans).where(eq(spedMeasurementPlans.versionId, versionId));
+      const versionId = (await loadActiveVersionId(db, scope)) ?? request.baseVersionId;
+      const goals = await db.select().from(spedGoals).where(and(eq(spedGoals.versionId, versionId), eq(spedGoals.tenantId, scope.tenantId), eq(spedGoals.learnerId, scope.learnerId)));
+      const plans = await db.select().from(spedMeasurementPlans).where(and(eq(spedMeasurementPlans.versionId, versionId), eq(spedMeasurementPlans.tenantId, scope.tenantId), eq(spedMeasurementPlans.learnerId, scope.learnerId)));
       return {
         ids: plans.map((p) => p.id),
         evidence: plans.map((p) => ({ id: p.id, kind: "measurement_plan", label: `${p.instrument} (${p.metricType})`, content: `unit=${p.unit} direction=${p.direction} decisionRule=${p.decisionRuleKind}` })),
@@ -245,21 +355,23 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_goal_observations": {
-      const versionId = (await loadActiveVersionId(db, scope.planId)) ?? request.baseVersionId;
-      const goals = await db.select({ id: spedGoals.id }).from(spedGoals).where(eq(spedGoals.versionId, versionId));
+      const versionId = (await loadActiveVersionId(db, scope)) ?? request.baseVersionId;
+      const goals = await db.select({ id: spedGoals.id }).from(spedGoals).where(and(eq(spedGoals.versionId, versionId), eq(spedGoals.tenantId, scope.tenantId), eq(spedGoals.learnerId, scope.learnerId)));
       const observations = goals.length
-        ? await db.select().from(spedGoalObservations).where(eq(spedGoalObservations.versionId, versionId))
+        ? await db.select().from(spedGoalObservations).where(and(eq(spedGoalObservations.versionId, versionId), eq(spedGoalObservations.tenantId, scope.tenantId), eq(spedGoalObservations.learnerId, scope.learnerId)))
         : [];
       return {
         ids: observations.map((o) => o.id),
-        evidence: observations.slice(0, 25).map((o) => ({ id: o.id, kind: "goal_observation", label: `${o.observedAt.toISOString().slice(0, 10)} ${o.channel}`, content: `raw=${o.valueRaw} quality=${o.quality}${o.excludedReason ? ` excluded:${o.excludedReason}` : ""}` })),
+        // A NULL raw is an explicit unknown ("source reported no measurement",
+        // migration 0278) — say so; never render it as a number-shaped value.
+        evidence: observations.slice(0, 25).map((o) => ({ id: o.id, kind: "goal_observation", label: `${o.observedAt.toISOString().slice(0, 10)} ${o.channel}`, content: `raw=${o.valueRaw ?? "not reported"} quality=${o.quality}${o.excludedReason ? ` excluded:${o.excludedReason}` : ""}` })),
         facts: [{ id: "observations:count", label: "Observations on active version", value: String(observations.length) }],
       };
     }
     case "read_progress_snapshots": {
-      const versionId = (await loadActiveVersionId(db, scope.planId)) ?? request.baseVersionId;
-      const goals = await db.select().from(spedGoals).where(eq(spedGoals.versionId, versionId));
-      const plans = await db.select().from(spedMeasurementPlans).where(eq(spedMeasurementPlans.versionId, versionId));
+      const versionId = (await loadActiveVersionId(db, scope)) ?? request.baseVersionId;
+      const goals = await db.select().from(spedGoals).where(and(eq(spedGoals.versionId, versionId), eq(spedGoals.tenantId, scope.tenantId), eq(spedGoals.learnerId, scope.learnerId)));
+      const plans = await db.select().from(spedMeasurementPlans).where(and(eq(spedMeasurementPlans.versionId, versionId), eq(spedMeasurementPlans.tenantId, scope.tenantId), eq(spedMeasurementPlans.learnerId, scope.learnerId)));
       const planByGoal = new Map(plans.map((p) => [p.goalId, p]));
       const facts: GoalFacts[] = [];
       const returnedIds: string[] = [];
@@ -270,7 +382,7 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
         const [snapshot] = await db
           .select()
           .from(spedProgressSnapshots)
-          .where(eq(spedProgressSnapshots.goalId, goal.id))
+          .where(and(eq(spedProgressSnapshots.goalId, goal.id), eq(spedProgressSnapshots.tenantId, scope.tenantId), eq(spedProgressSnapshots.learnerId, scope.learnerId)))
           .orderBy(desc(spedProgressSnapshots.computedAt))
           .limit(1);
         if (!snapshot) continue;
@@ -305,7 +417,12 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       return { ids: returnedIds, evidence, facts: facts.map((f) => ({ id: `goal:${f.goalId}`, label: f.statement.slice(0, 60), value: f.computation.status })), deterministicSegments: progressReviewSegments(facts) };
     }
     case "read_progress_reports": {
-      const reports = await db.select().from(spedProgressReports).where(eq(spedProgressReports.planId, scope.planId)).orderBy(desc(spedProgressReports.reportingPeriodStart)).limit(5);
+      const reports = await db
+        .select()
+        .from(spedProgressReports)
+        .where(and(eq(spedProgressReports.planId, scope.planId), eq(spedProgressReports.tenantId, scope.tenantId), eq(spedProgressReports.learnerId, scope.learnerId)))
+        .orderBy(desc(spedProgressReports.reportingPeriodStart))
+        .limit(5);
       return {
         ids: reports.map((r) => r.id),
         evidence: reports.map((r) => ({ id: r.id, kind: "progress_report", label: r.reportingPeriodLabel, content: `released=${!!r.releasedAt}` })),
@@ -313,8 +430,8 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_accommodations": {
-      const versionId = (await loadActiveVersionId(db, scope.planId)) ?? request.baseVersionId;
-      const rows = await db.select().from(spedAccommodations).where(eq(spedAccommodations.versionId, versionId));
+      const versionId = (await loadActiveVersionId(db, scope)) ?? request.baseVersionId;
+      const rows = await db.select().from(spedAccommodations).where(and(eq(spedAccommodations.versionId, versionId), eq(spedAccommodations.tenantId, scope.tenantId), eq(spedAccommodations.learnerId, scope.learnerId)));
       return {
         ids: rows.map((r) => r.id),
         evidence: rows.map((r) => ({ id: r.id, kind: "accommodation", label: r.name, content: r.description })),
@@ -322,8 +439,8 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_service_prescriptions": {
-      const versionId = (await loadActiveVersionId(db, scope.planId)) ?? request.baseVersionId;
-      const rows = await db.select().from(spedServicePrescriptions).where(eq(spedServicePrescriptions.versionId, versionId));
+      const versionId = (await loadActiveVersionId(db, scope)) ?? request.baseVersionId;
+      const rows = await db.select().from(spedServicePrescriptions).where(and(eq(spedServicePrescriptions.versionId, versionId), eq(spedServicePrescriptions.tenantId, scope.tenantId), eq(spedServicePrescriptions.learnerId, scope.learnerId)));
       return {
         ids: rows.map((r) => r.id),
         evidence: rows.map((r) => ({ id: r.id, kind: "service_prescription", label: r.serviceType, content: `${r.frequencyCount}x/${r.frequencyPeriod}, ${r.sessionMinutes}min` })),
@@ -331,7 +448,12 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_meetings": {
-      const rows = await db.select().from(spedMeetings).where(eq(spedMeetings.planId, scope.planId)).orderBy(desc(spedMeetings.createdAt)).limit(10);
+      const rows = await db
+        .select()
+        .from(spedMeetings)
+        .where(and(eq(spedMeetings.planId, scope.planId), eq(spedMeetings.tenantId, scope.tenantId), eq(spedMeetings.learnerId, scope.learnerId)))
+        .orderBy(desc(spedMeetings.createdAt))
+        .limit(10);
       return {
         ids: rows.map((r) => r.id),
         evidence: rows.map((r) => ({ id: r.id, kind: "meeting", label: `${r.meetingType} (${r.status})`, content: r.purpose })),
@@ -339,7 +461,7 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_notices": {
-      const rows = await db.select().from(spedNotices).where(eq(spedNotices.learnerId, scope.learnerId)).orderBy(desc(spedNotices.createdAt)).limit(10);
+      const rows = await db.select().from(spedNotices).where(and(eq(spedNotices.learnerId, scope.learnerId), eq(spedNotices.tenantId, scope.tenantId))).orderBy(desc(spedNotices.createdAt)).limit(10);
       return {
         ids: rows.map((r) => r.id),
         evidence: rows.map((r) => ({ id: r.id, kind: "notice", label: r.noticeType, content: `deliveryState=${r.deliveryState}` })),
@@ -347,8 +469,8 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_signatures": {
-      const versionId = (await loadActiveVersionId(db, scope.planId)) ?? request.baseVersionId;
-      const rows = await db.select().from(spedSignatures).where(eq(spedSignatures.versionId, versionId));
+      const versionId = (await loadActiveVersionId(db, scope)) ?? request.baseVersionId;
+      const rows = await db.select().from(spedSignatures).where(and(eq(spedSignatures.versionId, versionId), eq(spedSignatures.tenantId, scope.tenantId), eq(spedSignatures.learnerId, scope.learnerId)));
       return {
         ids: rows.map((r) => r.id),
         evidence: rows.map((r) => ({ id: r.id, kind: "signature", label: `${r.signerRole} (${r.validity})`, content: `intent=${r.intent}` })),
@@ -356,7 +478,7 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_tasks_deadlines": {
-      const rows = await db.select().from(spedTasks).where(and(eq(spedTasks.learnerId, scope.learnerId), eq(spedTasks.state, "open"))).orderBy(desc(spedTasks.dueAt)).limit(25);
+      const rows = await db.select().from(spedTasks).where(and(eq(spedTasks.learnerId, scope.learnerId), eq(spedTasks.tenantId, scope.tenantId), eq(spedTasks.state, "open"))).orderBy(desc(spedTasks.dueAt)).limit(25);
       // `EvidenceRef.kind` has no "task" member — a task documents the GAP
       // itself, so there is nothing in the closed evidence vocabulary to
       // cite (the task id is still visible via this tool's own receipt).
@@ -484,9 +606,14 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
 }
 
 export function buildAgentToolExecutor(db: Database, scope: AgentToolScope, staff: boolean): ToolExecutor {
+  // The EXECUTED plan is audience-filtered: STAFF-scoped readers added to a
+  // shared mode's plan (F08) are simply not part of a family caller's plan
+  // — never attempted, no denied receipt, no access_denied flip — and a
+  // family audience can never gain a staff reader (F04). The in-loop check
+  // below stays as defense in depth for anything that survives the filter.
   return {
-    allowedTools(mode: AgentMode): AgentToolName[] {
-      return MODE_TOOLS[mode] ?? ["read_active_iep_version"];
+    allowedTools(mode: AgentMode, audience: AgentTurnRequest["audience"]): AgentToolName[] {
+      return (MODE_TOOLS[mode] ?? ["read_active_iep_version"]).filter((tool) => audienceAllows(TOOL_REGISTRY[tool], audience, staff));
     },
     async gather(request: AgentTurnRequest) {
       const receipts: AgentToolReceipt[] = [];
@@ -496,7 +623,9 @@ export function buildAgentToolExecutor(db: Database, scope: AgentToolScope, staf
       const missing: string[] = [];
       const conflicts: string[] = [];
 
-      const plan = MODE_TOOLS[request.mode] ?? ["read_active_iep_version"];
+      const plan = (MODE_TOOLS[request.mode] ?? ["read_active_iep_version"]).filter((tool) =>
+        audienceAllows(TOOL_REGISTRY[tool], request.audience, staff),
+      );
       for (const tool of plan) {
         const spec = TOOL_REGISTRY[tool];
         const startedAt = new Date().toISOString();
@@ -534,7 +663,12 @@ export function buildAgentToolExecutor(db: Database, scope: AgentToolScope, staf
       // member, so these two segments carry no formal citation — the
       // referenced rows are named by id in the text itself instead.
       if (request.mode === "compliance_check") {
-        const results = await db.select().from(spedComplianceResults).where(eq(spedComplianceResults.planId, scope.planId)).orderBy(desc(spedComplianceResults.evaluatedAt)).limit(50);
+        const results = await db
+          .select()
+          .from(spedComplianceResults)
+          .where(and(eq(spedComplianceResults.planId, scope.planId), eq(spedComplianceResults.tenantId, scope.tenantId), eq(spedComplianceResults.learnerId, scope.learnerId)))
+          .orderBy(desc(spedComplianceResults.evaluatedAt))
+          .limit(50);
         const failing = results.filter((r) => !r.passed);
         deterministicSegments.push({
           text: failing.length === 0
@@ -546,7 +680,12 @@ export function buildAgentToolExecutor(db: Database, scope: AgentToolScope, staf
         });
       }
       if (request.mode === "recommendation_review") {
-        const recs = await db.select().from(spedRecommendations).where(eq(spedRecommendations.planId, scope.planId)).orderBy(desc(spedRecommendations.createdAt)).limit(20);
+        const recs = await db
+          .select()
+          .from(spedRecommendations)
+          .where(and(eq(spedRecommendations.planId, scope.planId), eq(spedRecommendations.tenantId, scope.tenantId), eq(spedRecommendations.learnerId, scope.learnerId)))
+          .orderBy(desc(spedRecommendations.createdAt))
+          .limit(20);
         const open = recs.filter((r) => r.state === "open" || r.state === "in_review" || r.state === "decided");
         deterministicSegments.push({
           text: open.length === 0

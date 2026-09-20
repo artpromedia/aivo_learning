@@ -6,6 +6,7 @@ import {
   negotiateFunctioningLevel,
   normalizeFunctioningLevel,
   normalizeGradeBand,
+  resolveDeliveryLevel,
 } from "../src/lib/learnerContext.js";
 import { NO_MEMORY, standardActionPolicy } from "@aivo/tutor-sdk";
 import type { TutorDefinition } from "@aivo/tutor-sdk";
@@ -144,5 +145,98 @@ describe("tutor-svc negotiateFunctioningLevel", () => {
   it("falls back to a less-supportive level if no more-supportive one fits", () => {
     const noStandard: TutorDefinition = { ...standardTutor, functioningLevels: ["SUPPORTED"] };
     assert.equal(negotiateFunctioningLevel("STANDARD", noStandard), "SUPPORTED");
+  });
+});
+
+// ── F06b: delivery-level precedence matrix ──────────────────────────────────
+
+describe("tutor-svc resolveDeliveryLevel", () => {
+  it("body.deliveryLevel wins over everything, source 'body'", () => {
+    assert.deepEqual(
+      resolveDeliveryLevel(
+        { deliveryLevel: "6", gradeBand: "4" },
+        { functioning_level_profile: { deliveryLevels: { math: "5" } }, grade_band: "3" },
+        "math",
+      ),
+      { level: "6", source: "body" },
+    );
+  });
+
+  it("per-subject FLP delivery level beats the flat one and grade bands", () => {
+    assert.deepEqual(
+      resolveDeliveryLevel(
+        {},
+        {
+          functioning_level_profile: { deliveryLevels: { math: "5" }, deliveryLevel: "4" },
+          grade_band: "8",
+        },
+        "math",
+      ),
+      { level: "5", source: "brain_flp" },
+    );
+  });
+
+  it("accepts snake_case inner jsonb keys (normalizeBrainRow re-cases only top level)", () => {
+    assert.deepEqual(
+      resolveDeliveryLevel(
+        {},
+        { functioning_level_profile: { delivery_levels: { math: "5" } } },
+        "math",
+      ),
+      { level: "5", source: "brain_flp" },
+    );
+    assert.deepEqual(
+      resolveDeliveryLevel(
+        {},
+        { functioning_level_profile: { delivery_level: "4" } },
+        "math",
+      ),
+      { level: "4", source: "brain_flp" },
+    );
+  });
+
+  it("a different subject's per-subject level does not apply", () => {
+    assert.deepEqual(
+      resolveDeliveryLevel(
+        {},
+        { functioning_level_profile: { deliveryLevels: { reading: "2" } }, grade_band: "7" },
+        "math",
+      ),
+      { level: "7", source: "grade_band" },
+    );
+  });
+
+  it("curriculum_alignment per-subject levels apply before grade bands", () => {
+    assert.deepEqual(
+      resolveDeliveryLevel(
+        {},
+        { curriculum_alignment: { deliveryLevels: { math: "4" } }, grade_band: "8" },
+        "math",
+      ),
+      { level: "4", source: "brain_alignment" },
+    );
+    assert.deepEqual(
+      resolveDeliveryLevel(
+        {},
+        { curriculum_alignment: { math: { delivery_level: "4" } } },
+        "math",
+      ),
+      { level: "4", source: "brain_alignment" },
+    );
+  });
+
+  it("body.gradeBand then brainContext.grade_band, source 'grade_band'", () => {
+    assert.deepEqual(resolveDeliveryLevel({ gradeBand: "9" }, { grade_band: "3" }, "math"), {
+      level: "9",
+      source: "grade_band",
+    });
+    assert.deepEqual(resolveDeliveryLevel({}, { grade_band: "3" }, "math"), {
+      level: "3",
+      source: "grade_band",
+    });
+  });
+
+  it("'3' is the LAST resort and names itself as the default", () => {
+    assert.deepEqual(resolveDeliveryLevel({}, {}, "math"), { level: "3", source: "default" });
   });
 });

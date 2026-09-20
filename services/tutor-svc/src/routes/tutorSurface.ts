@@ -13,6 +13,8 @@
  */
 
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { eq } from "drizzle-orm";
+import { learners, tutorServedSurfaces } from "@aivo/db";
 import {
   buildLearnerContext,
   isScaffoldAllowedByEnv,
@@ -21,9 +23,14 @@ import {
 import { planSession, TutorPolicyError, type LearnerContext } from "@aivo/tutor-runtime";
 import { getTutorDefinition } from "../modes/registry.js";
 import { getStarterContentPack } from "../content-packs/index.js";
-import { buildTutorSurfaceBeats } from "../lib/tutorSurfaceResponseNormalizer.js";
+import {
+  buildTutorSurfaceBeats,
+  deriveServedSurfaceScoring,
+} from "../lib/tutorSurfaceResponseNormalizer.js";
 import { resolveInterestContext } from "../lib/interestLoader.js";
-import { isServiceCaller, loadAuthorizedLearner } from "../lib/scope.js";
+import { isServiceCaller, loadAuthorizedLearner, requireNamedServiceCaller } from "../lib/scope.js";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface SurfaceBeatsBody {
   learnerId: string;
@@ -55,12 +62,29 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
         return reply.code(400).send({ error: "learnerId is required" });
       }
 
-      // Scope gate: service-token callers (BFF) pass; human callers must own
-      // the learner. Without this, any authenticated user could request a
-      // personalized plan for any learnerId.
-      if (!isServiceCaller(req)) {
+      // Scope gate: service-token callers (BFF) are pre-authorized upstream
+      // but must be attributable (named x-internal-service) for the learner
+      // they act for; human callers must own the learner. Without this, any
+      // authenticated user could request a personalized plan for any
+      // learnerId.
+      // F13: the tenant the served-surface scoring truth is recorded under.
+      // A learner that cannot be resolved serves without receipt
+      // eligibility (null tenant → nothing persisted → submissions stay
+      // unreceipted), never with fabricated scope.
+      let servedTenantId: string | null = null;
+      if (isServiceCaller(req)) {
+        if (!requireNamedServiceCaller(req, reply, body.learnerId)) return;
+        if (UUID_RE.test(body.learnerId)) {
+          const [learner] = await db
+            .select()
+            .from(learners)
+            .where(eq(learners.id, body.learnerId));
+          servedTenantId = learner?.tenantId ?? null;
+        }
+      } else {
         const authedLearner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
         if (!authedLearner) return;
+        servedTenantId = authedLearner.tenantId;
       }
 
       const contentPack = body.contentPack ?? getStarterContentPack(tutorKey);
@@ -102,6 +126,33 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
           themeOptions: interest.themeOptions,
         });
         const response = buildTutorSurfaceBeats(plan);
+        // F13: record the server-held scoring truth for every scorable
+        // surface just served — ONLY when the pack itself is server-held.
+        // A caller-supplied contentPack is a client-chosen answer key, so
+        // its surfaces are never receipt-eligible; likewise a persistence
+        // failure only costs receipt eligibility (unreceipted results stay
+        // non-evidence), never the lesson itself.
+        if (!body.contentPack && servedTenantId) {
+          const served = deriveServedSurfaceScoring(plan);
+          if (served.length > 0) {
+            try {
+              await db.insert(tutorServedSurfaces).values(
+                served.map((s) => ({
+                  tenantId: servedTenantId,
+                  learnerId: body.learnerId,
+                  tutorKey,
+                  surfaceId: s.surfaceId,
+                  scoring: s.scoring,
+                })),
+              );
+            } catch (err) {
+              req.log?.warn?.(
+                { err, tutorKey, learnerId: body.learnerId },
+                "tutor.served_surface_persist_failed — submissions on these surfaces mint no receipts",
+              );
+            }
+          }
+        }
         return reply.send(response);
       } catch (err) {
         if (err instanceof TutorPolicyError) {

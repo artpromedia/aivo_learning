@@ -165,6 +165,21 @@ export interface AgentTurnRecordWire {
   action: string;
   createdAt: string;
   explanation?: string;
+  /** The user's message (or structured task input) that produced this turn. */
+  input?: string;
+  mode?: AgentMode;
+  /** The turn's own idempotency key — an alternative reference for typed artifact actions. */
+  requestKey?: string;
+  /**
+   * The FULL stored validated `AgentTurnResponse` (migration 0279). Replay
+   * renders exactly this — every answer segment, the proposal, sufficiency,
+   * missing and conflicts — never a truncation or a re-generation. `null`
+   * only on pre-migration rows, which fall back to `explanation` and refuse
+   * typed artifact actions server-side (409 `no_stored_content`).
+   */
+  response?: AgentTurnResponse | null;
+  /** Committed artifacts bound to this turn (draft / task / recommendation ids). */
+  createdArtifacts?: { kind: "draft" | "task" | "recommendation"; id: string }[];
 }
 
 export function getAgentSession(
@@ -187,6 +202,113 @@ export function createAgentTurn(
   input: CreateAgentTurnInput,
 ): Promise<Result<AgentTurnResponse>> {
   return callCanonical(`/agent/sessions/${encodeURIComponent(sessionId)}/turns`, { method: "POST", body: input });
+}
+
+/* ------------------------- Typed artifact actions ------------------------ */
+
+export type AgentArtifactKind = "draft" | "task" | "recommendation";
+
+/**
+ * `POST /api/iep/agent/sessions/:id/artifacts` (wave-5 C6, F09) — the TYPED
+ * save action behind Save draft / Create task / Submit recommendation. This
+ * body carries ONLY references: the immutable stored source turn (`turnId`
+ * or the turn's own `turnRequestKey`), the content hash proving the client
+ * acts on exactly the stored validated content, the plan + base version the
+ * turn was drafted against, and an idempotency key for THIS action. It
+ * NEVER carries free text — the server builds the entity from the stored
+ * validated response alone.
+ */
+export interface CreateAgentArtifactInput {
+  kind: AgentArtifactKind;
+  /** The stored turn id (`AgentTurnResponse.turnId`). One of turnId / turnRequestKey is required. */
+  turnId?: string;
+  /** The source turn's own requestKey — resolves only within this session. */
+  turnRequestKey?: string;
+  /**
+   * The source turn's `AgentTurnResponse.contentHash`, echoed back verbatim.
+   * REQUIRED for kind draft|recommendation; optional for task.
+   */
+  proposalHash?: string;
+  planId: string;
+  baseVersionId: string;
+  /**
+   * Idempotency key for THIS action. A retry after a transient failure MUST
+   * reuse the SAME key so concurrent/duplicate saves surface exactly one
+   * entity (the design contract's `idempotencyKey`).
+   */
+  requestKey: string;
+  /** Presentation only — content always comes from the stored turn. */
+  title?: string;
+}
+
+/**
+ * The committed SaveResult: there is no server-side "pending" — a stable
+ * `entityId`/`href` exists ONLY after the transactional commit (201 first
+ * commit, 200 on any replay). The UI's pending state is purely local and
+ * must never render an entity link.
+ */
+export interface AgentArtifactCommittedWire {
+  state: "committed";
+  kind: AgentArtifactKind;
+  entityId: string;
+  href: string;
+  turnId: string;
+  created: boolean;
+}
+
+export function createAgentArtifact(
+  sessionId: string,
+  input: CreateAgentArtifactInput,
+): Promise<Result<AgentArtifactCommittedWire>> {
+  return callCanonical(`/agent/sessions/${encodeURIComponent(sessionId)}/artifacts`, { method: "POST", body: input });
+}
+
+/**
+ * The SaveResult conflict shape: a 409 `stale_base_version` carries the
+ * plan's CURRENT `activeVersionId` so the client can offer a safe refresh
+ * that preserves edits. Returns `null` for any other error.
+ */
+export function artifactConflictInfo(
+  error: { code: string; details?: unknown } | undefined,
+): { activeVersionId: string | null } | null {
+  if (error?.code !== "stale_base_version") return null;
+  const details = error.details as { activeVersionId?: unknown } | undefined;
+  return { activeVersionId: typeof details?.activeVersionId === "string" ? details.activeVersionId : null };
+}
+
+/** True for the transient 502 `write_failed` — retry with the SAME requestKey; nothing committed. */
+export function isArtifactRetryable(error: { code: string } | undefined): boolean {
+  return error?.code === "write_failed";
+}
+
+/**
+ * `GET /api/iep/agent/drafts/:id` — one committed agent draft
+ * (`sped_agent_drafts` row): the durable, NON-AUTHORITATIVE workspace entity
+ * a typed save created. Its `segments`/`proposal` are the stored validated
+ * content verbatim; nothing about a draft activates a version or touches
+ * the legal record.
+ */
+export interface AgentDraftWire {
+  id: string;
+  tenantId: string;
+  learnerId: string;
+  planId: string;
+  baseVersionId: string;
+  sessionId: string;
+  turnId: string;
+  requestKey: string;
+  mode: AgentMode;
+  title: string;
+  segments: AgentTurnResponse["answer"];
+  proposal: AgentTurnResponse["proposal"];
+  contentHash: string;
+  state: "open" | string;
+  createdAt: string;
+  createdBy: string;
+}
+
+export function getAgentDraft(draftId: string): Promise<Result<AgentDraftWire>> {
+  return callCanonical(`/agent/drafts/${encodeURIComponent(draftId)}`);
 }
 
 /* -------------------------------- Plan & versions ------------------------ */
@@ -478,7 +600,13 @@ export interface ObservationWire {
   channel: ObservationChannel;
   supportDetail?: string | null;
   accessBarriers: string[];
-  valueRaw: number;
+  /**
+   * `null` is an EXPLICIT unknown — "the source reported no measurement"
+   * (migration 0278, C7). Renderers show "not reported"; a null is NEVER
+   * coerced to 0 and never silently dropped from a list (progress math
+   * already excludes unknowns server-side via its finite-number filter).
+   */
+  valueRaw: number | null;
   valueNumerator?: number | null;
   valueDenominator?: number | null;
   normalizedValue?: number | null;
@@ -597,6 +725,16 @@ export interface ConsentWire {
   id: string;
   learnerId: string;
   planId: string | null;
+  /**
+   * The EXACT plan version this consent binds to (C7 amendment-prerequisite
+   * binding). A consent satisfies a recommendation's parent-consent step
+   * ONLY when granted AND `linkedRecommendationId` equals that
+   * recommendation AND `versionId` equals its base version — prior unbound
+   * paperwork never transfers.
+   */
+  versionId?: string | null;
+  /** The one recommendation this consent was collected for; `null` = unbound (legacy / plan-level). */
+  linkedRecommendationId?: string | null;
   kind: ConsentKind;
   state: ConsentState;
   consentText: string;
@@ -638,6 +776,14 @@ export interface MeetingSummaryWire {
   status: string;
   agreedTime: string | null;
   purpose: string;
+  /**
+   * The one recommendation this meeting is bound to (C7): a HELD amendment
+   * meeting satisfies a recommendation's meeting step ONLY when this equals
+   * that recommendation's id. Present on the staff `listPlanMeetings` rows
+   * (full drizzle rows); the FAMILY overview projection omits it — family
+   * meeting rows therefore render without a binding claim.
+   */
+  linkedRecommendationId?: string | null;
 }
 
 export function listPlanMeetings(planId: string): Promise<Result<MeetingSummaryWire[]>> {
@@ -667,6 +813,8 @@ export interface MeetingDetailWire {
   noticeIds: string[];
   recordingPolicy: string | null;
   status: "proposed" | "scheduled" | "held" | "cancelled" | "rescheduled";
+  /** See `MeetingSummaryWire.linkedRecommendationId`. */
+  linkedRecommendationId?: string | null;
 }
 
 export function getMeeting(meetingId: string): Promise<Result<MeetingDetailWire>> {
@@ -685,6 +833,12 @@ export interface UpdateMeetingInput {
   unresolvedIssues?: string[];
   recordingPolicy?: string;
   status?: "proposed" | "scheduled" | "held" | "cancelled" | "rescheduled";
+  /**
+   * Retro-link this meeting to the ONE recommendation it covers (C7):
+   * invalid / foreign / other-plan values are refused with
+   * `code: "invalid_linked_recommendation"`.
+   */
+  linkedRecommendationId?: string;
 }
 
 export function updateMeeting(meetingId: string, input: UpdateMeetingInput): Promise<Result<MeetingDetailWire>> {

@@ -6,8 +6,9 @@
  *   authorize (caller does) → request policy gate → envelope binding →
  *   tool execution (typed, receipted, under the user's authority) →
  *   model turn (ai-svc) OR deterministic fallback → output validation
- *   (citation gate + dispositive-language gate) → persist turn record →
- *   artifacts (drafts / tasks / recommendations ONLY).
+ *   (citation gate + dispositive-language gate) → artifacts (drafts /
+ *   tasks / recommendations ONLY, via the ArtifactWriter port, transactional,
+ *   stable ids only after commit) → persist turn record.
  *
  * Invariants enforced here, not by convention:
  * - A response failing validation is never rendered or stored as `done`; it
@@ -15,12 +16,23 @@
  * - Citations must resolve to ids the tools actually returned this turn.
  * - The model outage path degrades to labeled deterministic output, and
  *   drafting modes refuse honestly rather than fake.
+ * - Artifacts are created ONLY from a VALIDATED `done` response; refusal,
+ *   stale-base, and deterministic paths never touch the writer, and a
+ *   writer failure is recorded as an `artifact-write` block verdict with
+ *   `createdArtifacts` left empty — never a fabricated id.
+ * - Serving identity: a model-backed response carries the identity ai-svc
+ *   VERIFIED it actually served (`ModelTurnResult.model/…`), and the
+ *   requested identity is persisted beside it (`record.requestedIdentity`).
+ *   Non-model paths keep the request-side envelope, which is truthful
+ *   because no model served them (F07-B).
  * - Nothing here mutates the IEP legal record. There is no port for that.
  */
 
 import {
   type AgentAnswerSegment,
+  type AgentProposal,
   type AgentRefusal,
+  type AgentServingIdentity,
   type AgentToolReceipt,
   type AgentTurnRecord,
   type AgentTurnRequest,
@@ -37,8 +49,8 @@ import { supportsDeterministic, unsupportedModeText } from "./deterministic.js";
 
 /** Executes the closed read-tool set under the requesting user's authority. */
 export interface ToolExecutor {
-  /** Which tools this mode+audience may run (closed vocabulary, pre-resolved). */
-  allowedTools(mode: AgentMode): AgentToolName[];
+  /** Which tools this mode+audience may run (closed vocabulary, audience-filtered). */
+  allowedTools(mode: AgentMode, audience: AgentTurnRequest["audience"]): AgentToolName[];
   /**
    * Run the mode's evidence-gathering plan. Implementations return receipts
    * for EVERY attempted tool (including unavailable/denied) plus the
@@ -80,12 +92,45 @@ export interface EnvelopeResolver {
 /** Validates a turn response against @aivo/iep-contracts (issue list). */
 export type ResponseValidator = (response: AgentTurnResponse) => string[];
 
+export interface StoredTurn {
+  record: AgentTurnRecord;
+  /**
+   * The full validated response as originally rendered — the replay source.
+   * `null` only for rows persisted before the `response` column existed;
+   * replay then falls back to the concise explanation.
+   */
+  response: AgentTurnResponse | null;
+}
+
 export interface TurnStore {
-  /** Idempotency: an existing record for (sessionId, requestKey) is returned as-is. */
-  findByRequestKey(sessionId: string, requestKey: string): Promise<AgentTurnRecord | null>;
+  /** Idempotency: an existing turn for (sessionId, requestKey) is replayed as-is. */
+  findByRequestKey(sessionId: string, requestKey: string): Promise<StoredTurn | null>;
   persist(record: AgentTurnRecord, response: AgentTurnResponse): Promise<void>;
   newId(): string;
   now(): string;
+  /** SHA-256 hex over the canonical (key-sorted) form of `content`. */
+  contentHash(content: unknown): string;
+}
+
+/**
+ * Durable artifact writer — drafts, tasks, and recommendations ONLY; there
+ * is no method that touches the legal record. Implementations must be
+ * transactional and idempotent (an identical retried write returns the same
+ * id) and must return an id ONLY after commit — never a provisional one.
+ * A thrown error means nothing was created.
+ */
+export interface ArtifactWriter {
+  createTask(input: {
+    turnId: string;
+    title: string;
+    description: string;
+  }): Promise<{ id: string; created: boolean }>;
+  submitRecommendation(input: {
+    turnId: string;
+    proposal: AgentProposal;
+    sufficiency: string;
+    baseVersionId: string;
+  }): Promise<{ id: string; created: boolean }>;
 }
 
 export interface OrchestratorDeps {
@@ -94,6 +139,7 @@ export interface OrchestratorDeps {
   model: ModelClient;
   validate: ResponseValidator;
   store: TurnStore;
+  artifacts: ArtifactWriter;
 }
 
 /* ------------------------------ Pipeline -------------------------------- */
@@ -102,9 +148,22 @@ export async function runAgentTurn(
   deps: OrchestratorDeps,
   request: AgentTurnRequest,
 ): Promise<AgentTurnResponse> {
-  // Replay safety: identical request keys return the stored turn verbatim.
+  // Replay safety: identical request keys return the stored turn verbatim —
+  // the FULL validated response when it was persisted (no lossy
+  // reconstruction), with `createdArtifacts`/state read from the record so
+  // artifacts attached after the turn still show.
   const existing = await deps.store.findByRequestKey(request.sessionId, request.requestKey);
-  if (existing) return recordToResponse(existing);
+  if (existing) {
+    if (existing.response) {
+      return {
+        ...existing.response,
+        state: existing.record.state,
+        createdArtifacts: existing.record.createdArtifacts,
+        turnId: existing.record.id,
+      };
+    }
+    return recordToResponse(existing.record);
+  }
 
   const { envelope, staleBase, modelTurnsEnabled } = await deps.envelopes.resolve(request);
 
@@ -190,11 +249,32 @@ export async function runAgentTurn(
     return deterministicResponse(deps, request, envelope, gathered, anyUnavailable);
   }
 
+  // F07-B: bind the identity ai-svc VERIFIED it actually served into what is
+  // rendered AND persisted. The request-side (requested) identity is kept
+  // beside it on the stored record — the two are never conflated. The
+  // model client fails closed on a result missing served-identity fields,
+  // so reaching here guarantees these are non-empty.
+  const servedEnvelope: AgentResponseEnvelope = {
+    ...envelope,
+    model: result.model,
+    modelVersion: result.modelVersion,
+    promptVersion: result.promptVersion,
+    deploymentId: result.deploymentId,
+    hostingMode: result.hostingMode,
+  };
+  const requestedIdentity: AgentServingIdentity = {
+    model: envelope.model,
+    modelVersion: envelope.modelVersion,
+    promptVersion: envelope.promptVersion,
+    deploymentId: envelope.deploymentId,
+    hostingMode: envelope.hostingMode,
+  };
+
   // Output gates: dispositive language + structural/citation validation.
   const outputVerdicts = checkOutputPolicy(result.answer);
   const blocked = outputVerdicts.some((v) => v.verdict === "block");
   const candidate: AgentTurnResponse = {
-    envelope,
+    envelope: servedEnvelope,
     state: blocked ? "policy_refusal" : result.refusal ? "policy_refusal" : "done",
     action: blocked ? "abstain" : result.action,
     answer: blocked ? [] : result.answer,
@@ -239,10 +319,61 @@ export async function runAgentTurn(
     candidate.state = anyDenied ? "access_denied" : "tool_unavailable";
   }
 
-  return finalize(deps, request, envelope, {
-    ...candidate,
-    policyVerdicts: outputVerdicts,
-  });
+  // Durable artifacts — ONLY from a fully validated `done` response. The
+  // writer is transactional and returns a stable id only after commit; a
+  // writer failure records an `artifact-write` block verdict and leaves
+  // `createdArtifacts` empty — never a fabricated id, and never a silent
+  // swallow. The turn id is allocated BEFORE the write so the created
+  // entity's `originAgentTurnId` (or `turn_id`) references the exact turn
+  // row `finalize` persists under that same id.
+  const turnId = deps.store.newId();
+  const artifactVerdicts: OutputPolicyVerdict[] = [];
+  if (candidate.state === "done" && candidate.action === "propose_patch" && candidate.proposal) {
+    try {
+      const { id } = await deps.artifacts.submitRecommendation({
+        turnId,
+        proposal: candidate.proposal,
+        sufficiency: candidate.sufficiency,
+        baseVersionId: servedEnvelope.baseVersionId,
+      });
+      candidate.createdArtifacts = [{ kind: "recommendation", id }];
+      candidate.state = "recommendation_submitted";
+    } catch (err) {
+      artifactVerdicts.push({
+        policy: "artifact-write",
+        verdict: "block",
+        detail: `submit_recommendation failed: ${err instanceof Error ? err.message : String(err)}`,
+      });
+    }
+  } else if (candidate.state === "done" && candidate.action === "create_review_task") {
+    try {
+      const { id } = await deps.artifacts.createTask({
+        turnId,
+        title: `IEP agent follow-up review (${request.mode})`,
+        description: candidate.answer[0]?.text ?? request.input,
+      });
+      candidate.createdArtifacts = [{ kind: "task", id }];
+    } catch (err) {
+      artifactVerdicts.push({
+        policy: "artifact-write",
+        verdict: "block",
+        detail: `create_task failed: ${err instanceof Error ? err.message : String(err)}`,
+      });
+    }
+  }
+
+  return finalize(
+    deps,
+    request,
+    servedEnvelope,
+    {
+      ...candidate,
+      createdArtifacts: candidate.createdArtifacts,
+      policyVerdicts: [...outputVerdicts, ...artifactVerdicts],
+      requestedIdentity,
+    },
+    turnId,
+  );
 }
 
 /* ------------------------------- Helpers -------------------------------- */
@@ -323,6 +454,9 @@ interface FinalizeInput {
   sufficiency?: string;
   proposal?: AgentTurnResponse["proposal"];
   reasonCodes?: AgentTurnResponse["reasonCodes"];
+  createdArtifacts?: AgentTurnResponse["createdArtifacts"];
+  /** Present only on model-backed turns (envelope then carries the SERVED identity). */
+  requestedIdentity?: AgentServingIdentity;
 }
 
 async function finalize(
@@ -330,12 +464,16 @@ async function finalize(
   request: AgentTurnRequest,
   envelope: AgentResponseEnvelope,
   input: FinalizeInput,
+  turnId?: string,
 ): Promise<AgentTurnResponse> {
+  const id = turnId ?? deps.store.newId();
+  const answer = input.answer;
+  const proposal = input.proposal ?? null;
   const response: AgentTurnResponse = {
     envelope,
     state: input.state,
     action: input.action,
-    answer: input.answer,
+    answer,
     sufficiency:
       input.sufficiency ??
       (input.state === "deterministic_fallback"
@@ -344,14 +482,18 @@ async function finalize(
     missing: input.missing,
     conflicts: input.conflicts,
     refusal: input.refusal,
-    proposal: input.proposal ?? null,
+    proposal,
     toolReceipts: input.toolReceipts,
     reasonCodes: input.reasonCodes ?? [],
-    createdArtifacts: [],
+    createdArtifacts: input.createdArtifacts ?? [],
     deterministicFallback: input.deterministicFallback,
+    turnId: id,
+    // The typed artifact actions echo this hash to prove they act on
+    // exactly this validated content (never a paraphrase).
+    contentHash: deps.store.contentHash({ answer, proposal }),
   };
   const record: AgentTurnRecord = {
-    id: deps.store.newId(),
+    id,
     sessionId: request.sessionId,
     envelope,
     request: {
@@ -372,11 +514,17 @@ async function finalize(
     policyVerdicts: input.policyVerdicts,
     createdArtifacts: response.createdArtifacts,
     createdAt: deps.store.now(),
+    ...(input.requestedIdentity ? { requestedIdentity: input.requestedIdentity } : {}),
   };
   await deps.store.persist(record, response);
   return response;
 }
 
+/**
+ * Legacy replay path for rows persisted before the `response` column: a
+ * bounded reconstruction from the concise explanation. Rows written since
+ * replay the FULL stored validated response instead (see `runAgentTurn`).
+ */
 function recordToResponse(record: AgentTurnRecord): AgentTurnResponse {
   return {
     envelope: record.envelope,
@@ -401,6 +549,7 @@ function recordToResponse(record: AgentTurnRecord): AgentTurnResponse {
     reasonCodes: record.reasonCodes,
     createdArtifacts: record.createdArtifacts,
     deterministicFallback: record.state === "deterministic_fallback",
+    turnId: record.id,
   };
 }
 

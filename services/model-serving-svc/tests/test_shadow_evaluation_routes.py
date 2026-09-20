@@ -597,3 +597,149 @@ def test_sample_target_and_stop_policy_end_the_campaign_automatically(
     assert done["status"] == "stopped" and done["stopTriggers"] == ["sample_target_reached"]
     assert _compare(client).json()["refusal"] == "campaign-stopped"
     assert len(candidate.requests) == 2
+
+
+# ── the signed serving ceiling (F01) binds this lane too ──────────────────
+
+#: aivo-tutor carries the internal_eval ceiling (serving_ceiling.py):
+#: synthetic traffic only. Its max_stage is `shadow`, so DECLARING a shadow
+#: campaign is permitted — the traffic-class rule below is what keeps
+#: mirrored learner prompts away from the capped candidate.
+CAPPED = "aivo-tutor"
+
+
+@pytest.fixture()
+def capped_registry(registry) -> FakeRegistry:
+    registry.rows["dep-tutor-1"] = {
+        "deployment_id": "dep-tutor-1",
+        "model_id": CAPPED,
+        "model_version": "0.2.0",
+        "artifact_digest": ARTIFACT,
+        "stage": "shadow",
+        "active": True,
+        "receipt_status": "verified",
+        "rollback_deployment_id": "dep-tutor-0",
+    }
+    registry.rows["dep-tutor-0"] = {
+        "deployment_id": "dep-tutor-0",
+        "model_id": CAPPED,
+        "model_version": "0.1.0",
+        "artifact_digest": "sha256:" + "1" * 64,
+        "stage": "shadow",
+        "active": False,
+        "receipt_status": "verified",
+        "rollback_deployment_id": None,
+    }
+    return registry
+
+
+def _declare_capped(client):
+    return _declare(
+        client,
+        campaignId="shadow-tutor-001",
+        modelId=CAPPED,
+        candidateDeploymentId="dep-tutor-1",
+        rollbackDeploymentId="dep-tutor-0",
+    )
+
+
+def _compare_capped(client, **over):
+    return client.post(
+        f"/api/model-serving/v1/{CAPPED}/shadow-compare", json=_compare_body(**over), headers=TOKEN
+    )
+
+
+def test_capped_shadow_compare_refuses_undeclared_and_learner_traffic_classes(
+    client, capped_registry, candidate, monkeypatch
+):
+    """The F01 gap this pins: an active shadow campaign for a capped model
+    with a configured candidate runtime must still refuse the exact payload
+    the route's contract names — 'the bounded request the learner path
+    used' — with /invoke's envelope and reason codes, before the registry
+    is consulted and before the candidate ever sees a byte of prompt."""
+    monkeypatch.setenv("AIVO_MODEL_SHADOW_RUNTIME_AIVO_TUTOR_URL", candidate.url)
+    assert _declare_capped(client).status_code == 200
+
+    from model_serving_svc.routes import shadow_evaluation as routes_module
+
+    lookups: list[str] = []
+    real_resolve = routes_module.resolve_binding
+
+    def counting_resolve(deployment_id: str):
+        lookups.append(deployment_id)
+        return real_resolve(deployment_id)
+
+    monkeypatch.setattr(routes_module, "resolve_binding", counting_resolve)
+
+    # Undeclared: could be a learner's words — fail closed, same as /invoke.
+    res = _compare_capped(client)
+    assert res.status_code == 503, res.text
+    envelope = res.json()["unavailable"]
+    assert envelope["capabilityId"] == f"model-serving.shadow-compare.{CAPPED}"
+    assert envelope["reasonCodes"] == [
+        "serving-ceiling-refused:ceiling:internal_eval:traffic-data-class-undeclared"
+    ]
+    # Mirrored/real learner prompts are exactly what the signed cap excludes.
+    for forbidden in ("mirrored_learner", "real_learner"):
+        res = _compare_capped(
+            client,
+            request={
+                "prompt": "What is 12 + 9?",
+                "maxNewTokens": 32,
+                "trafficDataClass": forbidden,
+            },
+        )
+        assert res.status_code == 503
+        assert res.json()["unavailable"]["reasonCodes"] == [
+            "serving-ceiling-refused:ceiling:internal_eval:"
+            f"traffic-data-class-forbidden:{forbidden}"
+        ]
+    assert candidate.requests == []  # the capped candidate never saw a prompt
+    assert lookups == []  # refused before the registry, same as /invoke
+    # Accounting stays honest: every ceiling refusal is on the campaign
+    # ledger, and a refusal never stops the campaign.
+    snapshot = client.get(
+        "/api/model-serving/internal/shadow-evaluations/shadow-tutor-001", headers=TOKEN
+    ).json()
+    assert snapshot["status"] == "running"
+    assert snapshot["counters"]["refusals"] == {
+        "serving-ceiling-refused:ceiling:internal_eval:traffic-data-class-undeclared": 1,
+        "serving-ceiling-refused:ceiling:internal_eval:traffic-data-class-forbidden:mirrored_learner": 1,
+        "serving-ceiling-refused:ceiling:internal_eval:traffic-data-class-forbidden:real_learner": 1,
+    }
+
+
+def test_capped_shadow_compare_declared_synthetic_passes_the_ceiling(
+    client, capped_registry, candidate, monkeypatch
+):
+    monkeypatch.setenv("AIVO_MODEL_SHADOW_RUNTIME_AIVO_TUTOR_URL", candidate.url)
+    assert _declare_capped(client).status_code == 200
+    res = _compare_capped(
+        client,
+        request={
+            "prompt": "SYNTHETIC-EVAL: what is 12 + 9?",
+            "maxNewTokens": 32,
+            "trafficDataClass": "synthetic",
+        },
+    )
+    assert res.status_code == 200, res.text
+    assert res.json()["outcome"] == "recorded"
+    # The declaration travels WITH the forwarded body — the runtime saw the
+    # bounded synthetic request, nothing else.
+    forwarded = candidate.requests[-1]["body"]
+    assert forwarded["trafficDataClass"] == "synthetic" and forwarded["maxNewTokens"] == 32
+
+
+def test_uncapped_shadow_compare_needs_no_traffic_class_declaration(
+    client, registry, candidate, monkeypatch
+):
+    """aivo-educore carries no signed ceiling: the existing contract —
+    comparisons without any trafficDataClass — is unaffected."""
+    from model_serving_svc import serving_ceiling
+
+    assert serving_ceiling.ceiling_for(MODEL) is None
+    monkeypatch.setenv("AIVO_MODEL_SHADOW_RUNTIME_AIVO_EDUCORE_URL", candidate.url)
+    assert _declare(client).status_code == 200
+    res = _compare(client)  # no trafficDataClass anywhere in the body
+    assert res.status_code == 200 and res.json()["outcome"] == "recorded"
+    assert "trafficDataClass" not in candidate.requests[-1]["body"]

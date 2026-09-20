@@ -763,6 +763,10 @@ export const sessionSummarySchema = z.object({
   /** Per-session scaffold usage counts from real session state, using stable keys
    *  (e.g. "hint", "solve_together", "retaught_another_way"), never prose. */
   scaffoldsUsed: z.array(z.object({ name: z.string(), count: z.number().int().min(0) })).optional(),
+  /** Explicit scored/unscored discriminator: true = graded work exists (the
+   *  independent split is present), false = honestly ungradable session.
+   *  Absent on legacy summaries, where clients must render neither claim. */
+  scored: z.boolean().optional(),
   /** Independent-vs-supported split over graded work. Supported work never
    *  credits mastery, it is "growing" vocabulary on adult surfaces. */
   independent: z.object({ solo: z.number().int().min(0), supported: z.number().int().min(0) }).optional(),

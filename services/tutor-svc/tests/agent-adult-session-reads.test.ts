@@ -143,7 +143,7 @@ function makeFakeDb(opts: { sessionRows?: Record<string, unknown>[]; traceRows?:
   };
 }
 
-function makeApp(db: unknown, auth: Record<string, unknown> = { sub: "service", role: "service", tenantId: "" }): FastifyInstance {
+function makeApp(db: unknown, auth: Record<string, unknown> = { sub: "service", role: "service", tenantId: TENANT, serviceName: "web-bff" }): FastifyInstance {
   const app = Fastify({ logger: false });
   app.addHook("onRequest", async (req) => {
     (req as unknown as { auth: unknown }).auth = auth;

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 328,
+    "routes": 329,
     "personas": {
       "any_authenticated": 2,
       "caregiver": 17,
@@ -13,7 +13,7 @@
       "parent": 71,
       "public": 91,
       "school_admin": 15,
-      "staff": 32,
+      "staff": 33,
       "teacher": 23,
       "therapist": 12
     },
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 328,
+        "routes": 329,
         "apis": 261,
         "controls": 650
       },
@@ -45,7 +45,7 @@
       }
     },
     "repo": {
-      "routes": 403,
+      "routes": 404,
       "apis": 285,
       "screens": 86,
       "controls": 1548
@@ -3034,6 +3034,12 @@
     {
       "route": "/learners/[learnerId]/iep/agent",
       "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/agent/page.tsx",
+      "persona": "staff",
+      "controls": []
+    },
+    {
+      "route": "/learners/[learnerId]/iep/agent/drafts/[draftId]",
+      "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/agent/drafts/[draftId]/page.tsx",
       "persona": "staff",
       "controls": []
     },

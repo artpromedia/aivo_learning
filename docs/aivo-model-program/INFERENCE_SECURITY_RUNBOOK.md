@@ -349,6 +349,11 @@ environment and record the job logs under `evidence/cc-09/`):
 
 ```bash
 NS=aivo-model-serving-staging            # or aivo-model-serving
+# F02 deployable gate FIRST (must exit 0): refuses the repo's HOLD
+# placeholders — all-zero image/binding digests, PLACEHOLDER deploymentIds
+# (BINDING-PLACEHOLDER-HELD). The default audit lane tolerates them on
+# purpose (the HOLD is deliberate); the APPLY path never does.
+node scripts/ci/check-model-serving-manifests.mjs --deployable
 kustomize build infra/k8s/overlays/model-serving/staging | kubectl apply --server-side -f -
 kubectl -n "$NS" delete -f infra/k8s/model-serving/conformance/netpol-conformance-job.yaml --ignore-not-found
 kubectl -n "$NS" apply  -f infra/k8s/model-serving/conformance/netpol-conformance-job.yaml
@@ -408,6 +413,13 @@ or downgraded from verified), with the self-referential foreign key
 `model_deployment_bindings_rollback_target_fk` (`ON DELETE/UPDATE RESTRICT`)
 as the declarative second line. A direct write can therefore not invalidate
 an active production binding by touching *another* row.
+Migration `0277_model_binding_placeholder_refusal` (F02) adds the HOLD-marker
+refusals with the same preflight/quarantine posture as 0248: the all-zero
+artifact digest (`…_artifact_digest_not_placeholder_ck`) and a
+`PLACEHOLDER`-carrying deployment id (`…_deployment_id_not_placeholder_ck`)
+are unrepresentable — a placeholder-pinned row can no longer be parked in the
+registry by direct SQL, and an unexplained legacy one fails the migration
+loudly (explain it in `model_binding_invariant_exceptions` to quarantine).
 The ONE corpus every layer is tested against is
 `packages/aivo-intelligence-contracts/schemas/golden/binding-invariants.json`
 (TS: `src/binding-invariants.test.ts`; Python + JSON Schema:
@@ -528,6 +540,20 @@ The delta as landed, per replica (`a` shown; `b` is identical with `-b`):
 # infra/k8s/model-serving/model-cache.yaml — ConfigMap aivo-ali-binding-a/-b: add the pin
   manifestDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
 ```
+
+The all-zero value above is the deliberate HOLD marker, and since F02 it
+fails closed as **policy**, not as an accident: the startup gate's new
+step 0 (`binding_pins_resolved`, `ml/runtime/startup_validation.py`)
+withholds readiness on any binding whose `deploymentId` carries
+`PLACEHOLDER` or whose expected image/weights/manifest digest is the
+all-zero pin (previously the educore replicas' step 1 self-validated,
+because env and `--image-digest` are wired from the SAME ConfigMap key);
+the gateway refuses registration of such pins
+(`artifact-digest-placeholder` / `deployment-id-placeholder`,
+contracts.py, mirrored in the Zod/JSON Schema twins and the migration
+0277 CHECKs); and the operator apply path runs
+`check-model-serving-manifests.mjs --deployable` (§9), which refuses the
+whole deploy set while any HOLD marker remains.
 
 The approval ConfigMap is created by the deploy pipeline from the signed
 document the acquisition ledger holds for the bound snapshot (never edited

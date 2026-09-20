@@ -31,20 +31,31 @@ import { ChevronLeft } from "lucide-react";
 import type { IepPatch } from "@aivo/iep-contracts";
 import {
   decideRecommendation,
+  getGoal,
+  getGoalProgress,
   getRecommendation,
   isCanonicalNotEnabled,
+  listGoalObservations,
+  listLearnerPlans,
+  listPlanVersions,
+  type CanonicalVersionSummaryWire,
+  type GoalDetailWire,
+  type GoalProgressSnapshotWire,
+  type ObservationWire,
   type RecommendationDetailWire,
   type RequiredChainEntryWire,
 } from "@/lib/api/iepCanonical";
+import { useLearnerNames } from "@/lib/api/useLearnerNames";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { FormErrorBanner } from "@/components/states/FieldError";
 import { NotEnabledState } from "./NotEnabledState";
 import { EvidencePreview } from "./EvidencePreview";
 import { Pill } from "./Pill";
+import { VersionBanner } from "./VersionBanner";
 import { PatchFieldEditor } from "./PatchFieldEditor";
 import { editorSpecFor, humanizeKind, validateFields, type FieldProblem } from "./patch-editors";
-import { CHAIN_STEP_LABELS, PATCH_KIND_LABELS } from "./tokens";
+import { CHAIN_STEP_LABELS, GOAL_PROGRESS_META, PATCH_KIND_LABELS } from "./tokens";
 
 /**
  * Human labels for the canonical EvidenceRef kinds, so a citation reads as a
@@ -253,6 +264,144 @@ function ChainStrip({ chain }: { chain: RequiredChainEntryWire[] }) {
   );
 }
 
+/** The first goal a typed patch binds to — the trend section's subject. */
+export function goalIdFromPatches(patches: IepPatch[]): string | null {
+  for (const patch of patches) {
+    const goalId = (patch as { goalId?: unknown }).goalId;
+    if (typeof goalId === "string" && goalId) return goalId;
+  }
+  return null;
+}
+
+/**
+ * Partitions the goal's observations for the supporting-trend display.
+ * Assisted (channel `supported`) observations are NEVER part of the
+ * independent trend — they render striped and starred beside it (fidelity
+ * check 4). Excluded observations belong to neither.
+ */
+export function splitObservationsForTrend(observations: ObservationWire[]): {
+  independent: ObservationWire[];
+  assisted: ObservationWire[];
+} {
+  const included = observations.filter((o) => !o.excludedAt);
+  return {
+    independent: included.filter((o) => o.channel === "independent"),
+    assisted: included.filter((o) => o.channel !== "independent"),
+  };
+}
+
+const ASSISTED_STRIPE = "repeating-linear-gradient(45deg,#C4B5FD,#C4B5FD 5px,#DDD1F5 5px,#DDD1F5 10px)";
+
+/**
+ * RT D2 screen 4 — the supporting trend behind "why now". Bars are the
+ * goal's recent observations at their ORIGINAL observation times:
+ * independent solid, partner-assisted striped + starred and excluded from
+ * the independent trend; a missing score renders "unknown", NEVER 0.
+ * Confidence is the deterministic progress computation's worded status with
+ * its real sample count — no separate "confidence" figure exists on the
+ * backend and none is invented here.
+ */
+function TrendSection({
+  goal,
+  snapshot,
+  observations,
+}: {
+  goal: GoalDetailWire | null;
+  snapshot: GoalProgressSnapshotWire | null;
+  observations: ObservationWire[];
+}) {
+  const { independent, assisted } = splitObservationsForTrend(observations);
+  const recent = [...independent, ...assisted]
+    .sort((a, b) => a.observedAt.localeCompare(b.observedAt))
+    .slice(-6);
+  const knownValues = recent.map((o) => o.valueRaw).filter((v): v is number => v !== null && Number.isFinite(v));
+  const maxValue = knownValues.length > 0 ? Math.max(...knownValues) : 0;
+  const independentTrend = snapshot?.trend?.independent ?? null;
+  const statusMeta = snapshot ? GOAL_PROGRESS_META[snapshot.status] : undefined;
+
+  const summarySentence =
+    recent.length === 0
+      ? "No recorded observations back this trend yet."
+      : `${recent.length} recent observation${recent.length === 1 ? "" : "s"}: ` +
+        recent
+          .map(
+            (o) =>
+              `${o.valueRaw === null ? "unknown (not reported)" : o.valueRaw}${o.channel === "independent" ? "" : ", partner-assisted"}`,
+          )
+          .join("; ") +
+        `. Partner-assisted observations are shown separately and never mixed into the independent trend.`;
+
+  return (
+    <section aria-labelledby="trend-heading" className="rounded-input border border-default bg-card p-4">
+      <h2 id="trend-heading" className="text-[14px] font-extrabold text-ink">
+        Supporting trend
+      </h2>
+      {goal && (
+        <p className="mt-1 text-[13px] text-ink-2">
+          <span className="font-extrabold">Affected goal</span> ({goal.domain}): {goal.statement}
+        </p>
+      )}
+      {recent.length === 0 ? (
+        <p className="mt-2 text-[12.5px] font-semibold text-muted">
+          No observations are recorded for this goal — the trend cannot be shown, and nothing is
+          substituted for it.
+        </p>
+      ) : (
+        <>
+          <div className="mt-3 flex items-end gap-2.5 px-1" style={{ height: 96 }} role="img" aria-label={summarySentence}>
+            {recent.map((o) => {
+              const unknown = o.valueRaw === null || !Number.isFinite(o.valueRaw);
+              const assistedBar = o.channel !== "independent";
+              const height = unknown || maxValue <= 0 ? 0 : Math.max(8, (o.valueRaw! / maxValue) * 80);
+              return (
+                <div key={o.id} className="flex flex-1 flex-col items-center gap-1" data-observation-channel={o.channel} data-observation-unknown={unknown ? "true" : "false"}>
+                  {unknown ? (
+                    <div
+                      className="flex w-full max-w-[52px] items-center justify-center rounded-t-[8px] border border-dashed border-[#B45309] text-[13px] font-extrabold text-[#B45309]"
+                      style={{ height: 28 }}
+                      aria-hidden
+                    >
+                      ?
+                    </div>
+                  ) : (
+                    <div
+                      className="w-full max-w-[52px] rounded-t-[8px]"
+                      style={{ height, background: assistedBar ? ASSISTED_STRIPE : "#7C3AED" }}
+                      aria-hidden
+                    />
+                  )}
+                  <span className="text-[11px] font-extrabold text-muted">
+                    {unknown ? "not reported" : `${o.valueRaw}${assistedBar ? "*" : ""}`}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-[12px] text-muted">
+            <span aria-hidden className="mr-1 inline-block size-2.5 rounded-[3px]" style={{ background: "#7C3AED" }} />
+            Independent&nbsp;&nbsp;
+            <span aria-hidden className="mr-1 inline-block size-2.5 rounded-[3px]" style={{ background: ASSISTED_STRIPE }} />
+            * Partner-assisted (shown separately, never mixed into the trend)
+          </p>
+        </>
+      )}
+      <p className="mt-2 text-[12.5px] font-semibold text-ink-2">
+        {statusMeta ? (
+          <>
+            <Pill visual={statusMeta} className="mr-1.5 align-middle" />
+            {independentTrend
+              ? `Independent trend from ${independentTrend.observationCount} observation${independentTrend.observationCount === 1 ? "" : "s"}`
+              : `${snapshot?.observationCount ?? independent.length} included observation${(snapshot?.observationCount ?? independent.length) === 1 ? "" : "s"}`}
+            {snapshot?.sufficiency ? ` — ${snapshot.sufficiency}` : ""}
+          </>
+        ) : (
+          "Progress computation is unavailable for this goal — no confidence figure is shown in its place."
+        )}
+      </p>
+    </section>
+  );
+}
+
 /**
  * Validate the assembled patches against the CANONICAL schema.
  *
@@ -303,6 +452,14 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
   const [decisionError, setDecisionError] = React.useState<string | null>(null);
   const [staleBase, setStaleBase] = React.useState(false);
   const [confirmation, setConfirmation] = React.useState<string | null>(null);
+  /** The recommendation's OWN base version row + whether it is still the plan's active version. */
+  const [baseVersion, setBaseVersion] = React.useState<CanonicalVersionSummaryWire | null>(null);
+  const [activeVersionId, setActiveVersionId] = React.useState<string | null>(null);
+  const [goal, setGoal] = React.useState<GoalDetailWire | null>(null);
+  const [progressSnapshot, setProgressSnapshot] = React.useState<GoalProgressSnapshotWire | null>(null);
+  const [observations, setObservations] = React.useState<ObservationWire[] | null>(null);
+  const nameFor = useLearnerNames(React.useMemo(() => [learnerId], [learnerId]));
+  const learnerName = nameFor(learnerId);
 
   const load = React.useCallback(() => {
     let alive = true;
@@ -315,15 +472,42 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
         setBootError(result.error?.message ?? "Could not load this recommendation.");
         return setBoot("error");
       }
-      setRec(result.data);
-      setEditedPatches(result.data.patches);
+      const loaded = result.data;
+      setRec(loaded);
+      setEditedPatches(loaded.patches);
       setStaleBase(false);
       setBoot("ready");
+
+      // Context reads degrade independently and honestly — a failed
+      // sub-read leaves its slice empty (rendered as "unavailable"), never
+      // a fabricated value.
+      const goalId = goalIdFromPatches(loaded.patches);
+      const [plansResult, versionsResult, goalResult, progressResult, observationsResult] = await Promise.all([
+        listLearnerPlans(learnerId),
+        listPlanVersions(loaded.planId),
+        goalId ? getGoal(goalId) : Promise.resolve(null),
+        goalId ? getGoalProgress(goalId) : Promise.resolve(null),
+        goalId ? listGoalObservations(goalId) : Promise.resolve(null),
+      ]);
+      if (!alive) return;
+      const plan =
+        plansResult.status === "success" ? (plansResult.data ?? []).find((p) => p.id === loaded.planId) : undefined;
+      setActiveVersionId(plan?.activeVersionId ?? null);
+      setBaseVersion(
+        versionsResult.status === "success"
+          ? ((versionsResult.data ?? []).find((v) => v.id === loaded.baseVersionId) ?? null)
+          : null,
+      );
+      setGoal(goalResult && goalResult.status === "success" ? (goalResult.data ?? null) : null);
+      setProgressSnapshot(progressResult && progressResult.status === "success" ? (progressResult.data ?? null) : null);
+      setObservations(
+        observationsResult && observationsResult.status === "success" ? (observationsResult.data ?? null) : null,
+      );
     })();
     return () => {
       alive = false;
     };
-  }, [recommendationId]);
+  }, [recommendationId, learnerId]);
 
   React.useEffect(() => load(), [load]);
 
@@ -421,17 +605,52 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="font-heading text-xl font-bold text-ink">{rec.title}</h1>
-          <p className="mt-1 text-[13px] text-muted">{rec.rationale}</p>
+          {/* Learner identity — mandatory on every RT D2 screen. */}
+          <p className="mt-0.5 text-[13px] font-bold text-ink-2">
+            {learnerName ?? "Learner"}
+            {goal ? ` · Goal (${goal.domain})` : ""} · recommendation for team review
+          </p>
         </div>
-        <Pill
-          visual={{
-            glyph: rec.materiality === "material" ? "⚡" : "◑",
-            label: rec.materiality === "material" ? "Material" : "Minor",
-            text: rec.materiality === "material" ? "#B91C1C" : "#075985",
-            bg: rec.materiality === "material" ? "#FEECEB" : "#E0F2FE",
-          }}
-        />
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          <Pill
+            visual={{
+              glyph: rec.materiality === "material" ? "⚡" : "◑",
+              label: rec.materiality === "material" ? "Material" : "Minor",
+              text: rec.materiality === "material" ? "#B91C1C" : "#075985",
+              bg: rec.materiality === "material" ? "#FEECEB" : "#E0F2FE",
+            }}
+          />
+          <Pill visual={{ glyph: "◑", label: "Human review required", text: "#075985", bg: "#E0F2FE" }} />
+        </div>
       </div>
+
+      {/* Plan version — VERSION_BANNER_META, always visible; a base version
+          the plan has moved past renders with its REAL state, never as
+          current. */}
+      {baseVersion ? (
+        <VersionBanner
+          state={activeVersionId && activeVersionId !== baseVersion.id && baseVersion.state === "active" ? "superseded" : baseVersion.state}
+          versionNumber={baseVersion.versionNumber}
+          effectiveStart={baseVersion.effectiveStart}
+          effectiveEnd={baseVersion.effectiveEnd}
+        />
+      ) : (
+        <p className="text-[12.5px] font-bold text-muted">
+          Drafted against base version {rec.baseVersionId.slice(0, 8)}… (version detail unavailable in this view).
+        </p>
+      )}
+
+      <section aria-labelledby="why-now-heading">
+        <h2 id="why-now-heading" className="text-[14px] font-extrabold text-ink">
+          Why now
+        </h2>
+        <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{rec.rationale}</p>
+        {rec.reasonCodes.length > 0 && (
+          <p className="mt-1 font-mono text-[11.5px] text-muted">{rec.reasonCodes.join(" · ")}</p>
+        )}
+      </section>
+
+      <TrendSection goal={goal} snapshot={progressSnapshot} observations={observations ?? []} />
 
       {staleBase && (
         <div role="alert" className="rounded-input border border-[#B45309]/40 bg-[#FEF7E6] px-3.5 py-3 text-[13px] font-bold text-[#B45309]">
@@ -490,10 +709,29 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
         </h2>
         <p className="text-[12px] text-muted">
           Every outstanding step below must be satisfied before this change takes legal effect — approving here
-          never applies the patches on its own.
+          never applies the patches on its own. The meeting and parent-consent steps count only when the
+          record is linked to <strong>this recommendation and base version {rec.baseVersionId.slice(0, 8)}</strong> —
+          unrelated prior paperwork never satisfies them.
         </p>
         <ChainStrip chain={rec.requiredChain} />
       </section>
+
+      {/* Mandatory split banners — always rendered TOGETHER (fidelity check 5). */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-3.5">
+        <div className="rounded-[16px] border border-[#DDD1F5] bg-[#F3EEFE] px-5 py-4">
+          <p className="text-[13px] leading-relaxed text-[#4C1D95]">
+            <strong>Formal IEP change.</strong> This follows your team&apos;s amendment process and takes
+            effect only after the steps above complete — never automatically.
+          </p>
+        </div>
+        <div className="rounded-[16px] border border-default bg-surface px-5 py-4">
+          <p className="text-[13px] leading-relaxed text-ink-2">
+            <strong>Everyday adjustments are different.</strong> Pace, supports and practice mix adapt
+            automatically in {learnerName ? `${learnerName}'s` : "everyday"} lessons — they never wait
+            for this process, and teachers don&apos;t approve daily coursework.
+          </p>
+        </div>
+      </div>
 
       {confirmation && (
         <div role="status" className="rounded-input border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[12.5px] font-bold text-emerald-800">

@@ -1,8 +1,10 @@
 /**
  * RBAC scope-check regression: every learner-touching route in tutor-svc
  * must reject an unrelated authenticated caller (not parent, not learner,
- * not service-token). Proves the loadAuthorizedLearner gate is wired
- * to every route that accepts a learnerId in path or body.
+ * not a delegated service principal). Proves the loadAuthorizedLearner
+ * gate is wired to every route that accepts a learnerId in path or body.
+ * (The relationship/tenant/support-reason matrix itself lives in
+ * scope-cross-tenant.test.ts.)
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -16,11 +18,24 @@ import { registerTutorRecommendationCandidatesRoute } from "../src/routes/recomm
 import { registerTutorSessionRoutes } from "../src/routes/tutorSession.js";
 import { registerStoreRoutes } from "../src/routes/store.js";
 
-const LEARNER = "lrn-victim";
-const ATTACKER = "user-attacker";
+// UUID fixtures — the canonical learner-access resolver rejects non-UUID
+// learner ids outright, and these tests must exercise the real
+// cross-tenant denial, not the input-shape guard.
+const LEARNER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const VICTIM_TENANT = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const ATTACKER = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+const ATTACKER_TENANT = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
 
-/** A drizzle fake that returns a learner row owned by a *different* parent. */
+/** A drizzle fake that returns a learner row owned by a *different* parent
+ *  in a *different* tenant. Query chains are awaitable at every step so the
+ *  resolver's .limit(1) lookups work; every relationship table is empty. */
 function makeFakeDbForVictim() {
+  const thenable = (rows: any[]): any => {
+    const p: any = Promise.resolve(rows);
+    p.limit = () => Promise.resolve(rows);
+    p.orderBy = () => thenable(rows);
+    return p;
+  };
   return {
     select() {
       return {
@@ -29,16 +44,16 @@ function makeFakeDbForVictim() {
             where() {
               if (table === learners) {
                 // Owned by some-other-parent — attacker is NOT this parent.
-                return Promise.resolve([
+                return thenable([
                   {
                     id: LEARNER,
-                    tenantId: "ten-victim",
-                    parentId: "parent-victim",
-                    userId: "user-victim",
+                    tenantId: VICTIM_TENANT,
+                    parentId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+                    userId: "ffffffff-ffff-4fff-8fff-ffffffffffff",
                   },
                 ]);
               }
-              return Promise.resolve([]);
+              return thenable([]);
             },
           };
         },
@@ -63,8 +78,8 @@ function makeFakeDbForVictim() {
 function makeAttackerApp(register: (app: FastifyInstance, db: any) => void): FastifyInstance {
   const app = Fastify({ logger: false });
   app.addHook("onRequest", async (req) => {
-    // PARENT role but NOT the victim's parent.
-    (req as any).auth = { sub: ATTACKER, role: "PARENT", tenantId: "ten-attacker" };
+    // PARENT role but NOT the victim's parent, from another tenant.
+    (req as any).auth = { sub: ATTACKER, role: "PARENT", tenantId: ATTACKER_TENANT };
   });
   register(app, makeFakeDbForVictim());
   return app;

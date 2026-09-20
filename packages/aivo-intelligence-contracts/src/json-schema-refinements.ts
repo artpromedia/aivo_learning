@@ -16,7 +16,12 @@
  * is recorded per layer in schemas/golden/binding-invariants.json and
  * enforced by the Python twin and PostgreSQL instead.
  */
-import { AIVO_MODEL_FAMILY, TRAFFIC_STAGES } from "./model-plane.js";
+import {
+  AIVO_MODEL_FAMILY,
+  DEPLOYMENT_ID_PLACEHOLDER_PATTERN,
+  PLACEHOLDER_ARTIFACT_DIGEST,
+  TRAFFIC_STAGES,
+} from "./model-plane.js";
 import { CURRICULUM_CROSSWALK_JSON_SCHEMA_INVARIANTS } from "./curriculum-crosswalk.js";
 
 type JsonObject = Record<string, unknown>;
@@ -70,6 +75,16 @@ const REFINEMENTS: Record<string, (definition: JsonObject) => JsonObject> = {
           },
         },
       })),
+      {
+        $comment:
+          "F02: the all-zero artifactDigest is the repo's HOLD pin (no signed build exists) — valid hex, never a registrable artifact (mirrors the schema.ts refinement).",
+        properties: { artifactDigest: { not: { const: PLACEHOLDER_ARTIFACT_DIGEST } } },
+      },
+      {
+        $comment:
+          "F02: a PLACEHOLDER deploymentId is a hand-edited HOLD marker; only a real ADR 0018 traffic-stage binding mints ids (case-insensitive via character classes — draft-07 patterns carry no flags).",
+        properties: { deploymentId: { not: { pattern: DEPLOYMENT_ID_PLACEHOLDER_PATTERN } } },
+      },
     ],
   }),
 };

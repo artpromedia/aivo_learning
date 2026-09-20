@@ -54,6 +54,19 @@ step 6 on every Pod — approved or not — by design; the checked-in
 ``ml/tests/test_startup_gate_deploy_wiring.py`` (HOLD until the infra
 owner lands the delta recorded in INFERENCE_SECURITY_RUNBOOK.md §11).
 
+F02 adds step 0, ``binding_pins_resolved`` (17 steps total): the gate
+now refuses the BINDING itself when its pins are the repo's deliberate
+HOLD markers — a ``deployment_id`` carrying PLACEHOLDER (a real id is
+minted only by an ADR 0018 traffic-stage binding) or an expected image /
+weights / manifest digest equal to the all-zero placeholder (the "no
+signed build exists" pin; twin of ``PLACEHOLDER_DIGEST`` in
+``infra/runpod/aivo_runpod/config.py``). Without this step the educore
+replicas' step 1 self-validates (env and ``--image-digest`` are wired
+from the SAME ConfigMap key) and the placeholder deployment_id would
+flow into the SIGNED deployment receipt; the pool pods failed closed
+only by accident (an unpullable sidecar image). Readiness is withheld
+by POLICY, before any hash is computed.
+
 Outcomes are honest: a step that cannot run in this environment reports
 ``blocked_real_env`` and readiness is still withheld — an unverifiable
 step never passes.
@@ -70,7 +83,13 @@ from typing import Any
 
 STEP_RESULTS: tuple[str, ...] = ("pass", "fail", "blocked_real_env", "not_applicable")
 
+#: F02: the repo's "no signed artifact exists yet" digest pin — mirrors
+#: PLACEHOLDER_DIGEST in infra/runpod/aivo_runpod/config.py. Valid hex,
+#: evidence of nothing; a binding pinned to it must never become READY.
+PLACEHOLDER_DIGEST: str = "sha256:" + "0" * 64
+
 STEP_NAMES: tuple[str, ...] = (
+    "binding_pins_resolved",
     "container_identity",
     "model_snapshot_hashes",
     "adapter_hashes",
@@ -173,7 +192,8 @@ def validate_startup(
     public_access_probe: Callable[[], tuple[str, str]] | None = None,
     receipt_signer: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
 ) -> StartupReport:
-    """Run all 15 steps. Injectable probes keep this testable with local
+    """Run every step in STEP_NAMES (17: binding pins + the charter's 15 +
+    the CC-35 bundle step). Injectable probes keep this testable with local
     fakes; on a real Pod the injected probes are the real ones."""
     source = dict(env) if env is not None else dict(os.environ)
     report = StartupReport()
@@ -181,6 +201,31 @@ def validate_startup(
 
     def step(name: str, result: str, detail: str = "") -> None:
         report.steps.append(StepResult(name, result, detail))
+
+    # 0. binding pins resolved (F02) — the binding's own inputs must be real
+    #    before anything is verified against them. A PLACEHOLDER deployment_id
+    #    or an all-zero expected digest is the repo's HOLD marker: it names no
+    #    signed artifact, so readiness is withheld on the BINDING itself
+    #    (step 1 cannot catch this: env and --image-digest are wired from the
+    #    same ConfigMap key, so a placeholder self-validates).
+    unresolved: list[str] = []
+    if "placeholder" in inputs.deployment_id.lower():
+        unresolved.append(f"deployment-id-placeholder:{inputs.deployment_id}")
+    for pin_name, pin in (
+        ("image-digest", inputs.expected_image_digest),
+        ("weights-digest", inputs.expected_weights_digest),
+        ("manifest-digest", inputs.expected_manifest_digest),
+    ):
+        if pin == PLACEHOLDER_DIGEST:
+            unresolved.append(f"{pin_name}-placeholder")
+    if unresolved:
+        step(
+            "binding_pins_resolved",
+            "fail",
+            "; ".join(unresolved) + " — only a signed build / real ADR 0018 binding resolves it",
+        )
+    else:
+        step("binding_pins_resolved", "pass", "no placeholder pins in the binding")
 
     # 1. container identity
     running = _running_image_digest(source)

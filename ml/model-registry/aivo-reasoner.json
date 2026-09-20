@@ -127,7 +127,7 @@
     "parityScorecardId": null,
     "routingEvaluationSuite": "aivo-routing-eval/1.0.0",
     "parityGate": "fp8-vs-bf16 educational parity (ADR 0024)",
-    "note": "Scorecard ids are filled by the qualification run against real GPUs; BLOCKED_REAL_ENV here. parityScorecardId records the ADR 0024 bf16-vs-FP8 evidence and is REQUIRED before this record may assert an approvedDeploymentEnvironment while servingVariant is a lossy re-encoding (validate_record)."
+    "note": "Scorecard ids are filled by the qualification run against real GPUs; no serving-path evaluation has run for this pool (unlike aivo-tutor's 2026-09-19 H100 run) — BLOCKED_REAL_ENV here. The 2026-09-14 release rung authorizes adaptation only, no serving or learner traffic; model-serving-svc enforces that as a signed ceiling (serving_ceiling.py: nothing past shadow, synthetic traffic only, source-implemented-not-yet-deployed). parityScorecardId records the ADR 0024 bf16-vs-FP8 evidence and is REQUIRED before this record may assert an approvedDeploymentEnvironment while servingVariant is a lossy re-encoding (validate_record)."
   },
   "rollbackModel": "aivo-educore",
   "activationDate": null,

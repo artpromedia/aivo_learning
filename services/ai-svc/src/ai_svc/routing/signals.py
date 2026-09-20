@@ -244,6 +244,39 @@ def for_baseline(
     )
 
 
+def for_discovery_chapter(
+    *,
+    functioning_level: str,
+    grade_level: Any,
+    tenant_id: str | None,
+    learner_id: str | None,
+    curriculum_grounding: dict[str, Any] | None,
+    response_validator: Any,
+) -> RoutingContext:
+    """Discovery chapters are practice content, not a formal assessment: the
+    default pool with curriculum-grounded validation (F12-4 — this entry
+    point previously bypassed validation entirely)."""
+    signals = RoutingSignals(
+        task_type="practice_generation",
+        grade_band=normalize_grade_band(grade_level),
+        functioning_level=functioning_level,
+        latency_sensitive=False,
+        structured_output=True,
+        accessibility_needs=functioning_level in ("SUPPORTED", "LOW_VERBAL", "NON_VERBAL"),
+    )
+    return RoutingContext(
+        signals=signals,
+        delivery_level="12",
+        curriculum_refs=_curriculum_refs(curriculum_grounding),
+        learner_ref=learner_id,
+        response_validator=response_validator,
+        # The discovery payload contract (activities by tier) is owned by the
+        # route; the runtime is asked for a JSON object, the validator checks.
+        response_schema={"type": "object"},
+        use_family_contract=False,
+    )
+
+
 def for_agent_turn(
     *,
     tutor_key: str,

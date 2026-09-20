@@ -31,12 +31,12 @@ export interface OutboxDbLike {
 }
 
 /** P0 local-model rollout flag. OFF (default) → the model sink is dormant and nothing changes. */
-function masteryModelEnabled(): boolean {
+export function masteryModelEnabled(): boolean {
   const v = String(process.env.AIVO_MASTERY_MODEL_ENABLED ?? "").trim().toLowerCase();
   return v === "1" || v === "true" || v === "yes" || v === "on" || v === "enabled";
 }
 
-function profileRecommendationsV2Enabled(): boolean {
+export function profileRecommendationsV2Enabled(): boolean {
   const raw = process.env.AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2;
   // Sprint 5: the v2 recommendation loop is the system of record — default
   // ON when unset; set the env var to 0/false/off to explicitly disable.

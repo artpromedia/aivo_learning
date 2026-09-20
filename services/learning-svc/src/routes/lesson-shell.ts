@@ -20,7 +20,7 @@
  */
 import { createHash } from "node:crypto";
 import { FastifyInstance } from "fastify";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import {
   adaptiveLessonPlans,
   brainStates,
@@ -2125,7 +2125,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const durationSeconds = Math.max(60, Math.round(state.activeMs / 1000));
 
     if (!alreadyCompleted) {
-      // 1. usage ledger reconcile (Free weekly pool).
+      // 1. usage ledger reconcile (Free weekly pool). Stays OUTSIDE the
+      // completion transaction: it has its own sweeper (sweepExpiredUsage)
+      // and its own locking, so best-effort here is safe.
       try {
         await completeUsageForLessonSession(db, {
           lessonSessionId: sessionId,
@@ -2136,139 +2138,30 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         request.log.warn({ event: "lesson_shell.usage_complete_failed", err: String(err) }, "usage reconcile failed (sweeper will catch up)");
       }
 
-      // 2. session row: COMPLETED + evidence snapshot.
-      await db
-        .update(lessonSessions)
-        .set({
-          status: "COMPLETED",
-          completedAt: now,
-          durationSeconds,
-          masteryAfter: { [shellData.lesson.skillCode]: state.masteryEst },
-          xpEarned: state.stars * 10,
-          sessionData: { ...(row.sessionData as Record<string, unknown>), lessonShell: { ...shellData, state } },
-        })
-        .where(eq(lessonSessions.id, sessionId));
-
-      // 2b. Holiday-plan item completion (WS3 rule F): a session launched
-      // from a plan item auto-completes it HERE, before any response — the
-      // client never celebrates ahead of the committed completion write.
-      // Idempotent per (item, session); a failure is surfaced in the
-      // response as pendingHolidayCompletion so the surface can retry the
-      // explicit item route rather than faking success.
-      const holidayRef = ((row as any).curriculumProvenance as Record<string, unknown> | null)?.holiday as
-        | { planId?: unknown; itemId?: unknown }
-        | undefined;
-      if (holidayRef && typeof holidayRef.itemId === "string" && typeof holidayRef.planId === "string") {
-        try {
-          const { markHolidayPlanItem } = await import("@aivo/db");
-          const marked = await markHolidayPlanItem(db, {
-            itemId: holidayRef.itemId,
-            planId: holidayRef.planId,
-            learnerId: row.learnerId,
-            tenantId: row.tenantId ?? null,
-            action: "complete",
-            movedToDate: null,
-            idempotencyKey: `holiday-complete|${holidayRef.itemId}|${sessionId}`,
-            actorKind: "learner",
-          });
-          holidayCompletion = marked.ok
-            ? { itemId: holidayRef.itemId, itemStatus: marked.itemStatus, committed: true }
-            : { itemId: holidayRef.itemId, itemStatus: null, committed: false };
-        } catch (err) {
-          request.log.warn(
-            { event: "lesson_shell.holiday_complete_failed", err: String(err) },
-            "holiday item completion write failed (client must retry the item route)",
-          );
-          holidayCompletion = { itemId: String(holidayRef.itemId), itemStatus: null, committed: false };
-        }
-      }
-
-      // 3. mastery evidence: per-skill correctness from the shell outcomes.
+      // ---- Pure derivations + read-only queries, kept OUTSIDE the
+      // transaction so the claim's row lock never spans them (F05).
       const graded = state.outcomes.filter((o) => o.result === "correct" || o.result === "incorrect" || o.result === "support");
       const correct = state.outcomes.filter((o) => o.result === "correct").length;
       const familyKey = familySubjectKey(row.subject);
-      let subjectAfter: number | null = null;
-      if (graded.length > 0) {
-        try {
-          // CC-08: brain-svc owns brain_states — the fold is PROPOSED as an
-          // owner command (transactional outbox); the local result is only
-          // this service's projection of the expected movement.
-          const fold = await proposeSessionMasteryToBrainState(db, request.log, {
-            tenantId: row.tenantId,
-            learnerId: row.learnerId,
-            sessionId,
-            subject: row.subject,
-            topic: shellData.lesson.title,
-            correctness: { correct, attempted: graded.length, ratio: correct / graded.length, source: "lesson_shell" },
-            observedAt: now,
-          });
-          subjectAfter = fold?.subjectAfter ?? null;
-          request.log.info({ event: "brain_fold_proposed", learnerId: row.learnerId, subject: row.subject, sessionId, commandKey: fold?.command.idempotencyKey ?? null }, "brain mastery fold proposed to brain-svc from lesson session");
-        } catch (err) {
-          request.log.warn({ event: "lesson_shell.brain_fold_failed", err: String(err) }, "brain mastery fold failed (non-fatal)");
-        }
-      }
-      const masteryUpdates: Record<string, number> = {
-        [familyKey]: subjectAfter ?? foldSubjectMastery(state.masteryStart / 100, graded.length ? correct / graded.length : 0.5),
-      };
-
-      // Workstream A7 closed loop (GL-A7-3): join THIS session's applied
-      // decision to its measured consequence. Reward signals derive from
-      // evidence only (mastery movement); the closed vocabulary in the
-      // contracts package makes banned proxies (engagement-for-its-own-sake,
-      // compliance, seat time) unrepresentable. Best effort — the learner
-      // is never blocked by ledger writes.
-      try {
-        const { adaptiveNextActionDecisions, adaptivePolicyOutcomes } = await import("@aivo/db");
-        const [decision] = await db
-          .select({
-            id: adaptiveNextActionDecisions.id,
-            sequencerVersion: adaptiveNextActionDecisions.sequencerVersion,
-          })
-          .from(adaptiveNextActionDecisions)
-          .where(eq(adaptiveNextActionDecisions.lessonSessionId, sessionId))
-          .orderBy(desc(adaptiveNextActionDecisions.decidedAt))
-          .limit(1);
-        const before = state.masteryStart / 100;
-        const after = masteryUpdates[familyKey] ?? before;
-        const masteryGain = Math.max(-1, Math.min(1, after - before));
-        await db.insert(adaptivePolicyOutcomes).values({
-          tenantId: row.tenantId,
-          learnerId: row.learnerId,
-          lessonSessionId: sessionId,
-          decisionId: decision?.id ?? null,
-          outcomeKind: "completed",
-          rewardSignals: graded.length > 0 ? [{ kind: "mastery-gain", value: masteryGain }] : [],
-          evidence: {
-            graded: graded.length,
-            correct,
-            skillCode: shellData.lesson.skillCode,
-            masteryBefore: before,
-            masteryAfter: after,
-          },
-          policyVersion: decision?.sequencerVersion ?? "deterministic-scorer/unpinned",
-        });
-      } catch (err) {
-        request.log.warn(
-          { event: "lesson_shell.policy_outcome_failed", err: String(err) },
-          "policy outcome write failed (non-fatal)",
-        );
-      }
-
-      // 4. gradebook + web mastery store + recommendation/BKT signals.
-      const movements: MasteryMovement[] = Object.entries(masteryUpdates).map(([skill, after]) => ({
-        skillId: skill,
-        subjectId: row.subject,
-        before: state.masteryStart / 100,
-        after: after as number,
-      }));
-      try {
-        await writeMasteryToWebStore(db, request.log, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
-        request.log.info({ event: "progress_updated", learnerId: row.learnerId, sessionId, skills: Object.keys(masteryUpdates) }, "mastery/progress persisted from lesson session");
-      } catch (err) {
-        request.log.warn({ event: "lesson_shell.web_mastery_failed", err: String(err) }, "web mastery write failed (non-fatal)");
-      }
       const subjectKey = canonicalSubjectKey(row.subject) ?? undefined;
+
+      const {
+        adaptiveNextActionDecisions,
+        adaptivePolicyOutcomes,
+        adaptiveExplainabilityEvents,
+        adaptiveLessonPlans: adaptiveLessonPlansTable,
+        learnerObservedStateCheckpoints,
+      } = await import("@aivo/db");
+
+      const [decision] = await db
+        .select({
+          id: adaptiveNextActionDecisions.id,
+          sequencerVersion: adaptiveNextActionDecisions.sequencerVersion,
+        })
+        .from(adaptiveNextActionDecisions)
+        .where(eq(adaptiveNextActionDecisions.lessonSessionId, sessionId))
+        .orderBy(desc(adaptiveNextActionDecisions.decidedAt))
+        .limit(1);
 
       // Recommendation signals (Phase 3, G1): one movement per DISTINCT
       // skill the learner actually worked (the upward rule needs >= 3
@@ -2295,6 +2188,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         };
       });
       const sessionSkills = new Set(perSkill.keys());
+      const scaffoldEvidence: SessionSkillEvidence[] = [...perSkill.entries()].map(
+        ([skillCode, s]) => ({
+          skillCode,
+          attempted: s.n,
+          correct: s.correct,
+          supports: graded.filter(
+            (o) => (o.skillCode || shellData.lesson.skillCode) === skillCode && o.result === "support",
+          ).length,
+        }),
+      );
       // Snapshot peers from durable session evidence: the best masteryAfter
       // each PREVIOUSLY-taught skill reached (same source the sequencer
       // trusts). Three sessions on three skills → the third completion
@@ -2329,13 +2232,175 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ? new Date(profileNow.baselineCompletedAt as unknown as string | Date).toISOString()
         : undefined;
 
-      // Durable evidence hops (ADR 0011): both emitters enqueue
-      // transactional-outbox rows — the drain worker delivers with service
-      // auth + response inspection + bounded retry. An enqueue failure is a
-      // real error and is logged loudly (the sweep reconciles).
-      try {
+      // Scaffold fold (Phase 3 G3, CC-08): the ladder is OWNED by brain-svc —
+      // this service computes the proposal (kept for scaffold_end) and sends
+      // the evidence as an owner command inside the transaction below. The
+      // brain read + pure fold happen out here.
+      const [brainNow] = await db
+        .select({ id: brainStates.id, scaffoldLevels: brainStates.scaffoldLevels })
+        .from(brainStates)
+        .where(eq(brainStates.learnerId, row.learnerId))
+        .orderBy(desc(brainStates.version))
+        .limit(1);
+      let proposedScaffoldLevels: ScaffoldLevels | null = null;
+      let scaffoldChanges: Array<{ skillCode: string; from: number; to: number }> = [];
+      if (brainNow) {
+        const foldResult = applyScaffoldEvidence(
+          (brainNow.scaffoldLevels ?? {}) as ScaffoldLevels,
+          scaffoldEvidence,
+          { difficultyBand: (shellData.adaptation?.difficultyBand as string) ?? "on_grade", now },
+        );
+        proposedScaffoldLevels = foldResult.next;
+        scaffoldChanges = foldResult.changes;
+      }
+
+      // Mastery-evidence inputs (spec §12/§16) — read-only lookups for the
+      // transactional writes below.
+      const [planRow] = await db
+        .select({
+          targetStandard: adaptiveLessonPlansTable.targetStandard,
+          prerequisiteBridge: adaptiveLessonPlansTable.prerequisiteBridge,
+          scaffoldStart: adaptiveLessonPlansTable.scaffoldStart,
+          profileVersion: adaptiveLessonPlansTable.profileVersion,
+          profileRevisionId: adaptiveLessonPlansTable.profileRevisionId,
+          plannerVersion: adaptiveLessonPlansTable.plannerVersion,
+        })
+        .from(adaptiveLessonPlansTable)
+        .where(eq(adaptiveLessonPlansTable.lessonSessionId, sessionId))
+        .orderBy(desc(adaptiveLessonPlansTable.createdAt))
+        .limit(1);
+      // Observed-state checkpoint in force at lesson time (Phase 4:
+      // evidence cites the exact versions that shaped it).
+      const [checkpointRow] = await db
+        .select({ version: learnerObservedStateCheckpoints.version })
+        .from(learnerObservedStateCheckpoints)
+        .where(eq(learnerObservedStateCheckpoints.learnerId, row.learnerId))
+        .orderBy(desc(learnerObservedStateCheckpoints.version))
+        .limit(1);
+      const accessibilityFallbackEvents = planRow
+        ? (
+            await db
+              .select({ id: lessonShellEvents.id })
+              .from(lessonShellEvents)
+              .where(and(
+                eq(lessonShellEvents.lessonSessionId, sessionId),
+                eq(lessonShellEvents.eventType, "voice_fallback_used"),
+              ))
+          ).length
+        : 0;
+      // Captured client telemetry from the answer events: dominant input
+      // mode + mean response latency. Absent values stay null — an
+      // uncaptured metric is never rendered as a value.
+      const answerEvents = planRow
+        ? await db
+            .select({ payload: lessonShellEvents.payload })
+            .from(lessonShellEvents)
+            .where(and(
+              eq(lessonShellEvents.lessonSessionId, sessionId),
+              eq(lessonShellEvents.eventType, "answer_graded"),
+            ))
+        : [];
+      const inputModes = new Map<string, number>();
+      const latencies: number[] = [];
+      for (const ev of answerEvents) {
+        const p = (ev.payload ?? {}) as { inputMode?: string; clientMs?: number | null };
+        if (typeof p.inputMode === "string") {
+          inputModes.set(p.inputMode, (inputModes.get(p.inputMode) ?? 0) + 1);
+        }
+        if (typeof p.clientMs === "number" && p.clientMs > 0) latencies.push(p.clientMs);
+      }
+      const dominantInputMode =
+        [...inputModes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+      const meanLatencyMs =
+        latencies.length > 0
+          ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length)
+          : null;
+
+      // ---- Atomic completion (F05): the status claim and EVERY same-DB
+      // learning effect share ONE transaction, using the in-file precedent
+      // of the prepare route (session insert + source event) and the
+      // @aivo/db outbox rule (enqueue with the SAME tx as the state change).
+      // A failure anywhere aborts the claim: the session stays IN_PROGRESS,
+      // the route 500s, and the client retry redoes everything under the
+      // same deterministic idempotency keys. Losing the claim race means a
+      // concurrent complete already committed the effects exactly once.
+      const txOut = await db.transaction(async (tx: any) => {
+        const claimedRows = await tx
+          .update(lessonSessions)
+          .set({
+            status: "COMPLETED",
+            completedAt: now,
+            durationSeconds,
+            masteryAfter: { [shellData.lesson.skillCode]: state.masteryEst },
+            xpEarned: state.stars * 10,
+            sessionData: { ...(row.sessionData as Record<string, unknown>), lessonShell: { ...shellData, state } },
+          })
+          .where(and(eq(lessonSessions.id, sessionId), ne(lessonSessions.status, "COMPLETED")))
+          .returning({ id: lessonSessions.id });
+        if (!claimedRows || claimedRows.length === 0) return { claimed: false as const };
+
+        // Brain mastery fold — CC-08: brain-svc owns brain_states; the fold
+        // is PROPOSED as an owner command (transactional outbox, same tx);
+        // the local result is only this service's projection of the
+        // expected movement.
+        let subjectAfter: number | null = null;
+        if (graded.length > 0) {
+          const fold = await proposeSessionMasteryToBrainState(tx, request.log, {
+            tenantId: row.tenantId,
+            learnerId: row.learnerId,
+            sessionId,
+            subject: row.subject,
+            topic: shellData.lesson.title,
+            correctness: { correct, attempted: graded.length, ratio: correct / graded.length, source: "lesson_shell" },
+            observedAt: now,
+          });
+          subjectAfter = fold?.subjectAfter ?? null;
+          request.log.info({ event: "brain_fold_proposed", learnerId: row.learnerId, subject: row.subject, sessionId, commandKey: fold?.command.idempotencyKey ?? null }, "brain mastery fold proposed to brain-svc from lesson session");
+        }
+        const masteryUpdates: Record<string, number> = {
+          [familyKey]: subjectAfter ?? foldSubjectMastery(state.masteryStart / 100, graded.length ? correct / graded.length : 0.5),
+        };
+
+        // Workstream A7 closed loop (GL-A7-3): join THIS session's applied
+        // decision to its measured consequence. Reward signals derive from
+        // evidence only (mastery movement); the closed vocabulary in the
+        // contracts package makes banned proxies unrepresentable.
+        const before = state.masteryStart / 100;
+        const after = masteryUpdates[familyKey] ?? before;
+        await tx.insert(adaptivePolicyOutcomes).values({
+          tenantId: row.tenantId,
+          learnerId: row.learnerId,
+          lessonSessionId: sessionId,
+          decisionId: decision?.id ?? null,
+          outcomeKind: "completed",
+          rewardSignals: graded.length > 0 ? [{ kind: "mastery-gain", value: Math.max(-1, Math.min(1, after - before)) }] : [],
+          evidence: {
+            graded: graded.length,
+            correct,
+            skillCode: shellData.lesson.skillCode,
+            masteryBefore: before,
+            masteryAfter: after,
+          },
+          policyVersion: decision?.sequencerVersion ?? "deterministic-scorer/unpinned",
+        });
+
+        // Gradebook + web mastery store + recommendation/BKT signals.
+        const movements: MasteryMovement[] = Object.entries(masteryUpdates).map(([skill, skillAfter]) => ({
+          skillId: skill,
+          subjectId: row.subject,
+          before: state.masteryStart / 100,
+          after: skillAfter as number,
+        }));
+        await writeMasteryToWebStore(tx, request.log, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
+        request.log.info({ event: "progress_updated", learnerId: row.learnerId, sessionId, skills: Object.keys(masteryUpdates) }, "mastery/progress persisted from lesson session");
+
+        // Durable evidence hops (ADR 0011): both emitters enqueue
+        // transactional-outbox rows in THIS tx — the drain worker delivers
+        // with service auth + response inspection + bounded retry. An
+        // enqueue failure aborts the claim, so a retry re-runs everything
+        // instead of silently losing the signals.
         await emitMasterySignals({
-          db,
+          db: tx,
           tenantId: row.tenantId,
           learnerId: row.learnerId,
           sessionId,
@@ -2359,7 +2424,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           },
         });
         await emitMasteryObservations({
-          db,
+          db: tx,
           tenantId: row.tenantId,
           learnerId: row.learnerId,
           sessionId,
@@ -2375,72 +2440,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             supported: o.result === "support",
           })),
         });
-      } catch (err) {
-        request.log.error(
-          { err: err instanceof Error ? err.message : String(err), sessionId },
-          "[lesson-shell] evidence outbox enqueue failed — signals will be missing until re-completion",
-        );
-      }
 
-      // Phase 3 (G3): fold this session into the persisted scaffold ladder —
-      // supports fade as independence is earned, return on struggle. Never
-      // blocks completion; a level change is logged for parent transparency.
-      // CC-08: the ladder is OWNED by brain-svc — this service computes the
-      // proposal (kept here for scaffold_end) and sends the evidence as an
-      // owner command; brain-svc adjudicates and writes.
-      let proposedScaffoldLevels: ScaffoldLevels | null = null;
-      try {
-        const [brainNow] = await db
-          .select({ id: brainStates.id, scaffoldLevels: brainStates.scaffoldLevels })
-          .from(brainStates)
-          .where(eq(brainStates.learnerId, row.learnerId))
-          .orderBy(desc(brainStates.version))
-          .limit(1);
+        // Scaffold evidence to the ladder's owner (same tx).
         if (brainNow) {
-          const scaffoldEvidence: SessionSkillEvidence[] = [...perSkill.entries()].map(
-            ([skillCode, s]) => ({
-              skillCode,
-              attempted: s.n,
-              correct: s.correct,
-              supports: graded.filter(
-                (o) => (o.skillCode || shellData.lesson.skillCode) === skillCode && o.result === "support",
-              ).length,
-            }),
-          );
-          const { next, changes } = applyScaffoldEvidence(
-            (brainNow.scaffoldLevels ?? {}) as ScaffoldLevels,
-            scaffoldEvidence,
-            { difficultyBand: (shellData.adaptation?.difficultyBand as string) ?? "on_grade", now },
-          );
-          // CC-08: brain-svc owns scaffold_levels. The evidence (and this
-          // service's proposal) go to the owner's inbox through the
-          // transactional outbox; brain-svc recomputes with the same fold,
-          // replays in observed order and writes with a monotonic state_seq.
-          proposedScaffoldLevels = next;
-          const scaffoldCommand = await enqueueScaffoldEvidenceCommand(db, {
+          const scaffoldCommand = await enqueueScaffoldEvidenceCommand(tx, {
             tenantId: row.tenantId,
             learnerId: row.learnerId,
             sessionId,
             difficultyBand: (shellData.adaptation?.difficultyBand as string) ?? "on_grade",
             evidence: scaffoldEvidence,
-            proposedNext: next,
+            proposedNext: proposedScaffoldLevels ?? undefined,
             observedAt: now,
           });
           request.log.info(
-            { event: "lesson_shell.scaffold_command_enqueued", sessionId, commandKey: scaffoldCommand.idempotencyKey, enqueued: scaffoldCommand.enqueued, proposedChanges: changes.length },
+            { event: "lesson_shell.scaffold_command_enqueued", sessionId, commandKey: scaffoldCommand.idempotencyKey, enqueued: scaffoldCommand.enqueued, proposedChanges: scaffoldChanges.length },
             "scaffold evidence proposed to brain-svc",
           );
-          if (changes.length > 0) {
-            await logShellEvent(db, {
+          if (scaffoldChanges.length > 0) {
+            await logShellEvent(tx, {
               sessionId, tenantId: row.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
-              eventType: "scaffold_adjusted", payload: { changes, proposed: true, commandKey: scaffoldCommand.idempotencyKey },
+              eventType: "scaffold_adjusted", payload: { changes: scaffoldChanges, proposed: true, commandKey: scaffoldCommand.idempotencyKey },
             });
             // Support fading is one of the most parent-relevant adaptations
             // — every rung change is an explainability event (spec §17).
-            try {
-              const { adaptiveExplainabilityEvents } = await import("@aivo/db");
-              await db.insert(adaptiveExplainabilityEvents).values(
-                changes.map((c) => ({
+            await tx.insert(adaptiveExplainabilityEvents).values(
+              scaffoldChanges.map((c) => ({
                   tenantId: row.tenantId,
                   learnerId: row.learnerId,
                   lessonSessionId: sessionId,
@@ -2463,43 +2487,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                     : "Your learner needed some help this session, so AIVO proposed bringing one step of support back. It takes effect once the learner's profile confirms it. This is normal and temporary.",
                   teacherFacingSummary: `Scaffold rung ${c.from} → ${c.to} on ${c.skillCode} PROPOSED (evidence-based ${c.to < c.from ? "fade" : "restore"}; pending owner adjudication, command ${scaffoldCommand.idempotencyKey}).`,
                 })),
-              );
-            } catch (err) {
-              request.log.warn({ event: "lesson_shell.fade_explain_failed", err: String(err) }, "fade explanation write failed (non-fatal)");
-            }
+            );
           }
         }
-      } catch (err) {
-        request.log.warn({ event: "lesson_shell.scaffold_fold_failed", err: String(err) }, "scaffold ladder update failed (non-fatal)");
-      }
 
-      // Honest mastery evidence against the TARGET standard + plan closure
-      // (spec §12/§16): outcomes distinguish independent vs supported
-      // mastery, bridge skills never credit the standard, and access-signal
-      // failures are recorded as barriers, not low ability.
-      try {
-        const { adaptiveLessonPlans, learnerObservedStateCheckpoints } = await import("@aivo/db");
-        const [planRow] = await db
-          .select({
-            targetStandard: adaptiveLessonPlans.targetStandard,
-            prerequisiteBridge: adaptiveLessonPlans.prerequisiteBridge,
-            scaffoldStart: adaptiveLessonPlans.scaffoldStart,
-            profileVersion: adaptiveLessonPlans.profileVersion,
-            profileRevisionId: adaptiveLessonPlans.profileRevisionId,
-            plannerVersion: adaptiveLessonPlans.plannerVersion,
-          })
-          .from(adaptiveLessonPlans)
-          .where(eq(adaptiveLessonPlans.lessonSessionId, sessionId))
-          .orderBy(desc(adaptiveLessonPlans.createdAt))
-          .limit(1);
-        // Observed-state checkpoint in force at lesson time (Phase 4:
-        // evidence cites the exact versions that shaped it).
-        const [checkpointRow] = await db
-          .select({ version: learnerObservedStateCheckpoints.version })
-          .from(learnerObservedStateCheckpoints)
-          .where(eq(learnerObservedStateCheckpoints.learnerId, row.learnerId))
-          .orderBy(desc(learnerObservedStateCheckpoints.version))
-          .limit(1);
+        // Honest mastery evidence against the TARGET standard + plan closure
+        // (spec §12/§16): outcomes distinguish independent vs supported
+        // mastery, bridge skills never credit the standard, and access-signal
+        // failures are recorded as barriers, not low ability.
         if (planRow) {
           const target = (planRow.targetStandard ?? {}) as { standardCode?: string; targetGrade?: string };
           const bridgeSkillIds = new Set(
@@ -2507,15 +2502,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               .map((b) => b.skillId)
               .filter((x): x is string => typeof x === "string"),
           );
-          const accessibilityFallbackEvents = (
-            await db
-              .select({ id: lessonShellEvents.id })
-              .from(lessonShellEvents)
-              .where(and(
-                eq(lessonShellEvents.lessonSessionId, sessionId),
-                eq(lessonShellEvents.eventType, "voice_fallback_used"),
-              ))
-          ).length;
           const perSkillWithSupports = new Map(
             [...perSkill.entries()].map(([skillCode, sst]) => [
               skillCode,
@@ -2532,32 +2518,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               },
             ]),
           );
-          // Captured client telemetry from the answer events: dominant input
-          // mode + mean response latency. Absent values stay null — an
-          // uncaptured metric is never rendered as a value.
-          const answerEvents = await db
-            .select({ payload: lessonShellEvents.payload })
-            .from(lessonShellEvents)
-            .where(and(
-              eq(lessonShellEvents.lessonSessionId, sessionId),
-              eq(lessonShellEvents.eventType, "answer_graded"),
-            ));
-          const inputModes = new Map<string, number>();
-          const latencies: number[] = [];
-          for (const ev of answerEvents) {
-            const p = (ev.payload ?? {}) as { inputMode?: string; clientMs?: number | null };
-            if (typeof p.inputMode === "string") {
-              inputModes.set(p.inputMode, (inputModes.get(p.inputMode) ?? 0) + 1);
-            }
-            if (typeof p.clientMs === "number" && p.clientMs > 0) latencies.push(p.clientMs);
-          }
-          const dominantInputMode =
-            [...inputModes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-          const meanLatencyMs =
-            latencies.length > 0
-              ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length)
-              : null;
-          await persistMasteryEvidence(db, {
+          await persistMasteryEvidence(tx, {
             tenantId: row.tenantId,
             learnerId: row.learnerId,
             lessonSessionId: sessionId,
@@ -2590,59 +2551,88 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // (identical fold to the owner's); the stored ladder is only a
           // fallback when no evidence was proposed.
           const scaffoldNow = (proposedScaffoldLevels ??
-            ((await db
-              .select({ scaffoldLevels: brainStates.scaffoldLevels })
-              .from(brainStates)
-              .where(eq(brainStates.learnerId, row.learnerId))
-              .orderBy(desc(brainStates.version))
-              .limit(1))[0]?.scaffoldLevels ?? {})) as ScaffoldLevels;
+            (brainNow?.scaffoldLevels ?? {})) as ScaffoldLevels;
           const endRung =
             scaffoldNow[shellData.lesson.skillCode]?.level ?? planRow.scaffoldStart ?? 1;
-          await completeAdaptiveLessonPlan(db, { lessonSessionId: sessionId, scaffoldEnd: endRung });
+          await completeAdaptiveLessonPlan(tx, { lessonSessionId: sessionId, scaffoldEnd: endRung });
         }
-      } catch (err) {
-        request.log.warn({ event: "lesson_shell.evidence_persist_failed", err: String(err) }, "mastery evidence persistence failed (non-fatal)");
-      }
 
-      // 5. engagement (streaks, milestones, badges).
-      try {
-        await recordLessonEngagement(db, request.log, { learnerId: row.learnerId, subject: row.subject, sessionId });
-      } catch (err) {
-        request.log.warn({ event: "lesson_shell.engagement_failed", err: String(err) }, "engagement rollup failed (non-fatal)");
-      }
+        // Engagement (streaks, milestones, badges) — committed with the
+        // claim, so a retry after an abort lands them exactly once instead
+        // of never.
+        await recordLessonEngagement(tx, request.log, { learnerId: row.learnerId, subject: row.subject, sessionId });
 
-      // 6. one-payload session summary for every adult dashboard. Carries the
-      // serve provenance (ADR 0014) so adult "Why this lesson?" surfaces
-      // render the truthful source label without a second query.
-      await db
-        .insert(lessonSessionSummaries)
-        .values({
-          lessonSessionId: sessionId,
-          tenantId: row.tenantId,
-          learnerId: row.learnerId,
-          tutorSlug: shellData.tutorSlug,
-          subject: row.subject,
-          skillCode: shellData.lesson.skillCode,
-          completed: true,
-          summary: {
-            ...summary,
-            ...(row.contentSource ? { contentSource: row.contentSource } : {}),
-            ...(row.generationMode ? { generationMode: row.generationMode } : {}),
-            ...(row.fallbackReason ? { fallbackReason: row.fallbackReason } : {}),
-          },
-        })
-        .onConflictDoNothing();
-      request.log.info({ event: "summary_posted", learnerId: row.learnerId, sessionId, tutorSlug: shellData.tutorSlug }, "session summary persisted for adult dashboards");
+        // One-payload session summary for every adult dashboard. Carries the
+        // serve provenance (ADR 0014) so adult "Why this lesson?" surfaces
+        // render the truthful source label without a second query.
+        await tx
+          .insert(lessonSessionSummaries)
+          .values({
+            lessonSessionId: sessionId,
+            tenantId: row.tenantId,
+            learnerId: row.learnerId,
+            tutorSlug: shellData.tutorSlug,
+            subject: row.subject,
+            skillCode: shellData.lesson.skillCode,
+            completed: true,
+            summary: {
+              ...summary,
+              ...(row.contentSource ? { contentSource: row.contentSource } : {}),
+              ...(row.generationMode ? { generationMode: row.generationMode } : {}),
+              ...(row.fallbackReason ? { fallbackReason: row.fallbackReason } : {}),
+            },
+          })
+          .onConflictDoNothing();
+        request.log.info({ event: "summary_posted", learnerId: row.learnerId, sessionId, tutorSlug: shellData.tutorSlug }, "session summary persisted for adult dashboards");
 
-      await logShellEvent(db, {
-        sessionId, tenantId: row.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
-        eventType: "lesson_completed",
-        payload: { stars: state.stars, hintsUsed: state.hintsUsed, breaks: state.breaks, masteryFrom: summary.masteryFrom, masteryTo: summary.masteryTo },
+        await logShellEvent(tx, {
+          sessionId, tenantId: row.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
+          eventType: "lesson_completed",
+          payload: { stars: state.stars, hintsUsed: state.hintsUsed, breaks: state.breaks, masteryFrom: summary.masteryFrom, masteryTo: summary.masteryTo },
+        });
+        return { claimed: true as const };
       });
-      publishShellCoview(row.learnerId, "completed", {
-        id: sessionId, status: "COMPLETED", subject: row.subject, tutorSku: row.tutorSku,
-        lessonTitle: shellData.lesson.title, completedAt: now.toISOString(),
-      });
+
+      if (txOut.claimed) {
+        // Holiday-plan item completion (WS3 rule F): AFTER the committed
+        // claim, never on an aborted one. Idempotent per (item, session); a
+        // failure is surfaced in the response as committed:false so the
+        // surface retries the explicit item route rather than faking
+        // success (its own client-retry contract — deliberately outside the
+        // completion transaction).
+        const holidayRef = ((row as any).curriculumProvenance as Record<string, unknown> | null)?.holiday as
+          | { planId?: unknown; itemId?: unknown }
+          | undefined;
+        if (holidayRef && typeof holidayRef.itemId === "string" && typeof holidayRef.planId === "string") {
+          try {
+            const { markHolidayPlanItem } = await import("@aivo/db");
+            const marked = await markHolidayPlanItem(db, {
+              itemId: holidayRef.itemId,
+              planId: holidayRef.planId,
+              learnerId: row.learnerId,
+              tenantId: row.tenantId ?? null,
+              action: "complete",
+              movedToDate: null,
+              idempotencyKey: `holiday-complete|${holidayRef.itemId}|${sessionId}`,
+              actorKind: "learner",
+            });
+            holidayCompletion = marked.ok
+              ? { itemId: holidayRef.itemId, itemStatus: marked.itemStatus, committed: true }
+              : { itemId: holidayRef.itemId, itemStatus: null, committed: false };
+          } catch (err) {
+            request.log.warn(
+              { event: "lesson_shell.holiday_complete_failed", err: String(err) },
+              "holiday item completion write failed (client must retry the item route)",
+            );
+            holidayCompletion = { itemId: String(holidayRef.itemId), itemStatus: null, committed: false };
+          }
+        }
+
+        publishShellCoview(row.learnerId, "completed", {
+          id: sessionId, status: "COMPLETED", subject: row.subject, tutorSku: row.tutorSku,
+          lessonTitle: shellData.lesson.title, completedAt: now.toISOString(),
+        });
+      }
     }
 
     return {

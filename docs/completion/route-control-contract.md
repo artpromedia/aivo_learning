@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 328 | 261 | 650 |
+| apps/web | 329 | 261 | 650 |
 | apps/platform-admin | 61 | 14 | 515 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 86 (86 registered) | — | 313 |
-| **Repo** | **403 + 86 screens** | **285** | **1548** |
+| **Repo** | **404 + 86 screens** | **285** | **1548** |
 
 ## apps/web
 
@@ -175,6 +175,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/learner/work` | learner | getLearner (service → services/family-svc) |
 | `/learners/[learnerId]/iep` | staff | actOnIepComment (next-local → web-bff)<br>activateIep (next-local → web-bff)<br>addIepAccommodation (next-local → web-bff)<br>addIepComment (next-local → web-bff)<br>addIepGoal (next-local → web-bff)<br>agreeProposal (next-local → web-bff)<br>amendIep (next-local → web-bff)<br>auditLog (next-local → web-bff)<br>captureIepSignature (next-local → web-bff)<br>editIepPlaafp (next-local → web-bff)<br>exportIep (next-local → web-bff)<br>generatePwn (next-local → web-bff)<br>getActivationGate (next-local → web-bff)<br>getIepTeam (next-local → web-bff)<br>getIepVersion (next-local → web-bff)<br>getLivingIep (next-local → web-bff)<br>iepArtifactUrl (next-local → web-bff)<br>listGoalBank (next-local → web-bff)<br>listIepComments (next-local → web-bff)<br>listIepVersions (next-local → web-bff)<br>logIepGoalProgress (next-local → web-bff)<br>markIepSectionReviewed (next-local → web-bff)<br>recordIepDecision (next-local → web-bff)<br>requestSignature (next-local → web-bff)<br>scheduleIepMeeting (next-local → web-bff)<br>toggleIepAccommodation (next-local → web-bff) |
 | `/learners/[learnerId]/iep/agent` | staff | — |
+| `/learners/[learnerId]/iep/agent/drafts/[draftId]` | staff | — |
 | `/learners/[learnerId]/iep/create` | staff | createIepDraft (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepPeople (next-local → web-bff) |
 | `/learners/[learnerId]/iep/evidence` | staff | — |
 | `/learners/[learnerId]/iep/goals/[goalId]` | staff | — |

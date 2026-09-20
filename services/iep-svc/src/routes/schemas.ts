@@ -702,6 +702,8 @@ export const createIepMeetingSchema = {
       communicationMode: { type: "string" },
       agenda: { type: "array", items: meetingAgendaItem },
       documentIds: { type: "array", items: uuidString },
+      /** Binds an amendment meeting to the ONE recommendation it is held for (F11). */
+      linkedRecommendationId: uuidString,
     },
   },
   response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
@@ -746,6 +748,8 @@ export const updateIepMeetingSchema = {
       unresolvedIssues: { type: "array", items: { type: "string" } },
       recordingPolicy: { type: "string" },
       status: { type: "string", enum: ["proposed", "scheduled", "held", "cancelled", "rescheduled"] },
+      /** Retro-link a meeting to the ONE recommendation it was held for (F11). */
+      linkedRecommendationId: uuidString,
     },
   },
   response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
@@ -1104,6 +1108,8 @@ export const requestIepConsentSchema = {
       planId: uuidString,
       versionId: uuidString,
       language: { type: "string" },
+      /** Binds an amendment consent to the ONE recommendation the family is asked about (F11). */
+      linkedRecommendationId: uuidString,
     },
   },
   response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse },
@@ -1360,6 +1366,53 @@ export const createIepAgentTurnSchema = {
   response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
 } as const;
 
+export const createIepAgentArtifactSchema = {
+  tags: ["Agent"],
+  operationId: "createIepAgentArtifact",
+  summary:
+    "Typed artifact action (F09): build a durable draft/task/recommendation from an immutable validated source turn + content hash + exact plan/version — transactional, idempotent on requestKey, stable id only after commit",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["kind", "planId", "baseVersionId", "requestKey"],
+    additionalProperties: false,
+    properties: {
+      kind: { type: "string", enum: ["draft", "task", "recommendation"] },
+      /** The stored turn row id (AgentTurnResponse.turnId) — or reference by turnRequestKey. */
+      turnId: uuidString,
+      /** The source turn's own requestKey — alternative reference the client already holds. */
+      turnRequestKey: { type: "string", minLength: 1 },
+      /** SHA-256 hex of the turn's validated {answer, proposal} (AgentTurnResponse.contentHash). Required for draft/recommendation. */
+      proposalHash: { type: "string", minLength: 64, maxLength: 64 },
+      planId: uuidString,
+      baseVersionId: uuidString,
+      /** Idempotency key for THIS action — concurrent identical requests commit one entity. */
+      requestKey: { type: "string", minLength: 1, maxLength: 160 },
+      /** Optional presentation title for drafts/tasks (content itself always comes from the stored turn). */
+      title: { type: "string", maxLength: 200 },
+    },
+  },
+  response: {
+    200: passthroughObject,
+    201: passthroughObject,
+    400: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    502: errorResponse,
+  },
+} as const;
+
+export const getIepAgentDraftSchema = {
+  tags: ["Agent"],
+  operationId: "getIepAgentDraft",
+  summary: "Read one committed agent draft (non-authoritative workspace entity; audience-projected)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
 /* -------------------------------- Read models -------------------------------- */
 
 export const getIepStaffCaseloadSchema = {
@@ -1567,6 +1620,8 @@ export const ingestIepInternalEventSchema = {
       tenantId: { type: "string" },
       learnerId: { type: "string" },
       idempotencyKey: { type: "string" },
+      /** Producer's ORIGINAL event time — receipt time is only a labeled last resort. */
+      occurredAt: isoDateTime,
       payload: passthroughObject,
     },
   },

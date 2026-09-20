@@ -19,7 +19,11 @@
  * "functioning_level_profile", {})`).
  */
 
+import { createLogger } from "@aivo/observability";
+
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
+
+const logger = createLogger("tutor-svc.brain-context");
 
 function serviceToken(): string {
   return process.env.INTERNAL_SERVICE_TOKEN || (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
@@ -52,20 +56,88 @@ export async function fetchBrainContext(
   learnerId: string,
   opts: { timeoutMs?: number } = {},
 ): Promise<Record<string, unknown>> {
+  return (await fetchBrainContextDetailed(learnerId, opts)).context;
+}
+
+/**
+ * F06a: the five distinct profile-fetch states, no longer collapsed to `{}`.
+ *
+ *   usable       — a current approved revision came back and is in `context`
+ *   stale        — an approved revision exists but is older than the opt-in
+ *                  `AIVO_BRAIN_CONTEXT_STALE_DAYS` freshness policy; it is
+ *                  NOT served (`context` is `{}`) — bounded practice runs
+ *                  instead of claiming current personalization
+ *   not_assessed — brain-svc 404: no brain state / no approved revision yet
+ *   unauthorized — brain-svc 401/403: a deployment/authorization failure
+ *                  (misconfigured INTERNAL_SERVICE_TOKEN), logged at warn
+ *   unavailable  — transport failure, timeout, 5xx, or malformed body
+ *
+ * Every non-usable state returns `context: {}` so downstream shape is
+ * unchanged; the STATE is what callers surface in audits and responses.
+ */
+export type BrainProfileState =
+  | "usable"
+  | "stale"
+  | "not_assessed"
+  | "unauthorized"
+  | "unavailable";
+
+export interface BrainContextFetch {
+  state: BrainProfileState;
+  context: Record<string, unknown>;
+}
+
+/** Opt-in freshness policy: >N days since updated_at downgrades to stale. */
+function staleDays(): number | null {
+  const raw = process.env.AIVO_BRAIN_CONTEXT_STALE_DAYS;
+  if (!raw) return null;
+  const days = Number(raw);
+  return Number.isFinite(days) && days > 0 ? days : null;
+}
+
+export async function fetchBrainContextDetailed(
+  learnerId: string,
+  opts: { timeoutMs?: number } = {},
+): Promise<BrainContextFetch> {
   try {
     const res = await fetch(`${BRAIN_SVC_URL}/api/brain/${learnerId}?approved=true`, {
       headers: { "x-service-token": serviceToken() },
       signal: AbortSignal.timeout(opts.timeoutMs ?? 2_500),
     });
-    if (!res.ok) return {};
+    if (res.status === 401 || res.status === 403) {
+      // Deployment misconfiguration (or genuine denial) — today's silent
+      // `{}` made a fleet-wide loss of adaptation invisible.
+      logger.warn("brain context unauthorized", { learnerId, status: res.status });
+      return { state: "unauthorized", context: {} };
+    }
+    // brain-svc's query-form 404 covers both "no brain state" and "no
+    // approved revision" — either way the learner is not assessed yet.
+    if (res.status === 404) return { state: "not_assessed", context: {} };
+    if (!res.ok) return { state: "unavailable", context: {} };
     const data = (await res.json()) as Record<string, unknown>;
     // Defensive: honor a legacy `state` wrapper if one ever appears.
     const row = (data && typeof data === "object" && "state" in data && data.state && typeof data.state === "object")
       ? (data.state as Record<string, unknown>)
       : data;
-    return normalizeBrainRow(row);
+    const context = normalizeBrainRow(row);
+    const maxDays = staleDays();
+    if (maxDays !== null) {
+      const updatedAtRaw = context.updated_at;
+      const updatedAt =
+        typeof updatedAtRaw === "string" || updatedAtRaw instanceof Date
+          ? new Date(updatedAtRaw)
+          : null;
+      if (
+        updatedAt &&
+        !Number.isNaN(updatedAt.getTime()) &&
+        Date.now() - updatedAt.getTime() > maxDays * 24 * 60 * 60 * 1000
+      ) {
+        return { state: "stale", context: {} };
+      }
+    }
+    return { state: "usable", context };
   } catch {
-    return {};
+    return { state: "unavailable", context: {} };
   }
 }
 

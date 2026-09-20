@@ -382,6 +382,11 @@ async def _resolve_worker_state(
     runtime_url = runtime_url_for(model_id)
     if runtime_url is None:
         return "unavailable", [f"runtime-unconfigured:{model_id}"]
+    # serving-ceiling-exempt: no caller-supplied prompt content — the only
+    # runtime request this lane makes is probe_runtime_identity's bare
+    # GET /healthz (runtime_identity.py), so the F01 traffic-class rule
+    # has nothing to classify. test_serving_ceiling.py enforces that a
+    # module claiming this exemption never POSTs a body to a runtime.
     identity, error = await probe_runtime_identity(runtime_url)
     if error is not None:
         return "unavailable", [error]
