@@ -146,6 +146,15 @@ def cmd_review(args: argparse.Namespace) -> int:
     if ring is None:
         print("REFUSED: no AIVO_TRAINING_RECEIPT_KEY_V<N> in this shell — nothing will be written")
         return 2
+    # a placeholder like the literal '...' signs worthless records — refuse it here
+    import os as _os
+    import re as _re
+    short = [n for n, v in _os.environ.items()
+             if _re.match(r"^AIVO_TRAINING_RECEIPT_KEY_V\d+$", n) and v and len(v) < 32]
+    if short:
+        print(f"REFUSED: {', '.join(short)} is shorter than 32 chars — a placeholder or "
+              "truncated key signs records that will never verify; export the real key")
+        return 2
     reviewer = args.reviewer or input("reviewer email: ").strip()
     if not reviewer:
         print("REFUSED: a verdict needs an attributable reviewer")
@@ -186,6 +195,14 @@ def cmd_review(args: argparse.Namespace) -> int:
     signed = {**body, "signature": sign_document(body, VERDICT_SIGNER, ring)}
     VERDICTS_DIR.mkdir(parents=True, exist_ok=True)
     out = VERDICTS_DIR / f"{args.role}-{reviewer.replace('@', '.at.')}.json"
+    if out.exists():
+        existing = _load(out)
+        existing_sig = existing.pop("signature", None)
+        if existing_sig and not verify_document_signature(existing, existing_sig):
+            print(f"REFUSED: {out.relative_to(REPO_ROOT)} already holds a VALID signed verdict — "
+                  "re-signing hides an edit; delete it deliberately first")
+            return 1
+        print("note: replacing an existing record whose signature does not verify")
     out.write_text(json.dumps(signed, indent=2) + "\n", encoding="utf-8")
     print(f"signed verdict written: {out.relative_to(REPO_ROOT)}")
     return 0
