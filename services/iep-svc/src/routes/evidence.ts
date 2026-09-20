@@ -147,7 +147,11 @@ export function registerEvidenceRoutes(app: FastifyInstance, db: Database) {
         const value =
           row.valueNumerator != null && row.valueDenominator != null
             ? `${row.valueNumerator}/${row.valueDenominator}`
-            : String(row.valueRaw);
+            : row.valueRaw != null
+              ? String(row.valueRaw)
+              : // Explicit unknown (null value_raw): the source reported no
+                // measurement — rendered honestly, never as a number.
+                "not reported";
         return reply.send({
           ...base,
           state: "available",

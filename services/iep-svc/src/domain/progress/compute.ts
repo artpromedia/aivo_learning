@@ -71,7 +71,10 @@ export function observationValue(plan: IepGoalMeasurementPlan, obs: IepGoalObser
     const ratio = obs.value.numerator / obs.value.denominator;
     return plan.metricType === "percent_correct" ? ratio * 100 : ratio;
   }
-  return obs.value.raw;
+  // raw === null is an EXPLICIT unknown (no measurement reported) — NaN here
+  // so the Number.isFinite filter in toPoints excludes it from every
+  // level/trend computation; an unknown is never treated as a 0.
+  return obs.value.raw ?? Number.NaN;
 }
 
 interface Point {

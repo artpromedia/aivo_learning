@@ -161,7 +161,10 @@
           "type": "object",
           "properties": {
             "raw": {
-              "type": "number"
+              "type": [
+                "number",
+                "null"
+              ]
             },
             "numerator": {
               "type": "number"

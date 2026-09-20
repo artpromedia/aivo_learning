@@ -73,6 +73,16 @@ export type SpedLifecycleTransitionRow = typeof spedLifecycleTransitions.$inferS
  * IEP team meeting. `meeting_type` is a MEETING_TYPES member; `status` is
  * proposed | scheduled | held | cancelled | rescheduled. `notes` and
  * `decisions` are human-recorded — no agent pathway writes them.
+ *
+ * `linked_recommendation_id` (0278) binds an amendment meeting to the ONE
+ * recommendation it was held for — mirroring `spedNotices.
+ * linkedRecommendationId`. The material chain's
+ * `amendment_meeting_or_written_agreement` step is satisfied ONLY by a HELD
+ * amendment meeting carrying this link (`lib/apply-saga-runner.ts#
+ * resolveChainContext`); an unbound plan-level meeting held for some earlier,
+ * unrelated change can never authorize a new amendment. One meeting binds one
+ * recommendation (the notices precedent); a meeting covering several
+ * recommendations is recorded as one row per recommendation.
  */
 export const spedMeetings = pgTable(
   "sped_meetings",
@@ -82,6 +92,7 @@ export const spedMeetings = pgTable(
     planId: uuid("plan_id")
       .notNull()
       .references(() => spedIepPlans.id),
+    linkedRecommendationId: uuid("linked_recommendation_id"),
     meetingType: varchar("meeting_type", { length: 40 }).notNull(),
     purpose: text("purpose").notNull(),
     proposedTimes: jsonb("proposed_times").notNull().default([]),
@@ -309,6 +320,15 @@ export const spedPriorWrittenNotices = pgTable(
  * `kind` is a CONSENT_KINDS member; `state` a CONSENT_STATES member. Only a
  * guardian (or eligible student after rights transfer) may decide; the
  * deciding person and method are recorded, and revocation keeps the row.
+ *
+ * `linked_recommendation_id` (0278) binds an amendment consent to the ONE
+ * recommendation whose specific change the family was asked about —
+ * mirroring `spedNotices.linkedRecommendationId`. The material chain's
+ * `parent_consent` step is satisfied ONLY by a GRANTED amendment consent
+ * carrying this link AND `version_id` = the recommendation's base version
+ * (`lib/apply-saga-runner.ts#resolveChainContext`), so consent granted for a
+ * previous amendment's consent_text can never authorize a new, different
+ * change.
  */
 export const spedConsents = pgTable(
   "sped_consents",
@@ -317,6 +337,7 @@ export const spedConsents = pgTable(
     ...spedLearnerScope(),
     planId: uuid("plan_id"),
     versionId: uuid("version_id"),
+    linkedRecommendationId: uuid("linked_recommendation_id"),
     kind: varchar("kind", { length: 30 }).notNull(),
     state: varchar("state", { length: 20 }).notNull().default("pending"),
     consentText: text("consent_text").notNull(),

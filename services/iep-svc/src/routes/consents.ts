@@ -11,7 +11,7 @@
  */
 import { and, desc, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { spedConsents, spedIepPlans, spedSignatures, type Database } from "@aivo/db";
+import { spedConsents, spedIepPlans, spedRecommendations, spedSignatures, type Database } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireConsentDecisionAuthority, requireGuardianOnLearner, requireStaffOnLearner } from "../lib/authz.js";
@@ -42,12 +42,52 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
     async (req, reply) => {
       const claims = req.auth!;
       const { learnerId } = req.params as { learnerId: string };
-      const body = req.body as { kind: string; consentText: string; planId?: string; versionId?: string; language?: string };
+      const body = req.body as {
+        kind: string;
+        consentText: string;
+        planId?: string;
+        versionId?: string;
+        language?: string;
+        linkedRecommendationId?: string;
+      };
       const access = await authorizeIepAction(req, reply, db, "consent.request", { learnerId: learnerId });
       if (!access) return;
       if (!access.learner) return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: "IEP_CAPABILITY_REQUIRED" });
       const { learner } = access;
       if (!learner.schoolId) return reply.status(400).send({ error: "Learner has no school assignment.", code: "no_school_assignment" });
+
+      // A linked consent binds to the EXACT recommendation + base version
+      // (F11): the material chain's parent_consent step is satisfied only by
+      // a granted amendment consent carrying this binding, so the reference
+      // is validated here — a dangling/foreign/mismatched link is refused,
+      // never silently stored. plan/version default from the recommendation
+      // so the stored row always carries the exact content the family is
+      // being asked about.
+      let planId = body.planId;
+      let versionId = body.versionId;
+      if (body.linkedRecommendationId) {
+        // The shared uuidString body schema only enforces non-empty — refuse
+        // a malformed id here (400) instead of 500ing on the uuid cast.
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.linkedRecommendationId)) {
+          return reply.status(400).send({ error: "linkedRecommendationId must be a uuid.", code: "invalid_linked_recommendation" });
+        }
+        const [rec] = await db
+          .select()
+          .from(spedRecommendations)
+          .where(and(eq(spedRecommendations.id, body.linkedRecommendationId), eq(spedRecommendations.tenantId, learner.tenantId)));
+        const issue = !rec
+          ? "linkedRecommendationId does not reference a recommendation in this tenant."
+          : rec.learnerId !== learner.id
+            ? "linkedRecommendationId references a recommendation for a different learner."
+            : planId && planId !== rec.planId
+              ? "planId does not match the linked recommendation's plan."
+              : versionId && versionId !== rec.baseVersionId
+                ? "versionId does not match the linked recommendation's base version."
+                : null;
+        if (issue) return reply.status(400).send({ error: issue, code: "invalid_linked_recommendation" });
+        planId = planId ?? rec!.planId;
+        versionId = versionId ?? rec!.baseVersionId;
+      }
 
       const [row] = await db
         .insert(spedConsents)
@@ -56,8 +96,9 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
           districtId: learner.tenantId,
           schoolId: learner.schoolId,
           learnerId: learner.id,
-          planId: body.planId,
-          versionId: body.versionId,
+          planId,
+          versionId,
+          linkedRecommendationId: body.linkedRecommendationId,
           kind: body.kind,
           state: "pending",
           consentText: body.consentText,

@@ -463,7 +463,14 @@ export const spedGoalObservations = pgTable(
     channel: varchar("channel", { length: 20 }).notNull(),
     supportDetail: text("support_detail"),
     accessBarriers: jsonb("access_barriers").notNull().default([]),
-    valueRaw: real("value_raw").notNull(),
+    /**
+     * NULLABLE (0278): a producer event that carries no measurement stores
+     * an explicit unknown (NULL), never a fabricated 0 — a real measured
+     * zero and "no score reported" must stay distinguishable in the legal
+     * record. `domain/progress/compute.ts` filters non-finite values, so an
+     * unknown can never enter a trend/level computation.
+     */
+    valueRaw: real("value_raw"),
     valueNumerator: real("value_numerator"),
     valueDenominator: real("value_denominator"),
     normalizedValue: real("normalized_value"),

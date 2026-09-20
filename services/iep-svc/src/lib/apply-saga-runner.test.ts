@@ -18,15 +18,20 @@ import {
   createDb,
   spedAccommodations,
   spedApplySagas,
+  spedConsents,
   spedIepPlans,
   spedIepVersions,
+  spedMeetings,
   spedNotices,
+  spedPriorWrittenNotices,
   spedRecommendationDecisions,
   spedRecommendations,
+  spedTeamMemberships,
   type Database,
 } from "@aivo/db";
 import { retriggerPlanSagas } from "./apply-saga-runner.js";
 import { computeVersionContentHash } from "./version-content.js";
+import { computeRequiredChain } from "../domain/recommendations.js";
 
 let db: Database | null = null;
 let skipReason = "";
@@ -189,5 +194,284 @@ describe("retriggerPlanSagas", () => {
     const third = await retriggerPlanSagas(db, plan!.id);
     expect(third.started).toEqual([]);
     expect(third.resumed).toEqual([]);
+  }, 30_000);
+
+  /** Plan + active hashed version + decided recommendation fixture (F11 tests). */
+  async function seedDecidedRecommendation(opts: {
+    materiality: "material" | "minor";
+    accommodationName?: string;
+    signatureRequired?: boolean;
+  }) {
+    const tenantId = crypto.randomUUID();
+    const districtId = crypto.randomUUID();
+    const schoolId = crypto.randomUUID();
+    const learnerId = crypto.randomUUID();
+    const actorId = crypto.randomUUID();
+
+    const [plan] = await db!
+      .insert(spedIepPlans)
+      .values({ tenantId, districtId, schoolId, learnerId, lifecycleState: "active", createdBy: actorId })
+      .returning();
+    const versionId = crypto.randomUUID();
+    await db!.insert(spedIepVersions).values({
+      id: versionId,
+      tenantId,
+      districtId,
+      schoolId,
+      learnerId,
+      planId: plan!.id,
+      versionNumber: 1,
+      state: "active",
+      contentHash: "pending",
+      reason: "initial",
+      activatedAt: new Date(),
+      createdBy: actorId,
+    });
+    const baseHash = await computeVersionContentHash(db!, versionId);
+    await db!.update(spedIepVersions).set({ contentHash: baseHash }).where(eq(spedIepVersions.id, versionId));
+    await db!.update(spedIepPlans).set({ activeVersionId: versionId }).where(eq(spedIepPlans.id, plan!.id));
+
+    if (opts.signatureRequired) {
+      await db!.insert(spedTeamMemberships).values({
+        tenantId,
+        districtId,
+        schoolId,
+        learnerId,
+        planId: plan!.id,
+        personId: actorId,
+        role: "case_manager",
+        relationshipBasis: "assigned_by:school_admin (test fixture)",
+        canReview: true,
+        canApprove: true,
+        signatureRequired: true,
+        effectiveAt: new Date(),
+        state: "active",
+        createdBy: actorId,
+      });
+    }
+
+    const [recommendation] = await db!
+      .insert(spedRecommendations)
+      .values({
+        tenantId,
+        districtId,
+        schoolId,
+        learnerId,
+        planId: plan!.id,
+        baseVersionId: versionId,
+        baseVersionHash: baseHash,
+        origin: "team_member",
+        title: "Amend supports",
+        rationale: "Recent evidence supports it",
+        evidence: [{ evidenceId: crypto.randomUUID(), kind: "goal_observation" }],
+        sufficiency: "Sufficient evidence per the case manager's review.",
+        materiality: opts.materiality,
+        patches: [
+          {
+            kind: "add_accommodation",
+            accommodation: {
+              name: opts.accommodationName ?? "Preferential seating",
+              description: "Seat near the front of the room.",
+              context: ["instruction"],
+              settings: ["general education classroom"],
+              evidence: [],
+            },
+          },
+        ],
+        impact: "Environmental accommodation.",
+        // Real rows always carry the server-computed chain (created via
+        // createRecommendationRecord); the fixture mirrors that.
+        requiredChain: computeRequiredChain(opts.materiality, {
+          staffApproved: false,
+          meetingHeldOrWrittenAgreement: false,
+          priorWrittenNoticeIssued: false,
+          parentConsentGranted: false,
+          signaturesComplete: false,
+          parentNotified: false,
+        }),
+        state: "decided",
+        idempotencyKey: crypto.randomUUID(),
+        createdBy: actorId,
+      })
+      .returning();
+
+    const [decision] = await db!
+      .insert(spedRecommendationDecisions)
+      .values({
+        tenantId,
+        districtId,
+        schoolId,
+        learnerId,
+        recommendationId: recommendation!.id,
+        outcome: "approved",
+        decidedBy: actorId,
+        decidedByRole: "case_manager",
+        authorityBasis: "sped_team_memberships:test",
+        reason: "Reasonable change.",
+        decidedAt: new Date(),
+        createdBy: actorId,
+      })
+      .returning();
+
+    const scope = { tenantId, districtId, schoolId, learnerId };
+    return { ...scope, actorId, plan: plan!, versionId, baseHash, recommendation: recommendation!, decision: decision! };
+  }
+
+  it("binds the material chain to the EXACT recommendation + base version: unrelated plan-level meeting/consent never authorize it; withdrawal mid-flow blocks the start", async (ctx) => {
+    if (!db) return ctx.skip(skipReason);
+    const f = await seedDecidedRecommendation({ materiality: "material", signatureRequired: true });
+    const meetingBase = {
+      tenantId: f.tenantId,
+      districtId: f.districtId,
+      schoolId: f.schoolId,
+      learnerId: f.learnerId,
+      planId: f.plan.id,
+      meetingType: "amendment",
+      purpose: "Amendment discussion",
+      timezone: "UTC",
+      status: "held",
+      createdBy: f.actorId,
+    };
+    const consentBase = {
+      tenantId: f.tenantId,
+      districtId: f.districtId,
+      schoolId: f.schoolId,
+      learnerId: f.learnerId,
+      planId: f.plan.id,
+      kind: "amendment",
+      consentText: "We consent to the described amendment.",
+      requestedAt: new Date(),
+      requestedBy: f.actorId,
+      createdBy: f.actorId,
+    };
+
+    // PWN is already binding-aware (wave 3): a linked, issued PWN exists the
+    // whole time — the steps under test are the meeting and the consent.
+    const [pwnNotice] = await db
+      .insert(spedNotices)
+      .values({
+        tenantId: f.tenantId,
+        districtId: f.districtId,
+        schoolId: f.schoolId,
+        learnerId: f.learnerId,
+        planId: f.plan.id,
+        noticeType: "prior_written_notice",
+        linkedRecommendationId: f.recommendation.id,
+        deliveryState: "issued",
+        issuedAt: new Date(),
+        createdBy: f.actorId,
+      })
+      .returning();
+    await db.insert(spedPriorWrittenNotices).values({
+      tenantId: f.tenantId,
+      districtId: f.districtId,
+      schoolId: f.schoolId,
+      learnerId: f.learnerId,
+      noticeId: pwnNotice!.id,
+      planId: f.plan.id,
+      linkedRecommendationId: f.recommendation.id,
+      actionKind: "proposed",
+      actionDescription: "Add an accommodation",
+      explanation: "Evidence supports the change.",
+      proceduralSafeguardsStatement: "Safeguards were provided.",
+      issuingAgency: "Test District",
+      authorId: f.actorId,
+      createdBy: f.actorId,
+    });
+
+    // 1. PRIOR UNRELATED PAPERWORK: a held plan-level amendment meeting and
+    // a granted plan-level amendment consent, neither bound to this
+    // recommendation — the chain must stay outstanding.
+    await db.insert(spedMeetings).values({ ...meetingBase });
+    await db.insert(spedConsents).values({ ...consentBase, state: "granted", decidedByPersonId: f.actorId, decidedAt: new Date() });
+    const unbound = await retriggerPlanSagas(db, f.plan.id);
+    expect(unbound.started).toEqual([]);
+    expect(await db.select().from(spedApplySagas).where(eq(spedApplySagas.recommendationId, f.recommendation.id))).toHaveLength(0);
+
+    // 2. Meeting now bound; consent bound but to a DIFFERENT version than
+    // the recommendation's base — still blocked.
+    await db.insert(spedMeetings).values({ ...meetingBase, linkedRecommendationId: f.recommendation.id });
+    await db.insert(spedConsents).values({
+      ...consentBase,
+      linkedRecommendationId: f.recommendation.id,
+      versionId: crypto.randomUUID(),
+      state: "granted",
+      decidedByPersonId: f.actorId,
+      decidedAt: new Date(),
+    });
+    const wrongVersion = await retriggerPlanSagas(db, f.plan.id);
+    expect(wrongVersion.started).toEqual([]);
+
+    // 3. Fully bound consent (exact recommendation + exact base version),
+    // granted then REVOKED before the saga ever starts — withdrawal is
+    // honored: the chain is not complete, nothing starts.
+    const [boundConsent] = await db
+      .insert(spedConsents)
+      .values({
+        ...consentBase,
+        requestedAt: new Date(Date.now() + 1000),
+        linkedRecommendationId: f.recommendation.id,
+        versionId: f.versionId,
+        state: "revoked",
+        decidedByPersonId: f.actorId,
+        decidedAt: new Date(),
+        revokedAt: new Date(),
+        revocationReason: "Family withdrew permission.",
+      })
+      .returning();
+    const withdrawn = await retriggerPlanSagas(db, f.plan.id);
+    expect(withdrawn.started).toEqual([]);
+    expect(await db.select().from(spedApplySagas).where(eq(spedApplySagas.recommendationId, f.recommendation.id))).toHaveLength(0);
+
+    // 4. The family re-grants the SAME bound consent — the chain completes,
+    // the saga starts and parks at signature_wait (a required signer exists).
+    await db.update(spedConsents).set({ state: "granted", revokedAt: null, revocationReason: null }).where(eq(spedConsents.id, boundConsent!.id));
+    const started = await retriggerPlanSagas(db, f.plan.id);
+    expect(started.started).toHaveLength(1);
+    const [saga] = await db.select().from(spedApplySagas).where(eq(spedApplySagas.recommendationId, f.recommendation.id));
+    expect(saga!.state).toBe("waiting_signatures");
+    expect(saga!.resultingVersionId).toBeTruthy();
+  }, 30_000);
+
+  it("leaves no orphaned 'running' saga when the apply transaction aborts: a durable 'failed' row is written and bound to the decision", async (ctx) => {
+    if (!db) return ctx.skip(skipReason);
+    // Passes contract validation (no max length on the draft name) but
+    // violates sped_accommodations.name varchar(200) INSIDE the apply tx —
+    // the Postgres error aborts the transaction mid-saga (22001 then 25P02
+    // on the journal write), which used to strand a pre-tx 'running' row.
+    const f = await seedDecidedRecommendation({ materiality: "minor", accommodationName: "x".repeat(300) });
+    await db.insert(spedNotices).values({
+      tenantId: f.tenantId,
+      districtId: f.districtId,
+      schoolId: f.schoolId,
+      learnerId: f.learnerId,
+      planId: f.plan.id,
+      noticeType: "meeting_notice",
+      linkedRecommendationId: f.recommendation.id,
+      deliveryState: "issued",
+      issuedAt: new Date(),
+      createdBy: f.actorId,
+    });
+
+    const result = await retriggerPlanSagas(db, f.plan.id);
+    expect(result.started).toEqual([]);
+
+    const sagas = await db.select().from(spedApplySagas).where(eq(spedApplySagas.recommendationId, f.recommendation.id));
+    expect(sagas).toHaveLength(1);
+    expect(sagas[0]!.state).toBe("failed");
+    expect(sagas[0]!.error).toBeTruthy();
+    expect(sagas[0]!.failedAt).toBeTruthy();
+
+    const [decision] = await db.select().from(spedRecommendationDecisions).where(eq(spedRecommendationDecisions.id, f.decision.id));
+    expect(decision!.applySagaId).toBe(sagas[0]!.id);
+
+    // The recommendation was NOT laundered into applied, and a second
+    // re-trigger does not start a duplicate run (the applySagaId guard
+    // holds) — retry after a failure is the operator's explicit call.
+    const [rec] = await db.select().from(spedRecommendations).where(eq(spedRecommendations.id, f.recommendation.id));
+    expect(rec!.state).toBe("decided");
+    const again = await retriggerPlanSagas(db, f.plan.id);
+    expect(again.started).toEqual([]);
+    expect(await db.select().from(spedApplySagas).where(eq(spedApplySagas.recommendationId, f.recommendation.id))).toHaveLength(1);
   }, 30_000);
 });

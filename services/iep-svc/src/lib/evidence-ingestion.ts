@@ -37,13 +37,25 @@ export interface EvidenceInput {
   channel: "independent" | "supported";
   supportDetail?: string;
   accessBarriers?: string[];
-  value: { raw: number; numerator?: number; denominator?: number };
+  /**
+   * Absent = the source reported NO measurement: persisted as an explicit
+   * unknown (NULL value_raw), never a fabricated 0 — a measured zero and
+   * "not reported" must stay distinguishable in the legal record. The
+   * direct human route keeps `value` required in its body schema.
+   */
+  value?: { raw: number; numerator?: number; denominator?: number };
   normalizedValue?: number;
   quality: "high" | "medium" | "low";
   observedAt: string;
   evidenceArtifact?: unknown;
   sourceEventId: string;
-  actorId: string;
+  /**
+   * The human actor's uuid (`created_by`). ABSENT for system-produced
+   * consumer rows: `created_by` is a uuid column that is null only for
+   * system rows (schema doc), and `recordSource` carries the provenance —
+   * a fake "system:*" string is not a uuid and would fail every insert.
+   */
+  actorId?: string;
   /** contracts RECORD_SOURCES member — "human_entry" for a direct API call, "integration_sync" for a durable consumer. */
   recordSource: "human_entry" | "integration_sync" | "system";
   correlationId?: string;
@@ -125,9 +137,9 @@ export async function ingestEvidence(db: Database, input: EvidenceInput): Promis
         channel: input.channel,
         supportDetail: input.supportDetail,
         accessBarriers: input.accessBarriers ?? [],
-        valueRaw: input.value.raw,
-        valueNumerator: input.value.numerator,
-        valueDenominator: input.value.denominator,
+        valueRaw: input.value?.raw,
+        valueNumerator: input.value?.numerator,
+        valueDenominator: input.value?.denominator,
         normalizedValue: input.normalizedValue,
         quality: input.quality,
         observedAt: new Date(input.observedAt),
@@ -188,9 +200,9 @@ export async function ingestEvidence(db: Database, input: EvidenceInput): Promis
         channel: input.channel,
         supportDetail: input.supportDetail,
         accessBarriers: input.accessBarriers ?? [],
-        valueRaw: input.value.raw,
-        valueNumerator: input.value.numerator,
-        valueDenominator: input.value.denominator,
+        valueRaw: input.value?.raw,
+        valueNumerator: input.value?.numerator,
+        valueDenominator: input.value?.denominator,
         normalizedValue: input.normalizedValue,
         quality: input.quality,
         observedAt: new Date(input.observedAt),

@@ -130,6 +130,30 @@ describe("strict shapes reject smuggled fields", () => {
   });
 });
 
+/* -------------------- observation unknown-value shape -------------------- */
+
+describe("observation value honesty", () => {
+  it("accepts an EXPLICIT unknown measurement (raw: null) distinct from a measured zero", () => {
+    const unknown = {
+      ...FIXTURES.readingObservation,
+      value: { raw: null },
+    };
+    const parsed = iepGoalObservationSchema.safeParse(unknown);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      // The unknown survives the round trip as null — it never becomes 0.
+      expect((parsed.data as typeof unknown).value.raw).toBeNull();
+    }
+    const zero = { ...FIXTURES.readingObservation, value: { raw: 0 } };
+    expect(iepGoalObservationSchema.safeParse(zero).success).toBe(true);
+  });
+
+  it("still rejects a missing value object outright", () => {
+    const { value: _value, ...rest } = FIXTURES.readingObservation;
+    expect(iepGoalObservationSchema.safeParse(rest).success).toBe(false);
+  });
+});
+
 /* --------------------- validateAgentTurnResponse ------------------------ */
 
 describe("validateAgentTurnResponse", () => {

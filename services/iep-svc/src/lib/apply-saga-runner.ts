@@ -57,10 +57,17 @@ export function toContractRecommendation(row: SpedRecommendationRow): IepRecomme
 
 /**
  * Resolve the required-chain satisfaction context for one recommendation.
- * `parentNotified` (minor-chain step) is satisfied ONLY by an ISSUED
- * `sped_notices` row whose `linkedRecommendationId` equals this
- * recommendation's id (wave-3 item 1c) — staff approval alone no longer
- * satisfies it.
+ * Every prerequisite binds to the EXACT recommendation (F11, following the
+ * wave-3 notices precedent):
+ *   - `parentNotified` (minor chain): an ISSUED `sped_notices` row whose
+ *     `linkedRecommendationId` equals this recommendation's id;
+ *   - `meetingHeldOrWrittenAgreement`: a HELD amendment meeting carrying
+ *     `linkedRecommendationId` = this recommendation;
+ *   - `parentConsentGranted`: a GRANTED amendment consent carrying
+ *     `linkedRecommendationId` = this recommendation AND `versionId` = its
+ *     base version — the exact content the family was told about.
+ * Prior unrelated plan-level paperwork can never authorize a new amendment;
+ * staff approval alone never satisfies a family-facing step.
  */
 export async function resolveChainContext(
   db: Database,
@@ -71,7 +78,16 @@ export async function resolveChainContext(
   const [heldMeeting] = await db
     .select({ id: spedMeetings.id })
     .from(spedMeetings)
-    .where(and(eq(spedMeetings.planId, recommendation.planId), eq(spedMeetings.meetingType, "amendment"), eq(spedMeetings.status, "held")))
+    .where(
+      and(
+        eq(spedMeetings.planId, recommendation.planId),
+        eq(spedMeetings.meetingType, "amendment"),
+        eq(spedMeetings.status, "held"),
+        // Bound to THIS recommendation — a meeting held years ago for a
+        // different change no longer satisfies the step (F11).
+        eq(spedMeetings.linkedRecommendationId, recommendation.id),
+      ),
+    )
     .limit(1);
 
   const pwnRows = await db.select().from(spedPriorWrittenNotices).where(eq(spedPriorWrittenNotices.linkedRecommendationId, recommendation.id));
@@ -87,7 +103,19 @@ export async function resolveChainContext(
   const [consent] = await db
     .select({ state: spedConsents.state })
     .from(spedConsents)
-    .where(and(eq(spedConsents.planId, recommendation.planId), eq(spedConsents.kind, "amendment")))
+    .where(
+      and(
+        eq(spedConsents.planId, recommendation.planId),
+        eq(spedConsents.kind, "amendment"),
+        // Bound to THIS recommendation and to the EXACT base version the
+        // family was told about — consent granted for a previous amendment's
+        // consent_text can never authorize a new, different change (F11).
+        // Staleness of the base itself is separately enforced by the
+        // decision route's stale_base 409 and the saga's staleness_check.
+        eq(spedConsents.linkedRecommendationId, recommendation.id),
+        eq(spedConsents.versionId, recommendation.baseVersionId),
+      ),
+    )
     .orderBy(desc(spedConsents.requestedAt))
     .limit(1);
 
@@ -196,53 +224,101 @@ export async function tryRunApplySaga(
   }
   const effectivePatches = (decision.modifiedPatches ?? recommendation.patches) as unknown as IepPatch[];
 
-  const [sagaRow] = await db
-    .insert(spedApplySagas)
-    .values({
-      tenantId: recommendation.tenantId,
-      districtId: recommendation.districtId,
-      schoolId: recommendation.schoolId,
-      learnerId: recommendation.learnerId,
-      planId: plan.id,
-      recommendationId: recommendation.id,
-      decisionId: decision.id,
-      state: "running",
-      steps: [],
-      startedAt: new Date(),
-    })
-    .returning();
+  try {
+    // The saga head row is created INSIDE the transaction: a Postgres error
+    // mid-saga aborts the tx (25P02 rejects the journal writes) and rolls
+    // everything back — including the head row — so no orphaned 'running'
+    // saga can ever be left behind, unreachable by resume and invisible to
+    // retriggerPlanSagas.
+    return await db.transaction(async (tx) => {
+      const [sagaRow] = await tx
+        .insert(spedApplySagas)
+        .values({
+          tenantId: recommendation.tenantId,
+          districtId: recommendation.districtId,
+          schoolId: recommendation.schoolId,
+          learnerId: recommendation.learnerId,
+          planId: plan.id,
+          recommendationId: recommendation.id,
+          decisionId: decision.id,
+          state: "running",
+          steps: [],
+          startedAt: new Date(),
+        })
+        .returning();
 
-  return db.transaction(async (tx) => {
-    const executors = buildApplySagaExecutors({
-      tx,
-      recommendation,
-      decision,
-      plan,
-      effectivePatches,
-      correlationId,
-      now: () => new Date(),
+      const executors = buildApplySagaExecutors({
+        tx,
+        recommendation,
+        decision,
+        plan,
+        effectivePatches,
+        correlationId,
+        now: () => new Date(),
+      });
+      const saga = await loadSagaRecord(sagaRow!);
+      const result = await runApplySaga({ executors, saveJournal: (s) => saveSaga(tx, s), now: () => new Date().toISOString() }, saga);
+
+      if (result.state === "completed") {
+        await tx
+          .update(spedRecommendations)
+          .set({ state: "applied", updatedAt: new Date() })
+          .where(eq(spedRecommendations.id, recommendation.id));
+        await tx
+          .update(spedRecommendationDecisions)
+          .set({ applySagaId: result.id, resultingVersionId: result.resultingVersionId })
+          .where(eq(spedRecommendationDecisions.id, decision.id));
+      } else if (result.state === "waiting_signatures") {
+        await tx
+          .update(spedRecommendationDecisions)
+          .set({ applySagaId: result.id, resultingVersionId: result.resultingVersionId })
+          .where(eq(spedRecommendationDecisions.id, decision.id));
+      } else {
+        // Terminal without applying (voided after compensation, or failed
+        // compensation): still bind the decision to this saga run so
+        // retriggerPlanSagas' applySagaId guard holds and re-triggers do not
+        // silently start duplicate runs — the manual operator path owns any
+        // retry.
+        await tx
+          .update(spedRecommendationDecisions)
+          .set({ applySagaId: result.id })
+          .where(eq(spedRecommendationDecisions.id, decision.id));
+      }
+      const [finalRow] = await tx.select().from(spedApplySagas).where(eq(spedApplySagas.id, result.id));
+      return finalRow!;
     });
-    const saga = await loadSagaRecord(sagaRow!);
-    const result = await runApplySaga({ executors, saveJournal: (s) => saveSaga(tx, s), now: () => new Date().toISOString() }, saga);
-
-    if (result.state === "completed") {
-      await tx
-        .update(spedRecommendations)
-        .set({ state: "applied", updatedAt: new Date() })
-        .where(eq(spedRecommendations.id, recommendation.id));
-      await tx
+  } catch (err) {
+    // The transaction rolled back (typically a Postgres error aborting it
+    // mid-saga): nothing above persisted. Record the failure durably OUTSIDE
+    // the aborted tx — a fresh 'failed' saga row bound to the decision — so
+    // an approved-but-unapplied decision is visible in the record (not only
+    // in logs) and the retrigger guard holds; then rethrow so the caller's
+    // error path (route catch + audit) still fires.
+    const [failedRow] = await db
+      .insert(spedApplySagas)
+      .values({
+        tenantId: recommendation.tenantId,
+        districtId: recommendation.districtId,
+        schoolId: recommendation.schoolId,
+        learnerId: recommendation.learnerId,
+        planId: plan.id,
+        recommendationId: recommendation.id,
+        decisionId: decision.id,
+        state: "failed",
+        steps: [],
+        startedAt: new Date(),
+        failedAt: new Date(),
+        error: String(err),
+      })
+      .returning({ id: spedApplySagas.id });
+    if (failedRow) {
+      await db
         .update(spedRecommendationDecisions)
-        .set({ applySagaId: result.id, resultingVersionId: result.resultingVersionId })
-        .where(eq(spedRecommendationDecisions.id, decision.id));
-    } else if (result.state === "waiting_signatures") {
-      await tx
-        .update(spedRecommendationDecisions)
-        .set({ applySagaId: result.id, resultingVersionId: result.resultingVersionId })
+        .set({ applySagaId: failedRow.id })
         .where(eq(spedRecommendationDecisions.id, decision.id));
     }
-    const [finalRow] = await tx.select().from(spedApplySagas).where(eq(spedApplySagas.id, result.id));
-    return finalRow!;
-  });
+    throw err;
+  }
 }
 
 /**

@@ -462,7 +462,8 @@ export const iepGoalObservationSchema = z
     accessBarriers: z.array(z.string()),
     value: z
       .object({
-        raw: z.number(),
+        // null = explicit unknown (no measurement reported) — never a 0.
+        raw: z.number().nullable(),
         numerator: z.number().optional(),
         denominator: z.number().optional(),
       })

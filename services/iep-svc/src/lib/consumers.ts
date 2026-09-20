@@ -1,12 +1,18 @@
 /**
  * Durable-consumer dedupe helper — `sped_event_consumers`.
  *
- * A consumer claims `(consumer, event_id)` BEFORE acting on an event, so a
- * redelivered bus message or a retried internal-ingestion POST becomes a
- * duplicate-key no-op rather than a repeated side effect (a second
- * observation row, a second unlinked-evidence task, …). Used by
- * `src/workers/consumers.ts` for inbound evidence events; available to any
- * future durable consumer this service adds.
+ * A consumer claims `(consumer, event_id)` so a redelivered bus message or a
+ * retried internal-ingestion POST becomes a duplicate-key no-op rather than
+ * a repeated side effect (a second observation row, a second
+ * unlinked-evidence task, …). Callers MUST claim inside the SAME transaction
+ * as the event's effects (pass the tx handle) — a claim committed before the
+ * effects would permanently consume the event on a failed attempt, turning
+ * the producer's redelivery into a false "duplicate". Callers also namespace
+ * `eventId` with their tenant/source (e.g.
+ * `${tenantId}:${eventType}:${producerKey}`) so one tenant's or stream's key
+ * can never consume another's. Used by `src/workers/consumers.ts` for
+ * inbound evidence events; available to any future durable consumer this
+ * service adds.
  */
 import { spedEventConsumers, type Database } from "@aivo/db";
 

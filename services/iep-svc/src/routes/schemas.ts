@@ -702,6 +702,8 @@ export const createIepMeetingSchema = {
       communicationMode: { type: "string" },
       agenda: { type: "array", items: meetingAgendaItem },
       documentIds: { type: "array", items: uuidString },
+      /** Binds an amendment meeting to the ONE recommendation it is held for (F11). */
+      linkedRecommendationId: uuidString,
     },
   },
   response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
@@ -746,6 +748,8 @@ export const updateIepMeetingSchema = {
       unresolvedIssues: { type: "array", items: { type: "string" } },
       recordingPolicy: { type: "string" },
       status: { type: "string", enum: ["proposed", "scheduled", "held", "cancelled", "rescheduled"] },
+      /** Retro-link a meeting to the ONE recommendation it was held for (F11). */
+      linkedRecommendationId: uuidString,
     },
   },
   response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
@@ -1104,6 +1108,8 @@ export const requestIepConsentSchema = {
       planId: uuidString,
       versionId: uuidString,
       language: { type: "string" },
+      /** Binds an amendment consent to the ONE recommendation the family is asked about (F11). */
+      linkedRecommendationId: uuidString,
     },
   },
   response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse },
@@ -1567,6 +1573,8 @@ export const ingestIepInternalEventSchema = {
       tenantId: { type: "string" },
       learnerId: { type: "string" },
       idempotencyKey: { type: "string" },
+      /** Producer's ORIGINAL event time — receipt time is only a labeled last resort. */
+      occurredAt: isoDateTime,
       payload: passthroughObject,
     },
   },

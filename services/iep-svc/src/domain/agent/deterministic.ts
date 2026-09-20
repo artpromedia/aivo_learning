@@ -151,7 +151,8 @@ export function observationSegments(
 ): AgentAnswerSegment[] {
   return observations.map((o) => ({
     text:
-      `${o.observedAt.slice(0, 10)} · ${o.channel} · ${o.value.raw} ${plan.unit}` +
+      // A null raw is an explicit unknown — say so instead of printing a value.
+      `${o.observedAt.slice(0, 10)} · ${o.channel} · ${o.value.raw != null ? `${o.value.raw} ${plan.unit}` : "value not reported"}` +
       (o.excluded ? ` · excluded: ${o.excluded.reason}` : "") +
       (o.accessBarriers.length ? ` · access barriers: ${o.accessBarriers.join(", ")}` : ""),
     label: "verified" as const,
