@@ -73,11 +73,19 @@ appId: com.aivo.mobile
 # below the fold, absent from the a11y tree. If the family is genuinely
 # absent this still fails — with the empty state visible in the hierarchy,
 # which is the honest symptom (run #83 iOS showed auth-learner-empty here).
+# BUDGET: the school-affiliation journeys add one Ext<run>/Ctl<run> learner
+# pair per run to this parent and nothing prunes them, so the roster grows
+# monotonically. Post-deploy run 35529524127 (android shard 3) burned the
+# old 20s budget scrolling past ten of them while the target tile sat last
+# in the list; 60s + centering matches the switcher hardening in
+# parent-learner-switch.yaml and absorbs further growth. Pruning the
+# accumulated E2E learners in fixture reset is the durable fix.
 - scrollUntilVisible:
     element:
       id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
+    centerElement: true
 - tapOn:
     id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"
 # One guarded re-tap before the hard wait: same swallowed-press class as the

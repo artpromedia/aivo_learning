@@ -11,7 +11,7 @@ import type { FamilyPricingViewModel } from "@/lib/marketing/family-pricing-type
 import { appHostUrl } from "@/lib/marketing-links";
 import {
   SITE_URL, abs, organizationSchema, websiteSchema, softwareApplicationSchema,
-  breadcrumbSchema, faqSchema, pricingProductSchema,
+  breadcrumbSchema, faqSchema, familyPlanSoftwareOffers,
   localizedAlternates, marketingOpenGraph,
 } from "@/lib/seo";
 
@@ -86,8 +86,15 @@ export default async function PricingPage() {
     ? faqItems.map((_, i) => ({ q: t(`faq.items.${i}.q`, values), a: t(`faq.items.${i}.a`, values) }))
     : [];
 
+  // Structured pricing lives on the ONE SoftwareApplication node, with offers
+  // from the SAME view model as the visible cards (amountCents, never display
+  // strings). Subscriptions are not merchant-listing content, so no Product /
+  // ProductGroup node is emitted for the plans; Enterprise stays quote-only
+  // and out of structured data entirely. Degraded → null → the plain
+  // application node, mirroring the figure-free page.
   const graph = [
-    organizationSchema(), websiteSchema(), softwareApplicationSchema(),
+    organizationSchema(), websiteSchema(),
+    softwareApplicationSchema({ offers: familyPlanSoftwareOffers(vm, PATH) ?? undefined }),
     {
       "@type": "WebPage",
       "@id": `${SITE_URL}${PATH}#webpage`,
@@ -99,22 +106,6 @@ export default async function PricingPage() {
       primaryImageOfPage: abs("/assets/aivo-logo-purple.png"),
     },
     breadcrumbSchema([{ name: tc("home"), path: "/" }, { name: t("breadcrumb"), path: PATH }]),
-    ...(values
-      ? [
-          pricingProductSchema({
-            name: "AIVO Learning plans",
-            description: t("meta.description", values),
-            path: PATH,
-            // Offers come from the same view model as the cards — the Focus
-            // add-on rides along as one more subscription offer when served.
-            tiers: [
-              ...vm.plans.map((p) => ({ name: p.name, price: p.displayPrice, per: tf("perUnitMonth") })),
-              ...(vm.focus ? [{ name: vm.focus.name, price: vm.focus.displayPrice, per: tf("perUnitMonth") }] : []),
-              { name: enterpriseName, price: tf("enterprise.priceLabel"), per: "" },
-            ],
-          }),
-        ]
-      : []),
     ...(faq.length ? [faqSchema(faq)] : []),
   ];
 

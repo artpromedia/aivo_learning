@@ -13,6 +13,8 @@
  */
 import { getLocale } from "next-intl/server";
 import { locales, defaultLocale, hreflang, localePath, ogLocale } from "@/i18n/config";
+import type { FamilyPricingViewModel } from "@/lib/marketing/family-pricing-types";
+import type { AivoPadConfig } from "@/lib/aivo-pad";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_WEB_SITE_URL ?? "https://aivolearning.com").replace(/\/$/, "");
 export const SITE_NAME = "AIVO Learning";
@@ -78,16 +80,25 @@ export function websiteSchema() {
   };
 }
 
-/** schema.org SoftwareApplication node describing the product. */
-export function softwareApplicationSchema() {
+/**
+ * schema.org SoftwareApplication node describing the product.
+ *
+ * The ONE application entity, under a stable @id — pages must extend this node
+ * (via `offers`) rather than add a second application object. Without `offers`
+ * it carries only the genuinely-free entry point (Google's software-app docs
+ * allow price 0 for a free app); the pricing hub passes the full served offer
+ * list from `familyPlanSoftwareOffers`.
+ */
+export function softwareApplicationSchema(opts?: { offers?: object[] }) {
   return {
     "@type": "SoftwareApplication",
+    "@id": `${SITE_URL}/#software`,
     name: SITE_NAME,
     applicationCategory: "EducationalApplication",
     operatingSystem: "Web, iOS, Android",
     description:
       "Adaptive AI learning for neurodiverse K–12 learners: a personalized Virtual Brain, 14 AI tutors, and IEP-aligned progress for families, teachers, and districts.",
-    offers: {
+    offers: opts?.offers ?? {
       "@type": "Offer",
       price: "0",
       priceCurrency: "USD",
@@ -167,22 +178,129 @@ export function serviceSchema(opts: { name: string; description: string; path: s
   };
 }
 
-/** Build a Product node with an offer per pricing tier (skips non-numeric "Custom"). */
-export function pricingProductSchema(opts: { name: string; description: string; path: string; tiers: { name: string; price: string; per: string }[] }) {
-  const offers = opts.tiers.map((tier) => {
-    const amount = tier.price.replace(/[^0-9.]/g, "");
-    const base = { "@type": "Offer", name: tier.name, category: tier.per?.includes("mo") ? "subscription" : undefined, url: abs(opts.path) };
-    return amount
-      ? { ...base, price: amount, priceCurrency: "USD", availability: "https://schema.org/InStock" }
-      : { ...base, priceSpecification: { "@type": "PriceSpecification", priceCurrency: "USD", description: "Custom pricing" } };
-  });
+/** Integer catalog cents → serialized price ("0" for free, two decimals otherwise). Null when not safely serializable. */
+function centsToPrice(cents: number): string | null {
+  if (!Number.isInteger(cents) || !Number.isFinite(cents) || cents < 0) return null;
+  return cents === 0 ? "0" : (cents / 100).toFixed(2);
+}
+
+/** One per-learner subscription Offer for the SoftwareApplication node. Null when the amount cannot be serialized. */
+function subscriptionOffer(opts: { name: string; cents: number; path: string; billingDuration: "P1M" | "P1Y"; description: string }): object | null {
+  const price = centsToPrice(opts.cents);
+  if (price === null) return null;
   return {
-    "@type": "Product",
+    "@type": "Offer",
     name: opts.name,
     description: opts.description,
     url: abs(opts.path),
-    brand: { "@id": `${SITE_URL}/#organization` },
-    offers,
+    price,
+    priceCurrency: "USD",
+    priceSpecification: {
+      "@type": "UnitPriceSpecification",
+      price,
+      priceCurrency: "USD",
+      billingDuration: opts.billingDuration,
+      referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitText: "learner" },
+    },
+  };
+}
+
+/**
+ * SoftwareApplication offers for the family plans, from the SAME served view
+ * model the visible cards render — amounts come from `amountCents` /
+ * `annualAmountCents`, never parsed back out of display strings.
+ *
+ * Deliberately NOT a merchant Product: recurring monthly subscriptions are not
+ * merchant-listing content, so these offers carry no availability, shipping,
+ * or return markup. Enterprise is contract-priced and stays out entirely — no
+ * price-less PriceSpecification, no "Custom", no invented number. Annual
+ * offers appear only when the served model says annual checkout is live, and
+ * carry the actual annual total (never a monthly equivalent). Returns null
+ * (degraded / unserializable amount) so the caller falls back to the plain
+ * application node — a missing catalog value must never become a stale offer.
+ */
+export function familyPlanSoftwareOffers(vm: FamilyPricingViewModel, path: string): object[] | null {
+  if (vm.degraded || vm.plans.length === 0) return null;
+  const offers: object[] = [];
+  for (const p of vm.plans) {
+    const monthly = subscriptionOffer({
+      name: p.name,
+      cents: p.amountCents,
+      path,
+      billingDuration: "P1M",
+      description: p.amountCents === 0 ? "Free plan — no credit card required." : "Per-learner monthly subscription.",
+    });
+    if (monthly === null) return null;
+    offers.push(monthly);
+    if (vm.annualAvailable && p.annualAmountCents !== null) {
+      const annual = subscriptionOffer({
+        name: `${p.name} (annual)`,
+        cents: p.annualAmountCents,
+        path,
+        billingDuration: "P1Y",
+        description: "Per-learner subscription billed once a year (annual total).",
+      });
+      if (annual === null) return null;
+      offers.push(annual);
+    }
+  }
+  if (vm.focus) {
+    const focus = subscriptionOffer({
+      name: vm.focus.name,
+      cents: vm.focus.amountCents,
+      path: vm.focus.learnMoreHref,
+      billingDuration: "P1M",
+      description: "Optional add-on to an AIVO Learning plan (Free, Pro, or Premium) for one learner — not a standalone plan.",
+    });
+    if (focus === null) return null;
+    offers.push(focus);
+  }
+  return offers;
+}
+
+/** Availability derived from the pad's REAL order channel — never hardcoded. */
+const PAD_AVAILABILITY: Record<"preorder" | "order", string> = {
+  preorder: "https://schema.org/PreOrder",
+  order: "https://schema.org/InStock",
+};
+
+/**
+ * Product node for the AIVO Pad — the one genuine merchant-shaped item.
+ *
+ * Brand follows Google's merchant format (a Brand object, not an Organization
+ * reference). A purchasable Offer is published ONLY when the config confirms
+ * the full device price AND an order/preorder channel actually exists — a
+ * confirmed price alone (or the waitlist, or the refundable deposit) is not a
+ * purchase flow, so during the waitlist stage the node stays descriptive with
+ * no offers. Shipping and return markup are added only from real published
+ * policies; none exist yet, so none are emitted.
+ */
+export function padProductSchema(cfg: AivoPadConfig, opts: { description: string }) {
+  const purchasable =
+    cfg.pricingStatus === "confirmed" &&
+    typeof cfg.basePrice === "number" &&
+    Number.isFinite(cfg.basePrice) &&
+    cfg.basePrice > 0 &&
+    cfg.orderChannel !== "waitlist";
+  return {
+    "@type": "Product",
+    name: cfg.name,
+    description: opts.description,
+    url: `${SITE_URL}/aivo-pad`,
+    brand: { "@type": "Brand", name: "AIVO" },
+    category: "Educational tablet",
+    image: cfg.variants.map((v) => abs(v.images.hero)),
+    ...(purchasable
+      ? {
+          offers: {
+            "@type": "Offer",
+            price: String(cfg.basePrice),
+            priceCurrency: cfg.currency,
+            availability: PAD_AVAILABILITY[cfg.orderChannel as "preorder" | "order"],
+            url: `${SITE_URL}/aivo-pad`,
+          },
+        }
+      : {}),
   };
 }
 
