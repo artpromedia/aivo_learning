@@ -208,8 +208,19 @@ interface ToolResult {
   missing?: string[];
 }
 
-async function loadActiveVersionId(db: Database, planId: string): Promise<string | null> {
-  const [plan] = await db.select({ activeVersionId: spedIepPlans.activeVersionId }).from(spedIepPlans).where(eq(spedIepPlans.id, planId));
+/**
+ * The plan's active version — resolved ONLY within the session's
+ * tenant+learner scope, like every read below: a poisoned plan/version id
+ * (or the `?? request.baseVersionId` fallbacks) can never pull rows outside
+ * the scope the route already authorized. Route-level validation binds
+ * `baseVersionId` to the session's plan first; these predicates are the
+ * defense-in-depth layer under it.
+ */
+async function loadActiveVersionId(db: Database, scope: AgentToolScope): Promise<string | null> {
+  const [plan] = await db
+    .select({ activeVersionId: spedIepPlans.activeVersionId })
+    .from(spedIepPlans)
+    .where(and(eq(spedIepPlans.id, scope.planId), eq(spedIepPlans.tenantId, scope.tenantId), eq(spedIepPlans.learnerId, scope.learnerId)));
   return plan?.activeVersionId ?? null;
 }
 
@@ -217,8 +228,11 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
   const empty: ToolResult = { ids: [], evidence: [], facts: [] };
   switch (tool) {
     case "read_active_iep_version": {
-      const versionId = (await loadActiveVersionId(db, scope.planId)) ?? request.baseVersionId;
-      const [version] = await db.select().from(spedIepVersions).where(eq(spedIepVersions.id, versionId));
+      const versionId = (await loadActiveVersionId(db, scope)) ?? request.baseVersionId;
+      const [version] = await db
+        .select()
+        .from(spedIepVersions)
+        .where(and(eq(spedIepVersions.id, versionId), eq(spedIepVersions.tenantId, scope.tenantId), eq(spedIepVersions.learnerId, scope.learnerId)));
       if (!version) return empty;
       return {
         ids: [version.id],
@@ -227,7 +241,12 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "compare_iep_versions": {
-      const versions = await db.select().from(spedIepVersions).where(eq(spedIepVersions.planId, scope.planId)).orderBy(desc(spedIepVersions.versionNumber)).limit(2);
+      const versions = await db
+        .select()
+        .from(spedIepVersions)
+        .where(and(eq(spedIepVersions.planId, scope.planId), eq(spedIepVersions.tenantId, scope.tenantId), eq(spedIepVersions.learnerId, scope.learnerId)))
+        .orderBy(desc(spedIepVersions.versionNumber))
+        .limit(2);
       return {
         ids: versions.map((v) => v.id),
         evidence: versions.map((v) => ({ id: v.id, kind: "iep_version", label: `v${v.versionNumber} (${v.state})`, content: `reason=${v.reason} contentHash=${v.contentHash}` })),
@@ -235,9 +254,9 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_goal_measurement_plans": {
-      const versionId = (await loadActiveVersionId(db, scope.planId)) ?? request.baseVersionId;
-      const goals = await db.select().from(spedGoals).where(eq(spedGoals.versionId, versionId));
-      const plans = await db.select().from(spedMeasurementPlans).where(eq(spedMeasurementPlans.versionId, versionId));
+      const versionId = (await loadActiveVersionId(db, scope)) ?? request.baseVersionId;
+      const goals = await db.select().from(spedGoals).where(and(eq(spedGoals.versionId, versionId), eq(spedGoals.tenantId, scope.tenantId), eq(spedGoals.learnerId, scope.learnerId)));
+      const plans = await db.select().from(spedMeasurementPlans).where(and(eq(spedMeasurementPlans.versionId, versionId), eq(spedMeasurementPlans.tenantId, scope.tenantId), eq(spedMeasurementPlans.learnerId, scope.learnerId)));
       return {
         ids: plans.map((p) => p.id),
         evidence: plans.map((p) => ({ id: p.id, kind: "measurement_plan", label: `${p.instrument} (${p.metricType})`, content: `unit=${p.unit} direction=${p.direction} decisionRule=${p.decisionRuleKind}` })),
@@ -245,10 +264,10 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_goal_observations": {
-      const versionId = (await loadActiveVersionId(db, scope.planId)) ?? request.baseVersionId;
-      const goals = await db.select({ id: spedGoals.id }).from(spedGoals).where(eq(spedGoals.versionId, versionId));
+      const versionId = (await loadActiveVersionId(db, scope)) ?? request.baseVersionId;
+      const goals = await db.select({ id: spedGoals.id }).from(spedGoals).where(and(eq(spedGoals.versionId, versionId), eq(spedGoals.tenantId, scope.tenantId), eq(spedGoals.learnerId, scope.learnerId)));
       const observations = goals.length
-        ? await db.select().from(spedGoalObservations).where(eq(spedGoalObservations.versionId, versionId))
+        ? await db.select().from(spedGoalObservations).where(and(eq(spedGoalObservations.versionId, versionId), eq(spedGoalObservations.tenantId, scope.tenantId), eq(spedGoalObservations.learnerId, scope.learnerId)))
         : [];
       return {
         ids: observations.map((o) => o.id),
@@ -257,9 +276,9 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_progress_snapshots": {
-      const versionId = (await loadActiveVersionId(db, scope.planId)) ?? request.baseVersionId;
-      const goals = await db.select().from(spedGoals).where(eq(spedGoals.versionId, versionId));
-      const plans = await db.select().from(spedMeasurementPlans).where(eq(spedMeasurementPlans.versionId, versionId));
+      const versionId = (await loadActiveVersionId(db, scope)) ?? request.baseVersionId;
+      const goals = await db.select().from(spedGoals).where(and(eq(spedGoals.versionId, versionId), eq(spedGoals.tenantId, scope.tenantId), eq(spedGoals.learnerId, scope.learnerId)));
+      const plans = await db.select().from(spedMeasurementPlans).where(and(eq(spedMeasurementPlans.versionId, versionId), eq(spedMeasurementPlans.tenantId, scope.tenantId), eq(spedMeasurementPlans.learnerId, scope.learnerId)));
       const planByGoal = new Map(plans.map((p) => [p.goalId, p]));
       const facts: GoalFacts[] = [];
       const returnedIds: string[] = [];
@@ -270,7 +289,7 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
         const [snapshot] = await db
           .select()
           .from(spedProgressSnapshots)
-          .where(eq(spedProgressSnapshots.goalId, goal.id))
+          .where(and(eq(spedProgressSnapshots.goalId, goal.id), eq(spedProgressSnapshots.tenantId, scope.tenantId), eq(spedProgressSnapshots.learnerId, scope.learnerId)))
           .orderBy(desc(spedProgressSnapshots.computedAt))
           .limit(1);
         if (!snapshot) continue;
@@ -305,7 +324,12 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       return { ids: returnedIds, evidence, facts: facts.map((f) => ({ id: `goal:${f.goalId}`, label: f.statement.slice(0, 60), value: f.computation.status })), deterministicSegments: progressReviewSegments(facts) };
     }
     case "read_progress_reports": {
-      const reports = await db.select().from(spedProgressReports).where(eq(spedProgressReports.planId, scope.planId)).orderBy(desc(spedProgressReports.reportingPeriodStart)).limit(5);
+      const reports = await db
+        .select()
+        .from(spedProgressReports)
+        .where(and(eq(spedProgressReports.planId, scope.planId), eq(spedProgressReports.tenantId, scope.tenantId), eq(spedProgressReports.learnerId, scope.learnerId)))
+        .orderBy(desc(spedProgressReports.reportingPeriodStart))
+        .limit(5);
       return {
         ids: reports.map((r) => r.id),
         evidence: reports.map((r) => ({ id: r.id, kind: "progress_report", label: r.reportingPeriodLabel, content: `released=${!!r.releasedAt}` })),
@@ -313,8 +337,8 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_accommodations": {
-      const versionId = (await loadActiveVersionId(db, scope.planId)) ?? request.baseVersionId;
-      const rows = await db.select().from(spedAccommodations).where(eq(spedAccommodations.versionId, versionId));
+      const versionId = (await loadActiveVersionId(db, scope)) ?? request.baseVersionId;
+      const rows = await db.select().from(spedAccommodations).where(and(eq(spedAccommodations.versionId, versionId), eq(spedAccommodations.tenantId, scope.tenantId), eq(spedAccommodations.learnerId, scope.learnerId)));
       return {
         ids: rows.map((r) => r.id),
         evidence: rows.map((r) => ({ id: r.id, kind: "accommodation", label: r.name, content: r.description })),
@@ -322,8 +346,8 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_service_prescriptions": {
-      const versionId = (await loadActiveVersionId(db, scope.planId)) ?? request.baseVersionId;
-      const rows = await db.select().from(spedServicePrescriptions).where(eq(spedServicePrescriptions.versionId, versionId));
+      const versionId = (await loadActiveVersionId(db, scope)) ?? request.baseVersionId;
+      const rows = await db.select().from(spedServicePrescriptions).where(and(eq(spedServicePrescriptions.versionId, versionId), eq(spedServicePrescriptions.tenantId, scope.tenantId), eq(spedServicePrescriptions.learnerId, scope.learnerId)));
       return {
         ids: rows.map((r) => r.id),
         evidence: rows.map((r) => ({ id: r.id, kind: "service_prescription", label: r.serviceType, content: `${r.frequencyCount}x/${r.frequencyPeriod}, ${r.sessionMinutes}min` })),
@@ -331,7 +355,12 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_meetings": {
-      const rows = await db.select().from(spedMeetings).where(eq(spedMeetings.planId, scope.planId)).orderBy(desc(spedMeetings.createdAt)).limit(10);
+      const rows = await db
+        .select()
+        .from(spedMeetings)
+        .where(and(eq(spedMeetings.planId, scope.planId), eq(spedMeetings.tenantId, scope.tenantId), eq(spedMeetings.learnerId, scope.learnerId)))
+        .orderBy(desc(spedMeetings.createdAt))
+        .limit(10);
       return {
         ids: rows.map((r) => r.id),
         evidence: rows.map((r) => ({ id: r.id, kind: "meeting", label: `${r.meetingType} (${r.status})`, content: r.purpose })),
@@ -339,7 +368,7 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_notices": {
-      const rows = await db.select().from(spedNotices).where(eq(spedNotices.learnerId, scope.learnerId)).orderBy(desc(spedNotices.createdAt)).limit(10);
+      const rows = await db.select().from(spedNotices).where(and(eq(spedNotices.learnerId, scope.learnerId), eq(spedNotices.tenantId, scope.tenantId))).orderBy(desc(spedNotices.createdAt)).limit(10);
       return {
         ids: rows.map((r) => r.id),
         evidence: rows.map((r) => ({ id: r.id, kind: "notice", label: r.noticeType, content: `deliveryState=${r.deliveryState}` })),
@@ -347,8 +376,8 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_signatures": {
-      const versionId = (await loadActiveVersionId(db, scope.planId)) ?? request.baseVersionId;
-      const rows = await db.select().from(spedSignatures).where(eq(spedSignatures.versionId, versionId));
+      const versionId = (await loadActiveVersionId(db, scope)) ?? request.baseVersionId;
+      const rows = await db.select().from(spedSignatures).where(and(eq(spedSignatures.versionId, versionId), eq(spedSignatures.tenantId, scope.tenantId), eq(spedSignatures.learnerId, scope.learnerId)));
       return {
         ids: rows.map((r) => r.id),
         evidence: rows.map((r) => ({ id: r.id, kind: "signature", label: `${r.signerRole} (${r.validity})`, content: `intent=${r.intent}` })),
@@ -356,7 +385,7 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_tasks_deadlines": {
-      const rows = await db.select().from(spedTasks).where(and(eq(spedTasks.learnerId, scope.learnerId), eq(spedTasks.state, "open"))).orderBy(desc(spedTasks.dueAt)).limit(25);
+      const rows = await db.select().from(spedTasks).where(and(eq(spedTasks.learnerId, scope.learnerId), eq(spedTasks.tenantId, scope.tenantId), eq(spedTasks.state, "open"))).orderBy(desc(spedTasks.dueAt)).limit(25);
       // `EvidenceRef.kind` has no "task" member — a task documents the GAP
       // itself, so there is nothing in the closed evidence vocabulary to
       // cite (the task id is still visible via this tool's own receipt).
@@ -534,7 +563,12 @@ export function buildAgentToolExecutor(db: Database, scope: AgentToolScope, staf
       // member, so these two segments carry no formal citation — the
       // referenced rows are named by id in the text itself instead.
       if (request.mode === "compliance_check") {
-        const results = await db.select().from(spedComplianceResults).where(eq(spedComplianceResults.planId, scope.planId)).orderBy(desc(spedComplianceResults.evaluatedAt)).limit(50);
+        const results = await db
+          .select()
+          .from(spedComplianceResults)
+          .where(and(eq(spedComplianceResults.planId, scope.planId), eq(spedComplianceResults.tenantId, scope.tenantId), eq(spedComplianceResults.learnerId, scope.learnerId)))
+          .orderBy(desc(spedComplianceResults.evaluatedAt))
+          .limit(50);
         const failing = results.filter((r) => !r.passed);
         deterministicSegments.push({
           text: failing.length === 0
@@ -546,7 +580,12 @@ export function buildAgentToolExecutor(db: Database, scope: AgentToolScope, staf
         });
       }
       if (request.mode === "recommendation_review") {
-        const recs = await db.select().from(spedRecommendations).where(eq(spedRecommendations.planId, scope.planId)).orderBy(desc(spedRecommendations.createdAt)).limit(20);
+        const recs = await db
+          .select()
+          .from(spedRecommendations)
+          .where(and(eq(spedRecommendations.planId, scope.planId), eq(spedRecommendations.tenantId, scope.tenantId), eq(spedRecommendations.learnerId, scope.learnerId)))
+          .orderBy(desc(spedRecommendations.createdAt))
+          .limit(20);
         const open = recs.filter((r) => r.state === "open" || r.state === "in_review" || r.state === "decided");
         deterministicSegments.push({
           text: open.length === 0

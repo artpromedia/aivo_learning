@@ -13,6 +13,7 @@
  */
 import {
   boolean,
+  foreignKey,
   index,
   jsonb,
   pgTable,
@@ -25,6 +26,7 @@ import {
 import {
   spedAudit,
   spedGovernance,
+  spedIepPlans,
   spedLearnerScope,
   spedLineage,
 } from "./sped-iep-core.js";
@@ -52,6 +54,15 @@ export const spedAgentSessions = pgTable(
   (t) => [
     index("sped_agent_sessions_tenant_learner_idx").on(t.tenantId, t.learnerId),
     index("sped_agent_sessions_creator_idx").on(t.tenantId, t.createdBy),
+    // A session's plan must be ITS learner's plan — a cross-learner planId is
+    // structurally unstorable (backing UNIQUE (id, learner_id) on
+    // sped_iep_plans ships in migration 0275; NULL plan_id passes MATCH
+    // SIMPLE, so legacy plan-less rows remain valid).
+    foreignKey({
+      name: "sped_agent_sessions_plan_learner_fk",
+      columns: [t.planId, t.learnerId],
+      foreignColumns: [spedIepPlans.id, spedIepPlans.learnerId],
+    }),
   ],
 );
 

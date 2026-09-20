@@ -28,17 +28,31 @@ function modelTurnsEnabled(): boolean {
   return (process.env.IEP_AGENT_MODEL_TURNS_ENABLED ?? "true").toLowerCase() !== "false";
 }
 
-export function buildEnvelopeResolver(db: Database, sessionId: string): EnvelopeResolver {
+/** The already-authorized session scope every lookup below is bound to. */
+export interface EnvelopeScope {
+  tenantId: string;
+  learnerId: string;
+}
+
+export function buildEnvelopeResolver(db: Database, sessionId: string, scope: EnvelopeScope): EnvelopeResolver {
   return {
     async resolve(request: AgentTurnRequest): Promise<{ envelope: AgentResponseEnvelope; staleBase: boolean; modelTurnsEnabled: boolean }> {
-      const [session] = await db.select().from(spedAgentSessions).where(eq(spedAgentSessions.id, sessionId));
+      // Every lookup carries the authorized tenant/learner scope — a bare id
+      // never resolves a foreign session, plan, or version into the envelope.
+      const [session] = await db
+        .select()
+        .from(spedAgentSessions)
+        .where(and(eq(spedAgentSessions.id, sessionId), eq(spedAgentSessions.tenantId, scope.tenantId), eq(spedAgentSessions.learnerId, scope.learnerId)));
       if (!session) throw new Error(`agent session ${sessionId} not found`);
-      const [plan] = await db.select().from(spedIepPlans).where(eq(spedIepPlans.id, session.planId ?? ""));
+      const [plan] = await db
+        .select()
+        .from(spedIepPlans)
+        .where(and(eq(spedIepPlans.id, session.planId ?? ""), eq(spedIepPlans.tenantId, scope.tenantId), eq(spedIepPlans.learnerId, scope.learnerId)));
       if (!plan) throw new Error(`plan for agent session ${sessionId} not found`);
       const [activeVersion] = await db
         .select()
         .from(spedIepVersions)
-        .where(and(eq(spedIepVersions.planId, plan.id), eq(spedIepVersions.state, "active")));
+        .where(and(eq(spedIepVersions.planId, plan.id), eq(spedIepVersions.tenantId, scope.tenantId), eq(spedIepVersions.state, "active")));
 
       const activeVersionId = activeVersion?.id ?? request.baseVersionId;
       const envelope: AgentResponseEnvelope = {

@@ -1926,6 +1926,13 @@
       "when": 1788000200040,
       "tag": "0274_task_request_completion_evidence",
       "breakpoints": true
+    },
+    {
+      "idx": 275,
+      "version": "7",
+      "when": 1788000200041,
+      "tag": "0275_sped_agent_plan_binding",
+      "breakpoints": true
     }
   ]
 }

@@ -11,12 +11,12 @@
  */
 import { and, desc, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { spedAgentSessions, spedAgentTurns, spedIepPlans, type Database } from "@aivo/db";
+import { spedAgentSessions, spedAgentTurns, spedIepPlans, spedIepVersions, type Database } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import type { AgentTurnRequest } from "@aivo/iep-contracts";
 import { validateAgentTurnResponse } from "@aivo/iep-contracts/schema";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
-import { resolveIepLearnerAccess, requireStaffOnLearner } from "../lib/authz.js";
+import { resolveIepLearnerAccess, STAFF_RELATIONSHIPS } from "../lib/authz.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { deriveAgentAudience } from "../domain/agent-audience.js";
@@ -26,8 +26,6 @@ import { buildAgentToolExecutor } from "../lib/agent-tools.js";
 import { buildAiSvcModelClient } from "../lib/ai-client.js";
 import { buildAgentTurnStore } from "../lib/agent-store.js";
 import { createIepAgentSessionSchema, createIepAgentTurnSchema, getIepAgentSessionSchema, listIepAgentSessionsSchema } from "./schemas.js";
-
-const STAFF_RELATIONSHIPS = new Set(["teacher", "therapist", "case_manager", "team_member", "service_provider", "sped_lead", "school_admin", "district_admin", "platform_support"]);
 
 export function registerAgentRoutes(app: FastifyInstance, db: Database): void {
   app.post(
@@ -46,9 +44,18 @@ export function registerAgentRoutes(app: FastifyInstance, db: Database): void {
       const { learner } = access;
       if (!learner.schoolId) return reply.status(400).send({ error: "Learner has no school assignment.", code: "no_school_assignment" });
 
-      let planId = body.planId;
-      if (!planId) {
-        const [latestPlan] = await db.select({ id: spedIepPlans.id }).from(spedIepPlans).where(eq(spedIepPlans.learnerId, learnerId)).orderBy(desc(spedIepPlans.createdAt)).limit(1);
+      // A supplied planId must be the AUTHORIZED learner's own plan in the
+      // learner's tenant. A foreign/unknown planId gets the byte-identical
+      // response as the no-plan path — never a hint that the plan exists.
+      let planId: string | undefined;
+      if (body.planId) {
+        const [plan] = await db
+          .select({ id: spedIepPlans.id })
+          .from(spedIepPlans)
+          .where(and(eq(spedIepPlans.id, body.planId), eq(spedIepPlans.tenantId, learner.tenantId), eq(spedIepPlans.learnerId, learner.id)));
+        planId = plan?.id;
+      } else {
+        const [latestPlan] = await db.select({ id: spedIepPlans.id }).from(spedIepPlans).where(and(eq(spedIepPlans.tenantId, learner.tenantId), eq(spedIepPlans.learnerId, learner.id))).orderBy(desc(spedIepPlans.createdAt)).limit(1);
         planId = latestPlan?.id;
       }
       if (!planId) return reply.status(404).send({ error: "Learner has no IEP plan to open a session against.", code: "no_plan" });
@@ -134,12 +141,48 @@ export function registerAgentRoutes(app: FastifyInstance, db: Database): void {
       if (session.createdBy !== claims.sub) return reply.status(403).send({ error: "Forbidden" });
       if (session.state !== "active") return reply.status(409).send({ error: `Session is ${session.state}.`, code: "session_not_active" });
 
-      const access = await requireStaffOnLearner(db, claims, session.learnerId, "iep_agent_turn").catch(() => null);
-      const staff = !!access?.allow;
+      // EVERY turn reauthorizes against the learner — the session's stored
+      // audience is never permanent authority. A revoked relationship denies
+      // the turn (idempotent replays included: this runs before the request-
+      // key lookup), and a resolver failure surfaces as an error, never as a
+      // silent staff=false.
+      const access = await resolveIepLearnerAccess(db, claims, session.learnerId, { supportReason: supportReasonFrom(req) });
+      if (!access.allow) {
+        await emitIepAudit({ db, request: req, eventType: "IEP_ACCESS_DENIED", tenantId: session.tenantId, learnerId: session.learnerId, resourceId: id, resourceType: "sped_agent_session", details: { route: "createIepAgentTurn", reason: access.reason } });
+        return reply.status(403).send({ error: "Forbidden" });
+      }
+      const staff = access.relationships.some((r) => STAFF_RELATIONSHIPS.has(r));
+
+      // A role/relationship change re-derives a DIFFERENT audience than the
+      // one this session was opened with: the session is no longer usable —
+      // distinct code so the UI opens a fresh session instead of retrying.
+      const currentAudience = deriveAgentAudience(access.relationship!, claims.role);
+      if (currentAudience !== session.audience) {
+        return reply.status(409).send({ error: "Your verified audience no longer matches this session. Open a new session.", code: "audience_changed" });
+      }
+
+      // The session's mode fixed its purpose (and tool plan) at open time —
+      // a turn cannot swap to another mode's tool plan mid-session.
+      if (body.mode !== session.mode) {
+        return reply.status(409).send({ error: "Turn mode must match the session's mode.", code: "mode_mismatch" });
+      }
+
+      // baseVersionId must be a version OF THIS SESSION'S PLAN — a foreign
+      // version id would otherwise flow into the envelope and every
+      // version-keyed tool read via the `?? baseVersionId` fallbacks.
+      const [baseVersion] = session.planId
+        ? await db
+            .select({ id: spedIepVersions.id })
+            .from(spedIepVersions)
+            .where(and(eq(spedIepVersions.id, body.baseVersionId), eq(spedIepVersions.planId, session.planId), eq(spedIepVersions.tenantId, session.tenantId)))
+        : [];
+      if (!baseVersion) {
+        return reply.status(400).send({ error: "baseVersionId does not belong to this session's plan.", code: "invalid_base_version" });
+      }
 
       const request: AgentTurnRequest = {
         sessionId: id,
-        mode: body.mode as AgentTurnRequest["mode"],
+        mode: session.mode as AgentTurnRequest["mode"],
         audience: session.audience as AgentTurnRequest["audience"],
         input: body.input,
         requestKey: body.requestKey,
@@ -150,7 +193,7 @@ export function registerAgentRoutes(app: FastifyInstance, db: Database): void {
       const scope = { tenantId: session.tenantId, districtId: session.districtId, schoolId: session.schoolId, learnerId: session.learnerId, planId: session.planId! };
       const response = await runAgentTurn(
         {
-          envelopes: buildEnvelopeResolver(db, id),
+          envelopes: buildEnvelopeResolver(db, id, scope),
           tools: buildAgentToolExecutor(db, scope, staff),
           model: buildAiSvcModelClient(),
           validate: validateAgentTurnResponse,

@@ -63,6 +63,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
       generationId = latest?.id;
     }
     if (!generationId) return fail("NOT_FOUND", "No generation to retry", 404);
-    return ok(await retryGeneration(db, auth.actor.tenantId, generationId, auth.actor.id));
+    return ok(await retryGeneration(db, auth.actor.tenantId, learnerId, generationId, auth.actor.id));
   });
 }
