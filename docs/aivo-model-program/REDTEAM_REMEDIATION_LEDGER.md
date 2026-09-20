@@ -328,8 +328,8 @@ still does not exist)
 - Commits: `333ab3b` (server: transactional ArtifactWriter port; typed
   `POST /api/iep/agent/sessions/:id/artifacts` bound to an immutable stored validated turn by
   content hash, full F04 recheck per request, `stale_base_version` conflicts carry
-  `activeVersionId`, staff authority asserted for recommendations through C7's validated path —
-  one writer, no bypass; concurrent identical requests commit exactly one row; stable ids return
+  `activeVersionId`, staff authority asserted for recommendations through C7's validated path;
+  concurrent identical requests commit exactly one row; stable ids return
   only after commit; replay reconstructs the full stored validated response, never a 280-char
   truncation; writer failure records an honest block verdict, never a fabricated id; migration
   `0279` adds `sped_agent_drafts` + turn `response`/`requested_identity` with RLS); `3f3d8f1`
@@ -346,6 +346,15 @@ still does not exist)
   limitation — a true per-tenant policy read still needs a tenant-settings source wired to
   iep-svc); drafts are non-authoritative workspace entities — nothing about them activates a
   formal IEP.
+- **Adversarial-review correction (`51fd1af`):** the initial `333ab3b` in-turn auto-submit path
+  enforced only a generic staff relationship, so staff whom the policy table denies
+  (`recommendation.propose` is reserved to case_manager/team_member) could mint agent
+  recommendations through a turn — the earlier "one writer, no bypass" wording in this ledger was
+  wrong. The writer now requires the same `assertIepAction("recommendation.propose")` as the
+  typed route (a plain teacher's `propose_patch` turn records an honest block verdict), and the
+  `createdArtifacts` turn binding appends under `SELECT ... FOR UPDATE` so overlapping
+  different-kind actions both land. Both defects are pinned by tests verified to fail against
+  the unfixed source.
 
 ## F10 — P1: live IEP evidence could be lost or misrepresented
 
@@ -610,6 +619,28 @@ Remaining D2 adapter gaps (from the D2 contract; all built state-complete with h
    polluting pattern is both removed and structurally unrepresentable.
 
 ---
+
+## Adversarial review of this branch (post-implementation, 2026-09-20)
+
+Before the final push, the complete diff `7d78fbea..3f3d8f1` was adversarially reviewed by five
+independent dimension reviewers (authorization bypass, transactional durability, test integrity,
+cross-boundary contract parity, honesty/plain bugs), and every raw finding was then attacked by
+two further independent skeptics instructed to refute it. Nine findings were raised; **all nine
+survived both refuters** (zero killed, zero downgraded) and all were fixed in `51fd1af`, each
+with a new test verified to fail against the unfixed source:
+
+| # | Sev | Defect (introduced by this branch unless noted) | Fix |
+| --- | --- | --- | --- |
+| 1–2 | P1 | In-turn agent recommendation auto-submit gated only on generic staff, bypassing `recommendation.propose` (found independently by two dimensions) | Writer requires the same `assertIepAction` as the typed route; teacher turn → honest block verdict |
+| 3 | P2 | Homework admin drilldown logged ephemerally instead of the hash-chained `TUTOR_SUPPORT_ACCESS_READ` row | Durable `emitTutorAudit` row like every sibling drilldown |
+| 4 | P2 | Concurrent agent close + outcome POST could commit two `tutor_outcome_records` rows for one session | Migration `0280` unique partial index; both writers arbitrate the conflict |
+| 5 | P2 | `createdArtifacts` turn binding was an unlocked jsonb read-modify-write losing one of two overlapping bindings | Append under `SELECT ... FOR UPDATE` |
+| 6 | P1 | Surface scoring receipts were verdicts over a **client-supplied** scoring spec — a learner-authorized caller could mint `correct=true` receipts | Migration `0281` persists the served spec server-side at serve time; unresolvable spec mints no receipt |
+| 7 | P2 | Outcome-route receipts were not bound to their own segment/surface and could be replayed across up to 100 segments | Segment/surface binding, duplicate refs refused, structural single-use |
+| 8 | P1 | `POST /v1/{model_id}/shadow-compare` — a third runtime-invocation lane — had no serving-ceiling or `trafficDataClass` enforcement | Same enforcement as invoke/shadow-invoke, plus a lane-enumeration test so no future lane can skip the ceiling |
+| 9 | P1 | Strict `modelTurnResultSchema` rejected the `anchor: null` ai-svc legitimately emits, flipping valid turns to model-unavailable | Wire schema accepts and normalizes null; canonical schema/types unchanged; parity green |
+
+The F09 section above carries the corresponding correction to this ledger's own earlier wording.
 
 ## Release acceptance matrix reconciliation
 
