@@ -1,13 +1,42 @@
 import * as React from "react";
 import { AlertTriangle, ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/cn";
-import type { AgentTurnResponse, EvidenceRef } from "@aivo/iep-contracts";
+import type { AgentTurnResponse, EvidenceRef, ProvenanceLabel } from "@aivo/iep-contracts";
 import { ProvenancePill } from "./ProvenancePill";
 import { Pill } from "./Pill";
 import { AGENT_STATE_META, CONFLICTING_META, MISSING_META } from "./tokens";
 import { Skeleton } from "@/components/states/Skeleton";
 
 export type AgentPendingPhase = "preparing" | "retrieving_evidence";
+
+export type ArtifactActionKind = "draft" | "task" | "recommendation";
+
+/**
+ * Local save lifecycle for one typed artifact action (RT D2 screen 2).
+ * "pending" is purely client-side — the server has no pending state and a
+ * stable entity id exists ONLY after the transactional commit, so an entity
+ * link renders exclusively in the "committed" phase.
+ */
+export type ArtifactSavePhase =
+  | { phase: "pending" }
+  | { phase: "committed"; entityId: string; href: string; created: boolean }
+  | { phase: "conflict"; activeVersionId: string | null }
+  | { phase: "error"; message: string; retryable: boolean };
+
+export type ArtifactSaveStates = Partial<Record<ArtifactActionKind, ArtifactSavePhase>>;
+
+const SAVE_NOUN: Record<ArtifactActionKind, string> = {
+  draft: "draft",
+  task: "task",
+  recommendation: "recommendation",
+};
+
+/**
+ * Mandatory verbatim citation caveat (IMPLEMENTATION-MAP fidelity check 2):
+ * a valid citation icon never implies the assertion is correct.
+ */
+export const CITATION_CAVEAT =
+  "A citation shows where a statement came from — open the source to confirm it supports the claim. A valid link is not proof the assertion is correct.";
 
 export interface AgentResponseCardProps {
   audienceLabel: string;
@@ -19,17 +48,41 @@ export interface AgentResponseCardProps {
   response: AgentTurnResponse | null;
   /** True when the active version changed since this response's base — blocks actions regardless of response.state. */
   staleBase?: boolean;
-  onOpenCitation?: (cite: EvidenceRef) => void;
+  onOpenCitation?: (cite: EvidenceRef, label: ProvenanceLabel) => void;
   onSaveDraft?: () => void;
   onCreateTask?: () => void;
   onSubmitRecommendation?: () => void;
   busyAction?: "save_draft" | "create_task" | "submit_recommendation" | null;
+  /** Per-kind typed-save lifecycle — pending / committed(+link) / conflict / error. */
+  saveStates?: ArtifactSaveStates;
+  /** Safe refresh after a `stale_base_version` conflict — preserves edits, never overwrites silently. */
+  onRefreshConflict?: () => void;
+  /**
+   * False on family/learner surfaces: hides the internal evidence-retrieval
+   * receipt checklist (internal provenance stays staff/admin-facing; the
+   * only family-facing product identity is "Aivo Adaptive Learning Engine").
+   */
+  internalProvenance?: boolean;
   className?: string;
 }
 
 /** e.g. "case_manager" -> "Case Manager" — used to fill audienceLabel once a turn's envelope names it. */
 export function humanizeAudience(audience: string): string {
   return audience.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function saveAnnouncement(states: ArtifactSaveStates | undefined): string {
+  if (!states) return "";
+  const parts: string[] = [];
+  for (const kind of ["draft", "task", "recommendation"] as const) {
+    const s = states[kind];
+    if (!s) continue;
+    if (s.phase === "pending") parts.push(`Saving ${SAVE_NOUN[kind]}…`);
+    else if (s.phase === "committed") parts.push(`${SAVE_NOUN[kind]} saved.`);
+    else if (s.phase === "conflict") parts.push(`The plan changed while you worked — the ${SAVE_NOUN[kind]} was not saved. Your edits are kept.`);
+    else parts.push(`Could not save the ${SAVE_NOUN[kind]}: ${s.message}`);
+  }
+  return parts.join(" ");
 }
 
 /**
@@ -52,6 +105,9 @@ export function AgentResponseCard({
   onCreateTask,
   onSubmitRecommendation,
   busyAction,
+  saveStates,
+  onRefreshConflict,
+  internalProvenance = true,
   className,
 }: AgentResponseCardProps) {
   const stale = !!staleBase || response?.state === "stale_base_version";
@@ -62,6 +118,7 @@ export function AgentResponseCard({
     : response
       ? `Response ready: ${AGENT_STATE_META[response.state]?.label ?? response.state}.`
       : "";
+  const saveLive = saveAnnouncement(saveStates);
 
   return (
     <section className={cn("flex flex-col gap-3", className)} aria-label="Agent response">
@@ -85,6 +142,10 @@ export function AgentResponseCard({
       <div aria-live="polite" className="sr-only">
         {liveText}
       </div>
+      {/* Save lifecycle announcements — role=status, polite. */}
+      <div role="status" aria-live="polite" className="sr-only">
+        {saveLive}
+      </div>
 
       {stale && (
         <div role="alert" className="rounded-input border border-[#B45309]/40 bg-[#FEF7E6] px-3.5 py-3 text-[13px] font-bold text-[#B45309]">
@@ -107,7 +168,20 @@ export function AgentResponseCard({
         </div>
       )}
 
-      {!pendingPhase && response && <ResolvedResponse response={response} stale={stale} onOpenCitation={onOpenCitation} onSaveDraft={onSaveDraft} onCreateTask={onCreateTask} onSubmitRecommendation={onSubmitRecommendation} busyAction={busyAction} />}
+      {!pendingPhase && response && (
+        <ResolvedResponse
+          response={response}
+          stale={stale}
+          onOpenCitation={onOpenCitation}
+          onSaveDraft={onSaveDraft}
+          onCreateTask={onCreateTask}
+          onSubmitRecommendation={onSubmitRecommendation}
+          busyAction={busyAction}
+          saveStates={saveStates}
+          onRefreshConflict={onRefreshConflict}
+          internalProvenance={internalProvenance}
+        />
+      )}
     </section>
   );
 }
@@ -171,6 +245,78 @@ function ProposalPanel({ proposal }: { proposal: NonNullable<AgentTurnResponse["
   );
 }
 
+/**
+ * One typed-save lifecycle panel. The entity link renders ONLY in the
+ * committed phase — `SaveResult.committed` is the only shape that carries
+ * `entityId` + `href` (hard-fail fidelity check 3).
+ */
+function SaveResultPanel({
+  kind,
+  state,
+  onRefreshConflict,
+}: {
+  kind: ArtifactActionKind;
+  state: ArtifactSavePhase;
+  onRefreshConflict?: () => void;
+}) {
+  const noun = SAVE_NOUN[kind];
+  if (state.phase === "pending") {
+    return (
+      <div className="rounded-input border border-default bg-surface px-3.5 py-2.5 text-[12.5px] font-bold text-ink-2">
+        Saving {noun}… No entity link yet — nothing has committed, so nothing is claimed.
+      </div>
+    );
+  }
+  if (state.phase === "committed") {
+    return (
+      <div role="status" className="rounded-input border border-[#047857]/30 bg-[#ECFDF5] px-3.5 py-2.5">
+        <p className="text-[13px] font-extrabold text-[#065F46]">
+          <span aria-hidden>✓</span> {noun[0]!.toUpperCase() + noun.slice(1)} saved.
+        </p>
+        <a href={state.href} className="mt-0.5 inline-flex min-h-[44px] items-center text-[13px] font-extrabold text-[#047857] underline underline-offset-2">
+          View saved {noun} →
+        </a>
+        {!state.created && (
+          <p className="mt-0.5 text-[12px] font-semibold text-[#065F46]">
+            Already saved — this retry returned the same committed {noun}, not a duplicate.
+          </p>
+        )}
+      </div>
+    );
+  }
+  if (state.phase === "conflict") {
+    return (
+      <div role="alert" className="rounded-input border border-[#F5D48E] bg-[#FFFBF2] px-3.5 py-3">
+        <p className="text-[13px] font-extrabold text-[#92600A]">
+          <span aria-hidden>⚡</span> The plan changed while you worked
+        </p>
+        <p className="mt-1 text-[12.5px] font-semibold text-[#92600A]">
+          {state.activeVersionId
+            ? `A newer version (${state.activeVersionId.slice(0, 8)}…) became active after this response was drafted.`
+            : "A newer version became active after this response was drafted."}{" "}
+          Your edits are kept — nothing will be overwritten silently.
+        </p>
+        {onRefreshConflict && (
+          <button
+            type="button"
+            className="mt-2 min-h-[44px] rounded-input px-4 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
+            style={{ backgroundColor: "#B45309" }}
+            onClick={onRefreshConflict}
+          >
+            Refresh with the current version
+          </button>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div role="alert" className="rounded-input border border-[#B91C1C]/40 bg-[#FEECEB] px-3.5 py-2.5 text-[12.5px] font-bold text-[#B91C1C]">
+      Could not save the {noun}: {state.message}
+      {state.retryable && " Nothing was committed — retrying reuses the same request key, so no duplicate can be created."}
+    </div>
+  );
+}
+
 function ResolvedResponse({
   response,
   stale,
@@ -179,20 +325,28 @@ function ResolvedResponse({
   onCreateTask,
   onSubmitRecommendation,
   busyAction,
+  saveStates,
+  onRefreshConflict,
+  internalProvenance,
 }: {
   response: AgentTurnResponse;
   stale: boolean;
-  onOpenCitation?: (cite: EvidenceRef) => void;
+  onOpenCitation?: (cite: EvidenceRef, label: ProvenanceLabel) => void;
   onSaveDraft?: () => void;
   onCreateTask?: () => void;
   onSubmitRecommendation?: () => void;
   busyAction?: "save_draft" | "create_task" | "submit_recommendation" | null;
+  saveStates?: ArtifactSaveStates;
+  onRefreshConflict?: () => void;
+  internalProvenance: boolean;
 }) {
   const stateMeta = AGENT_STATE_META[response.state] ?? AGENT_STATE_META.done;
   const showSaveDraft = response.state === "done" || response.state === "deterministic_fallback" || response.state === "model_unavailable";
   const showCreateTask = showSaveDraft || response.state === "insufficient_evidence";
   const showSubmitRecommendation = (response.state === "done") && !!response.proposal;
-  const actionsDisabled = stale;
+  const anyPending = !!saveStates && Object.values(saveStates).some((s) => s?.phase === "pending");
+  const actionsDisabled = stale || anyPending;
+  const anyCites = response.answer.some((seg) => seg.cites.length > 0);
 
   return (
     <div className="flex flex-col gap-3">
@@ -200,11 +354,11 @@ function ResolvedResponse({
 
       {response.deterministicFallback && (
         <div role="note" className="rounded-input border border-default bg-surface px-3.5 py-2.5 text-[12.5px] font-extrabold text-ink-2">
-          ▤ Template from structured data — no AI generation for this response.
+          ▤ Template from structured data — no AI generation for this response. Records summary only.
         </div>
       )}
 
-      <ToolReceiptChecklist response={response} />
+      {internalProvenance && <ToolReceiptChecklist response={response} />}
 
       {response.refusal && <RefusalPanel refusal={response.refusal} />}
 
@@ -220,9 +374,9 @@ function ResolvedResponse({
                     <button
                       key={ci}
                       type="button"
-                      className="rounded-pill border border-default px-2 py-0.5 text-[11px] font-extrabold text-muted hover:bg-surface"
+                      className="min-h-[32px] rounded-pill border border-default px-2.5 py-0.5 text-[11px] font-extrabold text-muted hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
                       aria-label={`Open citation ${c.evidenceId}: ${c.kind}`}
-                      onClick={() => onOpenCitation?.(c)}
+                      onClick={() => onOpenCitation?.(c, seg.label)}
                     >
                       {c.kind.replace(/_/g, " ")}
                     </button>
@@ -231,6 +385,11 @@ function ResolvedResponse({
               </li>
             ))}
           </ul>
+          {anyCites && (
+            <p className="mt-3 border-t border-default pt-2.5 text-[12px] leading-relaxed text-muted">
+              {CITATION_CAVEAT}
+            </p>
+          )}
         </div>
       )}
 
@@ -272,39 +431,51 @@ function ResolvedResponse({
         </div>
       )}
 
+      {saveStates &&
+        (Object.entries(saveStates) as [ArtifactActionKind, ArtifactSavePhase][]).map(([kind, state]) =>
+          state ? <SaveResultPanel key={kind} kind={kind} state={state} onRefreshConflict={onRefreshConflict} /> : null,
+        )}
+
       {(showSaveDraft || showCreateTask || showSubmitRecommendation) && (
         <div className="flex flex-wrap gap-2 pt-1">
           {showSaveDraft && (
             <button
               type="button"
-              className="rounded-input border border-default px-3.5 py-2 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60"
+              className="min-h-[44px] rounded-input border border-default px-3.5 py-2 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
               disabled={actionsDisabled || busyAction === "save_draft"}
               onClick={onSaveDraft}
             >
-              Save draft
+              {saveStates?.draft?.phase === "pending" ? "Saving draft…" : "Save draft"}
             </button>
           )}
           {showCreateTask && (
             <button
               type="button"
-              className="rounded-input border border-default px-3.5 py-2 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60"
+              className="min-h-[44px] rounded-input border border-default px-3.5 py-2 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
               disabled={actionsDisabled || busyAction === "create_task"}
               onClick={onCreateTask}
             >
-              Create task
+              {saveStates?.task?.phase === "pending"
+                ? "Creating task…"
+                : response.state === "insufficient_evidence"
+                  ? "Request evidence (creates a task)"
+                  : "Create task"}
             </button>
           )}
           {showSubmitRecommendation && (
             <button
               type="button"
-              className="rounded-input px-3.5 py-2 text-[12.5px] font-extrabold text-white disabled:opacity-60"
+              className="min-h-[44px] rounded-input px-3.5 py-2 text-[12.5px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
               style={{ backgroundColor: "#7C3AED" }}
               disabled={actionsDisabled || busyAction === "submit_recommendation"}
               onClick={onSubmitRecommendation}
             >
-              Submit recommendation
+              {saveStates?.recommendation?.phase === "pending" ? "Submitting…" : "Submit recommendation"}
             </button>
           )}
+          <p className="w-full text-[12px] text-muted">
+            Drafts and recommendations never change the active IEP by themselves.
+          </p>
         </div>
       )}
     </div>
