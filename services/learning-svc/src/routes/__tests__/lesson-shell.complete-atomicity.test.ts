@@ -69,7 +69,7 @@ function buildShellSession() {
     gradeLevel: "3",
   });
   const selection = selectLesson({ tutorSlug: "nova", adaptation, mode: "lesson", recentTemplateIds: [] })!;
-  const composed = composeLesson({ template: selection.template, adaptation });
+  const composed = composeLesson({ template: selection.template, adaptation, mode: "lesson" });
   const scored = composed.lesson.steps.filter((s) => ["mcq", "order", "speak", "draw", "type"].includes(s.kind));
   const state: LessonShellState = {
     ...initShellState({ now: startedAt, mode: "lesson", masteryStart: 50 }),
@@ -86,6 +86,7 @@ function buildShellSession() {
       response: {},
       isCheck: false,
       skillCode: composed.lesson.skillCode,
+      answeredAt: new Date(startedAt.getTime() + (i + 1) * 60_000).toISOString(),
     })),
   };
   return {
