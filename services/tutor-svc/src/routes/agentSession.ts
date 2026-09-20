@@ -806,12 +806,21 @@ export function registerAgentSessionRoutes(
       },
     });
 
+    // D1 adapter contract: the wire carries the same delivery-level
+    // provenance the audit row records, plus the learner's approved brain
+    // revision — the client renders a "personalized" claim only from a
+    // usable profile with a real revision, never from the persona version.
+    const learnerProfileRevision =
+      profileState === "usable" ? brainIdentityFrom(brainContext).brainVersion : null;
     return {
       sessionId: session.id,
       tutorKey,
       tutorName: def.persona.name,
       negotiatedLevel: negotiated,
       profileState,
+      profileRevision: learnerProfileRevision,
+      deliveryLevel,
+      deliveryLevelSource,
       rung: "full",
       profileVersion: getTutorAgentProfile(tutorKey)?.profileVersion ?? null,
       ...(usage ? { usage } : {}),

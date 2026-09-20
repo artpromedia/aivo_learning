@@ -272,11 +272,22 @@ export interface AgentOpenResult {
   /**
    * F06a: the server's typed brain-profile fetch state. Optional because
    * older tutor-svc builds omit it; absent means UNKNOWN, never "usable".
-   * (The delivery-level provenance, `deliveryLevelSource`, exists only in
-   * the TUTOR_AGENT_SESSION_OPENED audit details today — it is NOT on this
-   * wire, so no client field pretends otherwise.)
    */
   profileState?: AgentProfileState;
+  /**
+   * The learner's approved brain-profile revision, present only when
+   * profileState is "usable" — the ONLY basis for a "Personalized ·
+   * profile vN" claim. Null/absent renders no version chip.
+   */
+  profileRevision?: number | null;
+  /** Delivery level the server chose for this session. */
+  deliveryLevel?: string;
+  /**
+   * Provenance of that choice (body | brain_flp | brain_alignment |
+   * grade_band | default) — "default" means the last-resort "3", now
+   * diagnosable on the wire, not only in the audit row.
+   */
+  deliveryLevelSource?: string;
 }
 
 /**

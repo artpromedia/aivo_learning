@@ -146,6 +146,31 @@ describe("F06a — profileState binding from the open response", () => {
     await mount();
     expect(view.agentProfileState).toBeNull();
   });
+
+  it("profileRevision lands only for a usable profile with a numeric revision", async () => {
+    api.openAgentSession.mockResolvedValue(
+      ok({ sessionId: "agent-1", tutorKey: "nova", profileState: "usable", profileRevision: 3 }),
+    );
+    await mount();
+    expect(view.agentProfileState).toBe("usable");
+    expect(view.agentProfileRevision).toBe(3);
+  });
+
+  it("a non-usable profile never carries a revision claim, whatever the wire says", async () => {
+    api.openAgentSession.mockResolvedValue(
+      ok({ sessionId: "agent-1", tutorKey: "nova", profileState: "stale", profileRevision: 7 }),
+    );
+    await mount();
+    expect(view.agentProfileRevision).toBeNull();
+  });
+
+  it("a usable profile without a numeric revision claims none", async () => {
+    api.openAgentSession.mockResolvedValue(
+      ok({ sessionId: "agent-1", tutorKey: "nova", profileState: "usable", profileRevision: null }),
+    );
+    await mount();
+    expect(view.agentProfileRevision).toBeNull();
+  });
 });
 
 describe("curriculum context — server truth only", () => {

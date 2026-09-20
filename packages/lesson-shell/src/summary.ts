@@ -102,6 +102,11 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
     nextUp: lesson.nextUp,
     homeworkTie: lesson.homeworkTie,
     ...(scaffoldsUsed.length > 0 ? { scaffoldsUsed } : {}),
+    // RT D1 S3: `scored` is the explicit discriminator between an ungradable
+    // session (false — the UI shows the honest "not scored" card) and a
+    // graded one (true, with the independent split). Its absence means a
+    // legacy summary where the client must stay silent.
+    scored: graded.length > 0,
     ...(graded.length > 0 ? { independent: { solo, supported } } : {}),
     ...(input.templateId ? { templateId: input.templateId } : {}),
   };
@@ -161,7 +166,7 @@ const TEACHER_KEYS: readonly string[] = [
   "completed", "date", "mins", "hintsUsed", "breaks", "stars", "masteryFrom", "masteryTo",
   "confidence", "flagsUsed", "supportsActive", "nextUp", "homeworkTie",
   "explainerOffered", "explainerOutcome", "explainerSupports",
-  "agentActionCount", "scaffoldsUsed", "independent", "servedTier", "templateId", "profileVersion",
+  "agentActionCount", "scaffoldsUsed", "scored", "independent", "servedTier", "templateId", "profileVersion",
   "contentSource", "generationMode", "fallbackReason",
 ];
 
@@ -175,7 +180,7 @@ const THERAPIST_KEYS: readonly string[] = [
   "completed", "date", "mins", "hintsUsed", "breaks",
   "confidence", "supportsActive",
   "explainerOffered", "explainerOutcome", "explainerSupports",
-  "agentActionCount", "scaffoldsUsed", "independent", "servedTier", "templateId", "profileVersion",
+  "agentActionCount", "scaffoldsUsed", "scored", "independent", "servedTier", "templateId", "profileVersion",
   "contentSource", "generationMode", "fallbackReason",
 ];
 
@@ -190,7 +195,7 @@ const DISTRICT_KEYS: readonly string[] = [
   "completed", "date", "mins", "hintsUsed", "breaks", "stars", "masteryFrom", "masteryTo",
   "supportsActive", "nextUp", "homeworkTie",
   "explainerOffered", "explainerOutcome", "explainerSupports",
-  "agentActionCount", "scaffoldsUsed", "independent", "servedTier", "templateId", "profileVersion",
+  "agentActionCount", "scaffoldsUsed", "scored", "independent", "servedTier", "templateId", "profileVersion",
   "contentSource", "generationMode", "fallbackReason",
 ];
 

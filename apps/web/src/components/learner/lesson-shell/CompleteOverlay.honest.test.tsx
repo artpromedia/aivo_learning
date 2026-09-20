@@ -121,6 +121,32 @@ describe("CompleteOverlay — scored vs unscored honesty", () => {
     expect(host!.textContent).not.toContain("Checked by Aivo");
   });
 
+  it("renders the explicit unscored card ONLY on scored === false", () => {
+    render(<CompleteOverlay summary={{ ...baseSummary, scored: false }} tutor={tutor} quietCelebration />);
+    const card = host!.querySelector('[data-testid="complete-unscored"]');
+    expect(card?.textContent).toContain("Not scored");
+    expect(card?.textContent).toContain("doesn't change what you practice next");
+    expect(host!.textContent).not.toContain("Checked by Aivo");
+  });
+
+  it("a legacy summary without the scored field renders NEITHER claim", () => {
+    render(<CompleteOverlay summary={baseSummary} tutor={tutor} quietCelebration />);
+    expect(host!.querySelector('[data-testid="complete-unscored"]')).toBeNull();
+    expect(host!.querySelector('[data-testid="complete-independent"]')).toBeNull();
+  });
+
+  it("scored === true with the split renders the checked card and no unscored card", () => {
+    render(
+      <CompleteOverlay
+        summary={{ ...baseSummary, scored: true, independent: { solo: 3, supported: 1 } }}
+        tutor={tutor}
+        quietCelebration
+      />,
+    );
+    expect(host!.querySelector('[data-testid="complete-unscored"]')).toBeNull();
+    expect(host!.textContent).toContain("Checked by Aivo");
+  });
+
   it("never says 'mastered' (mandatory copy rule 7)", () => {
     render(
       <CompleteOverlay

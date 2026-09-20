@@ -5359,6 +5359,8 @@
       "completeSaving": "Saving your lesson…",
       "completeChecked": "✓ Checked by Aivo",
       "completeIndependent": "{solo} of {total} answered on your own",
+      "completeUnscoredChip": "◌ Not scored",
+      "completeUnscoredBody": "This activity isn't scored, so it doesn't change what you practice next.",
       "completeSyncFooter": "Results saved · still syncing. You can keep going — your next lesson will use these results as soon as they finish syncing. If syncing fails, nothing is lost; we retry automatically.",
       "completeSyncOffline": "Results saved on this device — they'll sync when you're back online. Nothing is lost.",
       "completeErrorTitle": "We couldn't save your lesson",

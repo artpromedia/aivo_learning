@@ -415,6 +415,36 @@ describe("POST /api/tutor/agent/session/open", () => {
     assert.ok(audit, "TUTOR_AGENT_SESSION_OPENED audit row written");
     assert.equal(audit!.details.deliveryLevelSource, "brain_flp");
     assert.equal(audit!.details.deliveryLevel, "5");
+    // D1 adapter contract: the same provenance the audit records rides the
+    // open response wire so clients can diagnose a defaulted level.
+    const body = res.json() as { deliveryLevel: string; deliveryLevelSource: string };
+    assert.equal(body.deliveryLevel, "5");
+    assert.equal(body.deliveryLevelSource, "brain_flp");
+  });
+
+  it("the open response carries the learner's approved profile revision only when usable", async () => {
+    const usable = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      brainContext: { version: 3, functioning_level_profile: { level: "STANDARD" } },
+    });
+    const okRes = await usable.inject({ method: "POST", url: "/api/tutor/agent/session/open", payload: openPayload() });
+    assert.equal(okRes.statusCode, 200);
+    const okBody = okRes.json() as { profileState: string; profileRevision: number | null };
+    assert.equal(okBody.profileState, "usable");
+    assert.equal(okBody.profileRevision, 3);
+
+    const degraded = makeApp({
+      sessionRow: null,
+      captured: makeCaptured(),
+      aiScript: [],
+      fetchBrainContextDetailed: async () => ({ state: "not_assessed", context: {} }),
+    });
+    const degRes = await degraded.inject({ method: "POST", url: "/api/tutor/agent/session/open", payload: openPayload() });
+    assert.equal(degRes.statusCode, 200);
+    const degBody = degRes.json() as { profileRevision: number | null };
+    assert.equal(degBody.profileRevision, null);
   });
 
   it("a body deliveryLevel from a trusted caller beats the brain profile", async () => {

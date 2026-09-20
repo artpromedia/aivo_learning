@@ -183,6 +183,12 @@ export interface LessonSessionView {
    */
   agentProfileState: AgentProfileState | null;
   /**
+   * The approved brain-profile revision behind a "usable" agentProfileState,
+   * or null. The "Personalized · profile vN" chip renders ONLY when both
+   * hold — a persona/profile template version never substitutes for it.
+   */
+  agentProfileRevision: number | null;
+  /**
    * Server-persisted curriculum grounding for this serve (grounded /
    * general / unavailable with the server's own reason), or null when the
    * prepare payload said nothing about curriculum. Adult surfaces render
@@ -833,6 +839,7 @@ export function useLessonSession(options: {
   // effect reads the real queue (matching the server-rendered markup).
   const [pendingSyncCount, setPendingSyncCount] = React.useState(0);
   const [agentProfileState, setAgentProfileState] = React.useState<AgentProfileState | null>(null);
+  const [agentProfileRevision, setAgentProfileRevision] = React.useState<number | null>(null);
   const [curriculumContext, setCurriculumContext] = React.useState<CurriculumContext | null>(null);
   const [errorCode, setErrorCode] = React.useState<LessonSessionErrorCode | null>(null);
   const [responseMethod, setResponseMethodState] = React.useState<ResponseMethod | null>(null);
@@ -1068,6 +1075,7 @@ export function useLessonSession(options: {
     // A re-prepare invalidates the previous open's profile state and the
     // previous serve's curriculum grounding; unknown until the server says.
     setAgentProfileState(null);
+    setAgentProfileRevision(null);
     setCurriculumContext(null);
     declinedBreakStepRef.current = null;
 
@@ -1187,7 +1195,14 @@ export function useLessonSession(options: {
             // F06a: the typed brain-profile state from the open response.
             // Only the closed vocabulary lands; anything else stays null
             // (unknown) — never an invented "usable".
-            setAgentProfileState(parseAgentProfileState(opened.data.profileState));
+            const parsedState = parseAgentProfileState(opened.data.profileState);
+            setAgentProfileState(parsedState);
+            // The version chip claims a revision only for a usable profile
+            // with a real numeric revision on the wire — no other source.
+            const revision = opened.data.profileRevision;
+            setAgentProfileRevision(
+              parsedState === "usable" && typeof revision === "number" ? revision : null,
+            );
           })
           .catch(() => {});
       }
@@ -1710,6 +1725,7 @@ export function useLessonSession(options: {
     online,
     syncState,
     agentProfileState,
+    agentProfileRevision,
     curriculumContext,
     // Deprecated and deliberately inert: the copy for a failure lives in the
     // rendering surface's catalog now, keyed by errorCode.

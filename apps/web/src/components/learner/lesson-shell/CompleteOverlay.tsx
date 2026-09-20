@@ -135,6 +135,22 @@ export function CompleteOverlay({
           </div>
         )}
 
+        {/* RT D1 S3 unscored card: rendered ONLY on the explicit server
+            discriminator (scored === false — an honestly ungradable
+            session). A legacy summary without the field renders neither
+            claim. Dignity holds: finishing is celebrated above; this line
+            only keeps the record honest about progress impact. */}
+        {summary.scored === false && (
+          <div className="mt-3 text-center" data-testid="complete-unscored">
+            <span className="inline-flex items-center gap-1.5 rounded-pill bg-slate-100 px-3 py-1 text-[11.5px] font-extrabold uppercase tracking-wide text-slate-600">
+              {t("completeUnscoredChip")}
+            </span>
+            <p className="mt-1.5 text-[13px] font-bold leading-relaxed text-muted">
+              {t("completeUnscoredBody")}
+            </p>
+          </div>
+        )}
+
         <div className="mt-5 grid grid-cols-3 gap-3">
           {tiles.map(({ label, value, emoji }) => (
             <div key={label} className="rounded-[16px] border border-subtle bg-surface px-2 py-3 text-center">
