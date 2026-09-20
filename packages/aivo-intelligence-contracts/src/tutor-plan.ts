@@ -195,6 +195,11 @@ export const TUTOR_MASTERY_INSUFFICIENT_SIGNALS = [
   "praise",
   "single_correct_answer",
   "scripted_example_completion",
+  // Honest origin labels that are still not mastery proof on their own:
+  // an adult's unscored observation and a model's hypothesis inform the
+  // plan, they never certify independent performance (F13).
+  "adult_observation",
+  "model_hypothesis",
 ] as const;
 export type TutorMasteryInsufficientSignal =
   (typeof TUTOR_MASTERY_INSUFFICIENT_SIGNALS)[number];
@@ -1335,6 +1340,18 @@ export function validateTutorOutcomeRecordV1(
       issues.push({
         code: "insufficient_mastery_signal",
         detail: `evidence "${evidence.evidenceId}" rests only on signals that never prove mastery (${evidence.signalSources.join(", ")})`,
+        path: at,
+      });
+    }
+    // F13: a deterministic-scorer claim must cite the server receipt it
+    // resolved from — a bare label is a fabricated provenance claim.
+    if (
+      evidence.signalSources.includes("deterministic_scorer") &&
+      !evidence.signalSources.some((s) => s.startsWith("receipt:"))
+    ) {
+      issues.push({
+        code: "scorer_label_without_receipt",
+        detail: `evidence "${evidence.evidenceId}" cites deterministic_scorer without a receipt: source`,
         path: at,
       });
     }

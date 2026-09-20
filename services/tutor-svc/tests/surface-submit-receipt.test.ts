@@ -1,0 +1,175 @@
+/**
+ * F13 — POST /api/tutor/surface-submit persists a scoring receipt.
+ *
+ * The route already scored server-side but discarded the verdict; now every
+ * verdict lands in tutor_scoring_receipts BEFORE it is returned (the insert
+ * is load-bearing: a failure is a 500, never a silent skip), and the reply
+ * carries receiptId so the outcome route can reference it. Also pins the
+ * wave-1 named-service pre-gate this route now shares with the other
+ * compute routes: an anonymous service token is refused.
+ */
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import Fastify, { type FastifyInstance } from "fastify";
+import { learners, tutorScoringReceipts } from "@aivo/db";
+import { registerTutorSurfaceSubmitRoute } from "../src/routes/surfaceSubmit.js";
+
+const TENANT = "33333333-3333-4333-8333-333333333333";
+const LEARNER = "11111111-1111-4111-8111-111111111111";
+const SESSION = "22222222-2222-4222-8222-222222222222";
+const PARENT = "44444444-4444-4444-8444-444444444444";
+
+const LEARNER_ROW = {
+  id: LEARNER,
+  tenantId: TENANT,
+  parentId: PARENT,
+  userId: "66666666-6666-4666-8666-666666666666",
+  schoolId: null,
+  districtId: null,
+};
+
+function rowChain(get: () => unknown[]): any {
+  const chain: any = {
+    where: () => chain,
+    orderBy: () => chain,
+    limit: () => chain,
+    then: <R>(res: (v: unknown[]) => R, rej?: (e: unknown) => R) =>
+      Promise.resolve(get()).then(res, rej),
+  };
+  return chain;
+}
+
+function makeFakeDb(opts: {
+  receiptInserts: Record<string, unknown>[];
+  failReceiptInsert?: boolean;
+}) {
+  return {
+    select(_projection?: unknown) {
+      return {
+        from(table: unknown) {
+          if (table === learners) return rowChain(() => [LEARNER_ROW]);
+          return rowChain(() => []);
+        },
+      };
+    },
+    insert(table: unknown) {
+      return {
+        values(v: Record<string, unknown>) {
+          if (table === tutorScoringReceipts) {
+            if (opts.failReceiptInsert) {
+              throw new Error("synthetic receipt insert failure");
+            }
+            opts.receiptInserts.push(v);
+            return { returning: () => Promise.resolve([{ id: "receipt-1", ...v }]) };
+          }
+          return { returning: () => Promise.resolve([v]) };
+        },
+      };
+    },
+  };
+}
+
+function makeApp(db: any, auth: Record<string, unknown>): FastifyInstance {
+  const app = Fastify({ logger: false });
+  app.addHook("onRequest", async (req) => {
+    (req as any).auth = auth;
+  });
+  registerTutorSurfaceSubmitRoute(app, db);
+  return app;
+}
+
+const NAMED_SERVICE = { sub: "service", role: "service", tenantId: TENANT, serviceName: "web-bff" };
+const ANONYMOUS_SERVICE = { sub: "service", role: "service", tenantId: "" };
+const GUARDIAN = { sub: PARENT, role: "PARENT", tenantId: TENANT };
+
+const payload = (answer: string) => ({
+  learnerId: LEARNER,
+  sessionId: SESSION,
+  tutorKey: "nova",
+  segmentId: "seg-independent-1",
+  surface: { id: "surf-1", type: "choice_grid", scoring: { mode: "exact", correctAnswer: "7" } },
+  response: { surfaceId: "surf-1", answer },
+});
+
+describe("POST /api/tutor/surface-submit — scoring receipts (F13)", () => {
+  it("persists the verdict and returns receiptId (named service caller)", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    const app = makeApp(makeFakeDb({ receiptInserts }), NAMED_SERVICE);
+    const body = payload("7");
+    const res = await app.inject({ method: "POST", url: "/api/tutor/surface-submit", payload: body });
+    assert.equal(res.statusCode, 200, res.body);
+    const reply = res.json() as { correct: boolean; receiptId: string | null };
+    assert.equal(reply.correct, true);
+    assert.equal(reply.receiptId, "receipt-1");
+
+    assert.equal(receiptInserts.length, 1);
+    const row = receiptInserts[0] as Record<string, unknown>;
+    assert.equal(row.tenantId, TENANT);
+    assert.equal(row.learnerId, LEARNER);
+    assert.equal(row.sessionId, SESSION);
+    assert.equal(row.tutorKey, "nova");
+    assert.equal(row.surfaceId, "surf-1");
+    assert.equal(row.segmentId, "seg-independent-1");
+    assert.equal(row.scoringMode, "exact");
+    assert.equal(row.correct, true);
+    assert.equal(row.score, 1);
+    // The digest binds the verdict to the exact scored response body.
+    assert.equal(
+      row.responseDigest,
+      createHash("sha256").update(JSON.stringify(body.response)).digest("hex"),
+    );
+  });
+
+  it("records incorrect verdicts honestly", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    const app = makeApp(makeFakeDb({ receiptInserts }), NAMED_SERVICE);
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/surface-submit",
+      payload: payload("6"),
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal((res.json() as { correct: boolean }).correct, false);
+    assert.equal(receiptInserts[0].correct, false);
+    assert.equal(receiptInserts[0].score, 0);
+  });
+
+  it("500s when the receipt cannot be persisted — a verdict without a record never serves", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    const app = makeApp(makeFakeDb({ receiptInserts, failReceiptInsert: true }), NAMED_SERVICE);
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/surface-submit",
+      payload: payload("7"),
+    });
+    assert.equal(res.statusCode, 500);
+    assert.equal(receiptInserts.length, 0);
+  });
+
+  it("403s an anonymous service caller (wave-1 named-service pre-gate)", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    const app = makeApp(makeFakeDb({ receiptInserts }), ANONYMOUS_SERVICE);
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/surface-submit",
+      payload: payload("7"),
+    });
+    assert.equal(res.statusCode, 403);
+    assert.equal(res.json().code, "service_name_missing");
+    assert.equal(receiptInserts.length, 0);
+  });
+
+  it("guardian (human) callers still pass the relationship gate and mint receipts", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    const app = makeApp(makeFakeDb({ receiptInserts }), GUARDIAN);
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/surface-submit",
+      payload: payload("7"),
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal(receiptInserts.length, 1);
+    assert.equal(receiptInserts[0].tenantId, TENANT);
+  });
+});

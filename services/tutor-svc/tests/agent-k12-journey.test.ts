@@ -226,20 +226,22 @@ for (const tutorKey of TUTOR_KEYS) {
       // evidence land in the independent channel and satisfy mastery.
       const at = "2026-09-01T12:40:00Z";
       const seg = (phase: string) => revised.segments.find((s) => s.phase === phase)!;
+      const scored = { origin: "deterministic_scorer" as const };
       const record = composeOutcomeRecord({
         plan: revised,
         sessionId: SESSION,
         observations: [
-          { segmentId: seg("guided_practice").segmentId, isCorrect: true, hintsUsed: 1, observationDigest: "g", observedAt: at },
-          { segmentId: seg("independent_practice").segmentId, isCorrect: true, observationDigest: "i1", observedAt: at },
-          { segmentId: seg("independent_practice").segmentId, isCorrect: true, observationDigest: "i2", observedAt: at },
-          { segmentId: seg("application").segmentId, isCorrect: true, observationDigest: "a", observedAt: at },
-          { segmentId: seg("transfer").segmentId, isCorrect: true, observationDigest: "t", observedAt: at },
+          { segmentId: seg("guided_practice").segmentId, ...scored, receiptId: "rg", isCorrect: true, hintsUsed: 1, observationDigest: "g", observedAt: at },
+          { segmentId: seg("independent_practice").segmentId, ...scored, receiptId: "ri1", isCorrect: true, observationDigest: "i1", observedAt: at },
+          { segmentId: seg("independent_practice").segmentId, ...scored, receiptId: "ri2", isCorrect: true, observationDigest: "i2", observedAt: at },
+          { segmentId: seg("application").segmentId, ...scored, receiptId: "ra", isCorrect: true, observationDigest: "a", observedAt: at },
+          { segmentId: seg("transfer").segmentId, ...scored, receiptId: "rt", isCorrect: true, observationDigest: "t", observedAt: at },
         ],
         misconceptions: [
           {
             misconceptionId: request.misconceptionId!,
             skillId: revised.objective.skillIds[0]!,
+            origin: "deterministic_scorer",
             observationDigest: "m",
             confidence: 0.85,
             status: "remediated",
@@ -267,6 +269,8 @@ for (const tutorKey of TUTOR_KEYS) {
         sessionId: SESSION,
         observations: ["independent_practice", "application", "transfer"].map((phase, i) => ({
           segmentId: seg(phase).segmentId,
+          origin: "deterministic_scorer" as const,
+          receiptId: `rs${i}`,
           isCorrect: true,
           hintsUsed: 1,
           observationDigest: `s${i}`,

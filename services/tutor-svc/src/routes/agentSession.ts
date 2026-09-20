@@ -12,7 +12,7 @@
  * model turn is invoked over the shared X-Internal-Auth contract.
  */
 import type { FastifyInstance } from "fastify";
-import { and, asc, desc, eq, gt, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import {
   tutorSessions,
   tutorDecisionTraces,
@@ -20,6 +20,7 @@ import {
   tutorMemories,
   tutorAgentOutcomes,
   tutorLearningPlans,
+  tutorOutcomeRecords,
 } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { internalServiceHeaders } from "@aivo/security";
@@ -33,7 +34,12 @@ import {
   type LessonObservation,
   type OrchestratorDeps,
 } from "../agent/orchestrator.js";
-import { fetchBrainContext as fetchBrainContextShared, brainIdentityFrom } from "../lib/brain.js";
+import {
+  fetchBrainContext as fetchBrainContextShared,
+  fetchBrainContextDetailed as fetchBrainContextDetailedShared,
+  brainIdentityFrom,
+  type BrainContextFetch,
+} from "../lib/brain.js";
 import { executeDomainTool } from "../agent/tools.js";
 import { executeWriteTool, type WriteToolDeps } from "../agent/write-tools.js";
 import { executeRememberTool, type MemoryDeps } from "../agent/memory.js";
@@ -52,7 +58,10 @@ import {
   tutorAgenticModeFlagOn,
   TUTOR_AGENTIC_FLAG_OFF_REASON,
 } from "../agent/agentic-availability.js";
-import { negotiateFunctioningLevel } from "../lib/learnerContext.js";
+import { negotiateFunctioningLevel, resolveDeliveryLevel } from "../lib/learnerContext.js";
+import { composeAndPersistPlanForSession, loadLatestPlanRow } from "./learningPlan.js";
+import { composeOutcomeRecord } from "../agent/outcome-updater.js";
+import type { TutorLearningPlanV2, TutorOutcomeRecordV1 } from "@aivo/aivo-intelligence-contracts";
 import { resolveTenantIdForLearner } from "../lib/tenant.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { loadAuthorizedLearner } from "../lib/scope.js";
@@ -435,13 +444,31 @@ async function defaultFetchBrainContext(learnerId: string): Promise<Record<strin
 export function registerAgentSessionRoutes(
   app: FastifyInstance,
   db: any,
-  depOverrides: Partial<OrchestratorDeps> = {},
+  depOverrides: Partial<OrchestratorDeps> & {
+    /** F06a — typed profile-state fetch used by the open handler. */
+    fetchBrainContextDetailed?: (learnerId: string) => Promise<BrainContextFetch>;
+  } = {},
   routeOpts: {
     /** S11 — injectable for tests; default calls ai-svc /parent-summary. */
     composeParentNote?: (payload: Record<string, unknown>) => Promise<string | null>;
   } = {},
 ): void {
   const composeParentNote = routeOpts.composeParentNote ?? defaultComposeParentNote;
+  // F06a: the open handler consumes the TYPED fetch so the profile state
+  // (usable/stale/not_assessed/unauthorized/unavailable) is auditable. A
+  // legacy dep-injected plain fetch is wrapped: a non-empty context is
+  // usable, an empty one can only honestly be reported as unavailable.
+  const fetchBrainContextDetailed: (learnerId: string) => Promise<BrainContextFetch> =
+    depOverrides.fetchBrainContextDetailed ??
+    (depOverrides.fetchBrainContext
+      ? async (learnerId: string) => {
+          const context = await depOverrides.fetchBrainContext!(learnerId);
+          return {
+            state: Object.keys(context).length > 0 ? "usable" : "unavailable",
+            context,
+          };
+        }
+      : fetchBrainContextDetailedShared);
   const store: OrchestratorDeps["store"] = {
     async loadSession(sessionId: string): Promise<AgentSessionRow | null> {
       const [row] = await db
@@ -641,7 +668,14 @@ export function registerAgentSessionRoutes(
       }
     }
 
-    const brainContext = await deps.fetchBrainContext(learnerId);
+    // F06a: the typed fetch distinguishes the five profile states instead
+    // of collapsing them all to `{}`. Non-usable states still degrade to
+    // deterministic tutoring (never a refusal) — but the STATE is recorded
+    // in the audit row and the open response, so a fleet running without
+    // adaptation is diagnosable instead of silent.
+    const brainFetch = await fetchBrainContextDetailed(learnerId);
+    const profileState = brainFetch.state;
+    const brainContext = brainFetch.context;
     const requestedLevel =
       (typeof body.functioningLevel === "string" && body.functioningLevel) ||
       (brainContext as { functioning_level_profile?: { level?: string } })
@@ -678,13 +712,20 @@ export function registerAgentSessionRoutes(
       (brainContext as Record<string, unknown>).grade_band = body.gradeBand;
     }
 
-    const deliveryLevel =
-      (typeof body.deliveryLevel === "string" && body.deliveryLevel) ||
-      (typeof body.gradeBand === "string" && body.gradeBand) ||
-      "3";
+    // F06b: the delivery level derives from the profile the server already
+    // holds; the body override remains for trusted callers, and the "3"
+    // default is a LAST resort that names itself in the audit row.
+    const { level: deliveryLevel, source: deliveryLevelSource } = resolveDeliveryLevel(
+      body,
+      brainContext as Record<string, unknown>,
+      subject,
+    );
     const lessonRunId = typeof body.lessonRunId === "string" ? body.lessonRunId : null;
-    // S12: the BFF asserts ai_personalization consent before opening and
-    // declares it here. Fail-closed: absent → no memory reads or writes.
+    // Consent resolves fail-closed from what the caller DECLARES: no layer
+    // currently asserts ai_personalization on the open body (the web client
+    // sends no consents), so tutor memory stays off until the surface that
+    // knows family consent (BFF/session layer) threads it — absent means
+    // no memory reads or writes, never an implied yes.
     const consents = (body.consents ?? {}) as Record<string, unknown>;
     const agentState = initialAgentState({
       tutorKey,
@@ -710,6 +751,20 @@ export function registerAgentSessionRoutes(
         agentState,
       })
       .returning();
+
+    // F06c: bind the pre-session learning plan at open, server-side — the
+    // production client never calls POST /plan. Best-effort: an unplannable
+    // tutor or missing reviewed pack never blocks the session (deterministic
+    // tutoring is the designed degradation), and POST /plan stays idempotent
+    // against the row this writes.
+    try {
+      await composeAndPersistPlanForSession(db, request, session, body);
+    } catch (err) {
+      request.log?.warn?.(
+        { err: err instanceof Error ? err.message : String(err), sessionId: session.id },
+        "plan-at-open composition failed (non-blocking)",
+      );
+    }
 
     // Meter usage-limited (Free) learners: reserve a chunk of the weekly
     // pool tied to this agent session. Turns heartbeat it; close reconciles
@@ -741,7 +796,14 @@ export function registerAgentSessionRoutes(
       tenantId,
       learnerId,
       sessionId: session.id,
-      details: { tutorKey, lessonRunId, functioningLevel: negotiated },
+      details: {
+        tutorKey,
+        lessonRunId,
+        functioningLevel: negotiated,
+        profileState,
+        deliveryLevel,
+        deliveryLevelSource,
+      },
     });
 
     return {
@@ -749,6 +811,7 @@ export function registerAgentSessionRoutes(
       tutorKey,
       tutorName: def.persona.name,
       negotiatedLevel: negotiated,
+      profileState,
       rung: "full",
       profileVersion: getTutorAgentProfile(tutorKey)?.profileVersion ?? null,
       ...(usage ? { usage } : {}),
@@ -877,105 +940,105 @@ export function registerAgentSessionRoutes(
       0,
       Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000),
     );
-    await db
-      .update(tutorSessions)
-      .set({ completedAt: new Date(), durationSeconds })
-      .where(eq(tutorSessions.id, sessionId));
-
-    // Reconcile the weekly usage ledger for metered (Free) sessions.
-    try {
-      await completeUsageForLessonSession(db, {
-        lessonSessionId: sessionId,
-        finalActiveSeconds: durationSeconds,
-        expectedLearnerId: session.learnerId,
-      });
-    } catch {
-      // non-blocking — the sweeper reconciles abandoned reservations
-    }
-
-    // S11 — agent-composed parent note. Only when the agent actually made
-    // decisions; built from the decision-trace + evidence ledgers (counts
-    // and kinds, never raw learner responses). Null on any failure: the
-    // web summary stays purely deterministic.
-    let parentNote: string | null = null;
     const agentState = (session.agentState ?? null) as AgentSessionState | null;
+    const closeReason = typeof body.reason === "string" ? body.reason : "player_done";
+
+    // All reads happen OUTSIDE the completion transaction (F05): the tx
+    // holds only the claim and the durable outcome writes.
+    let traces: Array<{
+      seq: number;
+      decision: string;
+      latencyMs: number;
+      fallbackReason: string | null;
+      profileVersion: string | null;
+    }> = [];
+    let evidence: Array<{ id: string; note: string; skillId: string | null }> = [];
+    if (agentState && agentState.seq > 0) {
+      traces = (await db
+        .select()
+        .from(tutorDecisionTraces)
+        .where(eq(tutorDecisionTraces.sessionId, sessionId))) as typeof traces;
+      traces.sort((a, b) => a.seq - b.seq);
+      evidence = (await db
+        .select()
+        .from(tutorSessionEvidence)
+        .where(eq(tutorSessionEvidence.sessionId, sessionId))) as typeof evidence;
+    }
+    const decisions = traces.map((t) => t.decision).slice(-40);
+    const countAccepted = (prefix: string) =>
+      decisions.filter((d) => d === `accepted:${prefix}`).length;
+
+    // F06c: when a plan bound this session and no outcome record exists
+    // yet, compose the MINIMAL honest TutorOutcomeRecord — no per-segment
+    // observations were carried on the wire, so no correctness is invented:
+    // the record anchors the retention schedule and the supports the agent
+    // actually rendered, nothing more. Receipt-backed evidence arrives via
+    // POST /outcome (adult/service callers), which this defers to when one
+    // already exists.
+    let outcomeRecord: TutorOutcomeRecordV1 | null = null;
+    let outcomePlan: TutorLearningPlanV2 | null = null;
+    let outcomeNextReviewAt: Date | null = null;
     if (agentState && agentState.seq > 0) {
       try {
-        const traces = (await db
-          .select()
-          .from(tutorDecisionTraces)
-          .where(eq(tutorDecisionTraces.sessionId, sessionId))) as Array<{
-          seq: number;
-          decision: string;
-        }>;
-        traces.sort((a, b) => a.seq - b.seq);
-        const decisions = traces.map((t) => t.decision).slice(-40);
-        const count = (prefix: string) =>
-          decisions.filter((d) => d === `accepted:${prefix}`).length;
-        const evidence = (await db
-          .select()
-          .from(tutorSessionEvidence)
-          .where(eq(tutorSessionEvidence.sessionId, sessionId))) as Array<{
-          note: string;
-          skillId: string | null;
-        }>;
-        const num = (v: unknown) =>
-          typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
-        parentNote = await composeParentNote({
-          tutor_key: agentState.tutorKey,
-          tenant_id: session.tenantId,
-          learner_id: session.learnerId,
-          session_id: sessionId,
-          learner_first_name:
-            typeof body.learnerFirstName === "string" && body.learnerFirstName
-              ? body.learnerFirstName.slice(0, 60)
-              : "Your learner",
-          digest: {
-            beats_completed: num(body.beatsCompleted),
-            checks_correct: num(body.checksCorrect),
-            checks_total: num(body.checksTotal),
-            scaffolds_inserted: count("insert_scaffold"),
-            remediations: count("remediate"),
-            breaks_taken: count("offer_break"),
-            ended_early: decisions.includes("accepted:end_early"),
-            focus_skills: [
-              ...new Set(evidence.map((e) => e.skillId).filter((s): s is string => Boolean(s))),
-            ].slice(0, 8),
-            decisions,
-            evidence_notes: evidence.map((e) => e.note).slice(0, 5),
-          },
-          delivery_level: agentState.deliveryLevel,
-          functioning_level: agentState.negotiatedLevel,
-          locale: typeof body.locale === "string" ? body.locale : undefined,
-        });
+        const planRow = await loadLatestPlanRow(db, sessionId);
+        if (planRow) {
+          const [existingOutcome] = await db
+            .select()
+            .from(tutorOutcomeRecords)
+            .where(eq(tutorOutcomeRecords.sessionId, sessionId))
+            .limit(1);
+          if (!existingOutcome) {
+            const plan = planRow.document as unknown as TutorLearningPlanV2;
+            const supportsRendered = [
+              ...(countAccepted("insert_scaffold") > 0 ? ["scaffold"] : []),
+              ...(countAccepted("offer_break") > 0 ? ["break"] : []),
+              ...(countAccepted("switch_modality") > 0 ? ["modality_switch"] : []),
+            ];
+            outcomeRecord = composeOutcomeRecord({
+              plan,
+              sessionId,
+              observations: [],
+              misconceptions: [],
+              supportsUsed: supportsRendered,
+            });
+            outcomePlan = plan;
+            const anchoredAt = new Date(outcomeRecord.retentionSchedule.anchoredAt ?? Date.now());
+            const firstInterval = outcomeRecord.retentionSchedule.intervals[0];
+            outcomeNextReviewAt = firstInterval
+              ? new Date(anchoredAt.getTime() + firstInterval.afterDays * 24 * 60 * 60 * 1000)
+              : null;
+          }
+        }
       } catch (err) {
+        // Composition is pure; a failure here would also fail every retry,
+        // so it cannot be allowed to wedge the close claim below.
         request.log?.warn?.(
           { err: err instanceof Error ? err.message : String(err), sessionId },
-          "agent parent-note composition failed (non-fatal)",
+          "close-time outcome record composition failed (non-fatal)",
         );
+        outcomeRecord = null;
+        outcomePlan = null;
       }
     }
 
-    // Phase 5 — the tutor-agent outcome loop: one measured session outcome
-    // linked to the decision traces, per the TutorAgentOutcome contract.
-    // Outcomes NEVER trigger a weight update; they feed the offline dataset
-    // pipeline only after de-identification and governance approval.
-    if (agentState && agentState.seq > 0) {
-      try {
-        const closeReason = typeof body.reason === "string" ? body.reason : "player_done";
-        const traces = (await db
-          .select()
-          .from(tutorDecisionTraces)
-          .where(eq(tutorDecisionTraces.sessionId, sessionId))) as Array<{
-          decision: string;
-          latencyMs: number;
-          fallbackReason: string | null;
-          profileVersion: string | null;
-        }>;
-        const evidence = (await db
-          .select()
-          .from(tutorSessionEvidence)
-          .where(eq(tutorSessionEvidence.sessionId, sessionId))) as Array<{ id: string }>;
+    // F05: ONE transaction claims completion and writes every durable
+    // outcome effect. The claim (`completedAt IS NULL`) makes concurrent or
+    // repeated closes replay; a failed outcome insert aborts the claim, the
+    // route 500s, and the session stays open so the retry redoes everything.
+    const closedAt = new Date();
+    const claimedClose = await db.transaction(async (tx: any) => {
+      const claimed = await tx
+        .update(tutorSessions)
+        .set({ completedAt: closedAt, durationSeconds })
+        .where(and(eq(tutorSessions.id, sessionId), isNull(tutorSessions.completedAt)))
+        .returning({ id: tutorSessions.id });
+      if (!claimed || claimed.length === 0) return false;
+
+      // Phase 5 — the tutor-agent outcome loop: one measured session
+      // outcome linked to the decision traces. Outcomes NEVER trigger a
+      // weight update; they feed the offline dataset pipeline only after
+      // de-identification and governance approval.
+      if (agentState && agentState.seq > 0) {
         const endedEarly = traces.some((t) => t.decision === "accepted:end_early");
         const outcomeKind = endedEarly
           ? "ended-early"
@@ -987,7 +1050,7 @@ export function registerAgentSessionRoutes(
           traces.length > 0
             ? Math.round(traces.reduce((a, t) => a + (t.latencyMs || 0), 0) / traces.length)
             : null;
-        await db.insert(tutorAgentOutcomes).values({
+        await tx.insert(tutorAgentOutcomes).values({
           tenantId: session.tenantId,
           learnerId: session.learnerId,
           sessionId,
@@ -1004,10 +1067,89 @@ export function registerAgentSessionRoutes(
               : null,
           latencyMs: avgLatency,
         });
+      }
+
+      if (outcomeRecord && outcomePlan) {
+        await tx.insert(tutorOutcomeRecords).values({
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+          sessionId,
+          tutorKey: outcomeRecord.tutorKey,
+          planId: outcomeRecord.planId,
+          planVersion: outcomeRecord.planVersion,
+          document: outcomeRecord,
+          nextReviewAt: outcomeNextReviewAt,
+        });
+        await tx
+          .update(tutorLearningPlans)
+          .set({ status: "completed" })
+          .where(
+            and(
+              eq(tutorLearningPlans.planId, outcomePlan.planId),
+              eq(tutorLearningPlans.planVersion, outcomePlan.planVersion),
+            ),
+          );
+      }
+      return true;
+    });
+    if (!claimedClose) {
+      return { status: "closed", sessionId, alreadyClosed: true };
+    }
+
+    // Reconcile the weekly usage ledger for metered (Free) sessions —
+    // best-effort OUTSIDE the tx: the sweeper reconciles abandoned
+    // reservations, so this write has its own repair path.
+    try {
+      await completeUsageForLessonSession(db, {
+        lessonSessionId: sessionId,
+        finalActiveSeconds: durationSeconds,
+        expectedLearnerId: session.learnerId,
+      });
+    } catch {
+      // non-blocking — the sweeper reconciles abandoned reservations
+    }
+
+    // S11 — agent-composed parent note. Only when the agent actually made
+    // decisions; built from the decision-trace + evidence ledgers (counts
+    // and kinds, never raw learner responses). Null on any failure: the
+    // web summary stays purely deterministic. Decoration, so best-effort
+    // outside the completion transaction.
+    let parentNote: string | null = null;
+    if (agentState && agentState.seq > 0) {
+      try {
+        const num = (v: unknown) =>
+          typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
+        parentNote = await composeParentNote({
+          tutor_key: agentState.tutorKey,
+          tenant_id: session.tenantId,
+          learner_id: session.learnerId,
+          session_id: sessionId,
+          learner_first_name:
+            typeof body.learnerFirstName === "string" && body.learnerFirstName
+              ? body.learnerFirstName.slice(0, 60)
+              : "Your learner",
+          digest: {
+            beats_completed: num(body.beatsCompleted),
+            checks_correct: num(body.checksCorrect),
+            checks_total: num(body.checksTotal),
+            scaffolds_inserted: countAccepted("insert_scaffold"),
+            remediations: countAccepted("remediate"),
+            breaks_taken: countAccepted("offer_break"),
+            ended_early: decisions.includes("accepted:end_early"),
+            focus_skills: [
+              ...new Set(evidence.map((e) => e.skillId).filter((s): s is string => Boolean(s))),
+            ].slice(0, 8),
+            decisions,
+            evidence_notes: evidence.map((e) => e.note).slice(0, 5),
+          },
+          delivery_level: agentState.deliveryLevel,
+          functioning_level: agentState.negotiatedLevel,
+          locale: typeof body.locale === "string" ? body.locale : undefined,
+        });
       } catch (err) {
         request.log?.warn?.(
           { err: err instanceof Error ? err.message : String(err), sessionId },
-          "agent outcome persistence failed (non-fatal)",
+          "agent parent-note composition failed (non-fatal)",
         );
       }
     }

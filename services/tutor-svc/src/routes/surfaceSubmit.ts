@@ -11,14 +11,24 @@
  * route returns 4xx so the client can surface the real failure.
  */
 
+import { createHash } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { eq } from "drizzle-orm";
+import { learners, tutorScoringReceipts } from "@aivo/db";
 import { scoreSurfaceResponse, type SurfaceScoringSpec } from "@aivo/scoring";
-import { isServiceCaller, loadAuthorizedLearner } from "../lib/scope.js";
+import {
+  isServiceCaller,
+  loadAuthorizedLearner,
+  requireNamedServiceCaller,
+} from "../lib/scope.js";
 
 interface SurfaceSubmitBody {
   learnerId: string;
+  /** Agent tutor session this submission belongs to — binds the receipt. */
   sessionId?: string;
   tutorKey?: string;
+  /** Plan segment the surface served, carried onto the receipt when known. */
+  segmentId?: string;
   surface: {
     id: string;
     type?: string;
@@ -38,6 +48,8 @@ interface SurfaceSubmitBody {
     recognitionBand?: string;
   };
 }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const LEARNING_SVC_URL = process.env.LEARNING_SVC_URL ?? "http://localhost:3005";
 const INTERNAL_SERVICE_TOKEN =
@@ -93,12 +105,29 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
       if (!body.learnerId) {
         return reply.code(400).send({ error: "learnerId is required" });
       }
-      // Scope gate: BFF/service callers pass with x-service-token; human
-      // callers must own the learner. Without this any authenticated user
-      // could submit + grade a surface response for any learnerId.
-      if (!isServiceCaller(req)) {
+      // Scope gate: service callers must be attributable (named
+      // x-internal-service — the wave-1 pre-gate this route now shares with
+      // plan/surface-beats/recommendation-candidates); human callers must
+      // own the learner. Without this any authenticated user could submit +
+      // grade a surface response for any learnerId.
+      let tenantId: string;
+      if (isServiceCaller(req)) {
+        if (!requireNamedServiceCaller(req, reply, body.learnerId)) return;
+        if (!UUID_RE.test(body.learnerId)) {
+          return reply.code(400).send({ error: "learnerId must be a UUID" });
+        }
+        const [learner] = await db
+          .select()
+          .from(learners)
+          .where(eq(learners.id, body.learnerId));
+        if (!learner) {
+          return reply.code(404).send({ error: "Learner not found" });
+        }
+        tenantId = learner.tenantId;
+      } else {
         const authedLearner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
         if (!authedLearner) return;
+        tenantId = authedLearner.tenantId;
       }
       if (!body.surface || typeof body.surface !== "object" || !body.surface.id) {
         return reply.code(400).send({ error: "surface is required" });
@@ -137,6 +166,31 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
         result.feedback = `${result.feedback} (Recognition was uncertain — kept as credit; tutor will confirm.)`.trim();
       }
 
+      // F13: persist the verdict as an immutable scoring receipt BEFORE it
+      // is returned — the outcome route accepts only references to these
+      // rows, never client-asserted correctness. The insert is load-bearing
+      // (a failure is a 500), unlike the best-effort scratch-pad feedback
+      // below: a verdict that was never recorded cannot back evidence.
+      const responseDigest = createHash("sha256")
+        .update(JSON.stringify(body.response))
+        .digest("hex");
+      const [receipt] = await db
+        .insert(tutorScoringReceipts)
+        .values({
+          tenantId,
+          learnerId: body.learnerId,
+          sessionId: body.sessionId ?? null,
+          tutorKey: body.tutorKey ?? null,
+          surfaceId: body.surface.id,
+          segmentId:
+            typeof body.segmentId === "string" ? body.segmentId.slice(0, 64) : null,
+          scoringMode: body.surface.scoring.mode,
+          correct: result.correct,
+          score: typeof result.score === "number" ? result.score : null,
+          responseDigest,
+        })
+        .returning();
+
       if (body.response.scratchPadSessionId && result.feedback) {
         void postScratchPadFeedback({
           scratchPadSessionId: body.response.scratchPadSessionId,
@@ -150,6 +204,7 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
         learnerId: body.learnerId,
         sessionId: body.sessionId ?? null,
         tutorKey: body.tutorKey ?? null,
+        receiptId: receipt?.id ?? null,
         ...result,
       });
     },

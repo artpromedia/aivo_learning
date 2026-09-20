@@ -468,6 +468,42 @@ export const tutorOutcomeRecords = pgTable(
 );
 
 /**
+ * F13 (migration 0276): server-side scoring receipts. One row per
+ * deterministic surface-scoring verdict tutor-svc itself produced
+ * (`POST /api/tutor/surface-submit` → @aivo/scoring). The outcome route
+ * accepts only REFERENCES to these rows (or lesson-shell step events) —
+ * never client-asserted correctness — so every `deterministic_scorer`
+ * signal in a TutorOutcomeRecord resolves to an immutable server verdict.
+ */
+export const tutorScoringReceipts = pgTable(
+  "tutor_scoring_receipts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id)
+      .notNull(),
+    sessionId: uuid("session_id").references(() => tutorSessions.id),
+    tutorKey: varchar("tutor_key", { length: 32 }),
+    surfaceId: text("surface_id").notNull(),
+    segmentId: varchar("segment_id", { length: 64 }),
+    /** exact | rubric | process | hybrid — the scoring spec mode that ran. */
+    scoringMode: varchar("scoring_mode", { length: 16 }),
+    correct: boolean("correct").notNull(),
+    score: real("score"),
+    /** sha256 hex over the scored response body — ties verdict to submission. */
+    responseDigest: varchar("response_digest", { length: 64 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("tutor_scoring_receipts_session_idx").on(t.sessionId),
+    index("tutor_scoring_receipts_learner_idx").on(t.learnerId, t.createdAt),
+  ],
+);
+
+/**
  * Wave E (S12): consent-gated episodic tutor memory. Every row is
  * parent-visible (and parent-deletable), written only behind
  * ai_personalization consent with <=2 writes/session, kinds restricted by

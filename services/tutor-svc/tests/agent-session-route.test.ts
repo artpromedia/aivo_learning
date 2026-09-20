@@ -14,6 +14,9 @@ import {
   tutorDecisionTraces,
   tutorSessionEvidence,
   tutorAgentLifecycle,
+  tutorAgentOutcomes,
+  tutorLearningPlans,
+  tutorOutcomeRecords,
   auditEvents,
 } from "@aivo/db";
 import { registerAgentSessionRoutes } from "../src/routes/agentSession.js";
@@ -23,6 +26,11 @@ import {
   _resetTutorLifecycleCacheForTest,
 } from "../src/agent/tutor-lifecycle.js";
 import type { AiTurnResult } from "../src/agent/orchestrator.js";
+import { buildAdaptiveStateV2 } from "../src/agent/adaptive-state.js";
+import { composeLearningPlan } from "../src/agent/planner.js";
+import { novaPedagogyPack } from "../src/agent/pedagogy/nova.pedagogy.js";
+import { mathTutor } from "../src/modes/mathTutor.js";
+import { getStarterContentPack } from "../src/content-packs/index.js";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -90,10 +98,41 @@ interface Captured {
   sessionInserts: Record<string, unknown>[];
   sessionUpdates: Record<string, unknown>[];
   traceInserts: Record<string, unknown>[];
+  planInserts: Record<string, unknown>[];
+  agentOutcomeInserts: Record<string, unknown>[];
+  outcomeRecordInserts: Record<string, unknown>[];
+  auditInserts: Record<string, unknown>[];
 }
 
-/** Minimal drizzle fake that routes by TABLE IDENTITY so one handler can
- *  serve learner lookups, session reads, and trace writes. */
+function makeCaptured(): Captured {
+  return {
+    sessionInserts: [],
+    sessionUpdates: [],
+    traceInserts: [],
+    planInserts: [],
+    agentOutcomeInserts: [],
+    outcomeRecordInserts: [],
+    auditInserts: [],
+  };
+}
+
+/** Chainable, thenable rows so drizzle-shaped `.where().orderBy().limit()`
+ *  (and bare awaits at any link) all resolve to the same scripted rows. */
+function rowChain(get: () => unknown[]): any {
+  const chain: any = {
+    where: () => chain,
+    orderBy: () => chain,
+    limit: () => chain,
+    then: <R>(res: (v: unknown[]) => R, rej?: (e: unknown) => R) =>
+      Promise.resolve(get()).then(res, rej),
+  };
+  return chain;
+}
+
+/** Table-identity-routed drizzle fake: serves learner lookups, session
+ *  reads, plan/outcome reads, trace/outcome writes, plus `transaction`
+ *  (same handle — writes tagged for the atomicity assertions) and the
+ *  `execute` the audit hash chain uses. */
 function makeFakeDb(opts: {
   sessionRow: Record<string, unknown> | null;
   captured: Captured;
@@ -101,32 +140,30 @@ function makeFakeDb(opts: {
   evidenceRows?: Record<string, unknown>[];
   /** Spec 5: persisted lifecycle rows consumed at open (stage + rollout). */
   lifecycleRows?: Record<string, unknown>[];
+  planRows?: Record<string, unknown>[];
+  outcomeRecordRows?: Record<string, unknown>[];
+  /** F05 test hook: fail the next N tutorAgentOutcomes inserts. */
+  failAgentOutcomeInserts?: { remaining: number };
+  /** F05 test hook: the claim UPDATE returns no row (concurrent close won). */
+  claimRejects?: boolean;
 }) {
-  return {
+  const db: any = {
     select(_projection?: unknown) {
       return {
         from(table: unknown) {
           // The lifecycle loader selects the whole table (no .where()).
           if (table === tutorAgentLifecycle) {
-            return {
-              then<R>(res: (v: unknown[]) => R, rej?: (e: unknown) => R) {
-                return Promise.resolve(opts.lifecycleRows ?? []).then(res, rej);
-              },
-            };
+            return rowChain(() => opts.lifecycleRows ?? []);
           }
-          return {
-            where() {
-              if (table === learners) return Promise.resolve([{ tenantId: TENANT }]);
-              if (table === tutorSessions) {
-                return Promise.resolve(opts.sessionRow ? [opts.sessionRow] : []);
-              }
-              if (table === tutorDecisionTraces) return Promise.resolve(opts.traceRows ?? []);
-              if (table === tutorSessionEvidence) {
-                return Promise.resolve(opts.evidenceRows ?? []);
-              }
-              return Promise.resolve([]);
-            },
-          };
+          if (table === learners) return rowChain(() => [{ tenantId: TENANT }]);
+          if (table === tutorSessions) {
+            return rowChain(() => (opts.sessionRow ? [opts.sessionRow] : []));
+          }
+          if (table === tutorDecisionTraces) return rowChain(() => opts.traceRows ?? []);
+          if (table === tutorSessionEvidence) return rowChain(() => opts.evidenceRows ?? []);
+          if (table === tutorLearningPlans) return rowChain(() => opts.planRows ?? []);
+          if (table === tutorOutcomeRecords) return rowChain(() => opts.outcomeRecordRows ?? []);
+          return rowChain(() => []);
         },
       };
     },
@@ -143,7 +180,24 @@ function makeFakeDb(opts: {
             opts.captured.traceInserts.push(v);
             return Promise.resolve(undefined) as unknown as { returning: () => Promise<unknown[]> };
           }
+          if (table === tutorAgentOutcomes) {
+            if (opts.failAgentOutcomeInserts && opts.failAgentOutcomeInserts.remaining > 0) {
+              opts.failAgentOutcomeInserts.remaining -= 1;
+              throw new Error("synthetic outcome-ledger failure");
+            }
+            opts.captured.agentOutcomeInserts.push(v);
+            return { returning: () => Promise.resolve([{ id: "agent-outcome-1", ...v }]) };
+          }
+          if (table === tutorOutcomeRecords) {
+            opts.captured.outcomeRecordInserts.push(v);
+            return { returning: () => Promise.resolve([{ id: "outcome-record-1", ...v }]) };
+          }
+          if (table === tutorLearningPlans) {
+            opts.captured.planInserts.push(v);
+            return { returning: () => Promise.resolve([{ id: "plan-row-1", ...v }]) };
+          }
           if (table === auditEvents) {
+            opts.captured.auditInserts.push(v);
             return {
               returning: () => Promise.resolve([{ id: "audit-1", ...v }]),
             };
@@ -156,11 +210,30 @@ function makeFakeDb(opts: {
       return {
         set(values: Record<string, unknown>) {
           if (table === tutorSessions) opts.captured.sessionUpdates.push(values);
-          return { where: () => Promise.resolve(undefined) };
+          return {
+            where: () => ({
+              returning: () =>
+                Promise.resolve(
+                  table === tutorSessions &&
+                    opts.sessionRow &&
+                    !opts.sessionRow.completedAt &&
+                    !opts.claimRejects
+                    ? [{ id: SESSION }]
+                    : [],
+                ),
+              then: <R>(res: (v: unknown) => R, rej?: (e: unknown) => R) =>
+                Promise.resolve(undefined).then(res, rej),
+            }),
+          };
         },
       };
     },
+    // The close claim and the audit hash chain both run inside
+    // db.transaction; the fake reuses the same handle.
+    transaction: async (fn: (tx: any) => Promise<unknown>) => fn(db),
+    execute: async () => [],
   };
+  return db;
 }
 
 function makeApp(opts: {
@@ -170,6 +243,15 @@ function makeApp(opts: {
   traceRows?: Record<string, unknown>[];
   evidenceRows?: Record<string, unknown>[];
   lifecycleRows?: Record<string, unknown>[];
+  planRows?: Record<string, unknown>[];
+  outcomeRecordRows?: Record<string, unknown>[];
+  failAgentOutcomeInserts?: { remaining: number };
+  claimRejects?: boolean;
+  brainContext?: Record<string, unknown>;
+  fetchBrainContextDetailed?: (learnerId: string) => Promise<{
+    state: "usable" | "stale" | "not_assessed" | "unauthorized" | "unavailable";
+    context: Record<string, unknown>;
+  }>;
   composeParentNote?: (payload: Record<string, unknown>) => Promise<string | null>;
 }): FastifyInstance {
   const app = Fastify({ logger: false });
@@ -193,8 +275,16 @@ function makeApp(opts: {
         return next;
       },
       async fetchBrainContext() {
-        return { functioning_level_profile: { level: "STANDARD" }, grade_band: "3" };
+        return (
+          opts.brainContext ?? {
+            functioning_level_profile: { level: "STANDARD" },
+            grade_band: "3",
+          }
+        );
       },
+      ...(opts.fetchBrainContextDetailed
+        ? { fetchBrainContextDetailed: opts.fetchBrainContextDetailed }
+        : {}),
       async getCurriculumFocus() {
         return null;
       },
@@ -218,7 +308,7 @@ const OBSERVATION = {
 describe("POST /api/tutor/agent/session/open", () => {
   let captured: Captured;
   beforeEach(() => {
-    captured = { sessionInserts: [], sessionUpdates: [], traceInserts: [] };
+    captured = makeCaptured();
     enableAgenticForTest();
   });
 
@@ -291,12 +381,162 @@ describe("POST /api/tutor/agent/session/open", () => {
     });
     assert.equal(missing.statusCode, 400);
   });
+
+  const openPayload = (extra: Record<string, unknown> = {}) => ({
+    learnerId: LEARNER,
+    tutorKey: "nova",
+    lessonRunId: "run-1",
+    ...extra,
+  });
+  const openedAudit = (c: Captured) =>
+    c.auditInserts.find((a) => a.eventType === "TUTOR_AGENT_SESSION_OPENED") as
+      | { details: Record<string, unknown> }
+      | undefined;
+
+  // ── F06b: delivery level derives from the profile, with audited source ──
+  it("derives the delivery level from functioning_level_profile.deliveryLevels[subject]", async () => {
+    const app = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      brainContext: {
+        functioning_level_profile: { level: "STANDARD", deliveryLevels: { math: "5" } },
+      },
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: openPayload(), // no gradeBand, no deliveryLevel from the client
+    });
+    assert.equal(res.statusCode, 200);
+    const inserted = captured.sessionInserts[0] as { agentState: { deliveryLevel: string } };
+    assert.equal(inserted.agentState.deliveryLevel, "5");
+    const audit = openedAudit(captured);
+    assert.ok(audit, "TUTOR_AGENT_SESSION_OPENED audit row written");
+    assert.equal(audit!.details.deliveryLevelSource, "brain_flp");
+    assert.equal(audit!.details.deliveryLevel, "5");
+  });
+
+  it("a body deliveryLevel from a trusted caller beats the brain profile", async () => {
+    const app = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      brainContext: {
+        functioning_level_profile: { level: "STANDARD", deliveryLevels: { math: "5" } },
+      },
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: openPayload({ deliveryLevel: "6" }),
+    });
+    assert.equal(res.statusCode, 200);
+    const inserted = captured.sessionInserts[0] as { agentState: { deliveryLevel: string } };
+    assert.equal(inserted.agentState.deliveryLevel, "6");
+    assert.equal(openedAudit(captured)!.details.deliveryLevelSource, "body");
+  });
+
+  it("empty brain + empty body falls back to '3' and the audit SAYS it defaulted", async () => {
+    const app = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      fetchBrainContextDetailed: async () => ({ state: "not_assessed", context: {} }),
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: openPayload(),
+    });
+    assert.equal(res.statusCode, 200);
+    const inserted = captured.sessionInserts[0] as { agentState: { deliveryLevel: string } };
+    assert.equal(inserted.agentState.deliveryLevel, "3");
+    const audit = openedAudit(captured)!;
+    assert.equal(audit.details.deliveryLevelSource, "default");
+  });
+
+  // ── F06a: the profile state is surfaced in the response + audit row ─────
+  it("surfaces the brain profile state (usable) in the open response and audit", async () => {
+    const app = makeApp({ sessionRow: null, captured, aiScript: [] });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: openPayload({ gradeBand: "3" }),
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal((res.json() as { profileState: string }).profileState, "usable");
+    assert.equal(openedAudit(captured)!.details.profileState, "usable");
+  });
+
+  it("surfaces every degraded profile state distinctly — never a silent {}", async () => {
+    for (const state of ["stale", "not_assessed", "unauthorized", "unavailable"] as const) {
+      const localCaptured = makeCaptured();
+      const app = makeApp({
+        sessionRow: null,
+        captured: localCaptured,
+        aiScript: [],
+        fetchBrainContextDetailed: async () => ({ state, context: {} }),
+      });
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/tutor/agent/session/open",
+        payload: openPayload({ gradeBand: "3" }),
+      });
+      assert.equal(res.statusCode, 200, `state ${state} still opens (deterministic degradation)`);
+      assert.equal((res.json() as { profileState: string }).profileState, state);
+      assert.equal(openedAudit(localCaptured)!.details.profileState, state);
+    }
+  });
+
+  // ── F06c: the pre-session plan binds at open, server-side ───────────────
+  it("open composes and persists plan v1 when a reviewed pack matches (plan-at-open)", async () => {
+    const app = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      brainContext: { functioning_level_profile: { level: "STANDARD" }, grade_band: "K" },
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: openPayload({ gradeBand: "K" }),
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(captured.planInserts.length, 1, "plan v1 inserted at open");
+    const planRow = captured.planInserts[0] as {
+      sessionId: string;
+      planVersion: number;
+      status: string;
+      document: { segments: unknown[] };
+    };
+    assert.equal(planRow.sessionId, SESSION);
+    assert.equal(planRow.planVersion, 1);
+    assert.equal(planRow.status, "active");
+    assert.ok(planRow.document.segments.length > 0);
+    assert.ok(
+      captured.auditInserts.some((a) => a.eventType === "TUTOR_LEARNING_PLAN_CREATED"),
+      "plan creation audited",
+    );
+  });
+
+  it("open still serves when no reviewed pack matches the pinned band (no plan, no refusal)", async () => {
+    const app = makeApp({ sessionRow: null, captured, aiScript: [] });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      // band 42 matches no pack: plan-at-open must not inherit the 409
+      payload: openPayload({ gradeBand: "42" }),
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(captured.planInserts.length, 0);
+  });
 });
 
 describe("Spec 5: persisted lifecycle store CONSUMED at open (stage + rollout)", () => {
   let captured: Captured;
   beforeEach(() => {
-    captured = { sessionInserts: [], sessionUpdates: [], traceInserts: [] };
+    captured = makeCaptured();
     enableAgenticForTest();
     _resetTutorLifecycleCacheForTest();
   });
@@ -386,7 +626,7 @@ describe("POST /api/tutor/agent/session/:sessionId/turn", () => {
   let captured: Captured;
   let sessionRow: Record<string, unknown>;
   beforeEach(() => {
-    captured = { sessionInserts: [], sessionUpdates: [], traceInserts: [] };
+    captured = makeCaptured();
     sessionRow = {
       id: SESSION,
       tenantId: TENANT,
@@ -487,7 +727,7 @@ describe("POST /api/tutor/agent/session/:sessionId/turn", () => {
 
 describe("POST /api/tutor/agent/session/:sessionId/close", () => {
   it("stamps completion once and is idempotent after", async () => {
-    const captured: Captured = { sessionInserts: [], sessionUpdates: [], traceInserts: [] };
+    const captured: Captured = makeCaptured();
     const sessionRow: Record<string, unknown> = {
       id: SESSION,
       tenantId: TENANT,
@@ -521,7 +761,7 @@ describe("POST /api/tutor/agent/session/:sessionId/close", () => {
   });
 
   it("composes the parent note from the decision + evidence ledgers (S11)", async () => {
-    const captured: Captured = { sessionInserts: [], sessionUpdates: [], traceInserts: [] };
+    const captured: Captured = makeCaptured();
     const composePayloads: Record<string, unknown>[] = [];
     const sessionRow: Record<string, unknown> = {
       id: SESSION,
@@ -584,5 +824,178 @@ describe("POST /api/tutor/agent/session/:sessionId/close", () => {
     assert.deepEqual(digest.evidence_notes, ["worked example helped on equal groups"]);
     assert.deepEqual(digest.focus_skills, ["ccss.3.oa.a.1"]);
     assert.equal(composePayloads[0].learner_first_name, "Sky");
+  });
+
+  // ── F05 part B: transactional close with replay ─────────────────────────
+
+  function activeSessionRow(): Record<string, unknown> {
+    return {
+      id: SESSION,
+      tenantId: TENANT,
+      learnerId: LEARNER,
+      sessionType: "agent_lesson",
+      completedAt: null,
+      startedAt: new Date(Date.now() - 5 * 60_000),
+      agentState: {
+        seq: 2,
+        envelope: { limit: 8000, used: 400 },
+        ladder: { rung: "full", latencies: [], consecutiveFailures: 0 },
+        tutorKey: "nova",
+        negotiatedLevel: "STANDARD",
+        deliveryLevel: "3",
+        lessonRunId: "run-1",
+        writes: { evidence: 0, proposals: 0, memories: 0 },
+      },
+    };
+  }
+
+  const closeTraces = [
+    { seq: 1, decision: "accepted:insert_scaffold", latencyMs: 90, fallbackReason: null, profileVersion: "1.0.0" },
+    { seq: 2, decision: "accepted:advance", latencyMs: 80, fallbackReason: null, profileVersion: "1.0.0" },
+  ];
+
+  it("a failed outcome-ledger insert aborts the close; the retry closes and writes exactly once", async () => {
+    const captured: Captured = makeCaptured();
+    const sessionRow = activeSessionRow();
+    const failFlag = { remaining: 1 };
+    const app = makeApp({
+      sessionRow,
+      captured,
+      aiScript: [],
+      traceRows: closeTraces,
+      evidenceRows: [],
+      failAgentOutcomeInserts: failFlag,
+    });
+    const crash = await app.inject({
+      method: "POST",
+      url: `/api/tutor/agent/session/${SESSION}/close`,
+      payload: { reason: "completed" },
+    });
+    assert.equal(crash.statusCode, 500, "outcome-ledger failure must fail the close, not be swallowed");
+    assert.equal(captured.agentOutcomeInserts.length, 0, "no outcome row on the failed attempt");
+    // The tx aborted, so the session is still open (the fixture row was
+    // never flipped) and the client retry redoes the whole close.
+    assert.equal(sessionRow.completedAt, null);
+
+    const retry = await app.inject({
+      method: "POST",
+      url: `/api/tutor/agent/session/${SESSION}/close`,
+      payload: { reason: "completed" },
+    });
+    assert.equal(retry.statusCode, 200, retry.body);
+    assert.equal((retry.json() as { status: string }).status, "closed");
+    assert.equal(captured.agentOutcomeInserts.length, 1, "exactly one outcome row after the retry");
+  });
+
+  it("a lost completion claim replays as alreadyClosed with zero outcome writes", async () => {
+    const captured: Captured = makeCaptured();
+    const app = makeApp({
+      sessionRow: activeSessionRow(),
+      captured,
+      aiScript: [],
+      traceRows: closeTraces,
+      evidenceRows: [],
+      claimRejects: true, // concurrent close won the completedAt IS NULL claim
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/tutor/agent/session/${SESSION}/close`,
+      payload: { reason: "completed" },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal((res.json() as { alreadyClosed?: boolean }).alreadyClosed, true);
+    assert.equal(captured.agentOutcomeInserts.length, 0);
+    assert.equal(captured.outcomeRecordInserts.length, 0);
+  });
+
+  // ── F06c: outcome-at-close composes the minimal HONEST record ───────────
+
+  function planDocFor(sessionRowIgnored?: unknown) {
+    const state = buildAdaptiveStateV2({
+      brainContext: {
+        grade_band: "K",
+        functioning_level_profile: { level: "STANDARD" },
+        mastery_levels: {},
+      },
+      functioningLevel: "STANDARD",
+      def: mathTutor,
+      aiPersonalizationConsent: false,
+      now: () => new Date("2026-09-01T12:00:00Z"),
+    });
+    let n = 0;
+    return composeLearningPlan({
+      tutorKey: "nova",
+      def: mathTutor,
+      pedagogyPack: novaPedagogyPack,
+      contentPack: getStarterContentPack("nova")!,
+      adaptiveState: state,
+      tenantId: TENANT,
+      learnerId: LEARNER,
+      tutorProfileVersion: "1.0.0",
+      now: () => new Date("2026-09-01T12:00:00Z"),
+      idFactory: () => `cp-${++n}`,
+    });
+  }
+
+  it("close writes the minimal honest outcome record when a plan bound the session", async () => {
+    const captured: Captured = makeCaptured();
+    const plan = planDocFor();
+    const app = makeApp({
+      sessionRow: activeSessionRow(),
+      captured,
+      aiScript: [],
+      traceRows: closeTraces,
+      evidenceRows: [],
+      planRows: [{ id: "plan-row-1", document: plan, status: "active", planVersion: 1 }],
+      outcomeRecordRows: [],
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/tutor/agent/session/${SESSION}/close`,
+      payload: { reason: "completed" },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal(captured.outcomeRecordInserts.length, 1);
+    const row = captured.outcomeRecordInserts[0] as {
+      planId: string;
+      document: {
+        masteryEvidence: unknown[];
+        transferEvidence: unknown[];
+        misconceptionEvidence: unknown[];
+        supportsUsed: string[];
+        retentionSchedule: { anchoredAt?: string };
+      };
+      nextReviewAt: Date | null;
+    };
+    assert.equal(row.planId, plan.planId);
+    // No per-segment observations were on the wire, so NO correctness is
+    // invented: the record carries only what really happened.
+    assert.equal(row.document.masteryEvidence.length, 0);
+    assert.equal(row.document.transferEvidence.length, 0);
+    assert.deepEqual(row.document.supportsUsed, ["scaffold"]);
+    assert.ok(row.document.retentionSchedule.anchoredAt, "retention schedule anchored");
+    assert.ok(row.nextReviewAt instanceof Date, "review checkpoint scheduled");
+  });
+
+  it("close skips the outcome record when POST /outcome already wrote one", async () => {
+    const captured: Captured = makeCaptured();
+    const plan = planDocFor();
+    const app = makeApp({
+      sessionRow: activeSessionRow(),
+      captured,
+      aiScript: [],
+      traceRows: closeTraces,
+      evidenceRows: [],
+      planRows: [{ id: "plan-row-1", document: plan, status: "active", planVersion: 1 }],
+      outcomeRecordRows: [{ id: "existing-outcome", sessionId: SESSION }],
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/tutor/agent/session/${SESSION}/close`,
+      payload: { reason: "completed" },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(captured.outcomeRecordInserts.length, 0, "receipt-backed record takes precedence");
+    assert.equal(captured.agentOutcomeInserts.length, 1, "telemetry outcome still written");
   });
 });

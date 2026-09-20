@@ -30,6 +30,7 @@ import {
   composeOutcomeRecord,
   effectiveChannel,
   summarizeMastery,
+  OutcomeError,
 } from "../src/agent/outcome-updater.js";
 import { renderPedagogyContext } from "../src/agent/pedagogy-context.js";
 import { novaPedagogyPack } from "../src/agent/pedagogy/nova.pedagogy.js";
@@ -320,15 +321,18 @@ describe("composePlanRevision", () => {
 });
 
 describe("composeOutcomeRecord", () => {
+  // Observations arrive at the composer already server-derived (F13): the
+  // route resolves receipts and stamps origin + receiptId.
   function observationsFor(plan: TutorLearningPlanV2) {
     const at = "2026-09-01T12:30:00Z";
     const seg = (phase: string) => plan.segments.find((s) => s.phase === phase)!;
+    const scored = { origin: "deterministic_scorer" as const };
     return [
-      { segmentId: seg("guided_practice").segmentId, isCorrect: true, hintsUsed: 1, observationDigest: "d1", observedAt: at },
-      { segmentId: seg("independent_practice").segmentId, isCorrect: true, observationDigest: "d2", observedAt: at },
-      { segmentId: seg("independent_practice").segmentId, isCorrect: true, observationDigest: "d3", observedAt: at },
-      { segmentId: seg("application").segmentId, isCorrect: true, observationDigest: "d4", observedAt: at },
-      { segmentId: seg("transfer").segmentId, isCorrect: true, observationDigest: "d5", observedAt: at },
+      { segmentId: seg("guided_practice").segmentId, ...scored, receiptId: "r1", isCorrect: true, hintsUsed: 1, observationDigest: "d1", observedAt: at },
+      { segmentId: seg("independent_practice").segmentId, ...scored, receiptId: "r2", isCorrect: true, observationDigest: "d2", observedAt: at },
+      { segmentId: seg("independent_practice").segmentId, ...scored, receiptId: "r3", isCorrect: true, observationDigest: "d3", observedAt: at },
+      { segmentId: seg("application").segmentId, ...scored, receiptId: "r4", isCorrect: true, observationDigest: "d4", observedAt: at },
+      { segmentId: seg("transfer").segmentId, ...scored, receiptId: "r5", isCorrect: true, observationDigest: "d5", observedAt: at },
     ];
   }
 
@@ -339,6 +343,8 @@ describe("composeOutcomeRecord", () => {
     assert.equal(
       effectiveChannel(independent, {
         segmentId: independent.segmentId,
+        origin: "deterministic_scorer",
+        receiptId: "r-x",
         isCorrect: true,
         hintsUsed: 2,
         observationDigest: "d",
@@ -395,6 +401,8 @@ describe("composeOutcomeRecord", () => {
       observations: [
         {
           segmentId: transferSeg.segmentId,
+          origin: "deterministic_scorer",
+          receiptId: "r-t",
           isCorrect: true,
           hintsUsed: 3, // supported → cannot satisfy transfer criteria
           observationDigest: "d",
@@ -419,6 +427,7 @@ describe("composeOutcomeRecord", () => {
         {
           misconceptionId: novaPedagogyPack.misconceptionTaxonomy[0]!.id,
           skillId: plan.objective.skillIds[0]!,
+          origin: "adult_observation",
           observationDigest: "d",
           confidence: 0.9,
           status: "confirmed",
@@ -431,6 +440,92 @@ describe("composeOutcomeRecord", () => {
     assert.equal(record.retentionSchedule.anchoredAt, NOW().toISOString());
     assert.ok(record.adultRecommendations.length > 0);
     assert.ok(record.adultRecommendations.every((r) => r.requiresHumanApproval === true));
+  });
+
+  it("throws fabricated_scorer_label for a deterministic origin without a receipt", () => {
+    const plan = makePlan();
+    const seg = plan.segments.find((s) => s.phase === "independent_practice")!;
+    assert.throws(
+      () =>
+        composeOutcomeRecord({
+          plan,
+          sessionId: SESSION,
+          observations: [
+            {
+              segmentId: seg.segmentId,
+              origin: "deterministic_scorer",
+              // no receiptId — the label would be fabricated provenance
+              isCorrect: true,
+              observationDigest: "d",
+              observedAt: "2026-09-01T12:30:00Z",
+            },
+          ],
+          misconceptions: [],
+          supportsUsed: [],
+          now: NOW,
+        }),
+      (err: unknown) =>
+        err instanceof OutcomeError && err.issues[0]?.code === "fabricated_scorer_label",
+    );
+  });
+
+  it("adult observations land supported, cite adult_observation, and never certify mastery", () => {
+    const plan = makePlan();
+    const at = "2026-09-01T12:30:00Z";
+    const seg = (phase: string) => plan.segments.find((s) => s.phase === phase)!;
+    const adult = (phase: string, digest: string) => ({
+      segmentId: seg(phase).segmentId,
+      origin: "adult_observation" as const,
+      isCorrect: true,
+      observationDigest: digest,
+      observedAt: at,
+    });
+    const record = composeOutcomeRecord({
+      plan,
+      sessionId: SESSION,
+      observations: [
+        adult("independent_practice", "a1"),
+        adult("independent_practice", "a2"),
+        adult("application", "a3"),
+        adult("transfer", "a4"),
+      ],
+      misconceptions: [],
+      supportsUsed: [],
+      now: NOW,
+    });
+    // Adult reports are supported-channel by definition and never become
+    // transfer evidence — transfer stays receipt-backed by construction.
+    assert.ok(record.masteryEvidence.every((e) => e.evidenceChannel === "supported"));
+    assert.ok(
+      record.masteryEvidence.every((e) => e.signalSources.includes("adult_observation")),
+    );
+    assert.equal(record.transferEvidence.length, 0);
+    const summary = summarizeMastery(record, plan);
+    assert.equal(summary.independentSuccesses, 0);
+    assert.equal(summary.criteriaMet, false);
+  });
+
+  it("clamps model-hypothesis misconceptions to suspected", () => {
+    const plan = makePlan();
+    const record = composeOutcomeRecord({
+      plan,
+      sessionId: SESSION,
+      observations: observationsFor(plan),
+      misconceptions: [
+        {
+          misconceptionId: novaPedagogyPack.misconceptionTaxonomy[0]!.id,
+          skillId: plan.objective.skillIds[0]!,
+          origin: "model_hypothesis",
+          observationDigest: "d",
+          confidence: 0.95,
+          status: "confirmed", // a hypothesis cannot self-confirm
+          observedAt: "2026-09-01T12:15:00Z",
+        },
+      ],
+      supportsUsed: [],
+      now: NOW,
+    });
+    assert.equal(record.misconceptionEvidence[0]!.status, "suspected");
   });
 });
 

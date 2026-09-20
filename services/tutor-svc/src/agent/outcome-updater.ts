@@ -27,10 +27,22 @@ import {
   type TutorTransferEvidence,
 } from "@aivo/aivo-intelligence-contracts";
 
+/** Where an observation's verdict came from — the honest origin label. */
+export type SegmentObservationOrigin = "deterministic_scorer" | "adult_observation";
+
 /** One scored observation attributed to a plan segment. */
 export interface SegmentObservationInput {
   segmentId: string;
-  /** Correct under the deterministic scorer (never model opinion). */
+  /**
+   * F13: `deterministic_scorer` REQUIRES `receiptId` — the server scoring
+   * receipt (or lesson-shell event) the route resolved the verdict from.
+   * `adult_observation` is an adult's unscored report; it lands in the
+   * supported channel and never certifies independent mastery.
+   */
+  origin: SegmentObservationOrigin;
+  /** Server receipt/event id backing a deterministic_scorer verdict. */
+  receiptId?: string;
+  /** Correct under the deterministic scorer (server-derived, never client). */
   isCorrect: boolean;
   /** Hints/scaffolds consumed on this observation. */
   hintsUsed?: number;
@@ -50,6 +62,8 @@ export interface MisconceptionObservationInput {
   misconceptionClass?: TutorMisconceptionEvidence["misconceptionClass"];
   skillId: string;
   segmentId?: string;
+  /** Honest origin: a bare model hypothesis is clamped to `suspected`. */
+  origin: SegmentObservationOrigin | "model_hypothesis";
   observationDigest: string;
   confidence: number;
   status: "suspected" | "confirmed" | "remediated" | "ruled_out";
@@ -111,7 +125,38 @@ export function composeOutcomeRecord(input: OutcomeUpdaterInput): TutorOutcomeRe
   for (const observation of input.observations) {
     const segment = segmentsById.get(observation.segmentId);
     if (!segment) continue; // an observation outside the plan proves nothing about it
-    const channel = effectiveChannel(segment, observation);
+    // F13: every observation must carry an honest origin — an unlabeled
+    // one cannot default into either channel.
+    if (observation.origin !== "deterministic_scorer" && observation.origin !== "adult_observation") {
+      throw new OutcomeError("observation carries no recognised origin label", [
+        {
+          code: "unknown_observation_origin",
+          detail: `observation on segment "${observation.segmentId}" has origin "${String(observation.origin)}"`,
+          path: `observations.${observation.segmentId}`,
+        },
+      ]);
+    }
+    // F13: the deterministic label is only ever attached WITH the server
+    // receipt it resolved from; a bare label is a fabricated provenance
+    // claim and the whole record is refused.
+    if (observation.origin === "deterministic_scorer" && !observation.receiptId) {
+      throw new OutcomeError(
+        "deterministic_scorer observation carries no scoring receipt",
+        [
+          {
+            code: "fabricated_scorer_label",
+            detail: `observation on segment "${observation.segmentId}" claims deterministic_scorer without a receiptId`,
+            path: `observations.${observation.segmentId}`,
+          },
+        ],
+      );
+    }
+    // Adult observations are support-context reports by definition —
+    // they land in the supported channel regardless of the segment.
+    const channel: TutorEvidenceChannel =
+      observation.origin === "adult_observation"
+        ? "supported"
+        : effectiveChannel(segment, observation);
     const responseMethod =
       (observation.responseMethod as TutorMasteryEvidence["responseMethod"]) ??
       segment.responseMethodOptions[0]!;
@@ -120,12 +165,22 @@ export function composeOutcomeRecord(input: OutcomeUpdaterInput): TutorOutcomeRe
       : (observation.score ?? 0) > 0.4
         ? ("partial" as const)
         : ("not_yet" as const);
-    const signalSources = [
-      "deterministic_scorer",
-      ...(segment.masterySignal ? [`criterion:${segment.masterySignal.criterion}`] : []),
-    ];
+    const signalSources =
+      observation.origin === "deterministic_scorer"
+        ? [
+            "deterministic_scorer",
+            `receipt:${observation.receiptId}`,
+            ...(segment.masterySignal ? [`criterion:${segment.masterySignal.criterion}`] : []),
+          ]
+        : [
+            "adult_observation",
+            ...(segment.masterySignal ? [`criterion:${segment.masterySignal.criterion}`] : []),
+          ];
 
-    if (segment.phase === "transfer") {
+    // Transfer evidence carries no signalSources, so it stays
+    // receipt-backed by construction: adult observations on a transfer
+    // segment are recorded as (supported) mastery evidence instead.
+    if (segment.phase === "transfer" && observation.origin === "deterministic_scorer") {
       transferEvidence.push({
         evidenceId: newId(),
         skillId: segment.skillId,
@@ -181,7 +236,9 @@ export function composeOutcomeRecord(input: OutcomeUpdaterInput): TutorOutcomeRe
       segmentId: m.segmentId,
       observationDigest: m.observationDigest,
       confidence: m.confidence,
-      status: m.status,
+      // A model hypothesis can never self-confirm: without a scoring
+      // receipt or an adult's report its ceiling is "suspected".
+      status: m.origin === "model_hypothesis" ? "suspected" : m.status,
       observedAt: m.observedAt,
     };
   });
@@ -256,8 +313,13 @@ export function summarizeMastery(record: TutorOutcomeRecordV1, plan: TutorLearni
   transferDemonstrated: boolean;
   criteriaMet: boolean;
 } {
+  // Only receipt-backed deterministic verdicts count as independent
+  // demonstrations — adult observations and hypotheses never do (F13).
   const independentDemonstrated = record.masteryEvidence.filter(
-    (e) => e.evidenceChannel === "independent" && e.result === "demonstrated",
+    (e) =>
+      e.evidenceChannel === "independent" &&
+      e.result === "demonstrated" &&
+      e.signalSources.includes("deterministic_scorer"),
   );
   const representations = new Set(independentDemonstrated.map((e) => e.representation));
   const transferDemonstrated = record.transferEvidence.some(transferSatisfiesMastery);

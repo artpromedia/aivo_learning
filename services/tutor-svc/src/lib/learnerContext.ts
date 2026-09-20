@@ -160,6 +160,73 @@ export function isScaffoldAllowedByEnv(env: NodeJS.ProcessEnv = process.env): bo
   return String(env.AIVO_ALLOW_SCAFFOLD_CONTENT ?? "").toLowerCase() === "true";
 }
 
+export type DeliveryLevelSource =
+  | "body"
+  | "brain_flp"
+  | "brain_alignment"
+  | "grade_band"
+  | "default";
+
+function asNonEmptyString(value: unknown): string | null {
+  return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+}
+
+/** Read a jsonb sub-object defensively: inner keys keep their stored casing
+ *  (normalizeBrainRow re-cases only top-level keys), so accept both. */
+function innerKey(obj: unknown, camel: string, snake: string): unknown {
+  if (!obj || typeof obj !== "object") return undefined;
+  const record = obj as Record<string, unknown>;
+  return record[camel] !== undefined ? record[camel] : record[snake];
+}
+
+/**
+ * F06b: derive the agent session's delivery level from what the server
+ * actually knows, with an auditable source. Precedence:
+ *
+ *   1. body.deliveryLevel                     (trusted caller override)
+ *   2. functioning_level_profile.deliveryLevels[subject]
+ *   3. functioning_level_profile.deliveryLevel
+ *   4. curriculum_alignment per-subject delivery level
+ *   5. body.gradeBand, then brainContext.grade_band
+ *   6. "3" — the LAST resort, and it says so (`source: "default"`)
+ *
+ * The old code jumped straight from the body to "3", so every web-opened
+ * session (whose client sends neither field) ran at delivery level 3
+ * regardless of the learner's profile.
+ */
+export function resolveDeliveryLevel(
+  body: Record<string, unknown>,
+  brainContext: Record<string, unknown>,
+  subject: string,
+): { level: string; source: DeliveryLevelSource } {
+  const bodyLevel = asNonEmptyString(body.deliveryLevel);
+  if (bodyLevel) return { level: bodyLevel, source: "body" };
+
+  const flp = brainContext.functioning_level_profile;
+  const perSubject = asNonEmptyString(
+    innerKey(innerKey(flp, "deliveryLevels", "delivery_levels"), subject, subject),
+  );
+  if (perSubject) return { level: perSubject, source: "brain_flp" };
+  const flpLevel = asNonEmptyString(innerKey(flp, "deliveryLevel", "delivery_level"));
+  if (flpLevel) return { level: flpLevel, source: "brain_flp" };
+
+  const alignment = brainContext.curriculum_alignment;
+  const alignmentLevel =
+    asNonEmptyString(
+      innerKey(innerKey(alignment, "deliveryLevels", "delivery_levels"), subject, subject),
+    ) ??
+    asNonEmptyString(
+      innerKey(innerKey(alignment, subject, subject), "deliveryLevel", "delivery_level"),
+    );
+  if (alignmentLevel) return { level: alignmentLevel, source: "brain_alignment" };
+
+  const gradeBand =
+    asNonEmptyString(body.gradeBand) ?? asNonEmptyString(brainContext.grade_band);
+  if (gradeBand) return { level: gradeBand, source: "grade_band" };
+
+  return { level: "3", source: "default" };
+}
+
 export function negotiateFunctioningLevel(
   requested: TutorFunctioningLevel,
   def: TutorDefinition,
