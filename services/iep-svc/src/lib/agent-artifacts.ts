@@ -12,7 +12,8 @@
  *
  * Writes are transactional (row + outbox event commit together) and ids are
  * returned only after commit. A refusal (family caller invoking the
- * staff-only recommendation path, validation failure) throws
+ * staff-only recommendation path, a staff caller without the
+ * `recommendation.propose` capability, validation failure) throws
  * `AgentArtifactError` — the caller records it honestly; no id is ever
  * fabricated.
  */
@@ -36,6 +37,7 @@ export class AgentArtifactError extends Error {
   constructor(
     public readonly code:
       | "staff_required"
+      | "capability_required"
       | "base_version_not_found"
       | "validation_failed"
       | "write_failed",
@@ -63,6 +65,15 @@ export interface AgentArtifactContext {
   actorId: string;
   /** Resolved live for THIS request — never read from the stored session. */
   staff: boolean;
+  /**
+   * `assertIepAction("recommendation.propose")` resolved live for THIS
+   * request by the route building the writer — the SAME table-driven
+   * capability (case_manager/team_member only, lib/iep-actions.ts) the typed
+   * artifacts endpoint and POST /plans/:planId/recommendations enforce. The
+   * writer refuses recommendation submits without it, so the in-turn
+   * auto-submit path can never out-privilege the typed lane.
+   */
+  canProposeRecommendation: boolean;
   correlationId?: string;
 }
 
@@ -91,6 +102,16 @@ export function buildAgentArtifactWriter(
       // assertIepAction), never only in the UI.
       if (!ctx.staff) {
         throw new AgentArtifactError("staff_required", "Submitting a recommendation requires a staff relationship on this learner.");
+      }
+      // recommendation.propose is reserved to case_manager/team_member
+      // (lib/iep-actions.ts) — a bare teacher/therapist/admin staff
+      // relationship is refused HERE too, so a propose_patch turn can never
+      // mint a recommendation the typed route would 403 for the same caller.
+      if (!ctx.canProposeRecommendation) {
+        throw new AgentArtifactError(
+          "capability_required",
+          "Submitting a recommendation requires the recommendation.propose capability (case manager or team member on this plan).",
+        );
       }
       const [baseVersion] = await db
         .select({ id: spedIepVersions.id, contentHash: spedIepVersions.contentHash })

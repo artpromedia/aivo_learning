@@ -262,6 +262,48 @@ describe("typed draft action — deterministic turn source (no model needed)", (
   }, 30_000);
 });
 
+describe("typed action turn binding — concurrent different-kind actions", () => {
+  it("two overlapping actions of DIFFERENT kinds on one turn both land in createdArtifacts (no lost binding), and reloads return the committed ids", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    process.env.IEP_AGENT_MODEL_TURNS_ENABLED = "false";
+    const { app, db } = stack;
+    const identity = await seedIdentity(db);
+    const versionId = await createDraftVersion(app, identity.caseManager.token, identity.planId!);
+    const sessionId = await openSession(app, identity.caseManager.token, identity.learnerId, "progress_review");
+    const turn = await postTurn(app, identity.caseManager.token, sessionId, { baseVersionId: versionId, mode: "progress_review" });
+    expect(turn.status).toBe(200);
+
+    // Both requests read the turn (and its pre-action createdArtifacts) at
+    // request start — a stale-read overwrite would drop one binding; the
+    // row-locked append must keep both.
+    const common = { turnId: turn.body.turnId, planId: identity.planId, baseVersionId: versionId };
+    const [draftRes, taskRes] = await Promise.all([
+      postArtifact(app, identity.caseManager.token, sessionId, { ...common, kind: "draft", proposalHash: turn.body.contentHash, requestKey: crypto.randomUUID() }),
+      postArtifact(app, identity.caseManager.token, sessionId, { ...common, kind: "task", requestKey: crypto.randomUUID() }),
+    ]);
+    expect(draftRes.statusCode, draftRes.body).toBe(201);
+    expect(taskRes.statusCode, taskRes.body).toBe(201);
+    const draftId = draftRes.json().entityId as string;
+    const taskId = taskRes.json().entityId as string;
+
+    const [turnRow] = await db.select().from(spedAgentTurns).where(eq(spedAgentTurns.id, turn.body.turnId!));
+    const bindings = turnRow!.createdArtifacts as { kind: string; id: string }[];
+    expect(bindings, JSON.stringify(bindings)).toHaveLength(2);
+    expect(bindings.find((b) => b.kind === "draft")?.id).toBe(draftId);
+    expect(bindings.find((b) => b.kind === "task")?.id).toBe(taskId);
+
+    // A reload with a fresh requestKey reconstructs the SAME committed state
+    // for BOTH kinds — the guarantee a lost binding would break (a re-click
+    // would otherwise commit a duplicate entity under the fresh key).
+    const draftReload = await postArtifact(app, identity.caseManager.token, sessionId, { ...common, kind: "draft", proposalHash: turn.body.contentHash, requestKey: crypto.randomUUID() });
+    expect(draftReload.statusCode).toBe(200);
+    expect(draftReload.json().entityId).toBe(draftId);
+    const taskReload = await postArtifact(app, identity.caseManager.token, sessionId, { ...common, kind: "task", requestKey: crypto.randomUUID() });
+    expect(taskReload.statusCode).toBe(200);
+    expect(taskReload.json().entityId).toBe(taskId);
+  }, 30_000);
+});
+
 describe("typed action guards — scope, binding, hash, staleness, revocation", () => {
   it("refuses wrong plan, unknown turn, wrong version, bad hash, and a family submit-recommendation", async (ctx) => {
     if (!stack) return ctx.skip(skipReason);
@@ -446,6 +488,56 @@ describe("model-backed turns — served identity, auto-submitted recommendations
     expect(replay.body.createdArtifacts).toEqual(turn.body.createdArtifacts);
     const recRows = await db.select().from(spedRecommendations).where(eq(spedRecommendations.tenantId, identity.tenantId));
     expect(recRows).toHaveLength(1);
+  }, 30_000);
+
+  it("a teacher-only staff caller's propose_patch turn mints NO recommendation — the writer refuses recommendation.propose and the block is recorded honestly (same capability as the typed lane)", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    process.env.IEP_AGENT_MODEL_TURNS_ENABLED = "true";
+    const { app, db } = stack;
+    const identity = await seedIdentity(db);
+    const versionId = await createDraftVersion(app, identity.caseManager.token, identity.planId!);
+    // The classroom teacher holds an ACCEPTED roster grant (staff=true) but
+    // NO sped_team_memberships row — recommendation.propose is reserved to
+    // case_manager/team_member (lib/iep-actions.ts), so the identical
+    // proposal a case manager auto-submits must NOT commit for them.
+    const sessionId = await openSession(app, identity.teacher.token, identity.learnerId, "amendment_drafting");
+    stubModel((req) => proposalResult(req));
+
+    const turn = await postTurn(app, identity.teacher.token, sessionId, {
+      input: "Propose raising the reading fluency target.",
+      baseVersionId: versionId,
+      mode: "amendment_drafting",
+    });
+    expect(turn.status, JSON.stringify(turn.body)).toBe(200);
+    // Honest outcome: the validated proposal renders, but no artifact was
+    // committed and the state never claims a submission happened.
+    expect(turn.body.state).toBe("done");
+    expect(turn.body.createdArtifacts).toHaveLength(0);
+    expect(turn.body.proposal).toBeTruthy();
+    const recs = await db.select().from(spedRecommendations).where(eq(spedRecommendations.tenantId, identity.tenantId));
+    expect(recs).toHaveLength(0);
+    // The refusal is recorded as an artifact-write block verdict on the
+    // stored turn — never a silent skip, never a fabricated id.
+    const [turnRow] = await db.select().from(spedAgentTurns).where(eq(spedAgentTurns.id, turn.body.turnId!));
+    const verdicts = turnRow!.policyVerdicts as { policy: string; verdict: string; detail?: string }[];
+    const block = verdicts.find((v) => v.policy === "artifact-write");
+    expect(block, JSON.stringify(verdicts)).toBeDefined();
+    expect(block!.verdict).toBe("block");
+    expect(block!.detail).toContain("recommendation.propose");
+
+    // The typed lane refuses the SAME caller the same way — 403, no row.
+    const typed = await postArtifact(app, identity.teacher.token, sessionId, {
+      kind: "recommendation",
+      turnId: turn.body.turnId,
+      proposalHash: turn.body.contentHash,
+      planId: identity.planId,
+      baseVersionId: versionId,
+      requestKey: crypto.randomUUID(),
+    });
+    expect(typed.statusCode, typed.body).toBe(403);
+    expect(typed.json().code).toBe("IEP_CAPABILITY_REQUIRED");
+    const recsAfter = await db.select().from(spedRecommendations).where(eq(spedRecommendations.tenantId, identity.tenantId));
+    expect(recsAfter).toHaveLength(0);
   }, 30_000);
 
   it("staff drafting turns carry the cross-domain evidence readers (F08) — receipted, never denied for staff; malformed model output degrades honestly", async (ctx) => {

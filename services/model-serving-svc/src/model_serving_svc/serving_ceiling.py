@@ -16,11 +16,17 @@ per model id as state the gateway itself enforces:
     ``scorecard_authority.traffic_binding_issues`` — a binding that
     somehow exists above the ceiling can still never serve or come back
     through rollback;
-  * **at invocation** (routes/invoke.py, both /invoke and /shadow-invoke)
-    through :func:`invocation_issues` — under an ``internal_eval`` ceiling
-    only declared SYNTHETIC traffic may reach the model; a mirrored or
-    real learner prompt, or a request that does not declare its class, is
+  * **at invocation** — EVERY lane that forwards caller-supplied prompt
+    content to a runtime (routes/invoke.py's /invoke and /shadow-invoke,
+    and routes/shadow_evaluation.py's /shadow-compare) — through
+    :func:`invocation_issues`: under an ``internal_eval`` ceiling only
+    declared SYNTHETIC traffic may reach the model; a mirrored or real
+    learner prompt, or a request that does not declare its class, is
     refused (fail closed: undeclared could be a learner's words).
+    ``tests/test_serving_ceiling.py`` enumerates the lanes structurally:
+    a module that resolves a runtime URL either consults
+    :func:`invocation_issues` or carries the documented no-prompt
+    exemption (a bare ``GET /healthz`` probe carries no caller content).
 
 Each entry pins the signed record it encodes by repo path and by the
 record's ``payloadSha256`` (the digest inside its HMAC signature block),

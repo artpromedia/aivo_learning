@@ -218,6 +218,15 @@ export function registerAgentRoutes(app: FastifyInstance, db: Database): void {
         language: body.language ?? session.language ?? undefined,
       };
 
+      // The in-turn auto-submit of a validated proposal (propose_patch) must
+      // hold the SAME recommendation.propose capability the typed artifacts
+      // route asserts — resolved here per request, refused inside the writer,
+      // and recorded by the orchestrator as an honest artifact-write block
+      // (no sped_recommendations row, no fabricated id) when it does not hold.
+      const proposeDecision = staff
+        ? await assertIepAction(db, claims, "recommendation.propose", { learnerId: session.learnerId, planId: session.planId ?? undefined })
+        : null;
+
       const scope = { tenantId: session.tenantId, districtId: session.districtId, schoolId: session.schoolId, learnerId: session.learnerId, planId: session.planId! };
       const response = await runAgentTurn(
         {
@@ -227,13 +236,15 @@ export function registerAgentRoutes(app: FastifyInstance, db: Database): void {
           validate: validateAgentTurnResponse,
           store: buildAgentTurnStore(db, id, scope),
           // Durable artifacts under THIS caller's live authority: staff-ness
-          // was resolved this request (never read from the stored session),
-          // and the turn's requestKey keys every write for idempotency.
+          // and the propose capability were resolved this request (never read
+          // from the stored session), and the turn's requestKey keys every
+          // write for idempotency.
           artifacts: buildAgentArtifactWriter(db, scope, {
             sessionId: id,
             requestKey: body.requestKey,
             actorId: claims.sub,
             staff,
+            canProposeRecommendation: proposeDecision?.allow ?? false,
             correlationId: req.id,
           }),
         },
@@ -353,6 +364,7 @@ export function registerAgentRoutes(app: FastifyInstance, db: Database): void {
       // audience + the same table-driven capability the recommendations
       // routes enforce (submit_recommendation is registry-bound to STAFF /
       // iep:recommend — enforced server-side, never only in the UI).
+      let canProposeRecommendation = false;
       if (body.kind === "recommendation") {
         if (!staff) return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: "IEP_CAPABILITY_REQUIRED" });
         const decision = await assertIepAction(db, claims, "recommendation.propose", { learnerId: session.learnerId, planId: session.planId });
@@ -360,6 +372,9 @@ export function registerAgentRoutes(app: FastifyInstance, db: Database): void {
           await emitIepAudit({ db, request: req, eventType: "IEP_ACCESS_DENIED", tenantId: session.tenantId, learnerId: session.learnerId, resourceId: id, resourceType: "sped_agent_session", details: { route: "createIepAgentArtifact", action: decision.action, reason: decision.reason, denialCode: decision.denialCode } });
           return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: decision.denialCode ?? "IEP_CAPABILITY_REQUIRED" });
         }
+        // The writer re-checks this capability (one enforcement contract for
+        // both the typed lane and the in-turn auto-submit); it held here.
+        canProposeRecommendation = true;
       }
 
       // The stored VALIDATED response is the only content source. Rows
@@ -424,7 +439,7 @@ export function registerAgentRoutes(app: FastifyInstance, db: Database): void {
       const writer = buildAgentArtifactWriter(
         db,
         { tenantId: session.tenantId, districtId: session.districtId, schoolId: session.schoolId, learnerId: session.learnerId, planId: session.planId },
-        { sessionId: id, requestKey: body.requestKey, actorId: claims.sub, staff, correlationId: req.id },
+        { sessionId: id, requestKey: body.requestKey, actorId: claims.sub, staff, canProposeRecommendation, correlationId: req.id },
       );
 
       let result: { id: string; created: boolean };
@@ -455,7 +470,7 @@ export function registerAgentRoutes(app: FastifyInstance, db: Database): void {
         }
       } catch (err) {
         if (err instanceof AgentArtifactError) {
-          const status = err.code === "staff_required" ? 403 : err.code === "validation_failed" ? 400 : 502;
+          const status = err.code === "staff_required" || err.code === "capability_required" ? 403 : err.code === "validation_failed" ? 400 : 502;
           // Non-2xx on writer failure so the BFF write audit reads Blocked.
           return reply.status(status).send({ error: err.message, code: err.code, ...(err.issues.length ? { issues: err.issues } : {}) });
         }
@@ -463,9 +478,25 @@ export function registerAgentRoutes(app: FastifyInstance, db: Database): void {
       }
 
       // Bind the committed artifact back onto the immutable source turn so
-      // replay/refresh renders the committed state.
-      const nextArtifacts = [...existingArtifacts, { kind: body.kind, id: result.id }];
-      await db.update(spedAgentTurns).set({ createdArtifacts: nextArtifacts, updatedAt: new Date() }).where(eq(spedAgentTurns.id, turn.id));
+      // replay/refresh renders the committed state. The bind re-reads the
+      // array under a row lock in its own transaction — never from the turn
+      // row read at request start — so two overlapping actions of DIFFERENT
+      // kinds each append their own binding (a plain overwrite from that
+      // stale read would drop one, and the lost binding would let a reload
+      // commit a duplicate entity). A same-kind overlap binds exactly one id.
+      await db.transaction(async (tx) => {
+        const [locked] = await tx
+          .select({ createdArtifacts: spedAgentTurns.createdArtifacts })
+          .from(spedAgentTurns)
+          .where(eq(spedAgentTurns.id, turn.id))
+          .for("update");
+        const current = (locked?.createdArtifacts ?? []) as { kind: string; id: string }[];
+        if (current.some((a) => a.kind === body.kind)) return;
+        await tx
+          .update(spedAgentTurns)
+          .set({ createdArtifacts: [...current, { kind: body.kind, id: result.id }], updatedAt: new Date() })
+          .where(eq(spedAgentTurns.id, turn.id));
+      });
 
       await emitIepAudit({
         db,

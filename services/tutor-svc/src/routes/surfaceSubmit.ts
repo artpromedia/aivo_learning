@@ -3,9 +3,14 @@
  *
  * Exposes ``POST /api/tutor/surface-submit`` — invoked by the lesson
  * stage every time a learner submits a Learner Surface (choice grid,
- * scratchpad, geometry workspace, etc.). It runs the surface's
- * declared scoring spec through ``@aivo/scoring.scoreSurfaceResponse``
- * and returns a strict, no-demo grading result.
+ * scratchpad, geometry workspace, etc.). It runs the SERVER-HELD
+ * scoring spec recorded when the surface was served
+ * (tutor_served_surfaces, written by the surface-beats route) through
+ * ``@aivo/scoring.scoreSurfaceResponse`` and returns a strict, no-demo
+ * grading result. Only a verdict computed against that served spec
+ * mints a tutor_scoring_receipts row; a surface with no served spec is
+ * scored against the request's spec for UX but stays unreceipted, so
+ * it can never back mastery evidence (F13).
  *
  * No fallbacks: if the surface spec or response is malformed the
  * route returns 4xx so the client can surface the real failure.
@@ -13,8 +18,8 @@
 
 import { createHash } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { eq } from "drizzle-orm";
-import { learners, tutorScoringReceipts } from "@aivo/db";
+import { and, desc, eq } from "drizzle-orm";
+import { learners, tutorScoringReceipts, tutorServedSurfaces } from "@aivo/db";
 import { scoreSurfaceResponse, type SurfaceScoringSpec } from "@aivo/scoring";
 import {
   isServiceCaller,
@@ -142,7 +147,33 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
         return reply.code(422).send({ error: "response.surfaceId does not match surface.id" });
       }
 
-      const result = scoreSurfaceResponse(body.surface.scoring, {
+      // F13: a receipt-bearing verdict derives ONLY from server-held truth.
+      // The scoring spec the verdict runs against is the one tutor-svc
+      // recorded when IT served this surface (tutor_served_surfaces, latest
+      // serve wins) — never the request body, which a learner-authorized
+      // caller controls end to end (client-chosen answer key = mintable
+      // correct=true receipts, the exact fabrication F13 forbids).
+      const [servedRow] = await db
+        .select()
+        .from(tutorServedSurfaces)
+        .where(
+          and(
+            eq(tutorServedSurfaces.surfaceId, body.surface.id),
+            eq(tutorServedSurfaces.learnerId, body.learnerId),
+            eq(tutorServedSurfaces.tenantId, tenantId),
+          ),
+        )
+        .orderBy(desc(tutorServedSurfaces.createdAt))
+        .limit(1);
+      const servedSpec: SurfaceScoringSpec | null =
+        servedRow && isValidScoringSpec(servedRow.scoring) ? servedRow.scoring : null;
+
+      // No served spec → the client's spec still scores the response for
+      // UX, but the result is UNRECEIPTED: no tutor_scoring_receipts row is
+      // persisted, so it can never back mastery evidence (non-evidence per
+      // F13). With a served spec, the client's spec is ignored entirely.
+      const scoringSpec = servedSpec ?? body.surface.scoring;
+      const result = scoreSurfaceResponse(scoringSpec, {
         surfaceId: body.response.surfaceId,
         answer: body.response.answer,
         selectedChoiceId: body.response.selectedChoiceId,
@@ -158,7 +189,7 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
       if (
         body.response.recognitionBand &&
         body.response.recognitionBand !== "recognized" &&
-        body.surface.scoring.mode !== "exact" &&
+        scoringSpec.mode !== "exact" &&
         result.correct === false &&
         (body.response.inkStrokes?.length ?? 0) > 0
       ) {
@@ -168,28 +199,34 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
 
       // F13: persist the verdict as an immutable scoring receipt BEFORE it
       // is returned — the outcome route accepts only references to these
-      // rows, never client-asserted correctness. The insert is load-bearing
-      // (a failure is a 500), unlike the best-effort scratch-pad feedback
-      // below: a verdict that was never recorded cannot back evidence.
-      const responseDigest = createHash("sha256")
-        .update(JSON.stringify(body.response))
-        .digest("hex");
-      const [receipt] = await db
-        .insert(tutorScoringReceipts)
-        .values({
-          tenantId,
-          learnerId: body.learnerId,
-          sessionId: body.sessionId ?? null,
-          tutorKey: body.tutorKey ?? null,
-          surfaceId: body.surface.id,
-          segmentId:
-            typeof body.segmentId === "string" ? body.segmentId.slice(0, 64) : null,
-          scoringMode: body.surface.scoring.mode,
-          correct: result.correct,
-          score: typeof result.score === "number" ? result.score : null,
-          responseDigest,
-        })
-        .returning();
+      // rows, never client-asserted correctness. Minted ONLY when the
+      // verdict ran against the served (server-held) spec above. The insert
+      // is load-bearing (a failure is a 500), unlike the best-effort
+      // scratch-pad feedback below: a verdict that was never recorded
+      // cannot back evidence.
+      let receiptId: string | null = null;
+      if (servedSpec) {
+        const responseDigest = createHash("sha256")
+          .update(JSON.stringify(body.response))
+          .digest("hex");
+        const [receipt] = await db
+          .insert(tutorScoringReceipts)
+          .values({
+            tenantId,
+            learnerId: body.learnerId,
+            sessionId: body.sessionId ?? null,
+            tutorKey: body.tutorKey ?? null,
+            surfaceId: body.surface.id,
+            segmentId:
+              typeof body.segmentId === "string" ? body.segmentId.slice(0, 64) : null,
+            scoringMode: servedSpec.mode,
+            correct: result.correct,
+            score: typeof result.score === "number" ? result.score : null,
+            responseDigest,
+          })
+          .returning();
+        receiptId = receipt?.id ?? null;
+      }
 
       if (body.response.scratchPadSessionId && result.feedback) {
         void postScratchPadFeedback({
@@ -204,7 +241,7 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
         learnerId: body.learnerId,
         sessionId: body.sessionId ?? null,
         tutorKey: body.tutorKey ?? null,
-        receiptId: receipt?.id ?? null,
+        receiptId,
         ...result,
       });
     },

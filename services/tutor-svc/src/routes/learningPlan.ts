@@ -20,7 +20,7 @@
  * stages, goal, and the clinical-language-free "Why this?".
  */
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import {
   lessonShellEvents,
@@ -509,6 +509,12 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
       const nextReviewAt = firstInterval
         ? new Date(anchoredAt.getTime() + firstInterval.afterDays * 24 * 60 * 60 * 1000)
         : null;
+      // The idempotency pre-read above is racy by itself: a concurrent
+      // close (agentSession.ts) can commit its minimal record between the
+      // read and this insert. The unique partial index (migration 0280,
+      // tutor_outcome_records_session_uq) enforces one record per session;
+      // on conflict this write defers to the surviving row and replays as
+      // created:false — the route's existing idempotent contract.
       const [inserted] = await db
         .insert(tutorOutcomeRecords)
         .values({
@@ -521,7 +527,21 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
           document: record,
           nextReviewAt,
         })
+        .onConflictDoNothing({
+          target: tutorOutcomeRecords.sessionId,
+          // Arbiter = the PARTIAL unique index; the installed drizzle
+          // renders the index predicate through the legacy `where` key.
+          where: sql`"session_id" IS NOT NULL`,
+        })
         .returning();
+      if (!inserted) {
+        const [winner] = await db
+          .select()
+          .from(tutorOutcomeRecords)
+          .where(eq(tutorOutcomeRecords.sessionId, sessionId))
+          .limit(1);
+        return { created: false, outcomeRecordId: winner?.id ?? null };
+      }
       await db
         .update(tutorLearningPlans)
         .set({ status: "completed" })
@@ -581,11 +601,26 @@ export interface ObservationReceiptRef {
 
 type ParsedObservationRefs =
   | { ok: true; refs: ObservationReceiptRef[] }
-  | { ok: false; code: "client_scored_observation_rejected" | "unverified_observation"; error: string };
+  | {
+      ok: false;
+      code:
+        | "client_scored_observation_rejected"
+        | "unverified_observation"
+        | "duplicate_receipt_reference";
+      error: string;
+    };
 
 function parseObservationRefs(raw: unknown): ParsedObservationRefs {
   if (!Array.isArray(raw)) return { ok: true, refs: [] };
   const refs: ObservationReceiptRef[] = [];
+  // One receipt backs AT MOST one observation per request: without this, a
+  // single genuine correct verdict could be replayed across many segments
+  // to inflate independentSuccesses / representations / transfer counts.
+  // (Cross-request reuse is structurally closed: a receipt resolves only
+  // for its own session, and migration 0280 allows exactly one persisted
+  // outcome record per session — a consumed receipt's session replays as
+  // created:false before any resolution runs.)
+  const seenReceipts = new Set<string>();
   for (const entry of raw.slice(0, 100)) {
     if (entry === null || typeof entry !== "object") {
       return {
@@ -613,6 +648,15 @@ function parseObservationRefs(raw: unknown): ParsedObservationRefs {
       };
     }
     if (receipt.kind === "surface_submit" && typeof receipt.receiptId === "string") {
+      const key = `surface_submit:${receipt.receiptId.toLowerCase()}`;
+      if (seenReceipts.has(key)) {
+        return {
+          ok: false,
+          code: "duplicate_receipt_reference",
+          error: "each scoring receipt may back at most one observation per request",
+        };
+      }
+      seenReceipts.add(key);
       refs.push({
         segmentId: o.segmentId,
         responseMethod: typeof o.responseMethod === "string" ? o.responseMethod : undefined,
@@ -624,6 +668,15 @@ function parseObservationRefs(raw: unknown): ParsedObservationRefs {
       typeof receipt.stepId === "string" &&
       typeof receipt.clientEventId === "string"
     ) {
+      const key = `lesson_shell_step:${receipt.lessonSessionId.toLowerCase()}:${receipt.stepId}:${receipt.clientEventId}`;
+      if (seenReceipts.has(key)) {
+        return {
+          ok: false,
+          code: "duplicate_receipt_reference",
+          error: "each scoring receipt may back at most one observation per request",
+        };
+      }
+      seenReceipts.add(key);
       refs.push({
         segmentId: o.segmentId,
         responseMethod: typeof o.responseMethod === "string" ? o.responseMethod : undefined,
@@ -673,9 +726,22 @@ async function resolveReceiptObservation(
       .limit(1);
     if (
       !receipt ||
+      String(receipt.id).toLowerCase() !== ref.receipt.receiptId.toLowerCase() ||
       receipt.sessionId !== session.id ||
       receipt.learnerId !== session.learnerId ||
       receipt.tenantId !== session.tenantId
+    ) {
+      return null;
+    }
+    // Segment binding: a receipt that RECORDS which plan segment it scored
+    // (surfaceSubmit persists segment_id at verdict time) can only back an
+    // observation for that exact segment. Without this, one genuine correct
+    // verdict could be re-attributed to any client-chosen segment —
+    // including transfer-phase segments — to fabricate mastery breadth.
+    if (
+      typeof receipt.segmentId === "string" &&
+      receipt.segmentId.length > 0 &&
+      receipt.segmentId !== ref.segmentId
     ) {
       return null;
     }

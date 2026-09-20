@@ -4,6 +4,7 @@ import type { z } from "zod";
 import {
   agentTurnRequestSchema,
   agentTurnResponseSchema,
+  evidenceRefSchema,
   iepComplianceResultSchema,
   iepConsentSchema,
   iepExcusalSchema,
@@ -25,6 +26,7 @@ import {
   iepSourceDocumentSchema,
   iepTeamMembershipSchema,
   iepVersionSchema,
+  modelTurnResultSchema,
   validateAgentTurnResponse,
   validateEnvelopeBinding,
   validateMeasurementPlan,
@@ -151,6 +153,78 @@ describe("observation value honesty", () => {
   it("still rejects a missing value object outright", () => {
     const { value: _value, ...rest } = FIXTURES.readingObservation;
     expect(iepGoalObservationSchema.safeParse(rest).success).toBe(false);
+  });
+});
+
+/* -------------------- model wire: null anchors survive ------------------- */
+
+describe("modelTurnResultSchema accepts ai-svc's pydantic wire", () => {
+  const EVIDENCE_ID = "7f3b2a10-9c4d-4e2f-8a1b-3c5d7e9f0a2b";
+  const wireResult = (anchor: string | null | undefined) => ({
+    action: "propose_patch",
+    answer: [
+      {
+        text: "Probe data shows a steady fluency trend.",
+        label: "ai_summary",
+        cites: [
+          anchor === undefined
+            ? { evidenceId: EVIDENCE_ID, kind: "goal_observation" }
+            : { evidenceId: EVIDENCE_ID, kind: "goal_observation", anchor },
+        ],
+        material: true,
+      },
+    ],
+    sufficiency: "Grounded in returned evidence.",
+    missing: [],
+    conflicts: [],
+    refusal: null,
+    proposal: {
+      title: "Raise fluency target",
+      materiality: "minor",
+      current: "62 wcpm",
+      proposed: "70 wcpm",
+      reasonCodes: [],
+      cites: [{ evidenceId: EVIDENCE_ID, kind: "goal_observation", anchor }],
+      impact: "None on cadence.",
+      patches: [{ kind: "update_goal_target" }],
+    },
+    reasonCodes: [],
+    model: "served-model-x",
+    modelVersion: "sha256:abc123",
+    promptVersion: "iep-agent-turn@2",
+    deploymentId: "dep-42",
+    hostingMode: "self_hosted",
+  });
+
+  it('parses `"anchor": null` (pydantic `str | None = None` serialized without exclude_none) with the citation surviving', () => {
+    const parsed = modelTurnResultSchema.safeParse(wireResult(null));
+    expect(parsed.success, parsed.success ? "" : parsed.error.message).toBe(true);
+    if (parsed.success) {
+      const cite = parsed.data.answer[0]!.cites[0]!;
+      expect(cite.evidenceId).toBe(EVIDENCE_ID);
+      expect(cite.kind).toBe("goal_observation");
+      // Normalized to the canonical key-omitted absence — downstream domain
+      // schemas and content hashes never see a null.
+      expect(cite.anchor).toBeUndefined();
+      expect(parsed.data.proposal!.cites[0]!.anchor).toBeUndefined();
+      expect(JSON.stringify(parsed.data)).not.toContain('"anchor"');
+    }
+  });
+
+  it("parses the key-omitted absence identically, and a real anchor survives verbatim", () => {
+    const omitted = modelTurnResultSchema.safeParse(wireResult(undefined));
+    expect(omitted.success).toBe(true);
+    const anchored = modelTurnResultSchema.safeParse(wireResult("p. 4, probe 2"));
+    expect(anchored.success).toBe(true);
+    if (anchored.success) {
+      expect(anchored.data.answer[0]!.cites[0]!.anchor).toBe("p. 4, probe 2");
+      expect(anchored.data.proposal!.cites[0]!.anchor).toBe("p. 4, probe 2");
+    }
+  });
+
+  it("the canonical persisted evidenceRefSchema stays key-omitted (null is a wire-only spelling)", () => {
+    expect(evidenceRefSchema.safeParse({ evidenceId: EVIDENCE_ID, kind: "goal_observation" }).success).toBe(true);
+    expect(evidenceRefSchema.safeParse({ evidenceId: EVIDENCE_ID, kind: "goal_observation", anchor: null }).success).toBe(false);
   });
 });
 

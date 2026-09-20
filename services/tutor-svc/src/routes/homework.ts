@@ -310,16 +310,22 @@ async function verifyLearnerOwnership(
     }
     const reason = supportReasonFrom(request);
     if (!reason) return false;
-    request.log?.info?.(
-      {
-        event: "tutor.homework_support_access",
-        role: authUser.role,
-        learnerId,
-        route: request.url,
-        supportReason: reason,
-      },
-      "admin homework drilldown (audited need-to-know)",
-    );
+    // Durable, hash-chained drilldown row — the SAME control lib/scope.ts
+    // loadAuthorizedLearner emits. A process log line is ephemeral and
+    // outside the tamper-evident audit chain regulators and parent
+    // dashboards trace; the grant is only auditable if it lands in
+    // audit_events. Attribution only (route, reason, role) — never
+    // learner content.
+    await emitTutorAudit({
+      db,
+      request,
+      eventType: "TUTOR_SUPPORT_ACCESS_READ",
+      tenantId: learner.tenantId ?? null,
+      learnerId,
+      sessionId: null,
+      resourceType: "learner_scope",
+      details: { route: request.url, supportReason: reason, role: authUser.role },
+    });
     return true;
   }
 

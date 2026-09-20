@@ -1079,25 +1079,47 @@ export function registerAgentSessionRoutes(
       }
 
       if (outcomeRecord && outcomePlan) {
-        await tx.insert(tutorOutcomeRecords).values({
-          tenantId: session.tenantId,
-          learnerId: session.learnerId,
-          sessionId,
-          tutorKey: outcomeRecord.tutorKey,
-          planId: outcomeRecord.planId,
-          planVersion: outcomeRecord.planVersion,
-          document: outcomeRecord,
-          nextReviewAt: outcomeNextReviewAt,
-        });
-        await tx
-          .update(tutorLearningPlans)
-          .set({ status: "completed" })
-          .where(
-            and(
-              eq(tutorLearningPlans.planId, outcomePlan.planId),
-              eq(tutorLearningPlans.planVersion, outcomePlan.planVersion),
-            ),
+        // The pre-tx existence read above is only an optimization: a
+        // concurrent POST /outcome can commit between that read and this
+        // insert. The unique partial index (migration 0280,
+        // tutor_outcome_records_session_uq) is the real invariant — on
+        // conflict this minimal record LOSES and the close defers to the
+        // receipt-backed record, exactly the documented contract.
+        const outcomeInsert = await tx
+          .insert(tutorOutcomeRecords)
+          .values({
+            tenantId: session.tenantId,
+            learnerId: session.learnerId,
+            sessionId,
+            tutorKey: outcomeRecord.tutorKey,
+            planId: outcomeRecord.planId,
+            planVersion: outcomeRecord.planVersion,
+            document: outcomeRecord,
+            nextReviewAt: outcomeNextReviewAt,
+          })
+          .onConflictDoNothing({
+            target: tutorOutcomeRecords.sessionId,
+            // Arbiter = the PARTIAL unique index; the installed drizzle
+            // renders the index predicate through the legacy `where` key.
+            where: sql`"session_id" IS NOT NULL`,
+          })
+          .returning({ id: tutorOutcomeRecords.id });
+        if (outcomeInsert.length > 0) {
+          await tx
+            .update(tutorLearningPlans)
+            .set({ status: "completed" })
+            .where(
+              and(
+                eq(tutorLearningPlans.planId, outcomePlan.planId),
+                eq(tutorLearningPlans.planVersion, outcomePlan.planVersion),
+              ),
+            );
+        } else {
+          request.log?.info?.(
+            { sessionId },
+            "close-time outcome record lost the insert race — deferring to POST /outcome's record",
           );
+        }
       }
       return true;
     });

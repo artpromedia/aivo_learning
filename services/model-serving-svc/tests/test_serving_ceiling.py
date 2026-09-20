@@ -15,6 +15,7 @@ Three claims, each proven without a database:
 
 from __future__ import annotations
 
+import ast
 import json
 from pathlib import Path
 
@@ -232,3 +233,96 @@ def test_uncapped_model_needs_no_declaration(client, lookup_recorder):
     assert res.status_code == 503
     assert "registry-database-unconfigured" in res.json()["unavailable"]["reasonCodes"]
     assert lookup_recorder == ["aivo-embed"]
+
+
+# ── Lane enumeration: no runtime-invocation path may skip the ceiling ──────
+#
+# The /shadow-compare gap (redteam finding, 2026-09-20) existed because the
+# ceiling was wired lane by lane: /invoke and /shadow-invoke enforced it,
+# the third lane forwarding caller prompts to a runtime did not. This test
+# closes the CLASS of bug structurally: every module that resolves a
+# runtime URL either consults serving_ceiling.invocation_issues or carries
+# the documented no-prompt exemption — and an exempt module must not POST
+# a request body to anything, so the exemption can never hide a prompt.
+
+SRC_ROOT = Path(__file__).resolve().parents[1] / "src" / "model_serving_svc"
+
+#: The only ways this service addresses a runtime: the env-key prefixes the
+#: URL builders concatenate, and the resolver helpers themselves. A new
+#: lane reusing either is caught below; one inventing a NEW resolution
+#: scheme must be added here and enforced or exempted — that is the point.
+RUNTIME_URL_ENV_PREFIXES = ("AIVO_MODEL_RUNTIME_", "AIVO_MODEL_SHADOW_RUNTIME_")
+RUNTIME_URL_HELPERS = ("runtime_url_for", "_runtime_url", "_shadow_runtime_url")
+
+#: The in-code marker for a lane where the ceiling is inapplicable — valid
+#: ONLY when the lane never carries caller-supplied prompt content (today:
+#: the bare GET /healthz identity probe and its readiness caller).
+NO_PROMPT_EXEMPTION = "serving-ceiling-exempt: no caller-supplied prompt content"
+
+
+def _lane_facts(path: Path) -> dict[str, bool]:
+    source = path.read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    facts = {
+        "resolves_runtime_url": False,
+        "consults_ceiling": False,
+        "posts_a_body": False,
+        "exempt": NO_PROMPT_EXEMPTION in source,
+    }
+    for node in ast.walk(tree):
+        # Exact-equality on the bare prefix literals: a docstring MENTIONING
+        # the full env-var pattern never matches, the code BUILDING a key
+        # from the prefix always does.
+        if (isinstance(node, ast.Constant) and node.value in RUNTIME_URL_ENV_PREFIXES) or (
+            isinstance(node, ast.Name) and node.id in RUNTIME_URL_HELPERS
+        ):
+            facts["resolves_runtime_url"] = True
+        elif (
+            isinstance(node, ast.Attribute)
+            and node.attr == "invocation_issues"
+            and isinstance(node.value, ast.Name)
+            and node.value.id == "serving_ceiling"
+        ):
+            facts["consults_ceiling"] = True
+        elif (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "post"
+            and any(kw.arg == "json" for kw in node.keywords)
+        ):
+            # An httpx-style POST with a JSON body — a router decorator has
+            # no json= kwarg, so route registration never matches.
+            facts["posts_a_body"] = True
+    return facts
+
+
+def test_every_runtime_url_resolving_module_consults_the_ceiling_or_is_exempt():
+    lanes = {
+        path.relative_to(SRC_ROOT).as_posix(): facts
+        for path in sorted(SRC_ROOT.rglob("*.py"))
+        if (facts := _lane_facts(path))["resolves_runtime_url"]
+    }
+    # The detector must keep seeing today's lanes: renaming a helper or
+    # moving a lane fails here and forces the new shape to take a side.
+    assert {
+        "routes/invoke.py",  # /invoke + /shadow-invoke — enforced
+        "routes/shadow_evaluation.py",  # /shadow-compare — enforced
+        "runtime_identity.py",  # GET /healthz probe — exempt, no prompt
+        "routes/readiness.py",  # delegates to the probe — exempt, no prompt
+    } <= set(lanes), sorted(lanes)
+    # The two lanes that forward caller prompts consult the ceiling — an
+    # exemption marker could never stand in for enforcement on them.
+    assert lanes["routes/invoke.py"]["consults_ceiling"]
+    assert lanes["routes/shadow_evaluation.py"]["consults_ceiling"]
+    for name, facts in sorted(lanes.items()):
+        if facts["consults_ceiling"]:
+            continue
+        assert facts["exempt"], (
+            f"{name} resolves a runtime URL but neither consults "
+            "serving_ceiling.invocation_issues nor documents the no-prompt "
+            "exemption — a runtime-invocation lane may not skip the ceiling"
+        )
+        assert not facts["posts_a_body"], (
+            f"{name} claims the no-prompt exemption but POSTs a JSON body — "
+            "the exemption covers only prompt-free probes (GET /healthz)"
+        )

@@ -101,6 +101,7 @@ interface Captured {
   planInserts: Record<string, unknown>[];
   agentOutcomeInserts: Record<string, unknown>[];
   outcomeRecordInserts: Record<string, unknown>[];
+  planStatusUpdates: Record<string, unknown>[];
   auditInserts: Record<string, unknown>[];
 }
 
@@ -112,6 +113,7 @@ function makeCaptured(): Captured {
     planInserts: [],
     agentOutcomeInserts: [],
     outcomeRecordInserts: [],
+    planStatusUpdates: [],
     auditInserts: [],
   };
 }
@@ -146,6 +148,9 @@ function makeFakeDb(opts: {
   failAgentOutcomeInserts?: { remaining: number };
   /** F05 test hook: the claim UPDATE returns no row (concurrent close won). */
   claimRejects?: boolean;
+  /** Migration-0280 test hook: the outcome-record insert loses the unique
+   *  partial-index arbitration to a concurrent POST /outcome commit. */
+  outcomeInsertConflicts?: boolean;
 }) {
   const db: any = {
     select(_projection?: unknown) {
@@ -189,8 +194,19 @@ function makeFakeDb(opts: {
             return { returning: () => Promise.resolve([{ id: "agent-outcome-1", ...v }]) };
           }
           if (table === tutorOutcomeRecords) {
-            opts.captured.outcomeRecordInserts.push(v);
-            return { returning: () => Promise.resolve([{ id: "outcome-record-1", ...v }]) };
+            // The close inserts through the unique-index arbiter
+            // (onConflictDoNothing on tutor_outcome_records_session_uq).
+            return {
+              onConflictDoNothing: () => ({
+                returning: () => {
+                  if (opts.outcomeInsertConflicts) {
+                    return Promise.resolve([]); // a concurrent POST /outcome won
+                  }
+                  opts.captured.outcomeRecordInserts.push(v);
+                  return Promise.resolve([{ id: "outcome-record-1", ...v }]);
+                },
+              }),
+            };
           }
           if (table === tutorLearningPlans) {
             opts.captured.planInserts.push(v);
@@ -210,6 +226,7 @@ function makeFakeDb(opts: {
       return {
         set(values: Record<string, unknown>) {
           if (table === tutorSessions) opts.captured.sessionUpdates.push(values);
+          if (table === tutorLearningPlans) opts.captured.planStatusUpdates.push(values);
           return {
             where: () => ({
               returning: () =>
@@ -247,6 +264,7 @@ function makeApp(opts: {
   outcomeRecordRows?: Record<string, unknown>[];
   failAgentOutcomeInserts?: { remaining: number };
   claimRejects?: boolean;
+  outcomeInsertConflicts?: boolean;
   brainContext?: Record<string, unknown>;
   fetchBrainContextDetailed?: (learnerId: string) => Promise<{
     state: "usable" | "stale" | "not_assessed" | "unauthorized" | "unavailable";
@@ -1026,6 +1044,47 @@ describe("POST /api/tutor/agent/session/:sessionId/close", () => {
     });
     assert.equal(res.statusCode, 200);
     assert.equal(captured.outcomeRecordInserts.length, 0, "receipt-backed record takes precedence");
+    assert.equal(captured.agentOutcomeInserts.length, 1, "telemetry outcome still written");
+  });
+
+  it("a POST /outcome committing INSIDE the close's race window still yields exactly one record: the close defers", async () => {
+    // The overlap the sequential test above cannot see: the close's
+    // pre-tx existence read returns NOTHING (the outcome tx has not
+    // committed yet), so the close composes its minimal record — and the
+    // unique partial index (migration 0280) arbitrates the insert. The
+    // minimal record loses, the close still completes, and the
+    // receipt-backed record is the session's only one.
+    const captured: Captured = makeCaptured();
+    const plan = planDocFor();
+    const app = makeApp({
+      sessionRow: activeSessionRow(),
+      captured,
+      aiScript: [],
+      traceRows: closeTraces,
+      evidenceRows: [],
+      planRows: [{ id: "plan-row-1", document: plan, status: "active", planVersion: 1 }],
+      outcomeRecordRows: [], // race window: the concurrent commit is not visible yet
+      outcomeInsertConflicts: true,
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/tutor/agent/session/${SESSION}/close`,
+      payload: { reason: "completed" },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as { status: string; alreadyClosed?: boolean };
+    assert.equal(body.status, "closed");
+    assert.notEqual(body.alreadyClosed, true, "the close itself still wins its claim");
+    assert.equal(
+      captured.outcomeRecordInserts.length,
+      0,
+      "the minimal record lost the unique-index arbitration — zero duplicate rows",
+    );
+    assert.equal(
+      captured.planStatusUpdates.length,
+      0,
+      "the loser defers plan completion to POST /outcome's write",
+    );
     assert.equal(captured.agentOutcomeInserts.length, 1, "telemetry outcome still written");
   });
 });

@@ -20,6 +20,7 @@
 
 import type { Activity } from "@aivo/content-pack";
 import type { SessionPlan } from "@aivo/tutor-runtime";
+import type { SurfaceScoringSpec } from "@aivo/scoring";
 
 export type TutorBeatType =
   | "narration"
@@ -257,6 +258,55 @@ function buildClosingBeat(plan: SessionPlan): TutorBeat {
       },
     ],
   };
+}
+
+/**
+ * F13: derive the SERVER-HELD scoring spec for each scorable surface in a
+ * session plan. The spec comes from the reviewed activity's own answer key
+ * (correct choice / expectedAnswer) — never from anything a client sent —
+ * and is persisted at serve time (tutor_served_surfaces) so surface-submit
+ * can only mint a scoring receipt against this truth. Activity types with
+ * no deterministic answer key here (narration, video, audio, drag_drop,
+ * free-form voice) produce no spec: their submissions score for UX but stay
+ * unreceipted, i.e. non-evidence.
+ */
+export function deriveServedSurfaceScoring(
+  plan: SessionPlan,
+): Array<{ surfaceId: string; scoring: SurfaceScoringSpec }> {
+  const out: Array<{ surfaceId: string; scoring: SurfaceScoringSpec }> = [];
+  for (const activity of plan.activities ?? []) {
+    // Must match buildSurface(activity, "surface") — the id the client
+    // echoes back on submit.
+    const surfaceId = `${activity.id}-surface`;
+    switch (activity.type) {
+      case "multiple_choice":
+      case "tap":
+      case "match": {
+        const correct = (activity.choices ?? []).find((c) => c.correct === true);
+        if (correct) {
+          out.push({ surfaceId, scoring: { mode: "exact", correctAnswer: correct.id } });
+        }
+        break;
+      }
+      case "voice": {
+        if (activity.freeForm !== true && activity.expectedAnswer) {
+          out.push({
+            surfaceId,
+            scoring: { mode: "exact", correctAnswer: activity.expectedAnswer },
+          });
+        }
+        break;
+      }
+      case "draw":
+        // Scratchpad work is process-scored (visible engagement), the same
+        // semantics the scorer applies — the mode itself is server-chosen.
+        out.push({ surfaceId, scoring: { mode: "process" } });
+        break;
+      default:
+        break;
+    }
+  }
+  return out;
 }
 
 /**

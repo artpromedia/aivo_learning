@@ -43,6 +43,7 @@ const CAREGIVER = "55555555-5555-4555-8555-555555555555";
 const LEARNER_USER = "66666666-6666-4666-8666-666666666666";
 const OTHER_LEARNER = "77777777-7777-4777-8777-777777777777";
 const RECEIPT_1 = "88888888-8888-4888-8888-888888888888";
+const RECEIPT_2 = "88888888-8888-4888-8888-888888888899";
 const SHELL_SESSION = "99999999-9999-4999-8999-999999999999";
 const SHELL_EVENT = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const NOW = () => new Date("2026-09-01T12:00:00Z");
@@ -104,12 +105,20 @@ function makeFakeDb(opts: {
   captured: Captured;
   plan: TutorLearningPlanV2;
   receiptRows?: Record<string, unknown>[];
+  /** One queue entry per tutorScoringReceipts SELECT (multi-receipt tests);
+   *  takes precedence over receiptRows when provided. */
+  receiptQueues?: unknown[][];
   /** One queue entry per lessonShellEvents SELECT (answer, then scaffolds). */
   lessonShellQueues?: unknown[][];
   outcomeRecordRows?: Record<string, unknown>[];
   grantRows?: Record<string, unknown>[];
+  /** Simulate losing the unique-index arbitration to a concurrent close:
+   *  the insert lands nothing and the winner's row becomes visible. */
+  outcomeInsertConflicts?: boolean;
 }) {
   const shellQueues = [...(opts.lessonShellQueues ?? [])];
+  const receiptQueues = opts.receiptQueues ? [...opts.receiptQueues] : null;
+  const outcomeRows = [...(opts.outcomeRecordRows ?? [])];
   const sessionRow = {
     id: SESSION,
     tenantId: TENANT,
@@ -132,8 +141,14 @@ function makeFakeDb(opts: {
           if (table === tutorSessions) return rowChain(() => [sessionRow]);
           if (table === learners) return rowChain(() => [LEARNER_ROW]);
           if (table === tutorLearningPlans) return rowChain(() => [planRow]);
-          if (table === tutorOutcomeRecords) return rowChain(() => opts.outcomeRecordRows ?? []);
-          if (table === tutorScoringReceipts) return rowChain(() => opts.receiptRows ?? []);
+          if (table === tutorOutcomeRecords) return rowChain(() => outcomeRows);
+          if (table === tutorScoringReceipts) {
+            if (receiptQueues) {
+              const rows = receiptQueues.length > 0 ? receiptQueues.shift()! : [];
+              return rowChain(() => rows as unknown[]);
+            }
+            return rowChain(() => opts.receiptRows ?? []);
+          }
           if (table === lessonShellEvents) {
             const rows = shellQueues.length > 0 ? shellQueues.shift()! : [];
             return rowChain(() => rows);
@@ -147,8 +162,22 @@ function makeFakeDb(opts: {
       return {
         values(v: Record<string, unknown>) {
           if (table === tutorOutcomeRecords) {
-            opts.captured.outcomeRecordInserts.push(v);
-            return { returning: () => Promise.resolve([{ id: "outcome-1", ...v }]) };
+            // The route inserts through the unique-index arbiter
+            // (onConflictDoNothing on tutor_outcome_records_session_uq).
+            return {
+              onConflictDoNothing: () => ({
+                returning: () => {
+                  if (opts.outcomeInsertConflicts) {
+                    // Concurrent close committed first: this insert lands
+                    // nothing and its row is what re-selects afterwards.
+                    outcomeRows.push({ id: "winner-1", sessionId: SESSION });
+                    return Promise.resolve([]);
+                  }
+                  opts.captured.outcomeRecordInserts.push(v);
+                  return Promise.resolve([{ id: "outcome-1", ...v }]);
+                },
+              }),
+            };
           }
           if (table === auditEvents) {
             opts.captured.auditInserts.push(v);
@@ -397,6 +426,152 @@ describe("POST /outcome — receipt-reference contract (F13)", () => {
     assert.equal(res.statusCode, 200);
     assert.deepEqual(res.json(), { created: false, outcomeRecordId: "existing-1" });
     assert.equal(captured.outcomeRecordInserts.length, 0);
+  });
+
+  it("a concurrent close winning the insert race replays as created:false with the winner's id", async () => {
+    // The idempotency pre-read saw NO record (race window), but the unique
+    // partial index (migration 0280) arbitrates the insert: this write
+    // lands nothing and the route defers to the surviving row instead of
+    // committing a second record for the session.
+    const plan = makePlan();
+    const captured: Captured = { outcomeRecordInserts: [], planUpdates: [], auditInserts: [] };
+    const app = makeApp(
+      makeFakeDb({
+        captured,
+        plan,
+        receiptRows: [validReceiptRow()],
+        outcomeRecordRows: [],
+        outcomeInsertConflicts: true,
+      }),
+      SERVICE_AUTH,
+    );
+    const res = await postOutcome(app, {
+      observations: [
+        {
+          segmentId: segId(plan, "independent_practice"),
+          receipt: { kind: "surface_submit", receiptId: RECEIPT_1 },
+        },
+      ],
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.deepEqual(res.json(), { created: false, outcomeRecordId: "winner-1" });
+    assert.equal(captured.outcomeRecordInserts.length, 0, "the losing write persisted nothing");
+    assert.equal(captured.planUpdates.length, 0, "the loser never flips plan status");
+    assert.equal(
+      captured.auditInserts.filter((a) => a.eventType === "TUTOR_OUTCOME_RECORD_WRITTEN").length,
+      0,
+      "no write audit for a record that never landed",
+    );
+  });
+});
+
+describe("POST /outcome — receipt segment binding and single-use (F13)", () => {
+  it("422s a receipt replayed onto a segment other than the one it recorded", async () => {
+    const plan = makePlan();
+    const captured: Captured = { outcomeRecordInserts: [], planUpdates: [], auditInserts: [] };
+    const recorded = { ...validReceiptRow(), segmentId: segId(plan, "independent_practice") };
+    const app = makeApp(makeFakeDb({ captured, plan, receiptRows: [recorded] }), SERVICE_AUTH);
+    const res = await postOutcome(app, {
+      observations: [
+        {
+          // Re-attributing the independent-practice verdict to the
+          // transfer segment would fabricate transferDemonstrated.
+          segmentId: segId(plan, "transfer"),
+          receipt: { kind: "surface_submit", receiptId: RECEIPT_1 },
+        },
+      ],
+    });
+    assert.equal(res.statusCode, 422);
+    assert.equal(res.json().code, "unverified_observation");
+    assert.equal(captured.outcomeRecordInserts.length, 0);
+  });
+
+  it("422s duplicate surface_submit receipt references within one request", async () => {
+    const plan = makePlan();
+    const captured: Captured = { outcomeRecordInserts: [], planUpdates: [], auditInserts: [] };
+    const app = makeApp(
+      makeFakeDb({ captured, plan, receiptRows: [validReceiptRow()] }),
+      SERVICE_AUTH,
+    );
+    // One genuine correct receipt fanned out across three segments —
+    // the single-answer criteriaMet inflation from the finding.
+    const res = await postOutcome(app, {
+      observations: [
+        {
+          segmentId: segId(plan, "independent_practice"),
+          receipt: { kind: "surface_submit", receiptId: RECEIPT_1 },
+        },
+        {
+          segmentId: segId(plan, "application"),
+          receipt: { kind: "surface_submit", receiptId: RECEIPT_1 },
+        },
+        {
+          segmentId: segId(plan, "transfer"),
+          receipt: { kind: "surface_submit", receiptId: RECEIPT_1 },
+        },
+      ],
+    });
+    assert.equal(res.statusCode, 422);
+    assert.equal(res.json().code, "duplicate_receipt_reference");
+    assert.equal(captured.outcomeRecordInserts.length, 0);
+  });
+
+  it("422s duplicate lesson_shell_step receipt references within one request", async () => {
+    const plan = makePlan();
+    const captured: Captured = { outcomeRecordInserts: [], planUpdates: [], auditInserts: [] };
+    const app = makeApp(makeFakeDb({ captured, plan }), SERVICE_AUTH);
+    const shellRef = {
+      kind: "lesson_shell_step",
+      lessonSessionId: SHELL_SESSION,
+      stepId: "step-3",
+      clientEventId: "evt-9",
+    };
+    const res = await postOutcome(app, {
+      observations: [
+        { segmentId: segId(plan, "independent_practice"), receipt: shellRef },
+        { segmentId: segId(plan, "transfer"), receipt: shellRef },
+      ],
+    });
+    assert.equal(res.statusCode, 422);
+    assert.equal(res.json().code, "duplicate_receipt_reference");
+    assert.equal(captured.outcomeRecordInserts.length, 0);
+  });
+
+  it("legitimate multi-segment observations with DISTINCT receipts pass, each bound to its own segment", async () => {
+    const plan = makePlan();
+    const captured: Captured = { outcomeRecordInserts: [], planUpdates: [], auditInserts: [] };
+    const independentSeg = segId(plan, "independent_practice");
+    const transferSeg = segId(plan, "transfer");
+    const receiptA = { ...validReceiptRow(), segmentId: independentSeg };
+    const receiptB = {
+      ...validReceiptRow(),
+      id: RECEIPT_2,
+      segmentId: transferSeg,
+      surfaceId: "surf-2",
+    };
+    const app = makeApp(
+      // One queue entry per resolution — the route resolves refs in order.
+      makeFakeDb({ captured, plan, receiptQueues: [[receiptA], [receiptB]] }),
+      SERVICE_AUTH,
+    );
+    const res = await postOutcome(app, {
+      observations: [
+        { segmentId: independentSeg, receipt: { kind: "surface_submit", receiptId: RECEIPT_1 } },
+        { segmentId: transferSeg, receipt: { kind: "surface_submit", receiptId: RECEIPT_2 } },
+      ],
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal((res.json() as { created: boolean }).created, true);
+    assert.equal(captured.outcomeRecordInserts.length, 1);
+    const document = captured.outcomeRecordInserts[0].document as TutorOutcomeRecordV1;
+    assert.equal(document.masteryEvidence.length, 1);
+    assert.equal(document.masteryEvidence[0]!.segmentId, independentSeg);
+    assert.ok(document.masteryEvidence[0]!.signalSources.includes(`receipt:${RECEIPT_1}`));
+    // Transfer evidence carries no signalSources on the wire; it is
+    // receipt-backed by construction (deterministic_scorer origin only).
+    assert.equal(document.transferEvidence.length, 1);
+    assert.equal(document.transferEvidence[0]!.segmentId, transferSeg);
+    assert.equal(document.transferEvidence[0]!.result, "demonstrated");
   });
 });
 

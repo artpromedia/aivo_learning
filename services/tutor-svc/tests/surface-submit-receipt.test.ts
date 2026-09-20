@@ -7,12 +7,18 @@
  * carries receiptId so the outcome route can reference it. Also pins the
  * wave-1 named-service pre-gate this route now shares with the other
  * compute routes: an anonymous service token is refused.
+ *
+ * F13 follow-up: the verdict behind a receipt derives ONLY from the
+ * SERVER-HELD spec recorded when the surface was served
+ * (tutor_served_surfaces). A client-supplied spec can neither change the
+ * stored verdict nor mint a receipt for a surface the server never served —
+ * such submissions are scored for UX but stay unreceipted (non-evidence).
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
-import { learners, tutorScoringReceipts } from "@aivo/db";
+import { learners, tutorScoringReceipts, tutorServedSurfaces } from "@aivo/db";
 import { registerTutorSurfaceSubmitRoute } from "../src/routes/surfaceSubmit.js";
 
 const TENANT = "33333333-3333-4333-8333-333333333333";
@@ -40,15 +46,32 @@ function rowChain(get: () => unknown[]): any {
   return chain;
 }
 
+/** The scoring truth the server recorded when it served surf-1 —
+ *  resolution happens by surface id, never from the request body. */
+const SERVED_SURFACE_ROW = {
+  id: "55555555-5555-4555-8555-555555555551",
+  tenantId: TENANT,
+  learnerId: LEARNER,
+  tutorKey: "nova",
+  surfaceId: "surf-1",
+  scoring: { mode: "exact", correctAnswer: "7" },
+  createdAt: new Date("2026-09-01T12:00:00Z"),
+};
+
 function makeFakeDb(opts: {
   receiptInserts: Record<string, unknown>[];
   failReceiptInsert?: boolean;
+  /** Rows the served-surface resolution sees; defaults to surf-1's truth. */
+  servedSurfaceRows?: Record<string, unknown>[];
 }) {
   return {
     select(_projection?: unknown) {
       return {
         from(table: unknown) {
           if (table === learners) return rowChain(() => [LEARNER_ROW]);
+          if (table === tutorServedSurfaces) {
+            return rowChain(() => opts.servedSurfaceRows ?? [SERVED_SURFACE_ROW]);
+          }
           return rowChain(() => []);
         },
       };
@@ -171,5 +194,89 @@ describe("POST /api/tutor/surface-submit — scoring receipts (F13)", () => {
     assert.equal(res.statusCode, 200, res.body);
     assert.equal(receiptInserts.length, 1);
     assert.equal(receiptInserts[0].tenantId, TENANT);
+  });
+});
+
+describe("POST /api/tutor/surface-submit — receipts derive from SERVER-HELD truth only", () => {
+  it("a client-tampered scoring spec cannot change the stored verdict", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    // Server truth: correctAnswer "7". The caller ships their own key
+    // matching their own answer — the pre-fix route would have minted
+    // correct=true from it.
+    const app = makeApp(makeFakeDb({ receiptInserts }), NAMED_SERVICE);
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/surface-submit",
+      payload: {
+        ...payload("5"),
+        surface: {
+          id: "surf-1",
+          type: "choice_grid",
+          scoring: { mode: "exact", correctAnswer: "5" },
+        },
+      },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal((res.json() as { correct: boolean }).correct, false);
+    assert.equal(receiptInserts.length, 1);
+    assert.equal(receiptInserts[0].correct, false, "verdict ran against the SERVED key, not the client's");
+    assert.equal(receiptInserts[0].scoringMode, "exact");
+  });
+
+  it("a client-chosen 'process' mode cannot mint a receipt for an unserved surface", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    // scoreProcess returns correct=true for ANY non-empty inkStrokes — the
+    // exact one-fake-stroke fabrication from the finding. With no served
+    // spec, the response is scored for UX but NO receipt row exists to
+    // back evidence.
+    const app = makeApp(makeFakeDb({ receiptInserts, servedSurfaceRows: [] }), NAMED_SERVICE);
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/surface-submit",
+      payload: {
+        learnerId: LEARNER,
+        sessionId: SESSION,
+        tutorKey: "nova",
+        segmentId: "seg-independent-1",
+        surface: { id: "surf-unserved", type: "scratchpad", scoring: { mode: "process" } },
+        response: { surfaceId: "surf-unserved", inkStrokes: [{ x: 1, y: 1 }] },
+      },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const reply = res.json() as { correct: boolean; receiptId: string | null };
+    assert.equal(reply.correct, true, "UX scoring still runs");
+    assert.equal(reply.receiptId, null, "no served spec → no receipt");
+    assert.equal(receiptInserts.length, 0, "nothing persisted that could back evidence");
+  });
+
+  it("a client-supplied answer key on an unserved surface scores for UX but mints no receipt", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    const app = makeApp(makeFakeDb({ receiptInserts, servedSurfaceRows: [] }), GUARDIAN);
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/surface-submit",
+      payload: payload("7"),
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const reply = res.json() as { correct: boolean; receiptId: string | null };
+    assert.equal(reply.correct, true);
+    assert.equal(reply.receiptId, null);
+    assert.equal(receiptInserts.length, 0);
+  });
+
+  it("the genuine served flow still mints a receipt with the served verdict", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    const app = makeApp(makeFakeDb({ receiptInserts }), NAMED_SERVICE);
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/surface-submit",
+      payload: payload("7"),
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const reply = res.json() as { correct: boolean; receiptId: string | null };
+    assert.equal(reply.correct, true);
+    assert.equal(reply.receiptId, "receipt-1");
+    assert.equal(receiptInserts.length, 1);
+    assert.equal(receiptInserts[0].correct, true);
   });
 });

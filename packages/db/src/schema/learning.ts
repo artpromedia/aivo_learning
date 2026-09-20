@@ -15,6 +15,7 @@ import {
   index,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { learners } from "./learners.js";
 import { tenants } from "./tenants.js";
 import { users } from "./users.js";
@@ -461,7 +462,12 @@ export const tutorOutcomeRecords = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
-    index("tutor_outcome_records_session_idx").on(t.sessionId),
+    // Migration 0280: the one-record-per-session invariant is enforced by
+    // the DATABASE (both writers race-safely insert with ON CONFLICT DO
+    // NOTHING and defer to the surviving row), not by check-then-insert.
+    uniqueIndex("tutor_outcome_records_session_uq")
+      .on(t.sessionId)
+      .where(sql`"session_id" IS NOT NULL`),
     index("tutor_outcome_records_learner_idx").on(t.learnerId, t.tutorKey),
     index("tutor_outcome_records_review_idx").on(t.nextReviewAt),
   ],
@@ -500,6 +506,41 @@ export const tutorScoringReceipts = pgTable(
   (t) => [
     index("tutor_scoring_receipts_session_idx").on(t.sessionId),
     index("tutor_scoring_receipts_learner_idx").on(t.learnerId, t.createdAt),
+  ],
+);
+
+/**
+ * F13 follow-up (migration 0281): the server-held scoring truth for every
+ * scorable surface tutor-svc itself served. The surface-beats route records
+ * one row per scorable surface at generation time — the spec is derived from
+ * the reviewed content pack, never from a request body — and
+ * `POST /api/tutor/surface-submit` resolves the spec by served surface id:
+ * a `tutor_scoring_receipts` row is only ever minted from a spec found here.
+ * A submission whose surface was never served (or was served from a
+ * caller-supplied pack) is scored for UX but mints NO receipt.
+ */
+export const tutorServedSurfaces = pgTable(
+  "tutor_served_surfaces",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id)
+      .notNull(),
+    tutorKey: varchar("tutor_key", { length: 32 }),
+    surfaceId: text("surface_id").notNull(),
+    /** The SurfaceScoringSpec derived from the server-held content pack. */
+    scoring: jsonb("scoring").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("tutor_served_surfaces_learner_surface_idx").on(
+      t.learnerId,
+      t.surfaceId,
+      t.createdAt,
+    ),
   ],
 );
 

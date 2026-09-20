@@ -85,6 +85,33 @@ describe("buildAiSvcModelClient — fail-closed result parsing (F07-B)", () => {
     expect(result.hostingMode).toBe("self_hosted");
   });
 
+  it('accepts `"anchor": null` in citations — ai-svc\'s pydantic wire spelling of an anchor-less cite — with the citation surviving, never a fake outage', async () => {
+    // ai-svc declares `anchor: str | None = None` and FastAPI's
+    // response_model serialization (no exclude_none) emits None as null; a
+    // legitimate anchor-less citation must parse, not degrade the turn to
+    // model-unavailable.
+    const evidenceId = "00000000-0000-4000-8000-0000000000c1";
+    const client = buildAiSvcModelClient(
+      fetchReturning(200, {
+        ...VALID_RESULT,
+        answer: [
+          {
+            text: "Fluency is trending upward across the last three probes.",
+            label: "ai_summary",
+            cites: [{ evidenceId, kind: "goal_observation", anchor: null }],
+            material: true,
+          },
+        ],
+      }),
+    );
+    const result = await client.turn(REQUEST);
+    const cite = result.answer[0]!.cites[0]!;
+    expect(cite.evidenceId).toBe(evidenceId);
+    expect(cite.kind).toBe("goal_observation");
+    // Normalized to the canonical key-omitted absence.
+    expect(cite.anchor).toBeUndefined();
+  });
+
   it("a 200 missing the served model identity throws invalid-result-shape (never a silent env-default identity)", async () => {
     const { model: _m, deploymentId: _d, ...noIdentity } = VALID_RESULT;
     await expectUnavailable(fetchReturning(200, noIdentity), "invalid-result-shape");

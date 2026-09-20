@@ -17,9 +17,15 @@ it lives behind this gateway: the candidate runtime is addressed by
 ``AIVO_MODEL_SHADOW_RUNTIME_<MODEL>_URL`` under the egress policy, is
 called with the SAME admission bounds as ``/invoke`` (body bytes, JSON
 depth, token bounds, per-subject and global slots, total deadline, client
-disconnect), and is never exposed. The response is a receipt: the
-candidate's output is neither returned nor stored raw, and nothing in this
-module writes learner, Brain, mastery or planner state.
+disconnect) AND the same signed serving ceiling (F01,
+``serving_ceiling.invocation_issues``): a comparison still runs the capped
+candidate on the forwarded prompt, so under an ``internal_eval`` ceiling
+the inner request must declare ``trafficDataClass: synthetic`` — a
+mirrored or real learner prompt, or no declaration, is refused with the
+identical envelope and reason codes ``/invoke`` answers, before the
+registry is consulted and before any runtime call. The response is a
+receipt: the candidate's output is neither returned nor stored raw, and
+nothing in this module writes learner, Brain, mastery or planner state.
 """
 
 from __future__ import annotations
@@ -39,7 +45,13 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 
-from model_serving_svc import admission, kill_switch, observability, shadow_compare
+from model_serving_svc import (
+    admission,
+    kill_switch,
+    observability,
+    serving_ceiling,
+    shadow_compare,
+)
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY
 from model_serving_svc.db import registry_query
 from model_serving_svc.egress import EgressDenied, check_egress
@@ -369,6 +381,26 @@ async def shadow_compare_route(
     deadline_at = started + limits.total_deadline_seconds
     runtime_failed = False
     try:
+        # F01: the signed serving ceiling binds EVERY runtime-invocation
+        # lane, this one included — a comparison still runs the capped
+        # candidate on the forwarded prompt. The INNER request (what
+        # ``runtime_call`` forwards; ``bounded_forward_body`` only injects
+        # an output cap) must declare a permitted traffic class exactly as
+        # /invoke and /shadow-invoke require: under ``internal_eval`` only
+        # ``synthetic`` passes, and ``mirrored_learner`` — this route's
+        # namesake payload — or an undeclared class is refused with the
+        # identical reason codes, before the registry is even consulted.
+        # The refusal is also on the campaign ledger, so a capped campaign
+        # whose comparisons never land is visibly refused, not silent.
+        ceiling_issues = serving_ceiling.invocation_issues(model_id, inner)
+        if ceiling_issues:
+            for issue in ceiling_issues:
+                evaluation.record_refusal(f"serving-ceiling-refused:{issue}")
+            return _unavailable(
+                f"model-serving.shadow-compare.{model_id}",
+                [f"serving-ceiling-refused:{issue}" for issue in ceiling_issues],
+            )
+
         active = await run_in_threadpool(candidate_binding_active, evaluation.campaign)
         refusal = evaluation.admission_refusal(
             context, kill_switch_reason=kill_reason, candidate_binding_active=active
