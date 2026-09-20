@@ -36,9 +36,16 @@ describe("platform-admin SSO transaction cookie", () => {
       next: "/x",
     });
     expect(cookie).not.toBeNull();
-    // Flip a byte in the signature segment.
+    // Flip a byte in the signature segment — by REPLACING a mid-signature
+    // character with a different one. Overwriting the trailing chars with a
+    // fixed string was a no-op for the ~1-in-256 signatures whose final byte
+    // already decoded to the same value (base64 ignores the non-canonical low
+    // bits of the last char), so the "tampered" token verified and this test
+    // flaked. A guaranteed-different full 6-bit char always changes the bytes.
     const parts = cookie!.value.split(".");
-    const tampered = `${parts[0]}.${parts[1]}.${parts[2].slice(0, -2)}aa`;
+    const sig = parts[2];
+    const flipped = sig[10] === "A" ? "B" : "A";
+    const tampered = `${parts[0]}.${parts[1]}.${sig.slice(0, 10)}${flipped}${sig.slice(11)}`;
     const claims = await verifyTxCookie(tampered);
     expect(claims).toBeNull();
   });

@@ -6,7 +6,7 @@ import { ChevronDown } from "lucide-react";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import {
   SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema,
-  breadcrumbSchema, faqSchema, localizedAlternates,
+  breadcrumbSchema, faqSchema, padProductSchema, localizedAlternates,
 } from "@/lib/seo";
 import { ogLocale } from "@/i18n/config";
 import { AIVO_PAD_CONFIG, padPriceDisplay } from "@/lib/aivo-pad";
@@ -130,28 +130,11 @@ export default async function AivoPadPage() {
       about: { "@id": `${SITE_URL}/#organization` },
       primaryImageOfPage: abs("/assets/pad/hero-web-violet.png"),
     },
-    // Product node — no offer/price until pricing is confirmed in config.
-    // Never invent prices, dates, or regions in structured data either.
-    {
-      "@type": "Product",
-      name: cfg.name,
-      description: t("meta.description"),
-      url: `${SITE_URL}/aivo-pad`,
-      brand: { "@id": `${SITE_URL}/#organization` },
-      category: "Educational tablet",
-      image: cfg.variants.map((v) => abs(v.images.hero)),
-      ...(price.status === "confirmed" && cfg.basePrice
-        ? {
-            offers: {
-              "@type": "Offer",
-              price: String(cfg.basePrice),
-              priceCurrency: cfg.currency,
-              availability: "https://schema.org/PreOrder",
-              url: `${SITE_URL}/aivo-pad`,
-            },
-          }
-        : {}),
-    },
+    // Product node (padProductSchema) — Brand object per Google's merchant
+    // format; a purchasable offer requires BOTH a confirmed price and a real
+    // order/preorder channel, so the waitlist stage stays offer-free. Never
+    // invent prices, availability, shipping, returns, dates, or regions.
+    padProductSchema(cfg, { description: t("meta.description") }),
     breadcrumbSchema([{ name: tc("home"), path: "/" }, { name: t("breadcrumb"), path: "/aivo-pad" }]),
     faqSchema(faq),
   ];

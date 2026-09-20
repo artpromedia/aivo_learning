@@ -10,6 +10,15 @@
 
 export type PadPricingStatus = "unannounced" | "estimated" | "confirmed";
 
+/**
+ * Real commerce state for the device itself. "waitlist" means NO purchase or
+ * preorder flow exists anywhere (the free waitlist and the refundable deposit
+ * are not device purchases), so no purchasable offer may be published — in
+ * structured data or otherwise. Set "preorder"/"order" only once customers can
+ * genuinely place a device (pre)order at the confirmed price.
+ */
+export type PadOrderChannel = "waitlist" | "preorder" | "order";
+
 export interface AivoPadVariant {
   id: string;
   /** Brand color name (product identity — not translated). */
@@ -36,6 +45,8 @@ export interface AivoPadConfig {
   depositEnabled: boolean;
   /** Minimum refundable deposit in USD; the UI quick-picks 75/100/150. */
   minDeposit: number;
+  /** See PadOrderChannel — gates any purchasable offer, independent of pricingStatus. */
+  orderChannel: PadOrderChannel;
   availabilityLabel: "Waitlist open";
   variants: AivoPadVariant[];
 }
@@ -59,6 +70,8 @@ export const AIVO_PAD_CONFIG: AivoPadConfig = {
   waitlistEnabled: true,
   depositEnabled: true,
   minDeposit: 75,
+  // No device purchase or preorder flow exists yet — only the waitlist/deposit.
+  orderChannel: "waitlist",
   availabilityLabel: "Waitlist open",
   variants: AIVO_PAD_VARIANTS,
 };
