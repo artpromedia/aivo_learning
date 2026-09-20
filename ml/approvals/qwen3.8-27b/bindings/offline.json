@@ -1,0 +1,58 @@
+{
+  "$comment": "POST /api/model-serving/internal/deployments request body — the aivo-reasoner advanced-reasoning pool's ENTRY rung (offline; no traffic stage is authorized). Every value is a committed ledger fact: the snapshot document ml/approvals/qwen3.8-27b/00-snapshot.json, its four signed approval rungs, and the Session 1 serving evidence (A100-80GB, production image, vLLM 0.29.0). tests/test_dual_model_pool_bindings.py registers this document through the real route against the migrated schema in CI; no live registry exists yet (BLOCKED_REAL_ENV), so nothing is registered anywhere until the real environment applies it.",
+  "identityKind": "approved_stock",
+  "deploymentId": "dep_reasoner_offline_snap-9f501f45adbd4c67",
+  "modelId": "aivo-reasoner",
+  "modelVersion": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+  "artifactDigest": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1",
+  "stage": "offline",
+  "gatewayRoute": "model-serving-svc:/v1/aivo-reasoner/invoke",
+  "certifiedTaskClasses": ["math", "code"],
+  "scorecard": {
+    "scorecardId": "sc-aivo-reasoner-path-parity-nonthinking-0001",
+    "modelId": "aivo-reasoner",
+    "modelVersion": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+    "evaluatedAt": "2026-09-15T19:30:52Z",
+    "dataOrigin": "synthetic",
+    "datasetManifestIds": [
+      "sha256:217647a3e95fc961f0c67bd4e21fecd4e48f65472efa8735e4302594ede16d6c"
+    ]
+  },
+  "stockAcquisition": {
+    "upstreamModelRef": "hf:Qwen/Qwen3.8-27B",
+    "upstreamRevision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+    "upstreamArtifactDigest": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1",
+    "licenseIdentifier": "apache-2.0",
+    "modelCardRef": "https://huggingface.co/Qwen/Qwen3.8-27B",
+    "useRestrictions": [
+      "no-learner-traffic: no gateway traffic stage (canary/production) until the full ladder, a verified REAL-data scorecard and a rollback target exist (invariant 19, ADR 0018)",
+      "internal-eval-only: the dual-model rollout cap (AIVO_DUAL_MODEL_ROLLOUT_STAGE) governs this pool identically — synthetic prompts only until the guardrail re-measures land",
+      "certified-task-classes-only: the advanced-reasoning pool serves math/code routing; the aivo-general alias never resolves to it",
+      "no-eligibility-decisions",
+      "no-iep-authoring",
+      "no-per-learner-weights (family-level artifact only)"
+    ],
+    "candidateCapturedAt": "2026-09-09T22:48:07Z",
+    "metadataCapturedAt": "2026-09-09T22:48:07Z",
+    "termsReview": {
+      "reviewedBy": "patrick.ukata@gmail.com",
+      "reviewedAt": "2026-09-13T21:15:40Z",
+      "decision": "approved"
+    },
+    "securityReview": {
+      "reviewedBy": "ofemekapongofem@gmail.com",
+      "reviewedAt": "2026-09-13T21:08:43Z",
+      "decision": "approved"
+    },
+    "acquiredAt": "2026-09-09T22:48:07Z",
+    "compatibilityVerifiedAt": "2026-09-15T19:30:52Z",
+    "evaluationPassedAt": "2026-09-15T19:30:52Z",
+    "provenance": {
+      "$comment": "Timestamp sources — quarantine-first lifecycle. candidateCapturedAt/metadataCapturedAt/acquiredAt: the atomic quarantine capture recorded as capturedAt in 00-snapshot.json. termsReview: the 02-legal rung (frozen LICENSE text = Apache-2.0). securityReview: the 01-security rung. compatibilityVerifiedAt/evaluationPassedAt: the Session 1 serving-path parity records sc-aivo-reasoner-path-parity-nonthinking-0001 (drop 1, within thresholds) and sc-aivo-reasoner-path-parity-thinking-0001 (drop 0) at generatedAt, both on the production image sha256:d524b5ed… — the pool started healthy on production bounds at 64K context; the startup_validation manifest-digest flag in that session was a driver bug passing the wrong digest KIND (fixed in the adjacent commit; per-file sha256 and weightsDigest matched — see f2acee07).",
+      "snapshotDocument": "ml/approvals/qwen3.8-27b/00-snapshot.json",
+      "snapshotId": "snap-9f501f45adbd4c67",
+      "approvalRungs": "ml/approvals/qwen3.8-27b/01-security.json … 04-release.json",
+      "servingEvidence": "ml/approvals/qwen3.8-27b/evidence/ (Session 1, image sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10)"
+    }
+  }
+}

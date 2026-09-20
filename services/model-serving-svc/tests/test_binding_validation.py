@@ -206,6 +206,40 @@ def test_stock_acquisition_out_of_order_lifecycle_blocks():
     assert any(i.startswith("lifecycle-out-of-order:") for i in issues)
 
 
+def test_stock_acquisition_quarantine_first_lifecycle_passes():
+    # The AIVO acquisition program: bytes frozen into quarantine FIRST,
+    # both reviews bind to the frozen artifacts after — and the reviews
+    # are independent rungs (security may precede terms).
+    record = dict(GOOD_STOCK_ACQUISITION)
+    record["candidateCapturedAt"] = "2026-08-01T00:00:00Z"
+    record["metadataCapturedAt"] = "2026-08-01T00:00:00Z"
+    record["acquiredAt"] = "2026-08-01T00:00:00Z"
+    record["securityReview"] = {
+        "reviewedBy": "sec-1",
+        "reviewedAt": "2026-08-05T00:00:00Z",
+        "decision": "approved",
+    }
+    record["termsReview"] = {
+        "reviewedBy": "legal-1",
+        "reviewedAt": "2026-08-05T01:00:00Z",
+        "decision": "approved",
+    }
+    record["compatibilityVerifiedAt"] = "2026-08-06T00:00:00Z"
+    record["evaluationPassedAt"] = "2026-08-07T00:00:00Z"
+    assert validate_stock_acquisition(record) == []
+
+
+def test_stock_acquisition_cannot_run_bytes_it_never_had():
+    # Compatibility/evaluation before acquisition is impossible in BOTH
+    # recognized lifecycles.
+    record = dict(GOOD_STOCK_ACQUISITION)
+    record["compatibilityVerifiedAt"] = "2026-08-03T12:00:00Z"  # < acquiredAt 08-04
+    issues = validate_stock_acquisition(record)
+    assert (
+        "lifecycle-out-of-order:compatibilityVerifiedAt-before-acquiredAt" in issues
+    )
+
+
 def test_stock_acquisition_invalid_upstream_digest_format_rejected():
     record = dict(GOOD_STOCK_ACQUISITION)
     record["upstreamArtifactDigest"] = "sha256:short"

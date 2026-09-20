@@ -37,6 +37,16 @@ Owner: model program / ai-svc platform. Dashboard:
    comparison machinery in the evals package has arm/reference/KEY-metric
    support but no precision-arm pair).
 4. Register scorecards and bindings for `aivo-tutor` / `aivo-reasoner` through the model-serving gateway; traffic stages need a verified real-data scorecard and a rollback target (the existing ladder, unchanged).
+   The ENTRY-rung request bodies are committed ledger artifacts —
+   `ml/approvals/qwen3.5-35b-a3b-fp8/bindings/offline.json` and
+   `ml/approvals/qwen3.8-27b/bindings/offline.json` (`approved_stock`,
+   quarantine-first `stockAcquisition` from the signed ladders) — proven
+   registrable through the real route by
+   `services/model-serving-svc/tests/test_dual_model_pool_bindings.py`.
+   Registering them for real is one call each once a registry exists:
+   `POST /api/model-serving/internal/deployments` with the file as the body
+   (`binding.register` scope). Shadow and above are NEW documents, never
+   edits of these.
 5. Only then fill the pinned digests into the binding ConfigMaps / RunPod templates and run the pool matrix (`load-tests/model-serving/dual_model_matrix.py`) against the real endpoints.
 
 ## 3. Deploy

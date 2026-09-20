@@ -131,9 +131,21 @@ def validate_stock_acquisition(record: dict[str, Any]) -> list[str]:
 
     Every checkpoint is dated; the two human reviews additionally name a
     reviewer and must have DECIDED `approved` (a pending or rejected
-    review blocks exactly like a missing one). Checkpoints present are
-    also required to be non-decreasing in time — a record cannot claim a
-    security review that happened before the candidate was even captured.
+    review blocks exactly like a missing one). Two review lifecycles are
+    recognized, and only the orderings common to both are enforced:
+
+      * review-first — upstream terms/security reviewed before any byte
+        is fetched (the original Workstream 12A assumption);
+      * quarantine-first — the bytes are acquired into an immutable
+        quarantine snapshot FIRST and the reviews then bind to the frozen
+        artifacts (the AIVO acquisition program: the legal rung reviews
+        the frozen LICENSE text, never the upstream page). The reviews
+        are also independent rungs with no order between themselves.
+
+    What can never be honest in either lifecycle: metadata captured
+    before the candidate, a review before the candidate was captured,
+    acquisition before the candidate, or compatibility/evaluation before
+    the bytes existed to run.
     """
     issues: list[str] = []
 
@@ -182,7 +194,9 @@ def validate_stock_acquisition(record: dict[str, Any]) -> list[str]:
     ):
         issues.append("missing:useRestrictions")
 
-    # The lifecycle checkpoints, in the order the packet names them.
+    # The lifecycle checkpoints. Reviews may precede acquisition
+    # (review-first) or follow it (quarantine-first) and carry no order
+    # between themselves; everything else is invariant in both lifecycles.
     candidate_at = req_ts("candidateCapturedAt")
     metadata_at = req_ts("metadataCapturedAt")
     terms_at = req_review("termsReview")
@@ -191,19 +205,24 @@ def validate_stock_acquisition(record: dict[str, Any]) -> list[str]:
     compatibility_at = req_ts("compatibilityVerifiedAt")
     evaluation_at = req_ts("evaluationPassedAt")
 
-    ordered = (
-        ("candidateCapturedAt", candidate_at),
-        ("metadataCapturedAt", metadata_at),
-        ("termsReview.reviewedAt", terms_at),
-        ("securityReview.reviewedAt", security_at),
-        ("acquiredAt", acquired_at),
-        ("compatibilityVerifiedAt", compatibility_at),
-        ("evaluationPassedAt", evaluation_at),
+    chains = (
+        # the artifact chain: capture → metadata → bytes → runs
+        (
+            ("candidateCapturedAt", candidate_at),
+            ("metadataCapturedAt", metadata_at),
+            ("acquiredAt", acquired_at),
+            ("compatibilityVerifiedAt", compatibility_at),
+            ("evaluationPassedAt", evaluation_at),
+        ),
+        # each review reviews a captured candidate
+        (("candidateCapturedAt", candidate_at), ("termsReview.reviewedAt", terms_at)),
+        (("candidateCapturedAt", candidate_at), ("securityReview.reviewedAt", security_at)),
     )
-    present = [(name, ts) for name, ts in ordered if ts is not None]
-    for (prev_name, prev_ts), (name, ts) in pairwise(present):
-        if ts < prev_ts:
-            issues.append(f"lifecycle-out-of-order:{name}-before-{prev_name}")
+    for chain in chains:
+        present = [(name, ts) for name, ts in chain if ts is not None]
+        for (prev_name, prev_ts), (name, ts) in pairwise(present):
+            if ts < prev_ts:
+                issues.append(f"lifecycle-out-of-order:{name}-before-{prev_name}")
 
     return issues
 

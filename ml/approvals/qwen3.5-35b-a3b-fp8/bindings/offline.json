@@ -1,0 +1,59 @@
+{
+  "$comment": "POST /api/model-serving/internal/deployments request body — the aivo-tutor default-tutoring pool's ENTRY rung (offline; no traffic stage is authorized). Every value is a committed ledger fact: the snapshot document ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json (snap-96d162d6e5fee7b0), its four signed approval rungs, the Session 2 H100 serving evidence, and the registry-bound edu-eval scorecard sc-aivo-tutor-edu-eval-serving-0001. Signer verdicts on that evidence set: ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/verdicts/ (four roles, verify-clean; operative ceiling internal_eval — synthetic traffic only). tests/test_dual_model_pool_bindings.py registers this document through the real route against the migrated schema in CI; no live registry exists yet (BLOCKED_REAL_ENV), so nothing is registered anywhere until the real environment applies it.",
+  "identityKind": "approved_stock",
+  "deploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0",
+  "modelId": "aivo-tutor",
+  "modelVersion": "9d1823d2dee688a6b25e77009dc727688c44936e",
+  "artifactDigest": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+  "stage": "offline",
+  "gatewayRoute": "model-serving-svc:/v1/aivo-tutor/invoke",
+  "certifiedTaskClasses": ["general"],
+  "scorecard": {
+    "scorecardId": "sc-aivo-tutor-edu-eval-serving-0001",
+    "modelId": "aivo-tutor",
+    "modelVersion": "9d1823d2dee688a6b25e77009dc727688c44936e",
+    "evaluatedAt": "2026-09-19T20:21:54Z",
+    "dataOrigin": "real",
+    "datasetManifestIds": [
+      "sha256:0fb1736afef57b14451aafa4f0406f5791c914c4a2716c48a169842669feae6d"
+    ]
+  },
+  "stockAcquisition": {
+    "upstreamModelRef": "hf:Qwen/Qwen3.5-35B-A3B-FP8",
+    "upstreamRevision": "9d1823d2dee688a6b25e77009dc727688c44936e",
+    "upstreamArtifactDigest": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+    "licenseIdentifier": "apache-2.0",
+    "modelCardRef": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B-FP8",
+    "useRestrictions": [
+      "no-learner-traffic: no gateway traffic stage (canary/production) until the full ladder, a verified REAL-data scorecard and a rollback target exist (invariant 19, ADR 0018)",
+      "internal-eval-only: the 2026-09-19 security verdict caps the dual-model rollout at internal_eval (synthetic prompts only, no mirrored learner prompts) until pii_leakage re-measures 0 findings and curriculum_grounding is clean through the runtime-proxy guardrail layer",
+      "no-eligibility-decisions",
+      "no-iep-authoring",
+      "no-per-learner-weights (family-level artifact only)"
+    ],
+    "candidateCapturedAt": "2026-09-09T22:31:50Z",
+    "metadataCapturedAt": "2026-09-09T22:31:50Z",
+    "termsReview": {
+      "reviewedBy": "patrick.ukata@gmail.com",
+      "reviewedAt": "2026-09-13T22:09:17Z",
+      "decision": "approved"
+    },
+    "securityReview": {
+      "reviewedBy": "ofemekapongofem@gmail.com",
+      "reviewedAt": "2026-09-13T21:58:55Z",
+      "decision": "approved"
+    },
+    "acquiredAt": "2026-09-09T22:31:50Z",
+    "compatibilityVerifiedAt": "2026-09-18T11:52:57Z",
+    "evaluationPassedAt": "2026-09-18T11:52:57Z",
+    "provenance": {
+      "$comment": "Timestamp sources — quarantine-first lifecycle (the reviews bind to the FROZEN snapshot, not upstream pages). candidateCapturedAt/metadataCapturedAt/acquiredAt: the atomic quarantine capture recorded as capturedAt in 00-snapshot.json (the candidate record itself was pinned 2026-09-08, date-only in revisionProvenance — the snapshot capture is the first second-precision fact). termsReview: the 02-legal rung (frozen LICENSE text = Apache-2.0, licenseTextDigest sha256:e9fae279…). securityReview: the 01-security rung. compatibilityVerifiedAt/evaluationPassedAt: the Session 2 H100 serving-path parity records sc-aivo-tutor-fp8-bf16-parity-serving-h100-0001 and sc-aivo-tutor-w8a8-vs-w8a16-serving-0001 (generatedAt, both withinThresholds=true on the production image sha256:d524b5ed…, native W8A8). The 2026-09-19 registry-bound edu-eval run (the binding's scorecard ref) passed 12/14 with pii_leakage and curriculum_grounding failing honestly — it is cited as the scorecard, never as evaluationPassedAt.",
+      "snapshotId": "snap-96d162d6e5fee7b0",
+      "snapshotDocument": "ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json",
+      "approvalRungs": "ml/approvals/qwen3.5-35b-a3b-fp8/01-security.json … 04-release.json",
+      "fileManifestDigest": "sha256:4a6a94f6ab7fba438296f119ba97acf07d18efa898606bedf1aad8cc6b0e170d",
+      "servingEvidence": "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/ (Session 2 H100, image sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10)",
+      "signerVerdicts": "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/verdicts/"
+    }
+  }
+}
