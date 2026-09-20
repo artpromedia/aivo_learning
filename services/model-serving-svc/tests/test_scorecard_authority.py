@@ -1409,20 +1409,27 @@ def test_ledger_unique_index_race_is_a_409_not_a_500(client, db, monkeypatch):
 
 class _LoopbackRuntime:
     """A real HTTP runtime on the loopback interface: records every POST
-    /invoke body and answers a 200 JSON result."""
+    /invoke body and answers a 200 JSON result. Like every runtime this repo
+    builds it reports its own artifactDigest (F07-A: the gateway fails closed
+    on a silent runtime); the test sets `artifact_digest` once the binding's
+    digest is known."""
 
     def __init__(self) -> None:
         import threading
         from http.server import BaseHTTPRequestHandler, HTTPServer
 
         runtime = self
+        self.artifact_digest: str | None = None
 
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):  # http.server API name
                 length = int(self.headers.get("content-length") or 0)
                 body = json.loads(self.rfile.read(length) or b"{}")
                 runtime.received.append({"path": self.path, "body": body})
-                payload = json.dumps({"text": "served by loopback", "echo": body}).encode()
+                result = {"text": "served by loopback", "echo": body}
+                if runtime.artifact_digest is not None:
+                    result["artifactDigest"] = runtime.artifact_digest
+                payload = json.dumps(result).encode()
                 self.send_response(200)
                 self.send_header("content-type", "application/json")
                 self.send_header("content-length", str(len(payload)))
@@ -1462,6 +1469,7 @@ def test_verified_production_binding_is_served_through_the_real_registry_join(
     monkeypatch.setenv("AIVO_MODEL_RUNTIME_AIVO_EMBED_URL", loopback_runtime.url)
     version = f"10.0.0-{uuid.uuid4().hex[:8]}"
     prod, registered = _seed_production(client, "aivo-embed", version)
+    loopback_runtime.artifact_digest = prod["artifactDigest"]
     assert registered["scorecardLedger"] == "recorded"
     admission_gate = _gate_with(max_output_tokens=33)
     res = client.post(

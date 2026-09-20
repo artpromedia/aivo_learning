@@ -5,8 +5,8 @@
  * Runs against THROWAWAY PostgreSQL databases it creates itself
  * (aivo_cc09_bindings, aivo_cc09_bindings_legacy) from the admin URL in
  * AIVO_CC09_PG_ADMIN_URL (default: the local superuser). Applies 0201, 0215,
- * 0248 and 0263 in order — each migration inside ONE transaction, exactly as the
- * drizzle migrator does — then:
+ * 0248, 0263 and 0277 in order — each migration inside ONE transaction, exactly
+ * as the drizzle migrator does — then:
  *
  *   1. replays every `db`-layer case of the golden corpus
  *      (packages/aivo-intelligence-contracts/schemas/golden/binding-invariants.json)
@@ -85,6 +85,8 @@ const MIGRATIONS = ["0201_model_deployment_bindings", "0215_binding_receipt_gate
 const M0248 = "0248_model_binding_invariants";
 // ADR 0024 / CC-38: widens the family CHECK + predicate to the full 14-id family (applied on top of 0248).
 const M0263 = "0263_model_family_dual_pools";
+// F02: placeholder pins (all-zero digest, PLACEHOLDER deployment id) become unrepresentable.
+const M0277 = "0277_model_binding_placeholder_refusal";
 const FK = "model_deployment_bindings_rollback_target_fk";
 const TRIGGERS = ["model_binding_rollback_target_guard", "model_binding_rollback_target_referenced_guard"];
 const CHECKS = [
@@ -100,6 +102,8 @@ const CHECKS = [
   "model_deployment_bindings_traffic_rollback_ck",
   "model_deployment_bindings_traffic_verified_receipt_ck",
   "model_deployment_bindings_rollback_not_self_ck",
+  "model_deployment_bindings_artifact_digest_not_placeholder_ck",
+  "model_deployment_bindings_deployment_id_not_placeholder_ck",
 ];
 
 const quiet = { max: 1, onnotice: () => {} } as const;
@@ -268,6 +272,7 @@ beforeAll(async () => {
   for (const tag of MIGRATIONS) await applyMigration(main, tag);
   await applyMigration(main, M0248);
   await applyMigration(main, M0263);
+  await applyMigration(main, M0277);
   await seed(main);
 }, 120_000);
 
@@ -529,6 +534,7 @@ describe("legacy preflight (throwaway database with a pre-existing invalid row)"
 describe("down migration", () => {
   it("removes every 0248 guard, drops the exceptions ledger (exported first by migrate-down), and re-applying is idempotent", async (ctx) => {
     if (!main) return ctx.skip(skipReason);
+    await applyDown(main, M0277);
     await applyDown(main, M0263);
     await applyDown(main, M0248);
     const down = await constraintState(main);
@@ -552,6 +558,7 @@ describe("down migration", () => {
     // ...and re-applying restores every guard.
     await applyMigration(main, M0248);
     await applyMigration(main, M0263);
+    await applyMigration(main, M0277);
     const up = await constraintState(main);
     for (const name of CHECKS) expect(up.get(name), name).toBe(true);
     expect(up.get(FK)).toBe(true);

@@ -485,16 +485,20 @@ def test_invoke_serves_when_runtime_identity_matches(client, monkeypatch):
             "/api/model-serving/v1/aivo-policy/invoke", json={"prompt": "x"}, headers=TOKEN
         )
         assert res.status_code == 200, res.text
-        assert res.json()["output"]["artifactDigest"] == registered["artifactDigest"]
+        body = res.json()
+        assert body["output"]["artifactDigest"] == registered["artifactDigest"]
+        # F07-A: the receipt distinguishes the registry's expectation from the
+        # runtime-proven identity — and attests only a verified one.
+        assert body["runtimeArtifactDigest"] == registered["artifactDigest"]
+        assert body["identityVerified"] is True
     finally:
         server.shutdown()
 
 
-def test_invoke_serves_when_runtime_reports_no_identity_at_all(client, monkeypatch):
-    """A runtime that does not (yet) report artifactDigest is unchanged
-    behavior — the guard only refuses a PROVEN mismatch, never absence."""
+def _no_identity_runtime_server():
+    """A runtime that reports NO artifactDigest at all — a stock server not
+    fronted by the AIVO runtime contract, or a misdeployed process."""
     import json as _json
-    import threading
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
     class NoIdentityHandler(BaseHTTPRequestHandler):
@@ -509,7 +513,18 @@ def test_invoke_serves_when_runtime_reports_no_identity_at_all(client, monkeypat
             self.end_headers()
             self.wfile.write(data)
 
-    server = ThreadingHTTPServer(("127.0.0.1", 0), NoIdentityHandler)
+    return ThreadingHTTPServer(("127.0.0.1", 0), NoIdentityHandler)
+
+
+def test_invoke_refuses_when_runtime_reports_no_identity(client, monkeypatch):
+    """F07-A flips the old permissive rule: a runtime that reports no
+    artifactDigest is UNVERIFIED, and unverified identity is never served —
+    the receipt would otherwise attest the registry's expected digest as the
+    served identity with no proof at all. Mirrors runtime_identity.py's
+    documented rule that absence of a claim is never a match."""
+    import threading
+
+    server = _no_identity_runtime_server()
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -520,6 +535,79 @@ def test_invoke_serves_when_runtime_reports_no_identity_at_all(client, monkeypat
         res = client.post(
             "/api/model-serving/v1/aivo-kt/invoke", json={"prompt": "x"}, headers=TOKEN
         )
-        assert res.status_code == 200, res.text
+        assert res.status_code == 503, res.text
+        codes = res.json()["unavailable"]["reasonCodes"]
+        assert any(code.startswith("runtime-identity-unverified") for code in codes), codes
     finally:
         server.shutdown()
+
+
+def test_shadow_invoke_refuses_missing_production_identity(client, monkeypatch):
+    """The shadow route serves the PRODUCTION binding, so its receipt is
+    gated by the same fail-closed identity guard as /invoke."""
+    import threading
+
+    server = _no_identity_runtime_server()
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        _seed_production(client, model_id="aivo-formative", version=f"9.4.{uuid.uuid4().hex[:6]}")
+        monkeypatch.setenv(
+            "AIVO_MODEL_RUNTIME_AIVO_FORMATIVE_URL",
+            f"http://127.0.0.1:{server.server_address[1]}",
+        )
+        res = client.post(
+            "/api/model-serving/v1/aivo-formative/shadow-invoke",
+            json={"prompt": "x"},
+            headers=TOKEN,
+        )
+        assert res.status_code == 503, res.text
+        codes = res.json()["unavailable"]["reasonCodes"]
+        assert any(code.startswith("runtime-identity-unverified") for code in codes), codes
+    finally:
+        server.shutdown()
+
+
+def test_shadow_invoke_refuses_mismatched_production_identity(client, monkeypatch):
+    # aivo-math: a family id no OTHER suite promotes — aivo-tts/aivo-vision
+    # must stay unpromoted for the no-deployment tests above.
+    import threading
+
+    registered = _seed_production(client, model_id="aivo-math", version=f"9.5.{uuid.uuid4().hex[:6]}")
+    digest_holder = [registered["artifactDigest"][:-1] + "0"]  # deliberately WRONG
+    server = _fake_runtime_server(digest_holder)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        monkeypatch.setenv(
+            "AIVO_MODEL_RUNTIME_AIVO_MATH_URL", f"http://127.0.0.1:{server.server_address[1]}"
+        )
+        res = client.post(
+            "/api/model-serving/v1/aivo-math/shadow-invoke", json={"prompt": "x"}, headers=TOKEN
+        )
+        assert res.status_code == 503, res.text
+        codes = res.json()["unavailable"]["reasonCodes"]
+        assert any(code.startswith("runtime-identity-mismatch") for code in codes), codes
+    finally:
+        server.shutdown()
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# F02 — placeholder pins are refused at registration: the repo's HOLD
+# markers (all-zero digest, PLACEHOLDER deploymentId) can never enter the
+# registry through the gateway.
+# ═══════════════════════════════════════════════════════════════════════
+
+
+def test_registration_refuses_placeholder_artifact_digest(client):
+    bad = _binding(artifactDigest="sha256:" + "0" * 64)
+    res = client.post("/api/model-serving/internal/deployments", json=bad, headers=TOKEN)
+    assert res.status_code == 422
+    assert "artifact-digest-placeholder" in res.json()["detail"]["issues"]
+
+
+def test_registration_refuses_placeholder_deployment_id(client):
+    bad = _binding(deploymentId="dep-aivo-embed-PLACEHOLDER-shadow")
+    res = client.post("/api/model-serving/internal/deployments", json=bad, headers=TOKEN)
+    assert res.status_code == 422
+    assert "deployment-id-placeholder" in res.json()["detail"]["issues"]

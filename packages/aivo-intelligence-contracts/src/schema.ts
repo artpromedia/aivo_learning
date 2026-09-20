@@ -49,10 +49,12 @@ import {
 } from "./policy.js";
 import {
   AIVO_MODEL_FAMILY,
+  DEPLOYMENT_ID_PLACEHOLDER_PATTERN,
   DEPLOYMENT_STAGES,
   EVALUATION_DATA_ORIGINS,
   GATEWAY_ROUTE_MAX_LENGTH,
   GATEWAY_ROUTE_PATTERN,
+  PLACEHOLDER_ARTIFACT_DIGEST,
 } from "./model-plane.js";
 import { TUTOR_CAPABILITY_KINDS } from "./tutor-capability-pack.js";
 import {
@@ -559,7 +561,17 @@ export const modelDeploymentBindingSchema = z
     (b) =>
       !["canary", "production"].includes(b.stage) || b.rollbackDeploymentId !== undefined,
     { message: "canary/production bindings must name a rollback deployment" },
-  );
+  )
+  /* F02: the repo's HOLD markers are never registrable — the all-zero digest
+     is valid hex but evidence of nothing. */
+  .refine((b) => b.artifactDigest !== PLACEHOLDER_ARTIFACT_DIGEST, {
+    message: "artifactDigest is the all-zero placeholder pin — only a signed build may replace it",
+  })
+  /* F02: a PLACEHOLDER deploymentId is a hand-edited HOLD marker, never a
+     real ADR 0018 binding id. */
+  .refine((b) => !new RegExp(DEPLOYMENT_ID_PLACEHOLDER_PATTERN).test(b.deploymentId), {
+    message: "deploymentId carries PLACEHOLDER — only a real traffic-stage binding mints ids",
+  });
 
 /* --------------------------- Model program ----------------------------- */
 

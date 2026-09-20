@@ -96,6 +96,28 @@ def test_every_violation_reported_at_once():
     assert len(issues) >= 6, issues
 
 
+# ── F02: the repo's HOLD markers can never register ───────────────────
+
+
+def test_placeholder_artifact_digest_rejected():
+    bad = dict(GOOD)
+    bad["artifactDigest"] = "sha256:" + "0" * 64  # valid hex, but the HOLD pin
+    issues = validate_binding(bad)
+    assert "artifact-digest-placeholder" in issues
+    assert "artifact-digest-format" not in issues  # a distinct, honest code
+
+
+def test_placeholder_deployment_id_rejected_case_insensitively():
+    for planted in ("dep-aivo-kt-PLACEHOLDER-shadow", "dep-aivo-kt-placeholder-1"):
+        bad = dict(GOOD)
+        bad["deploymentId"] = planted
+        assert "deployment-id-placeholder" in validate_binding(bad), planted
+
+
+def test_real_shaped_pins_do_not_trip_the_placeholder_rules():
+    assert validate_binding(dict(GOOD)) == []
+
+
 # ── Workstream 12A: approved-stock identity kind ──────────────────────
 
 

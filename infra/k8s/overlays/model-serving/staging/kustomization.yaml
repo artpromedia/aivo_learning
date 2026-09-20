@@ -11,7 +11,9 @@
 # gate (scripts/ci/check-network-policy-render.mjs) cross-checks it against the
 # Helm-rendered gateway policy for the same environment.
 #
-# Apply:  kustomize build infra/k8s/overlays/model-serving/staging | kubectl apply --server-side -f -
+# Apply (deployable gate first — refuses HOLD placeholders, F02):
+#   node scripts/ci/check-model-serving-manifests.mjs --deployable
+#   kustomize build infra/k8s/overlays/model-serving/staging | kubectl apply --server-side -f -
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

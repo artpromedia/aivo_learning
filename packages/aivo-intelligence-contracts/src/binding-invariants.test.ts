@@ -16,8 +16,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   AIVO_MODEL_FAMILY,
+  DEPLOYMENT_ID_PLACEHOLDER_PATTERN,
   GATEWAY_ROUTE_MAX_LENGTH,
   GATEWAY_ROUTE_PATTERN,
+  PLACEHOLDER_ARTIFACT_DIGEST,
   TRAFFIC_STAGES,
 } from "./model-plane.js";
 import { modelDeploymentBindingSchema } from "./schema.js";
@@ -220,11 +222,19 @@ describe("generated JSON Schema (allOf/if-then) accepts/rejects the golden corpu
     expect(def.allOf[0].if.properties.stage.enum).toEqual([...TRAFFIC_STAGES]);
     expect(def.allOf[0].then.required).toEqual(["rollbackDeploymentId"]);
     expect(def.allOf[0].then.properties.scorecard.properties.dataOrigin.const).toBe("real");
-    expect(def.allOf.length).toBe(1 + AIVO_MODEL_FAMILY.length);
+    // 1 traffic block + one per family id + the two F02 placeholder blocks.
+    expect(def.allOf.length).toBe(1 + AIVO_MODEL_FAMILY.length + 2);
     for (const [i, modelId] of AIVO_MODEL_FAMILY.entries()) {
       expect(def.allOf[i + 1].if.properties.modelId.const).toBe(modelId);
       expect(def.allOf[i + 1].then.properties.scorecard.properties.modelId.const).toBe(modelId);
     }
+    const placeholderBlocks = def.allOf.slice(1 + AIVO_MODEL_FAMILY.length);
+    expect(placeholderBlocks[0].properties.artifactDigest.not.const).toBe(
+      PLACEHOLDER_ARTIFACT_DIGEST,
+    );
+    expect(placeholderBlocks[1].properties.deploymentId.not.pattern).toBe(
+      DEPLOYMENT_ID_PLACEHOLDER_PATTERN,
+    );
     expect(artifact.contractVersion).toBe(corpus.contractVersion);
   });
 

@@ -72,6 +72,24 @@
  *                               topology); benchmark records (benchmarks/)
  *                               cover the three qualification profiles with
  *                               hard spend/idle caps and single replicas.
+ *   BINDING-PLACEHOLDER-HELD    (F02) `--deployable` ONLY: the deploy set
+ *                               still carries a HOLD marker — an all-zero
+ *                               image digest (no signed build exists for it),
+ *                               an all-zero binding ConfigMap digest, or a
+ *                               PLACEHOLDER deploymentId (a real id is minted
+ *                               only by an ADR 0018 traffic-stage binding).
+ *                               The committed HOLD state is deliberate
+ *                               (dual-model-pools.yaml header,
+ *                               MODEL_PROGRAM_TRUTH.json), so the default
+ *                               audit lane stays green; the operator APPLY
+ *                               path runs `--deployable` (kustomization.yaml
+ *                               Apply comments, INFERENCE_SECURITY_RUNBOOK §9)
+ *                               and is refused until every pin is real —
+ *                               fail-closed as POLICY, not as an unpullable
+ *                               image. Mirrors the RunPod plan-vs-execute
+ *                               split (aivo_runpod/config.py
+ *                               validate_for_execute: execute-refused:
+ *                               image-digest-placeholder).
  *
  * SELF-TEST (mutation-proof, house pattern): planted violations must be
  * detected and a clean control must stay clean, or the gate fails closed.
@@ -95,9 +113,17 @@ const RUNPOD_DIR = path.join(ROOT, "infra", "runpod", "deployments");
 const args = new Set(process.argv.slice(2));
 const JSON_OUT = args.has("--json");
 const SELF_TEST_ONLY = args.has("--self-test");
+// F02: apply-time lane. The committed HOLD placeholders are deliberate, so
+// they fail the gate ONLY when the operator is about to deploy.
+const DEPLOYABLE = args.has("--deployable");
 
 const RAW_RUNTIME_PORT = 8000;
 const PROXY_PORT = 9090;
+
+// F02: the repo's "no signed build exists yet" pin — mirrors
+// PLACEHOLDER_DIGEST in infra/runpod/aivo_runpod/config.py and
+// ml/runtime/startup_validation.py.
+export const PLACEHOLDER_DIGEST = "sha256:" + "0".repeat(64);
 
 /** Minimal multi-document YAML reader for the shapes we emit. We avoid a
  * new dependency: the manifests are machine-generated and regular, so a
@@ -637,6 +663,59 @@ export function runpodTopologyIssues(entries) {
   return issues;
 }
 
+// ---------------------------------------------------------------------------
+// F02: placeholder-pin scan for the DEPLOYABLE lane (`--deployable`).
+// ---------------------------------------------------------------------------
+
+/** Every {containers, initContainers} spec anywhere in a document (covers
+ * Deployment pod templates and CronJob jobTemplates alike). Pure. */
+function collectContainerSpecs(node, out) {
+  if (!node || typeof node !== "object") return out;
+  if (Array.isArray(node)) {
+    for (const item of node) collectContainerSpecs(item, out);
+    return out;
+  }
+  for (const key of ["containers", "initContainers"]) {
+    for (const container of asList(node[key])) out.push(container);
+  }
+  for (const value of Object.values(node)) collectContainerSpecs(value, out);
+  return out;
+}
+
+/** Closed issue codes for the repo's HOLD markers over PARSED documents.
+ * Pure: no I/O. Empty means every pin in the set is real — the ONLY state
+ * in which the apply path may proceed. The codes:
+ *   placeholder-image-digest:<workload>:<container>   image @sha256:0{64}
+ *   placeholder-binding-digest:<configmap>:<key>      *Digest key = sha256:0{64}
+ *   placeholder-deployment-id:<configmap>             deploymentId ~ PLACEHOLDER
+ */
+export function placeholderPinIssues(docs) {
+  const issues = [];
+  for (const doc of docs) {
+    if (!doc || typeof doc !== "object") continue;
+    const name = String(doc.metadata?.name ?? "?");
+    if (doc.kind === "ConfigMap") {
+      const data = doc.data && typeof doc.data === "object" ? doc.data : {};
+      for (const [key, value] of Object.entries(data)) {
+        if (/Digest$/.test(key) && String(value) === PLACEHOLDER_DIGEST) {
+          issues.push(`placeholder-binding-digest:${name}:${key}`);
+        }
+      }
+      if (typeof data.deploymentId === "string" && /placeholder/i.test(data.deploymentId)) {
+        issues.push(`placeholder-deployment-id:${name}`);
+      }
+      continue;
+    }
+    for (const container of collectContainerSpecs(doc, [])) {
+      const image = String(container?.image ?? "");
+      if (image.endsWith(`@${PLACEHOLDER_DIGEST}`)) {
+        issues.push(`placeholder-image-digest:${name}:${String(container?.name ?? "?")}`);
+      }
+    }
+  }
+  return issues;
+}
+
 function toFindings(issues, file, rule, prefix) {
   return issues.map((issue) => ({
     severity: "P0",
@@ -1051,6 +1130,100 @@ function runSelfTest() {
     "dual-model-pool-unlabelled",
   );
 
+  // F02: placeholder pins in the deployable lane — planted HOLD markers vs a
+  // fully-pinned control (real-shaped digests, real-shaped deploymentId).
+  const realDigest = "sha256:" + "d524b5ed".padEnd(64, "a");
+  const deployableControl = [
+    {
+      kind: "Deployment",
+      metadata: { name: "aivo-ali-inference-tutor-a" },
+      spec: {
+        template: {
+          spec: {
+            initContainers: [{ name: "startup-validation", image: `ghcr.io/a/b@${realDigest}` }],
+            containers: [
+              { name: "vllm", image: `ghcr.io/a/vllm@${realDigest}` },
+              { name: "runtime-proxy", image: `ghcr.io/a/proxy@${realDigest}` },
+            ],
+          },
+        },
+      },
+    },
+    {
+      kind: "CronJob",
+      metadata: { name: "aivo-model-cache-sync" },
+      spec: {
+        jobTemplate: {
+          spec: { template: { spec: { containers: [{ name: "sync", image: `ghcr.io/a/sync@${realDigest}` }] } } },
+        },
+      },
+    },
+    {
+      kind: "ConfigMap",
+      metadata: { name: "aivo-ali-binding-tutor-a" },
+      data: {
+        deploymentId: "dep-aivo-tutor-2026-09-20-shadow-01",
+        imageDigest: realDigest,
+        modelSnapshotDigest: realDigest,
+        manifestDigest: realDigest,
+        snapshotPath: "snapshots/qwen3.5-35b-a3b-fp8/9d1823d2",
+      },
+    },
+  ];
+  expectIssues("deployable-control-clean", placeholderPinIssues(deployableControl), null);
+  expectIssues(
+    "deployable-placeholder-proxy-image",
+    placeholderPinIssues(
+      deployableControl.map((d) =>
+        d.kind === "Deployment"
+          ? {
+              ...d,
+              spec: {
+                template: {
+                  spec: {
+                    ...d.spec.template.spec,
+                    containers: d.spec.template.spec.containers.map((c) =>
+                      c.name === "runtime-proxy" ? { ...c, image: `ghcr.io/artpromedia/aivo-runtime-proxy@${PLACEHOLDER_DIGEST}` } : c,
+                    ),
+                  },
+                },
+              },
+            }
+          : d,
+      ),
+    ),
+    "placeholder-image-digest:aivo-ali-inference-tutor-a:runtime-proxy",
+  );
+  expectIssues(
+    "deployable-placeholder-cronjob-image",
+    placeholderPinIssues(
+      deployableControl.map((d) =>
+        d.kind === "CronJob"
+          ? { ...d, spec: { jobTemplate: { spec: { template: { spec: { containers: [{ name: "sync", image: `ghcr.io/a/sync@${PLACEHOLDER_DIGEST}` }] } } } } } }
+          : d,
+      ),
+    ),
+    "placeholder-image-digest:aivo-model-cache-sync:sync",
+  );
+  expectIssues(
+    "deployable-placeholder-binding-digest",
+    placeholderPinIssues(
+      deployableControl.map((d) =>
+        d.kind === "ConfigMap" ? { ...d, data: { ...d.data, manifestDigest: PLACEHOLDER_DIGEST } } : d,
+      ),
+    ),
+    "placeholder-binding-digest:aivo-ali-binding-tutor-a:manifestDigest",
+  );
+  expectIssues(
+    "deployable-placeholder-deployment-id",
+    placeholderPinIssues(
+      deployableControl.map((d) =>
+        d.kind === "ConfigMap" ? { ...d, data: { ...d.data, deploymentId: "dep-aivo-tutor-PLACEHOLDER-shadow" } } : d,
+      ),
+    ),
+    "placeholder-deployment-id:aivo-ali-binding-tutor-a",
+  );
+
   return { ok: problems.length === 0, problems, detail };
 }
 
@@ -1127,6 +1300,20 @@ function main() {
         "two-replica/failure-domain invariant broken",
       ),
     );
+    // F02: the deployable lane only — the committed HOLD placeholders are
+    // deliberate (dual-model-pools.yaml header, MODEL_PROGRAM_TRUTH.json),
+    // so the default audit lane stays green; the operator APPLY path runs
+    // `--deployable` and is refused while any pin is a HOLD marker.
+    if (DEPLOYABLE) {
+      findings.push(
+        ...toFindings(
+          placeholderPinIssues(allParsedDocs),
+          "infra/k8s/model-serving/",
+          "BINDING-PLACEHOLDER-HELD",
+          "deploy set still carries a HOLD placeholder — only a signed build / real ADR 0018 binding resolves it",
+        ),
+      );
+    }
     findings.push(
       ...toFindings(
         canaryAllowlistIssues(allParsedDocs),

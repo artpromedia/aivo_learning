@@ -109,6 +109,16 @@ def required_predecessor_stage(stage: str) -> str | None:
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 _RFC3339_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$")
 
+# F02: the repo's HOLD markers may never register. The all-zero digest is the
+# deliberate "no signed build exists yet" pin (twin of PLACEHOLDER_DIGEST in
+# infra/runpod/aivo_runpod/config.py and PLACEHOLDER_ARTIFACT_DIGEST in
+# model-plane.ts) and a PLACEHOLDER deploymentId is minted only by editing a
+# manifest by hand — neither is evidence of anything, so both fail closed here,
+# in the Zod/JSON Schema twins and in the PostgreSQL CHECKs (migration 0277),
+# all pinned to the same golden corpus.
+PLACEHOLDER_ARTIFACT_DIGEST = "sha256:" + "0" * 64
+_DEPLOYMENT_ID_PLACEHOLDER_RE = re.compile(r"placeholder", re.IGNORECASE)
+
 TRAFFIC_STAGES = ("canary", "production")
 
 # P2-GATEWAYROUTE-WEAK: a gateway ROUTE (service:/v1/…), never a runtime
@@ -230,6 +240,9 @@ def validate_binding(binding: dict[str, Any]) -> list[str]:
     digest = req("artifactDigest")
     if digest and not _DIGEST_RE.match(str(digest)):
         issues.append("artifact-digest-format")
+    elif digest and str(digest) == PLACEHOLDER_ARTIFACT_DIGEST:
+        # Valid hex, but the repo's HOLD marker — never a registrable artifact.
+        issues.append("artifact-digest-placeholder")
     stage = req("stage")
     if stage and stage not in DEPLOYMENT_STAGES:
         issues.append(f"unknown-stage:{stage}")
@@ -238,7 +251,11 @@ def validate_binding(binding: dict[str, Any]) -> list[str]:
         len(str(route)) > GATEWAY_ROUTE_MAX_LENGTH or not _GATEWAY_ROUTE_RE.match(str(route))
     ):
         issues.append("gateway-route-shape")
-    req("deploymentId")
+    deployment_id = req("deploymentId")
+    if deployment_id and _DEPLOYMENT_ID_PLACEHOLDER_RE.search(str(deployment_id)):
+        # Only a real ADR 0018 traffic-stage binding mints deploymentIds; a
+        # hand-edited PLACEHOLDER id must never enter the registry.
+        issues.append("deployment-id-placeholder")
     activated = binding.get("activatedAt")
     if activated and not _RFC3339_RE.match(str(activated)):
         issues.append("activated-at-format")

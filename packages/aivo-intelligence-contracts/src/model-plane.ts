@@ -81,6 +81,25 @@ export const GATEWAY_ROUTE_PATTERN =
   "^model-serving-svc:\\/v1\\/[a-z0-9][a-z0-9._-]*(?:\\/[a-z0-9][a-z0-9._-]*)*$";
 export const GATEWAY_ROUTE_MAX_LENGTH = 200;
 
+/* ------------------------- Placeholder pins ---------------------------- */
+
+/**
+ * F02 — the repo's HOLD markers may never enter the registry. The all-zero
+ * digest is the deliberate "no signed build exists yet" pin (twin of
+ * `PLACEHOLDER_DIGEST` in infra/runpod/aivo_runpod/config.py and
+ * `PLACEHOLDER_ARTIFACT_DIGEST` in model-serving-svc contracts.py): valid
+ * hex, evidence of nothing. A `deploymentId` carrying PLACEHOLDER is minted
+ * only by hand-editing a manifest — a real id comes from an ADR 0018
+ * traffic-stage binding. Both are rejected in Zod (schema.ts), the generated
+ * JSON Schema (json-schema-refinements.ts), the Python twin and the
+ * PostgreSQL CHECKs (migration 0277), pinned to the shared golden corpus.
+ * The pattern spells case-insensitivity with character classes because
+ * draft-07 `pattern` has no flags and the ECMA validator rejects `(?i)`.
+ */
+export const PLACEHOLDER_ARTIFACT_DIGEST = "sha256:" + "0".repeat(64);
+export const DEPLOYMENT_ID_PLACEHOLDER_PATTERN =
+  "[Pp][Ll][Aa][Cc][Ee][Hh][Oo][Ll][Dd][Ee][Rr]";
+
 /* ----------------------------- Scorecard ------------------------------ */
 
 export const EVALUATION_DATA_ORIGINS = ["real", "synthetic", "mixed"] as const;

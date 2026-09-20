@@ -538,6 +538,26 @@
               }
             }
           }
+        },
+        {
+          "$comment": "F02: the all-zero artifactDigest is the repo's HOLD pin (no signed build exists) — valid hex, never a registrable artifact (mirrors the schema.ts refinement).",
+          "properties": {
+            "artifactDigest": {
+              "not": {
+                "const": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "F02: a PLACEHOLDER deploymentId is a hand-edited HOLD marker; only a real ADR 0018 traffic-stage binding mints ids (case-insensitive via character classes — draft-07 patterns carry no flags).",
+          "properties": {
+            "deploymentId": {
+              "not": {
+                "pattern": "[Pp][Ll][Aa][Cc][Ee][Hh][Oo][Ll][Dd][Ee][Rr]"
+              }
+            }
+          }
         }
       ]
     }

@@ -1,6 +1,6 @@
 {
-  "$comment": "CC-09 — the ONE canonical corpus of ModelDeploymentBinding invariants. Every enforcement layer must accept/reject exactly these cases: ts = Zod modelDeploymentBindingSchema (src/binding-invariants.test.ts); json = the generated schemas/ModelDeploymentBinding.schema.json validated by an independent draft-07 validator (TS mini-validator AND Python jsonschema in services/model-serving-svc/tests/test_binding_invariants_parity.py); python = model-serving-svc contracts.validate_binding + config_validator PER-LEARNER-ADAPTER (the registration + production-preflight enforcement); db = PostgreSQL model_deployment_bindings after migrations 0201, 0215, 0248, 0263 (packages/db/src/__tests__/binding-invariants.db.test.ts, direct INSERT/UPDATE as a database client). A case lists the layers that must agree; every layer NOT listed must carry a layerNotes entry saying why it cannot express the rule — silent exclusions are a test failure. Bindings are built from `base` by applying `set` (dot-path → value) then `unset` (dot-paths); `db` carries the DB-only state (receipt status, seeded rows, `op`: insert (default) | update | delete attacks on `target` with `assignments`). Cross-row (rollback-target) rules are DB-only and are proven from BOTH sides: the referencing row (insert/update/activation) and the referenced TARGET row (delete/rename/model move/receipt downgrade).",
-  "version": 2,
+  "$comment": "CC-09 — the ONE canonical corpus of ModelDeploymentBinding invariants. Every enforcement layer must accept/reject exactly these cases: ts = Zod modelDeploymentBindingSchema (src/binding-invariants.test.ts); json = the generated schemas/ModelDeploymentBinding.schema.json validated by an independent draft-07 validator (TS mini-validator AND Python jsonschema in services/model-serving-svc/tests/test_binding_invariants_parity.py); python = model-serving-svc contracts.validate_binding + config_validator PER-LEARNER-ADAPTER (the registration + production-preflight enforcement); db = PostgreSQL model_deployment_bindings after migrations 0201, 0215, 0248, 0263, 0277 (packages/db/src/__tests__/binding-invariants.db.test.ts, direct INSERT/UPDATE as a database client). A case lists the layers that must agree; every layer NOT listed must carry a layerNotes entry saying why it cannot express the rule — silent exclusions are a test failure. Bindings are built from `base` by applying `set` (dot-path → value) then `unset` (dot-paths); `db` carries the DB-only state (receipt status, seeded rows, `op`: insert (default) | update | delete attacks on `target` with `assignments`). Cross-row (rollback-target) rules are DB-only and are proven from BOTH sides: the referencing row (insert/update/activation) and the referenced TARGET row (delete/rename/model move/receipt downgrade).",
+  "version": 3,
   "contractVersion": "1.5.0",
   "layers": [
     "ts",
@@ -512,6 +512,75 @@
           "model_deployment_bindings_artifact_digest_ck"
         ]
       }
+    },
+    {
+      "id": "reject-artifact-digest-placeholder",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "artifactDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "artifact-digest-placeholder"
+        ],
+        "db": [
+          "model_deployment_bindings_artifact_digest_not_placeholder_ck"
+        ]
+      },
+      "$comment": "F02: the all-zero digest is the repo's HOLD pin (no signed build exists) — valid hex under the format rule, so it needs its own refusal at every layer; only a signed supply-chain build may replace it"
+    },
+    {
+      "id": "reject-deployment-id-placeholder",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "deploymentId": "dep-aivo-educore-PLACEHOLDER-shadow"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "deployment-id-placeholder"
+        ],
+        "db": [
+          "model_deployment_bindings_deployment_id_not_placeholder_ck"
+        ]
+      },
+      "$comment": "F02: a PLACEHOLDER deploymentId is a hand-edited HOLD marker; a real id is minted only by an ADR 0018 traffic-stage binding"
+    },
+    {
+      "id": "reject-deployment-id-placeholder-lowercase",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "deploymentId": "dep-aivo-educore-placeholder-1"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "deployment-id-placeholder"
+        ],
+        "db": [
+          "model_deployment_bindings_deployment_id_not_placeholder_ck"
+        ]
+      },
+      "$comment": "case variations do not evade the F02 rule (character-class pattern on the JSON layer, re.IGNORECASE in Python, ~* in PostgreSQL)"
     },
     {
       "id": "reject-gateway-route-raw-runtime-url",

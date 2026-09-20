@@ -6,6 +6,7 @@ import litellm
 
 from ..routing.errors import HighImpactReviewQueued, ThirdPartyTransferNotPermitted
 from ..routing.orchestrator import RoutedOutcome, RoutingContext, run_routed
+from ..routing.redaction import extract_text
 from ..routing.router import route as _route_decision
 from ..routing.taxonomy import RoutingDecision
 from .budget_caps import TenantBudgetRequired, get_ledger, require_tenant_budget
@@ -175,6 +176,78 @@ VISION_MODEL_PRIORITY = [
 ]
 
 
+def _traffic_data_class(routing: RoutingContext | None) -> str:
+    """F01: what this request declares to the serving plane about where its
+    prompt text came from (POST /v1/{model}/invoke `trafficDataClass`).
+
+    Only a caller-built RoutingContext marked ``is_synthetic`` (program-
+    authored evaluation lanes) is `synthetic`; everything else — including a
+    call with no routing context at all, where this path cannot know — is
+    declared `real_learner`, the restrictive class. The serving gateway's
+    ceiling enforcement is the authority either way; this declaration can
+    only narrow what serves, never widen it.
+    """
+    if routing is not None and routing.is_synthetic:
+        return "synthetic"
+    return "real_learner"
+
+
+def _declaring_invoke(traffic_data_class: str):
+    """This module's self-hosted seam with the F01 traffic-class declaration
+    attached to every payload (used by the legacy branches below)."""
+
+    async def call(model_id: str, payload: dict, tenant_id: str | None = None):
+        return await try_self_hosted(
+            model_id,
+            {**payload, "trafficDataClass": traffic_data_class},
+            tenant_id=tenant_id,
+        )
+
+    return call
+
+
+def _declaring_pool_invoke(traffic_data_class: str):
+    """The declaration wrapper for ``run_routed``: it resolves the
+    ORCHESTRATOR's own ``try_self_hosted`` seam at call time (so its tests'
+    and tools' monkeypatches keep working) and only adds the F01 field —
+    every pool payload this gateway sends declares its traffic class."""
+    from ..routing import orchestrator as _routing_orchestrator
+
+    async def call(model_id: str, payload: dict, tenant_id: str | None = None):
+        return await _routing_orchestrator.try_self_hosted(
+            model_id,
+            {**payload, "trafficDataClass": traffic_data_class},
+            tenant_id=tenant_id,
+        )
+
+    return call
+
+
+def _render_legacy_plane_prompt(system_prompt: str, turns: list[dict]) -> str:
+    """Flat-prompt rendering for the legacy self-hosted branches — the
+    legacy-plane twin of ``routing/orchestrator.build_payload``.
+
+    The deployed runtimes read ONE representation: the reference runtime
+    (ml/src/aivo_ml/runtime.py) generates from ``prompt`` only, and the
+    serving gateway's admission layer counts every string it sees toward the
+    token bound (prompt AND messages[].content), so sending both would
+    double-count the input. The system prompt leads (persona/safety/format
+    instructions are part of the request, never dropped); a single user turn
+    is appended verbatim, a multi-turn conversation is rendered
+    role-prefixed.
+    """
+    parts: list[str] = []
+    if system_prompt:
+        parts.append(str(system_prompt))
+    if len(turns) == 1 and turns[0].get("role", "user") == "user":
+        parts.append(str(turns[0].get("content", "")))
+    else:
+        for turn in turns:
+            role = str(turn.get("role", "user")).strip().lower() or "user"
+            parts.append(f"{role.capitalize()}: {turn.get('content', '')}")
+    return "\n\n".join(parts)
+
+
 def _build_system_message(model: str, system_prompt: str) -> dict:
     """Build the system message, attaching Anthropic prompt-cache markers when
     the chosen model is an Anthropic Claude variant. LiteLLM passes the
@@ -270,6 +343,7 @@ async def _generate_completion_legacy(
     response_format: dict | None = None,
     prompt_version: str | None = None,
     _route_seed: list[dict] | None = None,
+    _traffic_class: str = "real_learner",
 ) -> dict:
     # Per-tenant daily budget cap (§5 ai-svc cost/reliability). Pre-flight
     # check: if the tenant has already burned through their daily cap, fail
@@ -319,11 +393,44 @@ async def _generate_completion_legacy(
         # served from the self-hosted plane. Any problem there falls back to
         # the hosted cascade below — a degraded self-hosted plane is a
         # routing fallback, never a learner-visible outage.
-        if should_try_self_hosted(model, tenant_id):
-            self_hosted = await try_self_hosted(model, {"prompt": user_prompt}, tenant_id=tenant_id)
+        # F06d: the plane receives the SAME request contract the hosted
+        # branch sends — system prompt, output bound, temperature, response
+        # schema — as ONE flat-prompt representation (the admission layer
+        # counts every string toward the token bound, so prompt+messages
+        # together would double-count; the reference runtime reads `prompt`).
+        # Checked ONCE: should_try_self_hosted counts not_in_rollout.
+        try_plane = should_try_self_hosted(model, tenant_id)
+        if try_plane and isinstance(user_prompt, list):
+            # Vision content-parts: the legacy plane path has no media
+            # contract — skip the plane rather than silently dropping the
+            # images from the request; the hosted vision cascade serves it.
+            route.append({"model": model, "outcome": "self_hosted_skipped_media"})
+            if is_aivo_model(model):
+                continue
+        elif try_plane:
+            plane_payload: dict = {
+                "prompt": _render_legacy_plane_prompt(
+                    system_prompt, [{"role": "user", "content": user_prompt}]
+                ),
+                "maxNewTokens": max_tokens,
+                "temperature": temperature,
+            }
+            if response_format is not None:
+                # The admission layer validates the key; the reference
+                # runtime ignores it (forward-compatible with a schema-
+                # honoring runtime); the route layer's pydantic validation
+                # stays the backstop, exactly as on the hosted
+                # prompt-instructed fallback.
+                plane_payload["responseSchema"] = response_format
+            self_hosted = await _declaring_invoke(_traffic_class)(
+                model, plane_payload, tenant_id=tenant_id
+            )
             if self_hosted is not None:
                 route.append({"model": model, "outcome": "served_self_hosted"})
-                content = str(self_hosted.get("output", ""))
+                # Structural extraction (matches the ADR 0024 path): the
+                # runtime's output is a dict {"text", "usage", ...} — never
+                # its Python repr — and reasoning keys are dropped.
+                content, _usage = extract_text(self_hosted.get("output"))
                 return {
                     "content": content,
                     "model": model,
@@ -450,6 +557,7 @@ async def _generate_chat_completion_legacy(
     tenant_id: str | None = None,
     prompt_version: str | None = None,
     _route_seed: list[dict] | None = None,
+    _traffic_class: str = "real_learner",
 ):
     """Multi-turn completion. Request/response ONLY.
 
@@ -497,15 +605,37 @@ async def _generate_chat_completion_legacy(
             logger.warning("Skipping model %s (disabled by safety circuit breaker)", model)
             route.append({"model": model, "outcome": "skipped_breaker"})
             continue
-        if should_try_self_hosted(model, tenant_id):
-            self_hosted = await try_self_hosted(model, {"messages": messages}, tenant_id=tenant_id)
+        # F06d: same contract as the completion branch — ONE flat-prompt
+        # representation carrying the system turn plus the conversation
+        # role-prefixed (the shipped runtime reads only `prompt`, so a
+        # messages-only payload would generate from ""), with the caller's
+        # output bound and temperature, never the plane's defaults.
+        # Checked ONCE: should_try_self_hosted counts not_in_rollout.
+        try_plane = should_try_self_hosted(model, tenant_id)
+        if try_plane and any(not isinstance(m.get("content", ""), str) for m in messages):
+            # Non-string content parts (vision turns): no legacy media
+            # contract — skip the plane, never silently drop the parts.
+            route.append({"model": model, "outcome": "self_hosted_skipped_media"})
+            if is_aivo_model(model):
+                continue
+        elif try_plane:
+            system_text = next(
+                (str(m.get("content", "")) for m in messages if m.get("role") == "system"),
+                "",
+            )
+            chat_payload: dict = {
+                "prompt": _render_legacy_plane_prompt(
+                    system_text, [m for m in messages if m.get("role") != "system"]
+                ),
+                "maxNewTokens": max_tokens,
+                "temperature": temperature,
+            }
+            self_hosted = await _declaring_invoke(_traffic_class)(
+                model, chat_payload, tenant_id=tenant_id
+            )
             if self_hosted is not None:
                 route.append({"model": model, "outcome": "served_self_hosted"})
-                content = str(self_hosted.get("output", ""))
-                system_text = next(
-                    (str(m.get("content", "")) for m in messages if m.get("role") == "system"),
-                    "",
-                )
+                content, _usage = extract_text(self_hosted.get("output"))
                 return {
                     "content": content,
                     "model": model,
@@ -753,6 +883,10 @@ async def generate_completion(
     and the whole point is that nothing leaves. Default True keeps every
     non-learner-bound caller (evals, internal tooling) unchanged.
     """
+    # F01: every plane call from this gateway declares its traffic class
+    # (only routing.is_synthetic — program-authored eval lanes — is
+    # `synthetic`; unknown defaults to the restrictive `real_learner`).
+    traffic_class = _traffic_data_class(routing)
     decision = _decide(routing, preferred_model, tenant_id)
     outcome: RoutedOutcome | None = None
     if routing is not None and decision is not None and decision.applies:
@@ -765,6 +899,7 @@ async def generate_completion(
             temperature=temperature,
             tenant_id=tenant_id,
             requested_model=preferred_model,
+            invoke=_declaring_pool_invoke(traffic_class),
         )
         if outcome.status == "served":
             return _routed_result(outcome, preferred_model)
@@ -792,6 +927,7 @@ async def generate_completion(
         response_format=response_format,
         prompt_version=prompt_version,
         _route_seed=outcome.route_entries() if outcome is not None else None,
+        _traffic_class=traffic_class,
     )
     if decision is not None and decision.mode != "off":
         _attach_legacy_outcome(result, decision, outcome)
@@ -810,6 +946,7 @@ async def generate_chat_completion(
 ):
     """Chat-shaped twin of ``generate_completion``; ``hosted_allowed`` has
     the same transfer-gate meaning there."""
+    traffic_class = _traffic_data_class(routing)
     decision = _decide(routing, preferred_model, tenant_id)
     outcome: RoutedOutcome | None = None
     if routing is not None and decision is not None and decision.applies:
@@ -825,6 +962,7 @@ async def generate_chat_completion(
             temperature=temperature,
             tenant_id=tenant_id,
             requested_model=preferred_model,
+            invoke=_declaring_pool_invoke(traffic_class),
         )
         if outcome.status == "served":
             return _routed_result(outcome, preferred_model), outcome.model
@@ -846,6 +984,7 @@ async def generate_chat_completion(
         tenant_id=tenant_id,
         prompt_version=prompt_version,
         _route_seed=outcome.route_entries() if outcome is not None else None,
+        _traffic_class=traffic_class,
     )
     if decision is not None and decision.mode != "off":
         _attach_legacy_outcome(result, decision, outcome)
