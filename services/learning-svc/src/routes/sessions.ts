@@ -1,5 +1,5 @@
 import { FastifyInstance } from "fastify";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, ne } from "drizzle-orm";
 import { lessonSessions, lessonContent, gradebookEntries, learningPaths, learners, learnerProfiles, brainStates, learnerAdaptiveProfiles, consents } from "@aivo/db";
 import { canTeach } from "@aivo/db";
 import { emitLessonAudit } from "../lib/audit.js";
@@ -8,7 +8,7 @@ import {
   getSubjectForTutor,
   fetchPersonalizedTopics,
 } from "../services/content-generator.js";
-import { buildStagePlan } from "../services/stageplan-builder.js";
+import { buildStagePlan, redactStagePlanForClient } from "../services/stageplan-builder.js";
 import { mergeBeatProgress, type BeatProgress } from "../services/beat-progress.js";
 import {
   computeLessonXp,
@@ -1170,7 +1170,10 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         sessionId: session.id,
         status: "CONTENT_READY",
         content: generated.content,
-        stagePlan,
+        // Answer keys stay server-side: the wire plan is the redacted
+        // projection; contentVersion is issued over the STORED beats and
+        // echoed back verbatim, so grading still binds to what was served.
+        stagePlan: redactStagePlanForClient(stagePlan),
         // CC-08: the served-content digest the client echoes on completion
         // (contractVersion "2"); a payload built against other beats is
         // refused as STALE_CONTENT_VERSION.
@@ -1389,7 +1392,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             event: "learning.mastery_not_derived",
             sessionId,
             // "no_server_gradable_items_served": the plan this session served
-            // carried no answer key at all (the stage surface today) — the
+            // carried no answer key at all (content yielded no verifiable
+            // recall item, or a reduced profile skipped keyed checks) — the
             // client could not have moved mastery whatever it sent.
             reason: verdict?.ok
               ? verdict.servedGradableItems === 0
@@ -1403,76 +1407,112 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         );
       }
 
-      // P1 (learner progress pipeline) + CC-08: mastery is DERIVED here from
-      // the server-verified evidence above and PROPOSED to brain-svc (the
-      // owner) as a fold command; the derived subject aggregate feeds this
-      // service's own projections (gradebook, web mastery store,
-      // recommendation signals). Guarded by alreadyCompleted so a retry
-      // cannot double-fold.
-      let effectiveMasteryUpdates: Record<string, number> | undefined;
-      let brainFoldCommandKey: string | null = null;
-      if (!alreadyCompleted && masteryEvidence) {
-        const correctness = masteryEvidence;
-        const stagePlanTitle = (servedPlan as { title?: unknown } | undefined)?.title;
-        let derivedAfter: number | null = null;
-        try {
-          const fold = await proposeSessionMasteryToBrainState(db, request.log, {
+      // Legacy-body duplicate complete: the claim below would find nothing
+      // to do — answer with the recorded outcome instead of re-running any
+      // effect (a v2 duplicate was already answered by the validator above).
+      if (alreadyCompleted) {
+        return {
+          status: "COMPLETED",
+          sessionId,
+          xpEarned: session.xpEarned ?? 0,
+          completionQuality: (sessionDataBefore.completionQuality as number | null) ?? null,
+        };
+      }
+
+      // Pre-reads for the recommendation signals (kept OUTSIDE the
+      // transaction so the claim's row lock never spans them).
+      let signalProfileReads: {
+        alignment: Record<string, unknown>;
+        baselineCompletedAt: string | undefined;
+      } | null = null;
+      if (masteryEvidence) {
+        const [learnerRow] = await db
+          .select({ curriculumAlignment: learners.curriculumAlignment })
+          .from(learners)
+          .where(eq(learners.id, session.learnerId));
+        const [profileRow] = await db
+          .select({ baselineCompletedAt: learnerProfiles.baselineCompletedAt })
+          .from(learnerProfiles)
+          .where(eq(learnerProfiles.learnerId, session.learnerId));
+        signalProfileReads = {
+          alignment: (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>,
+          baselineCompletedAt: profileRow?.baselineCompletedAt
+            ? new Date(profileRow.baselineCompletedAt).toISOString()
+            : undefined,
+        };
+      }
+
+      const masteryBefore = (session.brainContextSnapshot as any)?.mastery_levels || {};
+      const stagePlanTitle = (servedPlan as { title?: unknown } | undefined)?.title;
+      const completionSubjectKey = canonicalSubjectKey(session.subject) ?? undefined;
+      const completedAtNow = new Date();
+
+      // ---- Atomic completion (F05): the status claim and EVERY same-DB
+      // learning effect share ONE transaction. A failure anywhere aborts the
+      // claim — the session stays IN_PROGRESS and the client retry redoes
+      // everything under the same deterministic idempotency keys. A lost
+      // claim race means a concurrent complete committed the effects
+      // exactly once; the loser gets the replay response.
+      const txOut = await db.transaction(async (tx: any) => {
+        const claimedRows = await tx
+          .update(lessonSessions)
+          .set({ status: "COMPLETED", completedAt: completedAtNow, durationSeconds })
+          .where(and(eq(lessonSessions.id, sessionId), ne(lessonSessions.status, "COMPLETED")))
+          .returning({ id: lessonSessions.id });
+        if (!claimedRows || claimedRows.length === 0) return { claimed: false as const };
+
+        // CC-08: mastery is DERIVED here from the server-verified evidence
+        // above and PROPOSED to brain-svc (the owner) as a fold command in
+        // the SAME transaction; the derived subject aggregate feeds this
+        // service's own projections (gradebook, web mastery store,
+        // recommendation signals).
+        let effectiveMasteryUpdates: Record<string, number> | undefined;
+        let brainFoldCommandKey: string | null = null;
+        if (masteryEvidence) {
+          const fold = await proposeSessionMasteryToBrainState(tx, request.log, {
             tenantId: session.tenantId,
             learnerId: session.learnerId,
             sessionId,
             subject: session.subject,
             topic: typeof stagePlanTitle === "string" ? stagePlanTitle : undefined,
-            correctness,
-            observedAt: new Date(),
+            correctness: masteryEvidence,
+            observedAt: completedAtNow,
           });
-          derivedAfter = fold?.subjectAfter ?? null;
           brainFoldCommandKey = fold?.command.idempotencyKey ?? null;
-        } catch (err) {
-          request.log.warn(
-            {
-              event: "completion_rollup.mastery_failed",
-              learnerId: session.learnerId,
-              err: err instanceof Error ? err.message : String(err),
-            },
-            "brain-state mastery fold proposal failed (non-fatal)",
-          );
+          // Defensible aggregate: correct/total folded into the subject
+          // mastery with the shared EWMA (small learning rate), so the
+          // gradebook + web mastery store + recommendation signals see the
+          // same movement proposed to the brain.
+          effectiveMasteryUpdates = {
+            [familyKey]: fold?.subjectAfter ?? foldSubjectMastery(0, masteryEvidence.ratio),
+          };
         }
-        // Defensible aggregate: correct/total folded into the subject
-        // mastery with the shared EWMA (small learning rate), so the
-        // gradebook + web mastery store + recommendation signals see the
-        // same movement proposed to the brain.
-        effectiveMasteryUpdates = {
-          [familyKey]: derivedAfter ?? foldSubjectMastery(0, correctness.ratio),
+
+        // Compute multi-signal XP + quality unless caller supplied a final xpEarned.
+        const masteryDelta = computeMasteryDelta(masteryBefore, effectiveMasteryUpdates ?? {});
+        const signals: LessonSignals = {
+          durationSeconds,
+          functioningLevel: session.functioningLevel || "STANDARD",
+          beatsCompleted: body.beatsCompleted,
+          beatsTotal: body.beatsTotal,
+          // XP / quality signals only — never a mastery input (see above).
+          correctAnswers: engagementCounts?.correct ?? body.correctAnswers,
+          attemptedAnswers: engagementCounts?.attempted ?? body.attemptedAnswers,
+          engagementBeats: body.engagementBeats,
+          breaksUsed: body.breaksUsed,
+          masteryDelta,
         };
-      }
+        const computedXp = computeLessonXp(signals);
+        const completionQuality = computeCompletionQuality(signals);
+        const finalXp = typeof xpEarned === "number" ? xpEarned : computedXp;
 
-      // Compute multi-signal XP + quality unless caller supplied a final xpEarned.
-      const masteryBefore = (session.brainContextSnapshot as any)?.mastery_levels || {};
-      const masteryDelta = computeMasteryDelta(masteryBefore, effectiveMasteryUpdates ?? {});
-      const signals: LessonSignals = {
-        durationSeconds,
-        functioningLevel: session.functioningLevel || "STANDARD",
-        beatsCompleted: body.beatsCompleted,
-        beatsTotal: body.beatsTotal,
-        // XP / quality signals only — never a mastery input (see above).
-        correctAnswers: engagementCounts?.correct ?? body.correctAnswers,
-        attemptedAnswers: engagementCounts?.attempted ?? body.attemptedAnswers,
-        engagementBeats: body.engagementBeats,
-        breaksUsed: body.breaksUsed,
-        masteryDelta,
-      };
-      const computedXp = computeLessonXp(signals);
-      const completionQuality = computeCompletionQuality(signals);
-      const finalXp = typeof xpEarned === "number" ? xpEarned : computedXp;
-
-      const acceptedObservation =
-        verdict?.ok && !alreadyCompleted
+        const acceptedObservation = verdict?.ok
           ? {
               contractVersion: LESSON_COMPLETION_OBSERVATION_CONTRACT_VERSION,
               attemptId: verdict.payload.attemptId,
               evidenceHash: verdict.payload.evidenceHash,
               contentVersion: verdict.contentVersion,
-              acceptedAt: new Date().toISOString(),
+              acceptedAt: completedAtNow.toISOString(),
               verifiedItems: verdict.observations.filter((o) => o.verifiable).length,
               unverifiableItems: verdict.observations.filter((o) => !o.verifiable).length,
               clientDisagreements: verdict.observations.filter((o) => o.clientDisagreed).length,
@@ -1483,43 +1523,27 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             }
           : null;
 
-      await db
-        .update(lessonSessions)
-        .set({
-          status: "COMPLETED",
-          // Server-derived only; a replay without new evidence keeps the row's value.
-          masteryAfter: effectiveMasteryUpdates ?? ((session.masteryAfter as Record<string, number> | null) ?? {}),
-          xpEarned: finalXp,
-          completedAt: new Date(),
-          durationSeconds,
-          sessionData: {
-            ...sessionDataBefore,
-            completionQuality,
-            scoringSignals: signals,
-            ...(acceptedObservation ? { completionObservation: acceptedObservation } : {}),
-          },
-        })
-        .where(eq(lessonSessions.id, sessionId));
+        await tx
+          .update(lessonSessions)
+          .set({
+            // Server-derived only; a replay without new evidence keeps the row's value.
+            masteryAfter: effectiveMasteryUpdates ?? ((session.masteryAfter as Record<string, number> | null) ?? {}),
+            xpEarned: finalXp,
+            sessionData: {
+              ...sessionDataBefore,
+              completionQuality,
+              scoringSignals: signals,
+              ...(acceptedObservation ? { completionObservation: acceptedObservation } : {}),
+            },
+          })
+          .where(eq(lessonSessions.id, sessionId));
 
-      // Parent co-view fan-out: session moved to COMPLETED. Watching
-      // parents get a push so their list flips off the "live" badge
-      // without waiting on the 6s poll.
-      publishCoview(session.learnerId, "completed", {
-        id: session.id,
-        status: "COMPLETED",
-        subject: session.subject,
-        tutorSku: session.tutorSku,
-        xpEarned: finalXp,
-        completedAt: new Date().toISOString(),
-      });
-
-      // CC-08: forward the VALIDATED observation batch to the mastery owner
-      // through the transactional outbox. Only server-verifiable items keep a
-      // `correct` verdict (the server's, never the client's); the batch is
-      // re-hashed so the owner's tamper check binds the graded body.
-      let observationBatchEmitted = false;
-      if (verdict?.ok && !alreadyCompleted) {
-        try {
+        // CC-08: forward the VALIDATED observation batch to the mastery owner
+        // through the transactional outbox. Only server-verifiable items keep a
+        // `correct` verdict (the server's, never the client's); the batch is
+        // re-hashed so the owner's tamper check binds the graded body.
+        let observationBatchEmitted = false;
+        if (verdict?.ok) {
           const gradedBatchBody = {
             contractVersion: LESSON_COMPLETION_OBSERVATION_CONTRACT_VERSION,
             attemptId: verdict.payload.attemptId,
@@ -1545,7 +1569,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             })),
           };
           const emitted = await emitMasteryObservationBatch({
-            db,
+            db: tx,
             tenantId: session.tenantId,
             learnerId: session.learnerId,
             sessionId,
@@ -1559,172 +1583,159 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             },
           });
           observationBatchEmitted = emitted.enqueued;
-        } catch (err) {
-          request.log.error(
-            { err: err instanceof Error ? err.message : String(err), sessionId },
-            "[sessions] observation batch outbox enqueue failed",
-          );
         }
-      }
 
-      const masteryMovements: MasteryMovement[] = [];
-      if (effectiveMasteryUpdates) {
-        for (const [skill, score] of Object.entries(effectiveMasteryUpdates)) {
-          const existing = await db
-            .select()
-            .from(gradebookEntries)
-            .where(
-              and(
-                eq(gradebookEntries.learnerId, session.learnerId),
-                eq(gradebookEntries.skill, skill),
-              ),
-            );
+        const masteryMovements: MasteryMovement[] = [];
+        if (effectiveMasteryUpdates) {
+          for (const [skill, score] of Object.entries(effectiveMasteryUpdates)) {
+            const existing = await tx
+              .select()
+              .from(gradebookEntries)
+              .where(
+                and(
+                  eq(gradebookEntries.learnerId, session.learnerId),
+                  eq(gradebookEntries.skill, skill),
+                ),
+              );
 
-          masteryMovements.push({
-            skillId: skill,
-            subjectId: session.subject,
-            before: existing.length > 0 ? (existing[0].masteryScore ?? 0) : 0,
-            after: score as number,
-            // Evidence provenance: which published curriculum this movement
-            // was earned against (recorded on the session at create time).
-            curriculumVersionId: (session as any).curriculumVersionId ?? null,
-            curriculumObjectiveIds: Array.isArray((session as any).curriculumObjectiveIds)
-              ? ((session as any).curriculumObjectiveIds as string[])
-              : [],
-          });
-
-          if (existing.length > 0) {
-            await db
-              .update(gradebookEntries)
-              .set({
-                masteryScore: score as number,
-                attemptsCount: (existing[0].attemptsCount || 0) + 1,
-                lastAssessedAt: new Date(),
-                trend:
-                  (score as number) > (existing[0].masteryScore || 0)
-                    ? "improving"
-                    : (score as number) < (existing[0].masteryScore || 0)
-                      ? "declining"
-                      : "stable",
-                updatedAt: new Date(),
-              })
-              .where(eq(gradebookEntries.id, existing[0].id));
-          } else {
-            await db.insert(gradebookEntries).values({
-              tenantId: session.tenantId,
-              learnerId: session.learnerId,
-              subject: session.subject,
-              skill,
-              masteryScore: score as number,
-              attemptsCount: 1,
-              lastAssessedAt: new Date(),
+            masteryMovements.push({
+              skillId: skill,
+              subjectId: session.subject,
+              before: existing.length > 0 ? (existing[0].masteryScore ?? 0) : 0,
+              after: score as number,
+              // Evidence provenance: which published curriculum this movement
+              // was earned against (recorded on the session at create time).
+              curriculumVersionId: (session as any).curriculumVersionId ?? null,
+              curriculumObjectiveIds: Array.isArray((session as any).curriculumObjectiveIds)
+                ? ((session as any).curriculumObjectiveIds as string[])
+                : [],
             });
+
+            if (existing.length > 0) {
+              await tx
+                .update(gradebookEntries)
+                .set({
+                  masteryScore: score as number,
+                  attemptsCount: (existing[0].attemptsCount || 0) + 1,
+                  lastAssessedAt: new Date(),
+                  trend:
+                    (score as number) > (existing[0].masteryScore || 0)
+                      ? "improving"
+                      : (score as number) < (existing[0].masteryScore || 0)
+                        ? "declining"
+                        : "stable",
+                  updatedAt: new Date(),
+                })
+                .where(eq(gradebookEntries.id, existing[0].id));
+            } else {
+              await tx.insert(gradebookEntries).values({
+                tenantId: session.tenantId,
+                learnerId: session.learnerId,
+                subject: session.subject,
+                skill,
+                masteryScore: score as number,
+                attemptsCount: 1,
+                lastAssessedAt: new Date(),
+              });
+            }
           }
         }
-      }
 
-      // Sprint 7: land the same evidence in the web mastery store (the one
-      // that drives selection, paths, snapshots, recommendations). Resilient
-      // — a mastery-store failure must never fail session completion.
-      if (effectiveMasteryUpdates && Object.keys(effectiveMasteryUpdates).length > 0) {
-        try {
-          await writeMasteryToWebStore(db, request.log, {
+        // Sprint 7: land the same evidence in the web mastery store (the one
+        // that drives selection, paths, snapshots, recommendations) — same
+        // transaction, so a store failure aborts the claim instead of
+        // silently dropping the projection.
+        if (effectiveMasteryUpdates && Object.keys(effectiveMasteryUpdates).length > 0) {
+          await writeMasteryToWebStore(tx, request.log, {
             tenantId: session.tenantId,
             learnerId: session.learnerId,
             updates: effectiveMasteryUpdates,
           });
-        } catch (err) {
-          request.log.warn(
-            {
-              event: "web_mastery.write_failed",
-              learnerId: session.learnerId,
-              err: err instanceof Error ? err.message : String(err),
-            },
-            "web mastery store write failed (non-fatal)",
-          );
         }
-      }
 
-      // Sprint 4: feed the recommendation loop (upward delivery-level +
-      // rebaseline rules) with per-skill mastery movement. Fire-and-forget.
-      if (masteryMovements.length > 0) {
-        void (async () => {
-          const [learnerRow] = await db
-            .select({ curriculumAlignment: learners.curriculumAlignment })
-            .from(learners)
-            .where(eq(learners.id, session.learnerId));
-          const [profileRow] = await db
-            .select({ baselineCompletedAt: learnerProfiles.baselineCompletedAt })
-            .from(learnerProfiles)
-            .where(eq(learnerProfiles.learnerId, session.learnerId));
-          const alignment = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
-          // Wave C (G1): tag every movement with the session subject's
-          // canonical key so progression candidates + applies are
-          // subject-scoped, and pass the per-subject band map through.
-          const subjectKey = canonicalSubjectKey(session.subject) ?? undefined;
+        // Sprint 4 + P0: recommendation signals and (flag-gated) BKT
+        // observations are durable outbox rows written in the SAME
+        // transaction as the claim (ADR 0011 §6). CC-08: when the v2
+        // observation batch already carried item-level evidence to the
+        // owner, the movement proxy is NOT sent too (no double count).
+        if (masteryMovements.length > 0) {
           await emitMasterySignals({
-            db,
+            db: tx,
             tenantId: session.tenantId,
             learnerId: session.learnerId,
             sessionId: session.id,
-            movements: masteryMovements.map((m) => ({ ...m, subjectKey })),
+            movements: masteryMovements.map((m) => ({ ...m, subjectKey: completionSubjectKey })),
             currentProfile: {
               deliveryLevel:
-                typeof alignment.delivery_level === "string" ? alignment.delivery_level : undefined,
+                typeof signalProfileReads?.alignment.delivery_level === "string"
+                  ? (signalProfileReads.alignment.delivery_level as string)
+                  : undefined,
               deliveryLevels:
-                alignment.delivery_levels && typeof alignment.delivery_levels === "object"
-                  ? (alignment.delivery_levels as Record<string, string>)
+                signalProfileReads?.alignment.delivery_levels &&
+                typeof signalProfileReads.alignment.delivery_levels === "object"
+                  ? (signalProfileReads.alignment.delivery_levels as Record<string, string>)
                   : undefined,
               gradeBand:
-                typeof alignment.grade_band === "string" ? alignment.grade_band : undefined,
-              baselineCompletedAt: profileRow?.baselineCompletedAt
-                ? new Date(profileRow.baselineCompletedAt).toISOString()
-                : undefined,
+                typeof signalProfileReads?.alignment.grade_band === "string"
+                  ? (signalProfileReads.alignment.grade_band as string)
+                  : undefined,
+              baselineCompletedAt: signalProfileReads?.baselineCompletedAt,
             },
           });
-          // P0 — close the loop into the local model: the same per-skill movements become BKT
-          // observations (durable outbox; flag-gated). CC-08: when the v2
-          // observation batch already carried item-level evidence to the
-          // owner, the movement proxy is NOT sent too (no double count).
           if (!observationBatchEmitted) {
             await emitMasteryObservations({
-              db,
+              db: tx,
               tenantId: session.tenantId,
               learnerId: session.learnerId,
               sessionId: session.id,
-              movements: masteryMovements.map((m) => ({ ...m, subjectKey })),
+              movements: masteryMovements.map((m) => ({ ...m, subjectKey: completionSubjectKey })),
             });
           }
-        })().catch((err) => {
-          request.log.error(
-            { err: err instanceof Error ? err.message : String(err), sessionId: session.id },
-            "[sessions] evidence outbox enqueue failed",
-          );
-        });
-      }
-
-      // P1 (learner progress pipeline): streak + daily-activity milestone +
-      // badge awards — the rows the parent home engagement KPIs and the
-      // learner rewards page read. Non-fatal: an engagement-store failure
-      // never fails session completion.
-      if (!alreadyCompleted) {
-        try {
-          await recordLessonEngagement(db, request.log, {
-            learnerId: session.learnerId,
-            subject: session.subject,
-            sessionId: session.id,
-          });
-        } catch (err) {
-          request.log.warn(
-            {
-              event: "completion_rollup.engagement_failed",
-              learnerId: session.learnerId,
-              err: err instanceof Error ? err.message : String(err),
-            },
-            "lesson engagement rollup failed (non-fatal)",
-          );
         }
+
+        // P1 (learner progress pipeline): streak + daily-activity milestone +
+        // badge awards — committed with the claim, so a retry after an abort
+        // lands them exactly once instead of never.
+        await recordLessonEngagement(tx, request.log, {
+          learnerId: session.learnerId,
+          subject: session.subject,
+          sessionId: session.id,
+        });
+
+        return {
+          claimed: true as const,
+          finalXp,
+          completionQuality,
+          masteryDelta,
+          effectiveMasteryUpdates,
+          brainFoldCommandKey,
+          acceptedObservation,
+        };
+      });
+
+      if (!txOut.claimed) {
+        // A concurrent complete won the claim and committed every effect
+        // exactly once — answer with the replay shape, never a second run.
+        return {
+          status: "COMPLETED",
+          sessionId,
+          xpEarned: session.xpEarned ?? 0,
+          completionQuality: (sessionDataBefore.completionQuality as number | null) ?? null,
+        };
       }
+      const { finalXp, completionQuality, masteryDelta, effectiveMasteryUpdates, brainFoldCommandKey, acceptedObservation } = txOut;
+
+      // Parent co-view fan-out: session moved to COMPLETED. Watching
+      // parents get a push so their list flips off the "live" badge
+      // without waiting on the 6s poll.
+      publishCoview(session.learnerId, "completed", {
+        id: session.id,
+        status: "COMPLETED",
+        subject: session.subject,
+        tutorSku: session.tutorSku,
+        xpEarned: finalXp,
+        completedAt: completedAtNow.toISOString(),
+      });
 
       await emitLessonAudit({
         db,
@@ -1871,7 +1882,13 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       .where(eq(lessonSessions.learnerId, learnerId))
       .orderBy(desc(lessonSessions.startedAt))
       .limit(20);
-    return sessions;
+    // Stored stage plans may carry server-held answer keys (F05): redact
+    // them from every wire read.
+    return sessions.map((row: { sessionData: unknown }) => {
+      const data = (row.sessionData as Record<string, unknown> | null) ?? null;
+      if (!data || !data.stagePlan) return row;
+      return { ...row, sessionData: { ...data, stagePlan: redactStagePlanForClient(data.stagePlan) } };
+    });
   });
 
   /**
@@ -1932,7 +1949,9 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             startedAt: row.startedAt ?? null,
           },
         }),
-        stagePlan: { beats },
+        // Keys stay server-side (F05): clients render the redacted beats but
+        // echo the contentVersion issued over the STORED beats below.
+        stagePlan: { beats: redactStagePlanForClient(beats) },
         // CC-08: served-content digest + curriculum pin for the completion contract.
         contentVersion: servedContentVersion(beats),
         curriculumVersionId: (row as any).curriculumVersionId ?? null,

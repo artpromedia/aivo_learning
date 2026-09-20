@@ -23,10 +23,12 @@
  *     — the observation PLUS `beatsCompleted`/`beatsTotal` — is loaded from
  *     the web source tree and completes with 200 (the strict contract is
  *     applied to the split-off observation, never to the whole body);
- *   - the REAL STAGE PLAN (review-2 P1): the plan `stageplan-builder.ts`
- *     actually serves carries no answer key, so a completion built from it
- *     is accepted with `servedGradableItems: 0` and derives NO mastery —
- *     honest even when the client claims `correct: true` on the self-rating.
+ *   - the REAL STAGE PLAN (F05): server-keyed recall beats grade against
+ *     the key this service holds (keys never on the wire —
+ *     redactStagePlanForClient), the dignity-first self-rating stays
+ *     ungraded, and a plan whose content yields no key completes with
+ *     `servedGradableItems: 0` and derives NO mastery — honest even when
+ *     the client claims `correct: true`.
  *
  * Same harness as sessions.degraded.test.ts (Fastify + a table-dispatching
  * fake db; the routes are registered directly). Every v2 body here carries
@@ -44,7 +46,7 @@ import {
   computeContentVersion,
   computeObservationEvidenceHash,
 } from "@aivo/aivo-intelligence-contracts";
-import { buildStagePlan } from "../../services/stageplan-builder.js";
+import { buildStagePlan, redactStagePlanForClient } from "../../services/stageplan-builder.js";
 
 /**
  * The REAL web payload builder, loaded from the apps/web source tree (tsx
@@ -160,7 +162,13 @@ function makeDb(opts: { throwOnRead?: boolean; brainRow?: Record<string, unknown
       return {
         set(v: unknown) {
           writes.push({ kind: "update", table, values: v });
-          return { where: async () => undefined };
+          // The completion claim chains `.where(...).returning(...)` (F05
+          // atomic claim); a fake session is always claimable.
+          const chain: any = {
+            returning: async () => [{ id: SESSION_ID }],
+            then: (resolve: (v: unknown) => void) => resolve(undefined),
+          };
+          return { where: () => chain };
         },
       };
     },
@@ -293,9 +301,12 @@ describe("CC-08: the client cannot set mastery (learning-svc routes)", () => {
     const projections = writes.filter((w) =>
       ["gradebook_entries", "web_skill_masteries", "web_mastery_maps"].includes(tableName(w.table)),
     );
+    // The atomic claim (F05) splits the session write in two: the claim
+    // (status flip) and the values update carrying masteryAfter/sessionData.
     const sessionUpdates = writes
       .filter((w) => w.kind === "update" && tableName(w.table) === "lesson_sessions")
-      .map((w) => w.values as { masteryAfter?: unknown; status?: string });
+      .map((w) => w.values as { masteryAfter?: unknown; status?: string; sessionData?: unknown })
+      .filter((v) => v.masteryAfter !== undefined);
     return { owner, signals, projections, sessionUpdates };
   }
 
@@ -487,41 +498,54 @@ describe("CC-08: the client cannot set mastery (learning-svc routes)", () => {
     }
   });
 
-  it("REAL STAGE PLAN: a completion built from stageplan-builder's plan is accepted with ZERO gradable items and moves NO mastery (HOLD disclosure)", async () => {
+  it("REAL STAGE PLAN (keyed): recall items grade against the SERVER key, the self-rating stays ungraded, keys never reach the wire", async () => {
     const web = await loadWebBuilder();
     const plan = buildStagePlan(
       "# Fractions\n\nA fraction names equal parts of a whole.\n\nThe top number counts the parts you have.",
       { subject: "math", topic: "Fractions" },
     );
-    // The served plan carries no answer key anywhere — its check beat is an ungraded self-rating.
-    assert.doesNotMatch(JSON.stringify(plan), /"correct(Answer)?"|"scoring"/);
-    assert.ok(plan.beats.some((b) => b.id === "check-1"));
+    // The generated content yields server-keyed recall beats…
+    assert.ok(plan.grading.gradableBeatIds.length > 0, "recall beats carry server-held keys");
+    assert.equal(plan.grading.rubricVersion, "recall-cloze/1");
+    // …the dignity-first self-rating stays ungraded…
+    const selfRating = plan.beats.find((b) => b.id === "check-1")!;
+    assert.equal(selfRating.surface.choices!.every((c) => c.correct === undefined), true);
+    // …and the WIRE projection carries no key anywhere.
+    assert.doesNotMatch(JSON.stringify(redactStagePlanForClient(plan)), /"correct(Answer)?"|"gradingKey"|"grading"/);
+
     const beats = plan.beats as unknown[];
-    const captureFor = (claimCorrect: boolean) =>
+    const recallAnswer = (beat: (typeof plan.beats)[number], right: boolean) => {
+      const choices = beat.surface.choices!;
+      return (right ? choices.find((c) => c.correct === true) : choices.find((c) => c.correct === false))!.id;
+    };
+    const captureFor = (recallRight: boolean) =>
       plan.beats.map((b, i) => {
         const capturedAt = new Date(Date.parse("2026-03-01T10:01:00.000Z") + i * 60_000).toISOString();
         if (b.surface.type === "voice_response") return { beatId: b.id, responseKind: "voice", responseMs: 9_000, capturedAt };
         if (b.surface.type === "scratchpad") return { beatId: b.id, responseKind: "scratch_pad", responseMs: 20_000, capturedAt };
-        // choice_grid self-rating: isCorrectResponse() is undefined on the web (no key); a
-        // malicious client may still CLAIM correct:true — it must change nothing.
-        return { beatId: b.id, responseKind: "choice", responseKey: "got_it", responseMs: 3_000, capturedAt, ...(claimCorrect ? { correct: true } : {}) };
+        if (b.id.startsWith("recall-")) {
+          // The malicious client CLAIMS correct on a wrong pick — the key decides.
+          return { beatId: b.id, responseKind: "choice", responseKey: recallAnswer(b, recallRight), correct: true, responseMs: 4_000, capturedAt };
+        }
+        // choice_grid self-rating: no key exists; a claimed correct:true must change nothing.
+        return { beatId: b.id, responseKind: "choice", responseKey: "got_it", correct: true, responseMs: 3_000, capturedAt };
       });
-    for (const claimCorrect of [false, true]) {
+    for (const recallRight of [true, false]) {
       const { db, writes } = makeDb({ beats, brainRow: { id: "brain-1", masteryLevels: { math: 40 } } });
       const app = await buildApp(db);
       try {
         const observation = web.buildCompletionObservationPayload({
           sessionId: SESSION_ID,
-          attemptId: `attempt-stage-${claimCorrect ? "claim" : "plain"}-aaaaaaaa`,
+          attemptId: `attempt-stage-${recallRight ? "right" : "wrong"}-aaaaaaaa`,
           contentVersion: computeContentVersion(beats),
           curriculumVersionId: null,
           startedAt: "2026-03-01T10:00:05.000Z",
           completedAt: "2026-03-01T10:20:00.000Z",
           activeMs: 600_000,
-          captures: captureFor(claimCorrect),
+          captures: captureFor(recallRight),
         });
         const body = web.buildCompletionRequestBody(
-          { beatsCompleted: beats.length, beatsTotal: beats.length, correctAnswers: claimCorrect ? 1 : 0, attemptedAnswers: claimCorrect ? 1 : 0 },
+          { beatsCompleted: beats.length, beatsTotal: beats.length },
           observation,
         );
         const res = await app.inject({
@@ -533,22 +557,85 @@ describe("CC-08: the client cannot set mastery (learning-svc routes)", () => {
         assert.equal(res.statusCode, 200, res.payload);
         const receipt = res.json().observation;
         assert.equal(receipt.accepted, true);
-        assert.equal(receipt.servedGradableItems, 0, "the real stage plan serves nothing the server can grade");
-        assert.equal(receipt.verifiedItems, 0);
-        assert.equal(receipt.unverifiableItems, beats.length);
-        assert.equal(receipt.masteryDerived, false);
+        assert.equal(receipt.servedGradableItems, plan.grading.gradableBeatIds.length);
+        assert.equal(receipt.verifiedItems, plan.grading.gradableBeatIds.length);
+        assert.equal(receipt.masteryDerived, true, "server-keyed recall items derive mastery");
         const w = masteryWrites(writes);
-        assert.equal(w.owner.length, 0, `no fold command (claimCorrect=${claimCorrect})`);
-        assert.equal(w.projections.length, 0);
-        assert.equal(w.signals.length, 0);
-        assert.deepEqual(w.sessionUpdates[0]!.masteryAfter, {});
-        const recorded = (w.sessionUpdates[0] as { sessionData: { completionObservation: Record<string, unknown> } }).sessionData.completionObservation;
-        assert.equal(recorded.servedGradableItems, 0);
-        assert.equal(recorded.masteryDerived, false);
-        assert.equal(recorded.correctnessSource, null);
+        assert.equal(w.owner.length, 1, "exactly one fold command");
+        const payload = (w.owner[0]!.values as { payload: { payload: Record<string, unknown> } }).payload.payload;
+        assert.equal(payload.source, "server_verified");
+        assert.equal(payload.attempted, plan.grading.gradableBeatIds.length);
+        // The SERVER's verdict, never the claim: right picks fold up, wrong picks fold to 0.
+        assert.equal(payload.correct, recallRight ? plan.grading.gradableBeatIds.length : 0);
+        const masteryAfter = w.sessionUpdates[0]!.masteryAfter as Record<string, number>;
+        if (recallRight) {
+          assert.ok(masteryAfter.math! > 40, `mastery moved up on verified recall (${masteryAfter.math})`);
+        } else {
+          assert.ok(masteryAfter.math! < 40, `claimed-correct wrong picks fold DOWN (${masteryAfter.math})`);
+        }
       } finally {
         await app.close();
       }
+    }
+  });
+
+  it("UNGRADABLE STAGE PLAN: content yielding no key completes with ZERO gradable items and moves NO mastery (honest, never fabricated)", async () => {
+    const web = await loadWebBuilder();
+    // Too thin for a verifiable recall item — and a reduced profile never
+    // gets text-recognition items at all (same ungraded outcome).
+    const plan = buildStagePlan("Let's explore fractions.", { subject: "math", topic: "Fractions" });
+    assert.deepEqual(plan.grading, { rubricVersion: null, gradableBeatIds: [] });
+    assert.doesNotMatch(JSON.stringify(plan.beats), /"correct(Answer)?"/);
+    assert.ok(plan.beats.some((b) => b.id === "check-1"));
+    const beats = plan.beats as unknown[];
+    const captures = plan.beats.map((b, i) => {
+      const capturedAt = new Date(Date.parse("2026-03-01T10:01:00.000Z") + i * 60_000).toISOString();
+      if (b.surface.type === "voice_response") return { beatId: b.id, responseKind: "voice", responseMs: 9_000, capturedAt };
+      if (b.surface.type === "scratchpad") return { beatId: b.id, responseKind: "scratch_pad", responseMs: 20_000, capturedAt };
+      // A malicious client may still CLAIM correct:true — it must change nothing.
+      return { beatId: b.id, responseKind: "choice", responseKey: "got_it", correct: true, responseMs: 3_000, capturedAt };
+    });
+    const { db, writes } = makeDb({ beats, brainRow: { id: "brain-1", masteryLevels: { math: 40 } } });
+    const app = await buildApp(db);
+    try {
+      const observation = web.buildCompletionObservationPayload({
+        sessionId: SESSION_ID,
+        attemptId: "attempt-stage-thin-aaaaaaaa",
+        contentVersion: computeContentVersion(beats),
+        curriculumVersionId: null,
+        startedAt: "2026-03-01T10:00:05.000Z",
+        completedAt: "2026-03-01T10:20:00.000Z",
+        activeMs: 600_000,
+        captures,
+      });
+      const body = web.buildCompletionRequestBody(
+        { beatsCompleted: beats.length, beatsTotal: beats.length, correctAnswers: 1, attemptedAnswers: 1 },
+        observation,
+      );
+      const res = await app.inject({
+        method: "POST",
+        url: `/api/learning/sessions/${SESSION_ID}/complete`,
+        headers: INTERNAL_HEADERS,
+        payload: body,
+      });
+      assert.equal(res.statusCode, 200, res.payload);
+      const receipt = res.json().observation;
+      assert.equal(receipt.accepted, true);
+      assert.equal(receipt.servedGradableItems, 0, "nothing the server can grade was served");
+      assert.equal(receipt.verifiedItems, 0);
+      assert.equal(receipt.unverifiableItems, beats.length);
+      assert.equal(receipt.masteryDerived, false);
+      const w = masteryWrites(writes);
+      assert.equal(w.owner.length, 0, "no fold command from client claims");
+      assert.equal(w.projections.length, 0);
+      assert.equal(w.signals.length, 0);
+      assert.deepEqual(w.sessionUpdates[0]!.masteryAfter, {});
+      const recorded = (w.sessionUpdates[0] as { sessionData: { completionObservation: Record<string, unknown> } }).sessionData.completionObservation;
+      assert.equal(recorded.servedGradableItems, 0);
+      assert.equal(recorded.masteryDerived, false);
+      assert.equal(recorded.correctnessSource, null);
+    } finally {
+      await app.close();
     }
   });
 

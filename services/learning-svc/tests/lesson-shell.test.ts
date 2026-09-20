@@ -252,8 +252,8 @@ test("scoring ladder: full credit, hint retry, solve-together, idempotent replay
 });
 
 test("completion persists the SessionSummary once and marks the session COMPLETED", { skip: SKIP }, async () => {
-  const { lessonSessions, lessonSessionSummaries } = await import("@aivo/db");
-  const { eq } = await import("drizzle-orm");
+  const { lessonSessions, lessonSessionSummaries, adaptiveEventOutbox } = await import("@aivo/db");
+  const { eq, inArray } = await import("drizzle-orm");
   const fam = await seedFamily();
   const prep = await prepare(fam);
   const sessionId = prep.body.sessionId;
@@ -278,6 +278,23 @@ test("completion persists the SessionSummary once and marks the session COMPLETE
   const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
   assert.equal(row.status, "COMPLETED");
 
+  // F05: the durable learning effects committed WITH the claim — the
+  // outbox rows exist under their deterministic idempotency keys.
+  const effectKeys = [
+    `mastery-signals:${sessionId}`,
+    `brain-cmd:mastery-fold:${sessionId}:math`,
+    `brain-cmd:scaffold:${sessionId}`,
+  ];
+  const outboxRows = await db
+    .select({ idempotencyKey: adaptiveEventOutbox.idempotencyKey })
+    .from(adaptiveEventOutbox)
+    .where(inArray(adaptiveEventOutbox.idempotencyKey, effectKeys));
+  assert.deepEqual(
+    outboxRows.map((r: { idempotencyKey: string }) => r.idempotencyKey).sort(),
+    [...effectKeys].sort(),
+    "completion enqueued every durable evidence hop atomically",
+  );
+
   // Duplicate complete: no second summary row, no error.
   const again = await app.inject({
     method: "POST",
@@ -291,6 +308,13 @@ test("completion persists the SessionSummary once and marks the session COMPLETE
     .from(lessonSessionSummaries)
     .where(eq(lessonSessionSummaries.lessonSessionId, sessionId));
   assert.equal(summaries.length, 1, "exactly one summary row per session");
+
+  // …and no duplicated outbox row either (claim semantics + idempotency keys).
+  const outboxAgain = await db
+    .select({ idempotencyKey: adaptiveEventOutbox.idempotencyKey })
+    .from(adaptiveEventOutbox)
+    .where(inArray(adaptiveEventOutbox.idempotencyKey, effectKeys));
+  assert.equal(outboxAgain.length, effectKeys.length, "exactly one outbox row per effect key");
 
   // The summary read endpoints serve the dashboards.
   const read = await app.inject({

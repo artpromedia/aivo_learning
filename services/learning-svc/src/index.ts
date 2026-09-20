@@ -12,6 +12,10 @@ import {
 } from "@aivo/scheduling";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import { deliverLearningOutboxRow } from "./services/mastery-signal-emitter.js";
+import {
+  completionBacklog,
+  reconcileCompletedSessionsOnce,
+} from "./services/completion-reconciler.js";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { bootEnvContract } from "./boot-env.js";
 import { verifyLessonScorecardBoot } from "./certification/verify-lesson-scorecard.js";
@@ -138,6 +142,36 @@ export async function buildApp() {
     });
     app.addHook("onClose", async () => outboxHandle.stop());
     app.get("/internal/outbox-backlog", async () => adaptiveOutboxBacklog(db, "learning-svc"));
+
+    // Completion reconciler (F05): back-fill outbox rows + summaries a
+    // COMPLETED lesson-shell session is missing (pre-atomic-completion
+    // rows, or any future gap of the same shape). Idempotent by
+    // construction — every write conflicts away on its deterministic key —
+    // and fleet-safe via the same advisory-lock scheduler as the drain.
+    const reconcileHandle = startSafeCron({
+      jobName: "lesson-completion-reconcile",
+      periodMs: 15 * 60 * 1000,
+      tickIntervalMs: 60 * 1000,
+      lock: createDrizzleAdvisoryLock(dbAny),
+      ledger: createDrizzleLedger(dbAny),
+      log: app.log as never,
+      run: async () => {
+        const stats = await reconcileCompletedSessionsOnce(db, app.log, { windowHours: 48 });
+        const backfilled =
+          stats.enqueuedSignals +
+          stats.enqueuedObservations +
+          stats.enqueuedFolds +
+          stats.enqueuedScaffolds +
+          stats.summariesInserted;
+        return {
+          status: stats.failed > 0 ? ("partial" as const) : ("ok" as const),
+          sent: backfilled,
+          failed: stats.failed,
+        };
+      },
+    });
+    app.addHook("onClose", async () => reconcileHandle.stop());
+    app.get("/internal/completion-backlog", async () => completionBacklog(db, { windowHours: 48 }));
   }
 
   // Consumer side of the care-team revocation fan-out: drop a revoked member's

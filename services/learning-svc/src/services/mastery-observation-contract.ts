@@ -31,13 +31,15 @@
  * engagement allow-list (COMPLETION_ENGAGEMENT_KEYS) before the strict
  * schema runs; any OTHER top-level key is still refused (fail closed).
  *
- * Disclosure (CC-08 review): the stage plan learning-svc serves today
- * (`stageplan-builder.ts`) carries NO answer key — its check beat is an
- * ungraded self-rating — so on that surface `servedGradableItems` is 0,
- * `verified` is null and mastery does NOT move; only the lesson-shell path
- * (server-graded steps) moves mastery. The verdict reports
- * `servedGradableItems` so the receipt distinguishes "nothing gradable was
- * served" from "the learner answered nothing".
+ * Stage-plan grading (F05): `stageplan-builder.ts` now serves server-keyed
+ * `recall-*` items (choices[].correct + gradingKey, keys held server-side
+ * and redacted on every wire read) whenever the generated content yields
+ * verifiable recall, so this validator's re-grade is what moves mastery on
+ * the stage surface. The closing dignity-first self-rating stays ungraded,
+ * and a plan whose content yields no key still completes with
+ * `servedGradableItems: 0`, `verified: null` and NO mastery movement. The
+ * verdict reports `servedGradableItems` so the receipt distinguishes
+ * "nothing gradable was served" from "the learner answered nothing".
  */
 import {
   LESSON_COMPLETION_OBSERVATION_CONTRACT_VERSION,

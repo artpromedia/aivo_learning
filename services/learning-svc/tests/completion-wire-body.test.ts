@@ -9,11 +9,11 @@
  *     buildCompletionObservationPayload(…))` — observation + beat counts —
  *     validates (before the fix the strict schema refused `beatsCompleted`);
  *   - an unknown sibling key is still refused (fail closed);
- *   - the plan `stageplan-builder.ts` serves carries no answer key: every
- *     observation is unverifiable, `verified` is null and
- *     `servedGradableItems` is 0 — the stage surface cannot move mastery
- *     today (documented HOLD), and a fixture WITH a key proves the same
- *     validator does grade when a key exists.
+ *   - stage plans (F05): content yielding no verifiable recall serves ZERO
+ *     gradable items (`verified` null, mastery cannot move — never
+ *     fabricated), while a plan with server-keyed `recall-*` beats grades
+ *     each response against the key THIS service holds — the client's
+ *     advisory `correct` never decides.
  *
  * Pure: no DB, no Fastify. The web builder is loaded from the apps/web
  * source tree by a computed dynamic import (React-free module).
@@ -29,7 +29,7 @@ import {
   validateCompletionObservations,
   type ServedSessionFacts,
 } from "../src/services/mastery-observation-contract.js";
-import { buildStagePlan } from "../src/services/stageplan-builder.js";
+import { buildStagePlan, redactStagePlanForClient } from "../src/services/stageplan-builder.js";
 
 type WebBuilder = {
   buildCompletionObservationPayload: (input: Record<string, unknown>) => Record<string, unknown>;
@@ -142,12 +142,13 @@ test("an unknown sibling key on the wire body is refused (closed allow-list, nev
   assert.match(verdict.detail, /unrecognized key\(s\).*bonusPoints/);
 });
 
-test("the REAL stage plan (stageplan-builder) serves ZERO gradable items: verified is null, mastery cannot move", async () => {
+test("a stage plan whose content yields no verifiable recall serves ZERO gradable items: verified is null, mastery cannot move", async () => {
   const web = await loadWebBuilder();
   for (const subject of ["math", "science", "ela"]) {
     const plan = buildStagePlan("Intro paragraph.\n\nSecond paragraph with a sentence.", { subject, topic: "Writing sentences" });
     assert.doesNotMatch(JSON.stringify(plan), /"correct(Answer)?"|"scoring"/, subject);
     assert.equal(plan.beats.filter((b) => servedItemHasAnswerKey(b as never)).length, 0, subject);
+    assert.deepEqual(plan.grading, { rubricVersion: null, gradableBeatIds: [] }, subject);
     const captures = plan.beats.map((b, i) => {
       const capturedAt = new Date(Date.parse("2026-03-01T10:01:00.000Z") + i * 60_000).toISOString();
       if (b.surface.type === "voice_response") return { beatId: b.id, responseKind: "voice", responseMs: 9_000, capturedAt };
@@ -172,5 +173,59 @@ test("the REAL stage plan (stageplan-builder) serves ZERO gradable items: verifi
     assert.equal(verdict.observations.every((o) => !o.verifiable), true, subject);
     // The client's `correct: true` on the self-rating is visible as a CLAIM only.
     assert.deepEqual(verdict.reported, { correct: 1, attempted: 1 });
+  }
+});
+
+test("a stage plan with server-keyed recall beats is graded by the KEY, and the redacted wire plan verifies byte-compatibly", async () => {
+  const web = await loadWebBuilder();
+  const plan = buildStagePlan(
+    "# Fractions\n\nA fraction names equal parts of a whole shape.\n\nThe numerator counts the shaded pieces in the drawing.",
+    { subject: "math", topic: "Fractions" },
+  );
+  assert.ok(plan.grading.gradableBeatIds.length > 0, "content-derived recall beats carry keys");
+  assert.equal(plan.grading.rubricVersion, "recall-cloze/1");
+  const recallBeats = plan.beats.filter((b) => b.id.startsWith("recall-"));
+  assert.equal(recallBeats.every((b) => servedItemHasAnswerKey(b as never)), true);
+  assert.equal(recallBeats.every((b) => b.surface.gradingKey?.rubricVersion === "recall-cloze/1"), true);
+  // The dignity-first self-rating never gains a key.
+  const selfRating = plan.beats.find((b) => b.id === "check-1")!;
+  assert.equal(servedItemHasAnswerKey(selfRating as never), false);
+  // The wire projection is key-free; the SERVER's contentVersion (issued
+  // over the stored beats) is what the client echoes, so redaction never
+  // breaks the contract.
+  const wirePlan = redactStagePlanForClient(plan);
+  assert.doesNotMatch(JSON.stringify(wirePlan), /"correct(Answer)?"|"gradingKey"|"grading"/);
+
+  const wrongPick = (b: (typeof plan.beats)[number]) => b.surface.choices!.find((c) => c.correct === false)!.id;
+  const captures = plan.beats.map((b, i) => {
+    const capturedAt = new Date(Date.parse("2026-03-01T10:01:00.000Z") + i * 60_000).toISOString();
+    if (b.surface.type === "voice_response") return { beatId: b.id, responseKind: "voice", responseMs: 9_000, capturedAt };
+    if (b.surface.type === "scratchpad") return { beatId: b.id, responseKind: "scratch_pad", responseMs: 20_000, capturedAt };
+    if (b.id.startsWith("recall-")) {
+      // Wrong pick, claimed correct — the server key decides.
+      return { beatId: b.id, responseKind: "choice", responseKey: wrongPick(b), correct: true, responseMs: 4_000, capturedAt };
+    }
+    return { beatId: b.id, responseKind: "choice", responseKey: "got_it", correct: true, responseMs: 3_000, capturedAt };
+  });
+  const observation = web.buildCompletionObservationPayload({
+    sessionId: SESSION,
+    attemptId: "attempt-keyed-stage-aaaaaaaa",
+    contentVersion: servedContentVersion(plan.beats),
+    startedAt: "2026-03-01T10:00:05.000Z",
+    completedAt: "2026-03-01T10:20:00.000Z",
+    activeMs: 600_000,
+    captures,
+  });
+  const body = web.buildCompletionRequestBody({ beatsCompleted: plan.beats.length, beatsTotal: plan.beats.length }, observation);
+  const verdict = validateCompletionObservations(body, facts(plan.beats, { knownSkillIds: ["math"] }), NOW);
+  assert.equal(verdict.ok, true, JSON.stringify(verdict));
+  if (!verdict.ok) return;
+  assert.equal(verdict.servedGradableItems, plan.grading.gradableBeatIds.length);
+  assert.deepEqual(verdict.verified, { correct: 0, attempted: plan.grading.gradableBeatIds.length });
+  for (const beatId of plan.grading.gradableBeatIds) {
+    const graded = verdict.observations.find((o) => o.itemId === beatId)!;
+    assert.equal(graded.verifiable, true, beatId);
+    assert.equal(graded.serverCorrect, false, beatId);
+    assert.equal(graded.clientDisagreed, true, beatId);
   }
 });
