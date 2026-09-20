@@ -10,6 +10,10 @@
  * There is deliberately NO raw scratchpad / free-form reasoning column in
  * this schema: hidden chain-of-thought is structurally unstorable here.
  * Reproducibility comes from the envelope + receipts + reason codes alone.
+ * `sped_agent_turns.response` is NOT a scratchpad: it is the VALIDATED,
+ * ALREADY-RENDERED `AgentTurnResponse` exactly as the user saw it (post
+ * citation/policy gates), persisted so replay and typed artifact actions
+ * reconstruct the same validated content instead of a lossy truncation.
  */
 import {
   boolean,
@@ -110,6 +114,24 @@ export const spedAgentTurns = pgTable(
     createdArtifacts: jsonb("created_artifacts").notNull().default([]),
     /** True when the deterministic non-model fallback produced the response. */
     deterministicFallback: boolean("deterministic_fallback").notNull().default(false),
+    /**
+     * The full VALIDATED `AgentTurnResponse` as rendered to the user (post
+     * citation + policy gates) — never raw model output, never hidden
+     * reasoning. Replay (idempotent request key) and typed artifact actions
+     * (save draft / submit recommendation) reconstruct the exact validated
+     * content from this column. NULL only on pre-migration rows, which fall
+     * back to the concise `explanation`.
+     */
+    response: jsonb("response"),
+    /**
+     * REQUESTED serving identity {model, modelVersion, promptVersion,
+     * deploymentId, hostingMode} captured when a MODEL-BACKED turn was
+     * served — on those rows `envelope` carries the identity ai-svc
+     * verified it actually served (F07-B: requested vs served identity is
+     * stored separately, never conflated). NULL on non-model turns, whose
+     * envelope truthfully keeps the requested identity.
+     */
+    requestedIdentity: jsonb("requested_identity"),
     ...spedAudit(),
     ...spedLineage(),
     ...spedGovernance("operational_aggregate", "operational_retention"),
@@ -122,5 +144,55 @@ export const spedAgentTurns = pgTable(
   ],
 );
 
+/**
+ * A durable, NON-AUTHORITATIVE agent draft (F09): the validated
+ * user-visible content of one agent turn, saved by an explicit typed
+ * action. A draft never mutates the legal record and never activates a
+ * version — it is workspace material a human may later carry into the
+ * governed recommendation/decision chain. `segments` is the validated
+ * `AgentAnswerSegment[]` exactly as rendered (citations included);
+ * `contentHash` is the SHA-256 over the canonical `{answer, proposal}` of
+ * the source turn, proving the draft is byte-equivalent to what the user
+ * saw. Idempotent per (session_id, request_key): concurrent identical save
+ * actions land exactly one row.
+ */
+export const spedAgentDrafts = pgTable(
+  "sped_agent_drafts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ...spedLearnerScope(),
+    planId: uuid("plan_id").notNull(),
+    baseVersionId: uuid("base_version_id").notNull(),
+    sessionId: uuid("session_id")
+      .notNull()
+      .references(() => spedAgentSessions.id),
+    /** The immutable validated source turn this draft was built from. */
+    turnId: uuid("turn_id")
+      .notNull()
+      .references(() => spedAgentTurns.id),
+    /** Typed-action idempotency key — unique per session. */
+    requestKey: varchar("request_key", { length: 160 }).notNull(),
+    mode: varchar("mode", { length: 40 }).notNull(),
+    title: text("title").notNull(),
+    /** Validated AgentAnswerSegment[] as rendered — never raw model output. */
+    segments: jsonb("segments").notNull().default([]),
+    /** AgentProposal | null carried by the source turn, verbatim. */
+    proposal: jsonb("proposal"),
+    /** SHA-256 hex over the canonical {answer, proposal} of the source turn. */
+    contentHash: varchar("content_hash", { length: 80 }).notNull(),
+    state: varchar("state", { length: 20 }).notNull().default("open"),
+    ...spedAudit(),
+    ...spedLineage(),
+    ...spedGovernance("operational_aggregate", "operational_retention"),
+  },
+  (t) => [
+    uniqueIndex("sped_agent_drafts_request_key_uq").on(t.sessionId, t.requestKey),
+    index("sped_agent_drafts_tenant_learner_idx").on(t.tenantId, t.learnerId),
+    index("sped_agent_drafts_plan_idx").on(t.tenantId, t.planId),
+    index("sped_agent_drafts_turn_idx").on(t.turnId),
+  ],
+);
+
 export type SpedAgentSessionRow = typeof spedAgentSessions.$inferSelect;
 export type SpedAgentTurnRow = typeof spedAgentTurns.$inferSelect;
+export type SpedAgentDraftRow = typeof spedAgentDrafts.$inferSelect;

@@ -89,6 +89,10 @@ export type IepAuditEventType =
   | "IEP_AGENT_SESSION_CREATED"
   | "IEP_AGENT_TURN_COMPLETED"
   | "IEP_AGENT_REFUSAL_RECORDED"
+  // F09 — typed agent artifact actions (registry audit events)
+  | "IEP_AGENT_DRAFT_SAVED"
+  | "IEP_AGENT_TASK_CREATED"
+  | "IEP_AGENT_RECOMMENDATION_SUBMITTED"
   // Wave 2 — Read models
   | "IEP_READ_MODEL_ACCESSED"
   // Wave 2 — Migration runs

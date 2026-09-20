@@ -1366,6 +1366,53 @@ export const createIepAgentTurnSchema = {
   response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
 } as const;
 
+export const createIepAgentArtifactSchema = {
+  tags: ["Agent"],
+  operationId: "createIepAgentArtifact",
+  summary:
+    "Typed artifact action (F09): build a durable draft/task/recommendation from an immutable validated source turn + content hash + exact plan/version — transactional, idempotent on requestKey, stable id only after commit",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["kind", "planId", "baseVersionId", "requestKey"],
+    additionalProperties: false,
+    properties: {
+      kind: { type: "string", enum: ["draft", "task", "recommendation"] },
+      /** The stored turn row id (AgentTurnResponse.turnId) — or reference by turnRequestKey. */
+      turnId: uuidString,
+      /** The source turn's own requestKey — alternative reference the client already holds. */
+      turnRequestKey: { type: "string", minLength: 1 },
+      /** SHA-256 hex of the turn's validated {answer, proposal} (AgentTurnResponse.contentHash). Required for draft/recommendation. */
+      proposalHash: { type: "string", minLength: 64, maxLength: 64 },
+      planId: uuidString,
+      baseVersionId: uuidString,
+      /** Idempotency key for THIS action — concurrent identical requests commit one entity. */
+      requestKey: { type: "string", minLength: 1, maxLength: 160 },
+      /** Optional presentation title for drafts/tasks (content itself always comes from the stored turn). */
+      title: { type: "string", maxLength: 200 },
+    },
+  },
+  response: {
+    200: passthroughObject,
+    201: passthroughObject,
+    400: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    502: errorResponse,
+  },
+} as const;
+
+export const getIepAgentDraftSchema = {
+  tags: ["Agent"],
+  operationId: "getIepAgentDraft",
+  summary: "Read one committed agent draft (non-authoritative workspace entity; audience-projected)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
 /* -------------------------------- Read models -------------------------------- */
 
 export const getIepStaffCaseloadSchema = {

@@ -1587,6 +1587,8 @@ export const agentTurnResponseSchema = z
     reasonCodes: z.array(agentReasonCodeSchema),
     createdArtifacts: z.array(createdArtifactSchema),
     deterministicFallback: z.boolean(),
+    turnId: uuid.optional(),
+    contentHash: sha256Hex.optional(),
   })
   .strict() satisfies z.ZodType<AgentTurnResponse>;
 
@@ -1651,6 +1653,16 @@ export const agentTurnRecordSchema = z
     ),
     createdArtifacts: z.array(createdArtifactSchema),
     createdAt: rfc3339,
+    requestedIdentity: z
+      .object({
+        model: id,
+        modelVersion: id,
+        promptVersion: id,
+        deploymentId: id,
+        hostingMode: z.enum(["hosted", "self_hosted"]),
+      })
+      .strict()
+      .optional(),
   })
   .strict() satisfies z.ZodType<AgentTurnRecord>;
 

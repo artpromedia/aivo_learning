@@ -1,9 +1,15 @@
 /**
  * `EnvelopeResolver` — binds every agent turn to the exact plan/version/pack
  * state it was computed against, and resolves the tenant AI-policy kill
- * switch. No model identifier is hardcoded (`IEP_AGENT_MODEL` names the
- * REQUESTED model only — the served identity is stamped by ai-svc's
- * response and never trusted from the request side).
+ * switch. No model identifier is hardcoded: `IEP_AGENT_MODEL` etc. name the
+ * REQUESTED identity only. On a model-backed turn the ORCHESTRATOR
+ * overwrites the envelope's model/modelVersion/promptVersion/deploymentId/
+ * hostingMode with the identity ai-svc's validated response reports as
+ * actually served, and persists this requested identity beside it
+ * (`sped_agent_turns.requested_identity`) — requested vs served are stored
+ * separately, never conflated (F07-B). Non-model turns (refusals,
+ * deterministic fallback, stale-base) keep these requested values, which is
+ * truthful because no model served them.
  */
 import { and, eq } from "drizzle-orm";
 import { spedAgentSessions, spedIepPlans, spedIepVersions, type Database } from "@aivo/db";

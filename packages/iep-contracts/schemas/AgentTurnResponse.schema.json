@@ -514,6 +514,12 @@
         },
         "deterministicFallback": {
           "type": "boolean"
+        },
+        "turnId": {
+          "$ref": "#/definitions/AgentTurnResponse/properties/envelope/properties/tenantId"
+        },
+        "contentHash": {
+          "$ref": "#/definitions/AgentTurnResponse/properties/envelope/properties/evidenceSnapshotHash"
         }
       },
       "required": [
