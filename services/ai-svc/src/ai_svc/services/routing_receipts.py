@@ -392,6 +392,93 @@ def attach_gate_outcome(receipt_id: str | None, quality: dict[str, Any]) -> bool
         return False
 
 
+#: Closed vocabulary for the persisted curriculum-grounding status (F12-4).
+#: Twin of curriculum_client.GROUNDING_STATUSES and the generate routes'
+#: curriculum_grounding_status response field.
+GROUNDING_STATUSES = frozenset({"grounded", "general", "unavailable"})
+
+
+def attach_grounding_status(
+    receipt_id: str | None,
+    status: str,
+    *,
+    district_known: bool = False,
+    subject_count: int = 0,
+) -> bool:
+    """Append the curriculum-grounding provenance to a receipt (closed enum
+    plus content-free counts only — never a district id, never learner data).
+
+    Merged into the unconstrained ``gates`` jsonb under the
+    ``curriculumGrounding`` key so no migration is needed and a later
+    ``attach_gate_outcome`` on other routes is not disturbed (those routes
+    never carry grounding). Same never-raises posture as
+    ``attach_gate_outcome``; returns True when the row was updated.
+    """
+    if status not in GROUNDING_STATUSES:
+        # Fail closed: an unknown label is never persisted as provenance.
+        status = "unavailable"
+    grounding = {
+        "curriculumGrounding": {
+            "status": status,
+            "districtKnown": bool(district_known),
+            "subjectCount": int(subject_count),
+        }
+    }
+    if not receipt_id:
+        logger.info(
+            json.dumps({"event": "routing_receipt_grounding", "receipt_id": None, **grounding})
+        )
+        return False
+    engine = _engine()
+    if engine is None:
+        logger.info(
+            json.dumps(
+                {
+                    "event": "routing_receipt_grounding",
+                    "receipt_id": receipt_id,
+                    "durable": False,
+                    **grounding,
+                }
+            )
+        )
+        return False
+    try:
+        from sqlalchemy import text as sql_text
+
+        with engine.begin() as conn:
+            updated = conn.execute(
+                sql_text(
+                    "UPDATE ai_routing_receipts "
+                    "SET gates = COALESCE(gates, '{}'::jsonb) || CAST(:grounding AS jsonb) "
+                    "WHERE receipt_id = :rid RETURNING 1"
+                ),
+                {"grounding": json.dumps(grounding), "rid": receipt_id},
+            ).fetchone()
+        durable = updated is not None
+    except Exception as exc:
+        logger.error(
+            json.dumps(
+                {
+                    "event": "routing_receipt_grounding_persist_failed",
+                    "receipt_id": receipt_id,
+                    "error": str(exc),
+                }
+            )
+        )
+        durable = False
+    logger.info(
+        json.dumps(
+            {
+                "event": "routing_receipt_grounding",
+                "receipt_id": receipt_id,
+                "durable": durable,
+                **grounding,
+            }
+        )
+    )
+    return durable
+
+
 def _remember(receipt_id: str, summary: dict[str, Any]) -> None:
     _recent[receipt_id] = summary
     _recent.move_to_end(receipt_id)

@@ -5,7 +5,17 @@ in the curriculum the learner's enrolled district actually teaches.
 The client is intentionally tolerant: every failure mode (missing ZIP,
 unknown subject, 4xx/5xx, network timeout) returns an empty grounding
 result so the LLM still gets called and the parent still sees a
-baseline. Curriculum grounding is *enrichment*, not a hard requirement.
+baseline. Since F12-4 the result is no longer silent about WHY it is
+empty: every returned grounding carries ``status`` —
+
+  ``grounded``     skill anchors were resolved for at least one subject;
+  ``general``      the jurisdiction resolved but nothing matched this
+                   grade/subject (honest "nothing seeded", not an outage);
+  ``unavailable``  kill switch off, no evidence, transport error, non-200,
+                   or an explicit unresolved authority verdict.
+
+Callers persist the status (receipt + response provenance) so a general
+assessment can never be presented as curriculum-aligned.
 
 Grounding is **on by default** (ADR 0041 / Sprint 3): personalization is
 always anchored to the authoritative catalogue. ``AIVO_FEATURE_CURRICULUM_
@@ -19,6 +29,7 @@ import logging
 import os
 import re
 from collections.abc import Iterable
+from typing import Any
 
 import httpx
 
@@ -104,17 +115,40 @@ def normalize_grade_band(grade: str | int | None) -> str | None:
     return None
 
 
+def _normalize_resolution(raw: Any) -> dict | None:
+    """Compact view of the lookup's CC-12 ``resolution`` block: the status,
+    the exact authority pins (id / version / language) and the graph version.
+    ``None`` when the response carried none. Never learner data."""
+    if not isinstance(raw, dict) or not raw.get("status"):
+        return None
+    authority = raw.get("authority") if isinstance(raw.get("authority"), dict) else None
+    return {
+        "status": str(raw["status"]),
+        "authority": (
+            {
+                "authorityId": authority.get("authorityId"),
+                "versionId": authority.get("authorityVersionId"),
+                "language": authority.get("language"),
+            }
+            if authority
+            else None
+        ),
+        "graphVersion": raw.get("graphVersion"),
+    }
+
+
 async def _fetch_subject(
     client: httpx.AsyncClient,
     *,
     subject: str,
     grade_band: str,
     location_params: dict[str, str],
-) -> list[dict]:
-    """Return up to ``max_skills`` skill nodes for (subject, grade, jurisdiction).
-    ``location_params`` carries the jurisdiction locator (``zipCode`` for US
-    or ``country``/``region`` for intl). On any non-200/transport error
-    returns an empty list.
+) -> tuple[list[dict], dict | None, str | None]:
+    """``(skills, resolution, curriculumVersion)`` for (subject, grade,
+    jurisdiction). ``location_params`` carries the jurisdiction locator
+    (``zipCode`` for US or ``country``/``region`` for intl) plus any overlay
+    pins (``learnerId`` / ``classId``). On any non-200/transport error
+    returns ``([], None, None)``.
     """
     try:
         r = await client.get(
@@ -124,7 +158,7 @@ async def _fetch_subject(
         )
     except (httpx.HTTPError, httpx.InvalidURL) as exc:
         logger.warning("curriculum-svc lookup transport error (%s): %s", subject, exc)
-        return []
+        return [], None, None
     if r.status_code != 200:
         # 404 = no district for ZIP, 400 = bad params, etc. All non-fatal.
         logger.info(
@@ -133,15 +167,18 @@ async def _fetch_subject(
             grade_band,
             r.status_code,
         )
-        return []
+        return [], None, None
     try:
         data = r.json()
     except ValueError:
-        return []
+        return [], None, None
+    resolution = _normalize_resolution(data.get("resolution"))
+    version = data.get("curriculumVersion")
+    version = version if isinstance(version, str) and version else None
     skills = data.get("skills") or []
     if not isinstance(skills, list):
-        return []
-    return [s for s in skills if isinstance(s, dict)]
+        return [], resolution, version
+    return [s for s in skills if isinstance(s, dict)], resolution, version
 
 
 def _pin_params(
@@ -159,6 +196,89 @@ def _pin_params(
     if isinstance(language, str) and language.strip():
         params["language"] = language.strip()
     return params
+
+
+def _overlay_params(learner_id: str | None, class_id: str | None) -> dict[str, str]:
+    """Overlay pins for ``/lookup`` ONLY (GL-A4-6 narrowest-wins resolution:
+    learner > class > school > district). They never ride the jurisdiction
+    resolver — overlay selection is a content-scope question, not an
+    authority question. Only values the caller actually knows are sent."""
+    params: dict[str, str] = {}
+    if isinstance(learner_id, str) and learner_id.strip():
+        params["learnerId"] = learner_id.strip()
+    if isinstance(class_id, str) and class_id.strip():
+        params["classId"] = class_id.strip()
+    return params
+
+
+BLUEPRINT_VERSION = "balanced-blueprint/1"
+
+
+def select_blueprint(skills: list[dict], k: int = 5) -> list[dict]:
+    """Objective-balanced assessment blueprint (F12-3): a deterministic pick
+    of up to ``k`` skills, replacing the old first-five-lexicographic slice.
+
+      * strand-deduplicated — skills are grouped by the root of their in-set
+        prerequisite chain and picked round-robin across strands, so five
+        siblings of one strand are never all taken while another strand goes
+        unsampled;
+      * foundation-first — within each strand the lowest in-set prerequisite
+        depth comes first, so a strand is sampled from its foundation up;
+      * deterministic — every tie breaks on sorted skill id; skills with no
+        prerequisites degrade to plain sorted-by-id order.
+
+    Pure: no IO; the input list is not mutated.
+    """
+    by_id: dict[str, dict] = {}
+    for skill in skills:
+        if isinstance(skill, dict) and skill.get("id"):
+            by_id.setdefault(str(skill["id"]), skill)
+    if k <= 0 or not by_id:
+        return []
+
+    def _prereqs(sid: str) -> list[str]:
+        raw = by_id[sid].get("prerequisites") or []
+        if not isinstance(raw, list):
+            return []
+        return sorted({str(p) for p in raw if str(p) in by_id and str(p) != sid})
+
+    depth_cache: dict[str, int] = {}
+
+    def _depth(sid: str, seen: frozenset[str]) -> int:
+        if sid in depth_cache:
+            return depth_cache[sid]
+        if sid in seen:  # cycle guard: the loop's entry counts as a foundation
+            return 0
+        pres = _prereqs(sid)
+        depth = 1 + max(_depth(p, seen | {sid}) for p in pres) if pres else 0
+        depth_cache[sid] = depth
+        return depth
+
+    root_cache: dict[str, str] = {}
+
+    def _root(sid: str, seen: frozenset[str]) -> str:
+        if sid in root_cache:
+            return root_cache[sid]
+        if sid in seen:
+            return sid
+        pres = _prereqs(sid)
+        root = min(_root(p, seen | {sid}) for p in pres) if pres else sid
+        root_cache[sid] = root
+        return root
+
+    strands: dict[str, list[str]] = {}
+    for sid in sorted(by_id):
+        strands.setdefault(_root(sid, frozenset()), []).append(sid)
+    queues = [
+        sorted(members, key=lambda sid: (_depth(sid, frozenset()), sid))
+        for _root_id, members in sorted(strands.items())
+    ]
+    picked: list[str] = []
+    while len(picked) < k and any(queues):
+        for queue in queues:
+            if queue and len(picked) < k:
+                picked.append(queue.pop(0))
+    return [by_id[sid] for sid in picked]
 
 
 def _unresolved_reason(response: httpx.Response) -> str | None:
@@ -285,6 +405,12 @@ async def _resolve_location(
     return None, None
 
 
+#: Closed vocabulary for the grounding provenance label (F12-4). Twin of the
+#: routing_receipts.GROUNDING_STATUSES enum and the response models'
+#: curriculum_grounding_status field.
+GROUNDING_STATUSES: tuple[str, ...] = ("grounded", "general", "unavailable")
+
+
 async def load_curriculum_grounding(
     *,
     zip_code: str | None = None,
@@ -294,6 +420,8 @@ async def load_curriculum_grounding(
     district_id: str | None = None,
     school_id: str | None = None,
     language: str | None = None,
+    learner_id: str | None = None,
+    class_id: str | None = None,
     subjects: Iterable[str] = SUBJECTS_TO_FETCH,
     max_skills_per_subject: int = 5,
     timeout_seconds: float = 3.0,
@@ -306,9 +434,15 @@ async def load_curriculum_grounding(
     framework — never US/CCSS. ``district_id`` (the curriculum-catalogue id
     identity-svc persisted), ``school_id`` and ``language`` are forwarded
     to the resolver and the lookup as explicit evidence when the caller
-    knows them (CC-12); an explicit ``unresolved`` verdict (409 —
-    selection / language required) degrades to EMPTY grounding, never a
-    guess.
+    knows them (CC-12); ``learner_id`` / ``class_id`` ride the lookup ONLY,
+    selecting curriculum overlays narrowest-wins (GL-A4-6), so a learner- or
+    class-bound pack is never flattened to the district default. An explicit
+    ``unresolved`` verdict (409 — selection / language required) degrades to
+    EMPTY grounding, never a guess.
+
+    Per-subject skills are chosen by :func:`select_blueprint`
+    (foundation-first, strand-deduplicated, deterministic), not the first
+    five lexicographic ids.
 
     Returns a dict with shape::
 
@@ -316,12 +450,21 @@ async def load_curriculum_grounding(
             "district": {"id": "...", "name": "...", "state": "..."} | None,
             "gradeBand": "3" | "K" | "Primary-3" | None,
             "subjects": {"math": [{"id", "label", "summary", "prerequisites"}, ...]},
+            "status": "grounded" | "general" | "unavailable",
+            # present once the jurisdiction resolved:
+            "resolution": {"status", "authority": {"authorityId", "versionId",
+                           "language"} | None, "graphVersion"} | None,
+            "curriculumVersion": str | None,
         }
 
-    Empty subjects keys are omitted so the prompt builder doesn't emit
-    "no anchors" sections for every untaught subject.
+    ``status`` is the honest provenance label (F12-4): ``grounded`` only
+    when real skill anchors were resolved; ``general`` when the jurisdiction
+    resolved but nothing matched this grade/subject; ``unavailable`` for the
+    kill switch, missing evidence, transport errors and explicit unresolved
+    verdicts. Empty subjects keys are omitted so the prompt builder doesn't
+    emit "no anchors" sections for every untaught subject.
     """
-    empty: dict = {"district": None, "gradeBand": None, "subjects": {}}
+    empty: dict = {"district": None, "gradeBand": None, "subjects": {}, "status": "unavailable"}
     if not curriculum_grounding_enabled():
         return empty
     if not zip_code and not country and not district_id and not school_id:
@@ -334,7 +477,14 @@ async def load_curriculum_grounding(
     else:
         grade_band = normalize_grade_band(grade_level)
 
-    out: dict = {"district": None, "gradeBand": grade_band, "subjects": {}}
+    out: dict = {
+        "district": None,
+        "gradeBand": grade_band,
+        "subjects": {},
+        "status": "unavailable",
+        "resolution": None,
+        "curriculumVersion": None,
+    }
 
     try:
         async with httpx.AsyncClient(timeout=timeout_seconds) as client:
@@ -352,12 +502,26 @@ async def load_curriculum_grounding(
             out["district"] = district
 
             if grade_band is None:
+                # Jurisdiction resolved, but no grade to match against:
+                # honestly general, never presented as aligned.
+                out["status"] = "general"
                 return out
 
+            lookup_params = {**location_params, **_overlay_params(learner_id, class_id)}
+            saw_unresolved = False
             for subject in subjects:
-                skills = await _fetch_subject(
-                    client, subject=subject, grade_band=grade_band, location_params=location_params
+                skills, resolution, version = await _fetch_subject(
+                    client, subject=subject, grade_band=grade_band, location_params=lookup_params
                 )
+                if resolution is not None and out["resolution"] is None:
+                    out["resolution"] = resolution
+                if version and not out["curriculumVersion"]:
+                    out["curriculumVersion"] = version
+                if resolution is not None and resolution.get("status") == "unresolved":
+                    # Content served by district scope without an exact
+                    # authority pin may not claim curriculum grounding.
+                    saw_unresolved = True
+                    continue
                 if not skills:
                     continue
                 out["subjects"][subject] = [
@@ -367,8 +531,14 @@ async def load_curriculum_grounding(
                         "summary": s.get("summary") or "",
                         "prerequisites": list(s.get("prerequisites") or []),
                     }
-                    for s in skills[:max_skills_per_subject]
+                    for s in select_blueprint(skills, max_skills_per_subject)
                 ]
+            if out["subjects"]:
+                out["status"] = "grounded"
+            elif saw_unresolved:
+                out["status"] = "unavailable"
+            else:
+                out["status"] = "general"
     except Exception as exc:
         logger.warning("curriculum-svc grounding aborted: %s", exc)
         return empty

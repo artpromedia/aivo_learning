@@ -18,6 +18,7 @@ import pytest
 from ai_svc.services import llm_gateway, routing_receipts
 from ai_svc.services.routing_receipts import (
     attach_gate_outcome,
+    attach_grounding_status,
     emit_routing_receipt,
     sha256_hex,
 )
@@ -76,6 +77,77 @@ def test_attach_without_db_reports_not_persisted(monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     assert attach_gate_outcome("some-id", {"passed": True, "gates": []}) is False
     assert attach_gate_outcome(None, {"passed": True}) is False
+
+
+def _grounding_log_lines(caplog):
+    return [
+        json.loads(r.message)
+        for r in caplog.records
+        if r.message.startswith("{")
+        and json.loads(r.message).get("event") == "routing_receipt_grounding"
+    ]
+
+
+def test_attach_grounding_status_without_db_logs_honest_not_persisted(monkeypatch, caplog):
+    """F12-4: the grounding status is a closed enum + content-free counts,
+    logged with durable=false when no database is configured."""
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    with caplog.at_level(logging.INFO, logger="ai-svc.routing_receipts"):
+        assert (
+            attach_grounding_status("rid-1", "grounded", district_known=True, subject_count=3)
+            is False
+        )
+        assert attach_grounding_status(None, "general") is False
+    lines = _grounding_log_lines(caplog)
+    assert lines[0]["durable"] is False
+    assert lines[0]["curriculumGrounding"] == {
+        "status": "grounded",
+        "districtKnown": True,
+        "subjectCount": 3,
+    }
+    assert lines[1]["receipt_id"] is None
+
+
+def test_attach_grounding_status_clamps_unknown_labels_to_unavailable(monkeypatch, caplog):
+    """An unknown label can never be persisted as certified provenance."""
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    with caplog.at_level(logging.INFO, logger="ai-svc.routing_receipts"):
+        attach_grounding_status("rid-2", "certified-aligned", district_known=True, subject_count=9)
+    (line,) = _grounding_log_lines(caplog)
+    assert line["curriculumGrounding"]["status"] == "unavailable"
+
+
+@needs_db
+def test_grounding_status_merges_into_gates_without_clobbering():
+    receipt_id = _emit()
+    assert attach_gate_outcome(
+        receipt_id, {"passed": True, "gates": [{"gate": "readability", "passed": True}]}
+    )
+    assert attach_grounding_status(receipt_id, "grounded", district_known=True, subject_count=2)
+    from sqlalchemy import create_engine, text
+
+    sa_url = DB_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
+    if sa_url.startswith("postgres://"):
+        sa_url = sa_url.replace("postgres://", "postgresql+psycopg2://", 1)
+    engine = create_engine(sa_url)
+    with engine.begin() as conn:
+        gates = conn.execute(
+            text("SELECT gates FROM ai_routing_receipts WHERE receipt_id = :rid"),
+            {"rid": receipt_id},
+        ).scalar()
+    # Both the quality-gate verdict and the grounding provenance survive.
+    assert gates["passed"] is True
+    assert gates["gates"] == [{"gate": "readability", "passed": True}]
+    assert gates["curriculumGrounding"] == {
+        "status": "grounded",
+        "districtKnown": True,
+        "subjectCount": 2,
+    }
+    with engine.begin() as conn:
+        conn.execute(
+            text("DELETE FROM ai_routing_receipts WHERE receipt_id = :rid"),
+            {"rid": receipt_id},
+        )
 
 
 @needs_db

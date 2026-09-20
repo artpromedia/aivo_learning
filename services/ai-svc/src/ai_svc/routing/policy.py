@@ -90,6 +90,9 @@ TOKEN_BUDGET: dict[str, int] = {
 POOL_OUTPUT_CEILING: dict[str, int] = {"default-tutoring": 2048, "advanced-reasoning": 4096}
 
 #: Validation requirements by task type (the pipeline's closed stage names).
+#: encouragement / hint / tutor_conversation deliberately carry NO
+#: curriculum_grounding or citations requirement: short supportive text must
+#: never bear a citation burden (F12-2) — do not add one here.
 _BASE_REQUIREMENTS: tuple[str, ...] = (
     "schema",
     "reading_level",

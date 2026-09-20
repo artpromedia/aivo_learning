@@ -50,9 +50,33 @@ from .taxonomy import (
     VALIDATION_STAGES,
 )
 
-PIPELINE_VERSION = "aivo-validation/1.0.0"
+PIPELINE_VERSION = "aivo-validation/1.1.0"
 LOW_CONFIDENCE_BELOW = 0.8
 MAX_PROSE_CHARS = 20_000
+
+#: Content-producing curriculum tasks: when grounding refs exist, the output
+#: must anchor to at least one of them (a cited code or a ref token in the
+#: visible text). encouragement / hint / tutor_conversation are exempt BY
+#: DESIGN — policy.py never gives them the curriculum_grounding requirement
+#: and they must not gain a citation burden on short supportive text.
+GROUNDING_CITE_REQUIRED: frozenset[str] = frozenset(
+    {
+        "lesson_delivery",
+        "practice_generation",
+        "assessment_generation",
+        "assessment_review",
+        "curriculum_question",
+        "learning_path_decision",
+        "grade_level_rewrite",
+    }
+)
+#: Tasks for which serving with NO grounding context at all is a failure,
+#: not a warning, beyond HIGH_IMPACT_TASKS: lessons and practice must be
+#: grounded. grade_level_rewrite / curriculum_question stay warn so their
+#: rollout is not broken by callers that send no curriculum_context yet.
+GROUNDING_REQUIRED_FAIL: frozenset[str] = frozenset(
+    {"lesson_delivery", "practice_generation"}
+)
 
 # ── stage helpers ────────────────────────────────────────────────────────
 
@@ -348,6 +372,19 @@ def _cited_codes(parsed: Any, text: str) -> set[str]:
 
 
 def _stage_curriculum_grounding(text: str, parsed: Any, ctx: ValidationContext) -> StageVerdict:
+    """Deterministic grounding: every cited code must be in the grounding,
+    and a content-producing curriculum task (GROUNDING_CITE_REQUIRED) with
+    grounding refs must anchor to at least one of them — a cited code, or a
+    ref token in the visible text (the substring check catches intl skill
+    ids that ``_STANDARD_CODE_RE`` cannot shape-match).
+
+    KNOWN LIMITATION (stated, not papered over): a factually WRONG statement
+    carrying a VALID reference id passes this stage. Membership of the id in
+    the tenant grounding is checkable here; whether the referenced material
+    actually supports the claim is semantic verification, which belongs to
+    the verification task and the human review queue — this deterministic
+    pipeline never pretends to do it.
+    """
     cited = _cited_codes(parsed, text)
     if not ctx.curriculum_refs:
         if cited:
@@ -359,7 +396,9 @@ def _stage_curriculum_grounding(text: str, parsed: Any, ctx: ValidationContext) 
             )
         return StageVerdict(
             "curriculum_grounding",
-            "fail" if ctx.high_impact else "warn",
+            "fail"
+            if ctx.high_impact or ctx.task_type in GROUNDING_REQUIRED_FAIL
+            else "warn",
             "grounding-context-missing",
         )
     unknown = {c for c in cited if c not in ctx.curriculum_refs}
@@ -367,6 +406,18 @@ def _stage_curriculum_grounding(text: str, parsed: Any, ctx: ValidationContext) 
         return StageVerdict(
             "curriculum_grounding", "fail", "ungrounded-standard-code", {"unknown": len(unknown)}
         )
+    if not cited and ctx.task_type in GROUNDING_CITE_REQUIRED:
+        # Refs shorter than 3 chars never anchor by substring — too easy to
+        # match by accident, which would fabricate a grounded verdict.
+        anchored = sum(1 for ref in ctx.curriculum_refs if len(ref) >= 3 and ref in text)
+        if not anchored:
+            return StageVerdict(
+                "curriculum_grounding",
+                "fail" if ctx.high_impact else "warn",
+                "no-grounding-anchor-cited",
+                {"refs": len(ctx.curriculum_refs)},
+            )
+        return StageVerdict("curriculum_grounding", "pass", "ok", {"cited": anchored})
     return StageVerdict("curriculum_grounding", "pass", "ok", {"cited": len(cited)})
 
 
@@ -413,6 +464,15 @@ def _stage_citations(text: str, parsed: Any, ctx: ValidationContext) -> StageVer
                     if ref:
                         markers.add(str(ref))
     if not markers:
+        if ctx.high_impact and ctx.retrieval_reference_ids:
+            # Retrieval material was supplied and a high-impact output cited
+            # none of it — served, but flagged for the review trail.
+            return StageVerdict(
+                "citations",
+                "warn",
+                "citations-expected-none-made",
+                {"references": len(ctx.retrieval_reference_ids)},
+            )
         return StageVerdict("citations", "pass", "no-citations")
     unresolved = {m for m in markers if m not in ctx.retrieval_reference_ids}
     if unresolved:

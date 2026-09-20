@@ -32,7 +32,7 @@ from fastapi import HTTPException
 from ai_svc.routes import generate as generate_mod
 from ai_svc.services import curriculum_client
 
-EMPTY = {"district": None, "gradeBand": None, "subjects": {}}
+EMPTY = {"district": None, "gradeBand": None, "subjects": {}, "status": "unavailable"}
 
 
 def _patch_async_client(monkeypatch: pytest.MonkeyPatch, transport: httpx.MockTransport) -> None:
@@ -156,12 +156,209 @@ class TestPinsForwardedNonUs:
 
         _patch_async_client(monkeypatch, httpx.MockTransport(handler))
         await curriculum_client.load_curriculum_grounding(
-            country="NG", region="Lagos", grade_level="Primary-3", district_id="  ", language=None
+            country="NG",
+            region="Lagos",
+            grade_level="Primary-3",
+            district_id="  ",
+            language=None,
+            learner_id="   ",
+            class_id=None,
         )
         for _path, params in rec.calls:
             assert "districtId" not in params
             assert "schoolId" not in params
             assert "language" not in params
+            assert "learnerId" not in params
+            assert "classId" not in params
+
+
+class TestOverlayPinsForwarded:
+    """F12-3: learnerId / classId select curriculum OVERLAYS (GL-A4-6) and
+    ride ``/lookup`` only — never the jurisdiction / district resolvers."""
+
+    @pytest.mark.asyncio
+    async def test_learner_and_class_pins_ride_lookup_only(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv("AIVO_FEATURE_CURRICULUM_GROUNDING", raising=False)
+        rec = _Recorder()
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            params = rec.record(request)
+            if request.url.path.endswith("/districts/resolve"):
+                return httpx.Response(
+                    200,
+                    json={
+                        "zipCode": "55101",
+                        "district": {"id": "d1", "name": "D1", "state": "MN"},
+                    },
+                )
+            if request.url.path.endswith("/lookup"):
+                if params.get("subject") == "math":
+                    return httpx.Response(
+                        200, json={"skills": [{"id": "m.accel", "label": "Accelerated"}]}
+                    )
+                return httpx.Response(200, json={"skills": []})
+            return httpx.Response(404)
+
+        _patch_async_client(monkeypatch, httpx.MockTransport(handler))
+        out = await curriculum_client.load_curriculum_grounding(
+            zip_code="55101",
+            grade_level="K",
+            learner_id="learner-1",
+            class_id="class-1",
+        )
+        assert out["subjects"]["math"][0]["id"] == "m.accel"
+        (district_params,) = rec.params_for("/districts/resolve")
+        assert "learnerId" not in district_params
+        assert "classId" not in district_params
+        lookups = rec.params_for("/lookup")
+        assert lookups
+        for lp in lookups:
+            assert lp["learnerId"] == "learner-1"
+            assert lp["classId"] == "class-1"
+
+
+class TestResolutionContract:
+    """F12-3: the lookup's CC-12 resolution block and curriculumVersion are
+    captured onto the grounding dict instead of being dropped."""
+
+    @staticmethod
+    def _lookup_body(resolution_status: str) -> dict[str, Any]:
+        return {
+            "district": {"id": "ae-dubai", "name": "Dubai (KHDA)", "state": "Dubai"},
+            "skills": [{"id": "uae-moe.math.g1.numbers", "label": "Numbers to 20"}],
+            "contentPacks": [],
+            "curriculumVersion": "cag-2026.01",
+            "resolution": {
+                "status": resolution_status,
+                "authority": {
+                    "authorityId": "ae-moe",
+                    "authorityVersionId": "ae-moe-2024",
+                    "language": "ar",
+                },
+                "graphVersion": "cag-2026.01",
+            },
+        }
+
+    @pytest.mark.asyncio
+    async def test_resolution_and_version_are_captured(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv("AIVO_FEATURE_CURRICULUM_GROUNDING", raising=False)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path.endswith("/jurisdictions/resolve"):
+                return httpx.Response(200, json=_resolved_body("ae-dubai"))
+            if request.url.path.endswith("/lookup"):
+                if request.url.params.get("subject") == "math":
+                    return httpx.Response(200, json=self._lookup_body("resolved"))
+                return httpx.Response(200, json={"skills": [], "contentPacks": []})
+            return httpx.Response(404)
+
+        _patch_async_client(monkeypatch, httpx.MockTransport(handler))
+        out = await curriculum_client.load_curriculum_grounding(
+            country="AE", region="Dubai", grade_level="Grade-1", language="ar"
+        )
+        assert out["status"] == "grounded"
+        assert out["curriculumVersion"] == "cag-2026.01"
+        assert out["resolution"] == {
+            "status": "resolved",
+            "authority": {
+                "authorityId": "ae-moe",
+                "versionId": "ae-moe-2024",
+                "language": "ar",
+            },
+            "graphVersion": "cag-2026.01",
+        }
+
+    @pytest.mark.asyncio
+    async def test_unresolved_lookup_resolution_is_unavailable_not_grounded(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A 200 lookup served by district scope WITHOUT an exact authority
+        pin (resolution.status == 'unresolved') may not claim grounding: the
+        skills are dropped and the status is 'unavailable'."""
+        monkeypatch.delenv("AIVO_FEATURE_CURRICULUM_GROUNDING", raising=False)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path.endswith("/jurisdictions/resolve"):
+                return httpx.Response(200, json=_resolved_body("ae-dubai"))
+            if request.url.path.endswith("/lookup"):
+                body = self._lookup_body("unresolved")
+                return httpx.Response(200, json=body)
+            return httpx.Response(404)
+
+        _patch_async_client(monkeypatch, httpx.MockTransport(handler))
+        out = await curriculum_client.load_curriculum_grounding(
+            country="AE", region="Dubai", grade_level="Grade-1"
+        )
+        assert out["subjects"] == {}
+        assert out["status"] == "unavailable"
+        assert out["resolution"]["status"] == "unresolved"
+
+
+class TestGroundingStatusLabels:
+    """F12-4: every return path carries grounded | general | unavailable."""
+
+    @pytest.mark.asyncio
+    async def test_resolved_with_no_matching_skills_is_general(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv("AIVO_FEATURE_CURRICULUM_GROUNDING", raising=False)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path.endswith("/districts/resolve"):
+                return httpx.Response(
+                    200,
+                    json={
+                        "zipCode": "55101",
+                        "district": {"id": "d1", "name": "D1", "state": "MN"},
+                    },
+                )
+            return httpx.Response(200, json={"skills": [], "contentPacks": []})
+
+        _patch_async_client(monkeypatch, httpx.MockTransport(handler))
+        out = await curriculum_client.load_curriculum_grounding(zip_code="55101", grade_level="3")
+        assert out["district"]["id"] == "d1"
+        assert out["subjects"] == {}
+        assert out["status"] == "general"
+
+    @pytest.mark.asyncio
+    async def test_resolved_with_unmappable_grade_is_general(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv("AIVO_FEATURE_CURRICULUM_GROUNDING", raising=False)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path.endswith("/districts/resolve"):
+                return httpx.Response(
+                    200,
+                    json={
+                        "zipCode": "55101",
+                        "district": {"id": "d1", "name": "D1", "state": "MN"},
+                    },
+                )
+            raise AssertionError("no lookup may run without a grade band")
+
+        _patch_async_client(monkeypatch, httpx.MockTransport(handler))
+        out = await curriculum_client.load_curriculum_grounding(
+            zip_code="55101", grade_level="College"
+        )
+        assert out["district"]["id"] == "d1"
+        assert out["status"] == "general"
+
+    @pytest.mark.asyncio
+    async def test_transport_error_is_unavailable(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.delenv("AIVO_FEATURE_CURRICULUM_GROUNDING", raising=False)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            raise httpx.ConnectError("svc down")
+
+        _patch_async_client(monkeypatch, httpx.MockTransport(handler))
+        out = await curriculum_client.load_curriculum_grounding(zip_code="55101", grade_level="K")
+        assert out["status"] == "unavailable"
+        assert out["subjects"] == {}
 
 
 class TestUnresolvedFailsClosed:
@@ -432,6 +629,34 @@ class TestGenerateCallersThreadPins:
         assert captured["language"] is None
 
     @pytest.mark.asyncio
+    async def test_generate_baseline_forwards_overlay_pins(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        captured = _capture_grounding(monkeypatch)
+        req = generate_mod.BaselineRequest(
+            parent_assessment={"learnerId": "lrn-9"},
+            district={**DISTRICT_CONTEXT, "classId": "class-3"},
+            zip_code=None,
+        )
+        with pytest.raises(_STOPPED):
+            await generate_mod.generate_baseline(req)
+        assert captured["learner_id"] == "lrn-9"
+        assert captured["class_id"] == "class-3"
+
+    @pytest.mark.asyncio
+    async def test_generate_baseline_never_invents_overlay_pins(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        captured = _capture_grounding(monkeypatch)
+        req = generate_mod.BaselineRequest(
+            parent_assessment={}, district=DISTRICT_CONTEXT, zip_code=None
+        )
+        with pytest.raises(_STOPPED):
+            await generate_mod.generate_baseline(req)
+        assert captured["learner_id"] is None
+        assert captured["class_id"] is None
+
+    @pytest.mark.asyncio
     async def test_generate_discovery_chapter_forwards_pins(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -457,3 +682,26 @@ class TestGenerateCallersThreadPins:
         assert captured["school_id"] is None
         assert captured["language"] == "ar"
         assert captured["subjects"] == ("math",)
+
+    @pytest.mark.asyncio
+    async def test_generate_discovery_chapter_forwards_overlay_pins(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from ai_svc.services import baseline_generator
+
+        captured = _capture_grounding(monkeypatch)
+        monkeypatch.setattr(
+            baseline_generator,
+            "build_discovery_adventure_prompt",
+            lambda *_a, **_k: ("system", "user"),
+        )
+        req = generate_mod.DiscoveryChapterRequest(
+            parent_assessment={"learnerId": "lrn-9"},
+            chapter={"domain": "math", "title": "Numbers"},
+            district={**DISTRICT_CONTEXT, "classId": "class-3"},
+            zip_code=None,
+        )
+        with pytest.raises(_STOPPED):
+            await generate_mod.generate_discovery_chapter(req)
+        assert captured["learner_id"] == "lrn-9"
+        assert captured["class_id"] == "class-3"

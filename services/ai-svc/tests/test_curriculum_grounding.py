@@ -99,7 +99,13 @@ class TestLoadCurriculumGrounding:
         out = await curriculum_client.load_curriculum_grounding(
             zip_code="78701", grade_level="3"
         )
-        assert out == {"district": None, "gradeBand": None, "subjects": {}}
+        # F12-4: the kill switch is an honest 'unavailable', never 'general'.
+        assert out == {
+            "district": None,
+            "gradeBand": None,
+            "subjects": {},
+            "status": "unavailable",
+        }
 
     @pytest.mark.asyncio
     async def test_missing_zip_returns_empty(self, monkeypatch: pytest.MonkeyPatch) -> None:
