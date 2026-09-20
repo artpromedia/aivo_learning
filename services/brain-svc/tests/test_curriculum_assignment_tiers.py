@@ -30,12 +30,17 @@ import asyncio
 from types import SimpleNamespace
 
 from brain_svc.services.curriculum_resolver import (
+    DM_HOMESCHOOL_ADAPTIVE,
+    DM_HYBRID_HOME,
     SRC_DISTRICT,
+    SRC_GRADE_FALLBACK,
+    SRC_HOMESCHOOL_FRAMEWORK,
     SRC_JURISDICTION,
     SRC_SCHOOL,
     SRC_TEACHER_PLAN,
     resolve_curriculum_context,
     select_active_assignment,
+    source_precedence,
 )
 
 
@@ -527,3 +532,176 @@ def test_assignment_backed_context_exposes_unit_and_objective_ids():
     assert ctx["provenance"]["objectiveIds"] == ["obj-1"]
     assert ctx["provenance"]["assignmentId"] == "asg-1"
     assert ctx["fallbackUsed"] is False
+
+
+# =====================================================================
+# F12-5 — home-mode published-plan tier (parity with school mode)
+# =====================================================================
+def _parent_plan(**over):
+    """An active LEARNER-scope published assignment authored under the
+    parent_homeschool authority — the row a parent's published uploaded
+    syllabus produces (source_eligibility: relationship + human-published
+    version anchor trust; no institutional `verified` state required)."""
+    base = _assignment(
+        assignment_id="asg-home",
+        scope_type="LEARNER",
+        scope_id="L1",
+        version_id="ver-home",
+        authority_type="parent_homeschool",
+        authority_ref="parent-1",
+        assigned_by="parent-1",
+        verification_status="unverified",
+    )
+    base.update(over)
+    return base
+
+
+def test_home_mode_precedence_includes_the_plan_tier():
+    # F12-5: a published plan outranks the bare framework label in home
+    # mode, and the home list still never contains school/district tiers.
+    home = source_precedence("homeschool", "home")
+    assert home == [SRC_TEACHER_PLAN, SRC_HOMESCHOOL_FRAMEWORK, SRC_JURISDICTION, SRC_GRADE_FALLBACK]
+    assert SRC_SCHOOL not in home and SRC_DISTRICT not in home
+    assert source_precedence("hybrid", "home") == home
+    assert source_precedence("not_in_school", "home") == home
+
+
+def test_homeschool_published_plan_resolves_teacher_plan_tier():
+    """F12-5(a): a homeschool learner's published LEARNER-scope plan resolves
+    exactly like school mode's plan tier — published sourceStatus, version /
+    assignment / objective provenance — instead of falling to the framework."""
+    db = FakeDB(
+        learner=_learner(schooling_mode="homeschool", school_id=None, district_id=None,
+                         district_name=None),
+        assignments=[_parent_plan()],
+        version_units=[{
+            "id": "unit-h1", "term_number": 1, "order_index": 0,
+            "title": "Fractions at Home", "duration_weeks": 2,
+            "topics": ["halves"], "vocabulary": [],
+            "pacing_start": None, "pacing_end": None,
+        }],
+        unit_objectives=[{
+            "id": "obj-h1", "unit_id": "unit-h1", "order_index": 0,
+            "objective_text": "Partition shapes into halves",
+            "requirement": "required", "standard_codes": ["4.NF.B.3"],
+        }],
+    )
+    ctx = _resolve(db)
+    assert ctx["curriculumSource"] == SRC_TEACHER_PLAN
+    assert ctx["sourceStatus"] == "published"
+    assert ctx["deliveryMode"] == DM_HOMESCHOOL_ADAPTIVE
+    assert ctx["curriculumVersionId"] == "ver-home"
+    assert ctx["provenance"]["assignmentId"] == "asg-home"
+    assert ctx["activeUnitId"] == "unit-h1"
+    assert ctx["provenance"]["objectiveIds"] == ["obj-h1"]
+    assert ctx["degradationReason"] is None
+    assert ctx["resolutionState"] == "resolved"
+
+
+def test_homeschool_published_plan_is_not_demoted_by_an_empty_catalogue():
+    # The version's own units are the target; an empty jurisdiction
+    # catalogue must never demote a published plan to grade fallback.
+    db = FakeDB(
+        learner=_learner(schooling_mode="homeschool", school_id=None, district_id=None,
+                         district_name=None),
+        assignments=[_parent_plan()],
+    )
+    ctx = _resolve(db)
+    assert ctx["curriculumSource"] == SRC_TEACHER_PLAN
+    assert ctx["sourceStatus"] == "published"
+    assert ctx["degradationReason"] != "no_catalogue_units_for_grade"
+
+
+def test_homeschool_never_inherits_school_scope_assignments():
+    """F12-5(b): a SCHOOL-scope published row alone still resolves the
+    framework tier for a homeschooler — home mode consumes LEARNER-scope
+    rows only."""
+    db = FakeDB(
+        learner=_learner(schooling_mode="homeschool"),
+        assignments=[_assignment()],  # SCHOOL scope sch-9
+    )
+
+    async def fake_units(subject, band, **kw):
+        return [{"title": "Ratios", "grade_band": "4", "topics": ["unit rate"],
+                 "standards": ["6.RP.A.1"]}]
+
+    ctx = _run(resolve_curriculum_context(
+        db, "L1", "math", on_date="2025-10-01", fetch_units=fake_units,
+        validate_codes=_accept_all,
+    ))
+    assert ctx["curriculumSource"] == SRC_HOMESCHOOL_FRAMEWORK
+    assert ctx["sourceStatus"] == "parent_selected"
+    assert ctx["curriculumVersionId"] is None
+
+
+def test_revoked_parent_homeschool_source_never_teaches():
+    """F12-5(c): a revoked parent_homeschool source is rejected by the
+    eligibility filter — degradation-free fallback to the framework tier."""
+    db = FakeDB(
+        learner=_learner(schooling_mode="homeschool", school_id=None, district_id=None,
+                         district_name=None),
+        assignments=[_parent_plan(verification_status="revoked")],
+    )
+
+    async def fake_units(subject, band, **kw):
+        return [{"title": "Ratios", "grade_band": "4", "topics": ["unit rate"],
+                 "standards": ["6.RP.A.1"]}]
+
+    ctx = _run(resolve_curriculum_context(
+        db, "L1", "math", on_date="2025-10-01", fetch_units=fake_units,
+        validate_codes=_accept_all,
+    ))
+    assert ctx["curriculumSource"] == SRC_HOMESCHOOL_FRAMEWORK
+    assert ctx["sourceStatus"] == "parent_selected"
+
+
+def test_home_mode_classroom_teacher_plan_requires_accepted_relationship():
+    # An accepted teacher's LEARNER-scope published plan serves a homeschool
+    # learner; the same row stops the moment the relationship is revoked.
+    row = _parent_plan(authority_type="classroom_teacher", authority_ref="teach-1",
+                       assigned_by="teach-1")
+    accepted = FakeDB(
+        learner=_learner(schooling_mode="homeschool", school_id=None, district_id=None,
+                         district_name=None),
+        assignments=[row],
+        teacher_relationships=[{"teacher_user_id": "teach-1", "status": "ACCEPTED"}],
+    )
+    ctx = _resolve(accepted)
+    assert ctx["curriculumSource"] == SRC_TEACHER_PLAN
+    assert ctx["sourceStatus"] == "published"
+
+    revoked = FakeDB(
+        learner=_learner(schooling_mode="homeschool", school_id=None, district_id=None,
+                         district_name=None),
+        assignments=[row],
+        teacher_relationships=[{"teacher_user_id": "teach-1", "status": "REVOKED"}],
+    )
+    ctx = _resolve(revoked)
+    assert ctx["curriculumSource"] != SRC_TEACHER_PLAN
+
+
+def test_published_plan_parity_across_entry_modes():
+    """F12-5 cross-entry-point parity: the identical LEARNER-scope published
+    plan yields the same plan tier + provenance for in_school, homeschool and
+    hybrid-home resolution — only the delivery mode differs by design."""
+    row = _parent_plan()
+    contexts = {}
+    for mode, extra in (
+        ("in_school", {}),
+        ("homeschool", {"school_id": None, "district_id": None, "district_name": None}),
+        ("hybrid", {"subject_source_policies": {"math": "home"}}),
+    ):
+        db = FakeDB(
+            learner=_learner(schooling_mode=mode, **extra),
+            plan=_plan() if mode == "in_school" else None,
+            current_week=_week() if mode == "in_school" else None,
+            assignments=[row],
+        )
+        contexts[mode] = _resolve(db)
+    for mode, ctx in contexts.items():
+        assert ctx["curriculumSource"] == SRC_TEACHER_PLAN, mode
+        assert ctx["sourceStatus"] == "published", mode
+        assert ctx["curriculumVersionId"] == "ver-home", mode
+        assert ctx["provenance"]["assignmentId"] == "asg-home", mode
+    assert contexts["homeschool"]["deliveryMode"] == DM_HOMESCHOOL_ADAPTIVE
+    assert contexts["hybrid"]["deliveryMode"] == DM_HYBRID_HOME

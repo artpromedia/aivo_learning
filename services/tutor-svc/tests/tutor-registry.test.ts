@@ -4,10 +4,14 @@ import { TUTORS } from "@aivo/brand";
 import { countAuthoredItems, type RequiredSubjectSlug } from "@aivo/item-bank";
 import { validateTutorDefinition } from "@aivo/tutor-sdk";
 import { TUTOR_REGISTRY, getTutorDefinition, listTutorDefinitions } from "../src/modes/registry.js";
-
-/** Mirror of MIN_AUTHORED_ITEMS_PER_BAND in scripts/curriculum-coverage-check.mjs —
- *  one real production item per difficulty rung (intro/core/stretch). */
-const MIN_AUTHORED_ITEMS_PER_BAND = 3;
+// Imported from the gate itself (F12-6) so the registry pin and the CI gate
+// can never disagree: 3 = one real production item per difficulty rung
+// (intro/core/stretch) per band; 1 = every declared subject must be backed.
+import {
+  MIN_AUTHORED_ITEMS_PER_BAND,
+  MIN_AUTHORED_ITEMS_PER_SUBJECT_BAND,
+  bandIsMeasurable,
+} from "../scripts/curriculum-coverage-check.js";
 
 describe("tutor-svc tutor registry", () => {
   it("declares one TutorDefinition for every catalog tutor key", () => {
@@ -88,10 +92,25 @@ describe("tutor-svc tutor registry", () => {
       if (!def.coverageMatrix) continue;
       for (const [band, status] of Object.entries(def.coverageMatrix)) {
         if (status !== "authored") continue;
-        const items = def.subjects.reduce(
-          (sum, subject) => sum + countAuthoredItems(subject as RequiredSubjectSlug, band),
-          0,
+        assert.ok(
+          bandIsMeasurable(band),
+          `tutor "${key}" claims band "${band}" is authored but no item bank ` +
+            `can count that band — an authored claim there has no evidence.`,
         );
+        let items = 0;
+        for (const subject of def.subjects) {
+          const perSubject = countAuthoredItems(subject as RequiredSubjectSlug, band);
+          items += perSubject;
+          // F12-6: an authored band must back EVERY declared subject — a
+          // subject with zero items cannot ride on a sibling's count.
+          assert.ok(
+            perSubject >= MIN_AUTHORED_ITEMS_PER_SUBJECT_BAND,
+            `tutor "${key}" claims band "${band}" is authored but subject ` +
+              `"${subject}" has only ${perSubject} production item(s) there ` +
+              `(needs ≥ ${MIN_AUTHORED_ITEMS_PER_SUBJECT_BAND} per subject). ` +
+              `Author items or mark it "scaffold".`,
+          );
+        }
         assert.ok(
           items >= MIN_AUTHORED_ITEMS_PER_BAND,
           `tutor "${key}" claims band "${band}" is authored but ` +

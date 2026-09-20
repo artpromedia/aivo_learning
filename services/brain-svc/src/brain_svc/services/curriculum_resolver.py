@@ -285,14 +285,19 @@ def source_precedence(schooling_mode: str | None, subject_source: str) -> list[s
 
     In-school (and hybrid school subjects): teacher plan → school → district →
     jurisdiction → grade fallback. Homeschool / hybrid-home / independent:
-    parent framework → jurisdiction → grade fallback (no school/district —
-    a homeschooler must never inherit a school's curriculum).
+    published plan → parent framework → jurisdiction → grade fallback (no
+    school/district — a homeschooler must never inherit a school's
+    curriculum). F12-5: the home-mode plan tier is the SAME
+    ``teacher_uploaded_plan`` tier, fed only by LEARNER-scope published
+    assignments (an accepted teacher's or the parent_homeschool authority's
+    published upload) — a published plan outranks the bare framework label
+    in every entry point, not just school mode.
     """
     mode = normalize_schooling_mode(schooling_mode)
     school_bound = mode == MODE_IN_SCHOOL or (mode == MODE_HYBRID and subject_source == "school")
     if school_bound:
         return [SRC_TEACHER_PLAN, SRC_SCHOOL, SRC_DISTRICT, SRC_JURISDICTION, SRC_GRADE_FALLBACK]
-    return [SRC_HOMESCHOOL_FRAMEWORK, SRC_JURISDICTION, SRC_GRADE_FALLBACK]
+    return [SRC_TEACHER_PLAN, SRC_HOMESCHOOL_FRAMEWORK, SRC_JURISDICTION, SRC_GRADE_FALLBACK]
 
 
 def select_curriculum_source(
@@ -1105,50 +1110,54 @@ async def resolve_curriculum_context(
     # never through mere school_id/district_id presence (invariant 1). The
     # legacy weekly-focus upload remains a subject+date-filtered compatibility
     # fallback for the teacher tier while assignments roll out.
+    # F12-5: assignment rows are fetched for EVERY mode — a homeschool /
+    # hybrid-home / independent learner's published uploaded plan (LEARNER
+    # scope, parent_homeschool or accepted-teacher authority) resolves the
+    # same plan tier as school mode instead of being silently ignored.
     teacher_pick: dict | None = None
     school_pick: dict | None = None
     district_pick: dict | None = None
     legacy_teacher_upload_id: str | None = None
-    if school_bound:
-        try:
-            classroom_ids = _learner_classroom_ids(db, learner_id)
-            candidate_rows = _assignment_rows(db, learner_id, learner, classroom_ids)
-            accepted_teachers = _accepted_teacher_ids(db, learner_id)
-        except ResolverStoreError as store_err:
-            # Infrastructure failure on the authoritative tiers: a typed,
-            # retryable UNAVAILABLE state — never a silent fallback lesson.
-            return _unavailable_context(
-                learner_id,
-                subject,
-                on,
-                failed_op=store_err.op,
-                tenant_id=str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
-                timezone=calendar_tz,
-                grade_level=normalize_grade(grade_level) or grade_level,
-            )
-        assignment_rows, tier_rejections = filter_eligible_assignment_rows(
-            candidate_rows,
-            learner_id=learner_id,
+    try:
+        classroom_ids = _learner_classroom_ids(db, learner_id)
+        candidate_rows = _assignment_rows(db, learner_id, learner, classroom_ids)
+        accepted_teachers = _accepted_teacher_ids(db, learner_id)
+    except ResolverStoreError as store_err:
+        # Infrastructure failure on the authoritative tiers: a typed,
+        # retryable UNAVAILABLE state — never a silent fallback lesson.
+        return _unavailable_context(
+            learner_id,
+            subject,
+            on,
+            failed_op=store_err.op,
             tenant_id=str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
-            classroom_ids=classroom_ids,
-            school_id=str(learner.get("school_id")) if learner.get("school_id") else None,
-            district_id=str(learner.get("district_id")) if learner.get("district_id") else None,
-            affiliation_confirmed=str(learner.get("affiliation_status") or "") == "confirmed",
-            learner_grade=grade_level,
+            timezone=calendar_tz,
+            grade_level=normalize_grade(grade_level) or grade_level,
         )
-        for rejected_row, rejection_reason in tier_rejections:
-            inc_counter(
-                "brain_curriculum_source_rejections_total", {"reason": rejection_reason}
-            )
-            logger.info(
-                "curriculum_resolver_source_rejected",
-                extra={
-                    "learnerId": learner_id,
-                    "assignmentId": str(rejected_row.get("assignment_id") or ""),
-                    "scopeType": str(rejected_row.get("scope_type") or ""),
-                    "reason": rejection_reason,
-                },
-            )
+    assignment_rows, tier_rejections = filter_eligible_assignment_rows(
+        candidate_rows,
+        learner_id=learner_id,
+        tenant_id=str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
+        classroom_ids=classroom_ids,
+        school_id=str(learner.get("school_id")) if learner.get("school_id") else None,
+        district_id=str(learner.get("district_id")) if learner.get("district_id") else None,
+        affiliation_confirmed=str(learner.get("affiliation_status") or "") == "confirmed",
+        learner_grade=grade_level,
+    )
+    for rejected_row, rejection_reason in tier_rejections:
+        inc_counter(
+            "brain_curriculum_source_rejections_total", {"reason": rejection_reason}
+        )
+        logger.info(
+            "curriculum_resolver_source_rejected",
+            extra={
+                "learnerId": learner_id,
+                "assignmentId": str(rejected_row.get("assignment_id") or ""),
+                "scopeType": str(rejected_row.get("scope_type") or ""),
+                "reason": rejection_reason,
+            },
+        )
+    if school_bound:
         teacher_pick = select_active_assignment(
             assignment_rows,
             subject,
@@ -1166,6 +1175,19 @@ async def resolve_curriculum_context(
             legacy_teacher_upload_id = _active_teacher_upload_id(db, learner_id, subject, on)
             if legacy_teacher_upload_id:
                 inc_counter("brain_curriculum_legacy_upload_fallback_total")
+    else:
+        # Home-mode plan tier: LEARNER scope ONLY — a homeschooler never
+        # inherits SCHOOL/DISTRICT/CLASSROOM rows (source_precedence pins
+        # this), and classroom_teacher rows still require an ACCEPTED
+        # relationship. The legacy curriculum_uploads fallback stays
+        # school-bound-only by design.
+        teacher_pick = select_active_assignment(
+            assignment_rows,
+            subject,
+            on,
+            scope_types={"LEARNER"},
+            allowed_teacher_ids=accepted_teachers,
+        )
 
     candidates: dict[str, str | None] = {
         SRC_TEACHER_PLAN: (
@@ -1221,7 +1243,11 @@ async def resolve_curriculum_context(
             all_weeks=all_weeks,
             fetch_units=fetch_units,
         )
-    elif not school_bound and is_authoritative_source(curriculum_source):
+    elif not school_bound and is_authoritative_source(curriculum_source) and not picked_assignment:
+        # F12-5: a published home-mode plan is NOT backfilled from the
+        # jurisdiction catalogue — the version's own units/objectives are the
+        # target (filled below), and an empty catalogue must never demote a
+        # published plan to grade fallback.
         content = await _catalogue_content(
             learner=learner,
             subject=subject,

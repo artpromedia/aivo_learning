@@ -499,8 +499,49 @@ class Catalogue:
         found = [self._misconceptions.get(mid) for mid in skill.misconception_ids]
         return sorted((m for m in found if m is not None), key=lambda m: m.id)
 
+    def skills_for_packs(
+        self,
+        packs: Iterable[ContentPack],
+        subject: str | None = None,
+        grade_band: str | None = None,
+    ) -> list[Skill]:
+        """Skills carried by exactly the given packs (F12-1).
+
+        The skill list of a lookup response must derive FROM the packs that
+        response actually serves — one response never mixes a district-wide
+        skill union with overlay-resolved packs. Pack membership decides
+        availability; the per-skill subject/grade filters are the truth for
+        banding (a pack's own gradeBand is a coarse label), mirroring
+        :meth:`list_skills`.
+        """
+        allowed_skill_ids = {skill_id for pack in packs for skill_id in pack.skill_ids}
+        out: list[Skill] = []
+        for s in self._by_id.values():
+            if s.id not in allowed_skill_ids:
+                continue
+            if subject is not None and s.subject != subject:
+                continue
+            if grade_band is not None and not matches_grade_band(s, grade_band):
+                continue
+            out.append(s)
+        return sorted(out, key=lambda s: s.id)
+
+    @staticmethod
+    def skill_is_available_to_scope(skill_id: str, packs: Iterable[ContentPack]) -> bool:
+        """Whether one of the RESOLVED packs carries the skill — the
+        scope-aware twin of :meth:`skill_is_available_to_district` for
+        overlay-resolved lookups (F12-1)."""
+        return any(skill_id in pack.skill_ids for pack in packs)
+
     def skill_is_available_to_district(self, skill_id: str, district_id: str) -> bool:
-        return any(skill_id in pack.skill_ids for pack in self.list_packs(district_id=district_id))
+        # F12-1: an overlay-BOUND pack is that school/class/learner scope's
+        # pack, not the district's — it must not make its skills available
+        # district-wide even when it lists the district.
+        return any(
+            skill_id in pack.skill_ids
+            for pack in self.list_packs(district_id=district_id)
+            if not pack.overlays
+        )
 
     def prerequisite_path(self, skill_id: str, district_id: str | None = None) -> list[Skill]:
         """Topologically-sorted prerequisite chain leading up to `skill_id`,

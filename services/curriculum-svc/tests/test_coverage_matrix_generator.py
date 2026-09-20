@@ -1,0 +1,117 @@
+"""F12 / C5 — the supported-curriculum coverage matrix generator.
+
+The matrix (docs/curriculum/coverage-matrix.json + .md) is GENERATED from the
+bundled data files, deterministically: two runs are byte-identical, every
+count is derived, and no cell may claim production_qualified because no
+task-quality evidence store exists.
+
+Run:
+    PYTHONPATH=services/curriculum-svc/src pytest services/curriculum-svc/tests/test_coverage_matrix_generator.py -v
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+_SCRIPT = (
+    Path(__file__).resolve().parents[1] / "scripts" / "build_coverage_matrix.py"
+)
+
+
+def _load_module():
+    spec = importlib.util.spec_from_file_location("build_coverage_matrix", _SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _run(out_dir: Path) -> None:
+    subprocess.run(
+        [sys.executable, str(_SCRIPT), "--out", str(out_dir)],
+        check=True,
+        capture_output=True,
+    )
+
+
+def test_two_runs_are_byte_identical(tmp_path):
+    a = tmp_path / "run-a"
+    b = tmp_path / "run-b"
+    _run(a)
+    _run(b)
+    assert (a / "coverage-matrix.json").read_bytes() == (b / "coverage-matrix.json").read_bytes()
+    assert (a / "coverage-matrix.md").read_bytes() == (b / "coverage-matrix.md").read_bytes()
+
+
+def test_matrix_counts_are_derived_and_honest(tmp_path):
+    _run(tmp_path)
+    matrix = json.loads((tmp_path / "coverage-matrix.json").read_text(encoding="utf-8"))
+    summary = matrix["summary"]
+
+    # The audit's honest inventory numbers, derived from the bundled data —
+    # never hand-written. If the data changes, these change WITH it (update
+    # the pins alongside the data, exactly like the snapshot check).
+    assert summary["authorities"] == 135
+    assert summary["countries"] == 21
+    assert summary["contentPacks"] == 44
+    assert summary["uniqueSkills"] == 1538
+
+    # Nothing may claim production_qualified: no task-quality evidence exists.
+    assert summary["cellsByStatus"]["production_qualified"] == 0
+    assert summary["authoritiesByStatus"]["production_qualified"] == 0
+    assert all(c["status"] != "production_qualified" for c in matrix["cells"])
+
+    # Registration alone is not coverage: registered-only authorities are
+    # listed explicitly, and the buckets add up.
+    assert summary["registeredOnlyAuthorities"] == len(matrix["registeredOnly"])
+    assert (
+        sum(summary["authoritiesByStatus"].values()) == summary["authorities"]
+    )
+    assert sum(summary["cellsByStatus"].values()) == summary["cells"] == len(matrix["cells"])
+
+
+def test_cells_declare_language_and_status_honestly(tmp_path):
+    _run(tmp_path)
+    matrix = json.loads((tmp_path / "coverage-matrix.json").read_text(encoding="utf-8"))
+    statuses = {"registered", "seed_content", "imported", "production_qualified"}
+    for cell in matrix["cells"]:
+        assert cell["status"] in statuses
+        # The catalogue carries no content language: absence is explicit,
+        # never guessed from the authority's primary language.
+        assert cell["language"] == "unattributed"
+        # An imported cell must be able to show its provenance.
+        if cell["status"] == "imported":
+            assert cell["importProvenance"], cell["authorityId"]
+        assert cell["counts"]["skillsIngested"] >= cell["counts"]["skillsServed"] >= 0
+
+
+def test_committed_matrix_matches_the_data():
+    # Same contract as build_snapshot.py --check: the committed docs files
+    # may never drift from the bundled data they claim to describe.
+    result = subprocess.run(
+        [sys.executable, str(_SCRIPT), "--check"],
+        capture_output=True,
+        text=True,
+        check=False,  # the assert below reports stderr on failure
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_status_ladder_is_closed_and_defined():
+    mod = _load_module()
+    assert mod.MATRIX_STATUSES == (
+        "registered",
+        "seed_content",
+        "imported",
+        "production_qualified",
+    )
+    for status in mod.MATRIX_STATUSES:
+        assert status in mod.STATUS_DEFINITIONS
+    # The status derivation itself: no served packs → registered; served
+    # seed → seed_content; any served imported pack → imported. Nothing
+    # returns production_qualified.
+    assert mod._cell_status(set(), {"imp-1"}) == "registered"
+    assert mod._cell_status({"seed-1"}, {"imp-1"}) == "seed_content"
+    assert mod._cell_status({"seed-1", "imp-1"}, {"imp-1"}) == "imported"
