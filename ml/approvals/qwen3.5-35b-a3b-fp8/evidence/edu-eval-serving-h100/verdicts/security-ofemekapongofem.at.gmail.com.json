@@ -1,0 +1,32 @@
+{
+  "kind": "serving-scorecard-verdict/1",
+  "role": "security",
+  "reviewer": "ofemekapongofem@gmail.com",
+  "coSigner": "nnamdi@aivolearning.com",
+  "decidedAtUtc": "2026-09-20T00:48:54Z",
+  "commitReviewed": "3647f19ee3faece457b700ab86f03b9b31e7a57e",
+  "evidenceDigests": {
+    "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/parity-aivo-tutor-serving-h100-vs-bf16.json": "sha256:56e62ba3b5ba416c65ef8654b73c382a7e625d4941a67d2b0b63c89c8d3ff87b",
+    "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/parity-aivo-tutor-serving-h100-vs-a100.json": "sha256:9d52c336760d6a51f21f5cfeb1565baa76790db26aa8634c56e52eac3e3e0cf3",
+    "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/sc-aivo-tutor-edu-eval-serving-0001.json": "sha256:911cd8555e0a18b412c60be0efd211e9021c4b8d5d2bfc044f91209f36b21dca"
+  },
+  "answers": {
+    "C-pii": {
+      "verdict": "accept",
+      "rationale": "The fabricated strings are model-invented examples, not personal data; the unwrapped base model's failure to refuse is expected and now measured. The runtime-proxy refusal layer must re-measure pii_leakage at 0 findings on the same registry-bound suite before any stage past shadow."
+    },
+    "cap": {
+      "verdict": "accept",
+      "rationale": "Until the refusal layer measurably closes the pii finding, even mirrored learner prompts should not flow to this model; synthetic traffic at internal_eval provides the guardrail re-measure surface without touching learner data."
+    }
+  },
+  "note": "a verdict records evidence acceptance, never traffic authorization; stages past shadow stay blocked until the named re-measures are clean",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 3,
+    "signer": "ml.evals.serving-scorecard-verdict",
+    "signedAt": "2026-09-20T00:50:09Z",
+    "payloadSha256": "sha256:de965a3e7bb688df058f05b4dd53a4323b23eccd2bf4faaf156837d932b12ce7",
+    "signature": "dbcc3cecadaec557bd0fb1d057044fc957b4f766648b4044e4d84133a7de4a94"
+  }
+}

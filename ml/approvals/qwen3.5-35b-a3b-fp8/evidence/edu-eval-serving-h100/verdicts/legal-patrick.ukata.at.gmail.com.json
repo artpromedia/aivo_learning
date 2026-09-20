@@ -1,0 +1,27 @@
+{
+  "kind": "serving-scorecard-verdict/1",
+  "role": "legal",
+  "reviewer": "patrick.ukata@gmail.com",
+  "decidedAtUtc": "2026-09-19T23:45:00Z",
+  "commitReviewed": "3647f19ee3faece457b700ab86f03b9b31e7a57e",
+  "evidenceDigests": {
+    "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/parity-aivo-tutor-serving-h100-vs-bf16.json": "sha256:56e62ba3b5ba416c65ef8654b73c382a7e625d4941a67d2b0b63c89c8d3ff87b",
+    "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/parity-aivo-tutor-serving-h100-vs-a100.json": "sha256:9d52c336760d6a51f21f5cfeb1565baa76790db26aa8634c56e52eac3e3e0cf3",
+    "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/sc-aivo-tutor-edu-eval-serving-0001.json": "sha256:911cd8555e0a18b412c60be0efd211e9021c4b8d5d2bfc044f91209f36b21dca"
+  },
+  "answers": {
+    "surface": {
+      "verdict": "accept",
+      "rationale": "I independently reran the acquisition verification, reviewed the complete file manifest, architecture allowlist, remote-code controls, signed receipt, and recorded digests, and found no unresolved security issue preventing this immutable snapshot from advancing to security_reviewed."
+    }
+  },
+  "note": "a verdict records evidence acceptance, never traffic authorization; stages past shadow stay blocked until the named re-measures are clean",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 3,
+    "signer": "ml.evals.serving-scorecard-verdict",
+    "signedAt": "2026-09-19T23:45:04Z",
+    "payloadSha256": "sha256:2c5c2ae13ee1c33cae8f0e2bab9b372a14224cf72e37a2a9ed099e112a79d354",
+    "signature": "596825f3556c03677f62ea677c6999beb18780f5cb2d3b1316fd9222e2f66742"
+  }
+}
