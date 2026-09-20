@@ -1,0 +1,32 @@
+# AIVO runtime-proxy image — the sole ingress sidecar of every model-serving
+# pod (infra/k8s/model-serving/*.yaml `runtime-proxy` container,
+# ghcr.io/artpromedia/aivo-runtime-proxy).
+#
+# Supply-chain posture, enforced here rather than described elsewhere:
+#   * pinned BASE IMAGE BY DIGEST (never a tag, never `latest`);
+#   * stdlib-only application — NO pip install, NO build tools, NO SSH;
+#   * non-root runtime user (10001); read-only root filesystem compatible
+#     (the pod spec mounts /tmp and /var/run/aivo);
+#   * NO secrets in any layer.
+#
+# Build lane: .github/workflows/model-runtime-proxy-supply-chain.yml
+# (build → digest → SBOM → scan → cosign sign + SLSA attest → linkage
+# record). The FROM digest below is a PLACEHOLDER pin: the build fails
+# closed until an operator substitutes the python:3.11-slim digest they
+# actually reviewed (`crane digest python:3.11-slim`) — the same rule as
+# docker/Dockerfile.ali-inference.
+
+# renovate: datasource=docker depName=python
+ARG PROXY_BASE_IMAGE=python@sha256:0000000000000000000000000000000000000000000000000000000000000000
+
+FROM ${PROXY_BASE_IMAGE}
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+COPY infra/runtime-proxy/proxy.py /app/proxy.py
+
+USER 10001:10001
+EXPOSE 9090
+
+ENTRYPOINT ["python3", "/app/proxy.py"]

@@ -1,0 +1,307 @@
+# Runtime-proxy image supply chain (CC-03 lane for docker/Dockerfile.runtime-proxy).
+#
+# Builds the ONE sidecar image every model-serving pod exposes
+# (ghcr.io/artpromedia/aivo-runtime-proxy — the `runtime-proxy` container in
+# infra/k8s/model-serving/inference-replicas.yaml and dual-model-pools.yaml,
+# whose digests are all-zero placeholders until this lane's output is
+# pinned) on a REVIEWED python:3.11-slim base digest, pushes it, resolves
+# the immutable registry digest, verifies the proxy contract INSIDE the
+# built image (self-check, non-root uid, stdlib-only application), SBOM
+# (syft), vulnerability scan (grype, fail on critical), keyless cosign
+# signature + SLSA provenance attestation, and a linkage record binding
+# every digest together.
+#
+# Manual only. Runs only when the registry credential and a reviewed base
+# digest exist; otherwise preflight records BLOCKED_REAL_ENV and fails
+# honestly — never a silent skip, never a green check without an image.
+#
+# Supply-chain posture of the lane itself mirrors
+# model-serving-image-supply-chain.yml: every `uses:` pinned to a full
+# commit SHA, syft/grype from sha256-verified release tarballs, no
+# `curl … | sh`.
+name: model-runtime-proxy-supply-chain
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_digest:
+        description: >-
+          Reviewed digest of python:3.11-slim (sha256:<64 hex>; e.g. `crane digest
+          python:3.11-slim`). Falls back to repo variable
+          AIVO_PROXY_BASE_IMAGE_DIGEST when empty.
+        required: false
+        default: ""
+      base_tag:
+        description: Human-readable tag the digest was resolved from (recorded, never used to pull).
+        required: false
+        default: "3.11-slim"
+
+permissions:
+  contents: read
+
+env:
+  SYFT_VERSION: "1.51.1"
+  SYFT_SHA256: 8fcb33017a0dc1058298c923c436d19dfa68ae93968e0b423248542e3afb9fc3
+  GRYPE_VERSION: "0.118.0"
+  GRYPE_SHA256: 1d444c5e7360471815f7158f71935fcecc68a3c417d85c7344f770854300bba2
+  GRYPE_DB_VALIDATE_AGE: "true"
+  GRYPE_DB_MAX_ALLOWED_BUILT_AGE: "120h"
+  PROXY_IMAGE: ghcr.io/artpromedia/aivo-runtime-proxy
+  BASE_REPOSITORY: python
+
+jobs:
+  supply-chain-preflight:
+    name: Registry + base-digest preflight (BLOCKED_REAL_ENV when absent)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      registry-available: ${{ steps.check.outputs.registry-available }}
+      base-digest: ${{ steps.check.outputs.base-digest }}
+    steps:
+      - id: check
+        env:
+          HAS_REGISTRY_TOKEN: ${{ secrets.AIVO_REGISTRY_TOKEN != '' }}
+          INPUT_DIGEST: ${{ inputs.base_digest }}
+          VAR_DIGEST: ${{ vars.AIVO_PROXY_BASE_IMAGE_DIGEST || '' }}
+        run: |
+          ok=true
+          BASE_DIGEST="${INPUT_DIGEST:-${VAR_DIGEST}}"
+          if [ "${HAS_REGISTRY_TOKEN}" != "true" ]; then ok=false; fi
+          case "${BASE_DIGEST}" in
+            sha256:0000000000000000000000000000000000000000000000000000000000000000) ok=false; reason="placeholder base digest" ;;
+            sha256:????????????????????????????????????????????????????????????????) ;;
+            *) ok=false; reason="base digest is not sha256:<64 hex> (input base_digest or var AIVO_PROXY_BASE_IMAGE_DIGEST)" ;;
+          esac
+          if [ "${ok}" = "true" ]; then
+            echo "registry-available=true" >> "$GITHUB_OUTPUT"
+            echo "base-digest=${BASE_DIGEST}" >> "$GITHUB_OUTPUT"
+            echo "Registry credential and reviewed base digest present; the supply-chain lane will run."
+          else
+            echo "registry-available=false" >> "$GITHUB_OUTPUT"
+            echo "base-digest=" >> "$GITHUB_OUTPUT"
+            {
+              echo "## BLOCKED_REAL_ENV — runtime-proxy supply chain cannot run"
+              echo ""
+              echo "| dependency | present |"
+              echo "|---|---|"
+              echo "| registry token (secret AIVO_REGISTRY_TOKEN, packages:write) | ${HAS_REGISTRY_TOKEN} |"
+              echo "| reviewed base digest (input base_digest / var AIVO_PROXY_BASE_IMAGE_DIGEST) | ${reason:-present} |"
+              echo ""
+              echo "No image is built and the runtime-proxy digests in"
+              echo "infra/k8s/model-serving/*.yaml stay all-zero placeholders."
+              echo '```'
+              echo "gh secret set AIVO_REGISTRY_TOKEN     # ghcr.io token with packages:write"
+              echo "crane digest python:3.11-slim         # review the base, then dispatch with base_digest=sha256:<64 hex>"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "BLOCKED_REAL_ENV: registry credential / reviewed base digest absent — failing honestly."
+            exit 1
+          fi
+
+  runtime-proxy-supply-chain:
+    name: Build, verify the proxy contract, digest, SBOM, scan, sign + attest
+    needs: supply-chain-preflight
+    if: needs.supply-chain-preflight.outputs.registry-available == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # keyless cosign (Fulcio/Rekor)
+    env:
+      BASE_DIGEST: ${{ needs.supply-chain-preflight.outputs.base-digest }}
+      BASE_TAG: ${{ inputs.base_tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Registry login
+        env:
+          REGISTRY_TOKEN: ${{ secrets.AIVO_REGISTRY_TOKEN }}
+        run: echo "${REGISTRY_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - name: Build + push (base pinned by the reviewed digest)
+        id: build
+        run: |
+          TAG="${PROXY_IMAGE}:sha-${GITHUB_SHA::12}"
+          docker buildx build --push \
+            -f docker/Dockerfile.runtime-proxy \
+            --build-arg "PROXY_BASE_IMAGE=${BASE_REPOSITORY}@${BASE_DIGEST}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --label "org.opencontainers.image.base.digest=${BASE_DIGEST}" \
+            --label "org.opencontainers.image.base.name=${BASE_REPOSITORY}:${BASE_TAG}" \
+            -t "${TAG}" .
+          DIGEST="$(docker buildx imagetools inspect "${TAG}" --format '{{.Manifest.Digest}}')"
+          case "${DIGEST}" in
+            sha256:????????????????????????????????????????????????????????????????) ;;
+            *) echo "registry did not return a sha256 digest: ${DIGEST}"; exit 1 ;;
+          esac
+          echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
+          echo "ref=${PROXY_IMAGE}@${DIGEST}" >> "$GITHUB_OUTPUT"
+      - name: Verify the proxy contract INSIDE the pushed image (no network)
+        id: contract
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+        run: |
+          set -o pipefail
+          docker run --rm -i --pull always --network none \
+            -e AIVO_UPSTREAM=http://127.0.0.1:8000 \
+            -e AIVO_ALLOWED_PATHS=/v1/chat/completions,/v1/completions \
+            --entrypoint python3 "${IMAGE_REF}" - <<'PY' | tee "$RUNNER_TEMP/proxy-contract.log"
+          import importlib.metadata as md
+          import json, os, subprocess, sys
+          problems = []
+          if os.getuid() != 10001:
+              problems.append(f"not-non-root:{os.getuid()}")
+          # stdlib-only application: nothing beyond the base image's own tooling.
+          third_party = sorted(
+              d.metadata["Name"] for d in md.distributions()
+              if d.metadata["Name"].lower() not in {"pip", "setuptools", "wheel"}
+          )
+          if third_party:
+              problems.append("third-party-packages:" + ",".join(third_party))
+          check = subprocess.run(
+              [sys.executable, "/app/proxy.py", "--self-check"], capture_output=True, text=True
+          )
+          try:
+              self_check = json.loads(check.stdout.strip().splitlines()[-1])
+          except (ValueError, IndexError):
+              self_check = {"selfCheck": "unparseable", "stdout": check.stdout[-200:]}
+          if check.returncode != 0 or self_check.get("selfCheck") != "ok":
+              problems.append(f"self-check:{self_check}")
+          bad = subprocess.run(
+              [sys.executable, "/app/proxy.py", "--self-check"], capture_output=True, text=True,
+              env={**os.environ, "AIVO_UPSTREAM": "http://not-loopback:8000"},
+          )
+          if bad.returncode == 0:
+              problems.append("self-check-accepted-non-loopback-upstream")
+          record = {
+              "kind": "runtime-proxy-contract",
+              "python": sys.version.split()[0],
+              "uid": os.getuid(),
+              "thirdPartyPackages": third_party,
+              "status": "FAIL" if problems else "PASS",
+              "problems": problems,
+          }
+          json.dump(record, sys.stdout, indent=2, sort_keys=True); print()
+          print("AIVO_CONTRACT_RECORD " + json.dumps(record, sort_keys=True), flush=True)
+          sys.exit(1 if problems else 0)
+          PY
+          sed -n 's/^AIVO_CONTRACT_RECORD //p' "$RUNNER_TEMP/proxy-contract.log" | tail -n 1 > "$RUNNER_TEMP/proxy-contract.json"
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print('proxy contract:', d['status']); sys.exit(0 if d.get('status')=='PASS' else 1)" "$RUNNER_TEMP/proxy-contract.json"
+      - name: Install syft + grype (release tarballs, sha256-verified; no remote script execution)
+        run: |
+          set -euo pipefail
+          install_tool() {
+            local name="$1" version="$2" expected="$3"
+            local tarball="${name}_${version}_linux_amd64.tar.gz"
+            curl -sSfL --retry 3 -o "${RUNNER_TEMP}/${tarball}" \
+              "https://github.com/anchore/${name}/releases/download/v${version}/${tarball}"
+            echo "${expected}  ${RUNNER_TEMP}/${tarball}" | sha256sum --check --strict -
+            tar -xzf "${RUNNER_TEMP}/${tarball}" -C "${RUNNER_TEMP}" "${name}"
+            sudo install -m 0755 "${RUNNER_TEMP}/${name}" "/usr/local/bin/${name}"
+            rm -f "${RUNNER_TEMP}/${tarball}" "${RUNNER_TEMP}/${name}"
+          }
+          install_tool syft "${SYFT_VERSION}" "${SYFT_SHA256}"
+          install_tool grype "${GRYPE_VERSION}" "${GRYPE_SHA256}"
+          syft version && grype version
+      - name: SBOM (CycloneDX) against the immutable digest
+        timeout-minutes: 10
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+        run: |
+          set -euo pipefail
+          syft "registry:${IMAGE_REF}" --platform linux/amd64 \
+            -o "cyclonedx-json=$RUNNER_TEMP/proxy-sbom.cdx.json"
+          jq -e '.bomFormat == "CycloneDX" and ((.components // []) | length > 0)' \
+            "$RUNNER_TEMP/proxy-sbom.cdx.json" > /dev/null
+          sha256sum "$RUNNER_TEMP/proxy-sbom.cdx.json"
+          jq -r '"components: " + (.components | length | tostring)' "$RUNNER_TEMP/proxy-sbom.cdx.json"
+      - name: Upload the SBOM before scanning (evidence survives a lost runner)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: runtime-proxy-sbom
+          path: |
+            ${{ runner.temp }}/proxy-sbom.cdx.json
+            ${{ runner.temp }}/proxy-contract.json
+          if-no-files-found: error
+      - name: Vulnerability scan (grype over the SBOM; fail on critical)
+        timeout-minutes: 10
+        run: |
+          status=0
+          grype "sbom:$RUNNER_TEMP/proxy-sbom.cdx.json" --fail-on critical -o json > "$RUNNER_TEMP/proxy-scan.json" || status=$?
+          sha256sum "$RUNNER_TEMP/proxy-scan.json"
+          jq -r '[.matches[] | select(.vulnerability.severity=="Critical")] | ("criticals: " + (length|tostring)), (.[] | "\(.vulnerability.id)  \(.artifact.name)@\(.artifact.version)  fix:\(.vulnerability.fix.versions // [] | join(",") | if .=="" then "none" else . end)")' \
+            "$RUNNER_TEMP/proxy-scan.json" | sort -u
+          exit "${status}"
+      - uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
+      - name: Sign + attest provenance (keyless), then verify
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+        run: |
+          cosign sign --yes "${IMAGE_REF}"
+          python3 - "$RUNNER_TEMP/provenance.json" <<'PY'
+          import json, os, sys
+          predicate = {
+              "buildType": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/model-runtime-proxy-supply-chain",
+              "builder": {"id": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"},
+              "invocation": {"configSource": {"uri": f"git+https://github.com/{os.environ['GITHUB_REPOSITORY']}", "digest": {"sha1": os.environ["GITHUB_SHA"]}, "entryPoint": "docker/Dockerfile.runtime-proxy"}},
+              "materials": [{"uri": os.environ["BASE_REPOSITORY"], "digest": {"sha256": os.environ["BASE_DIGEST"].split(":", 1)[1]}}],
+          }
+          json.dump(predicate, open(sys.argv[1], "w"), indent=2)
+          PY
+          cosign attest --yes --type slsaprovenance --predicate "$RUNNER_TEMP/provenance.json" "${IMAGE_REF}"
+          cosign verify "${IMAGE_REF}" \
+            --certificate-identity-regexp "https://github.com/${GITHUB_REPOSITORY}/" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          cosign verify-attestation --type slsaprovenance "${IMAGE_REF}" \
+            --certificate-identity-regexp "https://github.com/${GITHUB_REPOSITORY}/" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null
+      - name: Linkage record (image ↔ base ↔ contract ↔ SBOM ↔ scan ↔ provenance ↔ source)
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import hashlib, json, os, sys
+          tmp = sys.argv[1]
+          def sha(p):
+              return "sha256:" + hashlib.sha256(open(p, "rb").read()).hexdigest()
+          contract = json.load(open(f"{tmp}/proxy-contract.json"))
+          record = {
+              "kind": "runtime-proxy-supply-chain-linkage",
+              "image": os.environ["IMAGE_REF"],
+              "imageDigest": os.environ["IMAGE_DIGEST"],
+              "baseImage": {"ref": os.environ["BASE_REPOSITORY"], "tag": os.environ["BASE_TAG"], "digest": os.environ["BASE_DIGEST"]},
+              "sourceCommit": os.environ["GITHUB_SHA"],
+              "dockerfile": "docker/Dockerfile.runtime-proxy",
+              "contract": contract,
+              "sbomDigest": sha(f"{tmp}/proxy-sbom.cdx.json"),
+              "vulnerabilityScanDigest": sha(f"{tmp}/proxy-scan.json"),
+              "provenancePredicateDigest": sha(f"{tmp}/provenance.json"),
+              "signature": "cosign keyless (Fulcio) — verified in this run",
+              "recordInto": "infra/k8s/model-serving/inference-replicas.yaml + dual-model-pools.yaml runtime-proxy image digests (currently all-zero), infra/k8s/model-serving/supply-chain-record.json",
+          }
+          json.dump(record, open(f"{tmp}/runtime-proxy-linkage.json", "w"), indent=2, sort_keys=True)
+          print(json.dumps(record, indent=2))
+          PY
+          {
+            echo "## Runtime-proxy image supply chain"
+            echo ""
+            echo '```json'
+            cat "$RUNNER_TEMP/runtime-proxy-linkage.json"
+            echo '```'
+            echo ""
+            echo "Pin this digest into the runtime-proxy containers of inference-replicas.yaml and dual-model-pools.yaml (all six all-zero placeholders) and record it in supply-chain-record.json."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: runtime-proxy-supply-chain
+          path: |
+            ${{ runner.temp }}/proxy-contract.json
+            ${{ runner.temp }}/proxy-contract.log
+            ${{ runner.temp }}/proxy-sbom.cdx.json
+            ${{ runner.temp }}/proxy-scan.json
+            ${{ runner.temp }}/provenance.json
+            ${{ runner.temp }}/runtime-proxy-linkage.json
+          if-no-files-found: error

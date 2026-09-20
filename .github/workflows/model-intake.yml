@@ -13,10 +13,12 @@ on:
     branches: [main]
     paths:
       - "ml/**"
+      - "infra/runtime-proxy/**"
       - ".github/workflows/model-intake.yml"
   pull_request:
     paths:
       - "ml/**"
+      - "infra/runtime-proxy/**"
       - ".github/workflows/model-intake.yml"
 
 permissions:
@@ -49,7 +51,8 @@ jobs:
               tests/test_bakeoff_candidate_registry.py \
               tests/test_bakeoff_ladder.py \
               tests/test_bakeoff_offline_load.py \
-              tests/test_bakeoff_plan.py )
+              tests/test_bakeoff_plan.py \
+              tests/test_runtime_proxy.py )
 
   offline-training-smoke:
     name: Offline synthetic training smoke (dry run, no GPU)
