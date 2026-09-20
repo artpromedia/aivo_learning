@@ -218,7 +218,7 @@ spec:
           # The ONLY ingress. Terminates mTLS, enforces the bounded queue
           # and admission control, exposes /health, /live and /metrics, and
           # forwards ONLY the approved vLLM paths to 127.0.0.1:8000.
-          image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:36bd207647910630e97000b1e2cfd80bbebdfe84307c85a29c0a99138f008286
           ports:
             - { name: proxy, containerPort: 9090 }
           env:
@@ -388,7 +388,7 @@ spec:
             - { name: run, mountPath: /var/run/aivo }
             - { name: shm, mountPath: /dev/shm }
         - name: runtime-proxy
-          image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:36bd207647910630e97000b1e2cfd80bbebdfe84307c85a29c0a99138f008286
           ports: [{ name: proxy, containerPort: 9090 }]
           env:
             - { name: AIVO_UPSTREAM, value: "http://127.0.0.1:8000" }

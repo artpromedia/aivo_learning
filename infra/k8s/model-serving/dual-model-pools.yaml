@@ -29,16 +29,18 @@
 # line or metric never sees a <think> block.
 #
 # Image, snapshot and manifest digests are PINNED to the signed inference
-# build (supply-chain-record.json image.imageDigest) and the ladder-approved
-# snapshots (ml/approvals/qwen3.5-35b-a3b-fp8 and qwen3.8-27b, both
-# approved_for_adaptation 2026-09-14; modelSnapshotDigest = the signed
-# weightsDigest, manifestDigest = the snapshot document's fileManifestDigest
-# the CC-10 startup gate compares). Still UNRESOLVED (all-zero = the repo's
-# marker): the runtime-proxy image (no signed build exists) and each
-# binding's deploymentId (created only by a real ADR 0018 traffic-stage
-# binding, which needs a real-data scorecard and rollback target). The
-# startup gate still fails closed on every Pod until those exist; nothing
-# here serves learner traffic today.
+# build (supply-chain-record.json image.imageDigest), the signed runtime-proxy
+# build (supply-chain-record.json runtimeProxyImage.imageDigest — cosign
+# keyless + SLSA provenance, lane model-runtime-proxy-supply-chain.yml) and
+# the ladder-approved snapshots (ml/approvals/qwen3.5-35b-a3b-fp8 and
+# qwen3.8-27b, both approved_for_adaptation 2026-09-14; modelSnapshotDigest =
+# the signed weightsDigest, manifestDigest = the snapshot document's
+# fileManifestDigest the CC-10 startup gate compares). Still UNRESOLVED
+# (all-zero / PLACEHOLDER = the repo's marker): each binding's deploymentId
+# (created only by a real ADR 0018 traffic-stage binding, which needs a
+# real-data scorecard and rollback target). The startup gate still fails
+# closed on every Pod until those exist; nothing here serves learner traffic
+# today.
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -499,7 +501,7 @@ spec:
             - { name: run, mountPath: /var/run/aivo }
             - { name: shm, mountPath: /dev/shm }
         - name: runtime-proxy
-          image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:36bd207647910630e97000b1e2cfd80bbebdfe84307c85a29c0a99138f008286
           ports: [{ name: proxy, containerPort: 9090 }]
           env:
             - { name: AIVO_UPSTREAM, value: "http://127.0.0.1:8000" }
@@ -686,7 +688,7 @@ spec:
             - { name: run, mountPath: /var/run/aivo }
             - { name: shm, mountPath: /dev/shm }
         - name: runtime-proxy
-          image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:36bd207647910630e97000b1e2cfd80bbebdfe84307c85a29c0a99138f008286
           ports: [{ name: proxy, containerPort: 9090 }]
           env:
             - { name: AIVO_UPSTREAM, value: "http://127.0.0.1:8000" }
@@ -872,7 +874,7 @@ spec:
             - { name: run, mountPath: /var/run/aivo }
             - { name: shm, mountPath: /dev/shm }
         - name: runtime-proxy
-          image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:36bd207647910630e97000b1e2cfd80bbebdfe84307c85a29c0a99138f008286
           ports: [{ name: proxy, containerPort: 9090 }]
           env:
             - { name: AIVO_UPSTREAM, value: "http://127.0.0.1:8000" }
@@ -1058,7 +1060,7 @@ spec:
             - { name: run, mountPath: /var/run/aivo }
             - { name: shm, mountPath: /dev/shm }
         - name: runtime-proxy
-          image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:36bd207647910630e97000b1e2cfd80bbebdfe84307c85a29c0a99138f008286
           ports: [{ name: proxy, containerPort: 9090 }]
           env:
             - { name: AIVO_UPSTREAM, value: "http://127.0.0.1:8000" }

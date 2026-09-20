@@ -304,5 +304,45 @@
     "cosign attest --yes --type slsaprovenance --predicate provenance.json ghcr.io/artpromedia/aivo-ali-training@<digest>",
     "cosign verify ghcr.io/artpromedia/aivo-ali-training@<digest> --certificate-identity-regexp '.*artpromedia.*'"
   ],
-  "status": "BOTH IMAGES BUILT AND SIGNED; NOT PRODUCTION CLEARED. TRAINING: trainingImage.imageDigest sha256:1b69c7af… (run 34761051111, commit a5ad0a0a) supersedes 6bff3c84 and 85d42ec0; adaptation floor (transformers 5.17.0, qwen2 + qwen3_5 + qwen3_5_moe) verified inside the image; scan 0 Critical / 0 High after remediating the 27 inherited High findings in our layer; both training templates pin it. INFERENCE: image.imageDigest sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10 (run 34728283796, commit 9a318257) on the reviewed vllm/vllm-openai:v0.29.0 base; selected SBOM, critical-clean scan, provenance and keyless signature recorded under image.attestations and verified in-run. Downloaded evidence hashes match the linkage record; nine High findings remain under security HOLD. CPU runtime-floor verification is not GPU qualification. Every inference deployment template pins image.imageDigest; templates remain refused for their null modelSnapshotDigest and snapshotObjectKey until a ladder-APPROVED snapshot is imported (ml/approvals)."
+  "status": "BOTH IMAGES BUILT AND SIGNED; NOT PRODUCTION CLEARED. TRAINING: trainingImage.imageDigest sha256:1b69c7af… (run 34761051111, commit a5ad0a0a) supersedes 6bff3c84 and 85d42ec0; adaptation floor (transformers 5.17.0, qwen2 + qwen3_5 + qwen3_5_moe) verified inside the image; scan 0 Critical / 0 High after remediating the 27 inherited High findings in our layer; both training templates pin it. INFERENCE: image.imageDigest sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10 (run 34728283796, commit 9a318257) on the reviewed vllm/vllm-openai:v0.29.0 base; selected SBOM, critical-clean scan, provenance and keyless signature recorded under image.attestations and verified in-run. Downloaded evidence hashes match the linkage record; nine High findings remain under security HOLD. CPU runtime-floor verification is not GPU qualification. Every inference deployment template pins image.imageDigest; templates remain refused for their null modelSnapshotDigest and snapshotObjectKey until a ladder-APPROVED snapshot is imported (ml/approvals). RUNTIME PROXY: runtimeProxyImage.imageDigest sha256:36bd2076… (run 35491353233, commit f56cc971) on the reviewed python:3.11-slim base; in-image contract check PASS; pinned into all six runtime-proxy containers.",
+  "runtimeProxyImage": {
+    "name": "ghcr.io/artpromedia/aivo-runtime-proxy",
+    "dockerfile": "docker/Dockerfile.runtime-proxy",
+    "source": "infra/runtime-proxy/proxy.py",
+    "sourceCommit": "f56cc971364791ac90d0cb2b39ddc7115f7aae11",
+    "imageDigest": "sha256:36bd207647910630e97000b1e2cfd80bbebdfe84307c85a29c0a99138f008286",
+    "buildTimestamp": "2026-09-20",
+    "workflowRun": "35491353233 (model-runtime-proxy-supply-chain.yml)",
+    "baseImage": {
+      "ref": "python",
+      "tag": "3.11-slim",
+      "pinnedByDigest": true,
+      "digest": "sha256:da047cb8f9d1d98e5c070f5300ba9f7274e33b8fc0e5be5ed88740aed1b95ba9"
+    },
+    "contractCheck": {
+      "status": "PASS",
+      "checks": "non-root uid 10001, stdlib-only (base tooling excepted), --self-check ok, non-loopback upstream refused — executed INSIDE the pushed image with --network none"
+    },
+    "attestations": {
+      "sbom": {
+        "format": "cyclonedx-json",
+        "digest": "sha256:535ec43a0cc4f3b53814bf3d5d24dbe50867f8f8efd35cf5f68b5d8eecc882bd"
+      },
+      "vulnerabilityScan": {
+        "tool": "grype, fail on critical",
+        "digest": "sha256:7745611db2ceb79445e3445618211961f0487a42205cccebd6a6a4c70b5b9fef"
+      },
+      "provenance": {
+        "type": "slsaprovenance (cosign attest)",
+        "predicateDigest": "sha256:0385e1183279d598d6810fe23dd2e21192c4e5c4d0a2492c949d87561a49048b"
+      },
+      "signature": {
+        "identity": "cosign keyless (Fulcio/Rekor), verified in-run against https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/"
+      }
+    },
+    "pinnedBy": [
+      "infra/k8s/model-serving/inference-replicas.yaml (2 runtime-proxy containers)",
+      "infra/k8s/model-serving/dual-model-pools.yaml (4 runtime-proxy containers)"
+    ]
+  }
 }
