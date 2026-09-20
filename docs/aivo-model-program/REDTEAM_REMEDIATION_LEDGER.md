@@ -601,11 +601,17 @@ Remaining D2 adapter gaps (from the D2 contract; all built state-complete with h
    git-tracked file whose *name and contents* leaked the `AIVO_TRAINING_RECEIPT_KEY_V3` HMAC
    secret (the key model-serving-svc uses to verify training receipts), plus two JVM
    hs_err/replay crash logs. All three removed; crash-log patterns ignored going forward.
-   **External prerequisite that cannot be completed from source**: rotate
-   `AIVO_TRAINING_RECEIPT_KEY_V3` in the secret store and re-sign dependent receipts — the leaked
-   value remains readable in git history until rotated, and post-leak V3 signatures must be
-   treated as untrusted. Rotation is a named prerequisite for minting any
-   stock-serving-qualification record (see F01 and `RELEASE_EVALUATION_PROCEDURES.md` §7).
+   **Rotation PERFORMED 2026-09-20** (post-merge): `AIVO_TRAINING_RECEIPT_KEY_V4` minted
+   (`openssl rand -hex 64`, never displayed), installed in the operator env file and the RunPod
+   secret store; the keyring signs with the highest version, so V3 can never sign again and is
+   retained for verifying pre-leak records only. Re-signed under V4 the same day: all four
+   serving-scorecard verdicts (`ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/
+   verdicts/`, each reviewer re-affirming in a fresh flow at commit `504c1466f`;
+   `serving_ceiling.py` pins recomputed in the same commit) and the staged operator
+   egress-posture record (payload unchanged, keyVersion 4). The leaked V3 value remains readable
+   in git history — permanently — which is why V3 is verification-only; the 12 CC-02 measurement
+   receipts signed with V3 on 2026-09-18/19 stay as historical evidence corroborated by git
+   history and CI logs, never as forward-gating authority.
 2. **Consumer `created_by` insert failure** — fixed in the F10 commit `338769e`. A latent defect
    the new DB-backed tests exposed: `created_by='system:consumer'` could never insert on real
    Postgres, so **every** consumer evidence event 500'd and permanently burned its dedup claim.
@@ -678,9 +684,10 @@ None of the following can be satisfied by a code change, environment variable or
 this repository. Until they are performed and their evidence recorded, the corresponding claims
 above remain Class A (source) only.
 
-1. **Secret rotation**: rotate `AIVO_TRAINING_RECEIPT_KEY_V3` in the secret store and re-sign
-   dependent receipts (leak removed in `227f271` but readable in git history; post-leak V3
-   signatures untrusted). Prerequisite for minting any stock-serving-qualification record.
+1. **Secret rotation**: DONE 2026-09-20 — `AIVO_TRAINING_RECEIPT_KEY_V4` minted and installed
+   (operator env + RunPod secret store); all four serving verdicts and the staged egress-posture
+   record re-signed under V4 (see the incident entry above). V3 is verification-only; the leaked
+   value stays in git history, so no NEW record may ever be V3-signed.
 2. **Migrations 0275–0279**, applied in journal order via
    `pnpm --filter @aivo/db run db:migrate`, each before/with its consuming service deploy:
    - `0275_sped_agent_plan_binding` (iep-svc F04) — run the pre-production audit SELECT; the

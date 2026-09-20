@@ -90,7 +90,7 @@ SIGNED_CEILINGS: tuple[ServingCeiling, ...] = (
         max_stage="shadow",
         allowed_data_classes=("synthetic",),
         imposed_by=(
-            "security verdict 2026-09-19/20 by ofemekapongofem@gmail.com "
+            "security verdict 2026-09-20 (re-signed under key v4 after the v3 exposure) by ofemekapongofem@gmail.com "
             "(evidence operator, co-signed by release nnamdi@aivolearning.com); "
             "cap ratified in the release verdict"
         ),
@@ -98,12 +98,12 @@ SIGNED_CEILINGS: tuple[ServingCeiling, ...] = (
             (
                 "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/"
                 "verdicts/security-ofemekapongofem.at.gmail.com.json",
-                "sha256:de965a3e7bb688df058f05b4dd53a4323b23eccd2bf4faaf156837d932b12ce7",
+                "sha256:346e7192e6de02b71c9ba331d87bfe46cb6bc8d30a9838a4a3abaab3426a4144",
             ),
             (
                 "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/"
                 "verdicts/release-nnamdi.at.aivolearning.com.json",
-                "sha256:a38f8c0a0db5a80e8cffe2d42172dae190bbab4a1877ae67d81d41a3f1f8c28e",
+                "sha256:6f815c17b5e70a25149c5ec281bde0d70351d851c5d855c951cd89babe707b2e",
             ),
         ),
         lift_condition=(
