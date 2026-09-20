@@ -38,6 +38,7 @@ import {
   listLessonShellTutors,
   openAgentSession,
   pauseLessonShellSession,
+  pendingLessonShellEventCount,
   prepareLessonShell,
   queueLessonShellExplainerEvent,
   sendAgentObservation,
@@ -45,10 +46,19 @@ import {
   sendLessonShellEventDurable,
   sendLessonShellExplainerEvent,
   setLessonShellResponseMethod,
+  subscribeLessonShellOutbox,
   type AgentObservationInput,
   type AgentTurnDecision,
   type ExplainerEventBody,
 } from "@/lib/api/lesson-shell";
+import {
+  deriveCurriculumContext,
+  deriveSyncState,
+  parseAgentProfileState,
+  type AgentProfileState,
+  type CurriculumContext,
+  type SyncState,
+} from "@/lib/lesson-shell/readiness";
 import { readContentProvenance, type ContentProvenance } from "@/lib/lesson/source-label";
 
 export type LessonShellStatus =
@@ -157,6 +167,28 @@ export interface LessonSessionView {
    * playing while telemetry queues durably and flushes on reconnect.
    */
   online: boolean;
+  /**
+   * RT D1 sync chip: the HONEST outbox state. "synced" only when online
+   * with an empty durable outbox; queued work while online is "syncing";
+   * offline is "offline". Never blocks the learner, never fakes "synced".
+   */
+  syncState: SyncState;
+  /**
+   * The agent open response's typed brain-profile state (tutor-svc F06a),
+   * or null while unknown (no agent advertised, open unanswered, or an
+   * older server without the field). Anything non-usable means the agent
+   * runs deterministic/bounded — surfaces must not imply personalization,
+   * and profile chips render only from "usable". Adult-facing detail;
+   * the learner shell stays calm about it.
+   */
+  agentProfileState: AgentProfileState | null;
+  /**
+   * Server-persisted curriculum grounding for this serve (grounded /
+   * general / unavailable with the server's own reason), or null when the
+   * prepare payload said nothing about curriculum. Adult surfaces render
+   * the reason; the learner shell never shows provenance codes.
+   */
+  curriculumContext: CurriculumContext | null;
   /**
    * @deprecated Read `errorCode` and render it through the surface's own
    * message catalog. This stays only so the native stage keeps compiling
@@ -797,6 +829,11 @@ export function useLessonSession(options: {
   // Starts true (matches the server-rendered markup); the connectivity effect
   // corrects it from navigator.onLine right after hydration.
   const [online, setOnline] = React.useState(true);
+  // Durable-outbox size mirror for the honest sync chip. 0 until the outbox
+  // effect reads the real queue (matching the server-rendered markup).
+  const [pendingSyncCount, setPendingSyncCount] = React.useState(0);
+  const [agentProfileState, setAgentProfileState] = React.useState<AgentProfileState | null>(null);
+  const [curriculumContext, setCurriculumContext] = React.useState<CurriculumContext | null>(null);
   const [errorCode, setErrorCode] = React.useState<LessonSessionErrorCode | null>(null);
   const [responseMethod, setResponseMethodState] = React.useState<ResponseMethod | null>(null);
   const [responseMethodSaved, setResponseMethodSaved] = React.useState(true);
@@ -1028,6 +1065,10 @@ export function useLessonSession(options: {
     setResponseMethodState(null);
     setResponseMethodSaved(true);
     setLanguageState(null);
+    // A re-prepare invalidates the previous open's profile state and the
+    // previous serve's curriculum grounding; unknown until the server says.
+    setAgentProfileState(null);
+    setCurriculumContext(null);
     declinedBreakStepRef.current = null;
 
     void prepareLessonShell({
@@ -1072,6 +1113,10 @@ export function useLessonSession(options: {
       // null (nothing is ever invented client-side; the learner line renders
       // only from a real contentSource enum).
       setContentProvenance(readContentProvenance(data as unknown as Record<string, unknown>));
+      // RT D1: the serve's persisted curriculum grounding (grounded /
+      // general / unavailable + the server's reason). Absent block = the
+      // server said nothing, so neither does the shell.
+      setCurriculumContext(deriveCurriculumContext(data.curriculum));
       setLesson(data.lesson ?? null);
       setRenderProfile(data.renderProfile ?? null);
       setStepIndex(data.stepIndex ?? 0);
@@ -1125,6 +1170,12 @@ export function useLessonSession(options: {
       if (agentic?.available && agentic.sessionRoute && data.sessionId) {
         const sessionRoute = agentic.sessionRoute;
         const lessonRunId = data.sessionId;
+        // F06c item 1: the open body carries ONLY what this client
+        // genuinely knows — learnerId, tutorKey, lessonRunId. The widened
+        // transport (deliveryLevel/gradeBand/consents) is for callers that
+        // HOLD those facts; consent booleans are adult-asserted and are
+        // never fabricated here, so the server's fail-closed default
+        // (no tutor memory) stands until a consent-holding layer declares.
         void openAgentSession(sessionRoute, {
           learnerId,
           tutorKey: tutorSlug,
@@ -1133,6 +1184,10 @@ export function useLessonSession(options: {
           .then((opened) => {
             if (cancelled || opened.status !== "success" || !opened.data?.sessionId) return;
             agentRef.current = { sessionRoute, agentSessionId: opened.data.sessionId };
+            // F06a: the typed brain-profile state from the open response.
+            // Only the closed vocabulary lands; anything else stays null
+            // (unknown) — never an invented "usable".
+            setAgentProfileState(parseAgentProfileState(opened.data.profileState));
           })
           .catch(() => {});
       }
@@ -1208,6 +1263,38 @@ export function useLessonSession(options: {
       window.clearInterval(interval);
     };
   }, [finishLesson]);
+
+  // ---- Honest sync chip source (RT D1 S2/S3) -------------------------------
+  // Mirror the durable outbox size: every enqueue, flush and drop notifies
+  // through subscribeLessonShellOutbox, so "synced" is only ever claimed
+  // over a genuinely empty queue. The try/catch keeps the hook inert where
+  // a harness mocks the transport module without these exports (accessing
+  // a missing mocked export throws) — pending then stays 0 and the chip
+  // derives from connectivity alone.
+  React.useEffect(() => {
+    try {
+      if (typeof pendingLessonShellEventCount !== "function") return;
+      const update = () => {
+        try {
+          setPendingSyncCount(pendingLessonShellEventCount());
+        } catch {
+          // Blocked storage reads degrade to "no queue visible", never a crash.
+        }
+      };
+      update();
+      const unsubscribe =
+        typeof subscribeLessonShellOutbox === "function"
+          ? subscribeLessonShellOutbox(update)
+          : undefined;
+      return () => {
+        unsubscribe?.();
+      };
+    } catch {
+      return;
+    }
+  }, []);
+
+  const syncState = deriveSyncState(online, pendingSyncCount);
 
   const advanceTo = React.useCallback((nextIndex: number | null, completed: boolean) => {
     setPhase("idle");
@@ -1621,6 +1708,9 @@ export function useLessonSession(options: {
     summary,
     breakNudge,
     online,
+    syncState,
+    agentProfileState,
+    curriculumContext,
     // Deprecated and deliberately inert: the copy for a failure lives in the
     // rendering surface's catalog now, keyed by errorCode.
     error: null,

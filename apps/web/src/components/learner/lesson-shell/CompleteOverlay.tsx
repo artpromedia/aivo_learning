@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { HOMEWORK_SHELL, getTutorShell, type SessionSummary, type TutorShellIdentity } from "@aivo/lesson-shell";
+import type { SyncState } from "@/lib/lesson-shell/readiness";
 import { Button } from "@/components/primitives/Button";
 import { cn } from "@/lib/cn";
 import {
@@ -35,6 +36,7 @@ export function CompleteOverlay({
   summary,
   tutor,
   quietCelebration,
+  syncState,
 }: {
   summary: SessionSummary;
   tutor: TutorShellIdentity;
@@ -44,6 +46,15 @@ export function CompleteOverlay({
    * published, so no caller has to be changed for quiet mode to be honoured.
    */
   quietCelebration?: boolean;
+  /**
+   * RT D1 S3 completion sync honesty. The completion write itself already
+   * succeeded (this overlay never renders otherwise); this reports the
+   * DURABLE OUTBOX tail: "syncing" shows the calm "results saved · still
+   * syncing" line, "offline" the saved-here variant. "synced" or absent
+   * renders nothing — silence, never a fabricated "all synced" claim from
+   * a caller that does not know.
+   */
+  syncState?: SyncState;
 }) {
   const t = useTranslations("learner.lesson");
   const tr = useTranslations("learner.recognition");
@@ -83,6 +94,14 @@ export function CompleteOverlay({
     { label: t("completeHints"), value: summary.hintsUsed, emoji: "💡" },
   ];
 
+  // RT D1 S3 scored-card honesty: the independent-vs-supported split is
+  // SERVER-derived and optional — present only where the backend genuinely
+  // graded work. Only then does the overlay claim anything was "checked",
+  // and only with the server's own numbers. Absent ⇒ the line and the chip
+  // simply do not exist; nothing here ever says "mastered".
+  const independent = summary.independent ?? null;
+  const gradedTotal = independent ? independent.solo + independent.supported : 0;
+
   return (
     <div className="fixed inset-0 z-[70] overflow-y-auto bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-4 py-10">
       <div
@@ -104,6 +123,17 @@ export function CompleteOverlay({
           messageClassName="mt-2 font-heading text-2xl font-bold text-ink"
         />
         <p className="mt-1 text-center text-sm font-bold text-muted">{summary.lesson}</p>
+
+        {independent && gradedTotal > 0 && (
+          <div className="mt-3 text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-pill bg-emerald-50 px-3 py-1 text-[11.5px] font-extrabold uppercase tracking-wide text-emerald-700">
+              {t("completeChecked")}
+            </span>
+            <p data-testid="complete-independent" className="mt-1.5 text-[13.5px] font-extrabold text-ink">
+              {t("completeIndependent", { solo: independent.solo, total: gradedTotal })}
+            </p>
+          </div>
+        )}
 
         <div className="mt-5 grid grid-cols-3 gap-3">
           {tiles.map(({ label, value, emoji }) => (
@@ -181,6 +211,24 @@ export function CompleteOverlay({
             <div className="text-[11.5px] font-extrabold uppercase tracking-wide text-muted">{t("completeHomeworkTie")}</div>
             <p className="mt-1 text-[13.5px] font-bold leading-relaxed text-ink">{summary.homeworkTie}</p>
           </div>
+        )}
+
+        {/* RT D1 S3 footer: the honest outbox tail after a SUCCESSFUL
+            completion write. Nothing depends on waiting here — the learner
+            can leave, retries are automatic, and no spinner is unbounded
+            (the motion-safe pulse is decoration on a live region, not a
+            wait gate). Rendered only for a real pending state. */}
+        {(syncState === "syncing" || syncState === "offline") && (
+          <p
+            role="status"
+            data-testid="complete-sync-footer"
+            className="mt-4 flex items-start gap-2 rounded-[14px] border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-left text-[12.5px] font-bold leading-relaxed text-amber-800"
+          >
+            <span aria-hidden className={cn("mt-0.5", syncState === "syncing" && "motion-safe:animate-pulse")}>
+              {syncState === "syncing" ? "⟳" : "📴"}
+            </span>
+            {syncState === "syncing" ? t("completeSyncFooter") : t("completeSyncOffline")}
+          </p>
         )}
 
         <div className="mt-6 flex flex-col gap-2.5">

@@ -22,6 +22,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { ConfirmDialog } from "@/components/states/ConfirmDialog";
+import { CurriculumSourcesPanel } from "@/components/curriculum-sources/CurriculumSourcesPanel";
 import { CurriculumStatusBadge } from "@/components/parent/curriculum/CurriculumStatusBadge";
 import { RequestTimeline } from "@/components/parent/curriculum/RequestTimeline";
 import {
@@ -309,6 +310,10 @@ export default function CurriculumTab() {
           )}
         </div>
       </Card>
+
+      {/* ---- RT D1 screen 5: this week & sources (weekly plans, conflicts,
+              direct upload) — real family-svc state, adult-only provenance ---- */}
+      <CurriculumSourcesPanel learnerId={learnerId} learnerName={name} readOnly={readOnly} />
 
       {/* ---- per-subject truth table ---- */}
       <Card padding="lg">

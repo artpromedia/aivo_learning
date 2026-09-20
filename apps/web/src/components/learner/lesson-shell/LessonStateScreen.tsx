@@ -185,14 +185,16 @@ export function LessonStateScreen({
       break;
   }
 
-  // Doc 02 roles: progress-shaped cards announce politely as status; gate
-  // cards are polite alerts. The resume offer carries its doc-09 anchor.
-  const role = state === "offline" ? "status" : state === "resume" ? undefined : "alert";
+  // RT D1 fidelity check 6: every not-ready gate announces as a POLITE
+  // status (role="status" + aria-live polite), never an assertive alert —
+  // calm truth, exactly one primary action, no unbounded spinner. The
+  // resume offer stays a plain region with its doc-09 anchor.
+  const role = state === "resume" ? undefined : "status";
   return (
     <div className="mx-auto max-w-md px-4 py-14">
       <div
         role={role}
-        aria-live={role === "alert" ? "polite" : undefined}
+        aria-live={role === "status" ? "polite" : undefined}
         data-testid={state === "resume" ? "lesson-resume-offer" : undefined}
         className="rounded-card border border-subtle bg-card px-8 py-10 text-center shadow-card"
       >

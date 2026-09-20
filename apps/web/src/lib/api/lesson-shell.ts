@@ -19,6 +19,10 @@ import type {
   TutorShellDefinition,
 } from "@aivo/lesson-shell";
 import type { Result } from "@/lib/contracts/types";
+// Type-only import (erased at runtime): the closed profile-state vocabulary
+// lives beside the readiness adapters so pure modules and tests can share
+// it without pulling this transport module in.
+import type { AgentProfileState } from "@/lib/lesson-shell/readiness";
 import { apiUrl, authHeaders } from "./wire/base";
 
 /**
@@ -265,6 +269,34 @@ export interface AgentOpenResult {
   negotiatedLevel?: string;
   rung?: string;
   profileVersion?: string | null;
+  /**
+   * F06a: the server's typed brain-profile fetch state. Optional because
+   * older tutor-svc builds omit it; absent means UNKNOWN, never "usable".
+   * (The delivery-level provenance, `deliveryLevelSource`, exists only in
+   * the TUTOR_AGENT_SESSION_OPENED audit details today — it is NOT on this
+   * wire, so no client field pretends otherwise.)
+   */
+  profileState?: AgentProfileState;
+}
+
+/**
+ * F06c item 1 — the widened open body. The web lesson shell itself passes
+ * only what it genuinely knows (learnerId, tutorKey, lessonRunId); the
+ * optional fields exist so a caller that actually HOLDS these facts (a BFF
+ * or native session layer that has verified family consent, a trusted
+ * server-side caller that knows the delivery level) can declare them.
+ *
+ * consents.aiPersonalization is an adult-asserted fact. It is NEVER
+ * fabricated client-side: the server treats an absent value as fail-closed
+ * (no tutor memory), and that absence is the honest default here.
+ */
+export interface AgentOpenInput {
+  learnerId: string;
+  tutorKey: string;
+  lessonRunId?: string;
+  deliveryLevel?: string;
+  gradeBand?: string;
+  consents?: { aiPersonalization?: boolean };
 }
 
 /** One lesson-beat observation for the agent (tutor-svc parseObservation). */
@@ -294,7 +326,7 @@ export interface AgentTurnDecision {
 
 export function openAgentSession(
   sessionRoute: string,
-  input: { learnerId: string; tutorKey: string; lessonRunId?: string },
+  input: AgentOpenInput,
 ): Promise<Result<AgentOpenResult>> {
   const path = agentPath(sessionRoute, "/open");
   if (!path) return Promise.resolve(badRoute<AgentOpenResult>());
@@ -358,6 +390,33 @@ function readShellOutbox(): QueuedShellOp[] {
   }
 }
 
+/**
+ * Outbox-change listeners (design RT D1 §2/§3 sync chip): the shell renders
+ * the HONEST pending state — "syncing" while queued work exists, "synced"
+ * only when the queue is genuinely empty — so it must hear about every
+ * enqueue, flush and drop. Listeners are notified after each queue write;
+ * a listener failure never breaks the outbox.
+ */
+const shellOutboxListeners = new Set<() => void>();
+
+/** Subscribe to outbox size changes; returns the unsubscribe. */
+export function subscribeLessonShellOutbox(listener: () => void): () => void {
+  shellOutboxListeners.add(listener);
+  return () => {
+    shellOutboxListeners.delete(listener);
+  };
+}
+
+function notifyShellOutboxChanged(): void {
+  for (const listener of [...shellOutboxListeners]) {
+    try {
+      listener();
+    } catch {
+      // A broken listener never wedges telemetry or other listeners.
+    }
+  }
+}
+
 function writeShellOutbox(queue: QueuedShellOp[]): void {
   if (typeof window === "undefined") return;
   try {
@@ -365,6 +424,7 @@ function writeShellOutbox(queue: QueuedShellOp[]): void {
   } catch {
     // Quota/blocked, the event stays best-effort; a lesson never crashes on telemetry.
   }
+  notifyShellOutboxChanged();
 }
 
 function enqueueShellOp(op: Omit<QueuedShellOp, "queuedAt" | "attempts">): void {

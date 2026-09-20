@@ -78,6 +78,51 @@ describe("openAgentSession", () => {
     });
   });
 
+  it("F06c: optional context fields serialize ONLY when provided — never fabricated", async () => {
+    vi.stubGlobal(
+      "fetch",
+      fakeFetch(() => ({ status: 200, body: { sessionId: "agent-2", tutorKey: "nova" } })),
+    );
+    // A caller that genuinely HOLDS the facts can declare them…
+    await openAgentSession(ROUTE, {
+      learnerId: "l1",
+      tutorKey: "nova",
+      lessonRunId: "shell-9",
+      deliveryLevel: "5",
+      gradeBand: "5",
+      consents: { aiPersonalization: true },
+    });
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({
+      learnerId: "l1",
+      tutorKey: "nova",
+      lessonRunId: "shell-9",
+      deliveryLevel: "5",
+      gradeBand: "5",
+      consents: { aiPersonalization: true },
+    });
+    // …and a caller that does not know sends NOTHING extra: absent keys are
+    // absent on the wire (the server's fail-closed consent default stands).
+    await openAgentSession(ROUTE, { learnerId: "l1", tutorKey: "nova", lessonRunId: "shell-9" });
+    const bare = JSON.parse(String(calls[1].init.body)) as Record<string, unknown>;
+    expect(bare).toEqual({ learnerId: "l1", tutorKey: "nova", lessonRunId: "shell-9" });
+    expect("consents" in bare).toBe(false);
+    expect("deliveryLevel" in bare).toBe(false);
+    expect("gradeBand" in bare).toBe(false);
+  });
+
+  it("F06a: the open result carries the server's typed profileState through", async () => {
+    vi.stubGlobal(
+      "fetch",
+      fakeFetch(() => ({
+        status: 200,
+        body: { sessionId: "agent-3", tutorKey: "nova", profileState: "not_assessed" },
+      })),
+    );
+    const result = await openAgentSession(ROUTE, { learnerId: "l1", tutorKey: "nova" });
+    expect(result.status).toBe("success");
+    expect(result.data?.profileState).toBe("not_assessed");
+  });
+
   it("returns the server's refusal as an honest error Result (403 gate)", async () => {
     vi.stubGlobal(
       "fetch",
