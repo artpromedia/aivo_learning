@@ -77,8 +77,10 @@ describe("POST /api/tutor/session/:id/complete → ef_session_outcomes ledger", 
   before(async () => {
     captured = { updates: [], inserts: [] };
     app = Fastify({ logger: false });
+    // Service caller with valid delegation: named service + tenant scope
+    // covering the learner ("ten_1" in the session/learner fixture).
     app.addHook("onRequest", async (req) => {
-      (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+      (req as any).auth = { sub: "service", role: "service", tenantId: "ten_1", serviceName: "web-bff" };
     });
     registerChatRoutes(app, makeFakeDb(session, captured));
     await app.ready();
@@ -122,7 +124,7 @@ describe("POST /api/tutor/session/:id/complete → ef_session_outcomes ledger", 
     const localCaptured: Captured = { updates: [], inserts: [] };
     const localApp = Fastify({ logger: false });
     localApp.addHook("onRequest", async (req) => {
-      (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+      (req as any).auth = { sub: "service", role: "service", tenantId: "ten_1", serviceName: "web-bff" };
     });
     registerChatRoutes(localApp, makeFakeDb(null, localCaptured));
     await localApp.ready();

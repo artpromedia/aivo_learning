@@ -78,7 +78,7 @@ describe("Echo certification — voice delegation is preserved", () => {
   it("the plan route still hands the live audio loop to Speech Buddy", async () => {
     const app = Fastify({ logger: false });
     app.addHook("onRequest", async (req) => {
-      (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+      (req as any).auth = { sub: "service", role: "service", tenantId: "", serviceName: "web-bff" };
     });
     registerTutorSessionRoutes(app, {} as any);
     await app.ready();

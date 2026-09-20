@@ -23,7 +23,7 @@ import { getTutorDefinition } from "../modes/registry.js";
 import { getStarterContentPack } from "../content-packs/index.js";
 import { buildTutorSurfaceBeats } from "../lib/tutorSurfaceResponseNormalizer.js";
 import { resolveInterestContext } from "../lib/interestLoader.js";
-import { isServiceCaller, loadAuthorizedLearner } from "../lib/scope.js";
+import { isServiceCaller, loadAuthorizedLearner, requireNamedServiceCaller } from "../lib/scope.js";
 
 interface SurfaceBeatsBody {
   learnerId: string;
@@ -55,10 +55,14 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
         return reply.code(400).send({ error: "learnerId is required" });
       }
 
-      // Scope gate: service-token callers (BFF) pass; human callers must own
-      // the learner. Without this, any authenticated user could request a
-      // personalized plan for any learnerId.
-      if (!isServiceCaller(req)) {
+      // Scope gate: service-token callers (BFF) are pre-authorized upstream
+      // but must be attributable (named x-internal-service) for the learner
+      // they act for; human callers must own the learner. Without this, any
+      // authenticated user could request a personalized plan for any
+      // learnerId.
+      if (isServiceCaller(req)) {
+        if (!requireNamedServiceCaller(req, reply, body.learnerId)) return;
+      } else {
         const authedLearner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
         if (!authedLearner) return;
       }

@@ -14,7 +14,7 @@
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { analyzeRecommendationSignals, type RecommendationSignalSample } from "@aivo/scoring";
-import { isServiceCaller, loadAuthorizedLearner } from "../lib/scope.js";
+import { isServiceCaller, loadAuthorizedLearner, requireNamedServiceCaller } from "../lib/scope.js";
 
 interface RecommendationCandidatesBody {
   learnerId: string;
@@ -48,9 +48,12 @@ export function registerTutorRecommendationCandidatesRoute(app: FastifyInstance,
       if (!body.learnerId) {
         return reply.code(400).send({ error: "learnerId is required" });
       }
-      // Scope gate: BFF / sibling services pass with x-service-token;
-      // human callers must own the learner.
-      if (!isServiceCaller(req)) {
+      // Scope gate: BFF / sibling services pass with x-service-token but
+      // must be attributable (named x-internal-service) for the learner
+      // they act for; human callers must own the learner.
+      if (isServiceCaller(req)) {
+        if (!requireNamedServiceCaller(req, reply, body.learnerId)) return;
+      } else {
         const authedLearner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
         if (!authedLearner) return;
       }

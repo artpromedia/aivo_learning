@@ -19,7 +19,7 @@ describe("tutor-svc plan route — Phase 5 specialisations", () => {
     process.env.TUTOR_DEV_CONSENTS = "t-dev:l-dev:dev-consent";
     app = Fastify({ logger: false });
     app.addHook("onRequest", async (req) => {
-      (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+      (req as any).auth = { sub: "service", role: "service", tenantId: "", serviceName: "web-bff" };
     });
     registerTutorSessionRoutes(app, {} as any);
     await app.ready();

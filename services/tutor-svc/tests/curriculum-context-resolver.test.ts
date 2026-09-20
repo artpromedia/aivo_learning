@@ -375,8 +375,10 @@ async function buildApp(
 ): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
   if (opts.serviceAuth) {
+    // Service caller with valid delegation: named service + tenant scope
+    // covering the learner fixture's tenant.
     app.addHook("onRequest", async (req) => {
-      (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+      (req as any).auth = { sub: "service", role: "service", tenantId: TENANT_ID, serviceName: "web-bff" };
     });
   }
   register(app, db);

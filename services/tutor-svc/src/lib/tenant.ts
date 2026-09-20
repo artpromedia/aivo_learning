@@ -20,7 +20,7 @@ if (process.env.NODE_ENV === "production" && !INTERNAL_SERVICE_TOKEN) {
 
 declare module "fastify" {
   interface FastifyRequest {
-    auth?: JWTPayload | { sub: string; role: "service"; tenantId: string };
+    auth?: JWTPayload | { sub: string; role: "service"; tenantId: string; serviceName?: string };
   }
 }
 
@@ -86,7 +86,21 @@ export function registerAuthHook(app: FastifyInstance): void {
       typeof serviceToken === "string" &&
       serviceToken === expectedServiceToken
     ) {
-      req.auth = { sub: "service", role: "service", tenantId: "" };
+      // The shared secret authenticates the transport only. Delegation
+      // context rides the canonical service-call headers (@aivo/security
+      // service-client): the caller names itself (x-internal-service) and
+      // the tenant scope it acts in (x-tenant-id). Learner-scoped gates
+      // (lib/scope.ts checkServiceDelegation) enforce both — a bare service
+      // token is not authority over any child.
+      const nameHeader = req.headers["x-internal-service"];
+      const tenantHeader = req.headers["x-tenant-id"];
+      req.auth = {
+        sub: "service",
+        role: "service",
+        tenantId: typeof tenantHeader === "string" ? tenantHeader.trim() : "",
+        serviceName:
+          typeof nameHeader === "string" && nameHeader.trim() ? nameHeader.trim() : undefined,
+      };
       return;
     }
 

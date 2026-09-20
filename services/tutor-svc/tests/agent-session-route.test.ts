@@ -175,10 +175,11 @@ function makeApp(opts: {
   const app = Fastify({ logger: false });
   // Stub auth: tutor-svc's scope helpers gate on req.auth. The integration
   // test simulates a trusted service-token caller (BFF/sibling service)
-  // so the orchestrator's downstream learner-mismatch check remains the
-  // assertion under test.
+  // carrying the required delegation context (named service + tenant scope
+  // covering the learner) so the orchestrator's downstream learner-mismatch
+  // check remains the assertion under test.
   app.addHook("onRequest", async (req) => {
-    (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+    (req as any).auth = { sub: "service", role: "service", tenantId: TENANT, serviceName: "web-bff" };
   });
   const script = [...opts.aiScript];
   registerAgentSessionRoutes(

@@ -257,7 +257,7 @@ function themeTagOf(plan: { activities: Array<{ tags?: string[] }> }): string | 
 async function planWith(db: any) {
   const app = Fastify({ logger: false });
   app.addHook("onRequest", async (req) => {
-    (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+    (req as any).auth = { sub: "service", role: "service", tenantId: "", serviceName: "web-bff" };
   });
   registerTutorSessionRoutes(app, db);
   await app.ready();
@@ -324,7 +324,7 @@ describe("plan + surface-beats routes load interests server-side", () => {
   it("surface-beats loads interests through the same helper", async () => {
     const app = Fastify({ logger: false });
     app.addHook("onRequest", async (req) => {
-      (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+      (req as any).auth = { sub: "service", role: "service", tenantId: "", serviceName: "web-bff" };
     });
     registerTutorSurfaceRoutes(app, makeDb({ signals: [dinoSignal] }));
     await app.ready();

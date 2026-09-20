@@ -1,9 +1,14 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
-import { curriculumUploads, learners, learnerTeachers } from "@aivo/db";
+import { curriculumUploads, learners, resolveLearnerAccess } from "@aivo/db";
 import { verifyJWT, JWTPayload } from "@aivo/security";
 import { createCounter, createLogger } from "@aivo/observability";
 import { emitTutorAudit } from "../lib/audit.js";
+import {
+  checkServiceDelegation,
+  logServiceLearnerDecision,
+  supportReasonFrom,
+} from "../lib/scope.js";
 import { legacyUploadsFallbackEnabled } from "../lib/curriculum-context.js";
 import {
   tutorsCurriculumParsePreviewSchema,
@@ -102,16 +107,22 @@ if (process.env.NODE_ENV === "production" && !INTERNAL_SERVICE_TOKEN) {
 const SERVICE_ROLE = "SERVICE";
 
 async function extractAuth(request: FastifyRequest): Promise<JWTPayload | null> {
-  // Trusted inter-service caller: a valid shared service token stands in for a
-  // user. The calling service is responsible for its own authz (web-v2's BFF
-  // runs requireSession + requireRole + requireLearnerScope before proxying).
+  // Trusted inter-service caller: a valid shared service token authenticates
+  // the transport. Delegation context (which service, acting in which tenant)
+  // rides the canonical service-call headers and is enforced per learner by
+  // verifyLearnerOwnership — the token alone is not authority over any child.
   const serviceToken = request.headers["x-service-token"];
   if (
     INTERNAL_SERVICE_TOKEN &&
     typeof serviceToken === "string" &&
     serviceToken === INTERNAL_SERVICE_TOKEN
   ) {
-    return { sub: "service", role: SERVICE_ROLE, tenantId: "" } as JWTPayload;
+    const tenantHeader = request.headers["x-tenant-id"];
+    return {
+      sub: "service",
+      role: SERVICE_ROLE,
+      tenantId: typeof tenantHeader === "string" ? tenantHeader.trim() : "",
+    } as JWTPayload;
   }
 
   const authHeader = request.headers.authorization;
@@ -136,54 +147,55 @@ async function verifyLearnerOwnership(
   db: any,
   learnerId: string,
   authUser: JWTPayload,
+  request: FastifyRequest,
 ): Promise<{ ok: boolean; tenantId?: string }> {
-  // Trusted service principal: the calling service already authorized the user
-  // and verified learner scope. Resolve the learner's tenant so inserts/reads
-  // stay tenant-correct, but don't require a parent/teacher link.
-  if (authUser.role === SERVICE_ROLE) {
-    const [l] = await db
-      .select({ tenantId: learners.tenantId })
-      .from(learners)
-      .where(eq(learners.id, learnerId));
-    return { ok: !!l, tenantId: l?.tenantId };
-  }
-
-  if (authUser.role === "PLATFORM_ADMIN" || authUser.role === "DISTRICT_ADMIN") {
-    const [l] = await db
-      .select({ tenantId: learners.tenantId })
-      .from(learners)
-      .where(eq(learners.id, learnerId));
-    return { ok: !!l, tenantId: l?.tenantId };
-  }
-
   const [learner] = await db
     .select({ parentId: learners.parentId, tenantId: learners.tenantId, userId: learners.userId })
     .from(learners)
     .where(eq(learners.id, learnerId));
   if (!learner) return { ok: false };
 
-  if (authUser.sub === learnerId) return { ok: true, tenantId: learner.tenantId };
-  if (learner.parentId === authUser.sub) return { ok: true, tenantId: learner.tenantId };
-  if (learner.userId === authUser.sub) return { ok: true, tenantId: learner.tenantId };
-
-  if (authUser.role === "TEACHER") {
-    const [link] = await db
-      .select({ id: learnerTeachers.id })
-      .from(learnerTeachers)
-      .where(
-        and(
-          eq(learnerTeachers.learnerId, learnerId),
-          eq(learnerTeachers.teacherUserId, authUser.sub),
-          // Only an ACCEPTED link grants learner scope — a PENDING invite or
-          // a REVOKED/DECLINED link must not (family-svc parity).
-          eq(learnerTeachers.status, "ACCEPTED"),
-        ),
-      )
-      .limit(1);
-    if (link) return { ok: true, tenantId: learner.tenantId };
+  // Service principal: the shared token authenticates the transport only —
+  // the caller must name itself and a tenant scope that covers the learner
+  // (lib/scope.ts checkServiceDelegation). Decisions are logged.
+  if (authUser.role === SERVICE_ROLE) {
+    const delegation = checkServiceDelegation(request, learner.tenantId);
+    logServiceLearnerDecision(request, delegation, learnerId);
+    return delegation.allowed ? { ok: true, tenantId: learner.tenantId } : { ok: false };
   }
 
-  return { ok: false };
+  // Legacy learner-token shape whose verified sub IS the learners-row id.
+  if (authUser.sub === learnerId) return { ok: true, tenantId: learner.tenantId };
+
+  // Everyone else goes through the canonical relationship resolver:
+  // guardian/self/ACCEPTED links, tenant-matched; district/platform admins
+  // need an explicit audited x-support-reason for child-level access.
+  const supportReason = supportReasonFrom(request);
+  const decision = await resolveLearnerAccess(db, {
+    actorId: authUser.sub,
+    actorRole: typeof authUser.role === "string" ? authUser.role.toLowerCase() : undefined,
+    actorTenantId: authUser.tenantId,
+    learnerId,
+    supportReason,
+  });
+  if (!decision.allow) return { ok: false };
+  const adminDrilldown =
+    decision.reason === "granted_support_access" ||
+    decision.relationship === "district_admin" ||
+    decision.relationship === "sponsor_admin";
+  if (adminDrilldown) {
+    await emitTutorAudit({
+      db,
+      request,
+      eventType: "TUTOR_SUPPORT_ACCESS_READ",
+      tenantId: learner.tenantId ?? null,
+      learnerId,
+      sessionId: null,
+      resourceType: "learner_scope",
+      details: { route: request.url, supportReason, relationship: decision.relationship },
+    });
+  }
+  return { ok: true, tenantId: learner.tenantId };
 }
 
 function parseDateOrNull(input: unknown): Date | null {
@@ -434,7 +446,7 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
       // Verify access to each learner.
       const allowed: { id: string; tenantId?: string }[] = [];
       for (const lid of learnerIdsRaw) {
-        const { ok, tenantId } = await verifyLearnerOwnership(db, lid, authUser);
+        const { ok, tenantId } = await verifyLearnerOwnership(db, lid, authUser, request);
         if (ok) allowed.push({ id: lid, tenantId });
       }
       if (allowed.length === 0) {
@@ -628,7 +640,7 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
 
       const { learnerId } = request.params as any;
-      const { ok } = await verifyLearnerOwnership(db, learnerId, authUser);
+      const { ok } = await verifyLearnerOwnership(db, learnerId, authUser, request);
       if (!ok) return reply.code(403).send({ error: "You do not have access to this learner" });
 
       const q = (request.query || {}) as any;
@@ -705,7 +717,7 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
 
       const { learnerId } = request.params as any;
-      const { ok } = await verifyLearnerOwnership(db, learnerId, authUser);
+      const { ok } = await verifyLearnerOwnership(db, learnerId, authUser, request);
       if (!ok) return reply.code(403).send({ error: "You do not have access to this learner" });
 
       const subject = (request.query as any)?.subject as string | undefined;
@@ -726,10 +738,13 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
       const [row] = await db.select().from(curriculumUploads).where(eq(curriculumUploads.id, id));
       if (!row) return reply.code(404).send({ error: "Upload not found" });
 
-      const { ok } = await verifyLearnerOwnership(db, row.learnerId, authUser);
+      // No bare-role admin bypass: an admin deletes through the audited
+      // learner-scope path (x-support-reason) like any other child-level
+      // access — a role claim alone is not authority over another tenant's
+      // (or even own-tenant's) learner rows.
+      const { ok } = await verifyLearnerOwnership(db, row.learnerId, authUser, request);
       const isUploader = row.uploadedBy === authUser.sub;
-      const isAdmin = authUser.role === "PLATFORM_ADMIN" || authUser.role === "DISTRICT_ADMIN";
-      if (!ok && !isUploader && !isAdmin) {
+      if (!ok && !isUploader) {
         return reply.code(403).send({ error: "You cannot delete this upload" });
       }
 

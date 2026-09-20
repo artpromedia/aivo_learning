@@ -245,10 +245,11 @@ function makeApp(opts: {
   const aiCalls: Array<Record<string, unknown>> = [];
   const domainCalls: Array<{ name: string; args: Record<string, unknown> }> = [];
   const app = Fastify({ logger: false });
-  // Trusted service-token caller (BFF) — scope gate bypass, matching the
-  // existing route-contract tests; the per-tutor gates stay under test.
+  // Trusted service-token caller (BFF) with valid delegation (named service
+  // + tenant scope covering the learner), matching the route-contract
+  // tests; the per-tutor gates stay under test.
   app.addHook("onRequest", async (req) => {
-    (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+    (req as any).auth = { sub: "service", role: "service", tenantId: TENANT, serviceName: "web-bff" };
   });
   const script = [...opts.aiScript];
   registerAgentSessionRoutes(

@@ -51,7 +51,7 @@ describe("tutor-svc generic plan route", () => {
     // service-token caller so body.tenantId is passed through unchanged
     // and existing assertions on plan output remain valid.
     app.addHook("onRequest", async (req) => {
-      (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+      (req as any).auth = { sub: "service", role: "service", tenantId: "", serviceName: "web-bff" };
     });
     // db is unused for service-token callers (loadAuthorizedLearner is
     // skipped); pass {} so the loadAuthorizedLearner import stays unused.
