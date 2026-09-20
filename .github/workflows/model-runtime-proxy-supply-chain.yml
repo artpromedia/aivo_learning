@@ -153,10 +153,12 @@ jobs:
           problems = []
           if os.getuid() != 10001:
               problems.append(f"not-non-root:{os.getuid()}")
-          # stdlib-only application: nothing beyond the base image's own tooling.
+          # stdlib-only application: nothing beyond the base image's own tooling
+          # (python:3.11-slim ships pip/setuptools, and setuptools>=80 pulls in
+          # `packaging` as a real distribution — run 35491224886 proved it).
           third_party = sorted(
               d.metadata["Name"] for d in md.distributions()
-              if d.metadata["Name"].lower() not in {"pip", "setuptools", "wheel"}
+              if d.metadata["Name"].lower() not in {"pip", "setuptools", "wheel", "packaging"}
           )
           if third_party:
               problems.append("third-party-packages:" + ",".join(third_party))
