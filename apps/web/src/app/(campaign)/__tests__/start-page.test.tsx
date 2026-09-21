@@ -183,6 +183,34 @@ describe("/start campaign landing page", () => {
     expect(text(hero)).toContain("No credit card required");
   });
 
+  it("prints no 0 and no null: an uncapped Free row says unlimited, a paid plan without a trial has no trial clause", async () => {
+    vmMock.mockResolvedValue({
+      ...base,
+      plans: [
+        plan({ id: "free", name: "AIVO Free", amountCents: 0, weeklyMinutes: null }),
+        plan({ id: "pro", name: "AIVO Pro", amountCents: 3999, trialDays: 0 }),
+        PLANS[2],
+      ],
+      facts: { ...base.facts, freeWeeklyMinutes: null },
+    });
+    const body = await renderRoute();
+    const rows = [...body.querySelectorAll('[data-testid^="start-plan-"]')];
+    expect(text(rows[0])).toContain("2 tutors · unlimited time");
+    expect(text(rows[0])).not.toMatch(/0 min|null/);
+    expect(text(rows[1])).toContain("More subjects");
+    expect(text(rows[1])).toContain("$39.99");
+    expect(text(rows[1])).not.toMatch(/-day|trial|null/i);
+    expect(text(rows[2])).toContain("All 14 tutors · 14-day trial");
+  });
+
+  it("a card-authorizing trial gets the converting footnote instead of the no-auto-convert one", async () => {
+    vmMock.mockResolvedValue({ ...base, plans: PLANS.map((p) => (p.id === "pro" ? { ...p, requiresCardForTrial: true } : p)) });
+    const body = await renderRoute();
+    const plans = must(body.querySelector('[data-testid="start-plans"]'), "plans card");
+    expect(text(plans)).toContain("Paid trials are 14 days; a trial that needs a card becomes the paid plan when it ends unless you cancel first.");
+    expect(text(plans)).not.toContain("do not auto-convert");
+  });
+
   it("carries no commercial figure in copy: a VM with unusual figures renders exactly those", async () => {
     vmMock.mockResolvedValue(unusual);
     const body = await renderRoute();

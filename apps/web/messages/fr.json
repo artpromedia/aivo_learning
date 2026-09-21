@@ -11541,8 +11541,8 @@
           "body": "Les familles commencent gratuitement en quelques minutes. Les institutions cadrent un projet pilote payant avec des mesures de réussite définies dès le départ. Les partenaires apportent Aivo aux apprenants qu'ils servent."
         },
         "family": {
-          "title": "Offrez à votre apprenant ses trois premières séances, gratuitement.",
-          "body": "Commencez avec la formule gratuite, ou essayez la version Pro. Aucune carte requise, annulez à tout moment."
+          "title": "Commencez dès aujourd'hui avec votre apprenant sur Aivo Free.",
+          "body": "Une vraie formule gratuite : sans carte, sans compte à rebours d'essai. Passez à une offre payante seulement si vous le décidez, et annulez à tout moment."
         },
         "institution": {
           "title": "Proposez un projet pilote payant à votre population d'intervention.",
@@ -12513,7 +12513,7 @@
           },
           {
             "title": "Choisissez une offre",
-            "body": "Aivo Free est un vrai choix gratuit, sans carte, et une façon complète de commencer. Une offre payante débute par un essai gratuit qui ne se transforme jamais tout seul en abonnement, et vous pourrez changer l'offre de cet enfant plus tard sans toucher aux autres."
+            "body": "Aivo Free est un vrai choix gratuit, sans carte, et une façon complète de commencer. Une offre payante débute par un essai aux conditions indiquées à côté d'elle, et vous pourrez changer l'offre de cet enfant plus tard sans toucher aux autres."
           },
           {
             "title": "L'évaluation éducative gratuite",
@@ -12574,7 +12574,8 @@
           "unit": "/apprenant/mois",
           "note": "Les prix et les conditions d'essai proviennent du catalogue d'offres en direct. Un essai se termine sans devenir une offre payante, sauf si vous choisissez de continuer.",
           "unavailable": "Les détails des offres n'ont pas pu être chargés pour le moment. Votre compte n'est pas concerné, et l'écran des offres dans l'application affiche toujours les prix et les conditions d'essai en vigueur.",
-          "compareCta": "Comparer les offres en détail"
+          "compareCta": "Comparer les offres en détail",
+          "noteCard": "Les prix et les conditions d'essai proviennent du catalogue d'offres en direct. Un essai qui demande une carte devient l'offre payante à son terme, sauf si vous annulez avant ; un essai sans carte se termine simplement."
         },
         "example": {
           "title": "Exemple : ce qu'un premier profil peut montrer",
@@ -13682,7 +13683,8 @@
         "weeklyMinutes": "{minutes} minutes d'enseignement par semaine",
         "weeklyUnlimited": "Temps d'enseignement illimité",
         "seatsNone": "Compte parent principal uniquement — aucune place supplémentaire pour l'équipe d'accompagnement",
-        "seatsSome": "{seats} places d'équipe d'accompagnement pour aidants, enseignants et thérapeutes"
+        "seatsEach": "{each, plural, one {Une place d'équipe d'accompagnement pour chacun} other {# places d'équipe d'accompagnement pour chacun}} : un aidant, un enseignant et un thérapeute",
+        "seatsPerRole": "Places d'équipe d'accompagnement : {caregiver, plural, one {# aidant} other {# aidants}} · {teacher, plural, one {# enseignant} other {# enseignants}} · {therapist, plural, one {# thérapeute} other {# thérapeutes}}"
       }
     },
     "appDownload": {
@@ -13729,12 +13731,16 @@
       "plans": {
         "title": "Gratuit ou payant, en toute clarté",
         "rows": {
-          "free": "{tutors} tuteurs · {minutes} min/semaine",
-          "pro": "Plus de matières · essai de {days} jours",
-          "premium": "Les {tutors} tuteurs · essai de {days} jours"
+          "free": "{tutors} tuteurs",
+          "pro": "Plus de matières",
+          "premium": "Les {tutors} tuteurs",
+          "minutes": "{minutes} min/semaine",
+          "unlimited": "temps illimité",
+          "trial": "essai de {days} jours"
         },
         "footnote": "Free ne demande aucune carte. Les essais payants durent {days} jours et ne se convertissent pas automatiquement.",
-        "degraded": "Les détails des offres sont temporairement indisponibles : nous préférons ne rien afficher plutôt qu'un montant erroné. AIVO Free démarre toujours sans carte."
+        "degraded": "Les détails des offres sont temporairement indisponibles : nous préférons ne rien afficher plutôt qu'un montant erroné. AIVO Free démarre toujours sans carte.",
+        "footnoteCard": "Free ne demande aucune carte. Les essais payants durent {days} jours ; un essai qui demande une carte devient l'offre payante à son terme, sauf si vous annulez avant."
       },
       "school": {
         "title": "Vous êtes plutôt une école ?",

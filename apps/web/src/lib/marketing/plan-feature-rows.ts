@@ -20,11 +20,21 @@ export interface FeatureRow {
   params: Record<string, number | string>;
 }
 
-/** Care-team seats are the invitable roles; the primary parent seat is not one of them. */
-function careTeamSeats(seats: FamilyPlanVM["seats"]): number | null {
+/**
+ * Care-team seats are the invitable roles; the primary parent seat is not one
+ * of them. The caps are PER ROLE (a family cannot spend a teacher seat on a
+ * second caregiver), so the row never pools them into one number: equal caps
+ * read "one seat each for …", unequal caps list every role. Any unset cap
+ * omits the row rather than guessing.
+ */
+function careTeamRow(seats: FamilyPlanVM["seats"]): FeatureRow | null {
   const { caregiver, therapist, teacher } = seats;
   if (caregiver === null || therapist === null || teacher === null) return null;
-  return caregiver + therapist + teacher;
+  if (caregiver + therapist + teacher === 0) return { key: "careTeam", labelKey: "featureRows.seatsNone", params: {} };
+  if (caregiver === therapist && therapist === teacher) {
+    return { key: "careTeam", labelKey: "featureRows.seatsEach", params: { each: caregiver } };
+  }
+  return { key: "careTeam", labelKey: "featureRows.seatsPerRole", params: { caregiver, teacher, therapist } };
 }
 
 function subjectsRow(plan: FamilyPlanVM, facts: CatalogFacts): FeatureRow {
@@ -53,14 +63,8 @@ export function planFeatureRows(plan: FamilyPlanVM, facts: CatalogFacts): Featur
       ? { key: "weeklyTime", labelKey: "featureRows.weeklyUnlimited", params: {} }
       : { key: "weeklyTime", labelKey: "featureRows.weeklyMinutes", params: { minutes: plan.weeklyMinutes } },
   );
-  const seats = careTeamSeats(plan.seats);
-  if (seats !== null) {
-    rows.push(
-      seats === 0
-        ? { key: "careTeam", labelKey: "featureRows.seatsNone", params: {} }
-        : { key: "careTeam", labelKey: "featureRows.seatsSome", params: { seats } },
-    );
-  }
+  const careTeam = careTeamRow(plan.seats);
+  if (careTeam) rows.push(careTeam);
   return rows;
 }
 

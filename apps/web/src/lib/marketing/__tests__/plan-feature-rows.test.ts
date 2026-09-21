@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import enMessages from "../../../../messages/en.json";
 import { catalogFactsFromPlans, planFeatureRows } from "../plan-feature-rows";
 import type { CatalogFacts, FamilyPlanVM } from "../family-pricing-types";
+import { extractIcuTokens } from "../../../../scripts/i18n/icu";
 
 /**
  * The plan-card inclusion rows are derived, never typed: each fixture below
@@ -47,11 +48,11 @@ describe("planFeatureRows", () => {
     ]);
   });
 
-  it("pro: core + chosen subjects, unlimited time, the invitable seats summed without the parent seat", () => {
+  it("pro: core + chosen subjects, unlimited time, one seat per invitable role (the parent seat not counted)", () => {
     expect(planFeatureRows(pro, facts)).toEqual([
       { key: "subjects", labelKey: "featureRows.subjectsPlus", params: { count: 2, selectable: 2 } },
       { key: "weeklyTime", labelKey: "featureRows.weeklyUnlimited", params: {} },
-      { key: "careTeam", labelKey: "featureRows.seatsSome", params: { seats: 3 } },
+      { key: "careTeam", labelKey: "featureRows.seatsEach", params: { each: 1 } },
     ]);
   });
 
@@ -59,7 +60,7 @@ describe("planFeatureRows", () => {
     expect(planFeatureRows(premium, facts)).toEqual([
       { key: "subjects", labelKey: "featureRows.subjectsAll", params: { tutors: 14 } },
       { key: "weeklyTime", labelKey: "featureRows.weeklyUnlimited", params: {} },
-      { key: "careTeam", labelKey: "featureRows.seatsSome", params: { seats: 6 } },
+      { key: "careTeam", labelKey: "featureRows.seatsEach", params: { each: 2 } },
     ]);
   });
 
@@ -102,11 +103,21 @@ describe("planFeatureRows", () => {
       const rows = planFeatureRows({ ...pro, seats }, facts);
       expect(rows.map((r) => r.key)).toEqual(["subjects", "weeklyTime"]);
     }
-    // An unset PARENT seat alone does not affect the invitable-seat sum.
+    // An unset PARENT seat alone does not affect the invitable-seat row.
     expect(planFeatureRows({ ...pro, seats: { parent: null, caregiver: 1, therapist: 1, teacher: 1 } }, facts).at(-1)).toEqual({
       key: "careTeam",
-      labelKey: "featureRows.seatsSome",
-      params: { seats: 3 },
+      labelKey: "featureRows.seatsEach",
+      params: { each: 1 },
+    });
+  });
+
+  it("unequal per-role caps list every role instead of pooling them into one number", () => {
+    // A family cannot spend a teacher seat on a second caregiver, so 2/1/1 is
+    // never "4 seats": each role keeps its own figure.
+    expect(planFeatureRows({ ...pro, seats: { parent: 1, caregiver: 2, therapist: 1, teacher: 1 } }, facts).at(-1)).toEqual({
+      key: "careTeam",
+      labelKey: "featureRows.seatsPerRole",
+      params: { caregiver: 2, teacher: 1, therapist: 1 },
     });
   });
 
@@ -119,6 +130,7 @@ describe("planFeatureRows", () => {
       { ...pro, selectableSubjectLimit: 0 },
       { ...free, weeklyMinutes: null },
       { ...free, seats: { parent: 1, caregiver: 1, therapist: 0, teacher: 0 } },
+      { ...pro, seats: { parent: 1, caregiver: 2, therapist: 1, teacher: 1 } },
     ];
     const seen = new Set<string>();
     for (const p of variants) {
@@ -127,13 +139,14 @@ describe("planFeatureRows", () => {
         expect(prefix).toBe("featureRows");
         const copy = ns[name];
         expect(typeof copy, `missing en copy for ${row.labelKey}`).toBe("string");
-        const placeholders = [...copy.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+        // Parsed with the ICU parser next-intl uses, so plural arguments count too.
+        const placeholders = [...extractIcuTokens(copy)].sort();
         expect(placeholders, row.labelKey).toEqual(Object.keys(row.params).sort());
         expect(copy, `${row.labelKey} carries a typed figure`).not.toMatch(/\d/);
         seen.add(name);
       }
     }
-    expect([...seen].sort()).toEqual(["seatsNone", "seatsSome", "subjectsAll", "subjectsCore", "subjectsPlus", "weeklyMinutes", "weeklyUnlimited"]);
+    expect([...seen].sort()).toEqual(["seatsEach", "seatsNone", "seatsPerRole", "subjectsAll", "subjectsCore", "subjectsPlus", "weeklyMinutes", "weeklyUnlimited"]);
   });
 });
 

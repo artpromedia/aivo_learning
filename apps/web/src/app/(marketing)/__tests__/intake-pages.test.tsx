@@ -129,7 +129,8 @@ describe("/institutions/discovery (rendered)", () => {
     // hero and close band both focus the in-page intake
     expect((out.match(/href="#intake"/g) ?? []).length).toBeGreaterThanOrEqual(2);
     expect(out).not.toContain("mailto:");
-    expect(out).not.toContain(discovery.bookCta);
+    // The mailto CTA and its keys (bookTitle/bookBody/bookCta) are retired from every catalog.
+    expect(out).not.toContain("Email to book a discovery call");
   });
 });
 
@@ -157,7 +158,8 @@ describe("/partners/enquiry (rendered)", () => {
     expect(heroHtml).not.toContain('href="/partners/enquiry"');
     expect((out.match(/href="#intake"/g) ?? []).length).toBeGreaterThanOrEqual(2);
     expect(out).not.toContain("mailto:");
-    expect(out).not.toContain(enquiry.emailCta);
+    // The mailto CTA and its key (emailCta) are retired from every catalog.
+    expect(out).not.toContain("Email the partnerships team");
     // partner surfaces never show self-service signup
     expect(visibleText(out)).not.toContain(cta.startFree);
   });

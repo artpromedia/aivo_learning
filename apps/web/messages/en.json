@@ -15660,8 +15660,8 @@
           "body": "Families start free in minutes. Institutions scope a paid pilot with success measures set up front. Partners bring Aivo to the learners they serve."
         },
         "family": {
-          "title": "Give your learner the first three sessions, free.",
-          "body": "Start on Free, or take the Pro trial. No card required, cancel anytime."
+          "title": "Start your learner on Aivo Free today.",
+          "body": "A real free plan: no card, no trial clock. Move to a paid plan only if you choose to, and cancel anytime."
         },
         "institution": {
           "title": "Bring a paid pilot to your intervention population.",
@@ -16626,7 +16626,7 @@
           },
           {
             "title": "Choose a plan",
-            "body": "Aivo Free is a real free choice with no card, and a complete way to start. A paid plan begins with a free trial that never converts on its own, and you can change this child's plan later without affecting anyone else."
+            "body": "Aivo Free is a real free choice with no card, and a complete way to start. A paid plan begins with a trial on the terms shown beside it, and you can change this child's plan later without affecting anyone else."
           },
           {
             "title": "The free educational assessment",
@@ -16693,7 +16693,8 @@
           "unit": "/learner/mo",
           "note": "Prices and trial terms come from the live plan catalog. A trial ends without becoming a paid plan unless you choose to continue.",
           "unavailable": "Plan details could not be loaded just now. Nothing about your account is affected, and the plan screen in the app always shows current prices and trial terms.",
-          "compareCta": "Compare plans in detail"
+          "compareCta": "Compare plans in detail",
+          "noteCard": "Prices and trial terms come from the live plan catalog. A trial that needs a card becomes the paid plan when it ends unless you cancel first; a no-card trial simply ends."
         },
         "example": {
           "title": "Example: what a first profile can show",
@@ -17801,7 +17802,8 @@
         "weeklyMinutes": "{minutes} minutes of instruction a week",
         "weeklyUnlimited": "Unlimited instruction time",
         "seatsNone": "Primary parent account only — no additional care-team seats",
-        "seatsSome": "{seats} care-team seats for caregivers, teachers and therapists"
+        "seatsEach": "{each, plural, one {One care-team seat each} other {# care-team seats each}} for a caregiver, a teacher and a therapist",
+        "seatsPerRole": "Care-team seats: {caregiver, plural, one {# caregiver} other {# caregivers}} · {teacher, plural, one {# teacher} other {# teachers}} · {therapist, plural, one {# therapist} other {# therapists}}"
       }
     },
     "appDownload": {
@@ -17848,12 +17850,16 @@
       "plans": {
         "title": "Free vs paid, clearly",
         "rows": {
-          "free": "{tutors} tutors · {minutes} min/week",
-          "pro": "More subjects · {days}-day trial",
-          "premium": "All {tutors} tutors · {days}-day trial"
+          "free": "{tutors} tutors",
+          "pro": "More subjects",
+          "premium": "All {tutors} tutors",
+          "minutes": "{minutes} min/week",
+          "unlimited": "unlimited time",
+          "trial": "{days}-day trial"
         },
         "footnote": "Free needs no card. Paid trials are {days} days and do not auto-convert.",
-        "degraded": "Plan details are temporarily unavailable — we would rather show nothing than a wrong number. AIVO Free still starts without a card."
+        "degraded": "Plan details are temporarily unavailable — we would rather show nothing than a wrong number. AIVO Free still starts without a card.",
+        "footnoteCard": "Free needs no card. Paid trials are {days} days; a trial that needs a card becomes the paid plan when it ends unless you cancel first."
       },
       "school": {
         "title": "Are you a school instead?",

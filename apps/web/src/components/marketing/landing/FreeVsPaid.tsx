@@ -2,7 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import type { FamilyPricingViewModel } from "@/lib/marketing/family-pricing-types";
+import type { FamilyPlanVM, FamilyPricingViewModel } from "@/lib/marketing/family-pricing-types";
 
 /**
  * Free-vs-paid block. Names, prices, tutor counts, minutes and the trial
@@ -14,6 +14,23 @@ import type { FamilyPricingViewModel } from "@/lib/marketing/family-pricing-type
 export async function FreeVsPaid({ vm }: { vm: FamilyPricingViewModel }) {
   const t = await getTranslations("marketing.start");
   const trialDays = vm.facts.trialDays;
+  // One clause per fact that actually exists: the free row states its weekly
+  // allowance (or "unlimited" when the catalog sets none), a paid row its
+  // trial only when the catalog grants one. Nothing here prints a 0 or a null.
+  const rowText = (plan: FamilyPlanVM) => {
+    const parts = [t(`plans.rows.${plan.id}`, { tutors: plan.includedTutorCount })];
+    if (plan.amountCents === 0) {
+      parts.push(
+        plan.weeklyMinutes === null ? t("plans.rows.unlimited") : t("plans.rows.minutes", { minutes: plan.weeklyMinutes }),
+      );
+    } else if (plan.trialDays > 0) {
+      parts.push(t("plans.rows.trial", { days: plan.trialDays }));
+    }
+    return parts.join(" · ");
+  };
+  // A trial that authorizes a card converts at its end unless cancelled; the
+  // footnote says which kind the served catalog actually sells.
+  const anyCardTrial = vm.plans.some((p) => p.amountCents > 0 && p.trialDays > 0 && p.requiresCardForTrial);
 
   return (
     <section className="@container bg-surface">
@@ -37,20 +54,14 @@ export async function FreeVsPaid({ vm }: { vm: FamilyPricingViewModel }) {
                   >
                     <span className="min-w-0">
                       <span className="block font-body text-[15px] font-extrabold text-ink">{plan.name}</span>
-                      <span className="block font-body text-[13px] text-muted">
-                        {t(`plans.rows.${plan.id}`, {
-                          tutors: plan.includedTutorCount,
-                          minutes: plan.weeklyMinutes ?? 0,
-                          days: plan.trialDays,
-                        })}
-                      </span>
+                      <span className="block font-body text-[13px] text-muted">{rowText(plan)}</span>
                     </span>
                     <span className="font-heading text-lg font-bold text-ink">{plan.displayPrice}</span>
                   </li>
                 ))}
               </ul>
               {trialDays ? (
-                <p className="mt-3 font-body text-xs leading-relaxed text-muted">{t("plans.footnote", { days: trialDays })}</p>
+                <p className="mt-3 font-body text-xs leading-relaxed text-muted">{t(anyCardTrial ? "plans.footnoteCard" : "plans.footnote", { days: trialDays })}</p>
               ) : null}
             </>
           )}

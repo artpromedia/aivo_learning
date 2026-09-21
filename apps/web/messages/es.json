@@ -11541,8 +11541,8 @@
           "body": "Las familias comienzan gratis en minutos. Las instituciones definen un piloto de pago con métricas de éxito establecidas desde el inicio. Los socios llevan Aivo a los estudiantes a quienes sirven."
         },
         "family": {
-          "title": "Regálale a tu estudiante las primeras tres sesiones, gratis.",
-          "body": "Comienza con el plan Free o prueba la versión Pro. Sin tarjeta, cancela cuando quieras."
+          "title": "Empieza hoy con tu estudiante en Aivo Free.",
+          "body": "Un plan gratuito de verdad: sin tarjeta y sin cuenta atrás de prueba. Pasa a un plan de pago solo si tú lo decides, y cancela cuando quieras."
         },
         "institution": {
           "title": "Lleva un piloto de pago a tu población de intervención.",
@@ -12513,7 +12513,7 @@
           },
           {
             "title": "Elige un plan",
-            "body": "Aivo Free es una opción gratuita de verdad, sin tarjeta, y una forma completa de empezar. Un plan de pago comienza con una prueba gratuita que nunca se convierte sola en suscripción, y puedes cambiar el plan de este niño/a más adelante sin afectar a nadie más."
+            "body": "Aivo Free es una opción gratuita de verdad, sin tarjeta, y una forma completa de empezar. Un plan de pago comienza con una prueba en las condiciones que se indican junto a él, y puedes cambiar el plan de este niño/a más adelante sin afectar a nadie más."
           },
           {
             "title": "La evaluación educativa gratuita",
@@ -12574,7 +12574,8 @@
           "unit": "/estudiante/mes",
           "note": "Los precios y las condiciones de prueba vienen del catálogo de planes en vivo. Una prueba termina sin convertirse en un plan de pago, salvo que decidas continuar.",
           "unavailable": "No se han podido cargar los detalles de los planes en este momento. Tu cuenta no se ve afectada, y la pantalla de planes de la aplicación siempre muestra los precios y las condiciones de prueba actuales.",
-          "compareCta": "Comparar los planes en detalle"
+          "compareCta": "Comparar los planes en detalle",
+          "noteCard": "Los precios y las condiciones de prueba vienen del catálogo de planes en vivo. Una prueba que requiere tarjeta pasa a ser el plan de pago al terminar, salvo que canceles antes; una prueba sin tarjeta simplemente termina."
         },
         "example": {
           "title": "Ejemplo: lo que puede mostrar un primer perfil",
@@ -13682,7 +13683,8 @@
         "weeklyMinutes": "{minutes} minutos de instrucción por semana",
         "weeklyUnlimited": "Tiempo de instrucción ilimitado",
         "seatsNone": "Solo la cuenta del padre o madre principal; sin plazas adicionales para el equipo de apoyo",
-        "seatsSome": "{seats} plazas de equipo de apoyo para cuidadores, docentes y terapeutas"
+        "seatsEach": "{each, plural, one {Una plaza de equipo de apoyo para cada uno} other {# plazas de equipo de apoyo para cada uno}}: un cuidador, un docente y un terapeuta",
+        "seatsPerRole": "Plazas de equipo de apoyo: {caregiver, plural, one {# cuidador} other {# cuidadores}} · {teacher, plural, one {# docente} other {# docentes}} · {therapist, plural, one {# terapeuta} other {# terapeutas}}"
       }
     },
     "appDownload": {
@@ -13729,12 +13731,16 @@
       "plans": {
         "title": "Gratis o de pago, con claridad",
         "rows": {
-          "free": "{tutors} tutores · {minutes} min/semana",
-          "pro": "Más materias · prueba de {days} días",
-          "premium": "Los {tutors} tutores · prueba de {days} días"
+          "free": "{tutors} tutores",
+          "pro": "Más materias",
+          "premium": "Los {tutors} tutores",
+          "minutes": "{minutes} min/semana",
+          "unlimited": "tiempo ilimitado",
+          "trial": "prueba de {days} días"
         },
         "footnote": "Free no necesita tarjeta. Las pruebas de pago duran {days} días y no se convierten automáticamente.",
-        "degraded": "Los detalles de los planes no están disponibles temporalmente: preferimos no mostrar nada antes que un número incorrecto. AIVO Free sigue empezando sin tarjeta."
+        "degraded": "Los detalles de los planes no están disponibles temporalmente: preferimos no mostrar nada antes que un número incorrecto. AIVO Free sigue empezando sin tarjeta.",
+        "footnoteCard": "Free no necesita tarjeta. Las pruebas de pago duran {days} días; una prueba que requiere tarjeta pasa a ser el plan de pago al terminar, salvo que canceles antes."
       },
       "school": {
         "title": "¿Eres un colegio?",

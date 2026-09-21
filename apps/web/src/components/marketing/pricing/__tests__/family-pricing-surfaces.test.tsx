@@ -242,11 +242,11 @@ describe("FamilyPlanCards — VM-derived inclusion rows", () => {
     const free = rowsOf(out, "free");
     expect(free).toContain("2 core subjects");
     expect(free).toContain("60 minutes of instruction a week");
-    expect(free).toContain("3 care-team seats"); // fixture seats 1/1/1 — the parent seat is not counted
+    expect(free).toContain("One care-team seat each"); // fixture seats 1/1/1 — per role, the parent seat is not counted
     const pro = rowsOf(out, "pro");
     expect(pro).toContain("2 core subjects + 2 more you choose");
     expect(pro).toContain("Unlimited instruction time");
-    expect(pro).toContain("3 care-team seats");
+    expect(pro).toContain("One care-team seat each");
     const premium = rowsOf(out, "premium");
     expect(premium).toContain("Every subject, all 14 tutors");
     expect(premium).toContain("Unlimited instruction time");
@@ -276,7 +276,7 @@ describe("FamilyPlanCards — VM-derived inclusion rows", () => {
     expect(free).toContain("3 core subjects");
     expect(free).toContain("45 minutes of instruction a week");
     expect(free).toContain("Primary parent account only — no additional care-team seats");
-    expect(free).not.toMatch(/60|care-team seats for/);
+    expect(free).not.toMatch(/60|seat each|Care-team seats:/);
     expect(rowsOf(out, "pro")).toContain("2 core subjects + 5 more you choose");
     expect(rowsOf(out, "premium")).toContain("Every subject, all 16 tutors");
     expect(out).not.toContain("all 14 tutors");

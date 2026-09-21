@@ -188,10 +188,27 @@ describe("/families/get-started journey (rendered)", () => {
     expect(plans).toContain('href="/families/pricing"');
   });
 
-  it("plan step: a paid plan whose trial needs a card gets the card-required wording", async () => {
+  it("plan step: a paid plan whose trial needs a card gets the card-required wording and the converting note", async () => {
     vmMock.mockResolvedValue(cardRequired);
     const out = await html(<GetStartedPage />);
     expect(between(out, 'data-plan="pro"', "</li>")).toContain("21-day trial · card required");
+    expect(between(out, 'data-plan="premium"', "</li>")).toContain("21-day free trial · no card");
+    // The note states the terms the served catalog actually sells: a card
+    // trial converts unless cancelled, so the "simply ends" wording is not used.
+    expect(out).toContain(catalog.plan.noteCard);
+    expect(out).not.toContain(catalog.plan.note);
+  });
+
+  it("plan step: no card trials anywhere → the simply-ends note; a paid plan without a trial gets no chip at all", async () => {
+    vmMock.mockResolvedValue({ ...base, plans: PLANS.map((p) => (p.id === "pro" ? { ...p, trialDays: 0 } : p)) });
+    const out = await html(<GetStartedPage />);
+    expect(out).toContain(catalog.plan.note);
+    expect(out).not.toContain(catalog.plan.noteCard);
+    // Compare visible text, not markup (class names such as bg-card would match).
+    const pro = between(out, 'data-plan="pro"', "</li>").replace(/^[^>]*>/, " ").replace(/<[^>]+>/g, " ");
+    expect(pro).toContain("AIVO Pro");
+    expect(pro).toContain("$43.21");
+    expect(pro).not.toMatch(/-day|trial|card/i);
     expect(between(out, 'data-plan="premium"', "</li>")).toContain("21-day free trial · no card");
   });
 

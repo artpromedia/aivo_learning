@@ -27,10 +27,16 @@ export async function PlanChoiceStep({ vm }: { vm: FamilyPricingViewModel }) {
     );
   }
 
-  const chip = (plan: FamilyPlanVM) =>
-    plan.amountCents === 0
-      ? t("freeChip", { price: plan.displayPrice })
-      : t(plan.requiresCardForTrial ? "trialCardChip" : "trialNoCardChip", { days: plan.trialDays });
+  // Free always gets its chip; a paid plan gets a trial chip only when the
+  // catalog actually grants a trial — never a "0-day trial".
+  const chip = (plan: FamilyPlanVM): string | null => {
+    if (plan.amountCents === 0) return t("freeChip", { price: plan.displayPrice });
+    if (plan.trialDays > 0) return t(plan.requiresCardForTrial ? "trialCardChip" : "trialNoCardChip", { days: plan.trialDays });
+    return null;
+  };
+  // A trial that authorizes a card converts at its end unless cancelled; the
+  // note describes the kind of trial the served catalog actually sells.
+  const anyCardTrial = vm.plans.some((p) => p.amountCents > 0 && p.trialDays > 0 && p.requiresCardForTrial);
 
   return (
     <div className="mt-3" data-testid="get-started-plans" data-plan-catalog-version={vm.catalogVersion}>
@@ -43,15 +49,17 @@ export async function PlanChoiceStep({ vm }: { vm: FamilyPricingViewModel }) {
           >
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <span className="font-heading text-base font-bold text-ink">{plan.name}</span>
-              <span
-                className={`${CHIP} ${
-                  plan.amountCents === 0
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                    : "border-violet-200 bg-violet-50 text-violet-800"
-                }`}
-              >
-                {chip(plan)}
-              </span>
+              {chip(plan) ? (
+                <span
+                  className={`${CHIP} ${
+                    plan.amountCents === 0
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                      : "border-violet-200 bg-violet-50 text-violet-800"
+                  }`}
+                >
+                  {chip(plan)}
+                </span>
+              ) : null}
             </div>
             <span className="font-body text-[15px] font-extrabold text-ink">
               {plan.displayPrice}
@@ -60,7 +68,7 @@ export async function PlanChoiceStep({ vm }: { vm: FamilyPricingViewModel }) {
           </li>
         ))}
       </ul>
-      <p className="mt-3 font-body text-[13px] leading-relaxed text-muted">{t("note")}</p>
+      <p className="mt-3 font-body text-[13px] leading-relaxed text-muted">{t(anyCardTrial ? "noteCard" : "note")}</p>
       <Cta href="/families/pricing" variant="tertiary">
         {t("compareCta")}
       </Cta>

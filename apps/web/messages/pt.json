@@ -11541,8 +11541,8 @@
           "body": "As famílias começam gratuitamente em minutos. As instituições definem o escopo de um piloto pago com medidas de sucesso estabelecidas de início. Os parceiros levam a Aivo aos alunos que atendem."
         },
         "family": {
-          "title": "Ofereça ao seu aluno as três primeiras sessões, gratuitamente.",
-          "body": "Comece no plano Gratuito ou experimente o teste Pro. Sem cartão, cancele quando quiser."
+          "title": "Comece hoje com o seu aluno no Aivo Free.",
+          "body": "Um plano gratuito de verdade: sem cartão e sem relógio de teste. Passe a um plano pago só se você quiser, e cancele quando quiser."
         },
         "institution": {
           "title": "Traga um piloto pago para sua população de intervenção.",
@@ -12513,7 +12513,7 @@
           },
           {
             "title": "Escolha um plano",
-            "body": "O Aivo Free é uma escolha gratuita de verdade, sem cartão, e uma forma completa de começar. Um plano pago começa com um teste grátis que nunca vira assinatura sozinho, e você pode mudar o plano desta criança depois sem afetar ninguém."
+            "body": "O Aivo Free é uma escolha gratuita de verdade, sem cartão, e uma forma completa de começar. Um plano pago começa com um teste nas condições mostradas ao lado dele, e você pode mudar o plano desta criança depois sem afetar ninguém."
           },
           {
             "title": "A avaliação educacional gratuita",
@@ -12574,7 +12574,8 @@
           "unit": "/aluno/mês",
           "note": "Preços e condições de teste vêm do catálogo de planos ao vivo. Um teste termina sem virar um plano pago, a menos que você decida continuar.",
           "unavailable": "Não foi possível carregar os detalhes dos planos agora. Sua conta não é afetada, e a tela de planos no app sempre mostra os preços e as condições de teste atuais.",
-          "compareCta": "Comparar os planos em detalhe"
+          "compareCta": "Comparar os planos em detalhe",
+          "noteCard": "Preços e condições de teste vêm do catálogo de planos ao vivo. Um teste que exige cartão vira o plano pago ao terminar, a menos que você cancele antes; um teste sem cartão simplesmente termina."
         },
         "example": {
           "title": "Exemplo: o que um primeiro perfil pode mostrar",
@@ -13682,7 +13683,8 @@
         "weeklyMinutes": "{minutes} minutos de ensino por semana",
         "weeklyUnlimited": "Tempo de ensino ilimitado",
         "seatsNone": "Apenas a conta do responsável principal — sem vagas adicionais para a equipe de apoio",
-        "seatsSome": "{seats} vagas de equipe de apoio para cuidadores, professores e terapeutas"
+        "seatsEach": "{each, plural, one {Uma vaga de equipe de apoio para cada um} other {# vagas de equipe de apoio para cada um}}: um cuidador, um professor e um terapeuta",
+        "seatsPerRole": "Vagas de equipe de apoio: {caregiver, plural, one {# cuidador} other {# cuidadores}} · {teacher, plural, one {# professor} other {# professores}} · {therapist, plural, one {# terapeuta} other {# terapeutas}}"
       }
     },
     "appDownload": {
@@ -13729,12 +13731,16 @@
       "plans": {
         "title": "Grátis ou pago, com clareza",
         "rows": {
-          "free": "{tutors} tutores · {minutes} min/semana",
-          "pro": "Mais matérias · teste de {days} dias",
-          "premium": "Todos os {tutors} tutores · teste de {days} dias"
+          "free": "{tutors} tutores",
+          "pro": "Mais matérias",
+          "premium": "Todos os {tutors} tutores",
+          "minutes": "{minutes} min/semana",
+          "unlimited": "tempo ilimitado",
+          "trial": "teste de {days} dias"
         },
         "footnote": "O Free não precisa de cartão. Os testes pagos duram {days} dias e não se convertem automaticamente.",
-        "degraded": "Os detalhes dos planos estão temporariamente indisponíveis — preferimos não mostrar nada a mostrar um número errado. O AIVO Free continua começando sem cartão."
+        "degraded": "Os detalhes dos planos estão temporariamente indisponíveis — preferimos não mostrar nada a mostrar um número errado. O AIVO Free continua começando sem cartão.",
+        "footnoteCard": "O Free não precisa de cartão. Os testes pagos duram {days} dias; um teste que exige cartão vira o plano pago ao terminar, a menos que você cancele antes."
       },
       "school": {
         "title": "Você é uma escola?",

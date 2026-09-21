@@ -11541,8 +11541,8 @@
           "body": "Familien starten in wenigen Minuten kostenlos. Institutionen konzipieren einen kostenpflichtigen Piloten mit von Anfang an festgelegten Erfolgskriterien. Partner bringen Aivo zu den Lernenden, die sie betreuen."
         },
         "family": {
-          "title": "Schenken Sie Ihrem Kind die ersten drei Sitzungen – kostenlos.",
-          "body": "Starten Sie mit Free oder testen Sie die Pro-Testversion. Keine Karte erforderlich, jederzeit kündbar."
+          "title": "Starten Sie noch heute mit Ihrem Kind auf Aivo Free.",
+          "body": "Ein echter kostenloser Tarif: keine Karte, keine Test-Uhr. Wechseln Sie nur dann zu einem bezahlten Tarif, wenn Sie es möchten – jederzeit kündbar."
         },
         "institution": {
           "title": "Bringen Sie einen kostenpflichtigen Piloten zu Ihrer Fördergruppe.",
@@ -12513,7 +12513,7 @@
           },
           {
             "title": "Wählen Sie einen Tarif",
-            "body": "Aivo Free ist eine echte kostenlose Wahl ohne Karte und ein vollständiger Einstieg. Ein bezahlter Tarif beginnt mit einer kostenlosen Testphase, die nie von selbst in ein Abonnement übergeht, und Sie können den Tarif dieses Kindes später ändern, ohne andere zu beeinflussen."
+            "body": "Aivo Free ist eine echte kostenlose Wahl ohne Karte und ein vollständiger Einstieg. Ein bezahlter Tarif beginnt mit einer Testphase zu den daneben angezeigten Bedingungen, und Sie können den Tarif dieses Kindes später ändern, ohne andere zu beeinflussen."
           },
           {
             "title": "Die kostenlose pädagogische Beurteilung",
@@ -12574,7 +12574,8 @@
           "unit": "/Lernende:r/Monat",
           "note": "Preise und Testbedingungen stammen aus dem aktuellen Tarifkatalog. Eine Testphase endet, ohne zu einem bezahlten Tarif zu werden – es sei denn, Sie entscheiden sich weiterzumachen.",
           "unavailable": "Die Tarifdetails konnten gerade nicht geladen werden. Ihr Konto ist davon nicht betroffen, und der Tarifbildschirm in der App zeigt immer die aktuellen Preise und Testbedingungen.",
-          "compareCta": "Tarife im Detail vergleichen"
+          "compareCta": "Tarife im Detail vergleichen",
+          "noteCard": "Preise und Testbedingungen stammen aus dem aktuellen Tarifkatalog. Eine Testphase mit Karte geht am Ende in den bezahlten Tarif über, sofern Sie nicht vorher kündigen; eine Testphase ohne Karte endet einfach."
         },
         "example": {
           "title": "Beispiel: Was ein erstes Profil zeigen kann",
@@ -13682,7 +13683,8 @@
         "weeklyMinutes": "{minutes} Minuten Unterricht pro Woche",
         "weeklyUnlimited": "Unbegrenzte Unterrichtszeit",
         "seatsNone": "Nur das Hauptelternkonto – keine zusätzlichen Plätze für das Betreuungsteam",
-        "seatsSome": "{seats} Betreuungsteam-Plätze für Betreuende, Lehrkräfte und Therapeut:innen"
+        "seatsEach": "{each, plural, one {Je ein Betreuungsteam-Platz} other {Je # Betreuungsteam-Plätze}} für eine betreuende Person, eine Lehrkraft und eine:n Therapeut:in",
+        "seatsPerRole": "Betreuungsteam-Plätze: {caregiver, plural, one {# betreuende Person} other {# Betreuende}} · {teacher, plural, one {# Lehrkraft} other {# Lehrkräfte}} · {therapist, plural, one {# Therapeut:in} other {# Therapeut:innen}}"
       }
     },
     "appDownload": {
@@ -13729,12 +13731,16 @@
       "plans": {
         "title": "Kostenlos oder bezahlt, klar erklärt",
         "rows": {
-          "free": "{tutors} Tutoren · {minutes} Min./Woche",
-          "pro": "Mehr Fächer · {days} Tage testen",
-          "premium": "Alle {tutors} Tutoren · {days} Tage testen"
+          "free": "{tutors} Tutoren",
+          "pro": "Mehr Fächer",
+          "premium": "Alle {tutors} Tutoren",
+          "minutes": "{minutes} Min./Woche",
+          "unlimited": "unbegrenzte Zeit",
+          "trial": "{days} Tage testen"
         },
         "footnote": "Free braucht keine Karte. Bezahlte Testphasen dauern {days} Tage und gehen nicht automatisch in ein Abo über.",
-        "degraded": "Tarifdetails sind vorübergehend nicht verfügbar – wir zeigen lieber nichts als eine falsche Zahl. AIVO Free startet weiterhin ohne Karte."
+        "degraded": "Tarifdetails sind vorübergehend nicht verfügbar – wir zeigen lieber nichts als eine falsche Zahl. AIVO Free startet weiterhin ohne Karte.",
+        "footnoteCard": "Free braucht keine Karte. Bezahlte Testphasen dauern {days} Tage; eine Testphase mit Karte geht am Ende in den bezahlten Tarif über, sofern Sie nicht vorher kündigen."
       },
       "school": {
         "title": "Sind Sie eine Schule?",
