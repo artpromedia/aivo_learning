@@ -4208,7 +4208,32 @@
         "unread": "Non lus ({count})"
       },
       "title": "Messages",
-      "today": "AUJOURD’HUI"
+      "today": "AUJOURD’HUI",
+      "about": "au sujet de {child}",
+      "scope": {
+        "label": "Portée de la boîte de réception",
+        "listLabel": "Discussions",
+        "child": "Cet enfant",
+        "household": "Tous les enfants",
+        "householdSubtitle": "Toutes les conversations de votre foyer. Chacune indique de quel enfant il s'agit.",
+        "generalThread": "Foyer · ne concerne pas un enfant en particulier",
+        "unresolvedChild": "Au sujet d'un apprenant absent de votre liste",
+        "unlistedThread": "Absente de la liste affichée ; nous ne pouvons pas confirmer de quel enfant il s'agit"
+      },
+      "states": {
+        "pending": "Envoi en cours… pas encore remis",
+        "failedTitle": "Non envoyé",
+        "failedBody": "Votre dernier message n'a pas été envoyé. Votre brouillon est en sécurité, réessayez quand vous voulez.",
+        "retry": "Réessayer",
+        "mismatchTitle": "Mauvaise conversation pour ce message",
+        "mismatchBody": "Rien n'a été envoyé : cette conversation ne concerne pas {child}. Votre brouillon est en sécurité et la liste des conversations a été actualisée.",
+        "expiredTitle": "Votre accès à cette conversation a pris fin",
+        "expiredBody": "Votre accès à cette conversation a expiré. Vous pouvez lire l'historique mais pas envoyer de nouveaux messages.",
+        "staleTitle": "Peut-être obsolète",
+        "staleBody": "Cette conversation est peut-être obsolète. Actualisez pour charger les derniers messages avant de répondre.",
+        "refresh": "Actualiser",
+        "rejectedBody": "Votre message n'a pas été envoyé, et le renvoyer n'y changera rien. Votre brouillon est en sécurité ; actualisez cette conversation pour voir son état actuel."
+      }
     },
     "notifications": {
       "accept": "Accepter",

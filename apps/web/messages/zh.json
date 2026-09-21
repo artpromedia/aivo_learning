@@ -4208,7 +4208,32 @@
         "unread": "未读（{count}）"
       },
       "title": "消息",
-      "today": "今天"
+      "today": "今天",
+      "about": "关于 {child}",
+      "scope": {
+        "label": "收件箱范围",
+        "listLabel": "会话",
+        "child": "这个孩子",
+        "household": "所有孩子",
+        "householdSubtitle": "你家中的所有会话。每条都会标明关于哪个孩子。",
+        "generalThread": "家庭 · 不针对某个孩子",
+        "unresolvedChild": "关于不在你列表中的学习者",
+        "unlistedThread": "不在你当前查看的列表中，无法确认它关于哪个孩子"
+      },
+      "states": {
+        "pending": "发送中… 尚未送达",
+        "failedTitle": "未发送",
+        "failedBody": "你的上一条消息未发送。草稿已保存，准备好后可重试。",
+        "retry": "重试",
+        "mismatchTitle": "这条消息发错了会话",
+        "mismatchBody": "未发送任何内容：此会话与 {child} 无关。你的草稿已保存，会话列表已刷新。",
+        "expiredTitle": "你对此会话的访问已结束",
+        "expiredBody": "你对此会话的访问已过期。你可以查看历史，但无法发送新消息。",
+        "staleTitle": "可能已过期",
+        "staleBody": "此会话可能已过期。请刷新以在回复前加载最新消息。",
+        "refresh": "刷新",
+        "rejectedBody": "你的消息未发送，再发一次也不会有改变。草稿已保存——请刷新此会话以查看它的当前状态。"
+      }
     },
     "notifications": {
       "accept": "接受",

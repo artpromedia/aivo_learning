@@ -2384,6 +2384,31 @@
         "timeVal": "↑ 15 min",
         "sightWords": "2 new sight words mastered",
         "sightVal": "Great job!"
+      },
+      "about": "about {child}",
+      "scope": {
+        "label": "Inbox scope",
+        "listLabel": "Conversations",
+        "child": "This child",
+        "household": "All children",
+        "householdSubtitle": "Every conversation in your household. Each one says which child it is about.",
+        "generalThread": "Household · not about one child",
+        "unresolvedChild": "About a learner not in your list",
+        "unlistedThread": "Not in the list you're viewing — we can't confirm which child this is about"
+      },
+      "states": {
+        "pending": "Sending… not delivered yet",
+        "failedTitle": "Not sent",
+        "failedBody": "Your last message didn't send. Your draft is safe, retry when ready.",
+        "retry": "Retry",
+        "mismatchTitle": "Wrong conversation for this message",
+        "mismatchBody": "Nothing was sent: this conversation isn't about {child}. Your draft is safe, and the conversation list has been refreshed.",
+        "expiredTitle": "Access to this conversation has ended",
+        "expiredBody": "Your access to this conversation has expired. You can read history but can't send new messages.",
+        "staleTitle": "May be out of date",
+        "staleBody": "This conversation may be out of date. Refresh to load the latest messages before replying.",
+        "refresh": "Refresh",
+        "rejectedBody": "Your message wasn't sent, and sending it again won't change that. Your draft is safe — refresh this conversation to see its current state."
       }
     },
     "reports": {

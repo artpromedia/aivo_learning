@@ -4208,7 +4208,32 @@
         "unread": "Ungelesen ({count})"
       },
       "title": "Nachrichten",
-      "today": "HEUTE"
+      "today": "HEUTE",
+      "about": "zu {child}",
+      "scope": {
+        "label": "Posteingangsbereich",
+        "listLabel": "Unterhaltungen",
+        "child": "Dieses Kind",
+        "household": "Alle Kinder",
+        "householdSubtitle": "Alle Unterhaltungen Ihres Haushalts. Jede nennt, um welches Kind es geht.",
+        "generalThread": "Haushalt · nicht zu einem einzelnen Kind",
+        "unresolvedChild": "Zu einem Lernenden, der nicht in Ihrer Liste steht",
+        "unlistedThread": "Nicht in der angezeigten Liste – wir können nicht bestätigen, um welches Kind es geht"
+      },
+      "states": {
+        "pending": "Wird gesendet… noch nicht zugestellt",
+        "failedTitle": "Nicht gesendet",
+        "failedBody": "Ihre letzte Nachricht wurde nicht gesendet. Ihr Entwurf ist sicher, versuchen Sie es erneut, wenn Sie bereit sind.",
+        "retry": "Erneut versuchen",
+        "mismatchTitle": "Falsche Unterhaltung für diese Nachricht",
+        "mismatchBody": "Es wurde nichts gesendet: Diese Unterhaltung betrifft nicht {child}. Ihr Entwurf ist sicher, und die Liste der Unterhaltungen wurde aktualisiert.",
+        "expiredTitle": "Ihr Zugriff auf diese Unterhaltung ist beendet",
+        "expiredBody": "Ihr Zugriff auf diese Unterhaltung ist abgelaufen. Sie können den Verlauf lesen, aber keine neuen Nachrichten senden.",
+        "staleTitle": "Möglicherweise veraltet",
+        "staleBody": "Diese Unterhaltung ist möglicherweise veraltet. Aktualisieren Sie, um die neuesten Nachrichten zu laden, bevor Sie antworten.",
+        "refresh": "Aktualisieren",
+        "rejectedBody": "Ihre Nachricht wurde nicht gesendet, und ein erneuter Versuch ändert daran nichts. Ihr Entwurf ist sicher – aktualisieren Sie diese Unterhaltung, um ihren aktuellen Stand zu sehen."
+      }
     },
     "notifications": {
       "accept": "Annehmen",

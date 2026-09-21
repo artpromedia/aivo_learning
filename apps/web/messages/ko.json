@@ -4208,7 +4208,32 @@
         "unread": "읽지 않음 ({count})"
       },
       "title": "메시지",
-      "today": "오늘"
+      "today": "오늘",
+      "about": "{child}에 관하여",
+      "scope": {
+        "label": "받은 편지함 범위",
+        "listLabel": "대화",
+        "child": "이 자녀",
+        "household": "모든 자녀",
+        "householdSubtitle": "가정의 모든 대화입니다. 각 대화가 어느 자녀에 관한 것인지 표시됩니다.",
+        "generalThread": "가정 · 특정 자녀에 관한 것이 아님",
+        "unresolvedChild": "목록에 없는 학습자에 관하여",
+        "unlistedThread": "보고 있는 목록에 없습니다. 어느 자녀에 관한 것인지 확인할 수 없습니다"
+      },
+      "states": {
+        "pending": "보내는 중… 아직 전달되지 않음",
+        "failedTitle": "보내지 못함",
+        "failedBody": "마지막 메시지가 전송되지 않았습니다. 초안은 안전하게 저장되어 있으니 준비되면 다시 시도하세요.",
+        "retry": "다시 시도",
+        "mismatchTitle": "이 메시지에 맞지 않는 대화",
+        "mismatchBody": "아무것도 전송되지 않았습니다. 이 대화는 {child}에 관한 것이 아닙니다. 초안은 안전하며 대화 목록을 새로고침했습니다.",
+        "expiredTitle": "이 대화에 대한 접근이 종료되었습니다",
+        "expiredBody": "이 대화에 대한 접근이 만료되었습니다. 기록은 볼 수 있지만 새 메시지는 보낼 수 없습니다.",
+        "staleTitle": "오래되었을 수 있음",
+        "staleBody": "이 대화는 오래되었을 수 있습니다. 답장 전에 새로고침하여 최신 메시지를 불러오세요.",
+        "refresh": "새로고침",
+        "rejectedBody": "메시지가 전송되지 않았고, 다시 보내도 결과는 같습니다. 초안은 안전하니 이 대화를 새로고침해 현재 상태를 확인하세요."
+      }
     },
     "notifications": {
       "accept": "수락",

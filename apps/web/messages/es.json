@@ -4208,7 +4208,32 @@
         "unread": "Sin leer ({count})"
       },
       "title": "Mensajes",
-      "today": "HOY"
+      "today": "HOY",
+      "about": "sobre {child}",
+      "scope": {
+        "label": "Alcance de la bandeja",
+        "listLabel": "Conversaciones",
+        "child": "Este hijo",
+        "household": "Todos los hijos",
+        "householdSubtitle": "Todas las conversaciones de tu hogar. Cada una indica de qué hijo trata.",
+        "generalThread": "Hogar · no trata de un hijo concreto",
+        "unresolvedChild": "Sobre un estudiante que no está en tu lista",
+        "unlistedThread": "No está en la lista que ves; no podemos confirmar de qué hijo trata"
+      },
+      "states": {
+        "pending": "Enviando… aún sin entregar",
+        "failedTitle": "No enviado",
+        "failedBody": "Tu último mensaje no se envió. Tu borrador está a salvo; reintenta cuando quieras.",
+        "retry": "Reintentar",
+        "mismatchTitle": "Conversación equivocada para este mensaje",
+        "mismatchBody": "No se envió nada: esta conversación no trata de {child}. Tu borrador está a salvo y la lista de conversaciones se ha actualizado.",
+        "expiredTitle": "Tu acceso a esta conversación ha terminado",
+        "expiredBody": "Tu acceso a esta conversación ha caducado. Puedes leer el historial pero no enviar mensajes nuevos.",
+        "staleTitle": "Puede estar desactualizado",
+        "staleBody": "Esta conversación puede estar desactualizada. Actualiza para cargar los últimos mensajes antes de responder.",
+        "refresh": "Actualizar",
+        "rejectedBody": "Tu mensaje no se envió, y volver a enviarlo no cambiará nada. Tu borrador está a salvo; actualiza esta conversación para ver su estado actual."
+      }
     },
     "notifications": {
       "accept": "Aceptar",

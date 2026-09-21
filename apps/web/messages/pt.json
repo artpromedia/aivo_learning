@@ -4208,7 +4208,32 @@
         "unread": "Não lidas ({count})"
       },
       "title": "Mensagens",
-      "today": "HOJE"
+      "today": "HOJE",
+      "about": "sobre {child}",
+      "scope": {
+        "label": "Escopo da caixa de entrada",
+        "listLabel": "Conversas",
+        "child": "Este filho",
+        "household": "Todos os filhos",
+        "householdSubtitle": "Todas as conversas da sua casa. Cada uma indica de qual filho se trata.",
+        "generalThread": "Casa · não é sobre um filho específico",
+        "unresolvedChild": "Sobre um aluno que não está na sua lista",
+        "unlistedThread": "Não está na lista que você vê; não podemos confirmar de qual filho se trata"
+      },
+      "states": {
+        "pending": "Enviando… ainda não entregue",
+        "failedTitle": "Não enviado",
+        "failedBody": "Sua última mensagem não foi enviada. Seu rascunho está seguro, tente novamente quando quiser.",
+        "retry": "Tentar novamente",
+        "mismatchTitle": "Conversa errada para esta mensagem",
+        "mismatchBody": "Nada foi enviado: esta conversa não é sobre {child}. Seu rascunho está seguro e a lista de conversas foi atualizada.",
+        "expiredTitle": "Seu acesso a esta conversa terminou",
+        "expiredBody": "Seu acesso a esta conversa expirou. Você pode ler o histórico, mas não enviar novas mensagens.",
+        "staleTitle": "Pode estar desatualizado",
+        "staleBody": "Esta conversa pode estar desatualizada. Atualize para carregar as mensagens mais recentes antes de responder.",
+        "refresh": "Atualizar",
+        "rejectedBody": "Sua mensagem não foi enviada, e enviá-la de novo não mudará isso. Seu rascunho está seguro — atualize esta conversa para ver o estado atual dela."
+      }
     },
     "notifications": {
       "accept": "Aceitar",
