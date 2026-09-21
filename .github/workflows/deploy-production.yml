@@ -661,8 +661,35 @@ jobs:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
       DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
 
+  # A12 — ONE aggregate promotion prerequisite. EVERY production mutation
+  # (scorecard Secret publish, frontend rollout, backend rollout) waits for
+  # this barrier, so a late-failing gate (mobile evidence, identity schema,
+  # manifest binding, pending migrations, capability, branch governance) can
+  # never leave a MIXED release where some mutations ran while a gate that
+  # backend deployment requires had not yet passed. This job runs no mutation;
+  # it only proves the full gate set is green. Add every new gate here.
+  promotion-ready:
+    needs:
+      - preflight
+      - verify-branch-governance
+      - verify-promotion
+      - verify-certification
+      - verify-mobile-evidence
+      - clerk-capability-gate
+      - verify-identity-schema
+      - verify-migrations-current
+      - verify-manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: All promotion gates passed
+        run: echo "All required promotion gates are green — production mutations may proceed." >> "$GITHUB_STEP_SUMMARY"
+
   publish-scorecard-secret:
-    needs: [verify-promotion, preflight, verify-certification]
+    # Was: [verify-promotion, preflight, verify-certification] — it could
+    # publish the Secret before mobile/identity/manifest/migration gates ran.
+    # Now every mutation waits for the full barrier.
+    needs: [promotion-ready, verify-certification]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: production
@@ -691,18 +718,11 @@ jobs:
           echo "Sealed scorecard Secret published to aivo-prod." >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
-    # B19: the production frontend is gated on the migration/compatibility
-    # decision exactly like deploy-backend — a failed migration check must
-    # block incompatible frontend advancement as well as backend changes.
-    needs:
-      [
-        verify-promotion,
-        preflight,
-        verify-certification,
-        clerk-capability-gate,
-        verify-branch-governance,
-        verify-migrations-current,
-      ]
+    # A12: the production frontend is a mutation and waits for the FULL gate
+    # barrier (promotion-ready), not a hand-maintained subset that omitted
+    # mobile-evidence / identity-schema / manifest. verify-promotion stays for
+    # its image-digest outputs consumed below.
+    needs: [promotion-ready, verify-promotion]
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: production
@@ -733,6 +753,25 @@ jobs:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
       NEXT_PUBLIC_APPLE_TEAM_ID: ${{ secrets.NEXT_PUBLIC_APPLE_TEAM_ID }}
       ANDROID_SIGNING_FINGERPRINTS: ${{ secrets.ANDROID_SIGNING_FINGERPRINTS }}
+
+  # M01 — after the authorized frontend publication, VERIFY the served artifact
+  # is the intended release by its build IDENTITY (a release-sha marker), never
+  # by page appearance, and confirm the CDN/edge cache was invalidated. A
+  # source-green/old-live mismatch (e.g. the homepage still serving stale copy)
+  # is detected here and fails the release.
+  verify-release-identity:
+    needs: [promotion-ready, deploy, verify-promotion]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify served marketing artifact matches the intended release
+        env:
+          EXPECTED_SHA: ${{ needs.verify-promotion.outputs.sha }}
+          WEB_BASE_URL: ${{ vars.AIVO_PROD_WEB_URL || 'https://aivolearning.com' }}
+        run: bash scripts/ci/verify-release-identity.sh
 
   # ---------------------------------------------------------------------------
   # Backend services: promote the SAME digests staging deployed. The release
@@ -822,17 +861,10 @@ jobs:
     # roll onto a database missing the 0228 Clerk schema.
     # verify-migrations-current generalises that to the whole release: no
     # service rolls onto a database with ANY pending migration.
-    needs:
-      [
-        verify-promotion,
-        deploy,
-        verify-manifest,
-        verify-certification,
-        verify-identity-schema,
-        verify-migrations-current,
-        verify-mobile-evidence,
-        publish-scorecard-secret,
-      ]
+    # A12: waits for the full gate barrier plus the ordering deps that must
+    # precede backend rollout (frontend deploy, sealed scorecard Secret). The
+    # individual gate list is subsumed by promotion-ready so it cannot drift.
+    needs: [promotion-ready, deploy, publish-scorecard-secret]
     uses: ./.github/workflows/reusable-helm-deploy.yml
     with:
       environment: production
@@ -858,7 +890,7 @@ jobs:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
 
   release-metadata:
-    needs: [verify-promotion, deploy, deploy-backend, smoke-backend]
+    needs: [verify-promotion, deploy, deploy-backend, smoke-backend, verify-release-identity]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
