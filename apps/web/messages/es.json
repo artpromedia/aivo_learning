@@ -4208,7 +4208,47 @@
         "unread": "Sin leer ({count})"
       },
       "title": "Mensajes",
-      "today": "HOY"
+      "today": "HOY",
+      "about": "sobre {child}",
+      "scope": {
+        "label": "Alcance de la bandeja",
+        "listLabel": "Conversaciones",
+        "child": "Este hijo",
+        "household": "Todos los hijos",
+        "householdSubtitle": "Todas las conversaciones de tu hogar. Cada una indica de qué hijo trata.",
+        "generalThread": "Hogar · no trata de un hijo concreto",
+        "unresolvedChild": "Sobre un estudiante que no está en tu lista",
+        "unlistedThread": "No está en la lista que ves; no podemos confirmar de qué hijo trata"
+      },
+      "states": {
+        "pending": "Enviando… aún sin entregar",
+        "failedTitle": "No enviado",
+        "failedBody": "Tu último mensaje no se envió. Tu borrador está a salvo; reintenta cuando quieras.",
+        "retry": "Reintentar",
+        "mismatchTitle": "Conversación equivocada para este mensaje",
+        "mismatchBody": "No se envió nada: esta conversación no trata de {child}. Tu borrador está a salvo y la lista de conversaciones se ha actualizado.",
+        "expiredTitle": "Tu acceso a esta conversación ha terminado",
+        "expiredBody": "Tu acceso a esta conversación ha caducado. Puedes leer el historial pero no enviar mensajes nuevos.",
+        "staleTitle": "Puede estar desactualizado",
+        "staleBody": "Esta conversación puede estar desactualizada. Actualiza para cargar los últimos mensajes antes de responder.",
+        "refresh": "Actualizar",
+        "rejectedBody": "Tu mensaje no se envió, y volver a enviarlo no cambiará nada. Tu borrador está a salvo; actualiza esta conversación para ver su estado actual.",
+        "revokedTitle": "El acceso a esta conversación fue retirado",
+        "revokedBody": "La escuela o tu familia puso fin a esta relación, así que aquí no se pueden enviar mensajes nuevos. Aún puedes leer el historial."
+      },
+      "participants": {
+        "participantsLabel": "Participantes",
+        "list": "Con: {list}",
+        "entry": "{name} ({role})",
+        "roles": {
+          "parent": "madre/padre",
+          "teacher": "docente",
+          "therapist": "terapeuta",
+          "caregiver": "cuidador/a",
+          "learner": "estudiante",
+          "staff": "personal"
+        }
+      }
     },
     "notifications": {
       "accept": "Aceptar",
@@ -4230,9 +4270,9 @@
       },
       "change": "{from} → {to}",
       "confirmDeny": "Confirmar rechazo",
-      "contextAddedLabel": "Contexto enviado a AIVO",
+      "contextAddedLabel": "Aceptado con tu nota — aplicado al plan de {learner}",
       "contextPlaceholder": "Agrega contexto para AIVO; p. ej., «Tiene terapia del habla los martes por la mañana».",
-      "contextToast": "Contexto enviado a AIVO",
+      "contextToast": "Aplicado al plan de {learner} con tu nota",
       "declinedLabel": "Rechazado: AIVO no aplicará esto",
       "declinedToast": "AIVO no aplicará esto",
       "deny": "Rechazar",
@@ -4250,13 +4290,20 @@
       "otherUpdates": "Otras actualizaciones",
       "proposedChange": "Cambio propuesto",
       "recsHeading": "Recomendaciones para {learner}",
-      "sendToAivo": "Enviar a AIVO",
       "subtitle": "Sugerencias de AIVO para {learner}: tú decides qué aceptar. Además, actualizaciones de tu equipo.",
       "title": "Notificaciones",
       "toReview": "{count} por revisar",
-      "undo": "Deshacer",
       "unread": "No leídas",
-      "markRead": "Marcar como leída: {text}"
+      "markRead": "Marcar como leída: {text}",
+      "changeTo": "Propuesto: {to}",
+      "changeFrom": "Actual: {from}",
+      "noProposedChange": "No se propuso ningún valor concreto.",
+      "noEvidence": "Sin evidencia registrada",
+      "amendLabelNoFrom": "Cambiar a:",
+      "amendedLabelNoValue": "Modificado y aprobado — aplicado al plan de {learner}",
+      "contextHint": "Al enviar tu nota también aceptas este cambio: AIVO lo aplica al plan de {learner} junto con tu contexto.",
+      "acceptWithNote": "Aceptar con nota",
+      "amendedToastNoValue": "Tu modificación fue aprobada y aplicada al plan de {learner}"
     },
     "privacy": {
       "active": "activo",
@@ -11367,7 +11414,9 @@
           "transparency": "Los adultos también ven este razonamiento. Nada es una caja negra."
         },
         "offerDetails": "Crea tu cuenta de madre/padre y elige Aivo Free en la pantalla de planes. Sin tarjeta de crédito.",
-        "scopeLine": "Orientación educativa, no un diagnóstico de autismo ni médico."
+        "scopeLine": "Orientación educativa, no un diagnóstico de autismo ni médico.",
+        "forSchools": "Para escuelas",
+        "forPartners": "Para aliados"
       },
       "audience": {
         "eyebrow": "¿A quién estás apoyando?",
@@ -11390,48 +11439,7 @@
           }
         }
       },
-      "firstOutcome": {
-        "eyebrow": "El primer resultado inconfundible",
-        "title": "De \"estamos teniendo dificultades\" a un progreso visible en la primera semana",
-        "body": "Cinco pasos, sin misterio. Las pantallas de abajo usan datos sintéticos etiquetados; las capturas del producto real las reemplazan a medida que se aprueban.",
-        "steps": {
-          "profile": {
-            "title": "Crea el Perfil del Estudiante inicial",
-            "body": "Una configuración guiada de 10 minutos: fortalezas, preferencias y dónde se rompe el aprendizaje.",
-            "tags": {
-              "audio": "Apoyo de audio",
-              "shortSessions": "Sesiones cortas",
-              "fractions": "Fracciones a continuación"
-            }
-          },
-          "recommendation": {
-            "title": "Recibe la primera recomendación",
-            "body": "Una acción clara para el siguiente paso, con el razonamiento visible para los adultos.",
-            "preview": "Calentamiento de fracciones · 15 min"
-          },
-          "session": {
-            "title": "Comienza la primera sesión de tutoría",
-            "body": "La sesión se adapta en vivo: ritmo, modalidad y apoyos.",
-            "quote": "\"Construyamos 3/4 con barras de fracciones, a tu ritmo, Maya.\""
-          },
-          "threeSessions": {
-            "title": "Completa tres sesiones guiadas",
-            "body": "Secuencia guiada de primer valor: corta, alcanzable y constante.",
-            "mon": "Lun · Fracciones con Nova",
-            "tue": "Mar · Lectura acompañada con Sage",
-            "thu": "Jue · Fracciones, paso 2"
-          },
-          "summary": {
-            "title": "Consulta el primer resumen para padres",
-            "body": "Logros en lenguaje sencillo, qué sigue y una cosa para probar en casa.",
-            "engagement": "Participación",
-            "solo": "Fracciones · trabajo individual",
-            "writing": "Resistencia en la escritura"
-          }
-        }
-      },
       "difference": {
-        "eyebrow": "Por qué Aivo es diferente",
         "title": "No es un chatbot. No es una app de práctica. Es un sistema de apoyo al estudiante.",
         "body": "Una comparación de categorías frente a enfoques genéricos. Sin nombres de competidores, sin afirmaciones de superioridad que no podamos respaldar.",
         "tableLabel": "Comparación de categorías",
@@ -11486,46 +11494,6 @@
             "practice": "Ajustes limitados",
             "singleSubject": "Varía",
             "aivo": "Adultos calificados aprueban los apoyos y conservan la autoridad de decisión"
-          }
-        }
-      },
-      "wedge": {
-        "eyebrow": "Aivo Learning · una sola plataforma",
-        "title": "Empieza con el apoyo diario. Crece hacia la plataforma completa.",
-        "body": "Las familias y las instituciones empiezan por una sola cosa: apoyo diario personalizado para tu hijo o hija. Todo lo demás se construye a partir de ahí.",
-        "wedgeBadge": "Empieza aquí",
-        "wedgeTitle": "Apoyo diario personalizado",
-        "wedgeBody": "El Perfil de Aprendizaje Adaptativo de Aivo comprende cómo aprende tu estudiante. Los Aivo Tutors, especialistas en áreas académicas y del desarrollo, convierten esa comprensión en la lección adecuada para el siguiente paso, todos los días.",
-        "moreSpecialists": "+{count} especialistas más",
-        "expansion": {
-          "teams": {
-            "title": "Aivo Teams",
-            "body": "Padres, docentes, cuidadores y terapeutas en una vista alineada."
-          },
-          "insights": {
-            "title": "Aivo Insights",
-            "body": "Informes de progreso, participación, intervención y resultados."
-          },
-          "iep": {
-            "title": "Aivo IEP Support",
-            "body": "Apoyo de objetivos, documentación y visibilidad del progreso. Los adultos deciden."
-          }
-        },
-        "focus": {
-          "title": "Aivo Focus",
-          "body": "Reducción de distracciones y aprendizaje supervisado, cuando corresponde.",
-          "gated": "Opcional · aún no disponible",
-          "available": "Complemento opcional"
-        },
-        "pad": {
-          "title": "Aivo Pad",
-          "body": "Diseñado a medida, con Aivo integrado desde el primer uso.",
-          "status": {
-            "verify": "Verificación de reserva",
-            "field": "En pruebas de campo",
-            "fulfill": "Cumpliendo reservas",
-            "bundles": "Disponibilidad limitada",
-            "general": "Disponible"
           }
         }
       },
@@ -11620,8 +11588,8 @@
           "body": "Las familias comienzan gratis en minutos. Las instituciones definen un piloto de pago con métricas de éxito establecidas desde el inicio. Los socios llevan Aivo a los estudiantes a quienes sirven."
         },
         "family": {
-          "title": "Regálale a tu estudiante las primeras tres sesiones, gratis.",
-          "body": "Comienza con el plan Free o prueba la versión Pro. Sin tarjeta, cancela cuando quieras. El primer resumen para padres de tu estudiante llega durante la primera semana."
+          "title": "Empieza hoy con tu estudiante en Aivo Free.",
+          "body": "Un plan gratuito de verdad: sin tarjeta y sin cuenta atrás de prueba. Pasa a un plan de pago solo si tú lo decides, y cancela cuando quieras."
         },
         "institution": {
           "title": "Lleva un piloto de pago a tu población de intervención.",
@@ -11655,7 +11623,8 @@
               "body": "Una actividad concreta elegida a partir del perfil, con el razonamiento visible para las personas adultas."
             }
           },
-          "honestyNote": "Una evaluación no puede identificar con certeza todas las necesidades en una sola sesión. Los resultados de tu hijo/a indican qué no se evaluó y quedan abiertos a corrección a medida que Aivo reúne más evidencia de aprendizaje."
+          "honestyNote": "Una evaluación no puede identificar con certeza todas las necesidades en una sola sesión. Los resultados de tu hijo/a indican qué no se evaluó y quedan abiertos a corrección a medida que Aivo reúne más evidencia de aprendizaje.",
+          "noPrerequisites": "No se requiere diagnóstico, IEP, cuenta escolar ni un segundo adulto para la ruta familiar."
         },
         "steps": {
           "eyebrow": "Cómo funciona",
@@ -11706,30 +11675,8 @@
             "meta": "15 min · ritmo de sesión corta · apoyo de audio activado",
             "start": "Empezar",
             "body": "La misma materia se adapta de forma distinta para otro niño/a: el ritmo, la modalidad y los apoyos provienen de la propia evidencia de cada estudiante."
-          }
-        },
-        "contexts": {
-          "eyebrow": "¿Es Aivo para mi familia?",
-          "title": "Toda familia empieza igual: entendiendo",
-          "sub": "No se requiere diagnóstico, IEP, cuenta escolar ni un segundo adulto para la ruta familiar.",
-          "cards": {
-            "startingPoint": {
-              "title": "Un punto de partida más claro",
-              "body": "Has notado que aprender es más difícil de lo que debería y quieres entender por qué. Empieza con la evaluación gratuita."
-            },
-            "school": {
-              "title": "Junto a la escuela",
-              "body": "Práctica en casa que respeta cómo aprende tu hijo/a, use o no Aivo su escuela."
-            },
-            "homeschool": {
-              "title": "Educación en el hogar",
-              "body": "Usa el perfil de aprendizaje para guiar la instrucción diaria en todas las materias, al ritmo de tu familia."
-            },
-            "iep": {
-              "title": "Familias con IEP y neurodivergentes",
-              "body": "Las rutas de apoyo profundo continúan: visibilidad de objetivos, apoyo con la documentación y alineación del equipo de cuidado."
-            }
-          }
+          },
+          "walkthrough": "Recorrer el ejemplo completo"
         },
         "faq": {
           "eyebrow": "Preguntas frecuentes de familias",
@@ -11749,11 +11696,44 @@
             },
             "breaks": {
               "q": "¿Podemos tomar un descanso?",
-              "a": "Sí. El progreso se guarda y puedes volver más tarde: tras un descanso, una recarga o una tarde difícil. Nunca fuerces a un niño/a abrumado a terminar de una vez; la evaluación esperará."
+              "a": "Sí. El progreso se guarda y puedes volver más tarde: tras un descanso, una recarga o una tarde difícil. Un niño/a abrumado nunca tiene que forzarse a seguir; la evaluación esperará."
             }
           },
           "ctaNote": "Crea tu cuenta de madre/padre y elige Aivo Free. Sin tarjeta de crédito. Orientación educativa, no un diagnóstico."
         }
+      },
+      "ongoing": {
+        "eyebrow": "Después del primer perfil",
+        "title": "Un aprendizaje que sigue adaptándose, con los adultos al tanto",
+        "adapt": {
+          "title": "Sigue adaptándose",
+          "body": "Cada sesión actualiza el perfil, así que la práctica de mañana se ajusta a dónde está realmente tu hijo/a, con descansos y reanudación integrados."
+        },
+        "loop": {
+          "title": "Sigues informado/a",
+          "body": "Resúmenes en lenguaje claro muestran qué se demostró frente a qué se apoyó, y tú decides quién más del equipo de apoyo puede verlos."
+        }
+      },
+      "continuity": {
+        "eyebrow": "Continuidad entre la escuela y el hogar",
+        "title": "Alineado con el trabajo de clase, donde sea que se aprenda",
+        "body": "Conecta un LMS compatible donde esté disponible, o usa cargas de temario y plan semanal, en contextos escolares, de hogar y fuera de la escuela compatibles. No se requiere un LMS ni una cuenta de distrito.",
+        "cards": {
+          "school": {
+            "title": "Con una escuela que usa Aivo",
+            "body": "Donde haya un LMS compatible disponible, puede conectarse; si no, el temario se carga directamente. La conexión a un LMS siempre es opcional."
+          },
+          "home": {
+            "title": "En casa, educando en casa o fuera de la escuela",
+            "body": "Añade un temario o el plan de esta semana como PDF, foto o documento. No se necesita una cuenta escolar, y las lecciones lo siguen al ritmo de tu hijo/a."
+          },
+          "oversight": {
+            "title": "Los adultos mantienen la supervisión",
+            "body": "Los docentes no aprueban el trabajo rutinario de clase. Madres, padres, educadores y terapeutas mantienen la supervisión a nivel de programa y ven el razonamiento detrás de cada siguiente paso."
+          }
+        },
+        "implementationCta": "Qué implica una implementación escolar",
+        "homeschoolCta": "Aivo para familias que educan en casa"
       }
     },
     "gtm": {
@@ -12064,50 +12044,245 @@
       },
       "tour": {
         "meta": {
-          "title": "Recorrido del producto — el primer viaje de aprendizaje con Aivo | Aivo Learning",
-          "description": "Recorre la primera semana de un estudiante en Aivo, desde la evaluación inicial hasta las primeras sesiones adaptadas y el primer resumen para los padres. Paso a paso, sin necesidad de registrarse."
+          "title": "Recorrido del producto — un ejemplo sintético guiado | Aivo Learning",
+          "description": "Inspecciona un ejemplo sintético y etiquetado de un recorrido de aprendizaje con Aivo antes de registrarte: el inicio con el plan gratuito, un perfil inicial con sus fuentes, el motivo de la siguiente actividad, una lección adaptada y un resumen honesto de la sesión."
         },
         "breadcrumb": "Recorrido del producto",
         "hero": {
           "eyebrow": "Recorrido del producto",
-          "title": "El primer viaje de aprendizaje con Aivo, paso a paso",
-          "lede": "Esto es lo que realmente sucede en la primera semana de un estudiante: sin montajes, sin pantallas inventadas, solo la secuencia que viven las familias."
+          "title": "Mira cómo un resultado se convierte en la siguiente lección",
+          "lede": "Un recorrido guiado con datos de estudiante ficticios y campos reales del producto. Inspecciona un resultado, el motivo por el que lleva a algo y la lección adaptada, antes de crear una cuenta.",
+          "note": "Gratis para empezar. No se necesita tarjeta para comenzar."
         },
         "close": {
           "title": "El mejor recorrido es el real",
-          "body": "La sesión de evaluación inicial se hace de una sola vez y arranca el perfil. Empieza gratis y vive la primera semana con tu propio estudiante."
+          "body": "Empieza gratis con tu propio estudiante. El perfil comienza con las primeras actividades y se adapta a partir de ahí, al ritmo de tu hijo/a."
         },
         "sections": [
           {
-            "title": "La primera semana, tal como transcurre en realidad",
+            "title": "Qué muestra el recorrido",
+            "body": "Pasos cortos, cada uno una pantalla que un padre o una madre vería de verdad. Recórrelos en orden o salta a cualquier paso numerado.",
             "items": [
               {
-                "title": "1 · Sesión de referencia",
-                "body": "Una primera sesión sin presión que inicia el Perfil del Estudiante: ritmo, modalidad y el estado actual de las habilidades."
+                "title": "De dónde sale cada dato",
+                "body": "Cada fila del perfil indica si se observó en actividades, si la reportó un adulto o si aún no se ha evaluado. Las tres nunca se mezclan en una sola puntuación."
               },
               {
-                "title": "2 · Revisión del perfil",
-                "body": "Ves lo que observó la sesión de referencia y ajustas cualquier cosa que no encaje con tu estudiante. Tú sigues teniendo la última palabra."
+                "title": "Por qué se sugiere la siguiente actividad",
+                "body": "El motivo está escrito para adultos en lenguaje sencillo y remite a la evidencia en la que se apoya."
               },
               {
-                "title": "3 · Primeras sesiones adaptadas",
-                "body": "Las sesiones con el tutor se abren desde el perfil y se adaptan en tiempo real: pausas de ritmo, cambios de modalidad y una dificultad que sigue al estudiante."
+                "title": "Cómo se adapta una lección",
+                "body": "La misma actividad se muestra con distintos apoyos de acceso (lectura en voz alta, una consigna a la vez, barrido con conmutador, menos opciones) elegidos a partir del perfil, nunca de una etiqueta."
               },
               {
-                "title": "4 · Primer resumen para las familias",
-                "body": "Una imagen en lenguaje sencillo de lo que se trabajó y lo que ayudó, con el trabajo autónomo y el asistido separados con honestidad."
-              },
-              {
-                "title": "5 · El ciclo continúa",
-                "body": "Cada sesión refina el perfil. Los adultos que invites ven el mismo recorrido a través de la vista de su propio rol."
+                "title": "Qué informa un resumen",
+                "body": "El trabajo hecho a solas y el hecho con apoyo se informan por separado, y lo que no se intentó sigue sin evaluar."
               }
             ]
           },
           {
-            "title": "Por qué aún no hay un video aquí",
-            "body": "Publicamos grabaciones reales del producto con subtítulos y transcripción, no pantallas sintéticas. Hasta que exista una grabación aprobada, este recorrido escrito es la visita guiada, y todo lo que describe es el producto que ya está disponible."
+            "title": "Las pausas y volver después forman parte del diseño",
+            "body": "No hay una duración fija de sesión. Un estudiante puede parar a medias, tomar un descanso y retomar más tarde; el perfil registra lo que pasó, no cuánto tardó."
+          },
+          {
+            "title": "Lo que esta página no es",
+            "body": "Orientación educativa, no un diagnóstico médico ni de autismo. El estudiante es inventado, ninguna clave de respuestas llega a esta página y nada de lo que hay aquí es un resultado medido ni una promesa de progreso."
           }
-        ]
+        ],
+        "faq": {
+          "title": "Preguntas sobre el recorrido",
+          "items": [
+            {
+              "q": "¿Son datos de un niño real?",
+              "a": "No. Cada nombre, fila de perfil y actividad de aquí es sintético. El trabajo real de los estudiantes se queda dentro del producto, visible solo para los adultos responsables de ese estudiante."
+            },
+            {
+              "q": "¿Esta página conoce la respuesta correcta?",
+              "a": "No. La actividad no lleva ninguna clave de respuestas. En una lección real, el tutor comprueba las respuestas en el servidor, y el resaltado que puedes revelar aquí llega como una revelación aparte, exactamente como la recibe la interfaz de la lección."
+            },
+            {
+              "q": "¿Y si mi hijo/a necesita parar a medias?",
+              "a": "Es normal. El progreso se guarda, siempre hay un descanso disponible y la lección espera hasta que tu hijo/a esté listo/a para continuar."
+            }
+          ]
+        },
+        "walkthrough": {
+          "eyebrow": "Un ejemplo guiado, antes de registrarte",
+          "title": "Un estudiante sintético, paso a paso",
+          "body": "Datos de estudiante ficticios, campos reales del producto. Avanza por los pasos en orden y cambia la configuración de apoyos en el paso de la lección para ver cómo se adapta Aivo sin suponer necesidades a partir de una etiqueta.",
+          "learnerLabel": "Estudiante: {name}",
+          "tutorLabel": "Tutor de la lección: {tutor}",
+          "tablistLabel": "Pasos del recorrido",
+          "stepOf": "Paso {current} de {total}",
+          "prev": "Paso anterior",
+          "next": "Paso siguiente",
+          "disclaimer": "Todos los datos de esta página son sintéticos. Aquí nunca mostramos el trabajo de un niño real, y las claves de calificación de las lecciones permanecen en el servidor.",
+          "tabs": {
+            "free": "Plan gratuito",
+            "inputs": "Tú y tu hijo/a",
+            "profile": "Perfil inicial",
+            "reason": "El motivo",
+            "lesson": "Lección adaptada",
+            "summary": "Resumen de la sesión",
+            "next": "Qué puede cambiar"
+          },
+          "provenance": {
+            "observed": "Observado en actividades",
+            "adult_reported": "Reportado por un adulto",
+            "not_assessed": "Aún sin evaluar"
+          },
+          "outcome": {
+            "independent": "Demostrado a solas",
+            "supported": "Hecho con apoyo",
+            "not_assessed": "Aún sin evaluar"
+          },
+          "configs": {
+            "focus": "Apoyos de concentración",
+            "aac": "AAC / barrido con conmutador"
+          },
+          "steps": {
+            "free": {
+              "title": "Empieza con el plan gratuito",
+              "body": "Cada recorrido con Aivo empieza con un plan gratuito de verdad. Es un plan, no una prueba: no caduca y no necesita tarjeta. Los planes de pago añaden materias y tiempo cuando tú quieras.",
+              "price": "{name}: {price} por estudiante, al mes",
+              "includes": "{tutors} tutores · {minutes} minutos de instrucción a la semana",
+              "trials": "Las pruebas de pago duran {days} días y no se convierten automáticamente.",
+              "degraded": "Los detalles de los planes no están disponibles temporalmente: preferimos no mostrar nada antes que un número incorrecto. AIVO Free sigue empezando sin tarjeta.",
+              "noCard": "No se requiere tarjeta.",
+              "cta": "Empezar con AIVO Free"
+            },
+            "inputs": {
+              "title": "Lo que nos cuentas y lo que hace tu hijo/a",
+              "body": "Dos tipos de información alimentan el perfil, y se mantienen separados para que una preferencia nunca se confunda con un resultado.",
+              "adult": {
+                "title": "Lo que nos cuentas",
+                "items": {
+                  "how": "Cómo le gusta aprender a tu hijo/a, qué le cansa, qué disfruta.",
+                  "correct": "Cualquier cosa que el perfil haya entendido mal: puedes cambiarla, y tú sigues teniendo la última palabra."
+                }
+              },
+              "child": {
+                "title": "Lo que hace tu hijo/a",
+                "items": {
+                  "activities": "Actividades cortas con un tutor. Cada respuesta se comprueba en el servidor, nunca en esta página.",
+                  "supports": "Las pistas, la lectura en voz alta y los descansos siempre están disponibles. El trabajo hecho con una pista se informa como trabajo con apoyo, aparte del que tu hijo/a hizo a solas."
+                }
+              }
+            },
+            "profile": {
+              "title": "Un perfil inicial, con sus fuentes",
+              "body": "Tres tipos de fila, cada una etiquetada con su procedencia.",
+              "note": "Observado, reportado y sin evaluar nunca se fusionan. Una fila solo pasa a observado cuando tu hijo/a lo demuestra en una actividad."
+            },
+            "reason": {
+              "title": "Por qué esta actividad ahora",
+              "note": "Basado en trabajo observado, no en un diagnóstico ni solo en una preferencia reportada.",
+              "transparency": "Las personas adultas también ven este razonamiento. Nada es una caja negra."
+            },
+            "lesson": {
+              "title": "La lección adaptada",
+              "body": "La misma actividad, mostrada por la interfaz real de la lección. Cambia la configuración de apoyos para ver cómo cambian los apoyos; el contenido y la comprobación siguen siendo los mismos.",
+              "configLabel": "Configuración de apoyos",
+              "configNote": "Los apoyos se eligen a partir del perfil y tú los ajustas; no se suponen a partir de una etiqueta.",
+              "supportsTitle": "Apoyos de accesibilidad",
+              "objective": "Objetivo",
+              "why": "Por qué importa",
+              "alreadyKnow": "Ya sabes",
+              "byEnd": "Al final",
+              "hints": "Pistas (pedir la primera no penaliza)",
+              "pickedNote": "En una lección real, {tutor} lo comprueba en el servidor. Esta página no tiene ninguna clave de respuestas, así que aquí no se marca nada.",
+              "reveal": "Mostrar la respuesta",
+              "reset": "Empezar de nuevo",
+              "revealNote": "El resaltado viene de una revelación aparte, el mismo objeto que la interfaz de la lección recibe tras un paso de resolver juntos, nunca de la propia actividad."
+            },
+            "summary": {
+              "title": "Un resumen factual de la sesión",
+              "body": "Qué se hizo a solas, qué se hizo con apoyo y qué no se intentó.",
+              "break": "La sesión se pausó para un descanso y se retomó más tarde. Es normal y no cambia nada.",
+              "nextUp": "Lo siguiente",
+              "note": "El trabajo con apoyo se informa como trabajo con apoyo. Nunca cuenta como dominio por sí solo."
+            },
+            "next": {
+              "title": "Qué puede cambiar después",
+              "items": {
+                "independent": "Si se intenta la suma de dos pasos sin apoyo, esa fila pasa de sin evaluar a observado.",
+                "support": "Si el siguiente paso todavía necesita una pista, el resumen sigue diciendo con apoyo. El apoyo nunca se convierte en dominio por sí solo.",
+                "breaks": "Las pausas y retomar son normales. El perfil registra lo que pasó, no cuánto tardó."
+              },
+              "syllabus": "Conecta un LMS compatible donde esté disponible, o usa cargas de temario y plan semanal: la siguiente actividad sigue entonces ese plan al ritmo de tu hijo/a.",
+              "cta": "Empezar con AIVO Free"
+            }
+          },
+          "data": {
+            "learner": {
+              "name": "Mia"
+            },
+            "profile": {
+              "rows": {
+                "numbersTo20": "Lee y ordena números hasta el 20, visto en las primeras actividades.",
+                "stories": "Le encantan los cuentos y se cansa en sesiones largas, según reporta un padre o una madre.",
+                "twoStep": "Suma de dos pasos."
+              }
+            },
+            "reason": "Se observó que ordena números hasta el 20 y se reportó que los cuentos ayudan, así que la siguiente actividad es un problema corto de reparto con formato de cuento y la lectura en voz alta activada. La suma de dos pasos sigue sin evaluar hasta que Mia la intente.",
+            "renderProfiles": {
+              "focus": {
+                "supports": {
+                  "readAloud": "Lectura en voz alta",
+                  "onePrompt": "Una consigna a la vez",
+                  "breaks": "Recordatorios de descanso"
+                },
+                "brainLine": "Pasos cortos con la lectura en voz alta activada, porque los cuentos ayudan y las sesiones largas cansan."
+              },
+              "aac": {
+                "supports": {
+                  "switchScan": "Barrido con conmutador",
+                  "twoChoices": "Dos opciones a la vez",
+                  "largeText": "Texto más grande",
+                  "extraWait": "Tiempo de espera extra"
+                },
+                "brainLine": "Las opciones llegan de dos en dos, leídas en voz alta, con un barrido con conmutador a tu ritmo."
+              }
+            },
+            "lesson": {
+              "title": "Mates con cuento: repartir meriendas",
+              "objective": "Repartir un grupo pequeño de meriendas de forma justa y decir cuántas recibe cada amigo.",
+              "why": "Repartir de forma justa es la primera imagen del pensamiento en dos pasos.",
+              "already": {
+                "countTo20": "Contar hasta 20",
+                "orderNumbers": "Poner números en orden"
+              },
+              "byEnd": "Puedes repartir 6 meriendas entre 2 amigos y decir cuántas recibe cada uno.",
+              "nextUp": "Repartir 8 meriendas entre 2 amigos, y luego entre 4",
+              "welcome": "¡Hola, Mia! Hoy repartimos meriendas con amigos.",
+              "demo": {
+                "prompt": "Mia tiene 6 meriendas y 2 amigos. Las reparte de forma justa. ¿Cuántas meriendas recibe cada amigo?",
+                "simplePrompt": "Reparte 6 meriendas entre 2 amigos. ¿Cuántas para cada uno?",
+                "choices": {
+                  "two": "2 meriendas",
+                  "three": "3 meriendas",
+                  "four": "4 meriendas",
+                  "six": "6 meriendas"
+                },
+                "hints": {
+                  "piles": "Haz dos montones iguales.",
+                  "dealOut": "Repártelas: una para ti, una para mí."
+                },
+                "anotherWay": "Dibuja 6 puntos y rodéalos de dos en dos.",
+                "brainWhy": "Ordenar números ya va bien, así que este es un paso corto, con formato de cuento, hacia el reparto."
+              },
+              "reflect": "¿Cómo te has sentido?"
+            },
+            "summary": {
+              "rows": {
+                "ordered": "Ordenó números hasta el 20 sin pistas.",
+                "shared": "Repartió 6 meriendas entre 2 amigos con la lectura en voz alta y una pista.",
+                "twoStep": "La suma de dos pasos no se intentó."
+              }
+            }
+          }
+        }
       },
       "whyAivo": {
         "meta": {
@@ -12359,39 +12534,102 @@
       "getStarted": {
         "meta": {
           "title": "Comienza con Aivo | Aivo Learning",
-          "description": "Lo que ocurre después de tocar Empezar gratis: cuenta, configuración del estudiante, evaluación inicial y la primera sesión adaptada. Cuatro pasos, de una sola vez."
+          "description": "Después de tocar Empezar gratis: cuenta de familia, añadir a tu hijo/a, elegir un plan (Aivo Free es gratis, sin tarjeta), una evaluación con pausas y reanudación, la revisión del perfil y, después, el aprendizaje adaptado."
         },
         "breadcrumb": "Comenzar",
         "hero": {
           "eyebrow": "Comenzar",
-          "title": "Cuatro pasos entre este punto y la primera sesión adaptada",
-          "lede": "El registro se hace en la aplicación de Aivo. Aquí tienes exactamente qué esperar para que la primera sesión salga bien."
+          "title": "De tu cuenta al aprendizaje adaptado, paso a paso",
+          "lede": "El registro se hace en la aplicación de Aivo. Aquí tienes exactamente qué esperar en cada paso, al ritmo que mejor le venga a tu hijo/a.",
+          "note": "Aivo Free es una opción gratuita de verdad: sin tarjeta y sin prueba que caduque."
         },
         "continueCta": "Continuar al registro",
-        "handoffNote": "El registro y el inicio de sesión se realizan en el servidor de la aplicación de Aivo. Tu progreso en esta página no se pierde: los cuatro pasos de arriba viven en la aplicación.",
+        "handoffNote": "El registro y el inicio de sesión se realizan en el servidor de la aplicación de Aivo. En esta página no hay nada que perder: cada paso de arriba vive en la aplicación.",
         "close": {
-          "title": "De una sola vez a un perfil funcional",
-          "body": "La evaluación inicial lo pone todo en marcha. La primera sesión adaptada de tu estudiante está al otro lado de ella."
+          "title": "Empieza por el aprendizaje, no por un compromiso de suscripción",
+          "body": "Crea tu cuenta de familia, añade a tu hijo/a y elige Aivo Free. La evaluación y la primera lección adaptada están al otro lado, al ritmo de tu hijo/a."
         },
         "steps": [
           {
-            "title": "Crea tu cuenta",
-            "body": "Una cuenta de padre, madre o tutor. Verifica tu correo electrónico y ya estás dentro."
+            "title": "Crea tu cuenta de familia",
+            "body": "Un solo acceso para cada hijo/a que añadas. El registro solo pide datos de contacto de un adulto, nunca un registro del niño/a."
           },
           {
-            "title": "Añade a tu estudiante",
-            "body": "Nombre, rango de edad y todo lo que quieras que los tutores sepan desde el primer día. Puedes ajustar todo más adelante."
+            "title": "Añade a tu hijo/a",
+            "body": "Cada niño/a tiene un perfil, un plan y un historial independientes. Puedes añadir más hijos después, y añadir uno nunca cambia el plan de otro."
           },
           {
-            "title": "Realiza la evaluación inicial",
-            "body": "Una primera sesión sin presión que inicia el Perfil del Estudiante. En una sola sentada, sin necesidad de preparación."
+            "title": "Elige un plan",
+            "body": "Aivo Free es una opción gratuita de verdad, sin tarjeta, y una forma completa de empezar. Un plan de pago comienza con una prueba en las condiciones que se indican junto a él, y puedes cambiar el plan de este niño/a más adelante sin afectar a nadie más."
           },
           {
-            "title": "Descubre la primera sesión adaptada",
-            "body": "La primera lección real se abre a partir del perfil recién creado, y tu primer resumen en lenguaje sencillo llega justo después."
+            "title": "La evaluación educativa gratuita",
+            "body": "Una evaluación amable crea el primer perfil de tu hijo/a. Haz pausas cuando lo necesites: el progreso se guarda y puedes reanudar donde lo dejaste.",
+            "rows": [
+              "Actividades breves entre las que tu hijo/a puede parar, sin necesidad de preparación.",
+              "Pausa cuando quieras, cualquier día. Guardamos y reanudamos donde lo dejaste.",
+              "Orientación educativa, no un diagnóstico médico ni de autismo."
+            ]
+          },
+          {
+            "title": "Revisa el perfil inicial",
+            "body": "Cada resultado se etiqueta según cómo se estableció, así siempre sabes qué demostró tu hijo/a, qué reportaste tú y qué aún no se ha evaluado.",
+            "rows": [
+              "Lee y ordena números de dos cifras.",
+              "Le encantan los cuentos; se cansa tras un rato corto y rinde mejor con una pausa.",
+              "Sumas de dos pasos."
+            ]
+          },
+          {
+            "title": "Comienza el aprendizaje adaptado",
+            "body": "Aivo sugiere una primera lección que encaja con el perfil y sigue adaptándose tras cada sesión.",
+            "rows": [
+              "La primera lección se abre a partir del perfil, con el motivo de la elección explicado en lenguaje claro.",
+              "Cada sesión se adapta a la anterior, con pausas y reanudación incluidas.",
+              "Recibes un resumen en lenguaje claro tras cada sesión."
+            ]
           }
         ],
-        "sections": []
+        "sections": [
+          {
+            "title": "Los límites, dichos con claridad",
+            "items": [
+              {
+                "title": "Orientación educativa",
+                "body": "Aivo ofrece orientación educativa, no un diagnóstico médico ni de autismo. Trabaja junto a la escuela de tu hijo/a y a cualquier especialista, nunca en su lugar."
+              },
+              {
+                "title": "Qué pide el registro",
+                "body": "Solo datos de contacto de un adulto. El perfil de tu hijo/a lo creas tú dentro de la aplicación, una vez que existe tu cuenta."
+              },
+              {
+                "title": "Las escuelas tienen su propia vía",
+                "body": "Los pilotos para escuelas y distritos tienen su propio proceso de admisión, que empieza con una llamada de descubrimiento. El registro de familias nunca es la puerta de entrada para una escuela."
+              }
+            ]
+          }
+        ],
+        "journey": {
+          "title": "El recorrido, paso a paso",
+          "lede": "Cada paso en el orden en que ocurre. Hacer pausas entre pasos es normal, y no se pierde nada cuando vuelves.",
+          "stepLabel": "Paso {n} de {total}"
+        },
+        "plan": {
+          "freeChip": "{price} de verdad, sin tarjeta",
+          "trialNoCardChip": "Prueba gratis de {days} días · sin tarjeta",
+          "trialCardChip": "Prueba de {days} días · tarjeta necesaria",
+          "unit": "/estudiante/mes",
+          "note": "Los precios y las condiciones de prueba vienen del catálogo de planes en vivo. Una prueba termina sin convertirse en un plan de pago, salvo que decidas continuar.",
+          "unavailable": "No se han podido cargar los detalles de los planes en este momento. Tu cuenta no se ve afectada, y la pantalla de planes de la aplicación siempre muestra los precios y las condiciones de prueba actuales.",
+          "compareCta": "Comparar los planes en detalle",
+          "noteCard": "Los precios y las condiciones de prueba vienen del catálogo de planes en vivo. Una prueba que requiere tarjeta pasa a ser el plan de pago al terminar, salvo que canceles antes; una prueba sin tarjeta simplemente termina."
+        },
+        "example": {
+          "title": "Ejemplo: lo que puede mostrar un primer perfil",
+          "demonstrated": "Demostrado",
+          "reported": "Reportado por ti",
+          "notAssessed": "Aún sin evaluar"
+        }
       },
       "welcomeBack": {
         "meta": {
@@ -12783,9 +13021,6 @@
             "Integraciones requeridas"
           ]
         },
-        "bookTitle": "Listos cuando tú lo estés",
-        "bookBody": "Envíanos por correo los detalles del paso 1 y el paso 2 (o cuantos tengas) y te respondemos en un día hábil con horarios y una agenda de trabajo.",
-        "bookCta": "Envía un correo para reservar una llamada de descubrimiento",
         "fallbackNote": "Enviar los detalles inicia una conversación. No implica calificación, un piloto ni un compromiso por ninguna de las partes.",
         "emailSubject": "Solicitud de llamada de descubrimiento",
         "close": {
@@ -12810,7 +13045,64 @@
               }
             ]
           }
-        ]
+        ],
+        "intake": {
+          "eyebrow": "Solicitud de descubrimiento",
+          "title": "Inicia la conversación de descubrimiento",
+          "body": "Unos datos esenciales para que la persona adecuada lo retome. Los detalles completos de los pasos uno y dos pueden esperar a la llamada.",
+          "fields": {
+            "name": "Tu nombre",
+            "email": "Correo de trabajo",
+            "organization": "Organización",
+            "role": "Tipo de organización",
+            "rolePlaceholder": "Elige una opción",
+            "message": "¿Algo más?",
+            "optional": "(opcional)"
+          },
+          "roles": {
+            "district": "Distrito escolar",
+            "school": "Escuela",
+            "provider": "Proveedor de servicios o de aprendizaje",
+            "foundation": "Fundación o financiador",
+            "referral": "Aliado de referidos",
+            "research": "Organización de investigación",
+            "other": "Otro"
+          },
+          "submit": "Enviar solicitud de llamada de descubrimiento",
+          "sending": "Enviando…",
+          "received": {
+            "title": "Solicitud recibida",
+            "body": "Gracias: tu solicitud está en nuestra cola y responderemos en un día hábil. Todavía no es una reunión agendada; propondremos horarios al responder.",
+            "reference": "Referencia {ref}",
+            "another": "Enviar otra solicitud"
+          },
+          "duplicate": {
+            "title": "Ya la habíamos recibido",
+            "body": "Recibimos esta solicitud antes y conservamos la original. La referencia de abajo es la misma; responderemos en un día hábil."
+          },
+          "failed": {
+            "title": "No se envió.",
+            "body": "Tus datos siguen aquí. Inténtalo de nuevo ahora o en un momento.",
+            "retry": "Intentar de nuevo"
+          },
+          "rateLimited": {
+            "title": "Demasiados intentos.",
+            "body": "Espera {seconds} segundos antes de volver a intentarlo. Tus datos se conservan."
+          },
+          "unavailable": {
+            "title": "El formulario no está disponible temporalmente.",
+            "body": "No se envió nada y tus datos se conservan. Inténtalo de nuevo en un momento o escribe al equipo por correo.",
+            "emailFallback": "¿Prefieres el correo? Escríbenos directamente:"
+          },
+          "noLearnerRecords": "Aquí no se recopilan registros de estudiantes. Este formulario es solo para organizaciones y nunca pregunta por un menor.",
+          "validation": {
+            "name": "Añade tu nombre.",
+            "email": "Añade un correo de trabajo válido.",
+            "organization": "Añade tu organización.",
+            "role": "Elige el tipo de organización.",
+            "message": "Este mensaje es demasiado largo."
+          }
+        }
       },
       "partners": {
         "meta": {
@@ -13039,7 +13331,6 @@
           "lede": "Cada alianza de Aivo comienza con una conversación. Envíe los detalles a continuación y el equipo de alianzas responderá en un día hábil."
         },
         "fieldsTitle": "Qué incluir",
-        "emailCta": "Escriba al equipo de alianzas",
         "confirmationNote": "Una consulta inicia una conversación. No implica alianza, respaldo ni aprobación de programa por ninguna de las partes.",
         "emailSubject": "Consulta de alianza",
         "close": {
@@ -13053,7 +13344,64 @@
           "Rol previsto: patrocinador, referido, investigación, anfitrión de piloto o estratégico",
           "Cómo sería el éxito para su organización"
         ],
-        "sections": []
+        "sections": [],
+        "intake": {
+          "eyebrow": "Consulta de alianza",
+          "title": "Cuéntanos sobre tu organización",
+          "body": "Unos datos esenciales para dirigirte a la persona adecuada. La cualificación más larga es opcional; puedes añadirla después.",
+          "fields": {
+            "name": "Tu nombre",
+            "email": "Correo de trabajo",
+            "organization": "Organización",
+            "role": "Tipo de organización",
+            "rolePlaceholder": "Elige una opción",
+            "message": "¿Algo más?",
+            "optional": "(opcional)"
+          },
+          "roles": {
+            "district": "Distrito escolar",
+            "school": "Escuela",
+            "provider": "Proveedor de servicios o de aprendizaje",
+            "foundation": "Fundación o financiador",
+            "referral": "Aliado de referidos",
+            "research": "Organización de investigación",
+            "other": "Otro"
+          },
+          "submit": "Enviar consulta",
+          "sending": "Enviando…",
+          "received": {
+            "title": "Solicitud recibida",
+            "body": "Gracias: tu solicitud está en nuestra cola y responderemos en un día hábil. Todavía no es una reunión agendada; propondremos horarios al responder.",
+            "reference": "Referencia {ref}",
+            "another": "Enviar otra consulta"
+          },
+          "duplicate": {
+            "title": "Ya la habíamos recibido",
+            "body": "Recibimos esta solicitud antes y conservamos la original. La referencia de abajo es la misma; responderemos en un día hábil."
+          },
+          "failed": {
+            "title": "No se envió.",
+            "body": "Tus datos siguen aquí. Inténtalo de nuevo ahora o en un momento.",
+            "retry": "Intentar de nuevo"
+          },
+          "rateLimited": {
+            "title": "Demasiados intentos.",
+            "body": "Espera {seconds} segundos antes de volver a intentarlo. Tus datos se conservan."
+          },
+          "unavailable": {
+            "title": "El formulario no está disponible temporalmente.",
+            "body": "No se envió nada y tus datos se conservan. Inténtalo de nuevo en un momento o escribe al equipo por correo.",
+            "emailFallback": "¿Prefieres el correo? Escríbenos directamente:"
+          },
+          "noLearnerRecords": "Aquí no se recopilan registros de estudiantes. Este formulario es solo para organizaciones y nunca pregunta por un menor.",
+          "validation": {
+            "name": "Añade tu nombre.",
+            "email": "Añade un correo de trabajo válido.",
+            "organization": "Añade tu organización.",
+            "role": "Elige el tipo de organización.",
+            "message": "Este mensaje es demasiado largo."
+          }
+        }
       },
       "privacyChildData": {
         "meta": {
@@ -13310,7 +13658,7 @@
             "Sesiones adaptativas con las materias principales",
             "El Perfil de Aprendizaje Adaptativo de Aivo completo",
             "Resúmenes de progreso en lenguaje sencillo",
-            "Invitaciones de equipo para los adultos que ayudan"
+            "Tu cuenta de familia; invita a cuidadores, docentes y terapeutas en un plan de pago"
           ]
         },
         "pro": {
@@ -13373,7 +13721,18 @@
       "listNote": "Precio de lista — el ahorro familiar se aplica automáticamente",
       "perUnitMonth": "/estudiante/mes",
       "perUnitYear": "/estudiante/año",
-      "annualPending": "Se muestran precios mensuales. El precio anual aparecerá cuando el pago anual esté disponible."
+      "annualPending": "Se muestran precios mensuales. El precio anual aparecerá cuando el pago anual esté disponible.",
+      "featureRows": {
+        "heading": "Qué incluye",
+        "subjectsCore": "{count} materias principales",
+        "subjectsPlus": "{count} materias principales + {selectable} más que elijas",
+        "subjectsAll": "Todas las materias, con los {tutors} tutores",
+        "weeklyMinutes": "{minutes} minutos de instrucción por semana",
+        "weeklyUnlimited": "Tiempo de instrucción ilimitado",
+        "seatsNone": "Solo la cuenta del padre o madre principal; sin plazas adicionales para el equipo de apoyo",
+        "seatsEach": "{each, plural, one {Una plaza de equipo de apoyo para cada uno} other {# plazas de equipo de apoyo para cada uno}}: un cuidador, un docente y un terapeuta",
+        "seatsPerRole": "Plazas de equipo de apoyo: {caregiver, plural, one {# cuidador} other {# cuidadores}} · {teacher, plural, one {# docente} other {# docentes}} · {therapist, plural, one {# terapeuta} other {# terapeutas}}"
+      }
     },
     "appDownload": {
       "prompt": "¿Prefieres la app? Continúa en iOS o Android.",
@@ -13383,6 +13742,68 @@
       "playStoreAria": "Obtener AIVO Learning en Google Play",
       "footerHeading": "Descarga la app",
       "drawerHeading": "Descarga la app"
+    },
+    "start": {
+      "meta": {
+        "title": "Empieza con AIVO Free — Aivo Learning",
+        "description": "Crea una cuenta de madre/padre y empieza con AIVO Free: práctica adaptativa de lectura, escritura y matemáticas con un perfil del estudiante en lenguaje claro. Sin tarjeta de crédito."
+      },
+      "hero": {
+        "eyebrow": "Aprendizaje adaptativo centrado en la neurodiversidad",
+        "title": "Aprendizaje que se adapta a quien aprende.",
+        "body": "Explora práctica personalizada de lectura, escritura y matemáticas con Aivo.",
+        "cta": "Empezar con AIVO Free",
+        "supportLine": "{tutors} tutores · {minutes} minutos por semana",
+        "noCard": "Sin tarjeta de crédito",
+        "imageAlt": "Maqueta sintética del producto: un perfil del estudiante, la lección recomendada, por qué viene a continuación y lo que se demostró."
+      },
+      "journey": {
+        "eyebrow": "Descubre el primer recorrido",
+        "title": "Del perfil a la sesión y a un resumen en lenguaje claro",
+        "cards": [
+          {
+            "title": "Un perfil del estudiante",
+            "body": "Una evaluación breve y amable construye una imagen etiquetada de fortalezas y próximos pasos."
+          },
+          {
+            "title": "Una sesión adaptada",
+            "body": "La práctica, el ritmo y los apoyos se ajustan al perfil, con pausas y reanudación incorporadas."
+          },
+          {
+            "title": "Un resumen claro",
+            "body": "Mira qué se practicó y qué considerar a continuación, en lenguaje claro."
+          }
+        ]
+      },
+      "plans": {
+        "title": "Gratis o de pago, con claridad",
+        "rows": {
+          "free": "{tutors} tutores",
+          "pro": "Más materias",
+          "premium": "Los {tutors} tutores",
+          "minutes": "{minutes} min/semana",
+          "unlimited": "tiempo ilimitado",
+          "trial": "prueba de {days} días"
+        },
+        "footnote": "Free no necesita tarjeta. Las pruebas de pago duran {days} días y no se convierten automáticamente.",
+        "degraded": "Los detalles de los planes no están disponibles temporalmente: preferimos no mostrar nada antes que un número incorrecto. AIVO Free sigue empezando sin tarjeta.",
+        "footnoteCard": "Free no necesita tarjeta. Las pruebas de pago duran {days} días; una prueba que requiere tarjeta pasa a ser el plan de pago al terminar, salvo que canceles antes."
+      },
+      "school": {
+        "title": "¿Eres un colegio?",
+        "body": "Los pilotos, el apoyo a la implementación y las medidas de éxito se gestionan en una conversación aparte.",
+        "cta": "Reservar una llamada de descubrimiento"
+      },
+      "band": {
+        "title": "Empieza por el aprendizaje, no por un compromiso de suscripción.",
+        "body": "Crea una cuenta de madre/padre y empieza sin tarjeta de crédito.",
+        "cta": "Empezar con AIVO Free"
+      },
+      "footer": {
+        "rights": "© {year} Aivo Learning",
+        "scope": "Orientación educativa, no un diagnóstico médico ni de autismo",
+        "trust": "Privacidad, seguridad y cumplimiento"
+      }
     }
   },
   "team": {
@@ -21858,7 +22279,67 @@
           "records_release": "Divulgación de expedientes",
           "excusal": "Exención de un miembro del equipo",
           "medicaid_billing": "Facturación a Medicaid"
-        }
+        },
+        "picker": {
+          "title": "Recomendación que decide esta modificación",
+          "hint": "Elija el cambio pendiente. El consentimiento queda vinculado a esa recomendación y a la versión base exacta sobre la que se redactó.",
+          "loading": "Cargando recomendaciones pendientes…",
+          "empty": "Este plan no tiene ninguna recomendación pendiente a la que vincular una modificación.",
+          "loadFailed": "No se pudieron leer las recomendaciones de este plan.",
+          "manualFallback": "Introduzca el id de la recomendación a mano. Debe ser el id canónico de la recomendación: el servidor rechaza cualquier otro y completa el plan y la versión base a partir de ese mismo registro.",
+          "change": "Cambio propuesto",
+          "changeValue": "{from} → {to}",
+          "evidence": "Evidencia",
+          "baseVersion": "Versión base del plan",
+          "baseVersionValue": "Versión {version}: la versión sobre la que se redactó esta recomendación.",
+          "baseVersionValueUnnumbered": "La versión sobre la que se redactó esta recomendación.",
+          "noPlan": "Este estudiante todavía no tiene un plan IEP canónico, así que no hay lista de recomendaciones para elegir.",
+          "changeNew": "Nuevo: {to}",
+          "changeNone": "Esta recomendación no incluye cambios de campo tipificados.",
+          "impact": "Impacto",
+          "evidenceCount": "{count, plural, one {# fuente citada} other {# fuentes citadas}}",
+          "evidenceNone": "Sin fuentes citadas",
+          "states": {
+            "open": "Abierta",
+            "in_review": "En revisión"
+          },
+          "origins": {
+            "iep_agent": "Agente de IEP",
+            "brain_engine": "Motor de aprendizaje",
+            "team_member": "Miembro del equipo",
+            "parent_request": "Solicitud de la familia"
+          },
+          "baseVersionUnpicked": "Elija una recomendación arriba. El consentimiento se vincula a la versión base de esa recomendación.",
+          "baseVersionServerDerived": "El servidor toma el plan y la versión base del propio registro de la recomendación.",
+          "baseVersionStale": "Este cambio se redactó sobre una versión anterior; el plan está ahora en la versión {version}. Puede que haya que rebasarlo antes de aplicarlo.",
+          "baseVersionStaleUnnumbered": "Este cambio se redactó sobre una versión que el plan ya ha superado. Puede que haya que rebasarlo antes de aplicarlo."
+        },
+        "bound": {
+          "heading": "Cambio vinculado",
+          "resolving": "Leyendo las recomendaciones de este plan…",
+          "unreadable": "Este consentimiento nombra una recomendación que no está en la lista de este plan ({ref}).",
+          "next": "Siguiente: {action}",
+          "status": {
+            "requested": "Consentimiento solicitado",
+            "granted": "Consentimiento otorgado",
+            "declined": "Consentimiento rechazado",
+            "expired": "Solicitud caducada",
+            "revoked": "Consentimiento revocado",
+            "stale": "Plan modificado",
+            "waiting": "Esperando un requisito previo",
+            "failed": "Fallo al aplicar",
+            "applied": "Modificación aplicada"
+          },
+          "actions": {
+            "stale": "Rebase la recomendación o vuelva a solicitar el consentimiento sobre la versión actual del plan.",
+            "waiting": "El consentimiento está concedido. Aplique la modificación al plan: nada cambia hasta que lo haga.",
+            "terminal": "No se aplica nada. Vuelva a proponer el cambio y solicite el consentimiento si sigue vigente."
+          },
+          "listUnavailable": "No se pudieron leer las recomendaciones de este plan, así que no se muestra el cambio que nombra este consentimiento ({ref})."
+        },
+        "amendmentBindingHint": "Un consentimiento de enmienda debe nombrar la recomendación exacta que decide, para que la persona tutora autorice precisamente ese cambio y este pueda avanzar.",
+        "recommendationIdLabel": "Recomendación que decide esta enmienda",
+        "amendmentBindingRequired": "Un consentimiento de enmienda debe estar vinculado a la recomendación concreta que se decide."
       },
       "signatures": {
         "loading": "Cargando firmas…",
@@ -22931,7 +23412,7 @@
     "dwellVal": "Ajustable 0,5–4 s",
     "engineBody": "AIVO transforma su interfaz a lo largo de cinco niveles de funcionamiento, desde acceso completo por AAC/conmutador hasta independiente. Estos son los controles del motor; los valores predeterminados del estudiante provienen del Virtual Brain.",
     "engineTitle": "El motor de niveles de funcionamiento",
-    "escalationBody": "El lenguaje de autolesión, abuso o crisis activa una transferencia humana inmediata y una alerta al tutor + consejero.",
+    "escalationBody": "El lenguaje de autolesión, abuso o crisis abre una revisión de seguridad humana y registra una intención de notificación para cada tutor y consejero asignados. Cada entrega se sigue hasta que el adulto la confirma.",
     "escalationCta": "Ver política de escalamiento",
     "escalationTitle": "Escalamiento de seguridad",
     "exportCsv": "Exportar (CSV)",
@@ -22949,13 +23430,38 @@
       "notifiedCounselor": "Consejero notificado",
       "notifiedGuardian": "Tutor legal notificado",
       "queueTitle": "Cola de revisión de confianza y seguridad",
-      "queueSub": "Escaladas de barreras de IA y alertas de crisis abiertas a la espera de una decisión humana. Al despejar se cierra el elemento; al escalar se notifica al consejero y se emite una señal de crisis. Cada decisión queda auditada.",
+      "queueSub": "Escaladas de barreras de IA y alertas de crisis abiertas a la espera de una decisión humana. Resolver cierra el elemento; escalar lo mantiene abierto y pone en cola una notificación para los adultos asignados de este estudiante. El contacto solo se muestra cuando se confirma la entrega. Cada decisión queda auditada.",
       "confirmClearTitle": "¿Despejar esta revisión?",
       "confirmClearBody": "Esto cierra la revisión de {learner}. La decisión se registra en el historial de auditoría.",
-      "confirmEscalateTitle": "¿Escalar al consejero?",
-      "confirmEscalateBody": "Esto notifica al consejero sobre {learner}, mantiene la revisión abierta y emite una señal de crisis. La decisión se registra en el historial de auditoría.",
+      "confirmEscalateTitle": "¿Escalar este caso de seguridad?",
+      "confirmEscalateBody": "Esto mantiene abierta la revisión de {learner}, emite una señal de crisis y pone en cola una notificación para sus adultos asignados. Nadie cuenta como contactado hasta que se confirme la entrega. La decisión se registra en el historial de auditoría.",
       "working": "Procesando…",
-      "actionFailed": "No se guardó — inténtalo de nuevo."
+      "actionFailed": "No se guardó — inténtalo de nuevo.",
+      "delivery": {
+        "backlogTitle": "Envío de notificaciones",
+        "recipients": "Adultos responsables asignados",
+        "queued": "En cola",
+        "accepted": "Aceptado por el proveedor",
+        "delivered": "Entregado",
+        "failed": "Entrega fallida",
+        "acknowledged": "Confirmado",
+        "overdue": "Vencido",
+        "noRecipient": "No hay ningún adulto responsable asignado",
+        "noRecipientAction": "Asigna un tutor legal o un consejero a este estudiante y vuelve a escalar para poner en cola una nueva notificación.",
+        "outage": "Falló un canal de envío: contacta ahora a los adultos de este estudiante por otra vía.",
+        "attempts": "Intentos: {count}",
+        "deadline": "Escalar al siguiente adulto antes de las {time}",
+        "roleGuardian": "Tutor legal",
+        "roleCounselor": "Consejero",
+        "channelEmail": "Correo",
+        "channelPush": "Notificación push",
+        "channelSms": "SMS",
+        "escalateQueued": "Una notificación al consejero de este caso sigue en curso; volver a escalar solo generaría un duplicado.",
+        "backlogScope": "Todas las notificaciones de este distrito, incluidos los casos ya cerrados.",
+        "unknown": "Ningún registro de notificación está vinculado a este caso",
+        "unknownAction": "Esto no demuestra que no se haya avisado a nadie: puede existir una notificación sin estar vinculada aquí. Revisa las notificaciones de seguridad de este estudiante antes de volver a escalar, para no duplicar el envío."
+      },
+      "confirmEscalateBodyNoRecipient": "Esto mantiene abierta la revisión de {learner} y emite una señal de crisis. Este estudiante no tiene ningún adulto asignado, así que el sistema no tiene a quién avisar: asigna un tutor o un consejero para poder contactar con alguien. La decisión queda registrada en el historial de auditoría."
     },
     "search": "Buscar por actor, estudiante, acción…",
     "states": {
@@ -22980,10 +23486,11 @@
       "auditExported": "Registro de auditoría exportado (CSV)",
       "escalation": "Política de escalamiento abierta",
       "reviewCleared": "Revisión resuelta",
-      "reviewEscalated": "Escalado al consejero: señal de crisis activada",
+      "reviewEscalated": "Escalado: las filas de entrega muestran qué llega realmente a un adulto.",
       "saved": "Salvaguarda actualizada",
       "trustCenter": "Centro de Confianza abierto",
-      "vpat": "Descarga del VPAT iniciada"
+      "vpat": "Descarga del VPAT iniciada",
+      "reviewEscalatedNoRecipient": "Escalado: no hay ningún adulto asignado al que avisar. Asigna un tutor o consejero ahora."
     },
     "trainingData": "Datos de entrenamiento",
     "trainingDataVal": "Sin PII de menores",
@@ -24185,7 +24692,79 @@
         "decidedAt": "Decidido el {date}",
         "decisionFailed": "Su decisión no quedó registrada.",
         "decisionDeniedHint": "El servicio rechazó esta decisión para su cuenta. Si los derechos de decisión pasaron a su estudiante (a la mayoría de edad), esta decisión ahora le corresponde a su estudiante — usted sigue pudiendo ver el plan. Su administradora de caso puede confirmar cuál es el caso.",
-        "footnote": "Dar consentimiento aquí no firma nada, y una firma nunca da consentimiento por sí sola. Firmar es un paso separado, con su propia página y su propio registro."
+        "footnote": "Dar consentimiento aquí no firma nada, y una firma nunca da consentimiento por sí sola. Firmar es un paso separado, con su propia página y su propio registro.",
+        "change": {
+          "title": "Exactamente lo que estás decidiendo",
+          "learner": "Estudiante",
+          "plan": "Plan",
+          "planValue": "Plan IEP {ref}",
+          "appliesTo": "Se aplica a",
+          "appliesToCurrent": "Versión {version}: la versión actual del plan",
+          "appliesToSuperseded": "No es la versión actual: este plan está ahora en la versión {version}",
+          "appliesToUnknown": "Esta solicitud no indica ninguna versión del plan",
+          "proposedBy": "Propuesto por",
+          "proposedByUnknown": "No consta en la información que esta página puede leer",
+          "versionCurrent": "la versión {version}",
+          "versionUnknown": "la versión del plan para la que se solicitó",
+          "scope": "Tu consentimiento autoriza únicamente este cambio en {version}. No puede reutilizarse para otro niño, recomendación ni versión.",
+          "next": "Siguiente: {action}",
+          "actions": {
+            "stale": "Pide al equipo que envíe una nueva solicitud de consentimiento para la versión actual del plan.",
+            "expired": "Pide al equipo que vuelva a enviar la solicitud si el cambio sigue propuesto.",
+            "revoked": "No se aplicará nada. El equipo tendría que volver a pedir tu consentimiento.",
+            "declined": "No se aplicó nada. El equipo tendría que proponer el cambio de nuevo.",
+            "granted": "Tu decisión queda registrada. Esta página mostrará el cambio como aplicado solo cuando el registro del plan lo indique.",
+            "waiting": "Tu consentimiento está en vigor. El equipo escolar todavía tiene que aplicar el cambio; esta página lo mostrará como aplicado solo cuando el registro del plan lo indique.",
+            "recommendationExpired": "Esta propuesta caducó, así que no se aplicará nada de ella. Si el cambio sigue siendo necesario, el equipo tendrá que proponerlo de nuevo y enviar una nueva solicitud.",
+            "recommendationWithdrawn": "El equipo retiró esta propuesta, así que no se aplicará nada de ella. Cualquier nueva versión del cambio llegaría como una nueva solicitud."
+          },
+          "notReadable": "El registro escolar de este cambio no es algo que esta página pueda abrir. Todo aquello a lo que se le pide dar su consentimiento está en el texto exacto que aparece abajo.",
+          "askTeam": "Si ese texto no le dice lo suficiente, pida al equipo escolar la recomendación por escrito antes de decidir.",
+          "reference": "Referencia del cambio",
+          "referenceValue": "Recomendación {ref}",
+          "fromRecord": "Se muestra a partir del propio registro escolar de este cambio. Aquello a lo que darías tu consentimiento es el texto exacto de abajo.",
+          "proposedChange": "Cambio propuesto",
+          "changeValue": "{from} → {to}",
+          "changeNew": "Nuevo: {to}",
+          "changeNone": "El registro no incluye cambios campo por campo para esta propuesta.",
+          "rationale": "Por qué lo propone el equipo",
+          "impact": "Qué supondría",
+          "evidence": "Evidencia",
+          "evidenceCount": "{count, plural, one {# fuente citada} other {# fuentes citadas}}",
+          "evidenceNone": "Sin fuentes citadas",
+          "proposedOn": "Propuesto el",
+          "changeStatus": "En qué punto está",
+          "appliesToVersion": "Versión {n}: la versión sobre la que se redactó este cambio",
+          "appliesToSupersededVersion": "Versión {n}: no es la versión actual; este plan está ahora en la versión {current}",
+          "appliesToUnnumbered": "La versión del plan sobre la que se redactó este cambio",
+          "versionNumbered": "la versión {version}",
+          "origins": {
+            "iep_agent": "El asistente de IEP del centro; el equipo escolar decide si sigue adelante",
+            "brain_engine": "El motor de aprendizaje adaptativo de Aivo; el equipo escolar decide si sigue adelante",
+            "team_member": "Un miembro del equipo escolar",
+            "parent_request": "Una solicitud de un padre, madre o tutor"
+          },
+          "recommendationState": {
+            "open": "Propuesto: el equipo aún no ha decidido",
+            "in_review": "En revisión por el equipo",
+            "decided": "Decidido por el equipo: aún no aplicado al plan",
+            "applied": "Aplicado al plan",
+            "expired": "Caducó antes de aplicarse",
+            "withdrawn": "Retirado por el equipo"
+          }
+        },
+        "status": {
+          "requested": "Consentimiento solicitado",
+          "granted": "Consentimiento otorgado",
+          "declined": "Consentimiento rechazado",
+          "expired": "Solicitud caducada",
+          "revoked": "Consentimiento revocado",
+          "stale": "Plan modificado",
+          "waiting": "Esperando un requisito previo",
+          "failed": "Fallo al aplicar",
+          "applied": "Modificación aplicada",
+          "refresh": "Actualizar"
+        }
       },
       "decline": {
         "loading": "Cargando solicitudes de consentimiento…",
@@ -25487,6 +26066,44 @@
       "body": "Inténtalo de nuevo en un momento. Si lo necesitas con urgencia, escribe a {email} y te enviaremos la versión vigente.",
       "tryAgain": "Reintentar",
       "emailUs": "Escríbenos"
+    }
+  },
+  "safety": {
+    "notice": {
+      "pageTitle": "Aviso de seguridad",
+      "eyebrow": "Comprobación de seguridad",
+      "title": "Por favor, ponte en contacto con {learner}",
+      "learnerFallback": "un/a estudiante a tu cargo",
+      "opened": "Esta revisión de seguridad se abrió el {when}.",
+      "nextStepsTitle": "Qué hacer ahora",
+      "nextSteps": {
+        "checkIn": "Habla con él o ella ahora mismo: en persona si puedes, o por teléfono. Mantén la calma y escucha sin juzgar.",
+        "stay": "Acompáñale y no le dejes a solas hasta que se sienta más seguro/a.",
+        "emergency": "Si corre peligro inmediato, llama ahora al número de emergencias de tu zona."
+      },
+      "counselorLine": "El consejero escolar puede ayudar: llama a la oficina de la escuela y pregunta por el consejero o por el gestor del caso del estudiante.",
+      "counselorSelfLine": "Recibes este aviso como consejero asignado del estudiante. Por favor, contacta con su familia por los canales habituales de la escuela.",
+      "resourcesTitle": "Líneas de ayuda gratuitas y confidenciales",
+      "resourcesHint": "Compártelas con el estudiante o llama tú para recibir orientación sobre qué decir.",
+      "deliveryTitle": "Cómo te avisamos",
+      "channel": {
+        "email": "correo electrónico",
+        "push": "notificación push",
+        "sms": "mensaje de texto"
+      },
+      "stateQueued": "Una notificación por {channel} para ti sigue en camino.",
+      "stateAccepted": "Una notificación por {channel} para ti se entregó a nuestro proveedor de envío.",
+      "deliveredVia": "Te avisamos por {channel}.",
+      "stateFailed": "No pudimos avisarte por {channel}: esta página es tu notificación.",
+      "stateAcknowledged": "Confirmaste que has visto este aviso ({channel}).",
+      "contactLine": "Contacto registrado: {contact}",
+      "ackButton": "Lo he visto y estoy contactando",
+      "ackWorking": "Registrando…",
+      "ackDone": "Gracias: tu contacto ha quedado registrado.",
+      "ackFailed": "No pudimos registrarlo en este momento. Inténtalo de nuevo.",
+      "nothingHereTitle": "No hay nada aquí para tu cuenta",
+      "nothingHere": "No hay nada aquí para tu cuenta. Si llegaste desde el enlace de una notificación, inicia sesión con la cuenta a la que se envió.",
+      "backHome": "Volver a tu inicio"
     }
   }
 }

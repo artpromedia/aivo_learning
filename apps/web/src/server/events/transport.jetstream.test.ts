@@ -13,6 +13,7 @@ import {
   jetStreamConfigFromEnv,
   jetStreamDurableName,
   subjectFor,
+  getTransportState,
 } from "./transport";
 import type { AivoEvent } from "./types";
 
@@ -119,7 +120,10 @@ describe("createTransportFromEnv", () => {
 
     expect(t).toBeNull();
     expect(errs.some((m) => m.includes("NATS_JETSTREAM=on"))).toBe(false);
-    expect(errs.some((m) => m.includes("using in-process only"))).toBe(true);
+    // A10: a requested-but-failed durable transport is reported as DEGRADED —
+    // never as the quiet in-process default — so readiness can surface it.
+    expect(errs.some((m) => m.includes("NATS_URL set but transport init failed; DURABLE DEGRADED"))).toBe(true);
+    expect(getTransportState()).toBe("durable_degraded");
   });
 });
 

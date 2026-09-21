@@ -105,6 +105,68 @@ export const CONSENT_STATE_META: Record<string, StateVisual> = {
   expired: { glyph: "◷", label: "Expired", text: "#64748B", bg: "#F1F5F9" },
 };
 
+/**
+ * D03 §2 (A08) — the amendment-decision matrix for a consent BOUND to one
+ * recommendation. Nine states, each glyph + text + color (never color-only),
+ * all decided in `deriveAmendmentDecision` (AmendmentChangeCard) from a real
+ * wire field — never a prop or a client guess.
+ *
+ * WHERE THE RECOMMENDATION STATE COMES FROM: every recommendation read is
+ * `requireStaffOnLearner` (iep-svc routes/recommendations.ts), so the family
+ * surface cannot fetch it — instead iep-svc serializes the bound
+ * recommendation onto the consent row itself (`ConsentWire.boundChange`,
+ * routes/consents.ts `attachBoundChanges`), which is what both surfaces
+ * derive `waiting` / `applied` / `stale` from. A consent whose service omits
+ * `boundChange` (older service, unbound consent) renders only the
+ * consent-level states.
+ *
+ *   requested / granted / declined / expired / revoked
+ *                        ← `sped_consents.state` (`ConsentWire.state`). Both surfaces.
+ *   stale ("Plan changed")
+ *                        ← `ConsentWire.versionId` (`sped_consents.version_id`) no
+ *                          longer equals the plan's current active version
+ *                          (`sped_iep_plans.active_version_id` — staff read it from
+ *                          `CanonicalPlanWire.activeVersionId`, guardians from the
+ *                          family overview's `version.id`, which the service resolves
+ *                          from that same column). Both surfaces.
+ *   waiting              ← consent granted AND the bound recommendation is not yet
+ *                          applied: `RecommendationDetailWire.state`
+ *                          (`sped_recommendations.state`) is `open`/`in_review`/
+ *                          `decided`. STAFF ONLY.
+ *   applied              ← `RecommendationDetailWire.state === "applied"`. STAFF ONLY.
+ *   failed ("Apply failed")
+ *                        ← NOTHING today, on either surface. The only apply/saga
+ *                          state the client can see is
+ *                          `RecommendationDecisionResultWire.saga`, which is the
+ *                          RESPONSE body of `POST /recommendations/:id/decision`,
+ *                          not a read; `RecommendationDetailWire.state` has no
+ *                          failed-apply member. `deriveAmendmentDecision` never
+ *                          returns it — the entry exists so the vocabulary is
+ *                          complete the day a read exposes one.
+ */
+export type AmendmentDecisionState =
+  | "requested"
+  | "granted"
+  | "declined"
+  | "expired"
+  | "revoked"
+  | "stale"
+  | "waiting"
+  | "failed"
+  | "applied";
+
+export const AMENDMENT_DECISION_META: Record<AmendmentDecisionState, StateVisual> = {
+  requested: { glyph: "◑", label: "Consent requested", text: "#B45309", bg: "#FEF7E6" },
+  granted: { glyph: "✓", label: "Consent granted", text: "#047857", bg: "#ECFDF5" },
+  declined: { glyph: "✕", label: "Consent declined", text: "#475569", bg: "#F1F5F9" },
+  expired: { glyph: "◷", label: "Request expired", text: "#64748B", bg: "#F1F5F9" },
+  revoked: { glyph: "↺", label: "Consent revoked", text: "#B91C1C", bg: "#FEECEB" },
+  stale: { glyph: "◷", label: "Plan changed", text: "#B45309", bg: "#FEF7E6" },
+  waiting: { glyph: "◔", label: "Waiting on prerequisite", text: "#075985", bg: "#E0F2FE" },
+  failed: { glyph: "⚠", label: "Apply failed", text: "#B91C1C", bg: "#FEECEB" },
+  applied: { glyph: "✓✓", label: "Amendment applied", text: "#047857", bg: "#ECFDF5" },
+};
+
 /** Notice delivery states (@aivo/iep-contracts DeliveryState). */
 export const DELIVERY_STATE_META: Record<string, StateVisual> = {
   draft: { glyph: "◑", label: "Draft", text: "#475569", bg: "#F1F5F9" },

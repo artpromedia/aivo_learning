@@ -163,12 +163,35 @@ export const safetyNotifications = pgTable(
     channel: text("channel").notNull().default("email"), // email | push | sms
     subject: text("subject").notNull().default(""),
     body: text("body").notNull().default(""),
-    status: text("status").notNull().default("queued"), // queued | sent | failed
+    // Lifecycle (A09): queued → accepted (provider took it) → delivered
+    // (delivery callback) | failed (permanent) ; acknowledged once a recipient
+    // opens the case. "sent" is retained as a legacy synonym for accepted.
+    status: text("status").notNull().default("queued"),
     reason: text("reason").notNull().default(""),
+    // Recoverable-delivery bookkeeping — mirrors assessmentSyncOutbox.
+    attempts: integer("attempts").notNull().default(0),
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }),
+    lastError: text("last_error").notNull().default(""),
+    /** Provider message id (channel idempotency + delivery-callback correlation). */
+    providerMessageId: text("provider_message_id").notNull().default(""),
+    /** Escalation deadline: unacknowledged past this → surfaced to operators. */
+    escalationDueAt: timestamp("escalation_due_at", { withTimezone: true }),
+    /**
+     * Per-recipient idempotency key (tenant+learner+review+recipient+channel).
+     * A redelivered/replayed SAFETY_CRISIS_DETECTED never double-notifies.
+     */
+    dedupeKey: text("dedupe_key").notNull().default(""),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    acknowledgedAt: timestamp("acknowledged_at", { withTimezone: true }),
     createdAt: createdAt(),
     sentAt: timestamp("sent_at", { withTimezone: true }),
   },
-  (t) => [index("safety_notification_idx").on(t.tenantId, t.learnerId)],
+  (t) => [
+    index("safety_notification_idx").on(t.tenantId, t.learnerId),
+    // The drainer's due-work query and per-recipient idempotency.
+    index("safety_notification_due_idx").on(t.status, t.nextAttemptAt),
+    uniqueIndex("safety_notification_dedupe_uq").on(t.tenantId, t.dedupeKey),
+  ],
 );
 
 /**

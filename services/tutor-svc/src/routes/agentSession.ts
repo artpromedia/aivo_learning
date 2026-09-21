@@ -59,12 +59,18 @@ import {
   TUTOR_AGENTIC_FLAG_OFF_REASON,
 } from "../agent/agentic-availability.js";
 import { negotiateFunctioningLevel, resolveDeliveryLevel } from "../lib/learnerContext.js";
+import { resolveMemoryConsent } from "../lib/personalizationConsent.js";
 import { composeAndPersistPlanForSession, loadLatestPlanRow } from "./learningPlan.js";
 import { composeOutcomeRecord } from "../agent/outcome-updater.js";
 import type { TutorLearningPlanV2, TutorOutcomeRecordV1 } from "@aivo/aivo-intelligence-contracts";
 import { resolveTenantIdForLearner } from "../lib/tenant.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { loadAuthorizedLearner } from "../lib/scope.js";
+import {
+  CLIENT_SCORE_KEYS,
+  resolveLessonShellVerdict,
+  type LessonShellStepReceipt,
+} from "../lib/receipt-observation.js";
 import {
   checkLearnerSessionAccess,
   meterTutorSessionStart,
@@ -257,42 +263,110 @@ const BEAT_KINDS = new Set([
   "next",
 ]);
 
-/** Validate + normalise the observation body. Returns null when invalid. */
-export function parseObservation(raw: unknown): LessonObservation | null {
-  if (!raw || typeof raw !== "object") return null;
+/** The observation fields a client is trusted to report: where it is in
+ *  the lesson, what it showed, what the learner said and how long it took.
+ *  The verdict block is filled in by the route from the scoring receipt. */
+export type ClientLessonObservation = Omit<
+  LessonObservation,
+  "isCorrect" | "attemptsOnBeat" | "hintsUsed" | "scaffoldsUsed" | "recentMissStreak"
+>;
+
+export type ParsedTurnObservation =
+  | { ok: true; observation: ClientLessonObservation; receipt: LessonShellStepReceipt }
+  | {
+      ok: false;
+      code: "invalid_observation" | "receipt_required" | "client_scored_observation_rejected";
+      error: string;
+    };
+
+/** Verdict-derived keys a turn body may never carry (A06): the durable
+ *  outcome route's score keys plus the live signals the agent reads. */
+const CLIENT_VERDICT_KEYS = [
+  ...CLIENT_SCORE_KEYS,
+  "attemptsOnBeat",
+  "recentMissStreak",
+  "expectedAnswer",
+] as const;
+
+/** Validate + normalise the observation body. A body that asserts its own
+ *  verdict is refused distinctly; a well-formed one yields the client
+ *  fields and the receipt the route resolves server-side. */
+export function parseObservation(raw: unknown): ParsedTurnObservation {
+  const invalid = (error: string): ParsedTurnObservation => ({
+    ok: false,
+    code: "invalid_observation",
+    error,
+  });
+  if (!raw || typeof raw !== "object") return invalid("observation must be an object");
   const o = raw as Record<string, unknown>;
+  for (const key of CLIENT_VERDICT_KEYS) {
+    if (key in o) {
+      return {
+        ok: false,
+        code: "client_scored_observation_rejected",
+        error: `observation carries client-scored field "${key}" — send the scoring receipt instead`,
+      };
+    }
+  }
   const beatIndex = Number(o.beatIndex);
   const totalBeats = Number(o.totalBeats);
   const beatKind = o.beatKind;
-  if (!Number.isInteger(beatIndex) || beatIndex < 0) return null;
-  if (!Number.isInteger(totalBeats) || totalBeats <= 0 || beatIndex >= totalBeats) return null;
-  if (beatKind !== "guided" && beatKind !== "check") return null;
-  if (typeof o.prompt !== "string" || typeof o.learnerResponse !== "string") return null;
-  if (typeof o.isCorrect !== "boolean") return null;
+  if (!Number.isInteger(beatIndex) || beatIndex < 0) return invalid("beatIndex must be >= 0");
+  if (!Number.isInteger(totalBeats) || totalBeats <= 0 || beatIndex >= totalBeats) {
+    return invalid("totalBeats must be > beatIndex");
+  }
+  if (beatKind !== "guided" && beatKind !== "check") return invalid("beatKind must be guided|check");
+  if (typeof o.prompt !== "string" || typeof o.learnerResponse !== "string") {
+    return invalid("prompt and learnerResponse must be strings");
+  }
   const beatKinds = Array.isArray(o.beatKinds)
     ? o.beatKinds.filter((k): k is LessonObservation["beatKinds"][number] =>
         BEAT_KINDS.has(String(k)),
       )
     : [];
-  if (beatKinds.length > 0 && beatKinds.length !== totalBeats) return null;
+  if (beatKinds.length > 0 && beatKinds.length !== totalBeats) {
+    return invalid("beatKinds must cover every beat");
+  }
+  const r = (o.receipt ?? null) as Record<string, unknown> | null;
+  if (
+    !r ||
+    typeof r !== "object" ||
+    r.kind !== "lesson_shell_step" ||
+    typeof r.lessonSessionId !== "string" ||
+    !r.lessonSessionId ||
+    typeof r.stepId !== "string" ||
+    !r.stepId ||
+    typeof r.clientEventId !== "string" ||
+    !r.clientEventId
+  ) {
+    return {
+      ok: false,
+      code: "receipt_required",
+      error:
+        'observation.receipt must be { kind: "lesson_shell_step", lessonSessionId, stepId, clientEventId }',
+    };
+  }
   const num = (v: unknown): number | undefined =>
     typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : undefined;
   return {
-    beatIndex,
-    totalBeats,
-    beatKind,
-    beatKinds,
-    prompt: o.prompt.slice(0, 2_000),
-    learnerResponse: o.learnerResponse.slice(0, 2_000),
-    isCorrect: o.isCorrect,
-    expectedAnswer: typeof o.expectedAnswer === "string" ? o.expectedAnswer.slice(0, 500) : undefined,
-    attemptsOnBeat: num(o.attemptsOnBeat),
-    hintsUsed: num(o.hintsUsed),
-    scaffoldsUsed: num(o.scaffoldsUsed),
-    recentMissStreak: num(o.recentMissStreak),
-    secondsOnBeat: num(o.secondsOnBeat),
-    skillId: typeof o.skillId === "string" ? o.skillId.slice(0, 200) : undefined,
-    frustrationEvent: o.frustrationEvent === true ? true : undefined,
+    ok: true,
+    observation: {
+      beatIndex,
+      totalBeats,
+      beatKind,
+      beatKinds,
+      prompt: o.prompt.slice(0, 2_000),
+      learnerResponse: o.learnerResponse.slice(0, 2_000),
+      secondsOnBeat: num(o.secondsOnBeat),
+      skillId: typeof o.skillId === "string" ? o.skillId.slice(0, 200) : undefined,
+      frustrationEvent: o.frustrationEvent === true ? true : undefined,
+    },
+    receipt: {
+      kind: "lesson_shell_step",
+      lessonSessionId: r.lessonSessionId.slice(0, 64),
+      stepId: r.stepId.slice(0, 200),
+      clientEventId: r.clientEventId.slice(0, 200),
+    },
   };
 }
 
@@ -565,6 +639,15 @@ export function registerAgentSessionRoutes(
       ((args, ctx) => executeRememberTool(args, ctx, makeMemoryDeps(db))),
     retrieveMemories:
       depOverrides.retrieveMemories ?? ((input) => makeMemoryDeps(db).listMemories(input)),
+    // A07: LIVE per-turn consent re-check against the canonical ledger, so a
+    // mid-session revocation blocks the next memory read/write (the value the
+    // session opened with is never trusted for the life of the session).
+    resolveMemoryConsent:
+      depOverrides.resolveMemoryConsent ??
+      (async ({ tenantId, learnerId }) => {
+        const d = await resolveMemoryConsent({ db, tenantId, learnerId });
+        return { allowed: d.allowed, recordId: d.recordId };
+      }),
     // Spec 5: per-tool operator kill switch — a disabled tool is skipped by
     // the dispatch exactly as if it errored (honest alternate path serves).
     isToolWithheld:
@@ -721,18 +804,20 @@ export function registerAgentSessionRoutes(
       subject,
     );
     const lessonRunId = typeof body.lessonRunId === "string" ? body.lessonRunId : null;
-    // Consent resolves fail-closed from what the caller DECLARES: no layer
-    // currently asserts ai_personalization on the open body (the web client
-    // sends no consents), so tutor memory stays off until the surface that
-    // knows family consent (BFF/session layer) threads it — absent means
-    // no memory reads or writes, never an implied yes.
-    const consents = (body.consents ?? {}) as Record<string, unknown>;
+    // A07: tutor memory is gated on a CURRENT server decision from the
+    // canonical ai_personalization ledger — NEVER a client-declared body
+    // boolean. `body.consents` is ignored for this decision (a learner or any
+    // caller cannot self-assert consent). Absent/declined/expired/revoked all
+    // resolve to memory OFF while ordinary profile-based practice still works.
+    // Re-evaluated live on every turn (orchestrator.resolveMemoryConsent), so
+    // a mid-session revocation blocks the next read/write.
+    const memoryConsent = await resolveMemoryConsent({ db, tenantId, learnerId });
     const agentState = initialAgentState({
       tutorKey,
       negotiatedLevel: negotiated,
       deliveryLevel,
       lessonRunId,
-      aiPersonalizationConsent: consents.aiPersonalization === true,
+      aiPersonalizationConsent: memoryConsent.allowed,
     });
 
     const [session] = await db
@@ -832,13 +917,56 @@ export function registerAgentSessionRoutes(
     const { sessionId } = request.params as { sessionId: string };
     const body = (request.body ?? {}) as Record<string, unknown>;
     const learnerId = typeof body.learnerId === "string" ? body.learnerId : "";
-    const observation = parseObservation(body.observation);
-    if (!learnerId || !observation) {
+    const parsed = parseObservation(body.observation);
+    if (!parsed.ok && parsed.code !== "invalid_observation") {
+      return reply.code(400).send({ error: parsed.code, message: parsed.error });
+    }
+    if (!learnerId || !parsed.ok) {
       return reply.code(400).send({ error: "learnerId and a valid observation are required" });
     }
 
     const authedLearner = await loadAuthorizedLearner(db, request, reply, learnerId);
     if (!authedLearner) return;
+
+    // A06: the session row comes FIRST so the receipt is bound to the lesson
+    // run this agent session was opened for before anything in it is used.
+    const [sessionRow] = await db
+      .select()
+      .from(tutorSessions)
+      .where(eq(tutorSessions.id, sessionId));
+    if (!sessionRow || sessionRow.sessionType !== "agent_lesson") {
+      return reply.code(404).send({ error: "Agent session not found" });
+    }
+    if (sessionRow.learnerId !== learnerId) {
+      return reply.code(403).send({ error: "learner does not match session" });
+    }
+    if (sessionRow.completedAt) {
+      return reply.code(409).send({ error: "agent session is closed" });
+    }
+    const state = (sessionRow.agentState ?? null) as AgentSessionState | null;
+    const lessonRunId = typeof state?.lessonRunId === "string" ? state.lessonRunId : null;
+    if (
+      !lessonRunId ||
+      parsed.receipt.lessonSessionId.toLowerCase() !== lessonRunId.toLowerCase()
+    ) {
+      return reply.code(403).send({ error: "foreign_receipt" });
+    }
+    // The verdict and every verdict-derived signal come from the shell's
+    // event log for the AUTHORIZED learner — never from the body.
+    const verdict = await resolveLessonShellVerdict(
+      db,
+      { tenantId: authedLearner.tenantId, learnerId, lessonSessionId: lessonRunId },
+      parsed.receipt,
+    );
+    if (!verdict) return reply.code(422).send({ error: "unverified_observation" });
+    const observation: LessonObservation = {
+      ...parsed.observation,
+      isCorrect: verdict.isCorrect,
+      attemptsOnBeat: verdict.attemptsOnBeat,
+      hintsUsed: verdict.hintsUsed,
+      scaffoldsUsed: verdict.scaffoldsUsed,
+      recentMissStreak: verdict.recentMissStreak,
+    };
 
     // 14-Tutor program: bind the tutor's versioned pedagogy pack and the
     // session's active learning plan (when one exists) into the turn
@@ -846,11 +974,6 @@ export function registerAgentSessionRoutes(
     // and richer context never widens the guard chain.
     const contextBlocks: string[] = [];
     try {
-      const [sessionRow] = await db
-        .select()
-        .from(tutorSessions)
-        .where(eq(tutorSessions.id, sessionId));
-      const state = (sessionRow?.agentState ?? null) as AgentSessionState | null;
       const pack = state ? getPedagogyPack(state.tutorKey) : undefined;
       if (pack) {
         const [planRow] = await db
@@ -865,9 +988,9 @@ export function registerAgentSessionRoutes(
           objective: never;
         } | null;
         const gradeBand =
-          typeof (sessionRow?.brainContext as Record<string, unknown> | null)?.grade_band ===
+          typeof (sessionRow.brainContext as Record<string, unknown> | null)?.grade_band ===
           "string"
-            ? ((sessionRow!.brainContext as Record<string, unknown>).grade_band as string)
+            ? ((sessionRow.brainContext as Record<string, unknown>).grade_band as string)
             : undefined;
         const block = renderPedagogyContext({ pack, gradeBand, plan });
         if (block) contextBlocks.push(block);
@@ -895,6 +1018,7 @@ export function registerAgentSessionRoutes(
           : undefined;
       },
       correlationId: String(request.id ?? ""),
+      receipt: { source: "lesson_shell_step", eventId: verdict.eventId },
     });
     if ("error" in result) {
       return reply.code(result.status).send({ error: result.error });
@@ -923,6 +1047,9 @@ export function registerAgentSessionRoutes(
         beatKind: observation.beatKind,
         beatIndex: observation.beatIndex,
         totalBeats: observation.totalBeats,
+        verdictSource: "lesson_shell_step",
+        verdictEventId: verdict.eventId,
+        replayed: result.reason === "receipt_already_observed",
       },
     });
 

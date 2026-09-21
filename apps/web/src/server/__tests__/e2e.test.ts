@@ -75,11 +75,19 @@ describe("JOURNEY — content authoring: draft → review → publish gate → p
 });
 
 describe("JOURNEY — tutor safety screening (nothing unscreened reaches a learner)", () => {
-  it("blocks crisis language, queues a human review, and alerts guardian + counselor", async () => {
+  it("blocks crisis language, queues a human review, and raises the crisis event for the notifier", async () => {
+    const before = new Set((await db.select().from(s.guardrailReviews).where(eq(s.guardrailReviews.kind, "crisis"))).map((x) => x.id));
     const r = await screen(db, { tenantId: T, learnerId: "liam", text: "i want to die" });
     expect(r.allowed).toBe(false);
-    const reviews = await db.select().from(s.guardrailReviews).where(eq(s.guardrailReviews.kind, "crisis"));
-    expect(reviews.some((x) => x.notifiedGuardian && x.notifiedCounselor)).toBe(true);
+    const opened = (await db.select().from(s.guardrailReviews).where(eq(s.guardrailReviews.kind, "crisis"))).filter((x) => !before.has(x.id));
+    expect(opened).toHaveLength(1);
+    // A09: the review is opened with both notified flags FALSE — nothing has
+    // reached an adult at detection time. The notifier records per-recipient
+    // intents off the crisis event, which carries the review id.
+    expect(opened[0].notifiedGuardian).toBe(false);
+    expect(opened[0].notifiedCounselor).toBe(false);
+    const events = await db.select().from(s.eventLog).where(eq(s.eventLog.type, "safety.crisis.detected"));
+    expect(events.map((e) => (e.payload as { reviewId?: string }).reviewId)).toContain(opened[0].id);
   });
 });
 

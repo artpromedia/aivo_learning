@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { ArrowRight, Check, Home, Sparkles, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Clock, Home, Sparkles, Users, UsersRound } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { FamilyPlanId, FamilyPlanVM } from "@/lib/marketing/family-pricing-types";
+import type { CatalogFacts, FamilyPlanId, FamilyPlanVM } from "@/lib/marketing/family-pricing-types";
+import { catalogFactsFromPlans, planFeatureRows, type FeatureRowKey } from "@/lib/marketing/plan-feature-rows";
 import { formatCents } from "@/lib/billing/householdEstimator";
 
 /**
@@ -18,12 +19,20 @@ import { formatCents } from "@/lib/billing/householdEstimator";
  * the pending note explains why.
  *
  * Client island because of the interval state; every string comes from
- * next-intl and every figure from the view model.
+ * next-intl and every figure from the view model — the "what is included"
+ * rows above each plan's points are derived by planFeatureRows and bound
+ * through ICU, never typed.
  */
 const ICONS: Record<FamilyPlanId, React.ComponentType<{ className?: string }>> = {
   free: Home,
   pro: Users,
   premium: Sparkles,
+};
+
+const ROW_ICONS: Record<FeatureRowKey, React.ComponentType<{ className?: string }>> = {
+  subjects: BookOpen,
+  weeklyTime: Clock,
+  careTeam: UsersRound,
 };
 
 export type BillingInterval = "monthly" | "annual";
@@ -32,14 +41,18 @@ export function FamilyPlanCards({
   plans,
   annualAvailable,
   discountLive,
+  facts,
 }: {
   plans: readonly FamilyPlanVM[];
   annualAvailable: boolean;
   discountLive: boolean;
+  /** The view model's cross-plan facts; when a caller passes only plans, the same facts are rebuilt from them. */
+  facts?: CatalogFacts;
 }) {
   const t = useTranslations("marketing.familyPricing");
   const th = useTranslations("marketing.pricing.household");
   const [interval, setInterval] = React.useState<BillingInterval>("monthly");
+  const rowFacts = React.useMemo(() => facts ?? catalogFactsFromPlans(plans), [facts, plans]);
   const annual = annualAvailable && interval === "annual";
   const unit = annual ? t("perUnitYear") : t("perUnitMonth");
   const annualMonthsFree = React.useMemo(() => {
@@ -76,6 +89,7 @@ export function FamilyPlanCards({
           const Icon = ICONS[plan.id];
           const price = annual && plan.annualAmountCents ? formatCents(plan.annualAmountCents) : plan.displayPrice;
           const points = t.raw(`plans.${plan.id}.points`) as string[];
+          const rows = planFeatureRows(plan, rowFacts);
           return (
             <div
               key={plan.id}
@@ -97,6 +111,20 @@ export function FamilyPlanCards({
                 {plan.amountCents > 0 && discountLive ? t("listNote") : null}
               </p>
               <div className="my-4 h-px bg-subtle" />
+              <div className="mb-4 rounded-2xl bg-surface px-4 py-3" data-testid={`plan-feature-rows-${plan.id}`}>
+                <p className="font-body text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-muted">{t("featureRows.heading")}</p>
+                <ul className="mt-2 flex flex-col gap-2">
+                  {rows.map((row) => {
+                    const RowIcon = ROW_ICONS[row.key];
+                    return (
+                      <li key={row.key} data-feature-row={row.key} className="flex items-start gap-2.5 font-body text-[13.5px] font-semibold leading-snug text-ink">
+                        <RowIcon className="mt-px size-4 shrink-0 text-primary" aria-hidden />
+                        <span>{t(row.labelKey, row.params)}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
               <ul className="mb-6 flex flex-1 flex-col gap-2.5">
                 {points.map((f) => (
                   <li key={f} className="flex items-start gap-2.5 font-body text-[14.5px] text-muted-strong">

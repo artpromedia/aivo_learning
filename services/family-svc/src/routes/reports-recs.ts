@@ -8,7 +8,6 @@ import { gradeBandLabel } from "../lib/grade-display.js";
 import {
   getLearnersByLearnerIdReportsSchema,
   postLearnersByLearnerIdReportsRequestSchema,
-  getLearnersByLearnerIdRecommendationsSchema,
   getLearnersByLearnerIdSessionsSchema,
   getLearnersByLearnerIdDetailSchema,
   getLearnersByLearnerIdCalendarSchema,
@@ -22,10 +21,15 @@ const SUBJECT_NORM: Record<string, string> = { Mathematics: "math", "English Lan
 const ACTIVITY_KIND: Record<string, string> = { lesson: "lesson", mastery: "mastery", streak: "streak", iep: "iep", message: "message", tutor: "tutor" };
 
 /**
- * Reports + recommendations (M4/Phase-2 — new backend features). These surfaces have no dedicated
- * service; they are derived here from the learner's real data domains (mastery, IEP goals, care
- * team), which is what "reports" and "AI recommendations" are in the product — synthesized insight
- * over real signals, not stored documents.
+ * Reports (M4/Phase-2 — new backend features). This surface has no dedicated service; it is
+ * derived here from the learner's real data domains (mastery, IEP goals, care team), which is what
+ * "reports" are in the product — synthesized insight over real signals, not stored documents.
+ *
+ * Recommendations are NOT derived here. They are durable brain_recommendations rows served by
+ * routes/recommendations.ts (GET /api/family/recommendations/:learnerId + the parent-only respond
+ * route). The former GET /api/family/learners/:learnerId/recommendations minted `rec-<subject>-
+ * <learnerId>` ids with a hard-coded "pacing" change out of brain_states.masteryLevels — nothing a
+ * parent could respond to — and was removed (2026-09 red-team remediation).
  */
 export async function registerReportsRecsRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
@@ -169,33 +173,6 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     });
 
     return reply.code(201).send({ requested: true, ticketId: ticket.id });
-  });
-
-  // Recommendations — derived from the weakest real mastery signals.
-  app.get("/api/family/learners/:learnerId/recommendations", { schema: getLearnersByLearnerIdRecommendationsSchema }, async (request, reply) => {
-    const learnerId = await authLearnerRead(request, reply);
-    if (!learnerId) return;
-    const [brain] = await db.select({ masteryLevels: brainStates.masteryLevels }).from(brainStates).where(eq(brainStates.learnerId, learnerId)).limit(1);
-    const levels = (brain?.masteryLevels ?? {}) as Record<string, Record<string, number>>;
-    const recs: unknown[] = [];
-    for (const [subject, skills] of Object.entries(levels)) {
-      if (!skills || typeof skills !== "object") continue;
-      const entries = Object.entries(skills).filter(([, v]) => typeof v === "number");
-      const weakest = entries.sort((a, b) => a[1] - b[1])[0];
-      if (weakest && weakest[1] < 70) {
-        recs.push({
-          id: `rec-${subject}-${learnerId}`,
-          learnerId,
-          category: "pacing",
-          title: `Reinforce ${weakest[0]}`,
-          summary: `${weakest[0]} mastery is ${weakest[1]}% — below grade target. Add short daily practice.`,
-          proposedChange: { from: "2 lessons/week", to: "4 short lessons/week" },
-          evidence: `${subject} · ${weakest[0]} at ${weakest[1]}%`,
-          status: "pending",
-        });
-      }
-    }
-    return recs;
   });
 
   // Sessions — the learner's lesson sessions, shaped as the calendar/session list.

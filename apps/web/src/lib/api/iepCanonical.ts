@@ -721,6 +721,42 @@ export function getGoalProgress(goalId: string): Promise<Result<GoalProgressSnap
 
 /* -------------------------------- Consents -------------------------------- */
 
+/**
+ * `ConsentWire.boundChange` — the recommendation a consent was collected
+ * for, as `GET /learners/:id/consents`, `GET /consents/:id` and the
+ * `POST /consents/:id/decision` / `POST /consents/:id/revoke` responses all
+ * serialize it (iep-svc routes/consents.ts `attachBoundChanges` — one row
+ * shape, so a decided row carries what the listed row did). It travels on
+ * the consent row, so it is readable by exactly the callers that row is
+ * readable by — a guardian on the learner included — and ONLY when the
+ * recommendation is in the consent's own tenant and for the consent's own
+ * learner. The
+ * recommendation routes stay staff-only; this is the family's one authorized
+ * view of the exact change (D03 §2). Evidence citations are not on it
+ * (`evidenceCount` is), and neither is the requesting user's id — `origin`
+ * names the responsible source.
+ */
+export interface BoundChangeWire {
+  /** `sped_recommendations.id` — equals the consent's `linkedRecommendationId`. */
+  recommendationId: string;
+  title: string;
+  rationale: string;
+  origin: RecommendationDetailWire["origin"];
+  /** `sped_recommendations.state` — what backs the `waiting` / `applied` decision states. */
+  state: RecommendationDetailWire["state"];
+  materiality: RecommendationMateriality;
+  impact: string;
+  /** `sped_recommendations.base_version_id` — the exact version the patches were computed against. */
+  baseVersionId: string;
+  /** `sped_iep_versions.version_number` of that base; `null` when the version row is missing. */
+  baseVersionNumber: number | null;
+  /** The recommendation's own patch list, unchanged — each patch carries its own `from`/`to` values. */
+  patches: IepPatch[];
+  /** `sped_recommendations.evidence.length`. */
+  evidenceCount: number;
+  createdAt: string;
+}
+
 export interface ConsentWire {
   id: string;
   learnerId: string;
@@ -735,6 +771,13 @@ export interface ConsentWire {
   versionId?: string | null;
   /** The one recommendation this consent was collected for; `null` = unbound (legacy / plan-level). */
   linkedRecommendationId?: string | null;
+  /**
+   * The bound recommendation itself, when the reader may see it: `null` for
+   * an unbound consent and for a link that is not this learner's. A service
+   * older than this field omits it entirely — callers treat `undefined`
+   * exactly like `null` (the change is not readable here), never as bound.
+   */
+  boundChange?: BoundChangeWire | null;
   kind: ConsentKind;
   state: ConsentState;
   consentText: string;
@@ -751,7 +794,13 @@ export function listConsents(learnerId: string): Promise<Result<ConsentWire[]>> 
   return callCanonical(`/learners/${encodeURIComponent(learnerId)}/consents`);
 }
 
-/** Grant and decline are the SAME call — equal weight, no default, no extra friction on decline. */
+/**
+ * Grant and decline are the SAME call — equal weight, no default, no extra
+ * friction on decline. The response is the decided row in the same shape the
+ * reads carry (`boundChange` included); a service older than that field
+ * omits it, and callers keep the row's already-read value rather than
+ * treating the decided row as unbound.
+ */
 export function decideConsent(
   consentId: string,
   decision: "granted" | "declined",
@@ -763,6 +812,7 @@ export function decideConsent(
   });
 }
 
+/** Same response shape as `decideConsent`: the revoked row with its `boundChange`. */
 export function revokeConsent(consentId: string, reason: string): Promise<Result<ConsentWire>> {
   return callCanonical(`/consents/${encodeURIComponent(consentId)}/revoke`, { method: "POST", body: { reason } });
 }

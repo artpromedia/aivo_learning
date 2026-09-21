@@ -141,6 +141,15 @@ async function shellStateOf(sessionId: string): Promise<Record<string, any>> {
   return (row?.sessionData as any)?.lessonShell?.state ?? {};
 }
 
+/** The STORED (keyed) steps: the wire lesson is projected keyless (A06), so
+ *  `correctAnswerFor` only means "correct" against the row. */
+async function storedSteps(sessionId: string): Promise<Step[]> {
+  const { lessonSessions } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+  return (row.sessionData as any).lessonShell.lesson.steps as Step[];
+}
+
 before(async () => {
   if (SKIP) return;
   await boot();
@@ -182,8 +191,9 @@ test("the mission carries the real step cursor of a resumable run", { skip: SKIP
   assert.equal(beforeAnswers.currentStepIndex, null);
   assert.equal(beforeAnswers.tutorSlug, "nova");
 
+  const steps = await storedSteps(sessionId);
   for (let i = 0; i < 2; i++) {
-    const res = await answer(fam, sessionId, lesson.steps[i], "mission");
+    const res = await answer(fam, sessionId, steps[i], "mission");
     assert.equal(res.status, 200, JSON.stringify(res.body));
   }
 
@@ -284,16 +294,22 @@ test("the response method persists into durable shell state and refuses unknown 
 
   // The change is logged like every other support event.
   const { lessonShellEvents } = await import("@aivo/db");
-  const { and, eq } = await import("drizzle-orm");
+  const { and, asc, eq } = await import("drizzle-orm");
+  // Ordered explicitly: physical row order is not insertion order on a
+  // reused cluster, and "the last change wins" is the assertion.
   const events = await db
     .select()
     .from(lessonShellEvents)
     .where(and(
       eq(lessonShellEvents.lessonSessionId, sessionId),
       eq(lessonShellEvents.eventType, "response_method_changed"),
-    ));
+    ))
+    .orderBy(asc(lessonShellEvents.createdAt));
   assert.equal(events.length, RESPONSE_METHODS.length);
-  assert.equal(events.at(-1)?.payload?.to, RESPONSE_METHODS[RESPONSE_METHODS.length - 1]);
+  assert.deepEqual(
+    events.map((e) => e.payload?.to),
+    [...RESPONSE_METHODS],
+  );
 });
 
 test("a deep link resumes the EXACT session; a stale link prepares fresh", { skip: SKIP }, async () => {
@@ -301,8 +317,10 @@ test("a deep link resumes the EXACT session; a stale link prepares fresh", { ski
   const prep = await prepare(fam);
   const sessionId = prep.body.sessionId as string;
   const lesson = prep.body.lesson;
+  const steps = await storedSteps(sessionId);
   for (let i = 0; i < 3; i++) {
-    await answer(fam, sessionId, lesson.steps[i], "deep");
+    const res = await answer(fam, sessionId, steps[i], "deep");
+    assert.equal(res.status, 200, JSON.stringify(res.body));
   }
 
   // No offer round-trip: the resume target is enough.

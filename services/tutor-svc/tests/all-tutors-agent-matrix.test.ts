@@ -19,6 +19,7 @@ import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import {
   learners,
+  lessonShellEvents,
   tutorSessions,
   tutorDecisionTraces,
   tutorSessionEvidence,
@@ -108,6 +109,36 @@ function prepMatrixEnv(): void {
 const LEARNER = "11111111-1111-4111-8111-111111111111";
 const TENANT = "33333333-3333-4333-8333-333333333333";
 const SESSION = "22222222-2222-4222-8222-222222222222";
+/** The lesson-shell session every turn session below was opened for. */
+const LESSON_RUN = "55555555-5555-4555-8555-555555555555";
+
+/** A06: the shell's rows for one miss on step-3 — the verdict every turn
+ *  observation below names through its receipt (the fake serves the table
+ *  whole; the resolver re-verifies tenant/learner/session in code). */
+const SHELL_EVENT_ROWS: Record<string, unknown>[] = [
+  {
+    id: "evt-submit-1",
+    tenantId: TENANT,
+    learnerId: LEARNER,
+    lessonSessionId: LESSON_RUN,
+    stepId: "step-3",
+    clientEventId: "evt-3-1",
+    eventType: "response_submitted",
+    payload: {},
+    createdAt: new Date("2026-09-01T12:00:00.000Z"),
+  },
+  {
+    id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    tenantId: TENANT,
+    learnerId: LEARNER,
+    lessonSessionId: LESSON_RUN,
+    stepId: "step-3",
+    clientEventId: "evt-3-1:verdict",
+    eventType: "answer_incorrect",
+    payload: {},
+    createdAt: new Date("2026-09-01T12:00:00.100Z"),
+  },
+];
 
 /** Each tutor's OWN domain instrument (the spec of Phase 11): the model
  *  must be offered it, and never a sibling tutor's tool. */
@@ -137,7 +168,8 @@ const HOSTED_SERVING = {
 
 const BEAT_KINDS = ["welcome", "goal", "micro", "example", "guided", "check", "celebrate"] as const;
 
-/** Mid-lesson observation (core phase): structural moves are legal here. */
+/** Mid-lesson observation (core phase): structural moves are legal here.
+ *  The verdict is the server's (SHELL_EVENT_ROWS), named by the receipt. */
 const CORE_OBSERVATION = {
   beatIndex: 4,
   totalBeats: 7,
@@ -145,8 +177,12 @@ const CORE_OBSERVATION = {
   beatKinds: [...BEAT_KINDS],
   prompt: "What is 3 + 4?",
   learnerResponse: "6",
-  isCorrect: false,
-  recentMissStreak: 1,
+  receipt: {
+    kind: "lesson_shell_step",
+    lessonSessionId: LESSON_RUN,
+    stepId: "step-3",
+    clientEventId: "evt-3-1:verdict",
+  },
 };
 
 /** Celebration wind-down observation: the SessionMachine mirror must
@@ -202,6 +238,7 @@ function makeFakeDb(opts: {
           if (table === tutorSessions) {
             return rowChain(() => (opts.sessionRow ? [opts.sessionRow] : []));
           }
+          if (table === lessonShellEvents) return rowChain(() => SHELL_EVENT_ROWS);
           return rowChain(() => []);
         },
       };
@@ -320,7 +357,7 @@ function makeSessionRow(tutorKey: string): Record<string, unknown> {
       tutorKey,
       negotiatedLevel: "STANDARD",
       deliveryLevel: "3",
-      lessonRunId: "run-1",
+      lessonRunId: LESSON_RUN,
       writes: { evidence: 0, proposals: 0, memories: 0 },
       consent: { aiPersonalization: false },
     },

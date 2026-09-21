@@ -88,7 +88,8 @@ function pick<T>(pool: readonly T[], seed: string): T {
   return pool[h % pool.length];
 }
 
-function correctChoiceIndexes(choices: Choice[] | undefined): number[] {
+/** Indexes of the choices flagged correct on the SERVER-HELD step. */
+export function correctChoiceIndexes(choices: Choice[] | undefined): number[] {
   return (choices ?? []).flatMap((c, i) => (c.correct ? [i] : []));
 }
 

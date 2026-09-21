@@ -1,7 +1,12 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, gte, desc } from "drizzle-orm";
 import { learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions, parentAssessments } from "@aivo/db";
-import { authenticateRequest, verifyLearnerAccess } from "../auth.js";
+import { authenticateRequest } from "../auth.js";
+import {
+  authorizeLearnerRead,
+  PROGRESS_READ,
+  CLINICAL_PROFILE_READ,
+} from "../lib/learner-read-access.js";
 import { deriveBrainProfile } from "../lib/derive-brain-profile.js";
 import { normalizeMasteryPct } from "../lib/mastery.js";
 import {
@@ -161,10 +166,12 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
-    // READ access: parent-owner, learner self, platform admin, or an ACCEPTED
-    // care-team / access-grant relationship (caregiver, teacher, therapist).
-    if (!(await verifyLearnerAccess(db, claims, learnerId))) {
-      return reply.code(403).send({ error: "Access denied" });
+    // READ access: parent-owner, learner self, platform admin, ACCEPTED
+    // teacher/caseload relationship, or a caregiver/therapist grant that
+    // actually carries a progress permission and has not expired.
+    const decision = await authorizeLearnerRead(db, claims, learnerId, PROGRESS_READ);
+    if (!decision.allow) {
+      return reply.code(403).send({ error: "Access denied", code: decision.reason });
     }
     return loadEngagement(db, learnerId);
   });
@@ -175,8 +182,9 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
     if (!claims) return;
 
     const { learnerId } = request.params as { learnerId: string };
-    if (!(await verifyLearnerAccess(db, claims, learnerId))) {
-      return reply.code(403).send({ error: "Access denied" });
+    const decision = await authorizeLearnerRead(db, claims, learnerId, PROGRESS_READ);
+    if (!decision.allow) {
+      return reply.code(403).send({ error: "Access denied", code: decision.reason });
     }
 
     return loadMastery(db, learnerId);
@@ -189,8 +197,13 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
     if (!claims) return;
 
     const { learnerId } = request.params as { learnerId: string };
-    if (!(await verifyLearnerAccess(db, claims, learnerId))) {
-      return reply.code(403).send({ error: "Access denied" });
+    // The brain/sensory profile is clinical: only the owner, self, an active
+    // caseload therapist, or a caregiver/therapist grant that carries a
+    // clinical (support-plan/accommodations) permission may read it. A
+    // view-only academic caregiver is intentionally denied here.
+    const decision = await authorizeLearnerRead(db, claims, learnerId, CLINICAL_PROFILE_READ);
+    if (!decision.allow) {
+      return reply.code(403).send({ error: "Access denied", code: decision.reason });
     }
 
     const [brain] = await db
@@ -229,8 +242,9 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
     if (!claims) return;
 
     const { learnerId } = request.params as { learnerId: string };
-    if (!(await verifyLearnerAccess(db, claims, learnerId))) {
-      return reply.code(403).send({ error: "Access denied" });
+    const decision = await authorizeLearnerRead(db, claims, learnerId, PROGRESS_READ);
+    if (!decision.allow) {
+      return reply.code(403).send({ error: "Access denied", code: decision.reason });
     }
 
     return loadLessonRuns(db, learnerId);
@@ -244,8 +258,11 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
-    if (!(await verifyLearnerAccess(db, claims, learnerId))) {
-      return reply.code(403).send({ error: "Access denied" });
+    // Dashboard = engagement + mastery + lesson history (progress-scoped; no
+    // clinical brain payload), so PROGRESS_READ is the correct gate.
+    const decision = await authorizeLearnerRead(db, claims, learnerId, PROGRESS_READ);
+    if (!decision.allow) {
+      return reply.code(403).send({ error: "Access denied", code: decision.reason });
     }
     const [engagement, mastery, lessonRuns] = await Promise.all([
       loadEngagement(db, learnerId),

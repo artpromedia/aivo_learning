@@ -4,9 +4,9 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 329,
-        "apis": 261,
-        "controls": 650
+        "routes": 331,
+        "apis": 266,
+        "controls": 652
       },
       "platform-admin": {
         "routes": 61,
@@ -25,10 +25,10 @@
       }
     },
     "repo": {
-      "routes": 404,
-      "apis": 285,
+      "routes": 406,
+      "apis": 290,
       "screens": 86,
-      "controls": 1548
+      "controls": 1550
     }
   },
   "apps": {
@@ -2316,7 +2316,15 @@
           "route": "/institutions/discovery",
           "file": "apps/web/src/app/(marketing)/institutions/discovery/page.tsx",
           "persona": "public",
-          "controls": []
+          "controls": [
+            {
+              "name": "submitEnquiry",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/marketing/enquiry",
+              "auditWired": false
+            }
+          ]
         },
         {
           "route": "/institutions/implementation",
@@ -3965,7 +3973,7 @@
               "name": "listRecommendations",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/recommendations",
+              "path": "/api/family/recommendations/${encodeURIComponent(id)}",
               "auditWired": null
             },
             {
@@ -4705,7 +4713,7 @@
               "name": "listRecommendations",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/recommendations",
+              "path": "/api/family/recommendations/${encodeURIComponent(id)}",
               "auditWired": null
             },
             {
@@ -4984,7 +4992,7 @@
               "name": "listRecommendations",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/recommendations",
+              "path": "/api/family/recommendations/${encodeURIComponent(id)}",
               "auditWired": null
             },
             {
@@ -5292,7 +5300,15 @@
           "route": "/partners/enquiry",
           "file": "apps/web/src/app/(marketing)/partners/enquiry/page.tsx",
           "persona": "public",
-          "controls": []
+          "controls": [
+            {
+              "name": "submitEnquiry",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/marketing/enquiry",
+              "auditWired": false
+            }
+          ]
         },
         {
           "route": "/partners/foundations",
@@ -5409,6 +5425,12 @@
           "route": "/reset-password",
           "file": "apps/web/src/app/(auth)/reset-password/page.tsx",
           "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/safety/notice/[reviewId]",
+          "file": "apps/web/src/app/safety/notice/[reviewId]/page.tsx",
+          "persona": "any_authenticated",
           "controls": []
         },
         {
@@ -5709,6 +5731,12 @@
           "route": "/staff/teacher/adaptive/reports",
           "file": "apps/web/src/app/(staff)/staff/teacher/adaptive/reports/page.tsx",
           "persona": "staff",
+          "controls": []
+        },
+        {
+          "route": "/start",
+          "file": "apps/web/src/app/(campaign)/start/page.tsx",
+          "persona": "public",
           "controls": []
         },
         {
@@ -7246,6 +7274,12 @@
           ]
         },
         {
+          "route": "/api/e2e-fixtures/lesson-shell/[sessionId]/keys",
+          "methods": [
+            "GET"
+          ]
+        },
+        {
           "route": "/api/e2e-fixtures/pro-entitlement",
           "methods": [
             "POST"
@@ -7891,7 +7925,19 @@
           ]
         },
         {
+          "route": "/api/marketing/collect",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
           "route": "/api/marketing/contact",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/marketing/enquiry",
           "methods": [
             "POST"
           ]
@@ -8112,6 +8158,12 @@
           ]
         },
         {
+          "route": "/api/release",
+          "methods": [
+            "GET"
+          ]
+        },
+        {
           "route": "/api/residency",
           "methods": [
             "GET",
@@ -8120,6 +8172,12 @@
         },
         {
           "route": "/api/residency/evaluate",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/safety/notice/[reviewId]/ack",
           "methods": [
             "POST"
           ]
@@ -14915,7 +14973,7 @@
               "name": "listRecommendations",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/recommendations"
+              "path": "/api/family/recommendations/${encodeURIComponent(id)}"
             },
             {
               "name": "listSessions",
@@ -15031,7 +15089,7 @@
               "name": "listRecommendations",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/recommendations"
+              "path": "/api/family/recommendations/${encodeURIComponent(id)}"
             },
             {
               "name": "listReports",
@@ -15321,7 +15379,7 @@
               "name": "listRecommendations",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/recommendations"
+              "path": "/api/family/recommendations/${encodeURIComponent(id)}"
             },
             {
               "name": "setResourceSaved",

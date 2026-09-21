@@ -1111,6 +1111,11 @@ export const listMessages = (cid: ID) =>
  * that learner, refusing with 409 `learner_mismatch` otherwise (GL-F07).
  * Membership authorization alone never established "this is the thread you
  * meant" — a caregiver is a legitimate member of all their learners' threads.
+ *
+ * A 403 carries the reason comms-svc proved from the caller's own rows, on
+ * `error.details.error`: `access_revoked` (the relationship with the thread's
+ * learner was ended by the school or family), `access_expired`, or
+ * `not_participant` (D03 §1). `threadScope.classifySendFailure` decodes it.
  */
 export const sendMessage = (cid: ID, body: string, forLearnerId?: ID) =>
   viaServiceWrite<{ message: { id: string; senderUserId: string; body: string; createdAt: string } }, Message>(
@@ -1158,37 +1163,155 @@ export const setResourceSaved = (resourceKey: string, saved: boolean, meta?: { t
   });
 
 // ---------- recommendations ----------
-// Flipped → family-svc (recommendations derived from real mastery signals).
+// family-svc GET /api/family/recommendations/:learnerId — the durable brain_recommendations rows
+// (the same rows the respond route below decides on). The former /learners/:id/recommendations
+// path minted `rec-<subject>-<learnerId>` ids with hard-coded pacing advice that the respond
+// route could never find; it no longer exists.
+/** One brain_recommendations row as family-svc serializes it (jsonb columns untyped). */
+export interface BrainRecommendationWire {
+  id: ID; learnerId: ID; type: string; status: string | null;
+  title: string; description: string | null;
+  payload: unknown; amendedPayload: unknown; appliedPayload: unknown; evidence: unknown; sourceSignals: unknown;
+  createdAt: string;
+}
+// recommendation_type → category. Only the accommodation/support-level types map to
+// "accommodation"; every other type is a learning-plan item. No stored type is a schedule or
+// pacing change, so those categories never come from this source (the retired route's "pacing"
+// was hard-coded, not derived). Unknown → "plan".
+const REC_CATEGORY: Record<string, Recommendation["category"]> = {
+  accommodation_add: "accommodation", accommodation_remove: "accommodation", functioning_level_change: "accommodation",
+  path_adjustment: "plan", curriculum_shift: "plan", goal_suggestion: "plan", tutor_suggestion: "plan",
+  brain_profile_review: "plan", brain_upgrade: "plan", rebaseline: "plan", regression_alert: "plan",
+  iep_goal_met: "plan", iep_refresh: "plan",
+};
+// The payload key the respond route's effect handler reads BEFORE the generic proposedValue
+// (services/family-svc/src/routes/recommendation-effects.ts), so `to` shows the value that would
+// actually be applied — and an amend must write the edited value under it too (see
+// respondToRecommendation), or the handler keeps applying the original.
+const REC_DOMAIN_VALUE_KEY: Record<string, string> = {
+  accommodation_add: "accommodation", tutor_suggestion: "tutor", functioning_level_change: "level", curriculum_shift: "curriculumId",
+};
+const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+/** A renderable scalar from a jsonb value; objects/arrays/empty strings are not a "value". */
+const recScalar = (v: unknown): string | null =>
+  typeof v === "string" ? (v.trim() || null) : typeof v === "number" || typeof v === "boolean" ? String(v) : null;
+/** The value the effect handler reads from a payload for this type: its domain key first, then proposedValue. */
+const recAppliedValue = (type: string, payload: Record<string, unknown>): string | null => {
+  const domainKey = REC_DOMAIN_VALUE_KEY[type];
+  return (domainKey ? recScalar(payload[domainKey]) : null) ?? recScalar(payload.proposedValue);
+};
+/**
+ * brain_recommendations row → Recommendation. Returns null for a row whose `status` is outside
+ * the closed recommendation_status enum: such a row cannot be shown as actionable (respond 409s)
+ * nor as decided, so it is not shown at all rather than faked.
+ */
+export function adaptRecommendation(w: BrainRecommendationWire): Recommendation | null {
+  const payload = asRecord(w.payload);
+  const amended = asRecord(w.amendedPayload);
+  // status: PENDING→pending, APPROVED→applied (the route stamps applied_at in the same update),
+  // DECLINED→declined, ADJUSTED→amended when an amended_payload was stored, else context_added —
+  // the web client sends ADJUSTED for both an edited value and a context-only note, and the
+  // stored amended_payload is the only field that tells them apart. Either way the respond
+  // route APPLIED the row's effect (a context-only ADJUSTED applies the ORIGINAL payload and
+  // stamps applied_at like an approval), so context_added is a decided, applied row too.
+  // amendedValue: what the row records as applied after the amend — applied_payload read the
+  // way the effect handler reads it (domain key before proposedValue); a row amended before the
+  // client wrote the domain key therefore shows the ORIGINAL value it really applied. Only when
+  // no applied_payload was stored does the parent's own edit (amended_payload) stand in.
+  const amendedValue = recAppliedValue(w.type, asRecord(w.appliedPayload)) ?? recScalar(amended.amendedTo) ?? recScalar(amended.proposedValue);
+  const status: Recommendation["status"] | null =
+    w.status === "PENDING" ? "pending"
+      : w.status === "APPROVED" ? "applied"
+        : w.status === "DECLINED" ? "declined"
+          : w.status === "ADJUSTED" ? (Object.keys(amended).length > 0 ? "amended" : "context_added")
+            : null;
+  if (status === null) return null;
+  const to = recAppliedValue(w.type, payload);
+  // A removal names the thing being removed in `accommodation` (or currentValue).
+  const from = (w.type === "accommodation_remove" ? recScalar(payload.accommodation) : null) ?? recScalar(payload.currentValue);
+  // Evidence prose: the contributor's summary / rationale, written for the parent. Ids in the
+  // same jsonb (contributorUserId, suggestedByUserId) are other people's ids and never surface.
+  const signals = Array.isArray(w.sourceSignals) ? w.sourceSignals : [];
+  const signalSummary = signals.map((s) => recScalar(asRecord(s).summary)).find((s) => s !== null) ?? null;
+  const ev = asRecord(w.evidence);
+  return {
+    id: w.id,
+    learnerId: w.learnerId,
+    category: REC_CATEGORY[w.type] ?? "plan",
+    type: w.type,
+    title: w.title,
+    summary: w.description ?? "",
+    proposedChange: to === null && from === null ? null : { from, to },
+    evidence: signalSummary ?? recScalar(ev.rationale) ?? recScalar(ev.summary),
+    status,
+    amendedValue,
+    createdAt: w.createdAt,
+  };
+}
 export const listRecommendations = (id: ID) =>
-  degradeSetupToEmpty(viaService<Recommendation[], Recommendation[]>("family", `/api/family/learners/${encodeURIComponent(id)}/recommendations`, (w) => w, () => resolve<Recommendation[]>([], [])), () => []);
-// Flipped → family-svc respond (parent-gated): APPROVED applies the effect to brain_states/learners
-// and flips the recommendation to APPLIED; DECLINED/ADJUSTED record the parent's decision. The
-// fail-closed teach gate (learning-svc canTeach) then reflects the new state. No longer a no-op.
+  degradeSetupToEmpty(
+    viaService<unknown, Recommendation[]>(
+      "family",
+      `/api/family/recommendations/${encodeURIComponent(id)}`,
+      (w) => {
+        // Anything but the row array is a bad response (viaService reports SVC_PARSE), never [].
+        if (!Array.isArray(w)) throw new Error("recommendations: expected an array");
+        return (w as BrainRecommendationWire[]).map(adaptRecommendation).filter((r): r is Recommendation => r !== null);
+      },
+      () => resolve<Recommendation[]>([], []),
+    ),
+    () => [],
+  );
+// family-svc respond (parent-gated): APPROVED and ADJUSTED apply the effect to brain_states/
+// learners and mark the row + applied_at; DECLINED records the decision only. The fail-closed
+// teach gate (learning-svc canTeach) then reflects the new state.
 // applied→APPROVED (apply the original); amended→ADJUSTED carrying the parent's EDITED value as
-// amendedPayload (first-class amend — the backend applies the amended value, snapshots parent_amended,
-// and records who/when); context_added→ADJUSTED note; declined→DECLINED. `detail` is the edited value
-// (amend) or the free-text note (context/deny).
+// amendedPayload, merged over the row's payload before the effect runs — under `proposedValue`
+// AND the type's domain key (REC_DOMAIN_VALUE_KEY: the handler reads `accommodation` / `tutor`
+// / `level` / `curriculumId` first, so without it a row seeded with that key would apply the
+// original value), plus `amendedTo` for the stored amended_payload; context_added→ADJUSTED with
+// notes only, which the route treats as an approval of the ORIGINAL payload with the note
+// attached (there is no note-without-decision action); declined→DECLINED. `detail` is the edited
+// value (amend) or the free-text note (context/deny); `recType` is the row's recommendation_type.
+/** family-svc's respond reply: `effect` is the legacy handler's result or the v2 delegation marker. */
+interface RespondWire { status?: string; effect?: { applied?: boolean; appliedVia?: string } | null }
+/**
+ * Which path the reply says applied the payload: family-svc's own effect handler (`applied` —
+ * it ran on the merged payload this client sent, so the value sent is the value applied),
+ * recommendation-svc's saga (`v2` — it received the amendedPayload object, and this client cannot
+ * vouch for the value it applied), or none (`none`: DECLINED, or a reply without an effect).
+ */
+export type RespondEffect = "applied" | "v2" | "none";
 export const respondToRecommendation = (
   learnerId: ID,
   rid: ID,
   action: "applied" | "amended" | "context_added" | "declined",
   detail?: string,
+  recType?: string,
 ) => {
-  let body: { action: string; amendedPayload?: { amendedTo?: string }; notes?: string };
+  let body: { action: string; amendedPayload?: Record<string, string | undefined>; notes?: string };
   switch (action) {
     case "applied": body = { action: "APPROVED" }; break;
-    case "amended": body = { action: "ADJUSTED", amendedPayload: { amendedTo: detail }, notes: detail }; break;
+    case "amended": {
+      const domainKey = recType ? REC_DOMAIN_VALUE_KEY[recType] : undefined;
+      body = { action: "ADJUSTED", amendedPayload: { amendedTo: detail, proposedValue: detail, ...(domainKey ? { [domainKey]: detail } : {}) }, notes: detail };
+      break;
+    }
     case "context_added": body = { action: "ADJUSTED", notes: detail }; break;
     default: body = { action: "DECLINED", notes: detail }; break;
   }
-  return viaServiceWrite<{ status?: string } | null, { id: ID; status: string }>(
+  return viaServiceWrite<RespondWire | null, { id: ID; status: string; effect: RespondEffect }>(
     "family",
     `/api/family/recommendations/${encodeURIComponent(learnerId)}/${encodeURIComponent(rid)}/respond`,
     { method: "POST", body },
-    (w) => ({ id: rid, status: w?.status ?? action }),
-    // The parent's decision must actually be recorded (and applied, for APPROVED) —
+    (w) => ({
+      id: rid,
+      status: w?.status ?? action,
+      effect: w?.effect?.applied === true ? "applied" : w?.effect?.appliedVia === "v2" ? "v2" : "none",
+    }),
+    // The parent's decision must actually be recorded (and applied, for APPROVED/ADJUSTED) —
     // an echoed status here would silently drop it.
-    () => unavailable<{ id: ID; status: string }>("FAMILY_SERVICE_UNAVAILABLE", "Recommendation responses are unavailable right now.", "AIVO-FAMILY-503"),
+    () => unavailable<{ id: ID; status: string; effect: RespondEffect }>("FAMILY_SERVICE_UNAVAILABLE", "Recommendation responses are unavailable right now.", "AIVO-FAMILY-503"),
   );
 };
 
@@ -5967,6 +6090,20 @@ export const submitContactForm = (input: { name?: string; email: string; message
   call<{ success: boolean }>("/api/marketing/contact", { method: "POST", body: JSON.stringify(input) });
 export const submitNewsletterSignup = (input: { email: string; source?: string; hp?: string }) =>
   call<{ success: boolean }>("/api/marketing/newsletter", { method: "POST", body: JSON.stringify(input) });
+// Discovery / partner-enquiry intake (M05). One idempotencyKey per mounted form, resent on every
+// retry: the BFF forwards to comms-svc, which answers a replay with the ORIGINAL reference and
+// duplicate:true instead of a second lead. The reference is a receipt, never a booked meeting.
+export const submitEnquiry = (input: {
+  kind: "discovery" | "partner";
+  name: string;
+  email: string;
+  organization: string;
+  role: "district" | "school" | "provider" | "foundation" | "referral" | "research" | "other";
+  message?: string;
+  idempotencyKey: string;
+  hp?: string;
+}) =>
+  call<{ success: boolean; reference: string | null; duplicate: boolean }>("/api/marketing/enquiry", { method: "POST", body: JSON.stringify(input) });
 
 // ---------- AIVO Pad waitlist + refundable deposits (design_handoff_aivo_pad) ----------
 // Public intake persists to the BFF's own store (no session): sign-up (409 = already on the

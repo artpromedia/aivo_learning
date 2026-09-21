@@ -162,6 +162,44 @@ export function setAttribution(next: Attribution): void {
   attribution = { ...attribution, ...next };
 }
 
+/** The first-party collector endpoint the initializer wires `track` to. */
+const COLLECT_ENDPOINT = "/api/marketing/collect";
+
+/**
+ * Install the production first-party collector (M04): points
+ * `window.aivoAnalytics.track` at POST /api/marketing/collect via sendBeacon
+ * (fetch keepalive fallback). Idempotent (no-op if already installed) and it
+ * NEVER throws into the caller — a collector failure must not break a page,
+ * and a failed send is dropped, never retried into a loop. Without this call
+ * `track()` has no sink and every (already consent-gated) event is dropped.
+ */
+export function initMarketingCollector(): void {
+  if (typeof window === "undefined") return;
+  const w = window as unknown as { aivoAnalytics?: { track: (p: unknown) => void } };
+  if (w.aivoAnalytics) return; // already installed
+  w.aivoAnalytics = {
+    track: (payload: unknown) => {
+      try {
+        const body = JSON.stringify(payload);
+        if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+          const blob = new Blob([body], { type: "application/json" });
+          if (navigator.sendBeacon(COLLECT_ENDPOINT, blob)) return;
+        }
+        void fetch(COLLECT_ENDPOINT, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body,
+          keepalive: true,
+        }).catch(() => {
+          /* best-effort; a dropped marketing event is never retried */
+        });
+      } catch {
+        /* never throw into the calling journey */
+      }
+    },
+  };
+}
+
 /**
  * Raise an event. Before consent, buffers in memory only — no cookie, no
  * network, no storage write.

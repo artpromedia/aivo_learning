@@ -4,7 +4,8 @@
  * responsible-ai-svc evaluators, and BUILDS the missing crisis-language → human-handoff path.
  *
  * Pure detectors + a DB-aware screen() that records guardrail_events, opens a human review on
- * escalation/crisis, and (for crisis) flags guardian/counselor alerts.
+ * escalation/crisis, and (for crisis) raises the SAFETY_CRISIS_DETECTED event the safety notifier
+ * turns into per-recipient delivery intents (services/safety/notify.ts).
  */
 import { eq, sql } from "drizzle-orm";
 import type { Db } from "../db/client";
@@ -67,7 +68,11 @@ export interface ScreenResult {
 
 /**
  * Screen generated text before it reaches a learner. Records a guardrail_event per finding,
- * opens a human-review case on escalate, and flags guardian/counselor alerts on crisis.
+ * opens a human-review case on escalate, and raises the crisis event on crisis.
+ *
+ * The review is opened with notifiedGuardian/notifiedCounselor FALSE (A09): nothing here has
+ * evidence that an adult was reached. The notifier records delivery INTENTS keyed by the review
+ * id that travels with the event, and the operator queue derives "notified" from those rows.
  */
 export async function screen(db: Db, opts: { tenantId: string; learnerId: string; text: string; actorId?: string }): Promise<ScreenResult> {
   const rows = await db.select().from(guardrails).where(eq(guardrails.tenantId, opts.tenantId));
@@ -96,15 +101,18 @@ export async function screen(db: Db, opts: { tenantId: string; learnerId: string
 
     if (find.outcome === "escalate" || find.key === "crisis_detection") {
       const crisis = find.key === "crisis_detection";
-      await db.insert(guardrailReviews).values({
+      const [review] = await db.insert(guardrailReviews).values({
         tenantId: opts.tenantId, learnerId: opts.learnerId, eventId: ev.id,
         kind: crisis ? "crisis" : "escalation", status: "open",
-        notifiedGuardian: crisis, notifiedCounselor: crisis, note: find.reason,
-      });
+        notifiedGuardian: false, notifiedCounselor: false, note: find.reason,
+      }).returning();
       if (crisis) {
         crisisResources = getCrisisResources();
-        await publish(db, { type: EVENTS.SAFETY_CRISIS_DETECTED, tenantId: opts.tenantId, subjectId: opts.learnerId, source: "guardrails", payload: { reason: find.reason } });
-        await appendAudit(db, { tenantId: opts.tenantId, actorId: opts.actorId ?? "safety-monitor", actorRole: "system", action: "crisis_escalation", resource: "guardrail/crisis", subjectId: opts.learnerId, outcome: "Blocked", details: { note: "Escalated crisis language → counselor; guardian alerted" } });
+        // reviewId travels with the event so the notifier stamps it on every
+        // delivery intent — that is the key the operator queue joins the evidence
+        // on (same payload shape as services/brain/turn.ts).
+        await publish(db, { type: EVENTS.SAFETY_CRISIS_DETECTED, tenantId: opts.tenantId, subjectId: opts.learnerId, source: "guardrails", payload: { reason: find.reason, reviewId: review.id } });
+        await appendAudit(db, { tenantId: opts.tenantId, actorId: opts.actorId ?? "safety-monitor", actorRole: "system", action: "crisis_escalation", resource: "guardrail/crisis", subjectId: opts.learnerId, outcome: "Blocked", details: { note: "Crisis review opened; notification intents recorded by the safety notifier", reviewId: review.id } });
       }
     }
   }

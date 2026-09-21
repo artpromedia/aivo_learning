@@ -46,6 +46,12 @@ const SCOPED = [
   "marketing.gtm.familyPricing",
   "marketing.appDownload",
   "auth.appPrompt",
+  // The campaign landing page (/start) states Free vs paid: every figure on
+  // it is bound from the family-pricing view model, never typed into copy.
+  "marketing.start",
+  // The product tour is a labeled synthetic walkthrough: it states what the
+  // product does, never a price, a trial length or a percentage.
+  "marketing.gtm.tour",
 ];
 
 const proCents = PLAN_CATALOG.pro.amountCents!;
@@ -125,6 +131,17 @@ describe("shared family-pricing copy is complete and ICU-consistent in every loc
     "marketing.familyPricing.plans.free.for",
     "marketing.familyPricing.plans.pro.for",
     "marketing.familyPricing.plans.premium.for",
+    // "What is included" rows on the plan cards — figures arrive as ICU values
+    // (count/selectable/tutors/minutes/seats) from the view model, never as copy.
+    "marketing.familyPricing.featureRows.heading",
+    "marketing.familyPricing.featureRows.subjectsCore",
+    "marketing.familyPricing.featureRows.subjectsPlus",
+    "marketing.familyPricing.featureRows.subjectsAll",
+    "marketing.familyPricing.featureRows.weeklyMinutes",
+    "marketing.familyPricing.featureRows.weeklyUnlimited",
+    "marketing.familyPricing.featureRows.seatsNone",
+    "marketing.familyPricing.featureRows.seatsEach",
+    "marketing.familyPricing.featureRows.seatsPerRole",
     "marketing.familyPricing.focus.eyebrow",
     "marketing.familyPricing.focus.cta",
     "marketing.familyPricing.enterprise.for",
@@ -204,6 +221,18 @@ describe("catalog facts the copy is bound to still hold", () => {
     expect(PLAN_CATALOG.pro.pricingModel).toBe("per_learner");
     expect(PLAN_CATALOG.premium.pricingModel).toBe("per_learner");
     expect(PLAN_CATALOG.enterprise.amountCents).toBeNull();
+  });
+
+  it("Free grants only the primary parent seat — the card copy must not promise care-team invitations (M02)", () => {
+    const c = PLAN_CATALOG.free.collaborationLimits;
+    expect(c.parent).toBe(1);
+    expect((c.caregiver ?? 0) + (c.therapist ?? 0) + (c.teacher ?? 0)).toBe(0);
+    // The Free plan card renders `familyPricing.plans.free.points`; with zero
+    // additional care-team seats it must not claim "team invitations". Guard
+    // the specific false claim the audit (S15) flagged so it cannot return.
+    const freePoints = strings(get(en, "marketing.familyPricing.plans.free.points"), "p").map(([, v]) => v.toLowerCase());
+    const promisesTeamSeats = freePoints.some((p) => /team invitation|invite (your )?(care ?team|caregivers|teachers|therapists)/.test(p) && !/paid plan/.test(p));
+    expect(promisesTeamSeats, "Free copy promises care-team seats the catalog denies").toBe(false);
   });
 
   it("the trial the copy binds to is catalog-owned (days + no-card policy)", () => {

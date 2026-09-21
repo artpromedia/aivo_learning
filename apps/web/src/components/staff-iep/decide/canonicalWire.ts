@@ -234,6 +234,14 @@ export interface RequestConsentInput {
   consentText: string;
   planId?: string;
   versionId?: string;
+  /**
+   * A08 — the recommendation this consent is bound to. For an `amendment`
+   * driven by a recommendation the server REQUIRES this link (and validates it
+   * belongs to the learner/plan/base version); a generic amendment consent
+   * with no binding can no longer advance the intended change. Pass the
+   * recommendation id and set `versionId` to its base version.
+   */
+  linkedRecommendationId?: string;
   language?: string;
 }
 

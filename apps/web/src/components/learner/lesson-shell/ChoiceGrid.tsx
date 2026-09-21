@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Check, RotateCcw } from "lucide-react";
 import { useAACTarget } from "@aivo/aac-bridge";
-import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerReveal, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { FOCUS_RING, ringStyle } from "./identity";
@@ -13,6 +13,12 @@ export interface ChoiceGridProps {
   step: Step;
   phase: StepPhase;
   awaitingNext: boolean;
+  /**
+   * The server's solve-together reveal (`AnswerResponse.reveal`), read only
+   * in the `support` phase. `step.choices[].correct` is never on the wire
+   * (A06), so this is the ONLY source for the highlight/dim treatment.
+   */
+  reveal?: AnswerReveal | null;
   tutor: TutorShellIdentity;
   largeText: boolean;
   /** reducedChoices flag is on → render only `step.reduced` indexes. */
@@ -40,7 +46,7 @@ export interface ChoiceGridProps {
  * tap uses. With no provider mounted the hook is inert and the grid behaves
  * exactly as before.
  */
-export function ChoiceGrid({ step, phase, awaitingNext, tutor, largeText, reducedOn, bigTargets, unscored, onPick }: ChoiceGridProps) {
+export function ChoiceGrid({ step, phase, awaitingNext, reveal, tutor, largeText, reducedOn, bigTargets, unscored, onPick }: ChoiceGridProps) {
   const t = useTranslations("learner.lesson");
   const [picked, setPicked] = React.useState<number | null>(null);
 
@@ -51,6 +57,10 @@ export function ChoiceGrid({ step, phase, awaitingNext, tutor, largeText, reduce
     reducedOn && step.reduced?.length ? step.reduced.filter((i) => i >= 0 && i < all.length) : all.map((_, i) => i);
 
   const support = phase === "support";
+  // Solve-together highlight set: only what the server revealed on THIS
+  // verdict. Nothing revealed (or any other phase) means nothing highlights
+  // and nothing dims.
+  const revealed = support && reveal?.choiceIndexes?.length ? new Set(reveal.choiceIndexes) : null;
   const disabled = awaitingNext;
 
   const pick = React.useCallback(
@@ -66,9 +76,9 @@ export function ChoiceGrid({ step, phase, awaitingNext, tutor, largeText, reduce
       {indexes.map((choiceIndex) => {
         const choice = all[choiceIndex];
         const isPicked = picked === choiceIndex;
-        const showRight = !unscored && ((phase === "right" && isPicked) || (support && choice.correct === true));
+        const showRight = !unscored && ((phase === "right" && isPicked) || (revealed?.has(choiceIndex) ?? false));
         const showWrong = !unscored && phase === "wrong" && isPicked;
-        const dimmed = support && choice.correct !== true;
+        const dimmed = revealed != null && !revealed.has(choiceIndex);
         const acceptedPick = !!unscored && isPicked && (phase === "accepted" || awaitingNext);
         return (
           <ChoiceButton

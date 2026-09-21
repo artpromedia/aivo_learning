@@ -351,6 +351,27 @@ export interface Conversation {
    * reported success naming the learner the user had selected.
    */
   learnerId: ID | null;
+  /**
+   * The thread's members (D03 §1: "the thread's participants are always
+   * visible"). comms-svc `ThreadsWire.threads[].participants` — names are
+   * `users.name` resolved inside the thread's tenant, so a member the service
+   * could not name is carried with `displayName: null`, never invented.
+   */
+  participants: ConversationParticipant[];
+}
+/**
+ * The label a participant's `users.role` resolves to, or null when the
+ * service sent no role. `learner` is the child themself on their own thread;
+ * every school- or platform-side role reads as `staff`.
+ */
+export type ConversationParticipantRole =
+  | "parent" | "teacher" | "therapist" | "caregiver" | "learner" | "staff";
+export interface ConversationParticipant {
+  id: ID;
+  displayName: string | null;
+  role: ConversationParticipantRole | null;
+  /** The signed-in reader (comms-svc marks the JWT subject), like `Message.mine`. */
+  self: boolean;
 }
 export interface Message {
   id: ID; conversationId: ID; authorId: ID; mine: boolean;
@@ -370,13 +391,38 @@ export interface Report {
 }
 
 // ---------- recommendations (AIVO → parent) ----------
+// One durable brain_recommendations row (family-svc GET /api/family/
+// recommendations/:learnerId), adapted by lib/api adaptRecommendation. Every
+// field below names the row column it derives from; nothing is invented when a
+// column is empty.
+export type RecommendationCategory = "plan" | "schedule" | "accommodation" | "pacing";
+/** brain_recommendations.status: PENDING→pending, APPROVED→applied, DECLINED→declined,
+ *  ADJUSTED→amended (amended_payload stored) | context_added (notes only — the route still
+ *  applied the ORIGINAL payload with the note, so this is a decided, applied row). */
+export type RecommendationStatus = "pending" | "applied" | "amended" | "context_added" | "declined";
 export interface Recommendation {
   id: ID; learnerId: ID;
-  category: "plan" | "schedule" | "accommodation" | "pacing";
+  category: RecommendationCategory;
+  /** The row's recommendation_type enum value (e.g. accommodation_add), as stored. */
+  type: string;
+  /** `title`; `summary` is `description` ("" when the row has none). */
   title: string; summary: string;
-  proposedChange: { from: string; to: string };
-  evidence: string;
-  status: "pending" | "applied" | "context_added" | "declined";
+  /** `to` = payload.proposedValue (or the type's domain key — accommodation / tutor /
+   *  level / curriculumId — the effect handler applies first), `from` = payload.currentValue
+   *  (payload.accommodation for a removal). null when the row carries neither: a surface
+   *  must then render WITHOUT a from→to. */
+  proposedChange: { from: string | null; to: string | null } | null;
+  /** Short prose from source_signals[].summary or evidence.rationale/summary; null when
+   *  the row recorded none (never a placeholder). */
+  evidence: string | null;
+  status: RecommendationStatus;
+  /** For an amended row, the value it records as APPLIED: applied_payload read the way the
+   *  effect handler reads it (the type's domain key, then proposedValue); the parent's own
+   *  edit (amended_payload.amendedTo / proposedValue) only when no applied_payload was stored.
+   *  null when neither records one. */
+  amendedValue: string | null;
+  /** `created_at`. */
+  createdAt: ISODate;
 }
 
 // ============================================================================
@@ -1417,10 +1463,57 @@ export interface ComplianceCert {
   id: ID; name: string; detail: string; status: string; statusKind: "certified" | "onfile";
   icon: string; iconBg: string; iconColor: string;
 }
+/** A09 delivery lifecycle as the operator may see it (`safety_notifications.status`,
+ *  with the legacy `sent` folded into `queued` — never upgraded to a claim). */
+export type SafetyDeliveryStatus = "queued" | "accepted" | "delivered" | "failed" | "acknowledged";
+/**
+ * One per-recipient delivery INTENT (a `safety_notifications` row), the only
+ * evidence the operator view is allowed to treat as "an adult was reached"
+ * (D03 §3). The message CONTENT — subject, body, reason, recipient identity —
+ * never crosses this wire; only who-by-role, over what channel, and how far
+ * the attempt actually got.
+ */
+export interface SafetyDelivery {
+  recipientRole: "guardian" | "counselor";
+  channel: string;
+  status: SafetyDeliveryStatus;
+  attempts: number;
+  /** Short provider/channel diagnostic. Never learner text. */
+  lastError: string;
+  escalationDueAt: string | null;
+  deliveredAt: string | null;
+  acknowledgedAt: string | null;
+  /** Decided on the SERVER clock: `escalation_due_at` passed with no
+   *  acknowledgement. A skewed browser must never be able to hide it. */
+  overdue: boolean;
+}
+/**
+ * What the database can PROVE about one review's notification attempts — three
+ * different facts that must not be collapsed into "no rows = nobody assigned":
+ *  - `recorded`     at least one delivery intent is linked to this review;
+ *  - `noRecipients` the notifier RAN for this review id and audited that the
+ *                   learner has no assigned responsible adult;
+ *  - `unknown`      nothing is linked to this review — intents may exist and be
+ *                   unlinked, so no claim about assignment can be made.
+ */
+export type SafetyDeliveryEvidence = "recorded" | "noRecipients" | "unknown";
+/** Operator backlog across the tenant's delivery intents (safety/delivery.ts `SafetyBacklog`). */
+export interface SafetyBacklog {
+  queued: number; accepted: number; delivered: number; failed: number; acknowledged: number;
+  /** Unacknowledged past their escalation deadline. */
+  overdue: number;
+}
 /** A human-in-the-loop safety review (flagged content → clear / escalate). */
 export interface SafetyReview {
   id: ID; learner: string; severity: "crisis" | "escalation"; reason: string;
+  /** Derived from `deliveries` ALONE — a delivered/acknowledged row for that
+   *  role — never from the stored `guardrail_reviews.notified_*` flags. */
   notifiedGuardian: boolean; notifiedCounselor: boolean; time: string;
+  deliveries: SafetyDelivery[];
+  /** How much of this case's notification story the database can actually back. */
+  deliveryEvidence: SafetyDeliveryEvidence;
+  /** At least one intent is unacknowledged past its escalation deadline. */
+  overdue: boolean;
 }
 export interface TrustSafetyData {
   ai: { kpis: EnterpriseKpi[]; guardrails: Guardrail[] };
@@ -1428,6 +1521,7 @@ export interface TrustSafetyData {
   audit: AuditRow[];
   certs: ComplianceCert[];
   reviewQueue: SafetyReview[];
+  safetyDelivery: SafetyBacklog;
 }
 
 // ============================================================================

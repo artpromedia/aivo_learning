@@ -11,18 +11,30 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
-export const contactSubmissions = pgTable("contact_submissions", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  type: varchar("type", { length: 50 }).notNull(),
-  name: varchar("name", { length: 255 }),
-  email: varchar("email", { length: 255 }).notNull(),
-  company: varchar("company", { length: 255 }),
-  role: varchar("role", { length: 100 }),
-  schoolSize: varchar("school_size", { length: 50 }),
-  message: text("message"),
-  source: varchar("source", { length: 100 }),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+export const contactSubmissions = pgTable(
+  "contact_submissions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    type: varchar("type", { length: 50 }).notNull(),
+    name: varchar("name", { length: 255 }),
+    email: varchar("email", { length: 255 }).notNull(),
+    company: varchar("company", { length: 255 }),
+    role: varchar("role", { length: 100 }),
+    schoolSize: varchar("school_size", { length: 50 }),
+    message: text("message"),
+    source: varchar("source", { length: 100 }),
+    /** Minted once per mounted intake form and resent on every retry; a replay never lands twice. */
+    idempotencyKey: varchar("idempotency_key", { length: 64 }),
+    /** Visitor-facing receipt: "AIVO-" + the first 8 hex chars of `id`, uppercased. */
+    reference: varchar("reference", { length: 32 }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => ({
+    typeIdempotencyUq: uniqueIndex("contact_submissions_type_idempotency_uq")
+      .on(t.type, t.idempotencyKey)
+      .where(sql`"idempotency_key" IS NOT NULL`),
+  }),
+);
 
 /**
  * Durable transactional-email outbox. comms-svc enqueues every send here

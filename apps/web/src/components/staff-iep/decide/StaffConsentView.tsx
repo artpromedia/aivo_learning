@@ -16,6 +16,28 @@
  *     enforced server-side — this screen states that instead of hiding it.
  *   - Consent states render only from the wire; a decline renders with the
  *     same weight as a grant; nothing is inferred from signatures.
+ *   - D03 §2 (A08): an amendment consent is bound by PICKING a real
+ *     outstanding recommendation, and the binding it sends is the one the
+ *     server validates. A historical consent is never auto-linked — this
+ *     screen only ever creates a NEW request.
+ *
+ * WHICH RECOMMENDATION READ, AND WHY IT MATTERS. The binding must be a
+ * `sped_recommendations.id` uuid: iep-svc rejects a non-uuid with 400
+ * `invalid_linked_recommendation` and then looks the id up in that table
+ * (routes/consents.ts L180-187). Family-svc's recommendation inbox is a
+ * DIFFERENT id space — it derives rows from `brain_states.masteryLevels` and
+ * mints `rec-<subject>-<learnerId>` (routes/reports-recs.ts L187), which the
+ * regex refuses — so this screen reads the canonical, staff-authorized
+ * `listPlanRecommendations(planId)` (`RecommendationDetailWire`) instead.
+ * That row also carries the `planId` and `baseVersionId` the consent must be
+ * bound to; the server refuses a `planId`/`versionId` that disagrees with the
+ * recommendation's own (consents.ts L193-196), so both are taken from the
+ * picked row and never from the plan head.
+ *
+ * An EXISTING consent's bound change is read from the consent wire itself:
+ * `ConsentWire.boundChange` (routes/consents.ts `attachBoundChanges`) is the
+ * server's own answer for that row, so the list read above is only the
+ * fallback for a service older than the field.
  *
  * Not shipped from §7.2 (recorded): the reminder-scheduling controls
  * ("Adjust reminder") and the parent-question thread — no canonical
@@ -24,15 +46,23 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
-import { listConsents, type ConsentWire } from "@/lib/api/iepCanonical";
-import { isCanonicalNotEnabled } from "@/lib/api/iepCanonical";
+import {
+  isCanonicalNotEnabled,
+  listConsents,
+  listPlanRecommendations,
+  type ConsentWire,
+  type RecommendationDetailWire,
+} from "@/lib/api/iepCanonical";
+import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { Pill } from "@/components/iep-canonical/Pill";
-import { CONSENT_STATE_META } from "@/components/iep-canonical/tokens";
+import { AMENDMENT_DECISION_META, CONSENT_STATE_META } from "@/components/iep-canonical/tokens";
+import { deriveAmendmentDecision, patchChangeRows } from "@/components/iep-canonical/AmendmentChangeCard";
 import { isPermissionDenied, requestConsent, type RequestConsentInput } from "./canonicalWire";
+import { usePlanVersions } from "./usePlanVersions";
 import { StaffIepPermissionDenied } from "./StaffIepPermissionDenied";
 
 const CONSENT_KINDS: RequestConsentInput["kind"][] = [
@@ -45,12 +75,18 @@ const CONSENT_KINDS: RequestConsentInput["kind"][] = [
   "medicaid_billing",
 ];
 
+/** `sped_recommendations.state` values that are still outstanding — a decided/applied/expired row is history. */
+const OUTSTANDING_STATES: RecommendationDetailWire["state"][] = ["open", "in_review"];
+
 type LoadState =
   | { status: "loading" }
   | { status: "not_enabled" }
   | { status: "denied" }
   | { status: "error"; message?: string }
   | { status: "ready"; consents: ConsentWire[] };
+
+const fieldClass =
+  "w-full rounded-[10px] border border-subtle bg-surface px-3 py-2 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 export function StaffConsentView({ learnerId }: { learnerId: string }) {
   const t = useTranslations("staffIep.author.consent");
@@ -60,8 +96,26 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
   const [showRequest, setShowRequest] = React.useState(false);
   const [kind, setKind] = React.useState<RequestConsentInput["kind"]>("initial_services");
   const [consentText, setConsentText] = React.useState("");
+  /** The picked recommendation ROW — the binding carries its id, plan and base version together. */
+  const [picked, setPicked] = React.useState<RecommendationDetailWire | null>(null);
+  /** Fallback only: a recommendation id typed by hand when no list could be read. */
+  const [manualId, setManualId] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [requestError, setRequestError] = React.useState<string | null>(null);
+
+  // The plan head names WHICH plan's recommendations to read, and its
+  // `activeVersionId` is what a recommendation's base version is compared
+  // against (a stale base is reported, never silently re-pointed).
+  const { state: planState } = usePlanVersions(learnerId);
+  const plan = planState.status === "ready" ? planState.plan : null;
+  const versions = planState.status === "ready" ? planState.versions : [];
+  const planId = plan?.id ?? "";
+  // The canonical, staff-authorized recommendation read. Disabled until the
+  // plan id is known — `useResult` reports `loading` and issues no request.
+  const recsResult = useResult(() => listPlanRecommendations(planId), [planId], {
+    enabled: Boolean(planId),
+    identity: planId,
+  });
 
   React.useEffect(() => {
     let alive = true;
@@ -81,6 +135,46 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
     };
   }, [learnerId, tick]);
 
+  const allRecommendations = React.useMemo(
+    () => (recsResult.status === "success" ? (recsResult.data ?? []) : []),
+    [recsResult.status, recsResult.data],
+  );
+  const recsById = React.useMemo(() => {
+    const map = new Map<string, RecommendationDetailWire>();
+    for (const r of allRecommendations) map.set(r.id, r);
+    return map;
+  }, [allRecommendations]);
+
+  /**
+   * The picker's own honest state. `loading` covers both reads in the chain;
+   * `unavailable` separates "this learner has no canonical plan" from "the
+   * recommendation read failed", because they need different words and both
+   * fall back to manual entry.
+   */
+  const picker: { status: "loading" } | { status: "ready"; outstanding: RecommendationDetailWire[] } | { status: "unavailable"; reason: "no_plan" | "failed" } =
+    planState.status === "loading"
+      ? { status: "loading" }
+      : planState.status === "no_plan"
+        ? { status: "unavailable", reason: "no_plan" }
+        : planState.status !== "ready"
+          ? { status: "unavailable", reason: "failed" }
+          : recsResult.status === "loading"
+            ? { status: "loading" }
+            : recsResult.status === "error"
+              ? { status: "unavailable", reason: "failed" }
+              : { status: "ready", outstanding: allRecommendations.filter((r) => OUTSTANDING_STATES.includes(r.state)) };
+
+  const manualEntry = picker.status === "unavailable" || (picker.status === "ready" && picker.outstanding.length === 0);
+  const boundId = picked?.id ?? manualId.trim();
+  // `sped_iep_plans.active_version_id`, cross-checked against the one version
+  // row whose `sped_iep_versions.state` is `active`.
+  const activeVersionId = plan?.activeVersionId ?? versions.find((v) => v.state === "active")?.id ?? null;
+  const pickedBaseVersionNumber = picked ? (versions.find((v) => v.id === picked.baseVersionId)?.versionNumber ?? null) : null;
+  const activeVersionNumber = versions.find((v) => v.id === activeVersionId)?.versionNumber ?? null;
+  // A recommendation drafted against a version the plan has moved past: a real
+  // comparison of two real ids, reported rather than corrected.
+  const pickedBaseIsStale = Boolean(picked && activeVersionId && picked.baseVersionId && picked.baseVersionId !== activeVersionId);
+
   if (state.status === "loading") return <div className="p-6"><Loading label={t("loading")} /></div>;
   if (state.status === "not_enabled") return <NotEnabledState backHref={`/learners/${encodeURIComponent(learnerId)}/iep`} />;
   if (state.status === "denied") return <StaffIepPermissionDenied />;
@@ -94,12 +188,37 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
       setRequestError(t("textRequired"));
       return;
     }
+    // A08 — an amendment consent MUST be bound to the exact recommendation it
+    // decides. Without the binding the guardian would grant a generic consent
+    // that can never advance the intended change (the server also refuses to
+    // apply an amendment whose consent is not tied to the recommendation and
+    // its base version), so block it here with clear guidance.
+    if (kind === "amendment" && !boundId) {
+      setRequestError(t("amendmentBindingRequired"));
+      return;
+    }
     setBusy(true);
-    const result = await requestConsent(learnerId, { kind, consentText: consentText.trim() });
+    const input: RequestConsentInput = { kind, consentText: consentText.trim() };
+    if (kind === "amendment") {
+      input.linkedRecommendationId = boundId;
+      if (picked) {
+        // The recommendation's OWN plan and base version. iep-svc 400s when
+        // either disagrees with the recommendation row (consents.ts L193-196),
+        // so the plan head's current active version is never substituted here.
+        input.planId = picked.planId;
+        input.versionId = picked.baseVersionId;
+      }
+      // Manual path: the id goes alone and the server fills plan + version
+      // from the recommendation row itself (consents.ts L197-198). Typing them
+      // here could only produce the mismatch 400.
+    }
+    const result = await requestConsent(learnerId, input);
     setBusy(false);
     if (result.status === "success") {
       setShowRequest(false);
       setConsentText("");
+      setPicked(null);
+      setManualId("");
       setTick((n) => n + 1); // re-read the server list; never append optimistically
       return;
     }
@@ -132,13 +251,125 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
             <select
               value={kind}
               onChange={(e) => setKind(e.target.value as RequestConsentInput["kind"])}
-              className="w-full rounded-[10px] border border-subtle bg-surface px-3 py-2 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className={fieldClass}
             >
               {CONSENT_KINDS.map((k) => (
                 <option key={k} value={k}>{t(`kinds.${k}`)}</option>
               ))}
             </select>
           </label>
+          {kind === "amendment" && (
+            <div className="mt-3 rounded-[10px] border border-[#DDD6FE] bg-primary/5 p-3">
+              <p className="text-[12px] font-semibold text-primary-dark">{t("amendmentBindingHint")}</p>
+
+              {picker.status === "loading" && <p className="mt-2 text-[12px] text-muted">{t("picker.loading")}</p>}
+
+              {picker.status === "ready" && picker.outstanding.length > 0 && (
+                <fieldset className="mt-3">
+                  <legend className="text-[11.5px] font-bold text-muted">{t("picker.title")}</legend>
+                  <p className="mb-2 mt-0.5 text-[12px] text-muted">{t("picker.hint")}</p>
+                  <div className="flex flex-col gap-2">
+                    {picker.outstanding.map((r) => (
+                      <label
+                        key={r.id}
+                        className="flex cursor-pointer items-start gap-2.5 rounded-[10px] border border-subtle bg-card p-3 hover:border-[#DDD6FE] has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+                      >
+                        <input
+                          type="radio"
+                          name="amendment-recommendation"
+                          value={r.id}
+                          checked={picked?.id === r.id}
+                          onChange={() => {
+                            setPicked(r);
+                            setRequestError(null);
+                          }}
+                          className="mt-1 size-4 accent-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        />
+                        <span className="flex-1">
+                          <span className="block text-[13px] font-extrabold text-ink">{r.title}</span>
+                          <span className="mt-0.5 block text-[11px] font-extrabold uppercase tracking-wide text-muted">
+                            {t(`picker.states.${r.state}`)} · {t(`picker.origins.${r.origin}`)}
+                          </span>
+                          <span className="mt-1.5 block text-[11px] font-extrabold uppercase tracking-wide text-primary-dark">
+                            {t("picker.change")}
+                          </span>
+                          {r.patches.flatMap((patch, i) =>
+                            patchChangeRows(patch).map((row, j) => (
+                              <span key={`${i}-${j}`} className="mt-0.5 block text-[12.5px] text-ink-2">
+                                <span className="font-bold">{row.label}: </span>
+                                <span className="font-semibold">
+                                  {row.from === null
+                                    ? t("picker.changeNew", { to: row.to })
+                                    : t("picker.changeValue", { from: row.from, to: row.to })}
+                                </span>
+                              </span>
+                            )),
+                          )}
+                          {r.patches.length === 0 && (
+                            <span className="mt-0.5 block text-[12.5px] font-semibold text-muted">{t("picker.changeNone")}</span>
+                          )}
+                          <span className="mt-1.5 block text-[11px] font-extrabold uppercase tracking-wide text-muted">
+                            {t("picker.impact")}
+                          </span>
+                          <span className="block text-[12px] text-muted">{r.impact}</span>
+                          <span className="mt-1.5 block text-[11px] font-extrabold uppercase tracking-wide text-muted">
+                            {t("picker.evidence")}
+                          </span>
+                          {/* `RecommendationDetailWire.evidence` is a list of citations
+                              (id + store), not readable prose — the count is the honest claim. */}
+                          <span className="block text-[12px] text-muted">
+                            {r.evidence.length > 0 ? t("picker.evidenceCount", { count: r.evidence.length }) : t("picker.evidenceNone")}
+                          </span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
+              {manualEntry && (
+                <div className="mt-3">
+                  <p className="text-[12px] font-bold text-[#B45309]">
+                    {picker.status === "unavailable"
+                      ? picker.reason === "no_plan"
+                        ? t("picker.noPlan")
+                        : t("picker.loadFailed")
+                      : t("picker.empty")}
+                  </p>
+                  <p className="mt-0.5 text-[12px] text-muted">{t("picker.manualFallback")}</p>
+                  <label className="mt-2 block">
+                    <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("recommendationIdLabel")}</span>
+                    <input value={manualId} onChange={(e) => setManualId(e.target.value)} className={fieldClass} />
+                  </label>
+                </div>
+              )}
+
+              <div className="mt-3" data-base-version-id={picked?.baseVersionId ?? ""}>
+                <span className="block text-[11.5px] font-bold text-muted">{t("picker.baseVersion")}</span>
+                {!picked && (
+                  <p className="mt-0.5 text-[12px] text-muted">
+                    {manualEntry ? t("picker.baseVersionServerDerived") : t("picker.baseVersionUnpicked")}
+                  </p>
+                )}
+                {picked && (
+                  <>
+                    <p className="mt-0.5 text-[12.5px] font-semibold text-ink-2">
+                      {pickedBaseVersionNumber !== null
+                        ? t("picker.baseVersionValue", { version: pickedBaseVersionNumber })
+                        : t("picker.baseVersionValueUnnumbered")}
+                    </p>
+                    {pickedBaseIsStale && (
+                      <p className="mt-1 text-[12px] font-bold text-[#B45309]">
+                        {activeVersionNumber !== null
+                          ? t("picker.baseVersionStale", { version: activeVersionNumber })
+                          : t("picker.baseVersionStaleUnnumbered")}
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          )}
           <label className="mt-3 block">
             <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("textLabel")}</span>
             <textarea
@@ -169,6 +400,14 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
               <Pill visual={CONSENT_STATE_META[c.state] ?? { glyph: "•", label: c.state, text: "#475569", bg: "#F1F5F9" }} />
             </div>
             <p className="mt-2 whitespace-pre-wrap rounded-[10px] bg-surface px-3 py-2 text-[12.5px] leading-relaxed text-ink-2">{c.consentText}</p>
+            {c.linkedRecommendationId && (
+              <BoundChangeSummary
+                consent={c}
+                recommendation={recsById.get(c.linkedRecommendationId) ?? null}
+                listState={picker.status}
+                activeVersionId={activeVersionId}
+              />
+            )}
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-muted">
               <span>{t("requestedAt", { date: new Date(c.requestedAt).toLocaleDateString() })}</span>
               {c.decidedAt && <span>{t("decidedAt", { date: new Date(c.decidedAt).toLocaleDateString() })}</span>}
@@ -181,6 +420,69 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
 
       <p className="text-[12px] font-semibold text-muted">{t("staffCannotDecide")}</p>
       <p className="text-[11.5px] font-bold text-[#B91C1C]">{t("noOverride")}</p>
+    </div>
+  );
+}
+
+/** Next authorized action for the states a case manager can actually act on. */
+const STAFF_NEXT_ACTION: Record<string, string> = {
+  stale: "bound.actions.stale",
+  waiting: "bound.actions.waiting",
+  declined: "bound.actions.terminal",
+  revoked: "bound.actions.terminal",
+  expired: "bound.actions.terminal",
+};
+
+/**
+ * D03 §2 on the staff side: WHICH change this consent is bound to and where
+ * that chain has got to. The consent wire's own `boundChange` (iep-svc
+ * routes/consents.ts `attachBoundChanges` — serialized only for the consent's
+ * own learner) is preferred: it is the server's answer for THIS row and needs
+ * no second read. The staff-authorized recommendation list is the fallback
+ * for a service older than that field, matched by id only.
+ */
+function BoundChangeSummary({
+  consent,
+  recommendation,
+  listState,
+  activeVersionId,
+}: {
+  consent: ConsentWire;
+  recommendation: RecommendationDetailWire | null;
+  /** How the recommendation read ended — an unread list never reports a missing row. */
+  listState: "loading" | "ready" | "unavailable";
+  activeVersionId: string | null;
+}) {
+  const t = useTranslations("staffIep.author.consent");
+  // Matched by id only: a recommendation row that is not the bound one can
+  // never report on this consent's chain.
+  const listed = recommendation && recommendation.id === consent.linkedRecommendationId ? recommendation : null;
+  const bound = consent.boundChange ?? listed;
+  const decision = deriveAmendmentDecision({
+    consent,
+    recommendationState: bound?.state ?? null,
+    activeVersionId,
+  });
+  const nextKey = STAFF_NEXT_ACTION[decision];
+
+  return (
+    <div className="mt-2 rounded-[10px] border border-subtle bg-surface px-3 py-2.5" data-amendment-decision={decision}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("bound.heading")}</span>
+        <Pill visual={{ ...AMENDMENT_DECISION_META[decision], label: t(`bound.status.${decision}`) }} />
+      </div>
+      <p className="mt-1 text-[12.5px] font-semibold text-ink-2">
+        {bound
+          ? bound.title
+          : listState === "loading"
+            ? t("bound.resolving")
+            : // A list that could not be read proves nothing about this
+              // binding, so absence is reported as unread, not as missing.
+              t(listState === "unavailable" ? "bound.listUnavailable" : "bound.unreadable", {
+                ref: consent.linkedRecommendationId ?? "",
+              })}
+      </p>
+      {nextKey && <p className="mt-1 text-[12px] font-bold text-muted">{t("bound.next", { action: t(nextKey) })}</p>}
     </div>
   );
 }

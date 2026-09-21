@@ -48,6 +48,7 @@ async function bootstrap() {
   const { initKeys } = await import("@aivo/security");
   const { registerEngagementRoutes } = await import("../src/routes/engagement.js");
   const { registerReportsRecsRoutes } = await import("../src/routes/reports-recs.js");
+  const { registerRecommendationRoutes } = await import("../src/routes/recommendations.js");
   await initKeys();
 
   // Dedicated database: DROP COLUMN in the shared DATABASE_URL database
@@ -72,6 +73,7 @@ async function bootstrap() {
   (app as any).db = db;
   await registerEngagementRoutes(app);
   await registerReportsRecsRoutes(app);
+  await registerRecommendationRoutes(app);
   await app.ready();
 
   _teardown = async () => {
@@ -185,7 +187,9 @@ test(
       `/api/family/learners/${learner.id}/mastery`,
       `/api/family/learners/${learner.id}/detail`,
       `/api/family/learners/${learner.id}/sessions`,
-      `/api/family/learners/${learner.id}/recommendations`,
+      // The recommendations read is the durable brain_recommendations route
+      // (the synthesized /learners/:id/recommendations path was removed).
+      `/api/family/recommendations/${learner.id}`,
     ]) {
       const ok = await app.inject({ method: "GET", url: path, headers: { authorization: `Bearer ${parentToken}` } });
       assert.equal(ok.statusCode, 200, `${path} must not 500 under additive schema drift (got ${ok.statusCode}: ${ok.body})`);

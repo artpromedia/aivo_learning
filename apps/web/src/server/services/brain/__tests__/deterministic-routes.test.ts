@@ -35,10 +35,17 @@ describe("safety route (deterministic — never model-generated)", () => {
     });
   });
 
-  it("serves the design's exact supportive copy", () => {
+  it("serves the design's supportive copy in the honest queued tense (D03 §3)", () => {
     expect(CHAT_SAFETY_REPLY).toBe(
-      "Thank you for telling me — that took courage. Some feelings are too big to carry alone, so a grown-up you trust has been told and will check in with you. Right now, would a calm break together help?",
+      "Thank you for telling me — that took courage. Some feelings are too big to carry alone, so a grown-up you trust is being told right now, and they will check in with you as soon as they can. Right now, would a calm break together help?",
     );
+  });
+
+  it("never tells the learner an adult already has the message, is present, or is watching", () => {
+    // At the moment this line is served the notification is only QUEUED; the
+    // evidence arrives later, in the operator's delivery rows.
+    expect(CHAT_SAFETY_REPLY).not.toMatch(/has been told|been notified|is present|is here with you|monitoring|watching over/i);
+    expect(CHAT_SAFETY_REPLY).toMatch(/calm break/i); // the design's warmth + the break offer survive
   });
 
   it("keeps the prototype's pattern verbatim", () => {

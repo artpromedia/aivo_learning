@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { authHeaders, expectOk, LEARNER_ID } from "../utils/session";
+import { stepAnswerer, submitStep, type LessonStep as Step } from "../utils/steps";
 
 /**
  * Scenario D — homework mode (design handoff specs/02 §Homework).
@@ -46,7 +47,7 @@ test("homework mode: intake-first shell with guardrails, guided flow, dashboard 
   const prep = await expectOk<{
     status: string;
     sessionId: string;
-    lesson: { title: string; why: string; homeworkTie: string | null; steps: Array<{ id: string; kind: string; stage: string; choices?: Array<{ correct?: boolean }> }> };
+    lesson: { title: string; why: string; homeworkTie: string | null; steps: Step[] };
   }>(
     await request.post("/api/lesson-shell/prepare", {
       headers: authHeaders("learner"),
@@ -62,22 +63,16 @@ test("homework mode: intake-first shell with guardrails, guided flow, dashboard 
   const prompts = prep.lesson.steps.map((s: any) => s.prompt ?? "").join(" ");
   expect(prompts).toMatch(/asking/i); // "what is the problem ASKING you to do?"
 
-  // Play it through: the learner does the solving, step by step.
+  // Play it through: the learner does the solving, step by step. The key
+  // comes from the gated fixture when the run is keyed (it is not on the
+  // wire since A06); unkeyed runs follow the honest ladder.
+  const answerer = await stepAnswerer(request, prep.sessionId);
   let completed = false;
   for (const step of prep.lesson.steps) {
-    const correct = step.choices?.findIndex((c) => c.correct) ?? -1;
-    const verdict = await expectOk<{ completed: boolean; advance: boolean }>(
-      await request.post(`/api/lesson-shell/${prep.sessionId}/answer`, {
-        headers: authHeaders("learner"),
-        data: {
-          stepId: step.id,
-          response: correct >= 0 ? { choiceIndex: correct } : { acknowledged: true },
-          hintsUsed: 0,
-          inputMode: "tap",
-          clientEventId: `e2e-hw-${prep.sessionId}-${step.id}`,
-        },
-      }),
-    );
+    const verdict = await submitStep(request, prep.sessionId, step, answerer, {
+      headers: authHeaders("learner"),
+      clientEventId: `e2e-hw-${prep.sessionId}-${step.id}`,
+    });
     expect(verdict.advance).toBe(true);
     if (verdict.completed) {
       completed = true;

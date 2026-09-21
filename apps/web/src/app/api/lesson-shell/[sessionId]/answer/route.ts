@@ -7,7 +7,16 @@
  * (challenge practice steps trimmed after 2 solve-togethers → replacementSteps
  * + difficulty_adjusted event) and the Free-plan usage snapshot.
  */
-import { answerRequestSchema, applyAnswer, getTutorShell, planContinuation, scoreAnswer, type Step } from "@aivo/lesson-shell";
+import {
+  answerRequestSchema,
+  applyAnswer,
+  getTutorShell,
+  planContinuation,
+  projectStepsForClient,
+  revealFor,
+  scoreAnswer,
+  type Step,
+} from "@aivo/lesson-shell";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";
@@ -52,7 +61,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
     const shellData = shellOf(row);
     if (!shellData) return fail("not_a_lesson_shell_session", "Not a lesson-shell session", 409);
     if (shellData.state.completedAt) {
-      return ok(duplicateAnswerResponse(shellData));
+      return ok(duplicateAnswerResponse(shellData, body.stepId));
     }
 
     const { lesson, state: prior } = shellData;
@@ -61,7 +70,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
     if (lesson.steps[prior.stepIndex]?.id !== step.id) {
       // Stale client cursor: replay the stored outcome if this step was
       // already answered (offline retry), otherwise reject the skip.
-      if (prior.applied[step.id]) return ok(duplicateAnswerResponse(shellData));
+      if (prior.applied[step.id]) return ok(duplicateAnswerResponse(shellData, step.id));
       return fail(
         "step_out_of_order",
         `Expected step ${lesson.steps[prior.stepIndex]?.id ?? "(none)"}, got ${step.id}`,
@@ -90,7 +99,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
       hintsUsedThisStep: Math.max(prior.hintLevel, body.hintsUsed),
       skillCode: lesson.skillCode,
     });
-    if (applied.duplicate) return ok(duplicateAnswerResponse(shellData));
+    if (applied.duplicate) return ok(duplicateAnswerResponse(shellData, step.id));
 
     // Adaptive continuation after the answer lands: a failed check branches
     // to the deterministic ADAPT/RETEACH sequence (reteach through another
@@ -200,13 +209,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
       feedback: outcome.feedback,
       revealHint: outcome.revealHint,
       revealAnotherWay: outcome.revealAnotherWay,
+      // The only way a renderer learns the right answer: a solve-together
+      // verdict the server reached from the stored (keyed) step.
+      reveal: outcome.result === "support" ? revealFor(step) : null,
       masteryDelta: outcome.masteryDelta,
       starsDelta: outcome.starsDelta,
       masteryEst: applied.state.masteryEst,
       stars: applied.state.stars,
       advance: outcome.advance,
       nextStepIndex: applied.nextStepIndex,
-      replacementSteps,
+      replacementSteps: replacementSteps ? projectStepsForClient(replacementSteps) : null,
       completed: applied.completedLesson,
       usage: usageSnapshot,
     });

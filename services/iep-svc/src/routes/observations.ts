@@ -20,7 +20,7 @@ import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
-import { ingestEvidence, type EvidenceInput } from "../lib/evidence-ingestion.js";
+import { ingestEvidence, EvidenceOwnershipError, type EvidenceInput } from "../lib/evidence-ingestion.js";
 import { resolveGoalLinks } from "../domain/progress/linkage.js";
 import {
   assignIepObservationGoalSchema,
@@ -44,13 +44,32 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
       if (!access) return;
       if (!access.learner) return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: "IEP_CAPABILITY_REQUIRED" });
 
-      const result = await ingestEvidence(db, {
-        ...body,
-        tenantId: access.learner.tenantId,
-        actorId: claims.sub,
-        recordSource: "human_entry",
-        correlationId: req.id,
-      });
+      let result;
+      try {
+        result = await ingestEvidence(db, {
+          ...body,
+          tenantId: access.learner.tenantId,
+          actorId: claims.sub,
+          recordSource: "human_entry",
+          correlationId: req.id,
+        });
+      } catch (err) {
+        if (err instanceof EvidenceOwnershipError) {
+          // A supplied plan/goal or replay key belongs to a different child.
+          // Audit the attempt and refuse WITHOUT echoing any private row.
+          await emitIepAudit({
+            db,
+            request: req,
+            eventType: "IEP_OBSERVATION_OWNERSHIP_DENIED",
+            tenantId: access.learner.tenantId,
+            learnerId: body.learnerId,
+            resourceType: "sped_goal_observation",
+            details: { code: err.code, sourceEventId: body.sourceEventId, planId: body.planId },
+          });
+          return reply.status(403).send({ error: "Evidence does not belong to this learner", code: err.code });
+        }
+        throw err;
+      }
 
       if (!result.linked) {
         await emitIepAudit({

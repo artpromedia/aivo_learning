@@ -12,7 +12,10 @@
  *     annual is available, ladder/estimator/examples only when savings are
  *     live, Focus card only when served, degraded panel with safe CTAs;
  *   • no "Family plan", no "Most families choose", no literal percentages
- *     other than the served ones.
+ *     other than the served ones;
+ *   • plan cards: the "what is included" rows carry the VM's subject, minute
+ *     and seat figures through ICU (changing the fixture changes the rows),
+ *     an unset seat count omits its row, and a degraded VM renders no rows.
  */
 import { describe, it, expect, vi } from "vitest";
 import * as React from "react";
@@ -41,6 +44,7 @@ vi.mock("@/lib/marketing/analytics", () => ({ track: vi.fn() }));
 
 import { FamilyCommercialSummary } from "../FamilyCommercialSummary";
 import { FamilyPricingExperience } from "../FamilyPricingExperience";
+import { FamilyPlanCards } from "../FamilyPlanCards";
 import type { FamilyPricingViewModel, FamilyPlanVM } from "@/lib/marketing/family-pricing-types";
 
 /** Recursively resolve async server components so renderToStaticMarkup can print the tree. */
@@ -219,5 +223,102 @@ describe("FamilyPricingExperience (shared by /pricing and /families/pricing)", (
     expect(out).toContain('href="/pricing"');
     expect(out).toContain("Try again");
     expect(out).not.toMatch(/\$\d|\d+%/);
+  });
+});
+
+describe("FamilyPlanCards — VM-derived inclusion rows", () => {
+  const rowsOf = (out: string, id: string) => {
+    const start = out.indexOf(`data-testid="plan-feature-rows-${id}"`);
+    expect(start, `no inclusion rows for ${id}`).toBeGreaterThan(-1);
+    return out.slice(start, out.indexOf("</ul>", start));
+  };
+  // As React prints it: the static markup escapes quotes and ampersands in text nodes.
+  const firstPoint = (id: string) =>
+    (lookup(`marketing.familyPricing.plans.${id}.points`) as string[])[0].replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" })[c] as string);
+
+  it("renders subjects, weekly time and care-team rows from the fixture's figures, above the qualitative points", async () => {
+    const out = await html(<FamilyPricingExperience vm={base} retryHref="/families/pricing" />);
+    expect(out).toContain("What&#x27;s included");
+    const free = rowsOf(out, "free");
+    expect(free).toContain("2 core subjects");
+    expect(free).toContain("60 minutes of instruction a week");
+    expect(free).toContain("One care-team seat each"); // fixture seats 1/1/1 — per role, the parent seat is not counted
+    const pro = rowsOf(out, "pro");
+    expect(pro).toContain("2 core subjects + 2 more you choose");
+    expect(pro).toContain("Unlimited instruction time");
+    expect(pro).toContain("One care-team seat each");
+    const premium = rowsOf(out, "premium");
+    expect(premium).toContain("Every subject, all 14 tutors");
+    expect(premium).toContain("Unlimited instruction time");
+    expect(premium).not.toContain("more you choose");
+    for (const id of ["free", "pro", "premium"]) {
+      const card = out.slice(out.indexOf(`data-plan="${id}"`));
+      expect(card.indexOf(`plan-feature-rows-${id}`)).toBeLessThan(card.indexOf(firstPoint(id)));
+      expect(card.indexOf(`plan-feature-rows-${id}`)).toBeLessThan(card.indexOf(`data-testid="plan-cta-${id}"`));
+    }
+    expect((out.match(/data-feature-row="/g) ?? []).length).toBe(9);
+  });
+
+  it("figures are bound from the view model, never typed: changing the fixture changes the rows", async () => {
+    const vm: FamilyPricingViewModel = {
+      ...base,
+      plans: PLANS.map((p) =>
+        p.id === "free"
+          ? { ...p, coreSubjectCount: 3, weeklyMinutes: 45, seats: { parent: 1, caregiver: 0, therapist: 0, teacher: 0 } }
+          : p.id === "pro"
+            ? { ...p, selectableSubjectLimit: 5 }
+            : { ...p, includedTutorCount: 16 },
+      ),
+      facts: { ...base.facts, totalTutors: 16 },
+    };
+    const out = await html(<FamilyPricingExperience vm={vm} retryHref="/families/pricing" />);
+    const free = rowsOf(out, "free");
+    expect(free).toContain("3 core subjects");
+    expect(free).toContain("45 minutes of instruction a week");
+    expect(free).toContain("Primary parent account only — no additional care-team seats");
+    expect(free).not.toMatch(/60|seat each|Care-team seats:/);
+    expect(rowsOf(out, "pro")).toContain("2 core subjects + 5 more you choose");
+    expect(rowsOf(out, "premium")).toContain("Every subject, all 16 tutors");
+    expect(out).not.toContain("all 14 tutors");
+    // The copy itself carries no figure in any row label.
+    expect(JSON.stringify(lookup("marketing.familyPricing.featureRows"))).not.toMatch(/\d/);
+  });
+
+  it("prefers the view model's facts when the caller passes them", async () => {
+    const out = await html(<FamilyPlanCards plans={PLANS} annualAvailable={false} discountLive={false} facts={{ ...base.facts, totalTutors: 15 }} />);
+    expect(rowsOf(out, "premium")).toContain("Every subject, all 15 tutors");
+  });
+
+  it("an unset invitable seat count omits the care-team row instead of guessing", async () => {
+    const plans = PLANS.map((p) => (p.id === "pro" ? { ...p, seats: { parent: 1, caregiver: null, therapist: 1, teacher: 1 } } : p));
+    const out = await html(<FamilyPlanCards plans={plans} annualAvailable={false} discountLive={false} />);
+    const pro = rowsOf(out, "pro");
+    expect(pro).toContain('data-feature-row="subjects"');
+    expect(pro).toContain('data-feature-row="weeklyTime"');
+    expect(pro).not.toContain('data-feature-row="careTeam"');
+    expect(rowsOf(out, "premium")).toContain('data-feature-row="careTeam"');
+    expect((out.match(/data-feature-row="/g) ?? []).length).toBe(8);
+  });
+
+  it("keeps every existing card element around the rows: CTAs, trial notes, list-price tag and the interval control", async () => {
+    const annual = { ...base, annualAvailable: true, plans: PLANS.map((p) => (p.amountCents > 0 ? { ...p, annualAmountCents: p.amountCents * 10, annualDisplayPrice: `$${((p.amountCents * 10) / 100).toFixed(2)}` } : p)) };
+    const out = await html(<FamilyPricingExperience vm={annual} retryHref="/families/pricing" />);
+    expect(out).toContain('data-testid="family-plan-cards"');
+    expect(out).toContain('aria-label="Billing interval"');
+    for (const id of ["free", "pro", "premium"]) {
+      expect(out).toContain(`data-testid="plan-cta-${id}"`);
+      expect(out).toContain(`href="https://app.aivolearning.com/signup?plan=${id}"`);
+    }
+    expect(out).toContain("Try AIVO Pro free for 14 days");
+    expect(out).toContain("No card required.");
+    expect(out).toContain("List price — household savings apply automatically");
+    expect((out.match(/data-feature-row="/g) ?? []).length).toBe(9);
+  });
+
+  it("degraded → no inclusion rows and no figures", async () => {
+    const out = await html(<FamilyPricingExperience vm={degraded} retryHref="/pricing" />);
+    expect(out).not.toContain("plan-feature-rows-");
+    expect(out).not.toContain("data-feature-row");
+    expect(out).not.toMatch(/\d+ (core subjects|minutes|care-team seats|tutors)/);
   });
 });

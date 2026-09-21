@@ -600,6 +600,10 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         tutor={shellTutor}
         phase={session.phase}
         awaitingNext={session.awaitingNext}
+        // The SERVER's solve-together reveal for this verdict (A06): the
+        // machine keeps it per step and clears it on advance; the wire
+        // lesson carries no key, and nothing here fabricates one.
+        reveal={session.reveal}
         onAnswer={session.answer}
         responseMethod={session.responseMethod}
         onNext={session.next}

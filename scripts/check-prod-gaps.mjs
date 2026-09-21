@@ -77,6 +77,11 @@ const ORPHAN_API_ALLOWLIST = new Set([
   "/api/health",     // liveness probe hit by infra, not by app code
   "/api/billing/webhook", // gateway webhook receiver — called by the payment gateway, not us
   "/api/brain/health",   // model-drift monitoring probe (computeDrift) — scraped by infra/monitoring, not app code
+  // Served-artifact identity marker (A12/M01): read by
+  // scripts/ci/verify-release-identity.sh from the deploy workflow to prove
+  // the live site is the intended SHA — ops tooling outside this auditor's
+  // app-source scope by design, never app UI.
+  "/api/release",
   "/api/devices/ota",    // OTA update-ring push (MDM) — invoked by device-management/ops tooling, not the app UI
   // Operator funnel reporting (docs/privacy/product-analytics.md §reporting):
   // consumed by scripts/ops/product-analytics-funnel.mjs — ops tooling

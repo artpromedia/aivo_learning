@@ -145,6 +145,10 @@ const APP_HOST_SEGMENTS = new Set([
   // the legacy refusals land here) is an auth surface like /signin — an
   // apex/www hit must 308 to the app host, not render off-canon (P2).
   "platform-handoff",
+  // The safety notice a responsible adult opens from a notifier link
+  // (app/safety/notice/[reviewId]) is a session-gated app surface: an
+  // apex/www hit must reach the app host in one hop, not bounce via /signin.
+  "safety",
 ]);
 
 /**

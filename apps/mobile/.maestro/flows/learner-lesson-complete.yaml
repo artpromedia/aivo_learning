@@ -8,11 +8,16 @@
 #   • lesson-start          — the welcome card's "Start lesson"
 #   • lesson-next           — the feedback banner's Next once a step is scored
 #   • lesson-advance        — teach-card advance (chunk pages + "Got it")
-#   • lesson-choice-correct — the correct choice on scored steps (the correct
-#                             flag already ships in the lesson payload; the
-#                             testID only re-exposes it for the driver)
-#   • lesson-choice-0       — first chip on unscored check-in/reflect steps
+#   • lesson-choice-0 / -1  — positional choices. NO answer key ships in the
+#                             lesson payload (A06), so the walk answers like a
+#                             learner: first choice, and on the server's retry
+#                             verdict (feedback-retry, no advance control) the
+#                             second; the server ladder guarantees wrong #2
+#                             reaches solve-together and offers lesson-next.
+#                             Unscored check-in/reflect chips take the first tap.
 #   • lesson-speak-attest   — the speak step's say-it-aloud attestation
+#   • lesson-scene-attest   — the scene fallback's one action (an honest EMPTY
+#                             submission; the retry branch taps it again)
 #   • lesson-move           — the move step's tap counter
 # Each iteration taps whichever control the current step offers (all optional)
 # and the loop stops as soon as the shell reports the SERVER-confirmed
@@ -201,7 +206,10 @@ tags:
 # that root too but renders NO Next — scrolling there would push the
 # re-enabled choice chips out of the tree and strand a recoverable state.
 # If this scroll ever fails to find lesson-next, that is a real product
-# bug (feedback-ok without an advance control) — fail loudly here.
+# bug (feedback-ok without an advance control) — fail loudly here. The
+# solve-together verdict (feedback-support) arms awaitingNext the same way,
+# and with the honest walk below it is a routine outcome, so it gets the
+# same reveal.
 - repeat:
     times: 40
     commands:
@@ -222,6 +230,19 @@ tags:
                       direction: DOWN
                       timeout: 10000
                       centerElement: true
+            - runFlow:
+                when:
+                  visible:
+                    id: "feedback-support"
+                  notVisible:
+                    id: "lesson-next"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "lesson-next"
+                      direction: DOWN
+                      timeout: 10000
+                      centerElement: true
             - tapOn:
                 id: "lesson-next"
                 optional: true
@@ -230,10 +251,9 @@ tags:
                 id: "lesson-advance"
                 optional: true
                 retryTapIfNoChange: false
-            - tapOn:
-                id: "lesson-choice-correct"
-                optional: true
-                retryTapIfNoChange: false
+            # Scored choices carry no key on the wire (A06): answer like a
+            # learner, first choice first. The retry branch at the end of the
+            # iteration handles the server's "not yet".
             - tapOn:
                 id: "lesson-choice-0"
                 optional: true
@@ -243,11 +263,12 @@ tags:
                 optional: true
                 retryTapIfNoChange: false
             # Scene-backed steps whose manipulation needs the full Stage
-            # (ADR-003 §3: the band interfaces play their deterministic
-            # answer through the mobile fallback card). Run 33578612440
-            # dead-ended on the "band-balance" practice step because the
-            # values-kind fallback offered no control at all; the card now
-            # exposes this contract id (also on unscored acknowledgements).
+            # (ADR-003 §3). Run 33578612440 dead-ended on the "band-balance"
+            # practice step because the values-kind fallback offered no
+            # control at all; the card's one action now submits an honest
+            # EMPTY scene response (never the key), so the server ladder
+            # decides: wrong #1 → hint, wrong #2 → solve-together → advance.
+            # The same id sits on unscored acknowledgements.
             - tapOn:
                 id: "lesson-scene-attest"
                 optional: true
@@ -256,6 +277,27 @@ tags:
                 id: "lesson-move"
                 optional: true
                 retryTapIfNoChange: false
+            # RETRY VERDICT (wrong #1): the server's retry card is on screen
+            # and no advance control exists — answer again the way a learner
+            # would: the next choice, or the scene fallback's action once
+            # more. Wrong #2 always reaches solve-together (feedback-support
+            # + lesson-next), so the next iteration advances. Keyed on the
+            # verdict's contract id, never on copy and never on a key.
+            - runFlow:
+                when:
+                  visible:
+                    id: "feedback-retry"
+                  notVisible:
+                    id: "lesson-next"
+                commands:
+                  - tapOn:
+                      id: "lesson-choice-1"
+                      optional: true
+                      retryTapIfNoChange: false
+                  - tapOn:
+                      id: "lesson-scene-attest"
+                      optional: true
+                      retryTapIfNoChange: false
 # The SHELL — not the client — declares completion after the server accepted
 # the completion write (status "complete" carries the durable summary).
 - extendedWaitUntil:

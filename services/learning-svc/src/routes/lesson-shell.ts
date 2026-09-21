@@ -49,8 +49,11 @@ import {
   nextStuckSupport,
   pauseForExit,
   planContinuation,
+  projectLessonForClient,
+  projectStepsForClient,
   projectSummaryForAudience,
   recordHint,
+  revealFor,
   RESPONSE_METHODS,
   resumeShell,
   scoreAnswer,
@@ -667,7 +670,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         }
         return state("ready", {
           sessionId: row.id,
-          lesson: resumed.lesson,
+          lesson: projectLessonForClient(resumed.lesson),
           stepIndex: resumed.state.stepIndex,
           renderProfile: resumed.renderProfile,
           shellState: pickShellState(resumed.state),
@@ -1614,7 +1617,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     return state("ready", {
       sessionId: session.id,
-      lesson: composed.lesson,
+      // The stored lesson (sessionData.lessonShell.lesson) keeps every answer
+      // key because the answer route grades from it; the learner client only
+      // ever receives the projection (A06). Same rule on resume and GET.
+      lesson: projectLessonForClient(composed.lesson),
       stepIndex: 0,
       renderProfile: adaptation.renderProfile,
       shellState: pickShellState(shellState),
@@ -1662,7 +1668,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const shellData = shellOf(row);
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
     if (shellData.state.completedAt) {
-      return reply.code(200).send(duplicateAnswerResponse(shellData));
+      return reply.code(200).send(duplicateAnswerResponse(shellData, body.stepId));
     }
 
     const { lesson, state: prior } = shellData;
@@ -1671,7 +1677,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (lesson.steps[prior.stepIndex]?.id !== step.id) {
       // Stale client cursor: replay the stored outcome if this step was
       // already answered (offline retry), otherwise reject the skip.
-      if (prior.applied[step.id]) return reply.code(200).send(duplicateAnswerResponse(shellData));
+      if (prior.applied[step.id]) return reply.code(200).send(duplicateAnswerResponse(shellData, step.id));
       return reply.code(409).send({ error: "step_out_of_order", expectedStepId: lesson.steps[prior.stepIndex]?.id ?? null });
     }
 
@@ -1695,7 +1701,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       hintsUsedThisStep: Math.max(prior.hintLevel, body.hintsUsed),
       skillCode: lesson.skillCode,
     });
-    if (applied.duplicate) return duplicateAnswerResponse(shellData);
+    if (applied.duplicate) return duplicateAnswerResponse(shellData, step.id);
 
     // Adaptive continuation after the answer lands: a failed check branches
     // to the deterministic ADAPT/RETEACH sequence (reteach through another
@@ -1780,13 +1786,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       feedback: outcome.feedback,
       revealHint: outcome.revealHint,
       revealAnotherWay: outcome.revealAnotherWay,
+      // The only way a renderer learns the right answer: a solve-together
+      // verdict the server reached from the stored (keyed) step.
+      reveal: outcome.result === "support" ? revealFor(step) : null,
       masteryDelta: outcome.masteryDelta,
       starsDelta: outcome.starsDelta,
       masteryEst: applied.state.masteryEst,
       stars: applied.state.stars,
       advance: outcome.advance,
       nextStepIndex: applied.nextStepIndex,
-      replacementSteps,
+      replacementSteps: replacementSteps ? projectStepsForClient(replacementSteps) : null,
       completed: applied.completedLesson,
       usage: usageSnapshot,
     };
@@ -2685,7 +2694,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       status: row.status,
       tutorSlug: shellData.tutorSlug,
       mode: shellData.mode,
-      lesson: shellData.lesson,
+      lesson: projectLessonForClient(shellData.lesson),
       renderProfile: shellData.renderProfile,
       stepIndex: shellData.state.stepIndex,
       shellState: pickShellState(shellData.state),
@@ -2776,14 +2785,22 @@ function pickShellState(state: LessonShellState) {
   };
 }
 
-function duplicateAnswerResponse(shellData: ShellSessionData["lessonShell"]) {
+function duplicateAnswerResponse(shellData: ShellSessionData["lessonShell"], stepId?: string) {
   const state = shellData.state;
-  const last = state.outcomes[state.outcomes.length - 1];
+  // The replayed step's own verdict when it has one (an offline retry can
+  // land after the cursor moved on), else the latest.
+  const last =
+    (stepId ? [...state.outcomes].reverse().find((o) => o.stepId === stepId) : undefined) ??
+    state.outcomes[state.outcomes.length - 1];
+  const step = last ? shellData.lesson.steps.find((s) => s.id === last.stepId) : undefined;
   return {
     result: last?.result ?? "accepted",
     feedback: "Already saved, nice work!",
     revealHint: null,
     revealAnotherWay: null,
+    // A retried solve-together answer must still be able to render its
+    // reveal; a correct/incorrect replay never reveals.
+    reveal: last?.result === "support" && step ? revealFor(step) : null,
     masteryDelta: last?.masteryDelta ?? 0,
     starsDelta: 0,
     masteryEst: state.masteryEst,

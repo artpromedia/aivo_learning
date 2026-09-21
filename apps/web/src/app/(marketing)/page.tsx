@@ -7,30 +7,40 @@ import {
   softwareApplicationSchema, localizedAlternates,
 } from "@/lib/seo";
 import { HeroSection } from "@/components/marketing/home/HeroSection";
-import { FreeAssessmentIncludes } from "@/components/marketing/home/FreeAssessmentIncludes";
-import { AssessmentSteps } from "@/components/marketing/home/AssessmentSteps";
-import { ProfileToLessonExample } from "@/components/marketing/home/ProfileToLessonExample";
+import { FreeAssessmentExplained } from "@/components/marketing/home/FreeAssessmentExplained";
 import { AudienceSection } from "@/components/marketing/home/AudienceSection";
-import { FirstOutcomeSection } from "@/components/marketing/home/FirstOutcomeSection";
-import { DifferenceSection } from "@/components/marketing/home/DifferenceSection";
-import { WedgeSection } from "@/components/marketing/home/WedgeSection";
-import { FamilyContextCards } from "@/components/marketing/home/FamilyContextCards";
-import { EvidenceTrustSection } from "@/components/marketing/home/EvidenceTrustSection";
+import { ProfileToLessonExample } from "@/components/marketing/home/ProfileToLessonExample";
+import { OngoingValueSection } from "@/components/marketing/home/OngoingValueSection";
+import { ContinuitySection } from "@/components/marketing/home/ContinuitySection";
 import { ChoosePathSection } from "@/components/marketing/home/ChoosePathSection";
-import { AssessmentFAQ } from "@/components/marketing/home/AssessmentFAQ";
+import { FaqTrustSection } from "@/components/marketing/home/FaqTrustSection";
 import { FinalCtaSection } from "@/components/marketing/home/FinalCtaSection";
 import { HomepageAppDownload } from "@/components/marketing/app-download/HomepageAppDownload";
 import { MarketingPageView } from "@/components/marketing/MarketingPageView";
 
 /**
- * Marketing homepage.
+ * Marketing homepage — the seven-band composition of D01 §1 "Homepage".
  *
- * The GTM positioning sequence (category → audience → first value →
- * differentiation → wedge-to-platform → evidence and trust → commercial paths
- * → close) is preserved, with the free-assessment story (D1: what parents
- * receive → how it works → a labeled example → family contexts → FAQ) woven in
- * so the specific free offer is explained end-to-end. Reordering still needs a
- * positioning decision.
+ * Every band answers one of a new parent's questions, in order (what do I get
+ * free · what will my child do · what will the result tell me · how does
+ * tomorrow's learning change), with schools and partners routed out rather
+ * than competing in the hero:
+ *
+ *   1. hero                 `home-band-hero`             HeroSection
+ *   2. free assessment      `home-band-free-assessment`  FreeAssessmentExplained
+ *      (audience router     `home-audience-router`       AudienceSection — the ONE
+ *       "who is this for" band; it links out and is not a content band)
+ *   3. one labeled example  `home-band-example`          ProfileToLessonExample
+ *   4. ongoing value        `home-band-ongoing`          OngoingValueSection
+ *   5. school/home continuity `home-band-continuity`     ContinuitySection
+ *   6. plans                `home-band-plans`            ChoosePathSection
+ *   7. FAQ / trust          `home-band-faq-trust`        FaqTrustSection
+ *   close                                                FinalCtaSection
+ *
+ * Retired, not moved: FirstOutcomeSection ("visible progress in the first
+ * week" / "by Friday"), WedgeSection (the "wedge" story lives on /platform),
+ * FamilyContextCards (folded into band 2 as one sentence). Do NOT append bands;
+ * new content belongs inside one of the seven.
  *
  * Server component. Only three islands ship JS (audience selection, the header
  * CTAs, and the final CTA band), so the page is fast and the hero is static.
@@ -83,17 +93,13 @@ export default async function HomePage() {
       <JsonLd graph={graph} />
       <MarketingPageView route="/" />
       <HeroSection />
-      <FreeAssessmentIncludes />
-      <AssessmentSteps />
+      <FreeAssessmentExplained />
       <AudienceSection />
-      <FirstOutcomeSection />
       <ProfileToLessonExample />
-      <DifferenceSection />
-      <WedgeSection />
-      <FamilyContextCards />
-      <EvidenceTrustSection />
+      <OngoingValueSection />
+      <ContinuitySection />
       <ChoosePathSection />
-      <AssessmentFAQ />
+      <FaqTrustSection />
       <FinalCtaSection appDownload={<HomepageAppDownload />} />
     </>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import type { AnswerRequest, Lesson, RenderProfile, ResponseMethod, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerRequest, AnswerReveal, Lesson, RenderProfile, ResponseMethod, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { CodeGrid } from "../stage/CodeGrid";
@@ -24,6 +24,8 @@ export interface StepActivityProps {
   tutor: TutorShellIdentity;
   phase: StepPhase;
   awaitingNext: boolean;
+  /** Server-authorized solve-together reveal for the current verdict (A06); null otherwise. */
+  reveal?: AnswerReveal | null;
   onAnswer: (
     response: Record<string, unknown>,
     /** The shared wire enum, so a new response method can never be refused here. */
@@ -66,6 +68,7 @@ export function StepActivity({
   tutor,
   phase,
   awaitingNext,
+  reveal,
   onAnswer,
   onNext,
   onExit,
@@ -139,6 +142,7 @@ export function StepActivity({
           step={step}
           phase={phase}
           awaitingNext={awaitingNext}
+          reveal={reveal}
           tutor={tutor}
           largeText={largeText}
           bigTargets={bigTargets}
@@ -175,6 +179,7 @@ export function StepActivity({
           step={step}
           phase={phase}
           awaitingNext={awaitingNext}
+          reveal={reveal}
           tutor={tutor}
           largeText={largeText}
           onSubmit={(order) => void onAnswer({ order }, pickMode)}

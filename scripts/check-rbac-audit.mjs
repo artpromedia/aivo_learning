@@ -207,6 +207,13 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   // closed when COMMS_SVC_URL is unset, but the surface itself is pre-auth.
   "/api/marketing/contact",               // public website contact form
   "/api/marketing/newsletter",            // public website newsletter signup
+  "/api/marketing/enquiry",               // discovery / partner intake (M05): honeypot + per-IP window + idempotency key, forwards to /api/comms/public/*, fails closed without COMMS_SVC_URL
+  // Consent-aware first-party marketing collector (M04): pre-auth by design
+  // (marketing visitors have no session); the server validates every event
+  // against the closed allowlist in lib/marketing/event-schema.ts and drops
+  // PII / unknown / oversized payloads with 400. It never reads or writes
+  // user, learner or tenant state.
+  "/api/marketing/collect",
   // AIVO Pad waitlist (design_handoff_aivo_pad) — intentional pre-auth
   // marketing intake: honeypot + per-IP rate limit + zod validation; the
   // deposit charge references the opaque waitlistId minted by the intake

@@ -37,7 +37,6 @@ function makeObservation(overrides: Partial<LessonObservation> = {}): LessonObse
     prompt: "What is 3 + 4?",
     learnerResponse: "6",
     isCorrect: false,
-    expectedAnswer: "7",
     attemptsOnBeat: 2,
     hintsUsed: 1,
     recentMissStreak: 2,
@@ -687,27 +686,70 @@ describe("buildMachineMirror", () => {
 });
 
 describe("parseObservation", () => {
-  it("accepts a well-formed observation and clamps text", () => {
-    const parsed = parseObservation({
-      ...makeObservation(),
-      prompt: "x".repeat(5_000),
-    });
-    assert.ok(parsed);
-    assert.equal(parsed.prompt.length, 2_000);
-    assert.equal(parsed.beatKind, "guided");
+  const RECEIPT = {
+    kind: "lesson_shell_step",
+    lessonSessionId: "55555555-5555-4555-8555-555555555555",
+    stepId: "step-3",
+    clientEventId: "evt-3-1:verdict",
+  };
+  /** The wire shape: the client's fields plus a receipt, no verdict block. */
+  function wireObservation(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+    const {
+      isCorrect: _c,
+      attemptsOnBeat: _a,
+      hintsUsed: _h,
+      scaffoldsUsed: _s,
+      recentMissStreak: _m,
+      ...client
+    } = makeObservation();
+    return { ...client, receipt: RECEIPT, ...overrides };
+  }
+  const code = (raw: unknown) => {
+    const parsed = parseObservation(raw);
+    return parsed.ok ? "ok" : parsed.code;
+  };
+
+  it("accepts a well-formed observation, clamps text and separates the receipt", () => {
+    const parsed = parseObservation(wireObservation({ prompt: "x".repeat(5_000) }));
+    assert.ok(parsed.ok);
+    assert.equal(parsed.observation.prompt.length, 2_000);
+    assert.equal(parsed.observation.beatKind, "guided");
+    assert.equal(parsed.observation.skillId, "ccss.3.oa.a.1");
+    assert.deepEqual(parsed.receipt, RECEIPT);
+    assert.ok(!("receipt" in parsed.observation));
+    assert.ok(!("isCorrect" in parsed.observation), "the verdict is not the client's to give");
   });
 
   it("rejects malformed observations", () => {
-    assert.equal(parseObservation(null), null);
-    assert.equal(parseObservation({}), null);
-    assert.equal(parseObservation({ ...makeObservation(), beatIndex: -1 }), null);
-    assert.equal(parseObservation({ ...makeObservation(), beatIndex: 99 }), null);
-    assert.equal(parseObservation({ ...makeObservation(), beatKind: "welcome" }), null);
-    assert.equal(parseObservation({ ...makeObservation(), isCorrect: "yes" }), null);
+    assert.equal(code(null), "invalid_observation");
+    assert.equal(code({}), "invalid_observation");
+    assert.equal(code(wireObservation({ beatIndex: -1 })), "invalid_observation");
+    assert.equal(code(wireObservation({ beatIndex: 99 })), "invalid_observation");
+    assert.equal(code(wireObservation({ beatKind: "welcome" })), "invalid_observation");
     // beatKinds, when present, must cover every beat.
-    assert.equal(
-      parseObservation({ ...makeObservation(), beatKinds: ["guided"] }),
-      null,
-    );
+    assert.equal(code(wireObservation({ beatKinds: ["guided"] })), "invalid_observation");
+  });
+
+  it("requires a lesson_shell_step receipt of the wire-contract shape", () => {
+    assert.equal(code(wireObservation({ receipt: undefined })), "receipt_required");
+    assert.equal(code(wireObservation({ receipt: { kind: "surface_submit", receiptId: "x" } })), "receipt_required");
+    assert.equal(code(wireObservation({ receipt: { ...RECEIPT, clientEventId: "" } })), "receipt_required");
+    assert.equal(code(wireObservation({ receipt: { ...RECEIPT, stepId: 3 } })), "receipt_required");
+  });
+
+  it("refuses any client-asserted verdict or verdict-derived signal (A06)", () => {
+    for (const poison of [
+      { isCorrect: true },
+      { isCorrect: "yes" },
+      { correct: false },
+      { score: 0.5 },
+      { hintsUsed: 1 },
+      { scaffoldsUsed: 1 },
+      { attemptsOnBeat: 2 },
+      { recentMissStreak: 3 },
+      { expectedAnswer: "7" },
+    ]) {
+      assert.equal(code(wireObservation(poison)), "client_scored_observation_rejected", JSON.stringify(poison));
+    }
   });
 });

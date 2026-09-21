@@ -18,6 +18,7 @@ import {
   type AgentStatusActionKind,
   type AnswerRequest,
   type AnswerResponse,
+  type AnswerReveal,
   type Lesson,
   type LessonExplainerDescriptor,
   type PrepareLessonResponse,
@@ -48,6 +49,7 @@ import {
   setLessonShellResponseMethod,
   subscribeLessonShellOutbox,
   type AgentObservationInput,
+  type AgentObservationReceipt,
   type AgentTurnDecision,
   type ExplainerEventBody,
 } from "@/lib/api/lesson-shell";
@@ -139,6 +141,13 @@ export interface LessonSessionView {
   stageIndex: number;
   phase: StepPhase;
   feedback: string | null;
+  /**
+   * The server-authorized answer reveal for the solve-together state, or
+   * null. The wire lesson carries no answer keys (A06); this verdict payload
+   * is the ONLY way a renderer learns the right answer, and the server
+   * attaches it to a `support` verdict alone. Cleared on advance.
+   */
+  reveal: AnswerReveal | null;
   /** Hints revealed for the current step, in order. */
   revealedHints: string[];
   anotherWayText: string | null;
@@ -367,6 +376,9 @@ export function agentBeatKindFor(step: Step): "guided" | "check" | null {
 /**
  * Build one typed agent observation from REAL shell state, every field is
  * something the lesson already tracked; nothing is invented for the model.
+ * The verdict itself is never asserted here: the observation carries the
+ * durable-verdict RECEIPT and the server derives correctness, attempts,
+ * hints and the miss streak from the row the answer route wrote (A06).
  * Returns null for non-observable beats or an out-of-range cursor (the
  * server would reject those; better to skip honestly than to clamp).
  */
@@ -375,10 +387,7 @@ export function buildAgentObservation(args: {
   stepIndex: number;
   totalSteps: number;
   response: Record<string, unknown>;
-  isCorrect: boolean;
-  attemptsOnBeat: number;
-  hintsUsed: number;
-  recentMissStreak: number;
+  receipt: AgentObservationReceipt;
   secondsOnBeat: number;
 }): AgentObservationInput | null {
   const beatKind = agentBeatKindFor(args.step);
@@ -399,11 +408,8 @@ export function buildAgentObservation(args: {
     beatKind,
     prompt: args.step.prompt,
     learnerResponse,
-    isCorrect: args.isCorrect,
-    attemptsOnBeat: nonNeg(args.attemptsOnBeat),
-    hintsUsed: nonNeg(args.hintsUsed),
-    recentMissStreak: nonNeg(args.recentMissStreak),
     secondsOnBeat: nonNeg(args.secondsOnBeat),
+    receipt: args.receipt,
   };
 }
 
@@ -816,6 +822,7 @@ export function useLessonSession(options: {
   const [stepIndex, setStepIndex] = React.useState(0);
   const [phase, setPhase] = React.useState<StepPhase>("idle");
   const [feedback, setFeedback] = React.useState<string | null>(null);
+  const [reveal, setReveal] = React.useState<AnswerReveal | null>(null);
   const [revealedHints, setRevealedHints] = React.useState<string[]>([]);
   const [anotherWayText, setAnotherWayText] = React.useState<string | null>(null);
   const [encouragement, setEncouragement] = React.useState<string | null>(null);
@@ -874,10 +881,6 @@ export function useLessonSession(options: {
   /** Render-assigned mirror of stepIndex for the async applier. */
   const stepIndexRef = React.useRef(0);
   const agentRef = React.useRef<{ sessionRoute: string; agentSessionId: string } | null>(null);
-  /** Answer submissions on the current step (client view of attemptsOnBeat). */
-  const attemptsOnStepRef = React.useRef(0);
-  /** Consecutive incorrect verdicts; reset on a correct one. */
-  const missStreakRef = React.useRef(0);
   /** Wall-clock when the current step came on stage (secondsOnBeat). */
   const stepStartedAtRef = React.useRef(Date.now());
   /** The machine's advance authorization from the last verdict, consumed by
@@ -986,23 +989,21 @@ export function useLessonSession(options: {
   );
 
   /** Fire-and-forget: one observation per answer verdict on guided/check
-   *  beats. The verdict UI NEVER waits on the agent, an accepted action
-   *  lands whenever the turn resolves, and any failure is silent. */
+   *  beats, carrying the verdict RECEIPT (never the verdict). The verdict
+   *  UI NEVER waits on the agent, an accepted action lands whenever the
+   *  turn resolves, and any failure is silent. */
   const observeForAgent = React.useCallback(
     (args: {
       step: Step;
       stepIndex: number;
       totalSteps: number;
       response: Record<string, unknown>;
-      isCorrect: boolean;
-      hintsUsed: number;
+      receipt: AgentObservationReceipt;
     }) => {
       const agent = agentRef.current;
       if (!agent) return;
       const observation = buildAgentObservation({
         ...args,
-        attemptsOnBeat: attemptsOnStepRef.current,
-        recentMissStreak: missStreakRef.current,
         secondsOnBeat: Math.max(0, Math.round((Date.now() - stepStartedAtRef.current) / 1000)),
       });
       if (!observation) return;
@@ -1056,6 +1057,7 @@ export function useLessonSession(options: {
     setResume(null);
     setPhase("idle");
     setFeedback(null);
+    setReveal(null);
     setRevealedHints([]);
     setAnotherWayText(null);
     setEncouragement(null);
@@ -1168,8 +1170,6 @@ export function useLessonSession(options: {
       // client-side flag, heuristic or hardcoded route exists. Best-effort:
       // a failed/refused open leaves agentRef null and the lesson fully
       // deterministic, with nothing else changed.
-      attemptsOnStepRef.current = 0;
-      missStreakRef.current = 0;
       stepStartedAtRef.current = Date.now();
       pendingAdvanceRef.current = null;
       lastVerdictRef.current = null;
@@ -1314,6 +1314,7 @@ export function useLessonSession(options: {
   const advanceTo = React.useCallback((nextIndex: number | null, completed: boolean) => {
     setPhase("idle");
     setFeedback(null);
+    setReveal(null);
     setRevealedHints([]);
     setAnotherWayText(null);
     setEncouragement(null);
@@ -1331,7 +1332,6 @@ export function useLessonSession(options: {
     setAgentBreakOffer(false);
     setAgentEndEarlyOffer(false);
     setAgentSurface(null);
-    attemptsOnStepRef.current = 0;
     stepStartedAtRef.current = Date.now();
     lastVerdictRef.current = null;
     if (completed || nextIndex == null) {
@@ -1350,12 +1350,16 @@ export function useLessonSession(options: {
       if (!sessionId || !step || busyRef.current || awaitingNext) return;
       busyRef.current = true;
       try {
+        // One id for the whole verdict: the answer request carries it, and
+        // the agent observation below cites `<id>:verdict`, the event row the
+        // server wrote for this exact submission.
+        const clientEventId = eid();
         const result = await answerLessonShellStep(sessionId, {
           stepId: step.id,
           response,
           hintsUsed: Math.max(revealedHints.length, opts?.hintsUsed ?? 0),
           inputMode,
-          clientEventId: eid(),
+          clientEventId,
         });
         if (result.status !== "success" || !result.data) {
           // Answers are never silently queued: the verdict drives the UI, so
@@ -1382,15 +1386,15 @@ export function useLessonSession(options: {
           setLesson(applyReplacementSteps(lesson, stepIndex, verdict.replacementSteps));
         }
         setFeedback(verdict.feedback);
+        // Server-authorized reveal: present only on a support verdict, and
+        // absent from older verdicts, which a renderer treats as null.
+        setReveal(verdict.reveal ?? null);
         if (verdict.revealHint) setRevealedHints((prev) => (prev.includes(verdict.revealHint!) ? prev : [...prev, verdict.revealHint!]));
         if (verdict.revealAnotherWay) setAnotherWayText(verdict.revealAnotherWay);
         // ---- Agentic observation (Phase 9): one typed observation per
         // answer verdict on guided/check beats, built ONLY from state the
         // shell already tracks. Fire-and-forget, the verdict UI above is
         // already settled and never waits on the agent.
-        attemptsOnStepRef.current += 1;
-        if (verdict.result === "correct") missStreakRef.current = 0;
-        else if (verdict.result === "incorrect") missStreakRef.current += 1;
         // TAP-12: the agent applier's guard input, the deterministic
         // verdict for the step still on stage, including whether the
         // engine's own ADAPT/RETEACH continuation was applied above.
@@ -1403,8 +1407,15 @@ export function useLessonSession(options: {
             stepIndex,
             totalSteps: lesson.steps.length,
             response,
-            isCorrect: verdict.result === "correct",
-            hintsUsed: Math.max(revealedHints.length, opts?.hintsUsed ?? 0),
+            // The durable-verdict receipt (A06): the server resolves it to
+            // the verdict row it wrote for this submission and derives every
+            // verdict-shaped signal itself; nothing client-scored is sent.
+            receipt: {
+              kind: "lesson_shell_step",
+              lessonSessionId: sessionId,
+              stepId: step.id,
+              clientEventId: `${clientEventId}:verdict`,
+            },
           });
         }
         if (verdict.result === "incorrect") {
@@ -1706,6 +1717,7 @@ export function useLessonSession(options: {
     stageIndex,
     phase,
     feedback,
+    reveal,
     revealedHints,
     anotherWayText,
     encouragement,

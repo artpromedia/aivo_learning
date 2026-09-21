@@ -126,7 +126,7 @@ export function ParentNotifications() {
         <>
           <Text style={s.section}>{t("recommendations")}</Text>
           <DataState<Recommendation[]> r={recs} isEmpty={(d) => !d || d.length === 0}>
-            {(list) => <View style={{ gap: 12 }}>{list.map((rec) => <RecCard key={rec.id} rec={rec} canRespond={canRespond} />)}</View>}
+            {(list) => <View style={{ gap: 12 }}>{list.map((rec) => <RecCard key={rec.id} rec={rec} canRespond={canRespond} learnerName={learner?.firstName ?? ""} />)}</View>}
           </DataState>
         </>
       ) : null}
@@ -222,13 +222,31 @@ export function ParentNotifications() {
   );
 }
 
-function RecCard({ rec, canRespond }: { rec: Recommendation; canRespond: boolean }) {
+function RecCard({ rec, canRespond, learnerName }: { rec: Recommendation; canRespond: boolean; learnerName: string }) {
   const t = useTranslations("mobile.pages.parentNotifications");
+  // The shared parent vocabulary for what a row stores and how it was decided — the same
+  // keys the web inbox renders, so a row reads the same on both surfaces.
+  const tp = useTranslations("parent.notifications");
   const errorText = useErrorText();
-  const [mode, setMode] = React.useState<Mode>("open");
-  const [value, setValue] = React.useState(rec.proposedChange.to);
+  // A card starts in the state its ROW is in (Recommendation.status ← brain_recommendations
+  // .status): a row the server already decided renders as decided, never as an open card
+  // whose actions the respond route would answer with 409. Only a pending row opens.
+  const [mode, setMode] = React.useState<Mode>(rec.status === "pending" ? "open" : "done");
+  // proposedChange is null when the row stores no before/after; only a row with a proposed
+  // value (`to`) can be amended — there is nothing to edit otherwise.
+  const proposedTo = rec.proposedChange?.to ?? null;
+  const proposedFrom = rec.proposedChange?.from ?? null;
+  const [value, setValue] = React.useState(proposedTo ?? "");
   const [context, setContext] = React.useState("");
   const [status, setStatus] = React.useState<string | null>(null);
+  // How a row that arrived decided was decided (Recommendation.status / amendedValue).
+  const decidedLabel =
+    rec.status === "applied" ? tp("appliedLabel", { learner: learnerName })
+      : rec.status === "amended" && rec.amendedValue !== null ? tp("amendedLabel", { learner: learnerName, value: rec.amendedValue })
+        : rec.status === "amended" ? tp("amendedLabelNoValue", { learner: learnerName })
+          : rec.status === "context_added" ? tp("contextAddedLabel", { learner: learnerName })
+            : rec.status === "declined" ? tp("declinedLabel")
+              : null;
   // F26: actions disable while a response is in flight, and a failure keeps
   // the chosen mode with an explicit Try again + accessibility announcement.
   const [busy, setBusy] = React.useState(false);
@@ -241,7 +259,7 @@ function RecCard({ rec, canRespond }: { rec: Recommendation; canRespond: boolean
     if (busy) return;
     setBusy(true);
     setLastAttempt(null);
-    const res = await api.respondToRecommendation(rec.learnerId, rec.id, decision, amended);
+    const res = await api.respondToRecommendation(rec.learnerId, rec.id, decision, amended, rec.type);
     setBusy(false);
     if (res.status === "success") {
       setStatus(decision.replace("_", " "));
@@ -258,13 +276,24 @@ function RecCard({ rec, canRespond }: { rec: Recommendation; canRespond: boolean
     <Card>
       <View style={s.recHead}>
         <Tag label={rec.category} tone="info" />
-        <Text style={s.evidence}>{rec.evidence}</Text>
+        {/* evidence ← source_signals / evidence jsonb; null = nothing recorded. */}
+        <Text style={s.evidence}>{rec.evidence ?? tp("noEvidence")}</Text>
       </View>
       <Text style={s.cardTitle}>{rec.title}</Text>
       <Text style={s.body}>{rec.summary}</Text>
       <View style={s.change}>
         <Text style={s.changeLabel}>{t("change")}</Text>
-        <Text style={s.changeText}>{`${rec.proposedChange.from} -> ${rec.proposedChange.to}`}</Text>
+        {/* Only what the row stores: both sides, one side, or an honest "none" — never an
+            invented pair. */}
+        <Text style={s.changeText}>
+          {proposedFrom !== null && proposedTo !== null
+            ? tp("change", { from: proposedFrom, to: proposedTo })
+            : proposedTo !== null
+              ? tp("changeTo", { to: proposedTo })
+              : proposedFrom !== null
+                ? tp("changeFrom", { from: proposedFrom })
+                : tp("noProposedChange")}
+        </Text>
       </View>
 
       {/* Responding to a recommendation edits the learner's plan — a parent /
@@ -277,7 +306,9 @@ function RecCard({ rec, canRespond }: { rec: Recommendation; canRespond: boolean
       {canRespond && mode === "open" ? (
         <View style={s.actions}>
           <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ busy, disabled: busy }} onPress={() => void respond("applied")} style={[s.action, s.primary, busy && s.busyAction]}><Text style={s.primaryText}>{busy ? t("saving") : t("accept")}</Text></Pressable>
-          <Pressable disabled={busy} accessibilityRole="button" onPress={() => setMode("amend")} style={[s.action, busy && s.busyAction]}><Text style={s.actionText}>{t("amend")}</Text></Pressable>
+          {proposedTo !== null ? (
+            <Pressable disabled={busy} accessibilityRole="button" onPress={() => setMode("amend")} style={[s.action, busy && s.busyAction]}><Text style={s.actionText}>{t("amend")}</Text></Pressable>
+          ) : null}
           <Pressable disabled={busy} accessibilityRole="button" onPress={() => setMode("context")} style={[s.action, busy && s.busyAction]}><Text style={s.actionText}>{t("context")}</Text></Pressable>
           <Pressable disabled={busy} accessibilityRole="button" onPress={() => setMode("decline")} style={[s.action, busy && s.busyAction]}><Text style={s.actionText}>{t("decline")}</Text></Pressable>
         </View>
@@ -305,6 +336,8 @@ function RecCard({ rec, canRespond }: { rec: Recommendation; canRespond: boolean
       ) : null}
 
       {status ? <Text style={mode === "done" ? s.saved : s.error}>{mode === "done" ? t("savedStatus", { status }) : status}</Text> : null}
+      {/* A row decided before this session: the recorded decision, no actions. */}
+      {mode === "done" && status === null && decidedLabel ? <Text style={s.saved}>{decidedLabel}</Text> : null}
       {/* Failure keeps the chosen mode; Try again re-sends the SAME decision (F26). */}
       {canRespond && lastAttempt && mode !== "done" ? (
         <Pressable

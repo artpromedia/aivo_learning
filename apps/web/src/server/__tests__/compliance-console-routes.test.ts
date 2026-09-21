@@ -156,7 +156,7 @@ describe("trust review resolution route", () => {
     expect(after.reviewQueue.length).toBe(before.reviewQueue.length - 1);
   });
 
-  it("escalate keeps the item open and marks the counselor notified", async () => {
+  it("escalate keeps the item open without reporting the counselor as notified", async () => {
     const { GET } = await import("../../app/api/trust/route");
     const { POST } = await import("../../app/api/trust/review/[id]/resolve/route");
     await signIn("ppl-okafor", "district_admin");
@@ -171,6 +171,8 @@ describe("trust review resolution route", () => {
     const after = (await json(await GET())).data as TrustSafetyData;
     const escalated = after.reviewQueue.find((r) => r.id === item!.id);
     expect(escalated).toBeDefined(); // escalation keeps it open
-    expect(escalated!.notifiedCounselor).toBe(true);
+    // A09: escalating enqueues delivery intents; "notified" comes from a
+    // delivered/acknowledged safety_notifications row, never from the click.
+    expect(escalated!.notifiedCounselor).toBe(false);
   });
 });

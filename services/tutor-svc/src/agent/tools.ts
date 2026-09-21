@@ -189,7 +189,8 @@ async function readMathWork(
       subject: "math",
       skillCode: ctx.observation.skillId,
       prompt: ctx.observation.prompt,
-      expectedAnswer: ctx.observation.expectedAnswer,
+      // No expectedAnswer: the key never rides the observation (A06); the
+      // recognizer reads the work, the shell verdict already says if it was right.
       finalAnswer: clip(args.final_answer ?? ctx.observation.learnerResponse, 500),
       typedWork:
         typeof args.typed_work === "string" && args.typed_work

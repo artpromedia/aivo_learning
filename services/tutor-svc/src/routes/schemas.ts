@@ -525,6 +525,7 @@ export const agentSessionTurnSchema = {
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
+    422: errorResponse,
   },
 } as const;
 

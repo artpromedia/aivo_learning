@@ -65,7 +65,7 @@ export function organizationSchema() {
     url: SITE_URL,
     logo: abs("/assets/aivo-logo-purple.png"),
     description:
-      "AIVO Learning is an adaptive AI learning platform built for neurodiverse K–12 learners, with a personalized Virtual Brain, 14 AI tutors, and IEP-aligned progress.",
+      "AIVO Learning is an adaptive learning platform for neurodiverse K–12 learners: the Aivo Adaptive Learning Engine builds each learner profile from clearly sourced evidence, adapts every lesson, and keeps families, teachers and districts aligned on IEP-aligned progress.",
   };
 }
 
@@ -97,7 +97,7 @@ export function softwareApplicationSchema(opts?: { offers?: object[] }) {
     applicationCategory: "EducationalApplication",
     operatingSystem: "Web, iOS, Android",
     description:
-      "Adaptive AI learning for neurodiverse K–12 learners: a personalized Virtual Brain, 14 AI tutors, and IEP-aligned progress for families, teachers, and districts.",
+      "Adaptive learning for neurodiverse K–12 learners: a learner profile with clear sources, lessons adapted by the Aivo Adaptive Learning Engine, and IEP-aligned progress for families, teachers, and districts.",
     offers: opts?.offers ?? {
       "@type": "Offer",
       price: "0",
@@ -149,8 +149,24 @@ export function itemListSchema(name: string, items: { name: string; path: string
   };
 }
 
-/** Build a Course node for an educational offering (used per AI tutor). */
-export function courseSchema(opts: { name: string; description: string; subject: string; level: string; path: string; inLanguage?: string }) {
+/**
+ * Build a Course node for an educational offering (used per AI tutor).
+ *
+ * M07: `isAccessibleForFree` is CALLER-DRIVEN and bound to real entitlement
+ * scope — the Free plan covers only the core tutors, so declaring every tutor
+ * free was false structured data. The property is emitted ONLY when the caller
+ * explicitly passes `true`; when access is paid or ambiguous it is omitted
+ * entirely (an absent flag is honest; a false claim is not).
+ */
+export function courseSchema(opts: {
+  name: string;
+  description: string;
+  subject: string;
+  level: string;
+  path: string;
+  inLanguage?: string;
+  isAccessibleForFree?: boolean;
+}) {
   return {
     "@type": "Course",
     name: opts.name,
@@ -159,7 +175,7 @@ export function courseSchema(opts: { name: string; description: string; subject:
     educationalLevel: opts.level,
     url: abs(opts.path),
     provider: { "@id": `${SITE_URL}/#organization` },
-    isAccessibleForFree: true,
+    ...(opts.isAccessibleForFree === true ? { isAccessibleForFree: true } : {}),
     inLanguage: opts.inLanguage ?? "en",
   };
 }

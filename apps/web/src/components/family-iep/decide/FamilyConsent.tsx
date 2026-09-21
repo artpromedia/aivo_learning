@@ -25,6 +25,25 @@
  *     eligible student, 34 CFR 300.520) renders the server's refusal
  *     verbatim plus a careful, non-asserting hint — this page cannot read
  *     which case applies, so it never claims to know.
+ *   - D03 §2 (A08): a consent carrying `linkedRecommendationId` is an
+ *     amendment decision about ONE change, so `AmendmentChangeCard` renders
+ *     the exact change ABOVE the verbatim text, from the ONE
+ *     guardian-authorized read that carries it: the consent row's own
+ *     `boundChange` (iep-svc routes/consents.ts `attachBoundChanges` — the
+ *     bound recommendation's title, its own from → to patches, rationale,
+ *     impact, origin, state, base version number and evidence count,
+ *     serialized only when the recommendation is this learner's).
+ *     `listPlanRecommendations`/`getRecommendation` stay
+ *     `requireStaffOnLearner`, so nothing here reads a recommendation
+ *     directly, and a consent whose `boundChange` is null (unbound, foreign,
+ *     or an older service) keeps the honest "not readable here" card. The
+ *     decision states `waiting` / `applied` / `stale` derive from
+ *     `boundChange.state` and `boundChange.baseVersionId` against the
+ *     overview's active version; `failed` is never derived (no read backs
+ *     it). A decision re-reads the consent chain; it never advances
+ *     optimistically. The decision's own response row carries the same
+ *     `boundChange` (serialized after the server's saga re-trigger), so the
+ *     card never drops the change between the click and the re-read.
  *
  * Not shipped from the §6.8 prototype (recorded, with reasons):
  *   - "Read the full plan first" link — no guardian-readable full-plan read
@@ -53,6 +72,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { ConsentControl } from "@/components/iep-canonical/ConsentControl";
+import { AmendmentChangeCard } from "@/components/iep-canonical/AmendmentChangeCard";
 import { consentVersionId, fmtDateTime, isPermissionDenied, newestFirst } from "./shared";
 
 interface DecisionError {
@@ -76,6 +96,17 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
     if (consentsResult.status === "success") setConsents(consentsResult.data ?? []);
   }, [consentsResult.status, consentsResult.data]);
 
+  // D03 §2/§4 — "a plan changed during review requires a refresh without
+  // losing appropriate draft work". `useResult.reload` keeps the data already
+  // in hand instead of dropping back to `loading`, so the rows stay mounted
+  // and a half-written revoke reason inside `ConsentControl` survives.
+  const { reload: reloadConsents } = consentsResult;
+  const { reload: reloadOverview } = overviewResult;
+  const refreshChain = React.useCallback(() => {
+    reloadConsents();
+    reloadOverview();
+  }, [reloadConsents, reloadOverview]);
+
   if (consentsResult.status === "loading") {
     return (
       <div className="p-7">
@@ -97,18 +128,46 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
   const decided = newestFirst(rows.filter((c) => c.state !== "pending"), (c) => c.decidedAt ?? c.requestedAt);
   const overview = overviewResult.status === "success" ? overviewResult.data : null;
   const learnerName = overview?.learnerName ?? null;
+  // The plan's CURRENT active version: the overview read resolves
+  // `sped_iep_plans.active_version_id` into this row, and it is the only
+  // version identity a guardian can read — `listPlanVersions` is staff-gated.
+  const activeVersion = overview?.version
+    ? { id: overview.version.id, versionNumber: overview.version.versionNumber }
+    : null;
 
-  // Version number is only known when the consent row's versionId matches
-  // the overview's active version (the one guardian-readable version
-  // identity) — otherwise the number is honestly omitted, never guessed.
+  // Version number is known from one of two server-numbered identities: the
+  // overview's active version when the consent row's versionId IS it, or
+  // `boundChange.baseVersionNumber` when the row binds to that same base
+  // version (the request route pins the two equal). Otherwise the number is
+  // honestly omitted, never guessed.
   const versionNumberFor = (c: ConsentWire): number | null => {
     const vid = consentVersionId(c);
-    if (vid && overview?.version && overview.version.id === vid) return overview.version.versionNumber;
+    if (!vid) return null;
+    if (overview?.version && overview.version.id === vid) return overview.version.versionNumber;
+    if (c.boundChange && c.boundChange.baseVersionId === vid) return c.boundChange.baseVersionNumber;
     return null;
   };
 
+  /** The bound change, for an amendment consent only — an unbound (legacy / plan-level) row claims no binding. */
+  const boundChange = (c: ConsentWire) =>
+    c.linkedRecommendationId ? (
+      <AmendmentChangeCard consent={c} activeVersion={activeVersion} learnerName={learnerName} onRefresh={refreshChain} />
+    ) : null;
+
+  // The decision and revoke responses are the same consent-row shape the
+  // reads carry, `boundChange` included (iep-svc serializes all four through
+  // `attachBoundChanges`). A service older than that field omits it —
+  // `undefined`, never `null` — and then the row keeps the `boundChange` the
+  // list read already returned for this same row (a real server field, not a
+  // guess) until the re-read below replaces the whole row. Dropping it would
+  // flip the card to "not readable here" for a change it showed a moment
+  // ago. A server-sent `null` is honoured as-is.
   const applyServerRow = (row: ConsentWire) => {
-    setConsents((prev) => (prev ? prev.map((x) => (x.id === row.id ? row : x)) : prev));
+    setConsents((prev) =>
+      prev
+        ? prev.map((x) => (x.id === row.id ? (row.boundChange === undefined ? { ...row, boundChange: x.boundChange } : row) : x))
+        : prev,
+    );
   };
 
   async function onDecide(c: ConsentWire, decision: "granted" | "declined") {
@@ -118,6 +177,12 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
     setBusyConsentId(null);
     if (result.status === "success" && result.data) {
       applyServerRow(result.data);
+      // D03 §2 — after the decision, re-read the chain this surface can read:
+      // the consent list and the plan's active version. The decided row above
+      // is the server's own response; whether the amendment then advances is
+      // the school's recommendation record to report, and this page says so
+      // rather than assuming it.
+      refreshChain();
       return;
     }
     setDecisionError({
@@ -134,6 +199,7 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
     setBusyConsentId(null);
     if (result.status === "success" && result.data) {
       applyServerRow(result.data);
+      refreshChain(); // same rule as a decision: the chain is re-read, never inferred
       return;
     }
     setDecisionError({
@@ -167,6 +233,8 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
               )}
               {fmtDateTime(c.requestedAt) && <span>{t("requestedOn", { date: fmtDateTime(c.requestedAt)! })}</span>}
             </div>
+            {/* D03 §2 — the exact change being decided, ABOVE the legal text. */}
+            {boundChange(c)}
             {/* The exact stored consentText renders inside ConsentControl, verbatim. */}
             <ConsentControl
               consent={c}
@@ -206,6 +274,9 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
           </h2>
           {decided.map((c) => (
             <div key={c.id} className="flex flex-col gap-1.5">
+              {/* A decided amendment still shows WHICH change it decided, and whether
+                  the plan has moved or the change has actually been applied. */}
+              {boundChange(c)}
               {/* Non-pending states render read-only inside ConsentControl (state pill +
                   exact text); a granted consent keeps its real revoke affordance. */}
               <ConsentControl

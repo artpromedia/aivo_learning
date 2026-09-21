@@ -123,10 +123,21 @@ describe("observationFromShellState", () => {
     expect(obs.frustration).toBe(true);
   });
 
-  it("an explicit stuck signal is frustration regardless of state", () => {
+  it("an explicit stuck signal is frustration regardless of state, and never a verdict", () => {
     const obs = observationFromShellState(shellState({ phase: "right" }), "stuck", NOW);
     expect(obs.frustration).toBe(true);
-    expect(obs.isCorrect).toBe(false);
+    // The server's phase is the verdict: a stuck tap after a right answer
+    // asks for help, it does not un-answer the step.
+    expect(obs.isCorrect).toBe(true);
+  });
+
+  it("the client's signal can neither mark a step right nor wrong (A06)", () => {
+    // No verdict yet on this step: a "correct" chip is not a correct answer.
+    expect(observationFromShellState(shellState({ phase: "idle" }), "correct", NOW).isCorrect).toBe(false);
+    expect(observationFromShellState(shellState({ phase: "wrong" }), "correct", NOW).isCorrect).toBe(false);
+    // A right answer the server graded stays right whatever the chip says.
+    expect(observationFromShellState(shellState({ phase: "right" }), "incorrect", NOW).isCorrect).toBe(true);
+    expect(observationFromShellState(shellState({ phase: "support" }), "correct", NOW).isCorrect).toBe(false);
   });
 });
 

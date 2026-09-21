@@ -419,6 +419,211 @@ export const markInAppNotificationsReadSchema = {
   },
 } as const;
 
+// ── threaded messaging (/api/comms/threads) ─────────────────────────────────
+
+// One member of a thread. `displayName` / `role` are `users.name` / `users.role`
+// resolved inside the thread's tenant (null when the member's user row is
+// outside it); `self` marks the caller. No email or phone is ever part of it.
+const threadParticipant = {
+  type: "object",
+  required: ["id", "displayName", "role", "self"],
+  additionalProperties: false,
+  properties: {
+    id: { type: "string" },
+    displayName: { type: ["string", "null"] },
+    role: { type: ["string", "null"] },
+    self: { type: "boolean" },
+  },
+} as const;
+
+const threadMessage = {
+  type: "object",
+  additionalProperties: true,
+  properties: {
+    id: { type: "string" },
+    senderUserId: { type: "string" },
+    body: { type: "string" },
+    createdAt: { type: "string", format: "date-time" },
+    mine: { type: "boolean" },
+  },
+} as const;
+
+// A refused thread call. The reason is derived from the caller's own
+// membership and relationship rows, never from the request:
+//   not_participant  the caller is not a member of the thread
+//   access_revoked   a member whose relationship with the thread's learner
+//                    was ended by a person (REVOKED / REMOVED / CANCELLED)
+//   access_expired   a member whose relationship with the learner EXPIRED
+// Reads answer only `not_participant`: an ended relationship keeps the
+// history readable. Thread creation answers `not_authorized_for_learner`,
+// `recipient_not_on_care_team` or `recipient_out_of_tenant` (A03).
+const threadAccessRefusal = {
+  ...errorResponse,
+  description:
+    "Refused: not_participant | access_revoked | access_expired (send only) — see the route notes.",
+} as const;
+
+export const listThreadsSchema = {
+  tags: ["Comms"],
+  operationId: "listMessageThreads",
+  summary: "The caller's threads, newest first (optionally narrowed to one learner)",
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: { learnerId: { type: "string" } },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["threads"],
+      additionalProperties: true,
+      properties: {
+        threads: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: true,
+            properties: {
+              id: { type: "string" },
+              subject: { type: "string" },
+              learnerId: { type: ["string", "null"] },
+              lastMessageAt: { type: "string", format: "date-time" },
+              unread: { type: "integer" },
+              participantUserIds: { type: "array", items: { type: "string" } },
+              participants: { type: "array", items: threadParticipant },
+              lastMessage: {
+                type: ["object", "null"],
+                additionalProperties: true,
+                properties: {
+                  body: { type: "string" },
+                  senderUserId: { type: "string" },
+                  createdAt: { type: "string", format: "date-time" },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    401: errorResponse,
+    403: errorResponse,
+  },
+} as const;
+
+export const createThreadSchema = {
+  tags: ["Comms"],
+  operationId: "createMessageThread",
+  summary: "Start a thread (recipients resolved against the learner's current care team)",
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      subject: { type: "string" },
+      participantUserIds: { type: "array", items: { type: "string" } },
+      learnerId: { type: "string" },
+      body: { type: "string" },
+    },
+  },
+  response: {
+    201: {
+      type: "object",
+      required: ["thread"],
+      additionalProperties: true,
+      properties: {
+        thread: {
+          type: "object",
+          additionalProperties: true,
+          properties: {
+            id: { type: "string" },
+            subject: { type: "string" },
+            learnerId: { type: ["string", "null"] },
+            participantUserIds: { type: "array", items: { type: "string" } },
+          },
+        },
+        message: { type: ["object", "null"], additionalProperties: true },
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: threadAccessRefusal,
+  },
+} as const;
+
+const threadParams = {
+  type: "object",
+  required: ["threadId"],
+  properties: { threadId: { type: "string" } },
+} as const;
+
+export const listThreadMessagesSchema = {
+  tags: ["Comms"],
+  operationId: "listMessageThreadMessages",
+  summary: "Messages in a thread the caller belongs to, with the thread's members",
+  params: threadParams,
+  response: {
+    200: {
+      type: "object",
+      required: ["threadId", "messages"],
+      additionalProperties: true,
+      properties: {
+        threadId: { type: "string" },
+        participantUserIds: { type: "array", items: { type: "string" } },
+        participants: { type: "array", items: threadParticipant },
+        messages: { type: "array", items: threadMessage },
+      },
+    },
+    401: errorResponse,
+    403: threadAccessRefusal,
+    404: errorResponse,
+  },
+} as const;
+
+export const sendThreadMessageSchema = {
+  tags: ["Comms"],
+  operationId: "sendMessageThreadMessage",
+  summary: "Send a message into a thread (refused with a provable reason)",
+  params: threadParams,
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      body: { type: "string" },
+      forLearnerId: { type: "string" },
+    },
+  },
+  response: {
+    201: {
+      type: "object",
+      required: ["message"],
+      additionalProperties: true,
+      properties: { message: threadMessage },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: threadAccessRefusal,
+    404: errorResponse,
+    // learner_mismatch — carries `detail` and `threadLearnerId` (GL-F07).
+    409: errorResponse,
+  },
+} as const;
+
+export const markThreadReadSchema = {
+  tags: ["Comms"],
+  operationId: "markMessageThreadRead",
+  summary: "Mark a thread read for the caller",
+  params: threadParams,
+  response: {
+    200: {
+      type: "object",
+      required: ["ok"],
+      additionalProperties: true,
+      properties: { ok: { type: "boolean" } },
+    },
+    401: errorResponse,
+    403: threadAccessRefusal,
+  },
+} as const;
+
 // ── public ──────────────────────────────────────────────────────────────────
 
 export const publicContactSchema = {
@@ -447,32 +652,54 @@ export const publicContactSchema = {
   },
 } as const;
 
+// Shared by the demo-request and partner-enquiry intakes. `idempotencyKey` is
+// minted once per mounted form and resent verbatim on every retry; the reply
+// carries the visitor-facing reference and whether this was a replay.
+const publicIntakeBody = {
+  type: "object",
+  required: ["email", "name"],
+  additionalProperties: true,
+  properties: {
+    name: { type: "string", maxLength: 255 },
+    email: { type: "string", format: "email", maxLength: 255 },
+    company: { type: "string", maxLength: 255 },
+    role: { type: "string", maxLength: 100 },
+    schoolSize: { type: "string", maxLength: 50 },
+    message: { type: "string", maxLength: 5000 },
+    source: { type: "string", maxLength: 100 },
+    idempotencyKey: { type: "string", pattern: "^[A-Za-z0-9-]{8,64}$" },
+  },
+} as const;
+
+const publicIntakeResponse = {
+  200: {
+    type: "object",
+    required: ["success", "reference", "duplicate"],
+    additionalProperties: true,
+    properties: {
+      success: { type: "boolean" },
+      reference: { type: "string" },
+      duplicate: { type: "boolean" },
+    },
+  },
+  400: errorResponse,
+  500: errorResponse,
+} as const;
+
 export const publicDemoRequestSchema = {
   tags: ["Public"],
   operationId: "submitDemoRequest",
   summary: "Public website demo request form",
-  body: {
-    type: "object",
-    required: ["email", "name"],
-    additionalProperties: true,
-    properties: {
-      name: { type: "string", maxLength: 255 },
-      email: { type: "string", format: "email", maxLength: 255 },
-      company: { type: "string", maxLength: 255 },
-      role: { type: "string", maxLength: 100 },
-      schoolSize: { type: "string", maxLength: 50 },
-      message: { type: "string", maxLength: 5000 },
-    },
-  },
-  response: {
-    200: {
-      type: "object",
-      required: ["success"],
-      additionalProperties: true,
-      properties: { success: { type: "boolean" } },
-    },
-    500: errorResponse,
-  },
+  body: publicIntakeBody,
+  response: publicIntakeResponse,
+} as const;
+
+export const publicPartnerEnquirySchema = {
+  tags: ["Public"],
+  operationId: "submitPartnerEnquiry",
+  summary: "Public website partner enquiry form",
+  body: publicIntakeBody,
+  response: publicIntakeResponse,
 } as const;
 
 export const publicNewsletterSchema = {

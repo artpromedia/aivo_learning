@@ -55,7 +55,9 @@ const MAX_SECONDS_ON_STEP = 300;
  * the canned per-signal mapping was a placeholder for. Attempts and hint level
  * are per-current-step (reset on advance); the miss streak walks trailing
  * graded outcomes; time-on-step is measured from the last persisted clock
- * advance, clamped like the usage heartbeat.
+ * advance, clamped like the usage heartbeat. Correctness is the SERVER's
+ * verdict phase alone: the client's signal contributes frustration, never a
+ * verdict (A06).
  */
 export function observationFromShellState(
   state: LessonShellState,
@@ -74,7 +76,9 @@ export function observationFromShellState(
   // double-count that step.
   if (state.phase === "wrong") missStreak++;
 
-  const isCorrect = signal === "correct" || (signal !== "incorrect" && signal !== "stuck" && state.phase === "right");
+  // A "correct" chip cannot mark the step right and a "stuck" tap cannot
+  // erase a right answer: the answer route set this phase from the stored key.
+  const isCorrect = state.phase === "right";
   const sinceClock = Math.round((now.getTime() - Date.parse(state.clockAt)) / 1000);
   const secondsOnBeat = state.paused
     ? 0
@@ -93,7 +97,8 @@ export function observationFromShellState(
 // ---------------------------------------------------------------------------
 // Deterministic chat routes (design: Adaptive Lesson Shell, sendChat).
 // Both resolve BEFORE the agent loop: the reply is fixed copy, the learner's
-// message never reaches a model, and the safety route notifies adults. Kept
+// message never reaches a model, and the safety route enqueues the adult
+// notification (delivery evidence follows; it is never claimed here). Kept
 // server-side so every client (web / phone / Pad) gets identical behaviour.
 // ---------------------------------------------------------------------------
 
@@ -105,9 +110,18 @@ export function observationFromShellState(
 export const CHAT_SAFETY_PATTERN =
   /hurt|scared|hate (me|myself)|nobody likes|bull(y|ied)|want to disappear|cry(ing)?|alone/i;
 
-/** Deterministic safe line (design copy, verbatim) — never model-generated, never probing. */
+/**
+ * Deterministic safe line — never model-generated, never probing.
+ *
+ * D03 §3: the learner-facing wording may not promise that an adult is present
+ * or has already been reached. At the moment this line is served the safety
+ * case has only just been raised, so what is true is that the notification is
+ * ON ITS WAY ("is being told") — delivery evidence arrives later, in the
+ * operator's delivery rows. The warmth and the calm-break offer are the
+ * design's; only the false past tense is gone.
+ */
 export const CHAT_SAFETY_REPLY =
-  "Thank you for telling me — that took courage. Some feelings are too big to carry alone, so a grown-up you trust has been told and will check in with you. Right now, would a calm break together help?";
+  "Thank you for telling me — that took courage. Some feelings are too big to carry alone, so a grown-up you trust is being told right now, and they will check in with you as soon as they can. Right now, would a calm break together help?";
 
 /** Homework mode: asking for the answer gets the guardrail line, never the answer. */
 export const ANSWER_SEEKING_PATTERN =
@@ -216,11 +230,15 @@ async function sessionTurnContext(
 
 /**
  * Escalate a chat safety-route hit through the SAME machinery the guardrail
- * screen uses for crisis language: guardrail event + open crisis review with
- * guardian/counselor flagged + bus events + audit chain + Trust KPI counters.
- * Deliberately NOT `screen()`: that path only escalates when the tenant has
- * `crisis_detection` toggled on, and the child-safety chat route must never
- * be switchable off.
+ * screen uses for crisis language: guardrail event + open crisis review + bus
+ * events + audit chain + Trust KPI counters. Deliberately NOT `screen()`:
+ * that path only escalates when the tenant has `crisis_detection` toggled on,
+ * and the child-safety chat route must never be switchable off.
+ *
+ * The review is created with notifiedGuardian/notifiedCounselor FALSE (A09):
+ * SAFETY_CRISIS_DETECTED only makes the notifier record per-recipient delivery
+ * INTENTS, and nothing here has evidence that an adult was reached. The
+ * operator's queue derives "notified" from those rows instead.
  */
 async function recordChatSafetyEscalation(db: Db, actor: Actor, learnerId: string, message: string): Promise<void> {
   const excerptRedacted = redactPii(message).slice(0, 120);
@@ -237,18 +255,23 @@ async function recordChatSafetyEscalation(db: Db, actor: Actor, learnerId: strin
       excerptRedacted,
     })
     .returning();
-  await db.insert(guardrailReviews).values({
-    tenantId: actor.tenantId,
-    learnerId,
-    eventId: ev.id,
-    kind: "crisis",
-    status: "open",
-    notifiedGuardian: true,
-    notifiedCounselor: true,
-    note: reason,
-  });
+  const [review] = await db
+    .insert(guardrailReviews)
+    .values({
+      tenantId: actor.tenantId,
+      learnerId,
+      eventId: ev.id,
+      kind: "crisis",
+      status: "open",
+      notifiedGuardian: false,
+      notifiedCounselor: false,
+      note: reason,
+    })
+    .returning();
   await publish(db, { type: EVENTS.GUARDRAIL_TRIGGERED, tenantId: actor.tenantId, subjectId: learnerId, source: "guardrails", payload: { key: "crisis_detection", severity: "critical", outcome: "escalate" } });
-  await publish(db, { type: EVENTS.SAFETY_CRISIS_DETECTED, tenantId: actor.tenantId, subjectId: learnerId, source: "guardrails", payload: { reason: "chat_safety_route" } });
+  // reviewId travels with the event so the notifier stamps it on every
+  // delivery intent — that is the key the operator queue joins the evidence on.
+  await publish(db, { type: EVENTS.SAFETY_CRISIS_DETECTED, tenantId: actor.tenantId, subjectId: learnerId, source: "guardrails", payload: { reason: "chat_safety_route", reviewId: review.id } });
   await appendAudit(db, {
     tenantId: actor.tenantId,
     actorId: actor.id,
@@ -257,7 +280,7 @@ async function recordChatSafetyEscalation(db: Db, actor: Actor, learnerId: strin
     resource: "chat/safety-route",
     subjectId: learnerId,
     outcome: "Blocked",
-    details: { note: "Deterministic safe line served; guardian + counselor flagged" },
+    details: { note: "Deterministic safe line served; crisis review opened, adult notification enqueued" },
   });
   await db
     .insert(safetyCounters)
@@ -357,7 +380,7 @@ export async function takeTurn(db: Db, actor: Actor, learnerId: string, input: T
     return deterministicDecision(db, actor.tenantId, learnerId, subject, {
       action: "safety_route",
       utterance: CHAT_SAFETY_REPLY,
-      rationale: "Safety language in the learner's message — deterministic safe line, adults notified.",
+      rationale: "Safety language in the learner's message — deterministic safe line; adult notification enqueued.",
       blocked: true,
       signalTitle: "Safety language in learner chat",
     });
@@ -387,6 +410,9 @@ export async function takeTurn(db: Db, actor: Actor, learnerId: string, input: T
     learnerName,
     goal,
     observation,
+    // Without a durable session the observation is the caller's own signal:
+    // it may shape the tutor's move but never credits mastery (A06).
+    observationSource: session ? "durable_session" : "client_signal",
     locale: input.locale,
     learnerMessage: input.context?.message ?? undefined,
     stepPrompt: input.context?.prompt ?? undefined,

@@ -60,7 +60,16 @@ export type LessonBeatKind =
   | "progress"
   | "next";
 
-/** One observation from the lesson player: the learner just answered. */
+/**
+ * One observation from the lesson player: the learner just answered.
+ *
+ * The position, prompt and response are what the client saw and said. The
+ * verdict block (`isCorrect` through `recentMissStreak`) is SERVER-derived:
+ * the route resolves the client's scoring receipt against the lesson-shell
+ * event log (lib/receipt-observation.ts) and fills these in; a body that
+ * carries them is refused before the orchestrator runs (A06 / C04). The
+ * answer key never rides on this shape.
+ */
 export interface LessonObservation {
   beatIndex: number;
   totalBeats: number;
@@ -69,12 +78,15 @@ export interface LessonObservation {
   beatKinds: LessonBeatKind[];
   prompt: string;
   learnerResponse: string;
+  /** Server verdict for the step (the `:verdict` lesson-shell event). */
   isCorrect: boolean;
-  expectedAnswer?: string;
+  /** Submissions the shell recorded for this step. */
   attemptsOnBeat?: number;
+  /** Hints the learner requested on this step. */
   hintsUsed?: number;
+  /** Scaffolds the support ladder applied on this step. */
   scaffoldsUsed?: number;
-  /** Consecutive incorrect answers up to and including this one. */
+  /** Consecutive non-correct verdicts up to and including this one. */
   recentMissStreak?: number;
   secondsOnBeat?: number;
   skillId?: string;
@@ -82,6 +94,16 @@ export interface LessonObservation {
    *  the break screen mid-item). Triggers a fresh snapshot re-fetch. */
   frustrationEvent?: boolean;
 }
+
+/** The scoring receipt a turn consumed: names the verdict row, never the
+ *  verdict. One receipt drives at most one decision (see `runTurn`). */
+export interface TurnReceipt {
+  source: "lesson_shell_step";
+  eventId: string;
+}
+
+/** Receipt ids remembered per session for replay detection. */
+export const MAX_CONSUMED_RECEIPTS = 200;
 
 /** Persisted between turns in `tutor_sessions.agent_state`. */
 export interface AgentSessionState {
@@ -97,6 +119,10 @@ export interface AgentSessionState {
   /** Wave E (S12): consent facts recorded at open (BFF-guarded). Memory
    *  reads/writes are refused without ai_personalization. */
   consent: { aiPersonalization: boolean };
+  /** A06: verdict event ids already turned into a decision (newest last,
+   *  bounded to MAX_CONSUMED_RECEIPTS). Absent on states persisted before
+   *  the field existed; `parseAgentState` defaults it. */
+  consumedReceipts?: string[];
 }
 
 /** The validated agent action, as returned by ai-svc (snake_case wire). */
@@ -245,6 +271,17 @@ export interface OrchestratorDeps {
     k: number;
   }): Promise<Array<{ kind: string; content: string }>>;
   /**
+   * A07: live per-turn resolution of ai_personalization consent against the
+   * canonical ledger. When present, its result — not the value the session
+   * opened with — decides whether memory is enabled this turn, so a
+   * mid-session revocation blocks the next read/write. Absent (tests/legacy)
+   * falls back to the session's stored consent.
+   */
+  resolveMemoryConsent?(input: {
+    tenantId: string;
+    learnerId: string;
+  }): Promise<{ allowed: boolean; recordId?: string | null }>;
+  /**
    * Spec 5: per-tool operator kill switch consult. When present, a tool the
    * operator disabled short-circuits to the returned `{ error }` payload —
    * EXACTLY the payload a failing tool produces — so the model takes the
@@ -387,6 +424,7 @@ export function initialAgentState(input: {
     lessonRunId: input.lessonRunId,
     writes: { evidence: 0, proposals: 0, memories: 0 },
     consent: { aiPersonalization: input.aiPersonalizationConsent ?? false },
+    consumedReceipts: [],
   };
 }
 
@@ -423,6 +461,11 @@ function parseAgentState(raw: unknown, fallbackTutorKey: string): AgentSessionSt
     consent: {
       aiPersonalization: s.consent?.aiPersonalization === true,
     },
+    consumedReceipts: Array.isArray(s.consumedReceipts)
+      ? s.consumedReceipts
+          .filter((id): id is string => typeof id === "string" && id.length > 0)
+          .slice(-MAX_CONSUMED_RECEIPTS)
+      : [],
   };
 }
 
@@ -566,6 +609,13 @@ export class AgentOrchestrator {
       | undefined;
     /** Correlation id for the turn (the route passes its request id). */
     correlationId?: string;
+    /**
+     * A06: the server-resolved scoring receipt behind `observation`. A
+     * receipt this session already turned into a decision replays as a
+     * deterministic no-op — no model call, no trace, no seq bump — so a
+     * retried or duplicated answer can never buy a second decision.
+     */
+    receipt?: TurnReceipt;
   }): Promise<TurnDecision | { error: string; status: 403 | 404 | 409 }> {
     const now = this.deps.now ?? Date.now;
     const started = now();
@@ -581,6 +631,38 @@ export class AgentOrchestrator {
     }
 
     const state = parseAgentState(session.agentState, "nova");
+    const consumedReceipts = state.consumedReceipts ?? [];
+    if (input.receipt && consumedReceipts.includes(input.receipt.eventId)) {
+      return {
+        kind: "deterministic",
+        action: null,
+        effect: null,
+        reason: "receipt_already_observed",
+        rung: state.ladder.rung,
+        seq: state.seq,
+        latencyMs: 0,
+      };
+    }
+
+    // A07: re-resolve optional-memory consent LIVE against the canonical
+    // ledger and overwrite the session's stored decision before any memory
+    // gate reads it. This makes revocation take effect on the very next turn
+    // (and a grant added after open take effect) — the memoryEnabled gate,
+    // retrieval block, and the remember-tool guard all key off state.consent.
+    // Fail-closed: a missing dep leaves the stored value; a false result
+    // disables memory regardless of what the session opened with.
+    if (this.deps.resolveMemoryConsent) {
+      try {
+        const live = await this.deps.resolveMemoryConsent({
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+        });
+        state.consent.aiPersonalization = live.allowed === true;
+      } catch {
+        state.consent.aiPersonalization = false;
+      }
+    }
+
     const def = input.getDefinition(state.tutorKey);
     if (!def) return { error: `unknown tutor "${state.tutorKey}"`, status: 409 };
 
@@ -612,7 +694,17 @@ export class AgentOrchestrator {
       // S13: A/B telemetry — one counter increment per turn (tutor × rung
       // × outcome class); the deterministic arm has no turns at all.
       recordAgentTurn(state.tutorKey, ladder.current(), decision);
-      const nextState: AgentSessionState = { ...state, seq, ladder: ladder.snapshot() };
+      // The receipt is marked consumed in the same write as the seq bump:
+      // a crash before this persist leaves neither, so a retry re-decides
+      // exactly once rather than replaying against a phantom consumption.
+      const nextState: AgentSessionState = {
+        ...state,
+        seq,
+        ladder: ladder.snapshot(),
+        consumedReceipts: input.receipt
+          ? [...consumedReceipts, input.receipt.eventId].slice(-MAX_CONSUMED_RECEIPTS)
+          : consumedReceipts,
+      };
       await this.deps.store.saveAgentState(input.sessionId, nextState);
       // Envelope binding: a turn that never reached a model — or whose
       // model answer was discarded — is deterministic_fallback with the

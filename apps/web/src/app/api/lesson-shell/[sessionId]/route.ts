@@ -2,6 +2,7 @@
  * GET /api/lesson-shell/:sessionId — fetch a lesson-shell session (script +
  * durable state). Mirrors learning-svc's session read shape.
  */
+import { projectLessonForClient } from "@aivo/lesson-shell";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";
@@ -29,7 +30,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ session
       status: row.status,
       tutorSlug: row.tutorSlug,
       mode: row.mode,
-      lesson: shellData.lesson,
+      // Learner-facing read: the stored copy keeps its keys, the wire never does (A06).
+      lesson: projectLessonForClient(shellData.lesson),
       renderProfile: shellData.renderProfile,
       stepIndex: shellData.state.stepIndex,
       shellState: pickShellState(shellData.state),

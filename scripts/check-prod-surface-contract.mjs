@@ -73,6 +73,7 @@ const STUB_UNAVAILABLE_ALLOW = new Set([
 const PURE_HELPER_ALLOW = new Set([
   "normalizeDistrictSettings", // fills DistrictSettings wire defaults; getDistrictSettings (a real viaService method) calls it
   "iepArtifactUrl", // pure same-origin URL builder for the signed-artifact download <a href> (the GET route streams the attachment; an anchor, not a fetch)
+  "adaptRecommendation", // pure brain_recommendations row → Recommendation mapper; listRecommendations (a real viaService method) maps every row through it, and it is exported only so its mapping table is unit-tested
 ]);
 
 // Allowlist: paths where a Next route handler is intentionally not present

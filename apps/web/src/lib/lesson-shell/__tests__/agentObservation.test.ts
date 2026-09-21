@@ -25,14 +25,18 @@ import { NOVA_TEMPLATES } from "../../../../../../packages/lesson-shell/src/temp
 import type { RenderProfile, Step } from "@aivo/lesson-shell";
 
 const lesson = NOVA_TEMPLATES[0].lesson;
+/** The durable-verdict receipt (A06): what the observation carries INSTEAD of a verdict. */
+const receipt = {
+  kind: "lesson_shell_step" as const,
+  lessonSessionId: "sess-1",
+  stepId: "s-guided",
+  clientEventId: "evt-1:verdict",
+};
 const base = {
   stepIndex: 2,
   totalSteps: lesson.steps.length,
   response: { choiceIndex: 1 },
-  isCorrect: true,
-  attemptsOnBeat: 1,
-  hintsUsed: 0,
-  recentMissStreak: 0,
+  receipt,
   secondsOnBeat: 12,
 };
 
@@ -55,21 +59,23 @@ describe("agentBeatKindFor", () => {
 describe("buildAgentObservation", () => {
   const guided = lesson.steps.find((s): s is Step => s.kind === "guided" && !s.isCheck)!;
 
-  it("builds the typed observation from real shell state", () => {
+  it("builds the typed observation from real shell state, carrying the receipt and no verdict", () => {
     const idx = lesson.steps.indexOf(guided);
     const obs = buildAgentObservation({ ...base, step: guided, stepIndex: idx });
     expect(obs).not.toBeNull();
-    expect(obs).toMatchObject({
+    expect(obs).toEqual({
       beatIndex: idx,
       totalBeats: lesson.steps.length,
       beatKind: "guided",
       prompt: guided.prompt,
-      isCorrect: true,
-      attemptsOnBeat: 1,
-      hintsUsed: 0,
-      recentMissStreak: 0,
+      learnerResponse: JSON.stringify({ choiceIndex: 1 }),
       secondsOnBeat: 12,
+      receipt,
     });
+    // The server rejects any of these outright (client_scored_observation_rejected).
+    for (const key of ["isCorrect", "correct", "score", "hintsUsed", "scaffoldsUsed", "attemptsOnBeat", "recentMissStreak", "expectedAnswer"]) {
+      expect(obs, key).not.toHaveProperty(key);
+    }
   });
 
   it("keeps text/transcript responses readable and serializes the rest", () => {

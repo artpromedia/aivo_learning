@@ -1,58 +1,26 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
-import { Cta } from "@/components/marketing/primitives/Cta";
-import { appHostUrl } from "@/lib/marketing-links";
+import { GetStartedJourney } from "@/components/marketing/get-started/GetStartedJourney";
+import { MarketingPageView } from "@/components/marketing/MarketingPageView";
+import { getFamilyPricingViewModel } from "@/lib/marketing/family-pricing";
 
-export const generateMetadata = (): Promise<Metadata> =>
-  gtmMetadata("getStarted", "/families/get-started");
+const PATH = "/families/get-started";
+
+export const generateMetadata = (): Promise<Metadata> => gtmMetadata("getStarted", PATH);
 
 /**
  * Signup handoff — auth lives ONLY on the app host (design contract 02/D3).
- * This page sets expectations for the four setup steps, then hands off with
- * absolute links; it never renders form fields of its own.
+ * This page states the journey (account → child → plan → assessment → review
+ * → adapted learning) and hands off with absolute links; it never renders
+ * form fields of its own. Plan figures come from the shared family-pricing
+ * view model, the only source permitted to print them.
  */
-async function HandoffBand() {
-  const t = await getTranslations("marketing.gtm.getStarted");
-  const tc = await getTranslations("marketing.cta");
-  const steps = t.raw("steps") as { title: string; body: string }[];
+export default async function GetStartedPage() {
+  const vm = await getFamilyPricingViewModel();
   return (
-    <section className="@container bg-surface">
-      <div className="mx-auto max-w-marketing-narrow px-6 py-section-y-sub">
-        <ol className="space-y-4">
-          {steps.map((step, i) => (
-            <li key={step.title} className="flex gap-4 rounded-card border border-subtle bg-card p-5 shadow-card">
-              <span
-                aria-hidden
-                className="flex size-8 shrink-0 items-center justify-center rounded-pill bg-primary font-body text-sm font-extrabold text-ink-inverse"
-              >
-                {i + 1}
-              </span>
-              <div>
-                <h3 className="font-body text-[15px] font-extrabold text-ink">{step.title}</h3>
-                <p className="mt-1 font-body text-sm leading-relaxed text-muted-strong">{step.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-8 flex flex-wrap items-center gap-3.5">
-          <Cta href={appHostUrl("/signup")} external size="hero">
-            {t("continueCta")}
-          </Cta>
-          <Cta href={appHostUrl("/signin")} external variant="tertiary">
-            {tc("logIn")}
-          </Cta>
-        </div>
-        <p className="mt-4 font-body text-[13px] text-muted">{t("handoffNote")}</p>
-      </div>
-    </section>
-  );
-}
-
-export default function GetStartedPage() {
-  return (
-    <GtmSubPage ns="getStarted" path="/families/get-started" audience="family">
-      <HandoffBand />
+    <GtmSubPage ns="getStarted" path={PATH} audience="family">
+      <MarketingPageView route={PATH} />
+      <GetStartedJourney vm={vm} />
     </GtmSubPage>
   );
 }

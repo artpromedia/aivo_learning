@@ -60,6 +60,16 @@ jobs:
       # production read their own Variables through reusable-deploy.yml).
       AIVO_APP_STORE_URL: https://apps.apple.com/us/app/aivo-learning/id6740000001
       AIVO_PLAY_STORE_URL: https://play.google.com/store/apps/details?id=com.aivo.mobile
+      # Staging-posture fixture gate for the LOCAL server under test only
+      # (apps/web fixture-gate.ts triple gate: WEB_TEST_MODE=1, AIVO_DEPLOY_ENV
+      # unset ≠ production, and a matching x-fixture-auth token). No answer key
+      # ships on the wire lesson any more (A06), so the lesson-shell specs
+      # answer scored steps through /api/e2e-fixtures/lesson-shell/:id/keys;
+      # without this they walk the honest ladder and SKIP the keyed cases
+      # (ladder + solve-together reveal). Per-run value, never a deployed
+      # secret: staging/production read their own configuration.
+      WEB_TEST_MODE: "1"
+      FIXTURE_AUTH_TOKEN: e2e-local-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
