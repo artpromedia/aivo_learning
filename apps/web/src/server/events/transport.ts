@@ -225,7 +225,7 @@ export function jetStreamDurableName(prefix: string, subject: string): string {
 interface JsMsg {
   readonly data: Uint8Array;
   ack(): void;
-  nak?(): void;
+  nak?(delayMillis?: number): void;
 }
 interface ConsumerOptsBuilder {
   durable(name: string): void;
