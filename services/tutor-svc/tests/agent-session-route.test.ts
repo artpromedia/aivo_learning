@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import {
   learners,
+  lessonShellEvents,
   tutorSessions,
   tutorDecisionTraces,
   tutorSessionEvidence,
@@ -93,6 +94,58 @@ function enableAgenticForTest(): void {
 const LEARNER = "11111111-1111-4111-8111-111111111111";
 const TENANT = "33333333-3333-4333-8333-333333333333";
 const SESSION = "22222222-2222-4222-8222-222222222222";
+/** The lesson-shell session the agent session was opened for (agentState.lessonRunId). */
+const LESSON_RUN = "55555555-5555-4555-8555-555555555555";
+const STEP = "step-3";
+/** The answer request's clientEventId; the shell writes its verdict row as `<id>:verdict`. */
+const CLIENT_EVENT = "evt-3-1";
+const VERDICT_EVENT_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+
+/** The receipt a client sends: it names the verdict row and carries no verdict. */
+const RECEIPT = {
+  kind: "lesson_shell_step",
+  lessonSessionId: LESSON_RUN,
+  stepId: STEP,
+  clientEventId: `${CLIENT_EVENT}:verdict`,
+} as const;
+
+/** One lesson_shell_events row as learning-svc / the web BFF write them. */
+function shellEvent(
+  eventType: string,
+  clientEventId: string,
+  opts: {
+    id?: string;
+    stepId?: string | null;
+    at?: string;
+    tenantId?: string;
+    learnerId?: string;
+    lessonSessionId?: string;
+    payload?: Record<string, unknown>;
+  } = {},
+): Record<string, unknown> {
+  return {
+    id: opts.id ?? `evt-${eventType}-${clientEventId}`,
+    tenantId: opts.tenantId ?? TENANT,
+    learnerId: opts.learnerId ?? LEARNER,
+    lessonSessionId: opts.lessonSessionId ?? LESSON_RUN,
+    stepId: opts.stepId === undefined ? STEP : opts.stepId,
+    clientEventId,
+    eventType,
+    payload: opts.payload ?? {},
+    createdAt: new Date(opts.at ?? "2026-09-01T12:00:00.000Z"),
+  };
+}
+
+/** The shell's rows for one miss on STEP: the submission, then its verdict. */
+function missOnStep(): Record<string, unknown>[] {
+  return [
+    shellEvent("response_submitted", CLIENT_EVENT, { at: "2026-09-01T12:00:00.000Z" }),
+    shellEvent("answer_incorrect", `${CLIENT_EVENT}:verdict`, {
+      id: VERDICT_EVENT_ID,
+      at: "2026-09-01T12:00:00.100Z",
+    }),
+  ];
+}
 
 interface Captured {
   sessionInserts: Record<string, unknown>[];
@@ -144,6 +197,10 @@ function makeFakeDb(opts: {
   lifecycleRows?: Record<string, unknown>[];
   planRows?: Record<string, unknown>[];
   outcomeRecordRows?: Record<string, unknown>[];
+  /** A06: the lesson-shell event log the turn resolves its receipt against.
+   *  Served whole (the fake evaluates no WHERE); the resolver's in-code
+   *  re-verification is what keeps foreign rows out. */
+  lessonShellEventRows?: Record<string, unknown>[];
   /** F05 test hook: fail the next N tutorAgentOutcomes inserts. */
   failAgentOutcomeInserts?: { remaining: number };
   /** F05 test hook: the claim UPDATE returns no row (concurrent close won). */
@@ -168,6 +225,7 @@ function makeFakeDb(opts: {
           if (table === tutorSessionEvidence) return rowChain(() => opts.evidenceRows ?? []);
           if (table === tutorLearningPlans) return rowChain(() => opts.planRows ?? []);
           if (table === tutorOutcomeRecords) return rowChain(() => opts.outcomeRecordRows ?? []);
+          if (table === lessonShellEvents) return rowChain(() => opts.lessonShellEventRows ?? []);
           return rowChain(() => []);
         },
       };
@@ -262,9 +320,12 @@ function makeApp(opts: {
   lifecycleRows?: Record<string, unknown>[];
   planRows?: Record<string, unknown>[];
   outcomeRecordRows?: Record<string, unknown>[];
+  lessonShellEventRows?: Record<string, unknown>[];
   failAgentOutcomeInserts?: { remaining: number };
   claimRejects?: boolean;
   outcomeInsertConflicts?: boolean;
+  /** Every payload the route hands ai-svc, in order. */
+  aiCalls?: Array<Record<string, unknown>>;
   brainContext?: Record<string, unknown>;
   fetchBrainContextDetailed?: (learnerId: string) => Promise<{
     state: "usable" | "stale" | "not_assessed" | "unauthorized" | "unavailable";
@@ -286,7 +347,8 @@ function makeApp(opts: {
     app,
     makeFakeDb(opts),
     {
-      async callAiTurn() {
+      async callAiTurn(payload) {
+        opts.aiCalls?.push(payload);
         const next = script.shift();
         if (!next) throw new Error("ai script exhausted");
         if (next instanceof Error) throw next;
@@ -312,6 +374,8 @@ function makeApp(opts: {
   return app;
 }
 
+/** What a client may say about a turn: position, prompt, response, and the
+ *  receipt naming the verdict row. No verdict, no counts, no answer key. */
 const OBSERVATION = {
   beatIndex: 4,
   totalBeats: 7,
@@ -319,8 +383,7 @@ const OBSERVATION = {
   beatKinds: ["welcome", "goal", "micro", "example", "guided", "check", "celebrate"],
   prompt: "What is 3 + 4?",
   learnerResponse: "6",
-  isCorrect: false,
-  recentMissStreak: 1,
+  receipt: RECEIPT,
 };
 
 describe("POST /api/tutor/agent/session/open", () => {
@@ -670,6 +733,13 @@ describe("Spec 5: persisted lifecycle store CONSUMED at open (stage + rollout)",
   });
 });
 
+const SCAFFOLD_TURN: AiTurnResult = {
+  kind: "action",
+  action: { kind: "insert_scaffold", scaffold: "Count up from 3." },
+  rationale: "miss on the same skill",
+  usage: { prompt_tokens: 200, completion_tokens: 20 },
+};
+
 describe("POST /api/tutor/agent/session/:sessionId/turn", () => {
   let captured: Captured;
   let sessionRow: Record<string, unknown>;
@@ -690,32 +760,31 @@ describe("POST /api/tutor/agent/session/:sessionId/turn", () => {
         tutorKey: "nova",
         negotiatedLevel: "STANDARD",
         deliveryLevel: "3",
-        lessonRunId: "run-1",
+        lessonRunId: LESSON_RUN,
       },
       completedAt: null,
       startedAt: new Date(),
     };
   });
 
+  const postTurn = (app: FastifyInstance, observation: Record<string, unknown> = OBSERVATION, learnerId = LEARNER) =>
+    app.inject({
+      method: "POST",
+      url: `/api/tutor/agent/session/${SESSION}/turn`,
+      payload: { learnerId, observation },
+    });
+
   it("returns the validated action and persists state + decision trace", async () => {
+    const aiCalls: Array<Record<string, unknown>> = [];
     const app = makeApp({
       sessionRow,
       captured,
-      aiScript: [
-        {
-          kind: "action",
-          action: { kind: "insert_scaffold", scaffold: "Count up from 3." },
-          rationale: "miss on the same skill",
-          usage: { prompt_tokens: 200, completion_tokens: 20 },
-        },
-      ],
+      aiScript: [SCAFFOLD_TURN],
+      lessonShellEventRows: missOnStep(),
+      aiCalls,
     });
-    const res = await app.inject({
-      method: "POST",
-      url: `/api/tutor/agent/session/${SESSION}/turn`,
-      payload: { learnerId: LEARNER, observation: OBSERVATION },
-    });
-    assert.equal(res.statusCode, 200);
+    const res = await postTurn(app);
+    assert.equal(res.statusCode, 200, res.body);
     const body = res.json() as Record<string, unknown>;
     assert.equal(body.kind, "action");
     assert.equal((body.action as { kind: string }).kind, "insert_scaffold");
@@ -724,10 +793,11 @@ describe("POST /api/tutor/agent/session/:sessionId/turn", () => {
 
     assert.equal(captured.sessionUpdates.length, 1);
     const saved = captured.sessionUpdates[0] as {
-      agentState: { seq: number; envelope: { used: number } };
+      agentState: { seq: number; envelope: { used: number }; consumedReceipts: string[] };
     };
     assert.equal(saved.agentState.seq, 1);
     assert.equal(saved.agentState.envelope.used, 220);
+    assert.deepEqual(saved.agentState.consumedReceipts, [VERDICT_EVENT_ID]);
 
     assert.equal(captured.traceInserts.length, 1);
     const trace = captured.traceInserts[0] as {
@@ -738,38 +808,299 @@ describe("POST /api/tutor/agent/session/:sessionId/turn", () => {
     assert.equal(trace.decision, "accepted:insert_scaffold");
     assert.equal(trace.sessionId, SESSION);
     assert.equal(trace.seq, 1);
+
+    // The verdict the model saw is the shell's, not anything the client said.
+    assert.equal(aiCalls.length, 1);
+    const seen = aiCalls[0].observation as Record<string, unknown>;
+    assert.equal(seen.isCorrect, false);
+    assert.equal(seen.attemptsOnBeat, 1);
+    assert.equal(seen.recentMissStreak, 1);
+    assert.equal(seen.hintsUsed, 0);
+    assert.equal(seen.scaffoldsUsed, 0);
+    assert.ok(!("receipt" in seen), "the receipt is consumed here, not forwarded");
+    assert.ok(!("expectedAnswer" in seen), "no answer key on the wire");
   });
 
   it("400s on a malformed observation without touching the orchestrator", async () => {
-    const app = makeApp({ sessionRow, captured, aiScript: [] });
-    const res = await app.inject({
-      method: "POST",
-      url: `/api/tutor/agent/session/${SESSION}/turn`,
-      payload: { learnerId: LEARNER, observation: { beatIndex: -1 } },
-    });
+    const app = makeApp({ sessionRow, captured, aiScript: [], lessonShellEventRows: missOnStep() });
+    const res = await postTurn(app, { beatIndex: -1 });
     assert.equal(res.statusCode, 400);
+    assert.equal(captured.traceInserts.length, 0);
+  });
+
+  it("400s an observation with no receipt: there is nothing to grade from", async () => {
+    const aiCalls: Array<Record<string, unknown>> = [];
+    const app = makeApp({ sessionRow, captured, aiScript: [SCAFFOLD_TURN], lessonShellEventRows: missOnStep(), aiCalls });
+    const { receipt: _receipt, ...bare } = OBSERVATION;
+    const res = await postTurn(app, bare);
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.json().error, "receipt_required");
+    assert.equal(aiCalls.length, 0);
     assert.equal(captured.traceInserts.length, 0);
   });
 
   it("404s for a missing session and 403s for a learner mismatch", async () => {
     const appMissing = makeApp({ sessionRow: null, captured, aiScript: [] });
-    const missing = await appMissing.inject({
-      method: "POST",
-      url: `/api/tutor/agent/session/${SESSION}/turn`,
-      payload: { learnerId: LEARNER, observation: OBSERVATION },
-    });
+    const missing = await postTurn(appMissing);
     assert.equal(missing.statusCode, 404);
 
-    const appWrong = makeApp({ sessionRow, captured, aiScript: [] });
-    const wrong = await appWrong.inject({
+    const appWrong = makeApp({ sessionRow, captured, aiScript: [], lessonShellEventRows: missOnStep() });
+    const wrong = await postTurn(appWrong, OBSERVATION, "44444444-4444-4444-8444-444444444444");
+    assert.equal(wrong.statusCode, 403);
+    assert.equal(captured.traceInserts.length, 0);
+  });
+});
+
+// ── A06 / C04: the server is the only grader on the live turn ──────────────
+// A turn body may name the shell's verdict row (its receipt) and nothing
+// more. Every verdict-derived signal the agent reasons over — correctness,
+// attempts, hints, scaffolds, miss streak — is read from lesson_shell_events
+// for the AUTHORIZED learner, and one receipt buys exactly one decision.
+describe("POST /turn — server-graded receipt (A06)", () => {
+  let captured: Captured;
+  let sessionRow: Record<string, unknown>;
+  let aiCalls: Array<Record<string, unknown>>;
+  beforeEach(() => {
+    captured = makeCaptured();
+    aiCalls = [];
+    sessionRow = {
+      id: SESSION,
+      tenantId: TENANT,
+      learnerId: LEARNER,
+      tutorSku: "ADDON_TUTOR_MATH",
+      sessionType: "agent_lesson",
+      functioningLevel: "STANDARD",
+      brainContext: { grade_band: "3" },
+      agentState: {
+        seq: 0,
+        envelope: { limit: 8000, used: 0 },
+        ladder: { rung: "full", latencies: [], consecutiveFailures: 0 },
+        tutorKey: "nova",
+        negotiatedLevel: "STANDARD",
+        deliveryLevel: "3",
+        lessonRunId: LESSON_RUN,
+        writes: { evidence: 0, proposals: 0, memories: 0 },
+        consent: { aiPersonalization: false },
+      },
+      completedAt: null,
+      startedAt: new Date(),
+    };
+  });
+
+  const turnApp = (rows: Record<string, unknown>[], aiScript: Array<AiTurnResult | Error> = [SCAFFOLD_TURN]) =>
+    makeApp({ sessionRow, captured, aiScript, lessonShellEventRows: rows, aiCalls });
+  const postTurn = (app: FastifyInstance, observation: Record<string, unknown> = OBSERVATION) =>
+    app.inject({
       method: "POST",
       url: `/api/tutor/agent/session/${SESSION}/turn`,
-      payload: {
-        learnerId: "44444444-4444-4444-8444-444444444444",
-        observation: OBSERVATION,
-      },
+      payload: { learnerId: LEARNER, observation },
     });
-    assert.equal(wrong.statusCode, 403);
+  const seenObservation = (i = 0) => aiCalls[i].observation as Record<string, unknown>;
+
+  it("(a) a body that asserts its own verdict or signals is refused before any model call", async () => {
+    for (const poison of [
+      { isCorrect: true },
+      { isCorrect: false },
+      { correct: true },
+      { score: 1 },
+      { hintsUsed: 0 },
+      { scaffoldsUsed: 0 },
+      { attemptsOnBeat: 1 },
+      { recentMissStreak: 0 },
+      { expectedAnswer: "7" },
+    ]) {
+      const app = turnApp(missOnStep());
+      const res = await postTurn(app, { ...OBSERVATION, ...poison });
+      assert.equal(res.statusCode, 400, JSON.stringify(poison));
+      assert.equal(res.json().error, "client_scored_observation_rejected", JSON.stringify(poison));
+    }
+    assert.equal(aiCalls.length, 0, "no ai-svc call for a client-scored body");
+    assert.equal(captured.traceInserts.length, 0);
+    assert.equal(captured.sessionUpdates.length, 0);
+  });
+
+  it("(b) an answer_correct verdict row reaches the model and the ledgers as correct", async () => {
+    const rows = [
+      shellEvent("response_submitted", CLIENT_EVENT),
+      shellEvent("answer_correct", `${CLIENT_EVENT}:verdict`, { id: VERDICT_EVENT_ID, at: "2026-09-01T12:00:00.100Z" }),
+    ];
+    const app = turnApp(rows, [
+      { kind: "action", action: { kind: "advance" }, rationale: "on track", usage: { prompt_tokens: 100, completion_tokens: 10 } },
+    ]);
+    const res = await postTurn(app);
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal(res.json().kind, "action");
+    assert.equal(seenObservation().isCorrect, true);
+    assert.equal(seenObservation().recentMissStreak, 0);
+    assert.equal(seenObservation().scaffoldsUsed, 0);
+    // Persisted state records the consumed verdict; the trace records the turn.
+    const saved = captured.sessionUpdates[0] as { agentState: { seq: number; consumedReceipts: string[] } };
+    assert.equal(saved.agentState.seq, 1);
+    assert.deepEqual(saved.agentState.consumedReceipts, [VERDICT_EVENT_ID]);
+    assert.equal(captured.traceInserts.length, 1);
+    assert.equal((captured.traceInserts[0] as { decision: string }).decision, "accepted:advance");
+    // The audit row names the verdict source and event, never the response text.
+    const audit = captured.auditInserts.find((a) => a.eventType === "TUTOR_AGENT_SESSION_TURN") as
+      | { details: Record<string, unknown> }
+      | undefined;
+    assert.ok(audit, "turn audited");
+    assert.equal(audit!.details.verdictSource, "lesson_shell_step");
+    assert.equal(audit!.details.verdictEventId, VERDICT_EVENT_ID);
+    assert.equal(audit!.details.replayed, false);
+    assert.ok(!JSON.stringify(audit!.details).includes(OBSERVATION.learnerResponse), "no learner text in the audit row");
+  });
+
+  it("(b) a solve-together (`scaffold_applied` :verdict) row is a supported miss, never a correct", async () => {
+    const rows = [
+      shellEvent("response_submitted", CLIENT_EVENT),
+      shellEvent("scaffold_applied", `${CLIENT_EVENT}:verdict`, { id: VERDICT_EVENT_ID, at: "2026-09-01T12:00:00.100Z" }),
+    ];
+    const app = turnApp(rows);
+    const res = await postTurn(app);
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal(seenObservation().isCorrect, false);
+    assert.ok((seenObservation().scaffoldsUsed as number) >= 1, "the takeover counts as a scaffold");
+    assert.equal(seenObservation().recentMissStreak, 1);
+  });
+
+  it("the auto-hint `:scaffold` row is not a verdict: a receipt naming it is unverified", async () => {
+    const rows = [
+      ...missOnStep(),
+      shellEvent("scaffold_applied", `${CLIENT_EVENT}:scaffold`, { at: "2026-09-01T12:00:00.200Z", payload: { kind: "auto_hint" } }),
+    ];
+    const app = turnApp(rows);
+    const res = await postTurn(app, { ...OBSERVATION, receipt: { ...RECEIPT, clientEventId: `${CLIENT_EVENT}:scaffold` } });
+    assert.equal(res.statusCode, 422);
+    assert.equal(res.json().error, "unverified_observation");
+    assert.equal(aiCalls.length, 0);
+  });
+
+  it("(c) a receipt for another lesson session than the one this agent session opened for is foreign", async () => {
+    const other = "66666666-6666-4666-8666-666666666666";
+    // Even a genuine verdict row under the other session cannot be spent here.
+    const rows = missOnStep().map((r) => ({ ...r, lessonSessionId: other }));
+    const app = turnApp(rows);
+    const res = await postTurn(app, { ...OBSERVATION, receipt: { ...RECEIPT, lessonSessionId: other } });
+    assert.equal(res.statusCode, 403);
+    assert.equal(res.json().error, "foreign_receipt");
+    assert.equal(aiCalls.length, 0);
+    assert.equal(captured.traceInserts.length, 0);
+  });
+
+  it("a session opened without a lesson run cannot spend any receipt", async () => {
+    (sessionRow.agentState as { lessonRunId: string | null }).lessonRunId = null;
+    const app = turnApp(missOnStep());
+    const res = await postTurn(app);
+    assert.equal(res.statusCode, 403);
+    assert.equal(res.json().error, "foreign_receipt");
+    assert.equal(aiCalls.length, 0);
+  });
+
+  it("(d) an unknown clientEventId resolves to no verdict → 422, no model call", async () => {
+    const app = turnApp(missOnStep());
+    const res = await postTurn(app, { ...OBSERVATION, receipt: { ...RECEIPT, clientEventId: "evt-9-9:verdict" } });
+    assert.equal(res.statusCode, 422);
+    assert.equal(res.json().error, "unverified_observation");
+    assert.equal(aiCalls.length, 0);
+    assert.equal(captured.traceInserts.length, 0);
+    assert.equal(captured.sessionUpdates.length, 0);
+
+    // The raw submission row shares the ids but is not a verdict either.
+    const res2 = await postTurn(turnApp(missOnStep()), { ...OBSERVATION, receipt: { ...RECEIPT, clientEventId: CLIENT_EVENT } });
+    assert.equal(res2.statusCode, 422);
+    assert.equal(aiCalls.length, 0);
+  });
+
+  it("(e) a verdict row with the same ids under another tenant or learner is unverified", async () => {
+    const foreignTenant = missOnStep().map((r) => ({ ...r, tenantId: "99999999-9999-4999-8999-999999999999" }));
+    const t = await postTurn(turnApp(foreignTenant));
+    assert.equal(t.statusCode, 422);
+    assert.equal(t.json().error, "unverified_observation");
+
+    const foreignLearner = missOnStep().map((r) => ({ ...r, learnerId: "44444444-4444-4444-8444-444444444444" }));
+    const l = await postTurn(turnApp(foreignLearner));
+    assert.equal(l.statusCode, 422);
+    assert.equal(l.json().error, "unverified_observation");
+
+    assert.equal(aiCalls.length, 0);
+    assert.equal(captured.traceInserts.length, 0);
+  });
+
+  it("(f) replaying a consumed receipt is a deterministic no-op: one model call, one trace, seq unchanged", async () => {
+    const app = turnApp(missOnStep(), [SCAFFOLD_TURN, SCAFFOLD_TURN]);
+    const first = await postTurn(app);
+    assert.equal(first.statusCode, 200, first.body);
+    assert.equal(first.json().kind, "action");
+    assert.equal(first.json().seq, 1);
+    // The store persisted the turn state; a real row now carries it.
+    sessionRow.agentState = (captured.sessionUpdates[0] as { agentState: unknown }).agentState;
+
+    const replay = await postTurn(app);
+    assert.equal(replay.statusCode, 200, replay.body);
+    assert.deepEqual(replay.json(), {
+      kind: "deterministic",
+      action: null,
+      effect: null,
+      reason: "receipt_already_observed",
+      rung: "full",
+      seq: 1,
+      latencyMs: 0,
+    });
+    assert.equal(aiCalls.length, 1, "ai-svc consulted exactly once across both turns");
+    assert.equal(captured.traceInserts.length, 1, "exactly one decision trace");
+    assert.equal(captured.sessionUpdates.length, 1, "the replay persists nothing");
+    const audit = captured.auditInserts.filter((a) => a.eventType === "TUTOR_AGENT_SESSION_TURN") as Array<{
+      details: Record<string, unknown>;
+    }>;
+    assert.equal(audit.length, 2);
+    assert.equal(audit[1].details.replayed, true);
+  });
+
+  it("a legacy agent state without consumedReceipts still takes its first receipt exactly once", async () => {
+    delete (sessionRow.agentState as Record<string, unknown>).consumedReceipts;
+    const app = turnApp(missOnStep());
+    const res = await postTurn(app);
+    assert.equal(res.statusCode, 200, res.body);
+    const saved = captured.sessionUpdates[0] as { agentState: { consumedReceipts: string[] } };
+    assert.deepEqual(saved.agentState.consumedReceipts, [VERDICT_EVENT_ID]);
+  });
+
+  it("(g) attempts, hints, scaffolds and the miss streak come from the event rows, whatever the client says", async () => {
+    // Session history: step-1 correct; step-2 missed; then STEP submitted
+    // three times (two misses with the auto hint, a learner hint request,
+    // then the verdict under test — also a miss).
+    const rows = [
+      shellEvent("response_submitted", "evt-1-1", { stepId: "step-1", at: "2026-09-01T11:50:00.000Z" }),
+      shellEvent("answer_correct", "evt-1-1:verdict", { stepId: "step-1", at: "2026-09-01T11:50:00.100Z" }),
+      shellEvent("response_submitted", "evt-2-1", { stepId: "step-2", at: "2026-09-01T11:55:00.000Z" }),
+      shellEvent("answer_incorrect", "evt-2-1:verdict", { stepId: "step-2", at: "2026-09-01T11:55:00.100Z" }),
+      shellEvent("response_submitted", "evt-3-a", { at: "2026-09-01T11:58:00.000Z" }),
+      shellEvent("answer_incorrect", "evt-3-a:verdict", { at: "2026-09-01T11:58:00.100Z" }),
+      shellEvent("scaffold_applied", "evt-3-a:scaffold", { at: "2026-09-01T11:58:00.200Z", payload: { kind: "auto_hint" } }),
+      shellEvent("hint_requested", "evt-3-h", { at: "2026-09-01T11:59:00.000Z" }),
+      shellEvent("response_submitted", "evt-3-b", { at: "2026-09-01T11:59:30.000Z" }),
+      shellEvent("answer_incorrect", "evt-3-b:verdict", { at: "2026-09-01T11:59:30.100Z" }),
+      ...missOnStep(),
+      // A row written AFTER the verdict under test, on another step, is
+      // outside this turn's streak.
+      shellEvent("response_submitted", "evt-4-1", { stepId: "step-4", at: "2026-09-01T12:05:00.000Z" }),
+      shellEvent("answer_correct", "evt-4-1:verdict", { stepId: "step-4", at: "2026-09-01T12:05:00.100Z" }),
+    ];
+    // The fake returns rows in insertion order; the resolver orders by
+    // createdAt itself, so hand them over shuffled to prove it.
+    const shuffled = [...rows].reverse();
+    const app = turnApp(shuffled);
+    const res = await postTurn(app, { ...OBSERVATION, secondsOnBeat: 42 });
+    assert.equal(res.statusCode, 200, res.body);
+    const seen = seenObservation();
+    assert.equal(seen.isCorrect, false);
+    assert.equal(seen.attemptsOnBeat, 3, "three submissions on STEP");
+    assert.equal(seen.hintsUsed, 1, "one learner-requested hint on STEP");
+    assert.equal(seen.scaffoldsUsed, 1, "one ladder-applied scaffold on STEP");
+    assert.equal(seen.recentMissStreak, 4, "step-2 miss + three STEP misses; the later step-4 correct is not yet history");
+    // Client-supplied context still rides through untouched.
+    assert.equal(seen.secondsOnBeat, 42);
+    assert.equal(seen.learnerResponse, OBSERVATION.learnerResponse);
   });
 });
 

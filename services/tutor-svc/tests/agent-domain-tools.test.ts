@@ -19,7 +19,6 @@ const OBSERVATION: LessonObservation = {
   prompt: "What is 3 x 4?",
   learnerResponse: "3 + 4 = 7",
   isCorrect: false,
-  expectedAnswer: "12",
   recentMissStreak: 2,
   skillId: "ccss.3.oa.a.1",
 };
