@@ -3469,18 +3469,16 @@
       "amendHint": "AIVO will apply your edited value — not the original suggestion.",
       "amendSave": "Approve amended",
       "contextPlaceholder": "Add context for AIVO — e.g. ‘He has speech therapy Tuesday mornings.’",
-      "sendToAivo": "Send to AIVO",
       "cancel": "Cancel",
       "denyPlaceholder": "Reason (optional) — helps AIVO learn",
       "confirmDeny": "Confirm deny",
-      "undo": "Undo",
       "appliedLabel": "Accepted — applied to {learner}’s plan",
       "amendedLabel": "Amended & approved — applied “{value}” to {learner}’s plan",
-      "contextAddedLabel": "Context sent to AIVO",
+      "contextAddedLabel": "Accepted with your note — applied to {learner}’s plan",
       "declinedLabel": "Declined — AIVO won’t apply this",
       "appliedToast": "Applied to {learner}’s plan",
       "amendedToast": "Your amended value was applied to {learner}’s plan",
-      "contextToast": "Context sent to AIVO",
+      "contextToast": "Applied to {learner}’s plan with your note",
       "declinedToast": "AIVO won’t apply this",
       "category": {
         "plan": "Learning plan",
@@ -3500,7 +3498,16 @@
         "session": "Reminder",
         "system": "Update",
         "recommendation": "Recommendation"
-      }
+      },
+      "changeTo": "Proposed: {to}",
+      "changeFrom": "Current: {from}",
+      "noProposedChange": "No specific value was proposed.",
+      "noEvidence": "No evidence recorded",
+      "amendLabelNoFrom": "Change to:",
+      "amendedLabelNoValue": "Amended & approved — applied to {learner}’s plan",
+      "contextHint": "Sending your note also accepts this change — AIVO applies it to {learner}’s plan along with your context.",
+      "acceptWithNote": "Accept with note",
+      "amendedToastNoValue": "Your amendment was approved and applied to {learner}’s plan"
     },
     "sessions": {
       "title": "Sessions",

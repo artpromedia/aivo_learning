@@ -370,13 +370,38 @@ export interface Report {
 }
 
 // ---------- recommendations (AIVO → parent) ----------
+// One durable brain_recommendations row (family-svc GET /api/family/
+// recommendations/:learnerId), adapted by lib/api adaptRecommendation. Every
+// field below names the row column it derives from; nothing is invented when a
+// column is empty.
+export type RecommendationCategory = "plan" | "schedule" | "accommodation" | "pacing";
+/** brain_recommendations.status: PENDING→pending, APPROVED→applied, DECLINED→declined,
+ *  ADJUSTED→amended (amended_payload stored) | context_added (notes only — the route still
+ *  applied the ORIGINAL payload with the note, so this is a decided, applied row). */
+export type RecommendationStatus = "pending" | "applied" | "amended" | "context_added" | "declined";
 export interface Recommendation {
   id: ID; learnerId: ID;
-  category: "plan" | "schedule" | "accommodation" | "pacing";
+  category: RecommendationCategory;
+  /** The row's recommendation_type enum value (e.g. accommodation_add), as stored. */
+  type: string;
+  /** `title`; `summary` is `description` ("" when the row has none). */
   title: string; summary: string;
-  proposedChange: { from: string; to: string };
-  evidence: string;
-  status: "pending" | "applied" | "context_added" | "declined";
+  /** `to` = payload.proposedValue (or the type's domain key — accommodation / tutor /
+   *  level / curriculumId — the effect handler applies first), `from` = payload.currentValue
+   *  (payload.accommodation for a removal). null when the row carries neither: a surface
+   *  must then render WITHOUT a from→to. */
+  proposedChange: { from: string | null; to: string | null } | null;
+  /** Short prose from source_signals[].summary or evidence.rationale/summary; null when
+   *  the row recorded none (never a placeholder). */
+  evidence: string | null;
+  status: RecommendationStatus;
+  /** For an amended row, the value it records as APPLIED: applied_payload read the way the
+   *  effect handler reads it (the type's domain key, then proposedValue); the parent's own
+   *  edit (amended_payload.amendedTo / proposedValue) only when no applied_payload was stored.
+   *  null when neither records one. */
+  amendedValue: string | null;
+  /** `created_at`. */
+  createdAt: ISODate;
 }
 
 // ============================================================================

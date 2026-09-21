@@ -1,0 +1,297 @@
+// @vitest-environment jsdom
+/**
+ * Parent recommendations inbox — renders durable brain_recommendations rows
+ * as the adapter maps them, and nothing else. Pre-fix every card came from a
+ * synthesized route with a hard-coded "2 lessons/week → 4 short lessons/week"
+ * change, so the view never had to cope with a row that carries no proposed
+ * value, no evidence, or a decision the server already recorded. Every test
+ * drives the REAL component with the transport mocked.
+ */
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import * as React from "react";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import enMessages from "../../../../messages/en.json";
+import type { Learner, Recommendation } from "@/lib/contracts/types";
+
+vi.mock("next-intl", () => {
+  const lookup = (path: string): unknown =>
+    path
+      .split(".")
+      .reduce<unknown>(
+        (acc, part) =>
+          acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined,
+        enMessages as Record<string, unknown>,
+      );
+  return {
+    useLocale: () => "en",
+    useTranslations: (ns?: string) => {
+      const fn = (key: string, vals?: Record<string, unknown>) => {
+        const full = ns ? `${ns}.${key}` : key;
+        const raw = lookup(full);
+        if (typeof raw !== "string") throw new Error(`Missing i18n key: ${full}`);
+        return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vals?.[name] ?? `{${name}}`));
+      };
+      return fn;
+    },
+  };
+});
+
+vi.mock("next/link", () => ({
+  default: ({ children }: { children: React.ReactNode }) => React.createElement("a", null, children),
+}));
+
+const listRecommendations = vi.fn();
+const listNotifications = vi.fn();
+const listParentTasks = vi.fn();
+const respondToRecommendation = vi.fn();
+const markNotificationRead = vi.fn();
+
+vi.mock("@/lib/api", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
+  return {
+    ...actual,
+    listRecommendations: (...a: unknown[]) => listRecommendations(...a),
+    listNotifications: (...a: unknown[]) => listNotifications(...a),
+    listParentTasks: (...a: unknown[]) => listParentTasks(...a),
+    respondToRecommendation: (...a: unknown[]) => respondToRecommendation(...a),
+    markNotificationRead: (...a: unknown[]) => markNotificationRead(...a),
+  };
+});
+
+const toast = vi.fn();
+vi.mock("@/components/primitives/Toast", () => ({ useToast: () => ({ toast }) }));
+
+const MIA = { id: "learner-mia", firstName: "Mia", lastName: "Chen" } as Learner;
+vi.mock("../ParentLearnerContext", () => ({
+  useParentLearners: () => ({ status: "success", learners: [MIA], activeLearner: MIA }),
+}));
+
+import { NotificationsView } from "./NotificationsView";
+
+const rec = (over: Partial<Recommendation> = {}): Recommendation => ({
+  id: "6f1c2b7e-3d4a-4b5c-9e8f-0a1b2c3d4e5f",
+  learnerId: MIA.id,
+  category: "accommodation",
+  type: "accommodation_add",
+  title: "Add extra time on written work",
+  summary: "Finishes writing tasks after the timer more often than not.",
+  proposedChange: { from: "standard time", to: "extra time (1.5x)" },
+  evidence: "Three timed tasks ran over this week.",
+  status: "pending",
+  amendedValue: null,
+  createdAt: "2026-09-20T10:00:00.000Z",
+  ...over,
+});
+
+let container: HTMLDivElement | null = null;
+let root: Root | null = null;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  listNotifications.mockResolvedValue({ status: "success", data: [] });
+  listParentTasks.mockResolvedValue({ status: "success", data: { tasks: [], sources: [] } });
+  respondToRecommendation.mockResolvedValue({ status: "success", data: { id: "x", status: "updated", effect: "applied" } });
+});
+
+afterEach(() => {
+  if (root) act(() => root!.unmount());
+  container?.remove();
+  root = null;
+  container = null;
+});
+
+async function render(recs: Recommendation[]) {
+  listRecommendations.mockResolvedValue({ status: "success", data: recs });
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+  await act(async () => {
+    root!.render(React.createElement(NotificationsView));
+  });
+  await settle();
+}
+
+async function settle() {
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+    for (let i = 0; i < 12; i += 1) await Promise.resolve();
+  });
+}
+
+const M = enMessages.parent.notifications;
+const text = () => document.body.textContent ?? "";
+const buttons = () => [...document.body.querySelectorAll("button")] as HTMLButtonElement[];
+const byText = (label: string) =>
+  buttons().find((b) => (b.textContent ?? "").trim() === label) ?? null;
+const changeCells = () => [...document.body.querySelectorAll("[data-proposed-change]")] as HTMLElement[];
+
+const inputs = () => [...document.body.querySelectorAll("input")] as HTMLInputElement[];
+// Drive a controlled input the way a keystroke does (native setter + input event).
+function type(el: HTMLInputElement, v: string) {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(el, v);
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function deferred<T>() {
+  let resolve!: (v: T) => void;
+  const promise = new Promise<T>((res) => {
+    resolve = res;
+  });
+  return { promise, resolve };
+}
+
+describe("NotificationsView — recommendations render only what the row stores", () => {
+  it("REGRESSION: a row with no proposed change and no evidence shows neither, and offers no Amend", async () => {
+    await render([rec({ proposedChange: null, evidence: null, summary: "" })]);
+    expect(text()).toContain(rec().title);
+    expect(text()).toContain(M.noProposedChange);
+    expect(text()).toContain(M.noEvidence);
+    expect(text()).not.toContain("→");
+    expect(text()).not.toContain("lessons/week");
+    expect(changeCells().map((el) => el.dataset.proposedChange)).toEqual(["none"]);
+    // The decisions that do not need a value are still offered; Amend is not.
+    expect(byText(M.accept)).not.toBeNull();
+    expect(byText(M.addContext)).not.toBeNull();
+    expect(byText(M.deny)).not.toBeNull();
+    expect(byText(M.amend)).toBeNull();
+  });
+
+  it("renders the stored before/after, or only the side the row has", async () => {
+    await render([
+      rec(),
+      rec({ id: "r-to-only", type: "tutor_suggestion", category: "plan", title: "Try the science tutor", proposedChange: { from: null, to: "spark" } }),
+      rec({ id: "r-from-only", type: "accommodation_remove", title: "Drop the timer", proposedChange: { from: "visual timer", to: null } }),
+    ]);
+    expect(text()).toContain(M.change.replace("{from}", "standard time").replace("{to}", "extra time (1.5x)"));
+    expect(text()).toContain(M.changeTo.replace("{to}", "spark"));
+    expect(text()).toContain(M.changeFrom.replace("{from}", "visual timer"));
+    expect(text()).toContain("Three timed tasks ran over this week.");
+    expect(changeCells().map((el) => el.dataset.proposedChange)).toEqual(["row", "row", "row"]);
+    // Amend exists only where there is a proposed value to edit (two of three cards).
+    expect(buttons().filter((b) => (b.textContent ?? "").trim() === M.amend)).toHaveLength(2);
+  });
+
+  it("a decision the server already recorded renders as decided — no Accept, no Undo, not counted to review", async () => {
+    await render([
+      rec(),
+      rec({ id: "r-declined", title: "Declined earlier", status: "declined" }),
+      rec({ id: "r-applied", title: "Applied earlier", status: "applied" }),
+      rec({ id: "r-amended", title: "Amended earlier", status: "amended", amendedValue: "extra time (2x)" }),
+      rec({ id: "r-amended-unknown", title: "Amended without a stored value", status: "amended", amendedValue: null }),
+      rec({ id: "r-context", title: "Context earlier", status: "context_added" }),
+    ]);
+    expect(text()).toContain(M.declinedLabel);
+    expect(text()).toContain(M.appliedLabel.replace("{learner}", "Mia"));
+    expect(text()).toContain(M.amendedLabel.replace("{value}", "extra time (2x)").replace("{learner}", "Mia"));
+    expect(text()).toContain(M.amendedLabelNoValue.replace("{learner}", "Mia"));
+    expect(text()).toContain(M.contextAddedLabel.replace("{learner}", "Mia"));
+    expect(text()).toContain(M.toReview.replace("{count}", "1"));
+    // Only the pending row offers a decision; decided rows offer nothing they cannot do.
+    expect(buttons().filter((b) => (b.textContent ?? "").trim() === M.accept)).toHaveLength(1);
+    expect(text()).not.toContain("Undo");
+    expect(changeCells()).toHaveLength(1);
+  });
+
+  it("Accept claims 'applied' only after the respond route answered success, against the row's own id", async () => {
+    const pending = deferred<{ status: string }>();
+    respondToRecommendation.mockReturnValue(pending.promise);
+    await render([rec()]);
+
+    await act(async () => {
+      byText(M.accept)!.click();
+    });
+    await settle();
+    expect(respondToRecommendation).toHaveBeenCalledWith(MIA.id, rec().id, "applied");
+    expect(text()).not.toContain(M.appliedLabel.replace("{learner}", "Mia"));
+    expect(byText(M.accept)!.disabled).toBe(true);
+
+    await act(async () => {
+      pending.resolve({ status: "success" });
+    });
+    await settle();
+    expect(text()).toContain(M.appliedLabel.replace("{learner}", "Mia"));
+    expect(byText(M.accept)).toBeNull();
+    expect(toast).toHaveBeenCalledWith(M.appliedToast.replace("{learner}", "Mia"), { tone: "success" });
+  });
+
+  it("Amend sends the edit under the row's type, and names it as applied only when family-svc's handler ran", async () => {
+    await render([rec()]);
+    await act(async () => {
+      byText(M.amend)!.click();
+    });
+    await settle();
+    await act(async () => {
+      type(inputs()[0], "extra time (2x)");
+    });
+    await act(async () => {
+      byText(M.amendSave)!.click();
+    });
+    await settle();
+    // recType rides along so the edited value lands under `accommodation`, the key the
+    // effect handler reads before proposedValue.
+    expect(respondToRecommendation).toHaveBeenCalledWith(MIA.id, rec().id, "amended", "extra time (2x)", "accommodation_add");
+    // effect:"applied" (the default reply above) — the value sent is the value applied.
+    expect(text()).toContain(M.amendedLabel.replace("{value}", "extra time (2x)").replace("{learner}", "Mia"));
+    expect(toast).toHaveBeenCalledWith(M.amendedToast.replace("{learner}", "Mia"), { tone: "success" });
+  });
+
+  it("an amend applied through the v2 saga names no value — the client cannot vouch for what it applied", async () => {
+    respondToRecommendation.mockResolvedValue({ status: "success", data: { id: "x", status: "updated", effect: "v2" } });
+    await render([rec()]);
+    await act(async () => {
+      byText(M.amend)!.click();
+    });
+    await settle();
+    await act(async () => {
+      type(inputs()[0], "extra time (2x)");
+    });
+    await act(async () => {
+      byText(M.amendSave)!.click();
+    });
+    await settle();
+    expect(text()).toContain(M.amendedLabelNoValue.replace("{learner}", "Mia"));
+    expect(text()).not.toContain("extra time (2x)");
+    expect(toast).toHaveBeenCalledWith(M.amendedToastNoValue.replace("{learner}", "Mia"), { tone: "success" });
+  });
+
+  it("'Add context' is an approval with a note — the surface says the change was applied, not merely 'sent'", async () => {
+    await render([rec()]);
+    await act(async () => {
+      byText(M.addContext)!.click();
+    });
+    await settle();
+    // Before sending, the parent is told what the send does.
+    expect(text()).toContain(M.contextHint.replace("{learner}", "Mia"));
+    expect(text()).not.toContain("Send to AIVO");
+    await act(async () => {
+      byText(M.acceptWithNote)!.click();
+    });
+    await settle();
+    expect(respondToRecommendation).toHaveBeenCalledWith(MIA.id, rec().id, "context_added", undefined);
+    expect(text()).toContain(M.contextAddedLabel.replace("{learner}", "Mia"));
+    expect(text()).not.toContain("Context sent to AIVO");
+    expect(toast).toHaveBeenCalledWith(M.contextToast.replace("{learner}", "Mia"), { tone: "success" });
+  });
+
+  it("a failed respond keeps the card open and says so", async () => {
+    respondToRecommendation.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_409", message: "Recommendation already APPROVED", ref: "AIVO-SVC-409" },
+    });
+    await render([rec()]);
+    await act(async () => {
+      byText(M.deny)!.click();
+    });
+    await settle();
+    await act(async () => {
+      byText(M.confirmDeny)!.click();
+    });
+    await settle();
+    expect(text()).not.toContain(M.declinedLabel);
+    expect(byText(M.confirmDeny)).not.toBeNull();
+    expect(toast).toHaveBeenCalledWith(enMessages.common.states.errorToast, { tone: "error" });
+  });
+});

@@ -517,7 +517,6 @@
       "GET /api/family/learners/:learnerId/engagement",
       "GET /api/family/learners/:learnerId/lesson-runs",
       "GET /api/family/learners/:learnerId/mastery",
-      "GET /api/family/learners/:learnerId/recommendations",
       "GET /api/family/learners/:learnerId/reports",
       "GET /api/family/learners/:learnerId/sessions",
       "GET /api/family/learners/:learnerId/tutors",

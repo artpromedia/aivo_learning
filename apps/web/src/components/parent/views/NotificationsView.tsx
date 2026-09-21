@@ -33,6 +33,13 @@ import { useParentLearners } from "../ParentLearnerContext";
 
 type Mode = "open" | "context" | "amend" | "decline" | "applied" | "amended" | "declined" | "context_added";
 
+// A card starts in the state its ROW is in (Recommendation.status ← brain_recommendations.status):
+// a row the server already decided renders as decided, never as an open card whose Accept /
+// Amend / Deny the respond route would answer with 409. Only a pending row opens.
+const MODE_FROM_STATUS: Record<Recommendation["status"], Mode> = {
+  pending: "open", applied: "applied", amended: "amended", context_added: "context_added", declined: "declined",
+};
+
 const CAT: Record<Recommendation["category"], { icon: LucideIcon; tint: string }> = {
   plan: { icon: Sparkles, tint: "bg-primary/10 text-primary" },
   schedule: { icon: CalendarClock, tint: "bg-orange-50 text-orange-600" },
@@ -56,7 +63,7 @@ export function NotificationsView() {
   const name = activeLearner?.firstName ?? tc("aLearner");
 
   // Stay in "loading" until the parent's active learner resolves — otherwise the URL builder
-  // emits /api/family/learners//recommendations which family-svc 404s (missing :learnerId).
+  // emits /api/family/recommendations/ with an empty :learnerId, which family-svc 404s.
   const recs = useResult(
     () => api.listRecommendations(id),
     [id],
@@ -96,10 +103,11 @@ export function NotificationsView() {
 
   const [modes, setModes] = React.useState<Record<string, Mode>>({});
   const setMode = (rid: string, m: Mode) => setModes((s) => ({ ...s, [rid]: m }));
+  const modeOf = (r: Recommendation): Mode => modes[r.id] ?? MODE_FROM_STATUS[r.status];
 
   const pending = (recs.data ?? []).filter((r) => {
-    const m = modes[r.id];
-    return !m || m === "open" || m === "context" || m === "decline";
+    const m = modeOf(r);
+    return m === "open" || m === "context" || m === "amend" || m === "decline";
   }).length;
 
   return (
@@ -141,7 +149,7 @@ export function NotificationsView() {
         {recs.status === "success" && (recs.data?.length ?? 0) > 0 && (
           <div className="mb-7 flex flex-col gap-3">
             {recs.data!.map((r) => (
-              <RecCard key={r.id} rec={r} name={name} mode={modes[r.id] ?? "open"} setMode={(m) => setMode(r.id, m)} />
+              <RecCard key={r.id} rec={r} name={name} mode={modeOf(r)} setMode={(m) => setMode(r.id, m)} />
             ))}
           </div>
         )}
@@ -207,7 +215,16 @@ function RecCard({
   const { icon: Icon, tint } = CAT[rec.category];
   const [ctx, setCtx] = React.useState("");
   // First-class amend: the parent edits the proposed value; the EDITED value is what gets applied.
-  const [amt, setAmt] = React.useState(rec.proposedChange.to);
+  // Only a row that carries a proposed value (payload.proposedValue / its domain key) can be
+  // amended — there is nothing to edit otherwise, so the Amend action is not offered.
+  const proposedTo = rec.proposedChange?.to ?? null;
+  const proposedFrom = rec.proposedChange?.from ?? null;
+  const [amt, setAmt] = React.useState(proposedTo ?? "");
+  // The value applied by THIS session's amend, known only when the reply says family-svc's own
+  // effect handler ran (it applies the merged payload the client sent, edited value under every
+  // key it reads); a row amended earlier carries it as Recommendation.amendedValue
+  // (applied_payload). Null = the applied value is not known, and the label must not name one.
+  const [appliedAmend, setAppliedAmend] = React.useState<string | null>(null);
   // Decline reason — passed through as notes so the decision records WHY.
   const [denyReason, setDenyReason] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -229,22 +246,28 @@ function RecCard({
     const value = amt.trim();
     if (!value) return;
     setBusy(true);
-    const r = await api.respondToRecommendation(rec.learnerId, rec.id, "amended", value);
+    const r = await api.respondToRecommendation(rec.learnerId, rec.id, "amended", value, rec.type);
     setBusy(false);
     if (r.status === "success") {
+      // effect ← the reply's `effect`: "applied" means family-svc's handler ran on the payload
+      // this client sent; a v2-delegated apply is not vouched for, so the label names no value.
+      setAppliedAmend(r.data?.effect === "applied" ? value : null);
       setMode("amended");
-      toast(t("amendedToast", { learner: name }), { tone: "success" });
+      toast(r.data?.effect === "applied" ? t("amendedToast", { learner: name }) : t("amendedToastNoValue", { learner: name }), { tone: "success" });
     } else {
       toast(tc("states.errorToast"), { tone: "error" });
     }
   };
+  // "Add context" is an approval with a note: the respond route has no note-without-decision
+  // action, and an ADJUSTED with notes only applies the ORIGINAL payload (see
+  // respondToRecommendation), so the copy says the change was applied with the note.
   const sendContext = async () => {
     setBusy(true);
     const r = await api.respondToRecommendation(rec.learnerId, rec.id, "context_added", ctx.trim() || undefined);
     setBusy(false);
     if (r.status === "success") {
       setMode("context_added");
-      toast(t("contextToast"), { tone: "success" });
+      toast(t("contextToast", { learner: name }), { tone: "success" });
     } else {
       toast(tc("states.errorToast"), { tone: "error" });
     }
@@ -263,6 +286,9 @@ function RecCard({
 
   if (decided) {
     const accepted = mode === "applied" || mode === "amended" || mode === "context_added";
+    const amendedValue = appliedAmend ?? rec.amendedValue;
+    // No "Undo": a decision the server recorded cannot be reverted (the respond route answers
+    // 409 for any further action on a decided row), so the card offers nothing it cannot do.
     return (
       <div className="rounded-[16px] border border-default bg-card p-[18px] shadow-card">
         <div className="flex items-center gap-3">
@@ -278,18 +304,12 @@ function RecCard({
             <div className="text-[14.5px] font-extrabold text-ink">{rec.title}</div>
             <div className={cn("text-[12.5px] font-bold", accepted ? "text-emerald-600" : "text-orange-600")}>
               {mode === "applied" && t("appliedLabel", { learner: name })}
-              {mode === "amended" && t("amendedLabel", { learner: name, value: amt })}
-              {mode === "context_added" && t("contextAddedLabel")}
+              {mode === "amended" && amendedValue !== null && t("amendedLabel", { learner: name, value: amendedValue })}
+              {mode === "amended" && amendedValue === null && t("amendedLabelNoValue", { learner: name })}
+              {mode === "context_added" && t("contextAddedLabel", { learner: name })}
               {mode === "declined" && t("declinedLabel")}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setMode("open")}
-            className="rounded-lg px-2 py-1 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            {t("undo")}
-          </button>
         </div>
       </div>
     );
@@ -310,14 +330,20 @@ function RecCard({
       </div>
       <p className="mb-2.5 text-[13.5px] leading-relaxed text-muted">{rec.summary}</p>
 
-      <div className="mb-2 flex items-center gap-2.5 rounded-[11px] border border-subtle bg-surface px-3.5 py-2.5">
+      {/* The change line renders ONLY the values the row stores (payload.currentValue →
+          proposedValue): both, one side alone, or an honest "none" — never an invented pair. */}
+      <div className="mb-2 flex items-center gap-2.5 rounded-[11px] border border-subtle bg-surface px-3.5 py-2.5" data-proposed-change={rec.proposedChange ? "row" : "none"}>
         <span className="text-xs font-bold text-muted">{t("proposedChange")}</span>
-        <span className="ml-auto text-[13.5px] font-extrabold text-ink">
-          {t("change", { from: rec.proposedChange.from, to: rec.proposedChange.to })}
+        <span className={cn("ml-auto text-[13.5px]", rec.proposedChange ? "font-extrabold text-ink" : "text-muted-faint")}>
+          {proposedFrom !== null && proposedTo !== null && t("change", { from: proposedFrom, to: proposedTo })}
+          {proposedFrom === null && proposedTo !== null && t("changeTo", { to: proposedTo })}
+          {proposedFrom !== null && proposedTo === null && t("changeFrom", { from: proposedFrom })}
+          {rec.proposedChange === null && t("noProposedChange")}
         </span>
       </div>
+      {/* evidence ← source_signals[].summary / evidence.rationale; null = nothing recorded. */}
       <div className="mb-3.5 flex items-center gap-1.5 text-xs text-muted-faint">
-        <Check className="size-3.5" aria-hidden /> {rec.evidence}
+        <Check className="size-3.5" aria-hidden /> {rec.evidence ?? t("noEvidence")}
       </div>
 
       {mode === "open" && (
@@ -330,13 +356,15 @@ function RecCard({
           >
             <Check className="size-[15px]" strokeWidth={3} aria-hidden /> {t("accept")}
           </button>
-          <button
-            type="button"
-            onClick={() => { setAmt(rec.proposedChange.to); setMode("amend"); }}
-            className="inline-flex items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <Pencil className="size-[15px]" aria-hidden /> {t("amend")}
-          </button>
+          {proposedTo !== null && (
+            <button
+              type="button"
+              onClick={() => { setAmt(proposedTo); setMode("amend"); }}
+              className="inline-flex items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Pencil className="size-[15px]" aria-hidden /> {t("amend")}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setMode("context")}
@@ -356,11 +384,13 @@ function RecCard({
 
       {mode === "amend" && (
         <div>
-          <label className="mb-1.5 block text-xs font-bold text-muted">{t("amendLabel", { from: rec.proposedChange.from })}</label>
+          <label className="mb-1.5 block text-xs font-bold text-muted">
+            {proposedFrom !== null ? t("amendLabel", { from: proposedFrom }) : t("amendLabelNoFrom")}
+          </label>
           <input
             value={amt}
             onChange={(e) => setAmt(e.target.value)}
-            placeholder={rec.proposedChange.to}
+            placeholder={proposedTo ?? ""}
             className="h-[42px] w-full rounded-[11px] border border-subtle bg-card px-3 text-[13.5px] font-extrabold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
           <p className="mt-1.5 text-[11.5px] text-muted-faint">{t("amendHint")}</p>
@@ -384,9 +414,10 @@ function RecCard({
             placeholder={t("contextPlaceholder")}
             className="w-full resize-y rounded-[11px] border border-subtle bg-card p-3 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
+          <p className="mt-1.5 text-[11.5px] text-muted-faint">{t("contextHint", { learner: name })}</p>
           <div className="mt-2.5 flex gap-2">
             <button type="button" onClick={sendContext} disabled={busy} className="rounded-[11px] bg-primary px-[18px] py-2 text-[13px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-              {t("sendToAivo")}
+              {t("acceptWithNote")}
             </button>
             <button type="button" onClick={() => setMode("open")} className="rounded-[11px] px-3 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">
               {t("cancel")}

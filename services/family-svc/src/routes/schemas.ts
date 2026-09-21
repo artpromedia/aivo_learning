@@ -1106,14 +1106,6 @@ export const postLearnersByLearnerIdReportsRequestSchema = {
   },
 } as const;
 
-export const getLearnersByLearnerIdRecommendationsSchema = {
-  tags: ["Family"],
-  operationId: "getLearnersByLearnerIdRecommendations",
-  summary: "GET /api/family/learners/:learnerId/recommendations",
-  params: learnerIdParam,
-  response: { 200: passthroughArray, 403: errorResponse },
-} as const;
-
 export const getLearnersByLearnerIdSessionsSchema = {
   tags: ["Family"],
   operationId: "getLearnersByLearnerIdSessions",
