@@ -15486,7 +15486,9 @@
           "transparency": "Adults see this reasoning too. Nothing is a black box."
         },
         "offerDetails": "Create your parent account and choose Aivo Free on the plan screen. No credit card.",
-        "scopeLine": "Educational guidance, not an autism or medical diagnosis."
+        "scopeLine": "Educational guidance, not an autism or medical diagnosis.",
+        "forSchools": "For schools",
+        "forPartners": "For partners"
       },
       "audience": {
         "eyebrow": "Who are you supporting?",
@@ -15509,48 +15511,7 @@
           }
         }
       },
-      "firstOutcome": {
-        "eyebrow": "The first unmistakable outcome",
-        "title": "From \"we're struggling\" to visible progress in the first week",
-        "body": "Five steps, no mystery. Screens below use labeled synthetic data; real product captures replace them as approved.",
-        "steps": {
-          "profile": {
-            "title": "Build the initial Learner Profile",
-            "body": "A 10-minute guided setup: strengths, preferences, and where learning breaks down.",
-            "tags": {
-              "audio": "Audio support",
-              "shortSessions": "Short sessions",
-              "fractions": "Fractions next"
-            }
-          },
-          "recommendation": {
-            "title": "Get the first recommendation",
-            "body": "One clear next action, with the reasoning shown to adults.",
-            "preview": "Fractions warm-up · 15 min"
-          },
-          "session": {
-            "title": "Begin the first tutor session",
-            "body": "The session adapts live: pacing, modality, and supports.",
-            "quote": "\"Let's build 3/4 with fraction bars, at your pace, Maya.\""
-          },
-          "threeSessions": {
-            "title": "Complete three guided sessions",
-            "body": "Guided first-value sequence: short, winnable, consistent.",
-            "mon": "Mon · Fractions with Nova",
-            "tue": "Tue · Read-along with Sage",
-            "thu": "Thu · Fractions, step 2"
-          },
-          "summary": {
-            "title": "See the first parent summary",
-            "body": "Plain-language wins, what's next, and one thing to try at home.",
-            "engagement": "Engagement",
-            "solo": "Fractions · solo work",
-            "writing": "Writing stamina"
-          }
-        }
-      },
       "difference": {
-        "eyebrow": "Why Aivo is different",
         "title": "Not a chatbot. Not a practice app. A learner-support system.",
         "body": "A category comparison against generic approaches. No competitor names, no superiority claims we can't support.",
         "tableLabel": "Category comparison",
@@ -15605,46 +15566,6 @@
             "practice": "Limited settings",
             "singleSubject": "Varies",
             "aivo": "Qualified adults approve supports and keep decision authority"
-          }
-        }
-      },
-      "wedge": {
-        "eyebrow": "Aivo Learning · one platform",
-        "title": "Start with daily support. Grow into the full platform.",
-        "body": "Families and institutions start with one thing: personalized daily support for your child. Everything else builds from there.",
-        "wedgeBadge": "Start here",
-        "wedgeTitle": "Personalized daily support",
-        "wedgeBody": "The Aivo Adaptive Learner Profile understands how your learner learns. Aivo Tutors, specialists across academic and developmental domains, turn that understanding into the right next lesson, every day.",
-        "moreSpecialists": "+{count} more specialists",
-        "expansion": {
-          "teams": {
-            "title": "Aivo Teams",
-            "body": "Parents, teachers, caregivers & therapists in one aligned view."
-          },
-          "insights": {
-            "title": "Aivo Insights",
-            "body": "Progress, engagement, intervention & outcome reporting."
-          },
-          "iep": {
-            "title": "Aivo IEP Support",
-            "body": "Goal support, documentation & progress visibility. Adults decide."
-          }
-        },
-        "focus": {
-          "title": "Aivo Focus",
-          "body": "Distraction reduction & supervised learning, when it's right.",
-          "gated": "Optional · not yet available",
-          "available": "Optional add-on"
-        },
-        "pad": {
-          "title": "Aivo Pad",
-          "body": "Purpose-built, with Aivo integrated from first use.",
-          "status": {
-            "verify": "Reservation verification",
-            "field": "In field testing",
-            "fulfill": "Fulfilling reservations",
-            "bundles": "Limited availability",
-            "general": "Available"
           }
         }
       },
@@ -15740,7 +15661,7 @@
         },
         "family": {
           "title": "Give your learner the first three sessions, free.",
-          "body": "Start on Free, or take the Pro trial. No card required, cancel anytime. Your learner's first parent summary arrives within the first week."
+          "body": "Start on Free, or take the Pro trial. No card required, cancel anytime."
         },
         "institution": {
           "title": "Bring a paid pilot to your intervention population.",
@@ -15774,7 +15695,8 @@
               "body": "One concrete activity chosen from the profile, with the reasoning shown to adults."
             }
           },
-          "honestyNote": "An assessment can't confidently identify every need in one session. Your child's results say what was not assessed, and stay open to correction as Aivo gathers further learning evidence."
+          "honestyNote": "An assessment can't confidently identify every need in one session. Your child's results say what was not assessed, and stay open to correction as Aivo gathers further learning evidence.",
+          "noPrerequisites": "No diagnosis, IEP, school account or second adult is required for the family route."
         },
         "steps": {
           "eyebrow": "How it works",
@@ -15825,30 +15747,8 @@
             "meta": "15 min · short-session pacing · audio support on",
             "start": "Start",
             "body": "The same subject adapts differently for a different child — pace, modality and supports come from each learner's own evidence."
-          }
-        },
-        "contexts": {
-          "eyebrow": "Is Aivo for my family?",
-          "title": "Every family starts the same way: with understanding",
-          "sub": "No diagnosis, IEP, school account or second adult is required for the family route.",
-          "cards": {
-            "startingPoint": {
-              "title": "A clearer starting point",
-              "body": "You've noticed learning is harder than it should be, and you want to understand why. Start with the free assessment."
-            },
-            "school": {
-              "title": "Alongside school",
-              "body": "Practice at home that respects how your child learns, whether or not their school uses Aivo."
-            },
-            "homeschool": {
-              "title": "Homeschool",
-              "body": "Use the learning profile to guide daily instruction across subjects, at your family's pace."
-            },
-            "iep": {
-              "title": "IEP & neurodiverse families",
-              "body": "Deep support paths continue: goal visibility, documentation support, and care-team alignment."
-            }
-          }
+          },
+          "walkthrough": "Walk through the full example"
         },
         "faq": {
           "eyebrow": "Family FAQ",
@@ -15868,11 +15768,44 @@
             },
             "breaks": {
               "q": "Can we take a break?",
-              "a": "Yes. Progress saves and you can return later — after a break, a refresh, or a tough afternoon. Never push an overwhelmed child to finish in one sitting; the assessment will wait."
+              "a": "Yes. Progress saves and you can return later — after a break, a refresh, or a tough afternoon. An overwhelmed child never has to push through; the assessment will wait."
             }
           },
           "ctaNote": "Create your parent account and choose Aivo Free. No credit card. Educational guidance, not a diagnosis."
         }
+      },
+      "ongoing": {
+        "eyebrow": "After the first profile",
+        "title": "Learning that keeps adapting, with adults in the loop",
+        "adapt": {
+          "title": "It keeps adapting",
+          "body": "Every session updates the profile, so tomorrow's practice fits where your child actually is, with breaks and resume built in."
+        },
+        "loop": {
+          "title": "You stay in the loop",
+          "body": "Plain-language summaries show what was demonstrated versus supported, and you decide who else on the care team can see them."
+        }
+      },
+      "continuity": {
+        "eyebrow": "School and home continuity",
+        "title": "Aligned with classwork, wherever learning happens",
+        "body": "Connect a supported LMS where available, or use syllabus and weekly-plan uploads — in supported school, home and out-of-school contexts. No LMS or district account is required.",
+        "cards": {
+          "school": {
+            "title": "With a school that uses Aivo",
+            "body": "Where a supported LMS is available it can be connected; otherwise the syllabus is uploaded directly. An LMS connection is always optional."
+          },
+          "home": {
+            "title": "At home, homeschooling or out of school",
+            "body": "Add a syllabus or this week's plan as a PDF, photo or document. No school account is needed, and lessons follow it at your child's pace."
+          },
+          "oversight": {
+            "title": "Adults keep oversight",
+            "body": "Teachers do not approve routine coursework. Parents, educators and therapists keep program-level oversight and see the reasoning behind each next step."
+          }
+        },
+        "implementationCta": "What a school rollout involves",
+        "homeschoolCta": "Aivo for homeschool families"
       }
     },
     "gtm": {

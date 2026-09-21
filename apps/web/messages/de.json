@@ -11367,7 +11367,9 @@
           "transparency": "Auch Erwachsene sehen diese Begründung. Nichts ist eine Blackbox."
         },
         "offerDetails": "Erstellen Sie Ihr Elternkonto und wählen Sie Aivo Free auf dem Tarif-Bildschirm. Keine Kreditkarte.",
-        "scopeLine": "Pädagogische Orientierung, keine Autismus- oder medizinische Diagnose."
+        "scopeLine": "Pädagogische Orientierung, keine Autismus- oder medizinische Diagnose.",
+        "forSchools": "Für Schulen",
+        "forPartners": "Für Partner"
       },
       "audience": {
         "eyebrow": "Wen unterstützen Sie?",
@@ -11390,48 +11392,7 @@
           }
         }
       },
-      "firstOutcome": {
-        "eyebrow": "Das erste unverkennbare Ergebnis",
-        "title": "Von „wir haben Schwierigkeiten“ zu sichtbaren Fortschritten in der ersten Woche",
-        "body": "Fünf Schritte, kein Rätsel. Die Bildschirme unten verwenden gekennzeichnete synthetische Daten; echte Produktaufnahmen ersetzen sie nach Freigabe.",
-        "steps": {
-          "profile": {
-            "title": "Das erste Lernendenprofil erstellen",
-            "body": "Eine geführte 10-minütige Einrichtung: Stärken, Vorlieben und wo das Lernen ins Stocken gerät.",
-            "tags": {
-              "audio": "Audiounterstützung",
-              "shortSessions": "Kurze Sitzungen",
-              "fractions": "Als Nächstes: Brüche"
-            }
-          },
-          "recommendation": {
-            "title": "Erste Empfehlung erhalten",
-            "body": "Ein klarer nächster Schritt – mit einer Begründung, die für Erwachsene sichtbar ist.",
-            "preview": "Brüche-Aufwärmen · 15 Min"
-          },
-          "session": {
-            "title": "Erste Tutor-Sitzung beginnen",
-            "body": "Die Sitzung passt sich live an: Tempo, Modalität und Unterstützung.",
-            "quote": "\"Lass uns 3/4 mit Bruchstreifen bauen, in deinem Tempo, Maya.\""
-          },
-          "threeSessions": {
-            "title": "Drei angeleitete Sitzungen abschließen",
-            "body": "Angeleitete Einstiegssequenz: kurz, schaffbar, verlässlich.",
-            "mon": "Mo · Brüche mit Nova",
-            "tue": "Di · Mitlesen mit Sage",
-            "thu": "Do · Brüche, Schritt 2"
-          },
-          "summary": {
-            "title": "Erste Elternzusammenfassung ansehen",
-            "body": "Erfolge in klarer Sprache, was als Nächstes kommt und eine Sache, die man zu Hause ausprobieren kann.",
-            "engagement": "Engagement",
-            "solo": "Brüche · Einzelarbeit",
-            "writing": "Schreibausdauer"
-          }
-        }
-      },
       "difference": {
-        "eyebrow": "Warum Aivo anders ist",
         "title": "Kein Chatbot. Keine Übungs-App. Ein System zur Lernendenunterstützung.",
         "body": "Ein Kategorienvergleich mit generischen Ansätzen. Keine Namen von Wettbewerbern, keine Überlegenheitsbehauptungen, die wir nicht belegen können.",
         "tableLabel": "Kategorienvergleich",
@@ -11486,46 +11447,6 @@
             "practice": "Eingeschränkte Einstellungen",
             "singleSubject": "Unterschiedlich",
             "aivo": "Qualifizierte Erwachsene genehmigen Unterstützungen und behalten die Entscheidungshoheit"
-          }
-        }
-      },
-      "wedge": {
-        "eyebrow": "Aivo Learning · eine Plattform",
-        "title": "Beginnen Sie mit täglicher Unterstützung. Wachsen Sie zur ganzen Plattform.",
-        "body": "Familien und Einrichtungen beginnen mit einer Sache: personalisierter täglicher Unterstützung für Ihr Kind. Alles andere baut darauf auf.",
-        "wedgeBadge": "Hier beginnen",
-        "wedgeTitle": "Personalisierte tägliche Unterstützung",
-        "wedgeBody": "Das Aivo Adaptive Learner Profile versteht, wie Ihr Kind lernt. Aivo Tutors, Spezialisten für akademische und entwicklungsbezogene Bereiche, machen aus diesem Verständnis jeden Tag die passende nächste Lektion.",
-        "moreSpecialists": "+{count} weitere Spezialisten",
-        "expansion": {
-          "teams": {
-            "title": "Aivo Teams",
-            "body": "Eltern, Lehrkräfte, Betreuende & Therapeuten in einer abgestimmten Ansicht."
-          },
-          "insights": {
-            "title": "Aivo Insights",
-            "body": "Berichte zu Fortschritt, Engagement, Intervention & Ergebnissen."
-          },
-          "iep": {
-            "title": "Aivo IEP Support",
-            "body": "Zielunterstützung, Dokumentation & Fortschrittstransparenz. Erwachsene entscheiden."
-          }
-        },
-        "focus": {
-          "title": "Aivo Focus",
-          "body": "Ablenkungsreduzierung & begleitetes Lernen, wenn es passt.",
-          "gated": "Optional · noch nicht verfügbar",
-          "available": "Optionale Erweiterung"
-        },
-        "pad": {
-          "title": "Aivo Pad",
-          "body": "Speziell entwickelt, mit Aivo von der ersten Nutzung an integriert.",
-          "status": {
-            "verify": "Reservierungsprüfung",
-            "field": "In der Feldtestphase",
-            "fulfill": "Reservierungen werden erfüllt",
-            "bundles": "Begrenzte Verfügbarkeit",
-            "general": "Verfügbar"
           }
         }
       },
@@ -11621,7 +11542,7 @@
         },
         "family": {
           "title": "Schenken Sie Ihrem Kind die ersten drei Sitzungen – kostenlos.",
-          "body": "Starten Sie mit Free oder testen Sie die Pro-Testversion. Keine Karte erforderlich, jederzeit kündbar. Die erste Elternzusammenfassung Ihres Kindes kommt innerhalb der ersten Woche."
+          "body": "Starten Sie mit Free oder testen Sie die Pro-Testversion. Keine Karte erforderlich, jederzeit kündbar."
         },
         "institution": {
           "title": "Bringen Sie einen kostenpflichtigen Piloten zu Ihrer Fördergruppe.",
@@ -11655,7 +11576,8 @@
               "body": "Eine konkrete Aktivität, aus dem Profil ausgewählt, mit der Begründung für Erwachsene sichtbar."
             }
           },
-          "honestyNote": "Eine Einschätzung kann nicht jeden Bedarf in einer einzigen Sitzung sicher erkennen. Die Ergebnisse Ihres Kindes sagen, was nicht erhoben wurde, und bleiben offen für Korrekturen, während Aivo weitere Lernbelege sammelt."
+          "honestyNote": "Eine Einschätzung kann nicht jeden Bedarf in einer einzigen Sitzung sicher erkennen. Die Ergebnisse Ihres Kindes sagen, was nicht erhoben wurde, und bleiben offen für Korrekturen, während Aivo weitere Lernbelege sammelt.",
+          "noPrerequisites": "Für den Familienweg sind keine Diagnose, kein IEP (Förderplan), kein Schulkonto und keine zweite erwachsene Person erforderlich."
         },
         "steps": {
           "eyebrow": "So funktioniert es",
@@ -11706,30 +11628,8 @@
             "meta": "15 Min. · Kurzsitzungs-Tempo · Audio-Unterstützung an",
             "start": "Starten",
             "body": "Dasselbe Fach passt sich für ein anderes Kind anders an — Tempo, Modalität und Hilfen ergeben sich aus den eigenen Belegen jedes Lernenden."
-          }
-        },
-        "contexts": {
-          "eyebrow": "Ist Aivo etwas für meine Familie?",
-          "title": "Jede Familie beginnt gleich: mit Verstehen",
-          "sub": "Für den Familienweg sind keine Diagnose, kein Förderplan, kein Schulkonto und keine zweite erwachsene Person erforderlich.",
-          "cards": {
-            "startingPoint": {
-              "title": "Ein klarerer Ausgangspunkt",
-              "body": "Sie haben bemerkt, dass Lernen schwerer fällt als es sollte, und möchten verstehen, warum. Beginnen Sie mit der kostenlosen Einschätzung."
-            },
-            "school": {
-              "title": "Ergänzend zur Schule",
-              "body": "Üben zu Hause, das berücksichtigt, wie Ihr Kind lernt — ob die Schule Aivo nutzt oder nicht."
-            },
-            "homeschool": {
-              "title": "Hausunterricht",
-              "body": "Nutzen Sie das Lernprofil, um den täglichen Unterricht über Fächer hinweg im Tempo Ihrer Familie zu leiten."
-            },
-            "iep": {
-              "title": "Förderplan- und neurodivergente Familien",
-              "body": "Die vertieften Unterstützungswege bleiben: Zielsichtbarkeit, Dokumentationshilfe und Abstimmung im Betreuungsteam."
-            }
-          }
+          },
+          "walkthrough": "Das vollständige Beispiel durchgehen"
         },
         "faq": {
           "eyebrow": "Familien-FAQ",
@@ -11740,7 +11640,7 @@
               "a": "Nein. Die Einschätzung von Aivo hilft, ein pädagogisches Lernprofil aufzubauen. Sie diagnostiziert oder schließt keine Erkrankung aus. Bei Sorgen um die Entwicklung Ihres Kindes sprechen Sie mit einer qualifizierten Fachperson."
             },
             "prerequisites": {
-              "q": "Braucht mein Kind eine Diagnose, einen Förderplan oder ein Schulkonto?",
+              "q": "Braucht mein Kind eine Diagnose, einen IEP (Förderplan) oder ein Schulkonto?",
               "a": "Der Familienweg ist so gestaltet, dass er ohne diese Voraussetzungen für den unterstützten Alters- und Sprachbereich funktioniert. Wenn die Klassenstufe, Sprache oder Antwortweise Ihres Kindes noch nicht unterstützt wird, sagen wir es Ihnen, bevor Sie Zeit investieren."
             },
             "whatIsFree": {
@@ -11749,11 +11649,44 @@
             },
             "breaks": {
               "q": "Können wir eine Pause machen?",
-              "a": "Ja. Der Fortschritt wird gespeichert und Sie können später zurückkehren — nach einer Pause, einem Neuladen oder einem schwierigen Nachmittag. Drängen Sie ein überfordertes Kind nie, alles auf einmal zu beenden; die Einschätzung wartet."
+              "a": "Ja. Der Fortschritt wird gespeichert und Sie können später zurückkehren — nach einer Pause, einem Neuladen oder einem schwierigen Nachmittag. Ein überfordertes Kind muss nie durchhalten; die Einschätzung wartet."
             }
           },
           "ctaNote": "Erstellen Sie Ihr Elternkonto und wählen Sie Aivo Free. Keine Kreditkarte. Pädagogische Orientierung, keine Diagnose."
         }
+      },
+      "ongoing": {
+        "eyebrow": "Nach dem ersten Profil",
+        "title": "Lernen, das sich weiter anpasst, mit informierten Erwachsenen",
+        "adapt": {
+          "title": "Es passt sich weiter an",
+          "body": "Jede Sitzung aktualisiert das Profil, damit die Übung von morgen dorthin passt, wo Ihr Kind wirklich steht, mit eingebauten Pausen und Fortsetzen."
+        },
+        "loop": {
+          "title": "Sie bleiben informiert",
+          "body": "Zusammenfassungen in klarer Sprache zeigen, was nachgewiesen und was unterstützt wurde, und Sie entscheiden, wer im Betreuungsteam sie sonst sehen darf."
+        }
+      },
+      "continuity": {
+        "eyebrow": "Kontinuität zwischen Schule und Zuhause",
+        "title": "Abgestimmt auf den Unterricht, wo auch immer gelernt wird",
+        "body": "Verbinden Sie ein unterstütztes LMS, wo verfügbar, oder nutzen Sie Lehrplan- und Wochenplan-Uploads, in unterstützten Kontexten in der Schule, zu Hause und außerhalb der Schule. Weder ein LMS noch ein Bezirkskonto ist erforderlich.",
+        "cards": {
+          "school": {
+            "title": "Mit einer Schule, die Aivo nutzt",
+            "body": "Wo ein unterstütztes LMS verfügbar ist, kann es verbunden werden; andernfalls wird der Lehrplan direkt hochgeladen. Eine LMS-Verbindung ist immer optional."
+          },
+          "home": {
+            "title": "Zu Hause, im Homeschooling oder außerhalb der Schule",
+            "body": "Fügen Sie einen Lehrplan oder den Plan dieser Woche als PDF, Foto oder Dokument hinzu. Ein Schulkonto ist nicht nötig, und die Lektionen folgen ihm im Tempo Ihres Kindes."
+          },
+          "oversight": {
+            "title": "Erwachsene behalten die Aufsicht",
+            "body": "Lehrkräfte genehmigen keine routinemäßigen Unterrichtsaufgaben. Eltern, Pädagoginnen und Pädagogen sowie Therapeutinnen und Therapeuten behalten die Aufsicht auf Programmebene und sehen die Begründung hinter jedem nächsten Schritt."
+          }
+        },
+        "implementationCta": "Was eine Einführung an Schulen umfasst",
+        "homeschoolCta": "Aivo für Homeschool-Familien"
       }
     },
     "gtm": {

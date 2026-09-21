@@ -70,10 +70,16 @@ test.describe("homepage — GTM guardrails", () => {
 
   test("every synthetic example carries its label", async ({ page }) => {
     await page.goto("/");
-    // Any card showing fabricated learner data must be badged. If a card is
-    // added without a badge this count drops below the number of preview cards.
-    const badges = page.getByText(/synthetic/i);
-    expect(await badges.count()).toBeGreaterThanOrEqual(6);
+    // Any card showing fabricated learner data must be badged. The seven-band
+    // composition (D01 §1) renders exactly three synthetic cards — the hero
+    // proof card and the two labeled-example cards (result + adapted lesson);
+    // the former first-outcome band and its five badged previews are retired.
+    // Anchored to the badge LABEL: a bare /synthetic/i also matches the example
+    // band's body prose ("a labeled synthetic example"), so a removed badge
+    // still cleared the old threshold. Exact count, updated deliberately when
+    // the composition gains or loses a synthetic card.
+    const badges = page.getByText(/^synthetic example$/i);
+    expect(await badges.count()).toBe(3);
   });
 
   test("no assurance renders as complete while flags sit at defaults", async ({ page }) => {
@@ -94,7 +100,7 @@ test.describe("homepage — GTM guardrails", () => {
   test("retired terminology is absent from the rendered page", async ({ page }) => {
     await page.goto("/");
     const body = await page.locator("body").innerText();
-    for (const term of ["brain clone", "virtual brain", "cloud coach", "iep generator"]) {
+    for (const term of ["brain clone", "virtual brain", "cloud coach", "iep generator", "wedge", "first week"]) {
       expect(body.toLowerCase(), `retired term present: ${term}`).not.toContain(term);
     }
   });

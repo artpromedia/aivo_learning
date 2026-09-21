@@ -11367,7 +11367,9 @@
           "transparency": "Les adultes voient aussi ce raisonnement. Rien n'est une boîte noire."
         },
         "offerDetails": "Créez votre compte parent et choisissez Aivo Free sur l'écran des offres. Sans carte bancaire.",
-        "scopeLine": "Un accompagnement éducatif, pas un diagnostic d'autisme ni médical."
+        "scopeLine": "Un accompagnement éducatif, pas un diagnostic d'autisme ni médical.",
+        "forSchools": "Pour les écoles",
+        "forPartners": "Pour les partenaires"
       },
       "audience": {
         "eyebrow": "Qui accompagnez-vous ?",
@@ -11390,48 +11392,7 @@
           }
         }
       },
-      "firstOutcome": {
-        "eyebrow": "Le premier résultat indéniable",
-        "title": "De « nous sommes en difficulté » à des progrès visibles dès la première semaine",
-        "body": "Cinq étapes, sans mystère. Les écrans ci-dessous utilisent des données synthétiques étiquetées ; de vraies captures du produit les remplaceront une fois approuvées.",
-        "steps": {
-          "profile": {
-            "title": "Créer le profil d'apprenant initial",
-            "body": "Une configuration guidée de 10 minutes : points forts, préférences et là où l'apprentissage se bloque.",
-            "tags": {
-              "audio": "Soutien audio",
-              "shortSessions": "Séances courtes",
-              "fractions": "Fractions ensuite"
-            }
-          },
-          "recommendation": {
-            "title": "Obtenir la première recommandation",
-            "body": "Une prochaine action claire, avec le raisonnement présenté aux adultes.",
-            "preview": "Échauffement fractions · 15 min"
-          },
-          "session": {
-            "title": "Commencer la première séance avec le tuteur",
-            "body": "La séance s'adapte en direct : rythme, modalité et soutiens.",
-            "quote": "« Construisons 3/4 avec des barres de fractions, à ton rythme, Maya. »"
-          },
-          "threeSessions": {
-            "title": "Terminer trois séances guidées",
-            "body": "Séquence guidée pour premiers résultats : courte, gagnable, régulière.",
-            "mon": "Lun · Fractions avec Nova",
-            "tue": "Mar · Lecture accompagnée avec Sage",
-            "thu": "Jeu · Fractions, étape 2"
-          },
-          "summary": {
-            "title": "Voir le premier récapitulatif pour les parents",
-            "body": "Réussites en langage clair, ce qui suit, et une chose à essayer à la maison.",
-            "engagement": "Engagement",
-            "solo": "Fractions · travail en autonomie",
-            "writing": "Endurance à l'écriture"
-          }
-        }
-      },
       "difference": {
-        "eyebrow": "Pourquoi Aivo est différent",
         "title": "Ni un chatbot. Ni une appli d'exercices. Un système de soutien à l'apprentissage.",
         "body": "Une comparaison par catégorie face aux approches génériques. Aucun nom de concurrent, aucune affirmation de supériorité que nous ne pouvons étayer.",
         "tableLabel": "Comparaison par catégorie",
@@ -11486,46 +11447,6 @@
             "practice": "Réglages limités",
             "singleSubject": "Variable",
             "aivo": "Des adultes qualifiés approuvent les soutiens et gardent l'autorité de décision"
-          }
-        }
-      },
-      "wedge": {
-        "eyebrow": "Aivo Learning · une seule plateforme",
-        "title": "Commencez par le soutien quotidien. Développez vers la plateforme complète.",
-        "body": "Les familles et les établissements commencent par une seule chose : un soutien quotidien personnalisé pour votre enfant. Tout le reste se construit à partir de là.",
-        "wedgeBadge": "Commencez ici",
-        "wedgeTitle": "Soutien quotidien personnalisé",
-        "wedgeBody": "Le profil d'apprenant adaptatif Aivo comprend la façon dont votre enfant apprend. Les Aivo Tutors, des spécialistes de différents domaines scolaires et développementaux, transforment cette compréhension en la bonne leçon suivante, chaque jour.",
-        "moreSpecialists": "+{count} spécialistes de plus",
-        "expansion": {
-          "teams": {
-            "title": "Aivo Teams",
-            "body": "Parents, enseignants, aidants et thérapeutes réunis dans une vue alignée."
-          },
-          "insights": {
-            "title": "Aivo Insights",
-            "body": "Rapports sur la progression, l'engagement, les interventions et les résultats."
-          },
-          "iep": {
-            "title": "Aivo IEP Support",
-            "body": "Soutien aux objectifs, documentation et visibilité de la progression. Ce sont les adultes qui décident."
-          }
-        },
-        "focus": {
-          "title": "Aivo Focus",
-          "body": "Réduction des distractions et apprentissage supervisé, au bon moment.",
-          "gated": "Optionnel · pas encore disponible",
-          "available": "Module optionnel"
-        },
-        "pad": {
-          "title": "Aivo Pad",
-          "body": "Conçu sur mesure, avec Aivo intégré dès la première utilisation.",
-          "status": {
-            "verify": "Vérification de la réservation",
-            "field": "En phase de test terrain",
-            "fulfill": "Traitement des réservations",
-            "bundles": "Disponibilité limitée",
-            "general": "Disponible"
           }
         }
       },
@@ -11621,7 +11542,7 @@
         },
         "family": {
           "title": "Offrez à votre apprenant ses trois premières séances, gratuitement.",
-          "body": "Commencez avec la formule gratuite, ou essayez la version Pro. Aucune carte requise, annulez à tout moment. Le premier résumé parental de votre apprenant arrive dès la première semaine."
+          "body": "Commencez avec la formule gratuite, ou essayez la version Pro. Aucune carte requise, annulez à tout moment."
         },
         "institution": {
           "title": "Proposez un projet pilote payant à votre population d'intervention.",
@@ -11655,7 +11576,8 @@
               "body": "Une activité concrète choisie à partir du profil, avec le raisonnement montré aux adultes."
             }
           },
-          "honestyNote": "Une évaluation ne peut pas identifier tous les besoins avec certitude en une seule séance. Les résultats de votre enfant indiquent ce qui n'a pas été évalué et restent ouverts à correction à mesure qu'Aivo recueille d'autres preuves d'apprentissage."
+          "honestyNote": "Une évaluation ne peut pas identifier tous les besoins avec certitude en une seule séance. Les résultats de votre enfant indiquent ce qui n'a pas été évalué et restent ouverts à correction à mesure qu'Aivo recueille d'autres preuves d'apprentissage.",
+          "noPrerequisites": "Aucun diagnostic, IEP (PPS/PAP), compte scolaire ni second adulte n'est requis pour le parcours familial."
         },
         "steps": {
           "eyebrow": "Comment ça marche",
@@ -11706,30 +11628,8 @@
             "meta": "15 min · rythme de séance courte · aide audio activée",
             "start": "Commencer",
             "body": "La même matière s'adapte différemment pour un autre enfant : le rythme, la modalité et les aides proviennent des preuves propres à chaque apprenant."
-          }
-        },
-        "contexts": {
-          "eyebrow": "Aivo est-il fait pour ma famille ?",
-          "title": "Chaque famille commence de la même façon : par la compréhension",
-          "sub": "Aucun diagnostic, PPS/PAP, compte scolaire ni second adulte n'est requis pour le parcours familial.",
-          "cards": {
-            "startingPoint": {
-              "title": "Un point de départ plus clair",
-              "body": "Vous avez remarqué que l'apprentissage est plus difficile qu'il ne devrait, et vous voulez comprendre pourquoi. Commencez par l'évaluation gratuite."
-            },
-            "school": {
-              "title": "En complément de l'école",
-              "body": "Un entraînement à la maison qui respecte la façon dont votre enfant apprend, que son école utilise Aivo ou non."
-            },
-            "homeschool": {
-              "title": "Instruction en famille",
-              "body": "Utilisez le profil d'apprentissage pour guider l'enseignement quotidien dans toutes les matières, au rythme de votre famille."
-            },
-            "iep": {
-              "title": "Familles avec PPS et neurodivergentes",
-              "body": "Les parcours d'accompagnement approfondi continuent : visibilité des objectifs, aide à la documentation et alignement de l'équipe de soins."
-            }
-          }
+          },
+          "walkthrough": "Parcourir l'exemple complet"
         },
         "faq": {
           "eyebrow": "FAQ des familles",
@@ -11740,7 +11640,7 @@
               "a": "Non. L'évaluation d'Aivo aide à construire un profil d'apprentissage éducatif. Elle ne diagnostique ni n'écarte une condition. Pour des inquiétudes sur le développement de votre enfant, parlez-en à un professionnel qualifié."
             },
             "prerequisites": {
-              "q": "Mon enfant a-t-il besoin d'un diagnostic, d'un PPS ou d'un compte scolaire ?",
+              "q": "Mon enfant a-t-il besoin d'un diagnostic, d'un IEP (PPS/PAP) ou d'un compte scolaire ?",
               "a": "Le parcours familial est conçu pour fonctionner sans ces prérequis, pour la tranche d'âge et la langue prises en charge. Si le niveau, la langue ou la façon de répondre de votre enfant ne sont pas encore pris en charge, nous vous le disons avant que vous n'investissiez du temps."
             },
             "whatIsFree": {
@@ -11749,11 +11649,44 @@
             },
             "breaks": {
               "q": "Peut-on faire une pause ?",
-              "a": "Oui. La progression est enregistrée et vous pouvez revenir plus tard — après une pause, un rafraîchissement ou un après-midi difficile. Ne poussez jamais un enfant dépassé à terminer d'un coup ; l'évaluation attendra."
+              "a": "Oui. La progression est enregistrée et vous pouvez revenir plus tard — après une pause, un rafraîchissement ou un après-midi difficile. Un enfant dépassé n'a jamais à forcer ; l'évaluation attendra."
             }
           },
           "ctaNote": "Créez votre compte parent et choisissez Aivo Free. Sans carte bancaire. Un accompagnement éducatif, pas un diagnostic."
         }
+      },
+      "ongoing": {
+        "eyebrow": "Après le premier profil",
+        "title": "Un apprentissage qui continue de s'adapter, avec des adultes informés",
+        "adapt": {
+          "title": "Ça continue de s'adapter",
+          "body": "Chaque séance met à jour le profil, pour que la pratique de demain corresponde à où en est vraiment votre enfant, pauses et reprise intégrées."
+        },
+        "loop": {
+          "title": "Vous restez informé(e)",
+          "body": "Des résumés en langage clair montrent ce qui a été démontré ou soutenu, et vous décidez qui d'autre dans l'équipe d'accompagnement peut les voir."
+        }
+      },
+      "continuity": {
+        "eyebrow": "Continuité entre l'école et la maison",
+        "title": "Aligné sur le travail en classe, où que l'apprentissage ait lieu",
+        "body": "Connectez un LMS compatible lorsqu'il est disponible, ou utilisez des dépôts de programme et de plan hebdomadaire, dans les contextes scolaires, familiaux et hors école pris en charge. Aucun LMS ni compte de circonscription n'est requis.",
+        "cards": {
+          "school": {
+            "title": "Avec une école qui utilise Aivo",
+            "body": "Lorsqu'un LMS compatible est disponible, il peut être connecté ; sinon, le programme est déposé directement. La connexion à un LMS est toujours facultative."
+          },
+          "home": {
+            "title": "À la maison, en école à la maison ou hors école",
+            "body": "Ajoutez un programme ou le plan de la semaine en PDF, photo ou document. Aucun compte scolaire n'est nécessaire, et les leçons le suivent au rythme de votre enfant."
+          },
+          "oversight": {
+            "title": "Les adultes gardent la supervision",
+            "body": "Les enseignants n'approuvent pas le travail scolaire courant. Parents, éducateurs et thérapeutes gardent une supervision au niveau du programme et voient le raisonnement derrière chaque prochaine étape."
+          }
+        },
+        "implementationCta": "Ce qu'implique un déploiement scolaire",
+        "homeschoolCta": "Aivo pour les familles en école à la maison"
       }
     },
     "gtm": {

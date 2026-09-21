@@ -1,14 +1,23 @@
 import * as React from "react";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { SyntheticBadge } from "../primitives/StatusChip";
+import { Cta } from "../primitives/Cta";
+import { NotYetMeasured, SyntheticBadge } from "../primitives/StatusChip";
 
 /**
- * D1 §4 — a labeled synthetic walkthrough: result → reason → adapted lesson
- * (M08). Every card that shows synthetic learner data carries the mandatory
+ * Band 3 of 7 — ONE labeled example (D01 §1 "Homepage").
+ *
+ * A labeled synthetic walkthrough: result → reason → adapted lesson (M08).
+ * Every card that shows synthetic learner data carries the mandatory
  * SyntheticBadge. The evidence markers (✓ demonstrated / ◦ reported / ?
  * not assessed) are never collapsed into one undifferentiated list — that
  * distinction is the point of the whole section.
+ *
+ * The one measure the example does not have (writing stamina) renders the
+ * honest NotYetMeasured label — never a 0% bar. The former FirstOutcomeSection
+ * ("visible progress in the first week" / "by Friday") is retired; its only
+ * legitimate content, the walkthrough itself, lives on /platform/tour and is
+ * linked from here.
  */
 const RESULT_ROWS = [
   { mark: "✓", cls: "text-emerald-600", key: "demonstrated" },
@@ -20,7 +29,7 @@ export async function ProfileToLessonExample() {
   const t = await getTranslations("marketing.home.freeAssessment.example");
 
   return (
-    <section id="example" className="@container scroll-mt-24 bg-card">
+    <section id="example" data-testid="home-band-example" className="@container scroll-mt-24 bg-card">
       <div className="mx-auto max-w-marketing-home px-6 py-section-y">
         <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">{t("eyebrow")}</p>
         <h2 className="mt-3 max-w-[26ch] font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
@@ -34,9 +43,11 @@ export async function ProfileToLessonExample() {
             <h3 className="mt-2.5 font-heading text-[19px] font-semibold text-ink">{t("result.title")}</h3>
             <ul className="mt-3 flex flex-col gap-2">
               {RESULT_ROWS.map((row) => (
-                <li key={row.key} className="flex gap-2 font-body text-sm leading-relaxed text-ink-2">
+                <li key={row.key} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-body text-sm leading-relaxed text-ink-2">
                   <span className={`font-extrabold ${row.cls}`} aria-hidden>{row.mark}</span>
                   <span>{t(`result.${row.key}`)}</span>
+                  {/* A measure that does not exist yet says so. Never a 0% bar. */}
+                  {row.key === "notAssessed" ? <NotYetMeasured /> : null}
                 </li>
               ))}
             </ul>
@@ -66,6 +77,13 @@ export async function ProfileToLessonExample() {
             </div>
             <p className="mt-3.5 font-body text-[13.5px] leading-relaxed text-muted">{t("lesson.body")}</p>
           </div>
+        </div>
+
+        {/* The full walkthrough is the product tour — a tertiary link, not another band. */}
+        <div className="mt-6">
+          <Cta href="/platform/tour" variant="tertiary">
+            {t("walkthrough")}
+          </Cta>
         </div>
       </div>
     </section>

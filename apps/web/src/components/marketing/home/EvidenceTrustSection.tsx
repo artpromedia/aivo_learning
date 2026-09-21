@@ -5,7 +5,8 @@ import { Cta } from "../primitives/Cta";
 import { assuranceStatuses } from "@/lib/marketing/flags";
 
 /**
- * Homepage section 6 — evidence and trust.
+ * Band 7 (FAQ / trust entry points), second block — evidence and trust.
+ * Rendered inside FaqTrustSection's <section>, so its root is a plain block.
  *
  * Two honesty mechanisms, side by side:
  *
@@ -15,10 +16,10 @@ import { assuranceStatuses } from "@/lib/marketing/flags";
  *     it invites the reader to assume it exists.
  *
  *  2. Trust statuses come from flags whose defaults are the conservative value
- *     and whose flips require recorded legal sign-off. The section cannot
- *     print a completion badge for any assurance while its flag sits at the
- *     conservative default — which is why this section can be reviewed once
- *     rather than re-audited every release.
+ *     and whose flips require recorded legal sign-off. The block cannot print
+ *     a completion badge for any assurance while its flag sits at the
+ *     conservative default — which is why it can be reviewed once rather than
+ *     re-audited every release.
  *
  * Claim TEXT is separately governed: anything stronger than the plain status
  * label belongs in @aivo/public-claims-registry and renders via GovernedClaim.
@@ -48,59 +49,57 @@ export async function EvidenceTrustSection() {
   ];
 
   return (
-    <section className="@container bg-card">
-      <div className="mx-auto max-w-marketing-home px-6 py-section-y">
-        <div className="mb-8 max-w-[680px]">
-          <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">
-            {t("eyebrow")}
-          </p>
-          <h2 className="mt-2.5 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
-          <p className="mt-2.5 font-body text-base leading-relaxed text-muted">{t("body")}</p>
-        </div>
+    <div className="mx-auto max-w-marketing-home px-6 pb-section-y">
+      <div className="mb-8 max-w-[680px]">
+        <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">
+          {t("eyebrow")}
+        </p>
+        <h2 className="mt-2.5 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
+        <p className="mt-2.5 font-body text-base leading-relaxed text-muted">{t("body")}</p>
+      </div>
 
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-6">
-          <ul className="flex flex-col gap-2.5">
-            {EVIDENCE_ITEMS.map(({ key, level }) => (
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-6">
+        <ul className="flex flex-col gap-2.5">
+          {EVIDENCE_ITEMS.map(({ key, level }) => (
+            <li
+              key={key}
+              className="flex items-start gap-3 rounded-2xl border border-subtle bg-surface p-4"
+            >
+              <span className="mt-0.5">
+                <EvidenceChip level={level} />
+              </span>
+              <div>
+                <p className="font-body text-sm font-extrabold text-ink">{t(`items.${key}.title`)}</p>
+                <p className="font-body text-[13px] leading-relaxed text-muted">{t(`items.${key}.body`)}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="rounded-panel border border-subtle bg-card p-5 shadow-sm">
+          <h3 className="mb-3 font-body text-[15px] font-extrabold text-ink">{t("trustTitle")}</h3>
+          <ul className="flex flex-col">
+            {trustRows.map((row, i) => (
               <li
-                key={key}
-                className="flex items-start gap-3 rounded-2xl border border-subtle bg-surface p-4"
+                key={row.key}
+                // flex-wrap: the widest chip (in-progress + expected-quarter
+                // detail) must drop below its label at 320px, not overflow.
+                className={`flex flex-wrap items-center justify-between gap-2.5 py-2.5 ${
+                  i < trustRows.length - 1 ? "border-b border-subtle" : ""
+                }`}
               >
-                <span className="mt-0.5">
-                  <EvidenceChip level={level} />
-                </span>
-                <div>
-                  <p className="font-body text-sm font-extrabold text-ink">{t(`items.${key}.title`)}</p>
-                  <p className="font-body text-[13px] leading-relaxed text-muted">{t(`items.${key}.body`)}</p>
-                </div>
+                <span className="font-body text-[13px] font-bold text-ink-2">{tt(row.key)}</span>
+                <AssuranceChip status={row.status} detail={row.detail} />
               </li>
             ))}
           </ul>
-
-          <div className="rounded-panel border border-subtle bg-card p-5 shadow-sm">
-            <h3 className="mb-3 font-body text-[15px] font-extrabold text-ink">{t("trustTitle")}</h3>
-            <ul className="flex flex-col">
-              {trustRows.map((row, i) => (
-                <li
-                  key={row.key}
-                  // flex-wrap: the widest chip (in-progress + expected-quarter
-                  // detail) must drop below its label at 320px, not overflow.
-                  className={`flex flex-wrap items-center justify-between gap-2.5 py-2.5 ${
-                    i < trustRows.length - 1 ? "border-b border-subtle" : ""
-                  }`}
-                >
-                  <span className="font-body text-[13px] font-bold text-ink-2">{tt(row.key)}</span>
-                  <AssuranceChip status={row.status} detail={row.detail} />
-                </li>
-              ))}
-            </ul>
-            <div className="mt-3.5">
-              <Cta href="/trust" variant="tertiary">
-                {tc("visitTrustCenter")}
-              </Cta>
-            </div>
+          <div className="mt-3.5">
+            <Cta href="/trust" variant="tertiary">
+              {tc("visitTrustCenter")}
+            </Cta>
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

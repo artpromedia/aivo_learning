@@ -6,12 +6,12 @@ import { getFamilyPricingViewModel } from "@/lib/marketing/family-pricing";
 import { flag } from "@/lib/marketing/flags";
 
 /**
- * Homepage section 7 — choose a path.
+ * Band 6 of 7 — plans (D01 §1 "Homepage").
  *
- * Three columns, one per commercial motion. The Families column is the
- * shared FamilyCommercialSummary bound to the ONE public family-pricing view
- * model (canonical PLAN_CATALOG + the served household discount policy), so
- * its first message is the current billing model — one plan per learner,
+ * Three columns, one per commercial motion. The Families column leads: it is
+ * the shared FamilyCommercialSummary bound to the ONE public family-pricing
+ * view model (canonical PLAN_CATALOG + the served household discount policy),
+ * so its first message is the current billing model — one plan per learner,
  * automatic graduated household savings — and not a flat plan stack. There is
  * not one price, trial length, minute allowance, seat count, or percentage
  * typed into this file. If the catalog read degrades, the column drops its
@@ -21,7 +21,9 @@ import { flag } from "@/lib/marketing/flags";
  * Institutional pilot pricing respects `pricing.pilot.state`
  * (public | gated | hidden, default gated) — publishing GTM commercial terms
  * requires an explicit approval, so the default says how pricing is scoped
- * instead of what it costs. Partner CTAs stay discussion-only.
+ * instead of what it costs. Partner CTAs stay discussion-only. The former
+ * "wedge-to-platform" band is retired; the platform expansion story lives on
+ * /platform.
  */
 export async function ChoosePathSection() {
   const t = await getTranslations("marketing.home.paths");
@@ -30,7 +32,7 @@ export async function ChoosePathSection() {
   const pilotState = flag("pricing.pilot.state");
 
   return (
-    <section className="@container bg-surface" data-testid="choose-path">
+    <section className="@container bg-surface" data-testid="home-band-plans">
       <div className="mx-auto max-w-marketing-home px-6 py-section-y">
         <div className="mb-8 max-w-[680px]">
           <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">

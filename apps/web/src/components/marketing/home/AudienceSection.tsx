@@ -8,7 +8,12 @@ import { selectAudiencePath, useAudiencePath } from "../nav/HeaderCtas";
 import type { AudiencePath } from "@/lib/marketing/analytics";
 
 /**
- * Homepage section 2 — audience selection.
+ * The audience router — the ONE "who is this for" band (D01 §1 "Homepage").
+ *
+ * It sits directly after band 2 (the free assessment, explained) and links
+ * out; D01 does not count it among the seven content bands because it routes
+ * rather than explains, which is why its test id is `home-audience-router`
+ * and not `home-band-*`. The former FamilyContextCards duplicate is retired.
  *
  * Each route states a JOB TO BE DONE in the visitor's own words, not an
  * organisation type. "Schools and institutions" alone tells a superintendent
@@ -32,7 +37,7 @@ export function AudienceSection() {
   const selected = useAudiencePath();
 
   return (
-    <section className="@container bg-card">
+    <section data-testid="home-audience-router" className="@container bg-surface">
       <div className="mx-auto max-w-marketing-home px-6 py-section-y">
         <div className="mx-auto mb-9 max-w-[640px] text-center">
           <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">
