@@ -35,11 +35,15 @@ For a synthetic learner a parent can inspect before creating an account:
 
 ## 3. A06 dependency (why the synthetic payload must be key-free)
 The tour must NOT ship real lesson scoring keys in any client-reachable
-contract. This is the same invariant A06 (C04) enforces for live lessons —
-tracked OPEN in the 2026-09-21 remediation ledger. The tour fixture is
-authored WITHOUT correct-choice flags/answers/rubric so the tour never becomes
-a channel that leaks them; when the A06 server-authorized reveal lands, the
-tour can reuse it for its "reveal the answer" affordance.
+contract. This is the same invariant A06 (C04) now enforces for live lessons
+(2026-09-21 remediation ledger): the wire `Lesson` is
+`projectLessonForClient(stored)` and the right answer reaches a renderer only
+through `AnswerResponse.reveal` on a solve-together verdict. The tour fixture
+is authored WITHOUT correct-choice flags/answers/rubric — run it through
+`projectLessonForClient` in a test so a future edit cannot reintroduce one —
+and its "reveal the answer" affordance renders a synthetic `AnswerReveal`
+through the same `ChoiceGrid`/`OrderList` `reveal` prop the live shell uses,
+never a key read off the step.
 
 ## 4. States & a11y
 Mobile/desktop layouts; captions/transcript if any media is used;
