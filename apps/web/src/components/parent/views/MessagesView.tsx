@@ -43,6 +43,15 @@ export function MessagesView() {
     }
   }, [list, activeId]);
 
+  // A04 — switching the active child must NOT leave the previous child's
+  // thread selected with a half-composed draft still in the composer. Reset
+  // the selection on every child switch so nothing the parent typed for one
+  // child can be sent into another child's conversation.
+  const activeLearnerId = activeLearner?.id ?? null;
+  React.useEffect(() => {
+    setActiveId(null);
+  }, [activeLearnerId]);
+
   const active = list.find((c) => c.id === activeId) ?? null;
 
   return (
@@ -104,7 +113,10 @@ export function MessagesView() {
         {/* thread */}
         <div className="flex flex-col overflow-hidden rounded-[18px] border border-default bg-card">
           {active ? (
-            <Thread key={active.id} convo={active} name={name} />
+            // Key on child + conversation so the composer (and its draft)
+            // remounts whenever either changes — a draft never survives a
+            // child switch.
+            <Thread key={`${activeLearnerId ?? ""}:${active.id}`} convo={active} name={name} />
           ) : (
             <div className="grid h-full place-items-center p-6 text-center">
               <div>

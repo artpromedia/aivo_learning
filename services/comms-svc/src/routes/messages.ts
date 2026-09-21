@@ -21,8 +21,10 @@ import {
   FORBIDDEN_ROLE_CODE,
   ACTIVE_ROLE_SPOOFING_EVENT,
 } from "@aivo/security";
+import { users } from "@aivo/db";
 import { getRealtimeBus, subjects } from "../realtime/bus.js";
 import { emitCommsAudit } from "../lib/audit.js";
+import { allowedThreadParticipants } from "../lib/recipients.js";
 
 async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<void> {
   const auth = req.headers.authorization;
@@ -157,42 +159,75 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
       return reply.code(400).send({ error: "subject and participantUserIds are required" });
     }
 
-    const [thread] = await db
-      .insert(messageThreads)
-      .values({
-        tenantId: user.tenantId,
-        subject,
-        createdByUserId: user.sub,
-        learnerId,
-      })
-      .returning();
-
     const members = Array.from(new Set([user.sub, ...participants]));
-    await db
-      .insert(messageThreadParticipants)
-      .values(members.map((userId) => ({ threadId: thread.id, userId })));
 
-    let firstMessage = null;
-    if (firstBody) {
-      [firstMessage] = await db
-        .insert(messages)
-        .values({ threadId: thread.id, senderUserId: user.sub, body: firstBody })
-        .returning();
-      await db
-        .update(messageThreads)
-        .set({ lastMessageAt: new Date() })
-        .where(eq(messageThreads.id, thread.id));
-      // The creator has implicitly read their own message.
-      await db
-        .update(messageThreadParticipants)
-        .set({ lastReadAt: new Date() })
-        .where(
-          and(
-            eq(messageThreadParticipants.threadId, thread.id),
-            eq(messageThreadParticipants.userId, user.sub),
-          ),
-        );
+    /**
+     * A03 — ESTABLISH care-team authority before creating the thread. A
+     * client-supplied participant/learner list is never trusted:
+     *  - a learner-scoped thread requires the CREATOR to be on that learner's
+     *    care team, and every recipient to be an allowed contact resolved
+     *    server-side from the learner's CURRENT relationships;
+     *  - a learner-less thread restricts recipients to real users in the
+     *    creator's tenant (no cross-tenant participant injection).
+     * Retained membership on a thread is not authority to add someone new.
+     */
+    if (learnerId) {
+      const allowed = await allowedThreadParticipants(db, learnerId);
+      if (!allowed.has(user.sub)) {
+        return reply.code(403).send({ error: "not_authorized_for_learner" });
+      }
+      const invalid = members.filter((id) => !allowed.has(id));
+      if (invalid.length > 0) {
+        return reply.code(403).send({
+          error: "recipient_not_on_care_team",
+          detail: "one or more recipients are not on this learner's current care team",
+        });
+      }
+    } else {
+      const rows = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(and(inArray(users.id, participants), eq(users.tenantId, user.tenantId)));
+      const inTenant = new Set<string>(rows.map((r: any) => r.id));
+      const invalid = participants.filter((id) => !inTenant.has(id));
+      if (invalid.length > 0) {
+        return reply.code(403).send({
+          error: "recipient_out_of_tenant",
+          detail: "recipients must be members of your organization",
+        });
+      }
     }
+
+    // Thread + participants + first message are written atomically: a partial
+    // thread (created but unmembered, or membered without its opening message)
+    // can never be observed.
+    const { thread, firstMessage } = await db.transaction(async (tx: any) => {
+      const [t] = await tx
+        .insert(messageThreads)
+        .values({ tenantId: user.tenantId, subject, createdByUserId: user.sub, learnerId })
+        .returning();
+      await tx
+        .insert(messageThreadParticipants)
+        .values(members.map((userId) => ({ threadId: t.id, userId })));
+      let fm = null;
+      if (firstBody) {
+        [fm] = await tx
+          .insert(messages)
+          .values({ threadId: t.id, senderUserId: user.sub, body: firstBody })
+          .returning();
+        await tx.update(messageThreads).set({ lastMessageAt: new Date() }).where(eq(messageThreads.id, t.id));
+        await tx
+          .update(messageThreadParticipants)
+          .set({ lastReadAt: new Date() })
+          .where(
+            and(
+              eq(messageThreadParticipants.threadId, t.id),
+              eq(messageThreadParticipants.userId, user.sub),
+            ),
+          );
+      }
+      return { thread: t, firstMessage: fm };
+    });
 
     await emitCommsAudit({
       db,
