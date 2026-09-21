@@ -59,6 +59,7 @@ import {
   TUTOR_AGENTIC_FLAG_OFF_REASON,
 } from "../agent/agentic-availability.js";
 import { negotiateFunctioningLevel, resolveDeliveryLevel } from "../lib/learnerContext.js";
+import { resolveMemoryConsent } from "../lib/personalizationConsent.js";
 import { composeAndPersistPlanForSession, loadLatestPlanRow } from "./learningPlan.js";
 import { composeOutcomeRecord } from "../agent/outcome-updater.js";
 import type { TutorLearningPlanV2, TutorOutcomeRecordV1 } from "@aivo/aivo-intelligence-contracts";
@@ -565,6 +566,15 @@ export function registerAgentSessionRoutes(
       ((args, ctx) => executeRememberTool(args, ctx, makeMemoryDeps(db))),
     retrieveMemories:
       depOverrides.retrieveMemories ?? ((input) => makeMemoryDeps(db).listMemories(input)),
+    // A07: LIVE per-turn consent re-check against the canonical ledger, so a
+    // mid-session revocation blocks the next memory read/write (the value the
+    // session opened with is never trusted for the life of the session).
+    resolveMemoryConsent:
+      depOverrides.resolveMemoryConsent ??
+      (async ({ tenantId, learnerId }) => {
+        const d = await resolveMemoryConsent({ db, tenantId, learnerId });
+        return { allowed: d.allowed, recordId: d.recordId };
+      }),
     // Spec 5: per-tool operator kill switch — a disabled tool is skipped by
     // the dispatch exactly as if it errored (honest alternate path serves).
     isToolWithheld:
@@ -721,18 +731,20 @@ export function registerAgentSessionRoutes(
       subject,
     );
     const lessonRunId = typeof body.lessonRunId === "string" ? body.lessonRunId : null;
-    // Consent resolves fail-closed from what the caller DECLARES: no layer
-    // currently asserts ai_personalization on the open body (the web client
-    // sends no consents), so tutor memory stays off until the surface that
-    // knows family consent (BFF/session layer) threads it — absent means
-    // no memory reads or writes, never an implied yes.
-    const consents = (body.consents ?? {}) as Record<string, unknown>;
+    // A07: tutor memory is gated on a CURRENT server decision from the
+    // canonical ai_personalization ledger — NEVER a client-declared body
+    // boolean. `body.consents` is ignored for this decision (a learner or any
+    // caller cannot self-assert consent). Absent/declined/expired/revoked all
+    // resolve to memory OFF while ordinary profile-based practice still works.
+    // Re-evaluated live on every turn (orchestrator.resolveMemoryConsent), so
+    // a mid-session revocation blocks the next read/write.
+    const memoryConsent = await resolveMemoryConsent({ db, tenantId, learnerId });
     const agentState = initialAgentState({
       tutorKey,
       negotiatedLevel: negotiated,
       deliveryLevel,
       lessonRunId,
-      aiPersonalizationConsent: consents.aiPersonalization === true,
+      aiPersonalizationConsent: memoryConsent.allowed,
     });
 
     const [session] = await db

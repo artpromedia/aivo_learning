@@ -245,6 +245,17 @@ export interface OrchestratorDeps {
     k: number;
   }): Promise<Array<{ kind: string; content: string }>>;
   /**
+   * A07: live per-turn resolution of ai_personalization consent against the
+   * canonical ledger. When present, its result — not the value the session
+   * opened with — decides whether memory is enabled this turn, so a
+   * mid-session revocation blocks the next read/write. Absent (tests/legacy)
+   * falls back to the session's stored consent.
+   */
+  resolveMemoryConsent?(input: {
+    tenantId: string;
+    learnerId: string;
+  }): Promise<{ allowed: boolean; recordId?: string | null }>;
+  /**
    * Spec 5: per-tool operator kill switch consult. When present, a tool the
    * operator disabled short-circuits to the returned `{ error }` payload —
    * EXACTLY the payload a failing tool produces — so the model takes the
@@ -581,6 +592,26 @@ export class AgentOrchestrator {
     }
 
     const state = parseAgentState(session.agentState, "nova");
+
+    // A07: re-resolve optional-memory consent LIVE against the canonical
+    // ledger and overwrite the session's stored decision before any memory
+    // gate reads it. This makes revocation take effect on the very next turn
+    // (and a grant added after open take effect) — the memoryEnabled gate,
+    // retrieval block, and the remember-tool guard all key off state.consent.
+    // Fail-closed: a missing dep leaves the stored value; a false result
+    // disables memory regardless of what the session opened with.
+    if (this.deps.resolveMemoryConsent) {
+      try {
+        const live = await this.deps.resolveMemoryConsent({
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+        });
+        state.consent.aiPersonalization = live.allowed === true;
+      } catch {
+        state.consent.aiPersonalization = false;
+      }
+    }
+
     const def = input.getDefinition(state.tutorKey);
     if (!def) return { error: `unknown tutor "${state.tutorKey}"`, status: 409 };
 
