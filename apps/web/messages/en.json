@@ -16116,49 +16116,244 @@
       },
       "tour": {
         "meta": {
-          "title": "Product tour — the first Aivo learning journey | Aivo Learning",
-          "description": "Walk through a learner's first week on Aivo, from baseline to first adapted sessions to the first parent summary. Step-by-step, no signup needed."
+          "title": "Product tour — a guided synthetic example | Aivo Learning",
+          "description": "Inspect a labeled synthetic example of an Aivo learning journey before you sign up: the Free-plan start, an initial profile with its sources, the reason for the next activity, an adapted lesson and an honest session summary."
         },
         "breadcrumb": "Product tour",
         "hero": {
           "eyebrow": "Product tour",
-          "title": "The first Aivo learning journey, step by step",
-          "lede": "This is what actually happens in a learner's first week: no montage, no invented screens, just the sequence families experience."
+          "title": "See how a result becomes the next lesson",
+          "lede": "A guided walkthrough with made-up learner data and real product fields. Inspect a result, the reason it leads somewhere, and the adapted lesson — before you create an account.",
+          "note": "Free to start. No card required to begin."
         },
         "sections": [
           {
-            "title": "Week one, as it actually runs",
+            "title": "What the walkthrough shows",
+            "body": "Short steps, each one a screen a parent would actually see. Take them in order, or jump to any numbered step.",
             "items": [
               {
-                "title": "1 · Baseline session",
-                "body": "A low-pressure first sitting that starts the Learner Profile: pace, modality, and where skills stand today."
+                "title": "Where each fact comes from",
+                "body": "Every profile row says whether it was observed in activities, reported by an adult, or not assessed yet. The three are never blended into one score."
               },
               {
-                "title": "2 · Profile review",
-                "body": "You see what the baseline observed and adjust anything that does not sound like your learner. You stay the authority."
+                "title": "Why the next activity is suggested",
+                "body": "The reason is written for adults in plain language and points back to the evidence it rests on."
               },
               {
-                "title": "3 · First adapted sessions",
-                "body": "Tutor sessions open from the profile and adapt live: pacing breaks, modality shifts, and difficulty that follows the learner."
+                "title": "How a lesson adapts",
+                "body": "The same activity renders with different access supports — read-aloud, one prompt at a time, switch scanning, fewer choices — chosen from the profile, never from a label."
               },
               {
-                "title": "4 · First parent summary",
-                "body": "A plain-language picture of what was worked on and what helped, with solo and helped work kept honestly apart."
-              },
-              {
-                "title": "5 · The loop continues",
-                "body": "Every session refines the profile. Adults you invite see the same journey through their own role's view."
+                "title": "What a summary reports",
+                "body": "Work done alone and work done with support are reported apart, and anything not attempted stays not assessed."
               }
             ]
           },
           {
-            "title": "Why there is no video here yet",
-            "body": "We publish real product footage with captions and a transcript, not synthetic screens. Until an approved recording exists, this written walkthrough is the tour, and everything it describes is the shipping product."
+            "title": "Breaks and coming back are part of the design",
+            "body": "There is no fixed session length. A learner can stop part-way, take a break and resume later; the profile records what happened, not how long it took."
+          },
+          {
+            "title": "What this page is not",
+            "body": "Educational guidance, not a medical or autism diagnosis. The learner is invented, no answer keys reach this page, and nothing here is a measured outcome or a promise of progress."
           }
         ],
         "close": {
           "title": "The best tour is the real thing",
-          "body": "The baseline session takes one sitting and starts the profile. Start free and see week one with your own learner."
+          "body": "Start free with your own learner. The profile begins with the first activities and adapts from there, at your child's pace."
+        },
+        "faq": {
+          "title": "Questions about the tour",
+          "items": [
+            {
+              "q": "Is this a real child's data?",
+              "a": "No. Every name, profile row and activity here is synthetic. Real learner work stays inside the product, visible only to the adults responsible for that learner."
+            },
+            {
+              "q": "Does this page know the right answer?",
+              "a": "No. The activity carries no answer key. In a real lesson the tutor checks answers on the server, and the highlight you can reveal here arrives as a separate reveal, exactly as the lesson shell receives it."
+            },
+            {
+              "q": "What if my child needs to stop part-way?",
+              "a": "That is normal. Progress saves, a break is always available, and the lesson waits until your child is ready to continue."
+            }
+          ]
+        },
+        "walkthrough": {
+          "eyebrow": "A guided example, before you sign up",
+          "title": "One synthetic learner, step by step",
+          "body": "Made-up learner data, real product fields. Move through the steps in order, and switch the support configuration in the lesson step to see how Aivo adapts without assuming needs from a label.",
+          "learnerLabel": "Learner: {name}",
+          "tutorLabel": "Tutor: {tutor}",
+          "tablistLabel": "Tour steps",
+          "stepOf": "Step {current} of {total}",
+          "prev": "Previous step",
+          "next": "Next step",
+          "disclaimer": "All data on this page is synthetic. We never show a real child's work here, and lesson scoring keys stay server-side.",
+          "tabs": {
+            "free": "Free plan",
+            "inputs": "You and your child",
+            "profile": "Initial profile",
+            "reason": "The reason",
+            "lesson": "Adapted lesson",
+            "summary": "Session summary",
+            "next": "What may change"
+          },
+          "provenance": {
+            "observed": "Observed in activities",
+            "adult_reported": "Reported by an adult",
+            "not_assessed": "Not yet assessed"
+          },
+          "outcome": {
+            "independent": "Demonstrated alone",
+            "supported": "Done with support",
+            "not_assessed": "Not yet assessed"
+          },
+          "configs": {
+            "focus": "Focus supports",
+            "aac": "AAC / switch-scan"
+          },
+          "steps": {
+            "free": {
+              "title": "Start on the Free plan",
+              "body": "Every Aivo journey starts with a real free plan. It is a plan, not a trial: it does not expire, and it needs no card. Paid plans add subjects and time when you want them.",
+              "price": "{name}: {price} per learner, per month",
+              "includes": "{tutors} tutors · {minutes} minutes of instruction a week",
+              "trials": "Paid trials are {days} days and do not auto-convert.",
+              "degraded": "Plan details are temporarily unavailable — we would rather show nothing than a wrong number. AIVO Free still starts without a card.",
+              "noCard": "No card required.",
+              "cta": "Start on AIVO Free"
+            },
+            "inputs": {
+              "title": "What you tell us, and what your child does",
+              "body": "Two kinds of input feed the profile, and they are kept apart so a preference is never mistaken for a result.",
+              "adult": {
+                "title": "What you tell us",
+                "items": {
+                  "how": "How your child likes to learn, what tires them, what they enjoy.",
+                  "correct": "Anything the profile got wrong — you can change it, and you stay the authority."
+                }
+              },
+              "child": {
+                "title": "What your child does",
+                "items": {
+                  "activities": "Short activities with a tutor. Every answer is checked on the server, never on this page.",
+                  "supports": "Hints, read-aloud and breaks are always available. Work done with a hint is reported as supported, apart from work your child did alone."
+                }
+              }
+            },
+            "profile": {
+              "title": "An initial profile, with its sources",
+              "body": "Three kinds of row, each labeled with where it came from.",
+              "note": "Observed, reported and not assessed are never merged. A row only moves to observed when your child shows it in an activity."
+            },
+            "reason": {
+              "title": "Why this activity next",
+              "note": "Based on observed work, not a diagnosis or a reported preference alone.",
+              "transparency": "Adults see this reasoning too. Nothing is a black box."
+            },
+            "lesson": {
+              "title": "The adapted lesson",
+              "body": "The same activity, rendered by the real lesson shell. Switch the support configuration to see the supports change; the content and the check stay the same.",
+              "configLabel": "Support configuration",
+              "configNote": "Supports are chosen from the profile and adjusted by you, not assumed from a label.",
+              "supportsTitle": "Access supports",
+              "objective": "Objective",
+              "why": "Why it matters",
+              "alreadyKnow": "You already know",
+              "byEnd": "By the end",
+              "hints": "Hints (asking for the first one carries no penalty)",
+              "pickedNote": "In a real lesson, {tutor} checks that on the server. This page holds no answer key, so nothing is marked here.",
+              "reveal": "Show the answer",
+              "reset": "Start over",
+              "revealNote": "The highlight comes from a separate reveal — the same object the lesson shell receives after a solve-together step — never from the activity itself."
+            },
+            "summary": {
+              "title": "A factual session summary",
+              "body": "What was done alone, what was done with support, and what was not attempted.",
+              "break": "The session paused for a break and resumed later. That is normal and changes nothing.",
+              "nextUp": "Next up",
+              "note": "Supported work is reported as supported. It never counts as mastery on its own."
+            },
+            "next": {
+              "title": "What may change next",
+              "items": {
+                "independent": "If two-step addition is attempted without support, that row moves from not assessed to observed.",
+                "support": "If the next step still needs a hint, the summary keeps saying supported. Support never turns into mastery by itself.",
+                "breaks": "Breaks and resuming are normal. The profile records what happened, not how long it took."
+              },
+              "syllabus": "Connect a supported LMS where available, or use syllabus and weekly-plan uploads — the next activity then follows that plan at your child's pace.",
+              "cta": "Start on AIVO Free"
+            }
+          },
+          "data": {
+            "learner": {
+              "name": "Mia"
+            },
+            "profile": {
+              "rows": {
+                "numbersTo20": "Reads and orders numbers to 20, shown across the first activities.",
+                "stories": "Loves stories and tires in longer sessions, as reported by a parent.",
+                "twoStep": "Two-step addition."
+              }
+            },
+            "reason": "Ordering numbers to 20 was observed, and stories were reported to help, so the next activity is a short story-framed sharing problem with the read-aloud on. Two-step addition stays not assessed until Mia tries it.",
+            "renderProfiles": {
+              "focus": {
+                "supports": {
+                  "readAloud": "Read aloud",
+                  "onePrompt": "One prompt at a time",
+                  "breaks": "Break reminders"
+                },
+                "brainLine": "Short steps with the read-aloud on, because stories help and long sessions tire."
+              },
+              "aac": {
+                "supports": {
+                  "switchScan": "Switch scanning",
+                  "twoChoices": "Two choices at a time",
+                  "largeText": "Bigger text",
+                  "extraWait": "Extra wait time"
+                },
+                "brainLine": "Choices come two at a time, read aloud, with a switch scan at your pace."
+              }
+            },
+            "lesson": {
+              "title": "Story math: sharing snacks",
+              "objective": "Share a small group of snacks fairly and say how many each friend gets.",
+              "why": "Sharing fairly is the first picture of two-step thinking.",
+              "already": {
+                "countTo20": "Counting to 20",
+                "orderNumbers": "Putting numbers in order"
+              },
+              "byEnd": "You can share 6 snacks between 2 friends and say how many each one gets.",
+              "nextUp": "Sharing 8 snacks between 2 friends, then between 4",
+              "welcome": "Hi Mia! Today we share snacks with friends.",
+              "demo": {
+                "prompt": "Mia has 6 snacks and 2 friends. She shares them fairly. How many snacks does each friend get?",
+                "simplePrompt": "Share 6 snacks with 2 friends. How many each?",
+                "choices": {
+                  "two": "2 snacks",
+                  "three": "3 snacks",
+                  "four": "4 snacks",
+                  "six": "6 snacks"
+                },
+                "hints": {
+                  "piles": "Make two equal piles.",
+                  "dealOut": "Deal them out: one for you, one for me."
+                },
+                "anotherWay": "Draw 6 dots and circle them in pairs.",
+                "brainWhy": "Number ordering is solid, so this is a short story-framed step into sharing."
+              },
+              "reflect": "How did that feel?"
+            },
+            "summary": {
+              "rows": {
+                "ordered": "Ordered numbers to 20 without hints.",
+                "shared": "Shared 6 snacks between 2 friends with the read-aloud and one hint.",
+                "twoStep": "Two-step addition was not attempted."
+              }
+            }
+          }
         }
       },
       "whyAivo": {

@@ -1,13 +1,24 @@
 import type { Metadata } from "next";
 import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { ProductTourSection } from "@/components/marketing/tour/ProductTourSection";
+import { getFamilyPricingViewModel } from "@/lib/marketing/family-pricing";
 
-export const generateMetadata = (): Promise<Metadata> => gtmMetadata("tour", "/platform/tour");
+const PATH = "/platform/tour";
+
+export const generateMetadata = (): Promise<Metadata> => gtmMetadata("tour", PATH);
 
 /**
- * Product tour — the static alternative IS the page until approved tour media
- * exists (a real recording with captions and a transcript). Shipping an empty
- * player or synthetic footage would violate the handoff's hard-failure list.
+ * Product tour — a labeled synthetic walkthrough (D02): Free-plan start →
+ * inputs → profile with provenance → reason → adapted lesson through the real
+ * lesson-shell renderer → session summary → what may change next. The Free
+ * figures bind from the family-pricing view model; the learner is invented
+ * and the lesson payload carries no answer key (A06).
  */
-export default function TourPage() {
-  return <GtmSubPage ns="tour" path="/platform/tour" audience="platform" />;
+export default async function TourPage() {
+  const vm = await getFamilyPricingViewModel();
+  return (
+    <GtmSubPage ns="tour" path={PATH} audience="platform">
+      <ProductTourSection vm={vm} />
+    </GtmSubPage>
+  );
 }

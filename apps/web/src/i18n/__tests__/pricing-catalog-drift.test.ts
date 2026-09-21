@@ -49,6 +49,9 @@ const SCOPED = [
   // The campaign landing page (/start) states Free vs paid: every figure on
   // it is bound from the family-pricing view model, never typed into copy.
   "marketing.start",
+  // The product tour is a labeled synthetic walkthrough: it states what the
+  // product does, never a price, a trial length or a percentage.
+  "marketing.gtm.tour",
 ];
 
 const proCents = PLAN_CATALOG.pro.amountCents!;

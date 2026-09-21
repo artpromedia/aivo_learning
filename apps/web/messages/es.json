@@ -11997,50 +11997,245 @@
       },
       "tour": {
         "meta": {
-          "title": "Recorrido del producto — el primer viaje de aprendizaje con Aivo | Aivo Learning",
-          "description": "Recorre la primera semana de un estudiante en Aivo, desde la evaluación inicial hasta las primeras sesiones adaptadas y el primer resumen para los padres. Paso a paso, sin necesidad de registrarse."
+          "title": "Recorrido del producto — un ejemplo sintético guiado | Aivo Learning",
+          "description": "Inspecciona un ejemplo sintético y etiquetado de un recorrido de aprendizaje con Aivo antes de registrarte: el inicio con el plan gratuito, un perfil inicial con sus fuentes, el motivo de la siguiente actividad, una lección adaptada y un resumen honesto de la sesión."
         },
         "breadcrumb": "Recorrido del producto",
         "hero": {
           "eyebrow": "Recorrido del producto",
-          "title": "El primer viaje de aprendizaje con Aivo, paso a paso",
-          "lede": "Esto es lo que realmente sucede en la primera semana de un estudiante: sin montajes, sin pantallas inventadas, solo la secuencia que viven las familias."
+          "title": "Mira cómo un resultado se convierte en la siguiente lección",
+          "lede": "Un recorrido guiado con datos de estudiante ficticios y campos reales del producto. Inspecciona un resultado, el motivo por el que lleva a algo y la lección adaptada, antes de crear una cuenta.",
+          "note": "Gratis para empezar. No se necesita tarjeta para comenzar."
         },
         "close": {
           "title": "El mejor recorrido es el real",
-          "body": "La sesión de evaluación inicial se hace de una sola vez y arranca el perfil. Empieza gratis y vive la primera semana con tu propio estudiante."
+          "body": "Empieza gratis con tu propio estudiante. El perfil comienza con las primeras actividades y se adapta a partir de ahí, al ritmo de tu hijo/a."
         },
         "sections": [
           {
-            "title": "La primera semana, tal como transcurre en realidad",
+            "title": "Qué muestra el recorrido",
+            "body": "Pasos cortos, cada uno una pantalla que un padre o una madre vería de verdad. Recórrelos en orden o salta a cualquier paso numerado.",
             "items": [
               {
-                "title": "1 · Sesión de referencia",
-                "body": "Una primera sesión sin presión que inicia el Perfil del Estudiante: ritmo, modalidad y el estado actual de las habilidades."
+                "title": "De dónde sale cada dato",
+                "body": "Cada fila del perfil indica si se observó en actividades, si la reportó un adulto o si aún no se ha evaluado. Las tres nunca se mezclan en una sola puntuación."
               },
               {
-                "title": "2 · Revisión del perfil",
-                "body": "Ves lo que observó la sesión de referencia y ajustas cualquier cosa que no encaje con tu estudiante. Tú sigues teniendo la última palabra."
+                "title": "Por qué se sugiere la siguiente actividad",
+                "body": "El motivo está escrito para adultos en lenguaje sencillo y remite a la evidencia en la que se apoya."
               },
               {
-                "title": "3 · Primeras sesiones adaptadas",
-                "body": "Las sesiones con el tutor se abren desde el perfil y se adaptan en tiempo real: pausas de ritmo, cambios de modalidad y una dificultad que sigue al estudiante."
+                "title": "Cómo se adapta una lección",
+                "body": "La misma actividad se muestra con distintos apoyos de acceso (lectura en voz alta, una consigna a la vez, barrido con conmutador, menos opciones) elegidos a partir del perfil, nunca de una etiqueta."
               },
               {
-                "title": "4 · Primer resumen para las familias",
-                "body": "Una imagen en lenguaje sencillo de lo que se trabajó y lo que ayudó, con el trabajo autónomo y el asistido separados con honestidad."
-              },
-              {
-                "title": "5 · El ciclo continúa",
-                "body": "Cada sesión refina el perfil. Los adultos que invites ven el mismo recorrido a través de la vista de su propio rol."
+                "title": "Qué informa un resumen",
+                "body": "El trabajo hecho a solas y el hecho con apoyo se informan por separado, y lo que no se intentó sigue sin evaluar."
               }
             ]
           },
           {
-            "title": "Por qué aún no hay un video aquí",
-            "body": "Publicamos grabaciones reales del producto con subtítulos y transcripción, no pantallas sintéticas. Hasta que exista una grabación aprobada, este recorrido escrito es la visita guiada, y todo lo que describe es el producto que ya está disponible."
+            "title": "Las pausas y volver después forman parte del diseño",
+            "body": "No hay una duración fija de sesión. Un estudiante puede parar a medias, tomar un descanso y retomar más tarde; el perfil registra lo que pasó, no cuánto tardó."
+          },
+          {
+            "title": "Lo que esta página no es",
+            "body": "Orientación educativa, no un diagnóstico médico ni de autismo. El estudiante es inventado, ninguna clave de respuestas llega a esta página y nada de lo que hay aquí es un resultado medido ni una promesa de progreso."
           }
-        ]
+        ],
+        "faq": {
+          "title": "Preguntas sobre el recorrido",
+          "items": [
+            {
+              "q": "¿Son datos de un niño real?",
+              "a": "No. Cada nombre, fila de perfil y actividad de aquí es sintético. El trabajo real de los estudiantes se queda dentro del producto, visible solo para los adultos responsables de ese estudiante."
+            },
+            {
+              "q": "¿Esta página conoce la respuesta correcta?",
+              "a": "No. La actividad no lleva ninguna clave de respuestas. En una lección real, el tutor comprueba las respuestas en el servidor, y el resaltado que puedes revelar aquí llega como una revelación aparte, exactamente como la recibe la interfaz de la lección."
+            },
+            {
+              "q": "¿Y si mi hijo/a necesita parar a medias?",
+              "a": "Es normal. El progreso se guarda, siempre hay un descanso disponible y la lección espera hasta que tu hijo/a esté listo/a para continuar."
+            }
+          ]
+        },
+        "walkthrough": {
+          "eyebrow": "Un ejemplo guiado, antes de registrarte",
+          "title": "Un estudiante sintético, paso a paso",
+          "body": "Datos de estudiante ficticios, campos reales del producto. Avanza por los pasos en orden y cambia la configuración de apoyos en el paso de la lección para ver cómo se adapta Aivo sin suponer necesidades a partir de una etiqueta.",
+          "learnerLabel": "Estudiante: {name}",
+          "tutorLabel": "Tutor de la lección: {tutor}",
+          "tablistLabel": "Pasos del recorrido",
+          "stepOf": "Paso {current} de {total}",
+          "prev": "Paso anterior",
+          "next": "Paso siguiente",
+          "disclaimer": "Todos los datos de esta página son sintéticos. Aquí nunca mostramos el trabajo de un niño real, y las claves de calificación de las lecciones permanecen en el servidor.",
+          "tabs": {
+            "free": "Plan gratuito",
+            "inputs": "Tú y tu hijo/a",
+            "profile": "Perfil inicial",
+            "reason": "El motivo",
+            "lesson": "Lección adaptada",
+            "summary": "Resumen de la sesión",
+            "next": "Qué puede cambiar"
+          },
+          "provenance": {
+            "observed": "Observado en actividades",
+            "adult_reported": "Reportado por un adulto",
+            "not_assessed": "Aún sin evaluar"
+          },
+          "outcome": {
+            "independent": "Demostrado a solas",
+            "supported": "Hecho con apoyo",
+            "not_assessed": "Aún sin evaluar"
+          },
+          "configs": {
+            "focus": "Apoyos de concentración",
+            "aac": "AAC / barrido con conmutador"
+          },
+          "steps": {
+            "free": {
+              "title": "Empieza con el plan gratuito",
+              "body": "Cada recorrido con Aivo empieza con un plan gratuito de verdad. Es un plan, no una prueba: no caduca y no necesita tarjeta. Los planes de pago añaden materias y tiempo cuando tú quieras.",
+              "price": "{name}: {price} por estudiante, al mes",
+              "includes": "{tutors} tutores · {minutes} minutos de instrucción a la semana",
+              "trials": "Las pruebas de pago duran {days} días y no se convierten automáticamente.",
+              "degraded": "Los detalles de los planes no están disponibles temporalmente: preferimos no mostrar nada antes que un número incorrecto. AIVO Free sigue empezando sin tarjeta.",
+              "noCard": "No se requiere tarjeta.",
+              "cta": "Empezar con AIVO Free"
+            },
+            "inputs": {
+              "title": "Lo que nos cuentas y lo que hace tu hijo/a",
+              "body": "Dos tipos de información alimentan el perfil, y se mantienen separados para que una preferencia nunca se confunda con un resultado.",
+              "adult": {
+                "title": "Lo que nos cuentas",
+                "items": {
+                  "how": "Cómo le gusta aprender a tu hijo/a, qué le cansa, qué disfruta.",
+                  "correct": "Cualquier cosa que el perfil haya entendido mal: puedes cambiarla, y tú sigues teniendo la última palabra."
+                }
+              },
+              "child": {
+                "title": "Lo que hace tu hijo/a",
+                "items": {
+                  "activities": "Actividades cortas con un tutor. Cada respuesta se comprueba en el servidor, nunca en esta página.",
+                  "supports": "Las pistas, la lectura en voz alta y los descansos siempre están disponibles. El trabajo hecho con una pista se informa como trabajo con apoyo, aparte del que tu hijo/a hizo a solas."
+                }
+              }
+            },
+            "profile": {
+              "title": "Un perfil inicial, con sus fuentes",
+              "body": "Tres tipos de fila, cada una etiquetada con su procedencia.",
+              "note": "Observado, reportado y sin evaluar nunca se fusionan. Una fila solo pasa a observado cuando tu hijo/a lo demuestra en una actividad."
+            },
+            "reason": {
+              "title": "Por qué esta actividad ahora",
+              "note": "Basado en trabajo observado, no en un diagnóstico ni solo en una preferencia reportada.",
+              "transparency": "Las personas adultas también ven este razonamiento. Nada es una caja negra."
+            },
+            "lesson": {
+              "title": "La lección adaptada",
+              "body": "La misma actividad, mostrada por la interfaz real de la lección. Cambia la configuración de apoyos para ver cómo cambian los apoyos; el contenido y la comprobación siguen siendo los mismos.",
+              "configLabel": "Configuración de apoyos",
+              "configNote": "Los apoyos se eligen a partir del perfil y tú los ajustas; no se suponen a partir de una etiqueta.",
+              "supportsTitle": "Apoyos de accesibilidad",
+              "objective": "Objetivo",
+              "why": "Por qué importa",
+              "alreadyKnow": "Ya sabes",
+              "byEnd": "Al final",
+              "hints": "Pistas (pedir la primera no penaliza)",
+              "pickedNote": "En una lección real, {tutor} lo comprueba en el servidor. Esta página no tiene ninguna clave de respuestas, así que aquí no se marca nada.",
+              "reveal": "Mostrar la respuesta",
+              "reset": "Empezar de nuevo",
+              "revealNote": "El resaltado viene de una revelación aparte, el mismo objeto que la interfaz de la lección recibe tras un paso de resolver juntos, nunca de la propia actividad."
+            },
+            "summary": {
+              "title": "Un resumen factual de la sesión",
+              "body": "Qué se hizo a solas, qué se hizo con apoyo y qué no se intentó.",
+              "break": "La sesión se pausó para un descanso y se retomó más tarde. Es normal y no cambia nada.",
+              "nextUp": "Lo siguiente",
+              "note": "El trabajo con apoyo se informa como trabajo con apoyo. Nunca cuenta como dominio por sí solo."
+            },
+            "next": {
+              "title": "Qué puede cambiar después",
+              "items": {
+                "independent": "Si se intenta la suma de dos pasos sin apoyo, esa fila pasa de sin evaluar a observado.",
+                "support": "Si el siguiente paso todavía necesita una pista, el resumen sigue diciendo con apoyo. El apoyo nunca se convierte en dominio por sí solo.",
+                "breaks": "Las pausas y retomar son normales. El perfil registra lo que pasó, no cuánto tardó."
+              },
+              "syllabus": "Conecta un LMS compatible donde esté disponible, o usa cargas de temario y plan semanal: la siguiente actividad sigue entonces ese plan al ritmo de tu hijo/a.",
+              "cta": "Empezar con AIVO Free"
+            }
+          },
+          "data": {
+            "learner": {
+              "name": "Mia"
+            },
+            "profile": {
+              "rows": {
+                "numbersTo20": "Lee y ordena números hasta el 20, visto en las primeras actividades.",
+                "stories": "Le encantan los cuentos y se cansa en sesiones largas, según reporta un padre o una madre.",
+                "twoStep": "Suma de dos pasos."
+              }
+            },
+            "reason": "Se observó que ordena números hasta el 20 y se reportó que los cuentos ayudan, así que la siguiente actividad es un problema corto de reparto con formato de cuento y la lectura en voz alta activada. La suma de dos pasos sigue sin evaluar hasta que Mia la intente.",
+            "renderProfiles": {
+              "focus": {
+                "supports": {
+                  "readAloud": "Lectura en voz alta",
+                  "onePrompt": "Una consigna a la vez",
+                  "breaks": "Recordatorios de descanso"
+                },
+                "brainLine": "Pasos cortos con la lectura en voz alta activada, porque los cuentos ayudan y las sesiones largas cansan."
+              },
+              "aac": {
+                "supports": {
+                  "switchScan": "Barrido con conmutador",
+                  "twoChoices": "Dos opciones a la vez",
+                  "largeText": "Texto más grande",
+                  "extraWait": "Tiempo de espera extra"
+                },
+                "brainLine": "Las opciones llegan de dos en dos, leídas en voz alta, con un barrido con conmutador a tu ritmo."
+              }
+            },
+            "lesson": {
+              "title": "Mates con cuento: repartir meriendas",
+              "objective": "Repartir un grupo pequeño de meriendas de forma justa y decir cuántas recibe cada amigo.",
+              "why": "Repartir de forma justa es la primera imagen del pensamiento en dos pasos.",
+              "already": {
+                "countTo20": "Contar hasta 20",
+                "orderNumbers": "Poner números en orden"
+              },
+              "byEnd": "Puedes repartir 6 meriendas entre 2 amigos y decir cuántas recibe cada uno.",
+              "nextUp": "Repartir 8 meriendas entre 2 amigos, y luego entre 4",
+              "welcome": "¡Hola, Mia! Hoy repartimos meriendas con amigos.",
+              "demo": {
+                "prompt": "Mia tiene 6 meriendas y 2 amigos. Las reparte de forma justa. ¿Cuántas meriendas recibe cada amigo?",
+                "simplePrompt": "Reparte 6 meriendas entre 2 amigos. ¿Cuántas para cada uno?",
+                "choices": {
+                  "two": "2 meriendas",
+                  "three": "3 meriendas",
+                  "four": "4 meriendas",
+                  "six": "6 meriendas"
+                },
+                "hints": {
+                  "piles": "Haz dos montones iguales.",
+                  "dealOut": "Repártelas: una para ti, una para mí."
+                },
+                "anotherWay": "Dibuja 6 puntos y rodéalos de dos en dos.",
+                "brainWhy": "Ordenar números ya va bien, así que este es un paso corto, con formato de cuento, hacia el reparto."
+              },
+              "reflect": "¿Cómo te has sentido?"
+            },
+            "summary": {
+              "rows": {
+                "ordered": "Ordenó números hasta el 20 sin pistas.",
+                "shared": "Repartió 6 meriendas entre 2 amigos con la lectura en voz alta y una pista.",
+                "twoStep": "La suma de dos pasos no se intentó."
+              }
+            }
+          }
+        }
       },
       "whyAivo": {
         "meta": {

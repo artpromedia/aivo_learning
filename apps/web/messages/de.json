@@ -11997,50 +11997,245 @@
       },
       "tour": {
         "meta": {
-          "title": "Produkttour — die erste Aivo-Lernreise | Aivo Learning",
-          "description": "Erleben Sie die erste Woche eines Lernenden bei Aivo, von der Ausgangsbasis über die ersten angepassten Sitzungen bis zur ersten Elternzusammenfassung. Schritt für Schritt, ohne Anmeldung."
+          "title": "Produkttour — ein geführtes synthetisches Beispiel | Aivo Learning",
+          "description": "Sehen Sie sich vor der Registrierung ein gekennzeichnetes synthetisches Beispiel einer Aivo-Lernreise an: der Start mit dem kostenlosen Tarif, ein erstes Profil mit seinen Quellen, der Grund für die nächste Aktivität, eine angepasste Lektion und eine ehrliche Sitzungszusammenfassung."
         },
         "breadcrumb": "Produkttour",
         "hero": {
           "eyebrow": "Produkttour",
-          "title": "Die erste Aivo-Lernreise, Schritt für Schritt",
-          "lede": "Das passiert tatsächlich in der ersten Woche eines Lernenden: keine Montage, keine erfundenen Bildschirme, nur der Ablauf, den Familien erleben."
+          "title": "Sehen Sie, wie ein Ergebnis zur nächsten Lektion wird",
+          "lede": "Eine geführte Tour mit erfundenen Lernendendaten und echten Produktfeldern. Prüfen Sie ein Ergebnis, den Grund, warum es irgendwohin führt, und die angepasste Lektion – bevor Sie ein Konto anlegen.",
+          "note": "Kostenlos starten. Keine Karte für den Beginn erforderlich."
         },
         "close": {
           "title": "Die beste Tour ist das echte Erlebnis",
-          "body": "Die Ausgangssitzung dauert eine Sitzung und startet das Profil. Starten Sie kostenlos und erleben Sie die erste Woche mit Ihrem eigenen Lernenden."
+          "body": "Starten Sie kostenlos mit Ihrem eigenen Kind. Das Profil beginnt mit den ersten Aktivitäten und passt sich von dort an – im Tempo Ihres Kindes."
         },
         "sections": [
           {
-            "title": "Die erste Woche, so wie sie wirklich abläuft",
+            "title": "Was die Tour zeigt",
+            "body": "Kurze Schritte, jeder ein Bildschirm, den Eltern tatsächlich sehen würden. Gehen Sie sie der Reihe nach durch oder springen Sie zu einem beliebigen nummerierten Schritt.",
             "items": [
               {
-                "title": "1 · Basissitzung",
-                "body": "Ein entspanntes erstes Treffen, das das Lernprofil startet: Tempo, Lernweg und der aktuelle Stand der Fähigkeiten."
+                "title": "Woher jede Angabe stammt",
+                "body": "Jede Profilzeile sagt, ob sie in Aktivitäten beobachtet, von einem Erwachsenen berichtet oder noch nicht eingeschätzt wurde. Die drei werden nie zu einem Wert vermischt."
               },
               {
-                "title": "2 · Profilüberprüfung",
-                "body": "Sie sehen, was die Basissitzung beobachtet hat, und passen alles an, was nicht zu Ihrem Kind passt. Sie behalten das Sagen."
+                "title": "Warum die nächste Aktivität vorgeschlagen wird",
+                "body": "Der Grund ist für Erwachsene in klarer Sprache geschrieben und verweist auf die Belege, auf denen er beruht."
               },
               {
-                "title": "3 · Erste angepasste Sitzungen",
-                "body": "Tutorsitzungen öffnen sich aus dem Profil und passen sich in Echtzeit an: Tempopausen, Wechsel des Lernwegs und ein Schwierigkeitsgrad, der dem Kind folgt."
+                "title": "Wie sich eine Lektion anpasst",
+                "body": "Dieselbe Aktivität erscheint mit unterschiedlichen Zugangshilfen – Vorlesen, eine Aufgabe nach der anderen, Schalter-Scanning, weniger Auswahlmöglichkeiten –, die aus dem Profil gewählt werden, nie aus einem Etikett."
               },
               {
-                "title": "4 · Erste Eltern-Zusammenfassung",
-                "body": "Ein verständlicher Überblick darüber, woran gearbeitet wurde und was geholfen hat – wobei selbstständige und unterstützte Arbeit ehrlich getrennt bleiben."
-              },
-              {
-                "title": "5 · Der Kreislauf geht weiter",
-                "body": "Jede Sitzung verfeinert das Profil. Erwachsene, die Sie einladen, sehen denselben Weg durch die Ansicht ihrer eigenen Rolle."
+                "title": "Was eine Zusammenfassung berichtet",
+                "body": "Allein erledigte und mit Unterstützung erledigte Arbeit werden getrennt berichtet, und was nicht versucht wurde, bleibt nicht eingeschätzt."
               }
             ]
           },
           {
-            "title": "Warum hier noch kein Video zu sehen ist",
-            "body": "Wir veröffentlichen echte Produktaufnahmen mit Untertiteln und Transkript, keine synthetischen Bildschirme. Bis eine freigegebene Aufnahme vorliegt, ist diese schriftliche Anleitung die Tour – und alles, was sie beschreibt, ist das ausgelieferte Produkt."
+            "title": "Pausen und Wiederkommen gehören zum Konzept",
+            "body": "Es gibt keine feste Sitzungslänge. Lernende können mittendrin aufhören, eine Pause machen und später weitermachen; das Profil hält fest, was passiert ist, nicht wie lange es gedauert hat."
+          },
+          {
+            "title": "Was diese Seite nicht ist",
+            "body": "Pädagogische Orientierung, keine medizinische oder Autismus-Diagnose. Das Kind ist erfunden, keine Lösungsschlüssel erreichen diese Seite, und nichts hier ist ein gemessenes Ergebnis oder ein Versprechen von Fortschritt."
           }
-        ]
+        ],
+        "faq": {
+          "title": "Fragen zur Tour",
+          "items": [
+            {
+              "q": "Sind das Daten eines echten Kindes?",
+              "a": "Nein. Jeder Name, jede Profilzeile und jede Aktivität hier ist synthetisch. Echte Arbeit von Lernenden bleibt im Produkt und ist nur für die Erwachsenen sichtbar, die für dieses Kind verantwortlich sind."
+            },
+            {
+              "q": "Kennt diese Seite die richtige Antwort?",
+              "a": "Nein. Die Aktivität enthält keinen Lösungsschlüssel. In einer echten Lektion prüft der Tutor Antworten auf dem Server, und die Hervorhebung, die Sie hier aufdecken können, kommt als separate Auflösung an – genau so, wie die Lektionsoberfläche sie erhält."
+            },
+            {
+              "q": "Was, wenn mein Kind mittendrin aufhören muss?",
+              "a": "Das ist normal. Der Fortschritt wird gespeichert, eine Pause ist immer möglich, und die Lektion wartet, bis Ihr Kind bereit ist weiterzumachen."
+            }
+          ]
+        },
+        "walkthrough": {
+          "eyebrow": "Ein geführtes Beispiel, vor der Registrierung",
+          "title": "Ein synthetisches Kind, Schritt für Schritt",
+          "body": "Erfundene Lernendendaten, echte Produktfelder. Gehen Sie die Schritte der Reihe nach durch und wechseln Sie im Lektionsschritt die Unterstützungskonfiguration, um zu sehen, wie Aivo sich anpasst, ohne Bedürfnisse aus einem Etikett abzuleiten.",
+          "learnerLabel": "Lernende/r: {name}",
+          "tutorLabel": "Tutor der Lektion: {tutor}",
+          "tablistLabel": "Schritte der Tour",
+          "stepOf": "Schritt {current} von {total}",
+          "prev": "Vorheriger Schritt",
+          "next": "Nächster Schritt",
+          "disclaimer": "Alle Daten auf dieser Seite sind synthetisch. Wir zeigen hier nie die Arbeit eines echten Kindes, und Bewertungsschlüssel bleiben auf dem Server.",
+          "tabs": {
+            "free": "Kostenloser Tarif",
+            "inputs": "Sie und Ihr Kind",
+            "profile": "Erstes Profil",
+            "reason": "Der Grund",
+            "lesson": "Angepasste Lektion",
+            "summary": "Sitzungszusammenfassung",
+            "next": "Was sich ändern kann"
+          },
+          "provenance": {
+            "observed": "In Aktivitäten beobachtet",
+            "adult_reported": "Von einem Erwachsenen berichtet",
+            "not_assessed": "Noch nicht eingeschätzt"
+          },
+          "outcome": {
+            "independent": "Allein gezeigt",
+            "supported": "Mit Unterstützung erledigt",
+            "not_assessed": "Noch nicht eingeschätzt"
+          },
+          "configs": {
+            "focus": "Konzentrationshilfen",
+            "aac": "AAC / Schalter-Scanning"
+          },
+          "steps": {
+            "free": {
+              "title": "Mit dem kostenlosen Tarif starten",
+              "body": "Jede Aivo-Reise beginnt mit einem wirklich kostenlosen Tarif. Er ist ein Tarif, kein Test: Er läuft nicht ab und braucht keine Karte. Bezahlte Tarife ergänzen Fächer und Zeit, wann immer Sie möchten.",
+              "price": "{name}: {price} pro Lernende/n und Monat",
+              "includes": "{tutors} Tutoren · {minutes} Minuten Unterricht pro Woche",
+              "trials": "Bezahlte Testphasen dauern {days} Tage und gehen nicht automatisch in ein Abo über.",
+              "degraded": "Tarifdetails sind vorübergehend nicht verfügbar – wir zeigen lieber nichts als eine falsche Zahl. AIVO Free startet weiterhin ohne Karte.",
+              "noCard": "Keine Karte erforderlich.",
+              "cta": "Mit AIVO Free starten"
+            },
+            "inputs": {
+              "title": "Was Sie uns sagen und was Ihr Kind tut",
+              "body": "Zwei Arten von Eingaben speisen das Profil, und sie bleiben getrennt, damit eine Vorliebe nie mit einem Ergebnis verwechselt wird.",
+              "adult": {
+                "title": "Was Sie uns sagen",
+                "items": {
+                  "how": "Wie Ihr Kind gern lernt, was es ermüdet, was ihm Freude macht.",
+                  "correct": "Alles, was das Profil falsch verstanden hat: Sie können es ändern, und Sie behalten das Sagen."
+                }
+              },
+              "child": {
+                "title": "Was Ihr Kind tut",
+                "items": {
+                  "activities": "Kurze Aktivitäten mit einem Tutor. Jede Antwort wird auf dem Server geprüft, nie auf dieser Seite.",
+                  "supports": "Hinweise, Vorlesen und Pausen sind immer verfügbar. Arbeit mit einem Hinweis wird als unterstützt berichtet, getrennt von dem, was Ihr Kind allein geschafft hat."
+                }
+              }
+            },
+            "profile": {
+              "title": "Ein erstes Profil mit seinen Quellen",
+              "body": "Drei Arten von Zeilen, jede mit ihrer Herkunft gekennzeichnet.",
+              "note": "Beobachtet, berichtet und nicht eingeschätzt werden nie zusammengelegt. Eine Zeile wird erst dann beobachtet, wenn Ihr Kind es in einer Aktivität zeigt."
+            },
+            "reason": {
+              "title": "Warum diese Aktivität als Nächstes",
+              "note": "Basierend auf beobachteter Arbeit, nicht auf einer Diagnose oder nur einer berichteten Vorliebe.",
+              "transparency": "Erwachsene sehen diese Begründung ebenfalls. Nichts ist eine Blackbox."
+            },
+            "lesson": {
+              "title": "Die angepasste Lektion",
+              "body": "Dieselbe Aktivität, dargestellt von der echten Lektionsoberfläche. Wechseln Sie die Unterstützungskonfiguration, um zu sehen, wie sich die Hilfen ändern; Inhalt und Prüfung bleiben gleich.",
+              "configLabel": "Unterstützungskonfiguration",
+              "configNote": "Hilfen werden aus dem Profil gewählt und von Ihnen angepasst, nicht aus einem Etikett abgeleitet.",
+              "supportsTitle": "Barrierefreiheits-Hilfen",
+              "objective": "Ziel",
+              "why": "Warum es wichtig ist",
+              "alreadyKnow": "Du weißt schon",
+              "byEnd": "Am Ende",
+              "hints": "Hinweise (der erste erbetene Hinweis bringt keinen Abzug)",
+              "pickedNote": "In einer echten Lektion prüft {tutor} das auf dem Server. Diese Seite hat keinen Lösungsschlüssel, daher wird hier nichts markiert.",
+              "reveal": "Antwort zeigen",
+              "reset": "Von vorn beginnen",
+              "revealNote": "Die Hervorhebung stammt aus einer separaten Auflösung – demselben Objekt, das die Lektionsoberfläche nach einem gemeinsamen Lösungsschritt erhält – und nie aus der Aktivität selbst."
+            },
+            "summary": {
+              "title": "Eine sachliche Sitzungszusammenfassung",
+              "body": "Was allein, was mit Unterstützung erledigt und was nicht versucht wurde.",
+              "break": "Die Sitzung wurde für eine Pause unterbrochen und später fortgesetzt. Das ist normal und ändert nichts.",
+              "nextUp": "Als Nächstes",
+              "note": "Unterstützte Arbeit wird als unterstützt berichtet. Sie zählt nie für sich allein als Beherrschung."
+            },
+            "next": {
+              "title": "Was sich als Nächstes ändern kann",
+              "items": {
+                "independent": "Wird die zweistufige Addition ohne Unterstützung versucht, wechselt diese Zeile von nicht eingeschätzt zu beobachtet.",
+                "support": "Braucht der nächste Schritt noch einen Hinweis, sagt die Zusammenfassung weiterhin unterstützt. Unterstützung wird nie von selbst zu Beherrschung.",
+                "breaks": "Pausen und Wiederaufnehmen sind normal. Das Profil hält fest, was passiert ist, nicht wie lange es gedauert hat."
+              },
+              "syllabus": "Verbinden Sie ein unterstütztes LMS, wo verfügbar, oder nutzen Sie Lehrplan- und Wochenplan-Uploads – die nächste Aktivität folgt dann diesem Plan im Tempo Ihres Kindes.",
+              "cta": "Mit AIVO Free starten"
+            }
+          },
+          "data": {
+            "learner": {
+              "name": "Mia"
+            },
+            "profile": {
+              "rows": {
+                "numbersTo20": "Liest und ordnet Zahlen bis 20, in den ersten Aktivitäten gezeigt.",
+                "stories": "Liebt Geschichten und ermüdet in längeren Sitzungen, wie ein Elternteil berichtet.",
+                "twoStep": "Zweistufige Addition."
+              }
+            },
+            "reason": "Das Ordnen von Zahlen bis 20 wurde beobachtet, und es wurde berichtet, dass Geschichten helfen. Die nächste Aktivität ist deshalb eine kurze Teilaufgabe in Geschichtenform mit eingeschaltetem Vorlesen. Die zweistufige Addition bleibt nicht eingeschätzt, bis Mia sie versucht.",
+            "renderProfiles": {
+              "focus": {
+                "supports": {
+                  "readAloud": "Vorlesen",
+                  "onePrompt": "Eine Aufgabe nach der anderen",
+                  "breaks": "Pausenerinnerungen"
+                },
+                "brainLine": "Kurze Schritte mit eingeschaltetem Vorlesen, weil Geschichten helfen und lange Sitzungen ermüden."
+              },
+              "aac": {
+                "supports": {
+                  "switchScan": "Schalter-Scanning",
+                  "twoChoices": "Zwei Auswahlmöglichkeiten auf einmal",
+                  "largeText": "Größerer Text",
+                  "extraWait": "Zusätzliche Wartezeit"
+                },
+                "brainLine": "Die Auswahl kommt zu zweit, vorgelesen, mit Schalter-Scanning in deinem Tempo."
+              }
+            },
+            "lesson": {
+              "title": "Geschichten-Mathe: Snacks teilen",
+              "objective": "Eine kleine Gruppe Snacks gerecht teilen und sagen, wie viele jedes Kind bekommt.",
+              "why": "Gerecht teilen ist das erste Bild des zweistufigen Denkens.",
+              "already": {
+                "countTo20": "Bis 20 zählen",
+                "orderNumbers": "Zahlen in Reihenfolge bringen"
+              },
+              "byEnd": "Du kannst 6 Snacks auf 2 Freunde verteilen und sagen, wie viele jeder bekommt.",
+              "nextUp": "8 Snacks auf 2 Freunde verteilen, dann auf 4",
+              "welcome": "Hallo Mia! Heute teilen wir Snacks mit Freunden.",
+              "demo": {
+                "prompt": "Mia hat 6 Snacks und 2 Freunde. Sie teilt sie gerecht. Wie viele Snacks bekommt jeder Freund?",
+                "simplePrompt": "Teile 6 Snacks mit 2 Freunden. Wie viele bekommt jeder?",
+                "choices": {
+                  "two": "2 Snacks",
+                  "three": "3 Snacks",
+                  "four": "4 Snacks",
+                  "six": "6 Snacks"
+                },
+                "hints": {
+                  "piles": "Mach zwei gleich große Haufen.",
+                  "dealOut": "Verteile sie: einer für dich, einer für mich."
+                },
+                "anotherWay": "Male 6 Punkte und kreise sie paarweise ein.",
+                "brainWhy": "Zahlen ordnen klappt schon gut, also ist das ein kurzer Schritt in Geschichtenform hin zum Teilen."
+              },
+              "reflect": "Wie hat sich das angefühlt?"
+            },
+            "summary": {
+              "rows": {
+                "ordered": "Hat Zahlen bis 20 ohne Hinweise geordnet.",
+                "shared": "Hat 6 Snacks mit Vorlesen und einem Hinweis auf 2 Freunde verteilt.",
+                "twoStep": "Die zweistufige Addition wurde nicht versucht."
+              }
+            }
+          }
+        }
       },
       "whyAivo": {
         "meta": {
