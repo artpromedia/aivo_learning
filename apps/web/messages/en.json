@@ -17092,9 +17092,6 @@
             "Required integrations"
           ]
         },
-        "bookTitle": "Ready when you are",
-        "bookBody": "Email us the step 1 and step 2 details (or as many as you have) and we reply within one business day with times and a working agenda.",
-        "bookCta": "Email to book a discovery call",
         "fallbackNote": "Submitting details starts a conversation. It does not imply qualification, a pilot, or a commitment on either side.",
         "emailSubject": "Discovery call request",
         "sections": [
@@ -17119,6 +17116,63 @@
         "close": {
           "title": "Bring the hard questions",
           "body": "The best discovery calls start with the thing you are skeptical about."
+        },
+        "intake": {
+          "eyebrow": "Discovery intake",
+          "title": "Start the discovery conversation",
+          "body": "A few essentials so the right person picks this up. The full step-one and step-two details can wait for the call itself.",
+          "fields": {
+            "name": "Your name",
+            "email": "Work email",
+            "organization": "Organization",
+            "role": "Organization type",
+            "rolePlaceholder": "Choose one",
+            "message": "Anything else?",
+            "optional": "(optional)"
+          },
+          "roles": {
+            "district": "School district",
+            "school": "School",
+            "provider": "Learning or service provider",
+            "foundation": "Foundation or funder",
+            "referral": "Referral partner",
+            "research": "Research organization",
+            "other": "Something else"
+          },
+          "submit": "Send discovery call request",
+          "sending": "Sending…",
+          "received": {
+            "title": "Request received",
+            "body": "Thanks, your request is in our queue and we reply within one business day. This is not a booked meeting yet; we propose times when we reply.",
+            "reference": "Reference {ref}",
+            "another": "Send another request"
+          },
+          "duplicate": {
+            "title": "Already received",
+            "body": "We received this request earlier and kept the original. The reference below is the same one; we reply within one business day."
+          },
+          "failed": {
+            "title": "Not sent.",
+            "body": "Your details are still here. Try again now, or in a moment.",
+            "retry": "Try again"
+          },
+          "rateLimited": {
+            "title": "Too many attempts.",
+            "body": "Please wait {seconds} seconds before trying again. Your details are kept."
+          },
+          "unavailable": {
+            "title": "The intake is temporarily unavailable.",
+            "body": "Nothing was sent and your details are kept. Try again in a moment, or email the team instead.",
+            "emailFallback": "Prefer email? Write to us directly:"
+          },
+          "noLearnerRecords": "No learner records are collected here. This form is for organizations only and never asks about a child.",
+          "validation": {
+            "name": "Add your name.",
+            "email": "Add a valid work email.",
+            "organization": "Add your organization.",
+            "role": "Choose your organization type.",
+            "message": "This message is too long."
+          }
         }
       },
       "partners": {
@@ -17355,13 +17409,69 @@
           "Intended role: sponsor, referral, research, pilot host, or strategic",
           "What success would look like for your organization"
         ],
-        "emailCta": "Email the partnerships team",
         "confirmationNote": "An enquiry starts a conversation. It does not imply partnership, endorsement, or program approval by either side.",
         "emailSubject": "Partnership enquiry",
         "sections": [],
         "close": {
           "title": "One conversation, honestly scoped",
           "body": "Bring what you are hoping for and what you are worried about. Both belong in the first call."
+        },
+        "intake": {
+          "eyebrow": "Partner intake",
+          "title": "Tell us about your organization",
+          "body": "A few essentials to route you to the right person. Longer qualification is optional, you can add it later.",
+          "fields": {
+            "name": "Your name",
+            "email": "Work email",
+            "organization": "Organization",
+            "role": "Organization type",
+            "rolePlaceholder": "Choose one",
+            "message": "Anything else?",
+            "optional": "(optional)"
+          },
+          "roles": {
+            "district": "School district",
+            "school": "School",
+            "provider": "Learning or service provider",
+            "foundation": "Foundation or funder",
+            "referral": "Referral partner",
+            "research": "Research organization",
+            "other": "Something else"
+          },
+          "submit": "Send enquiry",
+          "sending": "Sending…",
+          "received": {
+            "title": "Request received",
+            "body": "Thanks, your request is in our queue and we reply within one business day. This is not a booked meeting yet; we propose times when we reply.",
+            "reference": "Reference {ref}",
+            "another": "Send another enquiry"
+          },
+          "duplicate": {
+            "title": "Already received",
+            "body": "We received this request earlier and kept the original. The reference below is the same one; we reply within one business day."
+          },
+          "failed": {
+            "title": "Not sent.",
+            "body": "Your details are still here. Try again now, or in a moment.",
+            "retry": "Try again"
+          },
+          "rateLimited": {
+            "title": "Too many attempts.",
+            "body": "Please wait {seconds} seconds before trying again. Your details are kept."
+          },
+          "unavailable": {
+            "title": "The intake is temporarily unavailable.",
+            "body": "Nothing was sent and your details are kept. Try again in a moment, or email the team instead.",
+            "emailFallback": "Prefer email? Write to us directly:"
+          },
+          "noLearnerRecords": "No learner records are collected here. This form is for organizations only and never asks about a child.",
+          "validation": {
+            "name": "Add your name.",
+            "email": "Add a valid work email.",
+            "organization": "Add your organization.",
+            "role": "Choose your organization type.",
+            "message": "This message is too long."
+          }
         }
       },
       "privacyChildData": {

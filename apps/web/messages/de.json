@@ -12973,9 +12973,6 @@
             "Erforderliche Integrationen"
           ]
         },
-        "bookTitle": "Bereit, wann immer Sie es sind",
-        "bookBody": "Senden Sie uns die Angaben zu Schritt 1 und Schritt 2 (oder so viele, wie Sie haben) per E-Mail, und wir antworten innerhalb eines Werktags mit Terminen und einer Arbeitsagenda.",
-        "bookCta": "E-Mail schreiben, um ein Erstgespräch zu buchen",
         "fallbackNote": "Das Übermitteln von Angaben startet ein Gespräch. Es bedeutet keine Qualifizierung, kein Pilotprojekt und keine Verpflichtung auf beiden Seiten.",
         "emailSubject": "Anfrage für ein Erstgespräch",
         "close": {
@@ -13000,7 +12997,64 @@
               }
             ]
           }
-        ]
+        ],
+        "intake": {
+          "eyebrow": "Anfrage für ein Erstgespräch",
+          "title": "Starten Sie das Erstgespräch",
+          "body": "Ein paar Basisangaben, damit die richtige Person übernimmt. Die vollständigen Angaben aus Schritt eins und zwei können bis zum Gespräch warten.",
+          "fields": {
+            "name": "Ihr Name",
+            "email": "Geschäftliche E-Mail",
+            "organization": "Organisation",
+            "role": "Art der Organisation",
+            "rolePlaceholder": "Bitte auswählen",
+            "message": "Noch etwas?",
+            "optional": "(freiwillig)"
+          },
+          "roles": {
+            "district": "Schulbezirk",
+            "school": "Schule",
+            "provider": "Dienstleister oder Bildungsanbieter",
+            "foundation": "Stiftung oder Förderer",
+            "referral": "Empfehlungspartner",
+            "research": "Forschungseinrichtung",
+            "other": "Sonstiges"
+          },
+          "submit": "Anfrage für ein Erstgespräch senden",
+          "sending": "Senden…",
+          "received": {
+            "title": "Anfrage erhalten",
+            "body": "Danke, Ihre Anfrage ist in unserer Warteschlange und wir antworten innerhalb eines Werktags. Dies ist noch kein gebuchtes Treffen; wir schlagen bei der Antwort Termine vor.",
+            "reference": "Referenz {ref}",
+            "another": "Weitere Anfrage senden"
+          },
+          "duplicate": {
+            "title": "Bereits erhalten",
+            "body": "Diese Anfrage hatten wir bereits erhalten und das Original behalten. Die Referenz unten ist dieselbe; wir antworten innerhalb eines Werktags."
+          },
+          "failed": {
+            "title": "Nicht gesendet.",
+            "body": "Ihre Angaben sind noch da. Versuchen Sie es jetzt oder in einem Moment erneut.",
+            "retry": "Erneut versuchen"
+          },
+          "rateLimited": {
+            "title": "Zu viele Versuche.",
+            "body": "Bitte warten Sie {seconds} Sekunden, bevor Sie es erneut versuchen. Ihre Angaben bleiben erhalten."
+          },
+          "unavailable": {
+            "title": "Das Formular ist vorübergehend nicht verfügbar.",
+            "body": "Es wurde nichts gesendet, Ihre Angaben bleiben erhalten. Versuchen Sie es gleich noch einmal oder schreiben Sie dem Team per E-Mail.",
+            "emailFallback": "Lieber per E-Mail? Schreiben Sie uns direkt:"
+          },
+          "noLearnerRecords": "Hier werden keine Lernendendaten erfasst. Dieses Formular ist nur für Organisationen und fragt nie nach einem Kind.",
+          "validation": {
+            "name": "Geben Sie Ihren Namen an.",
+            "email": "Geben Sie eine gültige geschäftliche E-Mail an.",
+            "organization": "Geben Sie Ihre Organisation an.",
+            "role": "Wählen Sie die Art der Organisation.",
+            "message": "Diese Nachricht ist zu lang."
+          }
+        }
       },
       "partners": {
         "meta": {
@@ -13229,7 +13283,6 @@
           "lede": "Jede Aivo-Partnerschaft beginnt mit einem Gespräch. Senden Sie uns die Angaben unten, und das Partnerschaftsteam antwortet innerhalb eines Werktags."
         },
         "fieldsTitle": "Was Sie angeben sollten",
-        "emailCta": "Dem Partnerschaftsteam eine E-Mail senden",
         "confirmationNote": "Eine Anfrage beginnt ein Gespräch. Sie impliziert keine Partnerschaft, Befürwortung oder Programmgenehmigung durch eine der beiden Seiten.",
         "emailSubject": "Partnerschaftsanfrage",
         "close": {
@@ -13243,7 +13296,64 @@
           "Vorgesehene Rolle: Sponsor, Empfehlung, Forschung, Pilotgastgeber oder strategisch",
           "Wie Erfolg für Ihre Organisation aussehen würde"
         ],
-        "sections": []
+        "sections": [],
+        "intake": {
+          "eyebrow": "Partnerschaftsanfrage",
+          "title": "Erzählen Sie uns von Ihrer Organisation",
+          "body": "Ein paar Basisangaben, um Sie an die richtige Person weiterzuleiten. Eine längere Qualifizierung ist optional, Sie können sie später ergänzen.",
+          "fields": {
+            "name": "Ihr Name",
+            "email": "Geschäftliche E-Mail",
+            "organization": "Organisation",
+            "role": "Art der Organisation",
+            "rolePlaceholder": "Bitte auswählen",
+            "message": "Noch etwas?",
+            "optional": "(freiwillig)"
+          },
+          "roles": {
+            "district": "Schulbezirk",
+            "school": "Schule",
+            "provider": "Dienstleister oder Bildungsanbieter",
+            "foundation": "Stiftung oder Förderer",
+            "referral": "Empfehlungspartner",
+            "research": "Forschungseinrichtung",
+            "other": "Sonstiges"
+          },
+          "submit": "Anfrage senden",
+          "sending": "Senden…",
+          "received": {
+            "title": "Anfrage erhalten",
+            "body": "Danke, Ihre Anfrage ist in unserer Warteschlange und wir antworten innerhalb eines Werktags. Dies ist noch kein gebuchtes Treffen; wir schlagen bei der Antwort Termine vor.",
+            "reference": "Referenz {ref}",
+            "another": "Weitere Anfrage senden"
+          },
+          "duplicate": {
+            "title": "Bereits erhalten",
+            "body": "Diese Anfrage hatten wir bereits erhalten und das Original behalten. Die Referenz unten ist dieselbe; wir antworten innerhalb eines Werktags."
+          },
+          "failed": {
+            "title": "Nicht gesendet.",
+            "body": "Ihre Angaben sind noch da. Versuchen Sie es jetzt oder in einem Moment erneut.",
+            "retry": "Erneut versuchen"
+          },
+          "rateLimited": {
+            "title": "Zu viele Versuche.",
+            "body": "Bitte warten Sie {seconds} Sekunden, bevor Sie es erneut versuchen. Ihre Angaben bleiben erhalten."
+          },
+          "unavailable": {
+            "title": "Das Formular ist vorübergehend nicht verfügbar.",
+            "body": "Es wurde nichts gesendet, Ihre Angaben bleiben erhalten. Versuchen Sie es gleich noch einmal oder schreiben Sie dem Team per E-Mail.",
+            "emailFallback": "Lieber per E-Mail? Schreiben Sie uns direkt:"
+          },
+          "noLearnerRecords": "Hier werden keine Lernendendaten erfasst. Dieses Formular ist nur für Organisationen und fragt nie nach einem Kind.",
+          "validation": {
+            "name": "Geben Sie Ihren Namen an.",
+            "email": "Geben Sie eine gültige geschäftliche E-Mail an.",
+            "organization": "Geben Sie Ihre Organisation an.",
+            "role": "Wählen Sie die Art der Organisation.",
+            "message": "Diese Nachricht ist zu lang."
+          }
+        }
       },
       "privacyChildData": {
         "meta": {

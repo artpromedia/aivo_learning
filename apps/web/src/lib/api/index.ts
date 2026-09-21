@@ -5967,6 +5967,20 @@ export const submitContactForm = (input: { name?: string; email: string; message
   call<{ success: boolean }>("/api/marketing/contact", { method: "POST", body: JSON.stringify(input) });
 export const submitNewsletterSignup = (input: { email: string; source?: string; hp?: string }) =>
   call<{ success: boolean }>("/api/marketing/newsletter", { method: "POST", body: JSON.stringify(input) });
+// Discovery / partner-enquiry intake (M05). One idempotencyKey per mounted form, resent on every
+// retry: the BFF forwards to comms-svc, which answers a replay with the ORIGINAL reference and
+// duplicate:true instead of a second lead. The reference is a receipt, never a booked meeting.
+export const submitEnquiry = (input: {
+  kind: "discovery" | "partner";
+  name: string;
+  email: string;
+  organization: string;
+  role: "district" | "school" | "provider" | "foundation" | "referral" | "research" | "other";
+  message?: string;
+  idempotencyKey: string;
+  hp?: string;
+}) =>
+  call<{ success: boolean; reference: string | null; duplicate: boolean }>("/api/marketing/enquiry", { method: "POST", body: JSON.stringify(input) });
 
 // ---------- AIVO Pad waitlist + refundable deposits (design_handoff_aivo_pad) ----------
 // Public intake persists to the BFF's own store (no session): sign-up (409 = already on the

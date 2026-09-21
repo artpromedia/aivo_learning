@@ -12973,9 +12973,6 @@
             "Integraciones requeridas"
           ]
         },
-        "bookTitle": "Listos cuando tú lo estés",
-        "bookBody": "Envíanos por correo los detalles del paso 1 y el paso 2 (o cuantos tengas) y te respondemos en un día hábil con horarios y una agenda de trabajo.",
-        "bookCta": "Envía un correo para reservar una llamada de descubrimiento",
         "fallbackNote": "Enviar los detalles inicia una conversación. No implica calificación, un piloto ni un compromiso por ninguna de las partes.",
         "emailSubject": "Solicitud de llamada de descubrimiento",
         "close": {
@@ -13000,7 +12997,64 @@
               }
             ]
           }
-        ]
+        ],
+        "intake": {
+          "eyebrow": "Solicitud de descubrimiento",
+          "title": "Inicia la conversación de descubrimiento",
+          "body": "Unos datos esenciales para que la persona adecuada lo retome. Los detalles completos de los pasos uno y dos pueden esperar a la llamada.",
+          "fields": {
+            "name": "Tu nombre",
+            "email": "Correo de trabajo",
+            "organization": "Organización",
+            "role": "Tipo de organización",
+            "rolePlaceholder": "Elige una opción",
+            "message": "¿Algo más?",
+            "optional": "(opcional)"
+          },
+          "roles": {
+            "district": "Distrito escolar",
+            "school": "Escuela",
+            "provider": "Proveedor de servicios o de aprendizaje",
+            "foundation": "Fundación o financiador",
+            "referral": "Aliado de referidos",
+            "research": "Organización de investigación",
+            "other": "Otro"
+          },
+          "submit": "Enviar solicitud de llamada de descubrimiento",
+          "sending": "Enviando…",
+          "received": {
+            "title": "Solicitud recibida",
+            "body": "Gracias: tu solicitud está en nuestra cola y responderemos en un día hábil. Todavía no es una reunión agendada; propondremos horarios al responder.",
+            "reference": "Referencia {ref}",
+            "another": "Enviar otra solicitud"
+          },
+          "duplicate": {
+            "title": "Ya la habíamos recibido",
+            "body": "Recibimos esta solicitud antes y conservamos la original. La referencia de abajo es la misma; responderemos en un día hábil."
+          },
+          "failed": {
+            "title": "No se envió.",
+            "body": "Tus datos siguen aquí. Inténtalo de nuevo ahora o en un momento.",
+            "retry": "Intentar de nuevo"
+          },
+          "rateLimited": {
+            "title": "Demasiados intentos.",
+            "body": "Espera {seconds} segundos antes de volver a intentarlo. Tus datos se conservan."
+          },
+          "unavailable": {
+            "title": "El formulario no está disponible temporalmente.",
+            "body": "No se envió nada y tus datos se conservan. Inténtalo de nuevo en un momento o escribe al equipo por correo.",
+            "emailFallback": "¿Prefieres el correo? Escríbenos directamente:"
+          },
+          "noLearnerRecords": "Aquí no se recopilan registros de estudiantes. Este formulario es solo para organizaciones y nunca pregunta por un menor.",
+          "validation": {
+            "name": "Añade tu nombre.",
+            "email": "Añade un correo de trabajo válido.",
+            "organization": "Añade tu organización.",
+            "role": "Elige el tipo de organización.",
+            "message": "Este mensaje es demasiado largo."
+          }
+        }
       },
       "partners": {
         "meta": {
@@ -13229,7 +13283,6 @@
           "lede": "Cada alianza de Aivo comienza con una conversación. Envíe los detalles a continuación y el equipo de alianzas responderá en un día hábil."
         },
         "fieldsTitle": "Qué incluir",
-        "emailCta": "Escriba al equipo de alianzas",
         "confirmationNote": "Una consulta inicia una conversación. No implica alianza, respaldo ni aprobación de programa por ninguna de las partes.",
         "emailSubject": "Consulta de alianza",
         "close": {
@@ -13243,7 +13296,64 @@
           "Rol previsto: patrocinador, referido, investigación, anfitrión de piloto o estratégico",
           "Cómo sería el éxito para su organización"
         ],
-        "sections": []
+        "sections": [],
+        "intake": {
+          "eyebrow": "Consulta de alianza",
+          "title": "Cuéntanos sobre tu organización",
+          "body": "Unos datos esenciales para dirigirte a la persona adecuada. La cualificación más larga es opcional; puedes añadirla después.",
+          "fields": {
+            "name": "Tu nombre",
+            "email": "Correo de trabajo",
+            "organization": "Organización",
+            "role": "Tipo de organización",
+            "rolePlaceholder": "Elige una opción",
+            "message": "¿Algo más?",
+            "optional": "(opcional)"
+          },
+          "roles": {
+            "district": "Distrito escolar",
+            "school": "Escuela",
+            "provider": "Proveedor de servicios o de aprendizaje",
+            "foundation": "Fundación o financiador",
+            "referral": "Aliado de referidos",
+            "research": "Organización de investigación",
+            "other": "Otro"
+          },
+          "submit": "Enviar consulta",
+          "sending": "Enviando…",
+          "received": {
+            "title": "Solicitud recibida",
+            "body": "Gracias: tu solicitud está en nuestra cola y responderemos en un día hábil. Todavía no es una reunión agendada; propondremos horarios al responder.",
+            "reference": "Referencia {ref}",
+            "another": "Enviar otra consulta"
+          },
+          "duplicate": {
+            "title": "Ya la habíamos recibido",
+            "body": "Recibimos esta solicitud antes y conservamos la original. La referencia de abajo es la misma; responderemos en un día hábil."
+          },
+          "failed": {
+            "title": "No se envió.",
+            "body": "Tus datos siguen aquí. Inténtalo de nuevo ahora o en un momento.",
+            "retry": "Intentar de nuevo"
+          },
+          "rateLimited": {
+            "title": "Demasiados intentos.",
+            "body": "Espera {seconds} segundos antes de volver a intentarlo. Tus datos se conservan."
+          },
+          "unavailable": {
+            "title": "El formulario no está disponible temporalmente.",
+            "body": "No se envió nada y tus datos se conservan. Inténtalo de nuevo en un momento o escribe al equipo por correo.",
+            "emailFallback": "¿Prefieres el correo? Escríbenos directamente:"
+          },
+          "noLearnerRecords": "Aquí no se recopilan registros de estudiantes. Este formulario es solo para organizaciones y nunca pregunta por un menor.",
+          "validation": {
+            "name": "Añade tu nombre.",
+            "email": "Añade un correo de trabajo válido.",
+            "organization": "Añade tu organización.",
+            "role": "Elige el tipo de organización.",
+            "message": "Este mensaje es demasiado largo."
+          }
+        }
       },
       "privacyChildData": {
         "meta": {

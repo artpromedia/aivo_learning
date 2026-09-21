@@ -12973,9 +12973,6 @@
             "Intégrations requises"
           ]
         },
-        "bookTitle": "Prêts quand vous l'êtes",
-        "bookBody": "Envoyez-nous par courriel les détails de l'étape 1 et de l'étape 2 (ou autant que vous en avez) et nous vous répondons sous un jour ouvré avec des horaires et un ordre du jour de travail.",
-        "bookCta": "Écrire pour réserver un appel de découverte",
         "fallbackNote": "Soumettre des détails amorce une conversation. Cela n'implique aucune qualification, aucun pilote, ni aucun engagement de part et d'autre.",
         "emailSubject": "Demande d'appel de découverte",
         "close": {
@@ -13000,7 +12997,64 @@
               }
             ]
           }
-        ]
+        ],
+        "intake": {
+          "eyebrow": "Demande de découverte",
+          "title": "Lancez la conversation de découverte",
+          "body": "Quelques informations essentielles pour que la bonne personne prenne le relais. Les détails complets des étapes une et deux peuvent attendre l'appel lui-même.",
+          "fields": {
+            "name": "Votre nom",
+            "email": "E-mail professionnel",
+            "organization": "Organisation",
+            "role": "Type d'organisation",
+            "rolePlaceholder": "Choisissez une option",
+            "message": "Autre chose ?",
+            "optional": "(facultatif)"
+          },
+          "roles": {
+            "district": "District scolaire",
+            "school": "École",
+            "provider": "Prestataire de services ou d'apprentissage",
+            "foundation": "Fondation ou financeur",
+            "referral": "Partenaire d'orientation",
+            "research": "Organisme de recherche",
+            "other": "Autre"
+          },
+          "submit": "Envoyer la demande d'appel de découverte",
+          "sending": "Envoi…",
+          "received": {
+            "title": "Demande reçue",
+            "body": "Merci, votre demande est dans notre file et nous répondrons sous un jour ouvré. Ce n'est pas encore une réunion planifiée ; nous proposerons des créneaux en répondant.",
+            "reference": "Référence {ref}",
+            "another": "Envoyer une autre demande"
+          },
+          "duplicate": {
+            "title": "Déjà reçue",
+            "body": "Nous avions déjà reçu cette demande et conservé l'originale. La référence ci-dessous est la même ; nous répondons sous un jour ouvré."
+          },
+          "failed": {
+            "title": "Non envoyée.",
+            "body": "Vos informations sont toujours là. Réessayez maintenant ou dans un instant.",
+            "retry": "Réessayer"
+          },
+          "rateLimited": {
+            "title": "Trop de tentatives.",
+            "body": "Patientez {seconds} secondes avant de réessayer. Vos informations sont conservées."
+          },
+          "unavailable": {
+            "title": "Le formulaire est temporairement indisponible.",
+            "body": "Rien n'a été envoyé et vos informations sont conservées. Réessayez dans un instant ou écrivez à l'équipe par e-mail.",
+            "emailFallback": "Vous préférez l'e-mail ? Écrivez-nous directement :"
+          },
+          "noLearnerRecords": "Aucun dossier d'apprenant n'est collecté ici. Ce formulaire s'adresse uniquement aux organisations et ne pose jamais de question sur un enfant.",
+          "validation": {
+            "name": "Indiquez votre nom.",
+            "email": "Indiquez un e-mail professionnel valide.",
+            "organization": "Indiquez votre organisation.",
+            "role": "Choisissez le type d'organisation.",
+            "message": "Ce message est trop long."
+          }
+        }
       },
       "partners": {
         "meta": {
@@ -13229,7 +13283,6 @@
           "lede": "Chaque partenariat Aivo commence par une conversation. Envoyez les détails ci-dessous et l'équipe des partenariats vous répond sous un jour ouvrable."
         },
         "fieldsTitle": "Ce qu'il faut inclure",
-        "emailCta": "Écrire à l'équipe des partenariats",
         "confirmationNote": "Une demande entame une conversation. Elle n'implique ni partenariat, ni recommandation, ni approbation de programme de part et d'autre.",
         "emailSubject": "Demande de partenariat",
         "close": {
@@ -13243,7 +13296,64 @@
           "Rôle envisagé : sponsor, prescripteur, recherche, hôte pilote ou partenaire stratégique",
           "Ce à quoi ressemblerait la réussite pour votre organisation"
         ],
-        "sections": []
+        "sections": [],
+        "intake": {
+          "eyebrow": "Demande de partenariat",
+          "title": "Parlez-nous de votre organisation",
+          "body": "Quelques informations essentielles pour vous orienter vers la bonne personne. La qualification plus longue est facultative, vous pourrez l'ajouter plus tard.",
+          "fields": {
+            "name": "Votre nom",
+            "email": "E-mail professionnel",
+            "organization": "Organisation",
+            "role": "Type d'organisation",
+            "rolePlaceholder": "Choisissez une option",
+            "message": "Autre chose ?",
+            "optional": "(facultatif)"
+          },
+          "roles": {
+            "district": "District scolaire",
+            "school": "École",
+            "provider": "Prestataire de services ou d'apprentissage",
+            "foundation": "Fondation ou financeur",
+            "referral": "Partenaire d'orientation",
+            "research": "Organisme de recherche",
+            "other": "Autre"
+          },
+          "submit": "Envoyer la demande",
+          "sending": "Envoi…",
+          "received": {
+            "title": "Demande reçue",
+            "body": "Merci, votre demande est dans notre file et nous répondrons sous un jour ouvré. Ce n'est pas encore une réunion planifiée ; nous proposerons des créneaux en répondant.",
+            "reference": "Référence {ref}",
+            "another": "Envoyer une autre demande"
+          },
+          "duplicate": {
+            "title": "Déjà reçue",
+            "body": "Nous avions déjà reçu cette demande et conservé l'originale. La référence ci-dessous est la même ; nous répondons sous un jour ouvré."
+          },
+          "failed": {
+            "title": "Non envoyée.",
+            "body": "Vos informations sont toujours là. Réessayez maintenant ou dans un instant.",
+            "retry": "Réessayer"
+          },
+          "rateLimited": {
+            "title": "Trop de tentatives.",
+            "body": "Patientez {seconds} secondes avant de réessayer. Vos informations sont conservées."
+          },
+          "unavailable": {
+            "title": "Le formulaire est temporairement indisponible.",
+            "body": "Rien n'a été envoyé et vos informations sont conservées. Réessayez dans un instant ou écrivez à l'équipe par e-mail.",
+            "emailFallback": "Vous préférez l'e-mail ? Écrivez-nous directement :"
+          },
+          "noLearnerRecords": "Aucun dossier d'apprenant n'est collecté ici. Ce formulaire s'adresse uniquement aux organisations et ne pose jamais de question sur un enfant.",
+          "validation": {
+            "name": "Indiquez votre nom.",
+            "email": "Indiquez un e-mail professionnel valide.",
+            "organization": "Indiquez votre organisation.",
+            "role": "Choisissez le type d'organisation.",
+            "message": "Ce message est trop long."
+          }
+        }
       },
       "privacyChildData": {
         "meta": {

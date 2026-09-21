@@ -12973,9 +12973,6 @@
             "所需集成"
           ]
         },
-        "bookTitle": "您准备好我们就开始",
-        "bookBody": "把第 1 步和第 2 步的详情（或您已有的尽可能多的信息）发邮件给我们，我们将在一个工作日内回复可用时间和工作议程。",
-        "bookCta": "发邮件预约咨询电话",
         "fallbackNote": "提交详情会开启一次对话。这并不意味着资格认定、试用或任何一方的承诺。",
         "emailSubject": "咨询电话预约请求",
         "close": {
@@ -13000,7 +12997,64 @@
               }
             ]
           }
-        ]
+        ],
+        "intake": {
+          "eyebrow": "咨询申请",
+          "title": "开启咨询对话",
+          "body": "几项必要信息，便于合适的人跟进。第一步和第二步的完整细节可以留到通话时再谈。",
+          "fields": {
+            "name": "你的姓名",
+            "email": "工作邮箱",
+            "organization": "机构",
+            "role": "机构类型",
+            "rolePlaceholder": "请选择",
+            "message": "还有补充吗？",
+            "optional": "（可选）"
+          },
+          "roles": {
+            "district": "学区",
+            "school": "学校",
+            "provider": "学习或服务提供方",
+            "foundation": "基金会或资助方",
+            "referral": "推荐合作伙伴",
+            "research": "研究机构",
+            "other": "其他"
+          },
+          "submit": "发送咨询通话申请",
+          "sending": "发送中…",
+          "received": {
+            "title": "已收到申请",
+            "body": "谢谢，你的申请已进入队列，我们会在一个工作日内回复。这尚不是已预约的会议；回复时我们会提出时间。",
+            "reference": "参考编号 {ref}",
+            "another": "再提交一份申请"
+          },
+          "duplicate": {
+            "title": "此前已收到",
+            "body": "我们此前已收到这份申请并保留了原件。下方参考编号与之前相同；我们会在一个工作日内回复。"
+          },
+          "failed": {
+            "title": "未发送。",
+            "body": "你填写的内容仍在。请现在重试，或稍后再试。",
+            "retry": "重试"
+          },
+          "rateLimited": {
+            "title": "尝试次数过多。",
+            "body": "请等待 {seconds} 秒后再试。你填写的内容会保留。"
+          },
+          "unavailable": {
+            "title": "表单暂时不可用。",
+            "body": "未发送任何内容，你填写的内容会保留。请稍后重试，或改为给团队发邮件。",
+            "emailFallback": "更想用邮件？请直接写信给我们："
+          },
+          "noLearnerRecords": "此处不采集任何学习者档案。本表单仅面向机构，绝不会询问任何儿童的信息。",
+          "validation": {
+            "name": "请填写你的姓名。",
+            "email": "请填写有效的工作邮箱。",
+            "organization": "请填写你的机构。",
+            "role": "请选择机构类型。",
+            "message": "这条留言过长。"
+          }
+        }
       },
       "partners": {
         "meta": {
@@ -13229,7 +13283,6 @@
           "lede": "每一段 Aivo 合作关系都始于一次对话。请提交以下详细信息，合作团队将在一个工作日内回复。"
         },
         "fieldsTitle": "需要提供的内容",
-        "emailCta": "发邮件给合作团队",
         "confirmationNote": "咨询只是开启一次对话，并不意味着任何一方的合作关系、认可或项目批准。",
         "emailSubject": "合作咨询",
         "close": {
@@ -13243,7 +13296,64 @@
           "预期角色：赞助方、推荐方、研究方、试点主办方或战略合作方",
           "对您的机构而言，成功会是怎样的"
         ],
-        "sections": []
+        "sections": [],
+        "intake": {
+          "eyebrow": "合作咨询",
+          "title": "介绍一下你的机构",
+          "body": "几项必要信息，便于将你转给合适的人。更详细的资格信息为可选，之后可补充。",
+          "fields": {
+            "name": "你的姓名",
+            "email": "工作邮箱",
+            "organization": "机构",
+            "role": "机构类型",
+            "rolePlaceholder": "请选择",
+            "message": "还有补充吗？",
+            "optional": "（可选）"
+          },
+          "roles": {
+            "district": "学区",
+            "school": "学校",
+            "provider": "学习或服务提供方",
+            "foundation": "基金会或资助方",
+            "referral": "推荐合作伙伴",
+            "research": "研究机构",
+            "other": "其他"
+          },
+          "submit": "发送咨询",
+          "sending": "发送中…",
+          "received": {
+            "title": "已收到申请",
+            "body": "谢谢，你的申请已进入队列，我们会在一个工作日内回复。这尚不是已预约的会议；回复时我们会提出时间。",
+            "reference": "参考编号 {ref}",
+            "another": "再提交一份咨询"
+          },
+          "duplicate": {
+            "title": "此前已收到",
+            "body": "我们此前已收到这份申请并保留了原件。下方参考编号与之前相同；我们会在一个工作日内回复。"
+          },
+          "failed": {
+            "title": "未发送。",
+            "body": "你填写的内容仍在。请现在重试，或稍后再试。",
+            "retry": "重试"
+          },
+          "rateLimited": {
+            "title": "尝试次数过多。",
+            "body": "请等待 {seconds} 秒后再试。你填写的内容会保留。"
+          },
+          "unavailable": {
+            "title": "表单暂时不可用。",
+            "body": "未发送任何内容，你填写的内容会保留。请稍后重试，或改为给团队发邮件。",
+            "emailFallback": "更想用邮件？请直接写信给我们："
+          },
+          "noLearnerRecords": "此处不采集任何学习者档案。本表单仅面向机构，绝不会询问任何儿童的信息。",
+          "validation": {
+            "name": "请填写你的姓名。",
+            "email": "请填写有效的工作邮箱。",
+            "organization": "请填写你的机构。",
+            "role": "请选择机构类型。",
+            "message": "这条留言过长。"
+          }
+        }
       },
       "privacyChildData": {
         "meta": {

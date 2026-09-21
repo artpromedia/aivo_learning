@@ -68,6 +68,7 @@ import {
   markInAppNotificationsReadSchema,
   publicContactSchema,
   publicDemoRequestSchema,
+  publicPartnerEnquirySchema,
   publicNewsletterSchema,
   commsStatusSchema,
 } from "./schemas.js";
@@ -2634,30 +2635,77 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     }
   });
 
+  // Public intake (discovery demo request / partner enquiry). The form mints one
+  // idempotencyKey per mount and resends it on every retry: the UNIQUE partial
+  // index on (type, idempotency_key) turns a replay into a 23505, answered with
+  // the ORIGINAL row's reference and duplicate:true — never a second row, never
+  // a 500. The reference is the visitor's receipt; received is not booked.
+  const publicReference = (id: string) => `AIVO-${id.slice(0, 8).toUpperCase()}`;
+  const isUniqueViolation = (err: any) =>
+    String(err?.code) === "23505" || String(err?.cause?.code) === "23505";
+  const storePublicIntake = async (
+    type: "demo_request" | "partner_enquiry",
+    body: any,
+    reply: any,
+  ) => {
+    const { name, email, company, role, schoolSize, message, source, idempotencyKey } = body;
+    const { contactSubmissions } = await import("@aivo/db");
+    const { randomUUID } = await import("node:crypto");
+    const id = randomUUID();
+    const reference = publicReference(id);
+    try {
+      await db.insert(contactSubmissions).values({
+        id,
+        type,
+        name,
+        email,
+        company: company || null,
+        role: role || null,
+        schoolSize: schoolSize || null,
+        message: message || null,
+        source: source || "website",
+        idempotencyKey: idempotencyKey || null,
+        reference,
+      });
+      logger.info({ type, reference, source: source || "website" }, "Public intake stored");
+      return { success: true, reference, duplicate: false };
+    } catch (err: any) {
+      if (idempotencyKey && isUniqueViolation(err)) {
+        const { and, eq } = await import("drizzle-orm");
+        const [existing] = await db
+          .select({ id: contactSubmissions.id, reference: contactSubmissions.reference })
+          .from(contactSubmissions)
+          .where(
+            and(
+              eq(contactSubmissions.type, type),
+              eq(contactSubmissions.idempotencyKey, idempotencyKey),
+            ),
+          )
+          .limit(1);
+        if (existing) {
+          logger.info({ type, reference: existing.reference }, "Public intake replay answered");
+          return {
+            success: true,
+            reference: existing.reference ?? publicReference(existing.id),
+            duplicate: true,
+          };
+        }
+      }
+      logger.error({ err, type }, "Failed to store public intake");
+      return reply.code(500).send({ error: "Failed to submit request" });
+    }
+  };
+
   app.post(
     "/api/comms/public/demo-request",
     { schema: publicDemoRequestSchema },
-    async (request, reply) => {
-      const { name, email, company, role, schoolSize, message } = request.body as any;
-      try {
-        const { contactSubmissions } = await import("@aivo/db");
-        await db.insert(contactSubmissions).values({
-          type: "demo_request",
-          name,
-          email,
-          company: company || null,
-          role: role || null,
-          schoolSize: schoolSize || null,
-          message: message || null,
-          source: "website",
-        });
-        logger.info({ email, company }, "Demo request stored");
-        return { success: true };
-      } catch (err: any) {
-        logger.error({ err }, "Failed to store demo request");
-        return reply.code(500).send({ error: "Failed to submit demo request" });
-      }
-    },
+    async (request, reply) => storePublicIntake("demo_request", request.body, reply),
+  );
+
+  app.post(
+    "/api/comms/public/partner-enquiry",
+    { schema: publicPartnerEnquirySchema },
+    async (request, reply) => storePublicIntake("partner_enquiry", request.body, reply),
   );
 
   app.post(

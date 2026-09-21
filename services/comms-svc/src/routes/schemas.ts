@@ -447,32 +447,54 @@ export const publicContactSchema = {
   },
 } as const;
 
+// Shared by the demo-request and partner-enquiry intakes. `idempotencyKey` is
+// minted once per mounted form and resent verbatim on every retry; the reply
+// carries the visitor-facing reference and whether this was a replay.
+const publicIntakeBody = {
+  type: "object",
+  required: ["email", "name"],
+  additionalProperties: true,
+  properties: {
+    name: { type: "string", maxLength: 255 },
+    email: { type: "string", format: "email", maxLength: 255 },
+    company: { type: "string", maxLength: 255 },
+    role: { type: "string", maxLength: 100 },
+    schoolSize: { type: "string", maxLength: 50 },
+    message: { type: "string", maxLength: 5000 },
+    source: { type: "string", maxLength: 100 },
+    idempotencyKey: { type: "string", pattern: "^[A-Za-z0-9-]{8,64}$" },
+  },
+} as const;
+
+const publicIntakeResponse = {
+  200: {
+    type: "object",
+    required: ["success", "reference", "duplicate"],
+    additionalProperties: true,
+    properties: {
+      success: { type: "boolean" },
+      reference: { type: "string" },
+      duplicate: { type: "boolean" },
+    },
+  },
+  400: errorResponse,
+  500: errorResponse,
+} as const;
+
 export const publicDemoRequestSchema = {
   tags: ["Public"],
   operationId: "submitDemoRequest",
   summary: "Public website demo request form",
-  body: {
-    type: "object",
-    required: ["email", "name"],
-    additionalProperties: true,
-    properties: {
-      name: { type: "string", maxLength: 255 },
-      email: { type: "string", format: "email", maxLength: 255 },
-      company: { type: "string", maxLength: 255 },
-      role: { type: "string", maxLength: 100 },
-      schoolSize: { type: "string", maxLength: 50 },
-      message: { type: "string", maxLength: 5000 },
-    },
-  },
-  response: {
-    200: {
-      type: "object",
-      required: ["success"],
-      additionalProperties: true,
-      properties: { success: { type: "boolean" } },
-    },
-    500: errorResponse,
-  },
+  body: publicIntakeBody,
+  response: publicIntakeResponse,
+} as const;
+
+export const publicPartnerEnquirySchema = {
+  tags: ["Public"],
+  operationId: "submitPartnerEnquiry",
+  summary: "Public website partner enquiry form",
+  body: publicIntakeBody,
+  response: publicIntakeResponse,
 } as const;
 
 export const publicNewsletterSchema = {
