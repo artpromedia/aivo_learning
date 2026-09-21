@@ -100,7 +100,7 @@ jest.mock("@/lib/lesson-shell/useLessonSession", () => ({
 }));
 
 import en from "@messages/en.json";
-import { GRADIENT_CTA } from "@mobile/theme";
+import { C, GRADIENT_CTA } from "@mobile/theme";
 import { TutorStage } from "@mobile/screens/TutorStage";
 import { _resetPresentationResolutionState } from "@mobile/presentationResolution";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
@@ -496,4 +496,171 @@ test("a failed save/answer surfaces as the shared session.error.* code line, nev
   render(<TutorStage />);
   await waitFor(() => expect(screen.getByTestId("lesson-session-error", Q)).toBeTruthy(), WAIT);
   expect(screen.getByText(msg("learner.lesson.session.error.answer"), Q)).toBeTruthy();
+});
+
+// ---------------------------------------------------------------------------
+// A06: the lesson a learner client receives carries NO answer key. Verdict
+// styling follows the PHASE the server set plus the learner's own pick, the
+// solve-together highlight follows the SERVER's reveal alone, and the scene
+// fallback never submits a key. Every fixture below is the PROJECTED step,
+// exactly as the wire delivers it (no `correct`, no `answer`).
+// ---------------------------------------------------------------------------
+
+const PROJECTED_MCQ = {
+  id: "st-3", kind: "mcq", stage: "practice",
+  prompt: "Which fraction is bigger?",
+  hints: ["Read it again.", "What do we know?", "Look closer."],
+  choices: [{ t: "3/4 is bigger" }, { t: "2/3 is bigger" }, { t: "They are equal" }],
+};
+
+const GREEN = { borderColor: C.green };
+const AMBER = { borderColor: C.amber };
+const DIM = { opacity: 0.55 };
+
+/** What the shell actually submitted, [response, inputMode] per call (the
+ *  StepActivity wrapper forwards the optional opts slot as a third arg). */
+const submitted = (fn: unknown) => (fn as jest.Mock).mock.calls.map((call) => call.slice(0, 2));
+
+test("A06 choices: right and wrong styling follow the phase + the pick; no id names the right answer", async () => {
+  const idle = viewAt({ step: PROJECTED_MCQ });
+  mockView = idle;
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-choice-0", Q)).toBeTruthy(), WAIT);
+  expect(screen.queryByTestId("lesson-choice-correct", Q)).toBeNull();
+  expect(screen.getAllByTestId(/^lesson-choice-/, Q)).toHaveLength(3);
+
+  // The learner picks; the client submits the INDEX and nothing else.
+  fireEvent.press(screen.getByTestId("lesson-choice-0", Q));
+  expect(submitted(idle.answer)).toEqual([[{ choiceIndex: 0 }, "tap"]]);
+
+  // The SERVER says right: only the pick turns green (same mounted step).
+  mockView = viewAt({ step: PROJECTED_MCQ, phase: "right", awaitingNext: true, feedback: "You compared the shading." });
+  screen.rerender(<TutorStage />);
+  expect(screen.getByTestId("lesson-choice-0", Q)).toHaveStyle(GREEN);
+  expect(screen.getByTestId("lesson-choice-1", Q)).not.toHaveStyle(GREEN);
+  expect(screen.getByTestId("lesson-choice-2", Q)).not.toHaveStyle(GREEN);
+  expect(screen.getByTestId("feedback-ok", Q)).toBeTruthy();
+  expect(screen.getByTestId("lesson-next", Q)).toBeTruthy();
+
+  // The SERVER says not yet: the pick turns amber, nothing turns green, the
+  // retry card shows and there is NO advance control (the flows branch on
+  // exactly this pair).
+  mockView = viewAt({ step: PROJECTED_MCQ, phase: "wrong", awaitingNext: false, feedback: "Look at the bars again." });
+  screen.rerender(<TutorStage />);
+  expect(screen.getByTestId("lesson-choice-0", Q)).toHaveStyle(AMBER);
+  for (const id of ["lesson-choice-0", "lesson-choice-1", "lesson-choice-2"]) {
+    expect(screen.getByTestId(id, Q)).not.toHaveStyle(GREEN);
+    expect(screen.getByTestId(id, Q)).not.toHaveStyle(DIM);
+  }
+  expect(screen.getByTestId("feedback-retry", Q)).toBeTruthy();
+  expect(screen.queryByTestId("lesson-next", Q)).toBeNull();
+});
+
+test("A06 solve-together: exactly reveal.choiceIndexes highlight, the rest dim; no reveal means nothing", async () => {
+  mockView = viewAt({
+    step: PROJECTED_MCQ,
+    phase: "support",
+    awaitingNext: true,
+    feedback: "Let's do it together.",
+    reveal: { choiceIndexes: [1] },
+  });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("feedback-support", Q)).toBeTruthy(), WAIT);
+  expect(screen.getByTestId("lesson-choice-1", Q)).toHaveStyle(GREEN);
+  expect(screen.getByTestId("lesson-choice-1", Q)).not.toHaveStyle(DIM);
+  expect(screen.getByTestId("lesson-choice-0", Q)).toHaveStyle(DIM);
+  expect(screen.getByTestId("lesson-choice-2", Q)).toHaveStyle(DIM);
+  expect(screen.getByTestId("lesson-choice-0", Q)).not.toHaveStyle(GREEN);
+  expect(screen.getByTestId("lesson-choice-2", Q)).not.toHaveStyle(GREEN);
+  // Solve-together offers the advance control (the flows advance on it).
+  expect(screen.getByTestId("lesson-next", Q)).toBeTruthy();
+
+  // A support verdict that revealed nothing (older server, unscored exit):
+  // nothing highlights, nothing dims, and nothing is invented client-side.
+  screen.unmount();
+  mockView = viewAt({ step: PROJECTED_MCQ, phase: "support", awaitingNext: true, feedback: "Together.", reveal: null });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("feedback-support", Q)).toBeTruthy(), WAIT);
+  for (const id of ["lesson-choice-0", "lesson-choice-1", "lesson-choice-2"]) {
+    expect(screen.getByTestId(id, Q)).not.toHaveStyle(GREEN);
+    expect(screen.getByTestId(id, Q)).not.toHaveStyle(DIM);
+  }
+});
+
+test("A06 order: the right order lists reveal.order on solve-together, and nothing without it", async () => {
+  const PROJECTED_ORDER = {
+    id: "st-5", kind: "order", stage: "practice",
+    prompt: "Put the steps in order",
+    hints: ["Start with what happens first."],
+    items: [{ t: "Mix" }, { t: "Bake" }, { t: "Measure" }],
+  };
+  mockView = viewAt({ step: PROJECTED_ORDER, stepIndex: 2, phase: "support", awaitingNext: true, feedback: "Together.", reveal: { order: [2, 0, 1] } });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-order-reveal", Q)).toBeTruthy(), WAIT);
+  expect(screen.getByTestId("lesson-order-reveal", Q)).toHaveTextContent(`${msg("learner.lesson.orderReveal")}: Measure → Mix → Bake`);
+
+  screen.unmount();
+  mockView = viewAt({ step: PROJECTED_ORDER, stepIndex: 2, phase: "support", awaitingNext: true, feedback: "Together.", reveal: null });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("feedback-support", Q)).toBeTruthy(), WAIT);
+  expect(screen.queryByTestId("lesson-order-reveal", Q)).toBeNull();
+});
+
+test("A06 scene fallback (values): one honest action submits an EMPTY scene response, never the expected values", async () => {
+  // A band interface whose manipulation needs the full Stage; the scene
+  // block (and its answer rule) stays on the wire by documented exception,
+  // and the fallback must not read it.
+  const BAND_STEP = {
+    id: "st-7", kind: "manipulate", stage: "practice",
+    prompt: "Balance the scale",
+    hints: ["Try the other pan.", "Count the ones."],
+    scene: {
+      primitive: "balance", prompt: "Balance it",
+      bandActivity: { kind: "balance" },
+      answer: { kind: "values", expected: { x: 3 } },
+    },
+  };
+  const idle = viewAt({ step: BAND_STEP });
+  mockView = idle;
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-scene-attest", Q)).toBeTruthy(), WAIT);
+  expect(screen.getByText(msg("learner.lesson.sceneNeedsStage"), Q)).toBeTruthy();
+  fireEvent.press(screen.getByTestId("lesson-scene-attest", Q));
+  expect(submitted(idle.answer)).toEqual([[{ sceneResponse: {} }, "tap"]]);
+
+  // Wrong #1 came back: the SAME action submits again (the ladder decides).
+  const retry = viewAt({ step: BAND_STEP, phase: "wrong", awaitingNext: false, feedback: "Not yet." });
+  mockView = retry;
+  screen.rerender(<TutorStage />);
+  expect(screen.getByTestId("feedback-retry", Q)).toBeTruthy();
+  fireEvent.press(screen.getByTestId("lesson-scene-attest", Q));
+  expect(submitted(retry.answer)).toEqual([[{ sceneResponse: {} }, "tap"]]);
+  for (const [response] of [...submitted(idle.answer), ...submitted(retry.answer)]) {
+    expect(JSON.stringify(response)).not.toContain("values");
+    expect(JSON.stringify(response)).not.toContain("expected");
+  }
+});
+
+test("A06 scene fallback (choice): the highlighted option comes from the reveal, not from the scene's own rule", async () => {
+  // The scene rule on the wire deliberately DISAGREES with the reveal: a
+  // renderer that read the rule would light the wrong chip.
+  const CHOICE_SCENE_STEP = {
+    id: "st-8", kind: "manipulate", stage: "practice",
+    prompt: "Which pan is heavier?",
+    hints: ["Look at the ones."],
+    scene: {
+      primitive: "balance", prompt: "Which is heavier?",
+      bandActivity: { kind: "balance" },
+      answer: { kind: "choice", question: "Pick one", options: [3, 4], correct: 3 },
+    },
+  };
+  mockView = viewAt({
+    step: CHOICE_SCENE_STEP, phase: "support", awaitingNext: true, feedback: "Together.",
+    reveal: { sceneResponse: { value: 4 } },
+  });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-scene-choice-1", Q)).toBeTruthy(), WAIT);
+  expect(screen.getByTestId("lesson-scene-choice-1", Q)).toHaveStyle(GREEN);
+  expect(screen.getByTestId("lesson-scene-choice-0", Q)).toHaveStyle(DIM);
+  expect(screen.getByTestId("lesson-scene-choice-0", Q)).not.toHaveStyle(GREEN);
 });

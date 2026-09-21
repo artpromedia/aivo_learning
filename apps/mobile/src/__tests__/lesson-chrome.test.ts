@@ -167,9 +167,14 @@ test("Maestro lesson flows script the CANONICAL shell, not the retired beat runn
     assert.ok(!/Beat /.test(flow), `${f} must not wait on the retired 'Beat N' copy`);
     assert.ok(!flow.includes("useBeatRunner"), `${f} must not describe the retired runner`);
     // The advance loop drives the shell's stable testIDs…
-    for (const id of ["lesson-next", "lesson-advance", "lesson-choice-correct", "lesson-speak-attest"]) {
+    for (const id of ["lesson-next", "lesson-advance", "lesson-choice-0", "lesson-choice-1", "lesson-scene-attest", "lesson-speak-attest"]) {
       assert.ok(flow.includes(id), `${f} must drive the shell testID ${id}`);
     }
+    // …answering like a learner: no answer key ships in the lesson payload
+    // (A06), so no flow may tap an id that names the right choice, and the
+    // retry branch is keyed on the SERVER's verdict card, never on a key.
+    assert.ok(!flow.includes("lesson-choice-correct"), `${f} must not tap a "correct" choice id — the client no longer knows the key`);
+    assert.match(flow, /visible:\s*\n\s*id: "feedback-retry"\s*\n\s*notVisible:\s*\n\s*id: "lesson-next"/, `${f} must branch the retry on feedback-retry without lesson-next`);
     // …and completion is the SERVER-confirmed card's real copy.
     assert.match(flow, /You did it!/);
   }
@@ -191,9 +196,37 @@ test("Maestro lesson flows script the CANONICAL shell, not the retired beat runn
   }
   // The testIDs the flows drive really exist on the shell surfaces.
   const shell = read("apps/mobile/src/components/lessonShell.tsx");
-  for (const id of ["lesson-start", "lesson-advance", "lesson-choice-correct", "lesson-speak-attest", "lesson-move", "lesson-scene-attest", "lesson-complete-done"]) {
-    assert.ok(shell.includes(`"${id}"`) || shell.includes(`\`${id}\``) || shell.includes(id), `lessonShell must expose testID ${id}`);
+  for (const id of ["lesson-start", "lesson-advance", "lesson-speak-attest", "lesson-move", "lesson-scene-attest", "lesson-complete-done", "feedback-retry", "feedback-support"]) {
+    assert.ok(shell.includes(`testID="${id}"`) || shell.includes(`"${id}"`), `lessonShell must expose testID ${id}`);
   }
+  // Every choice is positional, the SAME template for every chip.
+  assert.ok(shell.includes("testID={`lesson-choice-${i}`}"), "lessonShell must expose positional lesson-choice-<i> ids");
   const stage = read("apps/mobile/src/screens/TutorStage.tsx");
   assert.ok(stage.includes('testID="lesson-next"'), "TutorStage must expose the lesson-next testID");
+});
+
+/**
+ * A06 regression tripwire (the behavioural proof lives in the jest suite,
+ * components/lesson-shell-w2.test.tsx): the lesson a learner client receives
+ * carries no answer key, so nothing in the shell may derive a testID or a
+ * style from one. The ONLY key-shaped input a renderer reads is the server's
+ * solve-together reveal, threaded from the shared machine by TutorStage.
+ */
+test("A06: the shell derives nothing from a step's answer key, and the scene fallback never submits one", () => {
+  const shell = read("apps/mobile/src/components/lessonShell.tsx");
+  assert.ok(!shell.includes("lesson-choice-correct"), "no id may name the right choice, the client no longer knows it");
+  for (const keyRead of [/choice\.correct/, /answer\.correct/, /answer\.expected/, /step\.answer\b/, /masteryDelta/]) {
+    assert.doesNotMatch(shell, keyRead, `lessonShell must not read the answer key ${keyRead}`);
+  }
+  // The reveal is read only through the verdict prop, per surface…
+  assert.match(shell, /reveal\?\.choiceIndexes/);
+  assert.match(shell, /reveal\?\.order/);
+  assert.match(shell, /reveal\?\.sceneResponse\?\.value/);
+  // …the scene fallback's one action submits an EMPTY scene response…
+  assert.match(shell, /onAnswer\(\{ sceneResponse: \{\} \}, "tap"\)/);
+  assert.doesNotMatch(shell, /sceneResponse: \{ values:/, "the values-scene fallback must never submit the expected values");
+  // …and the stage threads the machine's reveal, never a client-built one.
+  const stage = read("apps/mobile/src/screens/TutorStage.tsx");
+  assert.match(stage, /reveal=\{session\.reveal\}/);
+  assert.ok(!/revealFor\(|correctAnswerFor\(|correctChoiceIndexes\(/.test(stage + shell), "no client-side reveal construction");
 });

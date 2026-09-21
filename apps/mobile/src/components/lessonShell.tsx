@@ -14,7 +14,7 @@ import { AccessibilityInfo, findNodeHandle, Modal, Platform, Pressable, ScrollVi
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/lesson-shell";
-import type { AnswerRequest, Lesson, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerRequest, AnswerReveal, Lesson, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
@@ -64,6 +64,13 @@ export interface StepActivityProps {
   tutor: TutorShellIdentity;
   phase: StepPhase;
   awaitingNext: boolean;
+  /**
+   * The server's solve-together reveal (`AnswerResponse.reveal`) for the
+   * current verdict, read only in the `support` phase. The wire step carries
+   * no answer key (A06: `projectLessonForClient`), so this is the ONLY way a
+   * renderer learns the right answer; null/absent means nothing to show.
+   */
+  reveal?: AnswerReveal | null;
   onAnswer: (
     response: Record<string, unknown>,
     /** The shared wire enum, so a new response method can never be refused here. */
@@ -144,8 +151,8 @@ export function StepActivity(rawProps: StepActivityProps) {
       return <MoveCard {...props} />;
     case "manipulate":
       // The real Expo Stage: same pure scene engine as web. Band-interface
-      // scenes (fracline/angle/balance/…) keep the deterministic fallback
-      // card until their native ports land.
+      // scenes (fracline/angle/balance/…) keep the honest fallback card
+      // (empty submission, server ladder) until their native ports land.
       if (step.scene && !step.scene.bandActivity) {
         return (
           <StageSceneNative
@@ -291,14 +298,19 @@ function TeachCard(props: StepActivityProps) {
 }
 
 function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
-  const { step, renderProfile, phase, awaitingNext, onAnswer, unscored } = props;
+  const { step, renderProfile, phase, awaitingNext, reveal, onAnswer, unscored } = props;
   const t = useTranslations("learner.lesson");
   const all = step.choices ?? [];
   const reducedOn = !unscored && Boolean(renderProfile?.reducedChoices);
   const indexes = reducedOn && step.reduced?.length ? step.reduced.filter((i) => i >= 0 && i < all.length) : all.map((_, i) => i);
   const [picked, setPicked] = React.useState<number | null>(null);
   const large = Boolean(renderProfile?.largeText);
-  const showVerdict = awaitingNext || phase === "wrong";
+  const support = phase === "support";
+  // Verdict styling comes from the PHASE the server's verdict set plus the
+  // learner's own pick; the solve-together highlight set is only what the
+  // server revealed on THIS verdict (web ChoiceGrid parity). Nothing revealed,
+  // or any other phase, means nothing highlights and nothing dims.
+  const revealed = support && !unscored && reveal?.choiceIndexes?.length ? new Set(reveal.choiceIndexes) : null;
   const prompt = cardPrompt(props);
   return (
     <View style={s.card}>
@@ -308,12 +320,12 @@ function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
         {indexes.map((i) => {
           const choice = all[i];
           const isPicked = picked === i;
-          const correct = showVerdict && isPicked && (unscored || choice.correct);
-          const wrong = showVerdict && isPicked && !unscored && !choice.correct;
-          // Solve-together (support) highlights the right answer after wrong #2.
-          const revealed = phase === "support" && !unscored && choice.correct;
+          const correct = !unscored && ((phase === "right" && isPicked) || (revealed?.has(i) ?? false));
+          const wrong = !unscored && phase === "wrong" && isPicked;
+          const dimmed = revealed != null && !revealed.has(i);
+          const acceptedPick = Boolean(unscored) && isPicked && (phase === "accepted" || awaitingNext);
           const pick = () => {
-            if (awaitingNext || phase === "support") return;
+            if (awaitingNext || support) return;
             setPicked(i);
             void onAnswer({ choiceIndex: i }, "tap");
           };
@@ -322,23 +334,23 @@ function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
             // scanning learner selects it through the SAME handler a tap uses.
             // Inoperable choices (awaiting Next / solve-together) leave the
             // scan cycle. With scanning off, ScanTarget renders untouched.
-            <ScanTarget key={`${step.id}-${i}`} onActivate={pick} label={choice.t} enabled={!awaitingNext && phase !== "support"}>
+            <ScanTarget key={`${step.id}-${i}`} onActivate={pick} label={choice.t} enabled={!awaitingNext && !support}>
               <Pressable
                 onPress={pick}
                 disabled={awaitingNext}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isPicked, disabled: awaitingNext }}
-                // E2E hook: the correct flag already ships in the lesson
-                // payload (it drives the verdict styling above), so exposing
-                // it as a testID reveals nothing new, it lets the Maestro
-                // journey answer scored steps without brittle copy matching.
-                testID={!unscored && choice.correct ? "lesson-choice-correct" : `lesson-choice-${i}`}
+                // E2E hook: positional only. The Maestro journey answers like
+                // a learner and lets the server ladder decide; no id may name
+                // the right answer, because the client no longer knows it.
+                testID={`lesson-choice-${i}`}
                 accessibilityLabel={`${choice.t}${correct ? `. ${t("a11y.choiceCorrect")}` : wrong ? `. ${t("a11y.choiceTryAgain")}` : ""}`}
                 style={[
                   s.choice,
                   isPicked && s.choicePicked,
-                  (correct || revealed) && s.choiceCorrect,
+                  (correct || acceptedPick) && s.choiceCorrect,
                   wrong && s.choiceWrong,
+                  dimmed && s.choiceDim,
                 ]}
               >
                 <Text style={[s.choiceText, large && s.largeText]}>
@@ -404,14 +416,17 @@ function MoveCard(props: StepActivityProps) {
 
 /**
  * Scene-backed steps on mobile (manipulate / pads / ink): the fallback
- * plays the scene's DETERMINISTIC answer directly, choice answers as
- * chips, count answers as numeric entry, unscored scenes as an
- * acknowledgement. The server re-evaluates the same rule; nothing here
- * invents pedagogy or fabricates progress. Scenes whose answers need the
- * full Stage (placement/echo/goal) say so honestly instead of dead-ending
- * silently, authoring keeps those web-only for v1 (ADR-003).
+ * offers what the device CAN play, choice answers as chips, count answers
+ * as numeric entry, unscored scenes as an acknowledgement, and the server
+ * evaluates the same deterministic rule; nothing here invents pedagogy or
+ * fabricates progress. Scenes whose manipulation needs the full Stage
+ * (placement/echo/goal/values, the band interfaces) say so honestly and
+ * still offer one way forward: an EMPTY submission, so the server ladder
+ * runs truthfully (wrong #1 → hint, wrong #2 → solve-together → advance)
+ * and the learner never earns unassisted credit for work this device
+ * cannot render (A06). Authoring keeps those web-first for v1 (ADR-003).
  */
-function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer }: StepActivityProps) {
+function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, reveal, onAnswer }: StepActivityProps) {
   const t = useTranslations("learner.lesson");
   const scene = step.scene;
   const answer = scene?.answer;
@@ -419,12 +434,17 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
   const [entry, setEntry] = React.useState("");
   const large = Boolean(renderProfile?.largeText);
   const prompt = promptFor(step, renderProfile) || scene?.prompt || "";
-  const showVerdict = awaitingNext || phase === "wrong";
+  const support = phase === "support";
 
   if (!scene || !answer) return null;
 
   if (answer.kind === "choice") {
     const question = answer.question;
+    // The right option is known here ONLY through the support verdict's
+    // reveal (the scene evaluator compares options as strings, so match the
+    // same way); phase + pick drive the right/retry treatment, as in
+    // ChoiceList.
+    const revealedValue = support && reveal?.sceneResponse?.value !== undefined ? String(reveal.sceneResponse.value) : null;
     return (
       <View style={s.card}>
         <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
@@ -432,22 +452,25 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
         <View style={s.choiceWrap}>
           {answer.options.map((option, i) => {
             const isPicked = picked === i;
-            const correct = showVerdict && isPicked && option === answer.correct;
-            const wrong = showVerdict && isPicked && option !== answer.correct;
+            const revealedHere = revealedValue !== null && String(option) === revealedValue;
+            const correct = (phase === "right" && isPicked) || revealedHere;
+            const wrong = phase === "wrong" && isPicked;
+            const dimmed = revealedValue !== null && !revealedHere;
             const pick = () => {
-              if (awaitingNext || phase === "support") return;
+              if (awaitingNext || support) return;
               setPicked(i);
               void onAnswer({ sceneResponse: { value: option } }, "tap");
             };
             return (
-              <ScanTarget key={`${step.id}-${i}`} onActivate={pick} label={String(option)} enabled={!awaitingNext && phase !== "support"}>
+              <ScanTarget key={`${step.id}-${i}`} onActivate={pick} label={String(option)} enabled={!awaitingNext && !support}>
                 <Pressable
                   onPress={pick}
                   disabled={awaitingNext}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isPicked, disabled: awaitingNext }}
+                  testID={`lesson-scene-choice-${i}`}
                   accessibilityLabel={`${option}${correct ? `. ${t("a11y.choiceCorrect")}` : wrong ? `. ${t("a11y.choiceTryAgain")}` : ""}`}
-                  style={[s.choice, isPicked && s.choicePicked, correct && s.choiceCorrect, wrong && s.choiceWrong]}
+                  style={[s.choice, isPicked && s.choicePicked, correct && s.choiceCorrect, wrong && s.choiceWrong, dimmed && s.choiceDim]}
                 >
                   <Text style={[s.choiceText, large && s.largeText]}>{String(option)}</Text>
                 </Pressable>
@@ -517,53 +540,48 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
     );
   }
 
-  if (answer.kind === "values") {
-    // ADR-003 §3 (amended): the band interfaces play their DETERMINISTIC
-    // answer through this card on native — the manipulation itself needs
-    // the full Stage, so the tap plays the scene's known-correct values
-    // and the server re-evaluates the same rule (mirrors the permanent
-    // speak "tap counts too" fallback; run 33578612440 hit the previous
-    // behavior, a dead-ended sceneNeedsStage card with no way forward).
-    const playDeterministic = () => {
-      if (awaitingNext || phase === "support") return;
-      void onAnswer({ sceneResponse: { values: { ...answer.expected } } }, "tap");
-    };
-    return (
-      <View style={s.card}>
-        <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
-        <ScanTarget onActivate={playDeterministic} label={t("next")} enabled={!awaitingNext && phase !== "support"} radius={RADIUS.md}>
-          <Pressable
-            onPress={playDeterministic}
-            disabled={awaitingNext}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: awaitingNext }}
-            testID="lesson-scene-attest"
-            style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
-          >
-            <PrimaryCtaLabel label={t("next")} />
-          </Pressable>
-        </ScanTarget>
-      </View>
-    );
-  }
-
-  // placement / echo / goal need the full Stage, say so honestly.
+  // placement / echo / goal / values: the manipulation itself needs the full
+  // Stage. Say so, and let the one action submit an EMPTY scene response:
+  // the server scores it like any other attempt (wrong #1 reveals the hint
+  // and this same action submits again, wrong #2 reaches solve-together and
+  // advances). Run 33578612440 dead-ended here with no control at all; the
+  // interim fix submitted the scene's expected values, a fabricated pass,
+  // and the key it read is no longer on the wire (A06).
+  const submitEmpty = () => {
+    if (awaitingNext) return;
+    void onAnswer({ sceneResponse: {} }, "tap");
+  };
   return (
     <View style={s.card}>
       <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
       <Text style={s.smallStep}>{t("sceneNeedsStage")}</Text>
+      <ScanTarget onActivate={submitEmpty} label={t("next")} enabled={!awaitingNext} radius={RADIUS.md}>
+        <Pressable
+          onPress={submitEmpty}
+          disabled={awaitingNext}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: awaitingNext }}
+          testID="lesson-scene-attest"
+          style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
+        >
+          <PrimaryCtaLabel label={t("next")} />
+        </Pressable>
+      </ScanTarget>
     </View>
   );
 }
 
 function OrderPicker(props: StepActivityProps) {
-  const { step, renderProfile, awaitingNext, phase, onAnswer } = props;
+  const { step, renderProfile, awaitingNext, phase, reveal, onAnswer } = props;
   const t = useTranslations("learner.lesson");
   const items = step.items ?? [];
   const [picks, setPicks] = React.useState<number[]>([]);
   const large = Boolean(renderProfile?.largeText);
   const done = picks.length === items.length && items.length > 0;
   const prompt = cardPrompt(props);
+  // The right order is never on the wire step (A06); solve-together lists
+  // only what the server revealed on this verdict (web OrderList parity).
+  const revealOrder = phase === "support" && reveal?.order?.length ? reveal.order : null;
   const reset = () => { if (!awaitingNext) setPicks([]); };
   const submitOrder = () => { if (done && !awaitingNext) void onAnswer({ order: picks }, "tap"); };
   return (
@@ -598,8 +616,8 @@ function OrderPicker(props: StepActivityProps) {
           );
         })}
       </View>
-      {phase === "support" && step.answer ? (
-        <Text style={s.smallStep}>{t("orderReveal")}: {step.answer.map((i) => items[i]?.t).join(" → ")}</Text>
+      {revealOrder ? (
+        <Text style={s.smallStep} testID="lesson-order-reveal">{t("orderReveal")}: {revealOrder.map((i) => items[i]?.t).join(" → ")}</Text>
       ) : null}
       <View style={{ flexDirection: "row", gap: 10 }}>
         <ScanTarget
@@ -1010,8 +1028,15 @@ export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText,
       </View>
     );
   } else if (feedback) {
+    // Contract ids so a driver can tell the verdict apart by state, never by
+    // copy: feedback-support (solve-together, advance available) vs the
+    // accepted/neutral card; feedback-retry above is the only "try again".
     card = (
-      <View style={[s.banner, phase === "support" ? s.bannerSupport : s.bannerNeutral]} accessibilityLiveRegion="polite">
+      <View
+        style={[s.banner, phase === "support" ? s.bannerSupport : s.bannerNeutral]}
+        accessibilityLiveRegion="polite"
+        testID={phase === "support" ? "feedback-support" : "feedback-accepted"}
+      >
         {phase === "support" ? <Text style={s.solveTogetherKicker}>{t("solveTogether")}</Text> : null}
         <Text style={s.bannerText}>{feedback}</Text>
       </View>
@@ -1481,6 +1506,8 @@ const s = StyleSheet.create({
   choice: { borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, padding: 13, backgroundColor: "#fff" },
   choicePicked: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
   choiceCorrect: { borderColor: C.green, backgroundColor: C.successWash },
+  // Solve-together: everything the server did not reveal recedes.
+  choiceDim: { opacity: 0.55 },
   moveBtn: { alignSelf: "center", width: 130, height: 130, borderRadius: 65, backgroundColor: C.successAccentBright, alignItems: "center", justifyContent: "center", marginVertical: 8 },
   moveBtnText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 17, textAlign: "center", paddingHorizontal: 8 },
   moveStars: { flexDirection: "row", justifyContent: "center", gap: 8, marginVertical: 10 },
