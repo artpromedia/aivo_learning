@@ -23098,7 +23098,8 @@
       "auditExported": "Audit log exported (CSV)",
       "trustCenter": "Trust Center opened",
       "reviewCleared": "Review cleared",
-      "reviewEscalated": "Escalated to counselor — crisis signal raised"
+      "reviewEscalated": "Escalated — the delivery rows show what actually reaches an adult.",
+      "reviewEscalatedNoRecipient": "Escalated — no assigned adult to notify. Assign a guardian or counselor now."
     },
     "states": {
       "errorTitle": "Couldn't load this",
@@ -23114,13 +23115,38 @@
       "notifiedCounselor": "Counselor notified",
       "notifiedGuardian": "Guardian notified",
       "queueTitle": "Trust & safety review queue",
-      "queueSub": "Open AI-guardrail escalations and crisis flags awaiting a human decision. Clearing closes an item; escalating notifies the counselor and raises a crisis signal. Every decision is audited.",
+      "queueSub": "Open AI-guardrail escalations and crisis flags awaiting a human decision. Clearing closes an item; escalating keeps it open and queues a notification to this learner's assigned adults. Contact is shown only once a delivery is confirmed. Every decision is audited.",
       "confirmClearTitle": "Clear this review?",
       "confirmClearBody": "This closes the review for {learner}. The decision is recorded in the audit log.",
-      "confirmEscalateTitle": "Escalate to counselor?",
-      "confirmEscalateBody": "This notifies the counselor about {learner}, keeps the review open, and raises a crisis signal. The decision is recorded in the audit log.",
+      "confirmEscalateTitle": "Escalate this safety case?",
+      "confirmEscalateBody": "This keeps the review for {learner} open, raises a crisis signal, and queues a notification to their assigned adults. Nobody counts as contacted until a delivery is confirmed. The decision is recorded in the audit log.",
       "working": "Working…",
-      "actionFailed": "That didn't save — try again."
+      "actionFailed": "That didn't save — try again.",
+      "delivery": {
+        "backlogTitle": "Notification delivery",
+        "recipients": "Assigned responsible adults",
+        "queued": "Queued",
+        "accepted": "Provider accepted",
+        "delivered": "Delivered",
+        "failed": "Delivery failed",
+        "acknowledged": "Acknowledged",
+        "overdue": "Overdue",
+        "noRecipient": "No responsible adult is assigned",
+        "noRecipientAction": "Assign a guardian or counselor to this learner, then escalate to queue a new notification.",
+        "outage": "A delivery channel failed — reach this learner's adults another way now.",
+        "attempts": "Attempts: {count}",
+        "deadline": "Escalate to next adult by {time}",
+        "roleGuardian": "Guardian",
+        "roleCounselor": "Counselor",
+        "channelEmail": "Email",
+        "channelPush": "Push",
+        "channelSms": "SMS",
+        "escalateQueued": "A counselor notification for this case is still in flight — escalating again would only queue a duplicate.",
+        "backlogScope": "Every notification in this district, including cases already closed.",
+        "unknown": "No notification record is linked to this case",
+        "unknownAction": "This is not proof that nobody was told — a notification may exist without being linked here. Check this learner's safety notifications before escalating again, so you do not queue a duplicate."
+      },
+      "confirmEscalateBodyNoRecipient": "This keeps the review for {learner} open and raises a crisis signal. No adult is assigned to this learner, so there is nobody for the system to notify — assign a guardian or counselor to reach someone. The decision is recorded in the audit log."
     },
     "verify": {
       "cta": "Verify chain",

@@ -86,7 +86,9 @@ describe("crisis notification", () => {
     expect(counselors.length).toBeGreaterThan(0); // tenant has seeded therapists
     expect(rows.every((r) => r.status === "queued" && r.subject.includes("Liam"))).toBe(true);
 
-    const audit = await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "notify_crisis")));
+    // The audit says what actually happened — a delivery INTENT was recorded
+    // (notify.ts), not that an adult was contacted.
+    const audit = await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "safety_notification_enqueued")));
     expect(audit.length).toBe(1);
   });
 

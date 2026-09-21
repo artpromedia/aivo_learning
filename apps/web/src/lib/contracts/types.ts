@@ -1417,10 +1417,57 @@ export interface ComplianceCert {
   id: ID; name: string; detail: string; status: string; statusKind: "certified" | "onfile";
   icon: string; iconBg: string; iconColor: string;
 }
+/** A09 delivery lifecycle as the operator may see it (`safety_notifications.status`,
+ *  with the legacy `sent` folded into `queued` — never upgraded to a claim). */
+export type SafetyDeliveryStatus = "queued" | "accepted" | "delivered" | "failed" | "acknowledged";
+/**
+ * One per-recipient delivery INTENT (a `safety_notifications` row), the only
+ * evidence the operator view is allowed to treat as "an adult was reached"
+ * (D03 §3). The message CONTENT — subject, body, reason, recipient identity —
+ * never crosses this wire; only who-by-role, over what channel, and how far
+ * the attempt actually got.
+ */
+export interface SafetyDelivery {
+  recipientRole: "guardian" | "counselor";
+  channel: string;
+  status: SafetyDeliveryStatus;
+  attempts: number;
+  /** Short provider/channel diagnostic. Never learner text. */
+  lastError: string;
+  escalationDueAt: string | null;
+  deliveredAt: string | null;
+  acknowledgedAt: string | null;
+  /** Decided on the SERVER clock: `escalation_due_at` passed with no
+   *  acknowledgement. A skewed browser must never be able to hide it. */
+  overdue: boolean;
+}
+/**
+ * What the database can PROVE about one review's notification attempts — three
+ * different facts that must not be collapsed into "no rows = nobody assigned":
+ *  - `recorded`     at least one delivery intent is linked to this review;
+ *  - `noRecipients` the notifier RAN for this review id and audited that the
+ *                   learner has no assigned responsible adult;
+ *  - `unknown`      nothing is linked to this review — intents may exist and be
+ *                   unlinked, so no claim about assignment can be made.
+ */
+export type SafetyDeliveryEvidence = "recorded" | "noRecipients" | "unknown";
+/** Operator backlog across the tenant's delivery intents (safety/delivery.ts `SafetyBacklog`). */
+export interface SafetyBacklog {
+  queued: number; accepted: number; delivered: number; failed: number; acknowledged: number;
+  /** Unacknowledged past their escalation deadline. */
+  overdue: number;
+}
 /** A human-in-the-loop safety review (flagged content → clear / escalate). */
 export interface SafetyReview {
   id: ID; learner: string; severity: "crisis" | "escalation"; reason: string;
+  /** Derived from `deliveries` ALONE — a delivered/acknowledged row for that
+   *  role — never from the stored `guardrail_reviews.notified_*` flags. */
   notifiedGuardian: boolean; notifiedCounselor: boolean; time: string;
+  deliveries: SafetyDelivery[];
+  /** How much of this case's notification story the database can actually back. */
+  deliveryEvidence: SafetyDeliveryEvidence;
+  /** At least one intent is unacknowledged past its escalation deadline. */
+  overdue: boolean;
 }
 export interface TrustSafetyData {
   ai: { kpis: EnterpriseKpi[]; guardrails: Guardrail[] };
@@ -1428,6 +1475,7 @@ export interface TrustSafetyData {
   audit: AuditRow[];
   certs: ComplianceCert[];
   reviewQueue: SafetyReview[];
+  safetyDelivery: SafetyBacklog;
 }
 
 // ============================================================================

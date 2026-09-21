@@ -227,11 +227,16 @@ export interface SafetyBacklog {
   overdue: number;
 }
 
-/** Operator-visible backlog + overdue escalations. */
-export async function safetyDeliveryBacklog(db: Db, now: Date = new Date()): Promise<SafetyBacklog> {
-  const rows = await db
-    .select({ status: s.safetyNotifications.status, escalationDueAt: s.safetyNotifications.escalationDueAt, acknowledgedAt: s.safetyNotifications.acknowledgedAt })
-    .from(s.safetyNotifications);
+/**
+ * Operator-visible backlog + overdue escalations. `tenantId` scopes the counts
+ * to one tenant — the admin console must never count another district's cases;
+ * omitting it keeps the fleet-wide view the drainer's own reporting uses.
+ */
+export async function safetyDeliveryBacklog(db: Db, now: Date = new Date(), tenantId?: string): Promise<SafetyBacklog> {
+  const cols = { status: s.safetyNotifications.status, escalationDueAt: s.safetyNotifications.escalationDueAt, acknowledgedAt: s.safetyNotifications.acknowledgedAt };
+  const rows = tenantId
+    ? await db.select(cols).from(s.safetyNotifications).where(eq(s.safetyNotifications.tenantId, tenantId))
+    : await db.select(cols).from(s.safetyNotifications);
   const backlog: SafetyBacklog = { queued: 0, accepted: 0, delivered: 0, failed: 0, acknowledged: 0, overdue: 0 };
   for (const r of rows) {
     if (r.status === "queued" || r.status === "sent") backlog.queued += 1;

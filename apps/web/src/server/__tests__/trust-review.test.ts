@@ -30,12 +30,15 @@ describe("HITL review queue", () => {
     expect((await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "resolve_review")))).length).toBe(1);
   });
 
-  it("escalate notifies the counselor + raises a crisis signal (stays open) + audits", async () => {
+  it("escalate raises a crisis signal (stays open) + audits, WITHOUT claiming the counselor was notified", async () => {
     const before = await getTrustSafety(db, admin);
-    const item = before.reviewQueue.find((r) => !r.notifiedCounselor)!;
+    const item = before.reviewQueue.find((r) => r.severity === "escalation")!;
     await resolveReview(db, admin, item.id, "escalate");
     const [row] = await db.select().from(s.guardrailReviews).where(eq(s.guardrailReviews.id, item.id));
-    expect(row.notifiedCounselor).toBe(true);
+    // A09: the crisis event enqueues per-recipient delivery INTENTS; contact is
+    // reported by those rows' evidence, never by a flag set at the click.
+    expect(row.notifiedCounselor).toBe(false);
+    expect((await getTrustSafety(db, admin)).reviewQueue.find((r) => r.id === item.id)!.notifiedCounselor).toBe(false);
     expect(row.status).toBe("open"); // escalation keeps it open
     expect((await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "escalate_review")))).length).toBe(1);
     // a crisis event was published to the spine
