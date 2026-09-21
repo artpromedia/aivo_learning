@@ -23409,7 +23409,7 @@
     "dwellVal": "Ajustável de 0,5 a 4 s",
     "engineBody": "A AIVO transforma sua interface em cinco níveis de funcionalidade — de acesso total por AAC/switch até a independência. Estes são os controles do mecanismo; os padrões do aluno vêm do Cérebro Virtual.",
     "engineTitle": "O mecanismo de nível de funcionalidade",
-    "escalationBody": "Linguagem de automutilação, abuso ou crise aciona um repasse imediato a um humano e um alerta ao responsável + conselheiro.",
+    "escalationBody": "Linguagem de automutilação, abuso ou crise abre uma revisão de segurança humana e registra uma intenção de notificação para cada responsável e conselheiro designados. Cada entrega é acompanhada até que o adulto a confirme.",
     "escalationCta": "Ver política de escalonamento",
     "escalationTitle": "Escalonamento de segurança",
     "exportCsv": "Exportar (CSV)",
@@ -26063,6 +26063,44 @@
       "body": "Tente novamente em instantes. Se precisar com urgência, escreva para {email} e enviaremos a versão vigente.",
       "tryAgain": "Tentar novamente",
       "emailUs": "Fale conosco"
+    }
+  },
+  "safety": {
+    "notice": {
+      "pageTitle": "Aviso de segurança",
+      "eyebrow": "Verificação de segurança",
+      "title": "Por favor, fale agora com {learner}",
+      "learnerFallback": "um aluno sob os seus cuidados",
+      "opened": "Esta revisão de segurança foi aberta em {when}.",
+      "nextStepsTitle": "O que fazer agora",
+      "nextSteps": {
+        "checkIn": "Fale com ele ou ela agora mesmo: pessoalmente, se puder, ou por telefone. Mantenha a calma e ouça sem julgar.",
+        "stay": "Faça companhia e não deixe a pessoa sozinha até que se sinta mais segura.",
+        "emergency": "Se houver perigo imediato, ligue agora para o número de emergência da sua região."
+      },
+      "counselorLine": "O conselheiro escolar pode ajudar: ligue para a secretaria da escola e peça para falar com o conselheiro ou com o responsável pelo caso do aluno.",
+      "counselorSelfLine": "Você está recebendo este aviso como conselheiro designado do aluno. Por favor, entre em contato com a família pelos canais habituais da escola.",
+      "resourcesTitle": "Linhas de apoio gratuitas e confidenciais",
+      "resourcesHint": "Compartilhe-as com o aluno ou ligue você mesmo para receber orientação sobre o que dizer.",
+      "deliveryTitle": "Como entramos em contato",
+      "channel": {
+        "email": "e-mail",
+        "push": "notificação push",
+        "sms": "mensagem de texto"
+      },
+      "stateQueued": "Uma notificação por {channel} para você ainda está a caminho.",
+      "stateAccepted": "Uma notificação por {channel} para você foi entregue ao nosso provedor de envio.",
+      "deliveredVia": "Entramos em contato com você por {channel}.",
+      "stateFailed": "Não conseguimos falar com você por {channel} — esta página é a sua notificação.",
+      "stateAcknowledged": "Você confirmou que viu este aviso ({channel}).",
+      "contactLine": "Contato registrado: {contact}",
+      "ackButton": "Eu vi isto e estou entrando em contato",
+      "ackWorking": "Registrando…",
+      "ackDone": "Obrigado — seu contato foi registrado.",
+      "ackFailed": "Não foi possível registrar agora. Tente novamente.",
+      "nothingHereTitle": "Nada aqui para a sua conta",
+      "nothingHere": "Não há nada aqui para a sua conta. Se você seguiu o link de uma notificação, entre com a conta para a qual ela foi enviada.",
+      "backHome": "Voltar ao seu início"
     }
   }
 }

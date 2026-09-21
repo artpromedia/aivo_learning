@@ -23409,7 +23409,7 @@
     "dwellVal": "Réglable de 0,5 à 4 s",
     "engineBody": "AIVO adapte son interface à cinq niveaux de fonctionnement — de l'accès complet AAC/par contacteur jusqu'à l'autonomie. Voici les commandes du moteur ; les valeurs par défaut de l'apprenant proviennent du Cerveau Virtuel.",
     "engineTitle": "Le moteur de niveaux de fonctionnement",
-    "escalationBody": "Tout propos lié à l'automutilation, à la maltraitance ou à une crise déclenche un transfert immédiat vers un humain et une alerte au tuteur + au conseiller.",
+    "escalationBody": "Tout propos lié à l'automutilation, à la maltraitance ou à une crise ouvre un examen de sécurité humain et enregistre une intention de notification pour chaque tuteur et conseiller assignés. Chaque envoi est suivi jusqu'à ce que l'adulte en accuse réception.",
     "escalationCta": "Voir la politique d'escalade",
     "escalationTitle": "Escalade de sécurité",
     "exportCsv": "Exporter (CSV)",
@@ -26063,6 +26063,44 @@
       "body": "Veuillez réessayer dans un instant. En cas d'urgence, écrivez à {email} et nous vous enverrons la version en vigueur.",
       "tryAgain": "Réessayer",
       "emailUs": "Nous écrire"
+    }
+  },
+  "safety": {
+    "notice": {
+      "pageTitle": "Avis de sécurité",
+      "eyebrow": "Point de sécurité",
+      "title": "Merci de prendre des nouvelles de {learner}",
+      "learnerFallback": "un apprenant dont vous avez la charge",
+      "opened": "Cet examen de sécurité a été ouvert le {when}.",
+      "nextStepsTitle": "Que faire maintenant",
+      "nextSteps": {
+        "checkIn": "Prenez de ses nouvelles tout de suite : en personne si possible, sinon par téléphone. Restez calme et écoutez sans juger.",
+        "stay": "Restez auprès de lui ou d'elle et ne le ou la laissez pas seul(e) tant que la personne ne se sent pas plus en sécurité.",
+        "emergency": "En cas de danger immédiat, appelez tout de suite le numéro d'urgence de votre région."
+      },
+      "counselorLine": "Le conseiller scolaire peut aider : appelez le secrétariat de l'école et demandez le conseiller ou le responsable du dossier de l'apprenant.",
+      "counselorSelfLine": "Vous recevez cet avis en tant que conseiller assigné à cet apprenant. Merci de contacter sa famille par les canaux habituels de l'école.",
+      "resourcesTitle": "Lignes d'écoute gratuites et confidentielles",
+      "resourcesHint": "Partagez-les avec l'apprenant, ou appelez-les vous-même pour savoir quoi dire.",
+      "deliveryTitle": "Comment nous vous avons contacté",
+      "channel": {
+        "email": "e-mail",
+        "push": "notification push",
+        "sms": "SMS"
+      },
+      "stateQueued": "Une notification par {channel} qui vous est destinée est encore en cours d'envoi.",
+      "stateAccepted": "Une notification par {channel} qui vous est destinée a été confiée à notre prestataire d'envoi.",
+      "deliveredVia": "Nous vous avons joint par {channel}.",
+      "stateFailed": "Nous n'avons pas pu vous joindre par {channel} : cette page est votre notification.",
+      "stateAcknowledged": "Vous avez confirmé avoir vu cet avis ({channel}).",
+      "contactLine": "Contact enregistré : {contact}",
+      "ackButton": "J'ai vu cet avis et je prends des nouvelles",
+      "ackWorking": "Enregistrement…",
+      "ackDone": "Merci : votre prise de contact est enregistrée.",
+      "ackFailed": "Impossible d'enregistrer pour le moment. Veuillez réessayer.",
+      "nothingHereTitle": "Rien ici pour votre compte",
+      "nothingHere": "Il n'y a rien ici pour votre compte. Si vous avez suivi le lien d'une notification, connectez-vous avec le compte auquel elle a été envoyée.",
+      "backHome": "Retour à votre accueil"
     }
   }
 }

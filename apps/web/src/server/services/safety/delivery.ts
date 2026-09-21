@@ -16,7 +16,7 @@
  * providerMessageId is never re-sent, and the provider is handed the row's
  * dedupeKey as its own idempotency key.
  */
-import { and, asc, eq, inArray, isNull, lte, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lte, ne, or } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { people } from "../../db/schema";
@@ -273,4 +273,44 @@ export async function acknowledgeSafetyNotification(db: Db, tenantId: string, id
     .update(s.safetyNotifications)
     .set({ status: "acknowledged", acknowledgedAt: new Date() })
     .where(and(eq(s.safetyNotifications.tenantId, tenantId), eq(s.safetyNotifications.id, id)));
+}
+
+/**
+ * The recipient notice page's acknowledge (app/api/safety/notice/[reviewId]/ack):
+ * a signed-in adult confirms they have seen the notice and are checking in.
+ * Scoped to the caller's OWN rows for that review — tenant, review_id AND
+ * recipient_id — so the row set is the authorization: a caller who is not a
+ * recipient of this review matches nothing and learns nothing, and nobody's
+ * intent can be flipped by anyone but its recipient. Idempotent: rows already
+ * acknowledged keep their original acknowledgedAt. Returns the caller's rows
+ * for the review after the update (empty = not a recipient). Audited once per
+ * call that actually changed a row, with counts only.
+ */
+export async function acknowledgeSafetyNotificationsForRecipient(
+  db: Db,
+  input: { tenantId: string; reviewId: string; recipientId: string },
+): Promise<s.SafetyNotificationRow[]> {
+  const own = and(
+    eq(s.safetyNotifications.tenantId, input.tenantId),
+    eq(s.safetyNotifications.reviewId, input.reviewId),
+    eq(s.safetyNotifications.recipientId, input.recipientId),
+  );
+  const changed = await db
+    .update(s.safetyNotifications)
+    .set({ status: "acknowledged", acknowledgedAt: new Date() })
+    .where(and(own, ne(s.safetyNotifications.status, "acknowledged")))
+    .returning({ id: s.safetyNotifications.id, learnerId: s.safetyNotifications.learnerId });
+  if (changed.length > 0) {
+    await appendAudit(db, {
+      tenantId: input.tenantId,
+      actorId: input.recipientId,
+      actorRole: "recipient",
+      action: "safety_notification_acknowledged",
+      resource: "safety/notification",
+      subjectId: changed[0].learnerId,
+      outcome: "OK",
+      details: { reviewId: input.reviewId, acknowledged: changed.length },
+    });
+  }
+  return db.select().from(s.safetyNotifications).where(own).orderBy(asc(s.safetyNotifications.createdAt));
 }

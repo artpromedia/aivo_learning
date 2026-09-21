@@ -1,0 +1,162 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { getSession } from "@/lib/auth/session";
+import { roleHome } from "@/lib/auth/roles";
+import { DEFAULT_TENANT_ID } from "@/server/core/rbac";
+import { getDb } from "@/server/db/client";
+import { getCrisisResources } from "@/server/brain/crisisResources";
+import { AcknowledgeNotice } from "./AcknowledgeNotice";
+import { loadSafetyNotice, type NoticeDelivery } from "./load";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/**
+ * The destination the safety notifier's link points at
+ * (services/safety/notify.ts detailLinkFor). A guardian or an assigned
+ * counselor lands here from the notification and sees what THEY need: whose
+ * safety review this is, when it opened, what to do now, the lifelines, how
+ * the system reached them, and an acknowledge action. Nothing here is the
+ * crisis text or the review's reason, and nothing here is another
+ * recipient's state.
+ *
+ * Gate: the generic session (parents and staff both qualify — there is no
+ * role gate, the caller's own safety_notifications rows are the
+ * authorization). Signed out → the app's sign-in with a return URL. Signed in
+ * without rows for this review → a neutral state that does not say whether
+ * the review exists.
+ */
+type Params = { params: Promise<{ reviewId: string }> };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("safety.notice");
+  // Neutral title on purpose: the learner's name must not land in browser history.
+  return { title: t("pageTitle"), robots: { index: false, follow: false } };
+}
+
+function noticePath(reviewId: string): string {
+  return `/safety/notice/${encodeURIComponent(reviewId)}`;
+}
+
+export default async function SafetyNoticePage({ params }: Params) {
+  const { reviewId } = await params;
+  const session = await getSession();
+  if (!session) redirect(`/signin?returnTo=${encodeURIComponent(noticePath(reviewId))}`);
+  // Same tenant rule as the route handlers (core/http.ts resolveTenant, F-13):
+  // a production session without a tenant cannot be scoped, so it sees the
+  // neutral state rather than the demo tenant's rows.
+  const tenantId = session.tenantId ?? (process.env.NODE_ENV === "production" ? null : DEFAULT_TENANT_ID);
+  const t = await getTranslations("safety.notice");
+  const locale = await getLocale();
+  const homeHref = roleHome(session.role);
+
+  const notice = tenantId
+    ? await loadSafetyNotice(await getDb(), { tenantId, recipientId: session.userId, reviewId })
+    : null;
+
+  if (!notice) {
+    return (
+      <main className="auth-stage min-h-screen px-4 py-10 sm:py-16">
+        <div role="status" className="mx-auto w-full max-w-xl rounded-card border border-subtle bg-card px-8 py-10 text-center shadow-card" data-testid="safety-notice-empty">
+          <h1 className="font-heading text-xl font-bold text-ink">{t("nothingHereTitle")}</h1>
+          <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted-strong">{t("nothingHere")}</p>
+          <a href={homeHref} className="mt-5 inline-block text-[14px] font-extrabold text-primary underline-offset-2 hover:underline">
+            {t("backHome")}
+          </a>
+        </div>
+      </main>
+    );
+  }
+
+  const learner = notice.learnerName ?? t("learnerFallback");
+  const opened = notice.openedAt
+    ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(notice.openedAt))
+    : null;
+  const resources = getCrisisResources(locale);
+  const channelLabel = (channel: string) =>
+    channel === "email" ? t("channel.email") : channel === "push" ? t("channel.push") : channel === "sms" ? t("channel.sms") : channel;
+  // Each line is the caller's own safety_notifications.status, nothing more:
+  // queued/sent → still on its way; accepted → the provider took it;
+  // delivered → the provider confirmed it; failed → it did not arrive;
+  // acknowledged → they already confirmed on this page.
+  const stateLine = (d: NoticeDelivery) => {
+    const channel = channelLabel(d.channel);
+    switch (d.status) {
+      case "delivered":
+        return t("deliveredVia", { channel });
+      case "accepted":
+      case "sent":
+        return t("stateAccepted", { channel });
+      case "failed":
+        return t("stateFailed", { channel });
+      case "acknowledged":
+        return t("stateAcknowledged", { channel });
+      default:
+        return t("stateQueued", { channel });
+    }
+  };
+
+  return (
+    <main className="auth-stage min-h-screen px-4 py-10 sm:py-16">
+      <article className="mx-auto w-full max-w-2xl rounded-card border border-subtle bg-card p-6 shadow-card sm:p-9" data-testid="safety-notice">
+        <p className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("eyebrow")}</p>
+        <h1 className="mt-1 font-heading text-2xl font-bold text-ink">{t("title", { learner })}</h1>
+        {opened && <p className="mt-2 text-[14px] text-muted-strong">{t("opened", { when: opened })}</p>}
+
+        <section aria-labelledby="safety-notice-steps" className="mt-6">
+          <h2 id="safety-notice-steps" className="text-[13px] font-extrabold uppercase tracking-wide text-muted-faint">
+            {t("nextStepsTitle")}
+          </h2>
+          <ol className="mt-2 list-decimal space-y-2 ps-5 text-[15px] leading-relaxed text-ink">
+            <li>{t("nextSteps.checkIn")}</li>
+            <li>{t("nextSteps.stay")}</li>
+            <li>{t("nextSteps.emergency")}</li>
+            {/* recipient_role on the caller's own row decides which adult line they get. */}
+            {notice.recipientRole === "guardian" ? <li>{t("counselorLine")}</li> : <li>{t("counselorSelfLine")}</li>}
+          </ol>
+        </section>
+
+        <section aria-labelledby="safety-notice-resources" className="mt-6 rounded-[14px] border border-subtle bg-surface p-4">
+          <h2 id="safety-notice-resources" className="text-[13px] font-extrabold uppercase tracking-wide text-muted-faint">
+            {t("resourcesTitle")}
+          </h2>
+          {/* The same 988 / Crisis Text Line copy the learner sees (brain/crisisResources.ts). */}
+          <p className="mt-2 text-[14px] leading-relaxed text-muted-strong">{resources.message}</p>
+          <ul className="mt-2 space-y-1 text-[15px] font-bold text-ink">
+            {resources.hotlines.map((h) => (
+              <li key={h.name}>
+                {h.name}: <span className="font-extrabold">{h.contact}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[13px] text-muted-faint">{t("resourcesHint")}</p>
+        </section>
+
+        <section aria-labelledby="safety-notice-delivery" className="mt-6">
+          <h2 id="safety-notice-delivery" className="text-[13px] font-extrabold uppercase tracking-wide text-muted-faint">
+            {t("deliveryTitle")}
+          </h2>
+          <ul className="mt-2 space-y-1 text-[14px] text-muted-strong" data-testid="safety-notice-deliveries">
+            {notice.deliveries.map((d, i) => (
+              <li key={`${d.channel}-${i}`}>{stateLine(d)}</li>
+            ))}
+          </ul>
+          {notice.contact && <p className="mt-1 text-[13px] text-muted-faint">{t("contactLine", { contact: notice.contact })}</p>}
+        </section>
+
+        <div className="mt-7">
+          <AcknowledgeNotice
+            reviewId={notice.reviewId}
+            acknowledgedAt={notice.acknowledgedAt}
+            labels={{ button: t("ackButton"), working: t("ackWorking"), done: t("ackDone"), failed: t("ackFailed") }}
+          />
+        </div>
+
+        <a href={homeHref} className="mt-6 inline-block text-[14px] font-extrabold text-primary underline-offset-2 hover:underline">
+          {t("backHome")}
+        </a>
+      </article>
+    </main>
+  );
+}

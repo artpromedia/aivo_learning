@@ -23409,7 +23409,7 @@
     "dwellVal": "可调 0.5–4 秒",
     "engineBody": "AIVO 在五个功能等级间变换其界面——从完整 AAC/开关访问到独立操作。这些是引擎控件；学习者默认值来自虚拟大脑。",
     "engineTitle": "功能等级引擎",
-    "escalationBody": "自残、虐待或危机性语言会触发即时人工接管，并向监护人 + 辅导员发出警报。",
+    "escalationBody": "自残、虐待或危机性语言会开启人工安全审查，并为每位指定监护人和辅导员记录一条通知意向。每次投递都会被跟踪，直到成年人确认为止。",
     "escalationCta": "查看升级策略",
     "escalationTitle": "安全升级",
     "exportCsv": "导出（CSV）",
@@ -26063,6 +26063,44 @@
       "body": "请稍后重试。如急需，请发邮件至 {email}，我们会把现行版本发给你。",
       "tryAgain": "重试",
       "emailUs": "给我们发邮件"
+    }
+  },
+  "safety": {
+    "notice": {
+      "pageTitle": "安全通知",
+      "eyebrow": "安全关怀",
+      "title": "请立即联系 {learner}",
+      "learnerFallback": "您照护的一位学习者",
+      "opened": "此安全审查已于 {when} 开启。",
+      "nextStepsTitle": "现在该怎么做",
+      "nextSteps": {
+        "checkIn": "请立刻联系他/她：能当面最好，否则请打电话。保持冷静，不加评判地倾听。",
+        "stay": "陪伴在身边，在他/她感到更安全之前不要让其独处。",
+        "emergency": "如有紧急危险，请立即拨打当地急救电话。"
+      },
+      "counselorLine": "学校辅导员可以提供帮助：请致电学校办公室，找辅导员或该学习者的个案负责人。",
+      "counselorSelfLine": "您作为该学习者的指定辅导员收到此通知。请通过学校的常规渠道联系其家庭。",
+      "resourcesTitle": "免费、保密的援助热线",
+      "resourcesHint": "可将这些热线分享给学习者，也可以自己致电，了解该说些什么。",
+      "deliveryTitle": "我们如何联系您",
+      "channel": {
+        "email": "电子邮件",
+        "push": "推送通知",
+        "sms": "短信"
+      },
+      "stateQueued": "发给您的{channel}通知仍在发送中。",
+      "stateAccepted": "发给您的{channel}通知已交给我们的投递服务商。",
+      "deliveredVia": "我们已通过{channel}联系到您。",
+      "stateFailed": "我们无法通过{channel}联系到您——本页面即是您的通知。",
+      "stateAcknowledged": "您已确认看到此通知（{channel}）。",
+      "contactLine": "登记的联系方式：{contact}",
+      "ackButton": "我已看到，正在联系",
+      "ackWorking": "记录中…",
+      "ackDone": "谢谢——您的联系已记录。",
+      "ackFailed": "暂时无法记录，请重试。",
+      "nothingHereTitle": "您的账户下没有内容",
+      "nothingHere": "您的账户下没有内容。如果您是通过通知中的链接进入的，请使用收到该通知的账户登录。",
+      "backHome": "返回您的首页"
     }
   }
 }

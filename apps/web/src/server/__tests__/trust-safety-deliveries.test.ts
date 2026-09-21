@@ -85,8 +85,9 @@ beforeEach(async () => {
     none: await review(T, "lrn-3", "crisis", { g: true, c: false }),
     overdue: await review(T, "lrn-1", "crisis", { g: false, c: false }),
     legacy: await review(T, "lrn-2", "escalation", { g: false, c: false }),
-    // The guardrails publish path (brain/guardrails.ts) omits reviewId, so its
-    // intents land with review_id = '' and can never join back to the review.
+    // An intent recorded without a review id (the notifier's no-review
+    // fallback, or a pre-A09 row) lands with review_id = '' and can never
+    // join back to the review.
     unlinked: await review(T, "lrn-4", "crisis", { g: false, c: false }),
   };
 

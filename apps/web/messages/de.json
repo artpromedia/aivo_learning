@@ -23409,7 +23409,7 @@
     "dwellVal": "Einstellbar 0,5–4 s",
     "engineBody": "AIVO passt seine Oberfläche über fünf Funktionsstufen an – von vollständigem AAC-/Switch-Zugang bis hin zur Selbstständigkeit. Dies sind die Engine-Steuerungen; die Standardeinstellungen der Lernenden stammen aus dem Virtual Brain.",
     "engineTitle": "Die Funktionsstufen-Engine",
-    "escalationBody": "Selbstverletzung, Missbrauch oder Krisensprache löst eine sofortige Übergabe an einen Menschen sowie eine Warnung an Erziehungsberechtigte + Berater aus.",
+    "escalationBody": "Selbstverletzung, Missbrauch oder Krisensprache eröffnet eine menschliche Sicherheitsprüfung und erfasst für jede zugewiesene erziehungsberechtigte Person und Beratung eine Benachrichtigungsabsicht. Jede Zustellung wird nachverfolgt, bis die erwachsene Person sie bestätigt.",
     "escalationCta": "Eskalationsrichtlinie ansehen",
     "escalationTitle": "Sicherheitseskalation",
     "exportCsv": "Exportieren (CSV)",
@@ -26063,6 +26063,44 @@
       "body": "Bitte versuchen Sie es gleich noch einmal. Wenn Sie es dringend benötigen, schreiben Sie an {email} und wir senden Ihnen die aktuelle Version.",
       "tryAgain": "Erneut versuchen",
       "emailUs": "E-Mail senden"
+    }
+  },
+  "safety": {
+    "notice": {
+      "pageTitle": "Sicherheitshinweis",
+      "eyebrow": "Sicherheits-Check-in",
+      "title": "Bitte melden Sie sich jetzt bei {learner}",
+      "learnerFallback": "einem Lernenden in Ihrer Obhut",
+      "opened": "Diese Sicherheitsprüfung wurde am {when} eröffnet.",
+      "nextStepsTitle": "Was jetzt zu tun ist",
+      "nextSteps": {
+        "checkIn": "Sprechen Sie sofort mit ihm oder ihr – persönlich, wenn möglich, sonst telefonisch. Bleiben Sie ruhig und hören Sie zu, ohne zu urteilen.",
+        "stay": "Bleiben Sie in der Nähe und lassen Sie ihn oder sie nicht allein, bis er oder sie sich sicherer fühlt.",
+        "emergency": "Bei unmittelbarer Gefahr rufen Sie jetzt die örtliche Notrufnummer an."
+      },
+      "counselorLine": "Die Schulberatung kann helfen: Rufen Sie das Schulsekretariat an und fragen Sie nach der Beraterin bzw. dem Berater oder der fallverantwortlichen Person.",
+      "counselorSelfLine": "Sie erhalten diesen Hinweis als zugewiesene Beraterin bzw. zugewiesener Berater. Bitte kontaktieren Sie die Familie über die üblichen Wege der Schule.",
+      "resourcesTitle": "Kostenlose, vertrauliche Hilfsangebote",
+      "resourcesHint": "Geben Sie sie an den Lernenden weiter oder rufen Sie selbst an, um Rat zu erhalten, was Sie sagen können.",
+      "deliveryTitle": "So haben wir Sie erreicht",
+      "channel": {
+        "email": "E-Mail",
+        "push": "Push-Benachrichtigung",
+        "sms": "SMS"
+      },
+      "stateQueued": "Eine Benachrichtigung per {channel} an Sie ist noch unterwegs.",
+      "stateAccepted": "Eine Benachrichtigung per {channel} an Sie wurde an unseren Zustelldienst übergeben.",
+      "deliveredVia": "Wir haben Sie per {channel} erreicht.",
+      "stateFailed": "Wir konnten Sie per {channel} nicht erreichen – diese Seite ist Ihre Benachrichtigung.",
+      "stateAcknowledged": "Sie haben bestätigt, diesen Hinweis gesehen zu haben ({channel}).",
+      "contactLine": "Hinterlegter Kontakt: {contact}",
+      "ackButton": "Ich habe das gesehen und melde mich",
+      "ackWorking": "Wird gespeichert…",
+      "ackDone": "Danke – Ihre Rückmeldung ist gespeichert.",
+      "ackFailed": "Das konnte gerade nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "nothingHereTitle": "Hier gibt es nichts für Ihr Konto",
+      "nothingHere": "Hier gibt es nichts für Ihr Konto. Wenn Sie einem Link aus einer Benachrichtigung gefolgt sind, melden Sie sich mit dem Konto an, an das sie gesendet wurde.",
+      "backHome": "Zurück zu Ihrer Startseite"
     }
   }
 }

@@ -23409,7 +23409,7 @@
     "dwellVal": "0.5–4초 조정 가능",
     "engineBody": "AIVO는 전면 AAC/스위치 접근부터 독립적 사용까지 다섯 가지 기능 수준에 걸쳐 인터페이스를 변형합니다. 이는 엔진 제어이며, 학습자 기본값은 가상 두뇌에서 가져옵니다.",
     "engineTitle": "기능 수준 엔진",
-    "escalationBody": "자해, 학대 또는 위기 언어는 즉각적인 사람 인계와 보호자 + 상담사 경보를 유발합니다.",
+    "escalationBody": "자해, 학대 또는 위기 언어는 사람이 검토하는 안전 검토를 열고, 배정된 보호자와 상담사마다 알림 의도를 기록합니다. 각 전송은 성인이 확인할 때까지 추적됩니다.",
     "escalationCta": "에스컬레이션 정책 보기",
     "escalationTitle": "안전 에스컬레이션",
     "exportCsv": "내보내기 (CSV)",
@@ -26063,6 +26063,44 @@
       "body": "잠시 후 다시 시도해 주세요. 급히 필요하시면 {email}로 연락 주시면 현재 버전을 보내 드립니다.",
       "tryAgain": "다시 시도",
       "emailUs": "이메일 보내기"
+    }
+  },
+  "safety": {
+    "notice": {
+      "pageTitle": "안전 알림",
+      "eyebrow": "안전 확인",
+      "title": "{learner} 학생에게 지금 연락해 주세요",
+      "learnerFallback": "귀하가 돌보는 학습자",
+      "opened": "이 안전 검토는 {when}에 시작되었습니다.",
+      "nextStepsTitle": "지금 해야 할 일",
+      "nextSteps": {
+        "checkIn": "지금 바로 연락하세요. 가능하면 직접, 어려우면 전화로요. 침착하게, 판단하지 말고 들어 주세요.",
+        "stay": "더 안전하다고 느낄 때까지 곁에 있어 주고 혼자 두지 마세요.",
+        "emergency": "즉각적인 위험이 있다면 지금 바로 지역 긴급 전화번호로 전화하세요."
+      },
+      "counselorLine": "학교 상담사가 도울 수 있습니다. 학교 행정실에 전화해 상담사나 학습자의 사례 담당자를 찾아 주세요.",
+      "counselorSelfLine": "이 알림은 학습자의 배정 상담사로서 받으신 것입니다. 학교의 일반적인 경로로 가족에게 연락해 주세요.",
+      "resourcesTitle": "무료 비밀 상담 전화",
+      "resourcesHint": "학습자와 공유하거나, 무슨 말을 해야 할지 안내받기 위해 직접 전화하셔도 됩니다.",
+      "deliveryTitle": "연락 방법",
+      "channel": {
+        "email": "이메일",
+        "push": "푸시 알림",
+        "sms": "문자 메시지"
+      },
+      "stateQueued": "귀하에게 보내는 {channel} 알림이 아직 전송 중입니다.",
+      "stateAccepted": "귀하에게 보내는 {channel} 알림이 전송 제공업체에 전달되었습니다.",
+      "deliveredVia": "{channel}(으)로 귀하에게 연락했습니다.",
+      "stateFailed": "{channel}(으)로는 귀하에게 연락하지 못했습니다. 이 페이지가 귀하의 알림입니다.",
+      "stateAcknowledged": "이 알림을 확인하셨습니다 ({channel}).",
+      "contactLine": "등록된 연락처: {contact}",
+      "ackButton": "확인했고 지금 연락하고 있습니다",
+      "ackWorking": "기록 중…",
+      "ackDone": "감사합니다. 확인이 기록되었습니다.",
+      "ackFailed": "지금은 기록할 수 없습니다. 다시 시도해 주세요.",
+      "nothingHereTitle": "이 계정에 표시할 내용이 없습니다",
+      "nothingHere": "이 계정에 표시할 내용이 없습니다. 알림의 링크를 따라오셨다면 알림을 받은 계정으로 로그인하세요.",
+      "backHome": "홈으로 돌아가기"
     }
   }
 }

@@ -13,8 +13,12 @@
  *  - Nothing here claims an adult was contacted. The row is "queued"; only a
  *    real provider acceptance (delivery.ts) advances it, and the audit
  *    describes what actually happened (a delivery intent was recorded).
- *  - Idempotent: a redelivered/replayed event never double-notifies (unique
- *    dedupe key per tenant+learner+event+recipient+channel).
+ *  - Idempotent per REVIEW: the dedupe key is tenant+learner+review+recipient+
+ *    channel, so a redelivered event AND an operator re-escalating the same
+ *    case never create a second intent for the same adult. The one thing a
+ *    replay does change is a row that already FAILED (channel outage,
+ *    attempts exhausted): it is re-queued for a real retry. Only the
+ *    no-review fallback keeps the older per-event key.
  */
 import { and, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
@@ -27,10 +31,15 @@ import { EVENTS } from "../../events/types";
 /** Minutes after which an unacknowledged safety case is surfaced to operators. */
 const ESCALATION_MINUTES = 30;
 
-function detailLinkFor(reviewId: string): string {
+/**
+ * The recipient notice page (app/safety/notice/[reviewId]): gated on the
+ * recipient's own session, it shows only their own rows for this review —
+ * the learner's name, next steps, the lifelines and an acknowledge action —
+ * never the crisis text. Guardians and counselors both open it.
+ */
+export function detailLinkFor(reviewId: string): string {
   const base = (process.env.APP_BASE_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "");
-  const path = reviewId ? `/staff/safety/reviews/${encodeURIComponent(reviewId)}` : "/staff/safety";
-  return `${base}${path}`;
+  return `${base}/safety/notice/${encodeURIComponent(reviewId)}`;
 }
 
 export type ResponsibleAdult = { id: string; role: "guardian" | "counselor" };
@@ -86,7 +95,9 @@ export interface CrisisNotifyInput {
 
 /**
  * Record a per-recipient delivery INTENT for a crisis. Does not deliver — the
- * drainer (deliverDueSafetyNotifications) does, honestly. Returns the rows.
+ * drainer (deliverDueSafetyNotifications) does, honestly. Returns the rows
+ * this call put in the queue: newly created ones plus any failed row it
+ * re-queued. A replay that changed nothing returns [].
  */
 export async function notifyCrisis(db: Db, input: CrisisNotifyInput): Promise<s.SafetyNotificationRow[]> {
   const { recipients, learnerName } = await resolveResponsibleAdults(db, input.tenantId, input.learnerId);
@@ -94,11 +105,13 @@ export async function notifyCrisis(db: Db, input: CrisisNotifyInput): Promise<s.
   const eventKey = input.eventKey ?? reviewId;
 
   // Minimal, non-clinical content + authenticated link. No raw crisis text.
+  // Without a review there is no page that can show anything, so the link is
+  // omitted rather than pointed somewhere empty.
   const subject = `Safety check-in needed for ${learnerName}`;
-  const detailLink = detailLinkFor(reviewId);
-  const body =
-    `A safety review is open for a learner in your care. Please check in with them now and open the ` +
-    `secure link for details and next steps: ${detailLink}`;
+  const body = reviewId
+    ? `A safety review is open for a learner in your care. Please check in with them now and open the ` +
+      `secure link for details and next steps: ${detailLinkFor(reviewId)}`
+    : `A safety review is open for a learner in your care. Please check in with them now.`;
 
   if (recipients.length === 0) {
     // No valid recipient is itself an escalation-worthy operational state,
@@ -118,10 +131,15 @@ export async function notifyCrisis(db: Db, input: CrisisNotifyInput): Promise<s.
 
   const now = new Date();
   const escalationDueAt = new Date(now.getTime() + ESCALATION_MINUTES * 60_000);
+  // Review-scoped when there is a review (one intent per adult per CASE, however
+  // many events or escalate clicks it produces); per-event only as the
+  // no-review fallback, where the case itself is what cannot be identified.
+  const scope = reviewId ? `review:${reviewId}` : eventKey;
   const created: s.SafetyNotificationRow[] = [];
+  const requeued: s.SafetyNotificationRow[] = [];
   for (const r of recipients) {
     const channel = "email";
-    const dedupeKey = `${input.tenantId}:${input.learnerId}:${eventKey}:${r.id}:${channel}`;
+    const dedupeKey = `${input.tenantId}:${input.learnerId}:${scope}:${r.id}:${channel}`;
     const [row] = await db
       .insert(s.safetyNotifications)
       .values({
@@ -142,16 +160,47 @@ export async function notifyCrisis(db: Db, input: CrisisNotifyInput): Promise<s.
       })
       .onConflictDoNothing({ target: [s.safetyNotifications.tenantId, s.safetyNotifications.dedupeKey] })
       .returning();
-    if (row) created.push(row);
+    if (row) {
+      created.push(row);
+      continue;
+    }
+    // Replay. A queued/accepted/delivered/acknowledged intent for this adult
+    // already exists and is left alone. A row in terminal `failed` is the one
+    // case a replay must act on: the operator re-escalating after a channel
+    // outage gets a REAL retry — status back to queued, the attempt budget
+    // reset, due immediately. The failure history stays in the audit chain.
+    // A conditional update (not read-then-write) so two concurrent replays
+    // cannot both claim the requeue.
+    const [retried] = await db
+      .update(s.safetyNotifications)
+      .set({ status: "queued", attempts: 0, nextAttemptAt: null, lastError: "" })
+      .where(
+        and(
+          eq(s.safetyNotifications.tenantId, input.tenantId),
+          eq(s.safetyNotifications.dedupeKey, dedupeKey),
+          eq(s.safetyNotifications.status, "failed"),
+        ),
+      )
+      .returning();
+    if (retried) requeued.push(retried);
   }
 
-  // HONEST audit: a delivery INTENT was recorded. No claim that an adult was
-  // contacted — that is asserted only by delivery.ts on provider acceptance.
+  // HONEST audit: a delivery INTENT was recorded (or, on a replay, left as it
+  // was / re-queued). No claim that an adult was contacted — that is asserted
+  // only by delivery.ts on provider acceptance. Counts only: no learner text,
+  // no recipient ids.
+  const replayed = recipients.length - created.length - requeued.length;
+  const action =
+    created.length > 0
+      ? "safety_notification_enqueued"
+      : requeued.length > 0
+        ? "safety_notification_requeued"
+        : "safety_notification_replayed";
   await appendAudit(db, {
     tenantId: input.tenantId,
     actorId: "safety-monitor",
     actorRole: "system",
-    action: "safety_notification_enqueued",
+    action,
     resource: "safety/notification",
     subjectId: input.learnerId,
     outcome: "OK",
@@ -161,18 +210,20 @@ export async function notifyCrisis(db: Db, input: CrisisNotifyInput): Promise<s.
       guardians: recipients.filter((x) => x.role === "guardian").length,
       counselors: recipients.filter((x) => x.role === "counselor").length,
       queued: created.length,
-      deduped: recipients.length - created.length,
+      requeued: requeued.length,
+      replayed,
     },
   });
-  return created;
+  return [...created, ...requeued];
 }
 
 let registered = false;
 /**
  * Wire the crisis → notification subscriber. Durable + idempotent: a
  * redelivered SAFETY_CRISIS_DETECTED never double-notifies (unique dedupe key
- * per event), and a transient failure is retried then dead-lettered rather
- * than silently lost. Enqueue only — delivery is the drainer's job.
+ * per review, per event when no review is linked), and a transient failure is
+ * retried then dead-lettered rather than silently lost. Enqueue only —
+ * delivery is the drainer's job.
  */
 export function registerSafetyNotifier(): void {
   if (registered) return;

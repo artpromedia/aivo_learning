@@ -23080,7 +23080,7 @@
     "guardrailsTitle": "Child-facing AI guardrails",
     "guardrailsSub": "Every layer is enforced before a single token reaches a learner. Tap to configure.",
     "escalationTitle": "Safety escalation",
-    "escalationBody": "Self-harm, abuse, or crisis language triggers an immediate human handoff and guardian + counselor alert.",
+    "escalationBody": "Self-harm, abuse, or crisis language opens a human safety review and records a notification intent for each assigned guardian and counselor. Each delivery is tracked until the adult acknowledges it.",
     "escalationCta": "View escalation policy",
     "transparencyTitle": "Model transparency",
     "disclosure": "Disclosure shown",
@@ -26064,6 +26064,44 @@
       "body": "Please try again in a moment. If you need it urgently, email {email} and we'll send you the current version.",
       "tryAgain": "Try again",
       "emailUs": "Email us"
+    }
+  },
+  "safety": {
+    "notice": {
+      "pageTitle": "Safety notice",
+      "eyebrow": "Safety check-in",
+      "title": "Please check in with {learner}",
+      "learnerFallback": "a learner in your care",
+      "opened": "This safety review opened {when}.",
+      "nextStepsTitle": "What to do now",
+      "nextSteps": {
+        "checkIn": "Check in with them right now — in person if you can, otherwise by phone. Stay calm and listen without judging.",
+        "stay": "Keep them company and do not leave them alone until they feel safer.",
+        "emergency": "If they are in immediate danger, call your local emergency number now."
+      },
+      "counselorLine": "The school counselor can help: call the school office and ask for the counselor or the learner's case manager.",
+      "counselorSelfLine": "You are receiving this as the learner's assigned counselor. Please reach their family through the school's usual channels.",
+      "resourcesTitle": "Free, confidential lifelines",
+      "resourcesHint": "Share these with the learner, or call them yourself for guidance on what to say.",
+      "deliveryTitle": "How we reached you",
+      "channel": {
+        "email": "email",
+        "push": "push notification",
+        "sms": "text message"
+      },
+      "stateQueued": "A {channel} notification to you is still on its way.",
+      "stateAccepted": "A {channel} notification to you was handed to our delivery provider.",
+      "deliveredVia": "We reached you by {channel}.",
+      "stateFailed": "We could not reach you by {channel} — this page is your notification.",
+      "stateAcknowledged": "You confirmed you have seen this notice ({channel}).",
+      "contactLine": "Contact on file: {contact}",
+      "ackButton": "I have seen this and I am checking in",
+      "ackWorking": "Recording…",
+      "ackDone": "Thank you — your check-in is recorded.",
+      "ackFailed": "We could not record that just now. Please try again.",
+      "nothingHereTitle": "Nothing here for your account",
+      "nothingHere": "There is nothing here for your account. If you followed a link from a notification, sign in with the account it was sent to.",
+      "backHome": "Back to your home"
     }
   }
 }

@@ -92,11 +92,17 @@ describe("crisis notification", () => {
     expect(audit.length).toBe(1);
   });
 
-  it("is wired to SAFETY_CRISIS_DETECTED so a screened crisis fans out notifications", async () => {
+  it("is wired to SAFETY_CRISIS_DETECTED so a screened crisis fans out notifications stamped with the review id", async () => {
     registerSafetyNotifier();
     await screen(db, { tenantId: T, learnerId: "liam", text: "everyone would be better off without me" });
     const notes = await db.select().from(s.safetyNotifications).where(and(eq(s.safetyNotifications.tenantId, T), eq(s.safetyNotifications.learnerId, "liam")));
     expect(notes.length).toBeGreaterThan(0);
+    // Every intent carries ONE review id, and it resolves to the crisis review
+    // this screen() opened for liam — the key the operator queue joins on.
+    const reviewIds = new Set(notes.map((n) => n.reviewId));
+    expect(reviewIds.size).toBe(1);
+    const [review] = await db.select().from(s.guardrailReviews).where(and(eq(s.guardrailReviews.tenantId, T), eq(s.guardrailReviews.id, [...reviewIds][0])));
+    expect(review).toMatchObject({ kind: "crisis", learnerId: "liam", notifiedGuardian: false, notifiedCounselor: false });
   });
 
   it("does not leak across tenants (no recipients → no rows)", async () => {
