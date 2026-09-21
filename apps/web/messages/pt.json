@@ -22257,6 +22257,63 @@
           "records_release": "Liberação de registros",
           "excusal": "Dispensa de um membro da equipe",
           "medicaid_billing": "Faturamento pelo Medicaid"
+        },
+        "picker": {
+          "title": "Recomendação que esta alteração decide",
+          "hint": "Escolha a alteração pendente. O consentimento fica ligado a essa recomendação e à versão base exata sobre a qual foi redigida.",
+          "loading": "Carregando recomendações pendentes…",
+          "empty": "Este plano não tem nenhuma recomendação pendente à qual ligar uma alteração.",
+          "loadFailed": "Não foi possível ler as recomendações deste plano.",
+          "manualFallback": "Introduza o id da recomendação à mão. Tem de ser o id canónico da recomendação — o servidor recusa qualquer outro e preenche o plano e a versão base a partir desse mesmo registo.",
+          "change": "Mudança proposta",
+          "changeValue": "{from} → {to}",
+          "evidence": "Evidência",
+          "baseVersion": "Versão base do plano",
+          "baseVersionValue": "Versão {version} — a versão sobre a qual esta recomendação foi redigida.",
+          "baseVersionValueUnnumbered": "A versão sobre a qual esta recomendação foi redigida.",
+          "noPlan": "Este aluno ainda não tem um plano IEP canónico, por isso não há lista de recomendações para escolher.",
+          "changeNew": "Novo: {to}",
+          "changeNone": "Esta recomendação não traz alterações de campo tipificadas.",
+          "impact": "Impacto",
+          "evidenceCount": "{count, plural, one {# fonte citada} other {# fontes citadas}}",
+          "evidenceNone": "Sem fontes citadas",
+          "states": {
+            "open": "Aberta",
+            "in_review": "Em análise"
+          },
+          "origins": {
+            "iep_agent": "Agente de IEP",
+            "brain_engine": "Motor de aprendizagem",
+            "team_member": "Membro da equipa",
+            "parent_request": "Pedido da família"
+          },
+          "baseVersionUnpicked": "Escolha uma recomendação acima. O consentimento liga-se à versão base dessa recomendação.",
+          "baseVersionServerDerived": "O servidor tira o plano e a versão base do próprio registo da recomendação.",
+          "baseVersionStale": "Esta alteração foi redigida sobre uma versão anterior; o plano está agora na versão {version}. Pode ser preciso refazer a base antes de a aplicar.",
+          "baseVersionStaleUnnumbered": "Esta alteração foi redigida sobre uma versão que o plano já ultrapassou. Pode ser preciso refazer a base antes de a aplicar."
+        },
+        "bound": {
+          "heading": "Alteração ligada",
+          "resolving": "A ler as recomendações deste plano…",
+          "unreadable": "Este consentimento indica uma recomendação que não está na lista deste plano ({ref}).",
+          "next": "A seguir: {action}",
+          "status": {
+            "requested": "Consentimento solicitado",
+            "granted": "Consentimento concedido",
+            "declined": "Consentimento recusado",
+            "expired": "Solicitação expirada",
+            "revoked": "Consentimento revogado",
+            "stale": "Plano alterado",
+            "waiting": "Aguardando pré-requisito",
+            "failed": "Falha ao aplicar",
+            "applied": "Alteração aplicada"
+          },
+          "actions": {
+            "stale": "Refaça a base da recomendação ou peça novamente o consentimento sobre a versão atual do plano.",
+            "waiting": "O consentimento está dado. Aplique a alteração ao plano — nada muda até o fazer.",
+            "terminal": "Nada é aplicado. Proponha a alteração de novo e peça consentimento se ainda se mantiver."
+          },
+          "listUnavailable": "Não foi possível ler as recomendações deste plano, por isso a alteração indicada por este consentimento não é mostrada ({ref})."
         }
       },
       "signatures": {
@@ -24584,7 +24641,46 @@
         "decidedAt": "Decidido em {date}",
         "decisionFailed": "Sua decisão não foi registrada.",
         "decisionDeniedHint": "O serviço recusou esta decisão para a sua conta. Se os direitos de decisão foram transferidos para o seu estudante (na maioridade), esta decisão agora é dele — sua visão do plano continua de qualquer forma. Seu gestor de casos pode confirmar o que se aplica.",
-        "footnote": "Dar consentimento aqui não assina nada, e uma assinatura nunca dá consentimento por si só. Assinar é um passo separado, com sua própria página e seu próprio registro."
+        "footnote": "Dar consentimento aqui não assina nada, e uma assinatura nunca dá consentimento por si só. Assinar é um passo separado, com sua própria página e seu próprio registro.",
+        "change": {
+          "title": "Exatamente o que você está decidindo",
+          "learner": "Aluno",
+          "plan": "Plano",
+          "planValue": "Plano IEP {ref}",
+          "appliesTo": "Aplica-se a",
+          "appliesToCurrent": "Versão {version} — a versão atual do plano",
+          "appliesToSuperseded": "Não é a versão atual — este plano está agora na versão {version}",
+          "appliesToUnknown": "Esta solicitação não indica uma versão do plano",
+          "proposedBy": "Proposto por",
+          "proposedByUnknown": "Não consta nas informações que esta página consegue ler",
+          "versionCurrent": "versão {version}",
+          "versionUnknown": "versão do plano para a qual foi solicitado",
+          "scope": "Seu consentimento autoriza apenas esta mudança na {version}. Ele não pode ser reutilizado para outra criança, recomendação ou versão.",
+          "next": "A seguir: {action}",
+          "actions": {
+            "stale": "Peça à equipe que envie uma nova solicitação de consentimento para a versão atual do plano.",
+            "expired": "Peça à equipe que envie a solicitação novamente se a mudança ainda estiver proposta.",
+            "revoked": "Nada será aplicado. A equipe teria que solicitar seu consentimento novamente.",
+            "declined": "Nada foi aplicado. A equipe teria que propor a mudança novamente.",
+            "granted": "Sua decisão foi registrada. Esta página mostra a mudança como aplicada apenas quando o registro do plano indicar isso."
+          },
+          "notReadable": "O registo da escola sobre esta alteração não é algo que esta página consiga abrir. Tudo aquilo a que lhe pedem consentimento está no texto exato apresentado abaixo.",
+          "askTeam": "Se esse texto não lhe disser o suficiente, peça à equipa escolar a recomendação por escrito antes de decidir.",
+          "reference": "Referência da alteração",
+          "referenceValue": "Recomendação {ref}"
+        },
+        "status": {
+          "requested": "Consentimento solicitado",
+          "granted": "Consentimento concedido",
+          "declined": "Consentimento recusado",
+          "expired": "Solicitação expirada",
+          "revoked": "Consentimento revogado",
+          "stale": "Plano alterado",
+          "waiting": "Aguardando pré-requisito",
+          "failed": "Falha ao aplicar",
+          "applied": "Alteração aplicada",
+          "refresh": "Atualizar"
+        }
       },
       "decline": {
         "loading": "Carregando solicitações de consentimento…",

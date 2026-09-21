@@ -22257,6 +22257,63 @@
           "records_release": "记录披露",
           "excusal": "团队成员出席豁免",
           "medicaid_billing": "Medicaid 计费"
+        },
+        "picker": {
+          "title": "本次变更所决定的建议",
+          "hint": "选择待处理的变更。该同意将绑定到这条建议，以及它起草时所依据的那一个基准版本。",
+          "loading": "正在加载待处理的建议…",
+          "empty": "此计划没有可供绑定变更的待处理建议。",
+          "loadFailed": "无法读取此计划的建议。",
+          "manualFallback": "请改为手动输入建议 ID。必须是标准建议 ID —— 服务器会拒绝其他任何值，并会依据该记录自动填入计划和基准版本。",
+          "change": "拟议变更",
+          "changeValue": "{from} → {to}",
+          "evidence": "证据",
+          "baseVersion": "基准计划版本",
+          "baseVersionValue": "版本 {version} —— 这条建议起草时所依据的版本。",
+          "baseVersionValueUnnumbered": "这条建议起草时所依据的版本。",
+          "noPlan": "该学习者尚无标准 IEP 计划，因此没有可供选择的建议列表。",
+          "changeNew": "新增：{to}",
+          "changeNone": "这条建议不含结构化的字段变更。",
+          "impact": "影响",
+          "evidenceCount": "{count, plural, other {# 条引用来源}}",
+          "evidenceNone": "未引用来源",
+          "states": {
+            "open": "待处理",
+            "in_review": "审核中"
+          },
+          "origins": {
+            "iep_agent": "IEP 智能体",
+            "brain_engine": "学习引擎",
+            "team_member": "团队成员",
+            "parent_request": "家长请求"
+          },
+          "baseVersionUnpicked": "请在上方选择一条建议。同意将绑定到该建议自身的基准版本。",
+          "baseVersionServerDerived": "服务器会从建议记录本身取得计划和基准版本。",
+          "baseVersionStale": "此变更依据的是较早的版本；该计划现已是版本 {version}。应用前可能需要重新设定基准。",
+          "baseVersionStaleUnnumbered": "此变更依据的版本已被计划超过。应用前可能需要重新设定基准。"
+        },
+        "bound": {
+          "heading": "绑定的变更",
+          "resolving": "正在读取此计划的建议…",
+          "unreadable": "此同意指向的建议不在该计划的列表中（{ref}）。",
+          "next": "下一步：{action}",
+          "status": {
+            "requested": "已请求同意",
+            "granted": "已授予同意",
+            "declined": "已拒绝同意",
+            "expired": "请求已过期",
+            "revoked": "同意已撤销",
+            "stale": "计划已变更",
+            "waiting": "等待前置条件",
+            "failed": "应用失败",
+            "applied": "变更已应用"
+          },
+          "actions": {
+            "stale": "重新设定建议的基准，或针对计划的当前版本重新申请同意。",
+            "waiting": "同意已到位。请将变更应用到计划——在此之前不会有任何改变。",
+            "terminal": "不会应用任何内容。如果该变更仍然成立，请重新提出并申请同意。"
+          },
+          "listUnavailable": "无法读取此计划的建议，因此此同意所指的变更未显示（{ref}）。"
         }
       },
       "signatures": {
@@ -24584,7 +24641,46 @@
         "decidedAt": "决定于 {date}",
         "decisionFailed": "您的决定未能记录。",
         "decisionDeniedHint": "服务拒绝了您账户的这项决定。如果决定权已（在成年时）转移给您的学生，这项决定现在由其本人做出——无论如何，您对计划的查看都会继续。您的个案管理者可以确认适用哪种情况。",
-        "footnote": "在这里给予同意不会签署任何东西，而签名本身也绝不构成同意。签名是单独的步骤，有自己的页面和自己的记录。"
+        "footnote": "在这里给予同意不会签署任何东西，而签名本身也绝不构成同意。签名是单独的步骤，有自己的页面和自己的记录。",
+        "change": {
+          "title": "你正在决定的具体内容",
+          "learner": "学习者",
+          "plan": "计划",
+          "planValue": "IEP 计划 {ref}",
+          "appliesTo": "适用于",
+          "appliesToCurrent": "版本 {version}——计划的当前版本",
+          "appliesToSuperseded": "不是当前版本——该计划现在为版本 {version}",
+          "appliesToUnknown": "此请求未写明计划版本",
+          "proposedBy": "提出者",
+          "proposedByUnknown": "本页面可读取的信息中没有记录",
+          "versionCurrent": "版本 {version}",
+          "versionUnknown": "该请求所针对的计划版本",
+          "scope": "你的同意仅授权对 {version} 的此项变更。不能用于其他孩子、建议或版本。",
+          "next": "下一步：{action}",
+          "actions": {
+            "stale": "请团队针对计划的当前版本重新发送同意请求。",
+            "expired": "如果该变更仍在提议中，请团队重新发送请求。",
+            "revoked": "不会应用任何内容。团队需要重新征求你的同意。",
+            "declined": "没有应用任何内容。团队需要重新提出该变更。",
+            "granted": "你的决定已记录。只有当计划记录显示已应用时，本页面才会显示该变更已应用。"
+          },
+          "notReadable": "学校关于此项变更的原始记录无法在本页面打开。需要您同意的全部内容都写在下方的原文中。",
+          "askTeam": "如果这段原文说明得不够，请在决定前向学校团队索取书面建议。",
+          "reference": "变更编号",
+          "referenceValue": "建议 {ref}"
+        },
+        "status": {
+          "requested": "已请求同意",
+          "granted": "已授予同意",
+          "declined": "已拒绝同意",
+          "expired": "请求已过期",
+          "revoked": "同意已撤销",
+          "stale": "计划已变更",
+          "waiting": "等待前置条件",
+          "failed": "应用失败",
+          "applied": "变更已应用",
+          "refresh": "刷新"
+        }
       },
       "decline": {
         "loading": "正在加载同意请求…",

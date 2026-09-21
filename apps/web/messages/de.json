@@ -22257,6 +22257,63 @@
           "records_release": "Freigabe der Unterlagen",
           "excusal": "Freistellung eines Teammitglieds",
           "medicaid_billing": "Medicaid-Abrechnung"
+        },
+        "picker": {
+          "title": "Empfehlung, über die diese Änderung entscheidet",
+          "hint": "Wählen Sie die offene Änderung. Die Zustimmung ist an diese Empfehlung und an genau die Basisversion gebunden, für die sie verfasst wurde.",
+          "loading": "Offene Empfehlungen werden geladen…",
+          "empty": "Dieser Plan hat keine offene Empfehlung, an die sich eine Änderung binden ließe.",
+          "loadFailed": "Die Empfehlungen dieses Plans konnten nicht gelesen werden.",
+          "manualFallback": "Geben Sie die Empfehlungs-ID stattdessen von Hand ein. Es muss die kanonische Empfehlungs-ID sein — alles andere weist der Server ab, und Plan und Basisversion übernimmt er aus diesem Datensatz selbst.",
+          "change": "Vorgeschlagene Änderung",
+          "changeValue": "{from} → {to}",
+          "evidence": "Belege",
+          "baseVersion": "Basisversion des Plans",
+          "baseVersionValue": "Version {version} — die Version, für die diese Empfehlung verfasst wurde.",
+          "baseVersionValueUnnumbered": "Die Version, für die diese Empfehlung verfasst wurde.",
+          "noPlan": "Für diese Lernende oder diesen Lernenden gibt es noch keinen kanonischen IEP-Plan, also auch keine Empfehlungsliste zur Auswahl.",
+          "changeNew": "Neu: {to}",
+          "changeNone": "Diese Empfehlung enthält keine typisierten Feldänderungen.",
+          "impact": "Auswirkung",
+          "evidenceCount": "{count, plural, one {# angeführte Quelle} other {# angeführte Quellen}}",
+          "evidenceNone": "Keine Quellen angeführt",
+          "states": {
+            "open": "Offen",
+            "in_review": "In Prüfung"
+          },
+          "origins": {
+            "iep_agent": "IEP-Agent",
+            "brain_engine": "Lernmodul",
+            "team_member": "Teammitglied",
+            "parent_request": "Anfrage der Familie"
+          },
+          "baseVersionUnpicked": "Wählen Sie oben eine Empfehlung. Die Zustimmung bindet sich an deren eigene Basisversion.",
+          "baseVersionServerDerived": "Der Server übernimmt Plan und Basisversion aus dem Datensatz der Empfehlung selbst.",
+          "baseVersionStale": "Diese Änderung wurde für eine frühere Version verfasst; der Plan steht jetzt auf Version {version}. Sie muss möglicherweise neu aufgesetzt werden, bevor sie angewendet werden kann.",
+          "baseVersionStaleUnnumbered": "Diese Änderung wurde für eine Version verfasst, über die der Plan hinaus ist. Sie muss möglicherweise neu aufgesetzt werden, bevor sie angewendet werden kann."
+        },
+        "bound": {
+          "heading": "Gebundene Änderung",
+          "resolving": "Empfehlungen dieses Plans werden gelesen…",
+          "unreadable": "Diese Zustimmung nennt eine Empfehlung, die nicht in der Liste dieses Plans steht ({ref}).",
+          "next": "Als Nächstes: {action}",
+          "status": {
+            "requested": "Zustimmung angefragt",
+            "granted": "Zustimmung erteilt",
+            "declined": "Zustimmung abgelehnt",
+            "expired": "Anfrage abgelaufen",
+            "revoked": "Zustimmung widerrufen",
+            "stale": "Plan geändert",
+            "waiting": "Wartet auf Voraussetzung",
+            "failed": "Anwendung fehlgeschlagen",
+            "applied": "Änderung angewendet"
+          },
+          "actions": {
+            "stale": "Setzen Sie die Empfehlung neu auf oder fordern Sie die Zustimmung erneut für die aktuelle Planversion an.",
+            "waiting": "Die Zustimmung liegt vor. Wenden Sie die Änderung auf den Plan an — bis dahin ändert sich nichts.",
+            "terminal": "Es wird nichts angewendet. Schlagen Sie die Änderung erneut vor und fordern Sie die Zustimmung an, falls sie weiter gilt."
+          },
+          "listUnavailable": "Die Empfehlungen dieses Plans konnten nicht gelesen werden, daher wird die von dieser Zustimmung genannte Änderung nicht angezeigt ({ref})."
         }
       },
       "signatures": {
@@ -24584,7 +24641,46 @@
         "decidedAt": "Entschieden am {date}",
         "decisionFailed": "Ihre Entscheidung wurde nicht erfasst.",
         "decisionDeniedHint": "Der Dienst hat diese Entscheidung für Ihr Konto abgelehnt. Wenn die Entscheidungsrechte auf Ihren Schüler übergegangen sind (mit der Volljährigkeit), liegt diese Entscheidung nun bei ihm — Ihr Blick auf den Plan bleibt in jedem Fall bestehen. Ihr Fallmanager kann bestätigen, was zutrifft.",
-        "footnote": "Eine Einwilligung hier unterschreibt nichts, und eine Signatur gibt für sich genommen niemals eine Einwilligung. Unterzeichnen ist ein eigener Schritt mit eigener Seite und eigener Aufzeichnung."
+        "footnote": "Eine Einwilligung hier unterschreibt nichts, und eine Signatur gibt für sich genommen niemals eine Einwilligung. Unterzeichnen ist ein eigener Schritt mit eigener Seite und eigener Aufzeichnung.",
+        "change": {
+          "title": "Genau das, worüber Sie entscheiden",
+          "learner": "Lernende/r",
+          "plan": "Plan",
+          "planValue": "IEP-Plan {ref}",
+          "appliesTo": "Gilt für",
+          "appliesToCurrent": "Version {version} — die aktuelle Version des Plans",
+          "appliesToSuperseded": "Nicht die aktuelle Version — dieser Plan steht jetzt auf Version {version}",
+          "appliesToUnknown": "Diese Anfrage nennt keine Planversion",
+          "proposedBy": "Vorgeschlagen von",
+          "proposedByUnknown": "In den für diese Seite lesbaren Daten nicht erfasst",
+          "versionCurrent": "Version {version}",
+          "versionUnknown": "der Planversion, für die sie angefragt wurde",
+          "scope": "Ihre Zustimmung autorisiert nur diese Änderung an {version}. Sie kann nicht für ein anderes Kind, eine andere Empfehlung oder Version wiederverwendet werden.",
+          "next": "Nächstes: {action}",
+          "actions": {
+            "stale": "Bitten Sie das Team, eine neue Zustimmungsanfrage für die aktuelle Version des Plans zu senden.",
+            "expired": "Bitten Sie das Team, die Anfrage erneut zu senden, falls die Änderung weiterhin vorgeschlagen wird.",
+            "revoked": "Es wird nichts umgesetzt. Das Team müsste Ihre Zustimmung erneut einholen.",
+            "declined": "Es wurde nichts umgesetzt. Das Team müsste die Änderung erneut vorschlagen.",
+            "granted": "Ihre Entscheidung ist erfasst. Diese Seite zeigt die Änderung erst dann als umgesetzt, wenn der Plandatensatz das sagt."
+          },
+          "notReadable": "Die schulische Akte zu dieser Änderung lässt sich auf dieser Seite nicht öffnen. Alles, wozu Sie um Zustimmung gebeten werden, steht im genauen Wortlaut unten.",
+          "askTeam": "Wenn dieser Wortlaut Ihnen nicht genügt, bitten Sie das Schulteam vor Ihrer Entscheidung um die schriftliche Empfehlung.",
+          "reference": "Referenz der Änderung",
+          "referenceValue": "Empfehlung {ref}"
+        },
+        "status": {
+          "requested": "Zustimmung angefragt",
+          "granted": "Zustimmung erteilt",
+          "declined": "Zustimmung abgelehnt",
+          "expired": "Anfrage abgelaufen",
+          "revoked": "Zustimmung widerrufen",
+          "stale": "Plan geändert",
+          "waiting": "Wartet auf Voraussetzung",
+          "failed": "Anwendung fehlgeschlagen",
+          "applied": "Änderung angewendet",
+          "refresh": "Aktualisieren"
+        }
       },
       "decline": {
         "loading": "Einwilligungsanfragen werden geladen…",

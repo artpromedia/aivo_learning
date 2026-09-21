@@ -22161,8 +22161,6 @@
         "textRequired": "Consent text is required — it is what the guardian decides on.",
         "amendmentBindingHint": "An amendment consent must name the exact recommendation it decides, so the guardian grants precisely that change and it can advance.",
         "recommendationIdLabel": "Recommendation this amendment decides",
-        "baseVersionLabel": "Base plan version (optional — the server derives it from the recommendation when omitted)",
-        "planIdLabel": "Plan ID (optional)",
         "amendmentBindingRequired": "An amendment consent must be tied to the specific recommendation being decided.",
         "requestFailed": "The consent request was not recorded.",
         "requesting": "Requesting…",
@@ -22183,6 +22181,63 @@
           "records_release": "Records release",
           "excusal": "Team-member excusal",
           "medicaid_billing": "Medicaid billing"
+        },
+        "picker": {
+          "title": "Recommendation this amendment decides",
+          "hint": "Pick the outstanding change. The consent is bound to that recommendation and to the exact base version it was drafted against.",
+          "loading": "Loading outstanding recommendations…",
+          "empty": "This plan has no outstanding recommendation to bind an amendment to.",
+          "loadFailed": "This plan's recommendations could not be read.",
+          "manualFallback": "Enter the recommendation id by hand instead. It must be the canonical recommendation id — the server refuses anything else, and it fills in the plan and base version from that record itself.",
+          "change": "Proposed change",
+          "changeValue": "{from} → {to}",
+          "evidence": "Evidence",
+          "baseVersion": "Base plan version",
+          "baseVersionValue": "Version {version} — the version this recommendation was drafted against.",
+          "baseVersionValueUnnumbered": "The version this recommendation was drafted against.",
+          "noPlan": "This learner has no canonical IEP plan yet, so there is no recommendation list to pick from.",
+          "changeNew": "New: {to}",
+          "changeNone": "This recommendation carries no typed field changes.",
+          "impact": "Impact",
+          "evidenceCount": "{count, plural, one {# cited source} other {# cited sources}}",
+          "evidenceNone": "No sources cited",
+          "states": {
+            "open": "Open",
+            "in_review": "In review"
+          },
+          "origins": {
+            "iep_agent": "IEP agent",
+            "brain_engine": "Brain engine",
+            "team_member": "Team member",
+            "parent_request": "Parent request"
+          },
+          "baseVersionUnpicked": "Pick a recommendation above. The consent binds to that recommendation's own base version.",
+          "baseVersionServerDerived": "The server takes the plan and base version from the recommendation record itself.",
+          "baseVersionStale": "This change was drafted against an earlier version; the plan is now on version {version}. It may need re-basing before it can be applied.",
+          "baseVersionStaleUnnumbered": "This change was drafted against a version the plan has moved past. It may need re-basing before it can be applied."
+        },
+        "bound": {
+          "heading": "Bound change",
+          "resolving": "Reading this plan's recommendations…",
+          "unreadable": "This consent names a recommendation that is not in this plan's list ({ref}).",
+          "next": "Next: {action}",
+          "status": {
+            "requested": "Consent requested",
+            "granted": "Consent granted",
+            "declined": "Consent declined",
+            "expired": "Request expired",
+            "revoked": "Consent revoked",
+            "stale": "Plan changed",
+            "waiting": "Waiting on prerequisite",
+            "failed": "Apply failed",
+            "applied": "Amendment applied"
+          },
+          "actions": {
+            "stale": "Re-base the recommendation, or request consent again against the plan's current version.",
+            "waiting": "Consent is in place. Apply the amendment to the plan — nothing changes until you do.",
+            "terminal": "Nothing is applied. Propose the change again and request consent if it still stands."
+          },
+          "listUnavailable": "This plan's recommendations could not be read, so the change this consent names isn't shown ({ref})."
         }
       },
       "signatures": {
@@ -24587,7 +24642,46 @@
         "decidedAt": "Decided {date}",
         "decisionFailed": "Your decision was not recorded.",
         "decisionDeniedHint": "The service refused this decision for your account. If decision rights have transferred to your student (at the age of majority), this decision is now theirs to make — your view of the plan continues either way. Your case manager can confirm which applies.",
-        "footnote": "Giving consent here does not sign anything, and a signature never gives consent by itself. Signing is a separate step with its own page and its own record."
+        "footnote": "Giving consent here does not sign anything, and a signature never gives consent by itself. Signing is a separate step with its own page and its own record.",
+        "change": {
+          "title": "Exactly what you're deciding",
+          "learner": "Learner",
+          "plan": "Plan",
+          "planValue": "IEP plan {ref}",
+          "appliesTo": "Applies to",
+          "appliesToCurrent": "Version {version} — the plan's current version",
+          "appliesToSuperseded": "Not the current version — this plan is now on version {version}",
+          "appliesToUnknown": "This request does not name a plan version",
+          "proposedBy": "Proposed by",
+          "proposedByUnknown": "Not recorded in what this page can read",
+          "versionCurrent": "version {version}",
+          "versionUnknown": "the plan version it was requested for",
+          "scope": "Your consent authorizes only this change on {version}. It can't be reused for another child, recommendation or version.",
+          "next": "Next: {action}",
+          "actions": {
+            "stale": "Ask the team to send a new consent request for the plan's current version.",
+            "expired": "Ask the team to send the request again if the change is still proposed.",
+            "revoked": "Nothing will be applied. The team would have to request your consent again.",
+            "declined": "Nothing was applied. The team would have to propose the change again.",
+            "granted": "Your decision is recorded. This page shows the change as applied only once the plan record says so."
+          },
+          "notReadable": "The school's own record of this change isn't something this page can open. Everything you're being asked to agree to is in the exact wording below.",
+          "askTeam": "If that wording doesn't tell you enough, ask the school team for the written recommendation before you decide.",
+          "reference": "Change reference",
+          "referenceValue": "Recommendation {ref}"
+        },
+        "status": {
+          "requested": "Consent requested",
+          "granted": "Consent granted",
+          "declined": "Consent declined",
+          "expired": "Request expired",
+          "revoked": "Consent revoked",
+          "stale": "Plan changed",
+          "waiting": "Waiting on prerequisite",
+          "failed": "Apply failed",
+          "applied": "Amendment applied",
+          "refresh": "Refresh"
+        }
       },
       "decline": {
         "loading": "Loading consent requests…",
