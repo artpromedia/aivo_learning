@@ -13306,7 +13306,17 @@
       "listNote": "Listenpreis — die Familienersparnis wird automatisch angewendet",
       "perUnitMonth": "/Lernende:r/Monat",
       "perUnitYear": "/Lernende:r/Jahr",
-      "annualPending": "Monatspreise angezeigt. Jahrespreise erscheinen, sobald die jährliche Zahlung verfügbar ist."
+      "annualPending": "Monatspreise angezeigt. Jahrespreise erscheinen, sobald die jährliche Zahlung verfügbar ist.",
+      "featureRows": {
+        "heading": "Das ist enthalten",
+        "subjectsCore": "{count} Kernfächer",
+        "subjectsPlus": "{count} Kernfächer + {selectable} weitere nach Wahl",
+        "subjectsAll": "Jedes Fach, alle {tutors} Tutoren",
+        "weeklyMinutes": "{minutes} Minuten Unterricht pro Woche",
+        "weeklyUnlimited": "Unbegrenzte Unterrichtszeit",
+        "seatsNone": "Nur das Hauptelternkonto – keine zusätzlichen Plätze für das Betreuungsteam",
+        "seatsSome": "{seats} Betreuungsteam-Plätze für Betreuende, Lehrkräfte und Therapeut:innen"
+      }
     },
     "appDownload": {
       "prompt": "Lieber die App? Weiter auf iOS oder Android.",

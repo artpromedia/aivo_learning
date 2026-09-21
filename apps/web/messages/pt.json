@@ -13306,7 +13306,17 @@
       "listNote": "Preço de tabela — a economia familiar é aplicada automaticamente",
       "perUnitMonth": "/aluno/mês",
       "perUnitYear": "/aluno/ano",
-      "annualPending": "Preços mensais exibidos. O preço anual aparecerá quando o pagamento anual estiver disponível."
+      "annualPending": "Preços mensais exibidos. O preço anual aparecerá quando o pagamento anual estiver disponível.",
+      "featureRows": {
+        "heading": "O que está incluído",
+        "subjectsCore": "{count} matérias principais",
+        "subjectsPlus": "{count} matérias principais + {selectable} à sua escolha",
+        "subjectsAll": "Todas as matérias, com os {tutors} tutores",
+        "weeklyMinutes": "{minutes} minutos de ensino por semana",
+        "weeklyUnlimited": "Tempo de ensino ilimitado",
+        "seatsNone": "Apenas a conta do responsável principal — sem vagas adicionais para a equipe de apoio",
+        "seatsSome": "{seats} vagas de equipe de apoio para cuidadores, professores e terapeutas"
+      }
     },
     "appDownload": {
       "prompt": "Prefere o app? Continue no iOS ou Android.",

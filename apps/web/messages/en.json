@@ -17425,7 +17425,17 @@
       "listNote": "List price — household savings apply automatically",
       "perUnitMonth": "/learner/mo",
       "perUnitYear": "/learner/yr",
-      "annualPending": "Monthly pricing shown. Annual pricing appears when annual checkout is available."
+      "annualPending": "Monthly pricing shown. Annual pricing appears when annual checkout is available.",
+      "featureRows": {
+        "heading": "What's included",
+        "subjectsCore": "{count} core subjects",
+        "subjectsPlus": "{count} core subjects + {selectable} more you choose",
+        "subjectsAll": "Every subject, all {tutors} tutors",
+        "weeklyMinutes": "{minutes} minutes of instruction a week",
+        "weeklyUnlimited": "Unlimited instruction time",
+        "seatsNone": "Primary parent account only — no additional care-team seats",
+        "seatsSome": "{seats} care-team seats for caregivers, teachers and therapists"
+      }
     },
     "appDownload": {
       "prompt": "Prefer the app? Continue on iOS or Android.",

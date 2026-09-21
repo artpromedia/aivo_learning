@@ -13306,7 +13306,17 @@
       "listNote": "Tarif de base — les économies familiales s’appliquent automatiquement",
       "perUnitMonth": "/apprenant/mois",
       "perUnitYear": "/apprenant/an",
-      "annualPending": "Tarifs mensuels affichés. Le tarif annuel apparaîtra lorsque le paiement annuel sera disponible."
+      "annualPending": "Tarifs mensuels affichés. Le tarif annuel apparaîtra lorsque le paiement annuel sera disponible.",
+      "featureRows": {
+        "heading": "Ce qui est inclus",
+        "subjectsCore": "{count} matières fondamentales",
+        "subjectsPlus": "{count} matières fondamentales + {selectable} de votre choix",
+        "subjectsAll": "Toutes les matières, avec les {tutors} tuteurs",
+        "weeklyMinutes": "{minutes} minutes d'enseignement par semaine",
+        "weeklyUnlimited": "Temps d'enseignement illimité",
+        "seatsNone": "Compte parent principal uniquement — aucune place supplémentaire pour l'équipe d'accompagnement",
+        "seatsSome": "{seats} places d'équipe d'accompagnement pour aidants, enseignants et thérapeutes"
+      }
     },
     "appDownload": {
       "prompt": "Vous préférez l’application ? Continuez sur iOS ou Android.",

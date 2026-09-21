@@ -13306,7 +13306,17 @@
       "listNote": "정가 — 가족 할인이 자동으로 적용됩니다",
       "perUnitMonth": "/학습자/월",
       "perUnitYear": "/학습자/년",
-      "annualPending": "월간 요금을 표시하고 있습니다. 연간 결제가 가능해지면 연간 요금이 표시됩니다."
+      "annualPending": "월간 요금을 표시하고 있습니다. 연간 결제가 가능해지면 연간 요금이 표시됩니다.",
+      "featureRows": {
+        "heading": "포함 내용",
+        "subjectsCore": "핵심 과목 {count}개",
+        "subjectsPlus": "핵심 과목 {count}개 + 직접 고르는 {selectable}개",
+        "subjectsAll": "모든 과목, 튜터 {tutors}명 전원",
+        "weeklyMinutes": "주당 {minutes}분의 학습 시간",
+        "weeklyUnlimited": "무제한 학습 시간",
+        "seatsNone": "주 보호자 계정만 포함 — 추가 케어 팀 좌석 없음",
+        "seatsSome": "돌봄 제공자·교사·치료사를 위한 케어 팀 좌석 {seats}개"
+      }
     },
     "appDownload": {
       "prompt": "앱이 더 편하신가요? iOS 또는 Android에서 계속하세요.",

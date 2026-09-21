@@ -13306,7 +13306,17 @@
       "listNote": "标价——家庭优惠自动生效",
       "perUnitMonth": "/学习者/月",
       "perUnitYear": "/学习者/年",
-      "annualPending": "当前显示月付价格。年付价格将在年付结账可用后显示。"
+      "annualPending": "当前显示月付价格。年付价格将在年付结账可用后显示。",
+      "featureRows": {
+        "heading": "包含内容",
+        "subjectsCore": "{count} 门核心科目",
+        "subjectsPlus": "{count} 门核心科目 + 自选 {selectable} 门",
+        "subjectsAll": "所有科目，全部 {tutors} 位导师",
+        "weeklyMinutes": "每周 {minutes} 分钟教学时长",
+        "weeklyUnlimited": "教学时长不限",
+        "seatsNone": "仅主家长账户，不含额外的关护团队席位",
+        "seatsSome": "{seats} 个关护团队席位，可邀请照护者、教师和治疗师"
+      }
     },
     "appDownload": {
       "prompt": "更喜欢用应用？在 iOS 或 Android 上继续。",

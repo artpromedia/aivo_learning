@@ -46,6 +46,9 @@ const SCOPED = [
   "marketing.gtm.familyPricing",
   "marketing.appDownload",
   "auth.appPrompt",
+  // The campaign landing page (/start) states Free vs paid: every figure on
+  // it is bound from the family-pricing view model, never typed into copy.
+  "marketing.start",
 ];
 
 const proCents = PLAN_CATALOG.pro.amountCents!;
@@ -125,6 +128,16 @@ describe("shared family-pricing copy is complete and ICU-consistent in every loc
     "marketing.familyPricing.plans.free.for",
     "marketing.familyPricing.plans.pro.for",
     "marketing.familyPricing.plans.premium.for",
+    // "What is included" rows on the plan cards — figures arrive as ICU values
+    // (count/selectable/tutors/minutes/seats) from the view model, never as copy.
+    "marketing.familyPricing.featureRows.heading",
+    "marketing.familyPricing.featureRows.subjectsCore",
+    "marketing.familyPricing.featureRows.subjectsPlus",
+    "marketing.familyPricing.featureRows.subjectsAll",
+    "marketing.familyPricing.featureRows.weeklyMinutes",
+    "marketing.familyPricing.featureRows.weeklyUnlimited",
+    "marketing.familyPricing.featureRows.seatsNone",
+    "marketing.familyPricing.featureRows.seatsSome",
     "marketing.familyPricing.focus.eyebrow",
     "marketing.familyPricing.focus.cta",
     "marketing.familyPricing.enterprise.for",

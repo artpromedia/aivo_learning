@@ -13306,7 +13306,17 @@
       "listNote": "定価 — 家族割引は自動的に適用されます",
       "perUnitMonth": "/学習者/月",
       "perUnitYear": "/学習者/年",
-      "annualPending": "月額料金を表示しています。年払いが利用可能になると年額料金が表示されます。"
+      "annualPending": "月額料金を表示しています。年払いが利用可能になると年額料金が表示されます。",
+      "featureRows": {
+        "heading": "含まれるもの",
+        "subjectsCore": "主要{count}教科",
+        "subjectsPlus": "主要{count}教科＋選べる{selectable}教科",
+        "subjectsAll": "全教科、{tutors}名すべてのチューター",
+        "weeklyMinutes": "週{minutes}分の学習時間",
+        "weeklyUnlimited": "学習時間は無制限",
+        "seatsNone": "主保護者アカウントのみ（ケアチーム用の追加席なし）",
+        "seatsSome": "介助者・教師・セラピスト向けのケアチーム席が{seats}席"
+      }
     },
     "appDownload": {
       "prompt": "アプリのほうがよいですか？iOS または Android で続けられます。",

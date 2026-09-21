@@ -1,0 +1,156 @@
+import { describe, it, expect } from "vitest";
+import enMessages from "../../../../messages/en.json";
+import { catalogFactsFromPlans, planFeatureRows } from "../plan-feature-rows";
+import type { CatalogFacts, FamilyPlanVM } from "../family-pricing-types";
+
+/**
+ * The plan-card inclusion rows are derived, never typed: each fixture below
+ * mirrors a PLAN_CATALOG shape and the rows must carry exactly the figures
+ * the view model holds — and only as ICU params the catalog copy binds.
+ */
+
+const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "amountCents">): FamilyPlanVM => ({
+  annualAmountCents: null,
+  displayPrice: over.amountCents === 0 ? "$0" : `$${(over.amountCents / 100).toFixed(2)}`,
+  annualDisplayPrice: null,
+  trialDays: over.amountCents === 0 ? 0 : 14,
+  requiresCardForTrial: false,
+  weeklyMinutes: null,
+  coreSubjectCount: 2,
+  includedTutorCount: 2,
+  selectableSubjectLimit: 0,
+  seats: { parent: 1, caregiver: 0, therapist: 0, teacher: 0 },
+  selfServeCheckout: over.amountCents > 0,
+  featured: over.id === "pro",
+  signupHref: `https://app.aivolearning.com/signup?plan=${over.id}`,
+  ...over,
+});
+
+const free = plan({ id: "free", name: "AIVO Free", amountCents: 0, weeklyMinutes: 60 });
+const pro = plan({ id: "pro", name: "AIVO Pro", amountCents: 3999, selectableSubjectLimit: 2, seats: { parent: 1, caregiver: 1, therapist: 1, teacher: 1 } });
+const premium = plan({
+  id: "premium",
+  name: "AIVO Premium",
+  amountCents: 5999,
+  coreSubjectCount: 16,
+  includedTutorCount: 14,
+  seats: { parent: 2, caregiver: 2, therapist: 2, teacher: 2 },
+});
+const facts: CatalogFacts = { totalTutors: 14, freeTutors: 2, freeWeeklyMinutes: 60, proSelectableSubjects: 2, trialDays: 14, trialNeedsCard: false };
+
+describe("planFeatureRows", () => {
+  it("free: core subjects, the weekly minute allowance, primary parent only", () => {
+    expect(planFeatureRows(free, facts)).toEqual([
+      { key: "subjects", labelKey: "featureRows.subjectsCore", params: { count: 2 } },
+      { key: "weeklyTime", labelKey: "featureRows.weeklyMinutes", params: { minutes: 60 } },
+      { key: "careTeam", labelKey: "featureRows.seatsNone", params: {} },
+    ]);
+  });
+
+  it("pro: core + chosen subjects, unlimited time, the invitable seats summed without the parent seat", () => {
+    expect(planFeatureRows(pro, facts)).toEqual([
+      { key: "subjects", labelKey: "featureRows.subjectsPlus", params: { count: 2, selectable: 2 } },
+      { key: "weeklyTime", labelKey: "featureRows.weeklyUnlimited", params: {} },
+      { key: "careTeam", labelKey: "featureRows.seatsSome", params: { seats: 3 } },
+    ]);
+  });
+
+  it("premium: every subject with the catalog's total tutors, unlimited time, the larger care team", () => {
+    expect(planFeatureRows(premium, facts)).toEqual([
+      { key: "subjects", labelKey: "featureRows.subjectsAll", params: { tutors: 14 } },
+      { key: "weeklyTime", labelKey: "featureRows.weeklyUnlimited", params: {} },
+      { key: "careTeam", labelKey: "featureRows.seatsSome", params: { seats: 6 } },
+    ]);
+  });
+
+  it("figures follow the view model, not the plan id", () => {
+    const rows = planFeatureRows({ ...free, coreSubjectCount: 3, weeklyMinutes: 45 }, facts);
+    expect(rows[0].params).toEqual({ count: 3 });
+    expect(rows[1].params).toEqual({ minutes: 45 });
+    expect(planFeatureRows({ ...pro, selectableSubjectLimit: 4 }, facts)[0].params).toEqual({ count: 2, selectable: 4 });
+    expect(planFeatureRows(premium, { ...facts, totalTutors: 16 })[0].params).toEqual({ tutors: 16 });
+  });
+
+  it("premium falls back to its own included tutors when the cross-plan fact is unset", () => {
+    expect(planFeatureRows(premium, { ...facts, totalTutors: null })[0]).toEqual({
+      key: "subjects",
+      labelKey: "featureRows.subjectsAll",
+      params: { tutors: 14 },
+    });
+  });
+
+  it("a paid plan with no selectable subjects never renders '+ 0 you choose'", () => {
+    expect(planFeatureRows({ ...pro, selectableSubjectLimit: 0 }, facts)[0]).toEqual({
+      key: "subjects",
+      labelKey: "featureRows.subjectsCore",
+      params: { count: 2 },
+    });
+  });
+
+  it("unlimited minutes → the unlimited label with no figure", () => {
+    const row = planFeatureRows({ ...free, weeklyMinutes: null }, facts).find((r) => r.key === "weeklyTime");
+    expect(row).toEqual({ key: "weeklyTime", labelKey: "featureRows.weeklyUnlimited", params: {} });
+  });
+
+  it("an unset invitable seat count omits the care-team row rather than guessing", () => {
+    for (const seats of [
+      { parent: 1, caregiver: null, therapist: 1, teacher: 1 },
+      { parent: 1, caregiver: 1, therapist: null, teacher: 1 },
+      { parent: 1, caregiver: 1, therapist: 1, teacher: null },
+      { parent: null, caregiver: null, therapist: null, teacher: null },
+    ]) {
+      const rows = planFeatureRows({ ...pro, seats }, facts);
+      expect(rows.map((r) => r.key)).toEqual(["subjects", "weeklyTime"]);
+    }
+    // An unset PARENT seat alone does not affect the invitable-seat sum.
+    expect(planFeatureRows({ ...pro, seats: { parent: null, caregiver: 1, therapist: 1, teacher: 1 } }, facts).at(-1)).toEqual({
+      key: "careTeam",
+      labelKey: "featureRows.seatsSome",
+      params: { seats: 3 },
+    });
+  });
+
+  it("every labelKey resolves to English copy whose ICU placeholders are exactly the row params", () => {
+    const ns = (enMessages as { marketing: { familyPricing: { featureRows: Record<string, string> } } }).marketing.familyPricing.featureRows;
+    const variants = [
+      free,
+      pro,
+      premium,
+      { ...pro, selectableSubjectLimit: 0 },
+      { ...free, weeklyMinutes: null },
+      { ...free, seats: { parent: 1, caregiver: 1, therapist: 0, teacher: 0 } },
+    ];
+    const seen = new Set<string>();
+    for (const p of variants) {
+      for (const row of planFeatureRows(p, facts)) {
+        const [prefix, name] = row.labelKey.split(".");
+        expect(prefix).toBe("featureRows");
+        const copy = ns[name];
+        expect(typeof copy, `missing en copy for ${row.labelKey}`).toBe("string");
+        const placeholders = [...copy.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+        expect(placeholders, row.labelKey).toEqual(Object.keys(row.params).sort());
+        expect(copy, `${row.labelKey} carries a typed figure`).not.toMatch(/\d/);
+        seen.add(name);
+      }
+    }
+    expect([...seen].sort()).toEqual(["seatsNone", "seatsSome", "subjectsAll", "subjectsCore", "subjectsPlus", "weeklyMinutes", "weeklyUnlimited"]);
+  });
+});
+
+describe("catalogFactsFromPlans", () => {
+  it("rebuilds the adapter's cross-plan facts from the plan list", () => {
+    expect(catalogFactsFromPlans([free, pro, premium])).toEqual(facts);
+  });
+
+  it("leaves every fact unset when the plan it comes from is absent", () => {
+    expect(catalogFactsFromPlans([])).toEqual({
+      totalTutors: null,
+      freeTutors: null,
+      freeWeeklyMinutes: null,
+      proSelectableSubjects: null,
+      trialDays: null,
+      trialNeedsCard: null,
+    });
+    expect(catalogFactsFromPlans([free]).totalTutors).toBeNull();
+  });
+});

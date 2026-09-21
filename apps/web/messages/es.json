@@ -13306,7 +13306,17 @@
       "listNote": "Precio de lista — el ahorro familiar se aplica automáticamente",
       "perUnitMonth": "/estudiante/mes",
       "perUnitYear": "/estudiante/año",
-      "annualPending": "Se muestran precios mensuales. El precio anual aparecerá cuando el pago anual esté disponible."
+      "annualPending": "Se muestran precios mensuales. El precio anual aparecerá cuando el pago anual esté disponible.",
+      "featureRows": {
+        "heading": "Qué incluye",
+        "subjectsCore": "{count} materias principales",
+        "subjectsPlus": "{count} materias principales + {selectable} más que elijas",
+        "subjectsAll": "Todas las materias, con los {tutors} tutores",
+        "weeklyMinutes": "{minutes} minutos de instrucción por semana",
+        "weeklyUnlimited": "Tiempo de instrucción ilimitado",
+        "seatsNone": "Solo la cuenta del padre o madre principal; sin plazas adicionales para el equipo de apoyo",
+        "seatsSome": "{seats} plazas de equipo de apoyo para cuidadores, docentes y terapeutas"
+      }
     },
     "appDownload": {
       "prompt": "¿Prefieres la app? Continúa en iOS o Android.",
