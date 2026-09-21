@@ -105,6 +105,13 @@ const SEGMENT_PERSONAS = {
   // session), so the surface itself is public; the door it names is only
   // disclosed behind the sealed platform-surface notice.
   "platform-handoff": "public",
+  // Paid-campaign landing (/start, design_handoff_family_landing): a public
+  // acquisition page that only hands off to the app-host signup.
+  start: "public",
+  // Safety notice a responsible adult opens from the notifier's link
+  // (/safety/notice/[reviewId]): session-gated and self-scoped — a guardian
+  // or an assigned counselor sees only their own notification rows.
+  safety: "any_authenticated",
 };
 function personaFor(fileAbs, routeSegments) {
   const rel = fromRoot(fileAbs);

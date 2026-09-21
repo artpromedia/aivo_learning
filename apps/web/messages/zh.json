@@ -22336,7 +22336,10 @@
             "terminal": "不会应用任何内容。如果该变更仍然成立，请重新提出并申请同意。"
           },
           "listUnavailable": "无法读取此计划的建议，因此此同意所指的变更未显示（{ref}）。"
-        }
+        },
+        "amendmentBindingHint": "修订同意必须写明它所决定的具体建议，这样监护人授权的就是这一项更改，且该更改才能推进。",
+        "recommendationIdLabel": "此次修订所决定的建议",
+        "amendmentBindingRequired": "修订同意必须与正在决定的具体建议绑定。"
       },
       "signatures": {
         "loading": "正在加载签名…",

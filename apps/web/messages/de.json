@@ -22336,7 +22336,10 @@
             "terminal": "Es wird nichts angewendet. Schlagen Sie die Änderung erneut vor und fordern Sie die Zustimmung an, falls sie weiter gilt."
           },
           "listUnavailable": "Die Empfehlungen dieses Plans konnten nicht gelesen werden, daher wird die von dieser Zustimmung genannte Änderung nicht angezeigt ({ref})."
-        }
+        },
+        "amendmentBindingHint": "Eine Änderungszustimmung muss die genaue Empfehlung benennen, über die sie entscheidet, damit die Erziehungsberechtigten genau diese Änderung freigeben und sie weitergehen kann.",
+        "recommendationIdLabel": "Empfehlung, über die diese Änderung entscheidet",
+        "amendmentBindingRequired": "Eine Änderungszustimmung muss an die konkrete Empfehlung gebunden sein, über die entschieden wird."
       },
       "signatures": {
         "loading": "Signaturen werden geladen…",
@@ -23451,7 +23454,7 @@
         "roleGuardian": "Erziehungsberechtigte Person",
         "roleCounselor": "Beratungskraft",
         "channelEmail": "E-Mail",
-        "channelPush": "Push",
+        "channelPush": "Push-Benachrichtigung",
         "channelSms": "SMS",
         "escalateQueued": "Eine Benachrichtigung an eine Beratungskraft ist für diesen Fall noch unterwegs – erneutes Eskalieren würde nur ein Duplikat erzeugen.",
         "backlogScope": "Alle Benachrichtigungen in diesem Schulbezirk, auch die bereits abgeschlossenen Fälle.",

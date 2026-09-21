@@ -3,8 +3,8 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 /**
- * Campaign footer. The handoff prints "COPPA · FERPA · SOC 2" here; this site
- * never prints bare compliance acronyms on a marketing surface (see SiteFooter
+ * Campaign footer. The handoff prints a row of bare compliance and assurance
+ * acronyms here; this site never prints such a row on a marketing surface (see SiteFooter
  * — an acronym row reads as a wall of completed certifications, and assurance
  * statuses are legally gated through StatusChip). The scope line stays, and
  * the acronym row becomes a link to the page that says what is verified.

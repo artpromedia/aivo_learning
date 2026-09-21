@@ -721,8 +721,10 @@ jobs:
     # A12: the production frontend is a mutation and waits for the FULL gate
     # barrier (promotion-ready), not a hand-maintained subset that omitted
     # mobile-evidence / identity-schema / manifest. verify-promotion stays for
-    # its image-digest outputs consumed below.
-    needs: [promotion-ready, verify-promotion]
+    # its image-digest outputs consumed below; verify-certification is named
+    # explicitly as well so the certification gate is visible on the job
+    # itself (check-agentic-release reads this list literally).
+    needs: [promotion-ready, verify-promotion, verify-certification]
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: production
@@ -864,7 +866,7 @@ jobs:
     # A12: waits for the full gate barrier plus the ordering deps that must
     # precede backend rollout (frontend deploy, sealed scorecard Secret). The
     # individual gate list is subsumed by promotion-ready so it cannot drift.
-    needs: [promotion-ready, deploy, publish-scorecard-secret]
+    needs: [promotion-ready, deploy, publish-scorecard-secret, verify-certification]
     uses: ./.github/workflows/reusable-helm-deploy.yml
     with:
       environment: production

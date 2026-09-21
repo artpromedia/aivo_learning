@@ -22336,7 +22336,10 @@
             "terminal": "Rien n'est appliqué. Proposez à nouveau le changement et redemandez le consentement s'il tient toujours."
           },
           "listUnavailable": "Les recommandations de ce plan n'ont pas pu être lues ; le changement désigné par ce consentement n'est donc pas affiché ({ref})."
-        }
+        },
+        "amendmentBindingHint": "Un consentement d'amendement doit nommer la recommandation exacte qu'il tranche, pour que le parent ou tuteur autorise précisément ce changement et qu'il puisse avancer.",
+        "recommendationIdLabel": "Recommandation que cet amendement tranche",
+        "amendmentBindingRequired": "Un consentement d'amendement doit être lié à la recommandation précise qui est tranchée."
       },
       "signatures": {
         "loading": "Chargement des signatures…",

@@ -738,6 +738,9 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "OpenDyslexic",
   "Aa",
   "Liam",
+  // The product tour's synthetic learner (D02 fixture); es/fr/de/pt keep the
+  // name as-is, the other locales transliterate it.
+  "Mia",
   "Hill",
   "Emma",
   "Maya",
@@ -1054,6 +1057,12 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "IEP Support",
   "Institutions",
   "© {year} Aivo Learning, Inc.",
+  // Campaign landing footer (design_handoff_family_landing, /start): the
+  // same rights line without the corporate suffix — brand + ICU year only.
+  "© {year} Aivo Learning",
+  // Parent inbox participants line (D03 §1): an ICU-only "{name} ({role})"
+  // template; locales that use different bracket glyphs differ on their own.
+  "{name} ({role})",
   "Contractual",
   "Engagement",
   "Dimension",

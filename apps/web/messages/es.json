@@ -22336,7 +22336,10 @@
             "terminal": "No se aplica nada. Vuelva a proponer el cambio y solicite el consentimiento si sigue vigente."
           },
           "listUnavailable": "No se pudieron leer las recomendaciones de este plan, así que no se muestra el cambio que nombra este consentimiento ({ref})."
-        }
+        },
+        "amendmentBindingHint": "Un consentimiento de enmienda debe nombrar la recomendación exacta que decide, para que la persona tutora autorice precisamente ese cambio y este pueda avanzar.",
+        "recommendationIdLabel": "Recomendación que decide esta enmienda",
+        "amendmentBindingRequired": "Un consentimiento de enmienda debe estar vinculado a la recomendación concreta que se decide."
       },
       "signatures": {
         "loading": "Cargando firmas…",

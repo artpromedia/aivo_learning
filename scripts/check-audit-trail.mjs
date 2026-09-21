@@ -190,6 +190,11 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   // persisted + audited downstream, like /api/comms/public/ above).
   "/api/marketing/contact",
   "/api/marketing/newsletter",
+  "/api/marketing/enquiry",    // discovery / partner intake (M05): persisted + audited downstream by comms-svc like /api/comms/public/
+  // Consent-aware marketing collector (M04): records opaque, PII-free funnel
+  // events for a visitor with no session — telemetry, not an auditable
+  // mutation of any user, learner or tenant record.
+  "/api/marketing/collect",
   // Internal automated ingestion (service-key auth, no human actor in scope);
   // the human review action PATCH /moderation/:id is the audited event.
   "/api/admin-svc/internal/moderation",

@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 329 | 261 | 650 |
+| apps/web | 331 | 266 | 652 |
 | apps/platform-admin | 61 | 14 | 515 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 86 (86 registered) | — | 313 |
-| **Repo** | **404 + 86 screens** | **285** | **1548** |
+| **Repo** | **406 + 86 screens** | **290** | **1550** |
 
 ## apps/web
 
@@ -146,7 +146,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/iep/recommendations` | staff | decideIepRecommendation (next-local → web-bff)<br>getIepRecommendation (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepRecommendations (next-local → web-bff) |
 | `/iep/tasks` | staff | actOnIepTask (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepTasks (next-local → web-bff) |
 | `/institutions` | public | — |
-| `/institutions/discovery` | public | — |
+| `/institutions/discovery` | public | submitEnquiry (next-local → web-bff) |
 | `/institutions/implementation` | public | — |
 | `/institutions/pilots` | public | — |
 | `/institutions/providers` | public | — |
@@ -248,7 +248,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/settings` | parent | cancelAccountDeletionRequest (next-local → web-bff)<br>cancelSubscription (service → services/billing-svc)<br>changePassword (service → services/identity-svc)<br>changePlan (service → services/billing-svc)<br>confirmTwoFactor (service → services/identity-svc)<br>connectAccount (service → services/identity-svc)<br>disconnectAccount (service → services/identity-svc)<br>exportLearnerData (next-local → web-bff)<br>getAccountDeletionRequest (next-local → web-bff)<br>getBilling (service → services/billing-svc)<br>getFocusEntitlement (next-local → web-bff)<br>getMyPadDeposits (next-local → web-bff)<br>getNotificationPreferences (service → services/comms-svc)<br>inviteGuardian (service → services/family-svc)<br>listAccountLinks (service → services/identity-svc)<br>listAccountSessions (service → services/identity-svc)<br>listInvoices (service → services/billing-svc)<br>listLearnersForParent (service → services/family-svc)<br>listPlans (service → services/billing-svc)<br>listTeamMembers (service → services/family-svc)<br>openBillingPortal (service → services/billing-svc)<br>reactivateSubscription (service → services/billing-svc)<br>refundPadDeposit (next-local → web-bff)<br>requestAccountDeletion (next-local → web-bff)<br>setupTwoFactor (service → services/identity-svc)<br>signOutAllSessions (service → services/identity-svc)<br>signOutSession (service → services/identity-svc)<br>startFocusAddonCheckout (service → services/billing-svc)<br>updateNotificationPreferences (service → services/comms-svc)<br>updateProfile (service → services/identity-svc) |
 | `/parent/team` | parent | getBaselineReadiness (service → services/assessment-svc)<br>listLearnersForParent (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
 | `/partners` | public | — |
-| `/partners/enquiry` | public | — |
+| `/partners/enquiry` | public | submitEnquiry (next-local → web-bff) |
 | `/partners/foundations` | public | — |
 | `/partners/government` | public | — |
 | `/partners/referral` | public | — |
@@ -266,6 +266,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/providers/me/services` | staff | — |
 | `/quiz/[id]` | learner | getQuizForTaking (service → services/family-svc)<br>submitQuiz (service → services/family-svc) |
 | `/reset-password` | public | — |
+| `/safety/notice/[reviewId]` | any_authenticated | — |
 | `/security` | public | — |
 | `/signin` | public | — |
 | `/signin/callback/[provider]` | public | — |
@@ -299,6 +300,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/staff/teacher` | staff | listStudentsForTeacher (service → services/family-svc) |
 | `/staff/teacher/adaptive` | staff | — |
 | `/staff/teacher/adaptive/reports` | staff | — |
+| `/start` | public | — |
 | `/student/[learnerId]/plan` | learner | — |
 | `/teacher` | teacher | getRoleTasks (service → services/family-svc)<br>getTeacherAttentionCount (service → services/family-svc)<br>inviteParent (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listStudentsForTeacher (service → services/family-svc)<br>listSyllabusUploads (service → services/family-svc) |
 | `/teacher/assignments` | teacher | createGradeAssignment (service → services/family-svc)<br>createGradeCategory (service → services/family-svc)<br>deleteGradeAssignment (service → services/family-svc)<br>deleteGradeCategory (service → services/family-svc)<br>getAssignmentScores (service → services/family-svc)<br>getGradePolicy (service → services/family-svc)<br>getPointsGradebook (service → services/family-svc)<br>listGradeAssignments (service → services/family-svc)<br>listGradeCategories (service → services/family-svc)<br>saveAssignmentScores (service → services/family-svc)<br>updateGradeAssignment (service → services/family-svc)<br>updateGradeCategory (service → services/family-svc) |

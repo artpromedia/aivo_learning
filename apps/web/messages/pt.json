@@ -22336,7 +22336,10 @@
             "terminal": "Nada é aplicado. Proponha a alteração de novo e peça consentimento se ainda se mantiver."
           },
           "listUnavailable": "Não foi possível ler as recomendações deste plano, por isso a alteração indicada por este consentimento não é mostrada ({ref})."
-        }
+        },
+        "amendmentBindingHint": "Um consentimento de emenda precisa nomear a recomendação exata que ele decide, para que o responsável autorize precisamente essa mudança e ela possa avançar.",
+        "recommendationIdLabel": "Recomendação que esta emenda decide",
+        "amendmentBindingRequired": "Um consentimento de emenda precisa estar vinculado à recomendação específica que está sendo decidida."
       },
       "signatures": {
         "loading": "Carregando assinaturas…",
@@ -23451,7 +23454,7 @@
         "roleGuardian": "Responsável",
         "roleCounselor": "Orientador",
         "channelEmail": "E-mail",
-        "channelPush": "Push",
+        "channelPush": "Notificação push",
         "channelSms": "SMS",
         "escalateQueued": "Uma notificação ao conselheiro deste caso ainda está a caminho; voltar a escalar apenas criaria um duplicado.",
         "backlogScope": "Todas as notificações deste distrito, incluindo os casos já encerrados.",
