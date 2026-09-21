@@ -203,6 +203,36 @@ test("build-artifacts: pre-image live eval is a non-blocking signal with explici
   assert.match(diagnostics, /if: always\(\) && steps\.live_eval\.outcome == 'failure'/);
 });
 
+test("build-artifacts: artifact uploads retry once without weakening the final failure gate", () => {
+  const parsed = spawnSync(
+    PYTHON,
+    ["-c", "import json,sys,yaml;print(json.dumps(yaml.safe_load(open(sys.argv[1],encoding='utf-8'))))", WF("build-artifacts.yml")],
+    { encoding: "utf8" },
+  );
+  assert.equal(parsed.status, 0, parsed.stderr);
+  const { jobs } = JSON.parse(parsed.stdout);
+  for (const [jobName, uploadId, retryName] of [
+    ["agent-eval", "upload_scorecard", "Retry pre-image scorecard upload"],
+    ["agent-eval", "upload_diagnostics", "Retry evaluation diagnostics upload"],
+    ["matrix-build", "upload_digest", "Retry digest artifact upload"],
+  ]) {
+    const job = jobs[jobName];
+    const uploadIndex = job.steps.findIndex((step) => step.id === uploadId);
+    assert.notEqual(uploadIndex, -1, `${uploadId} must exist`);
+    const upload = job.steps[uploadIndex];
+    const retry = job.steps[uploadIndex + 1];
+    assert.equal(upload.uses, "actions/upload-artifact@v4");
+    assert.equal(upload["continue-on-error"], true);
+    assert.equal(retry.name, retryName);
+    assert.equal(retry.uses, upload.uses);
+    assert.equal(retry.if, `\${{ !cancelled() && steps.${uploadId}.outcome == 'failure' }}`);
+    assert.deepEqual(retry.with, { ...upload.with, overwrite: true });
+    assert.equal(retry["continue-on-error"] ?? false, false);
+    assert.equal(job["continue-on-error"] ?? false, false);
+    assert.equal(upload.with["if-no-files-found"], uploadId === "upload_diagnostics" ? "warn" : "error");
+  }
+});
+
 test("build-artifacts: certification is invoked automatically with the exact digests", () => {
   assert.match(buildArtifacts, /uses: \.\/\.github\/workflows\/agent-certification\.yml/);
   assert.match(buildArtifacts, /ai_svc_digest: \$\{\{ needs\.certification-inputs\.outputs\.ai_svc_digest \}\}/);

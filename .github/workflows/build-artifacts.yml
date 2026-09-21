@@ -191,7 +191,9 @@ jobs:
         run: pnpm agent:eval
 
       - name: Upload pre-image behavioral scorecard (signal only, never certifies)
+        id: upload_scorecard
         if: steps.live_eval.outcome == 'success'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           # PRE-IMAGE artifact: a behavioral signal for reviewers. The release
@@ -202,8 +204,20 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+      - name: Retry pre-image scorecard upload
+        if: ${{ !cancelled() && steps.upload_scorecard.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-eval-preimage-scorecard
+          path: services/tutor-svc/eval/scorecards/agent-eval-scorecard.json
+          retention-days: 90
+          if-no-files-found: error
+          overwrite: true
+
       - name: Upload failed evaluation diagnostics
+        id: upload_diagnostics
         if: always() && steps.live_eval.outcome == 'failure'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: agent-eval-diagnostics
@@ -212,6 +226,18 @@ jobs:
             services/tutor-svc/eval/scorecards/agent-guard-scorecard.json
           retention-days: 30
           if-no-files-found: warn
+
+      - name: Retry evaluation diagnostics upload
+        if: ${{ !cancelled() && steps.upload_diagnostics.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-eval-diagnostics
+          path: |
+            services/tutor-svc/eval/evidence/*.json
+            services/tutor-svc/eval/scorecards/agent-guard-scorecard.json
+          retention-days: 30
+          if-no-files-found: warn
+          overwrite: true
 
       - name: Report pre-image evaluation signal
         if: always() && steps.live_eval.outcome == 'failure'
@@ -480,12 +506,24 @@ jobs:
           echo "- \`${NAME}\` -> ${DIGEST}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload digest artifact
+        id: upload_digest
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: digest-${{ matrix.component.name }}
           path: release/digests/${{ matrix.component.name }}.json
           retention-days: 90
           if-no-files-found: error
+
+      - name: Retry digest artifact upload
+        if: ${{ !cancelled() && steps.upload_digest.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ matrix.component.name }}
+          path: release/digests/${{ matrix.component.name }}.json
+          retention-days: 90
+          if-no-files-found: error
+          overwrite: true
 
   # ---------------------------------------------------------------------------
   # certification-inputs: extract the EXACT ai-svc and tutor-svc digests this
