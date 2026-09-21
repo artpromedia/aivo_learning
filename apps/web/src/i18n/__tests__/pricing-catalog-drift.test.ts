@@ -206,6 +206,18 @@ describe("catalog facts the copy is bound to still hold", () => {
     expect(PLAN_CATALOG.enterprise.amountCents).toBeNull();
   });
 
+  it("Free grants only the primary parent seat — the card copy must not promise care-team invitations (M02)", () => {
+    const c = PLAN_CATALOG.free.collaborationLimits;
+    expect(c.parent).toBe(1);
+    expect((c.caregiver ?? 0) + (c.therapist ?? 0) + (c.teacher ?? 0)).toBe(0);
+    // The Free plan card renders `familyPricing.plans.free.points`; with zero
+    // additional care-team seats it must not claim "team invitations". Guard
+    // the specific false claim the audit (S15) flagged so it cannot return.
+    const freePoints = strings(get(en, "marketing.familyPricing.plans.free.points"), "p").map(([, v]) => v.toLowerCase());
+    const promisesTeamSeats = freePoints.some((p) => /team invitation|invite (your )?(care ?team|caregivers|teachers|therapists)/.test(p) && !/paid plan/.test(p));
+    expect(promisesTeamSeats, "Free copy promises care-team seats the catalog denies").toBe(false);
+  });
+
   it("the trial the copy binds to is catalog-owned (days + no-card policy)", () => {
     expect(PLAN_CATALOG.pro.trialDays).toBe(PLAN_CATALOG.premium.trialDays);
     expect(PLAN_CATALOG.pro.requiresPaymentMethodForTrial).toBe(PLAN_CATALOG.premium.requiresPaymentMethodForTrial);

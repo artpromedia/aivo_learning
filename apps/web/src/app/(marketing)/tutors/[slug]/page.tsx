@@ -14,6 +14,7 @@ import {
   softwareApplicationSchema, breadcrumbSchema, courseSchema,
   localizedAlternates, marketingOpenGraph,
 } from "@/lib/seo";
+import { PLAN_CATALOG, isTutorKey } from "@aivo/billing-entitlements";
 
 export function generateStaticParams() {
   return TUTORS.map((t) => ({ slug: t.slug }));
@@ -73,6 +74,12 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
       level: "K–12",
       path,
       inLanguage: hreflang[locale as keyof typeof hreflang] ?? "en",
+      // M07: only tutors the Free plan actually includes (the core tutors) are
+      // free-accessible; the rest are paid, so the flag is omitted for them
+      // rather than falsely claimed.
+      isAccessibleForFree: isTutorKey(tutor.slug)
+        ? PLAN_CATALOG.free.includedTutors.includes(tutor.slug)
+        : false,
     }),
   ];
 

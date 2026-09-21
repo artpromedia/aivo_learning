@@ -149,8 +149,24 @@ export function itemListSchema(name: string, items: { name: string; path: string
   };
 }
 
-/** Build a Course node for an educational offering (used per AI tutor). */
-export function courseSchema(opts: { name: string; description: string; subject: string; level: string; path: string; inLanguage?: string }) {
+/**
+ * Build a Course node for an educational offering (used per AI tutor).
+ *
+ * M07: `isAccessibleForFree` is CALLER-DRIVEN and bound to real entitlement
+ * scope — the Free plan covers only the core tutors, so declaring every tutor
+ * free was false structured data. The property is emitted ONLY when the caller
+ * explicitly passes `true`; when access is paid or ambiguous it is omitted
+ * entirely (an absent flag is honest; a false claim is not).
+ */
+export function courseSchema(opts: {
+  name: string;
+  description: string;
+  subject: string;
+  level: string;
+  path: string;
+  inLanguage?: string;
+  isAccessibleForFree?: boolean;
+}) {
   return {
     "@type": "Course",
     name: opts.name,
@@ -159,7 +175,7 @@ export function courseSchema(opts: { name: string; description: string; subject:
     educationalLevel: opts.level,
     url: abs(opts.path),
     provider: { "@id": `${SITE_URL}/#organization` },
-    isAccessibleForFree: true,
+    ...(opts.isAccessibleForFree === true ? { isAccessibleForFree: true } : {}),
     inLanguage: opts.inLanguage ?? "en",
   };
 }
