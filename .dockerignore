@@ -38,6 +38,8 @@ infra
 # …and the sidecar source Dockerfile.runtime-proxy bakes in (CC-39)
 !infra/runtime-proxy
 !infra/runtime-proxy/**
+!infra/backup/verify-restore.sh
+!infra/backup/pgbackrest.sh
 design_handoff_aivo_lms
 frontend-starter
 apps/mobile
