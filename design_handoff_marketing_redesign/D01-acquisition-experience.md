@@ -1,5 +1,7 @@
 # D01 — Marketing acquisition experience (no brand replacement)
 
+> **Implementation status (2026-09-21):** shipped on `claude/tender-newton-6mf5c3` — homepage seven-band recomposition `2b5f2871`; plan-card inclusion rows from the catalog view model `6cbb6dce`; `/start` campaign landing `6d08fa41`; six-step get-started `10b8ce6e`; durable discovery/partner intake (§6's M05 gap) `cf3ad452`; figure-honesty polish `1298270b`. §5's usability sessions and the served-page comparison after publication are operator steps and were not performed here.
+
 Audit: 2026-09-21 additional review (M01–M05). Scope: homepage, family pricing,
 getting-started, institutional discovery, partner enquiry — as ONE consistent
 acquisition journey. **Preserve** the brand, tokens, responsive primitives,

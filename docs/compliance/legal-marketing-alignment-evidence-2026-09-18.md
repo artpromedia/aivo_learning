@@ -89,6 +89,14 @@ stay English-canonical per pack C1.
    viewed) are deliberately kept OUT of the marketing collector: the pack
    requires child-assessment surfaces to stay out of marketing/ad payloads, so
    those belong to a separate product-analytics path, not this one.
+   *2026-09-21 update:* the homepage was recomposed into the seven D01 bands
+   (`2b5f2871`): `FreeAssessmentIncludes`, `AssessmentSteps` and
+   `FamilyContextCards` were folded into `FreeAssessmentExplained` and the one
+   labeled example band; `FirstOutcomeSection` and `WedgeSection` were deleted.
+   The mandatory `SyntheticBadge`, the non-diagnostic scope line, the 10-locale
+   copy and the two funnel events are unchanged; the `/start` campaign page
+   (`6d08fa41`) reuses the same provider and events with only `utm_campaign`
+   as attribution.
 5. **Live deployment reconciliation (M10)** — source pricing renders Free's
    seats (one primary parent) from the catalog; any live copy advertising Free
    team invitations is a deployment/configuration mismatch to reconcile against

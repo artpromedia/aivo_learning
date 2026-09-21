@@ -1,5 +1,7 @@
 # D02 — Product tour that demonstrates the actual value
 
+> **Implementation status (2026-09-21):** shipped as `26ffdd40` — `/platform/tour` renders one synthetic learner through the real `ChoiceGrid` with a key-free fixture typed against the product contracts (§3), provenance labels, breaks/resume wording and a catalog test that pins the vocabulary in all 10 locales (§5). No efficacy or clinical claim.
+
 Audit: 2026-09-21 (M06, A06). Scope: `app/(marketing)/platform/tour/page.tsx`.
 Today the tour destination is prose plus an explanation about unavailable
 approved footage; a visitor cannot inspect a convincing result → learning

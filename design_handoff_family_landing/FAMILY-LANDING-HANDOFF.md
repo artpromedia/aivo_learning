@@ -34,3 +34,12 @@ The production React slices already exist in `slices/` — reuse them:
 
 ## Regenerating the bundle
 Open `Aivo Meta Ads.dc.html`, then re-run the inline bundler to refresh `family-landing.handoff.html` (a single offline file with CSS/JS/image embedded).
+
+## Implemented in this repository (2026-09-21)
+- Route: `apps/web/src/app/(campaign)/start/page.tsx` under its own `(campaign)` layout (skip link, campaign header, footer that links to `/trust`, consent banner, the consent-aware analytics provider) — not `app/(marketing)/start`, so the page never inherits the shared marketing chrome. It is `noindex, follow`.
+- Strings: `marketing.start.*` in `apps/web/messages/<locale>.json` for all 10 locales (the `landing` namespace of the bundle was folded into the codebase's namespace; the campaign catalog is figure-free and gated by `pricing-catalog-drift.test.ts`).
+- Figures: every price, trial length/kind, tutor count and weekly allowance binds from `getFamilyPricingViewModel()`; a degraded view model renders the honest line and no figure.
+- CTA: `campaignSignupHref()` builds `app.aivolearning.com/signup?plan=free` and appends only allow-listed `utm_*` values after hydration; the click fires the canonical `family_signup_started` event. "Book a discovery call" routes to `/institutions/discovery`, never the parent signup.
+- Hero: `apps/web/public/assets/family-hero.png` (synthetic, labeled). Swapping in a verified capture stays a pre-spend operator step.
+- Launch checklist items 1–4 remain operator actions: no Meta Pixel/CAPI is wired in this repository; the first-party collector records `landing_page_viewed` / `family_signup_started` with `utm_campaign` only, so any conversion export to an ad platform must be built and reviewed separately for the "no learner/sensitive data" rule.
+- Commits: `8b96cba4` (bundle + asset), `6d08fa41` (page), `1298270b` (no pooled/zero/null figure on the Free-vs-paid rows; card-authorizing trials described honestly).
