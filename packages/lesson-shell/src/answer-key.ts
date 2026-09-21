@@ -18,8 +18,8 @@
  */
 import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 import { expandedSources, expandedZones, type SceneResponse } from "@aivo/content-pack/scene-answer";
-import type { RawAnswer } from "./score.js";
-import type { Step } from "./types.js";
+import { correctChoiceIndexes, type RawAnswer } from "./score.js";
+import type { AnswerReveal, Lesson, Step } from "./types.js";
 
 /**
  * A correct placement: every non-distractor source goes to the first zone
@@ -112,5 +112,93 @@ export function correctAnswerFor(step: Step): RawAnswer {
       const exhaustive: never = step.kind;
       throw new Error(`correctAnswerFor: unhandled step kind ${String(exhaustive)}`);
     }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Learner-safe wire projection + server-authorized reveal (A06 / C04)
+// ---------------------------------------------------------------------------
+//
+// The stored lesson carries every step's answer key because the SERVER
+// grades from it (`isAnswerCorrect`). The lesson a learner client renders
+// must not: a key on the wire lets any client mark itself right, and the
+// tutor agent's live decisions used to trust exactly that self-report.
+//
+// Step-level keys stripped here:
+//   choices[].correct   mcq / guided / exit / checkin / reflect
+//   subjects[].correct  homework intake chips (never graded, never needed)
+//   answer              non-scene order / pads ordering
+//   masteryDelta        what a step is WORTH; the verdict reports what was earned
+//
+// Deliberately KEPT, with the reason each is not a key leak:
+//   hints / anotherWay / feedbackRight  scaffolds the ladder reveals in order;
+//                                       a scaffold is not the answer
+//   micSeed                             the modelled utterance for speak steps:
+//                                       it is the STIMULUS ("hear the model")
+//                                       and the caption line, and speak steps
+//                                       are gently matched, never keyed
+//   isCheck / noHintPenalty / tones     render + credit-rule metadata
+//   scene.answer                        Stage steps grade client-side FIRST for
+//                                       immediate manipulative feedback
+//                                       (`@aivo/stage-engine` checkAnswer) and
+//                                       the server re-checks the same rule;
+//                                       echo patterns, range targets and
+//                                       placement categories are also the
+//                                       stimulus/affordance the scene renders.
+//                                       Moving that check server-side is a
+//                                       stage-engine change tracked
+//                                       separately; it is NOT hidden here.
+//
+// Same-type return, like learning-svc's `redactStagePlanForClient`: the
+// renderer's `Step`/`Lesson` types are unchanged, the fields are simply
+// absent, so a client that still reads `choice.correct` gets `undefined`
+// (never a wrong highlight) rather than a type error nobody looks at.
+
+/** One step with every server-held key removed. */
+export function projectStepForClient(step: Step): Step {
+  const { answer: _answer, masteryDelta: _masteryDelta, choices, subjects, ...rest } = step;
+  const projected: Step = { ...rest };
+  if (choices) projected.choices = choices.map(({ correct: _correct, ...choice }) => choice);
+  if (subjects) projected.subjects = subjects.map(({ correct: _correct, ...subject }) => subject);
+  return projected;
+}
+
+/**
+ * The lesson a learner client receives: identical to the stored lesson
+ * except that no step carries an answer key. Apply it at EVERY wire exit
+ * (prepare, resume, GET, `replacementSteps`); grade from the stored copy.
+ */
+export function projectLessonForClient(lesson: Lesson): Lesson {
+  return { ...lesson, steps: lesson.steps.map(projectStepForClient) };
+}
+
+/** `replacementSteps` projection for the answer route. */
+export function projectStepsForClient(steps: Step[]): Step[] {
+  return steps.map(projectStepForClient);
+}
+
+/**
+ * What the solve-together state may show, derived from the STORED step.
+ * Null when the step has nothing honest to reveal (unscored kinds, an
+ * exit ticket without a keyed choice, a `none` scene, a manipulate step
+ * with no scene). The runtime attaches this to a `support` verdict only.
+ */
+export function revealFor(step: Step): AnswerReveal | null {
+  if (step.scene) {
+    if (step.scene.answer.kind === "none") return null;
+    return { sceneResponse: correctSceneResponse(step.scene) };
+  }
+  switch (step.kind) {
+    case "mcq":
+    case "guided":
+    case "exit": {
+      const choiceIndexes = correctChoiceIndexes(step.choices);
+      return choiceIndexes.length > 0 ? { choiceIndexes } : null;
+    }
+    case "order":
+    case "pads":
+      return step.answer?.length ? { order: [...step.answer] } : null;
+    default:
+      return null;
   }
 }

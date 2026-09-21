@@ -13,6 +13,7 @@ import { z } from "zod";
 import type { WhyLessonDescriptor } from "@aivo/aivo-intelligence-contracts";
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { sceneSpecSchema } from "@aivo/content-pack/scene-spec";
+import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import type { LessonExplainerDescriptor } from "@aivo/lesson-media";
 
 // ---------------------------------------------------------------------------
@@ -52,6 +53,12 @@ export const choiceSchema = z.object({
   t: z.string().min(1),
   /** Optional decorating emoji (aria-hidden in the renderer). */
   e: z.string().optional(),
+  /**
+   * SERVER-HELD answer key. Present on the stored/authored step only: the
+   * wire lesson a learner client receives is passed through
+   * `projectLessonForClient`, which strips it (A06). Renderers learn the
+   * right answer solely through `AnswerResponse.reveal` on a support verdict.
+   */
   correct: z.boolean().optional(),
 });
 export type Choice = z.infer<typeof choiceSchema>;
@@ -163,7 +170,7 @@ export const stepSchema = z.object({
   /** Index subset rendered when the reducedChoices flag is on. */
   reduced: z.array(z.number().int().min(0)).optional(),
   items: z.array(orderItemSchema).optional(),
-  /** Correct ordering as indexes into `items`. */
+  /** Correct ordering as indexes into `items`. SERVER-HELD key (stripped from the wire lesson, see `choices[].correct`). */
   answer: z.array(z.number().int().min(0)).optional(),
   /** Pixel-style output line shown when an order step "runs". */
   runLine: z.string().optional(),
@@ -232,7 +239,7 @@ export const stepSchema = z.object({
     })
     .optional(),
   feedbackRight: z.string().optional(),
-  /** Mastery points granted on success (full credit; ladder scales it down). */
+  /** Mastery points granted on success (full credit; ladder scales it down). Server-held: the wire lesson omits it, the verdict reports what was earned. */
   masteryDelta: z.number().min(0).max(25).optional(),
   /** Show-what-you-know: first hint carries no credit penalty. */
   noHintPenalty: z.boolean().optional(),
@@ -635,6 +642,24 @@ export const answerRequestSchema = z.object({
 });
 export type AnswerRequest = z.infer<typeof answerRequestSchema>;
 
+/**
+ * The server-authorized answer reveal for the solve-together (`support`)
+ * state. The wire `Lesson` never carries a step's key (see
+ * `projectLessonForClient` in answer-key.ts); the ONLY way a renderer learns
+ * the right answer is this payload, and the runtime attaches it ONLY to a
+ * `support` verdict, after the ladder has already scored the learner twice.
+ * Every field is shaped for the renderer that consumes it, never as a
+ * grading rule the client could apply itself.
+ */
+export interface AnswerReveal {
+  /** Indexes into `step.choices` that are correct (mcq / guided / exit). */
+  choiceIndexes?: number[];
+  /** The correct ordering as indexes into `step.items` (non-scene order / pads). */
+  order?: number[];
+  /** Scene-backed steps: the scene response a correct learner submits. */
+  sceneResponse?: SceneResponse;
+}
+
 export interface AnswerResponse {
   result: AnswerResult;
   /** Learner-facing feedback line (encourage, never shame). */
@@ -643,6 +668,12 @@ export interface AnswerResponse {
   revealHint: string | null;
   /** "Another way" opened by solve-together (wrong #2), if any. */
   revealAnotherWay: string | null;
+  /**
+   * Solve-together reveal (wrong #2 → `result: "support"`), else null.
+   * Optional for verdicts persisted/served before the field existed: a
+   * renderer treats absent exactly like null (nothing to highlight).
+   */
+  reveal?: AnswerReveal | null;
   masteryDelta: number;
   starsDelta: number;
   masteryEst: number;
