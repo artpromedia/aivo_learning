@@ -24710,12 +24710,45 @@
             "expired": "변경이 아직 제안 상태라면 팀에 요청을 다시 보내달라고 하세요.",
             "revoked": "아무것도 적용되지 않습니다. 팀이 동의를 다시 요청해야 합니다.",
             "declined": "아무것도 적용되지 않았습니다. 팀이 변경을 다시 제안해야 합니다.",
-            "granted": "귀하의 결정이 기록되었습니다. 계획 기록이 그렇게 표시될 때만 이 페이지가 변경을 적용됨으로 보여줍니다."
+            "granted": "귀하의 결정이 기록되었습니다. 계획 기록이 그렇게 표시될 때만 이 페이지가 변경을 적용됨으로 보여줍니다.",
+            "waiting": "귀하의 동의는 확보되어 있습니다. 학교 팀이 아직 변경을 계획에 적용해야 합니다 — 계획 기록이 그렇게 표시될 때만 이 페이지가 변경을 적용됨으로 보여줍니다.",
+            "recommendationExpired": "이 제안은 만료되어 여기서 적용되는 내용은 없습니다. 변경이 여전히 필요하다면 팀이 다시 제안하고 새 요청을 보내야 합니다.",
+            "recommendationWithdrawn": "팀이 이 제안을 철회하여 여기서 적용되는 내용은 없습니다. 변경의 새 버전은 새 요청으로 전달됩니다."
           },
           "notReadable": "이 변경에 대한 학교 측 기록은 이 페이지에서 열 수 없습니다. 동의를 요청받는 내용은 모두 아래의 정확한 문구에 담겨 있습니다.",
           "askTeam": "그 문구만으로 충분하지 않다면, 결정하기 전에 학교 팀에 서면 권고안을 요청하세요.",
           "reference": "변경 참조번호",
-          "referenceValue": "권고 {ref}"
+          "referenceValue": "권고 {ref}",
+          "fromRecord": "이 변경에 대한 학교 측 기록에서 가져와 표시합니다. 귀하가 동의하게 될 내용은 아래의 정확한 문구입니다.",
+          "proposedChange": "제안된 변경",
+          "changeValue": "{from} → {to}",
+          "changeNew": "신규: {to}",
+          "changeNone": "기록에는 이 제안에 대한 항목별 변경이 없습니다.",
+          "rationale": "팀이 제안하는 이유",
+          "impact": "어떤 의미인지",
+          "evidence": "근거",
+          "evidenceCount": "{count, plural, other {인용 출처 #개}}",
+          "evidenceNone": "인용된 출처 없음",
+          "proposedOn": "제안일",
+          "changeStatus": "현재 진행 상황",
+          "appliesToVersion": "버전 {n} — 이 변경이 작성될 때 기준이 된 버전",
+          "appliesToSupersededVersion": "버전 {n} — 현재 버전이 아닙니다. 이 계획은 지금 버전 {current}입니다",
+          "appliesToUnnumbered": "이 변경이 작성될 때 기준이 된 계획 버전",
+          "versionNumbered": "버전 {version}",
+          "origins": {
+            "iep_agent": "학교의 IEP 도우미 — 진행 여부는 학교 팀이 결정합니다",
+            "brain_engine": "Aivo 적응형 학습 엔진 — 진행 여부는 학교 팀이 결정합니다",
+            "team_member": "학교 팀 구성원",
+            "parent_request": "보호자의 요청"
+          },
+          "recommendationState": {
+            "open": "제안됨 — 팀이 아직 결정하지 않았습니다",
+            "in_review": "팀 검토 중",
+            "decided": "팀이 결정함 — 아직 계획에 적용되지 않았습니다",
+            "applied": "계획에 적용됨",
+            "expired": "적용되기 전에 만료됨",
+            "withdrawn": "팀이 철회함"
+          }
         },
         "status": {
           "requested": "동의 요청됨",

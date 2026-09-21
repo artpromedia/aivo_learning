@@ -24710,12 +24710,45 @@
             "expired": "Bitten Sie das Team, die Anfrage erneut zu senden, falls die Änderung weiterhin vorgeschlagen wird.",
             "revoked": "Es wird nichts umgesetzt. Das Team müsste Ihre Zustimmung erneut einholen.",
             "declined": "Es wurde nichts umgesetzt. Das Team müsste die Änderung erneut vorschlagen.",
-            "granted": "Ihre Entscheidung ist erfasst. Diese Seite zeigt die Änderung erst dann als umgesetzt, wenn der Plandatensatz das sagt."
+            "granted": "Ihre Entscheidung ist erfasst. Diese Seite zeigt die Änderung erst dann als umgesetzt, wenn der Plandatensatz das sagt.",
+            "waiting": "Ihre Zustimmung liegt vor. Das Schulteam muss die Änderung noch anwenden — diese Seite zeigt sie erst als umgesetzt, wenn der Plandatensatz das sagt.",
+            "recommendationExpired": "Dieser Vorschlag ist abgelaufen, daraus wird also nichts angewendet. Wenn die Änderung weiterhin gewünscht ist, muss das Team sie erneut vorschlagen und eine neue Anfrage senden.",
+            "recommendationWithdrawn": "Das Team hat diesen Vorschlag zurückgezogen, daraus wird also nichts angewendet. Eine neue Fassung der Änderung käme als neue Anfrage."
           },
           "notReadable": "Die schulische Akte zu dieser Änderung lässt sich auf dieser Seite nicht öffnen. Alles, wozu Sie um Zustimmung gebeten werden, steht im genauen Wortlaut unten.",
           "askTeam": "Wenn dieser Wortlaut Ihnen nicht genügt, bitten Sie das Schulteam vor Ihrer Entscheidung um die schriftliche Empfehlung.",
           "reference": "Referenz der Änderung",
-          "referenceValue": "Empfehlung {ref}"
+          "referenceValue": "Empfehlung {ref}",
+          "fromRecord": "Angezeigt aus der schulischen Akte zu dieser Änderung. Wozu Sie zustimmen würden, ist der genaue Wortlaut unten.",
+          "proposedChange": "Vorgeschlagene Änderung",
+          "changeValue": "{from} → {to}",
+          "changeNew": "Neu: {to}",
+          "changeNone": "Die Akte enthält für diesen Vorschlag keine Änderungen Feld für Feld.",
+          "rationale": "Warum das Team es vorschlägt",
+          "impact": "Was es bedeuten würde",
+          "evidence": "Belege",
+          "evidenceCount": "{count, plural, one {# angeführte Quelle} other {# angeführte Quellen}}",
+          "evidenceNone": "Keine Quellen angeführt",
+          "proposedOn": "Vorgeschlagen am",
+          "changeStatus": "Wo es steht",
+          "appliesToVersion": "Version {n} — die Version, auf deren Grundlage diese Änderung verfasst wurde",
+          "appliesToSupersededVersion": "Version {n} — nicht die aktuelle Version; dieser Plan steht jetzt auf Version {current}",
+          "appliesToUnnumbered": "Die Planversion, auf deren Grundlage diese Änderung verfasst wurde",
+          "versionNumbered": "Version {version}",
+          "origins": {
+            "iep_agent": "Der IEP-Assistent der Schule — ob es umgesetzt wird, entscheidet das Schulteam",
+            "brain_engine": "Die adaptive Lern-Engine von Aivo — ob es umgesetzt wird, entscheidet das Schulteam",
+            "team_member": "Ein Mitglied des Schulteams",
+            "parent_request": "Eine Anfrage eines Elternteils oder Erziehungsberechtigten"
+          },
+          "recommendationState": {
+            "open": "Vorgeschlagen — das Team hat noch nicht entschieden",
+            "in_review": "In Prüfung durch das Team",
+            "decided": "Vom Team entschieden — noch nicht auf den Plan angewendet",
+            "applied": "Auf den Plan angewendet",
+            "expired": "Abgelaufen, bevor es angewendet wurde",
+            "withdrawn": "Vom Team zurückgezogen"
+          }
         },
         "status": {
           "requested": "Zustimmung angefragt",

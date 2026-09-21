@@ -9,9 +9,17 @@
  * unless the exact signature cited establishes consent
  * (`linkedSignatureIssues`).
  */
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { spedConsents, spedIepPlans, spedRecommendations, spedSignatures, type Database } from "@aivo/db";
+import {
+  spedConsents,
+  spedIepPlans,
+  spedIepVersions,
+  spedRecommendations,
+  spedSignatures,
+  type Database,
+  type SpedConsentRow,
+} from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireConsentDecisionAuthority, requireGuardianOnLearner, requireStaffOnLearner } from "../lib/authz.js";
@@ -33,6 +41,107 @@ async function planRightsTransferred(db: Database, planId: string | null): Promi
   if (!planId) return false;
   const [plan] = await db.select({ rightsTransferredAt: spedIepPlans.rightsTransferredAt }).from(spedIepPlans).where(eq(spedIepPlans.id, planId));
   return !!plan?.rightsTransferredAt;
+}
+
+/**
+ * The recommendation a consent was collected for, as the consent's OWN
+ * readers may see it (D03 §2 / A08). The list and read routes below admit a
+ * guardian on the learner, and the recommendation routes do not — so this is
+ * the one guardian-readable view of the exact change a consent decides, and
+ * it travels only on a consent row that reader is already authorized to
+ * read. Evidence refs stay off it (the count is the honest claim; the
+ * citations are staff material) and so does the requesting user's id —
+ * `origin` names the responsible source. `patches` is the recommendation's
+ * own array, unchanged, so the client prints the exact from→to values under
+ * their canonical labels.
+ */
+export interface ConsentBoundChange {
+  recommendationId: string;
+  title: string;
+  rationale: string;
+  origin: string;
+  state: string;
+  materiality: string;
+  impact: string;
+  baseVersionId: string;
+  /** `sped_iep_versions.version_number` of the base; `null` when that row is missing. */
+  baseVersionNumber: number | null;
+  patches: unknown[];
+  evidenceCount: number;
+  createdAt: string;
+}
+
+export type ConsentWithBoundChange = SpedConsentRow & { boundChange: ConsentBoundChange | null };
+
+/**
+ * Serializes consent rows for the wire — the list, the single read, and the
+ * decision and revoke responses all answer with this ONE shape, so a client
+ * that replaces a listed row with a decision's response never loses the
+ * change it was showing. Every row gains `boundChange` — `null` when the
+ * consent is unbound, and ALSO `null` when the linked row is not in the same
+ * tenant AND for the same learner as the consent itself. The request route
+ * refuses such a link, but the read path re-checks it per row (never
+ * trusting the id column alone), so a foreign recommendation is never
+ * exposed and a dangling one never 500s. Two batched reads per call
+ * (recommendations, then their base versions), not one pair per row.
+ */
+export async function attachBoundChanges(db: Database, rows: SpedConsentRow[]): Promise<ConsentWithBoundChange[]> {
+  const linkedIds = [...new Set(rows.map((row) => row.linkedRecommendationId).filter((id): id is string => !!id))];
+  const recommendations =
+    linkedIds.length === 0
+      ? []
+      : await db
+          .select({
+            id: spedRecommendations.id,
+            tenantId: spedRecommendations.tenantId,
+            learnerId: spedRecommendations.learnerId,
+            title: spedRecommendations.title,
+            rationale: spedRecommendations.rationale,
+            origin: spedRecommendations.origin,
+            state: spedRecommendations.state,
+            materiality: spedRecommendations.materiality,
+            impact: spedRecommendations.impact,
+            baseVersionId: spedRecommendations.baseVersionId,
+            patches: spedRecommendations.patches,
+            evidence: spedRecommendations.evidence,
+            createdAt: spedRecommendations.createdAt,
+          })
+          .from(spedRecommendations)
+          .where(inArray(spedRecommendations.id, linkedIds));
+  const baseVersionIds = [...new Set(recommendations.map((rec) => rec.baseVersionId))];
+  const versions =
+    baseVersionIds.length === 0
+      ? []
+      : await db
+          .select({ id: spedIepVersions.id, versionNumber: spedIepVersions.versionNumber })
+          .from(spedIepVersions)
+          .where(inArray(spedIepVersions.id, baseVersionIds));
+  const versionNumberById = new Map(versions.map((version) => [version.id, version.versionNumber]));
+  const recommendationById = new Map(recommendations.map((rec) => [rec.id, rec]));
+
+  return rows.map((consent) => {
+    const rec = consent.linkedRecommendationId ? recommendationById.get(consent.linkedRecommendationId) : undefined;
+    if (!rec || rec.tenantId !== consent.tenantId || rec.learnerId !== consent.learnerId) {
+      return { ...consent, boundChange: null };
+    }
+    return {
+      ...consent,
+      boundChange: {
+        recommendationId: rec.id,
+        title: rec.title,
+        rationale: rec.rationale,
+        origin: rec.origin,
+        state: rec.state,
+        materiality: rec.materiality,
+        impact: rec.impact,
+        baseVersionId: rec.baseVersionId,
+        baseVersionNumber: versionNumberById.get(rec.baseVersionId) ?? null,
+        patches: Array.isArray(rec.patches) ? rec.patches : [],
+        evidenceCount: Array.isArray(rec.evidence) ? rec.evidence.length : 0,
+        createdAt: rec.createdAt.toISOString(),
+      },
+    };
+  });
 }
 
 export function registerConsentsRoutes(app: FastifyInstance, db: Database): void {
@@ -125,7 +234,7 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
       if (!staffAccess.allow && !guardianAccess.allow) return reply.status(403).send({ error: "Forbidden" });
 
       const rows = await db.select().from(spedConsents).where(eq(spedConsents.learnerId, learnerId)).orderBy(desc(spedConsents.createdAt));
-      return reply.send(rows);
+      return reply.send(await attachBoundChanges(db, rows));
     },
   );
 
@@ -140,7 +249,8 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
       const staffAccess = await requireStaffOnLearner(db, claims, consent.learnerId, "iep_consent_read", { supportReason: supportReasonFrom(req) });
       const guardianAccess = staffAccess.allow ? staffAccess : await requireGuardianOnLearner(db, claims, consent.learnerId);
       if (!staffAccess.allow && !guardianAccess.allow) return reply.status(403).send({ error: "Forbidden" });
-      return reply.send(consent);
+      const [withBoundChange] = await attachBoundChanges(db, [consent]);
+      return reply.send(withBoundChange);
     },
   );
 
@@ -214,7 +324,12 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
           req.log.error({ err: String(err), planId: consent.planId }, "[iep-svc] saga re-trigger after consent decision failed");
         });
       }
-      return reply.send(decided);
+      // The same row shape the reads carry, serialized AFTER the re-trigger so
+      // `boundChange.state` on the response is the recommendation's state
+      // once this decision has been accounted for — the decider is already
+      // authorized on this learner, so the bound change is theirs to read.
+      const [decidedWithBoundChange] = await attachBoundChanges(db, [decided]);
+      return reply.send(decidedWithBoundChange);
     },
   );
 
@@ -254,7 +369,9 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
       if (!revoked) return reply.status(409).send({ error: "Only a granted consent can be revoked.", code: "not_granted" });
 
       await emitIepAudit({ db, request: req, eventType: "IEP_CONSENT_REVOKED", tenantId: consent.tenantId, learnerId: consent.learnerId, resourceId: id, resourceType: "sped_consent", details: { reason: body.reason } });
-      return reply.send(revoked);
+      // Same row shape as the reads and the decision response (see above).
+      const [revokedWithBoundChange] = await attachBoundChanges(db, [revoked]);
+      return reply.send(revokedWithBoundChange);
     },
   );
 }

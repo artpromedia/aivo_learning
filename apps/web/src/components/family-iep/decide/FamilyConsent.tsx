@@ -27,17 +27,23 @@
  *     which case applies, so it never claims to know.
  *   - D03 §2 (A08): a consent carrying `linkedRecommendationId` is an
  *     amendment decision about ONE change, so `AmendmentChangeCard` renders
- *     WHAT THIS SURFACE CAN READ about that change ABOVE the verbatim text:
- *     the child, the plan, the version it applies to, the change reference,
- *     and the scope sentence. It does NOT render the recommendation's title,
- *     evidence or field diff, because no guardian-authorized read carries
- *     them — `listPlanRecommendations`/`getRecommendation` are
- *     `requireStaffOnLearner` (iep-svc routes/recommendations.ts L318/L335)
- *     and the guardian family overview returns no recommendation at all. The
- *     card says so in words instead of showing a permanent load failure, and
- *     the decision matrix renders only the states `sped_consents` itself
- *     backs. A decision re-reads the consent chain; it never advances
- *     optimistically.
+ *     the exact change ABOVE the verbatim text, from the ONE
+ *     guardian-authorized read that carries it: the consent row's own
+ *     `boundChange` (iep-svc routes/consents.ts `attachBoundChanges` — the
+ *     bound recommendation's title, its own from → to patches, rationale,
+ *     impact, origin, state, base version number and evidence count,
+ *     serialized only when the recommendation is this learner's).
+ *     `listPlanRecommendations`/`getRecommendation` stay
+ *     `requireStaffOnLearner`, so nothing here reads a recommendation
+ *     directly, and a consent whose `boundChange` is null (unbound, foreign,
+ *     or an older service) keeps the honest "not readable here" card. The
+ *     decision states `waiting` / `applied` / `stale` derive from
+ *     `boundChange.state` and `boundChange.baseVersionId` against the
+ *     overview's active version; `failed` is never derived (no read backs
+ *     it). A decision re-reads the consent chain; it never advances
+ *     optimistically. The decision's own response row carries the same
+ *     `boundChange` (serialized after the server's saga re-trigger), so the
+ *     card never drops the change between the click and the re-read.
  *
  * Not shipped from the §6.8 prototype (recorded, with reasons):
  *   - "Read the full plan first" link — no guardian-readable full-plan read
@@ -129,12 +135,16 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
     ? { id: overview.version.id, versionNumber: overview.version.versionNumber }
     : null;
 
-  // Version number is only known when the consent row's versionId matches
-  // the overview's active version (the one guardian-readable version
-  // identity) — otherwise the number is honestly omitted, never guessed.
+  // Version number is known from one of two server-numbered identities: the
+  // overview's active version when the consent row's versionId IS it, or
+  // `boundChange.baseVersionNumber` when the row binds to that same base
+  // version (the request route pins the two equal). Otherwise the number is
+  // honestly omitted, never guessed.
   const versionNumberFor = (c: ConsentWire): number | null => {
     const vid = consentVersionId(c);
-    if (vid && overview?.version && overview.version.id === vid) return overview.version.versionNumber;
+    if (!vid) return null;
+    if (overview?.version && overview.version.id === vid) return overview.version.versionNumber;
+    if (c.boundChange && c.boundChange.baseVersionId === vid) return c.boundChange.baseVersionNumber;
     return null;
   };
 
@@ -144,8 +154,20 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
       <AmendmentChangeCard consent={c} activeVersion={activeVersion} learnerName={learnerName} onRefresh={refreshChain} />
     ) : null;
 
+  // The decision and revoke responses are the same consent-row shape the
+  // reads carry, `boundChange` included (iep-svc serializes all four through
+  // `attachBoundChanges`). A service older than that field omits it —
+  // `undefined`, never `null` — and then the row keeps the `boundChange` the
+  // list read already returned for this same row (a real server field, not a
+  // guess) until the re-read below replaces the whole row. Dropping it would
+  // flip the card to "not readable here" for a change it showed a moment
+  // ago. A server-sent `null` is honoured as-is.
   const applyServerRow = (row: ConsentWire) => {
-    setConsents((prev) => (prev ? prev.map((x) => (x.id === row.id ? row : x)) : prev));
+    setConsents((prev) =>
+      prev
+        ? prev.map((x) => (x.id === row.id ? (row.boundChange === undefined ? { ...row, boundChange: x.boundChange } : row) : x))
+        : prev,
+    );
   };
 
   async function onDecide(c: ConsentWire, decision: "granted" | "declined") {

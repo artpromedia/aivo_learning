@@ -7,11 +7,11 @@
  * either produces a 400 the UI cannot recover from:
  *
  *   1. `linkedRecommendationId` must be a `sped_recommendations` uuid
- *      (iep-svc routes/consents.ts L71-78). The picker therefore reads the
+ *      (iep-svc routes/consents.ts L180-187). The picker therefore reads the
  *      canonical `listPlanRecommendations(planId)`, whose ids are that
  *      table's — not family-svc's synthesized `rec-<subject>-<learner>` rows.
  *   2. `planId`/`versionId`, when sent, must equal the linked
- *      recommendation's OWN `planId`/`baseVersionId` (consents.ts L84-87) —
+ *      recommendation's OWN `planId`/`baseVersionId` (consents.ts L193-196) —
  *      NOT the plan's current active version. The fixtures below deliberately
  *      put the picked recommendation on an EARLIER base version so that
  *      sending the plan head would be a visible failure.
@@ -66,7 +66,7 @@ vi.mock("./canonicalWire", async () => {
 
 import { StaffConsentView } from "./StaffConsentView";
 
-/** iep-svc's own guard on `linkedRecommendationId` (routes/consents.ts L71). */
+/** iep-svc's own guard on `linkedRecommendationId` (routes/consents.ts L180). */
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const L1 = "11111111-1111-1111-1111-111111111111";
@@ -438,6 +438,44 @@ describe("StaffConsentView — the bound change on an existing consent", () => {
     expect(panel.textContent).not.toContain("not in this plan's list");
     // And no recommendation-backed state is claimed from a list we never got.
     expect(panel.getAttribute("data-amendment-decision")).toBe("granted");
+  });
+
+  it("reads the bound change from the consent wire itself when it is there, even if the recommendation list could not be read", async () => {
+    // `ConsentWire.boundChange` (iep-svc routes/consents.ts `attachBoundChanges`)
+    // is the server's own answer for THIS row, so a failed list read costs
+    // nothing: the title and the recommendation-backed state still render.
+    listPlanRecommendations.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "nope" } });
+    listConsents.mockResolvedValue({
+      status: "success",
+      data: [
+        consent({
+          id: "c-wire",
+          state: "granted",
+          versionId: V4_ID,
+          linkedRecommendationId: REC_B_ID,
+          boundChange: {
+            recommendationId: REC_B_ID,
+            title: REC_B.title,
+            rationale: REC_B.rationale,
+            origin: REC_B.origin,
+            state: "in_review",
+            materiality: REC_B.materiality,
+            impact: REC_B.impact,
+            baseVersionId: V4_ID,
+            baseVersionNumber: 4,
+            patches: REC_B.patches,
+            evidenceCount: REC_B.evidence.length,
+            createdAt: REC_B.createdAt,
+          },
+        }),
+      ],
+    });
+    await renderView();
+    const panel = container.querySelector("[data-amendment-decision]")!;
+    expect(panel.getAttribute("data-amendment-decision")).toBe("waiting");
+    expect(panel.textContent).toContain("Slow the fractions unit");
+    expect(panel.textContent).not.toContain("could not be read");
+    expect(panel.textContent).not.toContain("not in this plan's list");
   });
 
   it("shows no bound-change panel for a consent that carries no binding", async () => {

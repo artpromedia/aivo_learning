@@ -1115,22 +1115,63 @@ export const requestIepConsentSchema = {
   response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse },
 } as const;
 
+/**
+ * `boundChange` on a consent READ (routes/consents.ts `attachBoundChanges`):
+ * the recommendation the consent was collected for, or `null` when unbound
+ * or when the linked row is not this learner's. Declared field by field
+ * rather than left to the passthrough, because the guardian's exact-change
+ * view (D03 §2) is built on exactly these fields: no evidence refs and no
+ * requesting user id travel here, and the serializer drops anything else.
+ */
+const consentBoundChange = {
+  type: ["object", "null"],
+  required: ["recommendationId", "title", "rationale", "origin", "state", "materiality", "impact", "baseVersionId", "baseVersionNumber", "patches", "evidenceCount", "createdAt"],
+  additionalProperties: false,
+  properties: {
+    recommendationId: uuidString,
+    title: { type: "string" },
+    rationale: { type: "string" },
+    origin: { type: "string", enum: ["iep_agent", "brain_engine", "team_member", "parent_request"] },
+    state: { type: "string", enum: ["open", "in_review", "decided", "applied", "expired", "withdrawn"] },
+    materiality: { type: "string", enum: ["material", "minor"] },
+    impact: { type: "string" },
+    baseVersionId: uuidString,
+    baseVersionNumber: { type: ["integer", "null"] },
+    /** The recommendation's own IepPatch[] — unchanged shape. */
+    patches: { type: "array", items: passthroughObject },
+    evidenceCount: { type: "integer", minimum: 0 },
+    createdAt: isoDateTime,
+  },
+} as const;
+
+/**
+ * A `sped_consents` row (passthrough, like every row-shaped response here)
+ * plus the declared `boundChange` — the one response shape of the list, the
+ * single read, the decision and the revoke, so a decided row carries exactly
+ * what the listed row did.
+ */
+const consentRecord = {
+  type: "object",
+  additionalProperties: true,
+  properties: { boundChange: consentBoundChange },
+} as const;
+
 export const listIepLearnerConsentsSchema = {
   tags: ["Consents"],
   operationId: "listIepLearnerConsents",
-  summary: "List consent records for a learner, newest first",
+  summary: "List consent records for a learner, newest first — each with the bound change it decides (`boundChange`, null when unbound)",
   security: [{ bearerAuth: [] }],
   params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
-  response: { 200: passthroughArray, 403: errorResponse },
+  response: { 200: { type: "array", items: consentRecord }, 403: errorResponse },
 } as const;
 
 export const getIepConsentSchema = {
   tags: ["Consents"],
   operationId: "getIepConsent",
-  summary: "Get one consent record by id",
+  summary: "Get one consent record by id, with the bound change it decides (`boundChange`, null when unbound)",
   security: [{ bearerAuth: [] }],
   params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
-  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+  response: { 200: consentRecord, 403: errorResponse, 404: errorResponse },
 } as const;
 
 export const decideIepConsentSchema = {
@@ -1149,7 +1190,7 @@ export const decideIepConsentSchema = {
       linkedSignatureId: uuidString,
     },
   },
-  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+  response: { 200: consentRecord, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
 } as const;
 
 export const revokeIepConsentSchema = {
@@ -1164,7 +1205,7 @@ export const revokeIepConsentSchema = {
     additionalProperties: false,
     properties: { reason: { type: "string", minLength: 1 } },
   },
-  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+  response: { 200: consentRecord, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
 } as const;
 
 /* ------------------------------- Signatures --------------------------------- */

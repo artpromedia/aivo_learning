@@ -24,15 +24,20 @@
  * WHICH RECOMMENDATION READ, AND WHY IT MATTERS. The binding must be a
  * `sped_recommendations.id` uuid: iep-svc rejects a non-uuid with 400
  * `invalid_linked_recommendation` and then looks the id up in that table
- * (routes/consents.ts L71-78). Family-svc's recommendation inbox is a
+ * (routes/consents.ts L180-187). Family-svc's recommendation inbox is a
  * DIFFERENT id space — it derives rows from `brain_states.masteryLevels` and
  * mints `rec-<subject>-<learnerId>` (routes/reports-recs.ts L187), which the
  * regex refuses — so this screen reads the canonical, staff-authorized
  * `listPlanRecommendations(planId)` (`RecommendationDetailWire`) instead.
  * That row also carries the `planId` and `baseVersionId` the consent must be
  * bound to; the server refuses a `planId`/`versionId` that disagrees with the
- * recommendation's own (consents.ts L84-87), so both are taken from the
+ * recommendation's own (consents.ts L193-196), so both are taken from the
  * picked row and never from the plan head.
+ *
+ * An EXISTING consent's bound change is read from the consent wire itself:
+ * `ConsentWire.boundChange` (routes/consents.ts `attachBoundChanges`) is the
+ * server's own answer for that row, so the list read above is only the
+ * fallback for a service older than the field.
  *
  * Not shipped from §7.2 (recorded): the reminder-scheduling controls
  * ("Adjust reminder") and the parent-question thread — no canonical
@@ -40,7 +45,6 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { IepPatch } from "@aivo/iep-contracts";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   isCanonicalNotEnabled,
@@ -56,8 +60,7 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { Pill } from "@/components/iep-canonical/Pill";
 import { AMENDMENT_DECISION_META, CONSENT_STATE_META } from "@/components/iep-canonical/tokens";
-import { deriveAmendmentDecision } from "@/components/iep-canonical/AmendmentChangeCard";
-import { editorSpecFor, readValue } from "@/components/iep-canonical/patch-editors";
+import { deriveAmendmentDecision, patchChangeRows } from "@/components/iep-canonical/AmendmentChangeCard";
 import { isPermissionDenied, requestConsent, type RequestConsentInput } from "./canonicalWire";
 import { usePlanVersions } from "./usePlanVersions";
 import { StaffIepPermissionDenied } from "./StaffIepPermissionDenied";
@@ -84,46 +87,6 @@ type LoadState =
 
 const fieldClass =
   "w-full rounded-[10px] border border-subtle bg-surface px-3 py-2 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary";
-
-/** One field of one typed patch, with the patch's OWN `from`/`to` values — never a re-derived guess. */
-interface ChangeRow {
-  label: string;
-  from: string | null;
-  to: string;
-}
-
-function fmtPatchValue(value: unknown): string | null {
-  if (value === undefined || value === null) return null;
-  if (typeof value === "object") return JSON.stringify(value);
-  return String(value);
-}
-
-/**
- * The proposed change, read straight out of `RecommendationDetailWire.patches`
- * via the canonical patch editor specs (`editorSpecFor` names the fields a
- * patch kind actually carries; `readValue` returns `undefined` for a path the
- * patch does not have). A patch kind this app cannot display field-by-field
- * falls back to the spec's own plain-language summary rather than raw JSON.
- */
-function patchChangeRows(patch: IepPatch): ChangeRow[] {
-  const spec = editorSpecFor(patch);
-  if (spec.kind === "unsupported") return [{ label: spec.label, from: null, to: spec.summary }];
-  const paired: ChangeRow[] = [];
-  const unpaired: ChangeRow[] = [];
-  for (const field of spec.fields) {
-    const to = fmtPatchValue(readValue(patch, field.path));
-    if (to === null) continue;
-    if (field.path.startsWith("to.")) {
-      paired.push({ label: field.label, from: fmtPatchValue(readValue(patch, `from.${field.path.slice(3)}`)), to });
-    } else {
-      // An add_* patch has no prior value: it is reported as a new value, not
-      // as a change away from something that never existed.
-      unpaired.push({ label: field.label, from: null, to });
-    }
-  }
-  const rows = paired.length > 0 ? paired : unpaired;
-  return rows.length > 0 ? rows : [{ label: spec.label, from: null, to: spec.label }];
-}
 
 export function StaffConsentView({ learnerId }: { learnerId: string }) {
   const t = useTranslations("staffIep.author.consent");
@@ -240,13 +203,13 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
       input.linkedRecommendationId = boundId;
       if (picked) {
         // The recommendation's OWN plan and base version. iep-svc 400s when
-        // either disagrees with the recommendation row (consents.ts L84-87),
+        // either disagrees with the recommendation row (consents.ts L193-196),
         // so the plan head's current active version is never substituted here.
         input.planId = picked.planId;
         input.versionId = picked.baseVersionId;
       }
       // Manual path: the id goes alone and the server fills plan + version
-      // from the recommendation row itself (consents.ts L89-90). Typing them
+      // from the recommendation row itself (consents.ts L197-198). Typing them
       // here could only produce the mismatch 400.
     }
     const result = await requestConsent(learnerId, input);
@@ -472,10 +435,11 @@ const STAFF_NEXT_ACTION: Record<string, string> = {
 
 /**
  * D03 §2 on the staff side: WHICH change this consent is bound to and where
- * that chain has got to. This is the surface authorized to read
- * `sped_recommendations`, so it is the surface where `waiting` and `applied`
- * are derivable at all — the family card passes `recommendationState: null`
- * and renders neither.
+ * that chain has got to. The consent wire's own `boundChange` (iep-svc
+ * routes/consents.ts `attachBoundChanges` — serialized only for the consent's
+ * own learner) is preferred: it is the server's answer for THIS row and needs
+ * no second read. The staff-authorized recommendation list is the fallback
+ * for a service older than that field, matched by id only.
  */
 function BoundChangeSummary({
   consent,
@@ -492,7 +456,8 @@ function BoundChangeSummary({
   const t = useTranslations("staffIep.author.consent");
   // Matched by id only: a recommendation row that is not the bound one can
   // never report on this consent's chain.
-  const bound = recommendation && recommendation.id === consent.linkedRecommendationId ? recommendation : null;
+  const listed = recommendation && recommendation.id === consent.linkedRecommendationId ? recommendation : null;
+  const bound = consent.boundChange ?? listed;
   const decision = deriveAmendmentDecision({
     consent,
     recommendationState: bound?.state ?? null,

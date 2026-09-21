@@ -24711,12 +24711,45 @@
             "expired": "Ask the team to send the request again if the change is still proposed.",
             "revoked": "Nothing will be applied. The team would have to request your consent again.",
             "declined": "Nothing was applied. The team would have to propose the change again.",
-            "granted": "Your decision is recorded. This page shows the change as applied only once the plan record says so."
+            "granted": "Your decision is recorded. This page shows the change as applied only once the plan record says so.",
+            "waiting": "Your consent is in place. The school team still has to apply the change — this page shows it as applied only once the plan record says so.",
+            "recommendationExpired": "This proposal expired, so nothing will be applied from it. If the change is still wanted, the team has to propose it again and send a new request.",
+            "recommendationWithdrawn": "The team withdrew this proposal, so nothing will be applied from it. Any new version of the change would come as a new request."
           },
           "notReadable": "The school's own record of this change isn't something this page can open. Everything you're being asked to agree to is in the exact wording below.",
           "askTeam": "If that wording doesn't tell you enough, ask the school team for the written recommendation before you decide.",
           "reference": "Change reference",
-          "referenceValue": "Recommendation {ref}"
+          "referenceValue": "Recommendation {ref}",
+          "fromRecord": "Shown from the school's own record of this change. What you'd be agreeing to is the exact wording below.",
+          "proposedChange": "Proposed change",
+          "changeValue": "{from} → {to}",
+          "changeNew": "New: {to}",
+          "changeNone": "The record lists no field-by-field changes for this proposal.",
+          "rationale": "Why the team proposes it",
+          "impact": "What it would mean",
+          "evidence": "Evidence",
+          "evidenceCount": "{count, plural, one {# cited source} other {# cited sources}}",
+          "evidenceNone": "No sources cited",
+          "proposedOn": "Proposed on",
+          "changeStatus": "Where it stands",
+          "appliesToVersion": "Version {n} — the version this change was written against",
+          "appliesToSupersededVersion": "Version {n} — not the current version; this plan is now on version {current}",
+          "appliesToUnnumbered": "The plan version this change was written against",
+          "versionNumbered": "version {version}",
+          "origins": {
+            "iep_agent": "The school's IEP assistant — the school team decides whether it goes ahead",
+            "brain_engine": "The Aivo Adaptive Learning Engine — the school team decides whether it goes ahead",
+            "team_member": "A member of the school team",
+            "parent_request": "A parent or guardian request"
+          },
+          "recommendationState": {
+            "open": "Proposed — the team has not decided yet",
+            "in_review": "Under review by the team",
+            "decided": "Decided by the team — not yet applied to the plan",
+            "applied": "Applied to the plan",
+            "expired": "Expired before it was applied",
+            "withdrawn": "Withdrawn by the team"
+          }
         },
         "status": {
           "requested": "Consent requested",

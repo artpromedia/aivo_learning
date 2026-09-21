@@ -24710,12 +24710,45 @@
             "expired": "Pide al equipo que vuelva a enviar la solicitud si el cambio sigue propuesto.",
             "revoked": "No se aplicará nada. El equipo tendría que volver a pedir tu consentimiento.",
             "declined": "No se aplicó nada. El equipo tendría que proponer el cambio de nuevo.",
-            "granted": "Tu decisión queda registrada. Esta página mostrará el cambio como aplicado solo cuando el registro del plan lo indique."
+            "granted": "Tu decisión queda registrada. Esta página mostrará el cambio como aplicado solo cuando el registro del plan lo indique.",
+            "waiting": "Tu consentimiento está en vigor. El equipo escolar todavía tiene que aplicar el cambio; esta página lo mostrará como aplicado solo cuando el registro del plan lo indique.",
+            "recommendationExpired": "Esta propuesta caducó, así que no se aplicará nada de ella. Si el cambio sigue siendo necesario, el equipo tendrá que proponerlo de nuevo y enviar una nueva solicitud.",
+            "recommendationWithdrawn": "El equipo retiró esta propuesta, así que no se aplicará nada de ella. Cualquier nueva versión del cambio llegaría como una nueva solicitud."
           },
           "notReadable": "El registro escolar de este cambio no es algo que esta página pueda abrir. Todo aquello a lo que se le pide dar su consentimiento está en el texto exacto que aparece abajo.",
           "askTeam": "Si ese texto no le dice lo suficiente, pida al equipo escolar la recomendación por escrito antes de decidir.",
           "reference": "Referencia del cambio",
-          "referenceValue": "Recomendación {ref}"
+          "referenceValue": "Recomendación {ref}",
+          "fromRecord": "Se muestra a partir del propio registro escolar de este cambio. Aquello a lo que darías tu consentimiento es el texto exacto de abajo.",
+          "proposedChange": "Cambio propuesto",
+          "changeValue": "{from} → {to}",
+          "changeNew": "Nuevo: {to}",
+          "changeNone": "El registro no incluye cambios campo por campo para esta propuesta.",
+          "rationale": "Por qué lo propone el equipo",
+          "impact": "Qué supondría",
+          "evidence": "Evidencia",
+          "evidenceCount": "{count, plural, one {# fuente citada} other {# fuentes citadas}}",
+          "evidenceNone": "Sin fuentes citadas",
+          "proposedOn": "Propuesto el",
+          "changeStatus": "En qué punto está",
+          "appliesToVersion": "Versión {n}: la versión sobre la que se redactó este cambio",
+          "appliesToSupersededVersion": "Versión {n}: no es la versión actual; este plan está ahora en la versión {current}",
+          "appliesToUnnumbered": "La versión del plan sobre la que se redactó este cambio",
+          "versionNumbered": "la versión {version}",
+          "origins": {
+            "iep_agent": "El asistente de IEP del centro; el equipo escolar decide si sigue adelante",
+            "brain_engine": "El motor de aprendizaje adaptativo de Aivo; el equipo escolar decide si sigue adelante",
+            "team_member": "Un miembro del equipo escolar",
+            "parent_request": "Una solicitud de un padre, madre o tutor"
+          },
+          "recommendationState": {
+            "open": "Propuesto: el equipo aún no ha decidido",
+            "in_review": "En revisión por el equipo",
+            "decided": "Decidido por el equipo: aún no aplicado al plan",
+            "applied": "Aplicado al plan",
+            "expired": "Caducó antes de aplicarse",
+            "withdrawn": "Retirado por el equipo"
+          }
         },
         "status": {
           "requested": "Consentimiento solicitado",

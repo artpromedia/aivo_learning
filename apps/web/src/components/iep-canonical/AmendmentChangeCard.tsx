@@ -4,47 +4,49 @@
  * D03 §2 (A08) — "exactly what am I deciding?", for a consent BOUND to one
  * recommendation.
  *
- * WHAT A GUARDIAN CAN ACTUALLY READ (this shapes the whole card). The consent
- * row is guardian-readable; the recommendation it points at is NOT. Every
- * recommendation read on the canonical plane is `requireStaffOnLearner`
- * (iep-svc routes/recommendations.ts L318 `listPlanRecommendations`, L335
- * `getRecommendation`), the guardian family overview
- * (routes/read-models.ts L234) returns learner + version + goals + notices +
- * meetings and NO recommendation, and family-svc's own recommendation inbox
- * is a different id space entirely (it synthesizes `rec-<subject>-<learner>`
- * rows out of `brain_states.masteryLevels`, reports-recs.ts L187 — those ids
- * are not `sped_recommendations.id` and iep-svc rejects them).
+ * WHAT A GUARDIAN CAN ACTUALLY READ (this shapes the whole card). The
+ * recommendation routes are `requireStaffOnLearner` (iep-svc
+ * routes/recommendations.ts `listPlanRecommendations` / `getRecommendation`),
+ * so a family account never reads a recommendation directly. What it CAN
+ * read is the consent row — and that row now carries `boundChange`
+ * (routes/consents.ts `attachBoundChanges`, on `GET /learners/:id/consents`
+ * and `GET /consents/:id`): the bound recommendation's title, rationale,
+ * impact, origin, state, base version (id + number), its own patches and its
+ * evidence count, serialized only when the recommendation is the consent's
+ * own learner's. That is the exact-change view: every row below names the
+ * wire field it renders, and the verbatim `consentText` that
+ * `ConsentControl` renders underneath stays the legal text being decided.
  *
- * So this card does NOT show the recommendation's title, evidence or field
- * diff: no read on this surface carries them. It shows what the consent row
- * itself binds — which child, which plan, which version, which change
- * reference — says plainly that the change record is not openable here, and
- * points at the one place the full wording does exist: the verbatim
- * `consentText` that `ConsentControl` renders directly below.
+ * `boundChange` null — an unbound link, a foreign link the server refused
+ * to expose, or a service older than the field (`undefined`, treated the
+ * same) — keeps the honest fallback: the binding the consent row itself
+ * carries, and a plain statement that the change record is not openable
+ * here. Nothing is guessed in either branch.
  *
  * Reads behind the card:
- *   - `ConsentWire` — the `sped_consents` row (`GET /learners/:id/consents`,
- *     guardian-readable): `state`, `versionId`, `linkedRecommendationId`,
- *     `planId`, `requestedAt`.
+ *   - `ConsentWire` — the `sped_consents` row (guardian-readable): `state`,
+ *     `versionId`, `linkedRecommendationId`, `planId`, and `boundChange`.
  *   - `activeVersion` — `sped_iep_plans.active_version_id` resolved to
  *     `{ id, versionNumber }`, from the guardian family overview's `version`.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { RefreshCw } from "lucide-react";
+import type { IepPatch } from "@aivo/iep-contracts";
 import { Pill } from "./Pill";
 import { AMENDMENT_DECISION_META, type AmendmentDecisionState } from "./tokens";
-import type { ConsentWire, RecommendationDetailWire } from "@/lib/api/iepCanonical";
+import { editorSpecFor, readValue } from "./patch-editors";
+import type { BoundChangeWire, ConsentWire, RecommendationDetailWire } from "@/lib/api/iepCanonical";
 
 export interface AmendmentDecisionInput {
   /** The `sped_consents` row being decided. */
   consent: ConsentWire;
   /**
    * `sped_recommendations.state` for the recommendation this consent is bound
-   * to (`RecommendationDetailWire.state`), or `null` when this surface has no
-   * authorized read of it. The family surface always passes `null` — see the
-   * file header — so `waiting` and `applied` are staff-only by construction,
-   * not by omission.
+   * to, from whichever authorized read the surface has: `boundChange.state`
+   * on the consent wire itself (family and staff), or the staff
+   * recommendation list. `null` when no read backs it — then `waiting` and
+   * `applied` are unreachable by construction, not by omission.
    */
   recommendationState: RecommendationDetailWire["state"] | null;
   /** `sped_iep_plans.active_version_id` — the plan's current active version, or null when unknown. */
@@ -56,8 +58,8 @@ export interface AmendmentDecisionInput {
  * documents which wire field backs each). Order matters twice over: a
  * terminal consent decision outranks a version complaint the guardian could
  * not act on, and an APPLIED amendment outranks staleness — applying mints a
- * new active version, so the consent's `versionId` legitimately stops
- * matching and "plan changed" there would be a false alarm.
+ * new active version, so the bound version legitimately stops matching and
+ * "plan changed" there would be a false alarm.
  */
 export function deriveAmendmentDecision({
   consent,
@@ -68,9 +70,13 @@ export function deriveAmendmentDecision({
   if (consent.state === "revoked") return "revoked";
   if (consent.state === "expired") return "expired";
 
-  // `sped_consents.version_id` vs the plan's current `active_version_id`.
-  // Unknown on either side is NOT staleness — it is just unknown.
-  const stale = Boolean(activeVersionId) && Boolean(consent.versionId) && consent.versionId !== activeVersionId;
+  // The version the change binds to — `sped_recommendations.base_version_id`
+  // when the wire carries the bound change (the exact version its patches
+  // were computed against), else `sped_consents.version_id` (the request
+  // route pins the two equal) — against the plan's current
+  // `active_version_id`. Unknown on either side is NOT staleness.
+  const boundVersionId = consent.boundChange?.baseVersionId ?? consent.versionId;
+  const stale = Boolean(activeVersionId) && Boolean(boundVersionId) && boundVersionId !== activeVersionId;
 
   if (consent.state === "granted") {
     if (recommendationState === "applied") return "applied";
@@ -93,7 +99,80 @@ const NEXT_ACTION_KEY: Partial<Record<AmendmentDecisionState, string>> = {
   revoked: "change.actions.revoked",
   declined: "change.actions.declined",
   granted: "change.actions.granted",
+  waiting: "change.actions.waiting",
 };
+
+/**
+ * A consent the guardian has already closed (declined / revoked) or that
+ * lapsed (expired) reports that; the recommendation's own end-state —
+ * `sped_recommendations.state` expired / withdrawn — is the next action only
+ * while the consent still stands, because then it is what stops the change.
+ */
+function nextActionKey(decision: AmendmentDecisionState, recommendationState: RecommendationDetailWire["state"] | null): string | null {
+  const consentClosed = decision === "declined" || decision === "revoked" || decision === "expired";
+  if (!consentClosed && recommendationState === "expired") return "change.actions.recommendationExpired";
+  if (!consentClosed && recommendationState === "withdrawn") return "change.actions.recommendationWithdrawn";
+  return NEXT_ACTION_KEY[decision] ?? null;
+}
+
+/** `sped_recommendations.origin` → the responsible source, in family words. An unknown value falls back to "not recorded". */
+const ORIGIN_LABEL_KEY: Record<BoundChangeWire["origin"], string> = {
+  iep_agent: "change.origins.iep_agent",
+  brain_engine: "change.origins.brain_engine",
+  team_member: "change.origins.team_member",
+  parent_request: "change.origins.parent_request",
+};
+
+/** `sped_recommendations.state` → where the change stands. An unknown value omits the row rather than mislabel it. */
+const RECOMMENDATION_STATE_KEY: Record<BoundChangeWire["state"], string> = {
+  open: "change.recommendationState.open",
+  in_review: "change.recommendationState.in_review",
+  decided: "change.recommendationState.decided",
+  applied: "change.recommendationState.applied",
+  expired: "change.recommendationState.expired",
+  withdrawn: "change.recommendationState.withdrawn",
+};
+
+/** One field of one typed patch, with the patch's OWN `from`/`to` values — never a re-derived guess. */
+export interface ChangeRow {
+  label: string;
+  from: string | null;
+  to: string;
+}
+
+function fmtPatchValue(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+/**
+ * The proposed change, read straight out of a recommendation's `patches`
+ * via the canonical patch editor specs (`editorSpecFor` names the fields a
+ * patch kind actually carries; `readValue` returns `undefined` for a path the
+ * patch does not have). A patch kind this app cannot display field-by-field
+ * falls back to the spec's own plain-language summary rather than raw JSON.
+ * Shared by the family card and the staff picker so both print the same rows.
+ */
+export function patchChangeRows(patch: IepPatch): ChangeRow[] {
+  const spec = editorSpecFor(patch);
+  if (spec.kind === "unsupported") return [{ label: spec.label, from: null, to: spec.summary }];
+  const paired: ChangeRow[] = [];
+  const unpaired: ChangeRow[] = [];
+  for (const field of spec.fields) {
+    const to = fmtPatchValue(readValue(patch, field.path));
+    if (to === null) continue;
+    if (field.path.startsWith("to.")) {
+      paired.push({ label: field.label, from: fmtPatchValue(readValue(patch, `from.${field.path.slice(3)}`)), to });
+    } else {
+      // An add_* patch has no prior value: it is reported as a new value, not
+      // as a change away from something that never existed.
+      unpaired.push({ label: field.label, from: null, to });
+    }
+  }
+  const rows = paired.length > 0 ? paired : unpaired;
+  return rows.length > 0 ? rows : [{ label: spec.label, from: null, to: spec.label }];
+}
 
 export interface AmendmentChangeCardProps {
   /** The `sped_consents` row being decided. */
@@ -111,38 +190,59 @@ export interface AmendmentChangeCardProps {
 
 export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRefresh }: AmendmentChangeCardProps) {
   const t = useTranslations("familyIep.decide.consent");
+  // `undefined` (a service older than the field) is the same as `null`: not readable here.
+  const boundChange = consent.boundChange ?? null;
   const decision = deriveAmendmentDecision({
     consent,
-    // No guardian-authorized recommendation read exists (file header), so the
-    // recommendation-backed states are never claimed on this surface.
-    recommendationState: null,
+    // `boundChange.state` is the family's only recommendation read (file header).
+    recommendationState: boundChange?.state ?? null,
     activeVersionId: activeVersion?.id ?? null,
   });
 
-  const isCurrentVersion = Boolean(consent.versionId && activeVersion && consent.versionId === activeVersion.id);
-  // The scope sentence names the version only when this page can actually name
-  // it: a guardian can resolve exactly one version identity (the active one).
-  const scopeVersion = isCurrentVersion
-    ? t("change.versionCurrent", { version: activeVersion!.versionNumber })
-    : t("change.versionUnknown");
+  // The version this consent binds to, and what this page can call it:
+  // `boundChange.baseVersionId` (else the consent row's own `versionId`)
+  // against the overview's active version; the NUMBER comes from
+  // `boundChange.baseVersionNumber`, or from the overview when the bound
+  // version IS the active one. Never a guess in between.
+  const boundVersionId = boundChange?.baseVersionId ?? (consent.versionId || null);
+  const isCurrentVersion = Boolean(boundVersionId && activeVersion && boundVersionId === activeVersion.id);
+  const boundVersionNumber = isCurrentVersion ? activeVersion!.versionNumber : (boundChange?.baseVersionNumber ?? null);
+
+  const scopeVersion =
+    boundVersionNumber === null
+      ? t("change.versionUnknown")
+      : isCurrentVersion
+        ? t("change.versionCurrent", { version: boundVersionNumber })
+        : t("change.versionNumbered", { version: boundVersionNumber });
   const appliesTo = isCurrentVersion
     ? t("change.appliesToCurrent", { version: activeVersion!.versionNumber })
-    : activeVersion && consent.versionId
-      ? t("change.appliesToSuperseded", { version: activeVersion.versionNumber })
-      : t("change.appliesToUnknown");
+    : boundVersionNumber !== null && activeVersion
+      ? t("change.appliesToSupersededVersion", { n: boundVersionNumber, current: activeVersion.versionNumber })
+      : boundVersionNumber !== null
+        ? t("change.appliesToVersion", { n: boundVersionNumber })
+        : boundVersionId && activeVersion
+          ? t("change.appliesToSuperseded", { version: activeVersion.versionNumber })
+          : boundVersionId
+            ? t("change.appliesToUnnumbered")
+            : t("change.appliesToUnknown");
 
-  const nextKey = NEXT_ACTION_KEY[decision];
+  const nextKey = nextActionKey(decision, boundChange?.state ?? null);
+  const proposedOn = boundChange ? fmtDate(boundChange.createdAt) : null;
+  const recommendationStateKey = boundChange ? (RECOMMENDATION_STATE_KEY[boundChange.state] ?? null) : null;
 
   const rows: [string, string][] = [
     ...(learnerName ? ([[t("change.learner"), learnerName]] as [string, string][]) : []),
     ...(consent.planId ? ([[t("change.plan"), t("change.planValue", { ref: shortRef(consent.planId) })]] as [string, string][]) : []),
     [t("change.appliesTo"), appliesTo],
+    // `boundChange.origin` is the responsible source the wire records; with no
+    // bound change readable, the row says so instead of naming someone.
+    [t("change.proposedBy"), boundChange ? t(ORIGIN_LABEL_KEY[boundChange.origin] ?? "change.proposedByUnknown") : t("change.proposedByUnknown")],
+    ...(proposedOn ? ([[t("change.proposedOn"), proposedOn]] as [string, string][]) : []),
+    // `boundChange.state` — where the school's own record says the change stands.
+    ...(recommendationStateKey ? ([[t("change.changeStatus"), t(recommendationStateKey)]] as [string, string][]) : []),
     // `sped_consents.linked_recommendation_id` — the one handle on the change
-    // record a guardian can quote back to the team when asking for it.
+    // record a guardian can quote back to the team.
     [t("change.reference"), t("change.referenceValue", { ref: shortRef(consent.linkedRecommendationId ?? "") })],
-    // No read on this surface records WHO proposed the change, so the row says
-    // that instead of naming someone.
-    [t("change.proposedBy"), t("change.proposedByUnknown")],
   ];
 
   return (
@@ -150,6 +250,7 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
       className="rounded-[16px] border border-default bg-card p-4"
       data-amendment-decision={decision}
       data-amendment-recommendation={consent.linkedRecommendationId ?? ""}
+      data-amendment-change={boundChange ? "bound" : "unreadable"}
       aria-label={t("change.title")}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -168,13 +269,58 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
         </dl>
       </div>
 
-      {/* Not an error panel and not a spinner: the school's change record is
-          structurally unreadable from a family account, so the card states
-          that as a standing fact and points at the text that IS shown. */}
-      <p className="mt-2.5 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-2">
-        {t("change.notReadable")}
-      </p>
-      <p className="mt-1.5 text-[12.5px] font-bold leading-relaxed text-muted">{t("change.askTeam")}</p>
+      {boundChange ? (
+        <>
+          {/* The exact change, from the school's own record: `boundChange.title`,
+              each patch's own from → to values under its canonical field label,
+              `rationale`, `impact` and `evidenceCount`. */}
+          <section
+            className="mt-2.5 rounded-input border border-subtle bg-surface px-3.5 py-3"
+            data-amendment-change-state={boundChange.state}
+            aria-label={t("change.proposedChange")}
+          >
+            <h4 className="text-[11px] font-extrabold uppercase tracking-wide text-primary-dark">{t("change.proposedChange")}</h4>
+            <p className="mt-1 text-[13.5px] font-extrabold text-ink">{boundChange.title}</p>
+            {boundChange.patches.length > 0 ? (
+              <dl className="mt-1.5 flex flex-col gap-0.5 text-[12.5px] text-ink-2">
+                {boundChange.patches.flatMap((patch, i) =>
+                  patchChangeRows(patch).map((row, j) => (
+                    <div key={`${i}-${j}`}>
+                      <dt className="inline font-bold">{row.label}: </dt>
+                      <dd className="inline font-semibold">
+                        {row.from === null ? t("change.changeNew", { to: row.to }) : t("change.changeValue", { from: row.from, to: row.to })}
+                      </dd>
+                    </div>
+                  )),
+                )}
+              </dl>
+            ) : (
+              <p className="mt-1.5 text-[12.5px] font-semibold text-muted">{t("change.changeNone")}</p>
+            )}
+            <p className="mt-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("change.rationale")}</p>
+            <p className="text-[12.5px] leading-relaxed text-ink-2">{boundChange.rationale}</p>
+            <p className="mt-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("change.impact")}</p>
+            <p className="text-[12.5px] leading-relaxed text-ink-2">{boundChange.impact}</p>
+            <p className="mt-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("change.evidence")}</p>
+            {/* The wire carries the COUNT of citations, not the citations — so the count is the claim. */}
+            <p className="text-[12.5px] text-ink-2">
+              {boundChange.evidenceCount > 0 ? t("change.evidenceCount", { count: boundChange.evidenceCount }) : t("change.evidenceNone")}
+            </p>
+          </section>
+          <p className="mt-1.5 text-[12.5px] font-bold leading-relaxed text-muted">{t("change.fromRecord")}</p>
+        </>
+      ) : (
+        <>
+          {/* Not an error panel and not a spinner: with no bound change on the
+              wire the school's change record is not readable from this account,
+              so the card states that as a standing fact and points at the text
+              that IS shown. */}
+          <p className="mt-2.5 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-2">
+            {t("change.notReadable")}
+          </p>
+          <p className="mt-1.5 text-[12.5px] font-bold leading-relaxed text-muted">{t("change.askTeam")}</p>
+        </>
+      )}
 
       <p className="mt-3 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-2">
         {t("change.scope", { version: scopeVersion })}
@@ -202,4 +348,10 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
 /** Enough of an opaque id to quote back to the team, short enough to read aloud. */
 function shortRef(id: string): string {
   return id.length > 8 ? id.slice(0, 8) : id;
+}
+
+/** `boundChange.createdAt` as a local date; an unparseable value omits the row rather than printing "Invalid Date". */
+function fmtDate(iso: string): string | null {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString();
 }

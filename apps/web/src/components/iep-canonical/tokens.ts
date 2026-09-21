@@ -111,12 +111,14 @@ export const CONSENT_STATE_META: Record<string, StateVisual> = {
  * all decided in `deriveAmendmentDecision` (AmendmentChangeCard) from a real
  * wire field — never a prop or a client guess.
  *
- * AUTHORIZATION SPLIT (this is why two surfaces derive different subsets):
- * the consent row itself is guardian-readable, but every recommendation read
- * is `requireStaffOnLearner` (iep-svc routes/recommendations.ts L318/L335),
- * so the states that need the recommendation are reachable on the STAFF
- * surface only. The family surface passes `recommendationState: null` and
- * therefore never renders them.
+ * WHERE THE RECOMMENDATION STATE COMES FROM: every recommendation read is
+ * `requireStaffOnLearner` (iep-svc routes/recommendations.ts), so the family
+ * surface cannot fetch it — instead iep-svc serializes the bound
+ * recommendation onto the consent row itself (`ConsentWire.boundChange`,
+ * routes/consents.ts `attachBoundChanges`), which is what both surfaces
+ * derive `waiting` / `applied` / `stale` from. A consent whose service omits
+ * `boundChange` (older service, unbound consent) renders only the
+ * consent-level states.
  *
  *   requested / granted / declined / expired / revoked
  *                        ← `sped_consents.state` (`ConsentWire.state`). Both surfaces.

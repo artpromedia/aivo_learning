@@ -24710,12 +24710,45 @@
             "expired": "如果该变更仍在提议中，请团队重新发送请求。",
             "revoked": "不会应用任何内容。团队需要重新征求你的同意。",
             "declined": "没有应用任何内容。团队需要重新提出该变更。",
-            "granted": "你的决定已记录。只有当计划记录显示已应用时，本页面才会显示该变更已应用。"
+            "granted": "你的决定已记录。只有当计划记录显示已应用时，本页面才会显示该变更已应用。",
+            "waiting": "你的同意已到位。学校团队仍需将变更应用到计划——只有当计划记录显示已应用时，本页面才会显示该变更已应用。",
+            "recommendationExpired": "这项提案已过期，因此不会应用其中的任何内容。如果仍然需要此变更，团队必须重新提出并发送新的请求。",
+            "recommendationWithdrawn": "团队已撤回这项提案，因此不会应用其中的任何内容。此变更的任何新版本都会以新的请求形式发送。"
           },
           "notReadable": "学校关于此项变更的原始记录无法在本页面打开。需要您同意的全部内容都写在下方的原文中。",
           "askTeam": "如果这段原文说明得不够，请在决定前向学校团队索取书面建议。",
           "reference": "变更编号",
-          "referenceValue": "建议 {ref}"
+          "referenceValue": "建议 {ref}",
+          "fromRecord": "内容取自学校关于此项变更的原始记录。你将同意的内容以下方的原文为准。",
+          "proposedChange": "拟议变更",
+          "changeValue": "{from} → {to}",
+          "changeNew": "新增：{to}",
+          "changeNone": "记录中没有这项提案的逐项字段变更。",
+          "rationale": "团队提出的理由",
+          "impact": "这意味着什么",
+          "evidence": "证据",
+          "evidenceCount": "{count, plural, other {# 条引用来源}}",
+          "evidenceNone": "未引用来源",
+          "proposedOn": "提出日期",
+          "changeStatus": "目前进展",
+          "appliesToVersion": "版本 {n}——此项变更所依据的版本",
+          "appliesToSupersededVersion": "版本 {n}——不是当前版本；该计划现在为版本 {current}",
+          "appliesToUnnumbered": "此项变更所依据的计划版本",
+          "versionNumbered": "版本 {version}",
+          "origins": {
+            "iep_agent": "学校的 IEP 助手——是否采纳由学校团队决定",
+            "brain_engine": "Aivo 自适应学习引擎——是否采纳由学校团队决定",
+            "team_member": "学校团队成员",
+            "parent_request": "家长或监护人的请求"
+          },
+          "recommendationState": {
+            "open": "已提出——团队尚未决定",
+            "in_review": "团队审核中",
+            "decided": "团队已决定——尚未应用到计划",
+            "applied": "已应用到计划",
+            "expired": "在应用前已过期",
+            "withdrawn": "已由团队撤回"
+          }
         },
         "status": {
           "requested": "已请求同意",
