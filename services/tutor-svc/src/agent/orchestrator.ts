@@ -969,6 +969,10 @@ export class AgentOrchestrator {
         },
       });
       if (!fin.ok) {
+        if (fin.reason === "session_closed") {
+          await this.deps.store.failDecision({ decisionId, claimToken, error: "agent session is closed" });
+          return { error: "agent session is closed", status: 409 };
+        }
         // Another replica recovered this claim while we were deciding (our
         // lease ran out) — or the session row is gone. Nothing of this
         // turn was persisted; report the honest in-progress state and let

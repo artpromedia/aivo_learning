@@ -29,7 +29,7 @@ import {
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
-import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerResponse, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
@@ -46,7 +46,7 @@ export interface InkCanvasNativeProps {
     response: Record<string, unknown>,
     inputMode: "tap" | "type" | "voice",
     opts?: { hintsUsed?: number },
-  ) => Promise<void>;
+  ) => Promise<AnswerResponse | null>;
   /** LearnerEvent stream — same sink the other native stage primitives use. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
 }

@@ -378,7 +378,7 @@ export async function createNatsJetStreamTransport(
             m.ack();
           } catch (err) {
             // Negative-ack so JetStream redelivers (the durable claim keeps the work retryable).
-            if (typeof m.nak === "function") m.nak();
+            if (typeof m.nak === "function") m.nak(5_000);
             console.error(`[events] jetstream handler for ${subject} failed; nak for redelivery:`, err);
           }
         }

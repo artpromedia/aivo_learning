@@ -1258,6 +1258,10 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Install Android system image (bounded download retries)
+        working-directory: ${{ github.workspace }}
+        run: bash scripts/ci/install-android-system-image.sh 36
+
       - name: Install Maestro CLI (pinned)
         working-directory: ${{ github.workspace }}
         env:
@@ -1950,6 +1954,12 @@ jobs:
         with:
           name: android-app-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/app
+
+      - name: Install Android system image (bounded download retries)
+        working-directory: ${{ github.workspace }}
+        env:
+          ANDROID_API_LEVEL: ${{ matrix.device.apiLevel }}
+        run: bash scripts/ci/install-android-system-image.sh "$ANDROID_API_LEVEL"
 
       - name: Emulator (${{ matrix.device.label }}) — smoke suite via the per-flow runner
         uses: reactivecircus/android-emulator-runner@v2

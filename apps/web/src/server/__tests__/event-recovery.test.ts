@@ -545,9 +545,15 @@ describe("reconcile registered consumers against the spine (claim_persist_failed
 
     // The bootstrap recovery cycle runs the sweep (outbox → claims → unclaimed).
     const { runEventRecoveryCycle } = await import("../bootstrap");
-    const cycle = await runEventRecoveryCycle(db);
-    expect(cycle.unclaimed).toMatchObject({ scanned: 0, processed: 0 });
-    expect(effects).toEqual([lost.id]);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(sweepNow);
+    try {
+      const cycle = await runEventRecoveryCycle(db);
+      expect(cycle.unclaimed).toMatchObject({ scanned: 0, processed: 0 });
+      expect(effects).toEqual([lost.id]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

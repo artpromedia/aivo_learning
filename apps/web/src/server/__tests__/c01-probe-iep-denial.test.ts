@@ -28,6 +28,26 @@ afterEach(() => {
 });
 
 describe("C01 probe — authoritative denials on the remaining restricted-adult reads", () => {
+  it("preserves a profile-only IEP denial even when progress is readable", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: unknown) =>
+      String(input).endsWith("/profile")
+        ? DENIED("policy.denied_sensitivity")
+        : new Response(JSON.stringify({ goals: [] }), { status: 200 }),
+    ));
+    const api = await import("../../lib/api/index");
+    const result = await api.getIEPForLearner(LEARNER);
+    expect(result).toMatchObject({ status: "error", error: { details: { policy: "policy.denied_sensitivity" } } });
+  });
+
+  it("preserves a revoked brain-profile denial without invoking the local fallback", async () => {
+    const fetchMock = vi.fn(async () => DENIED("policy.denied_status_revoked"));
+    vi.stubGlobal("fetch", fetchMock);
+    const api = await import("../../lib/api/index");
+    const result = await api.getBrainProfile(LEARNER);
+    expect(result).toMatchObject({ status: "error", error: { details: { policy: "policy.denied_status_revoked" } } });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("getIEPForLearner: an expired-grant denial is an error carrying the policy reason, not an empty IEP", async () => {
     vi.stubGlobal(
       "fetch",

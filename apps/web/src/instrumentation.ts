@@ -9,9 +9,10 @@
  * never during `next build`, and never under NODE_ENV=test.
  */
 export async function register(): Promise<void> {
-  if (process.env.NEXT_RUNTIME !== "nodejs") return;
-  if (process.env.NEXT_PHASE === "phase-production-build") return;
-  const { startEagerTransportBoot } = await import("./server/events/eager-boot");
-  const result = startEagerTransportBoot();
-  if (result.started) console.log("[instrumentation] eager event-transport boot started");
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    if (process.env.NEXT_PHASE === "phase-production-build") return;
+    const { startEagerTransportBoot } = await import("./server/events/eager-boot");
+    const result = startEagerTransportBoot();
+    if (result.started) console.log("[instrumentation] eager event-transport boot started");
+  }
 }

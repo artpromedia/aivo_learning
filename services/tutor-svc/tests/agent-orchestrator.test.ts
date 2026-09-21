@@ -57,7 +57,7 @@ interface Harness {
   setAiScript(script: Array<AiTurnResult | Error>): void;
 }
 
-function makeHarness(stateOverrides: Partial<AgentSessionState> = {}): Harness {
+function makeHarness(stateOverrides: Partial<AgentSessionState> = {}, onModelCall?: () => void): Harness {
   const sessions = new Map<string, AgentSessionRow>();
   const savedStates: AgentSessionState[] = [];
   const traces: DecisionTraceInput[] = [];
@@ -108,6 +108,7 @@ function makeHarness(stateOverrides: Partial<AgentSessionState> = {}): Harness {
     }),
     async callAiTurn(payload) {
       aiCalls.push(payload);
+      onModelCall?.();
       const next = script.shift();
       if (!next) throw new Error("ai script exhausted");
       if (next instanceof Error) throw next;
@@ -351,6 +352,16 @@ describe("AgentOrchestrator.runTurn", () => {
     assert.equal(h.aiCalls.length, 0);
     // Envelope exhaustion is a hard drop to deterministic.
     assert.equal(result.rung, "deterministic");
+  });
+
+  it("refuses to finalize a decision when the session closes during the model call", async () => {
+    h = makeHarness({}, () => { h.sessions.get(SESSION)!.completedAt = new Date(); });
+    h.setAiScript([{ kind: "action", action: { kind: "insert_scaffold", scaffold: "Count up from 3." }, usage: {} }]);
+    const result = await turn(h);
+    assert.deepEqual(result, { error: "agent session is closed", status: 409 });
+    assert.equal(h.traces.length, 0);
+    assert.equal(h.savedStates.length, 0);
+    assert.equal(h.sessions.get(SESSION)!.agentState!.seq, 0);
   });
 
   it("validates session identity: unknown id, wrong learner, closed session", async () => {

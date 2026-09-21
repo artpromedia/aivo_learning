@@ -115,7 +115,7 @@ export interface DecisionFinalizeInput {
 
 export type DecisionFinalizeResult =
   | { ok: true; seq: number; decision: StoredTurnDecision; traceId: string | null }
-  | { ok: false; reason: "claim_lost" | "session_missing" };
+  | { ok: false; reason: "claim_lost" | "session_missing" | "session_closed" };
 
 export interface DecisionFailInput {
   decisionId: string;
@@ -273,6 +273,7 @@ export function memoryDecisionStore<S extends BaseAgentStore>(
       }
       const session = await base.loadSession(input.sessionId);
       if (!session) return { ok: false, reason: "session_missing" };
+      if (session.completedAt) return { ok: false, reason: "session_closed" };
       const merged = input.merge(session.agentState);
       await base.saveAgentState(input.sessionId, merged.state);
       await base.insertTrace(merged.trace);
@@ -509,6 +510,7 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
             .where(eq(tutorSessions.id, input.sessionId))
             .for("update")) as Array<Record<string, unknown>>;
           if (!locked) return { ok: false as const, reason: "session_missing" as const };
+          if (locked.completedAt) return { ok: false as const, reason: "session_closed" as const };
           const merged = input.merge((locked.agentState as AgentSessionState | null) ?? null);
           await tx
             .update(tutorSessions)

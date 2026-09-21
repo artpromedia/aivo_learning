@@ -217,6 +217,7 @@ export const listLearnersForParent = async (parentId: ID) => {
 export const getLearner = async (id: ID): Promise<Result<Learner | undefined>> => {
   const res = await viaService<LearnerDetailWire, Learner | undefined>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/detail`, adaptLearnerDetail, () => ok<Learner | undefined>(undefined));
+  if (isAuthoritativePolicyDenial(res)) return res;
   if (res.status === "error" && res.error && SETUP_DEGRADE_CODES.includes(res.error.code)) {
     return call<Learner | undefined>(`/api/parent/learners/${encodeURIComponent(id)}`);
   }
@@ -414,6 +415,17 @@ export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
         headers: { accept: "application/json", ...auth },
       }),
     ]);
+    for (const response of [pr, pf]) {
+      if (response.status !== 403) continue;
+      const body = await response.json().catch(() => null) as { code?: unknown; error?: unknown } | null;
+      const policy = body?.code;
+      if (typeof policy === "string" && AUTHORITATIVE_POLICY_DENIALS.includes(policy)) {
+        return { status: "error", error: {
+          code: "SVC_403", message: typeof body?.error === "string" ? body.error : "Access denied",
+          ref: "AIVO-SVC-403", details: { policy },
+        } };
+      }
+    }
     if ([401, 403, 404, 502, 503].includes(pr.status)) {
       // A brand-new learner can exist in the web BFF/PGlite before family-svc has
       // created IEP/progress/grant rows (403/404), the service can be unconfigured
@@ -449,6 +461,7 @@ export const getBrainProfile = async (id: ID): Promise<Result<BrainProfile>> => 
     "family", `/api/family/learners/${encodeURIComponent(id)}/brain`,
     (w) => w,
     () => call<BrainProfile>(`/api/brain/${encodeURIComponent(id)}/profile`));
+  if (isAuthoritativePolicyDenial(res)) return res;
   // The web BFF derives a REAL profile from local brain_states + the saved
   // parent assessment. Use it whenever family-svc can't serve this learner
   // (unconfigured/unreachable, or the learner/grant isn't synced there yet) —

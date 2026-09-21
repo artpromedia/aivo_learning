@@ -182,6 +182,11 @@ async function acquireClaim(
     ? or(eq(c.status, "failed"), eq(c.status, "dead"), and(eq(c.status, "claimed"), lt(c.leaseExpiresAt, now)))
     : or(eq(c.status, "failed"), and(eq(c.status, "claimed"), lt(c.leaseExpiresAt, now)));
   try {
+    const [processed] = await db.select({ eventId: eventConsumerOffsets.eventId })
+      .from(eventConsumerOffsets)
+      .where(and(eq(eventConsumerOffsets.consumerId, consumerId), eq(eventConsumerOffsets.eventId, event.id)))
+      .limit(1);
+    if (processed) return { kind: "processed" };
     const [row] = await db
       .insert(c)
       .values({
@@ -375,7 +380,15 @@ export function subscribeDurable(
   const wrapped: Subscriber = async (db, event) => {
     if (!durableEnabled()) {
       // Escape hatch: behave like a plain best-effort subscriber.
-      await handler(db, event);
+      const { committed: chained } = await runWithDeferredOutbox(() =>
+        db.transaction(async (tx) => {
+          await handler(tx as unknown as Db, event);
+          await tx.insert(eventConsumerOffsets)
+            .values({ tenantId: event.tenantId, consumerId, eventId: event.id, eventType: event.type })
+            .onConflictDoNothing({ target: [eventConsumerOffsets.consumerId, eventConsumerOffsets.eventId] });
+        }),
+      );
+      if (chained.length > 0) await mirrorCommittedEvents(db, chained);
       return;
     }
     const outcome = await processDurableEvent(db, registration, event);

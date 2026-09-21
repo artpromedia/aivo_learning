@@ -32,7 +32,6 @@ const DB_URL = process.env.DATABASE_URL;
 // into this app's typecheck. vite-node resolves the computed absolute path at
 // runtime exactly as it would the literal form.
 const REPO_ROOT = new URL("../../../../../../../../", import.meta.url).pathname;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const load = (rel: string): Promise<any> => import(/* @vite-ignore */ `${REPO_ROOT}${rel}`);
 
 type Envelope = {
@@ -42,7 +41,6 @@ type Envelope = {
 };
 
 describe.skipIf(!DB_URL)("C12 probe: BFF → live comms-svc → real DB → sales list", () => {
-  /* eslint-disable @typescript-eslint/no-explicit-any */
   let db: any;
   let dbMod: any;
   let comms: any;
