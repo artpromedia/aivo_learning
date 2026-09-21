@@ -24,18 +24,42 @@ spec:
             runAsUser: 1000
           containers:
             - name: verify-restore
-              image: ghcr.io/artpromedia/aivo-pgbackrest:latest # pgbackrest + psql + aws-cli
+              # Pinned by digest at release time (never :latest) so the drill's
+              # evidence names the exact binary that produced it. RECOVERY_IMAGE_DIGEST
+              # below MUST match this digest.
+              image: ghcr.io/artpromedia/aivo-pgbackrest@sha256:0000000000000000000000000000000000000000000000000000000000000000 # postgres+pgbackrest+psql; release pins the real digest
               command: ["/bin/bash", "/scripts/verify-restore.sh"]
               envFrom:
+                # Repo-READ + WAL-read credentials ONLY. The drill boots its own
+                # isolated cluster and must hold NO write access to the source.
                 - secretRef:
-                    name: backup-dr-secrets # STAGING_DB_*, BACKUP_BUCKET, KMS_KEY_ID, AWS_*
+                    name: backup-dr-secrets # PGBACKREST repo (read), BACKUP_BUCKET, KMS_KEY_ID, AWS_* (read)
+              env:
+                - { name: PGBACKREST_STANZA, value: "aivo" }
+                - { name: RECOVERY_DB, value: "aivo" }
+                # Isolated scratch — dedicated emptyDir, never the source data dir.
+                - { name: RECOVERY_PGDATA, value: "/var/lib/aivo-restore/pgdata" }
+                - { name: RECOVERY_SOCKET_DIR, value: "/var/lib/aivo-restore/sock" }
+                - { name: RECOVERY_LOG, value: "/var/lib/aivo-restore/pg.log" }
+                - { name: RECOVERY_PORT, value: "6543" }
+                - { name: RESTORE_RECEIPT_PATH, value: "/var/lib/aivo-restore/receipt.json" }
+                # Set to the same digest as the image above (release-templated).
+                - { name: RECOVERY_IMAGE_DIGEST, value: "sha256:REPLACED_AT_RELEASE" }
+              # Booting a real Postgres for recovery needs more headroom than a
+              # bare psql client.
               resources:
-                requests: { cpu: "250m", memory: "256Mi" }
-                limits: { cpu: "1", memory: "1Gi" }
+                requests: { cpu: "500m", memory: "1Gi" }
+                limits: { cpu: "2", memory: "2Gi" }
               volumeMounts:
                 - { name: scripts, mountPath: /scripts, readOnly: true }
+                - { name: restore-scratch, mountPath: /var/lib/aivo-restore }
           volumes:
             - name: scripts
               configMap:
                 name: backup-dr-scripts # verify-restore.sh + pgbackrest.sh
                 defaultMode: 0755
+            # Dedicated, ephemeral recovery volume — isolates the restored
+            # cluster from the source and is discarded with the Job.
+            - name: restore-scratch
+              emptyDir:
+                sizeLimit: 20Gi
