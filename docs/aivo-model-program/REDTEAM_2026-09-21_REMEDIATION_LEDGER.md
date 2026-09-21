@@ -34,10 +34,16 @@ Statuses: `fixed-and-tested` (Class A, no deferred slice) · `fixed-with-deferre
 (Class A core + named follow-ups) · `open` (the required outcome does not yet exist).
 
 Local verification performed this session: `tsc --noEmit` passed for **every**
-touched package (family-svc, billing-svc, iep-svc, tutor-svc, comms-svc, apps/web);
-the pglite-backed suites that need no external DB were executed green
-(`apps/web` safety-delivery, marketing event-schema, pricing-catalog-drift).
-Postgres-gated route suites are written to the repo's existing skip-clean pattern.
+touched package (family-svc, billing-svc, iep-svc, tutor-svc, comms-svc,
+learning-svc, apps/web, apps/mobile, packages/lesson-shell); the pglite-backed
+suites that need no external DB were executed green (`apps/web`
+safety-delivery, marketing event-schema, pricing-catalog-drift, and the A06
+boundary / fixture-gate / hook / render / brain-turn suites). The
+Postgres-gated route suites are written to the repo's skip-clean pattern; for
+A06 the learning-svc suite (465 tests) was additionally executed against a
+local Postgres 16 cluster started in this sandbox, and the tutor-svc (944) and
+mobile (1092 node + 377 jest) suites ran in full. Every other Postgres-gated
+suite in this ledger (A01/A02/A03/A05) was not executed against a database here.
 
 ## Application findings (A01–A12)
 
