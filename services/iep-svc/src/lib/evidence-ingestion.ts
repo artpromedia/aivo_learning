@@ -65,13 +65,58 @@ export type EvidenceIngestionResult =
   | { linked: true; observations: unknown[] }
   | { linked: false; reason: string; taskId: string | null; observationId: string | null };
 
+/**
+ * A05: the evidence write tried to bind a plan/goal or replay a source-event
+ * that belongs to a DIFFERENT learner than the authorized one. Callers map
+ * this to a 4xx WITHOUT echoing any private row (never a 500, never a
+ * disclosure). `code` is stable for tests/telemetry.
+ */
+export class EvidenceOwnershipError extends Error {
+  readonly code: "plan_learner_mismatch" | "source_event_owner_mismatch";
+  constructor(code: EvidenceOwnershipError["code"], message: string) {
+    super(message);
+    this.name = "EvidenceOwnershipError";
+    this.code = code;
+  }
+}
+
 async function loadActivePlanGoals(db: Database, tenantId: string, learnerId: string, planId?: string) {
+  // A05 fix: an EXPLICIT planId must be proven to belong to the authorized
+  // learner before its goals are loaded. Filtering by id+tenant alone let a
+  // staffer authorized on child A pass child B's planId and mix B's
+  // plan/version/goals into A's evidence write. We bind the query to the
+  // learner AND double-check the returned row's learnerId (tenant-only RLS
+  // cannot catch this same-tenant cross-child mix).
   const [plan] = planId
-    ? await db.select().from(spedIepPlans).where(and(eq(spedIepPlans.id, planId), eq(spedIepPlans.tenantId, tenantId)))
+    ? await db
+        .select()
+        .from(spedIepPlans)
+        .where(
+          and(
+            eq(spedIepPlans.id, planId),
+            eq(spedIepPlans.tenantId, tenantId),
+            eq(spedIepPlans.learnerId, learnerId),
+          ),
+        )
     : await db
         .select()
         .from(spedIepPlans)
         .where(and(eq(spedIepPlans.tenantId, tenantId), eq(spedIepPlans.learnerId, learnerId), eq(spedIepPlans.lifecycleState, "active")));
+  if (planId && !plan) {
+    // The plan id was supplied but does not resolve for THIS learner. It may
+    // not exist, or it belongs to another child — either way, refuse without
+    // disclosing whether it exists elsewhere.
+    throw new EvidenceOwnershipError(
+      "plan_learner_mismatch",
+      "planId does not reference an IEP plan for the authorized learner",
+    );
+  }
+  if (plan && plan.learnerId !== learnerId) {
+    throw new EvidenceOwnershipError(
+      "plan_learner_mismatch",
+      "planId does not reference an IEP plan for the authorized learner",
+    );
+  }
   if (!plan || !plan.activeVersionId) {
     return { plan: plan ?? null, goals: [] as IepGoal[], activePlansByGoal: new Map<string, IepGoalMeasurementPlan>() };
   }
@@ -151,6 +196,28 @@ export async function ingestEvidence(db: Database, input: EvidenceInput): Promis
       .onConflictDoNothing({ target: [spedGoalObservations.tenantId, spedGoalObservations.sourceEventId] })
       .returning({ id: spedGoalObservations.id });
 
+    if (!observationRow) {
+      // The (tenant, sourceEventId) key already exists. Confirm it belongs to
+      // this learner before creating an unlinked-evidence task for it; a
+      // foreign child's key is refused without disclosure (A05).
+      const [owned] = await db
+        .select({ id: spedGoalObservations.id })
+        .from(spedGoalObservations)
+        .where(
+          and(
+            eq(spedGoalObservations.tenantId, input.tenantId),
+            eq(spedGoalObservations.sourceEventId, input.sourceEventId),
+            eq(spedGoalObservations.learnerId, input.learnerId),
+          ),
+        );
+      if (!owned) {
+        throw new EvidenceOwnershipError(
+          "source_event_owner_mismatch",
+          "sourceEventId is already in use for a different learner",
+        );
+      }
+    }
+
     const dedupeKey = `unlinked-evidence:${input.tenantId}:${input.sourceEventId}`;
     const [task] = await db
       .insert(spedTasks)
@@ -225,11 +292,38 @@ export async function ingestEvidence(db: Database, input: EvidenceInput): Promis
         payload: { observationId: row.id, goalId: link.goalId, planId: plan.id, sourceEventId: perGoalSourceEventId },
       });
     } else {
+      // A05 fix: a (tenant, sourceEventId) conflict means a row with this
+      // event key already exists. Before treating it as a valid replay and
+      // returning it, prove it belongs to the SAME authorized learner. A
+      // foreign child's sourceEventId must never be disclosed nor accepted as
+      // this learner's replay — so we scope the lookup by learnerId and, when
+      // nothing matches, the key is owned by someone else: refuse.
       const [existing] = await db
         .select()
         .from(spedGoalObservations)
-        .where(and(eq(spedGoalObservations.tenantId, input.tenantId), eq(spedGoalObservations.sourceEventId, perGoalSourceEventId)));
-      if (existing) created.push(existing);
+        .where(
+          and(
+            eq(spedGoalObservations.tenantId, input.tenantId),
+            eq(spedGoalObservations.sourceEventId, perGoalSourceEventId),
+            eq(spedGoalObservations.learnerId, input.learnerId),
+          ),
+        );
+      if (!existing) {
+        throw new EvidenceOwnershipError(
+          "source_event_owner_mismatch",
+          "sourceEventId is already in use for a different learner",
+        );
+      }
+      // Semantic replay identity: the same event must resolve to the same
+      // goal it originally linked. A divergent goal is a producer bug, not a
+      // valid idempotent retry.
+      if (existing.goalId && existing.goalId !== link.goalId) {
+        throw new EvidenceOwnershipError(
+          "source_event_owner_mismatch",
+          "sourceEventId already links a different goal for this learner",
+        );
+      }
+      created.push(existing);
     }
   }
 
