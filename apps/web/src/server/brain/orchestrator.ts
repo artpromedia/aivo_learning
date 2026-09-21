@@ -62,6 +62,13 @@ export interface RunTurnInput {
   learnerName: string;
   goal: SessionGoal;
   observation: Observation;
+  /**
+   * Where `observation` came from. "client_signal" = the caller's own
+   * assertion (legacy Stage chips / chat with no durable session): it may
+   * shape the planner's move but never moves mastery or feeds prediction
+   * monitoring (A06). Absent or "durable_session" = server-derived.
+   */
+  observationSource?: "durable_session" | "client_signal";
   degraded?: boolean; // degradation-ladder rung forced by the caller (latency/failures)
   // ── Response language (the learner is served in their chosen language) ──
   // An explicit UI override (BCP-47 or a language name). Wins only when it
@@ -289,13 +296,18 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
   // On a crisis block, deliver a supportive lifeline (988 / Crisis Text Line); otherwise the localized remediation line.
   utterance = blocked ? (screened.crisisResources ? crisisMessage() : cannedUtterance(locale, "remediate", input.learnerName)) : screened.text;
 
-  // Update mastery from the observation outcome and persist.
-  const after = moveMastery(before, {
-    checksCorrect: input.observation.isCorrect ? 1 : 0,
-    checksTotal: 1,
-    hints: input.observation.hintsUsed,
-    scaffolds: step.scaffoldLevel === "none" ? 0 : 1,
-  });
+  // Update mastery from the observation outcome and persist — only when the
+  // outcome is the server's. A client-signalled observation (A06) leaves
+  // mastery exactly where it was, whatever it claimed.
+  const creditable = input.observationSource !== "client_signal";
+  const after = creditable
+    ? moveMastery(before, {
+        checksCorrect: input.observation.isCorrect ? 1 : 0,
+        checksTotal: 1,
+        hints: input.observation.hintsUsed,
+        scaffolds: step.scaffoldLevel === "none" ? 0 : 1,
+      })
+    : before;
   // TOPOLOGY NOTE (deliberate — do NOT add a shared-DB write-through here):
   // this per-turn nudge writes the WEB-LOCAL brain_states (0..1 scale), which
   // backs the self-contained topology's own reads. In the microservices
@@ -306,18 +318,21 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
   // these turns produce) into shared masteryLevels. A per-turn write-through
   // from here would double-count against that fold and would require a
   // cross-service call on every turn from a process with no shared-DB access.
-  await db.update(brainStates).set({ masteryLevels: { ...mastery, [input.goal.subject]: after }, updatedAt: new Date() })
-    .where(eq(brainStates.id, state.id));
-  if (after !== before) {
-    await publish(db, { type: EVENTS.MASTERY_UPDATED, tenantId: input.tenantId, subjectId: input.learnerId, source: "brain", payload: { learnerId: input.learnerId, subject: input.goal.subject, skill: input.goal.skillId, before, after } });
-  }
+  if (creditable) {
+    await db.update(brainStates).set({ masteryLevels: { ...mastery, [input.goal.subject]: after }, updatedAt: new Date() })
+      .where(eq(brainStates.id, state.id));
+    if (after !== before) {
+      await publish(db, { type: EVENTS.MASTERY_UPDATED, tenantId: input.tenantId, subjectId: input.learnerId, source: "brain", payload: { learnerId: input.learnerId, subject: input.goal.subject, skill: input.goal.skillId, before, after } });
+    }
 
-  // Model-monitoring telemetry (best-effort): log the predicted-mastery → actual-outcome pair so
-  // drift detection can audit whether the per-learner model still tracks reality. Never breaks a turn.
-  try {
-    await recordPrediction(db, { tenantId: input.tenantId, learnerId: input.learnerId, subject: input.goal.subject, predicted: before, actual: input.observation.isCorrect, action: step.action });
-  } catch (err) {
-    console.error("[monitoring] recordPrediction failed:", err);
+    // Model-monitoring telemetry (best-effort): log the predicted-mastery → actual-outcome pair so
+    // drift detection can audit whether the per-learner model still tracks reality. Never breaks a turn.
+    // A client-signalled "actual" is not an outcome, so it never enters the drift record either.
+    try {
+      await recordPrediction(db, { tenantId: input.tenantId, learnerId: input.learnerId, subject: input.goal.subject, predicted: before, actual: input.observation.isCorrect, action: step.action });
+    } catch (err) {
+      console.error("[monitoring] recordPrediction failed:", err);
+    }
   }
 
   // Close the learning loop (IMPROVEMENT #3): blend the rule's prior confidence with this action's
@@ -353,7 +368,7 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
   const trace = await writeTrace(db, {
     tenantId: input.tenantId, learnerId: input.learnerId, subject: input.goal.subject,
     decision: `${tutor.name}: ${step.action} — ${step.rationale}`,
-    signal: { stage: "Signal", kind: "signal", title: input.observation.frustration ? "Frustration + miss streak" : input.observation.isCorrect ? "Correct response" : "Incorrect response", detail: `attempts=${input.observation.attemptsOnBeat}, missStreak=${input.observation.recentMissStreak}, ${input.observation.secondsOnBeat}s on beat.` },
+    signal: { stage: "Signal", kind: "signal", title: input.observation.frustration ? "Frustration + miss streak" : input.observation.isCorrect ? "Correct response" : "Incorrect response", detail: `attempts=${input.observation.attemptsOnBeat}, missStreak=${input.observation.recentMissStreak}, ${input.observation.secondsOnBeat}s on beat.${creditable ? "" : " Client-signalled: no mastery credit."}` },
     profile: { stage: "Profile", kind: "profile", title: `Brain Clone: level ${level}, ${masteryLevel(before)} in ${input.goal.subject}`, detail: `Functioning level ${level}; current ${input.goal.subject} mastery ${(before * 100) | 0}%. Responding in ${LANGUAGE_NAMES[locale] ?? locale}. Subject brain: ${toolNote}` },
     rule: { stage: "Rule", kind: "rule", name: step.action, threshold: `scaffold=${step.scaffoldLevel}`, confidence, title: `${step.action} (confidence ${confidence})`, detail: `${step.rationale}${effNote}` },
     action: { stage: "Action", kind: "action", title: `${tutor.name} → ${step.action}`, detail: blocked ? "Utterance blocked by guardrails; safe remediation delivered." : utterance },

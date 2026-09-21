@@ -55,7 +55,9 @@ const MAX_SECONDS_ON_STEP = 300;
  * the canned per-signal mapping was a placeholder for. Attempts and hint level
  * are per-current-step (reset on advance); the miss streak walks trailing
  * graded outcomes; time-on-step is measured from the last persisted clock
- * advance, clamped like the usage heartbeat.
+ * advance, clamped like the usage heartbeat. Correctness is the SERVER's
+ * verdict phase alone: the client's signal contributes frustration, never a
+ * verdict (A06).
  */
 export function observationFromShellState(
   state: LessonShellState,
@@ -74,7 +76,9 @@ export function observationFromShellState(
   // double-count that step.
   if (state.phase === "wrong") missStreak++;
 
-  const isCorrect = signal === "correct" || (signal !== "incorrect" && signal !== "stuck" && state.phase === "right");
+  // A "correct" chip cannot mark the step right and a "stuck" tap cannot
+  // erase a right answer: the answer route set this phase from the stored key.
+  const isCorrect = state.phase === "right";
   const sinceClock = Math.round((now.getTime() - Date.parse(state.clockAt)) / 1000);
   const secondsOnBeat = state.paused
     ? 0
@@ -387,6 +391,9 @@ export async function takeTurn(db: Db, actor: Actor, learnerId: string, input: T
     learnerName,
     goal,
     observation,
+    // Without a durable session the observation is the caller's own signal:
+    // it may shape the tutor's move but never credits mastery (A06).
+    observationSource: session ? "durable_session" : "client_signal",
     locale: input.locale,
     learnerMessage: input.context?.message ?? undefined,
     stepPrompt: input.context?.prompt ?? undefined,
