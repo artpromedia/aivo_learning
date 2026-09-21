@@ -189,6 +189,12 @@ export interface DrainOptions {
    * this should run `requeueStaleDeliveries` on the same schedule.
    */
   claimLeaseMs?: number;
+  /**
+   * Restrict the claim to these idempotency keys (a targeted replay, or a
+   * test that must not claim rows another concurrent drain of the same
+   * service owns). Omitted = every due row of the service.
+   */
+  idempotencyKeys?: readonly string[];
   deliver: (row: OutboxDeliveryRow) => Promise<OutboxDeliveryResult>;
   log?: { info: (o: object, m?: string) => void; warn: (o: object, m?: string) => void };
   now?: () => Date;
@@ -225,6 +231,9 @@ export async function drainAdaptiveOutboxOnce(
           eq(adaptiveEventOutbox.sourceService, options.sourceService),
           inArray(adaptiveEventOutbox.status, ["pending", "failed"]),
           lte(adaptiveEventOutbox.nextAttemptAt, now()),
+          options.idempotencyKeys
+            ? inArray(adaptiveEventOutbox.idempotencyKey, [...options.idempotencyKeys])
+            : undefined,
         ),
       )
       .orderBy(asc(adaptiveEventOutbox.nextAttemptAt))
@@ -340,7 +349,7 @@ export async function drainAdaptiveOutboxOnce(
 export async function requeueStaleDeliveries(
   dbLike: OutboxDbLike,
   sourceService: string,
-  options: { now?: () => Date; log?: DrainOptions["log"] } = {},
+  options: { now?: () => Date; log?: DrainOptions["log"]; idempotencyKeys?: readonly string[] } = {},
 ): Promise<number> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = dbLike as any;
@@ -353,6 +362,9 @@ export async function requeueStaleDeliveries(
         eq(adaptiveEventOutbox.sourceService, sourceService),
         eq(adaptiveEventOutbox.status, "delivering"),
         lte(adaptiveEventOutbox.nextAttemptAt, now()),
+        options.idempotencyKeys
+          ? inArray(adaptiveEventOutbox.idempotencyKey, [...options.idempotencyKeys])
+          : undefined,
       ),
     )
     .returning({ id: adaptiveEventOutbox.id });

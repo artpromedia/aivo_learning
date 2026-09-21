@@ -33,6 +33,7 @@ import {
   selectLesson,
   subjectFamilyKey,
   HOMEWORK_SHELL,
+  type AnswerResponse,
   type BrainSnapshotLike,
   type ComposedLesson,
   type SelectResult,
@@ -88,7 +89,7 @@ export function shellOf(row: { sessionData: unknown }): ShellSessionData | null 
 
 /** Persist the shell payload; `active_seconds` tracks state.activeMs (the Free weekly ledger). */
 export async function saveShell(
-  db: Db,
+  db: Db | Parameters<Parameters<Db["transaction"]>[0]>[0],
   sessionId: string,
   shell: ShellSessionData,
   extra?: Partial<{ status: string; completedAt: Date }>,
@@ -104,6 +105,13 @@ export async function saveShell(
     .where(eq(s.webLessonShellSessions.id, sessionId));
 }
 
+/**
+ * Best-effort engagement logging (hints, breaks, read-alouds, chat, …).
+ * NOT for anything a downstream consumer resolves as a receipt: the answer
+ * route's attempt / verdict / scaffold / stage / adjust rows are correctness
+ * data and go through `recordShellEventStrict` inside the answer transaction
+ * (C04, ./answerPersistence.ts) — never through here.
+ */
 export async function logShellEvent(
   db: Db,
   args: {
@@ -360,7 +368,7 @@ export function pickShellState(state: LessonShellState) {
   };
 }
 
-export function duplicateAnswerResponse(shellData: ShellSessionData, stepId?: string) {
+export function duplicateAnswerResponse(shellData: ShellSessionData, stepId?: string): AnswerResponse {
   const state = shellData.state;
   // The replayed step's own verdict when it has one (an offline retry can
   // land after the cursor moved on), else the latest.

@@ -6,7 +6,7 @@
  * failure is isolated per handler but REPORTED (DispatchOutcome), never swallowed.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, gte, lt, sql } from "drizzle-orm";
 import { PgTransaction } from "drizzle-orm/pg-core";
 import type { Db } from "../db/client";
 import { eventLog } from "../db/schema";
@@ -309,7 +309,19 @@ export interface OutboxDrainResult {
   failed: number;
   /** Rows left pending because the required transport contract is not active. */
   skipped: number;
+  /**
+   * Pending rows past the publish-attempt cap that this pass did NOT scan
+   * (poison rows the broker keeps rejecting). They stay pending with their
+   * last error and are only re-attempted with `retryStuck`.
+   */
+  stuck: number;
   reason?: string;
+}
+
+/** Publish attempts after which a pending outbox row is treated as stuck. EVENTS_OUTBOX_MAX_ATTEMPTS, default 50, floor 2. */
+export function outboxMaxPublishAttempts(env: Record<string, string | undefined> = process.env): number {
+  const n = Number(env.EVENTS_OUTBOX_MAX_ATTEMPTS ?? 50);
+  return Number.isFinite(n) ? Math.max(2, Math.floor(n)) : 50;
 }
 
 /**
@@ -323,11 +335,23 @@ export interface OutboxDrainResult {
  * publish a row twice (the conditional `pending → published` update commits
  * once); that is the at-least-once contract, and consumers dedupe by event id.
  * Returns exact counts; a failure stays pending with its error.
+ *
+ * Poison rows (C10 fix 2): the scan is ordered by publish attempts FIRST, so a
+ * row the broker rejects every time (payload over max_payload, subject no
+ * longer captured by the stream) sinks behind every newer row instead of
+ * filling the batch and starving it; rows past `maxAttempts` are left out of
+ * the scan altogether, counted as `stuck` and logged, and re-attempted only
+ * when the caller passes `retryStuck` (the recovery cycle does so every Nth
+ * cycle). Nothing is ever marked published without the broker's ack.
  */
-export async function drainEventOutbox(db: Db, options: { limit?: number } = {}): Promise<OutboxDrainResult> {
+export async function drainEventOutbox(
+  db: Db,
+  options: { limit?: number; maxAttempts?: number; retryStuck?: boolean } = {},
+): Promise<OutboxDrainResult> {
   const limit = Math.max(1, Math.min(1000, options.limit ?? 200));
+  const maxAttempts = Math.max(2, options.maxAttempts ?? outboxMaxPublishAttempts());
   if (requiredTransportContract() === "in_process") {
-    return { scanned: 0, published: 0, failed: 0, skipped: 0, reason: "in_process_default" };
+    return { scanned: 0, published: 0, failed: 0, skipped: 0, stuck: 0, reason: "in_process_default" };
   }
   const t = state.transport;
   if (!t || !transportMeetsContract()) {
@@ -340,15 +364,39 @@ export async function drainEventOutbox(db: Db, options: { limit?: number } = {})
       published: 0,
       failed: 0,
       skipped: pending[0]?.n ?? 0,
+      stuck: 0,
       reason: t ? "required transport contract not active" : "no transport connected",
     };
   }
-   const rows = await db
+  const scanFilter = options.retryStuck
+    ? eq(eventLog.transportStatus, "pending")
+    : and(eq(eventLog.transportStatus, "pending"), lt(eventLog.publishAttempts, maxAttempts));
+  const rows = await db
     .select()
     .from(eventLog)
-    .where(eq(eventLog.transportStatus, "pending"))
-    .orderBy(asc(eventLog.occurredAt), asc(eventLog.id))
+    .where(scanFilter)
+    .orderBy(asc(eventLog.publishAttempts), asc(eventLog.occurredAt), asc(eventLog.id))
     .limit(limit);
+  let stuck = 0;
+  if (!options.retryStuck) {
+    const stuckRows = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(eventLog)
+      .where(and(eq(eventLog.transportStatus, "pending"), gte(eventLog.publishAttempts, maxAttempts)));
+    stuck = stuckRows[0]?.n ?? 0;
+    if (stuck > 0) {
+      const sample = await db
+        .select({ id: eventLog.id, type: eventLog.type, publishAttempts: eventLog.publishAttempts, lastPublishError: eventLog.lastPublishError })
+        .from(eventLog)
+        .where(and(eq(eventLog.transportStatus, "pending"), gte(eventLog.publishAttempts, maxAttempts)))
+        .orderBy(asc(eventLog.occurredAt))
+        .limit(5);
+      console.error(
+        `[events] outbox drain: ${stuck} pending row(s) STUCK past ${maxAttempts} publish attempts (not scanned this pass): ` +
+          sample.map((r) => `${r.type}#${r.id} attempts=${r.publishAttempts} error=${JSON.stringify(r.lastPublishError)}`).join("; "),
+      );
+    }
+  }
   let published = 0;
   let failed = 0;
   for (const row of rows) {
@@ -382,7 +430,7 @@ export async function drainEventOutbox(db: Db, options: { limit?: number } = {})
       console.error(`[events] outbox drain: publish of ${row.type} (${row.id}) failed; still pending:`, err);
     }
   }
-  return { scanned: rows.length, published, failed, skipped: 0 };
+  return { scanned: rows.length, published, failed, skipped: 0, stuck };
 }
 
 /**

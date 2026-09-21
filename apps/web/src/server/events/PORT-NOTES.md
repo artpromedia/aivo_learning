@@ -74,3 +74,24 @@ Each instance publishes to and bridges from NATS; downstream consumers subscribe
   `EVENTS_RECONCILE_WINDOW_MS`, default 1h, 5s grace) re-drives committed `event_log` rows that have
   no claim, offset or dead letter for a registered consumer — the durable trace for a
   `claim_persist_failed` delivery in in-process / Core-NATS mode.
+- **Fix round 2 — readiness before any attempt, eager boot** (`transport.ts`, `events/eager-boot.ts`,
+  `src/instrumentation.ts`, `/api/ready`): `TransportStatus.attempted` is false until
+  `createTransportFromEnv` ran in this process; `transportReadiness()` then judges the mode the
+  ENVIRONMENT declares (JetStream → problem/503 "not initialised", Core NATS → warning) instead of
+  the boot-default status, so a fresh pod is never promoted before its declared transport was
+  attempted. The bind is attempted without user traffic: the Next instrumentation hook starts
+  `startEagerTransportBoot()` (Node runtime only, never during `next build`; retried on
+  `EVENTS_BOOT_RETRY_MS`, default 5 s), and `/api/ready` starts/joins the same idempotent boot with a
+  bounded wait (`READY_TRANSPORT_BOOT_WAIT_MS`, default 750 ms) so the first probe after the bind is a
+  200. Disabled under NODE_ENV=test like the bootstrap timers (tests inject `loadDb`).
+- **Fix round 2 — outbox poison rows** (`bus.ts`): the drain scans `(publish_attempts, occurred_at,
+  id)` so a row the broker keeps rejecting sinks behind newer rows; rows at/over
+  `EVENTS_OUTBOX_MAX_ATTEMPTS` (default 50) are left out of the normal scan, reported as `stuck` and
+  logged with their last error, and re-attempted only with `retryStuck` — the recovery cycle passes it
+  every `EVENTS_OUTBOX_STUCK_RETRY_EVERY` cycles (default 20). Nothing is ever marked published
+  without the broker's ack.
+- **Fix round 2 — one reconnect at a time** (`bootstrap.ts`, `transport.ts`): the reconnect timer
+  skips a tick while a connect attempt is in flight (the 10 s floor is shorter than the client's 20 s
+  connect timeout), and `createTransportFromEnv` keeps a still-connected previous transport's
+  `active`/`connected` facts until the new attempt's result is known (a total failure records the
+  error on the live fallback instead of reporting "nothing connected").

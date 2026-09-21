@@ -118,6 +118,14 @@ beforeAll(async () => {
   await db.insert(s.safetyNotifications).values([
     intent("ppl-page-g1", "guardian", "email", "delivered", { deliveredAt: new Date("2026-09-21T09:00:00.000Z") }),
     intent("ppl-page-g1", "guardian", "sms", "failed", { attempts: 3, lastError: "channel rejected: 422" }),
+    // C09 fix 1: a push intent that was cancelled before send while this
+    // guardian had briefly lost authority — never sent, must not read as
+    // "still on its way".
+    intent("ppl-page-g1", "guardian", "push", "suppressed", {
+      suppressedAt: new Date("2026-09-21T09:05:00.000Z"),
+      suppressedReason: "guardian_removed",
+      lastError: "suppressed: guardian_removed",
+    }),
     intent("ppl-page-c1", "counselor", "email", "acknowledged", { acknowledgedAt: new Date("2026-09-21T09:30:00.000Z") }),
   ]);
   const { sealSession } = await import("@/lib/auth/cookie-crypto");
@@ -146,6 +154,10 @@ describe("/safety/notice/[reviewId] — recipient", () => {
     // Delivery state, per own row: delivered email + failed sms, and the caller's own contact.
     expect(html).toContain(esc(notice.deliveredVia.replace("{channel}", notice.channel.email)));
     expect(html).toContain(esc(notice.stateFailed.replace("{channel}", notice.channel.sms)));
+    // A suppressed (never sent) push intent reads as not arrived, never as "still on its way".
+    expect(html).toContain(esc(notice.stateFailed.replace("{channel}", notice.channel.push)));
+    expect(html).not.toContain(esc(notice.stateQueued.replace("{channel}", notice.channel.push)));
+    expect(html).not.toContain("guardian_removed");
     expect(html).toContain("grace@example.com");
     // The ack control, not the done state: nothing on this row is acknowledged yet.
     expect(html).toContain('data-testid="safety-notice-ack"');

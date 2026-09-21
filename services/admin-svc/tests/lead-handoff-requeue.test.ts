@@ -7,8 +7,10 @@
  *     drain cannot claim it while the first CRM POST is still out;
  *   - once the lease has expired the row is provably abandoned and the retry
  *     requeues it (200, outbox pending, lead pending);
- *   - pending / delivered leads are refused inside the same transaction
- *     (409 already_pending / already_delivered) — no state change;
+ *   - a handoff whose OUTBOX ROW is queued (pending) or final (delivered
+ *     row + delivered lead) is refused inside the same transaction
+ *     (409 already_pending / already_delivered) — no state change; the row,
+ *     not the lead's mirror column, is what decides (fix round 2);
  *   - a lead without any outbox row (backfill without --handoff) gets one
  *     enqueued.
  *
@@ -72,10 +74,11 @@ test("C12 handoff retry: in-flight claim untouched (409), expired lease requeued
     const auditCount = async () =>
       (await db.select({ id: adminAuditLog.id }).from(adminAuditLog).where(eq(adminAuditLog.resourceId, leadId))).length;
 
-    // Freshly recorded: pending → refused, nothing flips.
+    // Freshly recorded: the outbox row is queued → refused, nothing flips.
     let res = await retry(leadId);
     assert.equal(res.statusCode, 409, res.body);
     assert.equal(res.json().error, "already_pending");
+    assert.equal(res.json().outboxStatus, "pending");
 
     // Attempt 1 failed; a worker has just claimed the row again: delivering, lease 5 min ahead.
     await db.update(leadSubmissions).set({ handoffStatus: "failed", handoffAttempts: 1, handoffLastError: "crm responded 503" }).where(eq(leadSubmissions.id, leadId));
@@ -119,6 +122,7 @@ test("C12 handoff retry: in-flight claim untouched (409), expired lease requeued
     res = await retry(leadId);
     assert.equal(res.statusCode, 409, res.body);
     assert.equal(res.json().error, "already_delivered");
+    assert.equal(res.json().outboxStatus, "delivered");
     assert.equal((await outbox(leadId))!.status, "delivered");
 
     // A lead that never had a handoff row (backfill without --handoff) gets one enqueued.

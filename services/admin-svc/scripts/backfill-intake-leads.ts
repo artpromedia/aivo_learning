@@ -20,6 +20,15 @@
  * operator can also replay one lead at a time via
  * POST /api/admin-svc/leads/:id/handoff/retry).
  *
+ * DEPLOY ORDER (defence in depth, not the fix): roll out admin-svc before
+ * comms-svc. A comms-svc that already writes lead.handoff.requested rows
+ * while an OLDER admin-svc still drains them gets those rows dead-lettered
+ * at once (unknown event type) without a lead outcome; the upgraded
+ * admin-svc heals such leads on its first drain cycle
+ * (reconcileLeadHandoffMirrors), the queue views read the outbox state
+ * through, and POST /leads/:id/handoff/retry replays them — so nothing is
+ * lost either way, but the right order avoids the detour.
+ *
  * After a ROLLBACK of 0286 (down + up) do not run this first: restore the
  * binding / owner / handoff columns from the JSONL export db:migrate:down
  * wrote (see drizzle/down/0286_c12_lead_intake_handoff.down.sql). The

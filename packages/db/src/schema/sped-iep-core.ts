@@ -485,14 +485,31 @@ export const spedGoalObservations = pgTable(
     observedAt: timestamp("observed_at", { withTimezone: true }).notNull(),
     /** EvidenceRef for the underlying artifact (work sample, session, probe sheet). */
     evidenceArtifact: jsonb("evidence_artifact"),
-    /** Producer event id — the idempotency anchor for durable consumption. */
+    /**
+     * Producer event id — the ROW key (unique per tenant). A single-goal
+     * observation stores the producer key as-is; a multi-goal observation
+     * stores one row per goal as `<key>:<goal_id>`; a correction row stores
+     * `<original row key>:correction:<uuid>`.
+     */
     sourceEventId: varchar("source_event_id", { length: 160 }).notNull(),
     /**
-     * C06 (0283): envelope id of the `iep.goal_observation.recorded`
-     * `sped_outbox` row committed in the SAME transaction as this row. NULL
-     * on a goal-linked row is a historical gap (repaired by replay or the
-     * reconciliation script); NULL on an unlinked row is expected until a
-     * human assigns the goal.
+     * C06 (0288): the LOGICAL producer key of this row — `source_event_id`
+     * with the two suffix conventions above stripped. STORED GENERATED from
+     * the row's own columns (never written by code, correct for every writer
+     * and every historical row). Ingestion looks up the whole family of a
+     * key by (tenant_id, source_event_root) before writing, so a reused key
+     * re-resolved to other goals is refused instead of landing as extra rows.
+     */
+    sourceEventRoot: varchar("source_event_root", { length: 160 }).generatedAlwaysAs(
+      sql`CASE WHEN "goal_id" IS NOT NULL AND right(regexp_replace("source_event_id", '(:correction:[0-9a-f-]{36})+$', ''), 37) = ':' || "goal_id"::text THEN left(regexp_replace("source_event_id", '(:correction:[0-9a-f-]{36})+$', ''), length(regexp_replace("source_event_id", '(:correction:[0-9a-f-]{36})+$', '')) - 37) ELSE regexp_replace("source_event_id", '(:correction:[0-9a-f-]{36})+$', '') END`,
+    ),
+    /**
+     * C06 (0283): envelope id of the `sped_outbox` row that ANNOUNCES this
+     * row, committed in the SAME transaction: `iep.goal_observation.recorded`
+     * for an ingested/assigned row, `iep.goal_observation.corrected` for a
+     * correction row (`correction_of_id` set). NULL on a goal-linked row is a
+     * historical gap (repaired by replay or the reconciliation script); NULL
+     * on an unlinked row is expected until a human assigns the goal.
      */
     recordedEventId: uuid("recorded_event_id"),
     /**
@@ -518,6 +535,8 @@ export const spedGoalObservations = pgTable(
     index("sped_goal_observations_missing_event_idx")
       .on(t.tenantId, t.observedAt)
       .where(sql`${t.goalId} IS NOT NULL AND ${t.recordedEventId} IS NULL`),
+    /** Replay-identity family lookup by the logical producer key (0288). */
+    index("sped_goal_observations_source_root_idx").on(t.tenantId, t.sourceEventRoot),
   ],
 );
 

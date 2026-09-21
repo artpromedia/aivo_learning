@@ -33,6 +33,28 @@ async function bootstrap(db: any) {
 const submit = (app: any, url: string, payload: Record<string, unknown>) =>
   app.inject({ method: "POST", url, payload });
 
+/**
+ * Since C12 the route commits receipt + canonical lead + handoff outbox row
+ * together, so cleanup must remove all three (the lead FK is ON DELETE SET
+ * NULL — deleting receipts alone would leave unbound orphan leads and pending
+ * handoff rows behind for admin-svc's drain to pick up).
+ */
+async function deleteIntake(db: any, contactIds: string[]) {
+  const { contactSubmissions, leadSubmissions, adaptiveEventOutbox, leadHandoffIdempotencyKey } = await import("@aivo/db");
+  const { inArray } = await import("drizzle-orm");
+  if (contactIds.length === 0) return;
+  const leads: Array<{ id: string }> = await db
+    .select({ id: leadSubmissions.id })
+    .from(leadSubmissions)
+    .where(inArray(leadSubmissions.contactSubmissionId, contactIds));
+  const leadIds = leads.map((l) => l.id);
+  if (leadIds.length > 0) {
+    await db.delete(adaptiveEventOutbox).where(inArray(adaptiveEventOutbox.idempotencyKey, leadIds.map(leadHandoffIdempotencyKey)));
+    await db.delete(leadSubmissions).where(inArray(leadSubmissions.id, leadIds));
+  }
+  await db.delete(contactSubmissions).where(inArray(contactSubmissions.id, contactIds));
+}
+
 const lead = (run: string, over: Record<string, unknown> = {}) => ({
   name: "Jordan Ellis",
   email: `jordan-${run}@district.test`,
@@ -45,12 +67,13 @@ const lead = (run: string, over: Record<string, unknown> = {}) => ({
 
 test("public intake: one row per idempotency key, replay answers the original reference", { skip: SKIP }, async () => {
   const { provisionTestDatabase, contactSubmissions } = await import("@aivo/db");
-  const { and, eq, inArray } = await import("drizzle-orm");
+  const { and, eq, inArray, or } = await import("drizzle-orm");
   const { db, teardown } = await provisionTestDatabase();
   const app = await bootstrap(db);
   const run = crypto.randomUUID().slice(0, 8);
   const key = `${run}-${crypto.randomUUID()}`;
   const keys = [key];
+  const noKeyEmail = `nokey-${run}@district.test`;
   try {
     const first = await submit(app, "/api/comms/public/demo-request", lead(run, { idempotencyKey: key }));
     assert.equal(first.statusCode, 200, first.body);
@@ -101,7 +124,7 @@ test("public intake: one row per idempotency key, replay answers the original re
     assert.deepEqual(partnerRows, [{ type: "partner_enquiry", role: "foundation" }]);
 
     // No key: no dedupe, two rows.
-    const email = `nokey-${run}@district.test`;
+    const email = noKeyEmail;
     for (let i = 0; i < 2; i++) {
       const res = await submit(app, "/api/comms/public/demo-request", lead(run, { email }));
       assert.equal(res.statusCode, 200, res.body);
@@ -113,9 +136,12 @@ test("public intake: one row per idempotency key, replay answers the original re
     // A malformed key never reaches the table.
     const bad = await submit(app, "/api/comms/public/demo-request", lead(run, { idempotencyKey: "nope!" }));
     assert.equal(bad.statusCode, 400);
-    await db.delete(contactSubmissions).where(eq(contactSubmissions.email, email));
   } finally {
-    await db.delete(contactSubmissions).where(inArray(contactSubmissions.idempotencyKey, keys));
+    const mine: Array<{ id: string }> = await db
+      .select({ id: contactSubmissions.id })
+      .from(contactSubmissions)
+      .where(or(inArray(contactSubmissions.idempotencyKey, keys), eq(contactSubmissions.email, noKeyEmail)));
+    await deleteIntake(db, mine.map((r) => r.id));
     await app.close();
     await teardown();
   }

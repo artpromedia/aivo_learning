@@ -21,6 +21,7 @@ export * from "./summary.js";
 export * from "./scene-steps.js";
 export * from "./answer-key.js";
 export * from "./practice-evidence.js";
+export * from "./answer-receipt.js";
 // C03: the scene client/server contract rides along on the lesson-runtime
 // import surface, so a service that grades scenes (learning-svc) and a
 // client that renders them need one dependency, not two.

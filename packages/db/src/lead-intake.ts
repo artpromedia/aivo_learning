@@ -47,7 +47,9 @@ export const LEAD_HANDOFF_EVENT_TYPE = "lead.handoff.requested";
 export const LEAD_HANDOFF_SOURCE_SERVICE = "admin-svc";
 export const LEAD_HANDOFF_AUDIENCE = "crm";
 export const LEAD_HANDOFF_MAX_ATTEMPTS = 8;
-export const leadHandoffIdempotencyKey = (leadId: string) => `lead.handoff:${leadId}`;
+/** Outbox idempotency-key prefix; `LEAD_HANDOFF_KEY_PREFIX || lead id` is the row of a lead (SQL joins use it too). */
+export const LEAD_HANDOFF_KEY_PREFIX = "lead.handoff:";
+export const leadHandoffIdempotencyKey = (leadId: string) => `${LEAD_HANDOFF_KEY_PREFIX}${leadId}`;
 
 export const LEAD_HANDOFF_STATUSES = [
   "not_requested",
@@ -59,13 +61,24 @@ export const LEAD_HANDOFF_STATUSES = [
 ] as const;
 export type LeadHandoffStatus = (typeof LEAD_HANDOFF_STATUSES)[number];
 
-/** Handoff states an operator may replay; pending / delivered are refused honestly. */
+/**
+ * Lead-side handoff states whose replay the OUTBOX ROW decides (see
+ * `requeueLeadHandoff`): the lead column is a mirror the handler writes, and
+ * a row that failed or dead-lettered without a handler outcome (an admin-svc
+ * build that did not know the event type, a handler that threw) leaves the
+ * mirror on `pending` — that lead is still replayable. Only `delivered` is
+ * final on the lead side.
+ */
 export const LEAD_HANDOFF_RETRYABLE_STATUSES: readonly LeadHandoffStatus[] = [
+  "not_requested",
+  "pending",
+  "skipped",
   "failed",
   "dead_letter",
-  "skipped",
-  "not_requested",
 ];
+
+/** Outbox statuses of a handoff row that mean "no delivery is running or scheduled": replayable. */
+export const LEAD_HANDOFF_REPLAYABLE_OUTBOX_STATUSES = ["failed", "dead_letter"] as const;
 
 /** Visitor-facing receipt: "AIVO-" + the first 8 hex chars of the receipt id, uppercased. */
 export const intakeReference = (contactSubmissionId: string) =>
@@ -314,37 +327,54 @@ export async function enqueueLeadHandoff(
 }
 
 export type RequeueLeadHandoffResult =
-  | { result: "requeued" | "enqueued"; from: LeadHandoffStatus; outboxId?: string }
+  | {
+      result: "requeued" | "enqueued";
+      from: LeadHandoffStatus;
+      /** Outbox status the row had before the flip (null when one was enqueued). */
+      outboxFrom: string | null;
+      outboxId?: string;
+    }
   | { result: "not_found" }
-  | { result: "not_retryable"; handoffStatus: LeadHandoffStatus }
-  | { result: "in_flight"; handoffStatus: LeadHandoffStatus; leaseExpiresAt: Date };
+  | {
+      result: "not_retryable";
+      reason: "already_pending" | "already_delivered";
+      handoffStatus: LeadHandoffStatus;
+      outboxStatus: string | null;
+    }
+  | { result: "in_flight"; handoffStatus: LeadHandoffStatus; outboxStatus: string; leaseExpiresAt: Date };
 
 /**
- * Operator retry, decided in ONE transaction against the durable state:
- *   - the lead row is locked and its handoff_status gated (pending /
- *     delivered are refused — `not_retryable`), so a drain outcome that
- *     lands between an operator's read and the click cannot be overwritten;
- *   - the outbox row is locked; a row a worker holds RIGHT NOW (`delivering`
- *     with an unexpired visibility lease) is left untouched — `in_flight` —
- *     because flipping it to pending would let the next drain claim it while
- *     the first CRM POST is still out (double-send). Once the lease has
- *     expired the row is provably abandoned (see `requeueStaleDeliveries`)
- *     and may be requeued;
- *   - otherwise the row flips back to pending (`requeued`), or one is
- *     enqueued when the lead never had a handoff, e.g. a backfill without
- *     --handoff (`enqueued`), and the lead is marked pending.
+ * Operator retry, decided in ONE transaction against the DURABLE state — the
+ * outbox row, not the lead's mirror column (which only the handler writes,
+ * so a row that failed or dead-lettered without a handler outcome leaves the
+ * lead reading `pending` forever: an admin-svc build that did not know the
+ * event type during a rollout, a handler that threw). Both rows are locked:
+ *   - no outbox row: a lead already `delivered` is refused; any other lead
+ *     (backfill without --handoff, a row that went missing) gets one
+ *     `enqueued` — nothing durable would ever deliver it otherwise;
+ *   - row `delivering` with an unexpired visibility lease: a worker holds it
+ *     RIGHT NOW — `in_flight`, untouched — because flipping it to pending
+ *     would let the next drain claim it while the first CRM POST is still
+ *     out (double-send). Once the lease has expired the row is provably
+ *     abandoned (see `requeueStaleDeliveries`) and may be requeued;
+ *   - row `pending`: the drain will pick it up — `already_pending`;
+ *   - row `delivered` AND lead `delivered`: final — `already_delivered`;
+ *   - otherwise (`failed`, `dead_letter`, an expired `delivering`, or a
+ *     `delivered` row whose lead never recorded delivery — e.g. `skipped`
+ *     because the CRM was unconfigured) the row flips back to pending
+ *     (`requeued`) and the lead is marked pending. The handler is
+ *     idempotent, so a replay of a lead the CRM already has makes no call.
  * `attempts` is deliberately NOT reset (same rule as `replayDeadLetters`): a
  * lead whose retries were exhausted gets one more attempt per operator click.
  */
 export async function requeueLeadHandoff(
   dbLike: TxDbLike,
   leadId: string,
-  options: { now?: () => Date; retryableStatuses?: readonly LeadHandoffStatus[] } = {},
+  options: { now?: () => Date } = {},
 ): Promise<RequeueLeadHandoffResult> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = dbLike as any;
   const now = options.now ?? (() => new Date());
-  const retryable = options.retryableStatuses ?? LEAD_HANDOFF_RETRYABLE_STATUSES;
   const key = leadHandoffIdempotencyKey(leadId);
   const run = async (tx: any): Promise<RequeueLeadHandoffResult> => {
     const [lead] = await tx
@@ -361,7 +391,6 @@ export async function requeueLeadHandoff(
       .for("update");
     if (!lead) return { result: "not_found" };
     const from = lead.handoffStatus as LeadHandoffStatus;
-    if (!retryable.includes(from)) return { result: "not_retryable", handoffStatus: from };
 
     const at = now();
     const [row] = await tx
@@ -374,9 +403,16 @@ export async function requeueLeadHandoff(
       .where(eq(adaptiveEventOutbox.idempotencyKey, key))
       .limit(1)
       .for("update");
+    const outboxStatus: string | null = row ? String(row.status) : null;
     const leaseExpiresAt: Date | null = row?.nextAttemptAt instanceof Date ? row.nextAttemptAt : null;
     if (row && row.status === "delivering" && leaseExpiresAt && leaseExpiresAt.getTime() > at.getTime()) {
-      return { result: "in_flight", handoffStatus: from, leaseExpiresAt };
+      return { result: "in_flight", handoffStatus: from, outboxStatus: "delivering", leaseExpiresAt };
+    }
+    if (row && row.status === "pending") {
+      return { result: "not_retryable", reason: "already_pending", handoffStatus: from, outboxStatus };
+    }
+    if (from === "delivered" && (!row || row.status === "delivered")) {
+      return { result: "not_retryable", reason: "already_delivered", handoffStatus: from, outboxStatus };
     }
 
     let result: "requeued" | "enqueued";
@@ -403,9 +439,60 @@ export async function requeueLeadHandoff(
       .update(leadSubmissions)
       .set({ handoffStatus: "pending", handoffLastError: null, updatedAt: at })
       .where(eq(leadSubmissions.id, leadId));
-    return { result, from, outboxId };
+    return { result, from, outboxFrom: outboxStatus, outboxId };
   };
   return (await db.transaction(run)) as RequeueLeadHandoffResult;
+}
+
+/**
+ * Heal the lead-side mirror of handoff rows that FAILED or DEAD-LETTERED
+ * without the handler ever recording an outcome on the lead — the drain
+ * marks the ROW on every path (an unknown event type dead-letters at once,
+ * a thrown handler is retried), but only the handler writes the LEAD. Such a
+ * lead reads `pending` although nothing is scheduled: invisible in the
+ * failed / dead-letter views until this runs. Idempotent (a healed lead no
+ * longer matches); a lead the handler did mark is never touched, and a
+ * `delivered` lead never regresses. Run it from the same worker cycle as the
+ * drain. `attempts` is the larger of the two counters — the row's counts
+ * attempts the handler never saw.
+ */
+export async function reconcileLeadHandoffMirrors(
+  dbLike: DbLike,
+  options: { now?: () => Date; log?: (o: object, m?: string) => void } = {},
+): Promise<Array<{ leadId: string; handoffStatus: LeadHandoffStatus; outboxId: string }>> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = dbLike as any;
+  const at = (options.now ?? (() => new Date()))();
+  const rows: Array<{ leadId: string; handoffStatus: string; outboxId: string }> = await db
+    .update(leadSubmissions)
+    .set({
+      handoffStatus: sql`${adaptiveEventOutbox.status}`,
+      handoffLastError: sql`COALESCE(${adaptiveEventOutbox.lastError}, 'outbox row ' || ${adaptiveEventOutbox.status} || ' without a recorded handler outcome')`,
+      // Raw sql params bypass the column's driver mapping: bind the ISO text, not the Date.
+      handoffLastAttemptAt: sql`COALESCE(${leadSubmissions.handoffLastAttemptAt}, ${at.toISOString()}::timestamp)`,
+      handoffAttempts: sql`GREATEST(${leadSubmissions.handoffAttempts}, ${adaptiveEventOutbox.attempts})`,
+      updatedAt: at,
+    })
+    .from(adaptiveEventOutbox)
+    .where(
+      and(
+        sql`${adaptiveEventOutbox.idempotencyKey} = ${LEAD_HANDOFF_KEY_PREFIX} || ${leadSubmissions.id}::text`,
+        sql`${adaptiveEventOutbox.status} IN ('failed', 'dead_letter')`,
+        eq(leadSubmissions.handoffStatus, "pending"),
+      ),
+    )
+    .returning({
+      leadId: leadSubmissions.id,
+      handoffStatus: adaptiveEventOutbox.status,
+      outboxId: adaptiveEventOutbox.id,
+    });
+  if (rows.length > 0) {
+    options.log?.(
+      { event: "lead_intake.handoff_mirror_reconciled", count: rows.length, leadIds: rows.map((r) => r.leadId) },
+      "[lead-intake] handoff rows failed without a handler outcome; lead mirrors healed",
+    );
+  }
+  return rows.map((r) => ({ ...r, handoffStatus: r.handoffStatus as LeadHandoffStatus }));
 }
 
 /**

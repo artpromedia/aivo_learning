@@ -38,6 +38,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { withDecisionTables } from "./agent-decision-fake-db.js";
 
 // ── Evidence gate (identical strategy to agent-session-route.test.ts):
 // the open route demands a current, sha-verified live-model scorecard on
@@ -313,7 +314,10 @@ function makeApp(opts: {
   const script = [...opts.aiScript];
   registerAgentSessionRoutes(
     app,
-    makeFakeDb({ sessionRow: opts.sessionRow, captured, controlsRows: opts.controlsRows }),
+    // C05: the turn route claims a durable decision record and finalizes
+    // under the session row lock; the shared helper layers those tables
+    // onto this table-identity fake (everything else delegates unchanged).
+    withDecisionTables(makeFakeDb({ sessionRow: opts.sessionRow, captured, controlsRows: opts.controlsRows })),
     {
       async callAiTurn(payload) {
         aiCalls.push(payload);

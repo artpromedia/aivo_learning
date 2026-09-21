@@ -100,6 +100,24 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
         throw err;
       }
 
+      if (!result.linked && result.reason === "no_active_plan") {
+        // Nothing was written: the learner has no active IEP plan for this
+        // evidence to belong to. That is a refusal the client must see, not
+        // a 200 "unlinked" that silently drops a human observation.
+        await emitIepAudit({
+          db,
+          request: req,
+          eventType: "IEP_OBSERVATION_UNLINKED",
+          tenantId: access.learner.tenantId,
+          learnerId: body.learnerId,
+          resourceType: "sped_goal_observation",
+          details: { sourceEventId: body.sourceEventId, reason: result.reason, persisted: false },
+        });
+        return reply
+          .status(422)
+          .send({ error: "The learner has no active IEP plan; the observation was not recorded.", code: "no_active_plan" });
+      }
+
       if (!result.linked) {
         await emitIepAudit({
           db,
@@ -224,7 +242,13 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
       }
 
       // The original is preserved untouched except for the supersession
-      // pointer; a correction NEVER overwrites.
+      // pointer; a correction NEVER overwrites. C06: the correction row is
+      // bound to its own announcing envelope (`iep.goal_observation.corrected`)
+      // exactly like an ingested row is bound to its `recorded` event — the
+      // envelope id is minted first, stored as `recorded_event_id`, and reused
+      // for the outbox row in the same transaction, so a correction is never
+      // a goal-linked row without an event (and never a reconciliation gap).
+      const correctedEventId = crypto.randomUUID();
       const correction = await db.transaction(async (tx) => {
         const [row] = await tx
           .insert(spedGoalObservations)
@@ -255,15 +279,19 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
             quality: body.quality ?? original.quality,
             observedAt: body.observedAt ? new Date(body.observedAt) : original.observedAt,
             evidenceArtifact: original.evidenceArtifact,
+            // Row-key convention (see `source_event_root` in the schema): the
+            // original ROW key plus a `:correction:<uuid>` suffix.
             sourceEventId: `${original.sourceEventId}:correction:${crypto.randomUUID()}`,
             correctionOfId: original.id,
             correctionReason: body.reason,
+            recordedEventId: correctedEventId,
             createdBy: claims.sub,
             source: "human_entry",
           })
           .returning();
         await tx.update(spedGoalObservations).set({ supersededById: row!.id }).where(eq(spedGoalObservations.id, original.id));
         await enqueueOutboxEvent(tx, {
+          id: correctedEventId,
           eventType: EVENTS.IEP_GOAL_OBSERVATION_CORRECTED,
           tenantId: original.tenantId,
           learnerId: original.learnerId,

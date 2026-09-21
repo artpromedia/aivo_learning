@@ -38,6 +38,7 @@ import { runApplySaga, type SagaRecord } from "../domain/apply-saga.js";
 import { buildApplySagaExecutors } from "./apply-saga-executors.js";
 import type { AmendmentDbLike } from "./amendment.js";
 import { computeRequiredChain, isChainComplete, type ChainSatisfactionContext } from "../domain/recommendations.js";
+import { isBindingStale, resolveConsentBindings } from "./consent-binding.js";
 
 /** Shape a `sped_recommendations` row into the contracts type the pure validator checks. */
 export function toContractRecommendation(row: SpedRecommendationRow): IepRecommendation {
@@ -101,23 +102,41 @@ export async function resolveChainContext(
   }
 
   const [consent] = await db
-    .select({ state: spedConsents.state })
+    .select()
     .from(spedConsents)
     .where(
       and(
+        // The consent must be THIS learner's in THIS tenant — the plan id
+        // alone is never the proof (C07: a legacy row of another learner
+        // carrying this plan's id, storable while the 0285 constraints are
+        // still NOT VALID on a dirty table, must not satisfy the step).
+        eq(spedConsents.tenantId, recommendation.tenantId),
+        eq(spedConsents.learnerId, recommendation.learnerId),
         eq(spedConsents.planId, recommendation.planId),
         eq(spedConsents.kind, "amendment"),
         // Bound to THIS recommendation and to the EXACT base version the
         // family was told about — consent granted for a previous amendment's
         // consent_text can never authorize a new, different change (F11).
-        // Staleness of the base itself is separately enforced by the
-        // decision route's stale_base 409 and the saga's staleness_check.
         eq(spedConsents.linkedRecommendationId, recommendation.id),
         eq(spedConsents.versionId, recommendation.baseVersionId),
       ),
     )
     .orderBy(desc(spedConsents.requestedAt))
     .limit(1);
+  // Apply-time re-verification through the SAME canonical resolver the
+  // request and decision routes use: the stored plan/version must resolve
+  // inside the consent's own tenant + learner (+ plan), and — until the
+  // change is applied — the bound base must still be the plan's current
+  // record with the content the family was asked about. The saga's own
+  // staleness_check re-checks the base id + hash again inside the apply
+  // transaction; this is the chain-level gate that decides whether the saga
+  // may start at all. Once applied, the base is superseded by design and
+  // the displayed chain keeps reporting the step as satisfied.
+  let parentConsentGranted = false;
+  if (consent?.state === "granted") {
+    const binding = (await resolveConsentBindings(db, [consent])).get(consent.id);
+    parentConsentGranted = !!binding && binding.reference === "valid" && (recommendation.state === "applied" || !isBindingStale(binding));
+  }
 
   let signaturesComplete = false;
   if (resultingVersionId) {
@@ -145,7 +164,7 @@ export async function resolveChainContext(
     staffApproved,
     meetingHeldOrWrittenAgreement: !!heldMeeting,
     priorWrittenNoticeIssued: pwnIssued,
-    parentConsentGranted: consent?.state === "granted",
+    parentConsentGranted,
     signaturesComplete,
     parentNotified,
   };

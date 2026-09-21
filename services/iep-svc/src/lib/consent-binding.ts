@@ -41,6 +41,15 @@ import {
   type SpedConsentRow,
 } from "@aivo/db";
 
+/**
+ * The query surface the resolver needs — satisfied by the `Database` handle
+ * AND by a `db.transaction` callback's `tx`, so a decision route can run the
+ * SAME resolver inside the transaction that holds the consent row locked
+ * (no check-then-act window between "is the binding current / does this
+ * caller hold authority" and the UPDATE that records the decision).
+ */
+export type ConsentBindingDb = Pick<Database, "select">;
+
 /* ----------------------------- Refusal contract ---------------------------- */
 
 /**
@@ -82,6 +91,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 /* --------------------------- Request-time resolver ------------------------- */
 
 export interface ConsentReferenceInput {
+  /** The consent kind being requested — an `amendment` MUST bind an exact version (directly, or through its recommendation). */
+  kind?: string | null;
   planId?: string | null;
   versionId?: string | null;
   linkedRecommendationId?: string | null;
@@ -92,6 +103,14 @@ export interface ResolvedConsentReferences {
   planId: string | null;
   versionId: string | null;
   linkedRecommendationId: string | null;
+  /**
+   * `sped_iep_versions.content_hash` of the bound version AT REQUEST TIME —
+   * the exact content the family is asked about. A draft is mutable in
+   * place (section / goal / prescription edits rewrite its hash), so the
+   * binding pins the content, not only the id: drift makes it `stale`.
+   * `null` when no version is bound.
+   */
+  versionContentHash: string | null;
 }
 
 export type ConsentReferenceResolution = ResolvedConsentReferences | ({ ok: false } & ConsentRefusal<400>);
@@ -101,7 +120,19 @@ export const CONSENT_REQUEST_REFERENCE_MESSAGES = {
   plan: "planId does not reference a plan for this learner.",
   version: "versionId does not reference a version for this learner.",
   versionPlanMismatch: "versionId does not belong to the requested plan.",
+  /** The version exists and is the learner's, but the plan has already moved past it — the family would be asked to decide a request the server will refuse to grant. */
+  versionRetired: "versionId is no longer this plan's current record.",
+  /** An amendment names no exact change: neither a version nor a recommendation (whose base version is the change). */
+  amendmentUnbound: "An amendment consent must name the plan version (or recommendation) it decides.",
   malformed: "planId and versionId must be uuids.",
+} as const;
+
+/** The `invalid_linked_recommendation` (F11) messages. Unknown / other-learner / other-tenant collapse to ONE message — a sibling's recommendation id must read exactly like a random one. */
+export const CONSENT_LINKED_RECOMMENDATION_MESSAGES = {
+  malformed: "linkedRecommendationId must be a uuid.",
+  notForLearner: "linkedRecommendationId does not reference a recommendation for this learner.",
+  planMismatch: "planId does not match the linked recommendation's plan.",
+  versionMismatch: "versionId does not match the linked recommendation's base version.",
 } as const;
 
 function refuse(status: 400, code: ConsentRefusal["code"], error: string): { ok: false } & ConsentRefusal<400> {
@@ -121,7 +152,7 @@ function refuse(status: 400, code: ConsentRefusal["code"], error: string): { ok:
  * on its own. Every lookup is `(id, tenant, learner)`-scoped.
  */
 export async function resolveConsentRequestReferences(
-  db: Database,
+  db: ConsentBindingDb,
   scope: { tenantId: string; learnerId: string },
   input: ConsentReferenceInput,
 ): Promise<ConsentReferenceResolution> {
@@ -133,11 +164,21 @@ export async function resolveConsentRequestReferences(
     return refuse(400, "CONSENT_REFERENCE_INVALID", CONSENT_REQUEST_REFERENCE_MESSAGES.malformed);
   }
 
+  // Each material change needs its exact-change/version binding: an
+  // `amendment` that names neither a version nor a recommendation (whose
+  // base version IS the change) pins no record for the family to decide
+  // and is refused before any lookup — a system recommendation is NOT
+  // mandatory (a human-authored draft version binds just as well), and the
+  // other kinds keep their legitimate plan-only / plan-less states.
+  if (input.kind === "amendment" && !versionId && !linkedRecommendationId) {
+    return refuse(400, "CONSENT_REFERENCE_INVALID", CONSENT_REQUEST_REFERENCE_MESSAGES.amendmentUnbound);
+  }
+
   if (linkedRecommendationId) {
     // The shared uuidString body schema only enforces non-empty — refuse a
     // malformed id here (400) instead of 500ing on the uuid cast.
     if (!UUID_RE.test(linkedRecommendationId)) {
-      return refuse(400, "invalid_linked_recommendation", "linkedRecommendationId must be a uuid.");
+      return refuse(400, "invalid_linked_recommendation", CONSENT_LINKED_RECOMMENDATION_MESSAGES.malformed);
     }
     const [rec] = await db
       .select({
@@ -148,14 +189,16 @@ export async function resolveConsentRequestReferences(
       })
       .from(spedRecommendations)
       .where(and(eq(spedRecommendations.id, linkedRecommendationId), eq(spedRecommendations.tenantId, scope.tenantId)));
-    const issue = !rec
-      ? "linkedRecommendationId does not reference a recommendation in this tenant."
-      : rec.learnerId !== scope.learnerId
-        ? "linkedRecommendationId references a recommendation for a different learner."
+    // Unknown and another learner's collapse to the SAME message: the
+    // existence of a sibling's (or anyone's) recommendation never leaks
+    // through the shape of a refusal.
+    const issue =
+      !rec || rec.learnerId !== scope.learnerId
+        ? CONSENT_LINKED_RECOMMENDATION_MESSAGES.notForLearner
         : planId && planId !== rec.planId
-          ? "planId does not match the linked recommendation's plan."
+          ? CONSENT_LINKED_RECOMMENDATION_MESSAGES.planMismatch
           : versionId && versionId !== rec.baseVersionId
-            ? "versionId does not match the linked recommendation's base version."
+            ? CONSENT_LINKED_RECOMMENDATION_MESSAGES.versionMismatch
             : null;
     if (issue) return refuse(400, "invalid_linked_recommendation", issue);
     // The recommendation's own plan/base version are still verified below
@@ -163,46 +206,73 @@ export async function resolveConsentRequestReferences(
     // to prove the plan is the learner's — the same lookups apply).
     const verified = await verifyPlanAndVersion(db, scope, rec!.planId, rec!.baseVersionId);
     if (!verified.ok) return verified;
-    return { ok: true, planId: rec!.planId, versionId: rec!.baseVersionId, linkedRecommendationId: rec!.id };
+    return { ok: true, planId: rec!.planId, versionId: rec!.baseVersionId, linkedRecommendationId: rec!.id, versionContentHash: verified.versionContentHash };
   }
 
   const verified = await verifyPlanAndVersion(db, scope, planId, versionId);
   if (!verified.ok) return verified;
-  return { ok: true, planId: verified.planId, versionId: verified.versionId, linkedRecommendationId: null };
+  return { ok: true, planId: verified.planId, versionId: verified.versionId, linkedRecommendationId: null, versionContentHash: verified.versionContentHash };
 }
 
-/** Verify (and, from a version, derive) a plan/version pair inside `(tenant, learner)`. */
+/**
+ * Verify (and, from a version, derive) a plan/version pair inside
+ * `(tenant, learner)`. A version the plan has already moved past (retired,
+ * or a draft older than the plan's active version) is refused here — the
+ * same `isBindingStale` notion the decision route enforces — so a family
+ * is never asked to decide a request that could not be granted as-is.
+ */
 async function verifyPlanAndVersion(
-  db: Database,
+  db: ConsentBindingDb,
   scope: { tenantId: string; learnerId: string },
   planId: string | null,
   versionId: string | null,
 ): Promise<ConsentReferenceResolution> {
   let resolvedPlanId = planId;
+  let version: { id: string; planId: string; versionNumber: number; state: string; contentHash: string } | null = null;
 
   if (versionId) {
-    const [version] = await db
-      .select({ id: spedIepVersions.id, planId: spedIepVersions.planId })
+    const [found] = await db
+      .select({ id: spedIepVersions.id, planId: spedIepVersions.planId, versionNumber: spedIepVersions.versionNumber, state: spedIepVersions.state, contentHash: spedIepVersions.contentHash })
       .from(spedIepVersions)
       .where(and(eq(spedIepVersions.id, versionId), eq(spedIepVersions.tenantId, scope.tenantId), eq(spedIepVersions.learnerId, scope.learnerId)));
-    if (!version) return refuse(400, "CONSENT_REFERENCE_INVALID", CONSENT_REQUEST_REFERENCE_MESSAGES.version);
+    if (!found) return refuse(400, "CONSENT_REFERENCE_INVALID", CONSENT_REQUEST_REFERENCE_MESSAGES.version);
     // A supplied plan that contradicts the version's own plan is refused —
     // never resolved in favour of either id.
-    if (resolvedPlanId && resolvedPlanId !== version.planId) {
+    if (resolvedPlanId && resolvedPlanId !== found.planId) {
       return refuse(400, "CONSENT_REFERENCE_INVALID", CONSENT_REQUEST_REFERENCE_MESSAGES.versionPlanMismatch);
     }
-    resolvedPlanId = version.planId;
+    resolvedPlanId = found.planId;
+    version = found;
   }
 
   if (resolvedPlanId) {
     const [plan] = await db
-      .select({ id: spedIepPlans.id })
+      .select({ id: spedIepPlans.id, activeVersionId: spedIepPlans.activeVersionId })
       .from(spedIepPlans)
       .where(and(eq(spedIepPlans.id, resolvedPlanId), eq(spedIepPlans.tenantId, scope.tenantId), eq(spedIepPlans.learnerId, scope.learnerId)));
     if (!plan) return refuse(400, "CONSENT_REFERENCE_INVALID", CONSENT_REQUEST_REFERENCE_MESSAGES.plan);
+
+    if (version) {
+      let activeVersion: ConsentBindingResolution["activeVersion"] = null;
+      if (plan.activeVersionId && plan.activeVersionId !== version.id) {
+        const [active] = await db
+          .select({ id: spedIepVersions.id, versionNumber: spedIepVersions.versionNumber })
+          .from(spedIepVersions)
+          .where(and(eq(spedIepVersions.id, plan.activeVersionId), eq(spedIepVersions.planId, plan.id)));
+        activeVersion = active ?? null;
+      }
+      const stale = isBindingStale({
+        reference: "valid",
+        plan: { id: plan.id, activeVersionId: plan.activeVersionId, rightsTransferredAt: null },
+        version: { id: version.id, planId: version.planId, versionNumber: version.versionNumber, state: version.state, contentHash: version.contentHash },
+        activeVersion,
+        requestedContentHash: null,
+      });
+      if (stale) return refuse(400, "CONSENT_REFERENCE_INVALID", CONSENT_REQUEST_REFERENCE_MESSAGES.versionRetired);
+    }
   }
 
-  return { ok: true, planId: resolvedPlanId, versionId, linkedRecommendationId: null };
+  return { ok: true, planId: resolvedPlanId, versionId, linkedRecommendationId: null, versionContentHash: version?.contentHash ?? null };
 }
 
 /* ---------------------------- Stored-row resolver -------------------------- */
@@ -213,17 +283,21 @@ export interface ConsentBindingResolution {
   /** `none`: no plan stored. `valid`: plan (and version, when stored) resolve inside the consent's own tenant + learner (+ plan). `invalid`: they do not — a legacy row the report/quarantine procedure owns. */
   reference: ConsentReferenceState;
   plan: { id: string; activeVersionId: string | null; rightsTransferredAt: Date | null } | null;
-  version: { id: string; planId: string; versionNumber: number; state: string } | null;
+  version: { id: string; planId: string; versionNumber: number; state: string; contentHash: string } | null;
   /** The plan's active version, when it has one and the row is readable. */
   activeVersion: { id: string; versionNumber: number } | null;
+  /** `sped_consents.version_content_hash` — the bound version's content at request time; `null` on a row that predates the pin (id-bound only). */
+  requestedContentHash: string | null;
 }
+
+const UNRESOLVED: ConsentBindingResolution = { reference: "invalid", plan: null, version: null, activeVersion: null, requestedContentHash: null };
 
 /**
  * Re-resolve the stored references of consent rows — batched (one plan
  * read, one version read), and per row re-checked against the row's own
  * tenant/learner/plan. The id column alone is never trusted.
  */
-export async function resolveConsentBindings(db: Database, rows: SpedConsentRow[]): Promise<Map<string, ConsentBindingResolution>> {
+export async function resolveConsentBindings(db: ConsentBindingDb, rows: SpedConsentRow[]): Promise<Map<string, ConsentBindingResolution>> {
   const out = new Map<string, ConsentBindingResolution>();
   const planIds = [...new Set(rows.map((r) => r.planId).filter((id): id is string => !!id))];
   const plans =
@@ -255,6 +329,7 @@ export async function resolveConsentBindings(db: Database, rows: SpedConsentRow[
             planId: spedIepVersions.planId,
             versionNumber: spedIepVersions.versionNumber,
             state: spedIepVersions.state,
+            contentHash: spedIepVersions.contentHash,
           })
           .from(spedIepVersions)
           .where(inArray(spedIepVersions.id, [...versionIds]));
@@ -264,22 +339,22 @@ export async function resolveConsentBindings(db: Database, rows: SpedConsentRow[
     if (!consent.planId) {
       // A version without a plan is a reference the schema no longer admits
       // (CHECK constraint); a legacy row shaped that way is invalid, not bare.
-      out.set(consent.id, { reference: consent.versionId ? "invalid" : "none", plan: null, version: null, activeVersion: null });
+      out.set(consent.id, { ...UNRESOLVED, reference: consent.versionId ? "invalid" : "none" });
       continue;
     }
     const plan = planById.get(consent.planId);
     if (!plan || plan.tenantId !== consent.tenantId || plan.learnerId !== consent.learnerId) {
-      out.set(consent.id, { reference: "invalid", plan: null, version: null, activeVersion: null });
+      out.set(consent.id, { ...UNRESOLVED });
       continue;
     }
     let version: ConsentBindingResolution["version"] = null;
     if (consent.versionId) {
       const v = versionById.get(consent.versionId);
       if (!v || v.planId !== plan.id || v.tenantId !== consent.tenantId || v.learnerId !== consent.learnerId) {
-        out.set(consent.id, { reference: "invalid", plan: null, version: null, activeVersion: null });
+        out.set(consent.id, { ...UNRESOLVED });
         continue;
       }
-      version = { id: v.id, planId: v.planId, versionNumber: v.versionNumber, state: v.state };
+      version = { id: v.id, planId: v.planId, versionNumber: v.versionNumber, state: v.state, contentHash: v.contentHash };
     }
     const active = plan.activeVersionId ? versionById.get(plan.activeVersionId) : undefined;
     out.set(consent.id, {
@@ -287,6 +362,7 @@ export async function resolveConsentBindings(db: Database, rows: SpedConsentRow[
       plan: { id: plan.id, activeVersionId: plan.activeVersionId, rightsTransferredAt: plan.rightsTransferredAt },
       version,
       activeVersion: active && active.planId === plan.id ? { id: active.id, versionNumber: active.versionNumber } : null,
+      requestedContentHash: consent.versionContentHash ?? null,
     });
   }
   return out;
@@ -311,7 +387,7 @@ export interface ConsentDecisionAuthorityContext {
  * stored plan reference that is not this learner's contributes nothing.
  */
 export async function resolveConsentDecisionAuthority(
-  db: Database,
+  db: ConsentBindingDb,
   consent: Pick<SpedConsentRow, "tenantId" | "learnerId">,
 ): Promise<ConsentDecisionAuthorityContext> {
   const transferred = await db
@@ -343,8 +419,11 @@ export interface ConsentBindingWire {
   /**
    * `stale`   — the bound version is no longer the plan's current record
    *             (superseded / historical / voided, or a draft the plan's
-   *             active version has moved past). Granting is refused
-   *             (`CONSENT_BINDING_STALE`); declining and revoking are not.
+   *             active version has moved past), OR its content changed
+   *             since the request (a draft edited in place — the content
+   *             hash pinned at request time no longer matches). Granting is
+   *             refused (`CONSENT_BINDING_STALE`); declining and revoking
+   *             are not.
    * `waiting` — the bound version is current and a decision (pending) or its
    *             effect (granted, change not yet applied) is outstanding.
    * `null`    — nothing outstanding: consent declined / revoked / expired,
@@ -361,9 +440,12 @@ const ENDED_RECOMMENDATION_STATES: ReadonlySet<string> = new Set(["applied", "ex
 
 /** Whether the bound version is no longer the plan's current record — the same notion the recommendation `stale_base` check and the saga `staleness_check` enforce. */
 export function isBindingStale(resolution: ConsentBindingResolution): boolean {
-  const { version, activeVersion } = resolution;
+  const { version, activeVersion, requestedContentHash } = resolution;
   if (!version) return false;
   if (RETIRED_VERSION_STATES.has(version.state)) return true;
+  // The exact content the family was asked about: a draft edited in place
+  // after the request (its content hash moved) is a different change.
+  if (requestedContentHash && requestedContentHash !== version.contentHash) return true;
   // A draft the plan has moved past (a later version is active) no longer
   // describes the current record; a draft NEWER than the active version is
   // the pending amendment itself, and is current.

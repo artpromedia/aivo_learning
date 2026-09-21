@@ -21,6 +21,15 @@
  * the delivery state next to the lead, and `POST /api/admin-svc/leads/:id/
  * handoff/retry` replays a dead-lettered row. A CRM failure never blocks or
  * loses the lead: the receipt and the lead committed before any of this ran.
+ *
+ * The lead column is a MIRROR of the outbox row, so it must never be the
+ * only place a failure is visible: a throw anywhere in here is recorded on
+ * the lead (best effort) before the drain records it on the row, and rows
+ * the drain fails without calling this handler at all — an admin-svc build
+ * that does not know `lead.handoff.requested` yet (deploy admin-svc before
+ * comms-svc as defence in depth; it is not the fix) — are healed by
+ * `reconcileLeadHandoffMirrors` on every drain cycle (src/index.ts), while
+ * the retry route and the queue views decide from the row itself.
  */
 import { eq } from "drizzle-orm";
 import {
@@ -95,26 +104,47 @@ export async function deliverLeadHandoff(
     return { ok: true };
   }
 
-  const deliver = deps.deliver ?? deliverLeadToCrmDetailed;
-  const result = await deliver(normalizeLeadRow(lead), log);
   const attempt = row.attempts + 1;
+  try {
+    const deliver = deps.deliver ?? deliverLeadToCrmDetailed;
+    const result = await deliver(normalizeLeadRow(lead), log);
 
-  if (result.outcome === "delivered") {
-    await markLeadHandoff(d, leadId, { status: "delivered" }, { now });
-    return { ok: true };
+    if (result.outcome === "delivered") {
+      await markLeadHandoff(d, leadId, { status: "delivered" }, { now });
+      return { ok: true };
+    }
+    if (result.outcome === "skipped") {
+      await markLeadHandoff(d, leadId, { status: "skipped", reason: result.reason }, { now });
+      return { ok: true };
+    }
+    // Mirror the outbox's own exhaustion rule so the lead shows dead_letter on
+    // exactly the attempt the outbox row does.
+    const exhausted = !result.retryable || attempt >= LEAD_HANDOFF_MAX_ATTEMPTS;
+    await markLeadHandoff(
+      d,
+      leadId,
+      { status: exhausted ? "dead_letter" : "failed", error: result.error },
+      { now },
+    );
+    return { ok: false, error: result.error, retryable: result.retryable };
+  } catch (err) {
+    // A throw (delivery adapter bug, database blip after the CRM call, …)
+    // is what the drain would turn into a retryable failure on the ROW; the
+    // LEAD must show the same thing, or it reads `pending` forever. Same
+    // exhaustion rule as the drain's catch (retryable: true). Best effort:
+    // if even this write fails, the drain's row outcome still stands and
+    // `reconcileLeadHandoffMirrors` heals the lead on the next cycle.
+    const error = err instanceof Error ? err.message : String(err);
+    const exhausted = attempt >= LEAD_HANDOFF_MAX_ATTEMPTS;
+    try {
+      await markLeadHandoff(d, leadId, { status: exhausted ? "dead_letter" : "failed", error }, { now });
+    } catch (markErr) {
+      log.warn(
+        { leadId, outboxId: row.id, error, markError: markErr instanceof Error ? markErr.message : String(markErr) },
+        "[lead-handoff] handler threw and the lead mirror could not be written; the drain cycle reconciles it",
+      );
+    }
+    log.warn({ leadId, outboxId: row.id, attempt, error }, "[lead-handoff] handler threw; recorded on the lead");
+    return { ok: false, error, retryable: true };
   }
-  if (result.outcome === "skipped") {
-    await markLeadHandoff(d, leadId, { status: "skipped", reason: result.reason }, { now });
-    return { ok: true };
-  }
-  // Mirror the outbox's own exhaustion rule so the lead shows dead_letter on
-  // exactly the attempt the outbox row does.
-  const exhausted = !result.retryable || attempt >= LEAD_HANDOFF_MAX_ATTEMPTS;
-  await markLeadHandoff(
-    d,
-    leadId,
-    { status: exhausted ? "dead_letter" : "failed", error: result.error },
-    { now },
-  );
-  return { ok: false, error: result.error, retryable: result.retryable };
 }

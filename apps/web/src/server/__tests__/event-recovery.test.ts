@@ -19,6 +19,7 @@ import {
   publish,
   dispatchLocal,
   drainEventOutbox,
+  outboxMaxPublishAttempts,
   bridgeFromTransport,
   setTransport,
   _resetSubscribers,
@@ -547,5 +548,79 @@ describe("reconcile registered consumers against the spine (claim_persist_failed
     const cycle = await runEventRecoveryCycle(db);
     expect(cycle.unclaimed).toMatchObject({ scanned: 0, processed: 0 });
     expect(effects).toEqual([lost.id]);
+  });
+});
+
+describe("outbox poison rows never starve newer rows (fix round 2)", () => {
+  /** A broker that permanently rejects one subject (payload over max_payload, subject no longer in the stream). */
+  function poisonBroker() {
+    const t = createInMemoryTransport({ contract: "jetstream" });
+    const real = t.publish.bind(t);
+    const rejected = subjectFor(EVENTS.XP_EARNED);
+    const knobs = { reject: true };
+    t.publish = async (subject, data) => {
+      if (knobs.reject && subject === rejected) throw new Error("maximum payload exceeded");
+      return real(subject, data);
+    };
+    return { t, knobs };
+  }
+
+  it("the scan is ordered by attempts first: with a batch of one, the fresher row is published on the very next cycle", async () => {
+    const { t } = poisonBroker();
+    await bindAsBootstrap(db, t);
+    const poison = await publish(db, { type: EVENTS.XP_EARNED, tenantId: T, subjectId: "learner-42", payload: {} });
+    const fine = await publish(db, { type: EVENTS.PROBE_RECORDED, tenantId: T, subjectId: "learner-42", payload: {} });
+    // The fresher row was committed but its publish was lost (crash between commit and publish).
+    await db.update(s.eventLog).set({ transportStatus: "pending", publishAttempts: 0, occurredAt: new Date("2026-09-02T10:00:01.000Z") }).where(eq(s.eventLog.id, fine.id));
+    await db.update(s.eventLog).set({ occurredAt: new Date("2026-09-02T10:00:00.000Z") }).where(eq(s.eventLog.id, poison.id));
+    const frames = t.published.length;
+
+    expect(await drainEventOutbox(db, { limit: 1 })).toMatchObject({ scanned: 1, published: 1, failed: 0, stuck: 0 }); // attempts 0 goes first
+    expect(await drainEventOutbox(db, { limit: 1 })).toMatchObject({ scanned: 1, published: 0, failed: 1, stuck: 0 }); // then the poison row
+    const [fineRow] = await db.select().from(s.eventLog).where(eq(s.eventLog.id, fine.id));
+    const [poisonRow] = await db.select().from(s.eventLog).where(eq(s.eventLog.id, poison.id));
+    expect(fineRow.transportStatus).toBe("published");
+    expect(poisonRow).toMatchObject({ transportStatus: "pending", publishAttempts: 2 });
+    expect(poisonRow.lastPublishError).toMatch(/maximum payload exceeded/);
+    expect(t.published).toHaveLength(frames + 1);
+  });
+
+  it("rows past the attempt cap are left out of the scan, counted as `stuck` and logged; `retryStuck` re-attempts them and publishes once the broker accepts again", async () => {
+    const { t, knobs } = poisonBroker();
+    await bindAsBootstrap(db, t);
+    const poison = await publish(db, { type: EVENTS.XP_EARNED, tenantId: T, subjectId: "learner-42", payload: {} });
+    await db.update(s.eventLog).set({ publishAttempts: 50 }).where(eq(s.eventLog.id, poison.id)); // at the default cap
+    const fine = await publish(db, { type: EVENTS.PROBE_RECORDED, tenantId: T, subjectId: "learner-42", payload: {} });
+    await db.update(s.eventLog).set({ transportStatus: "pending" }).where(eq(s.eventLog.id, fine.id));
+
+    const pass = await drainEventOutbox(db, { limit: 1 });
+    expect(pass).toMatchObject({ scanned: 1, published: 1, failed: 0, stuck: 1 });
+    expect(console.error).toHaveBeenCalledWith(expect.stringMatching(/1 pending row\(s\) STUCK past 50 publish attempts.*maximum payload exceeded/));
+    let [poisonRow] = await db.select().from(s.eventLog).where(eq(s.eventLog.id, poison.id));
+    expect(poisonRow).toMatchObject({ transportStatus: "pending", publishAttempts: 50 }); // untouched by the normal pass
+    expect(await drainEventOutbox(db)).toMatchObject({ scanned: 0, stuck: 1 }); // nothing else to do; still reported
+
+    // The stuck retry (every Nth recovery cycle): the broker still rejects → one more failed attempt, still pending.
+    expect(await drainEventOutbox(db, { retryStuck: true })).toMatchObject({ scanned: 1, published: 0, failed: 1, stuck: 0 });
+    [poisonRow] = await db.select().from(s.eventLog).where(eq(s.eventLog.id, poison.id));
+    expect(poisonRow).toMatchObject({ transportStatus: "pending", publishAttempts: 51 });
+
+    // Operator fixes the stream config: the next stuck retry publishes it exactly once.
+    knobs.reject = false;
+    expect(await drainEventOutbox(db, { retryStuck: true })).toMatchObject({ scanned: 1, published: 1, failed: 0 });
+    [poisonRow] = await db.select().from(s.eventLog).where(eq(s.eventLog.id, poison.id));
+    expect(poisonRow).toMatchObject({ transportStatus: "published", publishAttempts: 52, lastPublishError: "" });
+    expect(await drainEventOutbox(db)).toMatchObject({ scanned: 0, stuck: 0 });
+
+    // The bootstrap recovery cycle passes the stuck retry through.
+    const { runEventRecoveryCycle } = await import("../bootstrap");
+    expect((await runEventRecoveryCycle(db, { retryStuck: true })).outbox).toMatchObject({ scanned: 0, stuck: 0 });
+  });
+
+  it("EVENTS_OUTBOX_MAX_ATTEMPTS is honoured with a floor of 2 and a sane default", () => {
+    expect(outboxMaxPublishAttempts({})).toBe(50);
+    expect(outboxMaxPublishAttempts({ EVENTS_OUTBOX_MAX_ATTEMPTS: "7" })).toBe(7);
+    expect(outboxMaxPublishAttempts({ EVENTS_OUTBOX_MAX_ATTEMPTS: "1" })).toBe(2);
+    expect(outboxMaxPublishAttempts({ EVENTS_OUTBOX_MAX_ATTEMPTS: "nope" })).toBe(50);
   });
 });

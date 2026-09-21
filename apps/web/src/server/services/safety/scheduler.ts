@@ -20,7 +20,7 @@
  * IEP_WORKER so switching the IEP worker off does not switch safety off.
  */
 import type { Db } from "../../db/client";
-import { deliverDueSafetyNotifications, type DrainOptions, type DrainResult } from "./delivery";
+import { deliverDueSafetyNotifications, positiveIntEnv, type DrainOptions, type DrainResult } from "./delivery";
 
 export type SafetyPassOutcome =
   | { ran: true; result: DrainResult }
@@ -73,7 +73,8 @@ export function registerSafetyDeliveryScheduler(getDb: () => Promise<Db>): void 
   if ((process.env.SAFETY_DELIVERY_SCHEDULER ?? "on").toLowerCase() === "off") return;
   if (process.env.NODE_ENV === "test") return;
   state.armed = true;
-  const intervalMs = Math.max(5_000, Number(process.env.SAFETY_DELIVERY_INTERVAL_MS ?? 15_000));
+  // A malformed value falls back to the default: NaN here would tick every ~1ms.
+  const intervalMs = Math.max(5_000, positiveIntEnv("SAFETY_DELIVERY_INTERVAL_MS", 15_000));
   const timer = setInterval(() => {
     void (async () => {
       try {

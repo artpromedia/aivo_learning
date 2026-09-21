@@ -374,3 +374,63 @@ describe.skipIf(!process.env.NATS_URL)("live JetStream broker (NATS_URL)", () =>
     await t.close();
   });
 });
+
+describe("readiness before any attempt, and reconnect attempts under a live fallback (fix round 2)", () => {
+  it("nothing attempted yet: readiness judges the DECLARED mode from env (jetstream → problem, core_nats → warning, in-process → clean)", () => {
+    expect(getTransportStatus().attempted).toBe(false);
+    const js = transportReadiness({ NATS_URL: "nats://fake:4222", NATS_JETSTREAM: "on" });
+    expect(js.status).toMatchObject({ attempted: false, required: "jetstream", active: null, state: "durable_degraded", meetsContract: false });
+    expect(js.status.lastError).toMatch(/not initialised/);
+    expect(js.problems).toHaveLength(1);
+    expect(js.problems[0]).toMatch(/^event_transport_required_mode_not_active: NATS_JETSTREAM=on.*not initialised/);
+    const core = transportReadiness({ NATS_URL: "nats://fake:4222" });
+    expect(core.status).toMatchObject({ required: "core_nats", meetsContract: false });
+    expect(core.problems).toEqual([]);
+    expect(core.warnings[0]).toMatch(/^event_transport_degraded/);
+    const local = transportReadiness({});
+    expect(local.status).toMatchObject({ required: "in_process", state: "in_process_default", meetsContract: true });
+    expect(local.problems).toEqual([]);
+    expect(local.warnings).toEqual([]);
+  });
+
+  it("a reconnect attempt under a live Core-NATS fallback keeps active/connected until its result is known; success moves to durable_binding", async () => {
+    const env = { NATS_URL: "nats://fake:4222", NATS_JETSTREAM: "on" };
+    const fallback = makeFakeNats({ jetstreamEnabled: false });
+    await createTransportFromEnv({ env, loadNats: async () => fallback.module });
+    expect(getTransportStatus()).toMatchObject({ attempted: true, active: "core_nats", connected: true, state: "durable_degraded" });
+
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const js = makeFakeNats({ jetstreamEnabled: true });
+    const attempt = createTransportFromEnv({
+      env,
+      loadNats: async () => {
+        await gate;
+        return js.module;
+      },
+    });
+    await new Promise((r) => setTimeout(r, 5));
+    // Mid-attempt: the fallback is still the wired transport → its facts stand (no active=null flash).
+    expect(getTransportStatus()).toMatchObject({ active: "core_nats", connected: true, state: "durable_degraded", meetsContract: false });
+    release();
+    const t = await attempt;
+    expect(t!.contract).toBe("jetstream");
+    expect(getTransportStatus()).toMatchObject({ active: "jetstream", connected: true, state: "durable_binding", boundSubjects: 0, expectedSubjects: 0, lastError: null });
+  });
+
+  it("a total connect failure under a live fallback records the error but keeps the fallback's active/connected facts; with nothing live it reports active=null", async () => {
+    const env = { NATS_URL: "nats://fake:4222", NATS_JETSTREAM: "on" };
+    const fallback = makeFakeNats({ jetstreamEnabled: false });
+    await createTransportFromEnv({ env, loadNats: async () => fallback.module });
+    const failing = async () => {
+      throw new Error("ECONNREFUSED broker");
+    };
+    expect(await createTransportFromEnv({ env, loadNats: failing })).toBeNull();
+    expect(getTransportStatus()).toMatchObject({ active: "core_nats", connected: true, state: "durable_degraded", meetsContract: false });
+    expect(getTransportStatus().lastError).toMatch(/ECONNREFUSED broker/);
+
+    _resetTransportStatusForTests();
+    expect(await createTransportFromEnv({ env, loadNats: failing })).toBeNull();
+    expect(getTransportStatus()).toMatchObject({ attempted: true, active: null, connected: false, state: "durable_degraded" });
+  });
+});

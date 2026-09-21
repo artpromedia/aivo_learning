@@ -17,14 +17,19 @@
  * below. The type makes passing the plain `Database` a compile error, so
  * the pre-C06 "observation committed, event lost" split cannot come back.
  *
- * Replay identity (C06): a retried request is idempotent on
- * (tenant, sourceEventId) AND on the normalized input — `input_fingerprint`.
- * A reused key with a different learner (A05 ownership) or a different
- * payload is refused, never silently answered with the original row. A
- * legitimate replay returns the original row(s) and, when a historical
- * row is missing its recorded event, repairs it in the same transaction.
+ * Replay identity (C06): a retried request is idempotent on the LOGICAL
+ * key (tenant, learner, producer sourceEventId — `source_event_root`, which
+ * covers every `<key>:<goal>` row of a multi-goal observation) AND on the
+ * normalized input — `input_fingerprint` (a pre-0283 row without one is
+ * compared column by column). The family of a key is looked up BEFORE any
+ * write, so a reused key with a different learner (A05 ownership), a
+ * different payload or a different goal binding is refused, never silently
+ * answered with the original row and never written as extra rows. A
+ * legitimate replay returns the original scoped result (linked rows, or the
+ * unlinked row + its task) and, when a historical row is missing its
+ * recorded event, repairs it in the same transaction.
  */
-import { and, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 import {
   spedGoalObservations,
   spedGoals,
@@ -35,7 +40,7 @@ import {
 } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import type { IepGoal, IepGoalMeasurementPlan } from "@aivo/iep-contracts";
-import { resolveGoalLinks, type IncomingEvidence } from "../domain/progress/linkage.js";
+import { resolveGoalLinks, type IncomingEvidence, type LinkageResolution } from "../domain/progress/linkage.js";
 import { contentHashOf } from "./canonical-json.js";
 import { enqueueOutboxEvent } from "./outbox.js";
 
@@ -135,7 +140,6 @@ const FINGERPRINT_VERSION = 1;
  * an instant, not as the caller's string formatting.
  */
 export function evidenceInputFingerprint(input: EvidenceInput, resolvedPlanId: string): string {
-  const skillKey = (r: { skillGraphId: string; skillId: string }) => `${r.skillGraphId}::${r.skillId}`;
   const skillRefs = (input.skillRefs ?? [])
     .map((r) => ({ skillGraphId: r.skillGraphId, skillId: r.skillId }))
     .sort((a, b) => skillKey(a).localeCompare(skillKey(b)));
@@ -168,17 +172,64 @@ export function evidenceInputFingerprint(input: EvidenceInput, resolvedPlanId: s
   return `sha256:${digest}`;
 }
 
+type StoredObservation = typeof spedGoalObservations.$inferSelect;
+type SkillRef = { skillGraphId: string; skillId: string };
+
+const skillKey = (r: SkillRef) => `${r.skillGraphId}::${r.skillId}`;
+const sortedSkillKeys = (refs: unknown): string[] =>
+  (Array.isArray(refs) ? (refs as SkillRef[]) : []).map(skillKey).sort();
+const sortedStrings = (xs: unknown): string[] => (Array.isArray(xs) ? [...(xs as string[])] : []).sort();
+const sameList = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+
 /**
- * A stored row with a fingerprint must match the retried input's. Rows
- * written before 0283 carry NULL and cannot be compared — they are accepted
- * as replays exactly as before (ownership is still checked by the caller).
+ * Pre-0283 rows carry no fingerprint, but their stored columns ARE the
+ * payload of record and can be compared field by field: the value triple
+ * and normalized value (`real` columns — compare through `Math.fround`),
+ * the observedAt instant, channel/support detail/access barriers, quality,
+ * instrument/sourceKind/setting, observer role/id, skill refs (as a set),
+ * the evidence artifact (structurally) and the RESOLVED plan id. Goal
+ * binding is compared at family level (`legacyGoalBindingMatches`).
  */
-function assertReplayPayloadMatches(existing: { inputFingerprint: string | null }, fingerprint: string): void {
-  if (existing.inputFingerprint && existing.inputFingerprint !== fingerprint) {
-    throw new EvidenceReplayConflictError(
-      "sourceEventId is already recorded for this learner with a different observation payload",
-    );
-  }
+function storedRowMatchesInput(row: StoredObservation, input: EvidenceInput, resolvedPlanId: string): boolean {
+  const num = (stored: number | null, given: number | undefined) =>
+    given === undefined ? stored === null : stored !== null && Math.fround(given) === stored;
+  const str = (stored: string | null, given: string | undefined) => (stored ?? null) === (given ?? null);
+  return (
+    row.planId === resolvedPlanId &&
+    row.sourceKind === input.sourceKind &&
+    row.instrument === input.instrument &&
+    str(row.observerId, input.observerId) &&
+    row.observerRole === input.observerRole &&
+    row.setting === input.setting &&
+    row.channel === input.channel &&
+    str(row.supportDetail, input.supportDetail) &&
+    sameList(sortedStrings(row.accessBarriers), sortedStrings(input.accessBarriers ?? [])) &&
+    sameList(sortedSkillKeys(row.skillRefs), sortedSkillKeys(input.skillRefs ?? [])) &&
+    num(row.valueRaw, input.value?.raw) &&
+    num(row.valueNumerator, input.value?.numerator) &&
+    num(row.valueDenominator, input.value?.denominator) &&
+    num(row.normalizedValue, input.normalizedValue) &&
+    row.quality === input.quality &&
+    row.observedAt.getTime() === Date.parse(input.observedAt) &&
+    contentHashOf(row.evidenceArtifact ?? null) === contentHashOf(input.evidenceArtifact ?? null)
+  );
+}
+
+/**
+ * Goal binding for a legacy (unfingerprinted) family: every stored row must
+ * be bound to a goal the retry names (explicit `goalId`) or resolves to
+ * (skill refs) — or to none (an unlinked row a human may have assigned
+ * since). A stored row on a goal the retry does not reach is a divergent
+ * binding, not a replay.
+ */
+function legacyGoalBindingMatches(family: StoredObservation[], input: EvidenceInput, resolution: LinkageResolution): boolean {
+  const allowedGoals = new Set<string | null>([null]);
+  if (input.goalId) allowedGoals.add(input.goalId);
+  else if (resolution.outcome === "linked") for (const l of resolution.links) allowedGoals.add(l.goalId);
+  const allowedObjective = input.objectiveId ?? null;
+  return family.every(
+    (r) => allowedGoals.has(r.goalId) && (allowedObjective === null || r.objectiveId === null || r.objectiveId === allowedObjective),
+  );
 }
 
 /**
@@ -250,6 +301,177 @@ async function loadActivePlanGoals(db: IngestionTx, tenantId: string, learnerId:
   return { plan, goals: goalRows as unknown as IepGoal[], activePlansByGoal };
 }
 
+type ActivePlan = NonNullable<Awaited<ReturnType<typeof loadActivePlanGoals>>["plan"]>;
+
+/**
+ * The FAMILY of a logical key: every non-correction row in the tenant whose
+ * `source_event_root` (0288, generated) is the producer key — the single
+ * row of a single-goal or unlinked observation, or the `<key>:<goal>` rows
+ * of a multi-goal one. `source_event_id = key` is included for rows a
+ * fixture or migration wrote before the generated column existed. Tenant-
+ * scoped on purpose: a foreign learner's rows must be FOUND so the reuse
+ * can be refused without disclosure (A05).
+ */
+async function loadFamily(db: IngestionTx, tenantId: string, sourceEventId: string): Promise<StoredObservation[]> {
+  return db
+    .select()
+    .from(spedGoalObservations)
+    .where(
+      and(
+        eq(spedGoalObservations.tenantId, tenantId),
+        isNull(spedGoalObservations.correctionOfId),
+        or(eq(spedGoalObservations.sourceEventRoot, sourceEventId), eq(spedGoalObservations.sourceEventId, sourceEventId)),
+      ),
+    )
+    .orderBy(asc(spedGoalObservations.createdAt), asc(spedGoalObservations.id));
+}
+
+function unlinkedTaskDedupeKey(input: EvidenceInput): string {
+  return `unlinked-evidence:${input.tenantId}:${input.sourceEventId}`;
+}
+
+/**
+ * The unlinked-evidence-assignment task for a row, in the caller's
+ * transaction. Inserted on the first write; on a replay the existing task is
+ * READ BACK (by its dedupe key) so the retrying client receives the original
+ * scoped result — never `taskId: null` for a task that exists.
+ */
+async function ensureUnlinkedTask(
+  db: IngestionTx,
+  input: EvidenceInput,
+  plan: ActivePlan,
+  resolutionReason: string,
+  observationId: string,
+): Promise<{ id: string; resolutionReason: string }> {
+  const dedupeKey = unlinkedTaskDedupeKey(input);
+  const [inserted] = await db
+    .insert(spedTasks)
+    .values({
+      tenantId: input.tenantId,
+      districtId: plan.districtId,
+      schoolId: plan.schoolId,
+      learnerId: input.learnerId,
+      planId: plan.id,
+      kind: "unlinked_evidence_assignment",
+      title: `Unlinked evidence needs a goal (${input.sourceKind})`,
+      description: `Observation source event ${input.sourceEventId} did not resolve to any goal (${resolutionReason}). Assign it to a goal or discard.`,
+      deepLink: `/iep/plans/${plan.id}/observations/unlinked/${encodeURIComponent(input.sourceEventId)}`,
+      assigneeRole: "case_manager",
+      dedupeKey,
+      payload: { ...input, resolutionReason, observationId },
+    })
+    .onConflictDoNothing({ target: [spedTasks.tenantId, spedTasks.dedupeKey] })
+    .returning({ id: spedTasks.id });
+  if (inserted) return { id: inserted.id, resolutionReason };
+  const [existing] = await db
+    .select({ id: spedTasks.id, payload: spedTasks.payload })
+    .from(spedTasks)
+    .where(and(eq(spedTasks.tenantId, input.tenantId), eq(spedTasks.dedupeKey, dedupeKey)));
+  if (!existing) throw new Error(`unlinked-evidence task for ${input.sourceEventId} neither inserted nor found`);
+  const storedReason = (existing.payload as { resolutionReason?: unknown } | null)?.resolutionReason;
+  return { id: existing.id, resolutionReason: typeof storedReason === "string" ? storedReason : resolutionReason };
+}
+
+/**
+ * C06 replay repair: a goal-linked row whose recorded event never made it
+ * (a pre-C06 split write, or a row a rolled-back reconciliation left
+ * behind) gets its event NOW, in this transaction, from the STORED row —
+ * ids only, never a value the retry might carry. The guarded update means
+ * two concurrent replays cannot both enqueue.
+ */
+async function repairRecordedEvent(db: IngestionTx, row: StoredObservation, fallbackPlanId: string, correlationId?: string): Promise<void> {
+  if (!row.goalId || row.recordedEventId) return;
+  const repairedEventId = crypto.randomUUID();
+  const [repaired] = await db
+    .update(spedGoalObservations)
+    .set({ recordedEventId: repairedEventId })
+    .where(and(eq(spedGoalObservations.id, row.id), isNull(spedGoalObservations.recordedEventId)))
+    .returning({ id: spedGoalObservations.id });
+  if (!repaired) return;
+  await enqueueOutboxEvent(db, {
+    id: repairedEventId,
+    eventType: EVENTS.IEP_GOAL_OBSERVATION_RECORDED,
+    tenantId: row.tenantId,
+    learnerId: row.learnerId,
+    correlationId,
+    payload: {
+      observationId: row.id,
+      goalId: row.goalId,
+      planId: row.planId ?? fallbackPlanId,
+      sourceEventId: row.sourceEventId,
+      replayRepair: true,
+    },
+  });
+}
+
+/**
+ * A retried key whose family already exists. In order:
+ *   1. ownership — any row of another learner refuses the reuse (A05, no
+ *      disclosure);
+ *   2. identity — every row's fingerprint must equal the retry's; a pre-0283
+ *      row (NULL fingerprint) is compared column by column against the retry
+ *      and the family's goal binding against the retry's; any difference is
+ *      a conflict (409), nothing is written;
+ *   3. replay — verified legacy rows are stamped with the fingerprint, a
+ *      goal-linked row missing its event is repaired, an unlinked row's task
+ *      is read back, and the ORIGINAL scoped result is returned: the linked
+ *      rows (also when a human assigned the goal since the first write), or
+ *      the unlinked row + its task.
+ */
+async function replayFamily(
+  db: IngestionTx,
+  input: EvidenceInput,
+  plan: ActivePlan,
+  resolution: LinkageResolution,
+  fingerprint: string,
+  family: StoredObservation[],
+): Promise<EvidenceIngestionResult> {
+  if (family.some((r) => r.learnerId !== input.learnerId)) {
+    throw new EvidenceOwnershipError("source_event_owner_mismatch", "sourceEventId is already in use for a different learner");
+  }
+  const conflict = () =>
+    new EvidenceReplayConflictError("sourceEventId is already recorded for this learner with a different observation payload");
+  const unverified: StoredObservation[] = [];
+  for (const row of family) {
+    if (row.inputFingerprint) {
+      if (row.inputFingerprint !== fingerprint) throw conflict();
+    } else {
+      if (!storedRowMatchesInput(row, input, plan.id)) throw conflict();
+      unverified.push(row);
+    }
+  }
+  if (unverified.length > 0 && !legacyGoalBindingMatches(family, input, resolution)) throw conflict();
+  for (const row of unverified) {
+    await db
+      .update(spedGoalObservations)
+      .set({ inputFingerprint: fingerprint })
+      .where(and(eq(spedGoalObservations.id, row.id), isNull(spedGoalObservations.inputFingerprint)));
+  }
+
+  const unlinkedRows = family.filter((r) => !r.goalId);
+  if (unlinkedRows.length === 0) {
+    for (const row of family) await repairRecordedEvent(db, row, plan.id, input.correlationId);
+    const fresh = await db
+      .select()
+      .from(spedGoalObservations)
+      .where(inArray(spedGoalObservations.id, family.map((r) => r.id)));
+    const byId = new Map(fresh.map((r) => [r.id, r]));
+    return { linked: true, observations: family.map((r) => byId.get(r.id) ?? r) };
+  }
+  // An unlinked observation is exactly one row; anything else under this key
+  // is not a shape this module writes and cannot be replayed safely.
+  if (family.length !== 1) throw conflict();
+  const row = unlinkedRows[0]!;
+  const task = await ensureUnlinkedTask(
+    db,
+    input,
+    plan,
+    resolution.outcome === "unlinked" ? resolution.reason : "no_matching_goal",
+    row.id,
+  );
+  return { linked: false, reason: task.resolutionReason, taskId: task.id, observationId: row.id };
+}
+
 /**
  * Resolve linkage and persist: either one `sped_goal_observations` row per
  * matched goal, or (no match) a LITERAL `sped_goal_observations` row with
@@ -268,6 +490,14 @@ async function loadActivePlanGoals(db: IngestionTx, tenantId: string, learnerId:
  * `recorded_event_id` already pointing at the outbox row enqueued right
  * after it in the same transaction — an observation and its event exist
  * together or not at all.
+ *
+ * Replay identity is the LOGICAL key: the family of (tenant, producer key)
+ * is loaded BEFORE any write (`loadFamily`, index-backed via the generated
+ * `source_event_root`), so a reused key — whatever goals it resolves to
+ * now — is either a verified replay or a refusal, never extra rows. Two
+ * concurrent first writes are serialized by the (tenant, source_event_id)
+ * unique index: the loser's insert returns nothing and it replays the
+ * winner's committed family.
  */
 export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Promise<EvidenceIngestionResult> {
   const { plan, goals, activePlansByGoal } = await loadActivePlanGoals(db, input.tenantId, input.learnerId, input.planId);
@@ -283,6 +513,20 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
     explicitObjectiveId: input.objectiveId,
   };
   const resolution = resolveGoalLinks(evidence, goals, activePlansByGoal);
+
+  const family = await loadFamily(db, input.tenantId, input.sourceEventId);
+  if (family.length > 0) return replayFamily(db, input, plan, resolution, fingerprint, family);
+
+  const replayAfterConflict = async (): Promise<EvidenceIngestionResult> => {
+    // The (tenant, source_event_id) index refused our first row: a
+    // concurrent request committed this key between our family lookup and
+    // our insert. Replay its committed family under the same rules.
+    const committed = await loadFamily(db, input.tenantId, input.sourceEventId);
+    if (committed.length === 0) {
+      throw new Error(`sourceEventId ${input.sourceEventId} conflicted with a row outside its family; retry the request`);
+    }
+    return replayFamily(db, input, plan, resolution, fingerprint, committed);
+  };
 
   if (resolution.outcome === "unlinked") {
     const [observationRow] = await db
@@ -321,55 +565,13 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
       })
       .onConflictDoNothing({ target: [spedGoalObservations.tenantId, spedGoalObservations.sourceEventId] })
       .returning({ id: spedGoalObservations.id });
-
-    if (!observationRow) {
-      // The (tenant, sourceEventId) key already exists. Confirm it belongs to
-      // this learner before creating an unlinked-evidence task for it; a
-      // foreign child's key is refused without disclosure (A05).
-      const [owned] = await db
-        .select({ id: spedGoalObservations.id, inputFingerprint: spedGoalObservations.inputFingerprint })
-        .from(spedGoalObservations)
-        .where(
-          and(
-            eq(spedGoalObservations.tenantId, input.tenantId),
-            eq(spedGoalObservations.sourceEventId, input.sourceEventId),
-            eq(spedGoalObservations.learnerId, input.learnerId),
-          ),
-        );
-      if (!owned) {
-        throw new EvidenceOwnershipError(
-          "source_event_owner_mismatch",
-          "sourceEventId is already in use for a different learner",
-        );
-      }
-      // C06: same key, same child — but is it the same observation? A
-      // different payload under a reused key is a conflict, not a replay.
-      assertReplayPayloadMatches(owned, fingerprint);
-    }
+    if (!observationRow) return replayAfterConflict();
 
     // The task is written in the SAME transaction as the observation row
     // above (the caller's): an unlinked observation never exists without its
     // human-assignment task, and a task never points at an uncommitted row.
-    const dedupeKey = `unlinked-evidence:${input.tenantId}:${input.sourceEventId}`;
-    const [task] = await db
-      .insert(spedTasks)
-      .values({
-        tenantId: input.tenantId,
-        districtId: plan.districtId,
-        schoolId: plan.schoolId,
-        learnerId: input.learnerId,
-        planId: plan.id,
-        kind: "unlinked_evidence_assignment",
-        title: `Unlinked evidence needs a goal (${input.sourceKind})`,
-        description: `Observation source event ${input.sourceEventId} did not resolve to any goal (${resolution.reason}). Assign it to a goal or discard.`,
-        deepLink: `/iep/plans/${plan.id}/observations/unlinked/${encodeURIComponent(input.sourceEventId)}`,
-        assigneeRole: "case_manager",
-        dedupeKey,
-        payload: { ...input, resolutionReason: resolution.reason, observationId: observationRow?.id ?? null },
-      })
-      .onConflictDoNothing({ target: [spedTasks.tenantId, spedTasks.dedupeKey] })
-      .returning({ id: spedTasks.id });
-    return { linked: false, reason: resolution.reason, taskId: task?.id ?? null, observationId: observationRow?.id ?? null };
+    const task = await ensureUnlinkedTask(db, input, plan, resolution.reason, observationRow.id);
+    return { linked: false, reason: resolution.reason, taskId: task.id, observationId: observationRow.id };
   }
 
   const multiLink = resolution.links.length > 1;
@@ -419,87 +621,26 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
       .onConflictDoNothing({ target: [spedGoalObservations.tenantId, spedGoalObservations.sourceEventId] })
       .returning();
 
-    if (inserted.length > 0) {
-      const row = inserted[0]!;
-      created.push(row);
-      // Same transaction, same envelope id the row already points at. If
-      // this insert fails the row above rolls back with it (and vice versa).
-      await enqueueOutboxEvent(db, {
-        id: recordedEventId,
-        eventType: EVENTS.IEP_GOAL_OBSERVATION_RECORDED,
-        tenantId: input.tenantId,
-        learnerId: input.learnerId,
-        correlationId: input.correlationId,
-        payload: { observationId: row.id, goalId: link.goalId, planId: plan.id, sourceEventId: perGoalSourceEventId },
-      });
-    } else {
-      // A05 fix: a (tenant, sourceEventId) conflict means a row with this
-      // event key already exists. Before treating it as a valid replay and
-      // returning it, prove it belongs to the SAME authorized learner. A
-      // foreign child's sourceEventId must never be disclosed nor accepted as
-      // this learner's replay — so we scope the lookup by learnerId and, when
-      // nothing matches, the key is owned by someone else: refuse.
-      const [existing] = await db
-        .select()
-        .from(spedGoalObservations)
-        .where(
-          and(
-            eq(spedGoalObservations.tenantId, input.tenantId),
-            eq(spedGoalObservations.sourceEventId, perGoalSourceEventId),
-            eq(spedGoalObservations.learnerId, input.learnerId),
-          ),
-        );
-      if (!existing) {
-        throw new EvidenceOwnershipError(
-          "source_event_owner_mismatch",
-          "sourceEventId is already in use for a different learner",
-        );
-      }
-      // Semantic replay identity: the same event must resolve to the same
-      // goal it originally linked. A divergent goal is a producer bug, not a
-      // valid idempotent retry.
-      if (existing.goalId && existing.goalId !== link.goalId) {
-        throw new EvidenceOwnershipError(
-          "source_event_owner_mismatch",
-          "sourceEventId already links a different goal for this learner",
-        );
-      }
-      // C06: same key, same child, same goal — the payload must match too.
-      assertReplayPayloadMatches(existing, fingerprint);
-
-      // C06 replay repair: a goal-linked row whose recorded event never
-      // made it (a pre-C06 split write, or a row a rolled-back reconciliation
-      // left behind) gets its event NOW, in this transaction, from the
-      // STORED row — ids only, never a value the retry might carry. The
-      // guarded update means two concurrent replays cannot both enqueue.
-      let effective = existing;
-      if (existing.goalId && !existing.recordedEventId) {
-        const repairedEventId = crypto.randomUUID();
-        const [repaired] = await db
-          .update(spedGoalObservations)
-          .set({ recordedEventId: repairedEventId })
-          .where(and(eq(spedGoalObservations.id, existing.id), isNull(spedGoalObservations.recordedEventId)))
-          .returning();
-        if (repaired) {
-          await enqueueOutboxEvent(db, {
-            id: repairedEventId,
-            eventType: EVENTS.IEP_GOAL_OBSERVATION_RECORDED,
-            tenantId: existing.tenantId,
-            learnerId: existing.learnerId,
-            correlationId: input.correlationId,
-            payload: {
-              observationId: existing.id,
-              goalId: existing.goalId,
-              planId: existing.planId ?? plan.id,
-              sourceEventId: existing.sourceEventId,
-              replayRepair: true,
-            },
-          });
-          effective = repaired;
-        }
-      }
-      created.push(effective);
+    if (inserted.length === 0) {
+      if (created.length === 0) return replayAfterConflict();
+      // A conflict after our own first row landed means another writer is
+      // committing a DIFFERENT shape of this key concurrently. Roll the
+      // whole unit back (the throw aborts the caller's transaction); the
+      // retry replays whatever committed.
+      throw new Error(`sourceEventId ${input.sourceEventId} changed shape concurrently; retry the request`);
     }
+    const row = inserted[0]!;
+    created.push(row);
+    // Same transaction, same envelope id the row already points at. If
+    // this insert fails the row above rolls back with it (and vice versa).
+    await enqueueOutboxEvent(db, {
+      id: recordedEventId,
+      eventType: EVENTS.IEP_GOAL_OBSERVATION_RECORDED,
+      tenantId: input.tenantId,
+      learnerId: input.learnerId,
+      correlationId: input.correlationId,
+      payload: { observationId: row.id, goalId: link.goalId, planId: plan.id, sourceEventId: perGoalSourceEventId },
+    });
   }
 
   return { linked: true, observations: created };

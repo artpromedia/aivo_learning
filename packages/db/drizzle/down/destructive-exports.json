@@ -1,5 +1,19 @@
 {
   "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "0289_c07_sped_consent_version_content_hash": [
+    {
+      "table": "sped_consents",
+      "columns": ["id", "tenant_id", "learner_id", "plan_id", "version_id", "version_content_hash"],
+      "where": "version_content_hash IS NOT NULL"
+    }
+  ],
+  "0283_c06_observation_event_binding": [
+    {
+      "table": "sped_goal_observations",
+      "columns": ["id", "tenant_id", "recorded_event_id", "input_fingerprint"],
+      "where": "recorded_event_id IS NOT NULL OR input_fingerprint IS NOT NULL"
+    }
+  ],
   "0286_c12_lead_intake_handoff": [
     {
       "table": "lead_submissions",

@@ -133,18 +133,30 @@ async function connectAndBindTransport(db: Db): Promise<void> {
  * reconcile registered consumers against the spine (events whose claim could not even be
  * recorded). Exported for tests + ops.
  */
-export async function runEventRecoveryCycle(db: Db): Promise<{
+export async function runEventRecoveryCycle(
+  db: Db,
+  options: { retryStuck?: boolean } = {},
+): Promise<{
   outbox: Awaited<ReturnType<typeof drainEventOutbox>>;
   claims: Awaited<ReturnType<typeof recoverRetryableClaims>>;
   unclaimed: Awaited<ReturnType<typeof reconcileUnclaimedEvents>>;
 }> {
-  const outbox = await drainEventOutbox(db);
+  const outbox = await drainEventOutbox(db, { retryStuck: options.retryStuck });
   const claims = await recoverRetryableClaims(db);
   const unclaimed = await reconcileUnclaimedEvents(db);
   return { outbox, claims, unclaimed };
 }
 
 let reconnectArmed = false;
+/**
+ * A reconnect attempt currently running. The interval floor (10 s) is shorter
+ * than the nats client's default connect timeout (20 s): without this guard a
+ * hung broker makes tick N+1 start a second connect while tick N is still
+ * connecting, both bind, each closes the other's connection, and the status
+ * flaps active → binding → active (readiness 503s in between). One attempt at
+ * a time; a tick that finds one in flight is skipped.
+ */
+let reconnectInFlight = false;
 /** Retry durable-transport init after an initial outage (A10). Bounded interval; unref'd. */
 function scheduleTransportReconnect(db: Db): void {
   if (reconnectArmed) return;
@@ -157,12 +169,19 @@ function scheduleTransportReconnect(db: Db): void {
       // A transient drop is reconnected by the nats client itself; only a
       // failed/degraded/closed transport needs a fresh connect + bind.
       if (getTransportState() === "durable_disconnected") return;
+      if (reconnectInFlight) {
+        console.error("[bootstrap] durable transport reconnect still in flight; skipping this tick");
+        return;
+      }
+      reconnectInFlight = true;
       try {
         await connectAndBindTransport(db);
         if (transportMeetsContract()) console.log("[bootstrap] durable transport reconnected and bound");
       } catch (err) {
         markTransportFailure(err);
         console.error("[bootstrap] durable transport reconnect attempt failed:", err);
+      } finally {
+        reconnectInFlight = false;
       }
     })();
   }, intervalMs);
@@ -181,12 +200,23 @@ function scheduleEventRecovery(db: Db): void {
   if ((process.env.EVENTS_RECOVERY_CYCLE ?? "on").toLowerCase() === "off") return;
   recoveryArmed = true;
   const intervalMs = Math.max(5_000, Number(process.env.EVENTS_RECOVERY_INTERVAL_MS ?? 30_000));
+  // Outbox rows past the attempt cap (`stuck`) are left out of the normal
+  // scan so they cannot starve newer rows; they get one more chance every
+  // EVENTS_OUTBOX_STUCK_RETRY_EVERY cycles (default 20 ≈ 10 min at 30 s).
+  const stuckRetryEvery = Math.max(1, Number(process.env.EVENTS_OUTBOX_STUCK_RETRY_EVERY ?? 20));
+  let cycle = 0;
   const timer = setInterval(() => {
-    void runEventRecoveryCycle(db)
+    cycle += 1;
+    void runEventRecoveryCycle(db, { retryStuck: cycle % stuckRetryEvery === 0 })
       .then((r) => {
+        if (r.outbox.stuck) {
+          console.error(
+            `[bootstrap] event recovery: ${r.outbox.stuck} outbox row(s) STUCK past the publish attempt cap (still pending; retried every ${stuckRetryEvery} cycles — inspect event_log.last_publish_error)`,
+          );
+        }
         if (r.outbox.published || r.outbox.failed || r.claims.scanned || r.unclaimed.scanned) {
           console.log(
-            `[bootstrap] event recovery: outbox ${r.outbox.published} published/${r.outbox.failed} failed/${r.outbox.skipped} skipped; ` +
+            `[bootstrap] event recovery: outbox ${r.outbox.published} published/${r.outbox.failed} failed/${r.outbox.skipped} skipped/${r.outbox.stuck} stuck; ` +
               `claims ${r.claims.processed} processed/${r.claims.deadLettered} dead-lettered/${r.claims.retryable} retryable; ` +
               `unclaimed ${r.unclaimed.scanned} found/${r.unclaimed.processed} processed`,
           );

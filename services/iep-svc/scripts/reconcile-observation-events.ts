@@ -11,8 +11,10 @@
  *   ... --json   # machine-readable report only (no table)
  *
  * Reads DATABASE_URL. See `src/lib/observation-event-reconciliation.ts` for
- * the contract (stored ids only, never a value; idempotent; excluded and
- * superseded rows are listed and skipped; one audit row per tenant on apply).
+ * the contract (stored ids only, never a value; idempotent; excluded,
+ * superseded and correction rows WITHOUT an announcing event are listed
+ * under "needs decision" and never acted on; one audit row per tenant on
+ * apply).
  * Exit code: 0 clean; 2 when an apply run could not write its audit row
  * (the repairs are committed — record the printed runId manually).
  */
@@ -57,9 +59,14 @@ function printHuman(report: ReconciliationReport): void {
   console.log(`[reconcile-observation-events] ${mode} run ${report.runId} at ${report.scannedAt}`);
   console.log(`  scope: tenant=${report.tenantId ?? "ALL"} limit=${report.limit}`);
   console.log(
-    `  candidates=${report.candidates.length} (enqueue_missing_event=${report.summary.enqueue_missing_event}, bind_existing_event=${report.summary.bind_existing_event}, skip_excluded=${report.summary.skip_excluded}, skip_superseded=${report.summary.skip_superseded})`,
+    `  candidates=${report.candidates.length} (enqueue_missing_event=${report.summary.enqueue_missing_event}, bind_existing_event=${report.summary.bind_existing_event})`,
   );
-  console.log(`  remaining beyond limit=${report.remainingBeyondLimit}; unlinked rows (not candidates)=${report.unlinkedRows}`);
+  console.log(
+    `  needs decision (never acted on)=${report.needsDecision.length} (excluded_without_event=${report.needsDecisionSummary.excluded_without_event}, superseded_without_event=${report.needsDecisionSummary.superseded_without_event}, correction_without_event=${report.needsDecisionSummary.correction_without_event})`,
+  );
+  console.log(
+    `  live gaps beyond limit=${report.remainingBeyondLimit}; retired gaps beyond limit=${report.retiredBeyondLimit}; unlinked rows (not scanned)=${report.unlinkedRows}`,
+  );
   if (report.candidates.length > 0) {
     console.table(
       report.candidates.map((c) => ({
@@ -70,13 +77,28 @@ function printHuman(report: ReconciliationReport): void {
         sourceEventId: c.sourceEventId,
         observedAt: c.observedAt,
         existingEventId: c.existingEventId ?? "",
+        existingEventType: c.existingEventType ?? "",
         action: c.action,
+      })),
+    );
+  }
+  if (report.needsDecision.length > 0) {
+    console.log("  needs decision:");
+    console.table(
+      report.needsDecision.map((c) => ({
+        observationId: c.observationId,
+        tenantId: c.tenantId,
+        learnerId: c.learnerId,
+        goalId: c.goalId,
+        sourceEventId: c.sourceEventId,
+        observedAt: c.observedAt,
+        reason: c.reason,
       })),
     );
   }
   if (report.applied) {
     console.log(
-      `  applied: enqueued=${report.applied.enqueued.length} bound=${report.applied.bound.length} alreadyRepaired=${report.applied.alreadyRepaired.length} skipped=${report.applied.skipped.length} auditRows=${report.applied.auditRowIds.length}`,
+      `  applied: enqueued=${report.applied.enqueued.length} bound=${report.applied.bound.length} alreadyRepaired=${report.applied.alreadyRepaired.length} needsDecision(untouched)=${report.needsDecision.length} auditRows=${report.applied.auditRowIds.length}`,
     );
     if (report.applied.auditError) console.error(`  AUDIT ROW FAILED: ${report.applied.auditError}`);
   }

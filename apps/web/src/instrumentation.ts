@@ -1,0 +1,17 @@
+/**
+ * Next.js instrumentation hook — runs once when a server instance starts.
+ *
+ * C10: when a durable event transport is declared (NATS_URL), the database
+ * connect + transport bind must be ATTEMPTED at boot rather than by the first
+ * user request: /api/ready refuses a pod whose declared JetStream transport was
+ * never bound, and a pod that receives no traffic would otherwise never become
+ * ready. Node runtime only (the Edge bundle must not import the server tree),
+ * never during `next build`, and never under NODE_ENV=test.
+ */
+export async function register(): Promise<void> {
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  if (process.env.NEXT_PHASE === "phase-production-build") return;
+  const { startEagerTransportBoot } = await import("./server/events/eager-boot");
+  const result = startEagerTransportBoot();
+  if (result.started) console.log("[instrumentation] eager event-transport boot started");
+}

@@ -118,15 +118,15 @@ describe("C10 probe — outbox drain head-of-line starvation on a permanently re
     await db.update(s.eventLog).set({ occurredAt: new Date("2026-09-11T10:00:00.000Z") }).where(eq(s.eventLog.id, poison.id));
     const framesBefore = t.published.length;
 
-    // Three recovery cycles, batch of one (== 200 poison rows under the default limit).
-    for (let i = 0; i < 3; i++) {
-      const r = await drainEventOutbox(db, { limit: 1 });
-      expect(r.scanned).toBe(1);
-    }
+    // Three recovery cycles, batch of one (== 200 poison rows under the default limit). Whatever
+    // the drain does with the poison row (skip after N attempts, back off, order by attempts), it
+    // must not stop the newer row from being published.
+    for (let i = 0; i < 3; i++) await drainEventOutbox(db, { limit: 1 });
     const [fineRow] = await db.select().from(s.eventLog).where(eq(s.eventLog.id, fine.id));
     const [poisonRow] = await db.select().from(s.eventLog).where(eq(s.eventLog.id, poison.id));
-    expect(poisonRow.transportStatus).toBe("pending");
-    expect(poisonRow.publishAttempts).toBeGreaterThanOrEqual(3);
+    expect(poisonRow.transportStatus).toBe("pending"); // never falsely marked published
+    expect(poisonRow.publishAttempts).toBeGreaterThanOrEqual(2); // the initial publish + at least one drain retry
+    expect(poisonRow.lastPublishError).toMatch(/maximum payload exceeded/);
     // The drain must make progress past a row that keeps failing: the newer row gets published.
     expect(fineRow.transportStatus).toBe("published");
     expect(t.published.length).toBe(framesBefore + 1);

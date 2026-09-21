@@ -288,6 +288,48 @@ test("outbox deliverer routes lead.handoff.requested and dead-letters a handoff 
   assert.equal((noLead as { retryable: boolean }).retryable, false);
 });
 
+test("lead handoff handler: a throw is recorded on the lead as failed / dead_letter before the drain marks the row", async () => {
+  const { deliverLeadHandoff } = await import("../src/lib/lead-handoff.js");
+  const { LEAD_HANDOFF_MAX_ATTEMPTS } = await import("@aivo/db");
+  const leadRow = { id: "c12c0000-0000-4000-8000-00000000000a", type: "discovery", name: "T", email: "t@x.test", status: "new", handoffStatus: "pending", createdAt: new Date() };
+  const writes: Array<Record<string, unknown>> = [];
+  let failWrite = false;
+  const fakeDb = {
+    select: () => ({ from: () => ({ where: () => ({ limit: async () => [leadRow] }) }) }),
+    update: () => ({
+      set: (values: Record<string, unknown>) => ({
+        where: async () => {
+          if (failWrite) throw new Error("db gone");
+          writes.push(values);
+        },
+      }),
+    }),
+  };
+  const warned: string[] = [];
+  const log = { info() {}, warn(_o: object, m?: string) { warned.push(String(m)); }, error() {}, debug() {} } as never;
+  const row = (attempts: number) => ({
+    id: "ob-3", tenantId: null, learnerId: null, eventType: "lead.handoff.requested", payload: { leadId: leadRow.id },
+    audience: "crm", targetPath: null, correlationId: null, causationId: null, idempotencyKey: `lead.handoff:${leadRow.id}`, attempts,
+  });
+  const boom = async () => { throw new Error("adapter exploded"); };
+
+  const first = await deliverLeadHandoff(fakeDb, row(0), log, { deliver: boom as never });
+  assert.deepEqual(first, { ok: false, error: "adapter exploded", retryable: true }, "same shape the drain derives from a throw");
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0]!.handoffStatus, "failed");
+  assert.equal(writes[0]!.handoffLastError, "adapter exploded");
+
+  const last = await deliverLeadHandoff(fakeDb, row(LEAD_HANDOFF_MAX_ATTEMPTS - 1), log, { deliver: boom as never });
+  assert.equal(last.ok, false);
+  assert.equal(writes[1]!.handoffStatus, "dead_letter", "exhaustion mirrors the drain's rule on the same attempt");
+
+  // Even the mirror write failing never turns into a lost failure: the drain still marks the row.
+  failWrite = true;
+  const unrecorded = await deliverLeadHandoff(fakeDb, row(1), log, { deliver: boom as never });
+  assert.deepEqual(unrecorded, { ok: false, error: "adapter exploded", retryable: true });
+  assert.ok(warned.some((m) => /mirror could not be written/.test(m)), warned.join(" | "));
+});
+
 test("C12 route guards: owner / handoff retry / handoff summary reject non-sales roles and missing tokens", async () => {
   const { app, parentToken } = await bootstrap();
   try {

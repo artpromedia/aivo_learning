@@ -28,7 +28,6 @@ import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import {
   AgentOrchestrator,
   initialAgentState,
-  type AgentSessionRow,
   type AgentSessionState,
   type AiTurnResult,
   type LessonObservation,

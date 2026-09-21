@@ -14,7 +14,9 @@
 import * as React from "react";
 import {
   AGENT_ACTION_STATUS_KEYS,
+  ANSWER_KEY_REUSED,
   applySwitchModality,
+  canonicalAnswerInput,
   type AgentStatusActionKind,
   type AnswerRequest,
   type AnswerResponse,
@@ -351,6 +353,32 @@ export function applyReplacementSteps(lesson: Lesson, stepIndex: number, replace
     ...lesson,
     steps: [...lesson.steps.slice(0, stepIndex + 1), ...replacementSteps],
   };
+}
+
+/** C04: an agent observation awaiting (re)delivery. */
+interface DeferredObservation {
+  agent: { sessionRoute: string; agentSessionId: string };
+  observation: AgentObservationInput;
+  /** The shell step index the observation was sent for (applier guard). */
+  stepIndex: number;
+  attempts: number;
+}
+/** Deferred observations kept per hook (oldest evicted beyond this). */
+const DEFERRED_OBSERVATION_MAX = 16;
+/** Network retries per observation before it is dropped (poison guard). */
+const DEFERRED_OBSERVATION_MAX_ATTEMPTS = 5;
+function deferredObservationKey(entry: DeferredObservation): string {
+  const r = entry.observation.receipt;
+  return `${entry.agent.agentSessionId}:${r.lessonSessionId}:${r.stepId}:${r.receiptId ?? r.clientEventId}`;
+}
+
+/** The server refused this attempt key because it already names a DIFFERENT
+ *  committed attempt (both runtimes: 409 idempotency_key_reused). */
+function isAttemptKeyReused(error: { code?: string; message?: string; details?: unknown } | undefined): boolean {
+  if (!error) return false;
+  if (error.code === ANSWER_KEY_REUSED || error.message === ANSWER_KEY_REUSED) return true;
+  const details = error.details as { error?: unknown } | undefined;
+  return details?.error === ANSWER_KEY_REUSED;
 }
 
 function eid(): string {
@@ -862,6 +890,18 @@ export function useLessonSession(options: {
   const startOptsRef = React.useRef<{ resumeSessionId?: string; startFresh?: boolean }>({});
   const stepsSinceBreakRef = React.useRef(0);
   const busyRef = React.useRef(false);
+  /** C04: the attempt in flight or awaiting a retry. ONE attempt key per
+   *  learner attempt (step + response): a transport retry of the SAME
+   *  attempt resends the SAME key, so the server replays the committed
+   *  verdict + receipt instead of scoring a second attempt. Cleared when a
+   *  verdict lands; rebound only for a genuinely different attempt. */
+  const pendingAttemptRef = React.useRef<{ stepId: string; input: string; clientEventId: string } | null>(null);
+  /** C04: agent observations whose delivery died on the network, keyed by
+   *  receipt. Retried on reconnect and before the next observation; the
+   *  server keys its decision on the receipt and the applier on the
+   *  decisionId, so a retried delivery never duplicates an action. */
+  const deferredObservationsRef = React.useRef<Map<string, DeferredObservation>>(new Map());
+  const deferredFlushInFlightRef = React.useRef(false);
 
   // ---- Agentic tutor session (Phase 9) ------------------------------------
   // Server-authoritative discovery: prepare's `agentic` block is the ONLY
@@ -996,10 +1036,82 @@ export function useLessonSession(options: {
     [captureConsent],
   );
 
+  /** C04: deliver ONE observation (fresh or deferred). A network casualty
+   *  keeps it deferred for a later retry under the SAME receipt; a served
+   *  decision is applied at most once per decisionId; any other refusal
+   *  drops it — the server said no, a retry would say no again. */
+  const deliverObservation = React.useCallback(
+    async (entry: DeferredObservation): Promise<void> => {
+      const key = deferredObservationKey(entry);
+      const deferred = deferredObservationsRef.current;
+      const defer = () => {
+        const attempts = entry.attempts + 1;
+        deferred.delete(key);
+        if (attempts > DEFERRED_OBSERVATION_MAX_ATTEMPTS) return;
+        deferred.set(key, { ...entry, attempts });
+        while (deferred.size > DEFERRED_OBSERVATION_MAX) {
+          const oldest = deferred.keys().next().value;
+          if (oldest === undefined) break;
+          deferred.delete(oldest);
+        }
+      };
+      let result: Awaited<ReturnType<typeof sendAgentObservation>>;
+      try {
+        result = await sendAgentObservation(entry.agent.sessionRoute, entry.agent.agentSessionId, {
+          learnerId,
+          observation: entry.observation,
+        });
+      } catch {
+        defer();
+        return;
+      }
+      if (result.status !== "success" || !result.data) {
+        if (result.error?.code === "NETWORK") defer();
+        else deferred.delete(key);
+        return;
+      }
+      deferred.delete(key);
+      // C05: apply a decision at most ONCE per stable decisionId (a
+      // lost-response retry or duplicate delivery replays the same id),
+      // never for a step the learner already left, never for an agent
+      // session that is no longer the open one, and never the server's
+      // explicit in-progress state. Refusals apply nothing at all.
+      const decision = result.data;
+      agentDecisionApplierRef.current.applyOnce(
+        decision,
+        {
+          agentSessionId: entry.agent.agentSessionId,
+          sentForStepIndex: entry.stepIndex,
+          currentStepIndex: stepIndexRef.current,
+          sessionOpen: agentRef.current?.agentSessionId === entry.agent.agentSessionId,
+        },
+        () => applyAgentAction(decision),
+      );
+    },
+    [applyAgentAction, learnerId],
+  );
+
+  /** C04: retry every deferred observation in order (reconnect, and before
+   *  a new observation so deliveries stay ordered per session). */
+  const flushDeferredObservations = React.useCallback(async (): Promise<void> => {
+    if (deferredFlushInFlightRef.current) return;
+    const pending = [...deferredObservationsRef.current.values()];
+    if (pending.length === 0) return;
+    deferredFlushInFlightRef.current = true;
+    try {
+      for (const entry of pending) {
+        await deliverObservation(entry);
+      }
+    } finally {
+      deferredFlushInFlightRef.current = false;
+    }
+  }, [deliverObservation]);
+
   /** Fire-and-forget: one observation per answer verdict on guided/check
    *  beats, carrying the verdict RECEIPT (never the verdict). The verdict
    *  UI NEVER waits on the agent, an accepted action lands whenever the
-   *  turn resolves, and any failure is silent. */
+   *  turn resolves, and a failure is never fatal: a network casualty is
+   *  deferred and retried under the same receipt (C04). */
   const observeForAgent = React.useCallback(
     (args: {
       step: Step;
@@ -1015,31 +1127,12 @@ export function useLessonSession(options: {
         secondsOnBeat: Math.max(0, Math.round((Date.now() - stepStartedAtRef.current) / 1000)),
       });
       if (!observation) return;
-      void sendAgentObservation(agent.sessionRoute, agent.agentSessionId, {
-        learnerId,
-        observation,
-      })
-        .then((result) => {
-          if (result.status !== "success" || !result.data) return;
-          // C05: apply a decision at most ONCE per stable decisionId (a
-          // lost-response retry or duplicate delivery replays the same id),
-          // never for a step the learner already left, never for an agent
-          // session that is no longer the open one, and never the server's
-          // explicit in-progress state. Refusals apply nothing at all.
-          agentDecisionApplierRef.current.applyOnce(
-            result.data,
-            {
-              agentSessionId: agent.agentSessionId,
-              sentForStepIndex: args.stepIndex,
-              currentStepIndex: stepIndexRef.current,
-              sessionOpen: agentRef.current === agent,
-            },
-            () => applyAgentAction(result.data!),
-          );
-        })
+      const entry: DeferredObservation = { agent, observation, stepIndex: args.stepIndex, attempts: 0 };
+      void flushDeferredObservations()
+        .then(() => deliverObservation(entry))
         .catch(() => {});
     },
-    [applyAgentAction, learnerId],
+    [deliverObservation, flushDeferredObservations],
   );
 
   const step = lesson?.steps[stepIndex] ?? null;
@@ -1286,6 +1379,8 @@ export function useLessonSession(options: {
     const handleOnline = () => {
       setOnline(true);
       flushTick();
+      // C04: deferred agent observations ride the same reconnect.
+      void flushDeferredObservations().catch(() => {});
       if (statusRef.current === "completeError" && sessionIdRef.current) {
         void finishLesson(sessionIdRef.current);
       }
@@ -1300,7 +1395,7 @@ export function useLessonSession(options: {
       window.removeEventListener("offline", handleOffline);
       window.clearInterval(interval);
     };
-  }, [finishLesson]);
+  }, [finishLesson, flushDeferredObservations]);
 
   // ---- Honest sync chip source (RT D1 S2/S3) -------------------------------
   // Mirror the durable outbox size: every enqueue, flush and drop notifies
@@ -1357,6 +1452,8 @@ export function useLessonSession(options: {
     setAgentSurface(null);
     stepStartedAtRef.current = Date.now();
     lastVerdictRef.current = null;
+    // C04: an attempt belongs to the step it was made on.
+    pendingAttemptRef.current = null;
     if (completed || nextIndex == null) {
       if (sessionId) void finishLesson(sessionId);
       return;
@@ -1373,10 +1470,21 @@ export function useLessonSession(options: {
       if (!sessionId || !step || busyRef.current || awaitingNext) return null;
       busyRef.current = true;
       try {
-        // One id for the whole verdict: the answer request carries it, and
-        // the agent observation below cites `<id>:verdict`, the event row the
-        // server wrote for this exact submission.
-        const clientEventId = eid();
+        // One attempt key for the whole verdict: the answer request carries
+        // it, the server commits the verdict receipt under `<key>:verdict`
+        // and returns that receipt, and the agent observation below cites
+        // it. C04: a resubmission of the SAME attempt (same step, same
+        // response) after a lost response reuses the pending key — the
+        // server then replays the committed verdict + receipt and never
+        // scores a second attempt. A different response is a new attempt
+        // and mints a new key.
+        const input = canonicalAnswerInput({ stepId: step.id, response });
+        const pendingAttempt = pendingAttemptRef.current;
+        const clientEventId =
+          pendingAttempt && pendingAttempt.stepId === step.id && pendingAttempt.input === input
+            ? pendingAttempt.clientEventId
+            : eid();
+        pendingAttemptRef.current = { stepId: step.id, input, clientEventId };
         const result = await answerLessonShellStep(sessionId, {
           stepId: step.id,
           response,
@@ -1386,7 +1494,13 @@ export function useLessonSession(options: {
         });
         if (result.status !== "success" || !result.data) {
           // Answers are never silently queued: the verdict drives the UI, so
-          // the learner keeps their response on screen and simply retries.
+          // the learner keeps their response on screen and simply retries —
+          // with the SAME attempt key (kept pending above), so a commit that
+          // did land is replayed, one that failed (answer_not_saved) is
+          // retried, and neither is scored twice. The one exception is the
+          // server refusing the key as already spent on a different attempt:
+          // that key can never land, so the next submission is a fresh one.
+          if (isAttemptKeyReused(result.error)) pendingAttemptRef.current = null;
           // A raw transport message ("Network error") is not kid-facing copy,
           // which is why only a CODE leaves this hook.
           setErrorCode("answer");
@@ -1394,6 +1508,7 @@ export function useLessonSession(options: {
           // the work as awaiting verification, never as a win.
           return null;
         }
+        pendingAttemptRef.current = null;
         const verdict: AnswerResponse = result.data;
         setErrorCode(null);
         setStars(verdict.stars);
@@ -1435,12 +1550,23 @@ export function useLessonSession(options: {
             // The durable-verdict receipt (A06): the server resolves it to
             // the verdict row it wrote for this submission and derives every
             // verdict-shaped signal itself; nothing client-scored is sent.
-            receipt: {
-              kind: "lesson_shell_step",
-              lessonSessionId: sessionId,
-              stepId: step.id,
-              clientEventId: `${clientEventId}:verdict`,
-            },
+            // C04: the receipt the SERVER returned (original or replayed)
+            // is cited verbatim; only a runtime that predates durable
+            // receipts leaves the client to name `<key>:verdict` itself.
+            receipt: verdict.receipt
+              ? {
+                  kind: "lesson_shell_step",
+                  lessonSessionId: verdict.receipt.lessonSessionId,
+                  stepId: verdict.receipt.stepId,
+                  clientEventId: verdict.receipt.clientEventId,
+                  receiptId: verdict.receipt.receiptId,
+                }
+              : {
+                  kind: "lesson_shell_step",
+                  lessonSessionId: sessionId,
+                  stepId: step.id,
+                  clientEventId: `${clientEventId}:verdict`,
+                },
           });
         }
         if (verdict.result === "incorrect") {

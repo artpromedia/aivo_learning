@@ -466,6 +466,12 @@ export type TransportState =
   | "durable_disconnected";
 
 export interface TransportStatus {
+  /**
+   * True once a connect was ATTEMPTED in this process (createTransportFromEnv
+   * ran). Until then `required`/`state` are the boot defaults and say nothing
+   * about the environment — readiness judges the declared mode from env instead.
+   */
+  attempted: boolean;
   /** What the deployment declared (from env). */
   required: TransportContract;
   /** What actually connected, or null when no broker transport is wired. */
@@ -483,6 +489,7 @@ export interface TransportStatus {
 // Process-wide (globalThis) like the bus: `next dev` can hold several module copies.
 const statusState = ((globalThis as { __aivoWebTransportStatus?: { status: TransportStatus } }).__aivoWebTransportStatus ??= {
   status: {
+    attempted: false,
     required: "in_process",
     active: null,
     state: "in_process_default",
@@ -524,8 +531,8 @@ export function transportMeetsContract(): boolean {
   return statusState.status.meetsContract;
 }
 /** True when durable transport was REQUESTED (NATS_URL set) — used by readiness. */
-export function durableTransportRequested(): boolean {
-  return Boolean(process.env.NATS_URL);
+export function durableTransportRequested(env: Record<string, string | undefined> = process.env): boolean {
+  return Boolean(env.NATS_URL);
 }
 
 /**
@@ -602,8 +609,28 @@ export function markTransportFailure(err: unknown): TransportStatus {
  * fallback). A plain NATS_URL request that degraded is a WARNING (accepted
  * writes stay on the persisted event log; cross-worker fan-out is lost).
  */
-export function transportReadiness(): { status: TransportStatus; problems: string[]; warnings: string[] } {
-  const status = getTransportStatus();
+export function transportReadiness(
+  env: Record<string, string | undefined> = process.env,
+): { status: TransportStatus; problems: string[]; warnings: string[] } {
+  let status = getTransportStatus();
+  const declared = requiredTransportContract(env);
+  if (!status.attempted && declared !== "in_process") {
+    // Nothing has attempted the transport in this process yet (the bind runs
+    // inside getDb(); on a fresh pod the readiness probe arrives first). The
+    // boot-default status must not be mistaken for a verdict: judge the mode
+    // the ENVIRONMENT declares, and report it as not initialised.
+    status = {
+      ...status,
+      required: declared,
+      active: null,
+      state: "durable_degraded",
+      meetsContract: false,
+      connected: false,
+      boundSubjects: 0,
+      expectedSubjects: 0,
+      lastError: "event transport not initialised (no connect attempted in this process yet)",
+    };
+  }
   const problems: string[] = [];
   const warnings: string[] = [];
   if (status.required === "jetstream" && !status.meetsContract) {
@@ -621,6 +648,7 @@ export function transportReadiness(): { status: TransportStatus; problems: strin
 /** Test hooks — reset / force the process-wide status. */
 export function _resetTransportStatusForTests(): void {
   statusState.status = {
+    attempted: false,
     required: "in_process",
     active: null,
     state: "in_process_default",
@@ -633,7 +661,8 @@ export function _resetTransportStatusForTests(): void {
   };
 }
 export function _setTransportStatusForTests(patch: Partial<TransportStatus>): TransportStatus {
-  return setStatus(patch);
+  // A forced status models "after an attempt" unless the test says otherwise.
+  return setStatus({ attempted: true, ...patch });
 }
 
 export interface CreateTransportOptions {
@@ -654,16 +683,32 @@ export async function createTransportFromEnv(options: CreateTransportOptions = {
   const url = env.NATS_URL;
   const required = requiredTransportContract(env);
   if (!url || required === "in_process") {
-    setStatus({ required: "in_process", active: null, state: "in_process_default", connected: false, boundSubjects: 0, expectedSubjects: 0, lastError: null });
+    setStatus({ attempted: true, required: "in_process", active: null, state: "in_process_default", connected: false, boundSubjects: 0, expectedSubjects: 0, lastError: null });
     return null;
   }
-  setStatus({ required, active: null, state: "durable_degraded", connected: false, boundSubjects: 0, expectedSubjects: 0, lastError: null });
+  // Declare the requirement now, but do NOT reset `active`/`connected` while a
+  // previously connected transport is still the wired bus transport (a
+  // reconnect attempt under a live Core-NATS fallback): the status only moves
+  // once THIS attempt's result is known, so an in-progress reconnect never
+  // reports "nothing connected" for a fan-out that is still running.
+  const live = statusState.status.active !== null && statusState.status.connected;
+  setStatus(
+    live
+      ? { attempted: true, required }
+      : { attempted: true, required, active: null, state: "durable_degraded", connected: false, boundSubjects: 0, expectedSubjects: 0, lastError: null },
+  );
   const jetStream = required === "jetstream";
+  /** Total failure: nothing new connected. Keep a still-live previous transport's facts. */
+  const recordFailure = (lastError: string): void => {
+    const s = statusState.status;
+    if (s.active !== null && s.connected) setStatus({ state: "durable_degraded", lastError });
+    else setStatus({ active: null, state: "durable_degraded", connected: false, boundSubjects: 0, expectedSubjects: 0, lastError });
+  };
   try {
     const t = jetStream
       ? await createNatsJetStreamTransport(url, jetStreamConfigFromEnv(env), loadNats)
       : await createNatsTransport(url, loadNats);
-    setStatus({ active: t.contract, state: "durable_binding", connected: true, lastError: null });
+    setStatus({ active: t.contract, state: "durable_binding", connected: true, boundSubjects: 0, expectedSubjects: 0, lastError: null });
     return t;
   } catch (err) {
     if (jetStream) {
@@ -678,20 +723,22 @@ export async function createTransportFromEnv(options: CreateTransportOptions = {
           active: t.contract,
           state: "durable_degraded",
           connected: true,
+          boundSubjects: 0,
+          expectedSubjects: 0,
           lastError: `jetstream required but only core NATS connected: ${jsError}`,
         });
         console.error("[events] core NATS connected as FALLBACK; JetStream required → DURABLE DEGRADED (readiness refuses)");
         return t;
       } catch (err2) {
         console.error("[events] core NATS also failed; DURABLE DEGRADED (in-process fanout only):", err2);
-        setStatus({ active: null, state: "durable_degraded", connected: false, lastError: `jetstream: ${jsError}; core: ${err2 instanceof Error ? err2.message : String(err2)}` });
+        recordFailure(`jetstream: ${jsError}; core: ${err2 instanceof Error ? err2.message : String(err2)}`);
         return null;
       }
     }
     // Durable was requested but init failed. Do NOT pretend this is the normal
     // in-process default — mark it degraded so readiness can surface it.
     console.error("[events] NATS_URL set but transport init failed; DURABLE DEGRADED (in-process fanout only):", err);
-    setStatus({ active: null, state: "durable_degraded", connected: false, lastError: err instanceof Error ? err.message : String(err) });
+    recordFailure(err instanceof Error ? err.message : String(err));
     return null;
   }
 }

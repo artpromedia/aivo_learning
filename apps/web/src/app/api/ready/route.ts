@@ -14,17 +14,30 @@
  */
 import { NextResponse } from "next/server";
 import { sessionBridgeReadiness } from "@/lib/auth/readiness";
-import { transportReadiness } from "@/server/events/transport";
+import { durableTransportRequested, getTransportStatus, transportReadiness } from "@/server/events/transport";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const gitSha = process.env.GIT_SHA || null;
 
+/** How long one probe waits for an in-flight transport boot before reporting (bounded; k8s timeoutSeconds is 1 s by default). */
+const bootWaitMs = (): number => Math.max(0, Math.min(10_000, Number(process.env.READY_TRANSPORT_BOOT_WAIT_MS ?? 750)));
+
 export async function GET(): Promise<NextResponse> {
   const report = await sessionBridgeReadiness();
   if (report.warnings.length > 0) {
     console.warn(`[ready] warnings: ${report.warnings.join("; ")}`);
+  }
+  // C10: the transport binds inside getDb(), which nothing calls before the
+  // first DB-touching request — on a fresh pod this probe arrives first. Start
+  // (or join) the eager boot so the bind is attempted without user traffic,
+  // and wait a bounded time for it; the verdict below is then judged against
+  // the DECLARED mode either way (an un-attempted JetStream requirement is a
+  // 503, never "in_process_default").
+  if (durableTransportRequested() && !getTransportStatus().attempted) {
+    const { awaitEagerTransportBoot } = await import("@/server/events/eager-boot");
+    await awaitEagerTransportBoot(bootWaitMs());
   }
   // A10/C10: the event transport is judged against its DECLARED contract.
   // NATS_JETSTREAM=on is an explicit requirement: workloads that depend on
@@ -47,6 +60,7 @@ export async function GET(): Promise<NextResponse> {
       sha: gitSha,
       eventTransport: transport.status.state,
       eventTransportStatus: {
+        attempted: transport.status.attempted,
         required: transport.status.required,
         active: transport.status.active,
         state: transport.status.state,

@@ -325,6 +325,12 @@ export interface AgentObservationReceipt {
   stepId: string;
   /** The answer request's clientEventId with the `:verdict` suffix. */
   clientEventId: string;
+  /**
+   * C04: the canonical receipt id the answer response carried
+   * (`AnswerReceipt.receiptId`, the verdict event row's id). Absent when the
+   * verdict came from a runtime that predates durable receipts.
+   */
+  receiptId?: string;
 }
 
 /** One lesson-beat observation for the agent (tutor-svc parseObservation). */

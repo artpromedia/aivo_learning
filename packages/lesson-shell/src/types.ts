@@ -736,6 +736,38 @@ export interface AnswerResponse {
   replacementSteps: ClientStep[] | null;
   completed: boolean;
   usage?: { remainingSeconds: number | null; exhausted: boolean } | null;
+  /**
+   * C04: the canonical durable receipt for this verdict — the row the
+   * runtime committed in the SAME transaction as the attempt and the state.
+   * Present on every original AND replayed answer response of a runtime
+   * that persists receipts; a client never derives it. Absent (older
+   * runtime) → the client falls back to `<attemptKey>:verdict`.
+   */
+  receipt?: AnswerReceipt | null;
+  /** C04: true when this response replays a previously accepted attempt. */
+  replayed?: boolean;
+}
+
+/**
+ * C04 — the durable verdict receipt an answer response carries.
+ *
+ * `receiptId` is the verdict event row's id (`lesson_shell_events.id` /
+ * `web_lesson_shell_events.id`): the canonical identity a downstream
+ * consumer (the tutor agent's decision record) keys on. `clientEventId` is
+ * that row's client_event_id (`<attemptKey>:verdict`), the key today's
+ * receipt resolvers match on; `attemptKey` is the idempotency key the answer
+ * request carried. The receipt names the verdict row and carries NO verdict.
+ */
+export interface AnswerReceipt {
+  kind: "lesson_shell_step";
+  receiptId: string;
+  lessonSessionId: string;
+  stepId: string;
+  attemptKey: string;
+  clientEventId: string;
+  /** Verdict event type recorded (answer_correct | answer_incorrect | scaffold_applied | response_submitted). */
+  eventType: string;
+  recordedAt: string;
 }
 
 export const SHELL_EVENT_TYPES = [

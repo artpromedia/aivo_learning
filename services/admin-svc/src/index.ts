@@ -4,7 +4,7 @@ import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
-import { createDb, drainAdaptiveOutboxOnce, requeueStaleDeliveries } from "@aivo/db";
+import { createDb, drainAdaptiveOutboxOnce, reconcileLeadHandoffMirrors, requeueStaleDeliveries } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import {
   assertAdminEnterpriseProdGuards,
@@ -332,10 +332,16 @@ async function start() {
         deliver: outboxDeliver,
         log: outboxLog,
       });
+      // C12: a lead.handoff.requested row this drain failed or dead-lettered
+      // WITHOUT its handler recording an outcome on the lead (unknown event
+      // type on an older build, a handler that threw before it could write)
+      // would leave the lead reading `pending` while nothing is scheduled —
+      // heal the mirror in the same cycle so the sales queue shows it.
+      const leadMirrorsReconciled = (await reconcileLeadHandoffMirrors(db, { log: outboxLog.warn })).length;
       return {
         status: "ok",
         sent: stats.delivered,
-        details: { ...stats, requeued },
+        details: { ...stats, requeued, leadMirrorsReconciled },
       };
     },
   });

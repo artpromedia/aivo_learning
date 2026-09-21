@@ -493,7 +493,7 @@ export const createIepObservationSchema = {
       sourceEventId: { type: "string", minLength: 1 },
     },
   },
-  response: { 200: passthroughObject, 201: passthroughObject, 400: errorResponse, 403: errorResponse, 409: errorResponse },
+  response: { 200: passthroughObject, 201: passthroughObject, 400: errorResponse, 403: errorResponse, 409: errorResponse, 422: errorResponse },
 } as const;
 
 export const listIepGoalObservationsSchema = {

@@ -37,6 +37,7 @@ import {
   recoverStalledOutboxRows,
 } from "../assessment/outbox";
 import { registerSafetyDeliveryScheduler, runSafetyDeliveryPass } from "../safety/scheduler";
+import { positiveIntEnv } from "../safety/delivery";
 
 const REVIEW_OVERDUE_DAYS = 7;
 
@@ -177,7 +178,7 @@ export function registerIepWorker(getDb: () => Promise<Db>): void {
   if ((process.env.IEP_WORKER ?? "on").toLowerCase() === "off") return;
   if (process.env.NODE_ENV === "test") return;
   armed = true;
-  const intervalMs = Math.max(10_000, Number(process.env.IEP_WORKER_INTERVAL_MS ?? 60_000));
+  const intervalMs = Math.max(10_000, positiveIntEnv("IEP_WORKER_INTERVAL_MS", 60_000));
   const timer = setInterval(() => {
     // No overlapping local passes: a slow pass is not stacked under a new one.
     if (passInFlight) return;

@@ -337,6 +337,14 @@ export const spedConsents = pgTable(
     ...spedLearnerScope(),
     planId: uuid("plan_id"),
     versionId: uuid("version_id"),
+    /**
+     * C07 (0289): `sped_iep_versions.content_hash` of the bound version AT
+     * REQUEST TIME — the exact content the family is asked about. A draft
+     * edited in place afterwards no longer matches, and the consent reads
+     * `stale` (grant refused) like a superseded base. NULL when no version
+     * is bound or on rows that predate the pin.
+     */
+    versionContentHash: text("version_content_hash"),
     linkedRecommendationId: uuid("linked_recommendation_id"),
     kind: varchar("kind", { length: 30 }).notNull(),
     state: varchar("state", { length: 20 }).notNull().default("pending"),

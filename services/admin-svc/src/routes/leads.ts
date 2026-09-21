@@ -1,14 +1,15 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
-  LEAD_HANDOFF_RETRYABLE_STATUSES,
+  LEAD_HANDOFF_KEY_PREFIX,
   LEAD_HANDOFF_STATUSES,
+  adaptiveEventOutbox,
   adminAuditLog,
   appendAudit,
   leadSubmissions,
   requeueLeadHandoff,
   type LeadHandoffStatus,
 } from "@aivo/db";
-import { and, count, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, getTableColumns, ilike, isNull, or, sql } from "drizzle-orm";
 import { createLogger } from "@aivo/observability";
 import { verifyJWT } from "@aivo/security";
 import { adminSvcLeadsSchema, adminSvcNewsletterSchema } from "./schemas.js";
@@ -32,9 +33,26 @@ export type LeadStatus = (typeof LEAD_STATUSES)[number];
 export const LEAD_TYPES = ["discovery", "partner", "contact", "demo", "waitlist", "newsletter"] as const;
 export type LeadType = (typeof LEAD_TYPES)[number];
 
-/** Handoff states an operator may replay (pending/delivered are refused honestly) — gated
- *  inside `requeueLeadHandoff`'s transaction, next to the outbox row it flips. */
-const RETRYABLE_HANDOFF_STATUSES: readonly LeadHandoffStatus[] = LEAD_HANDOFF_RETRYABLE_STATUSES;
+/**
+ * The handoff state the operator should see. `lead_submissions.handoff_status`
+ * is a MIRROR the delivery handler writes; a row the drain failed or
+ * dead-lettered without ever calling the handler (an admin-svc build that did
+ * not know the event type, a handler that threw before it could write) leaves
+ * the mirror on `pending` while nothing is scheduled. Reading through to the
+ * outbox row for exactly that case makes the failed / dead-letter views and
+ * the summary honest at once, before `reconcileLeadHandoffMirrors` (drain
+ * cycle) heals the column itself. Every other state comes from the lead.
+ */
+const handoffOutboxRow = (column: "status" | "last_error") =>
+  sql`(SELECT o.${sql.raw(column)} FROM ${adaptiveEventOutbox} o WHERE o.idempotency_key = ${LEAD_HANDOFF_KEY_PREFIX} || ${leadSubmissions.id}::text AND o.status IN ('failed', 'dead_letter') LIMIT 1)`;
+const effectiveHandoffStatus = sql<string>`CASE WHEN ${leadSubmissions.handoffStatus} = 'pending' THEN COALESCE(${handoffOutboxRow("status")}, 'pending') ELSE ${leadSubmissions.handoffStatus} END`;
+const effectiveHandoffLastError = sql<string | null>`CASE WHEN ${leadSubmissions.handoffStatus} = 'pending' THEN COALESCE(${leadSubmissions.handoffLastError}, ${handoffOutboxRow("last_error")}) ELSE ${leadSubmissions.handoffLastError} END`;
+/** Every lead column, with the handoff state / error read through to the outbox row (see above). */
+const leadColumns = {
+  ...getTableColumns(leadSubmissions),
+  handoffStatus: effectiveHandoffStatus,
+  handoffLastError: effectiveHandoffLastError,
+};
 
 /** Visitor references are "AIVO-" + 8 hex chars; matched case-insensitively. */
 const REFERENCE_RE = /^AIVO-[0-9A-F]{8}$/i;
@@ -166,7 +184,7 @@ function leadWhere(q: LeadListQuery, me?: { sub: string }) {
   const conditions = [];
   if (q.status) conditions.push(eq(leadSubmissions.status, q.status));
   if (q.type) conditions.push(eq(leadSubmissions.type, q.type));
-  if (q.handoff) conditions.push(eq(leadSubmissions.handoffStatus, q.handoff));
+  if (q.handoff) conditions.push(sql`${effectiveHandoffStatus} = ${q.handoff}`);
   if (q.reference) conditions.push(eq(leadSubmissions.reference, q.reference));
   if (q.owner === "unassigned") conditions.push(isNull(leadSubmissions.ownerId));
   else if (q.owner === "me") conditions.push(eq(leadSubmissions.ownerId, me?.sub ?? ""));
@@ -302,7 +320,7 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
 
     const [totalRow] = await db.select({ count: count() }).from(leadSubmissions).where(where);
     const rows = await db
-      .select()
+      .select(leadColumns)
       .from(leadSubmissions)
       .where(where)
       .orderBy(desc(leadSubmissions.createdAt))
@@ -337,7 +355,7 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
     });
 
     const rows = await db
-      .select()
+      .select(leadColumns)
       .from(leadSubmissions)
       .where(where)
       .orderBy(desc(leadSubmissions.createdAt))
@@ -386,16 +404,22 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
   // C12 operator view: how many leads sit in each handoff state (per type),
   // so a failed or dead-lettered CRM handoff is visible in the queue instead
   // of only in worker logs. Works with the CRM disabled (everything "skipped").
+  // Counts the EFFECTIVE state (outbox row read through for a stale `pending`
+  // mirror), so a handoff that failed without a handler outcome is counted.
   app.get("/api/admin-svc/leads/handoff/summary", async (request, reply) => {
     if (!(await requireLeadAccess(request, reply))) return;
+    const effective = db
+      .select({ type: leadSubmissions.type, handoffStatus: effectiveHandoffStatus.as("handoff_status") })
+      .from(leadSubmissions)
+      .as("effective");
     const rows: Array<{ type: string; handoffStatus: string; count: number | string }> = await db
       .select({
-        type: leadSubmissions.type,
-        handoffStatus: leadSubmissions.handoffStatus,
+        type: effective.type,
+        handoffStatus: effective.handoffStatus,
         count: count(),
       })
-      .from(leadSubmissions)
-      .groupBy(leadSubmissions.type, leadSubmissions.handoffStatus);
+      .from(effective)
+      .groupBy(effective.type, effective.handoffStatus);
     const byStatus: Record<string, number> = Object.fromEntries(
       LEAD_HANDOFF_STATUSES.map((st) => [st, 0]),
     );
@@ -418,7 +442,7 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
     if (!(await requireLeadAccess(request, reply))) return;
     const { id } = request.params as { id: string };
     const [lead] = await db
-      .select()
+      .select(leadColumns)
       .from(leadSubmissions)
       .where(eq(leadSubmissions.id, id))
       .limit(1);
@@ -479,28 +503,35 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
 
   // C12: operator replay of a CRM handoff that failed, dead-lettered, was
   // skipped (CRM unconfigured at the time) or was never requested (backfill).
-  // `requeueLeadHandoff` decides in ONE transaction against the locked lead
-  // and outbox rows: pending/delivered are refused honestly rather than
-  // double-sent, and a row a worker holds right now (delivering, lease
-  // unexpired) is left untouched — 409 in_flight — so the next drain cannot
-  // claim it while the first CRM POST is still out.
+  // `requeueLeadHandoff` decides in ONE transaction against the locked OUTBOX
+  // ROW (the lead column is only its mirror, and a row that failed without a
+  // handler outcome leaves that mirror on `pending`): a pending row is
+  // refused as already queued, a delivered handoff as final, and a row a
+  // worker holds right now (delivering, lease unexpired) is left untouched —
+  // 409 in_flight — so the next drain cannot claim it while the first CRM
+  // POST is still out.
   app.post("/api/admin-svc/leads/:id/handoff/retry", async (request, reply) => {
     const me = await requireLeadAccess(request, reply);
     if (!me) return;
     const { id } = request.params as { id: string };
-    const outcome = await requeueLeadHandoff(db, id, { retryableStatuses: RETRYABLE_HANDOFF_STATUSES });
+    const outcome = await requeueLeadHandoff(db, id);
     if (outcome.result === "not_found") return reply.status(404).send({ error: "not_found" });
     if (outcome.result === "not_retryable") {
       return reply.status(409).send({
-        error: outcome.handoffStatus === "delivered" ? "already_delivered" : "already_pending",
+        error: outcome.reason,
         handoffStatus: outcome.handoffStatus,
-        retryable: RETRYABLE_HANDOFF_STATUSES,
+        outboxStatus: outcome.outboxStatus,
+        hint:
+          outcome.reason === "already_pending"
+            ? "the handoff is queued; the outbox drain delivers it on its next cycle"
+            : "the CRM already acknowledged this lead; nothing to resend",
       });
     }
     if (outcome.result === "in_flight") {
       return reply.status(409).send({
         error: "in_flight",
         handoffStatus: outcome.handoffStatus,
+        outboxStatus: outcome.outboxStatus,
         leaseExpiresAt: outcome.leaseExpiresAt.toISOString(),
         hint: "a worker is delivering this handoff now; retry after the lease expires if it still reads failed",
       });
@@ -513,7 +544,13 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
       actorRole: me.role,
       resourceType: "lead",
       resourceId: id,
-      details: { from: outcome.from, to: "pending", outbox: outcome.result, outboxId: outcome.outboxId ?? null },
+      details: {
+        from: outcome.from,
+        outboxFrom: outcome.outboxFrom,
+        to: "pending",
+        outbox: outcome.result,
+        outboxId: outcome.outboxId ?? null,
+      },
     });
 
     return { success: true, id, handoffStatus: "pending", outbox: outcome.result };

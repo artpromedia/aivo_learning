@@ -52,7 +52,23 @@
  *      current responsibility for the learner is re-resolved
  *      (./authority.ts). Lost authority → `suppressed` with a reason code,
  *      audited, and the case's recipients are recomputed so the current
- *      responsible adult receives one notice — no duplicate case.
+ *      responsible adult receives one notice — no duplicate case. An answer
+ *      of "unknown right now" (`canonical_unavailable`: family-svc is the
+ *      guardian authority and could not be read) is a DEFERRAL, never a
+ *      suppression and never a send: the row goes back to `queued` with a
+ *      backoff and the attempt budget is not charged (result.authorityDeferred).
+ *   8. LEASE CLOCK. Every claim stamps lease_expires_at from the wall clock
+ *      AT THAT CLAIM (`clock()`), never from the moment the pass started: a
+ *      row claimed late in a long pass still holds a live lease for its
+ *      whole provider call, so no other worker can take it over mid-flight.
+ *      sent_at / suppressed_at / authority_checked_at are stamped the same
+ *      way. An explicit `opts.now` (tests simulating time) pins the clock.
+ *   9. TAKEOVER ORDER. A takeover asks the provider's `lookup` BEFORE it
+ *      re-resolves authority: a message the provider already accepted is a
+ *      fact and is recorded as such even when the adult has since lost
+ *      authority (notice and ack are still refused by the authority check,
+ *      and the current adults are recomputed). "Suppressed — cancelled
+ *      before send" is only ever written for a message that was not sent.
  *
  * A channel that is not configured leaves the row "queued" with a recorded
  * lastError and a backoff — visible in the backlog, honestly undelivered —
@@ -60,7 +76,7 @@
  */
 import os from "node:os";
 import { randomUUID } from "node:crypto";
-import { and, asc, eq, inArray, lt, ne, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, lt, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { people } from "../../db/schema";
@@ -81,6 +97,18 @@ export const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
 export const LEASE_MARGIN_MS = 20_000;
 /** How many provider calls one pass runs at once (a hung channel must not serialize the rest). */
 export const DEFAULT_CONCURRENCY = 4;
+
+/**
+ * A positive integer from the environment, or the default. A malformed value
+ * ("abc", "", "-1") must never become NaN downstream — a NaN lease made every
+ * claim throw and a NaN interval made the scheduler tick every millisecond.
+ */
+export function positiveIntEnv(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (raw === undefined || raw.trim() === "") return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
+}
 
 export type ChannelOutcome =
   | { outcome: "accepted"; providerMessageId: string }
@@ -264,6 +292,12 @@ export interface DrainResult {
   unrecorded: number;
   /** Replacement intents enqueued for recomputed current recipients. */
   replacementsQueued: number;
+  /**
+   * Deferred, not sent and not suppressed: the canonical guardian roster
+   * (family-svc) could not be read, so the recipient's current authority is
+   * unknown. Re-queued with a backoff; the attempt budget is not charged.
+   */
+  authorityDeferred: number;
 }
 
 const emptyResult = (): DrainResult => ({
@@ -279,6 +313,7 @@ const emptyResult = (): DrainResult => ({
   stale: 0,
   unrecorded: 0,
   replacementsQueued: 0,
+  authorityDeferred: 0,
 });
 
 const T = s.safetyNotifications;
@@ -447,16 +482,60 @@ async function recordAccepted(
 interface PassContext {
   db: Db;
   adapter: SafetyChannelAdapter;
-  now: Date;
+  /** The wall clock at the moment of use (pinned by opts.now in tests) — never a pass-start snapshot. */
+  clock: () => Date;
   workerId: string;
   requestTimeoutMs: number;
   faults?: DrainFaults;
   result: DrainResult;
 }
 
+/** Recompute the case's CURRENT recipients after one intent proved stale (suppressed, or sent to a since-removed adult). */
+async function recomputeRecipients(ctx: PassContext, row: s.SafetyNotificationRow): Promise<void> {
+  // The dedupe key guarantees one intent per adult per review, so an adult
+  // who already holds a live row is untouched and no second case is opened.
+  // The original row keeps its evidence.
+  if (!row.reviewId) return;
+  const replacements = await enqueueSafetyIntents(ctx.db, {
+    tenantId: row.tenantId,
+    learnerId: row.learnerId,
+    reason: row.reason,
+    reviewId: row.reviewId,
+    actorId: "safety-delivery",
+    replacingNotificationId: row.id,
+  });
+  ctx.result.replacementsQueued += replacements.length;
+}
+
+/**
+ * Defer a claimed row whose recipient's authority is UNKNOWN right now
+ * (the canonical guardian roster could not be read): back to queued with a
+ * backoff, attempt budget untouched, lastError says why. Not a suppression —
+ * nothing was decided about the adult — and not a send.
+ */
+async function deferClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow, reason: SafetyAuthorityReason): Promise<void> {
+  const { db, workerId, result } = ctx;
+  const now = ctx.clock();
+  const done = await db
+    .update(T)
+    .set({
+      status: "queued",
+      lastError: `authority deferred: ${reason}`,
+      nextAttemptAt: new Date(now.getTime() + safetyBackoffMs(row.attempts + 1)),
+      leaseOwner: "",
+      leaseExpiresAt: null,
+      version: sql`${T.version} + 1`,
+    })
+    .where(stillMine(row, workerId))
+    .returning({ id: T.id });
+  if (done.length === 0) result.stale += 1;
+  else result.authorityDeferred += 1;
+}
+
 /** Suppress a claimed row whose recipient lost authority, then recompute the case's recipients. */
 async function suppressClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow, reason: SafetyAuthorityReason): Promise<void> {
-  const { db, workerId, now, result } = ctx;
+  const { db, workerId, result } = ctx;
+  const now = ctx.clock();
   const done = await db
     .update(T)
     .set({
@@ -487,25 +566,12 @@ async function suppressClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow
     outcome: "Blocked",
     details: { notificationId: row.id, recipientRole: row.recipientRole, reason, reviewId: row.reviewId },
   });
-  // Recompute the CURRENT responsible adults for this case. The dedupe key
-  // guarantees one intent per adult per review, so an adult who already holds
-  // a live row is untouched and no second case is opened. The original
-  // (suppressed) row keeps its evidence.
-  if (row.reviewId) {
-    const replacements = await enqueueSafetyIntents(db, {
-      tenantId: row.tenantId,
-      learnerId: row.learnerId,
-      reason: row.reason,
-      reviewId: row.reviewId,
-      actorId: "safety-delivery",
-      replacingNotificationId: row.id,
-    });
-    result.replacementsQueued += replacements.length;
-  }
+  await recomputeRecipients(ctx, row);
 }
 
 async function finalizeNonAccepted(ctx: PassContext, row: s.SafetyNotificationRow, outcome: Exclude<ChannelOutcome, { outcome: "accepted" }>): Promise<void> {
-  const { db, workerId, now, result } = ctx;
+  const { db, workerId, result } = ctx;
+  const now = ctx.clock();
   if (outcome.outcome === "no_channel") {
     // Honest: not delivered, not failed. Back to queued + visible with a
     // backoff so it delivers once a channel is configured. The attempt budget
@@ -574,11 +640,11 @@ async function finalizeNonAccepted(ctx: PassContext, row: s.SafetyNotificationRo
 }
 
 async function finalizeAccepted(ctx: PassContext, row: s.SafetyNotificationRow, providerMessageId: string, via: "send" | "lookup"): Promise<void> {
-  const { db, workerId, now, result } = ctx;
+  const { db, workerId, result } = ctx;
   let landed: "accepted" | "facts_only" | "stale";
   try {
     if (ctx.faults?.beforeAcceptWrite) await ctx.faults.beforeAcceptWrite(row);
-    landed = await retryWrite(() => recordAccepted(db, row, workerId, providerMessageId, now));
+    landed = await retryWrite(() => recordAccepted(db, row, workerId, providerMessageId, ctx.clock()));
   } catch (err) {
     // The provider has the message; the database does not know. Say so with
     // the key an operator can reconcile against (no learner data), and leave
@@ -615,9 +681,9 @@ async function finalizeAccepted(ctx: PassContext, row: s.SafetyNotificationRow, 
   });
 }
 
-/** One claimed row, end to end: authority → contact → (lookup) → send → finalize. */
+/** One claimed row, end to end: (lookup on takeover) → authority → contact → send → finalize. */
 async function processClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow, takeover: boolean): Promise<void> {
-  const { db, adapter, now, requestTimeoutMs, result } = ctx;
+  const { db, adapter, requestTimeoutMs, result } = ctx;
   result.processed += 1;
 
   if (row.attempts >= MAX_SAFETY_ATTEMPTS && takeover) {
@@ -625,27 +691,37 @@ async function processClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow,
     return;
   }
 
-  // Current authority, re-resolved after the claim and before any network I/O.
-  const authority = await resolveSafetyAuthority(db, {
-    tenantId: row.tenantId,
-    learnerId: row.learnerId,
-    personId: row.recipientId,
-    expectedRole: row.recipientRole,
-  });
-  if (!authority.authorized) {
-    await suppressClaimedRow(ctx, row, authority.reason);
-    return;
-  }
-  await db.update(T).set({ authorityCheckedAt: now }).where(stillMine(row, ctx.workerId));
+  const resolveAuthority = () =>
+    resolveSafetyAuthority(db, {
+      tenantId: row.tenantId,
+      learnerId: row.learnerId,
+      personId: row.recipientId,
+      expectedRole: row.recipientRole,
+    });
 
-  // A takeover may already have been accepted by the provider: ask before sending.
+  // A takeover may already have been accepted by the provider: ask BEFORE
+  // deciding anything else. A message the provider has is a fact — it is
+  // recorded whatever the adult's authority is now; if that authority is
+  // gone, the current adults are recomputed (notice/ack stay refused for the
+  // removed adult by the authority check at those surfaces).
   if (takeover && adapter.lookup) {
     const known = await adapter.lookup(row.providerIdempotencyKey);
     if (known.found === true) {
       await finalizeAccepted(ctx, row, known.providerMessageId, "lookup");
+      const authority = await resolveAuthority();
+      if (!authority.authorized && !authority.transient) await recomputeRecipients(ctx, row);
       return;
     }
   }
+
+  // Current authority, re-resolved after the claim and before any network I/O.
+  const authority = await resolveAuthority();
+  if (!authority.authorized) {
+    if (authority.transient) await deferClaimedRow(ctx, row, authority.reason);
+    else await suppressClaimedRow(ctx, row, authority.reason);
+    return;
+  }
+  await db.update(T).set({ authorityCheckedAt: ctx.clock() }).where(stillMine(row, ctx.workerId));
 
   const contact = await resolveContact(db, row.tenantId, row.recipientId);
   if (!contact) {
@@ -679,14 +755,25 @@ async function processClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow,
  */
 export async function deliverDueSafetyNotifications(db: Db, opts: DrainOptions = {}): Promise<DrainResult> {
   const adapter = asAdapter(opts.channel ?? defaultSafetyChannel);
-  const now = opts.now ?? new Date();
+  // The clock is read at EVERY claim and stamp (a lease measured from the
+  // pass start would be born expired for rows claimed late in a long pass);
+  // an explicit opts.now pins it so tests can simulate time.
+  const clock = (): Date => opts.now ?? new Date();
   const limit = Math.max(1, opts.limit ?? 100);
-  const requestTimeoutMs = Math.max(100, opts.requestTimeoutMs ?? Number(process.env.SAFETY_DELIVERY_TIMEOUT_MS ?? DEFAULT_REQUEST_TIMEOUT_MS));
-  const leaseMs = Math.max(requestTimeoutMs + 1_000, opts.leaseMs ?? requestTimeoutMs + LEASE_MARGIN_MS);
+  const requestTimeoutMs = Math.max(
+    100,
+    Number.isFinite(opts.requestTimeoutMs) && (opts.requestTimeoutMs as number) > 0
+      ? (opts.requestTimeoutMs as number)
+      : positiveIntEnv("SAFETY_DELIVERY_TIMEOUT_MS", DEFAULT_REQUEST_TIMEOUT_MS),
+  );
+  const leaseMs = Math.max(
+    requestTimeoutMs + 1_000,
+    Number.isFinite(opts.leaseMs) && (opts.leaseMs as number) > 0 ? (opts.leaseMs as number) : requestTimeoutMs + LEASE_MARGIN_MS,
+  );
   const concurrency = Math.max(1, Math.min(opts.concurrency ?? DEFAULT_CONCURRENCY, limit));
   const workerId = opts.workerId ?? PROCESS_WORKER_ID;
   const result = emptyResult();
-  const ctx: PassContext = { db, adapter, now, workerId, requestTimeoutMs, faults: opts.faults, result };
+  const ctx: PassContext = { db, adapter, clock, workerId, requestTimeoutMs, faults: opts.faults, result };
 
   let budget = limit;
   const takeBudget = () => (budget > 0 ? (budget -= 1, true) : false);
@@ -696,7 +783,7 @@ export async function deliverDueSafetyNotifications(db: Db, opts: DrainOptions =
   const recover = async () => {
     if (opts.recoverAbandoned === false) return;
     while (takeBudget()) {
-      const row = await claimAbandonedSafetyNotification(db, { workerId, now, leaseMs });
+      const row = await claimAbandonedSafetyNotification(db, { workerId, now: clock(), leaseMs });
       if (!row) {
         budget += 1;
         return;
@@ -708,7 +795,7 @@ export async function deliverDueSafetyNotifications(db: Db, opts: DrainOptions =
   // Phase 2: due queued rows.
   const drain = async () => {
     while (takeBudget()) {
-      const row = await claimDueSafetyNotification(db, { workerId, now, leaseMs });
+      const row = await claimDueSafetyNotification(db, { workerId, now: clock(), leaseMs });
       if (!row) {
         budget += 1;
         return;
@@ -774,12 +861,20 @@ export async function markSafetyDelivered(db: Db, tenantId: string, providerMess
     .where(and(eq(T.tenantId, tenantId), eq(T.providerMessageId, providerMessageId), eq(T.status, "acknowledged")));
 }
 
+/**
+ * Statuses an acknowledgement may advance. A `suppressed` row was never sent
+ * to that adult — cancelled before send — so there is nothing for them to
+ * acknowledge; flipping it would describe a delivery that did not happen. A
+ * replay that revives the row (notify.ts) makes it `queued` again first.
+ */
+const ACKNOWLEDGEABLE_STATUSES = ["queued", "claimed", "sent", "accepted", "delivered", "failed"] as const;
+
 /** A recipient opened the case via the authenticated link (system-side, by row id). */
 export async function acknowledgeSafetyNotification(db: Db, tenantId: string, id: string): Promise<void> {
   await db
     .update(T)
     .set({ status: "acknowledged", acknowledgedAt: new Date(), version: sql`${T.version} + 1` })
-    .where(and(eq(T.tenantId, tenantId), eq(T.id, id), ne(T.status, "acknowledged")));
+    .where(and(eq(T.tenantId, tenantId), eq(T.id, id), inArray(T.status, [...ACKNOWLEDGEABLE_STATUSES])));
 }
 
 /**
@@ -828,7 +923,7 @@ export async function acknowledgeSafetyNotificationsForRecipient(
   const changed = await db
     .update(T)
     .set({ status: "acknowledged", acknowledgedAt: new Date(), version: sql`${T.version} + 1` })
-    .where(and(own, ne(T.status, "acknowledged")))
+    .where(and(own, inArray(T.status, [...ACKNOWLEDGEABLE_STATUSES])))
     .returning({ id: T.id, learnerId: T.learnerId });
   if (changed.length > 0) {
     await appendAudit(db, {

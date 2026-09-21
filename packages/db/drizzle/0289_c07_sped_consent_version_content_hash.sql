@@ -1,0 +1,18 @@
+-- C07 (fix round 1) — pin the CONTENT of the version a consent binds to.
+--
+-- A consent bound to a plan version used to bind by id only. Drafts are
+-- mutable in place (section / goal / prescription edits rewrite
+-- sped_iep_versions.content_hash), so a human-authored amendment consent
+-- bound to draft v2 stayed grantable after staff changed v2's content — the
+-- family would have granted a different change than the one they were asked
+-- about. The recommendation path already pins `base_version_hash` and the
+-- apply saga's staleness_check compares it; consents now carry the same pin.
+--
+-- `version_content_hash` is captured by the request route
+-- (services/iep-svc/src/lib/consent-binding.ts) from the bound version at
+-- request time. The canonical resolver treats a mismatch with the version's
+-- CURRENT content_hash as `stale` (grant refused, decline/revoke allowed) —
+-- the same verdict as a superseded base. NULL on rows written before this
+-- migration (id-bound only; no backfill — the content they were asked about
+-- is not knowable after the fact) and on consents that bind no version.
+ALTER TABLE "sped_consents" ADD COLUMN IF NOT EXISTS "version_content_hash" text;

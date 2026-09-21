@@ -34,6 +34,7 @@ import {
 } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { buildApp } from "../../index.js";
+import { planObservationEventReconciliation } from "../../lib/observation-event-reconciliation.js";
 import { createDraftVersion, seedIdentity, type SeededIdentity } from "./helpers.js";
 
 type App = Awaited<ReturnType<typeof buildApp>>;
@@ -517,13 +518,38 @@ describe("POST /api/iep/observations — observation + recorded event commit tog
       })
       .returning();
     expect(legacy!.recordedEventId).toBeNull();
+    expect(legacy!.inputFingerprint).toBeNull();
     expect(await recordedEvents(db, key)).toHaveLength(0);
+
+    // A pre-0283 row has no fingerprint, but its stored columns are the
+    // payload of record: a DIFFERENT measurement / time / channel / goal
+    // under its key is a conflict (409), gets no repaired event, and leaves
+    // the stored value alone.
+    for (const conflicting of [
+      observationBody(scope, key, { value: { raw: 70 } }),
+      observationBody(scope, key, { observedAt: "2026-09-11T14:00:00.000Z" }),
+      observationBody(scope, key, { channel: "supported", supportDetail: "verbal prompts" }),
+      observationBody(scope, key, { goalId: scope.goalM1.goalId }),
+      observationBody(scope, key, { evidenceArtifact: { evidenceId: crypto.randomUUID(), kind: "work_sample" } }),
+    ]) {
+      const res = await postObservation(app, scope.identity.caseManager.token, conflicting);
+      expect(res.statusCode, res.body).toBe(409);
+      expect(res.json().code).toBe("source_event_payload_mismatch");
+      expect(res.body).not.toContain("62");
+    }
+    expect(await recordedEvents(db, key)).toHaveLength(0);
+    const [untouched] = await observationRows(db, scope.identity.tenantId, key);
+    expect(untouched!.valueRaw).toBe(62);
+    expect(untouched!.recordedEventId).toBeNull();
+    expect(untouched!.inputFingerprint).toBeNull();
 
     const replay = await postObservation(app, scope.identity.caseManager.token, observationBody(scope, key));
     expect(replay.statusCode, replay.body).toBe(200);
-    const body = replay.json() as { observations: { id: string; recordedEventId: string }[] };
+    const body = replay.json() as { observations: { id: string; recordedEventId: string; inputFingerprint: string }[] };
     expect(body.observations[0]!.id).toBe(legacy!.id);
     expect(body.observations[0]!.recordedEventId).toBeTruthy();
+    // The verified match stamps the fingerprint so later replays compare exactly.
+    expect(body.observations[0]!.inputFingerprint).toMatch(/^sha256:[0-9a-f]{64}$/);
 
     const events = await recordedEvents(db, key);
     expect(events).toHaveLength(1);
@@ -646,6 +672,16 @@ describe("POST /api/iep/observations — observation + recorded event commit tog
     const conflict = await postObservation(app, scope.identity.caseManager.token, { ...body, value: { raw: 99 } });
     expect(conflict.statusCode, conflict.body).toBe(409);
 
+    // An identical replay (lost response) returns the ORIGINAL scoped
+    // result — the same observation id and the same task id, never nulls —
+    // and writes nothing new.
+    const replay = await postObservation(app, scope.identity.caseManager.token, body);
+    expect(replay.statusCode, replay.body).toBe(200);
+    expect(replay.json()).toMatchObject({ linked: false, reason: "no_matching_goal", taskId: result.taskId, observationId: result.observationId });
+    expect(await observationRows(db, scope.identity.tenantId, key)).toHaveLength(1);
+    expect(await db.select().from(spedTasks).where(like(spedTasks.dedupeKey, `%${key}%`))).toHaveLength(1);
+    expect(await recordedEvents(db, key)).toHaveLength(0);
+
     // Human resolution: link + recorded event commit together.
     const assigned = await app.inject({
       method: "PATCH",
@@ -668,5 +704,118 @@ describe("POST /api/iep/observations — observation + recorded event commit tog
     expect(again.statusCode).toBe(409);
     expect(again.json().code).toBe("already_linked");
     expect(await recordedEvents(db, key)).toHaveLength(1);
+
+    // A replay of the original request AFTER the human assignment returns
+    // the now-linked row (with its recorded event id) — no second task, no
+    // second row, no second event.
+    const afterAssign = await postObservation(app, scope.identity.caseManager.token, body);
+    expect(afterAssign.statusCode, afterAssign.body).toBe(200);
+    const linkedReplay = afterAssign.json() as { linked: boolean; observations: { id: string; goalId: string; recordedEventId: string }[] };
+    expect(linkedReplay.linked).toBe(true);
+    expect(linkedReplay.observations.map((o) => o.id)).toEqual([result.observationId]);
+    expect(linkedReplay.observations[0]!.goalId).toBe(scope.goalA.goalId);
+    expect(linkedReplay.observations[0]!.recordedEventId).toBe(rows[0]!.recordedEventId);
+    await expectOneLogicalObservation(db, scope.identity.tenantId, key, [scope.goalA.goalId]);
+    expect(await db.select().from(spedTasks).where(like(spedTasks.dedupeKey, `%${key}%`))).toHaveLength(1);
+  }, 30_000);
+
+  it("a reused sourceEventId re-resolved to DIFFERENT goals is refused in both orders (409); one source event stays one logical observation and one data point per goal", async (ctx) => {
+    if (!db || !app) return ctx.skip(skipReason);
+    const scope = await seedScope(db, app);
+
+    // Explicit goal A first, then the same key via skill refs that resolve to M1+M2.
+    const keyA = `c06-regoal-a-${crypto.randomUUID()}`;
+    const firstA = await postObservation(app, scope.identity.caseManager.token, observationBody(scope, keyA));
+    expect(firstA.statusCode, firstA.body).toBe(200);
+    const multiUnderA = observationBody(scope, keyA, { skillRefs: [SKILL_SHARED] });
+    delete (multiUnderA as Record<string, unknown>).goalId;
+    const rebound = await postObservation(app, scope.identity.caseManager.token, multiUnderA);
+    expect(rebound.statusCode, rebound.body).toBe(409);
+    expect(rebound.json().code).toBe("source_event_payload_mismatch");
+    await expectOneLogicalObservation(db, scope.identity.tenantId, keyA, [scope.goalA.goalId]);
+
+    // Multi-goal first (rows `${key}:${M1}` and `${key}:${M2}`), then the
+    // same key explicitly bound to M1 — a duplicate data point for M1.
+    const keyM = `c06-regoal-m-${crypto.randomUUID()}`;
+    const multi = observationBody(scope, keyM, { skillRefs: [SKILL_SHARED] });
+    delete (multi as Record<string, unknown>).goalId;
+    const firstM = await postObservation(app, scope.identity.caseManager.token, multi);
+    expect(firstM.statusCode, firstM.body).toBe(200);
+    const single = await postObservation(app, scope.identity.caseManager.token, observationBody(scope, keyM, { goalId: scope.goalM1.goalId }));
+    expect(single.statusCode, single.body).toBe(409);
+    expect(single.json().code).toBe("source_event_payload_mismatch");
+    await expectOneLogicalObservation(db, scope.identity.tenantId, keyM, [scope.goalM1.goalId, scope.goalM2.goalId]);
+    const progress = await app.inject({
+      method: "GET",
+      url: `/api/iep/goals/${scope.goalM1.goalId}/progress`,
+      headers: { authorization: `Bearer ${scope.identity.caseManager.token}` },
+    });
+    expect(progress.statusCode, progress.body).toBe(200);
+    expect((progress.json() as { observationCount: number }).observationCount).toBe(1);
+
+    // The identical multi-goal request is still a replay of both rows.
+    const replayM = await postObservation(app, scope.identity.caseManager.token, multi);
+    expect(replayM.statusCode, replayM.body).toBe(200);
+    expect((replayM.json() as { observations: { goalId: string }[] }).observations.map((o) => o.goalId).sort()).toEqual(
+      [scope.goalM1.goalId, scope.goalM2.goalId].sort(),
+    );
+    await expectOneLogicalObservation(db, scope.identity.tenantId, keyM, [scope.goalM1.goalId, scope.goalM2.goalId]);
+  }, 30_000);
+
+  it("a correction row is bound to its `corrected` envelope in the same transaction and is never a reconciliation gap", async (ctx) => {
+    if (!db || !app) return ctx.skip(skipReason);
+    const scope = await seedScope(db, app);
+    const key = `c06-correct-${crypto.randomUUID()}`;
+    const first = await postObservation(app, scope.identity.caseManager.token, observationBody(scope, key));
+    expect(first.statusCode, first.body).toBe(200);
+    const originalId = (first.json() as { observations: { id: string }[] }).observations[0]!.id;
+
+    const corrected = await app.inject({
+      method: "POST",
+      url: `/api/iep/observations/${originalId}/correct`,
+      headers: { authorization: `Bearer ${scope.identity.caseManager.token}` },
+      payload: { reason: "Transcription error: 62 was 65.", value: { raw: 65 } },
+    });
+    expect(corrected.statusCode, corrected.body).toBe(201);
+    const correction = corrected.json() as { id: string; recordedEventId: string; sourceEventRoot: string; correctionOfId: string };
+    expect(correction.correctionOfId).toBe(originalId);
+    expect(correction.recordedEventId).toBeTruthy();
+    expect(correction.sourceEventRoot).toBe(key);
+
+    const correctedEvents = await db
+      .select()
+      .from(spedOutbox)
+      .where(
+        and(eq(spedOutbox.eventType, EVENTS.IEP_GOAL_OBSERVATION_CORRECTED), eq(sql`${spedOutbox.envelope}->'payload'->>'observationId'`, correction.id)),
+      );
+    expect(correctedEvents).toHaveLength(1);
+    expect(envelopeOf(correctedEvents[0]!).id).toBe(correction.recordedEventId);
+    expect(envelopeOf(correctedEvents[0]!).payload).toMatchObject({ correctionOfId: originalId, goalId: scope.goalA.goalId });
+    // The correction is NOT announced as a fresh `recorded` observation.
+    expect(await recordedEvents(db, key)).toHaveLength(1);
+
+    const plan = await planObservationEventReconciliation(db, { tenantId: scope.identity.tenantId });
+    expect(plan.candidates.find((c) => c.observationId === correction.id)).toBeUndefined();
+    expect(plan.needsDecision.find((c) => c.observationId === correction.id)).toBeUndefined();
+    expect(plan.summary.enqueue_missing_event).toBe(0);
+
+    // The correction row is not part of the key's replay family: the
+    // original request still replays the ORIGINAL row (now superseded).
+    const replay = await postObservation(app, scope.identity.caseManager.token, observationBody(scope, key));
+    expect(replay.statusCode, replay.body).toBe(200);
+    expect((replay.json() as { observations: { id: string }[] }).observations.map((o) => o.id)).toEqual([originalId]);
+  }, 30_000);
+
+  it("a learner without an active IEP plan gets 422 no_active_plan and nothing is written (no silent 200)", async (ctx) => {
+    if (!db || !app) return ctx.skip(skipReason);
+    const scope = await seedScope(db, app);
+    await db.update(spedIepPlans).set({ lifecycleState: "archived" }).where(eq(spedIepPlans.id, scope.identity.planId!));
+    const key = `c06-no-plan-${crypto.randomUUID()}`;
+
+    const res = await postObservation(app, scope.identity.caseManager.token, observationBody(scope, key));
+    expect(res.statusCode, res.body).toBe(422);
+    expect(res.json().code).toBe("no_active_plan");
+    await expectNothingWritten(db, scope.identity.tenantId, key);
+    expect(await db.select().from(spedTasks).where(like(spedTasks.dedupeKey, `%${key}%`))).toHaveLength(0);
   }, 30_000);
 });

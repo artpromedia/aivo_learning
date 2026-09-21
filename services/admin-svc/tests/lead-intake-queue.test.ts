@@ -286,6 +286,9 @@ test("C12 journey: intake → real DB → sales queue → durable CRM handoff �
     // writes such as the retry endpoint stamp real time), jumps ahead on advance().
     let clock = Date.now();
     const nowMs = () => Math.max(clock, Date.now());
+    // Scoped to this journey's own handoff rows: the C12 suites share one
+    // queue and node --test runs files in parallel, so an unscoped drain here
+    // would claim (and deliver) rows another file has just written.
     const drain = () =>
       drainAdaptiveOutboxOnce(db, {
         sourceService: ADMIN_SVC_SOURCE,
@@ -294,6 +297,7 @@ test("C12 journey: intake → real DB → sales queue → durable CRM handoff �
         log: drainLog,
         now: () => new Date(nowMs()),
         batchSize: 50,
+        idempotencyKeys: leadIds.map(leadHandoffIdempotencyKey),
       });
     const advance = (ms: number) => (clock = nowMs() + ms);
 
@@ -371,7 +375,10 @@ test("C12 journey: intake → real DB → sales queue → durable CRM handoff �
       .set({ status: "delivering", nextAttemptAt: new Date(nowMs() - 1000) })
       .where(eq(adaptiveEventOutbox.idempotencyKey, leadHandoffIdempotencyKey(partnerLead.id)));
     assert.equal((await drain()).claimed, 0, "a live claim is not re-claimed");
-    const requeued = await requeueStaleDeliveries(db, ADMIN_SVC_SOURCE, { now: () => new Date(nowMs()) });
+    const requeued = await requeueStaleDeliveries(db, ADMIN_SVC_SOURCE, {
+      now: () => new Date(nowMs()),
+      idempotencyKeys: leadIds.map(leadHandoffIdempotencyKey),
+    });
     assert.ok(requeued >= 1, "expired lease requeued");
     stats = await drain();
     assert.equal(stats.delivered, 1);
