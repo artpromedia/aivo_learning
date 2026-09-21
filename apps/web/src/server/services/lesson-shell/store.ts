@@ -27,7 +27,9 @@ import {
   getTutorShell,
   initShellState,
   isResumable,
+  projectLessonForClient,
   resumeShell,
+  revealFor,
   selectLesson,
   subjectFamilyKey,
   HOMEWORK_SHELL,
@@ -358,14 +360,22 @@ export function pickShellState(state: LessonShellState) {
   };
 }
 
-export function duplicateAnswerResponse(shellData: ShellSessionData) {
+export function duplicateAnswerResponse(shellData: ShellSessionData, stepId?: string) {
   const state = shellData.state;
-  const last = state.outcomes[state.outcomes.length - 1];
+  // The replayed step's own verdict when it has one (an offline retry can
+  // land after the cursor moved on), else the latest.
+  const last =
+    (stepId ? [...state.outcomes].reverse().find((o) => o.stepId === stepId) : undefined) ??
+    state.outcomes[state.outcomes.length - 1];
+  const step = last ? shellData.lesson.steps.find((st) => st.id === last.stepId) : undefined;
   return {
     result: last?.result ?? "accepted",
     feedback: "Already saved — nice work!",
     revealHint: null,
     revealAnotherWay: null,
+    // A retried solve-together answer must still be able to render its
+    // reveal; a correct/incorrect replay never reveals.
+    reveal: last?.result === "support" && step ? revealFor(step) : null,
     masteryDelta: last?.masteryDelta ?? 0,
     starsDelta: 0,
     masteryEst: state.masteryEst,
@@ -532,7 +542,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
         localExplainersEnabled() && resumed.explainer ? localExplainerDescriptor(resumed.explainer) : null;
       return state("ready", {
         sessionId: row.id,
-        lesson: resumed.lesson,
+        lesson: projectLessonForClient(resumed.lesson),
         stepIndex: resumed.state.stepIndex,
         renderProfile: resumed.renderProfile,
         shellState: pickShellState(resumed.state),
@@ -688,7 +698,10 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
   const freshExplainer = sessionData.explainer ? localExplainerDescriptor(sessionData.explainer) : null;
   return state("ready", {
     sessionId: session.id,
-    lesson: composed.lesson,
+    // The stored lesson (sessionData.lesson) keeps every answer key because
+    // the answer route grades from it; the learner client only ever receives
+    // the projection (A06). Same rule on resume and GET.
+    lesson: projectLessonForClient(composed.lesson),
     stepIndex: 0,
     renderProfile: adaptation.renderProfile,
     shellState: pickShellState(shellState),

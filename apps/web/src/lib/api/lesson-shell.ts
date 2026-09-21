@@ -310,6 +310,23 @@ export interface AgentOpenInput {
   consents?: { aiPersonalization?: boolean };
 }
 
+/**
+ * The durable-verdict receipt an observation carries instead of a verdict
+ * (A06 / C04). The server resolves it to the lesson_shell_events row the
+ * answer route wrote for this step (`<answer clientEventId>:verdict`) and
+ * derives correctness, attempts, hints and the miss streak from there; a
+ * client-asserted isCorrect / hintsUsed / attemptsOnBeat / recentMissStreak
+ * is rejected outright (400 client_scored_observation_rejected).
+ */
+export interface AgentObservationReceipt {
+  kind: "lesson_shell_step";
+  /** The lesson-shell session id, equal to the agent session's lessonRunId. */
+  lessonSessionId: string;
+  stepId: string;
+  /** The answer request's clientEventId with the `:verdict` suffix. */
+  clientEventId: string;
+}
+
 /** One lesson-beat observation for the agent (tutor-svc parseObservation). */
 export interface AgentObservationInput {
   beatIndex: number;
@@ -317,11 +334,8 @@ export interface AgentObservationInput {
   beatKind: "guided" | "check";
   prompt: string;
   learnerResponse: string;
-  isCorrect: boolean;
-  attemptsOnBeat?: number;
-  hintsUsed?: number;
-  recentMissStreak?: number;
   secondsOnBeat?: number;
+  receipt: AgentObservationReceipt;
 }
 
 /** tutor-svc TurnDecision, the wire result of one observation. */

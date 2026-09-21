@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { authHeaders, expectOk, LEARNER_ID } from "../utils/session";
-import { correctResponseFor, type LessonStep as Step } from "../utils/steps";
+import { stepAnswerer, submitStep, wireStepKeyLeaks, type AnswerVerdict, type LessonStep as Step } from "../utils/steps";
 
 /**
  * Scenario A — the Nova math lesson, end to end (design handoff specs/05 §3).
@@ -8,42 +8,41 @@ import { correctResponseFor, type LessonStep as Step } from "../utils/steps";
  * Learner starts a structured lesson, the server scores every answer (hint
  * ladder included), completion persists, and the parent dashboard read
  * returns the one-payload session summary.
+ *
+ * Answers come from `stepAnswerer` (utils/steps.ts): the server-held key
+ * through the gated fixture when the run is keyed, else the wire-derived
+ * fallback that scores honestly and follows the ladder. The wire lesson
+ * itself carries no key (A06), asserted below.
  */
 
-const responseFor = correctResponseFor;
+const learner = () => authHeaders("learner");
 
 test("Nova: structured lesson start → scored answers → completion → parent summary", async ({ request }) => {
   // 1–2. Learner opens the math tutor: a real lesson session is prepared.
   const prep = await expectOk<{ status: string; sessionId: string; lesson: { title: string; steps: Step[] } }>(
     await request.post("/api/lesson-shell/prepare", {
-      headers: authHeaders("learner"),
+      headers: learner(),
       data: { learnerId: LEARNER_ID, tutorSlug: "nova", startFresh: true },
     }),
   );
   expect(prep.status).toBe("ready");
   const { sessionId, lesson } = prep;
 
+  // A06: no step on the wire carries its answer key.
+  for (const step of lesson.steps) {
+    expect(wireStepKeyLeaks(step), `wire step ${step.id} must not carry an answer key`).toEqual([]);
+  }
+
   // 3–9. Objective/warm-up/mini-lesson/guided/practice all arrive as steps;
   // the learner answers each one and the SERVER returns the verdict.
+  const answerer = await stepAnswerer(request, sessionId);
   let sawFeedback = false;
   let completed = false;
-  for (let i = 0; i < lesson.steps.length; i++) {
-    const step = lesson.steps[i];
-    const verdict = await expectOk<{
-      result: string; feedback: string; advance: boolean; completed: boolean;
-      stars: number; masteryEst: number;
-    }>(
-      await request.post(`/api/lesson-shell/${sessionId}/answer`, {
-        headers: authHeaders("learner"),
-        data: {
-          stepId: step.id,
-          response: responseFor(step),
-          hintsUsed: 0,
-          inputMode: "tap",
-          clientEventId: `e2e-nova-${sessionId}-${step.id}`,
-        },
-      }),
-    );
+  for (const step of lesson.steps) {
+    const verdict = await submitStep(request, sessionId, step, answerer, {
+      headers: learner(),
+      clientEventId: `e2e-nova-${sessionId}-${step.id}`,
+    });
     expect(["correct", "accepted", "support"]).toContain(verdict.result);
     expect(verdict.advance).toBe(true);
     if (verdict.feedback.length > 0) sawFeedback = true;
@@ -58,7 +57,7 @@ test("Nova: structured lesson start → scored answers → completion → parent
   // 10–11. Completion is a checked write that returns the summary payload.
   const done = await expectOk<{ status: string; summary: { lesson: string; completed: boolean; masteryTo: number; masteryFrom: number; stars: number } }>(
     await request.post(`/api/lesson-shell/${sessionId}/complete`, {
-      headers: authHeaders("learner"),
+      headers: learner(),
       data: {},
     }),
   );
@@ -66,7 +65,10 @@ test("Nova: structured lesson start → scored answers → completion → parent
   expect(done.summary.completed).toBe(true);
   expect(done.summary.lesson).toBe(lesson.title);
   expect(done.summary.masteryTo).toBeGreaterThanOrEqual(done.summary.masteryFrom);
-  expect(done.summary.stars).toBeGreaterThan(0);
+  // Stars are earned by correct answers only, and a correct answer needs the
+  // server-held key (never on the wire since A06). Keyed runs prove it; an
+  // unkeyed run walked the solve-together ladder instead and earns none.
+  if (answerer.keyed) expect(done.summary.stars).toBeGreaterThan(0);
 
   // 12. The parent dashboard read returns the same summary (fresh, not stale).
   const summaries = await expectOk<Array<{ sessionId: string; tutorSlug: string; summary: { lesson: string } }>>(
@@ -77,79 +79,129 @@ test("Nova: structured lesson start → scored answers → completion → parent
   expect(mine!.tutorSlug).toBe("nova");
 });
 
+/**
+ * Walk a fresh Nova session to its first scored choice step, answering the
+ * steps before it honestly. Resolves with the indexes the ladder tests need,
+ * which exist ONLY through the keyed fixture: the wire choices carry no key.
+ */
+async function walkToScoredChoice(request: Parameters<typeof stepAnswerer>[0], sessionId: string, steps: Step[]) {
+  const answerer = await stepAnswerer(request, sessionId);
+  test.skip(
+    !answerer.keyed,
+    "needs the keyed fixture (WEB_TEST_MODE=1 + FIXTURE_AUTH_TOKEN): a known-wrong and a known-right choice are server-held since A06",
+  );
+  for (const step of steps) {
+    const key = await answerer.responseFor(step);
+    const correctIdx = typeof key.choiceIndex === "number" ? key.choiceIndex : -1;
+    const wrongIdx = (step.choices ?? []).findIndex((_, i) => i !== correctIdx);
+    const isScoredChoice = !step.scene && correctIdx >= 0 && wrongIdx >= 0 && (step.kind === "mcq" || step.kind === "guided");
+    if (isScoredChoice) return { step, correctIdx, wrongIdx };
+    await submitStep(request, sessionId, step, answerer, {
+      headers: learner(),
+      clientEventId: `e2e-ladder-${sessionId}-${step.id}`,
+    });
+  }
+  throw new Error("no scored choice step found in the lesson");
+}
+
+async function abandon(request: Parameters<typeof stepAnswerer>[0], sessionId: string) {
+  // Leave no dangling in-progress session for other specs.
+  await expectOk(await request.post(`/api/lesson-shell/${sessionId}/abandon`, { headers: learner(), data: {} }));
+}
+
 test("wrong answer #1 reveals a hint and blocks advance; retry then succeeds", async ({ request }) => {
   const prep = await expectOk<{ sessionId: string; lesson: { steps: Step[] } }>(
     await request.post("/api/lesson-shell/prepare", {
-      headers: authHeaders("learner"),
+      headers: learner(),
       data: { learnerId: LEARNER_ID, tutorSlug: "nova", startFresh: true },
     }),
   );
   const { sessionId, lesson } = prep;
+  const { step, correctIdx, wrongIdx } = await walkToScoredChoice(request, sessionId, lesson.steps);
 
-  // Walk to the first scored mcq with a wrong option.
-  for (const step of lesson.steps) {
-    const correctIdx = step.choices?.findIndex((c) => c.correct) ?? -1;
-    const wrongIdx = step.choices?.findIndex((c) => !c.correct) ?? -1;
-    const isScoredChoice = correctIdx >= 0 && wrongIdx >= 0 && (step.kind === "mcq" || step.kind === "guided");
-    if (!isScoredChoice) {
-      await expectOk(
-        await request.post(`/api/lesson-shell/${sessionId}/answer`, {
-          headers: authHeaders("learner"),
-          data: { stepId: step.id, response: responseFor(step), hintsUsed: 0, inputMode: "tap", clientEventId: `e2e-ladder-${sessionId}-${step.id}` },
-        }),
-      );
-      continue;
-    }
+  const wrong = await expectOk<AnswerVerdict>(
+    await request.post(`/api/lesson-shell/${sessionId}/answer`, {
+      headers: learner(),
+      data: { stepId: step.id, response: { choiceIndex: wrongIdx }, hintsUsed: 0, inputMode: "tap", clientEventId: `e2e-wrong-${sessionId}-${step.id}` },
+    }),
+  );
+  expect(wrong.result).toBe("incorrect");
+  expect(wrong.advance).toBe(false);
+  expect(wrong.revealHint, "wrong #1 auto-reveals hint 1").toBeTruthy();
+  // Struggle is soft: no harsh failure language.
+  expect(wrong.feedback).not.toMatch(/wrong|fail|incorrect/i);
+  // Wrong #1 never reveals the answer.
+  expect(wrong.reveal ?? null).toBeNull();
 
-    const wrong = await expectOk<{ result: string; advance: boolean; revealHint: string | null; feedback: string }>(
-      await request.post(`/api/lesson-shell/${sessionId}/answer`, {
-        headers: authHeaders("learner"),
-        data: { stepId: step.id, response: { choiceIndex: wrongIdx }, hintsUsed: 0, inputMode: "tap", clientEventId: `e2e-wrong-${sessionId}-${step.id}` },
-      }),
-    );
-    expect(wrong.result).toBe("incorrect");
-    expect(wrong.advance).toBe(false);
-    expect(wrong.revealHint, "wrong #1 auto-reveals hint 1").toBeTruthy();
-    // Struggle is soft: no harsh failure language.
-    expect(wrong.feedback).not.toMatch(/wrong|fail|incorrect/i);
+  const retry = await expectOk<AnswerVerdict>(
+    await request.post(`/api/lesson-shell/${sessionId}/answer`, {
+      headers: learner(),
+      data: { stepId: step.id, response: { choiceIndex: correctIdx }, hintsUsed: 1, inputMode: "tap", clientEventId: `e2e-retry-${sessionId}-${step.id}` },
+    }),
+  );
+  expect(retry.result).toBe("correct");
+  expect(retry.advance).toBe(true);
+  expect(retry.reveal ?? null).toBeNull();
+  await abandon(request, sessionId);
+});
 
-    const retry = await expectOk<{ result: string; advance: boolean; masteryDelta: number }>(
-      await request.post(`/api/lesson-shell/${sessionId}/answer`, {
-        headers: authHeaders("learner"),
-        data: { stepId: step.id, response: { choiceIndex: correctIdx }, hintsUsed: 1, inputMode: "tap", clientEventId: `e2e-retry-${sessionId}-${step.id}` },
-      }),
-    );
-    expect(retry.result).toBe("correct");
-    expect(retry.advance).toBe(true);
-    return; // ladder proven
-  }
-  throw new Error("no scored choice step found in the lesson");
+test("wrong answer #2 → solve-together carries the server reveal, the wire never did", async ({ request }) => {
+  const prep = await expectOk<{ sessionId: string; lesson: { steps: Step[] } }>(
+    await request.post("/api/lesson-shell/prepare", {
+      headers: learner(),
+      data: { learnerId: LEARNER_ID, tutorSlug: "nova", startFresh: true },
+    }),
+  );
+  const { sessionId, lesson } = prep;
+  const { step, correctIdx, wrongIdx } = await walkToScoredChoice(request, sessionId, lesson.steps);
+  expect((step.choices ?? []).every((c) => c.correct === undefined), "the wire step carries no key").toBe(true);
+
+  const wrong = await expectOk<AnswerVerdict>(
+    await request.post(`/api/lesson-shell/${sessionId}/answer`, {
+      headers: learner(),
+      data: { stepId: step.id, response: { choiceIndex: wrongIdx }, hintsUsed: 0, inputMode: "tap", clientEventId: `e2e-w1-${sessionId}-${step.id}` },
+    }),
+  );
+  expect(wrong.result).toBe("incorrect");
+  expect(wrong.reveal ?? null).toBeNull();
+
+  const support = await expectOk<AnswerVerdict>(
+    await request.post(`/api/lesson-shell/${sessionId}/answer`, {
+      headers: learner(),
+      data: { stepId: step.id, response: { choiceIndex: wrongIdx }, hintsUsed: 1, inputMode: "tap", clientEventId: `e2e-w2-${sessionId}-${step.id}` },
+    }),
+  );
+  expect(support.result).toBe("support");
+  expect(support.advance).toBe(true);
+  // The ONLY channel through which a renderer learns the right answer.
+  expect(support.reveal?.choiceIndexes).toContain(correctIdx);
+  expect(support.reveal?.choiceIndexes).not.toContain(wrongIdx);
+  await abandon(request, sessionId);
 });
 
 test("exit saves a resumable session; prepare offers resume; keep-going restores the step", async ({ request }) => {
   const prep = await expectOk<{ sessionId: string; lesson: { steps: Step[] } }>(
     await request.post("/api/lesson-shell/prepare", {
-      headers: authHeaders("learner"),
+      headers: learner(),
       data: { learnerId: LEARNER_ID, tutorSlug: "sage", startFresh: true },
     }),
   );
   const { sessionId, lesson } = prep;
+  const answerer = await stepAnswerer(request, sessionId);
 
   for (let i = 0; i < 2; i++) {
-    await expectOk(
-      await request.post(`/api/lesson-shell/${sessionId}/answer`, {
-        headers: authHeaders("learner"),
-        data: { stepId: lesson.steps[i].id, response: responseFor(lesson.steps[i]), hintsUsed: 0, inputMode: "tap", clientEventId: `e2e-res-${sessionId}-${i}` },
-      }),
-    );
+    await submitStep(request, sessionId, lesson.steps[i], answerer, {
+      headers: learner(),
+      clientEventId: `e2e-res-${sessionId}-${i}`,
+    });
   }
   await expectOk(
-    await request.post(`/api/lesson-shell/${sessionId}/pause`, { headers: authHeaders("learner"), data: {} }),
+    await request.post(`/api/lesson-shell/${sessionId}/pause`, { headers: learner(), data: {} }),
   );
 
   const offer = await expectOk<{ status: string; resume: { sessionId: string; stepIndex: number } }>(
     await request.post("/api/lesson-shell/prepare", {
-      headers: authHeaders("learner"),
+      headers: learner(),
       data: { learnerId: LEARNER_ID, tutorSlug: "sage" },
     }),
   );
@@ -157,18 +209,19 @@ test("exit saves a resumable session; prepare offers resume; keep-going restores
   expect(offer.resume.sessionId).toBe(sessionId);
   expect(offer.resume.stepIndex).toBe(2);
 
-  const resumed = await expectOk<{ status: string; sessionId: string; stepIndex: number }>(
+  const resumed = await expectOk<{ status: string; sessionId: string; stepIndex: number; lesson: { steps: Step[] } }>(
     await request.post("/api/lesson-shell/prepare", {
-      headers: authHeaders("learner"),
+      headers: learner(),
       data: { learnerId: LEARNER_ID, tutorSlug: "sage", resumeSessionId: sessionId },
     }),
   );
   expect(resumed.status).toBe("ready");
   expect(resumed.sessionId).toBe(sessionId);
   expect(resumed.stepIndex).toBe(2);
+  // The resumed wire lesson is projected exactly like a fresh one (A06).
+  for (const step of resumed.lesson.steps) {
+    expect(wireStepKeyLeaks(step), `resumed wire step ${step.id} must not carry an answer key`).toEqual([]);
+  }
 
-  // Leave no dangling in-progress session for other specs.
-  await expectOk(
-    await request.post(`/api/lesson-shell/${sessionId}/abandon`, { headers: authHeaders("learner"), data: {} }),
-  );
+  await abandon(request, sessionId);
 });

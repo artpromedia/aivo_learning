@@ -40,11 +40,14 @@ const OBSERVATION: AgentObservationInput = {
   beatKind: "check",
   prompt: "What is 3/4 of 8?",
   learnerResponse: "6",
-  isCorrect: true,
-  attemptsOnBeat: 1,
-  hintsUsed: 0,
-  recentMissStreak: 0,
   secondsOnBeat: 21,
+  // The verdict travels as a receipt the server resolves itself (A06).
+  receipt: {
+    kind: "lesson_shell_step",
+    lessonSessionId: "sess-1",
+    stepId: "s-check",
+    clientEventId: "evt-9:verdict",
+  },
 };
 
 beforeEach(() => {

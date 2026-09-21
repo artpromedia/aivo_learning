@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { RotateCcw } from "lucide-react";
-import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerReveal, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { FOCUS_RING, ringStyle } from "./identity";
@@ -12,6 +12,12 @@ export interface OrderListProps {
   step: Step;
   phase: StepPhase;
   awaitingNext: boolean;
+  /**
+   * The server's solve-together reveal (`AnswerResponse.reveal`), read only
+   * in the `support` phase. `step.answer` is never on the wire (A06), so
+   * `reveal.order` is the ONLY source for the right-order list.
+   */
+  reveal?: AnswerReveal | null;
   tutor: TutorShellIdentity;
   largeText: boolean;
   onSubmit: (order: number[]) => void;
@@ -24,7 +30,7 @@ export interface OrderListProps {
  * builds the sequence with numbered badges; a full sequence submits even if
  * wrong (the server decides). Wrong verdicts gently auto-reset after 1.4s.
  */
-export function OrderList({ step, phase, awaitingNext, tutor, largeText, onSubmit, onPick }: OrderListProps) {
+export function OrderList({ step, phase, awaitingNext, reveal, tutor, largeText, onSubmit, onPick }: OrderListProps) {
   const t = useTranslations("learner.lesson");
   const items = step.items ?? [];
   const [picks, setPicks] = React.useState<number[]>([]);
@@ -63,6 +69,7 @@ export function OrderList({ step, phase, awaitingNext, tutor, largeText, onSubmi
   };
 
   const support = phase === "support";
+  const revealOrder = support && reveal?.order?.length ? reveal.order : null;
 
   return (
     <div className="space-y-3">
@@ -121,11 +128,11 @@ export function OrderList({ step, phase, awaitingNext, tutor, largeText, onSubmi
         </button>
       )}
 
-      {support && !!step.answer?.length && (
+      {revealOrder && (
         <div className="rounded-[14px] border border-cyan-200 bg-cyan-50 px-3.5 py-3">
           <div className="text-[11.5px] font-extrabold uppercase tracking-wide text-cyan-700">{t("orderReveal")}</div>
           <ol className="mt-1.5 space-y-1">
-            {step.answer.map((itemIndex, pos) => (
+            {revealOrder.map((itemIndex, pos) => (
               <li key={`${pos}-${itemIndex}`} className="text-[13.5px] font-bold text-cyan-900">
                 {pos + 1}. {items[itemIndex]?.e ? <span aria-hidden>{items[itemIndex]?.e} </span> : null}
                 {items[itemIndex]?.t}

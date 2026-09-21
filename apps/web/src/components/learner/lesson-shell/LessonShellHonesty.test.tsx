@@ -116,6 +116,7 @@ function makeView(overrides: Record<string, unknown> = {}): Record<string, unkno
     stageIndex: 2,
     phase: "idle",
     feedback: null,
+    reveal: null,
     revealedHints: [],
     anotherWayText: null,
     encouragement: null,

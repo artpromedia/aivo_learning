@@ -666,9 +666,11 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     readAloudWithSweep(parts.join(". "));
   };
   // The show-me rung is only honest when the step has a determinable answer.
+  // Kind-based: answer keys never reach the wire (A06), and the server's
+  // nextStuckSupport decides what the rung actually says.
   const canShowMe =
-    (step.choices ?? []).some((c) => c.correct) ||
-    ((step.kind === "order" || step.kind === "pads") && !!step.items?.length && !!step.answer?.length);
+    ((step.kind === "mcq" || step.kind === "guided" || step.kind === "exit") && !!step.choices?.length) ||
+    ((step.kind === "order" || step.kind === "pads") && !!step.items?.length);
 
   const visualBlock = step.visual ? (
     <div className="mt-4">
@@ -772,6 +774,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           tutor={tutor}
           phase={view.phase}
           awaitingNext={view.awaitingNext}
+          reveal={view.reveal}
           onAnswer={view.answer}
           onNext={view.next}
           onExit={() => void handleExit()}
