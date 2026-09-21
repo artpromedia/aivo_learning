@@ -2,6 +2,7 @@ import * as React from "react";
 import { SiteHeader } from "@/components/marketing/nav/SiteHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { ConsentBanner } from "@/components/marketing/ConsentBanner";
+import { MarketingAnalyticsProvider } from "@/components/marketing/MarketingAnalyticsProvider";
 
 /**
  * Marketing route-group layout.
@@ -25,6 +26,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <main id="main">{children}</main>
       <SiteFooter />
       <ConsentBanner />
+      <MarketingAnalyticsProvider />
     </div>
   );
 }

@@ -76,12 +76,19 @@ async function CtaRow({
   audience,
   surface,
   size = "default",
+  path,
 }: {
   audience: GtmAudience;
   surface: "light" | "dark";
   size?: "hero" | "default";
+  /** The current page path — a primary CTA that would link to the page it is
+   *  ON is redirected to the in-page intake anchor instead of looping (M05). */
+  path?: string;
 }) {
   const t = await getTranslations("marketing.cta");
+  // M05: on the enquiry/discovery page itself, the primary action must focus
+  // the in-page intake, not reload the same URL.
+  const dest = (target: string) => (path && target === path ? "#intake" : target);
   switch (audience) {
     case "family":
       return (
@@ -97,7 +104,7 @@ async function CtaRow({
     case "institution":
       return (
         <div className="flex flex-wrap items-center gap-3.5">
-          <Cta href="/institutions/discovery" size={size} surface={surface}>
+          <Cta href={dest("/institutions/discovery")} size={size} surface={surface}>
             {t("bookDiscoveryCall")}
           </Cta>
           <Cta href="/institutions/pilots" variant="secondary" size={size} surface={surface}>
@@ -111,7 +118,7 @@ async function CtaRow({
     case "partner":
       return (
         <div className="flex flex-wrap items-center gap-3.5">
-          <Cta href="/partners/enquiry" size={size} surface={surface}>
+          <Cta href={dest("/partners/enquiry")} size={size} surface={surface}>
             {t("explorePartnership")}
           </Cta>
           <Cta href="/institutions/discovery" variant="secondary" size={size} surface={surface}>
@@ -256,7 +263,7 @@ export async function GtmSubPage({
             {hero.lede}
           </p>
           <div className="mt-7">
-            <CtaRow audience={audience} surface={surface} />
+            <CtaRow audience={audience} surface={surface} path={path} />
           </div>
           {hero.note ? (
             <p className={`mt-4 font-body text-[13px] ${dark ? "text-glass-fg-faint" : "text-muted-strong"}`}>
@@ -334,7 +341,7 @@ export async function GtmSubPage({
             {close.body}
           </p>
           <div className="mt-7 flex justify-center">
-            <CtaRow audience={audience} surface="dark" />
+            <CtaRow audience={audience} surface="dark" path={path} />
           </div>
         </div>
       </section>

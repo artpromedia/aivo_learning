@@ -17,7 +17,7 @@ async function EnquiryBand() {
   const fields = t.raw("fields") as string[];
   const subject = t("emailSubject");
   return (
-    <section className="@container bg-surface">
+    <section id="intake" className="@container scroll-mt-24 bg-surface">
       <div className="mx-auto max-w-marketing-narrow px-6 py-section-y-sub">
         <div className="rounded-card border border-subtle bg-card p-6 shadow-card">
           <h3 className="font-body text-[15px] font-extrabold text-ink">{t("fieldsTitle")}</h3>

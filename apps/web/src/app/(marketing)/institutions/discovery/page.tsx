@@ -22,7 +22,7 @@ async function PrepareBand() {
   const subject = t("emailSubject");
 
   return (
-    <section className="@container bg-surface">
+    <section id="intake" className="@container scroll-mt-24 bg-surface">
       <div className="mx-auto max-w-marketing-page px-6 py-section-y-sub">
         <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-5">
           {[step1, step2].map((step, i) => (
