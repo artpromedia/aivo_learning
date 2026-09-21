@@ -60,6 +60,9 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
   const [showRequest, setShowRequest] = React.useState(false);
   const [kind, setKind] = React.useState<RequestConsentInput["kind"]>("initial_services");
   const [consentText, setConsentText] = React.useState("");
+  const [linkedRecommendationId, setLinkedRecommendationId] = React.useState("");
+  const [planId, setPlanId] = React.useState("");
+  const [versionId, setVersionId] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [requestError, setRequestError] = React.useState<string | null>(null);
 
@@ -94,12 +97,30 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
       setRequestError(t("textRequired"));
       return;
     }
+    // A08 — an amendment consent MUST be bound to the exact recommendation it
+    // decides. Without the binding the guardian would grant a generic consent
+    // that can never advance the intended change (the server also refuses to
+    // apply an amendment whose consent is not tied to the recommendation and
+    // its base version), so block it here with clear guidance.
+    if (kind === "amendment" && !linkedRecommendationId.trim()) {
+      setRequestError(t("amendmentBindingRequired"));
+      return;
+    }
     setBusy(true);
-    const result = await requestConsent(learnerId, { kind, consentText: consentText.trim() });
+    const input: RequestConsentInput = { kind, consentText: consentText.trim() };
+    if (kind === "amendment") {
+      input.linkedRecommendationId = linkedRecommendationId.trim();
+      if (planId.trim()) input.planId = planId.trim();
+      if (versionId.trim()) input.versionId = versionId.trim();
+    }
+    const result = await requestConsent(learnerId, input);
     setBusy(false);
     if (result.status === "success") {
       setShowRequest(false);
       setConsentText("");
+      setLinkedRecommendationId("");
+      setPlanId("");
+      setVersionId("");
       setTick((n) => n + 1); // re-read the server list; never append optimistically
       return;
     }
@@ -139,6 +160,35 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
               ))}
             </select>
           </label>
+          {kind === "amendment" && (
+            <div className="mt-3 rounded-[10px] border border-[#DDD6FE] bg-primary/5 p-3">
+              <p className="text-[12px] font-semibold text-primary-dark">{t("amendmentBindingHint")}</p>
+              <label className="mt-2 block">
+                <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("recommendationIdLabel")}</span>
+                <input
+                  value={linkedRecommendationId}
+                  onChange={(e) => setLinkedRecommendationId(e.target.value)}
+                  className="w-full rounded-[10px] border border-subtle bg-surface px-3 py-2 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                />
+              </label>
+              <label className="mt-2 block">
+                <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("baseVersionLabel")}</span>
+                <input
+                  value={versionId}
+                  onChange={(e) => setVersionId(e.target.value)}
+                  className="w-full rounded-[10px] border border-subtle bg-surface px-3 py-2 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                />
+              </label>
+              <label className="mt-2 block">
+                <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("planIdLabel")}</span>
+                <input
+                  value={planId}
+                  onChange={(e) => setPlanId(e.target.value)}
+                  className="w-full rounded-[10px] border border-subtle bg-surface px-3 py-2 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                />
+              </label>
+            </div>
+          )}
           <label className="mt-3 block">
             <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("textLabel")}</span>
             <textarea
