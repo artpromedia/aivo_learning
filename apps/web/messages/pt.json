@@ -12292,39 +12292,101 @@
       "getStarted": {
         "meta": {
           "title": "Comece com a Aivo | Aivo Learning",
-          "description": "O que acontece depois de tocar em Começar grátis: conta, configuração do aprendiz, avaliação inicial e a primeira sessão adaptada. Quatro passos, de uma só vez."
+          "description": "O que acontece depois de tocar em Começar grátis: conta de responsável, adicionar seu filho, escolher um plano (o Aivo Free é grátis, sem cartão), uma avaliação com pausas e retomada, a revisão do perfil e, depois, a aprendizagem adaptada."
         },
         "breadcrumb": "Comece agora",
         "hero": {
           "eyebrow": "Comece agora",
-          "title": "Quatro passos entre aqui e a primeira sessão adaptada",
-          "lede": "O cadastro acontece no app da Aivo. Veja exatamente o que esperar, para que a primeira etapa corra bem."
+          "title": "Da sua conta à aprendizagem adaptada, passo a passo",
+          "lede": "O cadastro acontece no app da Aivo. Veja exatamente o que esperar em cada passo, no ritmo que funciona para o seu filho.",
+          "note": "O Aivo Free é uma escolha gratuita de verdade: sem cartão e sem teste que expira."
         },
         "continueCta": "Continuar para o cadastro",
-        "handoffNote": "O cadastro e o login acontecem no host do app da Aivo. Não há nada a perder do seu progresso nesta página — os quatro passos acima ficam no app.",
+        "handoffNote": "O cadastro e o login acontecem no host do app da Aivo. Não há nada a perder nesta página — cada passo acima fica no app.",
         "close": {
-          "title": "De uma só vez, um perfil funcional",
-          "body": "A avaliação inicial começa tudo. A primeira sessão adaptada do seu aprendiz está logo depois dela."
+          "title": "Comece pela aprendizagem, não por um compromisso de assinatura",
+          "body": "Crie sua conta de responsável, adicione seu filho e escolha o Aivo Free. A avaliação e a primeira lição adaptada vêm logo depois, no ritmo do seu filho."
         },
         "steps": [
           {
-            "title": "Crie a sua conta",
-            "body": "Uma conta para pai, mãe ou responsável. Confirme o seu e-mail e pronto."
+            "title": "Crie sua conta de responsável",
+            "body": "Um único login para cada filho que você adicionar. O cadastro pede apenas os dados de contato de um adulto, nunca um registro da criança."
           },
           {
-            "title": "Adicione o seu aluno",
-            "body": "Nome, faixa etária e tudo o que quiser que os tutores saibam desde o primeiro dia. Pode ajustar tudo depois."
+            "title": "Adicione seu filho",
+            "body": "Cada criança tem perfil, plano e histórico independentes. Você pode adicionar mais filhos depois, e adicionar um nunca muda o plano de outro."
           },
           {
-            "title": "Faça a avaliação inicial",
-            "body": "Uma primeira sessão tranquila que dá início ao Perfil do Aluno. Numa única vez, sem necessidade de preparação."
+            "title": "Escolha um plano",
+            "body": "O Aivo Free é uma escolha gratuita de verdade, sem cartão, e uma forma completa de começar. Um plano pago começa com um teste grátis que nunca vira assinatura sozinho, e você pode mudar o plano desta criança depois sem afetar ninguém."
           },
           {
-            "title": "Veja a primeira sessão adaptada",
-            "body": "A primeira aula real começa a partir do perfil recém-criado, e o seu primeiro resumo em linguagem simples vem logo a seguir."
+            "title": "A avaliação educacional gratuita",
+            "body": "Uma avaliação acolhedora cria o primeiro perfil do seu filho. Faça pausas quando precisar: o progresso é salvo e você retoma de onde parou.",
+            "rows": [
+              "Atividades curtas, entre as quais seu filho pode parar, sem nenhuma preparação.",
+              "Pause a qualquer momento, em qualquer dia. Salvamos e retomamos de onde você parou.",
+              "Orientação educacional, não um diagnóstico médico ou de autismo."
+            ]
+          },
+          {
+            "title": "Revise o perfil inicial",
+            "body": "Cada resultado é rotulado conforme a maneira como foi estabelecido, então você sempre sabe o que seu filho demonstrou, o que você relatou e o que ainda não foi avaliado.",
+            "rows": [
+              "Lê e ordena números de dois algarismos.",
+              "Adora histórias; cansa depois de pouco tempo e rende melhor com uma pausa.",
+              "Adição em duas etapas."
+            ]
+          },
+          {
+            "title": "A aprendizagem adaptada começa",
+            "body": "A Aivo sugere uma primeira lição que combina com o perfil e continua se adaptando após cada sessão.",
+            "rows": [
+              "A primeira lição abre a partir do perfil, com o motivo da escolha explicado em linguagem clara.",
+              "Cada sessão se adapta à anterior, com pausas e retomada já incluídas.",
+              "Você recebe um resumo em linguagem clara após cada sessão."
+            ]
           }
         ],
-        "sections": []
+        "sections": [
+          {
+            "title": "Os limites, ditos com clareza",
+            "items": [
+              {
+                "title": "Orientação educacional",
+                "body": "A Aivo oferece orientação educacional, não um diagnóstico médico ou de autismo. Ela trabalha ao lado da escola do seu filho e de qualquer especialista, nunca no lugar deles."
+              },
+              {
+                "title": "O que o cadastro pede",
+                "body": "Apenas os dados de contato de um adulto. O perfil do seu filho é criado dentro do app, por você, depois que sua conta existe."
+              },
+              {
+                "title": "Escolas têm um caminho próprio",
+                "body": "Pilotos para escolas e redes de ensino têm seu próprio processo de entrada, que começa com uma conversa de descoberta. O cadastro de responsáveis nunca é a porta de entrada para uma escola."
+              }
+            ]
+          }
+        ],
+        "journey": {
+          "title": "O caminho, passo a passo",
+          "lede": "Cada passo na ordem em que acontece. Pausas entre os passos são normais, e nada se perde quando você volta.",
+          "stepLabel": "Passo {n} de {total}"
+        },
+        "plan": {
+          "freeChip": "{price} de verdade, sem cartão",
+          "trialNoCardChip": "Teste grátis de {days} dias · sem cartão",
+          "trialCardChip": "Teste de {days} dias · cartão necessário",
+          "unit": "/aluno/mês",
+          "note": "Preços e condições de teste vêm do catálogo de planos ao vivo. Um teste termina sem virar um plano pago, a menos que você decida continuar.",
+          "unavailable": "Não foi possível carregar os detalhes dos planos agora. Sua conta não é afetada, e a tela de planos no app sempre mostra os preços e as condições de teste atuais.",
+          "compareCta": "Comparar os planos em detalhe"
+        },
+        "example": {
+          "title": "Exemplo: o que um primeiro perfil pode mostrar",
+          "demonstrated": "Demonstrado",
+          "reported": "Relatado por você",
+          "notAssessed": "Ainda não avaliado"
+        }
       },
       "welcomeBack": {
         "meta": {

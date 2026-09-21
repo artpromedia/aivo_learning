@@ -12292,39 +12292,101 @@
       "getStarted": {
         "meta": {
           "title": "Commencer avec Aivo | Aivo Learning",
-          "description": "Ce qui se passe après avoir appuyé sur Commencer gratuitement : compte, configuration de l'apprenant, évaluation initiale et première session adaptée. Quatre étapes, en une seule fois."
+          "description": "Après avoir appuyé sur Commencer gratuitement : compte parent, ajout de votre enfant, choix d'une offre (Aivo Free est gratuit, sans carte), une évaluation avec pauses et reprise, la vérification du profil, puis l'apprentissage adapté."
         },
         "breadcrumb": "Commencer",
         "hero": {
           "eyebrow": "Commencer",
-          "title": "Quatre étapes entre ici et la première session adaptée",
-          "lede": "L'inscription se fait dans l'application Aivo. Voici exactement à quoi vous attendre, pour que la première fois se passe sans accroc."
+          "title": "De votre compte à l'apprentissage adapté, étape par étape",
+          "lede": "L'inscription se fait dans l'application Aivo. Voici exactement à quoi vous attendre à chaque étape, au rythme qui convient à votre enfant.",
+          "note": "Aivo Free est un vrai choix gratuit : sans carte, sans essai qui expire."
         },
         "continueCta": "Continuer vers l'inscription",
-        "handoffNote": "L'inscription et la connexion se font sur l'hôte de l'application Aivo. Votre progression sur cette page n'a rien à perdre — les quatre étapes ci-dessus vivent dans l'application.",
+        "handoffNote": "L'inscription et la connexion se font sur l'hôte de l'application Aivo. Rien à perdre sur cette page — chaque étape ci-dessus vit dans l'application.",
         "close": {
-          "title": "Un profil opérationnel en une seule fois",
-          "body": "L'évaluation initiale déclenche tout. La première session adaptée de votre apprenant se trouve juste de l'autre côté."
+          "title": "Commencez par l'apprentissage, pas par un engagement d'abonnement",
+          "body": "Créez votre compte parent, ajoutez votre enfant et choisissez Aivo Free. L'évaluation et la première leçon adaptée sont juste de l'autre côté, au rythme de votre enfant."
         },
         "steps": [
           {
-            "title": "Créez votre compte",
-            "body": "Un seul compte parent ou tuteur. Vérifiez votre adresse e-mail et le tour est joué."
+            "title": "Créez votre compte parent",
+            "body": "Un seul identifiant pour chaque enfant que vous ajoutez. L'inscription ne demande que les coordonnées d'un adulte, jamais un dossier d'enfant."
           },
           {
-            "title": "Ajoutez votre apprenant",
-            "body": "Nom, tranche d'âge et tout ce que vous souhaitez que les tuteurs sachent dès le premier jour. Vous pourrez tout affiner plus tard."
+            "title": "Ajoutez votre enfant",
+            "body": "Chaque enfant a un profil, une offre et un historique indépendants. Vous pouvez ajouter d'autres enfants plus tard, et en ajouter un ne change jamais l'offre d'un autre."
           },
           {
-            "title": "Lancez l'évaluation initiale",
-            "body": "Une première session sans pression qui amorce le Profil de l'apprenant. En une seule fois, sans aucune préparation."
+            "title": "Choisissez une offre",
+            "body": "Aivo Free est un vrai choix gratuit, sans carte, et une façon complète de commencer. Une offre payante débute par un essai gratuit qui ne se transforme jamais tout seul en abonnement, et vous pourrez changer l'offre de cet enfant plus tard sans toucher aux autres."
           },
           {
-            "title": "Découvrez la première session adaptée",
-            "body": "La première vraie leçon s'ouvre à partir du profil tout neuf, suivie de votre premier résumé en langage clair."
+            "title": "L'évaluation éducative gratuite",
+            "body": "Une évaluation bienveillante crée le premier profil de votre enfant. Faites des pauses quand vous en avez besoin : la progression est enregistrée et vous reprenez là où vous vous étiez arrêté.",
+            "rows": [
+              "De courtes activités entre lesquelles votre enfant peut s'arrêter, sans aucune préparation.",
+              "Pause à tout moment, n'importe quel jour. Nous enregistrons et reprenons là où vous vous étiez arrêté.",
+              "Un accompagnement éducatif, pas un diagnostic médical ni d'autisme."
+            ]
+          },
+          {
+            "title": "Vérifiez le profil initial",
+            "body": "Chaque résultat est étiqueté selon la façon dont il a été établi : vous savez toujours ce que votre enfant a démontré, ce que vous avez rapporté et ce qui n'a pas encore été évalué.",
+            "rows": [
+              "Lit et ordonne les nombres à deux chiffres.",
+              "Adore les histoires ; se fatigue après un court moment et travaille mieux avec une pause.",
+              "L'addition en deux étapes."
+            ]
+          },
+          {
+            "title": "L'apprentissage adapté commence",
+            "body": "Aivo propose une première leçon adaptée au profil et continue de s'adapter après chaque séance.",
+            "rows": [
+              "La première leçon s'ouvre à partir du profil, avec la raison de ce choix expliquée en langage clair.",
+              "Chaque séance s'adapte à la précédente, avec pauses et reprise intégrées.",
+              "Vous recevez un résumé en langage clair après chaque séance."
+            ]
           }
         ],
-        "sections": []
+        "sections": [
+          {
+            "title": "Les limites, dites clairement",
+            "items": [
+              {
+                "title": "Un accompagnement éducatif",
+                "body": "Aivo apporte un accompagnement éducatif, pas un diagnostic médical ni d'autisme. Il travaille aux côtés de l'école de votre enfant et de ses éventuels spécialistes, jamais à leur place."
+              },
+              {
+                "title": "Ce que l'inscription demande",
+                "body": "Uniquement les coordonnées d'un adulte. Le profil de votre enfant est créé dans l'application, par vous, une fois votre compte ouvert."
+              },
+              {
+                "title": "Les écoles ont leur propre voie",
+                "body": "Les pilotes pour écoles et districts ont leur propre prise de contact, qui commence par un appel découverte. L'inscription parent n'est jamais la porte d'entrée d'une école."
+              }
+            ]
+          }
+        ],
+        "journey": {
+          "title": "Le parcours, étape par étape",
+          "lede": "Chaque étape dans l'ordre où elle se déroule. Les pauses entre les étapes sont normales, et rien n'est perdu quand vous revenez.",
+          "stepLabel": "Étape {n} sur {total}"
+        },
+        "plan": {
+          "freeChip": "Vraiment {price}, sans carte",
+          "trialNoCardChip": "Essai gratuit de {days} jours · sans carte",
+          "trialCardChip": "Essai de {days} jours · carte requise",
+          "unit": "/apprenant/mois",
+          "note": "Les prix et les conditions d'essai proviennent du catalogue d'offres en direct. Un essai se termine sans devenir une offre payante, sauf si vous choisissez de continuer.",
+          "unavailable": "Les détails des offres n'ont pas pu être chargés pour le moment. Votre compte n'est pas concerné, et l'écran des offres dans l'application affiche toujours les prix et les conditions d'essai en vigueur.",
+          "compareCta": "Comparer les offres en détail"
+        },
+        "example": {
+          "title": "Exemple : ce qu'un premier profil peut montrer",
+          "demonstrated": "Démontré",
+          "reported": "Rapporté par vous",
+          "notAssessed": "Pas encore évalué"
+        }
       },
       "welcomeBack": {
         "meta": {

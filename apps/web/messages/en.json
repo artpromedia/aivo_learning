@@ -16411,38 +16411,100 @@
       "getStarted": {
         "meta": {
           "title": "Get started with Aivo | Aivo Learning",
-          "description": "What happens after you tap Start free: account, learner setup, baseline, and the first adapted session. Four steps, one sitting."
+          "description": "After you tap Start free: parent account, add your child, choose a plan (Aivo Free is free, no card), an assessment with breaks and resume, a profile review, then adapted learning."
         },
         "breadcrumb": "Get started",
         "hero": {
           "eyebrow": "Get started",
-          "title": "Four steps between here and the first adapted session",
-          "lede": "Signup happens in the Aivo app. Here is exactly what to expect, so the first sitting goes smoothly."
+          "title": "From your account to adapted learning, step by step",
+          "lede": "Signup happens in the Aivo app. Here is exactly what to expect at each step, at whatever pace suits your child.",
+          "note": "Aivo Free is a real free choice: no card, no trial expiration."
         },
         "steps": [
           {
-            "title": "Create your account",
-            "body": "One parent or guardian account. Verify your email and you are in."
+            "title": "Create your parent account",
+            "body": "One login for every child you add. Signup asks for adult contact details only, never a child record."
           },
           {
-            "title": "Add your learner",
-            "body": "Name, age band, and anything you want the tutors to know from day one. You can refine everything later."
+            "title": "Add your child",
+            "body": "Each child gets an independent profile, plan and history. You can add more children later, and adding one never changes another child's plan."
           },
           {
-            "title": "Run the baseline",
-            "body": "A low-pressure first session that starts the Learner Profile. One sitting, no preparation needed."
+            "title": "Choose a plan",
+            "body": "Aivo Free is a real free choice with no card, and a complete way to start. A paid plan begins with a free trial that never converts on its own, and you can change this child's plan later without affecting anyone else."
           },
           {
-            "title": "See the first adapted session",
-            "body": "The first real lesson opens from the fresh profile, and your first plain-language summary follows it."
+            "title": "The free educational assessment",
+            "body": "A friendly assessment builds your child's first profile. Take breaks whenever you need: progress is saved, and you can resume where you left off.",
+            "rows": [
+              "Short activities your child can stop between, with no preparation needed.",
+              "Pause anytime, on any day. We save and resume where you left off.",
+              "Educational guidance, not a medical or autism diagnosis."
+            ]
+          },
+          {
+            "title": "Review the initial profile",
+            "body": "Every result is labeled by how it was established, so you always know what your child demonstrated, what you reported, and what has not been assessed yet.",
+            "rows": [
+              "Reads and orders two-digit numbers.",
+              "Loves stories; tires after a short stretch and does better with a break.",
+              "Two-step addition."
+            ]
+          },
+          {
+            "title": "Adapted learning begins",
+            "body": "Aivo suggests a first lesson that fits the profile and keeps adapting after every session.",
+            "rows": [
+              "The first lesson opens from the profile, with the reason for choosing it stated in plain language.",
+              "Each session adapts to the last, with breaks and resume built in.",
+              "You get a plain-language summary after each session."
+            ]
           }
         ],
         "continueCta": "Continue to signup",
-        "handoffNote": "Signup and sign-in happen on the Aivo app host. Your progress on this page is nothing to lose — the four steps above live in the app.",
-        "sections": [],
+        "handoffNote": "Signup and sign-in happen on the Aivo app host. There is nothing to lose on this page — every step above lives in the app.",
+        "sections": [
+          {
+            "title": "Boundaries, stated plainly",
+            "items": [
+              {
+                "title": "Educational guidance",
+                "body": "Aivo gives educational guidance, not a medical or autism diagnosis. It works alongside your child's school and any specialists, never in place of them."
+              },
+              {
+                "title": "What signup asks for",
+                "body": "Adult contact details only. Your child's profile is created inside the app, by you, after your account exists."
+              },
+              {
+                "title": "Schools take a separate route",
+                "body": "School and district pilots have their own intake, starting with a discovery call. Parent signup is never the way in for a school."
+              }
+            ]
+          }
+        ],
         "close": {
-          "title": "One sitting to a working profile",
-          "body": "The baseline starts everything. Your learner's first adapted session is on the other side of it."
+          "title": "Start with learning, not a subscription commitment",
+          "body": "Create your parent account, add your child and choose Aivo Free. The assessment and the first adapted lesson are on the other side, at your child's pace."
+        },
+        "journey": {
+          "title": "The journey, step by step",
+          "lede": "Each step in the order it happens. Breaks between steps are normal, and nothing is lost when you come back.",
+          "stepLabel": "Step {n} of {total}"
+        },
+        "plan": {
+          "freeChip": "Real {price}, no card",
+          "trialNoCardChip": "{days}-day free trial · no card",
+          "trialCardChip": "{days}-day trial · card required",
+          "unit": "/learner/mo",
+          "note": "Prices and trial terms come from the live plan catalog. A trial ends without becoming a paid plan unless you choose to continue.",
+          "unavailable": "Plan details could not be loaded just now. Nothing about your account is affected, and the plan screen in the app always shows current prices and trial terms.",
+          "compareCta": "Compare plans in detail"
+        },
+        "example": {
+          "title": "Example: what a first profile can show",
+          "demonstrated": "Demonstrated",
+          "reported": "Reported by you",
+          "notAssessed": "Not yet assessed"
         }
       },
       "welcomeBack": {
