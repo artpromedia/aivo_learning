@@ -13326,6 +13326,64 @@
       "playStoreAria": "AIVO Learning bei Google Play holen",
       "footerHeading": "App holen",
       "drawerHeading": "App holen"
+    },
+    "start": {
+      "meta": {
+        "title": "Mit AIVO Free starten — Aivo Learning",
+        "description": "Erstellen Sie ein Elternkonto und starten Sie mit AIVO Free: adaptives Üben in Lesen, Schreiben und Mathe mit einem verständlichen Lernprofil. Keine Kreditkarte erforderlich."
+      },
+      "hero": {
+        "eyebrow": "Neurodivergenz-first adaptives Lernen",
+        "title": "Lernen, das sich dem Lernenden anpasst.",
+        "body": "Entdecken Sie personalisiertes Üben in Lesen, Schreiben und Mathe mit Aivo.",
+        "cta": "Mit AIVO Free starten",
+        "supportLine": "{tutors} Tutoren · {minutes} Minuten pro Woche",
+        "noCard": "Keine Kreditkarte erforderlich",
+        "imageAlt": "Synthetisches Produktmodell: ein Lernprofil, die empfohlene Lektion, warum sie als Nächstes kommt und was gezeigt wurde."
+      },
+      "journey": {
+        "eyebrow": "Die erste Lernreise ansehen",
+        "title": "Vom Profil zur Sitzung bis zur verständlichen Zusammenfassung",
+        "cards": [
+          {
+            "title": "Ein Lernprofil",
+            "body": "Eine kurze, freundliche Beurteilung ergibt ein beschriftetes Bild von Stärken und nächsten Schritten."
+          },
+          {
+            "title": "Eine angepasste Sitzung",
+            "body": "Übung, Tempo und Unterstützung richten sich nach dem Profil, mit eingebauten Pausen und Fortsetzen."
+          },
+          {
+            "title": "Eine klare Zusammenfassung",
+            "body": "Sehen Sie, was geübt wurde und was als Nächstes in Frage kommt, in verständlicher Sprache."
+          }
+        ]
+      },
+      "plans": {
+        "title": "Kostenlos oder bezahlt, klar erklärt",
+        "rows": {
+          "free": "{tutors} Tutoren · {minutes} Min./Woche",
+          "pro": "Mehr Fächer · {days} Tage testen",
+          "premium": "Alle {tutors} Tutoren · {days} Tage testen"
+        },
+        "footnote": "Free braucht keine Karte. Bezahlte Testphasen dauern {days} Tage und gehen nicht automatisch in ein Abo über.",
+        "degraded": "Tarifdetails sind vorübergehend nicht verfügbar – wir zeigen lieber nichts als eine falsche Zahl. AIVO Free startet weiterhin ohne Karte."
+      },
+      "school": {
+        "title": "Sind Sie eine Schule?",
+        "body": "Pilotprojekte, Unterstützung bei der Einführung und Erfolgsmessung werden in einem separaten Gespräch geklärt.",
+        "cta": "Ein Erstgespräch buchen"
+      },
+      "band": {
+        "title": "Beginnen Sie mit dem Lernen, nicht mit einer Abo-Verpflichtung.",
+        "body": "Erstellen Sie ein Elternkonto und starten Sie ohne Kreditkarte.",
+        "cta": "Mit AIVO Free starten"
+      },
+      "footer": {
+        "rights": "© {year} Aivo Learning",
+        "scope": "Pädagogische Orientierung, keine medizinische oder Autismus-Diagnose",
+        "trust": "Datenschutz, Sicherheit und Compliance"
+      }
     }
   },
   "team": {

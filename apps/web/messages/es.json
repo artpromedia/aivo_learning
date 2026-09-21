@@ -13326,6 +13326,64 @@
       "playStoreAria": "Obtener AIVO Learning en Google Play",
       "footerHeading": "Descarga la app",
       "drawerHeading": "Descarga la app"
+    },
+    "start": {
+      "meta": {
+        "title": "Empieza con AIVO Free — Aivo Learning",
+        "description": "Crea una cuenta de madre/padre y empieza con AIVO Free: práctica adaptativa de lectura, escritura y matemáticas con un perfil del estudiante en lenguaje claro. Sin tarjeta de crédito."
+      },
+      "hero": {
+        "eyebrow": "Aprendizaje adaptativo centrado en la neurodiversidad",
+        "title": "Aprendizaje que se adapta a quien aprende.",
+        "body": "Explora práctica personalizada de lectura, escritura y matemáticas con Aivo.",
+        "cta": "Empezar con AIVO Free",
+        "supportLine": "{tutors} tutores · {minutes} minutos por semana",
+        "noCard": "Sin tarjeta de crédito",
+        "imageAlt": "Maqueta sintética del producto: un perfil del estudiante, la lección recomendada, por qué viene a continuación y lo que se demostró."
+      },
+      "journey": {
+        "eyebrow": "Descubre el primer recorrido",
+        "title": "Del perfil a la sesión y a un resumen en lenguaje claro",
+        "cards": [
+          {
+            "title": "Un perfil del estudiante",
+            "body": "Una evaluación breve y amable construye una imagen etiquetada de fortalezas y próximos pasos."
+          },
+          {
+            "title": "Una sesión adaptada",
+            "body": "La práctica, el ritmo y los apoyos se ajustan al perfil, con pausas y reanudación incorporadas."
+          },
+          {
+            "title": "Un resumen claro",
+            "body": "Mira qué se practicó y qué considerar a continuación, en lenguaje claro."
+          }
+        ]
+      },
+      "plans": {
+        "title": "Gratis o de pago, con claridad",
+        "rows": {
+          "free": "{tutors} tutores · {minutes} min/semana",
+          "pro": "Más materias · prueba de {days} días",
+          "premium": "Los {tutors} tutores · prueba de {days} días"
+        },
+        "footnote": "Free no necesita tarjeta. Las pruebas de pago duran {days} días y no se convierten automáticamente.",
+        "degraded": "Los detalles de los planes no están disponibles temporalmente: preferimos no mostrar nada antes que un número incorrecto. AIVO Free sigue empezando sin tarjeta."
+      },
+      "school": {
+        "title": "¿Eres un colegio?",
+        "body": "Los pilotos, el apoyo a la implementación y las medidas de éxito se gestionan en una conversación aparte.",
+        "cta": "Reservar una llamada de descubrimiento"
+      },
+      "band": {
+        "title": "Empieza por el aprendizaje, no por un compromiso de suscripción.",
+        "body": "Crea una cuenta de madre/padre y empieza sin tarjeta de crédito.",
+        "cta": "Empezar con AIVO Free"
+      },
+      "footer": {
+        "rights": "© {year} Aivo Learning",
+        "scope": "Orientación educativa, no un diagnóstico médico ni de autismo",
+        "trust": "Privacidad, seguridad y cumplimiento"
+      }
     }
   },
   "team": {

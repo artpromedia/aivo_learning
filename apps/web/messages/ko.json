@@ -13326,6 +13326,64 @@
       "playStoreAria": "Google Play에서 AIVO Learning 받기",
       "footerHeading": "앱 받기",
       "drawerHeading": "앱 받기"
+    },
+    "start": {
+      "meta": {
+        "title": "AIVO Free로 시작 — Aivo Learning",
+        "description": "보호자 계정을 만들고 AIVO Free로 시작하세요. 읽기·쓰기·수학 적응 학습과 쉬운 말로 쓴 학습자 프로필을 제공합니다. 신용카드가 필요 없습니다."
+      },
+      "hero": {
+        "eyebrow": "신경다양성 우선 적응 학습",
+        "title": "학습자에게 맞춰 달라지는 학습.",
+        "body": "Aivo와 함께 맞춤형 읽기, 쓰기, 수학 연습을 경험해 보세요.",
+        "cta": "AIVO Free로 시작",
+        "supportLine": "튜터 {tutors}명 · 주당 {minutes}분",
+        "noCard": "신용카드 필요 없음",
+        "imageAlt": "합성 데이터로 만든 제품 예시: 학습자 프로필, 추천 수업, 다음 순서인 이유, 그리고 익힌 내용."
+      },
+      "journey": {
+        "eyebrow": "첫 여정 살펴보기",
+        "title": "프로필에서 세션으로, 그리고 쉬운 말로 쓴 요약까지",
+        "cards": [
+          {
+            "title": "학습자 프로필",
+            "body": "짧고 편안한 평가로 강점과 다음 단계를 라벨과 함께 정리합니다."
+          },
+          {
+            "title": "맞춤 세션",
+            "body": "연습, 속도, 지원이 프로필에 맞춰지고, 쉬기와 이어하기가 기본으로 들어 있습니다."
+          },
+          {
+            "title": "명확한 요약",
+            "body": "무엇을 연습했고 다음에 무엇을 고려할지 쉬운 말로 확인하세요."
+          }
+        ]
+      },
+      "plans": {
+        "title": "무료와 유료, 분명하게",
+        "rows": {
+          "free": "튜터 {tutors}명 · 주당 {minutes}분",
+          "pro": "더 많은 과목 · {days}일 체험",
+          "premium": "모든 튜터 {tutors}명 · {days}일 체험"
+        },
+        "footnote": "Free는 카드가 필요 없습니다. 유료 체험은 {days}일이며 자동으로 전환되지 않습니다.",
+        "degraded": "요금제 세부 정보를 일시적으로 이용할 수 없습니다. 잘못된 숫자를 보여드리느니 아무것도 보여드리지 않는 편을 택합니다. AIVO Free는 여전히 카드 없이 시작할 수 있습니다."
+      },
+      "school": {
+        "title": "학교이신가요?",
+        "body": "파일럿, 도입 지원, 성과 측정은 별도의 상담을 통해 진행됩니다.",
+        "cta": "상담 통화 예약"
+      },
+      "band": {
+        "title": "구독 약정이 아니라 학습부터 시작하세요.",
+        "body": "보호자 계정을 만들고 신용카드 없이 시작하세요.",
+        "cta": "AIVO Free로 시작"
+      },
+      "footer": {
+        "rights": "© {year} Aivo Learning",
+        "scope": "교육적 안내이며, 의학적 또는 자폐 진단이 아닙니다",
+        "trust": "개인정보, 보안 및 규정 준수"
+      }
     }
   },
   "team": {

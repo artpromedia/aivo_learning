@@ -13326,6 +13326,64 @@
       "playStoreAria": "Obtenir AIVO Learning sur Google Play",
       "footerHeading": "Télécharger l’application",
       "drawerHeading": "Télécharger l’application"
+    },
+    "start": {
+      "meta": {
+        "title": "Commencer sur AIVO Free — Aivo Learning",
+        "description": "Créez un compte parent et commencez sur AIVO Free : de la pratique adaptative en lecture, écriture et mathématiques avec un profil d'apprenant en langage clair. Aucune carte bancaire requise."
+      },
+      "hero": {
+        "eyebrow": "Apprentissage adaptatif d'abord neuro-inclusif",
+        "title": "Un apprentissage qui s'adapte à l'apprenant.",
+        "body": "Découvrez une pratique personnalisée en lecture, écriture et mathématiques avec Aivo.",
+        "cta": "Commencer sur AIVO Free",
+        "supportLine": "{tutors} tuteurs · {minutes} minutes par semaine",
+        "noCard": "Aucune carte bancaire requise",
+        "imageAlt": "Maquette synthétique du produit : un profil d'apprenant, la leçon recommandée, pourquoi elle vient ensuite et ce qui a été démontré."
+      },
+      "journey": {
+        "eyebrow": "Voir le premier parcours",
+        "title": "Du profil à la séance, puis à un résumé en langage clair",
+        "cards": [
+          {
+            "title": "Un profil d'apprenant",
+            "body": "Une évaluation courte et bienveillante construit un aperçu étiqueté des forces et des prochaines étapes."
+          },
+          {
+            "title": "Une séance adaptée",
+            "body": "La pratique, le rythme et les soutiens s'ajustent au profil, avec pauses et reprise intégrées."
+          },
+          {
+            "title": "Un résumé clair",
+            "body": "Voyez ce qui a été travaillé et ce qu'il faut envisager ensuite, en langage clair."
+          }
+        ]
+      },
+      "plans": {
+        "title": "Gratuit ou payant, en toute clarté",
+        "rows": {
+          "free": "{tutors} tuteurs · {minutes} min/semaine",
+          "pro": "Plus de matières · essai de {days} jours",
+          "premium": "Les {tutors} tuteurs · essai de {days} jours"
+        },
+        "footnote": "Free ne demande aucune carte. Les essais payants durent {days} jours et ne se convertissent pas automatiquement.",
+        "degraded": "Les détails des offres sont temporairement indisponibles : nous préférons ne rien afficher plutôt qu'un montant erroné. AIVO Free démarre toujours sans carte."
+      },
+      "school": {
+        "title": "Vous êtes plutôt une école ?",
+        "body": "Les pilotes, l'accompagnement au déploiement et les mesures de réussite se traitent dans une conversation distincte.",
+        "cta": "Réserver un appel découverte"
+      },
+      "band": {
+        "title": "Commencez par l'apprentissage, pas par un engagement d'abonnement.",
+        "body": "Créez un compte parent et commencez sans carte bancaire.",
+        "cta": "Commencer sur AIVO Free"
+      },
+      "footer": {
+        "rights": "© {year} Aivo Learning",
+        "scope": "Accompagnement éducatif, pas un diagnostic médical ni d'autisme",
+        "trust": "Confidentialité, sécurité et conformité"
+      }
     }
   },
   "team": {

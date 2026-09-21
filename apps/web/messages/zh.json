@@ -13326,6 +13326,64 @@
       "playStoreAria": "在 Google Play 获取 AIVO Learning",
       "footerHeading": "获取应用",
       "drawerHeading": "获取应用"
+    },
+    "start": {
+      "meta": {
+        "title": "使用 AIVO Free 开始 — Aivo Learning",
+        "description": "创建家长账户并使用 AIVO Free 开始：自适应的阅读、写作与数学练习，配有通俗易懂的学习者画像。无需信用卡。"
+      },
+      "hero": {
+        "eyebrow": "以神经多样性为先的自适应学习",
+        "title": "随学习者而调整的学习。",
+        "body": "与 Aivo 一起探索个性化的阅读、写作和数学练习。",
+        "cta": "使用 AIVO Free 开始",
+        "supportLine": "{tutors} 位导师 · 每周 {minutes} 分钟",
+        "noCard": "无需信用卡",
+        "imageAlt": "合成的产品示意图：学习者画像、推荐课程、为何接下来学它，以及已经掌握的内容。"
+      },
+      "journey": {
+        "eyebrow": "看看第一段旅程",
+        "title": "从画像到学习环节，再到通俗易懂的小结",
+        "cards": [
+          {
+            "title": "一份学习者画像",
+            "body": "一次简短友好的评估，勾勒出带标注的优势与后续步骤。"
+          },
+          {
+            "title": "一次自适应学习环节",
+            "body": "练习内容、节奏和支持都贴合画像，并内置休息与继续功能。"
+          },
+          {
+            "title": "一份清晰的小结",
+            "body": "用通俗易懂的语言了解练习了什么，以及接下来可以考虑什么。"
+          }
+        ]
+      },
+      "plans": {
+        "title": "免费与付费，一目了然",
+        "rows": {
+          "free": "{tutors} 位导师 · 每周 {minutes} 分钟",
+          "pro": "更多科目 · {days} 天试用",
+          "premium": "全部 {tutors} 位导师 · {days} 天试用"
+        },
+        "footnote": "Free 无需银行卡。付费试用为 {days} 天，不会自动转为订阅。",
+        "degraded": "方案详情暂时无法显示——与其显示错误的数字，我们宁愿什么都不显示。AIVO Free 仍然无需银行卡即可开始。"
+      },
+      "school": {
+        "title": "您是学校吗？",
+        "body": "试点、实施支持与成效衡量通过另一场单独的沟通来安排。",
+        "cta": "预约一次了解通话"
+      },
+      "band": {
+        "title": "从学习开始，而不是从订阅承诺开始。",
+        "body": "创建家长账户，无需信用卡即可开始。",
+        "cta": "使用 AIVO Free 开始"
+      },
+      "footer": {
+        "rights": "© {year} Aivo Learning",
+        "scope": "教育指导，而非医学或自闭症诊断",
+        "trust": "隐私、安全与合规"
+      }
     }
   },
   "team": {

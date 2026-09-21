@@ -17445,6 +17445,64 @@
       "playStoreAria": "Get AIVO Learning on Google Play",
       "footerHeading": "Get the app",
       "drawerHeading": "Get the app"
+    },
+    "start": {
+      "meta": {
+        "title": "Start on AIVO Free — Aivo Learning",
+        "description": "Create a parent account and begin on AIVO Free: adaptive reading, writing and math practice with a plain-language learner profile. No credit card required."
+      },
+      "hero": {
+        "eyebrow": "Neurodiverse-first adaptive learning",
+        "title": "Learning that adapts to the learner.",
+        "body": "Explore personalized reading, writing and math practice with Aivo.",
+        "cta": "Start on AIVO Free",
+        "supportLine": "{tutors} tutors · {minutes} minutes weekly",
+        "noCard": "No credit card required",
+        "imageAlt": "Synthetic product mock: a learner profile, the recommended lesson, why it comes next, and what was demonstrated."
+      },
+      "journey": {
+        "eyebrow": "See the first journey",
+        "title": "Profile to session to a plain-language summary",
+        "cards": [
+          {
+            "title": "A learner profile",
+            "body": "A short, friendly assessment builds a labeled picture of strengths and next steps."
+          },
+          {
+            "title": "An adapted session",
+            "body": "Practice, pacing and support fit the profile, with breaks and resume built in."
+          },
+          {
+            "title": "A clear summary",
+            "body": "See what was practiced and what to consider next, in plain language."
+          }
+        ]
+      },
+      "plans": {
+        "title": "Free vs paid, clearly",
+        "rows": {
+          "free": "{tutors} tutors · {minutes} min/week",
+          "pro": "More subjects · {days}-day trial",
+          "premium": "All {tutors} tutors · {days}-day trial"
+        },
+        "footnote": "Free needs no card. Paid trials are {days} days and do not auto-convert.",
+        "degraded": "Plan details are temporarily unavailable — we would rather show nothing than a wrong number. AIVO Free still starts without a card."
+      },
+      "school": {
+        "title": "Are you a school instead?",
+        "body": "Pilots, implementation support and success measures are handled through a separate conversation.",
+        "cta": "Book a discovery call"
+      },
+      "band": {
+        "title": "Start with learning, not a subscription commitment.",
+        "body": "Create a parent account and begin without a credit card.",
+        "cta": "Start on AIVO Free"
+      },
+      "footer": {
+        "rights": "© {year} Aivo Learning",
+        "scope": "Educational guidance, not a medical or autism diagnosis",
+        "trust": "Privacy, security and compliance"
+      }
     }
   },
   "mobile": {
