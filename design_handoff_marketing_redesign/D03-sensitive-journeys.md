@@ -1,5 +1,7 @@
 # D03 — Sensitive user journeys: explicit identity + recovery states
 
+> **Implementation status (2026-09-21):** shipped on `claude/tender-newton-6mf5c3` — §1 messaging `30abd95c` + comms reason codes and participants `6d3c498a`; §2 IEP exact-change consent `9dc12937` + the guardian-readable bound change on the consent wire `a94bdda7`; §3 safety-case operations `3c001691` + the review-carrying crisis event, review-scoped intents and the recipient notice page `65d8e170`. Every rendered state names the wire field it derives from; states with no backing read are documented as not rendered (no delivered/read receipt on messages; "apply failed" has no readable source; the prototype's per-recipient identity rail is not shown). Still open: a thread member with no relationship row is not refused by comms-svc; cross-tenant members are carried without a name; the api-client OpenAPI dumps for iep-svc/family-svc are stale (no CI gate references them).
+
 Audit: 2026-09-21 (tied to C02, C06, C07). Three targeted journey repairs on the
 current design system — not a platform reskin. Each is the UI contract over a
 backend fix that already landed this session (see the 2026-09-21 remediation
