@@ -121,8 +121,21 @@ async function answer(fam: Family, sessionId: string, payload: Record<string, un
   return { status: res.statusCode, body: res.json() };
 }
 
+/**
+ * The STORED (keyed) lesson. The wire lesson a client receives is projected
+ * through `projectLessonForClient` (A06): no `choices[].correct`, no
+ * `answer`, so a correct response can only be derived from the row.
+ */
+async function storedLesson(sessionId: string): Promise<any> {
+  const { lessonSessions } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+  return (row.sessionData as any).lessonShell.lesson;
+}
+
 /** Answer every remaining step correctly until the lesson completes. */
-async function playThrough(fam: Family, sessionId: string, lesson: any, fromIndex: number) {
+async function playThrough(fam: Family, sessionId: string, fromIndex: number) {
+  const lesson = await storedLesson(sessionId);
   for (let i = fromIndex; i < lesson.steps.length; i++) {
     const step = lesson.steps[i];
     const payload = responseFor(step);
@@ -140,7 +153,8 @@ async function playThrough(fam: Family, sessionId: string, lesson: any, fromInde
 }
 
 /**
- * A correct answer, from the shell's OWN inverse of its scoring rules.
+ * A correct answer, from the shell's OWN inverse of its scoring rules, for a
+ * STORED step (on a projected wire step it degrades to a guess).
  *
  * This used to be a local approximation that knew nothing about
  * scene-backed steps or `move`: a scene step fell through to
@@ -236,7 +250,9 @@ test("scoring ladder: full credit, hint retry, solve-together, idempotent replay
   assert.equal(r.body.result, "accepted");
 
   // n5 guided: wrong #1 → hint reveal, no advance; wrong #2 → support + advance.
-  const guided = lesson.steps[4];
+  // The wire step carries no key, so "a wrong choice" comes from the row.
+  const guided = (await storedLesson(sessionId)).steps[4];
+  assert.equal(guided.id, lesson.steps[4].id);
   const wrongIdx = guided.choices.findIndex((c: any) => !c.correct);
   r = await answer(fam, sessionId, { stepId: guided.id, response: { choiceIndex: wrongIdx }, hintsUsed: 0, inputMode: "tap", clientEventId: "e-2" });
   assert.equal(r.body.result, "incorrect");
@@ -258,7 +274,7 @@ test("completion persists the SessionSummary once and marks the session COMPLETE
   const prep = await prepare(fam);
   const sessionId = prep.body.sessionId;
 
-  const final = await playThrough(fam, sessionId, prep.body.lesson, 0);
+  const final = await playThrough(fam, sessionId, 0);
   assert.equal(final.completed, true);
 
   const res = await app.inject({
@@ -330,7 +346,7 @@ test("pause → resume offer → resume lands on the saved step (7-day window)",
   const fam = await seedFamily();
   const prep = await prepare(fam);
   const sessionId = prep.body.sessionId;
-  const lesson = prep.body.lesson;
+  const lesson = await storedLesson(sessionId);
 
   // Answer the first three steps, then exit-and-save.
   for (let i = 0; i < 3; i++) {

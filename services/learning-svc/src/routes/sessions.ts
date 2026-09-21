@@ -9,6 +9,7 @@ import {
   fetchPersonalizedTopics,
 } from "../services/content-generator.js";
 import { buildStagePlan, redactStagePlanForClient } from "../services/stageplan-builder.js";
+import { projectLessonForClient, type Lesson } from "@aivo/lesson-shell";
 import { mergeBeatProgress, type BeatProgress } from "../services/beat-progress.js";
 import {
   computeLessonXp,
@@ -1882,12 +1883,23 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       .where(eq(lessonSessions.learnerId, learnerId))
       .orderBy(desc(lessonSessions.startedAt))
       .limit(20);
-    // Stored stage plans may carry server-held answer keys (F05): redact
-    // them from every wire read.
+    // Stored stage plans (F05) and lesson-shell scripts (A06) carry
+    // server-held answer keys: redact both from every wire read.
     return sessions.map((row: { sessionData: unknown }) => {
       const data = (row.sessionData as Record<string, unknown> | null) ?? null;
-      if (!data || !data.stagePlan) return row;
-      return { ...row, sessionData: { ...data, stagePlan: redactStagePlanForClient(data.stagePlan) } };
+      if (!data) return row;
+      const shell = data.lessonShell as { lesson?: Lesson } | undefined;
+      const lesson = shell?.lesson;
+      return {
+        ...row,
+        sessionData: {
+          ...data,
+          ...(data.stagePlan ? { stagePlan: redactStagePlanForClient(data.stagePlan) } : {}),
+          ...(shell && lesson && Array.isArray(lesson.steps)
+            ? { lessonShell: { ...shell, lesson: projectLessonForClient(lesson) } }
+            : {}),
+        },
+      };
     });
   });
 
