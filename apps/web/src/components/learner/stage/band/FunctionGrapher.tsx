@@ -10,14 +10,14 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { SceneSpec } from "@aivo/content-pack";
+import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
 import type { SupportLadder } from "./useSupportLadder";
 
 export interface FunctionGrapherProps {
-  scene: SceneSpec;
+  scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: {
@@ -39,7 +39,7 @@ export function FunctionGrapher({ scene, tutor, awaitingNext, sound, ladder }: F
   const [m, setM] = React.useState(1);
   const [b, setB] = React.useState(0);
   const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
-  const locked = ladder.resolved || awaitingNext;
+  const locked = ladder.resolved || awaitingNext || ladder.pending;
 
   const px = (x: number) => (x + RANGE) * CELL + 20;
   const py = (y: number) => (RANGE - y) * CELL + 20;
@@ -54,7 +54,10 @@ export function FunctionGrapher({ scene, tutor, awaitingNext, sound, ladder }: F
   const check = () => {
     if (locked) return;
     const wrongMessage = scene.oops ?? t("missLine");
-    setStatus(ladder.landed({ values: { m, b } }, { wrongMessage }) ? (scene.win ?? status) : wrongMessage);
+    setStatus(t("checking"));
+    void ladder.landed({ values: { m, b } }, { wrongMessage }).then((landing) => {
+      setStatus(landing === "right" ? (scene.win ?? scene.prompt) : landing === "unverified" ? t("unverified") : wrongMessage);
+    });
   };
 
   const nudge = () => {

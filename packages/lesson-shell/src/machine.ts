@@ -9,7 +9,7 @@
  * the wall-clock the timer last advanced from. Breaks pause the clock and are
  * count-only logged (no break durations reach adults) — see specs/04 state 13.
  */
-import type { AnswerResult, Lesson, LessonShellState, Step, StepOutcome } from "./types.js";
+import type { AnswerResult, Lesson, LessonShellState, PracticeGuidedReason, Step, StepOutcome } from "./types.js";
 import { isScoredKind } from "./types.js";
 import { settleRecheck } from "./reteach.js";
 
@@ -88,6 +88,14 @@ export interface ApplyAnswerInput {
   response: unknown;
   hintsUsedThisStep: number;
   skillCode: string;
+  /**
+   * Practice-evidence classification for THIS attempt (C03): the runtime
+   * passes `{ mode: "guided", reason }` when the step's keyed answer was
+   * narrated to the learner before the activity (`classifyPracticeEvidence`).
+   * Absent = independent; recorded on the outcome for the summary split and
+   * the mastery observation, never a change to the score itself.
+   */
+  practice?: { mode: "guided"; reason: PracticeGuidedReason } | null;
 }
 
 export interface ApplyAnswerResult {
@@ -99,7 +107,7 @@ export interface ApplyAnswerResult {
 }
 
 export function applyAnswer(input: ApplyAnswerInput): ApplyAnswerResult {
-  const { state, lesson, step, clientEventId, now, outcome, response, hintsUsedThisStep, skillCode } = input;
+  const { state, lesson, step, clientEventId, now, outcome, response, hintsUsedThisStep, skillCode, practice } = input;
 
   if (state.applied[step.id] === clientEventId) {
     return {
@@ -153,6 +161,7 @@ export function applyAnswer(input: ApplyAnswerInput): ApplyAnswerResult {
     isCheck: Boolean(step.isCheck),
     skillCode,
     answeredAt: now.toISOString(),
+    ...(practice ? { practice: practice.mode, practiceReason: practice.reason } : {}),
   };
 
   const atLast = next.stepIndex >= lesson.steps.length - 1;

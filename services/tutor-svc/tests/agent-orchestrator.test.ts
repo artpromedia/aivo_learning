@@ -21,6 +21,9 @@ import {
   type DecisionTraceInput,
   type LessonObservation,
 } from "../src/agent/orchestrator.js";
+// C05: unit harnesses keep their plain three-method fakes; the in-memory
+// decision-record adapter supplies the claim / finalize / effect ledger.
+import { memoryDecisionStore } from "../src/agent/decision-store.js";
 import { parseObservation } from "../src/routes/agentSession.js";
 import { getTutorDefinition } from "../src/modes/registry.js";
 
@@ -87,7 +90,7 @@ function makeHarness(stateOverrides: Partial<AgentSessionState> = {}): Harness {
   });
 
   const orchestrator = new AgentOrchestrator({
-    store: {
+    store: memoryDecisionStore({
       async loadSession(id) {
         const row = sessions.get(id);
         if (!row) return null;
@@ -102,7 +105,7 @@ function makeHarness(stateOverrides: Partial<AgentSessionState> = {}): Harness {
       async insertTrace(trace) {
         traces.push(trace);
       },
-    },
+    }),
     async callAiTurn(payload) {
       aiCalls.push(payload);
       const next = script.shift();
@@ -381,7 +384,7 @@ describe("domain tools (S10)", () => {
     const h = makeHarness();
     // Rebuild the orchestrator with a domain adapter injected.
     const orchestrator = new AgentOrchestrator({
-      store: {
+      store: memoryDecisionStore({
         async loadSession(id) {
           const row = h.sessions.get(id);
           return row ? { ...row, agentState: structuredClone(row.agentState) } : null;
@@ -393,7 +396,7 @@ describe("domain tools (S10)", () => {
         async insertTrace(trace) {
           h.traces.push(trace);
         },
-      },
+      }),
       callAiTurn: async (payload) => {
         h.aiCalls.push(payload);
         if (h.aiCalls.length === 1) {
@@ -439,7 +442,7 @@ describe("domain tools (S10)", () => {
     const domainCalls: Array<{ name: string }> = [];
     const h = makeHarness();
     const orchestrator = new AgentOrchestrator({
-      store: {
+      store: memoryDecisionStore({
         async loadSession(id) {
           const row = h.sessions.get(id);
           return row ? { ...row, agentState: structuredClone(row.agentState) } : null;
@@ -451,7 +454,7 @@ describe("domain tools (S10)", () => {
         async insertTrace(trace) {
           h.traces.push(trace);
         },
-      },
+      }),
       callAiTurn: async (payload) => {
         h.aiCalls.push(payload);
         if (h.aiCalls.length === 1) {
@@ -519,7 +522,7 @@ describe("write tools (S11): offering + per-session caps", () => {
     const h = makeHarness({ writes: initialWrites });
     const writeCalls: string[] = [];
     const orchestrator = new AgentOrchestrator({
-      store: {
+      store: memoryDecisionStore({
         async loadSession(id) {
           const row = h.sessions.get(id);
           return row ? { ...row, agentState: structuredClone(row.agentState) } : null;
@@ -532,7 +535,7 @@ describe("write tools (S11): offering + per-session caps", () => {
         async insertTrace(trace) {
           h.traces.push(trace);
         },
-      },
+      }),
       callAiTurn: async (payload) => {
         h.aiCalls.push(payload);
         if (h.aiCalls.length === 1) {

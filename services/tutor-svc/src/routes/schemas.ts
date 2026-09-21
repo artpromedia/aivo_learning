@@ -521,6 +521,9 @@ export const agentSessionTurnSchema = {
   },
   response: {
     200: passthroughObject,
+    // C05: another delivery of the same receipt holds the decision claim —
+    // explicit in-progress state, nothing to apply.
+    202: passthroughObject,
     400: errorResponse,
     403: errorResponse,
     404: errorResponse,

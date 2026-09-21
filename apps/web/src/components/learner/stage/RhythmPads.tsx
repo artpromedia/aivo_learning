@@ -12,13 +12,14 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { STAGE_MOTION, STAGE_PAD_FREQS } from "@aivo/brand";
-import type { SceneSpec } from "@aivo/content-pack";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientSceneSpec } from "@aivo/content-pack";
+import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../lesson-shell/identity";
 
 export interface RhythmPadsProps {
-  scene: SceneSpec;
+  /** The wire scene: the beat (`answer.pattern`) is the stimulus the learner hears, never a hidden key. */
+  scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: {
@@ -26,7 +27,14 @@ export interface RhythmPadsProps {
     count: (n: number) => void;
     note: (freq: number) => void;
   };
-  onSubmit: (response: { sceneResponse: Record<string, unknown> }, opts: { hintsUsed: number }) => void;
+  /**
+   * Submit the raw echo for SERVER grading; resolves with the verdict, or
+   * null when none landed (offline). The pads never credit themselves.
+   */
+  onSubmit: (
+    response: { sceneResponse: Record<string, unknown> },
+    opts: { hintsUsed: number },
+  ) => Promise<Pick<AnswerResponse, "result" | "feedback"> | null | void> | void;
 }
 
 /** A resolved pad voice: face, learner-visible name, tone frequency. */
@@ -112,7 +120,29 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit }: Rhyt
       setEchoed(next);
       if (next.length === pattern.length) {
         submittedRef.current = true;
-        onSubmit({ sceneResponse: { echoed: next } }, { hintsUsed });
+        setCoachLine(t("checking"));
+        // The full echo is the raw snapshot; the server decides and credits.
+        void Promise.resolve(onSubmit({ sceneResponse: { echoed: next } }, { hintsUsed }))
+          .then((verdict) => {
+            if (!verdict) {
+              // No verdict landed: awaiting verification, never a win. The
+              // learner can play it back again, which resubmits.
+              submittedRef.current = false;
+              setEchoed([]);
+              setCoachLine(t("unverified"));
+              return;
+            }
+            setCoachLine(verdict.result === "incorrect" ? scene.oops || scene.nudge || scene.prompt : scene.win ?? verdict.feedback);
+            if (verdict.result === "incorrect") {
+              submittedRef.current = false;
+              setEchoed([]);
+            }
+          })
+          .catch(() => {
+            submittedRef.current = false;
+            setEchoed([]);
+            setCoachLine(t("unverified"));
+          });
       }
       return;
     }

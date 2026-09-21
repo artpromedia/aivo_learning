@@ -757,6 +757,37 @@ export interface BoundChangeWire {
   createdAt: string;
 }
 
+/**
+ * `ConsentWire.binding` (C07) — the server's verdict on the consent's stored
+ * plan/version reference, on every consent-shaped response (request 201,
+ * list, single read, decision, revoke — iep-svc `lib/consent-binding.ts`
+ * `describeConsentBinding`). `null` when the consent carries no plan AND
+ * when the stored reference does not resolve inside the consent's own
+ * tenant + learner (+ plan): nothing about a foreign record travels, and
+ * the row reads exactly like an unbound one. `state` is the ONE place
+ * staleness is decided — a client never re-derives it:
+ *   - `waiting` — the bound version is current; a decision (pending) or its
+ *     effect (granted, change not yet applied) is outstanding;
+ *   - `stale`   — the plan moved past the bound version; a grant is refused
+ *     by the server (`CONSENT_BINDING_STALE`), decline and revoke are not;
+ *   - `null`    — nothing outstanding (consent closed, change applied /
+ *     withdrawn / expired, a human-authored version already active, or a
+ *     plan-bound consent with no version).
+ * Refusal codes on `POST /consents/:id/decision`, rendered verbatim:
+ * `CONSENT_DECISION_DENIED` (403), `CONSENT_REFERENCE_INVALID` (409),
+ * `CONSENT_BINDING_STALE` (409), `already_decided` (409).
+ */
+export interface ConsentBindingWire {
+  planId: string;
+  versionId: string | null;
+  /** `sped_iep_versions.version_number` of the bound version; `null` for a plan-bound-only consent. */
+  versionNumber: number | null;
+  /** The plan's CURRENT active version, when it has one. */
+  activeVersionId: string | null;
+  activeVersionNumber: number | null;
+  state: "waiting" | "stale" | null;
+}
+
 export interface ConsentWire {
   id: string;
   learnerId: string;
@@ -778,6 +809,12 @@ export interface ConsentWire {
    * exactly like `null` (the change is not readable here), never as bound.
    */
   boundChange?: BoundChangeWire | null;
+  /**
+   * Server-resolved version binding (see `ConsentBindingWire`). A service
+   * older than this field omits it — callers treat `undefined` like `null`
+   * (no binding verdict available), never as `waiting`.
+   */
+  binding?: ConsentBindingWire | null;
   kind: ConsentKind;
   state: ConsentState;
   consentText: string;

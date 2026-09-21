@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import type { AnswerRequest, AnswerReveal, Lesson, RenderProfile, ResponseMethod, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson, ClientStep, RenderProfile, ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { CodeGrid } from "../stage/CodeGrid";
@@ -18,20 +18,28 @@ import { TeachPanel } from "./TeachPanel";
 import { WelcomeCard } from "./WelcomeCard";
 
 export interface StepActivityProps {
-  step: Step;
-  lesson: Lesson;
+  /** The WIRE step (`projectLessonForClient`): no key, no scene scoring rule. */
+  step: ClientStep;
+  lesson: ClientLesson;
   renderProfile: RenderProfile | null;
   tutor: TutorShellIdentity;
   phase: StepPhase;
   awaitingNext: boolean;
   /** Server-authorized solve-together reveal for the current verdict (A06); null otherwise. */
   reveal?: AnswerReveal | null;
+  /**
+   * Submit a raw response for SERVER grading. Resolves with the verdict the
+   * server returned, or null when no verdict landed (transport failure /
+   * offline): scene renderers use it to render correctness, credited success
+   * and solve-together from the server only (C03), and to mark unverified
+   * work as awaiting verification instead of celebrating it.
+   */
   onAnswer: (
     response: Record<string, unknown>,
     /** The shared wire enum, so a new response method can never be refused here. */
     inputMode: AnswerRequest["inputMode"],
     opts?: { hintsUsed?: number },
-  ) => Promise<void>;
+  ) => Promise<AnswerResponse | null>;
   /**
    * How the learner chose to answer this session (D1). Absent = they have not
    * chosen, and every step offers exactly what it already offered.
@@ -159,7 +167,7 @@ export function StepActivity({
             tutor={tutor}
             awaitingNext={awaitingNext}
             sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
-            onSubmit={(response, opts) => void onAnswer(response, pickMode, opts)}
+            onSubmit={(response, opts) => onAnswer(response, pickMode, opts)}
           />
         );
       }
@@ -170,7 +178,7 @@ export function StepActivity({
             tutor={tutor}
             awaitingNext={awaitingNext}
             sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
-            onSubmit={(response, opts) => void onAnswer(response, pickMode, opts)}
+            onSubmit={(response, opts) => onAnswer(response, pickMode, opts)}
           />
         );
       }
@@ -199,7 +207,7 @@ export function StepActivity({
             tutor={tutor}
             awaitingNext={awaitingNext}
             sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
-            onSubmit={(response, opts) => void onAnswer(response, pickMode, opts)}
+            onSubmit={(response, opts) => onAnswer(response, pickMode, opts)}
             onLearnerEvent={onLearnerEvent}
           />
         );
@@ -211,7 +219,7 @@ export function StepActivity({
           tutor={tutor}
           awaitingNext={awaitingNext}
           sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n) }}
-          onSubmit={(response, opts) => void onAnswer(response, pickMode, opts)}
+          onSubmit={(response, opts) => onAnswer(response, pickMode, opts)}
           speak={speak}
           onLearnerEvent={onLearnerEvent}
           reducedChoices={!!renderProfile?.reducedChoices}

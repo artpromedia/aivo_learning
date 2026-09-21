@@ -87,6 +87,15 @@ beforeAll(async () => {
       { id: "ppl-page-c1", tenantId: T, name: "Counselor Cole", email: "cole@school.example", role: "therapist" },
     ])
     .onConflictDoNothing();
+  // C09: the counselor's page access needs a CURRENT assignment (a live IEP
+  // service line), not just the stored notification row.
+  const [profile] = await db
+    .insert(s.iepProfiles)
+    .values({ tenantId: T, learnerId: "lrn-page", status: "active", lifecycleState: "active", reviewDate: new Date() })
+    .returning();
+  await db
+    .insert(s.iepServices)
+    .values({ tenantId: T, profileId: profile.id, name: "Counseling", providerId: "ppl-page-c1", providerName: "Counselor Cole" });
   const [review] = await db
     .insert(s.guardrailReviews)
     .values({ tenantId: T, learnerId: "lrn-page", kind: "crisis", status: "open", note: SECRET_REASON })

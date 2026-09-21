@@ -13,7 +13,7 @@
  * `another`, never back to the hint the learner already has.
  */
 import * as React from "react";
-import type { SceneResponse, SceneSpec } from "@aivo/content-pack";
+import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { AngleTool } from "./AngleTool";
 import { BalanceAlgebra } from "./BalanceAlgebra";
@@ -22,10 +22,11 @@ import { CoordinatePlane } from "./CoordinatePlane";
 import { EvidenceHighlighter } from "./EvidenceHighlighter";
 import { FractionLine } from "./FractionLine";
 import { FunctionGrapher } from "./FunctionGrapher";
-import { useSupportLadder } from "./useSupportLadder";
+import { useSupportLadder, type BandSubmitResult } from "./useSupportLadder";
 
 export interface BandActivityProps {
-  scene: SceneSpec;
+  /** The wire scene (no expected values / tolerance / missing corner). */
+  scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: {
@@ -33,7 +34,11 @@ export interface BandActivityProps {
     count: (n: number) => void;
     note: (freq: number) => void;
   };
-  onSubmit: (response: { sceneResponse: SceneResponse }, opts: { hintsUsed: number }) => void;
+  /** Submit for SERVER grading; resolves with the verdict (null = none landed). */
+  onSubmit: (
+    response: { sceneResponse: SceneResponse },
+    opts: { hintsUsed: number },
+  ) => Promise<BandSubmitResult | void> | BandSubmitResult | void;
   /** LearnerEvent stream sink (Session 4) — stage_help_request lives here. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
 }
@@ -71,5 +76,5 @@ export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLe
   );
 }
 
-export type { BandFeedback, BandHelpCard, BandHelpRung, SupportLadder } from "./useSupportLadder";
+export type { BandFeedback, BandHelpCard, BandHelpRung, BandLanding, BandSubmitResult, SupportLadder } from "./useSupportLadder";
 export { useSupportLadder } from "./useSupportLadder";

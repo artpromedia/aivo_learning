@@ -442,6 +442,20 @@
       "when": 1788500000000,
       "tag": "0062_safety_notification_delivery",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1788500000063,
+      "tag": "0063_c10_event_recovery",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1788500000064,
+      "tag": "0064_c09_safety_delivery_lease",
+      "breakpoints": true
     }
   ]
 }

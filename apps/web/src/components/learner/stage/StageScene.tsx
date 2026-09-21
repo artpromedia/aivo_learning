@@ -8,26 +8,33 @@
  * sweep, ink layer with the ADR-003 assessor stub, ten-frame scaffold,
  * theme packs as data, and celebration within the motion register.
  *
- * Correctness: every check runs the deterministic engine locally for the
- * feedback treatment AND submits to the server, which re-evaluates the
- * same `evaluateSceneAnswer` rule — the client never invents pedagogy.
+ * Correctness (C03): the Stage renders a `ClientSceneSpec` — stimulus and
+ * affordances, NO scoring key — so it cannot grade. Every check snapshots
+ * the raw board (`snapshotAnswer`) and submits it; the SERVER's verdict is
+ * what renders (`applyVerdict`): celebration and credit on correct/support,
+ * the soft dim + scaffold ladder on incorrect. Until a verdict lands the
+ * scene is `awaiting`; a submission that never reaches the server is
+ * marked unverified (saved on this device, checked later), never a win.
+ * Rejected drops, the show-me walk and the ten-frame remain immediate,
+ * uncredited interaction feedback.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Volume2 } from "lucide-react";
-import type { SceneSpec, SceneVerdict } from "@aivo/content-pack";
-import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
+import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { STAGE_MOTION } from "@aivo/brand";
 import {
   IdleTracker,
   STAGE_THEME_KEYS,
   StubInkAssessor,
-  checkAnswer,
+  applyVerdict,
   fitStageScale,
   getThemePack,
   helpRung,
   initScene,
   itemAriaLabel,
+  markUnverified,
   nearestZone,
   padInput,
   placeItem,
@@ -35,10 +42,12 @@ import {
   promptLine,
   releaseSoft,
   resolveMotionFlags,
+  resumeWorking,
   returnHome,
   sceneAddends,
   selectItem,
   setCoach,
+  snapshotAnswer,
   switchTheme,
   tapZone,
   themeCopy,
@@ -46,6 +55,7 @@ import {
   toWorking,
   type InkStroke,
   type SceneEngineState,
+  type ServerSceneVerdict,
 } from "@aivo/stage-engine";
 import { useReducedMotion } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
@@ -54,13 +64,25 @@ import { FOCUS_RING } from "../lesson-shell/identity";
 import { InkLayer } from "./InkLayer";
 import { StageWorlds } from "./worlds";
 
+/** What the Stage needs back from a submission: the server's verdict, or null when none landed. */
+export type SceneSubmitResult = Pick<AnswerResponse, "result" | "reveal" | "feedback"> | null;
+
 export interface StageSceneProps {
-  step: Step;
-  scene: SceneSpec;
+  step: ClientStep;
+  /** The wire scene (no scoring key). A stored SceneSpec is assignable, never needed. */
+  scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: Pick<StageSoundControls, "cue" | "count">;
-  onSubmit: (response: Record<string, unknown>, opts: { hintsUsed: number }) => void;
+  /**
+   * Submit the raw snapshot for server grading. Resolves with the verdict;
+   * `null`/`undefined` (or a rejection) means no verdict landed and the
+   * work is shown as awaiting verification.
+   */
+  onSubmit: (
+    response: Record<string, unknown>,
+    opts: { hintsUsed: number },
+  ) => Promise<SceneSubmitResult | void> | SceneSubmitResult | void;
   /**
    * Read a line aloud (TTS). `opts.lang` forces a voice locale — the Stage
    * passes the scene's target-language voice for target-language words
@@ -86,7 +108,12 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
   const [inkOn, setInkOn] = React.useState(false);
   const [particles, setParticles] = React.useState<Array<Record<string, string>>>([]);
   const strokesRef = React.useRef<InkStroke[]>([]);
-  const submittedRef = React.useRef(false);
+  /** In-flight submission guard (one snapshot on the wire at a time). */
+  const submittingRef = React.useRef(false);
+  const mountedRef = React.useRef(true);
+  React.useEffect(() => () => void (mountedRef.current = false), []);
+  /** The value the server revealed on solve-together (rendered in the celebration). */
+  const [revealedValue, setRevealedValue] = React.useState<string | null>(null);
   const wrongDropsRef = React.useRef(0);
   const [oopsToast, setOopsToast] = React.useState<string | null>(null);
   const oopsTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -309,7 +336,7 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
     }, motion.readAloudWordMs);
   };
 
-  const celebrate = (verdict: SceneVerdict, nextState: SceneEngineState) => {
+  const celebrate = () => {
     sound.cue("win");
     if (motion.particleCap > 0) {
       const parts: Array<Record<string, string>> = [];
@@ -328,22 +355,48 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
       }
       setParticles(parts);
     }
-    if (!submittedRef.current) {
-      submittedRef.current = true;
-      onSubmit(
-        {
-          sceneResponse: {
-            value: nextState.entry !== "" ? Number.parseInt(nextState.entry, 10) : undefined,
-            placements: nextState.items.map((it) => it.zone),
-          },
-        },
-        { hintsUsed: nextState.helpUsed },
-      );
+  };
+
+  const toServerVerdict = (result: AnswerResponse["result"]): ServerSceneVerdict =>
+    result === "incorrect" ? "incorrect" : result === "support" ? "support" : result === "accepted" ? "accepted" : "correct";
+
+  /**
+   * Send one raw snapshot and render whatever the server says. No local
+   * grade anywhere on this path: `applyVerdict` only re-skins the board.
+   */
+  const submitSnapshot = async (response: SceneResponse, hintsUsed: number, attempts: number) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    let verdict: SceneSubmitResult = null;
+    try {
+      verdict = (await onSubmit({ sceneResponse: response }, { hintsUsed })) ?? null;
+    } catch {
+      verdict = null;
+    } finally {
+      submittingRef.current = false;
+    }
+    if (!mountedRef.current) return;
+    if (!verdict) {
+      // Awaiting verification: saved here, never celebrated, never credited.
+      setState((s) => markUnverified(s, response, t("unverified")));
+      sound.cue("soft");
+      return;
+    }
+    emitEvent("stage_answer_submit", { verdict: verdict.result, attempts: attempts + 1 });
+    const serverVerdict = toServerVerdict(verdict.result);
+    const revealed = verdict.result === "support" ? verdict.reveal?.sceneResponse?.value : undefined;
+    setRevealedValue(revealed === undefined ? null : String(revealed));
+    setState((s) => applyVerdict(s, serverVerdict).state);
+    if (serverVerdict === "incorrect") {
+      sound.cue("soft");
+      setTimeout(() => sound.cue("chime"), 700);
+    } else {
+      celebrate();
     }
   };
 
   const runCheck = () => {
-    if (awaitingNext || submittedRef.current) return;
+    if (awaitingNext || submittingRef.current || state.phase !== "working") return;
     // Ink-only answers go to the assessor first (ADR-003 stub → pad ask).
     if (state.entry === "" && strokesRef.current.length > 0 && scene.answer.kind !== "placement") {
       void inkAssessor.assess({ strokes: strokesRef.current, png: null }).then((assessment) => {
@@ -354,18 +407,19 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
       });
       return;
     }
-    const outcome = checkAnswer(state);
+    const outcome = snapshotAnswer(state);
     setState(outcome.state);
     touchIdle();
-    if (outcome.verdict !== "needs_input") {
-      emitEvent("stage_answer_submit", { verdict: outcome.verdict, attempts: outcome.state.attempts });
-    }
-    if (outcome.verdict === "correct" || outcome.verdict === "accepted") {
-      celebrate(outcome.verdict, outcome.state);
-    } else if (outcome.verdict === "incorrect") {
-      sound.cue("soft");
-      setTimeout(() => sound.cue("chime"), 700);
-    }
+    if (outcome.kind !== "submit") return;
+    void submitSnapshot(outcome.response, outcome.state.helpUsed, outcome.state.attempts);
+  };
+
+  /** Resend the SAME unverified snapshot (offline retry). */
+  const retryUnverified = () => {
+    const pending = state.unverified;
+    if (!pending || submittingRef.current) return;
+    setState((s) => setCoach(s, t("checking")));
+    void submitSnapshot(pending, state.helpUsed, state.attempts);
   };
 
   const help = (rung: 0 | 1 | 2) => {
@@ -408,7 +462,7 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
     sound.cue("tap");
     touchIdle();
     // The engine's number pad is digit-at-a-time (padInput); a chip sets the
-    // whole entry in one tap. checkAnswer still decides correctness.
+    // whole entry in one tap. The server still decides correctness.
     setState((s) => (s.phase === "working" ? { ...s, entry: String(option) } : s));
   };
   const words = prompt.split(/\s+/).filter(Boolean);
@@ -580,6 +634,34 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
               style={{ top: 14, maxWidth: 560, background: "#FFF7ED", borderColor: "#FED7AA", color: "#9A3412" }}
             >
               {oopsToast}
+            </div>
+          )}
+
+          {/* awaiting verification: in flight, or saved here until the server can check it */}
+          {state.phase === "awaiting" && (
+            <div className="absolute left-1/2 top-1/2 z-[45] w-[560px] max-w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-[24px] p-6 text-center" style={{ background: "rgba(255,255,255,.96)", backdropFilter: "blur(8px)" }} data-testid="stage-awaiting">
+              <p role="status" aria-live="polite" className="font-heading text-[22px] font-semibold text-slate-900">
+                {state.unverified ? t("unverified") : t("checking")}
+              </p>
+              {state.unverified && (
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={retryUnverified}
+                    className={cn("h-12 rounded-pill px-6 font-heading text-[17px] font-semibold text-white", FOCUS_RING)}
+                    style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)" }}
+                  >
+                    {t("retrySend")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setState((s) => resumeWorking(s))}
+                    className={cn("h-12 rounded-pill bg-slate-100 px-5 text-[15px] font-extrabold text-slate-700", FOCUS_RING)}
+                  >
+                    {t("editAnswer")}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -846,7 +928,13 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center motion-safe:animate-pop-in">
                 {scene.answer.kind !== "placement" && (
                   <div className="font-heading text-[110px] font-bold leading-none text-white" style={{ textShadow: "0 8px 40px rgba(124,58,237,.75)" }}>
-                    {state.entry}
+                    {/* Solve-together: the SERVER's revealed answer, never a local one. */}
+                    {revealedValue ?? state.entry}
+                  </div>
+                )}
+                {revealedValue !== null && (
+                  <div role="status" className="mt-1 text-[18px] font-bold" style={{ color: "rgba(255,255,255,.85)" }}>
+                    {t("revealedAnswer", { value: revealedValue })}
                   </div>
                 )}
                 <div role="status" className="mt-1.5 font-heading text-[24px] font-semibold" style={{ color: "rgba(255,255,255,.92)" }}>

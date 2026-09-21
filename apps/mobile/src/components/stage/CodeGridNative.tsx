@@ -1,39 +1,40 @@
 /**
  * CodeGridNative — Pixel's code-grid / debug primitive on Expo: arrow
  * chips build the plan (scene.code.seed pre-fills debug scenes), tapping
- * a chip removes it, "Go" runs the plan deterministically at the robot
- * step cadence. A miss is framed as "check the plan" — never "you
- * failed" — and the plan stays for editing.
+ * a chip removes it, "Go" runs the plan at the robot step cadence. Every
+ * run submits the RAW PLAN for server grading (C03) — the robot animation
+ * is interaction feedback from the same shared simulation the server runs
+ * (`simulateCodePlan`, same board), and the verdict that comes back is what
+ * lands. A miss is framed as "check the plan" — never "you failed" — and
+ * the plan stays for editing. No verdict (offline) → awaiting verification.
  */
 import * as React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { SceneSpec } from "@aivo/content-pack/scene-spec";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+// Subpath imports only (babel.config.js): the bare content-pack index pulls node:crypto.
+import { codeGridOf, simulateCodePlan, type CodeDirection } from "@aivo/content-pack/scene-answer";
+import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
+import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 import { C } from "@mobile/theme";
 
 export interface CodeGridNativeProps {
-  scene: SceneSpec;
+  /** The wire scene: board + seed plan are stimulus; there is no key. */
+  scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
+  /** Submit the raw plan for SERVER grading; resolves with the verdict (null = none landed). */
   onAnswer: (
     response: Record<string, unknown>,
     inputMode: "tap" | "type" | "voice",
     opts?: { hintsUsed?: number },
-  ) => Promise<void>;
+  ) => Promise<Pick<AnswerResponse, "result" | "feedback"> | null | void>;
   /** LearnerEvent stream (same payload shapes as web's StageScene emitter):
-   *  every run logs stage_answer_submit — a failed run stays local (the plan
-   *  is editable, never a server miss), so this event is the only durable
-   *  evidence of those attempts. */
+   *  every run logs stage_answer_submit with the SERVER's verdict. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
 }
 
-type Dir = "u" | "d" | "l" | "r";
-const COLS = 5;
-const ROWS = 4;
-const START: [number, number] = [0, 0];
-const GOAL: [number, number] = [2, 2];
+type Dir = CodeDirection;
 const STEP_MS = 420;
 const DIRS: Array<{ dir: Dir; arrow: string; key: string }> = [
   { dir: "u", arrow: "⬆️", key: "dirUp" },
@@ -42,20 +43,17 @@ const DIRS: Array<{ dir: Dir; arrow: string; key: string }> = [
   { dir: "r", arrow: "➡️", key: "dirRight" },
 ];
 
-function stepFrom([x, y]: [number, number], dir: Dir): [number, number] {
-  const next: [number, number] =
-    dir === "u" ? [x, y + 1] : dir === "d" ? [x, y - 1] : dir === "l" ? [x - 1, y] : [x + 1, y];
-  return [Math.max(0, Math.min(COLS - 1, next[0])), Math.max(0, Math.min(ROWS - 1, next[1]))];
-}
-
 export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent }: CodeGridNativeProps) {
   const t = useTranslations("learner.lesson.stage.band");
+  // The scene's authored board, else the shared default — the very board
+  // the server simulates the submitted plan on ([col,row], origin top-left).
+  const grid = codeGridOf(scene);
   const [plan, setPlan] = React.useState<Dir[]>(() => scene.code?.seed ?? []);
-  const [robo, setRobo] = React.useState<[number, number]>(START);
+  const [robo, setRobo] = React.useState<[number, number]>(() => [grid.start[0], grid.start[1]]);
   const [running, setRunning] = React.useState(false);
   const [hintsUsed, setHintsUsed] = React.useState(0);
   const [coachLine, setCoachLine] = React.useState(() => scene.greet ?? scene.prompt);
-  const submittedRef = React.useRef(false);
+  const resolvedRef = React.useRef(false);
   const attemptsRef = React.useRef(0);
   const timersRef = React.useRef<Array<ReturnType<typeof setTimeout>>>([]);
   const onLearnerEventRef = React.useRef(onLearnerEvent);
@@ -69,33 +67,50 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearner
 
   React.useEffect(() => () => timersRef.current.forEach(clearTimeout), []);
 
+  /** Send the raw plan; render whatever the SERVER says. */
+  const submitPlan = (ran: Dir[]) => {
+    setCoachLine(t("checking"));
+    void Promise.resolve(onAnswer({ sceneResponse: { plan: ran } }, "tap", { hintsUsed }))
+      .then((verdict) => {
+        if (!verdict) {
+          // Awaiting verification: the plan stays; nothing is credited.
+          setCoachLine(t("unverified"));
+          return;
+        }
+        attemptsRef.current += 1;
+        emitEvent("stage_answer_submit", { verdict: verdict.result, attempts: attemptsRef.current });
+        if (verdict.result === "incorrect") {
+          setCoachLine(scene.oops || scene.nudge || scene.prompt);
+          return;
+        }
+        resolvedRef.current = true;
+        if (verdict.result === "support") {
+          setCoachLine(scene.another ? t("solveTogether", { another: scene.another }) : t("solveTogetherPlain"));
+          return;
+        }
+        setCoachLine(scene.win ?? verdict.feedback);
+      })
+      .catch(() => setCoachLine(t("unverified")));
+  };
+
   const run = () => {
-    if (awaitingNext || running || plan.length === 0 || submittedRef.current) return;
+    if (awaitingNext || running || plan.length === 0 || resolvedRef.current) return;
     setRunning(true);
-    setRobo(START);
+    setRobo([grid.start[0], grid.start[1]]);
     setCoachLine(t("running"));
-    let position = START;
-    plan.forEach((dir, i) => {
+    // The robot walks the shared simulation's path (uncredited feedback);
+    // the plan itself is what goes to the server.
+    const ran = [...plan];
+    const { path } = simulateCodePlan(scene, ran);
+    ran.forEach((_dir, i) => {
       timersRef.current.push(
         setTimeout(() => {
-          position = stepFrom(position, dir);
-          setRobo(position);
-          if (i === plan.length - 1) {
+          setRobo(path[i + 1]);
+          if (i === ran.length - 1) {
             timersRef.current.push(
               setTimeout(() => {
                 setRunning(false);
-                const reached = position[0] === GOAL[0] && position[1] === GOAL[1];
-                attemptsRef.current += 1;
-                emitEvent("stage_answer_submit", {
-                  verdict: reached ? "correct" : "incorrect",
-                  attempts: attemptsRef.current,
-                });
-                if (reached) {
-                  submittedRef.current = true;
-                  void onAnswer({ sceneResponse: { reachedGoal: true } }, "tap", { hintsUsed });
-                } else {
-                  setCoachLine(scene.oops || scene.nudge || scene.prompt);
-                }
+                submitPlan(ran);
               }, STEP_MS),
             );
           }
@@ -117,12 +132,12 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearner
       <Text style={c.status} accessibilityLiveRegion="polite">
         {coachLine}
       </Text>
-      <View style={c.grid} accessibilityLabel={t("a11yCodeGrid", { x: GOAL[0] + 1, y: GOAL[1] + 1 })}>
-        {Array.from({ length: ROWS * COLS }, (_, i) => {
-          const x = i % COLS;
-          const y = ROWS - 1 - Math.floor(i / COLS);
+      <View style={[c.grid, { width: grid.w * 50 + (grid.w - 1) * 5 }]} accessibilityLabel={t("a11yCodeGrid", { x: grid.goal[0] + 1, y: grid.goal[1] + 1 })}>
+        {Array.from({ length: grid.w * grid.h }, (_, i) => {
+          const x = i % grid.w;
+          const y = Math.floor(i / grid.w);
           const isRobo = robo[0] === x && robo[1] === y;
-          const isGoal = GOAL[0] === x && GOAL[1] === y;
+          const isGoal = grid.goal[0] === x && grid.goal[1] === y;
           return (
             <View key={i} style={c.cell}>
               <Text style={{ fontSize: 20 }}>{isRobo ? "🤖" : isGoal ? "⭐" : ""}</Text>
@@ -204,7 +219,7 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearner
 const c = StyleSheet.create({
   card: { backgroundColor: C.inkNeutral, borderRadius: 18, padding: 14, gap: 12 },
   status: { color: "rgba(255,255,255,.92)", fontWeight: "700", fontSize: 14.5, lineHeight: 20 },
-  grid: { flexDirection: "row", flexWrap: "wrap", alignSelf: "center", width: 5 * 50 + 4 * 5, gap: 5 },
+  grid: { flexDirection: "row", flexWrap: "wrap", alignSelf: "center", gap: 5 },
   cell: { width: 50, height: 50, borderRadius: 9, borderWidth: 1, borderColor: "rgba(255,255,255,.15)", backgroundColor: "rgba(255,255,255,.08)", alignItems: "center", justifyContent: "center" },
   planRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, minHeight: 44 },
   planLabel: { color: "rgba(255,255,255,.6)", fontWeight: "800", fontSize: 10.5, textTransform: "uppercase", marginRight: 2 },

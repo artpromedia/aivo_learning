@@ -88,9 +88,13 @@ export const explainerSceneSchema = z
     accessibilityDescription: z.string().min(1).max(400),
     lessonFactRefs: z.array(z.string().min(1)).min(1),
     reducedMotionOverride: z.literal("static").optional(),
+    narratedStepId: z.string().min(1).optional(),
   })
   .strict()
   .superRefine((scene, ctx) => {
+    if (scene.narratedStepId !== undefined && scene.kind !== "worked_example") {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "narratedStepId belongs to worked_example scenes only" });
+    }
     // Cue timing must be monotonic, inside the scene, and non-overlapping —
     // captions derive from cues, so this IS the caption timing lint.
     let lastEnd = -1;

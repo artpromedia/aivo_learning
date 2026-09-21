@@ -340,13 +340,26 @@ export interface AgentObservationInput {
 
 /** tutor-svc TurnDecision, the wire result of one observation. */
 export interface AgentTurnDecision {
-  kind: "action" | "deterministic";
+  /** C05: `in_progress` (HTTP 202) = another delivery of the same receipt
+   *  holds the decision claim; nothing to apply, retry after retryAfterMs. */
+  kind: "action" | "deterministic" | "in_progress";
   action: ({ kind: string } & Record<string, unknown>) | null;
   effect: "advance" | "insert_beat" | "non_structural" | "end" | null;
   reason: string | null;
   rung: string;
   seq: number;
   latencyMs: number;
+  /**
+   * C05: the STABLE id of the durable decision record for this receipt. A
+   * lost-response retry or duplicate delivery returns the same id with the
+   * same decision; the shell applies a decision at most once per id
+   * (lib/lesson-shell/agentDecisionIdempotency). Absent on older servers.
+   */
+  decisionId?: string;
+  /** C05: true when the server replayed a decision made earlier. */
+  replayed?: boolean;
+  /** C05: present on the `in_progress` state only. */
+  retryAfterMs?: number;
 }
 
 export function openAgentSession(

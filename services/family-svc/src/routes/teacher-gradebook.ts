@@ -10,6 +10,7 @@ import {
   learners,
 } from "@aivo/db";
 import { authenticateRequest, isUuid, verifyLearnerAccess } from "../auth.js";
+import { GRADEBOOK_READ } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { ifMatchToken, versionOf } from "./teacher-quizzes.js";
 import { getLearnersByLearnerIdGradebookSchema, getTeacherGradePolicySchema } from "./schemas.js";
@@ -419,7 +420,7 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
     if (!isUuid(learnerId)) return reply.code(400).send({ error: "invalid learnerId" });
-    if (!(await verifyLearnerAccess(db, claims, learnerId))) {
+    if (!(await verifyLearnerAccess(db, claims, learnerId, GRADEBOOK_READ))) {
       return reply.code(403).send({ error: "Access denied" });
     }
 

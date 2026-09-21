@@ -14,17 +14,18 @@
  *               together tone instead ("Together we got it. {win}").
  *  - I'm stuck → walks 💡 hint → 🔄 another → 💜 encouragement.
  *
- * Correctness is `evaluateSceneAnswer` — the same deterministic rule the
- * server re-runs on the submitted response (GROUNDRULES: never a model,
- * never ad hoc pedagogy in a component). The ladder mirrors the server
- * credit ladder in `@aivo/lesson-shell/score` exactly, which is why every
- * check submits: wrong #1 scores `incorrect` (retry, no advance) and
- * wrong #2 scores `support` (quarter credit, advance) — the client shows
- * what the server is about to decide, it does not invent it.
+ * Correctness is the SERVER's (C03). The interface renders a
+ * `ClientSceneSpec` — no expected values, no tolerance, no missing corner —
+ * so `landed` submits the raw response and renders the verdict that comes
+ * back: `incorrect` → miss #1 (retry, no advance), `support` → solve-together
+ * (quarter credit, advance), `correct`/`accepted` → the win. No verdict
+ * (offline / transport failure) → the work is shown as awaiting
+ * verification: never a win, never a miss, retry offered.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { evaluateSceneAnswer, type SceneResponse, type SceneSpec } from "@aivo/content-pack";
+import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
+import type { AnswerResponse } from "@aivo/lesson-shell";
 
 /** The three rungs of the "I'm stuck" walk (design `stuck()`). */
 export type BandHelpRung = "hint" | "another" | "encourage";
@@ -35,7 +36,7 @@ export interface BandHelpCard {
   text: string;
 }
 
-export type BandFeedbackTone = "miss" | "support" | "win";
+export type BandFeedbackTone = "miss" | "support" | "win" | "unverified";
 
 export interface BandFeedback {
   tone: BandFeedbackTone;
@@ -43,7 +44,15 @@ export interface BandFeedback {
   message: string;
   /** Support and win both end the activity — the shell owns the Next button. */
   canNext: boolean;
+  /** unverified only: resend the same response. */
+  retry?: () => void;
 }
+
+/** What the server said about a landed response, from the interface's point of view. */
+export type BandLanding = "right" | "wrong" | "unverified";
+
+/** The verdict a submission resolves with (null = none landed). */
+export type BandSubmitResult = Pick<AnswerResponse, "result" | "reveal" | "feedback"> | null;
 
 export interface SupportLadder {
   /** Help revealed so far, in arrival order. */
@@ -55,6 +64,8 @@ export interface SupportLadder {
   hintsUsed: number;
   /** True once the activity landed (win or solve-together): interfaces lock. */
   resolved: boolean;
+  /** True while a response is on the wire awaiting the server's verdict: interfaces lock. */
+  pending: boolean;
   /** "I'm stuck": hint → another → encouragement. Emits stage_help_request. */
   stuck: () => void;
   /**
@@ -63,13 +74,19 @@ export interface SupportLadder {
    * activity — completion always goes through a judged `landed` response.
    */
   miss: (message?: string) => void;
-  /** Judge + submit a scene response, then run the ladder. Returns "was it right". */
-  landed: (response: SceneResponse, opts?: { wrongMessage?: string }) => boolean;
+  /**
+   * Submit a scene response for SERVER grading, then run the ladder from
+   * the verdict. Resolves "right" / "wrong" / "unverified" (no verdict).
+   */
+  landed: (response: SceneResponse, opts?: { wrongMessage?: string }) => Promise<BandLanding>;
 }
 
 export interface UseSupportLadderInput {
-  scene: SceneSpec;
-  onSubmit: (response: { sceneResponse: SceneResponse }, opts: { hintsUsed: number }) => void;
+  scene: ClientSceneSpec;
+  onSubmit: (
+    response: { sceneResponse: SceneResponse },
+    opts: { hintsUsed: number },
+  ) => Promise<BandSubmitResult | void> | BandSubmitResult | void;
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
   sound?: { cue: (name: "pick" | "snap" | "tap" | "tick" | "soft" | "chime" | "win") => void };
 }
@@ -86,6 +103,8 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, sound }: Use
   const [attempts, setAttempts] = React.useState(0);
   const [hintsUsed, setHintsUsed] = React.useState(0);
   const [resolved, setResolved] = React.useState(false);
+  const [pending, setPending] = React.useState(false);
+  const pendingRef = React.useRef(false);
 
   // Every branch decides off refs so two taps inside one React batch can
   // never both read "attempts: 0" and both land as miss #1.
@@ -163,7 +182,7 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, sound }: Use
     [emit, reveal, scene.oops, sound, t],
   );
 
-  /** Solve-together: the alternate representation, then completion. */
+  /** Solve-together: the alternate representation, then completion (the server's call). */
   const solveTogether = React.useCallback(() => {
     attemptsRef.current += 1;
     setAttempts(attemptsRef.current);
@@ -181,17 +200,37 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, sound }: Use
   }, [reveal, scene.another, sound, t]);
 
   const landed = React.useCallback(
-    (response: SceneResponse, opts?: { wrongMessage?: string }): boolean => {
-      if (resolvedRef.current) return false;
-      // One deterministic judge, client and server (GROUNDRULES).
-      const verdict = evaluateSceneAnswer(scene, response);
-      const ok = verdict !== "incorrect";
-      // The submit contract is unchanged — `{ sceneResponse }` plus the
-      // hints spent — but every check goes up now, not only the winning
-      // one, so the server's own wrong#1 → retry / wrong#2 → support
-      // ladder stays in step with what the learner is being shown.
-      onSubmit({ sceneResponse: response }, { hintsUsed: hintsRef.current });
-      emit("stage_answer_submit", { verdict, attempts: attemptsRef.current + (ok ? 0 : 1) });
+    async (response: SceneResponse, opts?: { wrongMessage?: string }): Promise<BandLanding> => {
+      if (resolvedRef.current || pendingRef.current) return "unverified";
+      pendingRef.current = true;
+      setPending(true);
+      // The raw response goes up — every check, not only a winning one —
+      // and the SERVER's ladder (wrong#1 → retry, wrong#2 → support) is
+      // what the learner is shown. Nothing is judged here.
+      let verdict: BandSubmitResult = null;
+      try {
+        verdict = (await onSubmit({ sceneResponse: response }, { hintsUsed: hintsRef.current })) ?? null;
+      } catch {
+        verdict = null;
+      } finally {
+        pendingRef.current = false;
+        setPending(false);
+      }
+      if (!verdict) {
+        // Awaiting verification: saved here, checked when the server can be
+        // reached. Not a miss, not a win, nothing credited.
+        setFeedback({
+          tone: "unverified",
+          icon: "📡",
+          message: t("unverified"),
+          canNext: false,
+          retry: () => void landed(response, opts),
+        });
+        sound?.cue("soft");
+        return "unverified";
+      }
+      const ok = verdict.result !== "incorrect" && verdict.result !== "support";
+      emit("stage_answer_submit", { verdict: verdict.result, attempts: attemptsRef.current + (ok ? 0 : 1) });
 
       if (ok) {
         resolvedRef.current = true;
@@ -206,15 +245,15 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, sound }: Use
           canNext: true,
         });
         sound?.cue("win");
-        return true;
+        return "right";
       }
 
-      if (attemptsRef.current >= 1) solveTogether();
+      if (verdict.result === "support") solveTogether();
       else miss(opts?.wrongMessage);
-      return false;
+      return "wrong";
     },
     [emit, miss, onSubmit, scene, solveTogether, sound, t],
   );
 
-  return { cards, feedback, attempts, hintsUsed, resolved, stuck, miss, landed };
+  return { cards, feedback, attempts, hintsUsed, resolved, pending, stuck, miss, landed };
 }

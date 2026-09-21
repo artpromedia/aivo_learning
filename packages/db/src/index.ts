@@ -68,6 +68,7 @@ export * from "./audit-append.js";
 export * from "./school-scope.js";
 export * from "./learner-access.js";
 export * from "./adaptive-outbox.js";
+export * from "./lead-intake.js";
 export * from "./admin-operations.js";
 export * from "./curriculum-publication.js";
 export * from "./holiday-learning.js";

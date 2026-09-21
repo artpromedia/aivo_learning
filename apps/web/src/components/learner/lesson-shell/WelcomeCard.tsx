@@ -3,12 +3,12 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
-import type { Lesson, RenderProfile, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientLesson, RenderProfile, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, PRIMARY_CTA_STYLE, ringStyle, tutorInk } from "./identity";
 
 export interface WelcomeCardProps {
-  lesson: Lesson;
+  lesson: ClientLesson;
   renderProfile: RenderProfile | null;
   tutor: TutorShellIdentity;
   busy: boolean;

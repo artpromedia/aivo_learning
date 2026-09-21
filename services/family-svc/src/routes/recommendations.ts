@@ -3,6 +3,7 @@ import { eq, and, desc } from "drizzle-orm";
 import { brainRecommendations, brainInsights } from "@aivo/db";
 import { callInternalService } from "@aivo/security";
 import { authenticateRequest, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
+import { RECOMMENDATIONS_READ } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { applyRecommendationEffect, EffectPayload } from "./recommendation-effects.js";
 import {
@@ -194,9 +195,9 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      // READ: parent-owner or an ACCEPTED care-team / access-grant member.
-      // Responding to a recommendation (below) stays parent-only.
-      if (!(await verifyLearnerAccess(db, claims, learnerId))) {
+      // READ (C01): parent-owner, self, teacher link, caseload, or a grant
+      // carrying `*.recommendations.view`. Responding (below) stays parent-only.
+      if (!(await verifyLearnerAccess(db, claims, learnerId, RECOMMENDATIONS_READ))) {
         return reply.code(403).send({ error: "Access denied" });
       }
 
@@ -399,7 +400,7 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      if (!(await verifyLearnerAccess(db, claims, learnerId))) {
+      if (!(await verifyLearnerAccess(db, claims, learnerId, RECOMMENDATIONS_READ))) {
         return reply.code(403).send({ error: "Access denied" });
       }
 
@@ -424,7 +425,7 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      if (!(await verifyLearnerAccess(db, claims, learnerId))) {
+      if (!(await verifyLearnerAccess(db, claims, learnerId, RECOMMENDATIONS_READ))) {
         return reply.code(403).send({ error: "Access denied" });
       }
 

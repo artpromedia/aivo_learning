@@ -5,8 +5,9 @@
  * the render profile's `reducedChoices` flag on AND the scene serving
  * `answer.reduced`, only that option-index subset renders — the contract
  * guarantees the correct option stays in it, so scoring never changes.
- * Picking a chip fills the entry; Check still decides correctness through
- * the deterministic engine (`checkAnswer` → `evaluateSceneAnswer`).
+ * Picking a chip fills the entry; Check submits the RAW snapshot and the
+ * SERVER's verdict is what renders (C03): the Stage receives a
+ * `ClientSceneSpec` with no `answer.correct`, so it cannot judge locally.
  *
  * Env note: apps/web's vitest runs in `node` by default; the pragma above
  * opts this file into jsdom so the DOM assertions are real.
@@ -15,9 +16,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import type { SceneSpec } from "@aivo/content-pack";
+import { evaluateSceneAnswer, projectSceneForClient, type ClientSceneSpec, type SceneResponse, type SceneSpec } from "@aivo/content-pack";
 import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
-import { StageScene } from "./StageScene";
+import { StageScene, type SceneSubmitResult } from "./StageScene";
 
 // StageScene's own strings are chrome (labels, aria); echoing keys keeps
 // the tests focused on choice behaviour, not catalogs.
@@ -102,8 +103,27 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** Renders the scene and walks it loading → instruction → working. */
-function renderWorking(scene: SceneSpec, opts: { reducedChoices?: boolean; onSubmit?: ReturnType<typeof vi.fn> } = {}) {
+/**
+ * A fake SERVER: grades the raw snapshot against the STORED scene (which
+ * the Stage never sees) and answers with the ladder verdict, like the real
+ * answer route. `null` simulates no verdict landing (offline).
+ */
+function fakeServer(stored: SceneSpec) {
+  let attempts = 0;
+  return vi.fn(async ({ sceneResponse }: { sceneResponse: SceneResponse }): Promise<SceneSubmitResult> => {
+    const verdict = evaluateSceneAnswer(stored, sceneResponse);
+    if (verdict !== "incorrect") return { result: verdict, reveal: null, feedback: stored.win ?? "yes" };
+    attempts += 1;
+    return attempts >= 2
+      ? { result: "support", reveal: { sceneResponse: { value: (stored.answer as { correct: number }).correct } }, feedback: "together" }
+      : { result: "incorrect", reveal: null, feedback: "try again" };
+  });
+}
+
+/** Renders the WIRE scene (projected, keyless) and walks it loading → instruction → working. */
+function renderWorking(stored: SceneSpec, opts: { reducedChoices?: boolean; onSubmit?: ReturnType<typeof vi.fn> } = {}) {
+  const scene: ClientSceneSpec = projectSceneForClient(stored);
+  expect("correct" in scene.answer).toBe(false);
   act(() =>
     root.render(
       <StageScene
@@ -157,8 +177,8 @@ describe("StageScene choice answers", () => {
     expect(choiceChips().map((b) => b.textContent)).toEqual(["4", "5", "6"]);
   });
 
-  it("picking a chip fills the entry; Check runs the deterministic engine and submits the value", () => {
-    const onSubmit = vi.fn();
+  it("picking a chip fills the entry; Check submits the raw snapshot and celebrates ONLY on the server's verdict", async () => {
+    const onSubmit = fakeServer(choiceScene());
     renderWorking(choiceScene(), { reducedChoices: true, onSubmit });
 
     act(() => chipByText("5").click());
@@ -175,10 +195,19 @@ describe("StageScene choice answers", () => {
       { sceneResponse: { value: 5, placements: [-1, -1] } },
       { hintsUsed: 0 },
     );
+    // Awaiting the server: no celebration yet, the dock is locked.
+    expect(container.querySelector('[data-testid="stage-awaiting"]')?.textContent).toContain("checking");
+    expect(container.textContent).not.toContain(choiceScene().win!);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    // The server said correct → the win copy renders.
+    expect(container.querySelector('[data-testid="stage-awaiting"]')).toBeNull();
+    expect(container.textContent).toContain(choiceScene().win!);
   });
 
-  it("a wrong pick keeps the work on the board — chips stay, no submit, retry allowed", () => {
-    const onSubmit = vi.fn();
+  it("a wrong pick is SUBMITTED (the Stage cannot judge it); the server's incorrect keeps the work on the board and reopens the retry", async () => {
+    const onSubmit = fakeServer(choiceScene());
     renderWorking(choiceScene(), { onSubmit });
 
     act(() => chipByText("4").click());
@@ -186,14 +215,69 @@ describe("StageScene choice answers", () => {
       (b) => b.textContent === "check",
     )!;
     act(() => check.click());
-    expect(onSubmit).not.toHaveBeenCalled();
-    // The picked entry survives the wrong answer (GROUNDRULES) and the
-    // learner can re-pick — chips are still there.
+    // Every check goes up: the raw wrong value, never a local verdict.
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledWith({ sceneResponse: { value: 4, placements: [-1, -1] } }, { hintsUsed: 0 });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    // Server: incorrect → the nudge, the picked entry survives (GROUNDRULES),
+    // no celebration, and the learner can re-pick and check again.
+    expect(container.textContent).not.toContain(choiceScene().win!);
     expect(container.querySelector('span[role="status"]')?.textContent).toBe("4");
     expect(choiceChips()).toHaveLength(3);
 
     act(() => chipByText("5").click());
+    const check2 = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
+      (b) => b.textContent === "check",
+    )!;
+    act(() => check2.click());
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(container.textContent).toContain(choiceScene().win!);
+  });
+
+  it("solve-together renders the SERVER's revealed value, not a local one", async () => {
+    const onSubmit = fakeServer(choiceScene());
+    renderWorking(choiceScene(), { onSubmit });
+    const check = () =>
+      Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent === "check")!;
+    act(() => chipByText("4").click());
+    act(() => check().click());
+    await act(async () => {
+      await Promise.resolve();
+    });
+    act(() => chipByText("6").click());
+    act(() => check().click());
+    await act(async () => {
+      await Promise.resolve();
+    });
+    // Wrong #2 → support: the celebration shows the value the server revealed (5), not the learner's 6.
+    expect(container.textContent).toContain("revealedAnswer");
+    const big = container.querySelector(".text-\\[110px\\]");
+    expect(big?.textContent).toBe("5");
+  });
+
+  it("no verdict (offline) → awaiting verification: no celebration, the same snapshot can be resent", async () => {
+    const onSubmit = vi.fn(async () => null);
+    renderWorking(choiceScene(), { onSubmit });
+    act(() => chipByText("5").click());
+    const check = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
+      (b) => b.textContent === "check",
+    )!;
     act(() => check.click());
-    expect(onSubmit).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const awaiting = container.querySelector('[data-testid="stage-awaiting"]');
+    expect(awaiting?.textContent).toContain("unverified");
+    expect(container.textContent).not.toContain(choiceScene().win!);
+    // Retry resends the SAME snapshot.
+    const retry = Array.from(awaiting!.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent === "retrySend")!;
+    act(() => retry.click());
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+    expect(onSubmit).toHaveBeenLastCalledWith({ sceneResponse: { value: 5, placements: [-1, -1] } }, { hintsUsed: 0 });
   });
 });

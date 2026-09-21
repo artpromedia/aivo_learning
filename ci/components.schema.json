@@ -88,7 +88,8 @@
         },
         "kind": {
           "type": "string",
-          "enum": ["node-service", "python-service", "webapp", "mobile"]
+          "enum": ["node-service", "python-service", "webapp", "mobile", "ops-image"],
+          "description": "ops-image: a digest-pinned operational image (e.g. backup-dr) that is BUILT by build-artifacts.yml and pinned in manifest.opsImages, but is not a service deployment; it is rendered into its own manifest (deploy=cronjob-manifest) rather than helm/kustomize."
         },
         "required": { "type": "boolean" },
         "image": {
@@ -108,7 +109,16 @@
         },
         "deploy": {
           "type": "string",
-          "enum": ["helm", "kustomize-web", "kustomize-overlay", "eas"]
+          "enum": ["helm", "kustomize-web", "kustomize-overlay", "eas", "cronjob-manifest"]
+        },
+        "namespace": {
+          "type": "string",
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+          "description": "cronjob-manifest only: the fixed namespace the rendered object is applied to (e.g. aivo-system), independent of the environment namespace."
+        },
+        "cronjobManifest": {
+          "type": "string",
+          "description": "cronjob-manifest only: repo-relative template whose __RELEASE_MANIFEST_*__ tokens scripts/deploy/render-backup-dr-cronjob.mjs binds from manifest.opsImages.<name> (absent/zero/mismatched pins refused)."
         },
         "helmChart": { "type": "string" },
         "overlayBase": { "type": "string" },

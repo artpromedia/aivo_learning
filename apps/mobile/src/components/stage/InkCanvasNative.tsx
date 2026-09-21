@@ -28,7 +28,7 @@ import {
   type LayoutChangeEvent,
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import type { SceneSpec } from "@aivo/content-pack/scene-spec";
+import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { ScanTarget } from "@mobile/components/SwitchScan";
@@ -36,7 +36,7 @@ import { useTranslations } from "@mobile/i18n";
 
 export interface InkCanvasNativeProps {
   step: Step;
-  scene: SceneSpec;
+  scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   /** Already accommodation-resolved by the caller (simplifiedCopy aware). */

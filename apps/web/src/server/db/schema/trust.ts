@@ -183,6 +183,26 @@ export const safetyNotifications = pgTable(
     dedupeKey: text("dedupe_key").notNull().default(""),
     deliveredAt: timestamp("delivered_at", { withTimezone: true }),
     acknowledgedAt: timestamp("acknowledged_at", { withTimezone: true }),
+    // C09 — lease/claim before network I/O. A worker claims ONE due row with a
+    // conditional update (queued → claimed, or an abandoned claimed row whose
+    // lease expired), stamps itself as lease owner and finalizes conditionally
+    // on the version it claimed. Vocabulary: queued | claimed | accepted |
+    // delivered | acknowledged | suppressed | failed ("overdue" is derived from
+    // escalation_due_at, never stored).
+    leaseOwner: text("lease_owner").notNull().default(""),
+    leaseExpiresAt: timestamp("lease_expires_at", { withTimezone: true }),
+    /** Monotonic state version: bumped by every transition; finalize is conditional on it. */
+    version: integer("version").notNull().default(0),
+    /** Logical-send epoch; advances only on an operator re-queue of a terminal row. */
+    sendEpoch: integer("send_epoch").notNull().default(1),
+    /** Stable provider idempotency key for this logical send (sn:<id>:<send_epoch>), fixed at first claim. */
+    providerIdempotencyKey: text("provider_idempotency_key").notNull().default(""),
+    /** Set when a pending intent was cancelled because the recipient lost current responsibility. */
+    suppressedAt: timestamp("suppressed_at", { withTimezone: true }),
+    /** services/safety/authority.ts reason code (guardian_removed, assignment_archived, …). */
+    suppressedReason: text("suppressed_reason").notNull().default(""),
+    /** When the recipient's current authority was last evaluated by the drainer. */
+    authorityCheckedAt: timestamp("authority_checked_at", { withTimezone: true }),
     createdAt: createdAt(),
     sentAt: timestamp("sent_at", { withTimezone: true }),
   },
@@ -191,6 +211,8 @@ export const safetyNotifications = pgTable(
     // The drainer's due-work query and per-recipient idempotency.
     index("safety_notification_due_idx").on(t.status, t.nextAttemptAt),
     uniqueIndex("safety_notification_dedupe_uq").on(t.tenantId, t.dedupeKey),
+    // Abandoned-lease recovery (status = claimed, lease_expires_at < now).
+    index("safety_notification_lease_idx").on(t.status, t.leaseExpiresAt),
   ],
 );
 

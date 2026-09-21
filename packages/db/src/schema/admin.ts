@@ -12,8 +12,10 @@ import {
   uniqueIndex,
   bigserial,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { users } from "./users.js";
 import { tenants } from "./tenants.js";
+import { contactSubmissions } from "./comms.js";
 
 export const adminAuditLog = pgTable(
   "admin_audit_log",
@@ -240,6 +242,32 @@ export const leadSubmissions = pgTable(
     utmMedium: varchar("utm_medium", { length: 120 }),
     utmCampaign: varchar("utm_campaign", { length: 120 }),
     couponCode: varchar("coupon_code", { length: 64 }),
+    // C12 — canonical lead record for the public discovery / partner intake.
+    /** The visitor receipt this lead was minted from (UNIQUE where set): the
+     *  key that makes the intake write, the backfill and every handoff retry
+     *  idempotent. NULL for leads that did not arrive through the public intake. */
+    contactSubmissionId: uuid("contact_submission_id").references(() => contactSubmissions.id, {
+      onDelete: "set null",
+    }),
+    /** Mirror of the visitor-facing receipt ("AIVO-XXXXXXXX") so sales can find the lead by it. */
+    reference: varchar("reference", { length: 32 }),
+    /** sha256 of the normalized intake payload (see contact_submissions.request_fingerprint). */
+    requestFingerprint: varchar("request_fingerprint", { length: 80 }),
+    /** Assigned operator (PLATFORM_ADMIN / SALES subject id + email). */
+    ownerId: varchar("owner_id", { length: 255 }),
+    ownerEmail: varchar("owner_email", { length: 255 }),
+    assignedAt: timestamp("assigned_at"),
+    /**
+     * Durable state of the outbound CRM handoff (adaptive_event_outbox row
+     * "lead.handoff:<id>"): not_requested | pending | delivered | skipped (no
+     * CRM configured — the internal queue still works) | failed (retrying) |
+     * dead_letter (retries exhausted; POST /leads/:id/handoff/retry replays).
+     */
+    handoffStatus: varchar("handoff_status", { length: 20 }).notNull().default("not_requested"),
+    handoffAttempts: integer("handoff_attempts").notNull().default(0),
+    handoffLastError: text("handoff_last_error"),
+    handoffLastAttemptAt: timestamp("handoff_last_attempt_at"),
+    handoffDeliveredAt: timestamp("handoff_delivered_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
@@ -248,6 +276,12 @@ export const leadSubmissions = pgTable(
     index("idx_lead_submissions_email").on(table.email),
     index("idx_lead_submissions_created").on(table.createdAt),
     index("idx_lead_submissions_status").on(table.status),
+    uniqueIndex("lead_submissions_contact_submission_uq")
+      .on(table.contactSubmissionId)
+      .where(sql`"contact_submission_id" IS NOT NULL`),
+    index("idx_lead_submissions_reference").on(table.reference).where(sql`"reference" IS NOT NULL`),
+    index("idx_lead_submissions_handoff_status").on(table.handoffStatus),
+    index("idx_lead_submissions_owner").on(table.ownerId).where(sql`"owner_id" IS NOT NULL`),
   ],
 );
 

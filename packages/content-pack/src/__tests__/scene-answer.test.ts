@@ -48,7 +48,15 @@ describe("evaluateSceneAnswer", () => {
 
   it("goal + none verdicts", () => {
     const g = scene({ primitive: "code", manipulatives: undefined, container: undefined, answer: { kind: "goal" }, code: { seed: ["u", "r"] } });
-    expect(evaluateSceneAnswer(g, { reachedGoal: true })).toBe("correct");
+    // The server simulates the RAW plan on the (default 5×4) board: start
+    // [0,3] → goal [2,1] is up-up-right-right in any order.
+    expect(evaluateSceneAnswer(g, { plan: ["u", "u", "r", "r"] })).toBe("correct");
+    expect(evaluateSceneAnswer(g, { plan: ["r", "u", "r", "u"] })).toBe("correct");
+    expect(evaluateSceneAnswer(g, { plan: ["u", "r"] })).toBe("incorrect");
+    expect(evaluateSceneAnswer(g, { plan: [] })).toBe("incorrect");
+    // A client-asserted verdict is a self-report, never a snapshot (C03).
+    expect(evaluateSceneAnswer(g, { reachedGoal: true })).toBe("incorrect");
+    expect(evaluateSceneAnswer(g, { reachedGoal: true, plan: ["u"] })).toBe("incorrect");
     expect(evaluateSceneAnswer(g, {})).toBe("incorrect");
     const n = scene({ primitive: "checkin", manipulatives: undefined, container: undefined, answer: { kind: "none" } });
     expect(evaluateSceneAnswer(n, {})).toBe("accepted");

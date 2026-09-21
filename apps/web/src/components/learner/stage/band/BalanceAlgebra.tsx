@@ -17,14 +17,14 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { SceneSpec } from "@aivo/content-pack";
+import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
 import type { SupportLadder } from "./useSupportLadder";
 
 export interface BalanceAlgebraProps {
-  scene: SceneSpec;
+  scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: {
@@ -48,7 +48,7 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
   const right = startRight - removed;
   const xAlone = left === 0;
   const quiet = scene.band === "9-12";
-  const locked = ladder.resolved || awaitingNext;
+  const locked = ladder.resolved || awaitingNext || ladder.pending;
 
   const removeOne = () => {
     if (locked || xAlone) return;
@@ -65,7 +65,12 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
 
   const confirm = () => {
     if (locked || !xAlone) return;
-    if (ladder.landed({ values: { x: right } })) setStatus(scene.win ?? status);
+    setStatus(t("checking"));
+    void ladder.landed({ values: { x: right } }).then((landing) => {
+      if (landing === "right") setStatus(scene.win ?? scene.prompt);
+      else if (landing === "unverified") setStatus(t("unverified"));
+      else setStatus(scene.oops ?? t("notYet"));
+    });
   };
 
   const nudge = () => {

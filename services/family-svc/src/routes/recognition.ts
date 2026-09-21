@@ -34,6 +34,7 @@ import {
   verifyLearnerAccess,
   type AuthUser,
 } from "../auth.js";
+import { PROGRESS_READ } from "../lib/learner-read-access.js";
 import { getLearnersByLearnerIdRecognitionSchema } from "./schemas.js";
 
 /** The closed set of things a win can be about. */
@@ -106,7 +107,7 @@ export async function canReadLearnerRecognition(
   claims: AuthUser,
   learnerId: string,
 ): Promise<boolean> {
-  if (await verifyLearnerAccess(db, claims, learnerId)) return true;
+  if (await verifyLearnerAccess(db, claims, learnerId, PROGRESS_READ)) return true;
   if (claims.role !== "LEARNER") return false;
   const self = await resolveLearnerRowId(db, claims);
   return !!self && self === learnerId;

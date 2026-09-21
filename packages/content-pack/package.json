@@ -27,6 +27,11 @@
       "import": "./dist/scene-answer.js",
       "default": "./dist/scene-answer.js"
     },
+    "./scene-client": {
+      "types": "./dist/scene-client.d.ts",
+      "import": "./dist/scene-client.js",
+      "default": "./dist/scene-client.js"
+    },
     "./scenes": {
       "types": "./dist/scenes/index.d.ts",
       "import": "./dist/scenes/index.js",

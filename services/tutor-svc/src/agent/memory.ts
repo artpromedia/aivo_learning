@@ -40,6 +40,10 @@ export interface MemoryInsertInput {
   kind: MemoryKind;
   content: string;
   expiresAt: Date;
+  /** C05: the server-issued identity of the `remember` call; the writer
+   *  inserts ON CONFLICT (effect_key) DO NOTHING so a re-run never writes
+   *  a second row. */
+  effectKey: string;
 }
 
 export interface MemoryDeps {
@@ -84,6 +88,8 @@ export async function executeRememberTool(
     tutorKey: string;
     /** The tutor's declared memoryPolicy.kinds. */
     allowedKinds: readonly string[];
+    /** C05: the server-issued identity of THIS call (orchestrator.runEffect). */
+    effectKey: string;
   },
   deps: Pick<MemoryDeps, "insertMemory">,
 ): Promise<Record<string, unknown>> {
@@ -108,6 +114,7 @@ export async function executeRememberTool(
       kind: kind as MemoryKind,
       content,
       expiresAt,
+      effectKey: ctx.effectKey,
     });
     return {
       remembered: true,

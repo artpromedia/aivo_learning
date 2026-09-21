@@ -11,11 +11,14 @@
  *
  * Positions are percentages of a 1280×800-proportioned box scaled to the
  * device (ADR-002; floor 0.55 with horizontal pan so targets stay
- * tappable). Correctness is the scene's deterministic answer rule — the
- * server re-evaluates the same rule on submit. Sound cues are optional by
- * contract and are not played natively (no audio dependency); the lights
- * and lit states carry every beat. Incorrect answers never clear the
- * learner's work.
+ * tappable). Correctness is the SERVER's (C03): the Stage renders a
+ * `ClientSceneSpec` with no scoring key, submits the raw board snapshot on
+ * every check (`snapshotAnswer`) and renders the verdict that comes back
+ * (`applyVerdict`); until then the scene is awaiting, and a submission
+ * that never reaches the server is marked unverified — saved here, never a
+ * win. Sound cues are optional by contract and are not played natively
+ * (no audio dependency); the lights and lit states carry every beat.
+ * Incorrect answers never clear the learner's work.
  */
 import * as React from "react";
 import {
@@ -29,24 +32,29 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Speech from "expo-speech";
-import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
-import type { SceneSpec } from "@aivo/content-pack/scene-spec";
+import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { SceneResponse } from "@aivo/content-pack/scene-answer";
+import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import {
-  checkAnswer,
+  applyVerdict,
   helpRung,
   initScene,
   itemAriaLabel,
+  markUnverified,
   padInput,
   placeItem,
   placedCount,
   promptLine,
   releaseSoft,
+  resumeWorking,
   selectItem,
+  snapshotAnswer,
   switchTheme,
   tapZone,
   toInstruction,
   toWorking,
   type SceneEngineState,
+  type ServerSceneVerdict,
 } from "@aivo/stage-engine/scene-engine";
 import { nearestZone } from "@aivo/stage-engine/geometry";
 import { STAGE_THEME_KEYS, getThemePack } from "@aivo/stage-engine/theme-packs";
@@ -55,15 +63,17 @@ import { useTranslations } from "@mobile/i18n";
 import { C } from "@mobile/theme";
 
 export interface StageSceneNativeProps {
-  step: Step;
-  scene: SceneSpec;
+  step: ClientStep;
+  /** The wire scene (no scoring key). */
+  scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
+  /** Submit the raw snapshot for SERVER grading; resolves with the verdict (null = none landed). */
   onAnswer: (
     response: Record<string, unknown>,
     inputMode: "tap" | "type" | "voice",
     opts?: { hintsUsed?: number },
-  ) => Promise<void>;
+  ) => Promise<Pick<AnswerResponse, "result" | "reveal" | "feedback"> | null | void>;
   /** LearnerEvent stream (same contract as web StageScene.onLearnerEvent):
    *  stage_* events persisted per session by the caller. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
@@ -87,7 +97,12 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
   const [hoverZone, setHoverZone] = React.useState(-1);
   const [dragId, setDragId] = React.useState<string | null>(null);
   const [reduceMotion, setReduceMotion] = React.useState(false);
-  const submittedRef = React.useRef(false);
+  /** One snapshot on the wire at a time. */
+  const submittingRef = React.useRef(false);
+  const mountedRef = React.useRef(true);
+  React.useEffect(() => () => void (mountedRef.current = false), []);
+  /** The value the server revealed on solve-together (rendered in the celebration). */
+  const [revealedValue, setRevealedValue] = React.useState<string | null>(null);
   const stateRef = React.useRef(state);
   stateRef.current = state;
 
@@ -130,34 +145,50 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
   const px = (percentX: number) => (percentX / 100) * stageW;
   const py = (percentY: number) => (percentY / 100) * stageH;
 
-  const submit = React.useCallback(
-    (finished: SceneEngineState) => {
-      if (submittedRef.current) return;
-      submittedRef.current = true;
-      void onAnswer(
-        {
-          sceneResponse: {
-            value: finished.entry !== "" ? Number.parseInt(finished.entry, 10) : undefined,
-            placements: finished.items.map((it) => it.zone),
-          },
-        },
-        "tap",
-        { hintsUsed: finished.helpUsed },
-      );
+  const toServerVerdict = (result: AnswerResponse["result"]): ServerSceneVerdict =>
+    result === "incorrect" ? "incorrect" : result === "support" ? "support" : result === "accepted" ? "accepted" : "correct";
+
+  /** Send one raw snapshot; render whatever the SERVER says (never a local grade). */
+  const submitSnapshot = React.useCallback(
+    async (response: SceneResponse, hintsUsed: number, attempts: number) => {
+      if (submittingRef.current) return;
+      submittingRef.current = true;
+      let verdict: Pick<AnswerResponse, "result" | "reveal" | "feedback"> | null = null;
+      try {
+        verdict = (await onAnswer({ sceneResponse: response }, "tap", { hintsUsed })) ?? null;
+      } catch {
+        verdict = null;
+      } finally {
+        submittingRef.current = false;
+      }
+      if (!mountedRef.current) return;
+      if (!verdict) {
+        // Awaiting verification: saved on this device, never celebrated.
+        setState((s) => markUnverified(s, response, t("stage.unverified")));
+        return;
+      }
+      emitEvent("stage_answer_submit", { verdict: verdict.result, attempts: attempts + 1 });
+      const revealed = verdict.result === "support" ? verdict.reveal?.sceneResponse?.value : undefined;
+      setRevealedValue(revealed === undefined ? null : String(revealed));
+      setState((s) => applyVerdict(s, toServerVerdict(verdict!.result)).state);
     },
-    [onAnswer],
+    [emitEvent, onAnswer, t],
   );
 
   const runCheck = () => {
-    if (awaitingNext || submittedRef.current) return;
-    const outcome = checkAnswer(stateRef.current);
+    if (awaitingNext || submittingRef.current || stateRef.current.phase !== "working") return;
+    const outcome = snapshotAnswer(stateRef.current);
     setState(outcome.state);
-    if (outcome.verdict !== "needs_input") {
-      emitEvent("stage_answer_submit", { verdict: outcome.verdict, attempts: outcome.state.attempts });
-    }
-    if (outcome.verdict === "correct" || outcome.verdict === "accepted") {
-      submit(outcome.state);
-    }
+    if (outcome.kind !== "submit") return;
+    void submitSnapshot(outcome.response, outcome.state.helpUsed, outcome.state.attempts);
+  };
+
+  /** Resend the SAME unverified snapshot (offline retry). */
+  const retryUnverified = () => {
+    const pending = stateRef.current.unverified;
+    if (!pending || submittingRef.current) return;
+    setState((s) => ({ ...s, coach: t("stage.checking") }));
+    void submitSnapshot(pending, stateRef.current.helpUsed, stateRef.current.attempts);
   };
 
   const handleTapZone = (zoneIndex: number) => {
@@ -428,7 +459,9 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
               {!reduceMotion && scene.band !== "9-12" ? (
                 <Text style={n.celebrateParts}>{pack.parts.join("  ")}</Text>
               ) : null}
-              {state.entry !== "" ? <Text style={n.celebrateBig}>{state.entry}</Text> : null}
+              {/* Solve-together: the SERVER's revealed answer, never a local one. */}
+              {revealedValue !== null || state.entry !== "" ? <Text style={n.celebrateBig}>{revealedValue ?? state.entry}</Text> : null}
+              {revealedValue !== null ? <Text style={n.celebrateLine}>{t("stage.revealedAnswer", { value: revealedValue })}</Text> : null}
               <Text style={n.celebrateLine} accessibilityLiveRegion="polite">
                 {state.coach}
               </Text>
@@ -504,6 +537,29 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
             </Pressable>
           </ScanTarget>
           <Text style={n.promptText}>{prompt}</Text>
+        </View>
+      ) : null}
+
+      {/* awaiting verification: in flight, or saved here until the server can check it */}
+      {state.phase === "awaiting" ? (
+        <View style={n.awaitingCard} testID="stage-awaiting">
+          <Text style={n.awaitingText} accessibilityLiveRegion="polite">
+            {state.unverified ? t("stage.unverified") : t("stage.checking")}
+          </Text>
+          {state.unverified ? (
+            <View style={n.ladderRow}>
+              <ScanTarget onActivate={retryUnverified} label={t("stage.retrySend")} radius={999}>
+                <Pressable onPress={retryUnverified} accessibilityRole="button" style={n.checkBtn} testID="stage-retry-send">
+                  <Text style={n.checkBtnText}>{t("stage.retrySend")}</Text>
+                </Pressable>
+              </ScanTarget>
+              <ScanTarget onActivate={() => setState((s) => resumeWorking(s))} label={t("stage.editAnswer")} radius={999}>
+                <Pressable onPress={() => setState((s) => resumeWorking(s))} accessibilityRole="button" style={n.ladderChip}>
+                  <Text style={[n.ladderChipText, { color: tutor.color }]}>{t("stage.editAnswer")}</Text>
+                </Pressable>
+              </ScanTarget>
+            </View>
+          ) : null}
         </View>
       ) : null}
 
@@ -591,6 +647,8 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
 
 const n = StyleSheet.create({
   card: { gap: 10 },
+  awaitingCard: { gap: 8, borderRadius: 16, padding: 12, backgroundColor: "rgba(255,255,255,.96)", borderWidth: 1, borderColor: "rgba(15,23,42,.08)" },
+  awaitingText: { fontSize: 15, fontWeight: "800", color: "#0F172A", textAlign: "center" },
   containerPanel: { position: "absolute", borderRadius: 20, borderWidth: 1.5, borderColor: "rgba(255,255,255,.22)", backgroundColor: "rgba(255,255,255,.09)", padding: 8 },
   containerLabel: { color: "rgba(255,255,255,.9)", fontWeight: "700", fontSize: 13 },
   // Position/z-order live on the ScanTarget wrapper (see the zone/item

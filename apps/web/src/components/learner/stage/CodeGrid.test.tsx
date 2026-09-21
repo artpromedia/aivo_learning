@@ -15,9 +15,21 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { STAGE_MOTION } from "@aivo/brand";
-import type { SceneSpec } from "@aivo/content-pack";
+import { evaluateSceneAnswer, type SceneResponse, type SceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { CodeGrid } from "./CodeGrid";
+
+/** A fake SERVER that simulates the submitted plan on the stored scene's board. */
+function fakeServer(stored: SceneSpec) {
+  return vi.fn(async ({ sceneResponse }: { sceneResponse: SceneResponse }) => {
+    const verdict = evaluateSceneAnswer(stored, sceneResponse);
+    return { result: verdict === "incorrect" ? ("incorrect" as const) : ("correct" as const), feedback: stored.win ?? "yes" };
+  });
+}
+const flush = () =>
+  act(async () => {
+    await Promise.resolve();
+  });
 
 // CodeGrid's strings are chrome (labels, aria); echoing keys keeps the
 // tests focused on board behaviour, not catalogs.
@@ -136,11 +148,12 @@ describe("CodeGrid board geometry", () => {
 });
 
 describe("CodeGrid plan runs against the scene grid", () => {
-  it("up-up-right-right reaches the design goal and submits reachedGoal once", () => {
-    const onSubmit = vi.fn();
+  it("up-up-right-right reaches the design goal: the RAW plan is submitted and the server's verdict lands the win", async () => {
+    const stored = codeScene({ code: { grid: DESIGN_GRID } });
+    const onSubmit = fakeServer(stored);
     render(
       <CodeGrid
-        scene={codeScene({ code: { grid: DESIGN_GRID } })}
+        scene={stored}
         tutor={tutor}
         awaitingNext={false}
         sound={stageSound()}
@@ -163,12 +176,16 @@ describe("CodeGrid plan runs against the scene grid", () => {
     // Remaining steps + the goal check beat.
     act(() => void vi.advanceTimersByTime(STAGE_MOTION.robotStepMs * 4));
     expect(onSubmit).toHaveBeenCalledTimes(1);
-    expect(onSubmit).toHaveBeenCalledWith({ sceneResponse: { reachedGoal: true } }, { hintsUsed: 0 });
+    // No self-reported verdict: the plan itself goes up, the server simulates it.
+    expect(onSubmit).toHaveBeenCalledWith({ sceneResponse: { plan: ["u", "u", "r", "r"] } }, { hintsUsed: 0 });
+    expect(container.querySelector('[role="status"]')?.textContent).toBe("checking");
+    await flush();
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(stored.win);
   });
 
-  it("a miss shows the scene's oops copy (bug framing) and never submits", () => {
-    const onSubmit = vi.fn();
+  it("a miss is SUBMITTED too; the server's incorrect shows the scene's oops copy (bug framing) and the plan stays", async () => {
     const scene = codeScene({ code: { grid: DESIGN_GRID } });
+    const onSubmit = fakeServer(scene);
     render(
       <CodeGrid scene={scene} tutor={tutor} awaitingNext={false} sound={stageSound()} onSubmit={onSubmit} />,
     );
@@ -177,11 +194,30 @@ describe("CodeGrid plan runs against the scene grid", () => {
     act(() => buttonByText("go").click());
     act(() => void vi.advanceTimersByTime(STAGE_MOTION.robotStepMs * 2));
 
-    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onSubmit).toHaveBeenCalledWith({ sceneResponse: { plan: ["r"] } }, { hintsUsed: 0 });
+    await flush();
     expect(container.querySelector('[role="status"]')?.textContent).toBe(scene.oops);
-    // The plan stays for editing after the run.
+    // The plan stays for editing after the run, and Go is open again.
     const planChips = container.querySelector('[role="group"]')!.querySelectorAll("button");
     expect(planChips).toHaveLength(1);
+    expect(buttonByText("go").disabled).toBe(false);
+  });
+
+  it("no verdict (offline) → awaiting verification, never a win", async () => {
+    const scene = codeScene({ code: { grid: DESIGN_GRID } });
+    const onSubmit = vi.fn(async () => null);
+    render(<CodeGrid scene={scene} tutor={tutor} awaitingNext={false} sound={stageSound()} onSubmit={onSubmit} />);
+    act(() => {
+      dirButton("⬆️").click();
+      dirButton("⬆️").click();
+      dirButton("➡️").click();
+      dirButton("➡️").click();
+    });
+    act(() => buttonByText("go").click());
+    act(() => void vi.advanceTimersByTime(STAGE_MOTION.robotStepMs * 5));
+    await flush();
+    expect(container.querySelector('[role="status"]')?.textContent).toBe("unverified");
+    expect(container.textContent).not.toContain(scene.win!);
   });
 
   it("clamps at the board edge using the scene grid bounds", () => {
@@ -206,6 +242,6 @@ describe("CodeGrid plan runs against the scene grid", () => {
     });
     act(() => buttonByText("go").click());
     act(() => void vi.advanceTimersByTime(STAGE_MOTION.robotStepMs * 4));
-    expect(onSubmit).toHaveBeenCalledWith({ sceneResponse: { reachedGoal: true } }, { hintsUsed: 0 });
+    expect(onSubmit).toHaveBeenCalledWith({ sceneResponse: { plan: ["u", "d", "r"] } }, { hintsUsed: 0 });
   });
 });

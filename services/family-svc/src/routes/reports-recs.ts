@@ -2,7 +2,19 @@ import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
 import { eq, and, desc, gte } from "drizzle-orm";
 import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers, supportTickets, users, webCalendarEvents } from "@aivo/db";
-import { authenticateRequest, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
+import { authenticateRequest, runScoped, verifyParentOwnership } from "../auth.js";
+import {
+  ACTIVITY_READ,
+  CLINICAL_PROFILE_READ,
+  IEP_GOALS_READ,
+  LEARNER_DETAIL_READ,
+  REPORTS_READ,
+  SESSIONS_READ,
+  THERAPY_SUMMARY_READ,
+  authorizeLearnerReadTiers,
+  sendLearnerReadDenied,
+  type LearnerReadPolicy,
+} from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { gradeBandLabel } from "../lib/grade-display.js";
 import {
@@ -46,18 +58,30 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     return learnerId;
   }
 
-  // READ-scoped variant: parent-owner OR any ACCEPTED care-team / access-grant
-  // relationship (caregiver / teacher / therapist) may view. Used ONLY on
-  // read endpoints — mutations keep the stricter parent-only authLearner.
-  async function authLearnerRead(request: import("fastify").FastifyRequest, reply: import("fastify").FastifyReply) {
+  // READ-scoped variant (audit A01 / C01): a learner read is authorized per
+  // ACTION through the canonical resolver — parent-owner, learner self,
+  // PLATFORM_ADMIN, an ACCEPTED teacher link (academic surfaces), an active
+  // district caseload, or a caregiver/therapist grant that actually CARRIES
+  // the declared action key, is not expired/revoked/suspended and holds any
+  // sensitive category the payload needs. `extras` are additional policies
+  // that gate the parts of the payload that must not ride along on the base
+  // read (functioning level, IEP/therapy existence). Used ONLY on read
+  // endpoints — mutations keep the stricter parent-only authLearner.
+  async function authLearnerRead<K extends string>(
+    request: import("fastify").FastifyRequest,
+    reply: import("fastify").FastifyReply,
+    policy: LearnerReadPolicy,
+    extras: Record<K, LearnerReadPolicy>,
+  ): Promise<{ learnerId: string; claims: NonNullable<Awaited<ReturnType<typeof authenticateRequest>>>; via: string; can: Record<K, boolean> } | null> {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return null;
     const { learnerId } = request.params as { learnerId: string };
-    if (!(await verifyLearnerAccess(db, claims, learnerId))) {
-      reply.code(403).send({ error: "Access denied" });
+    const tiers = await authorizeLearnerReadTiers(db, claims, learnerId, policy, extras);
+    if (!tiers.allow) {
+      sendLearnerReadDenied(reply, tiers.decision);
       return null;
     }
-    return learnerId;
+    return { learnerId, claims, via: tiers.decision.via, can: tiers.extras };
   }
 
   // SEC (F-45): caregiver-invite hardening. Mirrors the hashed single-use token
@@ -73,9 +97,17 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   // source-data as-of time (the newest underlying row), never a constructed
   // relative date (M05: a brand-new learner used to receive a "Monthly
   // Progress Report" backdated two days by arithmetic).
+  //
+  // Minimum payload per action (C01): the progress entry is what
+  // `*.reports.view` covers. The "IEP goals summary" entry discloses that an
+  // IEP exists and the "Therapy collaboration summary" entry that a therapist
+  // is on the team — each is projected ONLY when the caller also resolves the
+  // corresponding policy (IEP goals / clinical), never as a side effect of an
+  // ordinary academic read.
   app.get("/api/family/learners/:learnerId/reports", { schema: getLearnersByLearnerIdReportsSchema }, async (request, reply) => {
-    const learnerId = await authLearnerRead(request, reply);
-    if (!learnerId) return;
+    const read = await authLearnerRead(request, reply, REPORTS_READ, { iep: IEP_GOALS_READ, therapy: THERAPY_SUMMARY_READ });
+    if (!read) return;
+    const { learnerId, can } = read;
     const asIso = (d: Date | null | undefined) => (d instanceof Date ? d.toISOString() : new Date().toISOString());
     const reports: { id: string; learnerId: string; title: string; type: string; generatedAt: string; sourceAsOf: string; derivedLive: true }[] = [];
     const [brain] = await db
@@ -85,16 +117,20 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
       const asOf = asIso(brain.updatedAt);
       reports.push({ id: `rpt-progress-${learnerId}`, learnerId, title: "Progress report", type: "progress", generatedAt: asOf, sourceAsOf: asOf, derivedLive: true });
     }
-    const goals = await db.select({ id: iepGoals.id, updatedAt: iepGoals.updatedAt }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
+    const goals = can.iep
+      ? await db.select({ id: iepGoals.id, updatedAt: iepGoals.updatedAt }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId))
+      : [];
     if (goals.length) {
       const newest = goals.reduce<Date | null>((acc, g) => (g.updatedAt && (!acc || g.updatedAt > acc) ? g.updatedAt : acc), null);
       const asOf = asIso(newest);
       reports.push({ id: `rpt-iep-${learnerId}`, learnerId, title: "IEP goals summary", type: "iep", generatedAt: asOf, sourceAsOf: asOf, derivedLive: true });
     }
-    const therapists = await db
-      .select({ id: learnerTherapists.id, acceptedAt: learnerTherapists.acceptedAt, updatedAt: learnerTherapists.updatedAt })
-      .from(learnerTherapists)
-      .where(and(eq(learnerTherapists.learnerId, learnerId), eq(learnerTherapists.status, "ACCEPTED")));
+    const therapists = can.therapy
+      ? await db
+          .select({ id: learnerTherapists.id, acceptedAt: learnerTherapists.acceptedAt, updatedAt: learnerTherapists.updatedAt })
+          .from(learnerTherapists)
+          .where(and(eq(learnerTherapists.learnerId, learnerId), eq(learnerTherapists.status, "ACCEPTED")))
+      : [];
     if (therapists.length) {
       const newest = therapists.reduce<Date | null>((acc, t) => {
         const candidate = t.updatedAt ?? t.acceptedAt;
@@ -177,8 +213,9 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
 
   // Sessions — the learner's lesson sessions, shaped as the calendar/session list.
   app.get("/api/family/learners/:learnerId/sessions", { schema: getLearnersByLearnerIdSessionsSchema }, async (request, reply) => {
-    const learnerId = await authLearnerRead(request, reply);
-    if (!learnerId) return;
+    const read = await authLearnerRead(request, reply, SESSIONS_READ, {});
+    if (!read) return;
+    const { learnerId } = read;
     const rows = await db.select().from(lessonSessions).where(eq(lessonSessions.learnerId, learnerId)).orderBy(desc(lessonSessions.startedAt)).limit(20);
     return rows.map((r) => {
       const started = r.startedAt instanceof Date ? r.startedAt : new Date(r.startedAt as unknown as string);
@@ -204,25 +241,53 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     PRE_SYMBOLIC: 5,
   };
 
+  //
+  // Minimum payload per action (C01): the base record (id, name, age, grade
+  // band, status, streak, guardian ids) is what a profile/dashboard action
+  // covers. `functioningLevel` is support metadata (clinical policy) and
+  // `hasIep` discloses IEP existence (IEP-goals policy): each is projected
+  // only when that policy resolves for the caller and is otherwise ABSENT —
+  // never a placeholder value that would misstate the learner's support
+  // needs or IEP status. The web/mobile presentation resolvers treat an absent
+  // level as "unknown → safe" (apps/web learner-dto UNKNOWN_LEVEL_FALLBACK,
+  // apps/mobile presentationResolutionCore.usableLevel).
   app.get("/api/family/learners/:learnerId/detail", { schema: getLearnersByLearnerIdDetailSchema }, async (request, reply) => {
-    const learnerId = await authLearnerRead(request, reply);
-    if (!learnerId) return;
+    const read = await authLearnerRead(request, reply, LEARNER_DETAIL_READ, {
+      functioningLevel: CLINICAL_PROFILE_READ,
+      hasIep: IEP_GOALS_READ,
+    });
+    if (!read) return;
+    const { learnerId, claims, via, can } = read;
     // Explicit projection (not select()): the detail read must not break when
-    // the deployed schema is ahead of the DB's applied migrations.
-    const [lr] = await db
-      .select({
-        id: learners.id,
-        name: learners.name,
-        dateOfBirth: learners.dateOfBirth,
-        gradeLevel: learners.gradeLevel,
-        functioningLevel: learners.functioningLevel,
-        parentId: learners.parentId,
-      })
-      .from(learners)
-      .where(eq(learners.id, learnerId))
-      .limit(1);
-    if (!lr) return reply.code(404).send({ error: "Not found" });
-    const goals = await db.select({ id: iepGoals.id }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
+    // the deployed schema is ahead of the DB's applied migrations. Scoped to
+    // the caller's tenant + user id so the read also works on the RLS-enforced
+    // app_runtime role (learners_tenant_isolation / learners_collaboration_read);
+    // an authorized reader whom RLS still cannot show the row gets the SAME
+    // denial body as an unauthorized one — no existence clue.
+    const [lr] = await runScoped(db, claims, (tx) =>
+      tx
+        .select({
+          id: learners.id,
+          name: learners.name,
+          dateOfBirth: learners.dateOfBirth,
+          gradeLevel: learners.gradeLevel,
+          functioningLevel: learners.functioningLevel,
+          parentId: learners.parentId,
+        })
+        .from(learners)
+        .where(eq(learners.id, learnerId))
+        .limit(1),
+    );
+    if (!lr) {
+      // Platform staff hold full authority, so a plain 404 discloses nothing
+      // to them that authorization did not already grant. Everyone else gets
+      // the uniform denial body.
+      if (via === "platform_admin") return reply.code(404).send({ error: "Not found" });
+      return sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
+    }
+    const goals = can.hasIep
+      ? await db.select({ id: iepGoals.id }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId))
+      : [];
     const [streak] = await db.select().from(learnerStreaks).where(eq(learnerStreaks.learnerId, learnerId)).limit(1);
     const name = (lr.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim();
     const [firstName, ...rest] = name.split(/\s+/);
@@ -230,8 +295,11 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     return {
       id: lr.id, firstName: firstName || name, lastName: rest.join(" "), age,
       gradeBand: gradeBandLabel(lr.gradeLevel),
-      functioningLevel: FUNCTIONING_LEVEL_NUM[lr.functioningLevel ?? "STANDARD"] ?? 1,
-      status: "active", streakDays: streak?.currentStreak ?? 0, hasIep: goals.length > 0,
+      ...(can.functioningLevel
+        ? { functioningLevel: FUNCTIONING_LEVEL_NUM[lr.functioningLevel ?? "STANDARD"] ?? 1 }
+        : {}),
+      status: "active", streakDays: streak?.currentStreak ?? 0,
+      ...(can.hasIep ? { hasIep: goals.length > 0 } : {}),
       guardianIds: lr.parentId ? [lr.parentId] : [],
     };
   });
@@ -407,11 +475,14 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   });
 
   // Activity feed — the learner's milestones as activity events.
+  // Minimum payload per action (C01): IEP-kind milestones disclose IEP
+  // existence and are projected only for callers holding the IEP-goals policy.
   app.get("/api/family/learners/:learnerId/activity", { schema: getLearnersByLearnerIdActivitySchema }, async (request, reply) => {
-    const learnerId = await authLearnerRead(request, reply);
-    if (!learnerId) return;
+    const read = await authLearnerRead(request, reply, ACTIVITY_READ, { iep: IEP_GOALS_READ });
+    if (!read) return;
+    const { learnerId, can } = read;
     const rows = await db.select().from(learnerMilestones).where(eq(learnerMilestones.learnerId, learnerId)).orderBy(desc(learnerMilestones.createdAt)).limit(20);
-    return rows.map((m) => ({
+    return rows.filter((m) => can.iep || (ACTIVITY_KIND[m.type] ?? "lesson") !== "iep").map((m) => ({
       id: m.id, learnerId,
       kind: ACTIVITY_KIND[m.type] ?? "lesson",
       text: m.title,

@@ -17,7 +17,7 @@
  *     are findings that feed human remediation — never a legal verdict.
  */
 import { sql } from "drizzle-orm";
-import { boolean, date, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { boolean, check, date, foreignKey, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 import {
   spedAudit,
   spedGovernance,
@@ -358,6 +358,24 @@ export const spedConsents = pgTable(
   (t) => [
     index("sped_consents_tenant_learner_idx").on(t.tenantId, t.learnerId),
     index("sped_consents_state_idx").on(t.tenantId, t.state),
+    // C07 (0285): a consent's plan must be ITS learner's plan and its version
+    // must be of THAT plan — a foreign plan / another plan's version is
+    // structurally unstorable (backing UNIQUE (id, learner_id) on
+    // sped_iep_plans from 0275; UNIQUE (id, plan_id) on sped_iep_versions
+    // from 0285). NULL plan_id / version_id pass MATCH SIMPLE, so the real
+    // plan-less and version-less workflow states stay valid; the CHECK
+    // closes the one MATCH SIMPLE gap (a version without its plan).
+    foreignKey({
+      name: "sped_consents_plan_learner_fk",
+      columns: [t.planId, t.learnerId],
+      foreignColumns: [spedIepPlans.id, spedIepPlans.learnerId],
+    }),
+    foreignKey({
+      name: "sped_consents_version_plan_fk",
+      columns: [t.versionId, t.planId],
+      foreignColumns: [spedIepVersions.id, spedIepVersions.planId],
+    }),
+    check("sped_consents_version_requires_plan_chk", sql`${t.versionId} IS NULL OR ${t.planId} IS NOT NULL`),
   ],
 );
 

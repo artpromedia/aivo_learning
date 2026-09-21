@@ -6,8 +6,10 @@
  * sibling DB-backed suites):
  *   - a submission stores ONE row whose reference is "AIVO-" + the first eight
  *     hex chars of its id, uppercased, and echoes it with duplicate:false;
- *   - the same idempotencyKey replayed answers duplicate:true with the SAME
- *     reference, and the table still holds one row for (type, key);
+ *   - the same idempotencyKey replayed with the same payload answers
+ *     duplicate:true with the SAME reference, and the table still holds one
+ *     row for (type, key); a changed payload under that key is a 409 with the
+ *     original reference and a correction path (C12);
  *   - the same key under the other type is a separate lead (the index is per type);
  *   - no key means no dedupe (two rows), and a malformed key is a schema 400.
  * With a fake db that raises the unique-violation code, so the replay branch
@@ -57,12 +59,24 @@ test("public intake: one row per idempotency key, replay answers the original re
     assert.equal(a.duplicate, false);
     assert.match(a.reference, /^AIVO-[0-9A-F]{8}$/);
 
-    // Replay with the same key: same reference, duplicate:true, still one row.
-    const again = await submit(app, "/api/comms/public/demo-request", lead(run, { idempotencyKey: key, message: "retry after a lost response" }));
+    // Replay with the same key and the same payload (a retry after a lost
+    // response / duplicate click): same reference, duplicate:true, still one row.
+    const again = await submit(app, "/api/comms/public/demo-request", lead(run, { idempotencyKey: key }));
     assert.equal(again.statusCode, 200, again.body);
     const b = again.json();
     assert.equal(b.duplicate, true);
     assert.equal(b.reference, a.reference);
+
+    // C12: the same key with a CHANGED payload is refused with the original
+    // reference and a correction path — never silently answered as the old
+    // submission, never a second lead.
+    const changed = await submit(app, "/api/comms/public/demo-request", lead(run, { idempotencyKey: key, message: "edited after a lost response" }));
+    assert.equal(changed.statusCode, 409, changed.body);
+    assert.deepEqual(changed.json(), {
+      error: "idempotency_conflict",
+      reference: a.reference,
+      correction: "resubmit_with_new_key",
+    });
 
     const rows = await db
       .select()
@@ -108,9 +122,22 @@ test("public intake: one row per idempotency key, replay answers the original re
 });
 
 test("public intake: a unique violation on insert is answered from the existing row, never a 500", async () => {
-  const existing = { id: "5f0c1b2a-7d8e-4f90-a1b2-c3d4e5f60718", reference: "AIVO-5F0C1B2A" };
+  // The existing receipt as the database holds it: a row written before
+  // fingerprints were persisted (request_fingerprint NULL) — its stored
+  // columns are the payload the replay is compared against.
+  const existing = {
+    id: "5f0c1b2a-7d8e-4f90-a1b2-c3d4e5f60718",
+    reference: "AIVO-5F0C1B2A",
+    requestFingerprint: null,
+    ...lead("fake"),
+    schoolSize: null,
+  };
   const calls: string[] = [];
-  const fakeDb = {
+  const fakeDb: any = {
+    // C12: the intake writes receipt + lead + handoff in one transaction; the
+    // fake's transaction hands the same stub back so the FIRST insert (the
+    // receipt) still raises the unique violation the replay branch answers.
+    transaction: (fn: (tx: any) => Promise<unknown>) => fn(fakeDb),
     insert: () => ({
       values: async () => {
         calls.push("insert");
@@ -140,7 +167,8 @@ test("public intake: a unique violation on insert is answered from the existing 
 });
 
 test("public intake: without an idempotency key a unique violation is still a plain failure", async () => {
-  const fakeDb = {
+  const fakeDb: any = {
+    transaction: (fn: (tx: any) => Promise<unknown>) => fn(fakeDb),
     insert: () => ({
       values: async () => {
         throw Object.assign(new Error("boom"), { code: "23505" });

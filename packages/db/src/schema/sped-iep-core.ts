@@ -25,6 +25,7 @@
  *   * Progress statuses come only from the team-approved measurement plan's
  *     decision rule — no universal thresholds exist anywhere in this schema.
  */
+import { sql } from "drizzle-orm";
 import {
   boolean,
   date,
@@ -35,6 +36,7 @@ import {
   real,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
   varchar,
@@ -238,6 +240,10 @@ export const spedIepVersions = pgTable(
     uniqueIndex("sped_iep_versions_plan_number_uq").on(t.planId, t.versionNumber),
     index("sped_iep_versions_tenant_learner_idx").on(t.tenantId, t.learnerId),
     index("sped_iep_versions_plan_state_idx").on(t.planId, t.state),
+    // Backing key for composite (version_id, plan_id) FKs — a referrer can
+    // then bind a version to the exact plan structurally (C07, 0285; first
+    // used by sped_consents_version_plan_fk).
+    unique("sped_iep_versions_id_plan_uq").on(t.id, t.planId),
   ],
 );
 
@@ -481,6 +487,20 @@ export const spedGoalObservations = pgTable(
     evidenceArtifact: jsonb("evidence_artifact"),
     /** Producer event id — the idempotency anchor for durable consumption. */
     sourceEventId: varchar("source_event_id", { length: 160 }).notNull(),
+    /**
+     * C06 (0283): envelope id of the `iep.goal_observation.recorded`
+     * `sped_outbox` row committed in the SAME transaction as this row. NULL
+     * on a goal-linked row is a historical gap (repaired by replay or the
+     * reconciliation script); NULL on an unlinked row is expected until a
+     * human assigns the goal.
+     */
+    recordedEventId: uuid("recorded_event_id"),
+    /**
+     * C06 (0283): sha256 of the normalized ingestion input. A replay of the
+     * same (tenant, source_event_id) key with a different fingerprint is a
+     * conflicting payload and is refused, never silently returned.
+     */
+    inputFingerprint: varchar("input_fingerprint", { length: 80 }),
     excludedReason: text("excluded_reason"),
     excludedBy: uuid("excluded_by"),
     excludedAt: timestamp("excluded_at", { withTimezone: true }),
@@ -494,6 +514,10 @@ export const spedGoalObservations = pgTable(
     index("sped_goal_observations_goal_idx").on(t.goalId, t.observedAt),
     index("sped_goal_observations_mp_idx").on(t.measurementPlanId, t.measurementPlanVersion),
     index("sped_goal_observations_tenant_learner_idx").on(t.tenantId, t.learnerId, t.observedAt),
+    /** Reconciliation poll: goal-linked rows whose recorded event is missing (0283). */
+    index("sped_goal_observations_missing_event_idx")
+      .on(t.tenantId, t.observedAt)
+      .where(sql`${t.goalId} IS NOT NULL AND ${t.recordedEventId} IS NULL`),
   ],
 );
 

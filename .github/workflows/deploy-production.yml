@@ -63,6 +63,16 @@ on:
         required: false
         type: string
         default: ""
+      require_restore_drill:
+        description: "Require a FRESH, PASSED, signed backup-restore-drill receipt from the production cluster (default true). Set false ONLY to bootstrap before the first drill has published a receipt — a reason is mandatory and recorded in the job summary."
+        required: false
+        type: boolean
+        default: true
+      restore_drill_waiver_reason:
+        description: "Required when require_restore_drill=false: why this promotion ships without proven restore-drill evidence (recorded in the job summary)."
+        required: false
+        type: string
+        default: ""
 
 concurrency:
   group: deploy-production
@@ -679,6 +689,7 @@ jobs:
       - verify-identity-schema
       - verify-migrations-current
       - verify-manifest
+      - verify-restore-drill
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -853,6 +864,113 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
+  # ---------------------------------------------------------------------------
+  # verify-restore-drill (C08): production never promotes on "we have backups".
+  # The daily backup-restore-verify CronJob (infra/backup/verify-restore.sh,
+  # image pinned by this manifest's opsImages.backup-dr) restores a selected
+  # backup into an isolated throwaway Postgres, verifies the RECOVERED database
+  # and publishes a sha256-hashed + HMAC-signed receipt into the
+  # backup-restore-receipt ConfigMap (aivo-system). This gate reads it back
+  # (read-only kubectl get) and fails closed unless it is fresh (<= 48h),
+  # PASSED, byte-bound to its hash, signed with BACKUP_DR_RECEIPT_HMAC_KEY,
+  # produced by the image the cluster's CronJob runs (or the image this release
+  # pins), and carries the real backup identity, recovered LSN/time, measured
+  # RTO/lag and required sentinel checks. No receipt == no promotion; nothing
+  # here assumes historical evidence. Bootstrap escape: require_restore_drill=
+  # false with a mandatory recorded reason (the job never silently passes).
+  # Binds the `production` Environment like every job that reads the cluster.
+  # ---------------------------------------------------------------------------
+  verify-restore-drill:
+    needs: verify-manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - name: Record waiver (require_restore_drill=false — reason mandatory)
+        if: ${{ !inputs.require_restore_drill }}
+        env:
+          REASON: ${{ inputs.restore_drill_waiver_reason }}
+        run: |
+          set -euo pipefail
+          trimmed="$(printf '%s' "${REASON}" | tr -d '[:space:]')"
+          if [ -z "${trimmed}" ]; then
+            echo "::error title=Waiver reason required::require_restore_drill=false needs a non-empty restore_drill_waiver_reason. A silent restore-drill bypass is not allowed."
+            exit 1
+          fi
+          {
+            echo "### Backup restore-drill evidence: WAIVED"
+            echo ""
+            echo "- require_restore_drill: false"
+            echo "- reason: ${REASON}"
+            echo "- consequence: this promotion carries NO proven restore-recovery evidence;"
+            echo "  the backup-restore-verify CronJob must publish a passing receipt before the next promotion."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@v4
+        if: ${{ inputs.require_restore_drill }}
+        with:
+          persist-credentials: false # kubectl get only — no git operations after checkout
+
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.require_restore_drill }}
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Gate self-test (pure logic — the verifier must be able to fail)
+        if: ${{ inputs.require_restore_drill }}
+        run: node --test scripts/ci/__tests__/restore-drill-gate.test.mjs
+
+      - name: Download the verified release manifest
+        if: ${{ inputs.require_restore_drill }}
+        uses: actions/download-artifact@v4
+        with:
+          name: release-manifest
+          path: release
+
+      - name: Fetch the latest restore-drill receipt from the cluster (read-only)
+        if: ${{ inputs.require_restore_drill }}
+        env:
+          KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
+          bash scripts/ci/fetch-restore-receipt.sh --namespace aivo-system \
+            --configmap backup-restore-receipt --cronjob backup-restore-verify --out restore-drill
+
+      - name: Verify restore-drill receipt against the release manifest (fail closed)
+        if: ${{ inputs.require_restore_drill }}
+        env:
+          # The SAME key the drill signs with (secret/backup-dr-receipt-signing
+          # in aivo-system). Required: an unsigned receipt never promotes.
+          RESTORE_RECEIPT_HMAC_KEY: ${{ secrets.BACKUP_DR_RECEIPT_HMAC_KEY }}
+        run: |
+          set -euo pipefail
+          live="$(cat restore-drill/live-image-digest 2>/dev/null || true)"
+          args=(--manifest release/release-manifest.json
+                --require-restore-drill
+                --restore-receipt restore-drill/receipt.json
+                --require-restore-signature
+                --max-restore-age-hours 48
+                --restore-stanza aivo)
+          if [ -n "${live}" ]; then
+            args+=(--restore-live-image-digest "${live}")
+          fi
+          node scripts/ci/verify-release-manifest.mjs "${args[@]}"
+          {
+            echo "### Backup restore-drill evidence: VERIFIED"
+            echo ""
+            # shellcheck disable=SC2016  # ${r.*} below are JS template literals inside node -e — they must NOT shell-expand
+            node -e '
+              const r = require("./restore-drill/receipt.json");
+              console.log(`- drill: ${r.drillId} (${r.outcome}) generated ${r.generatedAt}`);
+              console.log(`- backup: ${r.backup.label} (${r.backup.type}; ${r.backup.timestampStart} → ${r.backup.timestampStop})`);
+              console.log(`- recovered: lsn ${r.recovered.lsn}, last replayed ${r.recovered.lastReplayTimestamp}, timeline ${r.recovered.timelineId}`);
+              console.log(`- measured: restore ${r.measured.restoreSeconds}s, boot ${r.measured.bootSeconds}s, verify ${r.measured.verifySeconds}s, RTO ${r.measured.rtoSeconds}s, recovery lag ${r.measured.recoveryLagSeconds}s`);
+              console.log(`- sentinels: ${r.checks.sentinels.map((s) => `${s.table}.${s.column}=${s.value} (${s.rows})`).join(", ")}`);
+              console.log(`- image: ${r.image.digest}`);
+            '
+          } >> "$GITHUB_STEP_SUMMARY"
+
   deploy-backend:
     # verify-mobile-evidence is in this needs list via the require_mobile
     # input contract: with the default require_mobile=true it hard-verifies
@@ -872,7 +990,11 @@ jobs:
       environment: production
       namespace: aivo-prod
       manifest-artifact: release-manifest
-      only: node-service,python-service
+      # ops-image: the backup-dr restore-drill CronJob (aivo-system) is rendered
+      # from this manifest's digest pin and applied alongside the backend
+      # (deploy-from-manifest.sh cronjob-manifest path; HELD on missing
+      # operator prerequisites, never wedging the release).
+      only: node-service,python-service,ops-image
     secrets:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
 

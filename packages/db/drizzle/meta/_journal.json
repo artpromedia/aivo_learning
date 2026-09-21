@@ -1982,6 +1982,41 @@
       "when": 1788000200048,
       "tag": "0282_contact_submission_idempotency",
       "breakpoints": true
+    },
+    {
+      "idx": 283,
+      "version": "7",
+      "when": 1788000200049,
+      "tag": "0283_c06_observation_event_binding",
+      "breakpoints": true
+    },
+    {
+      "idx": 284,
+      "version": "7",
+      "when": 1788000200050,
+      "tag": "0284_c02_message_participant_access_cutoff",
+      "breakpoints": true
+    },
+    {
+      "idx": 285,
+      "version": "7",
+      "when": 1788000200051,
+      "tag": "0285_c07_sped_consent_reference_ownership",
+      "breakpoints": true
+    },
+    {
+      "idx": 286,
+      "version": "7",
+      "when": 1788000200052,
+      "tag": "0286_c12_lead_intake_handoff",
+      "breakpoints": true
+    },
+    {
+      "idx": 287,
+      "version": "7",
+      "when": 1788000200053,
+      "tag": "0287_c05_tutor_agent_decision_records",
+      "breakpoints": true
     }
   ]
 }

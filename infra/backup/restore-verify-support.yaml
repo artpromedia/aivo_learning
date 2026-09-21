@@ -1,0 +1,74 @@
+# =============================================================================
+# backup-restore-verify — cluster support objects (apply once per cluster).
+# -----------------------------------------------------------------------------
+#   kubectl apply -f infra/backup/restore-verify-support.yaml
+#
+# * ServiceAccount backup-dr: identity of the drill pod. It can do exactly one
+#   thing in the API: server-side-apply the backup-restore-receipt ConfigMap.
+#   It has NO access to Secrets, Pods or any other namespace.
+# * PVC backup-dr-receipts: persistent receipt store, OUTSIDE the ephemeral
+#   scratch emptyDir, so a passed/failed receipt survives the Job.
+#
+# Still operator-provisioned (never committed): secret/backup-dr-secrets
+# (repo READ + cipher keys), secret/backup-dr-receipt-signing (hmacKey) and
+# configmap/backup-dr-drill-config (RESTORE_SENTINEL). See the CronJob header.
+# =============================================================================
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: backup-dr
+  namespace: aivo-system
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+    aivo.dev/component: backup-dr
+automountServiceAccountToken: false # mounted explicitly by the CronJob pod only
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: backup-dr-receipt-publisher
+  namespace: aivo-system
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+    aivo.dev/component: backup-dr
+rules:
+  # `create` cannot be scoped by resourceNames; get/patch/update are pinned to
+  # the single receipt ConfigMap. Nothing else is granted.
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["create"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["backup-restore-receipt"]
+    verbs: ["get", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: backup-dr-receipt-publisher
+  namespace: aivo-system
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+    aivo.dev/component: backup-dr
+subjects:
+  - kind: ServiceAccount
+    name: backup-dr
+    namespace: aivo-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: backup-dr-receipt-publisher
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backup-dr-receipts
+  namespace: aivo-system
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+    aivo.dev/component: backup-dr
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

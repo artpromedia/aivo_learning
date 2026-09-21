@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Mic, Send, Volume2 } from "lucide-react";
-import type { AnswerRequest, ResponseMethod, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerRequest, ResponseMethod, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { UnavailableCard } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import { useSpeechRecognition } from "@/lib/useSpeech";
@@ -11,7 +11,7 @@ import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import { FOCUS_RING, ringStyle, tutorInk } from "./identity";
 
 export interface SpeakPanelProps {
-  step: Step;
+  step: ClientStep;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   largeText: boolean;

@@ -14,6 +14,9 @@ import {
   tutorSessions,
   tutorDecisionTraces,
   tutorSessionEvidence,
+  tutorMemories,
+  tutorAgentDecisions,
+  tutorAgentEffects,
   tutorAgentLifecycle,
   tutorAgentOutcomes,
   tutorLearningPlans,
@@ -156,6 +159,10 @@ interface Captured {
   outcomeRecordInserts: Record<string, unknown>[];
   planStatusUpdates: Record<string, unknown>[];
   auditInserts: Record<string, unknown>[];
+  /** C05: decision records claimed, evidence / memory rows the writers filed. */
+  decisionInserts: Record<string, unknown>[];
+  evidenceInserts: Record<string, unknown>[];
+  memoryInserts: Record<string, unknown>[];
 }
 
 function makeCaptured(): Captured {
@@ -168,6 +175,9 @@ function makeCaptured(): Captured {
     outcomeRecordInserts: [],
     planStatusUpdates: [],
     auditInserts: [],
+    decisionInserts: [],
+    evidenceInserts: [],
+    memoryInserts: [],
   };
 }
 
@@ -178,14 +188,39 @@ function rowChain(get: () => unknown[]): any {
     where: () => chain,
     orderBy: () => chain,
     limit: () => chain,
+    for: () => chain,
     then: <R>(res: (v: unknown[]) => R, rej?: (e: unknown) => R) =>
       Promise.resolve(get()).then(res, rej),
   };
   return chain;
 }
 
+/** Walk a drizzle SQL/where tree and collect every bound parameter value
+ *  (the fake evaluates no SQL; matching by bound values is how it scopes
+ *  the C05 decision/effect tables per row). */
+function boundParams(node: unknown, out: unknown[] = []): unknown[] {
+  if (!node || typeof node !== "object") return out;
+  const n = node as Record<string, unknown>;
+  if ("encoder" in n && "value" in n) {
+    if (Array.isArray(n.value)) out.push(...(n.value as unknown[]));
+    else out.push(n.value);
+    return out;
+  }
+  if (Array.isArray(n.queryChunks)) for (const c of n.queryChunks as unknown[]) boundParams(c, out);
+  return out;
+}
+
+/** True when every string parameter bound in `where` is one of the row's
+ *  own scalar values (id, tenantId, receiptEventId, claimToken, status, …). */
+function rowMatches(row: Record<string, unknown>, where: unknown): boolean {
+  const params = boundParams(where).filter((p): p is string => typeof p === "string");
+  const values = new Set(Object.values(row).filter((v): v is string => typeof v === "string"));
+  return params.every((p) => values.has(p));
+}
+
 /** Table-identity-routed drizzle fake: serves learner lookups, session
- *  reads, plan/outcome reads, trace/outcome writes, plus `transaction`
+ *  reads, plan/outcome reads, trace/outcome writes, the C05 decision-record
+ *  + effect-ledger tables (unique arbiters emulated), plus `transaction`
  *  (same handle — writes tagged for the atomicity assertions) and the
  *  `execute` the audit hash chain uses. */
 function makeFakeDb(opts: {
@@ -201,6 +236,9 @@ function makeFakeDb(opts: {
    *  Served whole (the fake evaluates no WHERE); the resolver's in-code
    *  re-verification is what keeps foreign rows out. */
   lessonShellEventRows?: Record<string, unknown>[];
+  /** C05: pre-existing decision records (a decided one replays; an
+   *  in-progress one with a live lease reports in-progress). */
+  decisionRows?: Record<string, unknown>[];
   /** F05 test hook: fail the next N tutorAgentOutcomes inserts. */
   failAgentOutcomeInserts?: { remaining: number };
   /** F05 test hook: the claim UPDATE returns no row (concurrent close won). */
@@ -209,6 +247,11 @@ function makeFakeDb(opts: {
    *  partial-index arbitration to a concurrent POST /outcome commit. */
   outcomeInsertConflicts?: boolean;
 }) {
+  const decisionRows: Record<string, unknown>[] = opts.decisionRows ?? [];
+  const effectRows: Record<string, unknown>[] = [];
+  const thenable = <T,>(get: () => T) => ({
+    then: <R>(res: (v: T) => R, rej?: (e: unknown) => R) => Promise.resolve().then(get).then(res, rej),
+  });
   const db: any = {
     select(_projection?: unknown) {
       return {
@@ -226,6 +269,22 @@ function makeFakeDb(opts: {
           if (table === tutorLearningPlans) return rowChain(() => opts.planRows ?? []);
           if (table === tutorOutcomeRecords) return rowChain(() => opts.outcomeRecordRows ?? []);
           if (table === lessonShellEvents) return rowChain(() => opts.lessonShellEventRows ?? []);
+          if (table === tutorAgentDecisions || table === tutorAgentEffects) {
+            const rows = table === tutorAgentDecisions ? decisionRows : effectRows;
+            let whereClause: unknown = null;
+            const chain: any = {
+              where: (w: unknown) => {
+                whereClause = w;
+                return chain;
+              },
+              orderBy: () => chain,
+              limit: () => chain,
+              for: () => chain,
+              then: <R>(res: (v: unknown[]) => R, rej?: (e: unknown) => R) =>
+                Promise.resolve(rows.filter((r) => rowMatches(r, whereClause))).then(res, rej),
+            };
+            return chain;
+          }
           return rowChain(() => []);
         },
       };
@@ -241,7 +300,48 @@ function makeFakeDb(opts: {
           }
           if (table === tutorDecisionTraces) {
             opts.captured.traceInserts.push(v);
-            return Promise.resolve(undefined) as unknown as { returning: () => Promise<unknown[]> };
+            const row = { id: `trace-${opts.captured.traceInserts.length}`, ...v };
+            return { returning: () => Promise.resolve([row]), ...thenable(() => undefined) };
+          }
+          if (table === tutorAgentDecisions) {
+            // UNIQUE (tenant_id, receipt_event_id) arbiter.
+            const conflict = decisionRows.some(
+              (r) => r.tenantId === v.tenantId && r.receiptEventId === v.receiptEventId,
+            );
+            const row = { createdAt: new Date(), updatedAt: new Date(), seq: null, decision: null, ...v };
+            return {
+              onConflictDoNothing: () => ({
+                returning: () => {
+                  if (conflict) return Promise.resolve([]);
+                  decisionRows.push(row);
+                  opts.captured.decisionInserts.push(row);
+                  return Promise.resolve([{ id: row.id }]);
+                },
+              }),
+            };
+          }
+          if (table === tutorAgentEffects) {
+            // UNIQUE (effect_key) arbiter.
+            const conflict = effectRows.some((r) => r.effectKey === v.effectKey);
+            const row = { id: `effect-${effectRows.length + 1}`, createdAt: new Date(), ...v };
+            return {
+              onConflictDoNothing: () => ({
+                returning: () => {
+                  if (conflict) return Promise.resolve([]);
+                  effectRows.push(row);
+                  return Promise.resolve([{ id: row.id }]);
+                },
+              }),
+            };
+          }
+          if (table === tutorSessionEvidence || table === tutorMemories) {
+            // UNIQUE partial index on effect_key (migration 0287).
+            const ledger =
+              table === tutorSessionEvidence ? opts.captured.evidenceInserts : opts.captured.memoryInserts;
+            const done = () => {
+              if (!ledger.some((r) => r.effectKey === v.effectKey)) ledger.push(v);
+            };
+            return { onConflictDoNothing: () => thenable(done), ...thenable(done) };
           }
           if (table === tutorAgentOutcomes) {
             if (opts.failAgentOutcomeInserts && opts.failAgentOutcomeInserts.remaining > 0) {
@@ -283,28 +383,63 @@ function makeFakeDb(opts: {
     update(table: unknown) {
       return {
         set(values: Record<string, unknown>) {
-          if (table === tutorSessions) opts.captured.sessionUpdates.push(values);
+          if (table === tutorSessions) {
+            opts.captured.sessionUpdates.push(values);
+            // A real row keeps what the finalize wrote: the next turn's
+            // locked read merges onto it.
+            if (opts.sessionRow && "agentState" in values) opts.sessionRow.agentState = values.agentState;
+          }
           if (table === tutorLearningPlans) opts.captured.planStatusUpdates.push(values);
           return {
-            where: () => ({
-              returning: () =>
-                Promise.resolve(
-                  table === tutorSessions &&
-                    opts.sessionRow &&
-                    !opts.sessionRow.completedAt &&
-                    !opts.claimRejects
-                    ? [{ id: SESSION }]
-                    : [],
-                ),
-              then: <R>(res: (v: unknown) => R, rej?: (e: unknown) => R) =>
-                Promise.resolve(undefined).then(res, rej),
-            }),
+            where: (w: unknown) => {
+              const apply = (): unknown[] => {
+                if (table === tutorAgentDecisions || table === tutorAgentEffects) {
+                  const rows = table === tutorAgentDecisions ? decisionRows : effectRows;
+                  const matched = rows.filter((r) => rowMatches(r, w));
+                  const now = Date.now();
+                  const eligible = matched.filter((r) => {
+                    // Recovery re-checks the lease; the finalize/fail
+                    // updates bind the status they require as a parameter.
+                    if (table === tutorAgentDecisions && values.status === "in_progress" && "claimToken" in values) {
+                      const lease = r.leaseExpiresAt instanceof Date ? r.leaseExpiresAt.getTime() : 0;
+                      return r.status === "failed" || (r.status === "in_progress" && lease <= now);
+                    }
+                    if (table === tutorAgentEffects && values.status === "pending") {
+                      return r.status === "failed";
+                    }
+                    return true;
+                  });
+                  for (const r of eligible) {
+                    Object.assign(r, values, {
+                      attempts: "attempts" in values ? Number(r.attempts ?? 1) + 1 : r.attempts,
+                    });
+                  }
+                  return eligible.map((r) => ({ id: r.id, attempts: r.attempts }));
+                }
+                return table === tutorSessions &&
+                  opts.sessionRow &&
+                  !opts.sessionRow.completedAt &&
+                  !opts.claimRejects
+                  ? [{ id: SESSION }]
+                  : [];
+              };
+              return {
+                returning: () => Promise.resolve(apply()),
+                then: <R>(res: (v: unknown) => R, rej?: (e: unknown) => R) =>
+                  Promise.resolve()
+                    .then(() => {
+                      apply();
+                      return undefined;
+                    })
+                    .then(res, rej),
+              };
+            },
           };
         },
       };
     },
-    // The close claim and the audit hash chain both run inside
-    // db.transaction; the fake reuses the same handle.
+    // The close claim, the C05 finalize and the audit hash chain all run
+    // inside db.transaction; the fake reuses the same handle.
     transaction: async (fn: (tx: any) => Promise<unknown>) => fn(db),
     execute: async () => [],
   };
@@ -321,6 +456,7 @@ function makeApp(opts: {
   planRows?: Record<string, unknown>[];
   outcomeRecordRows?: Record<string, unknown>[];
   lessonShellEventRows?: Record<string, unknown>[];
+  decisionRows?: Record<string, unknown>[];
   failAgentOutcomeInserts?: { remaining: number };
   claimRejects?: boolean;
   outcomeInsertConflicts?: boolean;
@@ -947,7 +1083,12 @@ describe("POST /turn — server-graded receipt (A06)", () => {
     assert.equal(audit!.details.verdictSource, "lesson_shell_step");
     assert.equal(audit!.details.verdictEventId, VERDICT_EVENT_ID);
     assert.equal(audit!.details.replayed, false);
-    assert.ok(!JSON.stringify(audit!.details).includes(OBSERVATION.learnerResponse), "no learner text in the audit row");
+    // No learner text in the audit row: neither the response nor the prompt
+    // ride along, as keys or as text. (The response fixture is the single
+    // digit "6", which a random decisionId legitimately contains — the
+    // prompt is the meaningful text probe.)
+    assert.ok(!("learnerResponse" in audit!.details) && !("prompt" in audit!.details), "no learner fields in the audit row");
+    assert.ok(!JSON.stringify(audit!.details).includes(OBSERVATION.prompt), "no learner text in the audit row");
   });
 
   it("(b) a solve-together (`scaffold_applied` :verdict) row is a supported miss, never a correct", async () => {
@@ -1037,23 +1178,121 @@ describe("POST /turn — server-graded receipt (A06)", () => {
 
     const replay = await postTurn(app);
     assert.equal(replay.statusCode, 200, replay.body);
-    assert.deepEqual(replay.json(), {
-      kind: "deterministic",
-      action: null,
-      effect: null,
-      reason: "receipt_already_observed",
-      rung: "full",
-      seq: 1,
-      latencyMs: 0,
-    });
+    // C05: the replay serves the STORED decision under the SAME stable
+    // decisionId (a lost-response retry gets its one action back; a client
+    // that already applied it dedupes on the id) — never a second decision.
+    const firstBody = first.json() as Record<string, unknown>;
+    assert.equal(typeof firstBody.decisionId, "string");
+    assert.equal(firstBody.replayed, false);
+    assert.deepEqual(replay.json(), { ...firstBody, replayed: true });
     assert.equal(aiCalls.length, 1, "ai-svc consulted exactly once across both turns");
     assert.equal(captured.traceInserts.length, 1, "exactly one decision trace");
     assert.equal(captured.sessionUpdates.length, 1, "the replay persists nothing");
+    assert.equal(captured.decisionInserts.length, 1, "one durable decision record per receipt");
     const audit = captured.auditInserts.filter((a) => a.eventType === "TUTOR_AGENT_SESSION_TURN") as Array<{
       details: Record<string, unknown>;
     }>;
     assert.equal(audit.length, 2);
+    assert.equal(audit[0].details.replayed, false);
     assert.equal(audit[1].details.replayed, true);
+    assert.equal(audit[1].details.decisionId, firstBody.decisionId);
+  });
+
+  it("(f2) a receipt consumed by a pre-0287 state (no decision record) still replays as the historical no-op", async () => {
+    (sessionRow.agentState as { consumedReceipts?: string[] }).consumedReceipts = [VERDICT_EVENT_ID];
+    const app = turnApp(missOnStep());
+    const res = await postTurn(app);
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as Record<string, unknown>;
+    assert.equal(body.kind, "deterministic");
+    assert.equal(body.reason, "receipt_already_observed");
+    assert.equal(body.replayed, true);
+    assert.equal(body.decisionId, `legacy:${SESSION}:${VERDICT_EVENT_ID}`);
+    assert.equal(aiCalls.length, 0);
+    // The fresh claim is released untouched: no decision, no effects.
+    assert.equal(captured.decisionInserts.length, 1);
+    assert.equal(captured.decisionInserts[0].status, "failed");
+    assert.equal(captured.traceInserts.length, 0);
+    assert.equal(captured.sessionUpdates.length, 0);
+  });
+
+  it("(f3) while another delivery holds the claim, the turn is an explicit 202 in-progress state — no model call, nothing persisted", async () => {
+    const decisionId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+    const app = makeApp({
+      sessionRow,
+      captured,
+      aiScript: [SCAFFOLD_TURN],
+      lessonShellEventRows: missOnStep(),
+      aiCalls,
+      decisionRows: [
+        {
+          id: decisionId,
+          tenantId: TENANT,
+          learnerId: LEARNER,
+          sessionId: SESSION,
+          attemptId: LESSON_RUN,
+          receiptSource: "lesson_shell_step",
+          receiptEventId: VERDICT_EVENT_ID,
+          status: "in_progress",
+          claimToken: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          leaseExpiresAt: new Date(Date.now() + 30_000),
+          attempts: 1,
+          seq: null,
+          decision: null,
+        },
+      ],
+    });
+    const res = await postTurn(app);
+    assert.equal(res.statusCode, 202, res.body);
+    const body = res.json() as Record<string, unknown>;
+    assert.equal(body.kind, "in_progress");
+    assert.equal(body.decisionId, decisionId);
+    assert.ok(typeof body.retryAfterMs === "number" && body.retryAfterMs > 0);
+    assert.equal(aiCalls.length, 0, "no model call while another worker decides");
+    assert.equal(captured.traceInserts.length, 0);
+    assert.equal(captured.sessionUpdates.length, 0);
+    const audit = captured.auditInserts.find((a) => a.eventType === "TUTOR_AGENT_SESSION_TURN") as
+      | { details: Record<string, unknown> }
+      | undefined;
+    assert.equal(audit?.details.inProgress, true);
+  });
+
+  it("(f4) an expired claim (crashed worker) is recovered: the retry decides once under the SAME decision id", async () => {
+    const decisionId = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+    const app = makeApp({
+      sessionRow,
+      captured,
+      aiScript: [SCAFFOLD_TURN],
+      lessonShellEventRows: missOnStep(),
+      aiCalls,
+      decisionRows: [
+        {
+          id: decisionId,
+          tenantId: TENANT,
+          learnerId: LEARNER,
+          sessionId: SESSION,
+          attemptId: LESSON_RUN,
+          receiptSource: "lesson_shell_step",
+          receiptEventId: VERDICT_EVENT_ID,
+          status: "in_progress",
+          claimToken: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          leaseExpiresAt: new Date(Date.now() - 1_000),
+          attempts: 1,
+          seq: null,
+          decision: null,
+        },
+      ],
+    });
+    const res = await postTurn(app);
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as Record<string, unknown>;
+    assert.equal(body.kind, "action");
+    assert.equal(body.decisionId, decisionId, "the recovered record keeps its id");
+    assert.equal(body.replayed, false);
+    assert.equal(body.seq, 1);
+    assert.equal(aiCalls.length, 1);
+    assert.equal(captured.traceInserts.length, 1);
+    assert.equal(captured.decisionInserts.length, 0, "recovery re-claims, it does not mint");
   });
 
   it("a legacy agent state without consumedReceipts still takes its first receipt exactly once", async () => {

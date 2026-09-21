@@ -368,14 +368,18 @@ describe("Pixel §5.5: the turtle's square", () => {
       // right, from [0,3] to the star at [2,1].
       expect(runs(["u", "u", "r", "r"])).toBe(true);
 
-      // CodeGrid submits { sceneResponse: { reachedGoal: true } } on success.
+      // CodeGrid submits the RAW plan { sceneResponse: { plan } } on every
+      // run; the server simulates it (C03). A client-asserted reachedGoal
+      // is a self-report and never grades correct.
       const s = step(PIXEL_BUG, "px7");
-      expect(evaluateSceneAnswer(scene, { reachedGoal: true })).toBe("correct");
+      expect(evaluateSceneAnswer(scene, { plan: ["u", "u", "r", "r"] })).toBe("correct");
+      expect(evaluateSceneAnswer(scene, { plan: scene.code!.seed! })).toBe("incorrect");
+      expect(evaluateSceneAnswer(scene, { reachedGoal: true })).toBe("incorrect");
       expect(evaluateSceneAnswer(scene, {})).toBe("incorrect");
       const outcome = scoreAnswer({
         step: s,
         shell: PIXEL,
-        answer: { sceneResponse: { reachedGoal: true } },
+        answer: { sceneResponse: { plan: ["u", "u", "r", "r"] } },
         priorAttempts: 0,
         hintsUsed: 0,
       });

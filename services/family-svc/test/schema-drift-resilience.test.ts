@@ -147,6 +147,7 @@ test(
   async () => {
     const { db } = await bootstrap();
     const { verifyParentOwnership, verifyLearnerAccess } = await import("../src/auth.js");
+    const { PROGRESS_READ } = await import("../src/lib/learner-read-access.js");
     const { tenantId, parent, stranger, learner } = await setupFamily(db);
 
     assert.equal(
@@ -160,12 +161,12 @@ test(
       "non-owner must still be denied",
     );
     assert.equal(
-      await verifyLearnerAccess(db, { tenantId, sub: parent.id, role: "PARENT" }, learner.id),
+      await verifyLearnerAccess(db, { tenantId, sub: parent.id, role: "PARENT" }, learner.id, PROGRESS_READ),
       true,
       "verifyLearnerAccess must not escape a schema error as a throw",
     );
     assert.equal(
-      await verifyLearnerAccess(db, { tenantId, sub: stranger.id, role: "PARENT" }, learner.id),
+      await verifyLearnerAccess(db, { tenantId, sub: stranger.id, role: "PARENT" }, learner.id, PROGRESS_READ),
       false,
       "verifyLearnerAccess stays fail-closed for strangers",
     );

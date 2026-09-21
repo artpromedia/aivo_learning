@@ -37,6 +37,8 @@ export type IepAuditEventType =
   | "IEP_OBSERVATION_EXCLUDED"
   | "IEP_OBSERVATION_CORRECTED"
   | "IEP_OBSERVATION_OWNERSHIP_DENIED"
+  // C06 — a reused sourceEventId carried a different observation payload (409, nothing written)
+  | "IEP_OBSERVATION_REPLAY_CONFLICT"
   // Progress
   | "IEP_GOAL_PROGRESS_COMPUTED"
   | "IEP_PROGRESS_REPORT_CREATED"

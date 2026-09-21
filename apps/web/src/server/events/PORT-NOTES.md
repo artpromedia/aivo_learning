@@ -27,3 +27,50 @@ NATS_URL=nats://nats.aivo-system.svc.cluster.local:4222
 ```
 Each instance publishes to and bridges from NATS; downstream consumers subscribe to
 `aivo.events.>`.
+
+## C10 — durable event + dead-letter recovery (audit repair)
+
+- **Contract vs connection** (`transport.ts`): `requiredTransportContract()` is what the deployment
+  declared (`NATS_URL` → `core_nats`; `NATS_JETSTREAM=on` → `jetstream`, an EXPLICIT requirement);
+  `getTransportStatus().active` is what connected. `durable_active` is set only by
+  `markTransportBound()` after every subscription bound on the required contract. A Core-NATS
+  fallback under a JetStream requirement is `durable_degraded` (fan-out still runs best-effort) and
+  `/api/ready` answers 503 (`event_transport_required_mode_not_active`). Later disconnect /
+  reconnect / close is tracked through `EventTransport.watch` (`durable_disconnected` ↔ active).
+  Stream/consumer setup errors reject instead of being swallowed (name-in-use is converged).
+- **Committed outbox** (`bus.ts`): `event_log.transport_status` is `local | pending | published`.
+  `publish()` inserts `pending` when a durable contract is required, mirrors, and marks
+  `published` only when the REQUIRED contract acknowledged. A broker outage or a restart between
+  the DB commit and the publish leaves the row pending; `drainEventOutbox()` re-publishes it once
+  the contract is active (bootstrap after bind, then the periodic recovery cycle). At-least-once on
+  the wire; consumers dedupe by event id.
+- **Atomic recoverable claims** (`durable.ts`, table `event_consumer_claims`): one conditional
+  upsert per (consumer, event) decides the worker; the handler runs on a TRANSACTION and commits
+  with the offset row and the claim's `processed` transition. Lost leases are recovered from the
+  stored envelope (`recoverRetryableClaims`). `dispatchLocal()` returns a `DispatchOutcome`; a
+  durable consumer whose work is retained nowhere terminal throws `ConsumerRetryableFailure`, the
+  bridge rejects the delivery and JetStream naks for redelivery.
+- **Complete immutable envelope**: dead letters carry `subject_id`, `source`, `occurred_at` and the
+  full `envelope`; `replayDeadLetter({ tenantId, deadLetterId, consumerId })` replays ONE intended
+  consumer with an explicit `ReplayResult`, resolves the row in the same transaction as the effect,
+  and refuses (`envelope_missing`) rather than fabricating an empty subject. Operator caller:
+  `POST /api/admin/events/dead-letters/[id]/replay` (`consumerId` required; tenant-scoped; audited).
+- Env: `EVENTS_RECOVERY_INTERVAL_MS` (default 30s), `EVENTS_RECOVERY_CYCLE=off`,
+  `EVENTS_TRANSPORT_RECONNECT_MS`; `EVENTS_DURABLE_CONSUMERS=off` remains the incident escape hatch.
+- **Fix round 1 — chained events and the committed-outbox invariant** (`bus.ts`, `durable.ts`):
+  `publish()` on a drizzle TRANSACTION (`isTransactionDb`) inserts the row but never mirrors it while
+  the transaction is open. `processDurableEvent` runs the effect transaction inside
+  `runWithDeferredOutbox`; the events a handler chained are mirrored (`mirrorCommittedEvents`) only
+  after that transaction committed, a rolled-back attempt discards them (its rows are gone), and a
+  nested durable consumer (a savepoint of the outer transaction) folds its events into the parent so
+  nothing is sent before the OUTERMOST commit. A transaction publish outside any durable scope stays
+  `pending` for the drain. Local dispatch still runs on the same handle (chained effects commit or
+  roll back with the publishing effect).
+- **Fix round 1 — reconnect settles**: bootstrap's watch listener ignores events from a transport
+  that is no longer the active one, so a replaced Core-NATS fallback's late `closed` cannot degrade a
+  freshly bound JetStream transport (readiness no longer flaps and the transport is not replaced
+  every tick). `replayDeadLetter` refuses `tenant_mismatch` when the stored envelope names a tenant
+  other than the dead letter's. `reconcileUnclaimedEvents` (third step of the recovery cycle, env
+  `EVENTS_RECONCILE_WINDOW_MS`, default 1h, 5s grace) re-drives committed `event_log` rows that have
+  no claim, offset or dead letter for a registered consumer — the durable trace for a
+  `claim_persist_failed` delivery in in-process / Core-NATS mode.

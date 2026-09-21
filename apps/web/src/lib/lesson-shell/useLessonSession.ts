@@ -19,13 +19,16 @@ import {
   type AnswerRequest,
   type AnswerResponse,
   type AnswerReveal,
-  type Lesson,
+  // C03: this hook holds the WIRE lesson (`projectLessonForClient`): no
+  // answer key, no scene scoring rule. The client shapes are the only ones
+  // it ever sees, so they are what `Lesson` / `Step` mean in this file.
+  type ClientLesson as Lesson,
   type LessonExplainerDescriptor,
   type PrepareLessonResponse,
   type RenderProfile,
   type ResponseMethod,
   type SessionSummary,
-  type Step,
+  type ClientStep as Step,
   type StepModality,
   type SwitchModalityRefusal,
   type TutorShellIdentity,
@@ -61,6 +64,7 @@ import {
   type CurriculumContext,
   type SyncState,
 } from "@/lib/lesson-shell/readiness";
+import { createAgentDecisionApplier } from "@/lib/lesson-shell/agentDecisionIdempotency";
 import { readContentProvenance, type ContentProvenance } from "@/lib/lesson/source-label";
 
 export type LessonShellStatus =
@@ -279,7 +283,7 @@ export interface LessonSessionActions {
      */
     inputMode: AnswerRequest["inputMode"],
     opts?: { hintsUsed?: number },
-  ) => Promise<void>;
+  ) => Promise<AnswerResponse | null>;
   /**
    * Choose how to answer this session. Adding or switching is ALWAYS allowed
    * and applies immediately; the server write only decides whether the choice
@@ -902,6 +906,10 @@ export function useLessonSession(options: {
    *  as reported today (returned to the observation caller and kept here;
    *  the observation wire contract has no ack field to send it on yet). */
   const lastAgentApplicationRef = React.useRef<(AgentActionApplication & { seq: number }) | null>(null);
+  /** C05: the per-instance once-only ledger of applied decisions (keyed by
+   *  agent session + stable decisionId). Lives with the hook instance that
+   *  opened the sessions; a remount re-prepares and opens a new session. */
+  const agentDecisionApplierRef = React.useRef(createAgentDecisionApplier());
   /** Latest shell actions for the agent applier, assigned after they are
    *  declared below (same render-assignment pattern as statusRef). */
   const agentShellActionsRef = React.useRef<{
@@ -1012,7 +1020,22 @@ export function useLessonSession(options: {
         observation,
       })
         .then((result) => {
-          if (result.status === "success" && result.data) applyAgentAction(result.data);
+          if (result.status !== "success" || !result.data) return;
+          // C05: apply a decision at most ONCE per stable decisionId (a
+          // lost-response retry or duplicate delivery replays the same id),
+          // never for a step the learner already left, never for an agent
+          // session that is no longer the open one, and never the server's
+          // explicit in-progress state. Refusals apply nothing at all.
+          agentDecisionApplierRef.current.applyOnce(
+            result.data,
+            {
+              agentSessionId: agent.agentSessionId,
+              sentForStepIndex: args.stepIndex,
+              currentStepIndex: stepIndexRef.current,
+              sessionOpen: agentRef.current === agent,
+            },
+            () => applyAgentAction(result.data!),
+          );
         })
         .catch(() => {});
     },
@@ -1347,7 +1370,7 @@ export function useLessonSession(options: {
 
   const answer = React.useCallback(
     async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number }) => {
-      if (!sessionId || !step || busyRef.current || awaitingNext) return;
+      if (!sessionId || !step || busyRef.current || awaitingNext) return null;
       busyRef.current = true;
       try {
         // One id for the whole verdict: the answer request carries it, and
@@ -1367,7 +1390,9 @@ export function useLessonSession(options: {
           // A raw transport message ("Network error") is not kid-facing copy,
           // which is why only a CODE leaves this hook.
           setErrorCode("answer");
-          return;
+          // C03: scene renderers read this as "no verdict landed" and show
+          // the work as awaiting verification, never as a win.
+          return null;
         }
         const verdict: AnswerResponse = result.data;
         setErrorCode(null);
@@ -1421,11 +1446,14 @@ export function useLessonSession(options: {
         if (verdict.result === "incorrect") {
           setPhase("wrong");
           setHintsUsedTotal((h) => h + (verdict.revealHint ? 1 : 0));
-          return; // retry same step, no advance
+          return verdict; // retry same step, no advance
         }
         setPhase(verdict.result === "correct" ? "right" : verdict.result === "support" ? "support" : "accepted");
         pendingAdvanceRef.current = { nextIndex: verdict.nextStepIndex, completed: verdict.completed };
         setAwaitingNext(true);
+        // The server's verdict, handed back so a scene renderer can render
+        // correctness / credited success / solve-together from it (C03).
+        return verdict;
       } finally {
         busyRef.current = false;
       }

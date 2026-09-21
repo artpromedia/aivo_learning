@@ -62,6 +62,14 @@ describe("composeExplainerScript", () => {
     const answerCue = worked.cues.find((c) => c.text.startsWith("The answer:"));
     expect(answerCue).toBeDefined();
     expect(lessonText).toContain("One half");
+    // C03: a narrated key names the step it taught, so the runtime can
+    // classify that step's later attempt as guided practice.
+    const narrated = lesson.steps.find((s) => s.id === worked.narratedStepId);
+    expect(narrated, "narratedStepId names a lesson step").toBeDefined();
+    expect((narrated!.choices ?? []).some((c) => c.correct)).toBe(true);
+    expect(narrated!.id).toBe(worked.lessonFactRefs[0].replace(/^steps\[(\d+)\]$/, (_m, i) => lesson.steps[Number(i)].id));
+    // Only the worked example carries it.
+    for (const scene of script.scenes) if (scene.kind !== "worked_example") expect(scene.narratedStepId).toBeUndefined();
   });
 
   it("simplifiedCopy swaps to simple variants without changing the target", () => {

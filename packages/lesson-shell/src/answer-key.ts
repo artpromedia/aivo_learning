@@ -17,9 +17,10 @@
  * is outside the pnpm workspace and cannot import workspace code.
  */
 import type { SceneSpec } from "@aivo/content-pack/scene-spec";
-import { expandedSources, expandedZones, type SceneResponse } from "@aivo/content-pack/scene-answer";
+import { expandedSources, expandedZones, shortestCodePlan, type SceneResponse } from "@aivo/content-pack/scene-answer";
+import { projectSceneForClient } from "@aivo/content-pack/scene-client";
 import { correctChoiceIndexes, type RawAnswer } from "./score.js";
-import type { AnswerReveal, Lesson, Step } from "./types.js";
+import type { AnswerReveal, ClientLesson, ClientStep, Lesson, Step } from "./types.js";
 
 /**
  * A correct placement: every non-distractor source goes to the first zone
@@ -58,7 +59,9 @@ export function correctSceneResponse(scene: SceneSpec): SceneResponse {
     case "echo":
       return { echoed: [...answer.pattern] };
     case "goal":
-      return { reachedGoal: true };
+      // The raw plan, simulated server-side; a bare `reachedGoal` is a
+      // self-report the server no longer trusts.
+      return { plan: shortestCodePlan(scene) };
     case "range":
       return { value: answer.target };
     case "values":
@@ -116,7 +119,7 @@ export function correctAnswerFor(step: Step): RawAnswer {
 }
 
 // ---------------------------------------------------------------------------
-// Learner-safe wire projection + server-authorized reveal (A06 / C04)
+// Learner-safe wire projection + server-authorized reveal (A06 / C03 / C04)
 // ---------------------------------------------------------------------------
 //
 // The stored lesson carries every step's answer key because the SERVER
@@ -129,6 +132,13 @@ export function correctAnswerFor(step: Step): RawAnswer {
 //   subjects[].correct  homework intake chips (never graded, never needed)
 //   answer              non-scene order / pads ordering
 //   masteryDelta        what a step is WORTH; the verdict reports what was earned
+//   scene.answer.*      the scene scoring rule, reduced to its shape + stimulus
+//                       by `projectSceneForClient` (C03): the keyed choice,
+//                       the target count, the range tolerance, the expected
+//                       values and the coordplot's missing corner stay here.
+//                       The Stage no longer grades locally — every check
+//                       submits the raw interaction snapshot and renders the
+//                       server verdict; local engine feedback is uncredited.
 //
 // Deliberately KEPT, with the reason each is not a key leak:
 //   hints / anotherWay / feedbackRight  scaffolds the ladder reveals in order;
@@ -138,42 +148,45 @@ export function correctAnswerFor(step: Step): RawAnswer {
 //                                       and the caption line, and speak steps
 //                                       are gently matched, never keyed
 //   isCheck / noHintPenalty / tones     render + credit-rule metadata
-//   scene.answer                        Stage steps grade client-side FIRST for
-//                                       immediate manipulative feedback
-//                                       (`@aivo/stage-engine` checkAnswer) and
-//                                       the server re-checks the same rule;
-//                                       echo patterns, range targets and
-//                                       placement categories are also the
-//                                       stimulus/affordance the scene renders.
-//                                       Moving that check server-side is a
-//                                       stage-engine change tracked
-//                                       separately; it is NOT hidden here.
+//   scene.answer.options/question/      what the choice chips render
+//     reduced
+//   scene.answer.pattern (echo)         the beat the learner HEARS, then echoes:
+//                                       the visible teaching target of a
+//                                       listen-and-repeat activity
+//   scene.answer.target (range)         "make a 90° angle" — the instruction
+//                                       names it; within what tolerance is
+//                                       the server's decision
+//   scene sources/zones/pads/cards/     the manipulatives on the board
+//     code/bandActivity.given
 //
-// Same-type return, like learning-svc's `redactStagePlanForClient`: the
-// renderer's `Step`/`Lesson` types are unchanged, the fields are simply
-// absent, so a client that still reads `choice.correct` gets `undefined`
-// (never a wrong highlight) rather than a type error nobody looks at.
+// Explicit types: `projectStepForClient` returns `ClientStep`, so a renderer
+// that reads `choice.correct` or `scene.answer.correct` is a compile error,
+// and the server helpers below (`revealFor`, `correctAnswerFor`) refuse a
+// client step at the type level. A stored `Step` is assignable to a
+// `ClientStep`, never the reverse.
 
 /** One step with every server-held key removed. */
-export function projectStepForClient(step: Step): Step {
-  const { answer: _answer, masteryDelta: _masteryDelta, choices, subjects, ...rest } = step;
-  const projected: Step = { ...rest };
+export function projectStepForClient(step: Step): ClientStep {
+  const { answer: _answer, masteryDelta: _masteryDelta, choices, subjects, scene, ...rest } = step;
+  const projected: ClientStep = { ...rest };
   if (choices) projected.choices = choices.map(({ correct: _correct, ...choice }) => choice);
   if (subjects) projected.subjects = subjects.map(({ correct: _correct, ...subject }) => subject);
+  if (scene) projected.scene = projectSceneForClient(scene);
   return projected;
 }
 
 /**
  * The lesson a learner client receives: identical to the stored lesson
- * except that no step carries an answer key. Apply it at EVERY wire exit
- * (prepare, resume, GET, `replacementSteps`); grade from the stored copy.
+ * except that no step carries an answer key or a scene scoring rule. Apply
+ * it at EVERY wire exit (prepare, resume, GET, the session list,
+ * `replacementSteps`); grade from the stored copy.
  */
-export function projectLessonForClient(lesson: Lesson): Lesson {
+export function projectLessonForClient(lesson: Lesson): ClientLesson {
   return { ...lesson, steps: lesson.steps.map(projectStepForClient) };
 }
 
 /** `replacementSteps` projection for the answer route. */
-export function projectStepsForClient(steps: Step[]): Step[] {
+export function projectStepsForClient(steps: Step[]): ClientStep[] {
   return steps.map(projectStepForClient);
 }
 

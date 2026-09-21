@@ -34,6 +34,55 @@ export function adaptLearners(w: ParentDashboardWire, parentId: string): Learner
   });
 }
 
+// ── Learner detail (getLearner) — family-svc /api/family/learners/{learnerId}/detail ──
+/**
+ * The detail wire. Since audit A01/C01 family-svc projects the MINIMUM payload
+ * the caller's action covers: `functioningLevel` (clinical policy) and
+ * `hasIep` (IEP-goals policy) are ABSENT for a reader whose grant lacks that
+ * policy — a caregiver on an academic-only or schedule-only grant, a teacher,
+ * a parent-invited therapist. Owners, the learner, platform staff and
+ * clinical-scoped grants receive both.
+ */
+export interface LearnerDetailWire {
+  id: string;
+  firstName: string;
+  lastName: string;
+  age: number;
+  gradeBand: string;
+  functioningLevel?: number;
+  status?: Learner["status"];
+  streakDays?: number;
+  hasIep?: boolean;
+  guardianIds?: string[];
+}
+
+/** Mirrors learner-dto.ts UNKNOWN_LEVEL_FALLBACK: a level we were not told is SUPPORTED, never the densest screen. */
+const WITHHELD_LEVEL_FALLBACK: Learner["functioningLevel"] = 2;
+
+function usableLevel(value: unknown): Learner["functioningLevel"] | null {
+  return value === 1 || value === 2 || value === 3 || value === 4 || value === 5 ? value : null;
+}
+
+export function adaptLearnerDetail(w: LearnerDetailWire): Learner {
+  const withheld: NonNullable<Learner["withheld"]> = [];
+  const level = usableLevel(w.functioningLevel);
+  if (level === null) withheld.push("functioningLevel");
+  if (typeof w.hasIep !== "boolean") withheld.push("hasIep");
+  return {
+    id: w.id,
+    firstName: w.firstName,
+    lastName: w.lastName ?? "",
+    age: typeof w.age === "number" ? w.age : 0,
+    gradeBand: w.gradeBand ?? "",
+    functioningLevel: level ?? WITHHELD_LEVEL_FALLBACK,
+    status: w.status ?? "active",
+    streakDays: typeof w.streakDays === "number" ? w.streakDays : 0,
+    hasIep: w.hasIep === true,
+    guardianIds: Array.isArray(w.guardianIds) ? w.guardianIds : [],
+    ...(withheld.length ? { withheld } : {}),
+  };
+}
+
 // ── IEP (getIEPForLearner) — family-svc /api/family/iep/{learnerId}/{progress,profile} ──
 export interface IepProgressWire {
   goals?: { goalId: string; goalText: string; domain: string; baseline: string; targetCriteria: string; progressPercent: number; status: string }[];

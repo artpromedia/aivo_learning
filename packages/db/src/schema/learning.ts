@@ -390,6 +390,12 @@ export const tutorSessionEvidence = pgTable("tutor_session_evidence", {
   kind: varchar("kind", { length: 30 }).notNull(),
   note: text("note").notNull(),
   masteryDelta: real("mastery_delta").default(0).notNull(),
+  /** C05 (migration 0287): the server-issued effect identity of the
+   *  file_evidence call that filed this row (tutor_agent_effects.effect_key).
+   *  UNIQUE where set — the writer inserts ON CONFLICT DO NOTHING so a
+   *  retried turn can never file the same evidence twice. NULL on rows
+   *  filed before the identity existed. */
+  effectKey: varchar("effect_key", { length: 64 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -563,6 +569,10 @@ export const tutorMemories = pgTable("tutor_memories", {
   kind: varchar("kind", { length: 30 }).notNull(),
   content: text("content").notNull(),
   sourceSessionId: uuid("source_session_id").references(() => tutorSessions.id),
+  /** C05 (migration 0287): the server-issued effect identity of the
+   *  `remember` call that wrote this row; UNIQUE where set (see
+   *  tutor_session_evidence.effect_key). */
+  effectKey: varchar("effect_key", { length: 64 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   expiresAt: timestamp("expires_at").notNull(),
 });

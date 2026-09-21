@@ -710,6 +710,43 @@
       "deploy": "eas",
       "k8sDeployment": null,
       "ingressHost": null
+    },
+    {
+      "name": "backup-dr",
+      "kind": "ops-image",
+      "required": true,
+      "image": "aivo-pgbackrest",
+      "source": "infra/backup",
+      "workspace": null,
+      "dockerfile": "docker/Dockerfile.pgbackrest",
+      "buildArgs": {},
+      "port": null,
+      "health": null,
+      "deploy": "cronjob-manifest",
+      "namespace": "aivo-system",
+      "cronjobManifest": "infra/backup/restore-verify-cronjob.yaml",
+      "k8sDeployment": null,
+      "ingressHost": null,
+      "deployPrerequisites": [
+        {
+          "kind": "secret",
+          "name": "backup-dr-secrets",
+          "reason": "pgBackRest repository READ + cipher credentials (never committed)",
+          "runbook": "infra/backup/set-hetzner-s3-secret.sh"
+        },
+        {
+          "kind": "secret",
+          "name": "backup-dr-receipt-signing",
+          "reason": "HMAC key the drill signs its receipt with; the same value is the GitHub secret BACKUP_DR_RECEIPT_HMAC_KEY the promotion gate verifies with",
+          "runbook": "infra/backup/restore-verify-cronjob.yaml"
+        },
+        {
+          "kind": "configmap",
+          "name": "backup-dr-drill-config",
+          "reason": "RESTORE_SENTINEL — production data rows that MUST survive a good restore (data-specific, never committed)",
+          "runbook": "infra/backup/restore-verify-cronjob.yaml"
+        }
+      ]
     }
   ]
 }

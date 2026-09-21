@@ -101,13 +101,15 @@ jobs:
         id: matrix
         run: |
           set -euo pipefail
-          # Select every deployable image component (mobile and non-image kinds excluded).
+          # Select every deployable image component (mobile and non-image kinds excluded)
+          # plus digest-pinned ops images (kind=ops-image, e.g. backup-dr — pinned under
+          # manifest.opsImages so the restore-drill CronJob is bound to a real digest).
           # Each leg carries everything the inline build needs: name, kind, dockerfile,
           # image (ghcr image suffix) and the build-args as a "K=V" newline string.
           matrix="$(jq -c '{
             component: [
               .components[]
-              | select(.kind == "node-service" or .kind == "python-service" or .kind == "webapp")
+              | select(.kind == "node-service" or .kind == "python-service" or .kind == "webapp" or .kind == "ops-image")
               | {
                   name: .name,
                   kind: .kind,

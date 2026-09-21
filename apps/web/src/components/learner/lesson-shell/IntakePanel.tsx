@@ -3,12 +3,12 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Send } from "lucide-react";
-import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "./identity";
 
 export interface IntakePanelProps {
-  step: Step;
+  step: ClientStep;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   largeText: boolean;

@@ -230,5 +230,13 @@ export async function _resetRealtimeBusForTest(): Promise<void> {
 /** Subject builders — single source of truth for the wire format. */
 export const subjects = {
   inboxThread: (threadId: string) => `inbox.thread.${threadId}`,
+  /**
+   * C02 — a member's authority over the thread ended. Published by whichever
+   * replica first records the end, so every replica's open stream for that
+   * member terminates promptly; streams ALSO re-check the database on every
+   * delivery and heartbeat, so a replica that missed this event still cannot
+   * deliver a later message.
+   */
+  inboxAccess: (threadId: string) => `inbox.access.${threadId}`,
   sessionCoview: (learnerId: string) => `session.coview.${learnerId}`,
 } as const;

@@ -139,6 +139,14 @@ export function IntakeForm({
       setPhase({ kind: "unavailable" });
       return;
     }
+    if (code === "ENQUIRY_CONFLICT") {
+      // C12 wire contract: the key already holds a DIFFERENT request. The
+      // correction path is a fresh key — the draft stays and the existing
+      // retry lands it as a new request. (Dedicated copy state: D01.)
+      setIdempotencyKey(mintIdempotencyKey());
+      setPhase({ kind: "failed" });
+      return;
+    }
     if (code === "VALIDATION" && Array.isArray(details.fields)) {
       const server: Errors = {};
       for (const f of details.fields) if (typeof f === "string" && f in EMPTY) server[f as Field] = true;

@@ -20,14 +20,14 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { SceneSpec } from "@aivo/content-pack";
+import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
 import type { SupportLadder } from "./useSupportLadder";
 
 export interface AngleToolProps {
-  scene: SceneSpec;
+  scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: {
@@ -53,8 +53,10 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
   // from the scene answer. Never heuristic.
   const activity = scene.bandActivity;
   const startDeg = clampDeg(activity?.kind === "angle" && activity.start != null ? activity.start : 30);
+  // The target is the visible teaching target ("make a 90° angle"). How
+  // close counts (the tolerance) is the SERVER's rule and never on the
+  // wire: the "on the dot" beat below is exact-match presentation only.
   const target = scene.answer.kind === "range" ? scene.answer.target : 90;
-  const tolerance = scene.answer.kind === "range" ? scene.answer.tolerance : 0;
   const quiet = scene.band === "9-12"; // studio register: no idle bob, subdued sizes
 
   const [degrees, setDegrees] = React.useState(startDeg);
@@ -64,13 +66,13 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
   const [scale, setScale] = React.useState(0.5);
 
   const hostRef = React.useRef<HTMLDivElement | null>(null);
-  const wasOnTargetRef = React.useRef(Math.abs(startDeg - target) <= tolerance);
+  const wasOnTargetRef = React.useRef(startDeg === target);
   const softTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const wiggleTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const onTarget = Math.abs(degrees - target) <= tolerance;
+  const onTarget = degrees === target;
   const solved = ladder.resolved;
-  const locked = solved || awaitingNext;
+  const locked = solved || awaitingNext || ladder.pending;
 
   // fitStage: uniform scale of the 1280×800 design space to the host width.
   React.useEffect(() => {
@@ -100,7 +102,7 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
     sound.cue("tick");
     setDegrees(next);
     // "90 on the dot. Lock it in!" beat from the design — UI copy, i18n'd.
-    const nowOn = Math.abs(next - target) <= tolerance;
+    const nowOn = next === target;
     if (nowOn && !wasOnTargetRef.current) setCoach(t("onTarget", { degrees: next }));
     wasOnTargetRef.current = nowOn;
   };
@@ -128,10 +130,21 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
   const runCheck = () => {
     if (locked) return;
     const wrongMessage = scene.oops ?? t("missAngle", { degrees, target });
-    if (ladder.landed({ value: degrees }, { wrongMessage })) {
-      if (scene.win) setCoach(scene.win);
-      return;
-    }
+    setCoach(t("checking"));
+    void ladder.landed({ value: degrees }, { wrongMessage }).then((landing) => {
+      if (landing === "right") {
+        if (scene.win) setCoach(scene.win);
+        return;
+      }
+      if (landing === "unverified") {
+        setCoach(t("unverified"));
+        return;
+      }
+      missTreatment(wrongMessage);
+    });
+  };
+
+  const missTreatment = (wrongMessage: string) => {
     // Soft treatment: oops copy, brief dim, gentle wiggle. Work stays put.
     setCoach(wrongMessage);
     setSoft(true);

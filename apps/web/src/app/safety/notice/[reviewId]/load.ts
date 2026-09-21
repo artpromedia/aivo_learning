@@ -1,14 +1,21 @@
 import { and, asc, eq } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import * as s from "@/server/db/schema";
+import { appendAudit } from "@/server/core/audit";
+import { resolveSafetyAuthority } from "@/server/services/safety/authority";
 
 /**
  * What the recipient notice page (./page.tsx) is allowed to know, read in the
  * order that keeps it honest: the caller's OWN safety_notifications rows
  * first (tenant = session tenant, review_id = the URL, recipient_id = the
- * session user). Those rows are the proof of assignment; with none of them
- * nothing else is read — not even whether the review exists — so a
- * non-recipient gets the same neutral answer for a real id and a bogus one.
+ * session user). Those rows are provenance of the intent, not a grant: the
+ * caller's CURRENT authority for the learner they name is then re-resolved
+ * (services/safety/authority.ts — a guardian now, or an assigned provider on
+ * a live service line now). With no rows, or with rows but no current
+ * authority, nothing else is read — not the learner's name, not whether the
+ * review exists — so a non-recipient, a revoked guardian and a former
+ * counselor all get the same neutral answer as a bogus id. A denial for a
+ * caller who does hold rows is audited with the reason code only.
  *
  * Only lifecycle columns leave this module. The row's subject, body and
  * reason (the internal record of the crisis) are never part of the result.
@@ -16,7 +23,7 @@ import * as s from "@/server/db/schema";
 export interface NoticeDelivery {
   /** safety_notifications.channel */
   channel: string;
-  /** safety_notifications.status — queued | accepted | delivered | failed | acknowledged (sent = legacy accepted) */
+  /** safety_notifications.status — queued | claimed | accepted | delivered | failed | suppressed | acknowledged (sent = legacy accepted) */
   status: string;
   /** safety_notifications.acknowledged_at */
   acknowledgedAt: string | null;
@@ -61,6 +68,26 @@ export async function loadSafetyNotice(
   if (mine.length === 0) return null;
 
   const learnerId = mine[0].learnerId;
+  const authority = await resolveSafetyAuthority(db, {
+    tenantId: input.tenantId,
+    learnerId,
+    personId: input.recipientId,
+    expectedRole: mine[0].recipientRole,
+  });
+  if (!authority.authorized) {
+    await appendAudit(db, {
+      tenantId: input.tenantId,
+      actorId: input.recipientId,
+      actorRole: "recipient",
+      action: "safety_notice_denied",
+      resource: "safety/notification",
+      subjectId: learnerId,
+      outcome: "Blocked",
+      details: { reviewId: input.reviewId, action: "view", reason: authority.reason },
+    });
+    return null;
+  }
+
   const [learner] = await db
     .select({ firstName: s.learners.firstName, lastName: s.learners.lastName })
     .from(s.learners)

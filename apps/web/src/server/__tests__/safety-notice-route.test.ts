@@ -67,12 +67,24 @@ beforeAll(async () => {
   await db.insert(s.tenants).values({ id: OTHER, name: "Other District", type: "district" }).onConflictDoNothing();
   await db.insert(s.learners).values([
     { id: "lrn-notice", tenantId: T, firstName: "Ada", lastName: "Nwosu", grade: "Grade 4", guardianIds: ["ppl-notice-g1"] },
-    { id: "lrn-notice", tenantId: OTHER, firstName: "Zed", lastName: "Other", grade: "Grade 4", guardianIds: ["ppl-notice-g1"] },
+    // Its own id: `learners.id` is the primary key, so a same-id row for the
+    // other tenant would be dropped by onConflictDoNothing — and C09's current-
+    // authority rule needs the OTHER tenant's learner to really exist there.
+    { id: "lrn-notice-other", tenantId: OTHER, firstName: "Zed", lastName: "Other", grade: "Grade 4", guardianIds: ["ppl-notice-g1"] },
   ]).onConflictDoNothing();
   await db.insert(s.people).values([
     { id: "ppl-notice-g1", tenantId: T, name: "Grace Nwosu", email: "grace@example.com", role: "parent" },
     { id: "ppl-notice-c1", tenantId: T, name: "Counselor Cole", email: "cole@school.example", role: "therapist" },
   ]).onConflictDoNothing();
+  // C09: a stored row is provenance, not a grant — the counselor must hold a
+  // CURRENT assignment (a live IEP service line) to open or acknowledge.
+  const [profile] = await db
+    .insert(s.iepProfiles)
+    .values({ tenantId: T, learnerId: "lrn-notice", status: "active", lifecycleState: "active", reviewDate: new Date() })
+    .returning();
+  await db
+    .insert(s.iepServices)
+    .values({ tenantId: T, profileId: profile.id, name: "Counseling", providerId: "ppl-notice-c1", providerName: "Counselor Cole" });
 
   const [review] = await db
     .insert(s.guardrailReviews)
@@ -104,8 +116,8 @@ beforeAll(async () => {
     intent(T, reviewId, "ppl-notice-g1", "guardian", "sms", "failed", { attempts: 3, lastError: "channel rejected: 422" }),
     intent(T, reviewId, "ppl-notice-c1", "counselor", "email", "queued"),
     // The same review id and the same recipient id in ANOTHER tenant.
-    intent(OTHER, reviewId, "ppl-notice-g1", "guardian", "email", "delivered"),
-    intent(OTHER, otherReviewId, "ppl-notice-g1", "guardian", "email", "queued"),
+    intent(OTHER, reviewId, "ppl-notice-g1", "guardian", "email", "delivered", { learnerId: "lrn-notice-other" }),
+    intent(OTHER, otherReviewId, "ppl-notice-g1", "guardian", "email", "queued", { learnerId: "lrn-notice-other" }),
   ]);
 
   const { sealSession } = await import("../../lib/auth/cookie-crypto");

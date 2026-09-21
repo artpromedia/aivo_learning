@@ -11,7 +11,7 @@
  * session state only, the per-session scaffold counts and the independent-
  * vs-supported split. Fields a topology cannot genuinely derive stay absent.
  */
-import type { Lesson, LessonShellState, RenderProfile, SessionSummary, SummaryAudience } from "./types.js";
+import type { Lesson, LessonShellState, RenderProfile, SessionSummary, StepOutcome, SummaryAudience } from "./types.js";
 import type { TutorShellDefinition } from "./registry.js";
 import { activeMinutes } from "./machine.js";
 
@@ -72,10 +72,16 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
   const graded = state.outcomes.filter(
     (o) => o.result === "correct" || o.result === "incorrect" || o.result === "support",
   );
-  const solo = graded.filter((o) => o.result === "correct" && o.hintsUsed === 0).length;
+  // C03: a correct answer on a step whose key was narrated beforehand (the
+  // explainer's worked example) is GUIDED practice, not fresh independent
+  // mastery of that item — it lands under `supported`, never `solo`.
+  const guided = (o: StepOutcome) => o.practice === "guided";
+  const solo = graded.filter((o) => o.result === "correct" && o.hintsUsed === 0 && !guided(o)).length;
   const supported = graded.filter(
-    (o) => o.result === "support" || (o.result === "correct" && o.hintsUsed > 0),
+    (o) => o.result === "support" || (o.result === "correct" && (o.hintsUsed > 0 || guided(o))),
   ).length;
+  const workedExampleSteps = graded.filter((o) => guided(o) && o.practiceReason === "worked_example_narrated").length;
+  if (workedExampleSteps > 0) scaffoldsUsed.push({ name: "worked_example", count: workedExampleSteps });
 
   return {
     learnerId: input.learnerId,

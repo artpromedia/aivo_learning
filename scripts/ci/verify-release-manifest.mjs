@@ -28,6 +28,20 @@
 //     --mobile-evidence <path>: additionally sha256(file) must equal
 //     mobileRelease.evidenceSha256, the evidence must be result=PASS, carry
 //     the same ids, and (with --max-age-hours N) be newer than N hours.
+//   - opsImages (C08): every entry is validated like an image (ghcr.io/
+//     artpromedia repository, sha-<commit> tag, sha256 digest, kind
+//     ops-image); an all-zero digest is a placeholder and FAILS anywhere; every
+//     REQUIRED kind=ops-image component must be pinned.
+//   - with --require-restore-drill (production promotion prerequisite):
+//     --restore-receipt <path> must be a FRESH (--max-restore-age-hours,
+//     default 48), PASSED, sha256-bound (and HMAC-verified when
+//     RESTORE_RECEIPT_HMAC_KEY / --restore-hmac-key-file is set; mandatory
+//     with --require-restore-signature) backup-restore-drill receipt whose
+//     image digest is the manifest's opsImages.backup-dr pin or the digest the
+//     cluster's CronJob runs (--restore-live-image-digest), carrying backup
+//     identity, recovered LSN/time, measured RTO/lag and required sentinel
+//     checks (scripts/ci/verify-restore-receipt.mjs). A missing receipt is a
+//     FAILURE — historical evidence is never assumed.
 //
 // Inputs (env or argv):
 //   --manifest <path>          (or env MANIFEST; default release/release-manifest.json)
@@ -47,8 +61,12 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadStoreContract } from "../check-mobile-store-identity.mjs";
+import { loadReceiptFiles, resolveHmacKey, verifyRestoreReceipt } from "./verify-restore-receipt.mjs";
 
 const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
+const ZERO_DIGEST = `sha256:${"0".repeat(64)}`;
+const OPS_IMAGE_KIND = "ops-image";
+const RESTORE_DRILL_COMPONENT = "backup-dr";
 const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
 const MUTABLE_TAGS = new Set(["latest", "main", "stable", "rolling"]);
 const ALLOWED_PREFIX = "ghcr.io/artpromedia";
@@ -160,9 +178,54 @@ function main() {
     }
     if (typeof img.digest !== "string" || !DIGEST_RE.test(img.digest)) {
       fail(`invalid digest "${img.digest}"`);
+    } else if (img.digest === ZERO_DIGEST) {
+      fail("all-zero digest is a placeholder, not a pushed image");
     }
     if (!DEPLOYABLE_KINDS.has(img.kind)) {
       fail(`invalid kind "${img.kind}"`);
+    }
+    rows.push(row);
+  }
+
+  // --- ops images (digest-pinned operational images, e.g. backup-dr) --------
+  const opsImages =
+    manifest.opsImages && typeof manifest.opsImages === "object" && !Array.isArray(manifest.opsImages)
+      ? manifest.opsImages
+      : {};
+  if (manifest.opsImages !== undefined && (typeof manifest.opsImages !== "object" || Array.isArray(manifest.opsImages) || manifest.opsImages === null)) {
+    errors.push("opsImages must be an object when present");
+  }
+  for (const [name, img] of Object.entries(opsImages)) {
+    const row = { name: `${name} (ops)`, repository: "?", tag: "?", digest: "?", status: "OK" };
+    const fail = (m) => {
+      errors.push(`opsImage "${name}": ${m}`);
+      row.status = "FAIL";
+    };
+    if (!img || typeof img !== "object") {
+      fail("entry is not an object");
+      rows.push(row);
+      continue;
+    }
+    row.repository = img.repository || "?";
+    row.tag = img.tag || "?";
+    row.digest = img.digest || "?";
+    if (typeof img.repository !== "string" || !img.repository.startsWith(`${ALLOWED_PREFIX}/`)) {
+      fail(`repository "${img.repository}" is not under ${ALLOWED_PREFIX}/`);
+    }
+    if (typeof img.tag !== "string" || img.tag.length === 0) {
+      fail("missing tag");
+    } else if (MUTABLE_TAGS.has(img.tag) || !img.tag.startsWith("sha-")) {
+      fail(`mutable/non-immutable tag "${img.tag}" (must be sha-<commit>)`);
+    } else if (manifest.commit && img.tag !== `sha-${manifest.commit}`) {
+      fail(`tag "${img.tag}" does not match sha-${manifest.commit}`);
+    }
+    if (typeof img.digest !== "string" || !DIGEST_RE.test(img.digest)) {
+      fail(`invalid digest "${img.digest}"`);
+    } else if (img.digest === ZERO_DIGEST) {
+      fail("all-zero digest is a placeholder, not a pushed image");
+    }
+    if (img.kind !== OPS_IMAGE_KIND) {
+      fail(`invalid kind "${img.kind}" (must be ${OPS_IMAGE_KIND})`);
     }
     rows.push(row);
   }
@@ -172,6 +235,12 @@ function main() {
   for (const c of compList) {
     if (c.required !== true) continue;
     if (c.kind === "mobile") continue;
+    if (c.kind === OPS_IMAGE_KIND) {
+      if (!opsImages[c.name]) {
+        errors.push(`REQUIRED ops-image component "${c.name}" is missing from manifest opsImages — its image was not built/pinned for this release`);
+      }
+      continue;
+    }
     if (!DEPLOYABLE_KINDS.has(c.kind)) continue;
     if (!images[c.name]) {
       errors.push(`REQUIRED component "${c.name}" is missing from manifest images`);
@@ -401,8 +470,63 @@ function main() {
     }
   }
 
+  // --- backup restore-drill receipt (production promotion prerequisite) ------
+  const requireRestoreDrill = Boolean(args["require-restore-drill"]);
+  let restoreSummary = "";
+  if (requireRestoreDrill) {
+    const receiptArg = typeof args["restore-receipt"] === "string" ? args["restore-receipt"] : null;
+    const liveDigestArg =
+      typeof args["restore-live-image-digest"] === "string" ? args["restore-live-image-digest"].trim() : "";
+    const maxRestoreAge =
+      typeof args["max-restore-age-hours"] === "string" ? Number(args["max-restore-age-hours"]) : 48;
+    const expectedStanza = typeof args["restore-stanza"] === "string" ? args["restore-stanza"] : "aivo";
+    const pin = opsImages[RESTORE_DRILL_COMPONENT];
+    if (!pin || typeof pin !== "object" || typeof pin.digest !== "string") {
+      errors.push(
+        `manifest.opsImages.${RESTORE_DRILL_COMPONENT} is missing — the restore-drill image is not pinned by this release, so no receipt can be bound to it`
+      );
+    }
+    if (!receiptArg) {
+      errors.push(
+        "--require-restore-drill needs --restore-receipt <path> (fetch it read-only with scripts/ci/fetch-restore-receipt.sh) — a promotion without restore-drill evidence is refused"
+      );
+    } else {
+      let hmacKey = null;
+      try {
+        hmacKey = resolveHmacKey({
+          keyFile: typeof args["restore-hmac-key-file"] === "string" ? args["restore-hmac-key-file"] : undefined,
+        });
+      } catch (err) {
+        errors.push(`cannot read --restore-hmac-key-file: ${err.message}`);
+      }
+      const files = loadReceiptFiles(receiptArg);
+      const accepted = [];
+      if (pin && typeof pin.digest === "string") accepted.push(pin.digest);
+      if (liveDigestArg) accepted.push(liveDigestArg);
+      const res = verifyRestoreReceipt({
+        ...files,
+        hmacKey,
+        requireSignature: Boolean(args["require-restore-signature"]),
+        acceptedImageDigests: accepted,
+        expectedStanza,
+        maxAgeHours: maxRestoreAge,
+      });
+      for (const w of res.warnings) process.stderr.write(`WARN: restore drill: ${w}\n`);
+      for (const e of res.errors) errors.push(`restore drill: ${e}`);
+      if (res.receipt) {
+        const r = res.receipt;
+        restoreSummary =
+          `restore drill: ${r.drillId ?? "?"} outcome=${r.outcome} backup=${r.backup?.label ?? "?"} ` +
+          `lsn=${r.recovered?.lsn ?? "?"} lastReplay=${r.recovered?.lastReplayTimestamp ?? "?"} ` +
+          `rto=${r.measured?.rtoSeconds ?? "?"}s lag=${r.measured?.recoveryLagSeconds ?? "?"}s ` +
+          `image=${r.image?.digest ?? "?"} generatedAt=${r.generatedAt ?? "?"}\n`;
+      }
+    }
+  }
+
   // --- summary table ---------------------------------------------------------
   process.stdout.write(`\nRelease manifest: ${resolve(manifestPath)}\n`);
+  if (restoreSummary) process.stdout.write(restoreSummary);
   process.stdout.write(`commit=${manifest.commit || "<none>"} ref=${manifest.ref || "<none>"} runId=${manifest.runId || "<none>"}\n`);
   process.stdout.write(
     cert && typeof cert === "object"
@@ -439,7 +563,7 @@ function main() {
   process.stdout.write(
     `OK: manifest valid (${rows.length} images, all digest-pinned, post-image agent certification bound${
       requireMobile ? ", mobile store-release evidence bound" : ""
-    }).\n`
+    }${requireRestoreDrill ? ", backup restore-drill receipt verified" : ""}).\n`
   );
 }
 

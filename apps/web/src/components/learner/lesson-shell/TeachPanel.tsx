@@ -3,12 +3,12 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { CONTRAST_AA_NORMAL, TUTOR_THEMES, contrastRatio } from "@aivo/brand";
-import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, PRIMARY_CTA_STYLE, ringStyle } from "./identity";
 
 export interface TeachPanelProps {
-  step: Step;
+  step: ClientStep;
   tutor: TutorShellIdentity;
   /** chunking accommodation: page one idea at a time with small-step dots. */
   chunking: boolean;

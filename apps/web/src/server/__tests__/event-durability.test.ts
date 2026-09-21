@@ -15,7 +15,8 @@ import {
   subscribeDurable,
   listDeadLetters,
   countPendingDeadLetters,
-  retryDeadLetter,
+  replayDeadLetter,
+  _resetDurableRegistry,
 } from "../events/durable";
 
 const T = "tenant-durable-test";
@@ -37,8 +38,12 @@ let db: Db;
 beforeEach(async () => {
   db = await createTestDb();
   _resetSubscribers();
+  _resetDurableRegistry();
 });
-afterEach(() => _resetSubscribers());
+afterEach(() => {
+  _resetSubscribers();
+  _resetDurableRegistry();
+});
 
 describe("subscribeDurable — idempotency", () => {
   it("runs the side-effect exactly once even when the same event is redelivered", async () => {
@@ -135,32 +140,49 @@ describe("subscribeDurable — retry + dead-letter", () => {
       throw new Error("kaboom");
     }, { maxAttempts: 1, baseDelayMs: 0 });
 
-    // Must resolve, not reject.
-    await expect(dispatchLocal(db, makeEvent("evt-safe"))).resolves.toBeUndefined();
+    // Must resolve, not reject — and the outcome REPORTS what happened: the
+    // consumer's work was parked in the DLQ (retained), so nothing is
+    // retryable on the wire and nothing was swallowed.
+    const outcome = await dispatchLocal(db, makeEvent("evt-safe"));
+    expect(outcome.handlers).toBe(1);
+    expect(outcome.failures).toEqual([]);
+    expect(await countPendingDeadLetters(db, T)).toBe(1);
   });
 });
 
 describe("dead-letter replay", () => {
-  it("retryDeadLetter resolves the row and commits the offset on success", async () => {
-    // Seed a dead-letter by failing a consumer.
-    subscribeDurable(EVENTS.PROBE_RECORDED, "replayable", async () => {
-      throw new Error("down");
+  it("replayDeadLetter resolves the row and commits the offset on success — through the intended consumer only", async () => {
+    // Seed a dead-letter by failing a consumer; on replay it succeeds.
+    let fail = true;
+    const seen: string[] = [];
+    subscribeDurable(EVENTS.PROBE_RECORDED, "replayable", async (_db, event) => {
+      seen.push(event.subjectId);
+      if (fail) throw new Error("down");
     }, { maxAttempts: 1, baseDelayMs: 0 });
+    // A SECOND consumer on the same event type that never failed must NOT be
+    // re-run by the replay (replay targets one consumer, not the fan-out).
+    let bystander = 0;
+    subscribeDurable(EVENTS.PROBE_RECORDED, "bystander", async () => { bystander++; }, { baseDelayMs: 0 });
     await dispatchLocal(db, makeEvent("evt-replay"));
+    expect(bystander).toBe(1);
 
     const [row] = await listDeadLetters(db, { tenantId: T, status: "pending" });
     expect(row).toBeTruthy();
+    expect(row.subjectId).toBe("learner-1"); // complete envelope persisted
 
-    let replayed = false;
-    const ok = await retryDeadLetter(db, row.id, async () => {
-      replayed = true; // succeeds this time
-    });
+    fail = false;
+    const result = await replayDeadLetter(db, { tenantId: T, deadLetterId: row.id, consumerId: "replayable" });
 
-    expect(ok).toBe(true);
-    expect(replayed).toBe(true);
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error("unreachable");
+    expect(result.outcome).toBe("processed");
+    expect(result.subjectId).toBe("learner-1");
+    expect(seen).toEqual(["learner-1", "learner-1"]); // original + replay, exact subject both times
+    expect(bystander).toBe(1); // untouched
     expect(await countPendingDeadLetters(db, T)).toBe(0);
     const [resolved] = await db.select().from(s.eventDeadLetters).where(eq(s.eventDeadLetters.id, row.id));
     expect(resolved.status).toBe("resolved");
+    expect(resolved.resolution).toBe("replayed");
     const offsets = await db
       .select()
       .from(s.eventConsumerOffsets)
@@ -168,22 +190,46 @@ describe("dead-letter replay", () => {
     expect(offsets).toHaveLength(1);
   });
 
-  it("retryDeadLetter keeps the row pending and bumps attempts when replay fails", async () => {
+  it("replayDeadLetter keeps the row pending, bumps attempts and records NO offset when the handler fails again", async () => {
     subscribeDurable(EVENTS.PROBE_RECORDED, "still-down", async () => {
       throw new Error("down");
     }, { maxAttempts: 1, baseDelayMs: 0 });
     await dispatchLocal(db, makeEvent("evt-stuck"));
 
     const [row] = await listDeadLetters(db, { tenantId: T, status: "pending" });
-    const ok = await retryDeadLetter(db, row.id, async () => {
-      throw new Error("still down");
-    });
+    const result = await replayDeadLetter(db, { tenantId: T, deadLetterId: row.id, consumerId: "still-down" });
 
-    expect(ok).toBe(false);
+    expect(result.ok).toBe(false);
+    if (result.ok) throw new Error("unreachable");
+    expect(result.reason).toBe("handler_failed");
+    expect(result.error).toMatch(/down/);
     const [after] = await db.select().from(s.eventDeadLetters).where(eq(s.eventDeadLetters.id, row.id));
     expect(after.status).toBe("pending");
     expect(after.attempts).toBe(row.attempts + 1);
-    expect(after.error).toMatch(/still down/);
+    expect(after.error).toMatch(/down/);
+    const offsets = await db
+      .select()
+      .from(s.eventConsumerOffsets)
+      .where(eq(s.eventConsumerOffsets.consumerId, "still-down"));
+    expect(offsets).toHaveLength(0);
+  });
+
+  it("never authorizes a replay by an unscoped id: wrong tenant → not_found, wrong consumer → consumer_mismatch", async () => {
+    let runs = 0;
+    subscribeDurable(EVENTS.PROBE_RECORDED, "scoped", async () => {
+      runs++;
+      if (runs === 1) throw new Error("first delivery fails");
+    }, { maxAttempts: 1, baseDelayMs: 0 });
+    await dispatchLocal(db, makeEvent("evt-scoped"));
+    const [row] = await listDeadLetters(db, { tenantId: T, status: "pending" });
+
+    const otherTenant = await replayDeadLetter(db, { tenantId: "tenant-other", deadLetterId: row.id, consumerId: "scoped" });
+    expect(otherTenant).toMatchObject({ ok: false, reason: "not_found" });
+    const otherConsumer = await replayDeadLetter(db, { tenantId: T, deadLetterId: row.id, consumerId: "someone-else" });
+    expect(otherConsumer).toMatchObject({ ok: false, reason: "consumer_mismatch" });
+    expect(runs).toBe(1); // neither attempt ran the handler
+    const [still] = await db.select().from(s.eventDeadLetters).where(eq(s.eventDeadLetters.id, row.id));
+    expect(still.status).toBe("pending");
   });
 });
 

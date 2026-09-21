@@ -8,12 +8,24 @@
  * added friction for decline. Consent is never inferred from a signature
  * unless the exact signature cited establishes consent
  * (`linkedSignatureIssues`).
+ *
+ * Reference binding (C07): every `planId` / `versionId` /
+ * `linkedRecommendationId` a request names — for EVERY consent kind — is
+ * resolved by `lib/consent-binding.ts` inside the authenticated tenant and
+ * the authorized learner (a version must be of the same plan; contradictory
+ * ids are refused, canonical ids derived server-side), and the same
+ * resolver re-verifies the stored binding and the CURRENT decision
+ * authority on grant / decline / revoke. Decision authority is a
+ * learner-level fact over the learner's OWN plans — a consent without a
+ * plan never bypasses an applicable rights transfer, and a stored plan that
+ * is not this learner's is never consulted. `sped_consents` additionally
+ * carries composite FKs (migration 0285) so a foreign plan/version is
+ * unstorable even if a future write path forgets.
  */
 import { and, desc, eq, inArray } from "drizzle-orm";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
   spedConsents,
-  spedIepPlans,
   spedIepVersions,
   spedRecommendations,
   spedSignatures,
@@ -23,11 +35,20 @@ import {
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireConsentDecisionAuthority, requireGuardianOnLearner, requireStaffOnLearner } from "../lib/authz.js";
-import { authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
+import { authorizeIepAction, IEP_ACTION_POLICY_VERSION, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { linkedSignatureIssues } from "../domain/consent.js";
 import { retriggerPlanSagas } from "../lib/apply-saga-runner.js";
+import {
+  CONSENT_REFUSALS,
+  consentDecisionRefusal,
+  describeConsentBinding,
+  resolveConsentBindings,
+  resolveConsentDecisionAuthority,
+  resolveConsentRequestReferences,
+  type ConsentBindingWire,
+} from "../lib/consent-binding.js";
 import {
   decideIepConsentSchema,
   getIepConsentSchema,
@@ -35,13 +56,6 @@ import {
   requestIepConsentSchema,
   revokeIepConsentSchema,
 } from "./schemas.js";
-
-/** Whether the consent's plan (when known) has recorded a rights transfer. */
-async function planRightsTransferred(db: Database, planId: string | null): Promise<boolean> {
-  if (!planId) return false;
-  const [plan] = await db.select({ rightsTransferredAt: spedIepPlans.rightsTransferredAt }).from(spedIepPlans).where(eq(spedIepPlans.id, planId));
-  return !!plan?.rightsTransferredAt;
-}
 
 /**
  * The recommendation a consent was collected for, as the consent's OWN
@@ -71,7 +85,7 @@ export interface ConsentBoundChange {
   createdAt: string;
 }
 
-export type ConsentWithBoundChange = SpedConsentRow & { boundChange: ConsentBoundChange | null };
+export type ConsentWithBoundChange = SpedConsentRow & { boundChange: ConsentBoundChange | null; binding: ConsentBindingWire | null };
 
 /**
  * Serializes consent rows for the wire — the list, the single read, and the
@@ -84,8 +98,16 @@ export type ConsentWithBoundChange = SpedConsentRow & { boundChange: ConsentBoun
  * trusting the id column alone), so a foreign recommendation is never
  * exposed and a dangling one never 500s. Two batched reads per call
  * (recommendations, then their base versions), not one pair per row.
+ *
+ * Every row ALSO gains `binding` (C07) — the server's verdict on the stored
+ * plan/version reference (`lib/consent-binding.ts#describeConsentBinding`):
+ * `null` when the consent carries no plan or when the stored reference does
+ * not resolve inside the consent's own tenant + learner (+ plan), otherwise
+ * the bound version's number, the plan's current active version and
+ * `state` = `waiting` | `stale` | `null`. No client re-derives staleness.
  */
 export async function attachBoundChanges(db: Database, rows: SpedConsentRow[]): Promise<ConsentWithBoundChange[]> {
+  const bindings = await resolveConsentBindings(db, rows);
   const linkedIds = [...new Set(rows.map((row) => row.linkedRecommendationId).filter((id): id is string => !!id))];
   const recommendations =
     linkedIds.length === 0
@@ -120,12 +142,14 @@ export async function attachBoundChanges(db: Database, rows: SpedConsentRow[]): 
   const recommendationById = new Map(recommendations.map((rec) => [rec.id, rec]));
 
   return rows.map((consent) => {
+    const resolution = bindings.get(consent.id) ?? { reference: "invalid" as const, plan: null, version: null, activeVersion: null };
     const rec = consent.linkedRecommendationId ? recommendationById.get(consent.linkedRecommendationId) : undefined;
     if (!rec || rec.tenantId !== consent.tenantId || rec.learnerId !== consent.learnerId) {
-      return { ...consent, boundChange: null };
+      return { ...consent, boundChange: null, binding: describeConsentBinding(consent, resolution, null) };
     }
     return {
       ...consent,
+      binding: describeConsentBinding(consent, resolution, rec.state),
       boundChange: {
         recommendationId: rec.id,
         title: rec.title,
@@ -142,6 +166,47 @@ export async function attachBoundChanges(db: Database, rows: SpedConsentRow[]): 
       },
     };
   });
+}
+
+/**
+ * Consent-DECISION authority for grant / decline / revoke, resolved from
+ * the CURRENT state of the learner's own plans (`resolveConsentDecisionAuthority`)
+ * at the moment of the call — never from the row's stored `plan_id` alone
+ * and never from what the caller read earlier. A denial answers
+ * `CONSENT_DECISION_DENIED` with the one verbatim message whatever the
+ * underlying case (no relationship, or rights transferred to the eligible
+ * student), audits it, and returns `null` after replying.
+ */
+async function authorizeConsentDecision(
+  req: FastifyRequest,
+  reply: FastifyReply,
+  db: Database,
+  consent: SpedConsentRow,
+  action: "consent.decide" | "consent.revoke",
+): Promise<boolean> {
+  const claims = req.auth!;
+  const authority = await resolveConsentDecisionAuthority(db, consent);
+  const access = await requireConsentDecisionAuthority(db, claims, consent.learnerId, authority.rightsTransferred, { supportReason: supportReasonFrom(req) });
+  if (access.allow) return true;
+  await emitIepAudit({
+    db,
+    request: req,
+    eventType: "IEP_ACCESS_DENIED",
+    tenantId: consent.tenantId,
+    learnerId: consent.learnerId,
+    resourceId: consent.id,
+    resourceType: "sped_consent",
+    details: {
+      action,
+      policyVersion: IEP_ACTION_POLICY_VERSION,
+      reason: access.reason,
+      denialCode: "CONSENT_DECISION_DENIED",
+      rightsTransferred: authority.rightsTransferred,
+      transferredPlanIds: authority.transferredPlanIds,
+    },
+  });
+  await reply.status(CONSENT_REFUSALS.CONSENT_DECISION_DENIED.status).send({ error: CONSENT_REFUSALS.CONSENT_DECISION_DENIED.message, code: "CONSENT_DECISION_DENIED" });
+  return false;
 }
 
 export function registerConsentsRoutes(app: FastifyInstance, db: Database): void {
@@ -165,61 +230,70 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
       const { learner } = access;
       if (!learner.schoolId) return reply.status(400).send({ error: "Learner has no school assignment.", code: "no_school_assignment" });
 
-      // A linked consent binds to the EXACT recommendation + base version
-      // (F11): the material chain's parent_consent step is satisfied only by
-      // a granted amendment consent carrying this binding, so the reference
-      // is validated here — a dangling/foreign/mismatched link is refused,
-      // never silently stored. plan/version default from the recommendation
-      // so the stored row always carries the exact content the family is
-      // being asked about.
-      let planId = body.planId;
-      let versionId = body.versionId;
-      if (body.linkedRecommendationId) {
-        // The shared uuidString body schema only enforces non-empty — refuse
-        // a malformed id here (400) instead of 500ing on the uuid cast.
-        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.linkedRecommendationId)) {
-          return reply.status(400).send({ error: "linkedRecommendationId must be a uuid.", code: "invalid_linked_recommendation" });
+      // EVERY reference the body names — for every consent kind — is resolved
+      // inside the authenticated tenant and the learner the caller was just
+      // authorized on (C07). A linked consent binds to the EXACT
+      // recommendation + base version (F11): the material chain's
+      // parent_consent step is satisfied only by a granted amendment consent
+      // carrying this binding, so a dangling/foreign/mismatched link is
+      // refused, never silently stored, and plan/version derive from the
+      // recommendation so the stored row always carries the exact content
+      // the family is being asked about. A bare plan/version pair is
+      // verified the same way (a version must be of the same plan; a version
+      // alone derives its plan). Denials write nothing and name no foreign
+      // record.
+      const refs = await resolveConsentRequestReferences(
+        db,
+        { tenantId: learner.tenantId, learnerId: learner.id },
+        { planId: body.planId, versionId: body.versionId, linkedRecommendationId: body.linkedRecommendationId },
+      );
+      if (!refs.ok) return reply.status(refs.status).send({ error: refs.error, code: refs.code });
+
+      let row: SpedConsentRow | undefined;
+      try {
+        [row] = await db
+          .insert(spedConsents)
+          .values({
+            tenantId: learner.tenantId,
+            districtId: learner.tenantId,
+            schoolId: learner.schoolId,
+            learnerId: learner.id,
+            planId: refs.planId,
+            versionId: refs.versionId,
+            linkedRecommendationId: refs.linkedRecommendationId,
+            kind: body.kind,
+            state: "pending",
+            consentText: body.consentText,
+            requestedAt: new Date(),
+            requestedBy: claims.sub,
+            language: body.language ?? "en",
+            createdBy: claims.sub,
+          })
+          .returning();
+      } catch (err) {
+        // The composite ownership FKs / CHECK on sped_consents (0285) are the
+        // structural backstop behind the resolver above. A race that lands
+        // there (plan re-homed between resolve and insert) is refused like
+        // any other invalid reference — never a 500 that hints at the row.
+        const pgCode = (err as { code?: string } | null)?.code;
+        if (pgCode === "23503" || pgCode === "23514") {
+          return reply.status(400).send({ error: CONSENT_REFUSALS.CONSENT_REFERENCE_INVALID.message, code: "CONSENT_REFERENCE_INVALID" });
         }
-        const [rec] = await db
-          .select()
-          .from(spedRecommendations)
-          .where(and(eq(spedRecommendations.id, body.linkedRecommendationId), eq(spedRecommendations.tenantId, learner.tenantId)));
-        const issue = !rec
-          ? "linkedRecommendationId does not reference a recommendation in this tenant."
-          : rec.learnerId !== learner.id
-            ? "linkedRecommendationId references a recommendation for a different learner."
-            : planId && planId !== rec.planId
-              ? "planId does not match the linked recommendation's plan."
-              : versionId && versionId !== rec.baseVersionId
-                ? "versionId does not match the linked recommendation's base version."
-                : null;
-        if (issue) return reply.status(400).send({ error: issue, code: "invalid_linked_recommendation" });
-        planId = planId ?? rec!.planId;
-        versionId = versionId ?? rec!.baseVersionId;
+        throw err;
       }
 
-      const [row] = await db
-        .insert(spedConsents)
-        .values({
-          tenantId: learner.tenantId,
-          districtId: learner.tenantId,
-          schoolId: learner.schoolId,
-          learnerId: learner.id,
-          planId,
-          versionId,
-          linkedRecommendationId: body.linkedRecommendationId,
-          kind: body.kind,
-          state: "pending",
-          consentText: body.consentText,
-          requestedAt: new Date(),
-          requestedBy: claims.sub,
-          language: body.language ?? "en",
-          createdBy: claims.sub,
-        })
-        .returning();
-
-      await emitIepAudit({ db, request: req, eventType: "IEP_CONSENT_REQUESTED", tenantId: learner.tenantId, learnerId: learner.id, resourceId: row!.id, resourceType: "sped_consent", details: { kind: body.kind } });
-      return reply.status(201).send(row);
+      await emitIepAudit({
+        db,
+        request: req,
+        eventType: "IEP_CONSENT_REQUESTED",
+        tenantId: learner.tenantId,
+        learnerId: learner.id,
+        resourceId: row!.id,
+        resourceType: "sped_consent",
+        details: { kind: body.kind, planId: refs.planId, versionId: refs.versionId, linkedRecommendationId: refs.linkedRecommendationId },
+      });
+      const [serialized] = await attachBoundChanges(db, [row!]);
+      return reply.status(201).send(serialized);
     },
   );
 
@@ -266,14 +340,33 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
 
       // Grant and decline follow the exact same authorized path; declining
       // is never gated behind extra confirmation. Decision authority is
-      // guardian-only, or eligible-student-only once the plan's rights have
-      // transferred.
-      const rightsTransferred = await planRightsTransferred(db, consent.planId);
-      const access = await requireConsentDecisionAuthority(db, claims, consent.learnerId, rightsTransferred, { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      // guardian-only, or eligible-student-only once the learner's rights
+      // have transferred — resolved NOW, from the learner's own plans.
+      if (!(await authorizeConsentDecision(req, reply, db, consent, "consent.decide"))) return;
 
       if (consent.state !== "pending") {
         return reply.status(409).send({ error: `Consent already ${consent.state}.`, code: "already_decided" });
+      }
+
+      // Re-verify the stored binding at decision time: a reference that is
+      // not this learner's blocks both outcomes (quarantined until the team
+      // corrects it); a base version the plan has moved past blocks the
+      // GRANT only. Both write nothing.
+      const resolution = (await resolveConsentBindings(db, [consent])).get(consent.id)!;
+      const [readable] = await attachBoundChanges(db, [consent]);
+      const refusal = consentDecisionRefusal(body.decision, resolution, readable?.boundChange?.state ?? null);
+      if (refusal) {
+        await emitIepAudit({
+          db,
+          request: req,
+          eventType: "IEP_ACCESS_DENIED",
+          tenantId: consent.tenantId,
+          learnerId: consent.learnerId,
+          resourceId: consent.id,
+          resourceType: "sped_consent",
+          details: { action: "consent.decide", policyVersion: IEP_ACTION_POLICY_VERSION, reason: refusal.code, decision: body.decision, reference: resolution.reference },
+        });
+        return reply.status(refusal.status).send({ error: refusal.error, code: refusal.code });
       }
 
       if (body.linkedSignatureId) {
@@ -342,9 +435,10 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
       const body = req.body as { reason: string };
       const [consent] = await db.select().from(spedConsents).where(and(eq(spedConsents.id, id), eq(spedConsents.tenantId, claims.tenantId ?? "")));
       if (!consent) return reply.status(404).send({ error: "Not found" });
-      const rightsTransferred = await planRightsTransferred(db, consent.planId);
-      const access = await requireConsentDecisionAuthority(db, claims, consent.learnerId, rightsTransferred, { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      // Withdrawal needs the same CURRENT authority as the grant did; the
+      // stored binding is not a gate here (a family may always withdraw —
+      // a stale or invalid reference makes withdrawal more urgent, not less).
+      if (!(await authorizeConsentDecision(req, reply, db, consent, "consent.revoke"))) return;
       if (consent.state !== "granted") {
         return reply.status(409).send({ error: "Only a granted consent can be revoked.", code: "not_granted" });
       }

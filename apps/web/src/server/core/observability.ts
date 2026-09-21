@@ -76,3 +76,53 @@ export function getLlmMetrics(): LlmMetrics & { avgCostUsd: number; avgLatencyMs
 export function _resetLlmMetrics(): void {
   llmMetrics.generations = 0; llmMetrics.groundedGenerations = 0; llmMetrics.byModel = {}; llmMetrics.totalCostUsd = 0; llmMetrics.totalLatencyMs = 0;
 }
+
+/**
+ * Marketing-collector aggregate counters (R11). BOUNDED by construction: the
+ * only labels are the schema's enumerated event names (accepted) and its
+ * constant rejection reason codes (rejected) — never a client-controlled field
+ * name or value — and the label maps refuse to grow past MAX_COLLECTOR_LABELS,
+ * so an unexpected label cannot inflate memory. Per-process and reset on
+ * restart; surfaced via getMarketingCollectorMetrics on /api/health. This is
+ * the production aggregation that exists today (see
+ * docs/privacy/marketing-analytics-collector.md) — there is no downstream
+ * dashboard behind it.
+ */
+interface MarketingCollectorMetrics {
+  accepted: number;
+  rejected: number;
+  acceptedByEvent: Record<string, number>;
+  rejectedByReason: Record<string, number>;
+}
+const MAX_COLLECTOR_LABELS = 64;
+const OTHER_LABEL = "_other";
+const collectorMetrics: MarketingCollectorMetrics = { accepted: 0, rejected: 0, acceptedByEvent: {}, rejectedByReason: {} };
+
+function bumpBounded(map: Record<string, number>, label: string): void {
+  const key = Object.hasOwn(map, label) || Object.keys(map).length < MAX_COLLECTOR_LABELS ? label : OTHER_LABEL;
+  map[key] = (map[key] ?? 0) + 1;
+}
+
+/** Count one collector outcome under a constant label (event name or reason code). */
+export function recordMarketingCollectorOutcome(outcome: "accepted" | "rejected", label: string): void {
+  if (outcome === "accepted") {
+    collectorMetrics.accepted += 1;
+    bumpBounded(collectorMetrics.acceptedByEvent, label);
+  } else {
+    collectorMetrics.rejected += 1;
+    bumpBounded(collectorMetrics.rejectedByReason, label);
+  }
+}
+
+export function getMarketingCollectorMetrics(): MarketingCollectorMetrics {
+  return {
+    accepted: collectorMetrics.accepted,
+    rejected: collectorMetrics.rejected,
+    acceptedByEvent: { ...collectorMetrics.acceptedByEvent },
+    rejectedByReason: { ...collectorMetrics.rejectedByReason },
+  };
+}
+
+export function _resetMarketingCollectorMetrics(): void {
+  collectorMetrics.accepted = 0; collectorMetrics.rejected = 0; collectorMetrics.acceptedByEvent = {}; collectorMetrics.rejectedByReason = {};
+}

@@ -13,14 +13,14 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { SceneSpec } from "@aivo/content-pack";
+import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
 import type { SupportLadder } from "./useSupportLadder";
 
 export interface CoordinatePlaneProps {
-  scene: SceneSpec;
+  scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: {
@@ -34,16 +34,29 @@ export interface CoordinatePlaneProps {
 const SIZE = 8; // grid runs 0..8 both axes
 const CELL = 44; // px per unit in the SVG viewBox
 
+/** The rectangle corner missing from three given ones: the x and the y that each appear once. */
+export function fourthCorner(given: ReadonlyArray<readonly [number, number]>): [number, number] {
+  const once = (values: number[]) => values.find((v) => values.filter((w) => w === v).length === 1);
+  const x = once(given.map(([gx]) => gx));
+  const y = once(given.map(([, gy]) => gy));
+  return [x ?? given[0]?.[0] ?? 0, y ?? given[0]?.[1] ?? 0];
+}
+
 export function CoordinatePlane({ scene, tutor, awaitingNext, sound, ladder }: CoordinatePlaneProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const activity = scene.bandActivity?.kind === "coordplot" ? scene.bandActivity : null;
-  const given = React.useMemo(() => activity?.given ?? [[2, 1], [6, 1], [6, 4]], [activity]);
-  const missing = activity?.missing ?? [2, 4];
+  const given = React.useMemo<Array<[number, number]>>(() => activity?.given ?? [[2, 1], [6, 1], [6, 4]], [activity]);
+  // The fourth corner follows from the three GIVEN ones (a rectangle shares
+  // its x with one neighbour and its y with another): derived from the
+  // stimulus for the corner-tap feedback, never read from a wire key —
+  // the scene's `missing`/`expected` stay on the server, which grades
+  // {x, y, area} when the learner submits.
+  const missing = React.useMemo(() => fourthCorner(given), [given]);
 
   const [placed, setPlaced] = React.useState<[number, number] | null>(null);
   const [area, setArea] = React.useState("");
   const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
-  const locked = ladder.resolved || awaitingNext;
+  const locked = ladder.resolved || awaitingNext || ladder.pending;
 
   const px = (x: number) => 30 + x * CELL;
   const py = (y: number) => 30 + (SIZE - y) * CELL;
@@ -66,8 +79,10 @@ export function CoordinatePlane({ scene, tutor, awaitingNext, sound, ladder }: C
     event.preventDefault();
     if (!placed || area.trim() === "" || locked) return;
     const response = { values: { x: placed[0], y: placed[1], area: Number.parseInt(area, 10) } };
-    if (ladder.landed(response, { wrongMessage: t("missArea") })) setStatus(scene.win ?? status);
-    else setStatus(t("missArea"));
+    setStatus(t("checking"));
+    void ladder.landed(response, { wrongMessage: t("missArea") }).then((landing) => {
+      setStatus(landing === "right" ? (scene.win ?? scene.prompt) : landing === "unverified" ? t("unverified") : t("missArea"));
+    });
   };
 
   const nudge = () => {

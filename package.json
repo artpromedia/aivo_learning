@@ -134,6 +134,8 @@
     "release-gate:selftest": "node --test scripts/release-gate/__tests__/release-gate.test.mjs",
     "release:gate:meta": "node --test \"scripts/__tests__/*.test.mjs\" \"scripts/ci/__tests__/write-kubeconfig.test.mjs\" \"scripts/deploy/__tests__/deploy-from-manifest.test.mjs\" \"scripts/smoke/__tests__/smoke-all-held.test.mjs\" \"scripts/smoke/__tests__/smoke-app-links.test.mjs\" \"scripts/smoke/__tests__/smoke-store-listings.test.mjs\"",
     "audit:mutation": "node --test scripts/__tests__/auditor-mutation.test.mjs",
+    "backup:restore:test": "node --test scripts/ci/__tests__/verify-restore-fake.test.mjs scripts/ci/__tests__/restore-drill-gate.test.mjs scripts/deploy/__tests__/render-backup-dr-cronjob.test.mjs scripts/ci/__tests__/verify-restore-real-postgres.test.mjs",
+    "backup:restore:verify-receipt": "node scripts/ci/verify-restore-receipt.mjs",
     "agent:eval:gate": "node scripts/ci/agent-eval-gate.mjs",
     "readiness:report": "node scripts/ci/generate-readiness-report.mjs",
     "readiness:ops-report": "node scripts/ci/generate-operational-readiness-report.mjs",

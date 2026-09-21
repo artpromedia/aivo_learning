@@ -6,20 +6,25 @@
  * it, "Go" runs the plan deterministically at the robot step cadence.
  * The board comes from scene.code.grid ({w,h,start,goal} — [col,row],
  * origin top-left) when authored, else the original 5×4 fallback.
- * Robo reaching the star submits the goal; a miss is framed as "check
- * the plan" (the scene's oops copy) — NEVER "you failed". The plan stays
- * for editing after every run.
+ * Every run submits the RAW PLAN for server grading (C03): the robot
+ * animation is interaction feedback from the same shared simulation the
+ * server runs (`simulateCodePlan`), and the verdict that comes back is what
+ * lands — a miss is framed as "check the plan" (the scene's oops copy),
+ * NEVER "you failed"; solve-together arrives from the server's ladder. The
+ * plan stays for editing after every run. No verdict (offline) → the run is
+ * awaiting verification, never a win.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { STAGE_MOTION } from "@aivo/brand";
-import type { SceneSpec } from "@aivo/content-pack";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { codeGridOf, simulateCodePlan, type ClientSceneSpec, type CodeDirection, type CodeGrid as CodeGridSpec } from "@aivo/content-pack";
+import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../lesson-shell/identity";
 
 export interface CodeGridProps {
-  scene: SceneSpec;
+  /** The wire scene: the board and the seed plan are the stimulus; there is no key. */
+  scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: {
@@ -27,23 +32,14 @@ export interface CodeGridProps {
     count: (n: number) => void;
     note: (freq: number) => void;
   };
-  onSubmit: (response: { sceneResponse: Record<string, unknown> }, opts: { hintsUsed: number }) => void;
+  /** Submit the raw plan for SERVER grading; resolves with the verdict (null = none landed). */
+  onSubmit: (
+    response: { sceneResponse: Record<string, unknown> },
+    opts: { hintsUsed: number },
+  ) => Promise<Pick<AnswerResponse, "result" | "feedback"> | null | void> | void;
 }
 
-type Dir = "u" | "d" | "l" | "r";
-/** Board geometry — the design's `code.grid` shape: [col,row], origin top-left. */
-interface GridSpec {
-  w: number;
-  h: number;
-  start: [number, number];
-  goal: [number, number];
-}
-/**
- * Fallback board for scenes without `code.grid`: the original 5×4 with
- * Robo bottom-left and the star mid-board (the pre-grid constants,
- * re-expressed in [col,row] origin-top-left coordinates).
- */
-const FALLBACK_GRID: GridSpec = { w: 5, h: 4, start: [0, 3], goal: [2, 1] };
+type Dir = CodeDirection;
 const DIRS: Array<{ dir: Dir; arrow: string; key: string }> = [
   { dir: "u", arrow: "⬆️", key: "dirUp" },
   { dir: "d", arrow: "⬇️", key: "dirDown" },
@@ -51,27 +47,49 @@ const DIRS: Array<{ dir: Dir; arrow: string; key: string }> = [
   { dir: "r", arrow: "➡️", key: "dirRight" },
 ];
 
-function stepFrom([x, y]: [number, number], dir: Dir, grid: GridSpec): [number, number] {
-  // Origin top-left: "up" (toward the top of the grid) decreases the row.
-  const next: [number, number] =
-    dir === "u" ? [x, y - 1] : dir === "d" ? [x, y + 1] : dir === "l" ? [x - 1, y] : [x + 1, y];
-  return [Math.max(0, Math.min(grid.w - 1, next[0])), Math.max(0, Math.min(grid.h - 1, next[1]))];
-}
-
 export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit }: CodeGridProps) {
   const t = useTranslations("learner.lesson.stage.band");
   // Board from the scene when authored (design: Pixel 4×4, start [0,3],
-  // goal [2,1]); the original constants otherwise.
-  const grid: GridSpec = scene.code?.grid ?? FALLBACK_GRID;
+  // goal [2,1]); the shared default board otherwise — the very same one the
+  // server simulates the submitted plan on.
+  const grid: CodeGridSpec = codeGridOf(scene);
   const [plan, setPlan] = React.useState<Dir[]>(() => scene.code?.seed ?? []);
   const [robo, setRobo] = React.useState<[number, number]>(() => [grid.start[0], grid.start[1]]);
   const [running, setRunning] = React.useState(false);
   const [hintsUsed, setHintsUsed] = React.useState(0);
   const [coachLine, setCoachLine] = React.useState(() => scene.greet ?? scene.prompt);
-  const submittedRef = React.useRef(false);
+  const resolvedRef = React.useRef(false);
   const timersRef = React.useRef<number[]>([]);
 
   React.useEffect(() => () => timersRef.current.forEach((id) => window.clearTimeout(id)), []);
+
+  /** Send the raw plan; render whatever the server says. */
+  const submitPlan = (ran: Dir[]) => {
+    setCoachLine(t("checking"));
+    void Promise.resolve(onSubmit({ sceneResponse: { plan: ran } }, { hintsUsed }))
+      .then((verdict) => {
+        if (!verdict) {
+          // Awaiting verification: the plan stays; nothing is credited.
+          setCoachLine(t("unverified"));
+          return;
+        }
+        if (verdict.result === "incorrect") {
+          // Bug framing: the plan needs a change — never "you failed".
+          setCoachLine(scene.oops || scene.nudge || scene.prompt);
+          sound.cue("soft");
+          return;
+        }
+        resolvedRef.current = true;
+        if (verdict.result === "support") {
+          setCoachLine(scene.another ? t("solveTogether", { another: scene.another }) : t("solveTogetherPlain"));
+          sound.cue("chime");
+          return;
+        }
+        setCoachLine(scene.win ?? verdict.feedback);
+        sound.cue("win");
+      })
+      .catch(() => setCoachLine(t("unverified")));
+  };
 
   const addStep = (dir: Dir) => {
     if (awaitingNext || running || plan.length >= 12) return;
@@ -85,30 +103,24 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit }: CodeGr
   };
 
   const run = () => {
-    if (awaitingNext || running || plan.length === 0 || submittedRef.current) return;
+    if (awaitingNext || running || plan.length === 0 || resolvedRef.current) return;
     setRunning(true);
     setRobo(grid.start);
     setCoachLine(t("running"));
-    let position = grid.start;
-    plan.forEach((dir, i) => {
+    // The robot walks the shared simulation's path (uncredited feedback);
+    // the plan itself is what goes to the server.
+    const ran = [...plan];
+    const { path } = simulateCodePlan(scene, ran);
+    ran.forEach((_dir, i) => {
       timersRef.current.push(
         window.setTimeout(() => {
-          position = stepFrom(position, dir, grid);
-          setRobo(position);
+          setRobo(path[i + 1]);
           sound.cue("tap");
-          if (i === plan.length - 1) {
+          if (i === ran.length - 1) {
             timersRef.current.push(
               window.setTimeout(() => {
                 setRunning(false);
-                const reached = position[0] === grid.goal[0] && position[1] === grid.goal[1];
-                if (reached) {
-                  submittedRef.current = true;
-                  onSubmit({ sceneResponse: { reachedGoal: true } }, { hintsUsed });
-                } else {
-                  // Bug framing: the plan needs a change — never "you failed".
-                  setCoachLine(scene.oops || scene.nudge || scene.prompt);
-                  sound.cue("soft");
-                }
+                submitPlan(ran);
               }, STAGE_MOTION.robotStepMs),
             );
           }

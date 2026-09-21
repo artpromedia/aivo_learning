@@ -62,7 +62,15 @@ export async function viaService<W, T>(
     }
   }
   if (!res.ok) {
-    return serviceError<T>(svc, res.status, `SVC_${res.status}`);
+    // C01: a learner-read denial from family-svc carries a stable policy
+    // reason (`policy.denied_status_expired`, `policy.denied_sensitivity`,
+    // …). Keep it on the Result (`details.policy`) so callers can tell an
+    // authoritative "access expired / not granted for this category" apart
+    // from a setup-state 403; the SVC_<status> code is unchanged.
+    const body = (await res.json().catch(() => null)) as { error?: unknown; code?: unknown } | null;
+    const policy = typeof body?.code === "string" && body.code.startsWith("policy.") ? body.code : undefined;
+    const message = typeof body?.error === "string" ? body.error : undefined;
+    return serviceError<T>(svc, res.status, `SVC_${res.status}`, message, policy ? { policy } : undefined);
   }
   try {
     const wire = (await res.json()) as W;

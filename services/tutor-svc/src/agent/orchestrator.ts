@@ -38,6 +38,12 @@ import type {
 } from "@aivo/tutor-sdk";
 import { createLogger, recordAgentRungDrop, recordAgentTurn } from "@aivo/observability";
 import { createHash } from "node:crypto";
+import {
+  DEFAULT_DECISION_LEASE_MS,
+  effectIdentityKey,
+  type BaseAgentStore,
+  type DecisionRecordStore,
+} from "./decision-store.js";
 import { DOMAIN_TOOL_SCHEMAS } from "./tools.js";
 import { WRITE_TOOL_SCHEMAS } from "./write-tools.js";
 import { MEMORY_TOP_K, REMEMBER_TOOL_SCHEMA, renderMemoryContext } from "./memory.js";
@@ -148,8 +154,9 @@ export interface AiTurnResult {
   };
 }
 
-/** What the orchestrator returns to the BFF for one turn. */
-export interface TurnDecision {
+/** The decision as persisted on its `tutor_agent_decisions` record (C05):
+ *  what a replay serves verbatim. */
+export interface StoredTurnDecision {
   kind: "action" | "deterministic";
   /** Present only when kind === "action". */
   action: AgentWireAction | null;
@@ -160,6 +167,46 @@ export interface TurnDecision {
   rung: AgentRung;
   seq: number;
   latencyMs: number;
+}
+
+/** What the orchestrator returns to the BFF for one turn. */
+export interface TurnDecision extends StoredTurnDecision {
+  /**
+   * C05: the stable id of the durable decision record for this receipt.
+   * A retried or duplicated delivery of the same receipt returns the SAME
+   * id with the SAME decision, so a client can apply a decision exactly
+   * once however many times the response reaches it.
+   */
+  decisionId: string;
+  /** True when this response replays a decision made earlier (by this or
+   *  another agent session on the same authorized attempt). */
+  replayed: boolean;
+}
+
+/**
+ * C05: the explicit in-progress state — another delivery of this receipt
+ * holds the decision claim and has not finished. Nothing to apply; the
+ * client may retry after `retryAfterMs` and will then receive the replay.
+ */
+export interface TurnInProgress {
+  kind: "in_progress";
+  decisionId: string;
+  seq: number;
+  rung: AgentRung;
+  retryAfterMs: number;
+  latencyMs: number;
+}
+
+export type TurnResult = TurnDecision | TurnInProgress;
+
+/** C05: per-turn effect-identity context (see `AgentOrchestrator.runEffect`). */
+interface EffectContext {
+  decisionId: string;
+  attemptId: string;
+  receiptEventId: string;
+  leaseMs: number;
+  /** Next call position (0-based ordinal of effectful calls this turn). */
+  next: number;
 }
 
 // ── Dependencies (injectable so the loop is unit-testable) ──────────────────
@@ -201,14 +248,21 @@ export interface DecisionTraceInput {
   correlationId?: string;
 }
 
-export interface AgentStore {
-  loadSession(sessionId: string): Promise<AgentSessionRow | null>;
-  saveAgentState(sessionId: string, state: AgentSessionState): Promise<void>;
-  insertTrace(trace: DecisionTraceInput): Promise<void>;
-}
+/**
+ * The orchestrator's persistence contract. `loadSession` / `saveAgentState`
+ * / `insertTrace` are the historical surface; C05 adds the durable decision
+ * record (atomic receipt claim with a bounded lease, locked finalize) and
+ * the effect-identity ledger — see agent/decision-store.ts. Unit harnesses
+ * wrap a plain three-method fake with `memoryDecisionStore`; the route
+ * wires `makePgAgentStore`.
+ */
+export type AgentStore = BaseAgentStore & DecisionRecordStore;
 
 export interface OrchestratorDeps {
   store: AgentStore;
+  /** C05: how long one worker owns a claimed receipt before another may
+   *  recover it (default AGENT_DECISION_LEASE_MS / 30s). */
+  decisionLeaseMs?: number;
   /** POST to ai-svc /api/ai/tutor-agent/turn with X-Internal-Auth. */
   callAiTurn(payload: Record<string, unknown>): Promise<AiTurnResult>;
   /** Read tools. Failures resolve to an error payload, never throw a turn. */
@@ -249,6 +303,10 @@ export interface OrchestratorDeps {
       learnerId: string;
       tutorKey: string;
       observation: LessonObservation;
+      /** C05: the server-issued identity of this call (bound to tenant,
+       *  learner, authorized attempt, receipt, position and tool). The
+       *  writer must refuse to apply it twice. */
+      effectKey: string;
     },
   ): Promise<Record<string, unknown>>;
   /** Wave E (S12): the `remember` executor. `allowedKinds` carries the
@@ -261,6 +319,8 @@ export interface OrchestratorDeps {
       learnerId: string;
       tutorKey: string;
       allowedKinds: readonly string[];
+      /** C05: the server-issued identity of this call (see runWriteTool). */
+      effectKey: string;
     },
   ): Promise<Record<string, unknown>>;
   /** Wave E (S12): top-k unexpired memory retrieval for the turn context. */
@@ -616,7 +676,7 @@ export class AgentOrchestrator {
      * retried or duplicated answer can never buy a second decision.
      */
     receipt?: TurnReceipt;
-  }): Promise<TurnDecision | { error: string; status: 403 | 404 | 409 }> {
+  }): Promise<TurnResult | { error: string; status: 403 | 404 | 409 }> {
     const now = this.deps.now ?? Date.now;
     const started = now();
 
@@ -632,7 +692,49 @@ export class AgentOrchestrator {
 
     const state = parseAgentState(session.agentState, "nova");
     const consumedReceipts = state.consumedReceipts ?? [];
+
+    // C05: claim the receipt durably BEFORE any model or tool effect. The
+    // decision record is keyed on the tenant + receipt (not the session), so
+    // a concurrent delivery, a client retry, or a second agent session on
+    // the same lesson run all resolve against ONE record: replay when it is
+    // decided, explicit in-progress while the owner's lease is live,
+    // recovery once a crashed owner's lease expired.
+    const leaseMs = this.deps.decisionLeaseMs ?? DEFAULT_DECISION_LEASE_MS;
+    const attemptId = state.lessonRunId ?? input.sessionId;
+    const claim = await this.deps.store.claimDecision({
+      tenantId: session.tenantId,
+      learnerId: session.learnerId,
+      sessionId: input.sessionId,
+      attemptId,
+      receiptSource: input.receipt?.source ?? "none",
+      receiptEventId: input.receipt?.eventId ?? null,
+      leaseMs,
+    });
+    if (claim.status === "decided") {
+      return { ...claim.decision, decisionId: claim.decisionId, replayed: true };
+    }
+    if (claim.status === "in_progress") {
+      return {
+        kind: "in_progress",
+        decisionId: claim.decisionId,
+        seq: state.seq,
+        rung: state.ladder.rung,
+        retryAfterMs: Math.max(250, Math.min(leaseMs, claim.leaseExpiresAt.getTime() - now())),
+        latencyMs: Math.max(0, Math.round(now() - started)),
+      };
+    }
+    const decisionId = claim.decisionId;
+    const claimToken = claim.claimToken;
     if (input.receipt && consumedReceipts.includes(input.receipt.eventId)) {
+      // The claim is fresh, yet the session state already lists the
+      // receipt: it was consumed by a state persisted BEFORE the decision
+      // record existed (migration 0287), so there is no stored decision to
+      // replay. The historical deterministic no-op stands — under an id
+      // that is stable for the (session, receipt) pair — and the unused
+      // claim is released without any effect.
+      await this.deps.store
+        .failDecision({ decisionId, claimToken, error: "receipt consumed by a pre-0287 session state" })
+        .catch(() => {});
       return {
         kind: "deterministic",
         action: null,
@@ -641,8 +743,65 @@ export class AgentOrchestrator {
         rung: state.ladder.rung,
         seq: state.seq,
         latencyMs: 0,
+        decisionId: `legacy:${input.sessionId}:${input.receipt.eventId}`,
+        replayed: true,
       };
     }
+    if (claim.recovered) {
+      logger.warn("agent decision claim recovered from an expired lease", {
+        sessionId: input.sessionId,
+        decisionId,
+        attempts: claim.attempts,
+      });
+    }
+    try {
+      return await this.decideClaimed({
+        ...input,
+        session,
+        state,
+        consumedReceipts,
+        attemptId,
+        decisionId,
+        claimToken,
+        leaseMs,
+        started,
+      });
+    } catch (err) {
+      // An unexpected throw releases the claim immediately so the retry
+      // (or another replica) can recover it without waiting out the lease.
+      await this.deps.store
+        .failDecision({ decisionId, claimToken, error: err instanceof Error ? err.message : String(err) })
+        .catch(() => {});
+      throw err;
+    }
+  }
+
+  /** The claimed turn: model loop, guards and the locked finalize. */
+  private async decideClaimed(input: {
+    sessionId: string;
+    learnerId: string;
+    observation: LessonObservation;
+    getDefinition(tutorKey: string): TutorDefinition | undefined;
+    contextBlocks?: readonly string[];
+    getProfileBindings?(tutorKey: string):
+      | { profileVersion: string; actionPolicyVersion: string; promptVersion: string }
+      | undefined;
+    correlationId?: string;
+    receipt?: TurnReceipt;
+    session: AgentSessionRow;
+    state: AgentSessionState;
+    consumedReceipts: string[];
+    attemptId: string;
+    decisionId: string;
+    claimToken: string;
+    leaseMs: number;
+    started: number;
+  }): Promise<TurnResult | { error: string; status: 403 | 404 | 409 }> {
+    const now = this.deps.now ?? Date.now;
+    const { session, state, consumedReceipts, decisionId, claimToken, started } = input;
+    /** Counters as loaded — the finalize merges only this turn's DELTAS. */
+    const loadedWrites = { ...state.writes };
+    const loadedEnvelopeUsed = state.envelope.used;
 
     // A07: re-resolve optional-memory consent LIVE against the canonical
     // ledger and overwrite the session's stored decision before any memory
@@ -664,7 +823,12 @@ export class AgentOrchestrator {
     }
 
     const def = input.getDefinition(state.tutorKey);
-    if (!def) return { error: `unknown tutor "${state.tutorKey}"`, status: 409 };
+    if (!def) {
+      await this.deps.store
+        .failDecision({ decisionId, claimToken, error: `unknown tutor "${state.tutorKey}"` })
+        .catch(() => {});
+      return { error: `unknown tutor "${state.tutorKey}"`, status: 409 };
+    }
 
     const drops: RungDrop[] = [];
     const ladder = AgentLadder.restore(state.ladder, {
@@ -676,36 +840,45 @@ export class AgentOrchestrator {
         this.deps.onRungDrop?.(input.sessionId, drop);
       },
     });
+    // C05: every ladder event this turn records is kept so the finalize can
+    // replay it onto whatever ladder snapshot is CURRENT under the session
+    // lock — a competing turn's rung drop or latency sample is never lost.
+    type LadderEvent =
+      | { t: "turn"; latencyMs: number }
+      | { t: "failure"; reason: string }
+      | { t: "envelope_exhausted" };
+    const ladderEvents: LadderEvent[] = [];
+    const ladderRecord = {
+      turn(latencyMs: number) {
+        ladder.recordTurn(latencyMs);
+        ladderEvents.push({ t: "turn", latencyMs });
+      },
+      failure(reason: string) {
+        ladder.recordFailure(reason);
+        ladderEvents.push({ t: "failure", reason });
+      },
+      envelopeExhausted() {
+        ladder.recordEnvelopeExhausted();
+        ladderEvents.push({ t: "envelope_exhausted" });
+      },
+    };
 
     const digest = observationDigest(input.observation);
-    const seq = state.seq + 1;
     const bindings = input.getProfileBindings?.(state.tutorKey);
     const finish = async (
       decision: string,
-      result: Omit<TurnDecision, "rung" | "seq" | "latencyMs">,
+      result: Omit<StoredTurnDecision, "rung" | "seq" | "latencyMs">,
       extras: {
         action?: AgentWireAction | null;
         rationale?: string;
         /** Serving receipt from ai-svc when a model call actually served. */
         serving?: AiTurnResult["serving"];
       } = {},
-    ): Promise<TurnDecision> => {
+    ): Promise<TurnResult> => {
       const latencyMs = Math.max(0, Math.round(now() - started));
       // S13: A/B telemetry — one counter increment per turn (tutor × rung
       // × outcome class); the deterministic arm has no turns at all.
       recordAgentTurn(state.tutorKey, ladder.current(), decision);
-      // The receipt is marked consumed in the same write as the seq bump:
-      // a crash before this persist leaves neither, so a retry re-decides
-      // exactly once rather than replaying against a phantom consumption.
-      const nextState: AgentSessionState = {
-        ...state,
-        seq,
-        ladder: ladder.snapshot(),
-        consumedReceipts: input.receipt
-          ? [...consumedReceipts, input.receipt.eventId].slice(-MAX_CONSUMED_RECEIPTS)
-          : consumedReceipts,
-      };
-      await this.deps.store.saveAgentState(input.sessionId, nextState);
       // Envelope binding: a turn that never reached a model — or whose
       // model answer was discarded — is deterministic_fallback with the
       // decision string's reason. A model-served turn carries the ai-svc
@@ -715,32 +888,106 @@ export class AgentOrchestrator {
         result.kind === "action" && serving?.mode
           ? serving.mode
           : "deterministic_fallback";
-      await this.deps.store.insertTrace({
-        tenantId: session.tenantId,
+      const tokenDelta = Math.max(0, state.envelope.used - loadedEnvelopeUsed);
+      const writeDelta = {
+        evidence: Math.max(0, state.writes.evidence - loadedWrites.evidence),
+        proposals: Math.max(0, state.writes.proposals - loadedWrites.proposals),
+        memories: Math.max(0, state.writes.memories - loadedWrites.memories),
+      };
+      // C05: ONE short transaction, under the session row lock, merges this
+      // turn's DELTAS onto the state current at that moment — seq is
+      // assigned there (current + 1), counters are added rather than
+      // overwritten, the ladder events are replayed — then writes the trace
+      // and flips the decision record to `decided`. The receipt therefore
+      // becomes consumed in the same commit as the seq bump and the trace: a
+      // crash anywhere before it leaves none of them, and the lease lets a
+      // retry re-decide exactly once (its tool effects dedupe by identity).
+      const fin = await this.deps.store.finalizeDecision({
         sessionId: input.sessionId,
-        learnerId: session.learnerId,
-        tutorKey: state.tutorKey,
-        seq,
-        observationDigest: digest,
-        action: extras.action ?? null,
-        rationale: extras.rationale ?? "",
-        decision,
-        rung: ladder.current(),
-        latencyMs,
-        profileVersion: bindings?.profileVersion,
-        policyVersion: bindings?.actionPolicyVersion,
-        promptVersion: serving?.prompt_version || bindings?.promptVersion,
-        modelId: serving?.model || undefined,
-        servingMode,
-        fallbackReason:
-          servingMode === "deterministic_fallback"
-            ? (result.reason ?? decision).slice(0, 160)
-            : undefined,
-        deploymentId: serving?.deployment_id ?? undefined,
-        artifactDigest: serving?.artifact_digest ?? undefined,
-        correlationId: input.correlationId,
+        decisionId,
+        claimToken,
+        merge: (currentRaw) => {
+          const current = parseAgentState(currentRaw, state.tutorKey);
+          const seq = current.seq + 1;
+          const mergedLadder = AgentLadder.restore(current.ladder, { onDrop: () => {} });
+          for (const ev of ladderEvents) {
+            if (ev.t === "turn") mergedLadder.recordTurn(ev.latencyMs);
+            else if (ev.t === "failure") mergedLadder.recordFailure(ev.reason);
+            else mergedLadder.recordEnvelopeExhausted();
+          }
+          const rung = mergedLadder.current();
+          const mergedConsumed = input.receipt
+            ? [...(current.consumedReceipts ?? []), ...consumedReceipts, input.receipt.eventId]
+            : [...(current.consumedReceipts ?? []), ...consumedReceipts];
+          const nextState: AgentSessionState = {
+            ...current,
+            seq,
+            ladder: mergedLadder.snapshot(),
+            envelope: {
+              limit: current.envelope.limit,
+              used: current.envelope.used + tokenDelta,
+            },
+            writes: {
+              evidence: current.writes.evidence + writeDelta.evidence,
+              proposals: current.writes.proposals + writeDelta.proposals,
+              memories: current.writes.memories + writeDelta.memories,
+            },
+            // A07: the LIVE consent resolution persists, never the stale open-time value.
+            consent: { aiPersonalization: state.consent.aiPersonalization },
+            consumedReceipts: [...new Set(mergedConsumed)].slice(-MAX_CONSUMED_RECEIPTS),
+          };
+          const stored: StoredTurnDecision = { ...result, rung, seq, latencyMs };
+          return {
+            state: nextState,
+            decision: stored,
+            trace: {
+              tenantId: session.tenantId,
+              sessionId: input.sessionId,
+              learnerId: session.learnerId,
+              tutorKey: state.tutorKey,
+              seq,
+              observationDigest: digest,
+              action: extras.action ?? null,
+              rationale: extras.rationale ?? "",
+              decision,
+              rung,
+              latencyMs,
+              profileVersion: bindings?.profileVersion,
+              policyVersion: bindings?.actionPolicyVersion,
+              promptVersion: serving?.prompt_version || bindings?.promptVersion,
+              modelId: serving?.model || undefined,
+              servingMode,
+              fallbackReason:
+                servingMode === "deterministic_fallback"
+                  ? (result.reason ?? decision).slice(0, 160)
+                  : undefined,
+              deploymentId: serving?.deployment_id ?? undefined,
+              artifactDigest: serving?.artifact_digest ?? undefined,
+              correlationId: input.correlationId,
+            },
+          };
+        },
       });
-      return { ...result, rung: ladder.current(), seq, latencyMs };
+      if (!fin.ok) {
+        // Another replica recovered this claim while we were deciding (our
+        // lease ran out) — or the session row is gone. Nothing of this
+        // turn was persisted; report the honest in-progress state and let
+        // the client retry against the record that now owns the receipt.
+        logger.warn("agent decision finalize refused", {
+          sessionId: input.sessionId,
+          decisionId,
+          reason: fin.reason,
+        });
+        return {
+          kind: "in_progress",
+          decisionId,
+          seq: state.seq,
+          rung: ladder.current(),
+          retryAfterMs: 250,
+          latencyMs,
+        };
+      }
+      return { ...fin.decision, decisionId, replayed: false };
     };
 
     // 1. Ladder gate — never consult a model the rung has retired.
@@ -756,7 +1003,7 @@ export class AgentOrchestrator {
 
     // 2. Envelope gate — spent sessions go deterministic without an LLM call.
     if (state.envelope.limit - state.envelope.used < ENVELOPE_FLOOR_TOKENS) {
-      ladder.recordEnvelopeExhausted();
+      ladderRecord.envelopeExhausted();
       return finish("skipped:envelope_exhausted", {
         kind: "deterministic",
         action: null,
@@ -883,6 +1130,17 @@ export class AgentOrchestrator {
         languageProfile.dominant_language) ||
       undefined;
 
+    // C05: the effect-identity context for this turn. Every effectful tool
+    // call (memory / evidence / proposal) takes the next position and is
+    // bound to tenant, learner, authorized attempt, receipt and tool.
+    const effects: EffectContext = {
+      decisionId,
+      attemptId: input.attemptId,
+      receiptEventId: input.receipt?.eventId ?? `decision:${decisionId}`,
+      leaseMs: input.leaseMs,
+      next: 0,
+    };
+
     // 4. Model loop with tool roundtrips (caps mirrored on the ai-svc side).
     let aiResult: AiTurnResult | null = null;
     let usedTokens = 0;
@@ -914,7 +1172,7 @@ export class AgentOrchestrator {
           locale: localePref,
         });
       } catch (err) {
-        ladder.recordFailure(err instanceof Error ? err.message : String(err));
+        ladderRecord.failure(err instanceof Error ? err.message : String(err));
         return finish(`fallback:transport`, {
           kind: "deterministic",
           action: null,
@@ -940,6 +1198,7 @@ export class AgentOrchestrator {
             observation: input.observation,
             state,
             def,
+            effects,
           }),
         });
       }
@@ -947,13 +1206,13 @@ export class AgentOrchestrator {
 
     state.envelope = { ...state.envelope, used: state.envelope.used + usedTokens };
     if (state.envelope.limit - state.envelope.used < ENVELOPE_FLOOR_TOKENS) {
-      ladder.recordEnvelopeExhausted();
+      ladderRecord.envelopeExhausted();
     }
     const latency = Math.max(0, Math.round(now() - started));
 
     if (!aiResult || aiResult.kind !== "action" || !aiResult.action) {
       const reason = aiResult?.fallback_reason ?? "no_action";
-      ladder.recordFailure(reason);
+      ladderRecord.failure(reason);
       return finish(
         `fallback:${reason}`.slice(0, 120),
         {
@@ -970,7 +1229,7 @@ export class AgentOrchestrator {
     const machine = buildMachineMirror(input.observation, state.negotiatedLevel);
     const verdict = machine.proposeTransition(aiResult.action);
     if (!verdict.accepted) {
-      ladder.recordTurn(latency);
+      ladderRecord.turn(latency);
       return finish(
         `rejected:${verdict.reason}`.slice(0, 120),
         {
@@ -983,13 +1242,60 @@ export class AgentOrchestrator {
       );
     }
 
-    ladder.recordTurn(latency);
+    ladderRecord.turn(latency);
     return finish(`accepted:${aiResult.action.kind}`, {
       kind: "action",
       action: aiResult.action,
       effect: verdict.effect,
       reason: null,
     }, { action: aiResult.action, rationale: aiResult.rationale ?? "", serving: aiResult.serving });
+  }
+
+  /**
+   * C05: run ONE effectful tool call under its server-issued identity. The
+   * ledger (`beginEffect`) is consulted first: an identity already applied
+   * returns its stored result — the model sees exactly what it would have
+   * seen, and nothing is filed twice — and an identity another worker is
+   * applying right now is refused honestly instead of raced. The writers
+   * themselves enforce the same key on their rows (ON CONFLICT DO NOTHING).
+   */
+  private async runEffect(
+    tool: string,
+    ctx: { tenantId: string; sessionId: string; learnerId: string; effects: EffectContext },
+    run: (effectKey: string) => Promise<Record<string, unknown>>,
+  ): Promise<Record<string, unknown>> {
+    const position = ctx.effects.next;
+    ctx.effects.next += 1;
+    const identity = {
+      tenantId: ctx.tenantId,
+      learnerId: ctx.learnerId,
+      sessionId: ctx.sessionId,
+      attemptId: ctx.effects.attemptId,
+      receiptEventId: ctx.effects.receiptEventId,
+      decisionId: ctx.effects.decisionId,
+      position,
+      tool,
+    };
+    const effectKey = effectIdentityKey(identity);
+    const begun = await this.deps.store.beginEffect(identity, effectKey, ctx.effects.leaseMs);
+    if (begun.status === "done") {
+      return { ...begun.result, idempotent_replay: true };
+    }
+    if (begun.status === "pending") {
+      return {
+        error: `this ${tool} effect is already being applied for this step — decide without repeating it`,
+      };
+    }
+    let result: Record<string, unknown>;
+    try {
+      result = await run(effectKey);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      await this.deps.store.completeEffect(effectKey, { error: message }, false).catch(() => {});
+      throw err;
+    }
+    await this.deps.store.completeEffect(effectKey, result, !result.error);
+    return result;
   }
 
   /** Execute one tool. Errors become payloads — a flaky instrument never
@@ -1007,6 +1313,7 @@ export class AgentOrchestrator {
       observation: LessonObservation;
       state: AgentSessionState;
       def: TutorDefinition;
+      effects: EffectContext;
     },
   ): Promise<Record<string, unknown>> {
     try {
@@ -1067,13 +1374,16 @@ export class AgentOrchestrator {
                 error: `memory cap reached (${WRITE_CAPS.memories}/session) — decide without writing more`,
               };
             }
-            const result = await this.deps.runMemoryTool(args, {
-              tenantId: ctx.tenantId,
-              sessionId: ctx.sessionId,
-              learnerId: ctx.learnerId,
-              tutorKey: ctx.tutorKey,
-              allowedKinds: ctx.def.memoryPolicy.kinds,
-            });
+            const result = await this.runEffect(name, ctx, (effectKey) =>
+              this.deps.runMemoryTool!(args, {
+                tenantId: ctx.tenantId,
+                sessionId: ctx.sessionId,
+                learnerId: ctx.learnerId,
+                tutorKey: ctx.tutorKey,
+                allowedKinds: ctx.def.memoryPolicy.kinds,
+                effectKey,
+              }),
+            );
             if (!result.error && result.remembered === true) {
               ctx.state.writes.memories += 1;
             }
@@ -1095,13 +1405,16 @@ export class AgentOrchestrator {
                 error: `proposal cap reached (${WRITE_CAPS.proposals}/session)`,
               };
             }
-            const result = await this.deps.runWriteTool(name, args, {
-              tenantId: ctx.tenantId,
-              sessionId: ctx.sessionId,
-              learnerId: ctx.learnerId,
-              tutorKey: ctx.tutorKey,
-              observation: ctx.observation,
-            });
+            const result = await this.runEffect(name, ctx, (effectKey) =>
+              this.deps.runWriteTool!(name, args, {
+                tenantId: ctx.tenantId,
+                sessionId: ctx.sessionId,
+                learnerId: ctx.learnerId,
+                tutorKey: ctx.tutorKey,
+                observation: ctx.observation,
+                effectKey,
+              }),
+            );
             // Count only effective writes — a validation error costs nothing.
             if (!result.error) {
               if (name === "file_evidence") ctx.state.writes.evidence += 1;

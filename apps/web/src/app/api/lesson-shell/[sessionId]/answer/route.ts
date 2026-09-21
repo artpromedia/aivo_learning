@@ -10,11 +10,14 @@
 import {
   answerRequestSchema,
   applyAnswer,
+  classifyPracticeEvidence,
   getTutorShell,
+  narratedWorkedExample,
   planContinuation,
   projectStepsForClient,
   revealFor,
   scoreAnswer,
+  workedExampleCandidate,
   type Step,
 } from "@aivo/lesson-shell";
 import { authorize, ok, fail, guard } from "@/server/core/http";
@@ -88,6 +91,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
       hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
     });
 
+    // C03: an answer on the step the explainer narrated ("The answer: …")
+    // is guided practice when the learner reached that narration — tagged
+    // on the outcome from the durable web-local ledger, never re-scored.
+    const practice =
+      workedExampleCandidate(lesson)?.id === step.id && shellData.explainer
+        ? classifyPracticeEvidence({
+            step,
+            narrated: narratedWorkedExample({ script: shellData.explainer.script }, lesson),
+            playback: shellData.explainer.ledger,
+          })
+        : null;
+
     const applied = applyAnswer({
       state: prior,
       lesson,
@@ -98,6 +113,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
       response: body.response,
       hintsUsedThisStep: Math.max(prior.hintLevel, body.hintsUsed),
       skillCode: lesson.skillCode,
+      practice,
     });
     if (applied.duplicate) return ok(duplicateAnswerResponse(shellData, step.id));
 

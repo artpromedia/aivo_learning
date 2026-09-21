@@ -36,6 +36,25 @@ export interface LessonScene {
   answer: SceneAnswer;
   sources?: Array<{ label: string; category: string }>;
   zones?: Array<{ label: string; accepts: string; capacity?: number }>;
+  /** Code scenes: the authored board ([col,row], origin top-left); absent = the shared 5×4 default. */
+  code?: { grid?: { w: number; h: number; start: [number, number]; goal: [number, number] } };
+}
+
+/**
+ * Since C03 a goal scene is graded from the RAW PLAN (the server simulates
+ * it on the board); a client-asserted `reachedGoal` is a self-report and
+ * scores incorrect. Mirrors `shortestCodePlan` in @aivo/content-pack: walk
+ * the column difference, then the row difference, on the scene's board or
+ * the shared default (5×4, start [0,3], goal [2,1]).
+ */
+function shortestPlan(scene: LessonScene): Array<"u" | "d" | "l" | "r"> {
+  const grid = scene.code?.grid ?? { w: 5, h: 4, start: [0, 3] as [number, number], goal: [2, 1] as [number, number] };
+  const plan: Array<"u" | "d" | "l" | "r"> = [];
+  const dx = grid.goal[0] - grid.start[0];
+  const dy = grid.goal[1] - grid.start[1];
+  for (let i = 0; i < Math.abs(dx); i++) plan.push(dx > 0 ? "r" : "l");
+  for (let i = 0; i < Math.abs(dy); i++) plan.push(dy > 0 ? "d" : "u");
+  return plan;
 }
 
 export interface LessonStep {
@@ -77,7 +96,7 @@ function sceneResponseFor(scene: LessonScene): Record<string, unknown> {
     case "echo":
       return { echoed: [...answer.pattern] };
     case "goal":
-      return { reachedGoal: true };
+      return { plan: shortestPlan(scene) };
     case "range":
       return { value: answer.target };
     case "values":

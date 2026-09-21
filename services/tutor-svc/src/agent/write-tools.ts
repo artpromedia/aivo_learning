@@ -79,6 +79,10 @@ export interface EvidenceRowInput {
   proposedMasteryDelta: number;
   /** Always `proposed` — there is no path from this tool to "applied". */
   status: EvidenceProposalStatus;
+  /** C05: the server-issued identity of the filing call. The writer inserts
+   *  ON CONFLICT (effect_key) DO NOTHING, so a re-run of the same identity
+   *  (crash + retry, duplicate delivery) never files a second row. */
+  effectKey: string;
 }
 
 export interface ProposeRecommendationInput {
@@ -92,6 +96,9 @@ export interface ProposeRecommendationInput {
   proposedValue: unknown;
   confidence?: number;
   evidenceSummary?: string;
+  /** C05: the call's effect identity; the adapter sends it as the
+   *  recommendation-svc idempotency key so a re-run proposes once. */
+  effectKey: string;
 }
 
 export interface WriteToolDeps {
@@ -112,6 +119,10 @@ export interface WriteToolContext {
   learnerId: string;
   tutorKey: string;
   observation: LessonObservation;
+  /** C05: the server-issued identity of THIS call (orchestrator.runEffect):
+   *  bound to tenant, learner, authorized attempt, receipt, call position
+   *  and tool. Rides onto the evidence row / the proposal request. */
+  effectKey: string;
 }
 
 export const WRITE_TOOL_SCHEMAS: Record<
@@ -195,6 +206,7 @@ export async function executeWriteTool(
           note: note.slice(0, 400),
           proposedMasteryDelta: delta,
           status: EVIDENCE_PROPOSAL_STATUS,
+          effectKey: ctx.effectKey,
         });
         const clampedNote =
           requested !== undefined && Number(requested) !== delta
@@ -246,6 +258,7 @@ export async function executeWriteTool(
             typeof args.evidence_summary === "string"
               ? args.evidence_summary.slice(0, 400)
               : undefined,
+          effectKey: ctx.effectKey,
         });
         if (result.rejected) {
           return { proposed: false, rejected: result.rejected, detail: result.detail ?? "" };

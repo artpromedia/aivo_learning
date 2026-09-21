@@ -5,8 +5,11 @@
  *
  *  1. verifyLearnerAccess: a caregiver/teacher/therapist holding an ACCEPTED
  *     relationship (legacy learner_caregivers link OR learner_access_grants
- *     row) can READ learner-scoped data (engagement); a stranger with a valid
- *     JWT is 403'd; parent-owner still passes.
+ *     row that CARRIES the read's action — audit A01/C01: the helper now
+ *     delegates to the per-action policy, so the grant below is given the
+ *     progress permission it needs) can READ learner-scoped data
+ *     (engagement); a stranger with a valid JWT is 403'd; parent-owner still
+ *     passes.
  *
  *  2. Access invitations are acceptable: the parent-issued invitation is
  *     listed for the signed-in invitee (email match — not just the
@@ -103,6 +106,7 @@ test(
     const { app, db } = await bootstrap();
     const { learnerCaregivers } = await import("@aivo/db");
     const { verifyLearnerAccess } = await import("../src/auth.js");
+    const { PROGRESS_READ } = await import("../src/lib/learner-read-access.js");
     const { tenantId, parent, learner, mkUser } = await setupFamily(db);
 
     const caregiver = await mkUser("CAREGIVER", "acc-cg");
@@ -122,17 +126,17 @@ test(
 
     // Direct helper checks.
     assert.equal(
-      await verifyLearnerAccess(db, { tenantId, sub: caregiver.id, role: "CAREGIVER" }, learner.id),
+      await verifyLearnerAccess(db, { tenantId, sub: caregiver.id, role: "CAREGIVER" }, learner.id, PROGRESS_READ),
       true,
       "accepted caregiver link must grant read access",
     );
     assert.equal(
-      await verifyLearnerAccess(db, { tenantId, sub: stranger.id, role: "CAREGIVER" }, learner.id),
+      await verifyLearnerAccess(db, { tenantId, sub: stranger.id, role: "CAREGIVER" }, learner.id, PROGRESS_READ),
       false,
       "a stranger must NOT gain read access",
     );
     assert.equal(
-      await verifyLearnerAccess(db, { tenantId, sub: parent.id, role: "PARENT" }, learner.id),
+      await verifyLearnerAccess(db, { tenantId, sub: parent.id, role: "PARENT" }, learner.id, PROGRESS_READ),
       true,
       "parent-owner keeps read access",
     );
@@ -173,9 +177,10 @@ test(
   { skip: SKIP },
   async () => {
     const { db } = await bootstrap();
-    const { learnerAccessGrants } = await import("@aivo/db");
+    const { learnerAccessGrants, accessGrantPermissions } = await import("@aivo/db");
     const { eq } = await import("drizzle-orm");
     const { verifyLearnerAccess } = await import("../src/auth.js");
+    const { PROGRESS_READ } = await import("../src/lib/learner-read-access.js");
     const { tenantId, parent, learner, mkUser } = await setupFamily(db);
     const therapist = await mkUser("THERAPIST", "acc-th");
 
@@ -191,11 +196,22 @@ test(
         status: "ACCEPTED",
       } as any)
       .returning();
+    // A01/C01: an ACCEPTED row alone is not a read — it must CARRY the action.
+    assert.equal(
+      await verifyLearnerAccess(db, { tenantId, sub: therapist.id, role: "THERAPIST" }, learner.id, PROGRESS_READ),
+      false,
+      "an ACCEPTED grant with no permission keys must fail closed",
+    );
+    await db.insert(accessGrantPermissions).values({
+      grantId: grant.id,
+      permissionKey: "therapist.progress.view",
+      grantedBy: parent.id,
+    } as any);
 
     assert.equal(
-      await verifyLearnerAccess(db, { tenantId, sub: therapist.id, role: "THERAPIST" }, learner.id),
+      await verifyLearnerAccess(db, { tenantId, sub: therapist.id, role: "THERAPIST" }, learner.id, PROGRESS_READ),
       true,
-      "ACCEPTED access grant must allow reads",
+      "ACCEPTED access grant carrying the progress action must allow reads",
     );
 
     await db
@@ -204,7 +220,7 @@ test(
       .where(eq(learnerAccessGrants.id, grant.id));
 
     assert.equal(
-      await verifyLearnerAccess(db, { tenantId, sub: therapist.id, role: "THERAPIST" }, learner.id),
+      await verifyLearnerAccess(db, { tenantId, sub: therapist.id, role: "THERAPIST" }, learner.id, PROGRESS_READ),
       false,
       "a REVOKED grant must fail closed",
     );

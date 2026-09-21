@@ -389,12 +389,30 @@ describe("retriggerPlanSagas", () => {
     expect(await db.select().from(spedApplySagas).where(eq(spedApplySagas.recommendationId, f.recommendation.id))).toHaveLength(0);
 
     // 2. Meeting now bound; consent bound but to a DIFFERENT version than
-    // the recommendation's base — still blocked.
+    // the recommendation's base — still blocked. The other version is a REAL
+    // later draft of the same plan: since 0285 (C07) a consent's version
+    // must be of its own plan structurally, so a made-up id would be
+    // unstorable, not merely non-matching.
     await db.insert(spedMeetings).values({ ...meetingBase, linkedRecommendationId: f.recommendation.id });
+    const [laterDraft] = await db
+      .insert(spedIepVersions)
+      .values({
+        tenantId: f.tenantId,
+        districtId: f.districtId,
+        schoolId: f.schoolId,
+        learnerId: f.learnerId,
+        planId: f.plan.id,
+        versionNumber: 2,
+        state: "draft",
+        contentHash: `sha256:${crypto.randomUUID()}`,
+        reason: "amendment",
+        createdBy: f.actorId,
+      })
+      .returning({ id: spedIepVersions.id });
     await db.insert(spedConsents).values({
       ...consentBase,
       linkedRecommendationId: f.recommendation.id,
-      versionId: crypto.randomUUID(),
+      versionId: laterDraft!.id,
       state: "granted",
       decidedByPersonId: f.actorId,
       decidedAt: new Date(),

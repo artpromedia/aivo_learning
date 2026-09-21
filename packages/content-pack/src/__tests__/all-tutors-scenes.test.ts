@@ -72,7 +72,11 @@ describe("AllTutors scene migration", () => {
     const scene = ALL_TUTORS_SCENES.find((s) => s.sceneId === "pixel-fix-the-bug")!;
     expect(scene.code?.seed).toEqual(["u", "r", "d", "r", "r"]);
     expect(scene.oops).toBe("Not there yet — which step sends Robo the wrong way?");
-    expect(evaluateSceneAnswer(scene, { reachedGoal: true })).toBe("correct");
+    // Grid-less scene → the shared default 5×4 board; the buggy seed misses
+    // and the corrected plan (server-simulated) reaches the star.
+    expect(evaluateSceneAnswer(scene, { plan: scene.code!.seed! })).toBe("incorrect");
+    expect(evaluateSceneAnswer(scene, { plan: ["u", "u", "r", "r"] })).toBe("correct");
+    expect(evaluateSceneAnswer(scene, { reachedGoal: true })).toBe("incorrect");
   });
 
   it("spot check 6 — Lingua Spanish scenes: word chips are target language, voice is es-ES", () => {

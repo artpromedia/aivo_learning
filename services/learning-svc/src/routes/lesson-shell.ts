@@ -38,6 +38,7 @@ import {
   answerRequestSchema,
   applyAnswer,
   buildSessionSummary,
+  classifyPracticeEvidence,
   composeLesson,
   deriveAdaptationProfile,
   detectHomeworkTutor,
@@ -46,6 +47,7 @@ import {
   initShellState,
   isResumable,
   listTutorShells,
+  narratedWorkedExample,
   nextStuckSupport,
   pauseForExit,
   planContinuation,
@@ -62,6 +64,7 @@ import {
   startBreak,
   summaryAudienceForRole,
   tickClock,
+  workedExampleCandidate,
   HOMEWORK_SHELL,
   type Lesson,
   type LessonShellState,
@@ -1700,6 +1703,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       response: body.response,
       hintsUsedThisStep: Math.max(prior.hintLevel, body.hintsUsed),
       skillCode: lesson.skillCode,
+      practice: await practiceEvidenceFor(db, sessionId, lesson, step),
     });
     if (applied.duplicate) return duplicateAnswerResponse(shellData, step.id);
 
@@ -2446,7 +2450,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             stepId: o.stepId,
             skillId: o.skillCode || shellData.lesson.skillCode,
             correct: o.result === "correct",
-            supported: o.result === "support",
+            // C03: guided practice (the explainer narrated this step's
+            // answer) is a supported observation, never independent mastery.
+            supported: o.result === "support" || o.practice === "guided",
           })),
         });
 
@@ -2772,6 +2778,30 @@ function mostDegradedAgentTier(
     worst = Math.max(worst, order.indexOf(tier));
   }
   return order[worst];
+}
+
+/**
+ * C03 (remediation ledger A06 slice 2): an answer on the step whose keyed
+ * answer the pre-lesson explainer narrated ("The answer: …") is GUIDED
+ * practice when the learner reached that narration. Decided from durable
+ * server state only (the stored script + the server-owned playback
+ * ledger); read only for the one candidate step, never re-scored, and
+ * never fatal to the answer route.
+ */
+async function practiceEvidenceFor(
+  db: any,
+  sessionId: string,
+  lesson: Lesson,
+  step: Step,
+): Promise<ReturnType<typeof classifyPracticeEvidence>> {
+  if (workedExampleCandidate(lesson)?.id !== step.id) return null;
+  try {
+    const explainer = await getExplainerForSession(db, { lessonSessionId: sessionId, visualsFirst: false });
+    if (!explainer) return null;
+    return classifyPracticeEvidence({ step, narrated: narratedWorkedExample(explainer, lesson), playback: explainer.playback });
+  } catch {
+    return null; // no ledger reachable → independent, the honest default
+  }
 }
 
 function pickShellState(state: LessonShellState) {

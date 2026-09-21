@@ -10,6 +10,7 @@ import {
   tutorSessions,
 } from "@aivo/db";
 import { authenticateRequest, runScoped, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
+import { IEP_GOALS_READ, IEP_PROFILE_READ } from "../lib/learner-read-access.js";
 import {
   DAPE_LIBRARY,
   DAPE_CATEGORY_LABELS,
@@ -114,9 +115,11 @@ export async function registerIepRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      // READ: parent-owner or an ACCEPTED care-team / access-grant member
-      // (caregiver home renders IEP accommodations from this profile read).
-      if (!(await verifyLearnerAccess(db, claims, learnerId))) {
+      // READ (C01): the IEP profile is a clinical record — parent-owner, self,
+      // an ACCEPTED teacher link (the accommodations a teacher implements), an
+      // active caseload, or a caregiver/therapist grant carrying a
+      // clinical-category permission. Academic-only grants are denied.
+      if (!(await verifyLearnerAccess(db, claims, learnerId, IEP_PROFILE_READ))) {
         return reply.code(403).send({ error: "Access denied" });
       }
 
@@ -159,8 +162,10 @@ export async function registerIepRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      // READ: parent-owner or an ACCEPTED care-team / access-grant member.
-      if (!(await verifyLearnerAccess(db, claims, learnerId))) {
+      // READ (C01): IEP goal progress requires the goals action
+      // (`*.goals.view`) — a zero-permission or schedule-only grant does not
+      // learn that goals exist.
+      if (!(await verifyLearnerAccess(db, claims, learnerId, IEP_GOALS_READ))) {
         return reply.code(403).send({ error: "Access denied" });
       }
 

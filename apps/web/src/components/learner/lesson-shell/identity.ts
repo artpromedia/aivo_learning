@@ -7,7 +7,7 @@
  */
 import type * as React from "react";
 import { CONTRAST_AA_NORMAL, TUTOR_THEMES, contrastRatio } from "@aivo/brand";
-import type { RenderProfile, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientStep, RenderProfile, TutorShellIdentity } from "@aivo/lesson-shell";
 
 /** Neutral brand skin used while the tutor identity is still loading. */
 export function tutorOrFallback(tutor: TutorShellIdentity | null, tutorSlug: string): TutorShellIdentity {
@@ -72,13 +72,13 @@ export function tutorInk(tutor: TutorShellIdentity): string {
  * stays reachable through the untouched "another way" / read-aloud
  * affordances.
  */
-export function stepPromptText(step: Step, renderProfile: RenderProfile | null): string {
+export function stepPromptText(step: ClientStep, renderProfile: RenderProfile | null): string {
   const simplified = renderProfile?.simplifiedCopy || step.presentation?.simplifiedText;
   return simplified && step.simplePrompt ? step.simplePrompt : step.prompt;
 }
 
 /** TTS script for a step (may differ from the visible prompt). */
-export function stepReadAloudText(step: Step, renderProfile: RenderProfile | null): string {
+export function stepReadAloudText(step: ClientStep, renderProfile: RenderProfile | null): string {
   return step.readAloud ?? stepPromptText(step, renderProfile);
 }
 
@@ -87,7 +87,7 @@ export function stepReadAloudText(step: Step, renderProfile: RenderProfile | nul
  * accommodation flag OR an applied visual re-presentation
  * (`step.presentation.visualsFirst`, agent switch_modality, spec §2).
  */
-export function stepVisualsFirst(step: Step, renderProfile: RenderProfile | null): boolean {
+export function stepVisualsFirst(step: ClientStep, renderProfile: RenderProfile | null): boolean {
   return !!renderProfile?.visualsFirst || !!step.presentation?.visualsFirst;
 }
 
